@@ -28,7 +28,6 @@ fn main() {
     traits::<A::deploy::hip3_deploy::Hip3StarOperation>();
     traits::<A::deploy::hip3_deploy::Hip3DeployAction>();
     traits::<A::deploy::spot_deploy::TokenSpec>();
-    traits::<A::deploy::spot_deploy::UnvalidatedAnnotation>();
     traits::<A::deploy::spot_deploy::SpotDeployAction>();
     traits::<A::deploy::finalize_evm_contract::FinalizeEvmContractInput>();
     traits::<A::deploy::finalize_evm_contract::FinalizeEvmContractAction>();

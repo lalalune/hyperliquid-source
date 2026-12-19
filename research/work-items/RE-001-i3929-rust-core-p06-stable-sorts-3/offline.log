@@ -1,0 +1,82 @@
+$ bash research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/build.sh work/p06-sorts-3   (output dir in a scratch directory; rustc -Vv below)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s)
+$ nm -S work/p06-sorts-3/u4/*.o | DateTime instances of drift::sort, quicksort, median3_rec (#115: 2207 at 0x3ea9200, 1847 at 0x425acf0, 400 at 0x435fb10)
+  1847 quicksort
+  400 median3_rec
+  2207 drift::sort
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/census.py record work/p06-sorts-3/u4
+objects 26 functions 617; free FDEs 7757; hits 2 / 4054 B ; no contradicted reference 2 / 4054 B ; every reference equal 2 / 4054 B
+recorded {'windows': 2, 'bytes': 4054, 'equal_bytes_before_relocation': 3988, 'relocations': 17}
+$ bash research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/build.sh work/p06-sorts-3b   (second fresh build)
+    Finished `release` profile [optimized] target(s)
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/census.py rebuild work/p06-sorts-3b/u4
+objects 26 functions 617; free FDEs 131587; hits 696 / 164734 B ; no contradicted reference 431 / 148266 B ; every reference equal 411 / 146599 B
+rebuilt 2 of 2 recorded bodies with the same relocations, all references equal
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/census.py self-test
+self-test passed: 5 corrupted records rejected
+
+== scratch sweeps before the probe was fixed (crate names sort_dt / sort_bin; sizes of the DateTime instances from nm -S) ==
+-- dates only, or with stable-sort companions (few: (u64,u32) and [u64;12]; many: [u64;1..10]), codegen-units 1..8:
+u1 none: 2111 drift 3267 quick 
+u1 few: 2111 drift 3267 quick 
+u1 many: 2111 drift 3267 quick 
+u2 none: 2207 drift 3267 quick 
+u2 few: 2111 drift 3475 quick 
+u2 many: 2111 drift 3475 quick 
+u3 none: 1590 drift 1863 quick 
+u3 few: 1475 drift 1863 quick 
+u3 many: 1475 drift 1863 quick 
+u4 none: 1590 drift 1863 quick 
+u4 few: 1590 drift 1863 quick 
+u4 many: 1590 drift 1863 quick 
+u5 none: 1590 drift 1863 quick 
+u5 few: 1590 drift 1863 quick 
+u5 many: 1590 drift 1863 quick 
+u6 none: 1590 drift 1863 quick 
+u6 few: 1590 drift 1863 quick 
+u6 many: 1590 drift 1863 quick 
+u8 none: 1590 drift 1863 quick 
+u8 few: 1590 drift 1863 quick 
+u8 many: 1590 drift 1863 quick 
+-- K unstable-sort companions on [u64; 1..K] (the probe here is K12 with 4 units):
+K2 u3: 1847 quick 2191 drift 376 med 
+K2 u4: 1491 drift 1847 quick 400 med 
+K2 u5: 1847 quick 2191 drift 376 med 
+K2 u6: 1590 drift 1863 quick 376 med 
+K2 u8: 1590 drift 1863 quick 400 med 
+K4 u3: 1847 quick 2207 drift 376 med 
+K4 u4: 1863 quick 2127 drift 376 med 
+K4 u5: 1590 drift 1863 quick 400 med 
+K4 u6: 1847 quick 2207 drift 376 med 
+K4 u8: 1590 drift 1863 quick 400 med 
+K8 u3: 1863 quick 2127 drift 400 med 
+K8 u4: 1491 drift 1847 quick 400 med 
+K8 u5: 1863 quick 2191 drift 376 med 
+K8 u6: 1863 quick 2127 drift 376 med 
+K8 u8: 1590 drift 1863 quick 400 med 
+K12 u3: 1847 quick 2191 drift 400 med 
+K12 u4: 1847 quick 2207 drift 400 med 
+K12 u5: 1863 quick 2207 drift 376 med 
+K12 u6: 1491 drift 1847 quick 400 med 
+K12 u8: 1491 drift 1863 quick 400 med 
+K16 u3: 1863 quick 2207 drift 376 med 
+K16 u4: 1590 drift 1863 quick 376 med 
+K16 u5: 1847 quick 2111 drift 376 med 
+K16 u6: 1590 drift 1847 quick 400 med 
+K16 u8: 1590 drift 1863 quick 400 med 
+K24 u3: 1863 quick 2207 drift 376 med 
+K24 u4: 1863 quick 2207 drift 376 med 
+K24 u5: 1863 quick 2207 drift 376 med 
+K24 u6: 1847 quick 2111 drift 376 med 
+K24 u8: 1847 quick 2127 drift 400 med 
+
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-3/register.py
+exit 0
+$ overlaps.py
+exit 0

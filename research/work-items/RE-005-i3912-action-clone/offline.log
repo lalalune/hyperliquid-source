@@ -73,3 +73,30 @@ $ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
 registered 2 in research/byte-windows/action-wire-i3912-action-clone.json
 $ python3 tools/byte_window_overlaps.py   (pre-existing overlap at 0x2421010 between two other shards only)
 exit 0
+
+== follow-up 2026-12-19: SpotDeployAction::clone; main.rs drops traits::<UnvalidatedAnnotation>(); User Copy; plan.json first_party += SpotDeployAction action-wire ==
+$ (before the change) nm -S <scratch1>/release/wave7-action-traits | grep SpotDeployAction.*Clone   (#115 0x5b59990 is 0x788 = 1928 B)
+000cf330 000005e4 SpotDeployAction::clone   (1508 B; arm 8 calls UnvalidatedAnnotation::clone out of line)
+$ (main.rs change only) -> 000007a2 (1954 B; 21-byte (User, bool) rows copied in a loop, #115 uses memcpy)
+$ (main.rs + User Copy) nm -S <scratch1>/release/wave7-action-traits | grep SpotDeployAction.*Clone
+  00000000000ce970 0000000000000788 SpotDeployAction::clone (1928 B)
+  000000000011ef30 000000000000078b SpotDeployAction::clone (second instance, 1931 B)
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch1>/release/deps --build cgu16   (old census, before --write)
+rebuild cgu16 reproduces 2 windows
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --write <scratch1>/release/deps --build cgu16
+5 windows 10870 bytes 10217 raw-equal 3 bodies {'cgu16': {'registered': 172, 'operand': 0, 'not clone code': 2303, 'stored by an earlier build': 2}}
+  0x3d20900 1928 raw-equal 1759 <node115_action_traits::deploy::spot_deploy::SpotDeployAction {'function': 5, 'got-external': 13, 'got-function': 22, 'jump-table': 1, 'plt-or-data': 2}
+  0x52037d0 1928 raw-equal 1759 <node115_action_traits::deploy::spot_deploy::SpotDeployAction {'function': 5, 'got-external': 13, 'got-function': 22, 'jump-table': 1, 'plt-or-data': 2}
+  0x5b3ea20 4898 raw-equal 4730 <node115_action_traits::Action {'function': 34, 'got-external': 8, 'got-function': 12, 'jump-table': 1}
+  0x5b50b60 188 raw-equal 176 <node115_action_traits::payloads::cancel::CancelAction {'got-external': 1, 'got-function': 3}
+  0x5b59990 1928 raw-equal 1793 <node115_action_traits::deploy::spot_deploy::SpotDeployAction {'function': 5, 'got-external': 13, 'got-function': 22, 'jump-table': 1, 'plt-or-data': 2}
+$ rm -rf <scratch2>; (cd research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished release profile
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch2>/release/deps --build cgu16
+rebuild cgu16 reproduces 5 windows
+5 windows 10870 bytes 10217 raw-equal 3 bodies {'cgu16': {'registered': 172, 'operand': 0, 'not clone code': 2303, 'stored by an earlier build': 2}}
+  action-wire first-party cgu16 5 windows 10870 bytes
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
+registered 5 in research/byte-windows/action-wire-i3912-action-clone.json
+$ overlaps.py (all node115 windows)
+exit 0
