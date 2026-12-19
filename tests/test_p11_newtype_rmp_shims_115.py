@@ -25,7 +25,7 @@ class P11NewtypeRmpShims(unittest.TestCase):
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:
-            self.assertIn(w['component'], ('risk', 'assets', 'evm'))
+            self.assertIn(w['component'], ('risk', 'assets', 'evm', 'exchange'))  # AbstractionReturns: exchange (RE-001 moved-windows.tsv)
 
     def test_pins(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())

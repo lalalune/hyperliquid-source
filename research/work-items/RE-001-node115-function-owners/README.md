@@ -340,6 +340,15 @@ begin with the new one.
   risk to l1-shared. That commit changed only the registry component and label prefix and did not append them to `moved-windows.tsv`, so
   the risk and exchange relocation replays, which select their inputs by component, lost or gained these windows. The six rows restore the
   owners those replays were built with. Ids, extents, sources and evidence are unchanged.
+- risk-lead review (issue #3916, 2026-12-19) moved 6 more windows from risk to exchange: the RateCurve any_inner decoders
+  `0x1910830`, `0x3098940`, `0x4b3ae10` (RE-008-alt-exchange-book-records; the census symbol names
+  `alt_state_decode::exch::RateCurve`) and the AbstractionReturns newtype shims `0x274e320`, `0x446b580`, `0x5aeb640`
+  (RE-001-node115-p11-newtype-rmp-shims; each loads its name literal). type-owners.tsv gives both types to exchange (reviewed); this
+  review did not test the type owners again. [risk_moves.py](risk_moves.py) checks each row; its output is risk-lead-moves.log.
+  Ids, extents, labels, sources and evidence are unchanged; the moves are rows of moved-windows.tsv.
+  The same review appended 22 earlier risk moves that had changed only the registry: 9 RateCurve windows of commit 14e380ca00
+  (to exchange) and 13 borrowLend visitors of commit 3d7e41b8b5 (10 BoleOperation to exchange, 3 BoleAction field visitors to
+  action-wire). Without these rows the RE-007-i3916-risk-relocations replay lost the BoleOperation bodies.
 - abci dependency tags of commit 25590b159b (issue #3923, 2026-12-19) are recorded the same way: eight abci windows that copy rust-core or
   rust-std code (`0x24a7460`, `0x5615af0`, `0x5b16ef0`, `0x2930210`, `0x2930b30`, `0x3d95590`, `0x41c70d0`, `0x41d4490`) keep component abci
   but gained a dependency tag, which removed them from the abci relocation replays.
