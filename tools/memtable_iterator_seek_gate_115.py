@@ -85,7 +85,12 @@ def probe(words, base, rounds, hash32):
     """
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%r12),%r10d at 0x5f08e4a).
-    base = _exact(base, "base")
+    # base is the dword word index probe_base produces (a dword
+    # count times a dword hash, shifted right 32), XORed with the
+    # dword round counter: read it at dword width too, so 2**32
+    # is index 0 and -1 is index 0xffffffff, not a negative
+    # Python index aliasing the last supplied word.
+    base = _exact(base, "base") & MASK32
     rounds = _exact(rounds, "rounds") & MASK32
     h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
