@@ -1,0 +1,336 @@
+start	end	size	owner	owner_class	owner_rule	registered_component	dependency
+0x14c3370	0x14c34e5	373	unknown	unknown	none	foundation	
+0x150bfd0	0x150bfe1	17	sysroot:std	proved	registered-symbol	abci	rust-std
+0x1547530	0x1548ba3	5747	unknown	unknown	none		
+0x1568de0	0x156971c	2364	component:foundation	lead	inlined-location		
+0x15a20a0	0x15a37fe	5982	sysroot:std	lead	library-location		
+0x17c1b80	0x17c36f5	7029	component:l1-shared	proved	own-type	l1-shared	
+0x17c5510	0x17c7085	7029	component:l1-shared	proved	own-type	l1-shared	
+0x1c54f90	0x1c54ff0	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x1c55900	0x1c55960	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x1c5b790	0x1c5b895	261	sysroot:core	proved	registered-symbol	abci	rust-core
+0x1ca1b90	0x1ca2ad3	3907	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x1d09a40	0x1d0a536	2806	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x22d9b30	0x22d9c4c	284	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x22d9c50	0x22d9d93	323	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x22ec540	0x22ec62a	234	crate:rmp_serde	lead	callers-dependency		
+0x22f99b0	0x22f9a90	224	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2300ff0	0x2301050	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2302b90	0x2302bf0	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2303a90	0x2303b47	183	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2304840	0x2304907	199	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2304b30	0x2304b90	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2307ed0	0x2307f44	116	sysroot:core	lead	masked-twin	abci	vendored-crates
+0x2308370	0x2308434	196	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2312100	0x23121d1	209	sysroot:core	proved	registered-symbol	abci	rust-core
+0x231b820	0x231b9bb	411	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x231b9c0	0x231bac6	262	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x231fda0	0x231fee6	326	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2324d70	0x2324df0	128	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2372650	0x23729ee	926	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x23729f0	0x2372de0	1008	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x23b8e90	0x23b9015	389	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x242d350	0x242d3b0	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2430e80	0x2430f47	199	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2456bd0	0x2456f21	849	component:action-wire	lead	registered-claim	action-wire	
+0x247a260	0x247a364	260	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2481850	0x24818f4	164	sysroot:core	proved	registered-symbol	abci	rust-core
+0x24a7460	0x24a7473	19	sysroot:core	proved	copy	abci	rust-core
+0x24a7c50	0x24a7c63	19	sysroot:core	proved	registered-symbol	abci	rust-core
+0x24ad3c0	0x24ad420	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x24be7c0	0x24be8e9	297	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x24c8560	0x24c8681	289	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x24feb30	0x24fec81	337	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x25eadf0	0x25eae0d	29	sysroot:core	proved	copy	abci	rust-core
+0x25f79f0	0x25f7aeb	251	sysroot:core	proved	registered-symbol	abci	rust-core
+0x25f7d20	0x25f7d33	19	sysroot:core	proved	registered-symbol	abci	rust-core
+0x26a3270	0x26a3607	919	component:foundation	lead	registered-claim	foundation	
+0x26a3930	0x26a3cb0	896	component:foundation	lead	registered-claim	foundation	
+0x26a3cb0	0x26a401b	875	component:foundation	lead	registered-claim	foundation	
+0x26a4020	0x26a40c0	160	component:transport	lead	registered-claim	transport	
+0x26a40c0	0x26a4133	115	component:transport	lead	registered-claim	transport	
+0x26a4140	0x26a41b3	115	component:transport	lead	registered-claim	transport	
+0x26a4290	0x26a4968	1752	component:info-api	lead	registered-claim	info-api	
+0x26a4970	0x26a4e0d	1181	component:info-api	lead	registered-claim	info-api	
+0x26a4e10	0x26a50f4	740	component:storage	lead	registered-claim	storage	
+0x26a5100	0x26a559d	1181	component:info-api	lead	registered-claim	info-api	
+0x26a5890	0x26a5f68	1752	component:info-api	lead	registered-claim	info-api	
+0x26a5f70	0x26a6648	1752	component:info-api	lead	registered-claim	info-api	
+0x26a6650	0x26a6aed	1181	component:info-api	lead	registered-claim	info-api	
+0x26ab2b0	0x26ab310	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x26ddc70	0x26dddfb	395	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2772d80	0x2772d89	9	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x2772d90	0x2772d99	9	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x2777f90	0x277801e	142	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2779400	0x277942b	43	sysroot:core	proved	registered-symbol	abci	rust-core
+0x277e160	0x277e265	261	sysroot:core	proved	registered-symbol	abci	rust-core
+0x27872c0	0x2787452	402	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2787460	0x2787484	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x2787490	0x27874b4	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x27874c0	0x27874e4	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x27874f0	0x2787514	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x2787520	0x2787544	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x2787550	0x2787574	36	crate:tokio	proved	registered-symbol	foundation	vendored-crates
+0x28235c0	0x2823628	104	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2825a30	0x2825be4	436	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x28260e0	0x28261e4	260	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x28281b0	0x2828268	184	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2828f90	0x2829153	451	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x282eb70	0x282ebc6	86	component:assets	lead	registered-claim	assets	
+0x282fc30	0x282fc9b	107	component:staking	proved	registered-component	staking	
+0x2830170	0x2830288	280	component:fees	lead	registered-claim	fees	
+0x28a05e0	0x28a0856	630	component:bridge	lead	registered-claim	bridge	
+0x28a6990	0x28a6be8	600	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a7570	0x28a77c5	597	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a7a80	0x28a7cc9	585	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a7cd0	0x28a7f17	583	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a81d0	0x28a8428	600	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a8c20	0x28a8e9c	636	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a8ea0	0x28a90e9	585	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a90f0	0x28a936c	636	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a9370	0x28a95f5	645	component:l1-shared	lead	registered-claim	l1-shared	
+0x28a9db0	0x28aa04e	670	component:l1-shared	lead	registered-claim	l1-shared	
+0x28b7cf0	0x28b7f97	679	component:fees	proved	registered-component	fees	
+0x292dd70	0x292dd89	25	component:action-wire	proved	own-type	action-wire	
+0x2930210	0x29302da	202	sysroot:core	proved	copy	abci	rust-core
+0x2930b30	0x2930bfa	202	sysroot:core	proved	copy	abci	rust-core
+0x293d7c0	0x293d851	145	component:fees	proved	registered-component	fees	
+0x293f620	0x293f73e	286	component:fees	lead	registered-claim	fees	
+0x295d2e0	0x295d509	553	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x29b03b0	0x29b03c9	25	component:action-wire	proved	own-type	action-wire	
+0x29e4650	0x29e4837	487	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29e7940	0x29e7c02	706	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29e7d40	0x29e7e87	327	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29e7e90	0x29e7f64	212	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x29e7f70	0x29e7fe3	115	component:info-api	lead	registered-claim	info-api	
+0x29e7ff0	0x29e813f	335	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x29eb3d0	0x29eb4f3	291	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29eb890	0x29eb8db	75	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29ebe20	0x29ebe6d	77	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29ec270	0x29ec2d3	99	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29ec350	0x29ec3b4	100	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29ed2f0	0x29ed4ca	474	sysroot:core	proved	registered-symbol	abci	rust-core
+0x29f23a0	0x29f2430	144	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2a02c40	0x2a02cf0	176	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2a02cf0	0x2a02e3f	335	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2a03eb0	0x2a04067	439	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2a6da20	0x2a6db05	229	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2aaf8d0	0x2aaf969	153	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2ac22f0	0x2ac232b	59	sysroot:core	proved	copy	abci	rust-core
+0x2ae41e0	0x2ae6d66	11142	component:node-runtime	lead	inlined-location		
+0x2b7bf20	0x2b7bf34	20	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2c7bb80	0x2c7bb86	6	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2c95b10	0x2c95ba9	153	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2cc1120	0x2cc971b	34299	component:node-runtime	lead	inlined-location		
+0x2ccdbf0	0x2ccdd75	389	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x2cde430	0x2ce0dd1	10657	component:node-runtime	lead	inlined-location		
+0x2ce6ae0	0x2ce6c2d	333	crate:rmp_serde	proved	registered-symbol	foundation	vendored-crates
+0x2cefcb0	0x2cefcc4	20	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x2cf8ef0	0x2cf8f15	37	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2d25620	0x2d275c3	8099	unknown	unknown	none		
+0x2d46820	0x2d46f86	1894	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2d46f90	0x2d4770e	1918	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2d47710	0x2d47e2c	1820	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2d47e30	0x2d47e83	83	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2d55f50	0x2d5602a	218	component:foundation	proved	registered-component	foundation	
+0x2d56670	0x2d5674a	218	component:foundation	proved	registered-component	foundation	
+0x2d56840	0x2d5691e	222	component:foundation	proved	registered-component	foundation	
+0x2d56a10	0x2d56aeb	219	component:foundation	proved	registered-component	foundation	
+0x2dd4f10	0x2dd50cd	445	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2dd5f80	0x2dd60ee	366	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2dd68b0	0x2dd6ab8	520	sysroot:std	proved	registered-symbol	abci	rust-std
+0x2ddfaa0	0x2ddfb00	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2de4f80	0x2de5037	183	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2de8030	0x2de8112	226	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2deb7e0	0x2deb93e	350	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2dfa610	0x2dfa80f	511	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2dfb1e0	0x2dfb2b1	209	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2e02160	0x2e0219b	59	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2e04fd0	0x2e05225	597	sysroot:core	proved	registered-symbol	abci	rust-core
+0x2e74700	0x2e7471d	29	sysroot:core	proved	copy	abci	rust-core
+0x2e9a320	0x2e9a33d	29	sysroot:core	proved	copy	abci	rust-core
+0x2f46800	0x2f48375	7029	component:l1-shared	proved	own-type	l1-shared	
+0x2f4b550	0x2f4d0c5	7029	component:l1-shared	proved	own-type	l1-shared	
+0x32caf70	0x32d0916	22950	component:exchange	proved	own-type		
+0x35c4340	0x35c438a	74	component:action-wire	proved	registered-component	action-wire	
+0x364cc80	0x364cee6	614	component:bridge	lead	registered-claim	bridge	
+0x3714110	0x3714141	49	component:risk	lead	registered-claim	risk	
+0x37be6f0	0x37be704	20	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x38c51f0	0x38c56e4	1268	sysroot:std	lead	library-location	storage	
+0x3915cf0	0x3915d2a	58	crate:anyhow	lead	masked-twin	abci	vendored-crates
+0x3917960	0x3917cb1	849	component:action-wire	lead	registered-claim	action-wire	
+0x3b84170	0x3b841ba	74	component:action-wire	proved	registered-component	action-wire	
+0x3c374e0	0x3c377a2	706	sysroot:std	lead	library-location		
+0x3d1d210	0x3d1d3d5	453	component:action-wire	proved	registered-component	action-wire	
+0x3d1d8f0	0x3d1da10	288	component:action-wire	lead	registered-claim	action-wire	
+0x3d1df90	0x3d1e2ff	879	component:action-wire	proved	registered-component	action-wire	
+0x3d1e520	0x3d1e673	339	component:action-wire	proved	registered-component	action-wire	
+0x3d25c00	0x3d25c32	50	component:fees	lead	registered-claim	fees	
+0x3d269c0	0x3d26a77	183	component:action-wire	lead	registered-claim	action-wire	
+0x3d26a80	0x3d26b37	183	component:consensus	lead	registered-claim	consensus	
+0x3d272f0	0x3d2771e	1070	component:action-wire	lead	registered-claim	action-wire	
+0x3d27720	0x3d27922	514	component:action-wire	lead	registered-claim	action-wire	
+0x3d27c90	0x3d27fc0	816	component:action-wire	lead	registered-claim	action-wire	
+0x3d304f0	0x3d30625	309	component:assets	lead	registered-claim	assets	
+0x3d33ac0	0x3d33bbc	252	component:assets	proved	registered-component	assets	
+0x3d33bc0	0x3d33c51	145	component:fees	proved	registered-component	fees	
+0x3d54b40	0x3d54b92	82	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x3d5dfb0	0x3d5e1f8	584	component:staking	lead	callers-first-party		
+0x3d95590	0x3d956cc	316	sysroot:core	proved	copy	abci	rust-core
+0x41c6bb0	0x41c6cab	251	sysroot:core	proved	registered-symbol	abci	rust-core
+0x41c6cf0	0x41c6d03	19	sysroot:core	proved	registered-symbol	abci	rust-core
+0x41c70d0	0x41c720c	316	sysroot:core	proved	copy	abci	rust-core
+0x41c7210	0x41c7221	17	sysroot:core	proved	registered-symbol	foundation	rust-std
+0x41f7c40	0x41f8034	1012	component:bridge	lead	registered-claim	bridge	
+0x41f9720	0x41f9b14	1012	component:assets	lead	inlined-location		
+0x422eac0	0x422eb63	163	component:transport	lead	registered-claim	transport	
+0x422eb70	0x422ebe3	115	component:foundation	lead	registered-claim	foundation	
+0x422ebf0	0x422ecb5	197	component:storage	lead	registered-claim	storage	
+0x422ecc0	0x422ed33	115	component:transport	lead	registered-claim	transport	
+0x4304280	0x4304376	246	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x4454ba0	0x4454bb9	25	component:action-wire	proved	own-type	action-wire	
+0x4459fd0	0x4459fe9	25	component:action-wire	proved	own-type	action-wire	
+0x44e99a0	0x44e99da	58	component:node-runtime	lead	registered-claim	node-runtime	
+0x44e9f40	0x44e9f8d	77	component:fees	lead	registered-claim	fees	
+0x47a2380	0x47a3ef5	7029	component:l1-shared	proved	own-type	l1-shared	
+0x47bc1d0	0x47bdd45	7029	component:l1-shared	proved	own-type	l1-shared	
+0x4c2a570	0x4c2a61d	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4c2afc0	0x4c2b06d	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4c2cd40	0x4c2cdfc	188	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4c30d10	0x4c30dfc	236	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4c71540	0x4c724b4	3956	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x4d016b0	0x4d02031	2433	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x4d5f920	0x4d5fb5b	571	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x4de4a60	0x4de509a	1594	sysroot:alloc	lead	library-location		
+0x4dec130	0x4dec1dd	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4e50e40	0x4e50e87	71	sysroot:core	proved	copy	abci	vendored-crates
+0x4e64050	0x4e64101	177	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4f0a550	0x4f0a70a	442	sysroot:std	proved	registered-symbol	abci	rust-std
+0x4f0aae0	0x4f0acd1	497	sysroot:std	proved	registered-symbol	abci	rust-std
+0x4f0ccc0	0x4f0ceb1	497	sysroot:std	proved	registered-symbol	abci	rust-std
+0x4f0cec0	0x4f0d07a	442	sysroot:std	proved	registered-symbol	abci	rust-std
+0x4f0d080	0x4f0d34d	717	sysroot:std	proved	registered-symbol	foundation	rust-std
+0x4f0d350	0x4f0d4f4	420	sysroot:std	proved	registered-symbol	foundation	rust-std
+0x4f31fc0	0x4f3213d	381	sysroot:core	proved	registered-symbol	abci	rust-core
+0x4f35280	0x4f352bb	59	sysroot:core	proved	copy		
+0x50d8c60	0x50d8c7d	29	sysroot:core	proved	copy		
+0x50de520	0x50deb26	1542	crate:serde_json	lead	library-location		
+0x50dee20	0x50df104	740	component:node-runtime	lead	registered-claim	node-runtime	
+0x50df110	0x50df3f4	740	component:storage	lead	registered-claim	storage	
+0x515f660	0x515f82e	462	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x51b63e0	0x51b648d	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x51bfa60	0x51bfb85	293	sysroot:core	proved	registered-symbol	abci	rust-core
+0x52545b0	0x52546e3	307	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5370490	0x53706d9	585	component:l1-shared	lead	registered-claim	l1-shared	
+0x53706e0	0x5370950	624	component:l1-shared	lead	registered-claim	l1-shared	
+0x5370950	0x5370b99	585	component:l1-shared	lead	registered-claim	l1-shared	
+0x53716c0	0x5371907	583	component:l1-shared	lead	registered-claim	l1-shared	
+0x5371910	0x5371b8c	636	component:l1-shared	lead	registered-claim	l1-shared	
+0x5371b90	0x5371de8	600	component:l1-shared	lead	registered-claim	l1-shared	
+0x5372500	0x5372755	597	component:l1-shared	lead	registered-claim	l1-shared	
+0x5372990	0x5372c0c	636	component:l1-shared	lead	registered-claim	l1-shared	
+0x53730f0	0x5373375	645	component:l1-shared	lead	registered-claim	l1-shared	
+0x53735b0	0x5373808	600	component:l1-shared	lead	registered-claim	l1-shared	
+0x5373810	0x5373aae	670	component:l1-shared	lead	registered-claim	l1-shared	
+0x5373ab0	0x5373e34	900	component:l1-shared	lead	callers-first-party		
+0x53758a0	0x5375f9c	1788	component:bridge	lead	callers-first-party		
+0x5375fa0	0x5376539	1433	component:exchange	lead	callers-first-party		
+0x53779c0	0x5377de4	1060	component:l1-shared	lead	registered-claim	l1-shared	
+0x5377df0	0x5378214	1060	component:l1-shared	lead	registered-claim	l1-shared	
+0x5378220	0x537aa59	10297	component:l1-shared	proved	own-location		
+0x537aa60	0x537b867	3591	component:l1-shared	proved	own-location		
+0x537b870	0x537c677	3591	component:l1-shared	proved	own-location		
+0x5446140	0x544636d	557	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x5448440	0x54485f0	432	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x54485f0	0x544876d	381	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x5448770	0x54488a9	313	crate:rayon_core	proved	crate-location		
+0x54488b0	0x5448a19	361	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x5448a20	0x5448b52	306	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x5448b60	0x5448cd1	369	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x5448ce0	0x5448e94	436	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x54a3a00	0x54a4468	2664	component:action-dispatch	lead	registered-claim	action-dispatch	
+0x5615af0	0x5615b03	19	sysroot:core	proved	copy	abci	rust-core
+0x5616320	0x5616333	19	sysroot:core	proved	registered-symbol	abci	rust-core
+0x561f970	0x561fb2d	445	sysroot:std	proved	registered-symbol	abci	rust-std
+0x5620120	0x56202dd	445	sysroot:std	proved	registered-symbol	abci	rust-std
+0x5629670	0x56297f6	390	sysroot:core	proved	registered-symbol	abci	rust-core
+0x562c3e0	0x562c457	119	sysroot:core	proved	registered-symbol	abci	rust-core
+0x562c460	0x562c565	261	sysroot:core	proved	registered-symbol	abci	rust-core
+0x562de30	0x562deae	126	sysroot:core	proved	registered-symbol	abci	rust-core
+0x562ed30	0x562ee1b	235	sysroot:core	proved	registered-symbol	abci	rust-core
+0x562ee20	0x562ef67	327	sysroot:core	proved	registered-symbol	abci	rust-core
+0x56366a0	0x56368bd	541	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5676fe0	0x567712d	333	crate:rmp_serde	lead	masked-twin	foundation	vendored-crates
+0x57c3a60	0x57c3b2b	203	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x57d66c0	0x57d67bb	251	sysroot:core	proved	registered-symbol	abci	rust-core
+0x57d6880	0x57d6893	19	sysroot:core	proved	registered-symbol	abci	rust-core
+0x57da4e0	0x57da58d	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x57dda70	0x57ddac2	82	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x57e0c40	0x57e0d6a	298	sysroot:core	proved	registered-symbol	abci	rust-core
+0x57f8cd0	0x57f8df1	289	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x57fb600	0x57fb721	289	sysroot:alloc	proved	copy		
+0x5820980	0x5820a81	257	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5820a90	0x5820c6a	474	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5829c20	0x5829c98	120	component:transport	lead	registered-claim	transport	
+0x5859480	0x5859722	674	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5941e70	0x5941e89	25	component:action-wire	proved	own-type	action-wire	
+0x5942830	0x5942849	25	component:action-wire	proved	own-type	action-wire	
+0x5947f00	0x5947f68	104	sysroot:core	proved	registered-symbol	abci	rust-core
+0x594c730	0x594c7dd	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x594c7e0	0x594c88d	173	sysroot:core	proved	registered-symbol	abci	rust-core
+0x594dc60	0x594dcc0	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x594eb80	0x594ec85	261	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5950f40	0x5951045	261	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5951050	0x59511f5	421	sysroot:core	proved	registered-symbol	abci	rust-core
+0x59515a0	0x59515fc	92	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5953400	0x5953465	101	sysroot:core	proved	registered-symbol	abci	rust-core
+0x59598a0	0x59599ca	298	sysroot:core	proved	registered-symbol	abci	rust-core
+0x595b1a0	0x595b512	882	component:node-runtime	proved	own-location		
+0x5961310	0x5961474	356	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5961480	0x59615c8	328	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59ce450	0x59ce604	436	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59ce6e0	0x59ce856	374	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59d11c0	0x59d127c	188	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59d2e10	0x59d2f14	260	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59d35b0	0x59d3726	374	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59dbfb0	0x59dbfc4	20	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x59e92b0	0x59e945d	429	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x59e9b50	0x59e9cd1	385	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x59eafa0	0x59eb14d	429	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x59ebd20	0x59ebea1	385	crate:rayon_core	proved	crate-location	abci	vendored-crates
+0x5a07ec0	0x5a0871c	2140	unknown	unknown	none		
+0x5a08720	0x5a08f7c	2140	unknown	unknown	none		
+0x5a43b80	0x5a43d06	390	sysroot:core	proved	copy	abci	vendored-crates
+0x5a45510	0x5a455f2	226	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5a49d20	0x5a49e8d	365	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5a4a420	0x5a4a630	528	crate:rayon_core	proved	registered-symbol	node-runtime	vendored-crates
+0x5a4a6f0	0x5a4aa3a	842	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x5a4f110	0x5a4f140	48	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5adf8c0	0x5adf9bc	252	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x5adfb30	0x5adfc63	307	crate:rayon	proved	registered-symbol	abci	vendored-crates
+0x5b0a2d0	0x5b0a333	99	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b11f60	0x5b11fc0	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b13cb0	0x5b13d10	96	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b14e00	0x5b14eb7	183	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b161e0	0x5b16297	183	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b16ef0	0x5b16ff5	261	sysroot:core	proved	copy	abci	rust-core
+0x5b17360	0x5b1743f	223	crate:rayon_core	proved	registered-symbol	abci	vendored-crates
+0x5b19220	0x5b192d0	176	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b1aa00	0x5b1aa74	116	sysroot:core	lead	masked-twin	abci	vendored-crates
+0x5b1ab80	0x5b1abda	90	component:foundation	proved	registered-component	foundation	
+0x5b1abe0	0x5b1b0f1	1297	sysroot:core	proved	registered-symbol	foundation	rust-core
+0x5b1b1f0	0x5b1b24a	90	component:foundation	proved	copy	exchange	
+0x5b1b760	0x5b1b7e4	132	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b1f380	0x5b1f430	176	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b26500	0x5b265d1	209	sysroot:core	proved	registered-symbol	abci	rust-core
+0x5b31fc0	0x5b320c6	262	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5b320d0	0x5b321e9	281	sysroot:alloc	proved	registered-symbol	orderbook	rust-alloc
+0x5b324b0	0x5b325b6	262	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5b325c0	0x5b325c1	1	crate:bytes	proved	registered-symbol		
+0x5b325d0	0x5b325ee	30	crate:bytes	proved	registered-symbol	evm	vendored-crates
+0x5b325f0	0x5b325f3	3	crate:bytes	proved	registered-symbol		
+0x5b389b0	0x5b39436	2694	component:assets	lead	inlined-location		
+0x5b3aea0	0x5b3b926	2694	component:assets	lead	inlined-location		
+0x5b4f0f0	0x5b4f170	128	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
+0x5b6bb40	0x5b6bc85	325	crate:rmp_serde	proved	registered-symbol	foundation	vendored-crates
+0x5b98a90	0x5b98d98	776	sysroot:alloc	proved	registered-symbol	abci	rust-alloc
