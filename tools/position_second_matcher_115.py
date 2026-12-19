@@ -120,6 +120,8 @@ LEAS = {0x32d438f: (FIELD_TABLE, 0, None),
 
 
 def read_va(data, va, size):
+    if type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -129,6 +131,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(va) is not int or type(length) is not int:
+        raise ValueError('rel_target requires exact int va/length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
@@ -155,6 +159,8 @@ def pin_check(data):
 
 
 def table_arms(data, func, lea_offset, count):
+    if type(func) is not int or type(lea_offset) is not int or type(count) is not int:
+        raise ValueError('table_arms requires exact int func/lea_offset/count')
     table = rel_target(data, func + lea_offset, 7)
     return tuple(table + struct.unpack('<i', read_va(data, table + 4 * i, 4))[0] - func
                  for i in range(count))
@@ -253,6 +259,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
