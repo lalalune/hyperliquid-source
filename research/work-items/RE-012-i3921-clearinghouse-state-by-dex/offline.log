@@ -1,0 +1,84 @@
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-012-i3921-clearinghouse-state-by-dex/verify.py --generate
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+152 |         seed = mix(seed, func_ptr as usize as u64);
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 17.61s
+0x297bb50..0x297bcaf 351 B, 328 raw-equal, 24 relocation bytes, _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+symbol 0x297bb50 _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+symbol 0x2b91f90 .text._ZN5state5reply17h554469da3aafb17bE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e6a68 lookup
+constants compared: 0
+PASS: 1 FDEs, 351 B compared, 328 raw-equal, 24 relocation bytes, 0 other differences
+$ python3 -B research/work-items/RE-012-i3921-clearinghouse-state-by-dex/verify.py --rebuild --self-test
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+152 |         seed = mix(seed, func_ptr as usize as u64);
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 19.05s
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x297bb50..0x297bcaf 351 B, 328 raw-equal, 24 relocation bytes, _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+symbol 0x297bb50 _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+symbol 0x2b91f90 .text._ZN5state5reply17h554469da3aafb17bE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e6a68 lookup
+constants compared: 0
+PASS: 1 FDEs, 351 B compared, 328 raw-equal, 24 relocation bytes, 0 other differences
+
+$ tools/unwind_compare_115.py on the packet model (ThinLTO object of harness/state.rs)
+0000000000000000 000000000000015f t _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+code outside relocation fields True
+range equal
+lsda equal
+result equal
+
+$ negative: by_dex body written inline in clearinghouse_state (no helper)
+warning: function `by_dex` is never used
+  --> $TMPDIR/csv/no_helper.rs:76:4
+   |
+76 | fn by_dex(s: &State, dex: &str, user: &Address) -> Result<Reply, Error> {
+   |    ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+0000000000000000 00000000000001ad t _ZN5state19clearinghouse_state17h6a3813836d7419d8E
+code outside relocation fields False
+range differs
+lsda differs
+result range
+
+--- run.sh used for the two unwind/variant entries above (scratch, $TMPDIR/csv; deps from the RE-010 harness build)
+set -e
+P=research/work-items/RE-012-i3921-clearinghouse-state-by-dex
+deps=$(ls -d $TMPDIR/bb/maps/release/deps)
+src=$1; out=$2; mkdir -p $out
+F=(--edition=2021 -O -C overflow-checks=yes --out-dir $out -L dependency=$deps)
+rustc +1.95.0 ${F[@]} -C codegen-units=8 --crate-type=rlib --crate-name state $src
+rustc +1.95.0 ${F[@]} -C codegen-units=5 -C lto=thin --crate-type=staticlib --extern tikv_jemallocator=$(echo $deps/libtikv_jemallocator-*.rlib) --extern state=$out/libstate.rlib $P/harness/top.rs
+cd $out && ar x libtop.a $(ar t libtop.a | grep '^top\.state') && f=$(grep -l clearinghouse_state17 top.state*.o) && cd - >/dev/null
+nm -S $out/$f | grep clearinghouse_state17
+python3 tools/unwind_compare_115.py $out/$f clearinghouse_state17 0x297bb50 | grep -E 'outside|^range|lsda|result'
+--- no_helper.rs = harness/state.rs with the by_dex call replaced by its two lines
