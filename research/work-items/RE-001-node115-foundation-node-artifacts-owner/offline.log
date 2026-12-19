@@ -1,0 +1,74 @@
+$ git rev-parse HEAD
+77f8c81cdcad80d4d6a4c8403f5be6e3449f7f3d
+$ python3 verify.py --apply   (registry as on main)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 24, "owner": "node-runtime", "verdicts": {"kept: no node_artifacts reference in its code": {"windows": 1, "bytes": 134}, "move or at its owner": {"windows": 23, "bytes": 3022}}}
+rewrote 4 shards; moved 23
+$ cut -f1,2,4,5 review.tsv   (before the move)
+window_id	start_va	verdict	evidence
+node115-p01-indexed-artifact-14ff880	0x14ff880	move	called 0x14ffdb7 from 0x14ffda0 (NodeMetadata); called 0x14ffed7 from 0x14ffec0 (VisorMetadata); called 0x14fffe9 from 0x14fffd0 (HotfixMetadata); called 0x15000f7 from 0x15000e0 (PublisherBinaryMetadata); call 0x14ff8ff -> 0x1577810 (node_artifacts)
+node115-p01-indexed-artifact-14ffda0	0x14ffda0	move	call 0x14ffdb7 -> 0x14ff880 (IndexedArtifactSerde); call 0x14ffea5 -> 0x150c210 (node_artifacts)
+node115-p01-indexed-artifact-14ffec0	0x14ffec0	move	call 0x14ffed7 -> 0x14ff880 (IndexedArtifactSerde); call 0x14fffbd -> 0x150c210 (node_artifacts)
+node115-p01-indexed-artifact-14fffd0	0x14fffd0	move	call 0x14fffe9 -> 0x14ff880 (IndexedArtifactSerde); call 0x15000c7 -> 0x150c210 (node_artifacts)
+node115-p01-indexed-artifact-15000e0	0x15000e0	move	call 0x15000f7 -> 0x14ff880 (IndexedArtifactSerde); call 0x15001d4 -> 0x150c210 (node_artifacts)
+node115-p01-indexed-artifact-15001f0	0x15001f0	move	called 0x150648a from 0x1506410 (node_artifacts)
+node115-fp-w3-enum-indexed-artifact-content-json-1500470	0x1500470	move	"lea 0x1500568 -> 0x46593e via slot 0x63fbf90 ""NodeMetadata"""
+node115-fp-w3-exp-067-struct-indexedartifactserde-1500a40	0x1500a40	move	"lea 0x1500a4b -> 0x465923 ""struct IndexedArtifactSerde"""
+node115-fp-w4-1585010	0x1585010	move	"lea 0x158501b -> 0x4681f9 ""struct SignedIndexedUpload"""
+node115-fp-w3-exp-084-struct-nodeartifact-15a0290	0x15a0290	move	"lea 0x15a029b -> 0x468883 ""struct NodeArtifact"""
+node115-serde-fields-15b68f0	0x15b68f0	move	called 0x157b149 from 0x157af30 (node_artifacts)
+node115-fp-w4-15b8ab0	0x15b8ab0	move	"lea 0x15b8abb -> 0x4691a0 ""struct VisorMetadata"""
+node115-fp-w4-15b8ad0	0x15b8ad0	move	"lea 0x15b8adb -> 0x46917c ""struct HotfixArgs"""
+node115-fp-w4-15b8af0	0x15b8af0	move	"lea 0x15b8afb -> 0x4691b4 ""struct HotfixMetadata"""
+node115-fp-w4-15b8b10	0x15b8b10	move	"lea 0x15b8b1b -> 0x4691d6 ""struct PublisherBinaryMetadata"""
+node115-fp-w4-50d9080	0x50d9080	move	"lea 0x50d908b -> 0x4681f9 ""struct SignedIndexedUpload"""
+node115-fp-w3-exp-084-struct-nodeartifact-5616b50	0x5616b50	move	"lea 0x5616b5b -> 0x468883 ""struct NodeArtifact"""
+node115-fp-w3-enum-indexed-artifact-content-json-57c41a0	0x57c41a0	move	"lea 0x57c4298 -> 0x93608b via slot 0x64b0a28 ""NodeMetadata"""
+node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0	0x57d19b0	move	"lea 0x57d19bb -> 0x465923 ""struct IndexedArtifactSerde"""
+node115-serde-fields-59ff7b0	0x59ff7b0	kept: no node_artifacts reference in its code	
+node115-fp-w4-5a2f290	0x5a2f290	move	"lea 0x5a2f29b -> 0x4691b4 ""struct HotfixMetadata"""
+node115-fp-w4-5a2f390	0x5a2f390	move	"lea 0x5a2f39b -> 0x4691a0 ""struct VisorMetadata"""
+node115-fp-w4-5a2f430	0x5a2f430	move	"lea 0x5a2f43b -> 0x4691d6 ""struct PublisherBinaryMetadata"""
+node115-fp-w4-5a2f4d0	0x5a2f4d0	move	"lea 0x5a2f4db -> 0x46917c ""struct HotfixArgs"""
+$ python3 verify.py   (after the move)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 24, "owner": "node-runtime", "verdicts": {"kept: no node_artifacts reference in its code": {"windows": 1, "bytes": 134}, "move or at its owner": {"windows": 23, "bytes": 3022}}}
+$ cut -f4 review.tsv | sort | uniq -c
+     23 at its owner
+      1 kept: no node_artifacts reference in its code
+      1 verdict
+$ tail -23 ../RE-001-node115-function-owners/moved-windows.tsv
+0x14ff880	node115-p01-indexed-artifact-14ff880	foundation	vendored-crates	node-runtime	vendored-crates	
+0x14ffda0	node115-p01-indexed-artifact-14ffda0	foundation		node-runtime		
+0x14ffec0	node115-p01-indexed-artifact-14ffec0	foundation		node-runtime		
+0x14fffd0	node115-p01-indexed-artifact-14fffd0	foundation		node-runtime		
+0x15000e0	node115-p01-indexed-artifact-15000e0	foundation		node-runtime		
+0x15001f0	node115-p01-indexed-artifact-15001f0	foundation		node-runtime		
+0x1500470	node115-fp-w3-enum-indexed-artifact-content-json-1500470	foundation		node-runtime		
+0x1500a40	node115-fp-w3-exp-067-struct-indexedartifactserde-1500a40	foundation		node-runtime		
+0x1585010	node115-fp-w4-1585010	foundation		node-runtime		
+0x15a0290	node115-fp-w3-exp-084-struct-nodeartifact-15a0290	foundation		node-runtime		
+0x15b68f0	node115-serde-fields-15b68f0	foundation		node-runtime		
+0x15b8ab0	node115-fp-w4-15b8ab0	foundation		node-runtime		
+0x15b8ad0	node115-fp-w4-15b8ad0	foundation		node-runtime		
+0x15b8af0	node115-fp-w4-15b8af0	foundation		node-runtime		
+0x15b8b10	node115-fp-w4-15b8b10	foundation		node-runtime		
+0x50d9080	node115-fp-w4-50d9080	foundation		node-runtime		
+0x5616b50	node115-fp-w3-exp-084-struct-nodeartifact-5616b50	foundation		node-runtime		
+0x57c41a0	node115-fp-w3-enum-indexed-artifact-content-json-57c41a0	foundation		node-runtime		
+0x57d19b0	node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0	foundation		node-runtime		
+0x5a2f290	node115-fp-w4-5a2f290	foundation		node-runtime		
+0x5a2f390	node115-fp-w4-5a2f390	foundation		node-runtime		
+0x5a2f430	node115-fp-w4-5a2f430	foundation		node-runtime		
+0x5a2f4d0	node115-fp-w4-5a2f4d0	foundation		node-runtime		
+
+Re-applied on a newer main (the first apply was never pushed):
+$ git rev-parse HEAD
+7654decf3e028b47bed2af992a4fdf4a1b89fc7e
+$ python3 verify.py --apply
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 24, "owner": "node-runtime", "verdicts": {"kept: no node_artifacts reference in its code": {"windows": 1, "bytes": 134}, "move or at its owner": {"windows": 23, "bytes": 3022}}}
+rewrote 4 shards; moved 23
+$ python3 verify.py   (after the move)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 24, "owner": "node-runtime", "verdicts": {"kept: no node_artifacts reference in its code": {"windows": 1, "bytes": 134}, "move or at its owner": {"windows": 23, "bytes": 3022}}}
+$ cut -f4 review.tsv | sort | uniq -c
+     23 at its owner
+      1 kept: no node_artifacts reference in its code
+      1 verdict

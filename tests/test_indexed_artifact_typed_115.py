@@ -41,7 +41,7 @@ class TestIndexedArtifactTyped115(unittest.TestCase):
         for rec in recs:
             w = wins[rec["start"]]
             self.assertEqual((w["end"], w["target_body_sha256"], w["component"]),
-                             (rec["end"], rec["target_body_sha256"], "foundation"))
+                             (rec["end"], rec["target_body_sha256"], "node-runtime"))
             self.assertTrue(rec["unmasked_equal"])
 
 
