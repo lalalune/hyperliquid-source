@@ -246,6 +246,36 @@ def main():
             check("virtual throw propagates", True)
         check("virtual throw disposes temp", events[-1] == tail)
 
+    # 10. Exact source key set: an extra key beside the
+    # documented shape refuses before the zero path zeroes the
+    # destination or appends an event; a dict subclass refuses too.
+    for bad_source in (dict(source_with(None, f418=0, f420=0), extra=1),
+                       ):
+        dest = bytearray(b"\x01" * 16)
+        events = []
+        try:
+            chain_walk(dest, bad_source, SENTINEL,
+                       lambda a, s: "v",
+                       lambda slot, value: TempString("p", 7, True),
+                       lambda dst, node, temp: None, events)
+            check("source extra key refused", False)
+        except ValueError:
+            check("source extra key refused",
+                  dest == bytearray(b"\x01" * 16) and events == [])
+
+    class LyingDict(dict):
+        pass
+
+    try:
+        chain_walk(bytearray(16),
+                   LyingDict(source_with(None, f418=0, f420=0)),
+                   SENTINEL, lambda a, s: "v",
+                   lambda slot, value: TempString("p", 7, True),
+                   lambda dst, node, temp: None, [])
+        check("source dict subclass refused", False)
+    except ValueError:
+        check("source dict subclass refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
