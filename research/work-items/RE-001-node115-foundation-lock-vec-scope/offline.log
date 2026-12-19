@@ -1,0 +1,13 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4f122c0 FDE 0x4f122c0 0x4f12cf5 LSDA 0x382098 callers ['0x5a6ea10'] allow_rayon=0 location ('node/src/node.rs', 410, 80)
+  closure 0x4fcb590 at ['0x8c', '0x842'] element drop 0x5b0c670 at ['0x9ad', '0x9fd']
+0x4f152a0 FDE 0x4f152a0 0x4f15cd5 LSDA 0x38239c callers ['0x4e47a7c', '0x4e47b9b'] allow_rayon=0 location ('net_utils/src/rw_lock.rs', 130, 37)
+  closure 0x4fcac10 at ['0x8c', '0x842'] element drop 0x5b0c670 at ['0x9ad', '0x9fd']
+twins: 155 differing bytes, all inside 300 rel32 field bytes; equal LSDA call-site tables (25 rows)
+env Vec<24-byte element> dealloc pattern present twice
+probe _ZN4rate7lock_id6LockId5track17h69bd437300b3c240E 2597 bytes (target 2613 )
+LSDA rows equal 18 of 25; the rest differ only by landing pad or later offsets: [('0x97e', '0x982'), ('0x97e', '0x982'), ('0x97e', '0x982'), ('0x978', '0x97c'), ('0x9d3', '0x9e3'), ('0x0', '0x0'), ('0xa1f', '0xa2f')]
+residual insert target [] probe ['0x93b mov rcx, r14']
+residual replace target ['0x93e mov rax, qword ptr [rip+X]', '0x945 dec qword ptr fs:[rax]'] probe ['0x941 dec qword ptr fs:[rcx]']
+residual replace target ['0x993 nop word ptr cs:[rax + rax]'] probe ['0x98f nop ']
+raw-equal bytes at equal offsets 2081 of 2597 (offsets shift after the residual)
