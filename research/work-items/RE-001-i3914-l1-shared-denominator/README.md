@@ -16,35 +16,54 @@ Each row gets one state. The owner table is a snapshot; moves made after it was 
 here as conflicts until it is regenerated. inventory.tsv and summary.json are the output at the commit in offline.log;
 rerunning build.py on a later registry gives different numbers by design.
 
-## Result
+## Packet evidence (2026-12-19)
+
+The owner table only accepts its own rules, so it leaves a window a registered-claim lead even when an ownership packet
+has tied it to l1-shared. build.py now reads three such packets and records the reason in the packet_evidence column:
+
+- RE-008-node115-consensus-owner-corrections/windows.tsv, rows whose new_component is l1-shared (field keys vks/hvs,
+  qst/vts, q/i in the body; type paths l1::node_types::abci_block::ConsensusTxHash and others in .rodata);
+- RE-001-node115-raw-signature-tracker-owner/writers.tsv (the name/hsc/i writers, tied to RawSignatureTracker fields);
+- RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv, owner l1-shared with grade own-location, field-names,
+  named-string, value-constants, sole-caller-in-file, same-code-copy or prior-packet (file-bracket and tracker-run
+  are address-proximity grades and are not used).
+
+An automatic copy (node115-xcopy-*, node115-dcopy-*) inherits the evidence of the window its label names as source.
+A lead row with such evidence gets state packet-proved-compared or packet-proved-uncompared and counts in the lower
+bound. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
+registered-claim-moved-out and leaves the first-party bounds.
+
+## Result (2026-12-19)
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 217 | 501,205 |
+| proved-compared: owner proved l1-shared, window registered | 220 | 504,130 |
 | proved-uncompared: owner proved l1-shared, no window | 37 | 214,871 |
-| lead-compared: owner is a lead, window registered | 317 | 206,455 |
-| lead-uncompared: owner is a lead, no window | 45 | 28,338 |
-| owned-here-registered-elsewhere | 13 | 21,064 |
-| registered-here-owned-elsewhere | 46 | 26,502 |
-| registered-with-dependency-tag (not first-party credit) | 38 | 27,918 |
+| packet-proved-compared: lead, ownership packet ties it here, window registered | 191 | 131,938 |
+| packet-proved-uncompared: same, no window | 1 | 1,811 |
+| lead-compared: owner is a lead, window registered | 96 | 61,295 |
+| lead-uncompared: owner is a lead, no window | 38 | 25,199 |
+| owned-here-registered-elsewhere | 14 | 18,328 |
+| registered-claim-moved-out (not counted) | 25 | 13,467 |
+| registered-here-owned-elsewhere (not counted) | 48 | 27,599 |
+| registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
 
-First-party bounds: lower 257 functions (719,001 B, owner proved);
-upper 629 functions (971,933 B, proved plus leads);
-open leads 372 functions (252,932 B).
+First-party bounds: lower 449 functions (852,750 B: owner proved, or packet-proved);
+upper 597 functions (957,572 B: plus open leads); open leads 148 functions (104,822 B).
 
-Open leads by owner-table rule:
+Packet evidence used: RE-008 UniqueKeyState 59 (45,192 B), RE-008 ValueState 53 (36,592 B), RawSignatureTracker
+writers 58 (35,073 B), copies of RE-008 UniqueKeyState 5 (5,278 B) and ValueState 4 (2,855 B), residual-ownership
+prior-packet 3 (3,378 B), own-location 1 (1,811 B) and named-string 1 (380 B), RE-008 VoteTrackerItem 3 (1,719 B),
+RE-008 ConsensusTxHash 5 (1,471 B).
 
-| Rule | Functions | Bytes |
-| --- | ---: | ---: |
-| registered-claim | 310 | 199,390 |
-| callers-first-party | 34 | 17,432 |
-| inventory | 11 | 12,022 |
-| masked-twin | 4 | 2,964 |
-| inlined-location | 1 | 1,811 |
-| type-unsettled | 2 | 1,174 |
+Open leads by owner-table rule: registered-claim 89 (53,611 B), callers-first-party 35 (18,989 B), type-unsettled 8
+(15,395 B), inventory 12 (13,863 B), masked-twin 4 (2,964 B).
 
-registered-claim means the only owner evidence is the registration itself; the owner table does not accept it as proof.
-These 310 windows need a type, string, Location or caller argument before the denominator can be closed.
+Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
+l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again
+(RE-002-node115-serde-family-b offline.log) and now count as proved-compared.
+
+The 2026-12-18 numbers (257 proved, 629 upper, 372 open leads) are in offline.log.
 
 ## What this does not show
 

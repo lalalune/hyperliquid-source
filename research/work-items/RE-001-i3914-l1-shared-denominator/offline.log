@@ -51,3 +51,67 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --writ
 $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
 }
 CHECK PASS
+
+== 2026-12-19 l1-shared-lead: packet evidence layer
+$ git rev-parse HEAD (plus the uncommitted Hyperliquidity re-registration in this commit)
+cfd8a2837fc2a65de2310f3aba733e54cacb36da
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 96,
+      "bytes": 61295
+    },
+    "lead-uncompared": {
+      "functions": 38,
+      "bytes": 25199
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 14,
+      "bytes": 18328
+    },
+    "packet-proved-compared": {
+      "functions": 191,
+      "bytes": 131938
+    },
+    "packet-proved-uncompared": {
+      "functions": 1,
+      "bytes": 1811
+    },
+    "proved-compared": {
+      "functions": 220,
+      "bytes": 504130
+    },
+    "proved-uncompared": {
+      "functions": 37,
+      "bytes": 214871
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 27599
+    },
+    "registered-with-dependency-tag": {
+      "functions": 45,
+      "bytes": 28812
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 449,
+    "bytes": 852750
+  },
+  "first_party_upper_bound": {
+    "functions": 597,
+    "bytes": 957572
+  },
+  "open_leads": {
+    "functions": 148,
+    "bytes": 104822
+  }
+}

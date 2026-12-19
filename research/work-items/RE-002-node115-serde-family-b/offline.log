@@ -117,3 +117,10 @@ $ owner correction 2026-12-18: owners.tsv.gz rows of the Oracle and ReferenceOra
 0x4c0e870 ReferenceOracle proved component:risk own-type
 $ census.py --verify
 verified 225 windows 575301 bytes 536450 raw-equal 
+
+$ owner correction 2026-12-19 (l1-shared-lead): Hyperliquidity visit_seq 0x1826cd0 0x2fab5b0 0x47fea80 exchange -> l1-shared
+RE-001-node115-function-owners moved them to l1-shared (e78dd1f76b, moved-windows.tsv rows 12, 112, 230; owners.tsv.gz:
+proved component:l1-shared own-type, Hyperliquidity (file)). The 2026-12-18 risk re-own rewrote this shard from
+functions.tsv, which still said exchange, and undid that move. functions.tsv and census.json now say l1-shared.
+$ census.py --verify
+verified 225 windows 575301 bytes 536450 raw-equal 
