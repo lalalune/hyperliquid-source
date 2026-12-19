@@ -304,4 +304,13 @@ check(FILTER_OPTIONS == (("TTL", 0x6509440),
                          ("UserFilter", 0x65093C0)),
       "CF option globals")
 
+# A clone is the same std::function value: it keeps the bound
+# target, so invoking the clone dispatches like the original.
+bound = StdFunction(0, 0x6201000, 0x6200A30, "typeinfo",
+                    target=lambda name: "created:" + name)
+check(bound.clone().invoke("MergeOperator") == "created:MergeOperator",
+      "clone keeps the bound target")
+check(StdFunction(0, 1, 2, "typeinfo").clone().target is None,
+      "unbound clone stays unbound")
+
 print("%d checks passed" % CHECKS[0])
