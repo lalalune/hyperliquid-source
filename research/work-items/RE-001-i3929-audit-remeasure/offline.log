@@ -1,0 +1,22 @@
+# RE-001-i3929-audit-remeasure offline log; HEAD 5298d1b71f on origin/main 77f62e5459; Python 3.12.3
+$ python3 research/work-items/RE-001-i3929-audit-remeasure/measure.py --baseline b7afab2696
+method reproduces the 12 quoted figure groups at b7afab2696: 70/92 gates, 55,178,039 .text compared, 14 size mismatches, 16,997 first-party windows
+exit=0
+$ python3 research/work-items/RE-001-i3929-audit-remeasure/measure.py --self-test
+negative controls rejected (6/6): flipped .text byte changes the target digest; catalogue bound to a foreign digest; catalogue .text size differs from the ELF; duplicate JSON key; a flipped gate is counted; a perturbed issue figure is detected
+exit=0
+$ python3 research/work-items/RE-001-i3929-audit-remeasure/measure.py --write
+wrote research/work-items/RE-001-i3929-audit-remeasure/measurements.json
+measurements.json reproduced exactly from its recorded inputs
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: gates 70/92 {'mapped': 23, 'built': 23, 'behavior': 23, 'identity': 1}; .text 68,439,430/83,719,936 compared, 65,583,422 raw-equal; 51 size mismatches; first-party 22,976 windows, 19,396,318 B compared, 18,295,395 B raw-equal; non-.text 6,542,661/22,176,096 B in 16,461 windows
+diverges from the issue body on: data_compared_bytes, data_windows, extent_mismatch_windows, first_party_compared_bytes, first_party_raw_equal_bytes, first_party_windows, text_compared_bytes, text_raw_equal_bytes
+registry drift: {'registry_not_catalogued': 159, 'catalogued_not_registry': 23, 'registry_not_catalogued_text_extent_bytes': 107983}
+exit=0
+$ python3 research/work-items/RE-001-i3929-audit-remeasure/measure.py --check
+measurements.json reproduced exactly from its recorded inputs
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: gates 70/92 {'mapped': 23, 'built': 23, 'behavior': 23, 'identity': 1}; .text 68,439,430/83,719,936 compared, 65,583,422 raw-equal; 51 size mismatches; first-party 22,976 windows, 19,396,318 B compared, 18,295,395 B raw-equal; non-.text 6,542,661/22,176,096 B in 16,461 windows
+diverges from the issue body on: data_compared_bytes, data_windows, extent_mismatch_windows, first_party_compared_bytes, first_party_raw_equal_bytes, first_party_windows, text_compared_bytes, text_raw_equal_bytes
+registry drift: {'registry_not_catalogued': 159, 'catalogued_not_registry': 23, 'registry_not_catalogued_text_extent_bytes': 107983}
+exit=0
+$ git log -1 --format="%h %ci" -- research/catalogue/byte-coverage.json
+35af295b31 2026-12-18 20:14:41 -0500
