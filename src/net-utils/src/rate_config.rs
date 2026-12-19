@@ -153,8 +153,11 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
         };
         // A restored or copied config can carry an older mtime than the
         // loaded one; `>` alone then never reloads it. Any different
-        // stamp is a different file state worth loading.
-        if stamp != self.modified {
+        // stamp is a different file state worth loading. A recorded
+        // error also forces a load: after a metadata failure the file
+        // can recover with the exact stamp already loaded, and without
+        // this the stale error (and its per-call log) never clears.
+        if stamp != self.modified || self.error.is_some() {
             match self.store.load(path) {
                 Ok(value) => {
                     self.factor = value;
@@ -286,5 +289,32 @@ mod reload_tests {
         assert!(tracked.reload_if_changed());
         assert_eq!(tracked.factor, 9);
         assert_eq!(tracked.last_error(), None);
+    }
+
+    #[test]
+    fn recovery_with_the_same_stamp_clears_a_metadata_error() {
+        let store = Fake {
+            now_ms: Cell::new(0),
+            stamp_ms: Cell::new(10_000),
+            value: Cell::new(7),
+            fail_modified: Cell::new(false),
+        };
+        let mut tracked = TrackedMultiplier::open("config.json".into(), store);
+        tracked.store.now_ms.set(10_000);
+        tracked.store.fail_modified.set(true);
+        assert!(!tracked.reload_if_changed());
+        assert_eq!(tracked.last_error().map(String::as_str), Some("gone"));
+        // The file is readable again with the stamp already loaded:
+        // the stale error must clear instead of logging forever.
+        tracked.store.now_ms.set(20_000);
+        tracked.store.fail_modified.set(false);
+        assert!(tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 7);
+        assert_eq!(tracked.last_error(), None);
+        // And an unchanged, error-free stamp still does not reload.
+        tracked.store.now_ms.set(30_000);
+        tracked.store.value.set(11);
+        assert!(!tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 7);
     }
 }
