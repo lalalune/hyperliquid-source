@@ -150,3 +150,45 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool field not refused")
+
+
+def test_exact_holder_elements_control_string_shapes():
+    # Lying dict/list/Control/tuple subclasses could spell the
+    # elements, buffer, counts or a short string over a heap
+    # one, or swallow the decrement; all refuse, and a lying
+    # later element leaves the earlier control untouched.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"elements": [], "buffer": 0x40,
+                    "control": None, "string": ("short",)}[key]
+
+    class LyingList(list):
+        def __iter__(self):
+            return iter([_elem(None, ("short",))])
+        def __bool__(self):
+            return True
+
+    class LyingControl(Control):
+        pass
+
+    class LyingTuple(tuple):
+        def __getitem__(self, index):
+            return ("short",)[index]
+
+    ctrl = Control(2, 2)
+    for holder in (LyingDict(),
+                   _holder(LyingList(), 0x40),
+                   _holder([LyingDict()], 0x40),
+                   _holder([_elem(ctrl, ("short",)),
+                            _elem(LyingControl(1, 1), ("short",))],
+                           0x80),
+                   _holder([_elem(ctrl, LyingTuple(("heap", 3)))],
+                           0x40),
+                   _holder([_elem(None, ["heap", 3])], 0x40),
+                   _holder([_elem(None, ("heap", 3, 4))], 0x40)):
+        try:
+            release_array(holder)
+            raise AssertionError("lying shape did not raise")
+        except ValueError:
+            pass
+    assert ctrl.use == 2 and not ctrl.disposed
