@@ -104,10 +104,14 @@ FIXED = {
 
 
 def count_in(data, fdes, target, start):
+    if type(data) is not bytes or type(fdes) is not list or type(target) is not int or type(start) is not int:
+        raise ValueError('count_in requires exact bytes/list/int/int operands')
     return sum(1 for va in direct_calls(data, target) if frame(fdes, va) == start)
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location requires exact bytes data and int va')
     rel = relative_relocations(data)
     ptr = rel[va]
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
@@ -115,6 +119,8 @@ def location(data, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
@@ -178,6 +184,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
