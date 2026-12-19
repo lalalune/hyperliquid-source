@@ -301,6 +301,74 @@ def test_native_width_exactness_2300():
     assert obj["coll_heap_capacity"] == 1
 
 
+def test_exact_container_shapes():
+    # The object/arrays/element are documented plain dict/list
+    # shapes: str/dict/set array spellings iterate into records
+    # nobody stored, and dict/list subclasses spell the reads.
+    for kwargs in ({"scan_inline": "ab"}, {"coll_inline": {1: 2}},
+                   {"scan_heap": {5}}, {"coll_heap": "xy"}):
+        try:
+            make_obj(**kwargs)
+        except ThresholdStoreError:
+            pass
+        else:
+            raise AssertionError(f"accepted {kwargs!r}")
+    obj = make_obj(coll_size=2)
+    obj["coll_inline"] = "abc"
+    try:
+        collection(obj)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("accepted str coll_inline in collection")
+
+    class LyingElement(dict):
+        def __getitem__(self, key):
+            return {"flag": 0, "value": 5}[key]
+
+    obj = make_obj(f28=50, f30=10, coll_size=1,
+                   coll_inline=[rec(3)],
+                   scan_inline=[(0, LyingElement(flag=1, value=99))],
+                   scan_extra=1)
+    try:
+        recompute(obj)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("accepted dict-subclass element")
+    # Refused before clearing: collection/minimum untouched.
+    assert obj["coll_size"] == 1 and obj["f28"] == 50
+
+    class LyingList(list):
+        pass
+
+    obj = make_obj(f28=50, f30=10, scan_extra=1)
+    obj["scan_inline"] = LyingList([rec(5)])
+    try:
+        recompute(obj)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("accepted list-subclass scan array")
+    assert obj["f28"] == 50
+
+    class LyingObj(dict):
+        pass
+
+    obj = LyingObj(make_obj(f28=100, f30=0))
+    try:
+        set_threshold(obj, 5)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("accepted dict-subclass obj")
+    # Exact-shape control still works end to end.
+    obj = make_obj(f28=10, f30=100, scan_inline=[rec(5), rec(25)],
+                   scan_extra=2)
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5)] and obj["f28"] == 25
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
