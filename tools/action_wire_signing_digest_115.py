@@ -162,10 +162,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1167,6 +1171,8 @@ M64 = (1 << 64) - 1
 
 
 def keccak256(data):
+    if type(data) is not bytes:
+        raise ValueError('keccak256 requires exact bytes data')
     """Original-padding Keccak-256, the reference the wrapper's sponge is compared with."""
     a = [[0] * 5 for _ in range(5)]
     msg = bytearray(data)
@@ -1413,6 +1419,8 @@ def find_triples(image):
 
 
 def parse_encode_type(text):
+    if type(text) is not bytes:
+        raise ValueError('parse_encode_type requires exact bytes text')
     match = re.fullmatch(rb"HyperliquidTransaction:(\w+)\(([^)]*)\)", text)
     if not match:
         return None
@@ -1438,6 +1446,8 @@ def label_table(image, count=4):
 # -------------------------------------------------------------------- layout probing
 
 def split_events(events):
+    if type(events) is not list:
+        raise ValueError('split_events requires exact list events')
     """Reads of the action record before the domain call, and per value-constructor group after it."""
     pre, groups, cur, state = [], [], [], 0
     for kind, a, b in events:
@@ -1457,6 +1467,8 @@ def split_events(events):
 
 
 def cover(reads):
+    if type(reads) is not list:
+        raise ValueError('cover requires exact list reads')
     """Distinct (offset, width) reads in first-seen order, and the lowest offset they touch."""
     seen = []
     for item in reads:
@@ -1547,14 +1559,20 @@ def enum_labels(rig, wrapper, offset):
 # -------------------------------------------------------------------- reference model
 
 def be32(value):
+    if type(value) is not int:
+        raise ValueError('be32 requires exact int value')
     return value.to_bytes(32, "big")
 
 
 def struct_hash(encode, words):
+    if type(encode) is not bytes or type(words) is not list:
+        raise ValueError('struct_hash requires exact bytes encode and list words')
     return keccak256(keccak256(encode) + b"".join(words))
 
 
 def domain_separator(chain_id, name=DOMAIN_NAME, version=DOMAIN_VERSION, prefix_type=DOMAIN_TYPE):
+    if type(chain_id) is not int or type(name) is not bytes or type(version) is not bytes or type(prefix_type) is not bytes:
+        raise ValueError('domain_separator requires exact int chain_id and bytes name/version/prefix_type')
     return keccak256(keccak256(prefix_type) + keccak256(name) + keccak256(version) + be32(chain_id) + bytes(32))
 
 
