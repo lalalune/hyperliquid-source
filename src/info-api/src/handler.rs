@@ -26,9 +26,10 @@ use crate::response::vault_summaries::{
     creation_cutoff, write_address, write_vault_summaries, VaultRelationship, VaultSummary,
     VaultSummaryCache, VaultSummarySource,
 };
+use crate::response::spot::SpotStateReply;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
-    asset_positions_json,
+    clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
     multisig_signers_json, outcome_templates_json, perp_categories_json,
     perps_at_open_interest_cap_json, UserRoleReply,
@@ -72,23 +73,36 @@ pub struct OpenOrderSummary {
     pub timestamp: u64,
 }
 
-/// Per-user spot token balance served by `spotClearinghouseState`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SpotBalanceSummary {
-    pub coin: String,
-    pub token: u32,
-    pub total: String,
-    pub hold: String,
-}
-
-/// Per-user perp clearinghouse state served by `clearinghouseState`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Per-user perp clearinghouse state served by `clearinghouseState`: every member of the
+/// #115 arm-8 reply (`0x2efa180` -> `0x2f13fb0`) except `assetPositions`, which are the rows
+/// in [`InfoStateSnapshot::asset_positions`].
+/// Evidence: `research/work-items/RE-015-i3921-sub-account-replies-115`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PerpClearinghouseSummary {
-    pub account_value: String,
-    pub total_ntl_pos: String,
-    pub total_raw_usd: String,
+    pub margin_summary: MarginSummaryReply,
+    pub cross_margin_summary: MarginSummaryReply,
+    pub cross_maintenance_margin_used: String,
     pub withdrawable: String,
     pub time: u64,
+}
+
+impl PerpClearinghouseSummary {
+    /// The reply of a user without an account: the values of an empty one ("0.0") at `time`.
+    pub fn empty(time: u64) -> Self {
+        let zero = MarginSummaryReply {
+            account_value: "0.0".into(),
+            total_ntl_pos: "0.0".into(),
+            total_raw_usd: "0.0".into(),
+            total_margin_used: "0.0".into(),
+        };
+        Self {
+            margin_summary: zero.clone(),
+            cross_margin_summary: zero,
+            cross_maintenance_margin_used: "0.0".into(),
+            withdrawable: "0.0".into(),
+            time,
+        }
+    }
 }
 
 /// Stored tag at account value +0x3c. Tags 3 and 4 reverse order on the wire.
@@ -254,7 +268,9 @@ pub struct InfoStateSnapshot {
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
     /// Ordered rows for the matching owner in clearinghouse_states.
     pub asset_positions: BTreeMap<[u8; 20], Vec<AssetPositionSnapshot>>,
-    pub spot_balances: BTreeMap<[u8; 20], Vec<SpotBalanceSummary>>,
+    /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
+    /// `{"balances":[]}`.
+    pub spot_states: BTreeMap<[u8; 20], SpotStateReply>,
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
@@ -312,7 +328,7 @@ impl InfoStateSnapshot {
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
-            spot_balances: BTreeMap::new(),
+            spot_states: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
@@ -596,23 +612,28 @@ impl InfoApiServer {
                 if let Err(resp) = extract_optional_string_field(body, "dex") {
                     return resp;
                 }
-                let body = match self.snapshot.clearinghouse_states.get(&user) {
-                    Some(st) => format!(
-                        r#"{{"marginSummary":{{"accountValue":{},"totalNtlPos":{},"totalRawUsd":{}}},"withdrawable":{},"assetPositions":{},"time":{}}}"#,
-                        json_quote(&st.account_value),
-                        json_quote(&st.total_ntl_pos),
-                        json_quote(&st.total_raw_usd),
-                        json_quote(&st.withdrawable),
-                        asset_positions_json(
-                            self.snapshot.asset_positions.get(&user).map_or(&[], Vec::as_slice),
-                        ),
-                        st.time,
-                    ),
-                    None => format!(
-                        r#"{{"marginSummary":{{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0"}},"withdrawable":"0.0","assetPositions":[],"time":{}}}"#,
-                        self.snapshot.exchange_time_ms
-                    ),
+                let summary = self
+                    .snapshot
+                    .clearinghouse_states
+                    .get(&user)
+                    .cloned()
+                    .unwrap_or_else(|| {
+                        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
+                    });
+                // Rows are read only for a stored account, as before.
+                let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
+                    self.snapshot.asset_positions.get(&user).cloned()
+                } else {
+                    None
                 };
+                let body = clearinghouse_state_json(&ClearinghouseStateReply {
+                    margin_summary: summary.margin_summary,
+                    cross_margin_summary: summary.cross_margin_summary,
+                    cross_maintenance_margin_used: summary.cross_maintenance_margin_used,
+                    withdrawable: summary.withdrawable,
+                    asset_positions: positions.unwrap_or_default(),
+                    time: summary.time,
+                });
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -626,26 +647,14 @@ impl InfoApiServer {
                 if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
                     return resp;
                 }
-                let mut arr = String::from("[");
-                if let Some(bals) = self.snapshot.spot_balances.get(&user) {
-                    for (i, b) in bals.iter().enumerate() {
-                        if i != 0 {
-                            arr.push(',');
-                        }
-                        let _ = write!(
-                            arr,
-                            r#"{{"coin":{},"token":{},"total":{},"hold":{}}}"#,
-                            json_quote(&b.coin),
-                            b.token,
-                            json_quote(&b.total),
-                            json_quote(&b.hold)
-                        );
-                    }
-                }
-                arr.push(']');
+                let body = self
+                    .snapshot
+                    .spot_states
+                    .get(&user)
+                    .map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: format!(r#"{{"balances":{arr}}}"#),
+                    body,
                 }
             }
             InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => {

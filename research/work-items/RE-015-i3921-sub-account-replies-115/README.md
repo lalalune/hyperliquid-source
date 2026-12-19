@@ -1,4 +1,4 @@
-# RE-015 #3921: info-api subAccounts and subAccounts2 replies against node #115
+# RE-015 #3921: info-api subAccounts, subAccounts2, clearinghouseState and spotClearinghouseState replies against node #115
 
 - Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
 - Target release and full SHA-256: Linux x86-64 node #115,
@@ -9,8 +9,9 @@
   node writes.
 - Scope included: the info-api writers `sub_accounts_json`, `sub_accounts2_json`, the new
   `clearinghouse_state_json` and `SpotStateReply::to_json`, and the handler arms for request
-  types `subAccounts` and `subAccounts2`, compared with 12 replies of selector `0x2f00c30`
-  arms 19 and 20 (14 rows, 15 nested clearinghouseState values, 14 nested spot values).
+  types `subAccounts`, `subAccounts2`, `clearinghouseState` and `spotClearinghouseState`,
+  compared with 12 replies of selector `0x2f00c30` arms 19 and 20 (14 rows) and with their
+  15 nested arm-8 (clearinghouseState) and 14 nested arm-9 (spot) values.
 - Scope excluded: the state queries that produce the rows (`0x297acc0`, `0x2a35de0`,
   `0x2cfa630`, `0x2cfa800`), the info-api handler's DEX selection for `subAccounts` (the node
   refuses an unknown DEX before reading rows; the info-api handler only checks the field
@@ -90,9 +91,21 @@ Corrected in `src/info-api/src/response/extended.rs` and `spot.rs`:
 - `SubAccountEntry` and `SubAccount2Entry` nest those types; `SubAccount2Entry::abstraction`
   is `SubAccountAbstraction` (bytes 0..4, `default` omitted).
 
-The handler's own `clearinghouseState` and `spotClearinghouseState` answers still use
-`PerpClearinghouseSummary` / `SpotBalanceSummary` and have the same missing fields; they are
-not changed here (next question below).
+The handler's own `clearinghouseState` and `spotClearinghouseState` answers had the same
+faults (reduced margin summary, no `entryNtl`). Second version of this packet:
+
+- `PerpClearinghouseSummary` now holds both margin summaries and
+  `crossMaintenanceMarginUsed`; the handler writes it with the user's `asset_positions` rows
+  through `clearinghouse_state_json`. A user without an account gets
+  `PerpClearinghouseSummary::empty(exchange_time_ms)` (all `"0.0"`), as `0x2b91f90` answers
+  with the values of an empty account (`RE-012-i3929-clearinghouse-state-reply`).
+- `InfoStateSnapshot::spot_balances: Vec<SpotBalanceSummary>` is replaced by
+  `spot_states: SpotStateReply` (`SpotBalanceSummary` is removed); an unknown user gets
+  `{"balances":[]}`.
+- Why the nested values are the standalone replies: arm 8 (`0x2efa180`) calls `0x2f13fb0` at
+  `0x2efa1d1`, the function the row writers reach through `0x2ec96e0` and `0x2eaefc0`; arm 9
+  (`0x2efe550`) calls `0x2f0eb30` at `0x2efe5a1`, reached by the rows through `0x2ebd2c0`
+  (`RE-012-i11361-sub-accounts` item 4).
 
 ## Implementation and comparison
 
@@ -107,22 +120,34 @@ requires:
   including `\b`/`\f`, DEL and non-ASCII; addresses `0x00..0xff`; `time` up to 2^64-1; DEX
   names empty, `xyz`, `flx`, `abc` and an escaped one; portfolio fields present and absent);
 - the same bytes through `InfoApiServer::handle_post` with the rows stored for one owner;
-- all five abstraction bytes (0 omitted, 1..4 named) to occur in the subAccounts2 vectors.
+- all five abstraction bytes (0 omitted, 1..4 named) to occur in the subAccounts2 vectors;
+- each of the 15 arm-8 values stored for one user to come back byte for byte from the
+  handler's `clearinghouseState`, and each of the 14 arm-9 values from
+  `spotClearinghouseState`; an unknown user at exchange time 0 to get the first row's value
+  (a fresh sub-account: all `"0.0"`, `time` 0) and `{"balances":[]}`.
 
 Controls (`controls.sh`, each fault restores the file afterwards; output in `offline.log`):
 `time` before `assetPositions`, no `crossMarginSummary`, no `totalMarginUsed`, `abstraction`
-written for 0, balances without `entryNtl`. 5/5 rejected by the test.
+written for 0, balances without `entryNtl`; in the handler, an absent user answered at a fixed
+time, and a stored spot state dropped unless portfolio margin is enabled. 7/7 rejected.
 
 ## Results and limitations
 
-- 12/12 #115 replies (14 rows) equal the info-api writers and handler after the corrections.
+- 12/12 #115 replies (14 rows) equal the info-api writers and handler after the corrections,
+  and the handler's clearinghouseState and spotClearinghouseState answers equal all 15 + 14
+  nested node values.
 - The amounts are compared as text taken from the node's output, so this does not test the
   f64 formatter (that is `RE-015-i3921-info-reply-bytes-115` finding 3) nor the values the
   state queries compute. Positions inside the clearinghouseState are not exercised.
-- The info-api `subAccounts` handler does not refuse an unknown DEX before the rows as
-  `0x297acc0` does (`RE-012-i11361-sub-accounts` item 1); not changed here.
+- The info-api `subAccounts` and `clearinghouseState` handlers do not refuse an unknown DEX
+  as `0x297acc0` and `0x297bb50` do (`RE-012-i11361-sub-accounts` item 1); the
+  `ignorePortfolioMargin` flag of `spotClearinghouseState` (ECX of `0x296a390`) is parsed but
+  does not select between stored states. Not changed here.
+- `RE-001-node115-integration-20261217/info-query-links/probe.rs` (a historical probe compiled
+  only by hand into a copy of an older tree) builds the old `PerpClearinghouseSummary`; it is
+  left as recorded.
 - No gate change requested.
 
-Next question: make the info-api handler's `clearinghouseState` (arm 8) and
-`spotClearinghouseState` (arm 9) answers use `ClearinghouseStateReply` and `SpotStateReply`
-and compare them with the 15 + 14 nested node values above and arm 8/9 replies with positions.
+Next question: run arm 8 on a clearinghouse value with cross and isolated positions (writer
+`0x2f06b30`) and compare the handler's `assetPositions` with it, then the DEX refusal of
+`0x297bb50` in the handler.

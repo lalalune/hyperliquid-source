@@ -5,9 +5,11 @@ RE-012-i11361-sub-accounts/rows.tsv re-derived from #115, sha256 c86193aca74556b
 RE-012-i11361-sub-accounts2/vectors.tsv re-derived from #115, sha256 0ac2be46e415e49dd59524b76b4fcdcd203f312b757cc34ccc0df64e9ab54f53
 RE-012-i11361-sub-accounts2/rows.tsv re-derived from #115, sha256 fdac1d98f5cb1dfb6a867b494b6f732b8832f766849946b6477fb8027dc23b11
 test abstraction_bytes_above_four_are_not_names ... ok
+test node115_spot_state_values_match_the_handler ... ok
+test node115_clearinghouse_state_values_match_the_handler ... ok
 test node115_sub_accounts_replies_match_the_writer_and_the_handler ... ok
 test node115_sub_accounts2_replies_match_the_writer_and_the_handler ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 verify: ok
 
 $ bash research/work-items/RE-015-i3921-sub-account-replies-115/controls.sh
@@ -16,6 +18,8 @@ control no-cross-summary: rejected
 control no-total-margin-used: rejected
 control default-abstraction-written: rejected
 control no-entry-ntl: rejected
+control absent-user-fixed-time: rejected
+control spot-state-dropped: rejected
 controls done
 
 $ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml (all targets)
@@ -40,14 +44,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/spot_state.rs (work/target/debug/deps/spot_state-f6cb4ee9b09cca65)
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/sub_accounts_115.rs (work/target/debug/deps/sub_accounts_115-73ff235894a9934e)
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/vault_summaries.rs (work/target/debug/deps/vault_summaries-a16ee01e1141a1b9)
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 $ cargo +1.95.0 clippy --offline --locked --manifest-path src/info-api/Cargo.toml --all-targets -- -D warnings
     Checking info-api v0.1.0 (/home/user/cl/i3921/src/info-api)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
 
 $ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib spot
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 0.06s

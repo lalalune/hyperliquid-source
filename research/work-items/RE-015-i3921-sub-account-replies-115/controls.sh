@@ -35,5 +35,12 @@ check $X default-abstraction-written
 # The earlier info-api shape: balances without entryNtl.
 fault $S '("entryNtl", Some(row.entry_ntl)),' '("entryNtl", None),'
 check $S no-entry-ntl
-git diff --stat -- $X $S
+H=src/info-api/src/handler.rs
+# An absent user answered at a fixed time instead of the exchange time.
+fault $H 'PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)' 'PerpClearinghouseSummary::empty(1)'
+check $H absent-user-fixed-time
+# spotClearinghouseState answers the stored state only for portfolio-margin users.
+fault $H '.map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);' '.filter(|s| s.portfolio_margin_enabled).map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);'
+check $H spot-state-dropped
+git diff --stat -- $X $S $H
 echo controls done

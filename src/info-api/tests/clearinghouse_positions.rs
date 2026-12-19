@@ -1,7 +1,7 @@
 use info_api::global_constants::ChainName;
 use info_api::handler::{InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary};
 use info_api::position::{project_position_values, RowInput};
-use info_api::response::extended::{ActiveLeverage, AssetPositionSnapshot};
+use info_api::response::extended::{ActiveLeverage, AssetPositionSnapshot, MarginSummaryReply};
 
 fn position(coin: &str, input: RowInput, decimals: u8) -> AssetPositionSnapshot {
     let values = project_position_values(input.size, input.mark, input.entry, decimals)
@@ -51,9 +51,19 @@ fn server() -> InfoApiServer {
     state.clearinghouse_states.insert(
         [0x11; 20],
         PerpClearinghouseSummary {
-            account_value: "40.9685".into(),
-            total_ntl_pos: "100.0315".into(),
-            total_raw_usd: "-59.0".into(),
+            margin_summary: MarginSummaryReply {
+                account_value: "40.9685".into(),
+                total_ntl_pos: "100.0315".into(),
+                total_raw_usd: "-59.0".into(),
+                total_margin_used: "40.0105".into(),
+            },
+            cross_margin_summary: MarginSummaryReply {
+                account_value: "0.9685".into(),
+                total_ntl_pos: "0.0315".into(),
+                total_raw_usd: "1.0".into(),
+                total_margin_used: "0.0105".into(),
+            },
+            cross_maintenance_margin_used: "0.00525".into(),
             withdrawable: "0.708".into(),
             time: 1700000000123,
         },

@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr};
 
 use global_constants::ChainName;
-use info_api::handler::{InfoApiServer, InfoStateSnapshot};
+use info_api::handler::{InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary};
 use info_api::response::extended::{
     clearinghouse_state_json, sub_accounts2_json, sub_accounts_json, ClearinghouseStateReply,
     MarginSummaryReply, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry,
@@ -469,4 +469,80 @@ fn abstraction_bytes_above_four_are_not_names() {
             "unifiedAccount"
         ]
     );
+}
+
+/// Every nested arm-8 value of both packets (7 subAccounts rows, 8 subAccounts2 DEX pairs).
+fn all_clearinghouse_values() -> Vec<&'static str> {
+    let mut out: Vec<&str> = SA_ROWS
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').nth(5).unwrap())
+        .collect();
+    for line in SA2_ROWS.lines().skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        out.extend(f[7..].chunks(2).map(|p| p[1]));
+    }
+    out
+}
+
+/// Every nested arm-9 value of both packets (7 + 7 rows).
+fn all_spot_values() -> Vec<&'static str> {
+    SA_ROWS
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').nth(6).unwrap())
+        .chain(
+            SA2_ROWS
+                .lines()
+                .skip(1)
+                .map(|l| l.split('\t').nth(6).unwrap()),
+        )
+        .collect()
+}
+
+/// The handler's `clearinghouseState` answer is the arm-8 value: the row writers call the
+/// same `0x2f13fb0` that arm 8 (`0x2efa180`, call at `0x2efa1d1`) calls.
+#[test]
+fn node115_clearinghouse_state_values_match_the_handler() {
+    let values = all_clearinghouse_values();
+    assert_eq!(values.len(), 15);
+    for value in &values {
+        let ch = clearinghouse(value);
+        let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+        snap.clearinghouse_states.insert(
+            OWNER,
+            PerpClearinghouseSummary {
+                margin_summary: ch.margin_summary,
+                cross_margin_summary: ch.cross_margin_summary,
+                cross_maintenance_margin_used: ch.cross_maintenance_margin_used,
+                withdrawable: ch.withdrawable,
+                time: ch.time,
+            },
+        );
+        assert_eq!(post(snap, &owner_request("clearinghouseState")), *value);
+    }
+    // A user without an account: the values of an empty one, at the exchange time. The
+    // first subAccounts row is a fresh sub-account at time 0.
+    let snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 0);
+    assert_eq!(post(snap, &owner_request("clearinghouseState")), values[0]);
+}
+
+/// The handler's `spotClearinghouseState` answer is the arm-9 value: the row writers reach
+/// the same `0x2f0eb30` that arm 9 (`0x2efe550`, call at `0x2efe5a1`) calls.
+#[test]
+fn node115_spot_state_values_match_the_handler() {
+    let values = all_spot_values();
+    assert_eq!(values.len(), 14);
+    for value in &values {
+        let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+        snap.spot_states.insert(OWNER, spot(value));
+        assert_eq!(post(snap, &owner_request("spotClearinghouseState")), *value);
+    }
+    // A user without balances; the first subAccounts row has none.
+    let snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    assert_eq!(
+        post(snap, &owner_request("spotClearinghouseState")),
+        values[0]
+    );
+    assert_eq!(values[0], r#"{"balances":[]}"#);
 }
