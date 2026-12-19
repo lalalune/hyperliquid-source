@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-dex-upper-name-any-3d2a6b0",
+      "label": "core slice::Iter::any name comparison over 344-byte rows (layout projection)",
+      "component": "dex-registry",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 64136880,
+      "end": 64137002,
+      "target_body_sha256": "368495582062109a90053d99bbcc9f1bdf8d92e463f75ef934adce28dd7a21db",
+      "source": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-upper-name-scan/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 122,
+        "body_sha256": "de8cd60147cc57fecb81735c687c2f5bb4f3660072f8252231bfd4fad001744c"
+      },
+      "source_kind": "independently authored Rust sysroot monomorphization",
+      "boundary_basis": "Complete target .eh_frame FDE; two Rust 1.95.0 offline locked unlinked builds; exact bcmp GOT import and pinned deploy-check caller",
+      "evidence": "research/work-items/RE-007-i3920-dex-registry-upper-name-scan/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-i3920-dex-registry-upper-name-scan/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

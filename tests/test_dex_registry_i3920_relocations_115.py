@@ -1,6 +1,7 @@
 """Independent verification and negative controls for RE-001 (#3920) dex-registry zero-peeking relocations."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib.util
 import json
@@ -29,7 +30,78 @@ def _load_registry(root):
     return _bp.load_registry(root)
 
 
+def _canonical_selection_inputs():
+    registry = _load_registry(ROOT)
+    cache = {}
+
+    def load_json(path):
+        if path not in cache:
+            cache[path] = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        return cache[path]
+
+    docs = {}
+    for name in sorted(mod.ELIGIBLE_CENSUSES):
+        filename = "windows.json" if name == "RE-001-node115-first-party-debug-wave1-census" else "census.json"
+        docs[name] = load_json(f"research/work-items/{name}/{filename}")
+
+    def get_relocs(w):
+        ref = w.get("relocations")
+        if not ref:
+            return []
+        value = load_json(ref["path"])
+        for key in ref["pointer"]:
+            value = value[key]
+        return value if isinstance(value, list) else [value]
+
+    return registry["windows"], docs, get_relocs
+
+
 class DexRegistryI3920Relocations115Tests(unittest.TestCase):
+    def test_canonical_selection_ignores_reclassification_and_rejects_corruption(self):
+        wins, docs, get_relocs = _canonical_selection_inputs()
+        selected = mod.select_canonical_dex_windows(wins, docs, get_relocs)
+        self.assertEqual(len(selected), 209)
+        selected_keys = {(w["start"], w["end"]) for w in selected}
+
+        reclassified = [
+            w
+            for w in wins
+            if w["component"] == "action-wire"
+            and (w["start"], w["end"]) in selected_keys
+            and mod.load_original_dex_window(w)["evidence"].split("/")[-2] in mod.ELIGIBLE_CENSUSES
+        ]
+        self.assertEqual(len(reclassified), 3)
+
+        bad_wins = copy.deepcopy(wins)
+        del bad_wins[next(i for i, w in enumerate(bad_wins) if (w["start"], w["end"]) in selected_keys)]
+        with self.assertRaisesRegex(ValueError, "Missing canonical DEX registry lineages"):
+            mod.select_canonical_dex_windows(bad_wins, docs, get_relocs)
+
+        bad_wins = copy.deepcopy(wins)
+        duplicate = next(w for w in bad_wins if (w["start"], w["end"]) in selected_keys)
+        bad_wins.append(copy.deepcopy(duplicate))
+        with self.assertRaisesRegex(ValueError, "Duplicate canonical DEX registry lineage"):
+            mod.select_canonical_dex_windows(bad_wins, docs, get_relocs)
+
+        debug_name = "RE-001-node115-first-party-debug-wave1-census"
+        for field in ("target_body_sha256", "body_sha256"):
+            with self.subTest(corrupted_hash=field):
+                bad_docs = copy.deepcopy(docs)
+                row = next(w for w in bad_docs[debug_name]["windows"] if w["component"] == "dex-registry")
+                row[field] = "0" * 64
+                with self.assertRaisesRegex(ValueError, f"Canonical DEX registry mismatch.*{field}"):
+                    mod.select_canonical_dex_windows(wins, bad_docs, get_relocs)
+
+        bad_wins = copy.deepcopy(wins)
+        outer = next(
+            w
+            for w in bad_wins
+            if (w["start"], w["end"]) in selected_keys and "prior_candidate" not in w
+        )
+        outer["relocations"]["pointer"][-1] = "target_body_sha256"
+        with self.assertRaisesRegex(ValueError, "Canonical DEX registry mismatch.*relocations"):
+            mod.select_canonical_dex_windows(bad_wins, docs, get_relocs)
+
     def test_manifest_integrity(self):
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 5)
