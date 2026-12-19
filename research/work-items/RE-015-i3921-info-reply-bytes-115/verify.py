@@ -84,6 +84,7 @@ ARMS = {
     40: ('borrowLendReserveState', 0x2EF85D0),
     43: ('perpAnnotation', 0x2EF81E0),  # -> 0x2f052a0
     46: ('tokenAnnotation', 0x2EF81E0),
+    52: ('outcomeTemplates', 0x2EF49F0),
 }
 
 
@@ -218,6 +219,7 @@ SET20 = dict(leaf=0xE8, key=20, val_at=None, val=0, pidx=0xE4, len=0xE6)
 MAP_STR_F64 = dict(leaf=0x170, key=24, val_at=0x110, val=8, pidx=0x168, len=0x16A)
 SET_STR = dict(leaf=0x118, key=24, val_at=None, val=0, pidx=0x110, len=0x112)
 MAP_STR_STR = dict(leaf=0x220, key=24, val_at=0x110, val=24, pidx=0x218, len=0x21A)
+MAP_STR_HINT = dict(leaf=0x120, key=24, val_at=0x114, val=1, pidx=0x110, len=0x112)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -296,6 +298,68 @@ def coin_pairs(b: Builder, dst, shape, pairs):
         b.string(row, coin)
         mem.write(row + 0x18, 8, f64(cap_value))
     mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(pairs)))
+
+
+def template_keywords(b: Builder, dst, shape, pairs):
+    """The keyword map at row +0x48. 0x2eb6a40 iterates (String, one-byte hint)."""
+    mem = b.m.memory
+
+    def put(key, value, pair):
+        b.string(key, pair[0])
+        mem.write(value, 1, pair[1])
+
+    if shape == TREE:
+        need([k for k, _ in pairs] == sorted(set(k for k, _ in pairs)), 'sorted unique keywords')
+        root, height, n = btree(b, MAP_STR_HINT, pairs, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+    else:
+        _, cap, head = shape
+        need(len(pairs) <= cap and (0 <= head < cap or head == cap == 0), 'keyword ring shape')
+        buf = b.heap.take(32 * cap) if cap else 8
+        if cap:
+            mem.put_bytes(buf, b'\xa5' * (32 * cap))
+        for i, pair in enumerate(pairs):
+            at = buf + 32 * ((head + i) % cap)
+            put(at, at + 24, pair)
+        mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(pairs)))
+
+
+def collect_templates(b: Builder, dst, rows):
+    """Feed the #115 collector a borrowed, two-slice iterator, then use its owned Vec as the reply."""
+    mem = b.m.memory
+    # Keep borrowed inputs separate from the allocations owned by the reply. Place
+    # the first pair at the end of the ring so multi-row cases cross the wrap.
+    src = Builder(b.m, Heap())
+    n = len(rows)
+    buf = src.heap.take(152 * n) if n else 8
+    head = buf + 152 * max(0, n - 1)
+    for i, (ident, role, name, description, shape, pairs) in enumerate(rows):
+        row = head if i == 0 else buf + 152 * (i - 1)
+        mem.put_bytes(row, b'\xa5' * 152)
+        src.string(row, ident)
+        src.string(row + 24, name)
+        src.string(row + 48, description)
+        template_keywords(src, row + 72, shape, pairs)
+        # At +104 the first side's String capacity also encodes the two other roles.
+        if role[0] == 0:
+            src.string(row + 104, role[1])
+            src.string(row + 128, role[2])
+        elif role[0] == 1:
+            mem.write(row + 104, 8, 1 << 63)
+        else:
+            need(role[0] == 2, 'template role')
+            mem.write(row + 104, 8, (1 << 63) + 1)
+            src.string(row + 112, role[1])
+
+    # Iterator tag 2 selects two half-open ranges. The collector advances them
+    # in place and allocates after the borrowed arena, which it may only read.
+    it = REPLY + 0x200
+    mem.put_bytes(it, struct.pack('<5Q', 2, head, buf + 152 * n, buf, head))
+    b.heap.next = src.heap.next
+    borrowed = mem.bytes_at(ARENA, src.heap.next - ARENA)
+    b.m.run(0x2EE5920, {X.RDI: dst, X.RSI: it})
+    need(mem.read(dst + 16, 8) == n, 'template count')
+    need(mem.bytes_at(ARENA, len(borrowed)) == borrowed, 'collector changed borrowed templates')
 
 
 ACTION_ENTRIES = (0, 1, 2, 3, 4, 6)  # jump-table entries of 0x2ee2f60 built here: D Q C P G E
@@ -524,6 +588,9 @@ def fill(kind, args, b: Builder):
         else:
             b.string(p + 0x48, display)
         return index
+    if kind == 'outcomeTemplates':
+        collect_templates(b, p, args)
+        return 52
     raise Fail('unknown kind ' + kind)
 
 
@@ -606,6 +673,19 @@ CASES = (
         None, (b'', b'', [], None), (b'Layer 1', b'desc', [], b''),
         (ESC, b'Bitcoin "digital gold"', [b'k1', ESC], b'BTC'),
         (b'x', b'y', [b'kw%02d' % i for i in range(12)], None))]
+    + [('outcomeTemplates', rows) for rows in (
+        [],
+        [(b'1', (1,), b'Price Above', b'Binary price threshold', RING(0, 0), [])],
+        [(b'price', (0, b'Yes', b'No'), b'Price Above', b'Binary price threshold',
+          RING(1, 0), [(b'price', 6)])],
+        [(b'child', (2, ESC), b'', ESC, TREE, [])],
+        [(ESC, (0, ESC, b''), b'Market', b'', RING(8, 6),
+          [(b'z', 0), (b'a', 1), (ESC, 2), (b'b', 3), (b'coin', 4), (b'n', 5), (b'px', 6)])],
+        [(b'parent', (1,), b'Question', b'Choose', TREE, [(b'day', 1), (b'when', 0)]),
+         (b'child', (2, b'parent'), b'First', b'One', RING(3, 2), [(b'title', 3), (b'coin', 4)]),
+         (b'single', (0, b'Up', b'Down'), b'Second', b'Two', TREE,
+          [(b'k%02d' % i, i % 7) for i in range(13)])],
+    )]
 )
 
 
@@ -675,6 +755,13 @@ def tsv(rows):
 
 def static_checks(img):
     """Arm table and constructor calls that the cases rely on."""
+    # Arm 52: collector, iterator, constructor, array, template, role, keyword map, hint and Vec drop.
+    for start, end in ((0x2EE5920, 0x2EE5BBE), (0x2EE44B0, 0x2EE499A),
+                       (0x2EF49F0, 0x2EF4D9B), (0x2EB5000, 0x2EB5133),
+                       (0x2EE2640, 0x2EE27AA), (0x2EE21C0, 0x2EE2639),
+                       (0x2EB6A40, 0x2EB7600), (0x2EE2CE0, 0x2EE2F5D),
+                       (0x2F03A30, 0x2F03AF2)):
+        need(img.exact_fde(start) == (start, end), 'outcomeTemplates FDE at %#x' % start)
     off = img.offset(TABLE)
     from x86_115 import decode
     read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
@@ -705,14 +792,18 @@ CONTROLS = [
     ('role "data" key d -> x (0x45a158)', 'data', 0x45A158, ord('x')),
     ('abstraction text portfolioMargin p -> q', 'data', 0x6420CB, ord('q')),
     ('ntl row f64 slot +8 -> +0 (0x2eb1a17)', 'code', 0x2EB1A1A, 0x00),
-    ('annotation key keywords k -> x (0x459368)', 'data', 0x459368, ord('x')),
+    ('shared key keywords k -> x (0x459368)', 'data', 0x459368, ord('x')),
     ('reserve key totalBorrowed t -> x (0x643e37)', 'data', 0x643E37, ord('x')),
+    ('template id key length 2 -> 1', 'code', 0x2EE2684, 1),
+    ('questionOutcome parent key p -> x', 'data', 0x642396, ord('x')),
+    ('template shortString length 11 -> 10', 'code', 0x2EE2DA6, 10),
 ]
 
 
 CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
                     0x2ED64FB: 0x0D, 0x6423E2: ord('Q'), 0x45A158: ord('d'), 0x6420CB: ord('p'),
-                    0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t')}
+                    0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t'),
+                    0x2EE2684: 2, 0x642396: ord('p'), 0x2EE2DA6: 11}
 
 
 def mutated_image(img, kind, at, value):

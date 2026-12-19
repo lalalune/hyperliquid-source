@@ -4,12 +4,13 @@
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms, then the reserve and two annotation arms). No reference source for the node code.
+- The `outcomeTemplates` extension uses `08bd5da5dd3d3affc8a5327d39ba2d09901c1b4d` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 25 of its 55 arms, with
-  109 replies; the info-api writers for those replies.
-- Scope excluded: the other 30 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 26 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 115 replies.
+- Scope excluded: the other 29 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -25,7 +26,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 4 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 16 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
 ```
@@ -35,9 +36,10 @@ read as data, never executed). Output of the runs is in `offline.log`.
 
 ## Evidence
 
-The interpreter starts at the selector `0x2f00c30` with a reply in memory: discriminant at +0
-(table index + 2, `subq $2` at `0x2f00c42`), payload from +8. Every call below it executes #115
-code: the arm, the reply constructor, the type's `Serialize`, serde_json's map and sequence code,
+The selector `0x2f00c30` reads the discriminant at +0 and subtracts two at `0x2f00c42`
+to index its jump table. Arm 21 uses a separate rule for values below two. Arm 52 reads
+the payload from +8. The interpreter follows the #115 instructions through the arm,
+the reply constructor, the type's `Serialize`, serde_json's map and sequence code,
 the string escaper `0x2ecabd0`, the f64 text helper `0x44a61d0` with `core::fmt`'s float
 formatter, the `HeaderMap` insert and `Bytes::from`. Python serves only jemalloc `malloc`,
 `realloc`, `sdallocx` (slots `0x64df480`, `0x64df588`, `0x64df4a0`) and libc `memcpy`,
@@ -78,12 +80,14 @@ Checks made on every run:
 | 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
+| 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
-`replies.tsv` holds the 109 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body. sha256 of `replies.tsv`:
-`5a673cffb9c6ffaa53ca5f13d525521d63e61356721f0528e14ee0ead8c6b994`. Each extension only appended
-rows; the earlier rows are byte-identical.
+`replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
+header key, Content-Type and body for 115 replies. Its SHA-256 is
+`5c1fd674a5e70aca101ae5d3b126cb3a1ac90d1cda1b6cd1cfa7e4c77bd83e26`.
+The header and first 109 rows retain their original SHA-256 of
+`5a673cffb9c6ffaa53ca5f13d525521d63e61356721f0528e14ee0ead8c6b994`.
 
 ### Findings
 
@@ -196,21 +200,64 @@ rows; the earlier rows are byte-identical.
     when the Vec is non-empty, as `AssetAnnotationSnapshot::write_full_json` does. 14 replies,
     with every keyword String and the Vec freed at size.
 
+### Arm 52, outcomeTemplates
+
+The existing Rust snapshot used a numeric ID, a free-form role and a list of strings.
+A question with ID `"1"` and no keywords came back with `"id":1` and no `keywords` field.
+The #115 reply has `"id":"1"` and `"keywords":[]`. A parent reference, a pair of side
+names and the type of a keyword could not be represented by the old snapshot.
+
+The six inputs follow the [stored row layout](../RE-012-info-outcome-projection-115/)
+and [keyword map](../RE-012-info-outcome-keywords-115/). Addresses below are unrebased
+ELF virtual addresses. For each input, `verify.py` interprets the collector at
+`0x2ee5920` and its iterator at `0x2ee44b0` on a borrowed ring. The three-row case
+spans both slices. The collector must leave the input bytes unchanged. Its owned
+vector goes directly to the selector at payload offset +8 with discriminant 54.
+The table at `0x642598` selects `0x2f01511`, which calls the constructor at
+`0x2ef49f0` and then the vector destructor at `0x2f03a30`.
+
+- `0x2eb5000` walks 152-byte rows. `0x2ee2640` writes `id`, `role`, `name`,
+  `description` and `keywords` from offsets 0, 104, 24, 48 and 72 in that order.
+- `0x2ee21c0` reads the first word of the role. When that word is a valid String
+  capacity, the writer reads two adjacent strings and emits
+  `{"standaloneOutcome":{"sideNames":["Yes","No"]}}`
+  for the price case. The value `2^63` selects `"question"`. With `2^63 + 1` the
+  String at role +8 supplies the parent in `{"questionOutcome":{"parent":"parent"}}`.
+- The call at `0x2ee2727` includes the keyword array even when empty. The pair
+  writer at `0x2eb6a40` keeps the order of the wrapped ring and walks the 13-key
+  tree in key order. The hint writer at `0x2ee2ce0` maps tags 0 through 6 to
+  `dateTime`, `date`, `string`, `shortString`, `hlPerp`, `uInt` and `uDecimal`.
+
+`InfoApiServer::handle_post` now matches all six bodies, including escaped text in
+IDs, side names, parents and keys. The snapshot takes keyword pairs in iteration
+order. The test supplies the outer iterator and the selector tag. The timed
+query, outer tree traversal, input admission and live state remain outside this
+comparison. A separate check could supply the same rows through the outer tree
+iterator at `0x2f07960`.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 109 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 115 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
-`approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for the two abstraction replies; `maxBuilderFee` is the decimal text the server writes) and requires the
+`approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
+`outcomeTemplates` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
+The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 109 replies on thirteen mutated inputs (each patch first checks
-  the original byte) and requires each to change at least one reply: selector bias
+- `verify.py --check` repeats the 115 cases with 16 separate mutations. All 16 changed
+  replies. Shortening the ID key at `0x2ee2684` changed all five nonempty template
+  replies. Changing `parent` at `0x642396` and shortening `shortString` at `0x2ee2da6`
+  changed two each. The shared `keywords` mutation now changes nine replies.
+- The Rust test also failed for five separate writer changes in a scratch copy.
+  They removed the ID quotes, omitted the empty array, reversed the side names,
+  changed the case of `uDecimal` or sorted the ring. See [offline.log](offline.log).
+- Earlier runs recorded the following results. The selector bias
   `subq $2 -> $3` (59/64 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/64), the
   f64 trim byte `'0' -> '1'` at `0x44a6225` (31/64), serde_json `ESCAPE[0x08]` `b -> u` (3/64),
   coinToOiCap key length `0xb -> 0xa` at `0x2f154d2` (6/64), the tree value slot
@@ -235,8 +282,9 @@ Controls:
 
 ## Results and limitations
 
-- 109 replies over 25 of 55 selector arms equal the info-api writers, after the seven corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters, userRole data, perpsAtOpenInterestCap set).
-- Not covered: the other 30 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 115 reply bodies across 26 of 55 selector arms match the Rust test, including
+  the six new template cases. This comparison uses exact bytes without masks.
+- Not covered: the other 29 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

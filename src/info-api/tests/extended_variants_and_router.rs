@@ -16,7 +16,8 @@ use info_api::response::extended::{
     FeeScheduleSnapshot, FeeTrialSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
     OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSpecEntry,
-    OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
+    OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole, PerpDexLimitsSnapshot,
+    PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
     SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
     StakingDiscountTier, StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
     UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteAction,
@@ -396,11 +397,13 @@ fn populated_extended_server() -> InfoApiServer {
     };
 
     snap.outcome_templates.push(OutcomeTemplateEntry {
-        id: 1,
-        role: "binary".into(),
+        id: "price".into(),
+        role: OutcomeTemplateRole::StandaloneOutcome {
+            side_names: ["Yes".into(), "No".into()],
+        },
         name: "Price Above".into(),
         description: "Binary price threshold".into(),
-        keywords: vec!["price".into()],
+        keywords: vec![("price".into(), OutcomeTemplateHint::UDecimal)],
     });
 
     snap.aqav2_interest_history.insert(
@@ -692,7 +695,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // 30. outcomeTemplates
     assert_eq!(
         post(r#"{"type":"outcomeTemplates"}"#),
-        r#"[{"id":1,"role":"binary","name":"Price Above","description":"Binary price threshold","keywords":["price"]}]"#
+        r#"[{"id":"price","role":{"standaloneOutcome":{"sideNames":["Yes","No"]}},"name":"Price Above","description":"Binary price threshold","keywords":[["price","uDecimal"]]}]"#
     );
 
     // 31. aqav2InterestHistory
