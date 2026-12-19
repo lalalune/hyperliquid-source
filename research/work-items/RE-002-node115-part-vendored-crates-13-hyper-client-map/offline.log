@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-client-map/census.py --build ../../tmp/vendored-crates-p13/b/hm-1
+built codegen-units 16 objects 275
+built codegen-units 1 objects 260
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-client-map/census.py --build ../../tmp/vendored-crates-p13/b/hm-2
+built codegen-units 16 objects 275
+built codegen-units 1 objects 260
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-client-map/census.py --write ../../tmp/vendored-crates-p13/b/hm-1 ../../tmp/vendored-crates-p13/b/hm-2
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 477, "raw_equal_bytes": 417, "shapes": 1, "by_crate": {"futures_util": [1, 477]}}
+$ objdump -dr of the matched harness body (codegen-units 16 build), relocation lines
+23: R_X86_64_PLT32 _ZN102_$LT$futures_util..future..future..map..Map$LT$Fut$C$F$GT$$u20$as$u20$core..future..future..Future$GT$4poll17had1b98d1465b240bE-0x4
+a8: R_X86_64_PC32 anon.454800e15fb1e27ccb37bd75a39c7453.0.llvm.4242264892395193807-0x4
+af: R_X86_64_PC32 anon.454800e15fb1e27ccb37bd75a39c7453.2.llvm.4242264892395193807-0x4
+ba: R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic-0x4
+e0: R_X86_64_PLT32 _ZN4core3ptr183drop_in_place$LT$hyper..client..client..Client$LT$hyper_tls..client..HttpsConnector$LT$hyper..client..connect..http..HttpConnector$GT$$G
+f6: R_X86_64_PLT32 _ZN4core3ptr170drop_in_place$LT$core..result..Result$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$
+100: R_X86_64_PLT32 _ZN4core3ptr1164drop_in_place$LT$futures_util..future..try_future..try_flatten..TryFlatten$LT$futures_util..future..try_future..MapOk$LT$futures_util.
+172: R_X86_64_PLT32 _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$17h9e50ccea3b09
+18c: R_X86_64_PC32 anon.454800e15fb1e27ccb37bd75a39c7453.3.llvm.4242264892395193807-0x4
+193: R_X86_64_PC32 anon.454800e15fb1e27ccb37bd75a39c7453.4.llvm.4242264892395193807-0x4
+19e: R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic-0x4
+1b7: R_X86_64_PLT32 _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$17h9e50ccea3b09
+1cb: R_X86_64_PLT32 _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$17h9e50ccea3b09
+1d3: R_X86_64_PLT32 _Unwind_Resume-0x4
+1d9: R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4

@@ -36,6 +36,15 @@ REVIEWED_OWNERS = {
 }
 
 
+
+def exchange_lead_restore():
+    """moved.restore limited to the exchange-lead derived-code moves (issue 3919); earlier moves stay in REVIEWED_OWNERS."""
+    import runpy
+    owners = ROOT / 'research/work-items/RE-001-node115-function-owners'
+    restore = runpy.run_path(str(owners / 'moved.py'))['restore']
+    ids = {r['window_id'] for r in runpy.run_path(str(owners / 'exchange_moves.py'))['rows']()}
+    return lambda windows: [restore([w])[0] if w['id'] in ids else w for w in windows]
+
 class ActionDeserializers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -167,7 +176,8 @@ class ActionDeserializers(unittest.TestCase):
         called, again = packet.reached(self.image, self.records), packet.reused(self.records)
         want = {r['start']: packet.window(r, self.image, called, again) for r in self.records}
         self.assertGreater(len(self.windows), 0)
-        for window in self.windows:
+        restore = exchange_lead_restore()
+        for window in restore(self.windows):
             expected = copy.deepcopy(want[window['start']])
             if window['start'] in REVIEWED_OWNERS:
                 expected['component'], expected['label'] = REVIEWED_OWNERS[window['start']]
@@ -192,7 +202,8 @@ class ActionDeserializers(unittest.TestCase):
     def test_library_generics_are_not_called_first_party(self):
         by_start = {r['start']: r for r in self.records}
         reached = packet.reached(self.image, self.records)
-        for window in self.windows:
+        restore = exchange_lead_restore()
+        for window in restore(self.windows):
             record = by_start[window['start']]
             if packet.own(record['symbol']):
                 default = 'foundation' if packet.l1map(record['symbol']) else 'action-wire'
