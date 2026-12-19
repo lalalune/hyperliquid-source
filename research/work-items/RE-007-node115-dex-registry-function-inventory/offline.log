@@ -1,0 +1,77 @@
+main a24933b007 RE-001 #3929: regenerate catalogue after integrating vendored-crates, action-wire-2, residual-owner-2, fees, serialization
+$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py --write
+callers (other components)           315    830276
+dependency                            23     21322
+registered:abci                        1       327
+registered:action-dispatch/dependency     2       260
+registered:action-wire                 6     17649
+registered:action-wire/dependency      1      4234
+registered:assets                      6     11324
+registered:dex-registry              624    682779
+registered:dex-registry/dependency   114     63745
+registered:exchange                    1      8583
+registered:exchange/dependency         8      6513
+registered:foundation                  8     30418
+registered:foundation/dependency      45     35995
+registered:info-api                    5      3568
+registered:info-api/dependency         1       206
+registered:orderbook                  16     12558
+registered:orderbook/dependency        3      3131
+registered:risk/dependency             4      2253
+registry                              11     45512
+undecided                             12     16506
+registered_first_party 624
+open_registry 11
+undecided 12
+total_function_windows [635, 647]
+0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
+0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
+0x26b45b0    165 undecided  callers 0x26adfb0 0x2bc1e40 0x2bc22a0 0x2bc2700
+0x2750eb0    350 registry   copy of registered window 0x5360d60 (masked bytes, registry names and lea str bytes equal)
+0x2751270    222 registry   copy of registered window 0x5360a20 (masked bytes, registry names and lea str bytes equal)
+0x294c250    455 undecided  callers 0x234f1b0
+0x297bfa0   1160 undecided  callers 0x2a48550
+0x2c2ebc0   1106 undecided  callers 0x2d417c0
+0x2d1c6e0   1872 undecided  callers 0x1d6f4c0 0x1f69af0
+0x2ec5f70   1277 undecided  callers 0x2f164a0 0x2f16880 0x2f19950
+0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
+0x4042ae0   8695 registry   RE-001 owners proved own-type PerpDex (file)
+0x4102fb0   5888 undecided  callers 0x3f491c0 0x3f63ea0
+0x4207750    501 registry   copy of registered window 0x2751a50 (masked bytes, registry names and lea str bytes equal)
+0x433d0c0    350 registry   copy of registered window 0x5360d60 (masked bytes, registry names and lea str bytes equal)
+0x433d220    222 registry   copy of registered window 0x5360a20 (masked bytes, registry names and lea str bytes equal)
+0x43bd1d0     99 undecided  callers 0x267d5e0 0x2680850 0x26866a0 0x268f7d0 0x3899fe0 0x389d4a0
+0x44ad030   2468 undecided  scope-split reviewed: only std once.rs Location; callers are the parked tag-52 vault looku
+0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
+0x4d72a90    501 registry   copy of registered window 0x2751a50 (masked bytes, registry names and lea str bytes equal)
+0x543f7c0    455 undecided  callers 0x5ba3380
+0x54413e0    455 undecided  callers 0x5b8b260
+0x556df00   1106 undecided  callers 0x59316a0
+wrote inventory.json
+$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py
+callers (other components)           315    830276
+dependency                            23     21322
+registered:abci                        1       327
+registered:action-dispatch/dependency     2       260
+registered:action-wire                 6     17649
+registered:action-wire/dependency      1      4234
+registered:assets                      6     11324
+registered:dex-registry              624    682779
+registered:dex-registry/dependency   114     63745
+registered:exchange                    1      8583
+registered:exchange/dependency         8      6513
+registered:foundation                  8     30418
+registered:foundation/dependency      45     35995
+registered:info-api                    5      3568
+registered:info-api/dependency         1       206
+registered:orderbook                  16     12558
+registered:orderbook/dependency        3      3131
+registered:risk/dependency             4      2253
+registry                              11     45512
+undecided                             12     16506
+registered_first_party 624
+open_registry 11
+undecided 12
+total_function_windows [635, 647]
+pinned rows 1206, live rows 1206, decisions changed since pinning 0
+PASS: inventory.json reproduces
