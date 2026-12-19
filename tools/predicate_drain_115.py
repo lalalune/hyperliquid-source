@@ -51,6 +51,69 @@ def _exact_int(value, name):
     return value
 
 
+def _require(mapping, field):
+    if field not in mapping:
+        raise ValueError("missing field %r" % field)
+    return mapping[field]
+
+
+def _exact_dict(value, name):
+    # Objects, collections and payloads are plain dicts: a dict
+    # subclass can spell fields through its own __getitem__, and
+    # a non-dict crashes the field reads with a raw TypeError.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    # The second list, the inline/vector buffers and the
+    # subtraction target are plain lists: a tuple has no
+    # pop/append/store, a str would be walked character-wise,
+    # and a list subclass can spell its contents per read.
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable" % name)
+    return value
+
+
+def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
+    """Read and validate the transfer arm; return its operands.
+
+    Transfer arm only: count, the subtraction target, the
+    destination buffer and the aggregate return are unread on
+    the still-positive arm. Read them all before any
+    store/append (or, in drain, before the pop) so a malformed
+    value cannot leave a half-transferred payload behind.
+    """
+    collection = _exact_dict(collection, "collection")
+    count = _exact_int(_require(collection, "count"), "count") & MASK64
+    subtract_target = _exact_list(subtract_target, "subtract target")
+    if not subtract_target:
+        raise ValueError("subtract target must hold a value")
+    target = _exact_int(subtract_target[0], "subtract target")
+    dest_name = "vector" if count > INLINE_CAPACITY else "inline"
+    dest = _exact_list(_require(collection, dest_name), dest_name)
+    _callable(aggregate, "aggregate")
+    amount = _exact_int(aggregate(payload), "aggregate return")
+    return count, target, dest, amount
+
+
+def _apply_transfer(subtract_target, collection, payload, refcount,
+                    count, target, dest, amount):
+    payload["refcount"] = refcount
+    collection["count"] = count
+    dest.append(payload)
+    if count <= INLINE_CAPACITY:
+        collection["count"] = count + 1
+    subtract_target[0] = (target - amount) & MASK64
+
+
 def transfer(subtract_target, collection, payload, aggregate):
     """Transfer one payload; return True when the transfer happened.
 
@@ -59,25 +122,15 @@ def transfer(subtract_target, collection, payload, aggregate):
     collection (inline while count <= 7, overflow vector above that)
     and subtracts ``aggregate(payload)`` from the subtraction target.
     """
-    refcount = (_exact_int(payload["refcount"], "refcount") - 1) & MASK32
+    payload = _exact_dict(payload, "payload")
+    refcount = (_exact_int(_require(payload, "refcount"), "refcount") - 1) & MASK32
     if 0 < refcount < (1 << 31):  # signed-positive dword: jle not taken
         payload["refcount"] = refcount
         return False
-    # Transfer arm only: count, the subtraction target and the
-    # aggregate return are unread on the still-positive arm above.
-    # Read them all before any store/append so a malformed value
-    # cannot leave a half-transferred payload behind.
-    count = _exact_int(collection["count"], "count") & MASK64
-    target = _exact_int(subtract_target[0], "subtract target")
-    amount = _exact_int(aggregate(payload), "aggregate return")
-    payload["refcount"] = refcount
-    collection["count"] = count
-    if count > INLINE_CAPACITY:
-        collection["vector"].append(payload)
-    else:
-        collection["inline"].append(payload)
-        collection["count"] = count + 1
-    subtract_target[0] = (target - amount) & MASK64
+    count, target, dest, amount = _transfer_arm_reads(
+        subtract_target, collection, payload, aggregate)
+    _apply_transfer(subtract_target, collection, payload, refcount,
+                    count, target, dest, amount)
     return True
 
 
@@ -91,15 +144,43 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
     (0x18 bytes) after unhooking it; the model drops it from the list,
     which is the same observable effect.
     """
-    if _exact_int(obj["size"], "size") != len(obj["list2"]):
+    obj = _exact_dict(obj, "object")
+    list2 = _exact_list(_require(obj, "list2"), "list2")
+    if _exact_int(_require(obj, "size"), "size") != len(list2):
         raise ValueError("size field disagrees with list length")
+    _callable(predicate, "predicate")
     popped = 0
     while _exact_int(predicate(obj, predicate_arg),
                      "predicate return") & 0xFF:
-        if not obj["list2"]:
+        # The predicate receives the object, so re-read the
+        # list and size it may have rewritten before popping:
+        # the size guard must hold at every pop, not just entry.
+        list2 = _exact_list(_require(obj, "list2"), "list2")
+        size = _exact_int(_require(obj, "size"), "size")
+        if size != len(list2):
+            raise ValueError("size field disagrees with list length")
+        if not list2:
             break
-        payload = obj["list2"].pop()
-        obj["size"] -= 1
+        payload = _exact_dict(list2[-1], "payload")
+        refcount = (_exact_int(_require(payload, "refcount"),
+                               "refcount") - 1) & MASK32
+        if 0 < refcount < (1 << 31):
+            # Still-positive arm: pop and decrement only; the
+            # collection, target and aggregate stay unread.
+            list2.pop()
+            obj["size"] = size - 1
+            popped = 1
+            payload["refcount"] = refcount
+            continue
+        # Validate the whole transfer arm (aggregate return
+        # included) before the pop, so a refused transfer
+        # cannot leave the payload popped and the size
+        # decremented behind it.
+        count, target, dest, amount = _transfer_arm_reads(
+            subtract_target, collection, payload, aggregate)
+        list2.pop()
+        obj["size"] = size - 1
         popped = 1
-        transfer(subtract_target, collection, payload, aggregate)
+        _apply_transfer(subtract_target, collection, payload, refcount,
+                        count, target, dest, amount)
     return popped
