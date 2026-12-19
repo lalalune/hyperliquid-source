@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 189)
+        self.assertEqual(len(rows), 218)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -65,10 +65,21 @@ class MultistepTrace(unittest.TestCase):
         self.assertEqual(rows["E12"][18], "tree0:b1/1,b3c/3,b2y/2")
         self.assertTrue(rows["E22"][17].startswith("lazy_once;") and rows["E22"][3] == "ok:0")
         self.assertEqual((rows["E25"][3], rows["E26"][3], rows["E32"][3]), ("stale:1:2", "conflict", "conflict"))
+        # Commit 0x2e157c0: a missing certified block or parent is requested (reason 0); the two-chain
+        # rule commits the parent and its uncommitted ancestors, queues them oldest first and prunes
+        # pending blocks below the new committed round; an equal round only prunes; a missing
+        # ancestor aborts (reason 2); every commit ends with the vote.
+        self.assertTrue(rows["F02"][17].startswith("request:0:g0"))
+        self.assertEqual((rows["F08"][3], rows["F08"][16]), ("vote", "1"))
+        self.assertEqual((rows["F12"][16], rows["F12"][18], rows["F12"][19]), ("1,0=b1,0=b2", "tree0:b3/3,b2/2", "2"))
+        self.assertEqual(rows["F13"][17], "hash:0;drop_set;proposer:4:1003")
+        self.assertEqual((rows["F20"][18], rows["F20"][19]), ("tree0:b5/5,b6/6", "5"))
+        self.assertTrue(rows["F23"][17].startswith("request:0:b6z"))
+        self.assertTrue(rows["F28"][17].startswith("hash:0;lazy;request:2:b6z") and rows["F28"][19] == "5")
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 22)
+        self.assertEqual(len(controls), 27)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 

@@ -68,6 +68,26 @@ CONTROLS = [
      "        if matches!(ancestors, AncestorChainOutcome::MissingBlock(_)) {\n"
      "            return refused(RegisterBlockResult::NotNew);\n        }\n"
      "        self.pending_blocks.insert(block.block_hash, block);\n        RegisterBlockReport {"),
+    # Commit (trace F).
+    ("R21 the two-chain rule inverted (dropping it is not visible: every QC-justified chain is"
+     " consecutive)", "voting/commit_step.rs",
+     "if block.block_round != parent.parent_round.saturating_add(2) {",
+     "if block.block_round == parent.parent_round.saturating_add(2) {"),
+    ("R22 a parent at the committed round commits again", "voting/commit_step.rs",
+     "if parent_round <= self.committed_round {", "if parent_round < self.committed_round {"),
+    ("R23 pruning also removes the block at the committed round", "voting/commit_step.rs",
+     ".retain(|_, block| block.block_round >= committed);", ".retain(|_, block| block.block_round > committed);"),
+    ("R24 the walk also commits the block at the committed round", "voting/commit_step.rs",
+     "Some(next) if next.block_round <= self.committed_round => break,",
+     "Some(next) if next.block_round < self.committed_round => break,"),
+    ("R25 committed blocks are queued newest first", "voting/commit_step.rs",
+     "        chain.reverse();\n", ""),
+    ("R26 a missing ancestor ends the walk instead of aborting the commit", "voting/commit_step.rs",
+     "                None => {\n                    return CommitOutcome::MissingAncestor {",
+     "                None => break,\n                Some(_) if false => {\n"
+     "                    return CommitOutcome::MissingAncestor {"),
+    ("R27 the interval histograms keep the first block time", "voting/commit_step.rs",
+     "            self.last_committed_block_time = Some(time);\n", ""),
 ]
 
 

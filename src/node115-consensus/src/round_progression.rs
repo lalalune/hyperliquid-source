@@ -236,6 +236,9 @@ pub enum OutboundMessageKind {
     LocalTimeout,
     /// Tag `0x8000000000000003` pushed at `0x2e15710` when `last_tc` is `Some`.
     LastTimeoutCertificate,
+    /// Tag `0x8000000000000000`: a block the commit `0x2e157c0` committed, queued by `0x2317460`
+    /// (the Arc built by `0x4faffd0`), oldest first.
+    CommittedBlock([u8; 32]),
 }
 
 /// Reconstructs the flag transition and outbound message sequence of `0x2e154e0`.
