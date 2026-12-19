@@ -1,0 +1,13 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-alloc-partials/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-alloc-partials/tools/packet.py research/work-items/RE-002-node115-alloc-partials --rebuild --objects OUT/objects
+rebuild: all 4 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-alloc-partials/verify.py
+    1 functions    316 bytes  <Vec<String> as Clone>::clone (Vec<Vec<u8>> compiles to a different body)
+    1 functions    107 bytes  alloc::sync::Arc::<T>::drop_slow, T the same 0x90-byte connector Config, whose Option<BTreeMap> at +0x20 is dropped by 0x2e8ac00 (layout stand-in)
+    1 functions    267 bytes  alloc::sync::Arc::<T>::make_mut, T the 0x90-byte connector Config cloned by Arc::clone_from_ref_in 0x15c2b10 (hyper-fork HttpConnector config; layout stand-in)
+    1 functions    167 bytes  core::ptr::drop_in_place::<Poll<Result<Result<(), E>, JoinError>>>, E with the anyhow::Error thin-pointer representation (vtable slot 0 drops it), JoinError with tokio's Cancelled/Panic(Box<dyn Any + Send>) repr and NonZeroU64 id (layout stand-ins)
+check: 4 functions, 857 bytes, 768 raw-equal, 0 differences outside 23 relocation fields
+operands: {'registered': 2, 'equal': 21} ; controls: 48 one-bit changes and 4 one-byte shifts rejected
+superseded: 3 partial windows removed from the registry; 3 prior candidate bodies re-read, each still differs outside the new relocation fields
+verify: target observations hold for 4 functions

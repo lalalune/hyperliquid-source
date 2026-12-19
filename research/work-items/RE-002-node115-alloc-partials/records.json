@@ -1,0 +1,420 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-alloc-partial-15ae6e0",
+   "start": 22734560,
+   "end": 22734827,
+   "instance": "alloc::sync::Arc::<T>::make_mut, T the 0x90-byte connector Config cloned by Arc::clone_from_ref_in 0x15c2b10 (hyper-fork HttpConnector config; layout stand-in)",
+   "probe_symbol": "_RNvMsB_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE8make_mutCscAEuU5ehQ2G_3app",
+   "same_code": [
+    "_RNvMsB_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE8make_mutCscAEuU5ehQ2G_3app"
+   ],
+   "symbol": "_RNvMsB_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE8make_mutCscAEuU5ehQ2G_3app",
+   "source_offset": 0,
+   "source_body_sha256": "2459ef86eda764aefede508f8cf6c02371bc3729ef4c2af4bf563ea0a4f7e079",
+   "relocations": [
+    {
+     "offset": 59,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 59,
+     "outcome": "registered",
+     "detail": "callee _RNvMsk_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE17clone_from_ref_; destination 0x15c2b10 is registered window node115-http-arc-15c2b10; the probe's own callee compiles to a different body: callee _RNvMsk_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE17clone_from_ref_: length 493 vs 329",
+     "symbol": "_RNvMsk_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE17clone_from_ref_inCscAEuU5ehQ2G_3app",
+     "field_target": 22817552,
+     "window": "node115-http-arc-15c2b10"
+    },
+    {
+     "offset": 77,
+     "outcome": "equal",
+     "detail": "callee _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE9drop_slowBI_",
+     "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE9drop_slowBI_",
+     "field_target": 105774464
+    },
+    {
+     "offset": 112,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 157,
+     "outcome": "equal",
+     "detail": "import memcpy",
+     "symbol": "memcpy",
+     "field_target": 105772296
+    },
+    {
+     "offset": 189,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 207,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "field_target": 105772176
+    },
+    {
+     "offset": 223,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 255,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 263,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-15ae6e0",
+    "label": "alloc unmatched same-extent candidate: _ZN5alloc4sync16Arc$LT$T$C$A$GT$8make_mut17h0f91781c09b48855E",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 3911,
+     "length": 267,
+     "body_sha256": "73c5885df3f2a87db14ef17193d960c3b9271ab1a80eb03500fa8c2128690375"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  },
+  {
+   "id": "node115-alloc-partial-2323810",
+   "start": 36845584,
+   "end": 36845900,
+   "instance": "<Vec<String> as Clone>::clone (Vec<Vec<u8>> compiles to a different body)",
+   "probe_symbol": "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtNtB7_6string6StringENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCscAEuU5ehQ2G_3app",
+   "same_code": [
+    "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtNtB7_6string6StringENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCscAEuU5ehQ2G_3app"
+   ],
+   "symbol": "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtNtB7_6string6StringENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCscAEuU5ehQ2G_3app",
+   "source_offset": 267,
+   "source_body_sha256": "ccc422380a4537261c6e756f23b0b3e7a7ac5a595d719b486107183e45170b75",
+   "relocations": [
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 179,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 286,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 54,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 156,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 179,
+     "outcome": "equal",
+     "detail": "import memcpy",
+     "symbol": "memcpy",
+     "field_target": 105772296
+    },
+    {
+     "offset": 269,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 286,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 304,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtNtBL_6stri",
+     "symbol": "",
+     "field_target": 36678576
+    },
+    {
+     "offset": 312,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-2323810",
+    "label": "alloc unmatched same-extent candidate: _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha7342d089d744bd",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 33782,
+     "length": 316,
+     "body_sha256": "7d305eb22c0f84f8ad0bc9d4a3feef49b152d48e632df4c03c5373cdf008d57b"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  },
+  {
+   "id": "node115-alloc-partial-2de7030",
+   "start": 48132144,
+   "end": 48132311,
+   "instance": "core::ptr::drop_in_place::<Poll<Result<Result<(), E>, JoinError>>>, E with the anyhow::Error thin-pointer representation (vtable slot 0 drops it), JoinError with tokio's Cancelled/Panic(Box<dyn Any + Send>) repr and NonZeroU64 id (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtB4_4task4poll4PollINtNtB4_6result6ResultIB16_uNtCsdavWBDw0Y6x_3dep9ThinErrorENtB1z_9JoinErrorEEECscAEuU5ehQ2G_3app",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtB4_4task4poll4PollINtNtB4_6result6ResultIB16_uNtCsdavWBDw0Y6x_3dep9ThinErrorENtB1z_9JoinErrorEEECscAEuU5ehQ2G_3app"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtB4_4task4poll4PollINtNtB4_6result6ResultIB16_uNtCsdavWBDw0Y6x_3dep9ThinErrorENtB1z_9JoinErrorEEECscAEuU5ehQ2G_3app",
+   "source_offset": 583,
+   "source_body_sha256": "b6f816afd8997aea9e2e18f2beefe27e059760a78a65ce041969169026764df7",
+   "relocations": [
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 92,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 155,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 163,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-2de7030",
+    "label": "core unmatched same-extent candidate: _ZN4core3ptr180drop_in_place$LT$core..task..poll..Poll$LT$core..result..Result$LT$core..result..",
+    "component": "foundation",
+    "dependency": "rust-core",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 71915,
+     "length": 167,
+     "body_sha256": "71ee46623d6dc4d30fa2d840cb3e08e2345db99b1a70780d94e7b91c5c26ed97"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  },
+  {
+   "id": "node115-alloc-partial-2e8a280",
+   "start": 48800384,
+   "end": 48800491,
+   "instance": "alloc::sync::Arc::<T>::drop_slow, T the same 0x90-byte connector Config, whose Option<BTreeMap> at +0x20 is dropped by 0x2e8ac00 (layout stand-in)",
+   "probe_symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE9drop_slowBI_",
+   "same_code": [
+    "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE9drop_slowBI_"
+   ],
+   "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsdavWBDw0Y6x_3dep6ConfigE9drop_slowBI_",
+   "source_offset": 750,
+   "source_body_sha256": "9e2ac721f7c34aabc7fef7e232e0652f1e1c08310eaf3a94b203dc22a0478608",
+   "relocations": [
+    {
+     "offset": 19,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 19,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5bt; destination 0x2e8ac00 is registered window node115-alt-l1map-ops-2e8ac00; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5bt: length 953 vs 1037",
+     "symbol": "",
+     "field_target": 48802816,
+     "window": "node115-alt-l1map-ops-2e8ac00"
+    },
+    {
+     "offset": 55,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 95,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 103,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ]
+}
