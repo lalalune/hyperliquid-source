@@ -65,6 +65,10 @@ name = "crossbeam-utils"
 version = "0.8.23"
 
 [[package]]
+name = "crunchy"
+version = "0.2.4"
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 
@@ -160,6 +164,7 @@ dependencies = [
  "rmp-serde",
  "serde",
  "serde_json",
+ "tiny-keccak",
  "tokio",
 ]
 
@@ -710,6 +715,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "tiny-keccak"
+version = "2.0.2"
+dependencies = [
+ "crunchy",
 ]
 
 [[package]]

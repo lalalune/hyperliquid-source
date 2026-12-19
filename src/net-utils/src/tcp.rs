@@ -17,6 +17,8 @@ pub mod admission;
 pub mod asynchronous;
 #[cfg(feature = "tcp-client")]
 pub mod ask_peer;
+#[cfg(feature = "peer-response")]
+pub mod peer_response;
 #[cfg(feature = "async-tcp")]
 mod deadline;
 #[cfg(feature = "tcp-client")]
