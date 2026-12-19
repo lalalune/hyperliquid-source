@@ -1,0 +1,15 @@
+RE-011-i3922-lookup-drop Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x2df60f0 0x2df63b4 RPC lookup branch and capture cancellation 708 raw 611 outside 592 RELA 29 sites 12 masked matches ['0x2df60f0'] of 29 negative size 708 differences [232, 359]
+0x2e065d0 0x2e066e3 RPC single lookup cancellation 275 raw 243 outside 243 RELA 8 sites 5 masked matches ['0x2e065d0'] of 121 negative size 275 differences [10, 27, 34, 99, 107, 123, 214, 222, 243]
+0x2e060b0 0x2e06234 RPC batch lookup cancellation 388 raw 334 outside 332 RELA 14 sites 5 masked matches ['0x2e060b0'] of 93 negative size 388 differences [14, 134, 179, 241, 245, 253, 254, 255, 267, 351, 368]
+excluded 0x2dd99f0 121 versus 121 mask match True unwind equal
+excluded 0x2ddd5b0 134 versus 134 mask match True unwind equal
+excluded 0x2df7230 209 versus 209 mask match True unwind equal
+excluded 0x2df93d0 318 versus 318 mask match True unwind equal
+excluded 0x2dfb120 183 versus 183 mask match True unwind equal
+excluded 0x2dfdf20 126 versus 126 mask match True unwind equal
+excluded 0x2e00fb0 102 versus 102 mask match True unwind equal
+excluded 0x2e02990 120 versus 120 mask match True unwind equal
+two builds agree 23580a576a091b0f57c6489f28297e15b7741788b6202c67dbf2a4378ea27cf0
+short extent, opcode, omitted field and changed layouts rejected
+single-reference redirects pass masking and fail placement
