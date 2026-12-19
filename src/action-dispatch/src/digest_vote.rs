@@ -368,4 +368,33 @@ mod tests {
         assert!(!t.boundary.sealed);
         assert!(t.heights().contains_key(&0));
     }
+
+    /// Vectors from RE-009-i3923-hash-signature-prune-115. The four prune bodies
+    /// (0x5376540, 0x5376f80, 0x28ac490, 0x28aced0) keep every height at or above
+    /// the cutoff, drop every lower height whether or not it was selected (its
+    /// candidates and signer rows go with it) and write nothing outside the
+    /// +0x18 height map, so the +0x60 schedule keeps the pruned height.
+    #[test]
+    fn prune_matches_115_prune_bodies() {
+        let mut t = Tracker::default();
+        let c = context(2, 1);
+        assert_eq!(t.record(vote(0), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(2), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(1), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(1), SECOND, &c, None), Ok(true));
+        assert_eq!(t.heights()[&1].selected, Some([7; 32]));
+        assert_eq!(t.record(vote(50_002), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(50_002), SECOND, &c, None), Ok(true));
+        // Cutoff 2: heights 0 (pending) and 1 (selected) go, 2 stays.
+        assert_eq!(
+            t.heights().keys().copied().collect::<Vec<_>>(),
+            [2, 50_002]
+        );
+        assert!(t.signatures(1, [7; 32]).is_none());
+        assert!(t.signatures(2, [7; 32]).is_some());
+        assert_eq!(
+            t.selected_at.keys().copied().collect::<Vec<_>>(),
+            [1, 50_002]
+        );
+    }
 }

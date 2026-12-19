@@ -1,0 +1,46 @@
+$ python3 -B research/work-items/RE-009-i3923-hash-signature-prune-115/verify.py
+{
+ "cases": 453,
+ "mismatches_vs_model": 0,
+ "copy_disagreements": 0,
+ "halts": 0,
+ "instructions": 541,
+ "instructions_reached_0x5376540": 433,
+ "support_comparisons_observed": 624,
+ "negative_controls_caught_cases": {
+  "inclusive": 147,
+  "keep_low": 441,
+  "selected_survive": 315,
+  "cutoff_minus_50000": 366,
+  "reversed": 339
+ },
+ "mutants": {
+  "sites": 43,
+  "killed": 23,
+  "survived_reached": [
+   "0x5376880",
+   "0x537689a",
+   "0x53768d3",
+   "0x5376909",
+   "0x5376910",
+   "0x5376967",
+   "0x5376975",
+   "0x53769d7",
+   "0x53769fd",
+   "0x5376b36",
+   "0x5376b38",
+   "0x5376b98",
+   "0x5376ba6",
+   "0x5376d5f"
+  ],
+  "unreached": [
+   "0x5376a7a",
+   "0x5376dbb",
+   "0x5376de5",
+   "0x5376eaf",
+   "0x5376ee9",
+   "0x5376f39"
+  ]
+ }
+}
+exit=0
