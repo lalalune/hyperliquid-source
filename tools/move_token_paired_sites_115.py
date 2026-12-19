@@ -60,11 +60,15 @@ REGS = ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi',
 
 
 def _last(win, pat, before=None):
+    if type(win) is not bytes or type(pat) is not bytes or (before is not None and type(before) is not int):
+        raise ValueError('_last requires exact bytes win/pat and int before')
     end = len(win) if before is None else before
     return win.rfind(pat, 0, end)
 
 
 def _rcx_plus58_load(win):
+    if type(win) is not bytes:
+        raise ValueError('_rcx_plus58_load requires exact bytes win')
     """Last `mov rcx, [base(+index)+0x58]` (REX.W, opcode 8b, reg=rcx, disp8 0x58)."""
     best = -1
     for i in range(len(win) - 4):
@@ -78,6 +82,8 @@ def _rcx_plus58_load(win):
 
 
 def _mov_to(win, dest, before):
+    if type(win) is not bytes or type(dest) is not int or type(before) is not int:
+        raise ValueError('_mov_to requires exact bytes win and int dest/before')
     """Last `mov dest, reg` (89, mod 3) or `mov dest, [mem]` (8b) before `before`; dest 0..15."""
     best = None
     for i in range(before - 3, -1, -1):
@@ -92,6 +98,8 @@ def _mov_to(win, dest, before):
 
 
 def _index_reg(data, site):
+    if type(data) is not bytes or type(site) is not int:
+        raise ValueError('_index_reg requires exact bytes data and int site')
     """Register indexing the cls element: rsi before `call [rip->0x64e7b20]`, or imul src,0x510."""
     lo = site - 0xc0
     win = read_va(data, lo, site - lo)
@@ -114,6 +122,8 @@ def _index_reg(data, site):
 
 
 def _copies(data, site, dst, src):
+    if type(data) is not bytes or type(site) is not int or type(dst) is not str or type(src) is not str:
+        raise ValueError('_copies requires exact bytes data, int site and str dst/src')
     """True if `mov dst, src` (reg-reg) occurs in the 0xc0 bytes before the call."""
     lo = site - 0xc0
     win = read_va(data, lo, site - lo)
@@ -127,6 +137,8 @@ def _copies(data, site, dst, src):
 
 
 def classify(data, site):
+    if type(data) is not bytes or type(site) is not int:
+        raise ValueError('classify requires exact bytes data and int site')
     lo = site - WINDOW
     win = read_va(data, lo, WINDOW)
     # S: three pushes right before the call, r8 zeroed
@@ -169,6 +181,8 @@ def classify(data, site):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in EARLY_EXIT.items():
         fixed(data, va, expect)
     if relative_relocations(data).get(CLS_SLOT) != CLS_GET:
@@ -211,6 +225,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
