@@ -8,8 +8,11 @@ fde	0x162a290	0x162a42b	411	4e6a48de01cb915adb84718584904b4aa3546e1507b109ac8585
 fde	0x162a9a0	0x162ab02	354	ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b
 fde	0x238f9a0	0x238fbcb	555	748785e2b50cfbabdb8bccfc4ca4b8028cb4a5583e63977c0e2517e0d00ffbbe
 fde	0x243cbb0	0x243cc7a	202	8b0b396fc31bbeb135e05a084a31555fcd6ad2c3cde52ab10496ff20746d5ce9
+fde	0x24c4f90	0x24c5157	455	6bbfa0e2ab2c6802de897dce04d1ccb3d944c46ebd976221553c6bd93fcc9458
 fde	0x24c5ba0	0x24c5d7d	477	537c013ac15f21821946a1b9fc9c4062086fde2a232f97e961e55076d8cdbaef
+fde	0x24c87d0	0x24c8997	455	ee8001589d7903ee354c84921f47161d8f3f4d4fd4871e4f4dbbc85a6dc8e8e7
 fde	0x2786530	0x27865c1	145	bd2651288506b489716544b5d3c88e15e152ffc249fd674fefd650dd2f6c688a
+fde	0x2e1f740	0x2e1f9a5	613	85596d1536d4ecd744b511eb7cce18f746aca217fc61b7ac068e9920b05dccd7
 fde	0x2e20b00	0x2e210ef	1519	8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83
 fde	0x2e223f0	0x2e2244c	92	f9831587688504599c6ec04cd15fe01c46292e551f1632be67f5ac50fc62f78a
 fde	0x2e32e60	0x2e332cd	1133	215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f
@@ -58,4 +61,16 @@ node_edges	0x2e20cff	4d8ba4dc98110000	0x1198	0x2e20b00's own B-tree search: chil
 dispatch	0x2e07aa6	752b	0x8000000000000000	candidate scan: jne to the ring iterator, else 0x238f9a0 at 0x2e07cc3
 dispatch	0x2e07e5d	753f	0x8000000000000000	parent lookup: jne to 0x24c5ba0 at 0x2e07ea6, else 0x243cbb0 at 0x2e07e6e
 dispatch	0x2e20c50	0f85ba000000	0x8000000000000000	0x2e20b00: jne to 0x24c5ba0 at 0x2e20d1a, else its own B-tree search
+batch_map	0x2e1f761	0f81c5000000	-	neg/jno of +0x280: ring search 0x24c87d0 unless the tag is 0x8000000000000000
+batch_map	0x2e1f791	440fb7ae32050000	-	first map node: u16 key count at +0x532
+batch_map	0x2e1f799	4c8dbe20010000	-	first map node: value cursor from +0x120, +0x58 per key compared
+batch_map	0x2e1f7e0	4983c758	-	first map value stride 0x58: key i returns node+0x178+0x58*i = value+0x10
+batch_map	0x2e1f7c9	ba20000000	-	first map node: memcmp of 32 bytes against key i at node+0x20*i
+batch_map	0x2e1f81f	4a8bb4f638050000	-	first map node: edge at +0x538
+batch_map	0x2e1f88c	0f85b1000000	-	cmp of +0x2a0 with 0x8000000000000000: else ring search 0x24c4f90
+batch_map	0x2e1f8b7	440fb7b682040000	-	second map node: u16 key count at +0x482
+batch_map	0x2e1f8bf	4c8dbe20010000	-	second map node: value cursor from +0x120, +0x48 per key compared
+batch_map	0x2e1f901	4983c748	-	second map value stride 0x48: key i returns node+0x168+0x48*i
+batch_map	0x2e1f8e9	ba20000000	-	second map node: memcmp of 32 bytes
+batch_map	0x2e1f936	488bb4ee88040000	-	second map node: edge at +0x488
 local_decode	0x1567bcd	f20f2ac6	cvtsi2sd/4	x0 r6

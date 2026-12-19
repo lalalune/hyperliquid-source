@@ -5,17 +5,23 @@
 //! verify.py); this file parses the retained TSV. Vectors with a `chain` link the candidate
 //! to ancestors by parent hash, as the emulated pending ring holds them, and `fill` adds the
 //! ring's filler blocks; with a `prefix` every key shares 31 bytes and differs in byte 31
-//! only. The ring layout (`ring`) and the order of the emulated time comparisons (`order`)
-//! have no model counterpart and are not read.
+//! only. `txs` and `parent_txs` are the transaction hashes of the candidate and its nearest
+//! ancestor, `first` and `second` the batch maps 0x2e1f740 searches; the replay runs
+//! `try_vote_with_requests` over a `BatchStore` of them and requires the emulated requests
+//! (reason and whole hash) in order. The pending ring's layout (`ring`) has no model
+//! counterpart (a batch ring's layout is rebuilt, see `batch_map`); of `order` only the
+//! missed batch (`t0:`) is read.
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{
     PACKED_UNIX_EPOCH, PackedDateTime, packed_duration_since, packed_from_unix_nanos,
 };
 use node115_consensus::voting::VoteMembership;
+use node115_consensus::voting::batch_lookup::{BatchMap, BatchStore};
+use node115_consensus::voting::request::VoteRequests;
 use node115_consensus::{
     Address, BlockJustification, BlockProposerProvider, Certificate, ConsensusBlock,
     HotStuffVoteState, OutboundMessageKind, PendingBlockHeader, RoundState, TryVoteOutcome,
@@ -117,6 +123,7 @@ fn exit_of(outcome: &TryVoteOutcome<()>) -> &'static str {
         // before any call or write.
         TryVoteOutcome::AlreadyVotedOrCommitted => "voted|committed",
         TryVoteOutcome::NoBlockForCurrentRound => "no_block",
+        TryVoteOutcome::MissingTxBatch(_) => "batch_missing",
         TryVoteOutcome::MissingParentBlock(_) => "parent_missing",
         TryVoteOutcome::NonIncreasingTimestamp => "time_order",
         TryVoteOutcome::IncompleteAncestorChain(hash) if *hash == [0; 32] => "ancestors",
@@ -132,15 +139,22 @@ fn exit_of(outcome: &TryVoteOutcome<()>) -> &'static str {
     }
 }
 
-/// A block with QC rounds `round:f38:f40`, the parent hash in its QC and the packed time.
-fn header(qc: &str, hash: [u8; 32], parent: [u8; 32], time: PackedDateTime) -> PendingBlockHeader {
+/// A block with QC rounds `round:f38:f40`, the parent hash in its QC, the packed time and its
+/// transaction hashes. Every block hashes to `BLOCK_HASH`, as the packet's hashing stub makes
+/// it; the map keys link the blocks.
+fn header(
+    qc: &str,
+    parent: [u8; 32],
+    time: PackedDateTime,
+    txs: Vec<[u8; 32]>,
+) -> PendingBlockHeader {
     let rounds: Vec<u64> = qc.split(':').map(|r| r.parse().unwrap()).collect();
     let [f30, f38, f40] = rounds[..] else {
         panic!("qc {qc}")
     };
     let block = ConsensusBlock {
         proposer: OTHER,
-        tx_hashes: vec![],
+        tx_hashes: txs,
         justification: BlockJustification::Qc(Certificate {
             sigs: SigMap::empty_ring(),
             pair: [0; 2],
@@ -150,7 +164,54 @@ fn header(qc: &str, hash: [u8; 32], parent: [u8; 32], time: PackedDateTime) -> P
             hash: parent,
         }),
     };
-    PendingBlockHeader::from_block(&block, hash, time)
+    PendingBlockHeader::from_block(&block, BLOCK_HASH, time)
+}
+
+/// Key bytes of a `txs` cell as hashes under the vector's prefix.
+fn hashes(cell: &str, prefix: &str) -> Vec<[u8; 32]> {
+    if cell == "-" {
+        return vec![];
+    }
+    cell.split(',')
+        .map(|b| key(prefix, u8::from_str_radix(b, 16).unwrap()))
+        .collect()
+}
+
+/// A batch map of 0x2e1f740 from a `first` or `second` cell (`form:key bytes`, or
+/// `ring@capacity/head:key bytes` for a ring with its own layout); a map the emulation did not
+/// write is never read and stands as an empty ring. A ring with a layout is wrapped the same
+/// way (head advanced by `pop_front`), so the model's search sees the target's front and back
+/// slices.
+fn batch_map<T: Default>(cell: &str, prefix: &str) -> BatchMap<T> {
+    let (form, keys) = cell.split_once(':').unwrap_or(("ring", "-"));
+    let mut rows: Vec<([u8; 32], T)> = hashes(keys, prefix)
+        .into_iter()
+        .map(|k| (k, T::default()))
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    match form.split_once('@').map_or((form, None), |(f, l)| (f, Some(l))) {
+        ("ring", None) => BatchMap::Ring(rows.into()),
+        ("ring", Some(layout)) => {
+            let (cap, head) = layout.split_once('/').expect("capacity/head");
+            let (cap, head): (usize, usize) = (cap.parse().unwrap(), head.parse().unwrap());
+            let len = rows.len();
+            let mut ring = VecDeque::with_capacity(cap);
+            for _ in 0..head {
+                ring.push_back(([0; 32], T::default()));
+            }
+            for _ in 0..head {
+                ring.pop_front();
+            }
+            for row in rows {
+                ring.push_back(row);
+            }
+            assert_eq!(ring.capacity(), cap, "batch ring capacity");
+            assert_eq!(ring.as_slices().0.len(), len.min(cap - head), "batch ring front slice");
+            BatchMap::Ring(ring)
+        }
+        ("tree", None) => BatchMap::Tree(rows.into_iter().collect()),
+        other => panic!("batch map form {other:?}"),
+    }
 }
 
 /// The 32-byte key of a key byte: 32 copies of it, or after a `prefix` byte repeated 31 times.
@@ -188,7 +249,7 @@ fn chain<'a>(cell: &'a str, prefix: &str) -> Vec<([u8; 32], Option<(&'a str, Pac
 #[test]
 fn try_vote_matches_emulated_target() {
     let vectors = table(VOTE);
-    assert_eq!(vectors.len(), 79);
+    assert_eq!(vectors.len(), 89);
     for v in &vectors {
         let id = v["id"];
         let (clock, block_time) = (time(v["clock"]), time(v["time"]));
@@ -223,7 +284,7 @@ fn try_vote_matches_emulated_target() {
         // The packed block time of block +0x110 as stored, V38's +262142-12-31 included.
         let ancestors = chain(v["chain"], v["prefix"]);
         let link = |i: usize| ancestors.get(i).map_or([0; 32], |a| a.0);
-        let block = header(v["qc"], BLOCK_HASH, link(0), block_time);
+        let block = header(v["qc"], link(0), block_time, hashes(v["txs"], v["prefix"]));
         let mut state = HotStuffVoteState {
             committed_round: v["committed"].parse().unwrap(),
             zero_hash_round: v["zero"].parse().unwrap(),
@@ -232,7 +293,13 @@ fn try_vote_matches_emulated_target() {
         state.pending_blocks.insert(block.block_hash, block.clone());
         for (i, (key, stored)) in ancestors.iter().enumerate() {
             if let Some((qc, t)) = stored {
-                let parent = header(qc, *key, link(i + 1), *t);
+                // Only the nearest ancestor carries transactions (`parent_txs`).
+                let txs = if i == 0 {
+                    hashes(v["parent_txs"], v["prefix"])
+                } else {
+                    vec![]
+                };
+                let parent = header(qc, link(i + 1), *t, txs);
                 assert!(
                     state.pending_blocks.insert(*key, parent).is_none(),
                     "{id}: key"
@@ -242,7 +309,7 @@ fn try_vote_matches_emulated_target() {
         // Fillers: QC round 1 and a zero parent hash, so never a candidate or an ancestor.
         for (key, stored) in chain(v["fill"], v["prefix"]) {
             let (qc, t) = stored.expect("stored filler");
-            let filler = header(qc, key, [0; 32], t);
+            let filler = header(qc, [0; 32], t, vec![]);
             assert!(
                 state.pending_blocks.insert(key, filler).is_none(),
                 "{id}: filler key"
@@ -258,8 +325,42 @@ fn try_vote_matches_emulated_target() {
             answer: v["proposer"],
             calls: &calls,
         };
+        // The batch maps 0x2e1f740 searches (state+0x280, then state+0x2a0), and a request
+        // sink that, like the emulated 0x2e20050, records the hash and reason and returns no
+        // message.
+        let store = BatchStore {
+            prefix: [0; 57],
+            primary: batch_map(v["first"], v["prefix"]),
+            fallback: batch_map(v["second"], v["prefix"]),
+        };
+        let asked = RefCell::new(Vec::<String>::new());
+        let mut actions = vec![];
+        let requests = VoteRequests {
+            decide: |hash: [u8; 32], reason: u8| -> Option<u64> {
+                asked
+                    .borrow_mut()
+                    .push(format!("request:{reason}:{}", hex(&hash)));
+                None
+            },
+            actions: &mut actions,
+        };
         let mut rounds = before.clone();
-        let outcome = state.try_vote(&mut rounds, &stakes, &leaders);
+        let outcome =
+            state.try_vote_with_requests(&mut rounds, &stakes, &leaders, &store, |b| b, requests);
+        assert!(actions.is_empty(), "{id}: request actions");
+        let expected_requests: Vec<&str> = v["effects"]
+            .split(';')
+            .filter(|e| e.starts_with("request:"))
+            .collect();
+        assert_eq!(
+            asked
+                .borrow()
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            expected_requests,
+            "{id}: requests"
+        );
 
         let exit = exit_of(&outcome);
         assert!(
@@ -272,6 +373,16 @@ fn try_vote_matches_emulated_target() {
             let asked = format!("request:4:{}", hex(&hash));
             assert!(v["effects"].split(';').any(|e| e == asked), "{id}: request");
             assert_eq!(hash, link(0), "{id}: missing parent");
+        }
+        if let TryVoteOutcome::MissingTxBatch(hash) = outcome {
+            // The last batch check of `order` found nothing (t0) for this hash.
+            let missed = v["order"]
+                .split(',')
+                .filter_map(|e| e.strip_prefix("t0:"))
+                .last()
+                .expect("a missing batch");
+            let byte = u8::from_str_radix(missed, 16).unwrap();
+            assert_eq!(hash, key(v["prefix"], byte), "{id}: missing batch");
         }
         if let TryVoteOutcome::BlockTooFarInPast { drift_nanos }
         | TryVoteOutcome::BlockTooFarInFuture { drift_nanos } = outcome

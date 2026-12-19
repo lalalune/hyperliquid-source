@@ -14,22 +14,42 @@ C12	0x162a2e3	c3	c4	leap-day table at 0x46bcaa read one entry later	4	V43,V45,T4
 C13	0x2e07f08	400f9ec6	400f96c6	setle->setbe: unsigned date order against the parent	4	V59,V60,T59,T60
 C14	0x2e07f14	400f96c6	400f9ec6	setbe->setle: signed second order in the time comparison	4	V63,V73,T63,T73
 C15	0x2e07f2f	77	7f	ja->jg: signed nanosecond order in the time comparison	4	V64,V74,T64,T74
-C16	0x2e07ead	0f85	0f84	the ring search result read inverted: found parents missing	28	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72,V75,V77,V78,V79
+C16	0x2e07ead	0f85	0f84	the ring search result read inverted: found parents missing	29	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72,V75,V77,V78,V79,V87
 C17	0x24c5c8f	4d0f4fec	4d0f4cec	cmovg->cmovl: the ring binary search halves the wrong way	5	V67,V68,V69,V77,V78
 C18	0x2e07e93	400f9ec6	400f96c6	setle->setbe: unsigned date in the genesis bound	4	V71,V72,T71,T72
-C19	0x2e07e5d	753f	743f	jne->je: the parent lookup dispatch reads each form as the other	61	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72,V75,V77,V78,V79,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T72,T75,T76,T77,T78,T79,T80,T81,T82
-C20	0x2e07aa6	752b	742b	jne->je: the candidate scan dispatch reads each form as the other	144	V01,V02,V06,V07,V08,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V65,V66,V67,V68,V69,V70,V71,V72,V73,V74,V75,V76,V77,V78,V79,T01,T02,T06,T07,T08,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76,T77,T78,T79,T80,T81,T82
-C21	0x243cc32	3c01	3cff	cmp $1->$-1: 0x243cbb0 descends on Greater and walks on Less	27	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T68,T69,T70,T72,T75,T77,T80,T82
+C19	0x2e07e5d	753f	743f	jne->je: the parent lookup dispatch reads each form as the other	63	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72,V75,V77,V78,V79,V87,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T72,T75,T76,T77,T78,T79,T80,T81,T82,T90
+C20	0x2e07aa6	752b	742b	jne->je: the candidate scan dispatch reads each form as the other	164	V01,V02,V06,V07,V08,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V65,V66,V67,V68,V69,V70,V71,V72,V73,V74,V75,V76,V77,V78,V79,V80,V81,V82,V83,V84,V85,V86,V87,V88,V89,T01,T02,T06,T07,T08,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76,T77,T78,T79,T80,T81,T82,T83,T84,T85,T86,T87,T88,T89,T90,T91,T92
+C21	0x243cc32	3c01	3cff	cmp $1->$-1: 0x243cbb0 descends on Greater and walks on Less	28	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T68,T69,T70,T72,T75,T77,T80,T82,T90
 C22	0x24c5bd9	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c5ba0, back slice's first key	2	V78,V79
 C23	0x24c5c76	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c5ba0, front slice halving	2	V77,V78
 C24	0x24c5ca6	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c5ba0, front slice last probe	1	V76
 C25	0x24c5d16	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c5ba0, back slice halving	1	V78
 C26	0x24c5d44	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c5ba0, back slice last probe	1	V79
-C27	0x243cc09	ba20000000	ba1f000000	memcmp of 31 bytes: 0x243cbb0 node key	5	T77,T78,T80,T81,T82
+C27	0x243cc09	ba20000000	ba1f000000	memcmp of 31 bytes: 0x243cbb0 node key	6	T77,T78,T80,T81,T82,T90
 C28	0x2e20c99	ba20000000	ba1f000000	memcmp of 31 bytes: 0x2e20b00's own B-tree search	3	T77,T80,T82
-C29	0x2e07e26	f30f6f4858	f30f6f4848	parent hash zero test reads bytes 0..15 twice	11	V75,V76,V77,V78,V79,T77,T78,T79,T80,T81,T82
-L01	model	keys+0x0	keys+0x8	keys written 8 bytes later	29	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T67,T68,T69,T70,T72,T75,T77,T79,T80,T82
-L02	model	vals+0x168	vals+0x170	values written at +0x170	73	T01,T02,T06,T07,T08,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76,T77,T78,T79,T80,T81,T82
+C29	0x2e07e26	f30f6f4858	f30f6f4848	parent hash zero test reads bytes 0..15 twice	13	V75,V76,V77,V78,V79,V87,T77,T78,T79,T80,T81,T82,T90
+C30	0x2e1f761	0f81	0f80	jno->jo: the first batch map's form read as the other	8	V80,V83,V84,V88,T83,T86,T87,T91
+C31	0x2e1f88c	0f85	0f84	jne->je: the second batch map's form read as the other	6	V81,V85,V89,T84,T88,T92
+C32	0x2e1f7c9	ba20000000	ba1f000000	memcmp of 31 bytes: first batch map B-tree	6	V84,V85,V86,T87,T88,T89
+C33	0x2e1f8e9	ba20000000	ba1f000000	memcmp of 31 bytes: second batch map B-tree	4	V85,V86,T88,T89
+C34	0x24c88d0	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c87d0 front slice last probe	6	V81,V82,V83,T84,T85,T86
+C35	0x24c5090	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c4f90 front slice last probe	4	V82,V83,T85,T86
+C36	0x2e1f7e0	4983c758	4983c750	first map value stride 0x50: another value returned	2	V84,T87
+C37	0x2e1f901	4983c748	4983c740	second map value stride 0x40: another value returned	2	V85,T88
+C38	0x2e07dbf	75bf	74bf	jne->je: a found batch requests, a missing one continues	20	V80,V81,V82,V83,V84,V85,V86,V87,V88,V89,T83,T84,T85,T86,T87,T88,T89,T90,T91,T92
+C39	0x2e07f8f	41b803000000	41b804000000	the missing batch request gets reason 4	12	V82,V83,V86,V87,V88,V89,T85,T86,T89,T90,T91,T92
+C40	0x24c8809	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c87d0 back slice's first key	2	V88,T91
+C41	0x24c88a3	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c87d0 front slice halving	2	V88,T91
+C42	0x24c8933	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c87d0 back slice halving	2	V88,T91
+C43	0x24c895e	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c87d0 back slice last probe	2	V88,T91
+C44	0x24c4fc9	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c4f90 back slice's first key	2	V89,T92
+C45	0x24c5063	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c4f90 front slice halving	2	V89,T92
+C46	0x24c50f3	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c4f90 back slice halving	2	V89,T92
+C47	0x24c511e	ba20000000	ba1f000000	memcmp of 31 bytes: 0x24c4f90 back slice last probe	2	V89,T92
+C48	0x2e1f857	490f43c6	490f42c6	cmovae->cmovb: the first ring's index wraps the wrong way	6	V80,V83,V88,T83,T86,T91
+C49	0x2e1f973	490f43c6	490f42c6	cmovae->cmovb: the second ring's index wraps the wrong way	4	V81,V89,T84,T92
+L01	model	keys+0x0	keys+0x8	keys written 8 bytes later	30	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T67,T68,T69,T70,T72,T75,T77,T79,T80,T82,T90
+L02	model	vals+0x168	vals+0x170	values written at +0x170	83	T01,T02,T06,T07,T08,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76,T77,T78,T79,T80,T81,T82,T83,T84,T85,T86,T87,T88,T89,T90,T91,T92
 L03	model	len+0x1192	len+0x1190	key count written at +0x1190	3	T75,T76,T82
 L04	model	parent+0x160	parent+0x158	parent pointer written at +0x158	3	T75,T76,T82
 L05	model	parent_idx+0x1190	parent_idx+0x1194	parent index written at +0x1194	3	T75,T76,T82

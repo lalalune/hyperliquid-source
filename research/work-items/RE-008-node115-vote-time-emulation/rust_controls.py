@@ -15,6 +15,7 @@ CMD = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
        str(ROOT / "src/node115-consensus/Cargo.toml"), "--test", "vote_time_vectors"]
 VOTING = SRC / "voting.rs"
 TIME = SRC / "round_progression.rs"
+BATCH = SRC / "voting/batch_lookup.rs"
 CONTROLS = [
     ("R1 an equal clock fails the pacing gate", VOTING,
      "        if round_state.clock < round_state.min_vote_time {",
@@ -101,6 +102,22 @@ CONTROLS = [
      "            let Some(block) = self.pending_blocks.get(&cur_hash) else {",
      "            let Some(block) = self.pending_blocks.iter()\n"
      "                .find(|(k, _)| k[..31] == cur_hash[..31]).map(|(_, b)| b) else {"),
+    # Batch loop 0x2e07d67..0x2e07dc1 and 0x2e1f740.
+    ("R25 only the candidate's batches are checked", VOTING,
+     "            for tx_hash in &child.tx_hashes {",
+     "            for tx_hash in child.tx_hashes.iter().filter(|_| std::ptr::eq(child, &block)) {"),
+    ("R26 the second batch map is never searched", BATCH,
+     "        if first.is_some() {",
+     "        if true {"),
+    ("R27 a missing batch is requested with reason 4", VOTING,
+     "                    request(child.block_hash, 3);",
+     "                    request(child.block_hash, 4);"),
+    ("R28 a missing batch request names the batch hash", VOTING,
+     "                    request(child.block_hash, 3);",
+     "                    request(*tx_hash, 3);"),
+    ("R29 the batch ring searches compare 31 key bytes", BATCH,
+     "    rows.binary_search_by(|(k, _)| k.cmp(key))",
+     "    rows.binary_search_by(|(k, _)| k[..31].cmp(&key[..31]))"),
 ]
 
 
@@ -118,7 +135,7 @@ def run(label):
 
 
 def main():
-    originals = {path: path.read_text(encoding="utf-8") for path in (VOTING, TIME)}
+    originals = {path: path.read_text(encoding="utf-8") for path in (VOTING, TIME, BATCH)}
     log, status = [], 0
     try:
         code, out = run("baseline")

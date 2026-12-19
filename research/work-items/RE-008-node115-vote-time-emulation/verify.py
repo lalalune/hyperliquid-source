@@ -43,6 +43,11 @@ HASH, ANCESTORS, CLONE, SIGNED_VOTE, PUSH = 0x57E8D40, 0x2E20B00, 0x2E32E60, 0x2
 DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x246FA80, 0x2DFC290, 0x2DFA490
 SEARCH_RING, REQUEST = 0x24C5BA0, 0x2E20050  # ring binary search (executed), request (stub)
 TREE_NEXT, SEARCH_TREE = 0x238F9A0, 0x243CBB0  # B-tree Iter::next and get (both executed)
+# The batch loop 0x2e07d67..0x2e07dc1 calls 0x2e1f740(state+0xb8, hash) for each transaction
+# hash of each block it walks; 0x2e1f740 searches the map at state+0x280 (ring search 0x24c87d0
+# or its own B-tree search) and, on a miss, the map at state+0x2a0 (0x24c4f90 or B-tree).
+BATCH_CHECK, SEARCH_FIRST, SEARCH_SECOND = 0x2E1F740, 0x24C87D0, 0x24C4F90  # all executed
+TX_CHECKED = 0x2E07DB8  # first instruction after 0x2e1f740 returns in the batch loop
 DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518, xmm0
 PARENT_CMP, GENESIS_CMP = 0x2E07EEB, 0x2E07E7D  # the two entries of the time comparison
 SLOTS = {  # slot -> R_X86_64_RELATIVE target
@@ -65,7 +70,8 @@ SLOTS = {  # slot -> R_X86_64_RELATIVE target
     0x64DF830: 0x1680C10,  # overflow panic
 }
 EXECUTED = frozenset({0x1567BA0, 0x162A290, 0x1570F30, 0x15ED960, 0x162A9A0, 0x16290D0, 0x59608B0,
-                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH, SEARCH_RING, TREE_NEXT, SEARCH_TREE})
+                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH, SEARCH_RING, TREE_NEXT, SEARCH_TREE,
+                      BATCH_CHECK, SEARCH_FIRST, SEARCH_SECOND})
 MEMCPY_SLOT, MEMCMP_SLOT = 0x64DF508, 0x64DFB50  # imported symbols, no RELATIVE record
 MEMCPY_MARK, MEMCMP_MARK = x.MARK_BASE + 0x500, x.MARK_BASE + 0x600
 DRIFT_LIMIT, PACING_F64, NANOS_F64, ABS_MASK = 0x459518, 0x459038, 0x458D50, 0x450180
@@ -81,6 +87,31 @@ QUEUE = x.HEAP_BASE + 0x30000
 STAKE_SET = x.HEAP_BASE + 0x38000
 NODES = x.HEAP_BASE + 0x40000  # B-tree nodes of the tree form, NODE_STRIDE apart
 NODE_STRIDE = 0x1200  # an internal node is 0x1198 + 12 edges * 8 = 0x11f8 bytes
+TX_HASHES = x.HEAP_BASE + 0x70000  # transaction hash arrays of the blocks, 0x800 bytes apart
+# The two batch maps of 0x2e1f740 (state offset of the ring capacity or tree tag; ring element
+# and B-tree node: 32-byte key, then a value of `value` bytes; 0x2e1f740 returns value+`ret`).
+# Node fields from BATCH_SITES: keys +0x0, values +0x168, then parent index, key count, edges.
+BATCH_MAPS = {
+    "first": dict(at=0x280, base=x.HEAP_BASE + 0x50000, value=0x58, ret=0x10,
+                  parent_idx=0x530, len=0x532, edges=0x538, tag="1"),
+    "second": dict(at=0x2A0, base=x.HEAP_BASE + 0x60000, value=0x48, ret=0x0,
+                   parent_idx=0x480, len=0x482, edges=0x488, tag="2"),
+}
+BATCH_NODE_STRIDE = 0x600
+BATCH_SITES = [  # (va, instruction bytes, what)
+    (0x2E1F761, "0f81c5000000", "neg/jno of +0x280: ring search 0x24c87d0 unless the tag is 0x8000000000000000"),
+    (0x2E1F791, "440fb7ae32050000", "first map node: u16 key count at +0x532"),
+    (0x2E1F799, "4c8dbe20010000", "first map node: value cursor from +0x120, +0x58 per key compared"),
+    (0x2E1F7E0, "4983c758", "first map value stride 0x58: key i returns node+0x178+0x58*i = value+0x10"),
+    (0x2E1F7C9, "ba20000000", "first map node: memcmp of 32 bytes against key i at node+0x20*i"),
+    (0x2E1F81F, "4a8bb4f638050000", "first map node: edge at +0x538"),
+    (0x2E1F88C, "0f85b1000000", "cmp of +0x2a0 with 0x8000000000000000: else ring search 0x24c4f90"),
+    (0x2E1F8B7, "440fb7b682040000", "second map node: u16 key count at +0x482"),
+    (0x2E1F8BF, "4c8dbe20010000", "second map node: value cursor from +0x120, +0x48 per key compared"),
+    (0x2E1F901, "4983c748", "second map value stride 0x48: key i returns node+0x168+0x48*i"),
+    (0x2E1F8E9, "ba20000000", "second map node: memcmp of 32 bytes"),
+    (0x2E1F936, "488bb4ee88040000", "second map node: edge at +0x488"),
+]
 QUEUE_CAP = 4
 SELF = bytes(range(0x31, 0x31 + 20))
 OTHER = bytes(range(0x61, 0x61 + 20))
@@ -205,6 +236,15 @@ class LocalMachine(x.Machine):
             self.order.append("p")
         elif row.va == GENESIS_CMP:
             self.order.append("g")
+        elif row.va == TX_CHECKED:
+            # t1/t2: the entry of the first or second map whose value 0x2e1f740 returned (its
+            # key byte); t0: no entry, with the byte of the hash at rsp+0x80 that was sought.
+            found = self.regs[x.RAX]
+            if found:
+                tag, key = self.batch_found.get(found, ("?", None))
+            else:
+                tag, key = "0", self.memory.bytes_at(self.regs[x.RSP] + 0x80, 32)
+            self.order.append("t%s:%s" % (tag, key_name(key)))
         if row.op == "movmskps":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, sum((value >> (32 * lane + 31) & 1) << lane for lane in range(4)))
@@ -227,6 +267,7 @@ class Run:
         m = LocalMachine(img, patches)
         m.drift_bits = None
         m.order = []
+        m.batch_found = {}  # value pointer 0x2e1f740 may return -> (map tag, key)
         m.real = EXECUTED
         for slot, target in SLOTS.items():
             m.memory.statics[slot] = target
@@ -247,7 +288,6 @@ class Run:
         m.slots[MEMCMP_MARK] = self.on_memcmp
         for target in (0x59631F0, 0x6355830, 0x1681E40, 0x1680C10):
             m.slots[target] = self.on_unexpected
-        m.calls[0x2E1F740] = self.on_unexpected
         m.memory.reset()
         self.m = m
 
@@ -320,6 +360,15 @@ def anc(key=0x77, qc=(8, 7, 6), time=(D_2026_12_16, 99, 0), absent=False):
     return dict(key=key, qc=qc, time=time, absent=absent)
 
 
+def key_name(key):
+    """A 32-byte key as its key byte (uniform or 31-byte prefix), else in full."""
+    if key is None:
+        return "?"
+    if key[:31] == bytes([key[0]]) * 31:
+        return "%02x" % key[31]
+    return key.hex()
+
+
 FILLER_QC, FILLER_TIME = (1, 0, 0), T0  # a filler's QC round 1 never makes it the candidate
 
 
@@ -338,11 +387,21 @@ def cases():
     pending ring, None for the default; stake/member/timed_out/proposer: stub answers and the
     byte at +0x8d0; form: the pending map's ring or tree form (tree_cases); prefix: None for
     uniform keys, else the byte of the 31-byte prefix every key shares (key_of); fill: key
-    bytes of filler blocks that are neither candidates nor ancestors."""
+    bytes of filler blocks that are neither candidates nor ancestors; txs/parent_txs: key
+    bytes of the transaction hashes of the candidate and of its nearest ancestor;
+    first/second: (form, key bytes[, (capacity, head) of a ring]) of the batch maps at
+    +0x280 and +0x2a0 (None: not written)."""
     epoch = (EPOCH, 0, 0)
     base = dict(cur=10, voted=9, committed=8, zero=8, min=epoch, clock=T0, pacing=1,
                 qc=(9, 8, 7), time=T0, chain=(), ring=None, stake=True, member=True, timed_out=0,
-                proposer="other", form="ring", prefix=None, fill=())
+                proposer="other", form="ring", prefix=None, fill=(), txs=(), parent_txs=(),
+                first=None, second=None)
+    empty = ("ring", ())
+    # A wrapped batch ring (capacity 5, head 3): front slice 40,44 at physical 3,4, back slice
+    # 48,4c,50 at physical 0..2.
+    wrapped = ("ring", (0x40, 0x44, 0x48, 0x4C, 0x50), (5, 3))
+    with_44 =(0x10, 0x20, 0x30, 0x38, 0x40, 0x44, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70)
+    without_44 = (0x10, 0x20, 0x30, 0x38, 0x40, 0x42, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70)
     d16, d17 = D_2026_12_16, D_2026_12_17
     leap = (d16, 86_399, 1_500_000_000)  # 23:59:60.5
     m1 = (D_YEAR_M1, 0, 0)
@@ -467,6 +526,27 @@ def cases():
                      chain=(anc(key=0x40), anc(key=0x22, qc=(7, 6, 5), time=(d16, 98, 0))))),
         ("V79", dict(prefix=0, ring=(10, 7), fill=(0x10, 0x30, 0x38, 0x40, 0x48, 0x50, 0x60),
                      chain=(anc(key=0x44, absent=True),))),
+        # Batch loop 0x2e07d67..0x2e07dc1 with 0x2e1f740 executed (00-prefix keys, so the
+        # hashes and map keys differ in byte 31 only). A hash found in either map continues;
+        # V80, V81, V84 and V85 then stop at 0x2e20b00 (+0x388 = 7). A hash in neither map ends
+        # the vote at 0x2e07f73 with a request (reason 3) for the block hash (V82, V83, V86);
+        # the loop stops at the first miss (V83) and also runs for an ancestor above the
+        # committed round, after its child's parent lookup (V87).
+        ("V80", dict(prefix=0, zero=7, txs=(0x44,), first=("ring", (0x44,)), second=empty)),
+        ("V81", dict(prefix=0, zero=7, txs=(0x44,), first=("ring", (0x40, 0x48)), second=("ring", (0x44,)))),
+        ("V82", dict(prefix=0, txs=(0x44,), first=("ring", (0x40, 0x48)), second=("ring", (0x40, 0x48)))),
+        ("V83", dict(prefix=0, txs=(0x40, 0x44, 0x48), first=("ring", (0x40,)), second=("ring", (0x48,)))),
+        ("V84", dict(prefix=0, zero=7, txs=(0x44,), first=("tree", with_44), second=empty)),
+        ("V85", dict(prefix=0, zero=7, txs=(0x44,), first=("tree", without_44), second=("tree", with_44))),
+        ("V86", dict(prefix=0, txs=(0x44,), first=("tree", without_44), second=("tree", without_44))),
+        ("V87", dict(prefix=0, chain=(anc(),), parent_txs=(0x44,), first=empty, second=empty)),
+        # V88 and V89 search the wrapped ring in the first and in the second map: 40 is found
+        # in the front slice (the halving step compares 44 first), 4c in the back slice (its
+        # index wraps to physical 1) and 4a, between 48 and 4c, is missing, so the vote
+        # requests. With the unwrapped rings above they reach all five memcmp sites of
+        # 0x24c87d0 and of 0x24c4f90 with keys that byte 31 alone tells apart.
+        ("V88", dict(prefix=0, txs=(0x40, 0x4C, 0x4A), first=wrapped, second=empty)),
+        ("V89", dict(prefix=0, txs=(0x40, 0x4C, 0x4A), first=empty, second=wrapped)),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
@@ -483,7 +563,7 @@ def tree_cases():
     lookups of 0x77 and of 0x22 descend edges 1 and 0, and V65's absent 0x77 fails in a leaf
     below the root. T77..T81 are the late-byte vectors V75..V79 in one leaf; T82 is V78 with
     four more fillers (13 blocks), whose root key 00..48 sends the lookups of 00..40 and
-    00..22 down edge 0 by byte 31 alone."""
+    00..22 down edge 0 by byte 31 alone. T83..T92 are the batch vectors V80..V89 in one leaf."""
     ring = dict(cases())
     rows = [("T" + ident[1:], ident, {**case, "form": "tree"}) for ident, case in ring.items()
             if int(ident[1:]) <= 74]
@@ -491,6 +571,7 @@ def tree_cases():
              ("T76", "V65", {**ring["V65"], "form": "tree", "fill": tuple(range(0x30, 0x3B))})]
     rows += [("T%02d" % (n + 2), "V%02d" % n, {**ring["V%02d" % n], "form": "tree"}) for n in range(75, 80)]
     rows += [("T82", "V78", {**ring["V78"], "form": "tree", "fill": ring["V78"]["fill"] + (0x44, 0x70, 0x78, 0x80)})]
+    rows += [("T%02d" % (n + 3), "V%02d" % n, {**ring["V%02d" % n], "form": "tree"}) for n in range(80, 90)]
     return rows
 
 
@@ -509,13 +590,16 @@ def fmt_time(t):
     return "%#x:%d:%d" % (t[0] & 0xFFFFFFFF, t[1], t[2])
 
 
-def put_block(mem, block, qc_rounds, parent, time):
-    """A 0x178-byte block without transactions and with a QC justification whose signature
-    collection is an empty tree; parent is the 32-byte hash in the QC (+0x48)."""
+def put_block(mem, block, qc_rounds, parent, time, txs=(), tx_at=0):
+    """A 0x178-byte block with a QC justification whose signature collection is an empty
+    tree; parent is the 32-byte hash in the QC (+0x48). Its transaction hashes are a Vec of
+    32-byte hashes (+0x0 capacity, +0x8 pointer, +0x10 length) at tx_at, or empty."""
     w = mem.write
-    w(block + 0x00, 8, 0)
-    w(block + 0x08, 8, 1)
-    w(block + 0x10, 8, 0)
+    w(block + 0x00, 8, len(txs))
+    w(block + 0x08, 8, tx_at if txs else 1)
+    w(block + 0x10, 8, len(txs))
+    for i, tx in enumerate(txs):
+        mem.put_bytes(tx_at + 0x20 * i, tx)
     w(block + 0x18, 8, NONE_QC)
     qc = block + 0x20
     w(qc + 0x00, 8, TREE)
@@ -537,15 +621,17 @@ def ring_elements(c):
     fillers (QC round 1, so never a candidate, and a zero parent hash)."""
     chain = c["chain"]
     link = [key_of(c, a["key"]) for a in chain] + [bytes(32)]
-    rows = [(key_of(c, CANDIDATE), c["qc"], link[0], c["time"])]
-    rows += [(link[i], a["qc"], link[i + 1], a["time"]) for i, a in enumerate(chain) if not a["absent"]]
-    rows += [(key_of(c, f), FILLER_QC, bytes(32), FILLER_TIME) for f in c["fill"]]
+    txs = [tuple(key_of(c, b) for b in c[name]) for name in ("txs", "parent_txs")] + [()] * len(chain)
+    rows = [(key_of(c, CANDIDATE), c["qc"], link[0], c["time"], txs[0])]
+    rows += [(link[i], a["qc"], link[i + 1], a["time"], txs[i + 1]) for i, a in enumerate(chain)
+             if not a["absent"]]
+    rows += [(key_of(c, f), FILLER_QC, bytes(32), FILLER_TIME, ()) for f in c["fill"]]
     keys = [row[0] for row in rows]
     require(len(set(keys)) == len(keys), "distinct keys")
     return sorted(rows, key=lambda row: row[0])
 
 
-def build_tree(mem, elements, layout):
+def build_tree(mem, elements, layout, tx_at):
     """Write the tree form's nodes: one leaf for up to 11 blocks, otherwise a root holding the
     middle block over two leaves of at least five (std's B = 6 bounds). Children record their
     parent and index; the root's parent is None and its parent index is left unwritten (std
@@ -555,9 +641,9 @@ def build_tree(mem, elements, layout):
         if parent:
             mem.write(at + layout["parent_idx"], 2, idx)
         mem.write(at + layout["len"], 2, len(rows))
-        for i, (key, qc_rounds, parent_hash, time) in enumerate(rows):
+        for i, (key, qc_rounds, parent_hash, time, txs) in enumerate(rows):
             mem.put_bytes(at + layout["keys"] + 0x20 * i, key)
-            put_block(mem, at + layout["vals"] + 0x178 * i, qc_rounds, parent_hash, time)
+            put_block(mem, at + layout["vals"] + 0x178 * i, qc_rounds, parent_hash, time, txs, tx_at[key])
 
     root = NODES
     if len(elements) <= NODE_CAPACITY:
@@ -590,10 +676,14 @@ def setup(run):
     w(STATE + 0x3C0, 8, QUEUE_CAP)
     w(STATE + 0x3C8, 8, QUEUE)
     w(STATE + 0x3D0, 8, 0)
+    for which in ("first", "second"):
+        if c[which] is not None:
+            run.m.batch_found.update(put_batch_map(mem, c, which))
     elements = ring_elements(c)
+    tx_at = {row[0]: TX_HASHES + 0x800 * i for i, row in enumerate(elements)}
     if c["form"] == "tree":
         # Pending blocks at +0x2c0 in the tree form: the tag, then root, height and length.
-        root, height = build_tree(mem, elements, run.layout)
+        root, height = build_tree(mem, elements, run.layout, tx_at)
         w(STATE + 0x2C0, 8, TREE)
         w(STATE + 0x2C8, 8, root)
         w(STATE + 0x2D0, 8, height)
@@ -607,10 +697,64 @@ def setup(run):
     w(STATE + 0x2C8, 8, RING)
     w(STATE + 0x2D0, 8, head)
     w(STATE + 0x2D8, 8, len(elements))
-    for i, (key, qc_rounds, parent, time) in enumerate(elements):
+    for i, (key, qc_rounds, parent, time, txs) in enumerate(elements):
         at = RING + (head + i) % cap * ELEMENT
         mem.put_bytes(at, key)
-        put_block(mem, at + 0x20, qc_rounds, parent, time)
+        put_block(mem, at + 0x20, qc_rounds, parent, time, txs, tx_at[key])
+
+
+def put_batch_map(mem, c, which):
+    """Write one batch map of 0x2e1f740 from (form, key bytes[, ring layout]), keys sorted,
+    values zero: a ring of the given (capacity, head), by default max(2, n) and 0, with
+    logical i at physical (head + i) mod capacity, or a B-tree (one leaf up to 11 keys, else
+    a root holding the middle key over two leaves). Returns {pointer 0x2e1f740 returns for
+    an entry: (map tag, key)}."""
+    spec, (form, key_bytes, *layout) = BATCH_MAPS[which], c[which]
+    keys = sorted(key_of(c, b) for b in key_bytes)
+    head, w, found = STATE + spec["at"], mem.write, {}
+
+    def entry(at, key, value):
+        mem.put_bytes(at, key)
+        mem.put_bytes(value, bytes(spec["value"]))
+        found[value + spec["ret"]] = (spec["tag"], key)
+
+    if form == "ring":
+        cap, start = layout[0] if layout else (max(2, len(keys)), 0)
+        require(len(keys) <= cap and start < cap, "batch ring layout")
+        w(head, 8, cap)
+        w(head + 0x8, 8, spec["base"])
+        w(head + 0x10, 8, start)
+        w(head + 0x18, 8, len(keys))
+        for i, key in enumerate(keys):
+            at = spec["base"] + (start + i) % cap * (0x20 + spec["value"])
+            entry(at, key, at + 0x20)
+        return found
+    require(not layout, "a B-tree has no ring layout")
+
+    def node(at, rows, parent, idx):
+        w(at + 0x160, 8, parent)
+        if parent:
+            w(at + spec["parent_idx"], 2, idx)
+        w(at + spec["len"], 2, len(rows))
+        for i, key in enumerate(rows):
+            entry(at + 0x20 * i, key, at + 0x168 + spec["value"] * i)
+
+    root, height = spec["base"], 0
+    if len(keys) <= NODE_CAPACITY:
+        node(root, keys, 0, 0)
+    else:
+        mid, height = len(keys) // 2, 1
+        node(root, keys[mid:mid + 1], 0, 0)
+        for i, rows in enumerate((keys[:mid], keys[mid + 1:])):
+            require(5 <= len(rows) <= NODE_CAPACITY, "batch tree bounds")
+            leaf = spec["base"] + (i + 1) * BATCH_NODE_STRIDE
+            node(leaf, rows, root, i)
+            w(root + spec["edges"] + 8 * i, 8, leaf)
+    w(head, 8, TREE)
+    w(head + 0x8, 8, root)
+    w(head + 0x10, 8, height)
+    w(head + 0x18, 8, len(keys))
+    return found
 
 
 def run_case(img, ident, case, patches=None, layout=LAYOUT):
@@ -663,6 +807,7 @@ EXITS = [  # (label, first address that the path must reach, first address it mu
     ("voted", 0x2E07A67, 0x2E07A7B),
     ("committed", 0x2E07A7B, 0x2E07A88),
     ("no_block", 0x2E07A88, 0x2E07D0A),
+    ("batch_missing", 0x2E07F95, 0x2E07F5D),
     ("parent_missing", 0x2E082A4, 0x2E07F5D),
     ("time_order", 0x2E07D0A, 0x2E07F5D),
     ("ancestors", 0x2E0808B, 0x2E0809A),
@@ -691,7 +836,7 @@ def describe(out):
 
 
 COLUMNS = ("id", "cur", "voted", "committed", "zero", "min", "clock", "pacing", "qc", "time", "chain", "ring",
-           "prefix", "fill", "stake", "member", "timed_out", "proposer",
+           "prefix", "fill", "txs", "parent_txs", "first", "second", "stake", "member", "timed_out", "proposer",
            "exit", "order", "voted_out", "min_out", "drift", "message", "effects")
 
 
@@ -714,6 +859,19 @@ def fmt_fill(c):
     return ",".join("%02x/%d:%d:%d/%s" % (f, *FILLER_QC, fmt_time(FILLER_TIME)) for f in c["fill"]) or "-"
 
 
+def fmt_bytes(key_bytes):
+    return ",".join("%02x" % b for b in key_bytes) or "-"
+
+
+def fmt_map(spec):
+    """A batch map as form:key bytes (ring@capacity/head:key bytes for a ring with its own
+    layout), "-" when it is not written."""
+    if spec is None:
+        return "-"
+    form = spec[0] if len(spec) == 2 else "%s@%d/%d" % (spec[0], *spec[2])
+    return "%s:%s" % (form, fmt_bytes(spec[1]))
+
+
 OUTCOME = COLUMNS[COLUMNS.index("exit"):]  # what a tree vector must share with its ring vector
 
 
@@ -733,7 +891,8 @@ def vote_table(img, patches=None, via=None):
     for ident, c in cases():
         head = (ident, str(c["cur"]), str(c["voted"]), str(c["committed"]), str(c["zero"]), fmt_time(c["min"]),
                 fmt_time(c["clock"]), str(c["pacing"]), "%d:%d:%d" % c["qc"], fmt_time(c["time"]),
-                fmt_chain(c["chain"]), fmt_ring(c), fmt_prefix(c), fmt_fill(c),
+                fmt_chain(c["chain"]), fmt_ring(c), fmt_prefix(c), fmt_fill(c), fmt_bytes(c["txs"]),
+                fmt_bytes(c["parent_txs"]), fmt_map(c["first"]), fmt_map(c["second"]),
                 "ok" if c["stake"] else "err", str(int(c["member"])), str(c["timed_out"]), c["proposer"])
         fields, reached, _ = outcome(img, ident, c, patches)
         rows.append(head + fields)
@@ -809,6 +968,29 @@ CONTROLS = [
     ("C27", 0x243CC09, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x243cbb0 node key"),
     ("C28", 0x2E20C99, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x2e20b00's own B-tree search"),
     ("C29", 0x2E07E26, "f30f6f4858", "f30f6f4848", "parent hash zero test reads bytes 0..15 twice"),
+    # Batch loop and 0x2e1f740.
+    ("C30", 0x2E1F761, "0f81", "0f80", "jno->jo: the first batch map's form read as the other"),
+    ("C31", 0x2E1F88C, "0f85", "0f84", "jne->je: the second batch map's form read as the other"),
+    ("C32", 0x2E1F7C9, "ba20000000", "ba1f000000", "memcmp of 31 bytes: first batch map B-tree"),
+    ("C33", 0x2E1F8E9, "ba20000000", "ba1f000000", "memcmp of 31 bytes: second batch map B-tree"),
+    ("C34", 0x24C88D0, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c87d0 front slice last probe"),
+    ("C35", 0x24C5090, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c4f90 front slice last probe"),
+    ("C36", 0x2E1F7E0, "4983c758", "4983c750", "first map value stride 0x50: another value returned"),
+    ("C37", 0x2E1F901, "4983c748", "4983c740", "second map value stride 0x40: another value returned"),
+    ("C38", 0x2E07DBF, "75bf", "74bf", "jne->je: a found batch requests, a missing one continues"),
+    ("C39", 0x2E07F8F, "41b803000000", "41b804000000", "the missing batch request gets reason 4"),
+    # The other four memcmp sites of each batch ring search (V88, V89: wrapped rings) and the
+    # physical index wrap of each ring result in 0x2e1f740.
+    ("C40", 0x24C8809, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c87d0 back slice's first key"),
+    ("C41", 0x24C88A3, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c87d0 front slice halving"),
+    ("C42", 0x24C8933, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c87d0 back slice halving"),
+    ("C43", 0x24C895E, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c87d0 back slice last probe"),
+    ("C44", 0x24C4FC9, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c4f90 back slice's first key"),
+    ("C45", 0x24C5063, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c4f90 front slice halving"),
+    ("C46", 0x24C50F3, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c4f90 back slice halving"),
+    ("C47", 0x24C511E, "ba20000000", "ba1f000000", "memcmp of 31 bytes: 0x24c4f90 back slice last probe"),
+    ("C48", 0x2E1F857, "490f43c6", "490f42c6", "cmovae->cmovb: the first ring's index wraps the wrong way"),
+    ("C49", 0x2E1F973, "490f43c6", "490f42c6", "cmovae->cmovb: the second ring's index wraps the wrong way"),
 ]
 # Model controls: each inferred node field moved by 8 bytes (16 for the edges) must change a
 # tree vector, so every offset of LAYOUT is load-bearing in tree.tsv.
@@ -901,6 +1083,10 @@ def static_facts(img):
         got = bytes(img.blob[img.offset(va):img.offset(va) + len(raw) // 2]).hex()
         require(got == raw, f"dispatch site {va:#x}: {got}")
         rows.append(("dispatch", f"{va:#x}", raw, "%#x" % TREE, what))
+    for va, raw, what in BATCH_SITES:
+        got = bytes(img.blob[img.offset(va):img.offset(va) + len(raw) // 2]).hex()
+        require(got == raw, f"batch site {va:#x}: {got}")
+        rows.append(("batch_map", f"{va:#x}", raw, "-", what))
     return rows
 
 
