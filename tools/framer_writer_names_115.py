@@ -65,6 +65,8 @@ CALLER_EDGES = {0x25f19b0: (0x2d4ca40, 0x2bb38e9, 0x2bb37c0), 0x25f4be0: (0x2d23
 
 
 def call_index(data):
+    if type(data) is not bytes:
+        raise ValueError('call index requires exact bytes data')
     """Every E8 call in .text as target -> [call sites]."""
     base, code = text(data)
     index = {}
@@ -76,6 +78,8 @@ def call_index(data):
 
 
 def frames(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frames requires exact list fdes')
     ordered = sorted((f['start'], f['end']) for f in fdes)
     starts = [s for s, _ in ordered]
 
@@ -88,6 +92,8 @@ def frames(fdes):
 
 
 def callees(data, frame, start):
+    if type(data) is not bytes or type(start) is not int:
+        raise ValueError('callees requires exact bytes data and int start')
     lo, hi = frame(start)
     code = read_va(data, lo, hi - lo)
     out = []
@@ -104,6 +110,8 @@ def callees(data, frame, start):
 
 
 def field_at(raw, i):
+    if type(raw) is not bytes or type(i) is not int:
+        raise ValueError('field at requires exact bytes raw and int i')
     """Start of the rel32 / RIP disp32 field covering byte i, or None."""
     for k in range(max(0, i - 3), i + 1):
         if k >= 1 and raw[k - 1] == 0xe8:
@@ -116,6 +124,8 @@ def field_at(raw, i):
 
 
 def twin(data, frame, a, b, n):
+    if type(data) is not bytes or type(a) is not int or type(b) is not int or type(n) is not int:
+        raise ValueError('twin requires exact bytes data and int a/b/n')
     """Compare two copies; every differing byte must sit in a displacement field.
 
     A differing call field must reach two function starts with equal FDE lengths.
@@ -147,6 +157,8 @@ def twin(data, frame, a, b, n):
 
 
 def printable(data, va, limit=24):
+    if type(data) is not bytes or type(va) is not int or type(limit) is not int:
+        raise ValueError('printable requires exact bytes data and int va/limit')
     raw = read_va(data, va, limit)
     out = bytearray()
     for b in raw:
@@ -157,6 +169,8 @@ def printable(data, va, limit=24):
 
 
 def first_string(data, frame, start, minimum=8):
+    if type(data) is not bytes or type(start) is not int or type(minimum) is not int:
+        raise ValueError('first string requires exact bytes data and int start/minimum')
     """First RIP-relative lea in the function that reaches >= minimum printable bytes."""
     lo, hi = frame(start)
     code = read_va(data, lo, hi - lo)
@@ -173,6 +187,8 @@ def first_string(data, frame, start, minimum=8):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     frame = frames(fdes)
     index = call_index(data)
     framers = sorted({frame(c)[0] for c in index.get(LINE_WRITER, []) if BLOCK[0] <= frame(c)[0] < BLOCK[1]})
@@ -225,6 +241,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
