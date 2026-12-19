@@ -176,3 +176,46 @@ def test_count_halves_use_base_integer_values():
             raise AssertionError(f"accepted {(low, high)!r}")
         assert events == []
         assert ref.low is low and ref.high is high
+
+
+def test_lying_subclasses_refused_before_any_release():
+    # A holder/ref subclass could spell a target or its counts,
+    # and a list subclass could swallow the destructor/deleter
+    # events; a lying later field must not leave earlier fields
+    # already released.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return RefCounted("ghost", 1, 1)
+
+    class LyingRef(RefCounted):
+        pass
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    try:
+        run_teardown(LyingDict())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying holder accepted")
+    first = RefCounted("a", 1, 1)
+    holder = empty_holder()
+    holder["+0x28"] = first
+    holder["+0x18"] = LyingRef("b", 1, 1)
+    try:
+        run_teardown(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying ref accepted")
+    assert (first.low, first.high) == (1, 1)
+    ref = RefCounted("c", 1, 1)
+    try:
+        release(ref, Swallowing())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("swallowing events accepted")
+    assert (ref.low, ref.high) == (1, 1)
