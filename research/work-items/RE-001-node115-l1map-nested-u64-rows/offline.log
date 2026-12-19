@@ -1,0 +1,38 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-001-node115-l1map-nested-u64-rows/harness && cargo +1.95.0 build --release --offline --locked)   (CARGO_TARGET_DIR outside the packet, RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0")
+$ nm -S --demangle $CARGO_TARGET_DIR/release/alt_state_decode_bin | grep visit_seq::<&mut rmp | grep -F "Rows<alt_state_decode::User, alt_state_decode::L1Map<u64"
+0000000000773030 00000000000002f8 
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59abb70 0x59abe68 $BIN 0x0000000000773030 0x2f8
+target 159 probe 159 ratio 1.0000
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59b4f30 0x59b5228 $BIN 0x0000000000773030 0x2f8
+target 159 probe 159 ratio 1.0000
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59b6ef0 0x59b71e8 $BIN 0x0000000000773030 0x2f8
+target 159 probe 159 ratio 1.0000
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59ba3e0 0x59ba6d8 $BIN 0x0000000000773030 0x2f8
+target 159 probe 159 ratio 1.0000
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59ba6e0 0x59ba9d8 $BIN 0x0000000000773030 0x2f8
+target 159 probe 159 ratio 1.0000
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/visitors.py --write $CARGO_TARGET_DIR/release/deps   (run before registration; output copied from that run)
+5 windows 3800 bytes 3530 raw-equal 1 bodies 0 with all callee sizes equal {'registered': 163, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/visitors.py --register   (output copied from that run)
+registered 5 in research/byte-windows/foundation-l1map-nested-u64-rows.json
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/visitors.py --verify --rebuild $CARGO_TARGET_DIR/release/deps
+rebuild reproduces 5 windows; 28483 compiled functions
+5 windows 3800 bytes 3530 raw-equal 1 bodies 0 with all callee sizes equal {'registered': 163, 'operand': 0, 'no duplicate-key text': 0}
+$ callee sizes in this build (nm -S) against #115 FDE lengths
+0000000000000ce5 t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_
+000000000000009b t core::ptr::drop_in_place::<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)>
+000000000000009b t core::ptr::drop_in_place::<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)>
+000000000000009b t core::ptr::drop_in_place::<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)>
+000000000000009b t core::ptr::drop_in_place::<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)>
+000000000000009b t core::ptr::drop_in_place::<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)>
+00000000000003a6 t <alloc::vec::Vec<(alt_state_decode::User, alt_state_decode::L1Map<u64, u64>)> as core::ops::drop::Drop>::drop
+#115: element decoder 0x49e2320 3301 B, Vec drop 0x5b4efb0 308 B, row drop 0x5948320 171 B (FDE lengths)
+--- control: same harness without the IntoIter<u64, u64> retain line
+$ nm -S ... (control build)
+00000000007728e0 0000000000000362 
+$ python3 research/work-items/RE-001-node115-l1map-nested-u64-rows/compare.py 0x59abb70 0x59abe68 $CONTROL_BIN 0x00000000007728e0 0x362
+target 159 probe 190 ratio 0.6877
+--- control: RE-008-alt-state-decoders harness plus the same two lines (Vec allocated inline, no prealloc module)
+Rows<User, L1Map<u64, u64>> rmp visit_seq: 764 B (0x2fc); compare: target 159 probe 159 ratio 0.9937, one replace: mov QWORD PTR [rsp+0x8],rbx || mov QWORD PTR [rsp+0x8],0x0
