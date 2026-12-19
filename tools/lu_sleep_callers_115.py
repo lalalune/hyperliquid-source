@@ -114,6 +114,8 @@ REFERENCES = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -123,11 +125,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -135,6 +141,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -148,11 +156,15 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot_calls requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -163,6 +175,8 @@ def slot_calls(data, slot):
 
 
 def frame_starts(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame_starts requires exact list fdes')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -177,6 +191,8 @@ def frame_starts(fdes):
 
 
 def rel32_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('rel32_calls requires exact bytes data and int target')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
@@ -184,6 +200,8 @@ def rel32_calls(data, target):
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel.get(va)
     if ptr is None:
         raise ValueError(f'Location at {va:#x} has no relocation')
@@ -193,12 +211,16 @@ def location(data, rel, va):
 
 
 def seconds_model(secs, nanos):
+    if type(secs) is not int or type(nanos) is not int:
+        raise ValueError('seconds_model requires exact int secs and nanos')
     """The f64 the two channel futures store: max(0, secs + nanos / 1e9), +inf -> 0."""
     value = max(float(secs) + float(nanos) / 1e9, 0.0)
     return 0.0 if value == float('inf') else value
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -263,6 +285,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
