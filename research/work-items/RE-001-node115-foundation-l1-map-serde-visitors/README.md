@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 216 (171,810 bytes) |
-| Bytes also equal without masking | 159,550 |
-| Distinct compiled bodies | 116 |
+| Complete functions equal outside relocation fields | 219 (174,536 bytes) |
+| Bytes also equal without masking | 162,082 |
+| Distinct compiled bodies | 119 |
 | Functions where several K, V pairs compile to the same code | 46 |
-| Callees whose own compiled body was compared / is equal | 1,289 / 987 |
+| Callees whose own compiled body was compared / is equal | 1,311 / 1,006 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
@@ -43,6 +43,15 @@ saved bodies and checks that one flipped byte per function is rejected; the oper
   `alt_state_decode_b`) reads the same records' maps through it. Windows whose symbol comes from that crate are those
   second-copy readers; the label names the key and value types only. The function name and module of the allocator are
   mine.
+- `harness/l3` (crate `alt_state_decode_c`) reads `L1Map<Round, CValidatorStakes>` through `state_map_b` in a crate of its
+  own. The target value reader at 0x48b0650 references `validator_to_stake`, `hv`, `max_n_validators` and
+  "struct CValidatorStakes with 3 elements"; the row stride is 80 bytes (size-hint clamp 0x3333). In #115 the error path
+  of these visitors drops the rows in an inlined loop through a 216-byte row destructor (0x5b0bda0) whose calls (0x51dc470 `dying_next`, 0x5242510) indicate an inlined
+  `hv` set drop. Without the next device the vector drop of our build stayed out of line (not
+  logged here). What gave #115's code was a second, never-inlined consumer of
+  `BTreeSet<CValidator>` (`validators_of`, an `into_iter().collect()`), the device the shared BTreeMap-drop finding
+  describes. That function is a build device, not a claim about the node. It gave three windows: 0x598e2f0
+  (visit_map), 0x59cbfa0 (SeqAccess visit_seq) and 0x599bec0 (byte SeqDeserializer visit_seq).
 - Three extents that main held only as automatic copy entries (`node115-dcopy-27c5680`, `node115-xcopy-2814490`,
   `node115-xcopy-59c69e0`) are registered here from compiled source instead.
 - The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.
