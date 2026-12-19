@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-rust-core-crate-drop-",
+ "shard": "research/byte-windows/dep-rust-core-crate-drops.json",
+ "component": "node-runtime",
+ "dependency": "rust-core",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a published crate type, compiled from the locked crate source",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "full_paths": true,
+ "label": "core (rustc 1.95.0) drop_in_place::<%(instance)s> (%(start)s)",
+ "types": {
+  "core::option::Option<tokio::runtime::driver::Driver>": "core::option::Option<tokio::runtime::driver::Driver>, tokio 1.53.1"
+ },
+ "flip_step": 17
+}
