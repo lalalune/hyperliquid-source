@@ -65,6 +65,57 @@ callee pairs. Residue (`records.json`, `stack_masked_residue`):
 - The probe CGU split is sensitive to unrelated code; the configuration is a reproduction recipe, not a claim about
   the node build layout. Names (`approve_named`, `Tracker`, `Agent`) are inferred.
 
+## Stack-slot diagnosis (probe side, added later; issue 3914)
+
+This narrows the first unknown. It does not close it, and the pinned result is unchanged.
+
+Command: `cargo +1.95.0 rustc --offline --locked --release --manifest-path <copy of probe>/Cargo.toml --
+-C llvm-args=-print-before=stack-coloring -C llvm-args=-filter-print-funcs=<mangled approve_named>`.
+The probe enters stack colouring with 22 frame objects. The ones that matter here are:
+
+| Object | Size | Role |
+| --- | --- | --- |
+| fi#11 | 20 | owner key |
+| fi#10 | 24 | find context |
+| fi#9 | 24 | `Vec::new` |
+| fi#8 | 16 | `insert_unique` result |
+| fi#17 | 24 | `s` |
+| fi#6 | 12 | `now` copy |
+| fi#3 | 24 | `erased.insert` value copy, `LIFETIME_START` just before the call and `LIFETIME_END` just after `IndexMapCore::insert_full` |
+| fi#15 | 32 | `Option<BTreeSet>` result, `LIFETIME_START` before that call, first store after it |
+| fi#4 | 20 | erased key |
+| fi#2 | 20 | reverse-map key |
+| fi#0/#1 | 8 | `Once` closure |
+
+The target's offsets put these objects into three groups:
+
+- `rsp+0`: {fi#11, fi#9, fi#6, fi#3}
+- `rsp+0x80`: {fi#10, fi#8, fi#2, fi#15, fi#0/1}
+- `rsp+0xb0`: {fi#17, fi#4}
+
+The probe forms two groups:
+
+- `rsp+0`: {fi#11, fi#9, fi#17, fi#4}
+- `rsp+0x20`: {fi#10, fi#8, fi#6, fi#3, fi#2, fi#15, fi#0/1}
+
+LLVM merges slots greedily, largest first. Applied by hand, that merge gives the target's three groups if fi#3 interferes with fi#15. In the probe they do not interfere: fi#15's interval starts at its first store, after fi#3 has ended. With the interference, fi#3 cannot join fi#15. It anchors the `rsp+0` group with fi#9, fi#11 and fi#6, and `s` is left to share a third slot with the erased key. The hand merge is a reading of the dump, not a replayed computation.
+
+As a diagnostic, `-C llvm-args=-stackcoloring-lifetime-start-on-first-use=false` gives frame `0x128`, the same as the target, and 307 of 397 strict matches. It also moves other groups, giving 385 matches with stack masking. So it is a lever on this question, not a reproduction recipe.
+
+Source shapes that leave the residue at 390/397 or worse (`--probe`, development runs not replayed here):
+
+- the set built in the call, in a block, as an outer local, after `let until`, or in a helper function or method, `#[inline]` or not
+- the insert result bound to `_`, `_prev` or `prev` and dropped, or matched with `if let`
+- `drop(insert(..))`
+- `let u = *user`, or `user.clone()`
+- the found branch as a `displaced: Option` computed first and scheduled afterwards
+- a `for` loop instead of `find`, or `position` and indexing
+- `mem::replace` of the row
+- a newtype wrapper with its own `#[inline] insert`
+- 4 codegen units, with or without a 20-byte `Hash` for `Address` (the lever of `RE-001-agent-approve-3be8990`)
+
+Next: find a source form in which fi#3's lifetime covers the start of fi#15's lifetime, or in which the value is passed without the inlined copy. Candidates include `IndexMap::insert` not being MIR-inlined at this call, or a different `insert` path.
+
 ## Replay
 
 `python3 -B research/work-items/RE-010-node115-agent-named-approve-partial/verify.py` (about 10 to 30 s, needs
