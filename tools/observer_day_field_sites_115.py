@@ -131,6 +131,8 @@ RIP_REFS = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -140,21 +142,29 @@ def read_va(data, va, size):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
 
 
 def framer(fdes):
+    if type(fdes) is not list:
+        raise ValueError('framer requires an exact list of FDEs')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -163,6 +173,8 @@ def framer(fdes):
 
 
 def disp32_operands(data, disp):
+    if type(data) is not bytes or type(disp) is not int:
+        raise ValueError('disp32 census requires exact bytes data and int disp')
     """[reg+disp32] ModRM operands (mod=10) whose base is not rsp; returns ModRM addresses (as #5952)."""
     base, code = text(data)
     out = []
@@ -240,6 +252,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
