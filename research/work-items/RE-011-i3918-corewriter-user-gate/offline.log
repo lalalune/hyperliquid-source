@@ -4,19 +4,32 @@ SHA-256 OK: artifacts/node/115/hl-node.asc
 SHA-256 OK: artifacts/node/115/node_metadata.json
 
 $ python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/gate.py
-cases 118 pushed 18 dropped 100
+cases 121 pushed 20 dropped 101
 control 0x38c01f3=0x84 (`jne` after the tracker lookup becomes `je` (0x38c01f3: 0f 85 -> 0f 84)): 2 of 2 outcomes changed
 control 0x38c020d=0x85 (`je` after the user-state lookup becomes `jne` (0x38c020c: 0f 84 -> 0f 85)): 2 of 2 outcomes changed
 control 0x38c0246=0x84 (`jne` after the vault lookup becomes `je` (0x38c0245: 0f 85 -> 0f 84)): 2 of 2 outcomes changed
 OK
 
-$ (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115)
+$ python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/hashed.py
+hasher vectors 24
+lookups 380 true 304 false 76
+paths multi_group_found 28 multi_group_absent 16 three_groups_found 5 tag_on_other_key 18 found_past_tombstone 2
+slot index 7 of 7 entries: panic:panic_bounds_check
+control 0x46dc45d=0x74 (`jne` past the one-entry compare becomes `je` (0x46dc45d: 75 -> 74)): 2 of 2 outcomes changed
+control 0x3ed27aa=0x74 (`jne` on an empty control byte becomes `je` (0x3ed27aa: 75 -> 74)): 2 of 2 outcomes changed
+control 0x3ed279a=0x74 (`jne` after a key mismatch becomes `je` (0x3ed279a: 75 -> 74)): 2 of 2 outcomes changed
+control 0x4717449=0x76 (SipHash v0 constant byte 0x75 -> 0x76 (0x4717449)): 2 of 2 outcomes changed
+control 0x3ed27b5=0x00 (the stride no longer grows (0x3ed27b2: add r11, 0x10 -> 0x00; the probe re-reads its group)): 2 of 2 outcomes changed
+OK
 
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115 --test core_writer_ust_hashed_115)
 running 1 test
 test every_interpreted_gate_case_matches ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test hasher_matches_0x4717440 ... ok
+test every_interpreted_lookup_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
 $ model mutation: check order swapped (user state before multi-sig); cargo test --test core_writer_user_gate_115
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -24,3 +37,16 @@ $ model mutation: user-state test inverted; cargo test --test core_writer_user_g
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 $ model mutation: vault check removed; cargo test --test core_writer_user_gate_115
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ model mutation: a removed (0x80) control byte stops the probe; cargo test --test core_writer_ust_hashed_115
+thread 'every_interpreted_lookup_matches' (3181344) panicked at tests/core_writer_ust_hashed_115.rs:57:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ model mutation: only the first 16 key bytes compared; cargo test --test core_writer_ust_hashed_115
+thread 'every_interpreted_lookup_matches' (3181835) panicked at tests/core_writer_ust_hashed_115.rs:57:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ model mutation: two compression rounds per word (SipHash-2-4 style); cargo test --test core_writer_ust_hashed_115
+thread 'every_interpreted_lookup_matches' (3182106) panicked at tests/core_writer_ust_hashed_115.rs:57:9:
+thread 'hasher_matches_0x4717440' (3182107) panicked at tests/core_writer_ust_hashed_115.rs:27:9:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: linear group probing (stride fixed at 16); cargo test --test core_writer_ust_hashed_115
+thread 'every_interpreted_lookup_matches' (3182367) panicked at tests/core_writer_ust_hashed_115.rs:57:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

@@ -34,7 +34,12 @@ CHECKS = (0x3BF1E20, 0x46DC450, 0x3CB1C20)
 DROP = 0x38F74F0
 HEAP = R1.HEAP_BASE
 MSIG, UST, VLT, MSIG_NODE, VLT_NODE, UST_ROWS = (HEAP + 0x40000 + i * 0x2000 for i in range(6))
+UST_TABLE = HEAP + 0x40000 + 6 * 0x2000
 USER = b"\x77" * 20
+
+spec = importlib.util.spec_from_file_location("hashed", HERE / "hashed.py")
+H = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(H)
 
 
 def u64(v):
@@ -80,9 +85,14 @@ def put_vaults(mem, keys, form):
 
 
 def put_users(mem, keys):
-    """exchange.locus.ust (+0x968), searched by 0x46dc450. Only its 0- and 1-entry paths are built; two or more
-    entries take the hashed path (0x4717440, 0x3ed26e0), which is not exercised."""
-    assert len(keys) <= 1
+    """exchange.locus.ust (+0x968), searched by 0x46dc450. Two or more entries take the hashed path (0x4717440,
+    0x3ed26e0), built as an index map by hashed.py; hashed.py runs that path on its own for 337 lookups."""
+    if len(keys) >= 2:
+        table = H.Table(1, 2, 8)
+        for k in keys:
+            table.insert(k)
+        table.place(mem, at=(UST, UST_ROWS, UST_TABLE))
+        return
     row = bytearray(0x60)
     if keys:
         row[0x48:0x5C] = keys[0]
@@ -175,7 +185,7 @@ def run_case(image, raw, *, tracker=(), users=(USER,), vaults=(), tracker_form="
     real_step = m.step
 
     def step(row):
-        if row.va in CHECKS + (DROP, 0x1560A40) and (not seen or seen[-1] != row.va):
+        if row.va in CHECKS + (DROP, 0x1560A40, H.HASH, H.PROBE) and (not seen or seen[-1] != row.va):
             seen.append(row.va)
         return real_step(row)
     m.step = step
@@ -215,6 +225,9 @@ def cases():
     out.append(("a4-empty-deques", good, dict(tracker=[], vaults=[], tracker_form="deque", vault_form="deque")))
     out.append(("a4-msig-only-other", good, dict(tracker=[OTHER])))
     out.append(("a4-vault-only-other", good, dict(vaults=[OTHER])))
+    out.append(("a4-ust-hashed-known", good, dict(users=[LOW, USER, HIGH])))
+    out.append(("a4-ust-hashed-unknown", good, dict(users=[LOW, OTHER, HIGH])))
+    out.append(("a1-ust-hashed-known", actions[1], dict(users=[OTHER, USER])))
     bad = R1.frame(4, R1.payload_words(4, [1])[:-1])
     out.append(("a4-short-msig", bad, dict(tracker=[USER])))
     return out
