@@ -383,6 +383,8 @@ def check_windows(image):
 
 
 def decode_transfer(image, va, expected_kind):
+    if type(va) is not int or type(expected_kind) is not str:
+        raise ValueError('transfer address and kind must be exact')
     raw = image.read(va, 8, executable=True)
     op = raw[0]
     if op in (0xe8, 0xe9):
@@ -554,6 +556,8 @@ def parse_descriptor_stream(image, capture_rows):
 
 
 def decode_rip_lea(image, va):
+    if type(va) is not int:
+        raise ValueError('lea address must be exact int')
     b = image.read(va, 7, executable=True)
     need(b[0] in (0x48, 0x4c) and b[1] == 0x8d and (b[2] & 0xc7) == 0x05,
          'expected RIP-relative lea')
