@@ -1066,3 +1066,73 @@ diff -u "$p/legs.log" work/netting-legs.log
 Next isolate the lifetime of the conversion temporary that occupies
 RSP+0x17 and the overlapping spill choices at +0x10 and +0x18.
 Check both panic sites and the full unwind row on every build.
+
+## Account default and conversion stack in the recorder build
+
+RE-007 #3916, base 8faabd0d99, same Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+Can the two conversion units, the overflow recorder and the real default
+account callbacks coexist in the same netting build? From the repository
+root with Capstone 5.0.7, pyelftools 0.33 and the locked inputs above run
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/force.py" > work/force.log
+cmp "$p/force.log" work/force.log
+taskset -c 0-3 python3 -B "$p/link.py" > work/link.log
+cmp "$p/link.log" work/link.log
+bash "$p/run.sh"
+```
+
+The two fresh rustc 1.95.0 builds use the flags in force.log. link.build
+now also accepts the events.source version of the transition and the
+two corresponding vtable field offsets. The original build remains the
+default. Each new build follows the position reader, the recorder edges
+and both conversion formatters. The complete caller and transition byte
+strings still equal the unplaced bodies in reader.log and flat.log
+respectively, despite the different referenced definitions. The live
+archive supplies the following additional evidence.
+
+* At ELF VA 0x469b9d6 the lookup returns in RAX. The next test uses the
+  dword at 0x64fdaf8, even on a hit. Nonzero sends control to 0x469bb69,
+  which puts 0x64fda80 in a stack capture, passes its address through a
+  second slot, saves RAX in R15 around the indirect call at 0x469bba7,
+  restores it and rejoins at 0x469b9e9. Only there does the null test
+  select the fallback or the returned account. This supports eager
+  forcing, including when the returned pointer is non-null.
+* The 128-byte static has initial state 3 at +120 and a RELATIVE pointer
+  to 0x44e9f40 at +0. Its 40-byte Once vtable at 0x648c498 has two
+  methods at +24 and +32. Both resolve from ABS64 in the caller unit.
+  The call and the callback unwrap use the same rustc once.rs file
+  at 0x44e31f, line 219, columns 20 and 49 respectively. Both complete
+  138-byte callback FDEs (0x44dd1b0, 0x44db370) have 128 raw equal
+  bytes each, equal unwind records apart from placement and 138 equal
+  bytes after applying the three recorded four-byte RELA fields each.
+  These are two placements of one unplaced body already covered under
+  rust-std. The callback clears the captured pointer before testing it,
+  branches on null and on the poison byte at +4, calls through the
+  captured cell and copies 120 bytes back on success.
+* force.log pairs object ranges [0,0x127), [0x1de,0x255) and
+  [0x2be,0x308) with node offsets [0,0x127), [0x1d9,0x256) and
+  [0x2c5,0x30f). Of 488 object bytes, 223 are in unchanged instructions
+  outside 21 relocation operands' instructions, seven branches and 17
+  stack references. Those exceptions are checked by role and operand
+  separately. No byte mask or aligned-window credit is applied.
+  On the node both conversion panic paths take RDX from RSP+11, one
+  byte below the saved side, versus RSP+19 in Rust. The Once capture
+  moves from +24 to +160 and both uses grow by three bytes. The closure
+  slot at +48 later holds the summary and then the transition result.
+  The position input at +272 lives separately. A uniform stack shift
+  cannot explain these differences.
+* The same 456-byte allocation yields a different restore PC. The single
+  differing CFA program byte changes the advance from 433 to 405 after
+  PC 17, exactly the ends of the two stack restores. The checks reject
+  54 independent instruction displacement changes, wrong callback and
+  initializer pointers, an extra vtable pointer, shifted callback
+  boundaries and one mutation per placed callback byte.
+
+The 776/783 caller and 3333/3317 transition remain unequal. The summary
+computation at 0x3beb980, the Once implementation itself, the panic
+implementations and final linkage remain outside this check. No new
+registry entry or gate. Next isolate the leverage dispatch and both
+addition error slots after the call at 0x469bab2.
