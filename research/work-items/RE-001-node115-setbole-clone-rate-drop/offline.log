@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ (cd research/work-items/RE-001-node115-setbole-clone-rate-drop && python3 rebuild.py --build $TMPDIR/vc2 --write --discover)   (clean build; search every FDE that no other packet registers)
+    Finished `release` profile [optimized] target(s) in 42.24s
+{"functions": 1, "windows": 2, "bytes": 4444, "relocation_fields": 86, "clone": {"windows": 2, "bytes": 4444}}
+$ python3 research/work-items/RE-001-node115-setbole-clone-rate-drop/register.py
+registered 2 windows, 4444 bytes
+$ (cd research/work-items/RE-001-node115-setbole-clone-rate-drop && python3 rebuild.py --build $TMPDIR/vc3)   (second clean build; raises if records.json or bodies.bin would change)
+    Finished `release` profile [optimized] target(s) in 26.37s
+{"functions": 1, "windows": 2, "bytes": 4444, "relocation_fields": 86, "clone": {"windows": 2, "bytes": 4444}}
+$ python3 research/work-items/RE-001-node115-setbole-clone-rate-drop/rebuild.py   (replay from committed files)
+{"functions": 1, "windows": 2, "bytes": 4444, "relocation_fields": 86, "clone": {"windows": 2, "bytes": 4444}}
+$ overlaps.py   (empty)
