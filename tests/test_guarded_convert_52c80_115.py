@@ -239,6 +239,39 @@ def test_native_width_exactness():
         raise AssertionError("bool element pointer not refused")
 
 
+def test_lying_memory_and_events_refused():
+    # A dict subclass could spell the selection/predicate
+    # qwords and a list subclass could swallow the
+    # acquire/convert/release trace; both refuse before the
+    # acquire is reported. The owner subclass load-order pin
+    # above is untouched.
+    class LyingMemory(dict):
+        def __getitem__(self, key):
+            return {0x1000 - 0x18: 0x42, 0x42: 0x5000,
+                    0x5000 + 0x58: 0}[key]
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    owner = make_owner(0x1000, 0x2000, 0x3000)
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 0}
+    for bad_memory, bad_events in ((LyingMemory(), []),
+                                   (memory, Swallowing())):
+        try:
+            guarded_convert(owner, bad_memory, bad_events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying memory/events accepted")
+    try:
+        predicate_value(LyingMemory(), 0x42)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying memory accepted by predicate")
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -256,6 +289,7 @@ if __name__ == "__main__":
         test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,
         test_native_width_exactness,
+        test_lying_memory_and_events_refused,
     ]
     for test in tests:
         test()

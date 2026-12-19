@@ -79,6 +79,11 @@ def _load(memory, address):
 
 def predicate_value(memory, element_pointer):
     """The pinned 0x5f03b40 computation for one element pointer."""
+    # Exact memory only: a dict subclass lying through
+    # __getitem__ could spell the target Q or its +0x58 field,
+    # so the predicate bit would not be the stored qwords'.
+    if type(memory) is not dict:
+        raise ValueError("memory must be an exact dict")
     # The element pointer, the target Q and the +0x58 field are
     # all qwords, so read each at 64-bit width: a field value of
     # 2**64 is the qword 0 (flag set), and bits above bit 63 of
@@ -106,6 +111,16 @@ def guarded_convert(owner, memory, events=None):
     """
     if owner is None:
         raise ValueError("null owner pointer")
+    # Exact memory/events only, refused before the acquire is
+    # reported: a dict subclass could spell every qword the
+    # selection and predicate read, and a list subclass could
+    # swallow the acquire/convert/release trace. The owner
+    # itself stays readable through a subclass, as the pinned
+    # load-order test reads it through one.
+    if type(memory) is not dict:
+        raise ValueError("memory must be an exact dict")
+    if events is not None and type(events) is not list:
+        raise ValueError("events must be an exact list")
     mutex = owner["mutex_0x9c8"]
     if events is not None:
         events.append(("acquire", mutex))
