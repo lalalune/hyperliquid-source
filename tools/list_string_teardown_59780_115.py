@@ -52,15 +52,28 @@ def dispose_string(field):
     return ("free_string", (capacity + 1) & MASK64)
 
 
+def _field(holder, name):
+    # The holder is the documented plain dict: a dict subclass
+    # spells nodes/count/buffer through __getitem__ (answering
+    # different values on the post-clear reloads), and a missing
+    # field crashed with KeyError instead of refusing. Each
+    # field is required only where the routine reads it.
+    if type(holder) is not dict or not any(
+            type(key) is str and key == name for key in holder):
+        raise ValueError(
+            "holder must be an exact dict with %s" % name)
+    return holder[name]
+
+
 def _buffer_kind(holder):
-    kind = holder["buffer"]
+    kind = _field(holder, "buffer")
     if type(kind) is not str or kind not in ("heap", "inline"):
         raise ValueError("unknown buffer kind")
     return kind
 
 
 def _byte_count(holder):
-    count = _qword("count", holder["count"])
+    count = _qword("count", _field(holder, "count"))
     return (count * 8) & MASK64
 
 
@@ -69,7 +82,7 @@ def list_string_teardown(holder):
     "buffer": "heap" | "inline", "count": int}.
     Returns the ordered op list."""
     ops = []
-    nodes = holder["nodes"]
+    nodes = _field(holder, "nodes")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list: %r" % (nodes,))
     for index, field in enumerate(nodes):
