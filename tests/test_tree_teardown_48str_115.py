@@ -156,6 +156,35 @@ def main():
         lambda: destroy_chain(Node(
             "b", string=StringField(b"x", inline=False, capacity=True))),
         "bool capacity refused")
+    # Exact inline/data/node/string shapes: truthiness cannot
+    # select the inline arm, and fake shapes refuse cleanly.
+    for bad in ("false", 1, 0, None):
+        expect_raises(lambda b=bad: StringField(b"x", inline=b),
+                      "non-bool inline refused")
+    field = StringField(b"x", inline=False, capacity=7)
+    field.inline = "false"
+    expect_raises(lambda: destroy_chain(Node("m", string=field)),
+                  "replaced inline refused at dispose")
+    for bad_data in ([120], 5, "x", None, {120: 1}):
+        expect_raises(lambda d=bad_data: StringField(d),
+                      "non-bytes data refused")
+    check(destroy_chain(Node(
+        "ba", string=StringField(bytearray(b"hi"), inline=False,
+                                 capacity=15)))[0]
+        == ("string", "ba", 16), "exact bytearray data still reads")
+
+    class Fake:
+        name = "fake"
+        string = StringField()
+        child = None
+        next = None
+
+    expect_raises(lambda: destroy_chain(Fake()),
+                  "fake node refused")
+    fake_string = Node("fs")
+    fake_string.string = Fake()
+    expect_raises(lambda: destroy_chain(fake_string),
+                  "fake string refused")
     print("%d checks pass" % CHECKS[0])
 
 
