@@ -46,7 +46,9 @@ round(0.9 * n) or round(1.1 * n) clamped as above, and the
 result snaps that reference down (flag == 0) or up (flag != 0)
 to a multiple of the spot scale, never returning 0.
 
-Native-width reads: n (rcx), the reference and the selector's
+Native-width reads: the flag is the exact edx integer (bool,
+float and int-subclass spellings are refused, as for n/value);
+n (rcx), the reference and the selector's
 scale are u64 values, so raw inputs are read modulo 2**64 --
 bits above bit 63 never participate, e.g. a raw n of
 2**64 + 100 is n = 100 and a raw scale of 2**64 + 10 is 10
@@ -91,6 +93,16 @@ def _u64(name, value):
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError("%s must be an int" % name)
     return value & _MASK64
+
+
+def _flag(value):
+    """The edx flag: an exact integer, read at 32-bit width at the
+    front test and byte width at the retest. Bool/float spellings
+    and int subclasses (whose __and__ could alias the width masks)
+    never spell the register."""
+    if type(value) is not int:
+        raise TypeError("flag must be an int")
+    return value
 
 
 def u64_to_f64_sim(n):
@@ -201,6 +213,7 @@ def reference(flag, value, n):
     sequence. `value` is the f64 input, `n` the u64 input."""
     if not isinstance(value, float):
         raise TypeError("value must be a float")
+    flag = _flag(flag)
     n = _u64("n", n)
     # test %edx,%edx at 0x5a00fd0: only the low 32 bits count.
     v = _dbl(_bits(value) ^ _SIGN) if flag & 0xFFFFFFFF else value
@@ -213,6 +226,7 @@ def reference_closed(flag, value, n):
     round_half_away in place of the transcribed sequences."""
     if not isinstance(value, float):
         raise TypeError("value must be a float")
+    flag = _flag(flag)
     n = _u64("n", n)
     v = -value if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * float(n)
@@ -225,6 +239,7 @@ def round_to_scale(ref, scale, flag):
     quotient plus one (flag != 0, saturating), multiply back
     by the scale with overflow saturation, and raise a 0
     product to 1."""
+    flag = _flag(flag)
     ref = _u64("ref", ref)
     scale = _u64("scale", scale)
     if scale == 0:
@@ -247,6 +262,7 @@ def round_to_scale(ref, scale, flag):
 
 def round_to_scale_spec(ref, scale, flag):
     """Closed form of round_to_scale()."""
+    flag = _flag(flag)
     ref = _u64("ref", ref)
     scale = _u64("scale", scale)
     if scale == 0:
