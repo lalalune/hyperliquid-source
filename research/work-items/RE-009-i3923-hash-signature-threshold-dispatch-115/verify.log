@@ -1,0 +1,95 @@
+{
+ "full_runs": {
+  "runs": 1524,
+  "producer_rows": 1200,
+  "stake_calls": 6316,
+  "seals": 288
+ },
+ "full_mismatches": 0,
+ "full_halts": 0,
+ "negative_controls_caught_runs": {
+  "read_stale_fraction": 768,
+  "swap_trackers": 1524,
+  "pair_order_swapped": 1292
+ },
+ "bounded_runs": 124,
+ "bounded_failures": 0,
+ "clamp_runs": 308,
+ "clamp_failures": 0,
+ "clamp_negative_controls_caught": {
+  "nonfinite_to_cap": 66,
+  "no_upper_cap": 88,
+  "negative_zero_to_zero": 22,
+  "second_not_defaulted": 84
+ },
+ "mutants": {
+  "sites": 20,
+  "killed": 18,
+  "survived_reached": [],
+  "unreached": [
+   "0x54cf1b0:0x54cf2b8",
+   "0x54cf3c0:0x54cf4c8"
+  ]
+ },
+ "twins": {
+  "0x54cf1b0~0x54cf3c0": {
+   "bytes": [
+    525,
+    525
+   ],
+   "instructions": [
+    124,
+    124
+   ],
+   "same_shape": true,
+   "differing_instructions": {
+    "rel32_target": 2,
+    "rip_displacement": 6,
+    "other_operand": 11
+   }
+  },
+  "0x54cae80~0x54ca6b0": {
+   "bytes": [
+    1990,
+    1990
+   ],
+   "instructions": [
+    396,
+    396
+   ],
+   "same_shape": true,
+   "differing_instructions": {
+    "rel32_target": 15,
+    "rip_displacement": 11,
+    "other_operand": 15
+   }
+  }
+ },
+ "jump_tables": {
+  "0x926b0c": [
+   "0x54cf1dd",
+   "0x54cf28f",
+   "0x54cf1f8",
+   "0x54cf213"
+  ],
+  "0x926b1c": [
+   "0x54cf3ed",
+   "0x54cf49f",
+   "0x54cf408",
+   "0x54cf423"
+  ],
+  "0x926a70": [
+   "0x54caec4",
+   "0x54cb082",
+   "0x54cb042",
+   "0x54cb062"
+  ],
+  "0x926a44": [
+   "0x54ca6f4",
+   "0x54ca8b2",
+   "0x54ca872",
+   "0x54ca892"
+  ]
+ }
+}
+exit 0

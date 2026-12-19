@@ -1,0 +1,212 @@
+{
+ "bounded_failures": 0,
+ "bounded_runs": 124,
+ "clamp_failures": 0,
+ "clamp_negative_controls_caught": {
+  "negative_zero_to_zero": 22,
+  "no_upper_cap": 88,
+  "nonfinite_to_cap": 66,
+  "second_not_defaulted": 84
+ },
+ "clamp_runs": 308,
+ "dispatcher_instructions_reached_by_selectors_2_3": {
+  "0x54ca6b0": 39,
+  "0x54cae80": 39,
+  "0x54cf1b0": 49,
+  "0x54cf3c0": 49
+ },
+ "full_halts": 0,
+ "full_mismatches": 0,
+ "full_runs": {
+  "producer_rows": 1200,
+  "runs": 1524,
+  "seals": 288,
+  "stake_calls": 6316
+ },
+ "functions": {
+  "0x538cd30": {
+   "bytes": 44573,
+   "fde": [
+    "0x538cd30",
+    "0x5397b4d"
+   ],
+   "sha256": "fe615521c3cebf329ae984293dd270e6aefd1a74dec4f2b7989b12a555ef833d"
+  },
+  "0x5397b50": {
+   "bytes": 44573,
+   "fde": [
+    "0x5397b50",
+    "0x53a296d"
+   ],
+   "sha256": "a69d025534ce5dca6536f52e51c69a0402842bfce4a0e0b148eb3d429d0282d0"
+  },
+  "0x54ca6b0": {
+   "bytes": 1990,
+   "fde": [
+    "0x54ca6b0",
+    "0x54cae76"
+   ],
+   "sha256": "67de93a71d2418ce1d8738a6d75c8df474f353b66d25ccf5e36f7265647c2fa8"
+  },
+  "0x54cae80": {
+   "bytes": 1990,
+   "fde": [
+    "0x54cae80",
+    "0x54cb646"
+   ],
+   "sha256": "44ec3082cac8a4a6f1e242034dc1ef95bc149b4401d1acc8a11e9c698f666d0e"
+  },
+  "0x54cf1b0": {
+   "bytes": 525,
+   "fde": [
+    "0x54cf1b0",
+    "0x54cf3bd"
+   ],
+   "sha256": "7307f1ac75f68ad0b65fedc4a2284c5d5cbf36715d8502c5a33034185187402b"
+  },
+  "0x54cf3c0": {
+   "bytes": 525,
+   "fde": [
+    "0x54cf3c0",
+    "0x54cf5cd"
+   ],
+   "sha256": "a3df0201f44f3c9c3e07c119483b6cf001fd768587c3a7a3982db1eeb74f23b3"
+  }
+ },
+ "jump_tables": {
+  "0x926a44": [
+   "0x54ca6f4",
+   "0x54ca8b2",
+   "0x54ca872",
+   "0x54ca892"
+  ],
+  "0x926a70": [
+   "0x54caec4",
+   "0x54cb082",
+   "0x54cb042",
+   "0x54cb062"
+  ],
+  "0x926b0c": [
+   "0x54cf1dd",
+   "0x54cf28f",
+   "0x54cf1f8",
+   "0x54cf213"
+  ],
+  "0x926b1c": [
+   "0x54cf3ed",
+   "0x54cf49f",
+   "0x54cf408",
+   "0x54cf423"
+  ]
+ },
+ "layouts": {
+  "0x54cf1b0": {
+   "case0": "0xbb8",
+   "case0_callee": "0x36879a0",
+   "case1_callee": "0x5b94490",
+   "dispatch": "0x54cae80",
+   "dispatch_table": "0x926a70",
+   "flag": "0x4098",
+   "map": "0x4058",
+   "pairs": {
+    "0": "0xbf0",
+    "1": "0x4088",
+    "2": "0x3dd0",
+    "3": "0x3e88"
+   },
+   "size": "0x4100",
+   "stake": "0x3f08",
+   "table": "0x926b0c",
+   "trackers": {
+    "2": [
+     "0x3d98",
+     "0x5afa5d0"
+    ],
+    "3": [
+     "0x3e50",
+     "0x5afa3b0"
+    ]
+   },
+   "vset": "0xdb8"
+  },
+  "0x54cf3c0": {
+   "case0": "0x1728",
+   "case0_callee": "0x36879a0",
+   "case1_callee": "0x5b8b5a0",
+   "dispatch": "0x54ca6b0",
+   "dispatch_table": "0x926a44",
+   "flag": "0x4c08",
+   "map": "0x4bc8",
+   "pairs": {
+    "0": "0x1760",
+    "1": "0x4bf8",
+    "2": "0x4940",
+    "3": "0x49f8"
+   },
+   "size": "0x4c80",
+   "stake": "0x4a78",
+   "table": "0x926b1c",
+   "trackers": {
+    "2": [
+     "0x4908",
+     "0x5afa5d0"
+    ],
+    "3": [
+     "0x49c0",
+     "0x5afa3b0"
+    ]
+   },
+   "vset": "0x1928"
+  }
+ },
+ "mutants": {
+  "killed": 18,
+  "sites": 20,
+  "survived_reached": [],
+  "unreached": [
+   "0x54cf1b0:0x54cf2b8",
+   "0x54cf3c0:0x54cf4c8"
+  ]
+ },
+ "negative_controls_caught_runs": {
+  "pair_order_swapped": 1292,
+  "read_stale_fraction": 768,
+  "swap_trackers": 1524
+ },
+ "recheck_packet_verify_sha256": "e06c047b6d5878a33568878b71f85405f31629d9bdfe2a699babfdf15ae78f93",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "twins": {
+  "0x54cae80~0x54ca6b0": {
+   "bytes": [
+    1990,
+    1990
+   ],
+   "differing_instructions": {
+    "other_operand": 15,
+    "rel32_target": 15,
+    "rip_displacement": 11
+   },
+   "instructions": [
+    396,
+    396
+   ],
+   "same_shape": true
+  },
+  "0x54cf1b0~0x54cf3c0": {
+   "bytes": [
+    525,
+    525
+   ],
+   "differing_instructions": {
+    "other_operand": 11,
+    "rel32_target": 2,
+    "rip_displacement": 6
+   },
+   "instructions": [
+    124,
+    124
+   ],
+   "same_shape": true
+  }
+ }
+}
