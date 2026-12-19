@@ -69,7 +69,11 @@ def _exact_int(value):
 
 
 def ladder(low, high):
-    diff = _exact_int(high) - _exact_int(low)
+    # low/high are the single bytes at record offsets 0x48/0x49
+    # (0x18/0x19 bare), subtracted as u8: read each at byte width,
+    # as the harness's 1-byte writes do, so a wide/negative
+    # spelling cannot invent a difference the record cannot hold.
+    diff = (_exact_int(high) & 0xFF) - (_exact_int(low) & 0xFF)
     if diff < 0 or diff > 19:
         raise Rule("ladder")
     return 10 ** diff
