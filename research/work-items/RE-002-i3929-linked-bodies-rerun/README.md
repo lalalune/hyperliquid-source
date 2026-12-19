@@ -2,28 +2,33 @@
 
 - Component ID: none (#3929 Status, "Of 1,451 first-party functions in the linked `hl-node`, 19 have the bytes of a #115 function")
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Source commit / reference commit: `src/hl-node` at origin/main `cc5c7fb130` (built in a checkout that added only this packet's
-  first commit, which touches no source; `src/` tree `67bb30b9e098`). The first run of this packet used `662ff9571f`. The original measurement is
+- Source commit / reference commit: `src/hl-node` at origin/main `5de5e7f0fb` (`src/` tree `ecde6d0762`; the checkout changed
+  only this packet). The previous runs of this packet used `cc5c7fb130` (tree `67bb30b9e098`) and `662ff9571f`. The original measurement is
   [RE-002-node115-integrated-node-linked-bodies](../RE-002-node115-integrated-node-linked-bodies/README.md) at `f6cb654a5`
 - Claim status: observation. The self-match control passes again with `resolve.py` (0 of 20,615 bodies lost), so the figures
   below are what the method's rules give, not lower bounds caused by unresolved addresses. `.rodata` constants are now compared
-  over their whole extent, not only their first 4 bytes
+  over their whole extent, not only their first 4 bytes, and references into `.data.rel.ro` and `.data` are compared through
+  their relocation slots, not only by section name
 - Scope included and excluded: the release and ThinLTO builds of `src/hl-node`. This packet imports `linked_bodies.py` from the
   original packet unchanged and leaves that packet's `records.json` untouched. `resolve.py` replaces its handling of code addresses
-  that are not FDE starts and adds a full-extent `.rodata` constant check (below). It requests no gate and no byte windows.
+  that are not FDE starts and adds a full-extent `.rodata` constant check and a relocation-aware data check (below). It requests
+  no gate and no byte windows.
 
 ## Result
 
 | First-party code in `hl-node` | Release, `f6cb654a5` | Release, `662ff9571f` | Release, now | ThinLTO, `f6cb654a5` | ThinLTO, `662ff9571f` | ThinLTO, now |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Functions | 1,451 | 2,045 | 2,639 | 1,325 | 1,876 | 2,305 |
-| Bytes | 1,179,928 | 1,834,237 | 2,058,920 | 1,204,124 | 1,918,486 | 2,133,113 |
-| Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 174 (62,944 B) | 29 (7,508 B) | 44 (10,042 B) | 153 (63,649 B) |
-| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 17 (4,486 B) |
-| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 31 of 23,379 | 546 of 12,103 | 529 of 23,121 | 413 of 23,379 |
+| Functions | 1,451 | 2,045 | 2,702 | 1,325 | 1,876 | 2,370 |
+| Bytes | 1,179,928 | 1,834,237 | 2,075,795 | 1,204,124 | 1,918,486 | 2,155,817 |
+| Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 175 (63,014 B) | 29 (7,508 B) | 44 (10,042 B) | 153 (63,396 B) |
+| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 16 (4,268 B) |
+| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 31 of 23,427 | 546 of 12,103 | 529 of 23,121 | 412 of 23,427 |
 
 The `662ff9571f` column was measured with the original resolution while its self-match control failed. "Now" uses `resolve.py`
-with full constants, against the registry at `400efa4399`.
+with full constants and relocation-aware data, against the registry at `5de5e7f0fb`. The previous "now" (`cc5c7fb130`, section-only
+data) was release 15 (4,493 B) and ThinLTO 17 (4,486 B). The source change alone moves ThinLTO from 17 to 16: with the section-only
+data rule too, the 218-byte `Hip3DeployAction` `visit_enum` field visitor still has the masked bytes of `0x21d5180` but its
+references no longer correspond. The cause in the new source was not traced here.
 
 The 15 release functions whose references correspond reach 24 #115 FDEs (several occur twice in #115). Every one of them is the
 start of a registered window: action-wire 15 (the `node115_alt_trading_action_deserialize` field visitors of SettleOutcomeArgs,
@@ -37,11 +42,17 @@ constants 1 (`Chain` Display `0x1778c60`). Observations only, not corrected here
 - `Chain` Display `0x1778c60` is confirmed past the 4-byte check. The original packet removed a similar match at `0x5aabaf0`
   because it printed another enum's names. Here both files jump through a table indexed by the tag byte. They pass
   `(ptr, len)` = `Local`/5, `Sandbox`/7, `Testnet`/7, `Mainnet`/7. The strings are laid out identically, at
-  `0x482133 +0/+5/+0xc/+0x13` in #115 and `0x270950` plus the same offsets in ours.
-- ThinLTO adds `LimitedWriter::write_str` `0x14cd3b0` and `bincode_fork::error::IntegerType` Debug `0x1609a40`. Its 44-byte
+  `0x482133 +0/+5/+0xc/+0x13` in #115 and `0x270950` plus the same offsets in our `cc5c7fb130` release build.
+- ThinLTO adds `LimitedWriter::write_str` `0x14cd3b0` and `bincode_fork::error::IntegerType` Debug `0x1609a40`. Both of our
+  `IntegerType` Debug copies reference a 104-byte `.data.rel.ro` table (ours `0x10651f0` and `0x10697d8`, #115 `0x6403308`) of 13
+  RELATIVE pointers to the variant names (`U8`, `U16`, ... at #115 `0x46a9fb`). The data check compares all 13 strings and
+  passes. Its 44-byte
   `RocksDbShard` Debug matched four rust-std windows by the 4-byte rule. The full constant check removes it, so 18 becomes 17.
 
-The linked node now has 2,639 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. The
+The linked node now has 2,702 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. In the
+release build, none of these 15 references `.data`, `.data.rel.ro` or `.bss`: over their 24 placements, the 88 masked operands name
+75 `.rodata` constants, 8 imports and 5 functions (`object_stats.py`). They are therefore equal in code, in every constant they reference and in
+their callees, under this method. The
 issue's point still holds: the byte windows describe packet builds, not the node that would be delivered.
 
 All 344 recorded first-party placements replay on #115 (`rerun.py` with no arguments).
@@ -103,6 +114,62 @@ Control (`rerun.py --controls`): one byte is flipped at offset 4 of the `.rodata
 referrers in the release build). With full constants, self-match then loses exactly those referrers plus everything that reaches
 them: 1,344 = 1,344. With the 4-byte rule it loses 0.
 
+## Data references through relocations
+
+`linked_bodies.py` compares a reference into `.data.rel.ro` or `.data` only by section name. With `data='relocs'` (the default in
+`rerun.py`; `--section-data` keeps the old rule), `resolve.py` names such an address `('object', elf, va)`, also when code reaches
+it through a `.got` slot. Two objects correspond when, over the extent of ours:
+
+- the relocation slots (`.rela.dyn`, `.rela.plt`) start at the same offsets and have the same types;
+- the bytes outside the slots are equal;
+- each symbolic slot names the same symbol with the same addend, and each RELATIVE slot names a corresponding destination:
+  a surviving function pair, the same `inside`/`fdeless` code, an equal `.rodata` constant (full extent, or 4 bytes with
+  `--prefix-constants`), or again a corresponding object.
+
+The extent runs from the address to the next `.data`/`.data.rel.ro` address that our file references (masked operand or
+RELATIVE addend) or names by a `.symtab` symbol, at most 4,096 bytes. `#115` is stripped, so our file supplies it. A comparison
+under way further up is assumed to correspond (greatest fixpoint); a failed object pair stays failed for the rest of that match,
+because pairs only shrink. `.bss` has no contents and keeps the section rule. Like the other rules this one only removes pairs.
+
+Controls (`rerun.py --controls`, release, `offline.log`). The expected sets are computed from a reference graph that now also has
+edges from code to objects and from objects to the destinations of their slots:
+
+| Control | Lost | Expected |
+| --- | ---: | ---: |
+| Self-match, relocation-aware data | 0 of 20,757 | 0 |
+| Flip byte 0 of object `0x1069e40` (a Rust vtable, `anon...86`), relocation-aware | 484 | 484 |
+| The same flip, section-only data | 0 | 0 |
+| Redirect its slot `0x1069e58` from `0xfa0670` to `0xfa0690` (a body of another length), relocation-aware | 484 | 484 |
+| The same redirect, section-only data | 0 | 0 |
+| Earlier controls (`fdeless` flip, `inside` flip, `.rodata` byte 4) | 217, 3, 2,305 | 217, 3, 2,305 |
+
+The earlier controls expect more bodies than in the previous run (for example 15 to 217 for the `fdeless` flip) because loss
+now also travels through vtables and other objects that point at the changed code.
+
+Effect on the same builds and registry:
+
+| `5de5e7f0fb` builds | Section-only data | Relocation-aware data |
+| --- | ---: | ---: |
+| Release first-party consistent | 15 (4,493 B) | 15 (4,493 B) |
+| Release library + native consistent | 8,720 | 7,973 |
+| Release registered dependency windows reached | 10,084 | 9,160 |
+| ThinLTO first-party consistent | 16 (4,268 B) | 16 (4,268 B) |
+| ThinLTO library + native consistent | 9,210 | 8,476 |
+| ThinLTO registered dependency windows reached | 10,807 | 9,899 |
+| Registered first-party windows reached, release / ThinLTO | 31 / 412 | 31 / 412 |
+
+In the release build the rule removes 23,703 candidate (ours, #115) pairs; most of them are alternative candidates of generic
+library bodies. By the first object reference that fails (`why_removed.py`, output in `offline.log`): 18,307 a slot points
+at a different `.rodata` constant (for example C++ `std::function` type-name strings of rocksdb lambdas), 2,123 a slot's function
+is not a surviving pair, 1,197 the slot offsets differ, 868 a nested object's constant differs, 704 the bytes outside the slots
+differ (for example a Rust vtable whose size field is `0x18` in ours, `0x1066030`, and `0x10` in #115 `0x64c7128`), 132 a
+symbolic slot differs (`__class_type_info` against `__pointer_type_info`), and 372 lose a callee or another reference instead.
+
+After the rule, the release pairs that survive (`object_stats.py`) name 356 distinct object pairs (14,968 B of our extents) through 9,693 operands; the
+objects hold 981 function, 257 symbolic, 233 `.rodata` and 116 object slots. Still compared by section only: 30,751 `.bss`
+operands of surviving release pairs (all library or native code), and `.rodata` or data reached through a `.got` slot of a
+code operand whose destination is not an object.
+
 ## Reproduce
 
 ```sh
@@ -110,8 +177,9 @@ export CARGO_HOME=$(mktemp -d)
 CARGO_TARGET_DIR=$PWD/work/rel cargo +1.95.0 build --manifest-path src/hl-node/Cargo.toml --offline --locked --release
 CARGO_PROFILE_RELEASE_LTO=thin CARGO_TARGET_DIR=$PWD/work/thin cargo +1.95.0 build --manifest-path src/hl-node/Cargo.toml --offline --locked --release
 p=research/work-items/RE-002-i3929-linked-bodies-rerun
-python3 $p/rerun.py --controls work/rel/release/hl-node                 # 0 lost; flips lose exactly their referrers
+python3 $p/rerun.py --controls work/rel/release/hl-node                 # 0 lost; flips and the redirect lose exactly their dependants
 python3 $p/rerun.py --run release=work/rel/release/hl-node thin-lto=work/thin/release/hl-node
+python3 $p/rerun.py --section-data --run ...                              # the section-only data rule, for the comparison
 python3 $p/rerun.py                                                       # replay only; needs Python and Capstone
 ```
 
@@ -120,7 +188,7 @@ checkout path, so they are recorded in `offline.log` and `records.json`, not pin
 
 ## Next step
 
-References into `.data.rel.ro`, `.data`, `.bss` and other non-`.rodata` data (vtables, panic `Location` records, statics) still
-compare only the section name. Compare them through their relocations: each RELATIVE slot must name a corresponding function
-pair or an equal constant. This is needed before any of these pairs can count as full-body equality rather than equality of
-code and constants.
+`.bss` statics still compare by section only. They have no contents, so the next check would compare their offsets relative to
+corresponding objects or symbols (for example the `Once`/`OnceLock` state next to its value), or compare the code that
+initialises them. After that, these pairs can count as full-body equality. The ThinLTO `Hip3DeployAction` field visitor
+(`0x21d5180`) needs a trace of which reference stopped corresponding after `cc5c7fb130`.

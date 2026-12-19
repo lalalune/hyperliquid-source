@@ -24,6 +24,14 @@ not only its first 4 bytes: from the address to the next .rodata address that ou
 RIP-relative operand of any FDE body or a RELATIVE relocation), at least 4 and at most CAP bytes. That
 rule is never looser than the original one. constants='prefix' keeps the original 4-byte rule.
 
+With data='relocs', an address in .data.rel.ro or .data (directly or through a .got slot) is named
+('object', elf, va). Two objects correspond when, over the extent of ours (to the next such address our
+file references or names by a .symtab symbol, at most CAP bytes), their relocation slots sit at the same
+offsets with the same types, the bytes outside the slots are equal, symbolic slots name the same symbol
+and addend, and RELATIVE slots name corresponding destinations (function pair, inside/fdeless code,
+equal .rodata constant, or a corresponding object; cycles are assumed to correspond). .bss keeps the
+section rule. data='section' keeps the original rule for all of them.
+
 The imported module is patched in place; linked_bodies.py and its records.json stay unchanged. Like the
 original rules, these only keep or remove pairs.
 """
@@ -31,6 +39,7 @@ import bisect
 import struct
 
 CAP = 4096
+DATA = ('.data.rel.ro', '.data')  # sections with file contents that objects referenced from code live in
 
 
 def fde_host(elf, va):
@@ -68,14 +77,26 @@ def sized_symbols(elf):
     return sizes
 
 
-def rodata_bounds(lb, elf):
-    """Sorted .rodata addresses that elf references, plus the end of .rodata."""
-    bounds = elf.__dict__.get('_rodata_bounds')
-    if bounds is None:
+def symbol_starts(elf):
+    """st_value of every .symtab symbol that is not a section or file symbol; empty for a stripped file."""
+    found = set()
+    if '.symtab' in elf.sections:
+        _, off, size = elf.sections['.symtab']
+        for at in range(off, off + size, 24):
+            _, info, _, shndx, value, _ = struct.unpack_from('<IBBHQQ', elf.data, at)
+            if info & 15 not in (3, 4) and shndx and value:
+                found.add(value)
+    return found
+
+
+def operand_targets(lb, elf):
+    """Every address named by a masked operand of an FDE body of elf, or by a RELATIVE relocation."""
+    found = elf.__dict__.get('_operand_targets')
+    if found is None:
         from capstone import CS_ARCH_X86, CS_MODE_64, Cs
         md = Cs(CS_ARCH_X86, CS_MODE_64)
         md.detail = True
-        found = {value for kind, value in elf.slot.values() if kind == 'address' and elf.section_of(value) == '.rodata'}
+        found = {value for kind, value in elf.slot.values() if kind == 'address'}
         for start in elf.fdes:
             body = elf.body(start)
             try:
@@ -83,12 +104,93 @@ def rodata_bounds(lb, elf):
             except ValueError:
                 continue
             for at, end in fields:
-                va = start + end + struct.unpack_from('<i', body, at)[0]
-                if elf.section_of(va) == '.rodata':
-                    found.add(va)
+                found.add(start + end + struct.unpack_from('<i', body, at)[0])
+        elf._operand_targets = found
+    return found
+
+
+def rodata_bounds(lb, elf):
+    """Sorted .rodata addresses that elf references, plus the end of .rodata."""
+    bounds = elf.__dict__.get('_rodata_bounds')
+    if bounds is None:
+        found = {va for va in operand_targets(lb, elf) if elf.section_of(va) == '.rodata'}
         addr, _, size = elf.sections['.rodata']
         bounds = elf._rodata_bounds = sorted(found | {addr + size})
     return bounds
+
+
+def relocations(elf):
+    """where -> (type, symbol name or None, addend) for every dynamic relocation of elf."""
+    found = elf.__dict__.get('_relocations')
+    if found is None:
+        found = elf._relocations = {}
+        _, sym, _ = elf.sections['.dynsym']
+        _, strings, _ = elf.sections['.dynstr']
+        for table in ('.rela.dyn', '.rela.plt'):
+            if table not in elf.sections:
+                continue
+            _, off, size = elf.sections[table]
+            for at in range(off, off + size, 24):
+                where, info, addend = struct.unpack_from('<QQq', elf.data, at)
+                name = None
+                if info >> 32:
+                    index, = struct.unpack_from('<I', elf.data, sym + (info >> 32) * 24)
+                    name = elf.cstr(strings + index)
+                found[where] = (info & 0xffffffff, name, addend)
+        elf._relocation_starts = sorted(found)
+    return found
+
+
+def data_bounds(lb, elf):
+    """Sorted addresses in DATA sections that elf references or names by a symbol, plus each section end."""
+    bounds = elf.__dict__.get('_data_bounds')
+    if bounds is None:
+        found = {va for va in operand_targets(lb, elf) if elf.section_of(va) in DATA}
+        found |= {va for va in symbol_starts(elf) if elf.section_of(va) in DATA}
+        for name in DATA:
+            if name in elf.sections:
+                addr, _, size = elf.sections[name]
+                found.add(addr + size)
+        bounds = elf._data_bounds = sorted(found)
+    return bounds
+
+
+def data_extent(lb, elf, va):
+    bounds = data_bounds(lb, elf)
+    i = bisect.bisect_right(bounds, va)
+    return min(bounds[i] - va, CAP)
+
+
+def object_layout(lb, ours, va, target, vb):
+    """Relocation-free comparison of the object at va in ours with vb in target.
+
+    None when the section, the bytes outside relocation slots, the slot offsets or the slot kinds differ;
+    otherwise [(offset, our slot, target slot)] for the slots whose destinations still have to correspond.
+    """
+    memo = ours.__dict__.setdefault('_layouts', {}).setdefault(target, {})
+    key = (va, vb)
+    if key not in memo:
+        memo[key] = layout = None
+        section = ours.section_of(va)
+        size = data_extent(lb, ours, va)
+        if target.section_of(vb) == section and target.section_of(vb + size - 1) == section:
+            ra, rb = relocations(ours), relocations(target)
+            sa = [w - va for w in slots_in(ours, va, size)]
+            sb = [w - vb for w in slots_in(target, vb, size)]
+            if sa == sb:
+                a, b = bytearray(ours.bytes_at(va, size)), bytearray(target.bytes_at(vb, size))
+                for k in sa:
+                    a[k:k + 8] = b[k:k + 8] = bytes(len(a[k:k + 8]))
+                if a == b and all(ra[va + k][0] == rb[vb + k][0] for k in sa):
+                    layout = [(k, ra[va + k], rb[vb + k]) for k in sa]
+                    memo[key] = layout
+    return memo[key]
+
+
+def slots_in(elf, va, size):
+    relocations(elf)
+    starts = elf._relocation_starts
+    return starts[bisect.bisect_left(starts, va):bisect.bisect_left(starts, va + size)]
 
 
 def constant_extent(lb, elf, va):
@@ -97,11 +199,16 @@ def constant_extent(lb, elf, va):
     return max(4, min(bounds[i] - va, CAP))
 
 
-def install(lb, constants='full'):
+def install(lb, constants='full', data='relocs'):
+    if constants not in ('full', 'prefix') or data not in ('relocs', 'section'):
+        raise ValueError((constants, data))
     original_names, original_same, original_constant = lb.Elf.names, lb.same_reference, lb.same_constant
+    original_match = lb.match
 
     def names(self, va):
         found = original_names(self, va)
+        if found[0] == 'data' and data == 'relocs' and found[1] in DATA:
+            return ('object', self, va)
         if found[0] != 'unresolved':
             return found
         host = fde_host(self, va)
@@ -119,7 +226,42 @@ def install(lb, constants='full'):
         if a[0] == 'fdeless':
             size = sized_symbols(a[1]).get(a[2]) or sized_symbols(b[1]).get(b[2])
             return bool(size) and a[1].bytes_at(a[2], size) == b[1].bytes_at(b[2], size)
+        if a[0] == 'object':
+            return same_object(a[1], a[2], b[1], b[2], pairs, set())
         return original_same(a, b, pairs)
+
+    def same_object(ours, va, target, vb, pairs, stack):
+        """Greatest fixpoint: a pair under comparison further up is assumed to correspond; a failure
+        is final because pairs only shrink during one match."""
+        failed = ours.__dict__.setdefault('_objects_failed', {}).setdefault(target, set())
+        key = (va, vb)
+        if key in failed:
+            return False
+        if key in stack:
+            return True
+        layout = object_layout(lb, ours, va, target, vb)
+        ok = layout is not None
+        if ok:
+            stack.add(key)
+            ok = all(same_slot(ours, sa, target, sb, pairs, stack) for _, sa, sb in layout)
+            stack.discard(key)
+        if not ok:
+            failed.add(key)
+        return ok
+
+    def same_slot(ours, sa, target, sb, pairs, stack):
+        (_, na, xa), (_, nb, xb) = sa, sb
+        if na or nb:
+            return na == nb and xa == xb
+        x, y = ours.names(xa), target.names(xb)
+        if x[0] != y[0]:
+            return False
+        if x[0] == 'object':
+            return same_object(ours, xa, target, xb, pairs, stack)
+        if x[0] == 'data' and x[1] == y[1] == '.rodata':
+            size = constant_extent(lb, ours, xa) if constants == 'full' else 4
+            return ours.bytes_at(xa, size) == target.bytes_at(xb, size)
+        return same_reference(x, y, pairs)
 
     def same_constant(ours, a, va, target, b, vb):
         if not original_constant(ours, a, va, target, b, vb):
@@ -129,10 +271,13 @@ def install(lb, constants='full'):
         size = constant_extent(lb, ours, va)
         return ours.bytes_at(va, size) == target.bytes_at(vb, size)
 
+    def match(ours, target):
+        ours.__dict__.pop('_objects_failed', None)
+        return original_match(ours, target)
+
     lb.Elf.names = names
     lb.same_reference = same_reference
+    lb.match = match
     if constants == 'full':
         lb.same_constant = same_constant
-    elif constants != 'prefix':
-        raise ValueError(constants)
     return lb
