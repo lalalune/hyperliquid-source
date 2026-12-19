@@ -101,10 +101,14 @@ def widen(inp, out):
     # Both slots are raw byte buffers: list spellings refuse and a
     # multi-byte-format memoryview is measured in underlying bytes,
     # not elements. The output must be writable.
-    if not isinstance(inp, (bytes, bytearray, memoryview)):
+    # Exact buffer shapes only: a bytes/bytearray subclass spells
+    # the slot it yields, and a bytearray subclass can drop the
+    # output stores through __setitem__, reporting a conversion
+    # that never landed.
+    if type(inp) not in (bytes, bytearray, memoryview):
         raise ValueError("input slot must be a byte buffer")
     inp = bytes(inp)
-    if not isinstance(out, (bytearray, memoryview)):
+    if type(out) not in (bytearray, memoryview):
         raise ValueError("output slot must be a writable byte buffer")
     try:
         out = memoryview(out).cast("B")
