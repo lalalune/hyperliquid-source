@@ -11,7 +11,7 @@ use crate::{
     },
 };
 use bincode_fork::{
-    AllowedEnumVariants, Decode, DecodeError, DecoderImpl, IntegerType, Reader,
+    AllowedEnumVariants, Decode, DecodeError, DecoderImpl, IntegerType, Limit, Reader,
     wire_compat::{
         signed_scalar::DecodeError as Signed, u32_varint::ReadError as U32,
         u64_reader_state::Error as U64,
@@ -89,15 +89,22 @@ impl Decode for NvWireMessage {
             .peek_slice()
             .ok_or(DecodeError::Other("NV decoding requires a complete frame"))?;
         let len = rest.len();
-        let mut charged = decoder.bytes_read();
-        let result = decode_replay_frame(&mut rest, MESSAGE_LIMIT, &mut charged);
+        let (limit, mut charged, is_limited) = match decoder.config().limit {
+            Limit::Bytes(limit) => (limit, decoder.bytes_read(), true),
+            Limit::NoLimit => (u64::MAX, 0, false),
+        };
+        let result = decode_replay_frame(&mut rest, limit, &mut charged);
         let consumed = len - rest.len();
         if !decoder.reader_mut().advance(consumed) {
             return Err(DecodeError::UnexpectedEnd {
                 additional: consumed,
             });
         }
-        decoder.claim_bytes_read((charged - decoder.bytes_read()) as usize)?;
+        if is_limited {
+            let delta = charged.saturating_sub(decoder.bytes_read());
+            let delta = usize::try_from(delta).map_err(|_| DecodeError::LimitExceeded)?;
+            decoder.claim_bytes_read(delta)?;
+        }
         result.map(Self).map_err(frame_error)
     }
 }
