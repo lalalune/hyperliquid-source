@@ -222,6 +222,40 @@ def test_varint32_fifth_byte_is_the_last_dword_shift():
     assert m.parse_length_prefix(bytes([0x80] * 4 + [0x10]), 0) == (0, 5)
 
 
+def test_exact_buffer_hash_and_status_shapes_refuse():
+    stub, calls = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    for bad in (list(buf), "record", None, 42):
+        try:
+            m.validate(bad, 0, protection, stub)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed buffer accepted: %r" % (bad,))
+    try:
+        m.parse_length_prefix(list(buf), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list buffer accepted by prefix parser")
+    assert m.parse_length_prefix(b"\x05\x07", True) is None
+    # Hash callee unread on early failure arms, refused at the fold.
+    assert m.validate(b"", 0, 0, 42) == (False, m.MSG_KEY_PARSE)
+    try:
+        m.validate(buf, 0, protection, 42)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hash_fn accepted")
+    for bad_status in ([0] * 16, b"\x00" * 16, "x" * 16, bytearray(15)):
+        try:
+            m.clear_status(bad_status)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed status accepted: %r" % (bad_status,))
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
