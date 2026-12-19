@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from delimited_key_parse_eb60_115 import (
     SENTINEL,
+    _SUFFIX_SHIFTS,
     _extract_suffix,
     _parse_prefix_number,
     parse_delimited_key,
@@ -146,6 +147,17 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("5#k", 5), (5, "k"))
         self.assertEqual(parse_delimited_key("5#k", 100),
                          (SENTINEL, ""))
+
+    def test_suffix_table_pinned_read_only(self):
+        # The K/M/G/T multipliers are pinned by the helper body:
+        # rewriting the table must not change later parses.
+        with self.assertRaises(TypeError):
+            _SUFFIX_SHIFTS["K"] = 0
+        with self.assertRaises(TypeError):
+            del _SUFFIX_SHIFTS["K"]
+        self.assertEqual(parse_delimited_key("1K#k", 0), (1024, "k"))
+        self.assertEqual(parse_delimited_key("1T#k", 0),
+                         (1 << 40, "k"))
 
 
 if __name__ == "__main__":

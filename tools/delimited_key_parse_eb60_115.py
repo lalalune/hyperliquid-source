@@ -22,15 +22,20 @@ the std::string::substr check carried by the routine (unreachable from
 its own find result, since a found position is always below the size).
 """
 
+from types import MappingProxyType
+
 MASK64 = 0xFFFFFFFFFFFFFFFF
 SENTINEL = 0xFFFFFFFFFFFFFFFF
 
-_SUFFIX_SHIFTS = {
+# Pinned read-only: the suffix multipliers are fixed by the
+# helper body, so a caller rewriting this table must not change
+# what a later parse accepts as a K/M/G/T sequence.
+_SUFFIX_SHIFTS = MappingProxyType({
     "K": 10, "k": 10,
     "M": 20, "m": 20,
     "G": 30, "g": 30,
     "T": 40, "t": 40,
-}
+})
 
 _WHITESPACE = " \t\n\v\f\r"
 
