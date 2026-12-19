@@ -135,6 +135,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) is not float or type(right) is not float:
+        raise ValueError('fdiv requires exact float operands')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -144,6 +146,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bit operands')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -161,10 +165,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float operand')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1207,12 +1215,16 @@ class Crash(Exception):
 
 
 def phys(cap, head, offset):
+    if type(cap) is not int or type(head) is not int or type(offset) is not int:
+        raise ValueError('phys requires exact int cap, head and offset')
     """Physical slot of logical offset `offset` from slot `head` (single conditional subtraction, as in the bytes)."""
     total = head + offset
     return total - cap if total >= cap else total
 
 
 def bsearch(keys, base, count, key):
+    if type(keys) is not list or type(base) is not int or type(count) is not int or type(key) is not int:
+        raise ValueError('bsearch requires exact list keys and int base, count and key')
     """Branchless lower-bound walk of 0x57f6910 over keys[base:base+count]; returns (found, index within the slice)."""
     lo, n = 0, count
     while n > 1:
@@ -1229,6 +1241,8 @@ def bsearch(keys, base, count, key):
 
 
 def search_model(cap, keys, head, length, key):
+    if type(cap) is not int or type(keys) is not list or type(head) is not int or type(length) is not int or type(key) is not int:
+        raise ValueError('search_model requires exact int cap, head, length and key and list keys')
     """Result pair (rax, rdx) of the ring search: 0 = present at logical index rdx, 1 = absent, rdx = insertion index."""
     if length == 0:
         return 1, 0
@@ -1274,6 +1288,8 @@ def remove_model(cap, rows, head, length, key):
 
 
 def row_bytes(row):
+    if type(row) not in (list, tuple):
+        raise ValueError('row_bytes requires exact list/tuple row')
     return b"".join(word.to_bytes(8, "little") for word in row)
 
 
@@ -1945,6 +1961,8 @@ def code_bytes(image, row):
 
 
 def in_scope(va):
+    if type(va) is not int:
+        raise ValueError('in_scope requires exact int va')
     for start, ranges in SCOPE.items():
         if start <= va < start + 0x490:
             return any(low <= va < high for low, high in ranges)
@@ -2062,6 +2080,8 @@ def gen_shape(rnd, height, root, low=False):
 
 
 def total_keys(shape):
+    if type(shape) is not list:
+        raise ValueError('total_keys requires exact list shape')
     return shape[0] + sum(total_keys(kid) for kid in shape[1])
 
 
