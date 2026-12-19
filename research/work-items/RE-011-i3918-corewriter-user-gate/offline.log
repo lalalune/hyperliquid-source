@@ -1,0 +1,26 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/gate.py
+cases 118 pushed 18 dropped 100
+control 0x38c01f3=0x84 (`jne` after the tracker lookup becomes `je` (0x38c01f3: 0f 85 -> 0f 84)): 2 of 2 outcomes changed
+control 0x38c020d=0x85 (`je` after the user-state lookup becomes `jne` (0x38c020c: 0f 84 -> 0f 85)): 2 of 2 outcomes changed
+control 0x38c0246=0x84 (`jne` after the vault lookup becomes `je` (0x38c0245: 0f 85 -> 0f 84)): 2 of 2 outcomes changed
+OK
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115)
+
+running 1 test
+test every_interpreted_gate_case_matches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ model mutation: check order swapped (user state before multi-sig); cargo test --test core_writer_user_gate_115
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ model mutation: user-state test inverted; cargo test --test core_writer_user_gate_115
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: vault check removed; cargo test --test core_writer_user_gate_115
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
