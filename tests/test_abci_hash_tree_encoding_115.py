@@ -108,5 +108,51 @@ class EncExactTypeTest(unittest.TestCase):
                          b'\xcf\xff\xff\xff\xff\xff\xff\xff\xff')
 
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def test_enc_leaf_requires_exact_32_byte_digest(self):
+        self.assertEqual(packet.enc_leaf(bytes(32))[:4], b'\xd9B0x')
+        for bad in (b'\x00' * 31, b'', 'ab' * 32, None, [0] * 32):
+            with self.assertRaises(ValueError):
+                packet.enc_leaf(bad)
+
+    def test_enc_tree_refuses_malformed_cyclic_and_deep_trees(self):
+        self.assertEqual(packet.enc_tree([(0, bytes(32))])[:3], b'\x91\x92\x00')
+        for bad in (5, 'ab', {0: bytes(32)}, bytearray(32)):
+            with self.assertRaises(ValueError):
+                packet.enc_tree(bad)
+        cyc = []
+        cyc.append((0, cyc))
+        with self.assertRaises(ValueError):
+            packet.enc_tree(cyc)
+        deep = bytes(32)
+        for _ in range(200):
+            deep = [(0, deep)]
+        with self.assertRaises(ValueError):
+            packet.enc_tree(deep)
+
+    def test_call_target_refuses_short_reads_and_float_va(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\xe8\xf6\xff\xff\xff'):
+            self.assertEqual(packet.call_target(b'xx', 0x1000), 0x1000 + 5 - 10)
+            with self.assertRaises(ValueError):
+                packet.call_target(b'xx', float(0x1000))
+        for raw in (b'\xe8\xf6', b''):
+            with mock.patch.object(packet, 'read_va', lambda d, va, n, r=raw: r):
+                with self.assertRaises(ValueError):
+                    packet.call_target(b'xx', 0x1000)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1])
+
 if __name__ == '__main__':
     unittest.main()

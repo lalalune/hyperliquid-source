@@ -127,8 +127,10 @@ TABLE_REFS = ((0x2eabb89, b'\x48\x8d\x05'), (0x2eabbaa, b'\x4c\x8d\x15'))
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
-    if raw[0] != 0xe8:
+    if len(raw) < 5 or raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
     return va + 5 + struct.unpack_from('<i', raw, 1)[0]
 
@@ -163,18 +165,38 @@ def enc_uint(v):
 
 
 def enc_leaf(digest):
+    # Both native callers hand the hex writer exactly 0x20 bytes, so a leaf
+    # is always the 66-byte "0x" + 64 hex string; anything else is not a
+    # leaf the encoder can produce.
+    if type(digest) is not bytes or len(digest) != 0x20:
+        raise ValueError('leaf digest requires exact 32 bytes')
     s = b'0x' + digest.hex().encode()
     return (bytes([0xa0 | len(s)]) if len(s) < 0x20 else b'\xd9' + bytes([len(s)])) + s
 
 
 def enc_tree(tree):
     """tree: 32-byte digest (leaf) or list of (index, subtree) (node)."""
-    if isinstance(tree, (bytes, bytearray)):
-        return enc_leaf(bytes(tree))
-    out = enc_array_len(len(tree))
-    for index, child in tree:
-        out += enc_array_len(2) + enc_uint(index) + enc_tree(child)
-    return out
+    return _enc_tree(tree, set(), 0)
+
+
+def _enc_tree(tree, seen, depth):
+    if type(tree) is bytes:
+        return enc_leaf(tree)
+    if type(tree) is not list:
+        raise ValueError('tree node requires an exact list of (index, subtree) pairs')
+    if id(tree) in seen or depth > 128:
+        raise ValueError('tree is cyclic or deeper than the 59-slot builder can produce')
+    seen.add(id(tree))
+    try:
+        out = enc_array_len(len(tree))
+        for entry in tree:
+            if type(entry) is not tuple or len(entry) != 2:
+                raise ValueError('tree element requires an exact (index, subtree) tuple')
+            index, child = entry
+            out += enc_array_len(2) + enc_uint(index) + _enc_tree(child, seen, depth + 1)
+        return out
+    finally:
+        seen.discard(id(tree))
 
 
 def derived_example():
@@ -191,6 +213,8 @@ def derived_example():
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for site, target in CALLS:
@@ -249,6 +273,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
