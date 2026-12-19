@@ -1,0 +1,210 @@
+$ python3 research/work-items/RE-007-i3916-liquidation-info-json/verify.py
+RE-007-i3916-liquidation-info-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 rustc --release --offline --locked --bin liquidation_info -- -C save-temps -C symbol-mangling-version=v0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling syn v2.0.119
+   Compiling memchr v2.8.4
+   Compiling serde_derive v1.0.228
+   Compiling liquidation_info v0.1.0 (research/work-items/RE-007-i3916-liquidation-info-json)
+    Finished `release` profile [optimized] target(s) in 5.11s
+clean cargo +1.95.0 rustc --release --offline --locked --bin liquidation_info -- -C save-temps -C symbol-mangling-version=v0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.4
+   Compiling syn v2.0.119
+   Compiling itoa v1.0.19
+   Compiling serde_derive v1.0.228
+   Compiling liquidation_info v0.1.0 (research/work-items/RE-007-i3916-liquidation-info-json)
+    Finished `release` profile [optimized] target(s) in 5.50s
+rejected opcode +0 - difference outside relocation fields
+rejected target +100 - difference outside relocation fields
+rejected target end - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected swapped entries - source symbol at +84: <serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, liquidation_info::Px>
+rejected other key - key literal at +106
+rejected other import - source symbol at +240: serde_json::error::Error::io
+object 5541574156534883ec284889fb0fb66f084c8b36498b46104939060f84de000000498b4e08c604017b48ffc04989461066c70424000148897424084084ed7427488d4b08488d35000000004889e7ba0e000000e8000000004885c00f8593000000803c24007575488d35000000004889e7ba060000004889d9e8000000004885c07571803c240075534883c31d488d35000000004889e7ba060000004889d9e8000000004885c0754b31c0f60424017543807c240100743c488b442408488b18488b73104839337460488b4308c604307d48ffc64889731031c0eb1848c74424100a000000488d7c241031f631d2ff15000000004883c4285b415e415f5dc3ba01000000b90100000041b8010000004c89f74989f74889c6e8000000004c89fe498b4610e9f8feffffba01000000b90100000041b8010000004889dfe800000000488b7310eb82
+target 5541574156534883ec284889fb0fb66f084c8b36498b46104939060f84de000000498b4e08c604017b48ffc04989461066c70424000148897424084084ed7427488d4b08488d35061c7dfb4889e7ba0e000000e84864f2ff4885c00f8593000000803c24007575488d35f11b7dfb4889e7ba060000004889d9e89227f3ff4885c07571803c240075534883c31d488d35d11b7dfb4889e7ba060000004889d9e82c4df5ff4885c0754b31c0f60424017543807c240100743c488b442408488b18488b73104839337460488b4308c604307d48ffc64889731031c0eb1848c74424100a000000488d7c241031f631d2ff15644239014883c4285b415e415f5dc3ba01000000b90100000041b8010000004c89f74989f74889c6e8437181004c89fe498b4610e9f8feffffba01000000b90100000041b8010000004889dfe81f718100488b7310eb82
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "liquidation_info_serialize",
+      "component": "risk",
+      "start": 85247920,
+      "end": 85248247,
+      "symbol": "<liquidation_info::LiquidationInfo as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>>",
+      "source_sha256": "b62bf0f66a0d3fc72d85070bc85b4e3c6f9e159a9317a5d6c53ed0ad04123bac",
+      "target_body_sha256": "15409417e85e3bd0dcda5911e1fc19d385d9e4cd2ca154c34386a8cc69598c40",
+      "raw_equal": 293,
+      "non_relocation_equal": 291,
+      "differing_offsets": [
+        71,
+        72,
+        73,
+        74,
+        84,
+        85,
+        86,
+        87,
+        106,
+        107,
+        108,
+        109,
+        122,
+        123,
+        124,
+        125,
+        144,
+        145,
+        146,
+        147,
+        160,
+        161,
+        162,
+        163,
+        240,
+        241,
+        242,
+        243,
+        281,
+        282,
+        283,
+        317,
+        318,
+        319
+      ],
+      "caller": {
+        "call": 84417710,
+        "fde": [
+          84417488,
+          84417963
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 71,
+          "source": "literal 'liquidatedUser'",
+          "target": "key 'liquidatedUser' at 0x91e401"
+        },
+        {
+          "offset": 84,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, core::option::Option<liquidation_info::User>>",
+          "target": "direct call to FDE 0x5072c50..0x5072e4e"
+        },
+        {
+          "offset": 106,
+          "source": "literal 'markPx'",
+          "target": "key 'markPx' at 0x91e40f"
+        },
+        {
+          "offset": 122,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, liquidation_info::Px>",
+          "target": "direct call to FDE 0x507efc0..0x507f140"
+        },
+        {
+          "offset": 144,
+          "source": "literal 'method'",
+          "target": "key 'method' at 0x91e415"
+        },
+        {
+          "offset": 160,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, liquidation_info::LiquidationMethod>",
+          "target": "direct call to FDE 0x50a1580..0x50a1700"
+        },
+        {
+          "offset": 240,
+          "source": "serde_json::error::Error::syntax",
+          "target": "GOT 0x64e0b08 -> RELATIVE 0x5c54800 (FDE start)"
+        },
+        {
+          "offset": 281,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 0x5963a10..0x5963a9e"
+        },
+        {
+          "offset": 317,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 0x5963a10..0x5963a9e"
+        }
+      ]
+    }
+  ]
+}
+liquidation_info_serialize: 293/327 raw equal, 291/291 outside relocation fields
+
+$ CARGO_TARGET_DIR=work/liq cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-007-i3916-liquidation-info-json/Cargo.toml
+running 2 tests
+test tests::json_keys_and_skip ... ok
+test tests::layout_matches_node ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
