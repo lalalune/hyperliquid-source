@@ -1,4 +1,4 @@
-# RE-001 #3906: 0x57d1dc0 and 0x57d2200 are two instances of one generic FileModTimeTracker constructor; 0x57d1dc0 matches
+# RE-001 #3906: 0x57d1dc0 and 0x57d2200 and 0x2c7e4d0 are instances of one generic FileModTimeTracker constructor; 0x57d1dc0 and 0x2c7e4d0 match
 
 - Component ID: foundation (`base/src/file_mod_time_tracker.rs`, Location `file_mod_time_tracker.rs:119:17`; issue #3906).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
@@ -8,8 +8,9 @@
   [verify.py](verify.py) ([static.log](static.log), 24 checks). That both functions compile from one generic source is an
   inference from the rebuild in [attempt.log](attempt.log). The value types are stand-ins. Round 5: `0x57d1dc0` is
   relocation-qualified (1,087 B, 962 raw-equal, 927 of 927 equal outside relocation fields, 3 literal operands equal) and
-  registered as window `node115-i3906-tld-57d1dc0` in `research/byte-windows/transport-p01.json`. `0x57d2200` is still not
-  byte-equal. No gate changes.
+  registered as window `node115-i3906-tld-57d1dc0` in `research/byte-windows/transport-p01.json`. The same source,
+  instantiated for `IpOverrides`, also matches `0x2c7e4d0` (1,276 B, 1,102 raw-equal, 1,100 of 1,100 outside relocation
+  fields), registered as `node115-i3906-tld-2c7e4d0`. `0x57d2200` is still not byte-equal. No gate changes.
 - Scope: `0x57d1dc0` (1,087 B, previously only an owner-table lead with no packet) and `0x57d2200` (980 B, modelled in
   [RE-001-node115-foundation-file-tracker-default](../RE-001-node115-foundation-file-tracker-default/README.md)).
   Excluded: the writers `0x50dd6e0`/`0x50df110`, the readers and the loader `0x57d25e0`, which are already registered.
@@ -56,6 +57,7 @@ non-generic function and missed by 15 B and a 0x30-byte frame. What is `0x57d1dc
 | Target | Node | Rebuild | Differing normalized lines | Equal outside relocation fields |
 | --- | ---: | ---: | ---: | --- |
 | `0x57d1dc0` load_or_default (heartbeat) | 1,087 B | 1,087 B | 0 (round 4: 6, 3 instructions moved) | 927 of 927 B, raw 962, accepted (round 4: 872) |
+| `0x2c7e4d0` load_or_default (IpOverrides, round 5) | 1,276 B | 1,276 B | 0 | 1,100 of 1,100 B, raw 1,102, accepted |
 | `0x57d2200` load_or_default (gossip) | 980 B | 986 B | 109 (round 4: 115) | n/a (length differs) |
 | `0x57d25e0` load (gossip) | 488 B | 533 B | 133 | n/a |
 | control `0x57d37c0` reload_if_changed | 632 B | 632 B | 0 | 552 of 552, accepted |
@@ -82,7 +84,7 @@ non-generic function and missed by 15 B and a 0x30-byte frame. What is `0x57d1dc
   a separate fallback closure or `map_err` plus `unwrap_or_else` give 10 lines. A `match` with or without `return` gives 1,113 B.
   [attempt-r4.log](attempt-r4.log) is the round-4 comparison, kept as the negative control for the old shape.
 - [rebuild.py](rebuild.py) runs the RE-012 engine with [packet.json](packet.json) (rule `file_mod_time_tracker.*load_or_default`).
-  It searches every unregistered whole FDE of #115 by size and accepts `0x57d1dc0` only. It stores
+  It searches every unregistered whole FDE of #115 by size and accepts `0x57d1dc0` and (with the caller below) `0x2c7e4d0`, nothing else. It stores
   [bodies.bin](bodies.bin) and [records.json](records.json), and replays them with 5 negative controls, all rejected
   ([offline.log](offline.log)). A second fresh build reproduces the stored result.
 - Callees: the regular-file test `0x1500d20`, `modified_time` `0x15027d0`, the reader `0x50dce20` (registered), `Once::call`,
@@ -92,16 +94,37 @@ non-generic function and missed by 15 B and a 0x30-byte frame. What is `0x57d1dc
   ([attempt.log](attempt.log)). The gossip instance `0x57d2200` is 986 B against 980 B (109 differing lines, previously 115): the
   same shape does not change its 0x30-byte frame difference.
 
+## Round 5: the IP-overrides instance `0x2c7e4d0`
+
+- [RE-001-foundation-ip-load-2c7e4d0](../RE-001-foundation-ip-load-2c7e4d0/README.md) traced `0x2c7e4d0` (FDE
+  `[0x2c7e4d0,0x2c7e9cc)`, Location `file_mod_time_tracker.rs:119:17` at `0x644db68`, callers `0x2aec55f` and `0x2cb7b7f`
+  at node.rs:303:96) and rebuilt it as a separate non-generic constructor. That rebuild was unmatched, with 1,052 of
+  1,100 B equal outside fields and the residual in the fallback. As a cross-check here, the captured interval in that probe
+  gives 1,072 of 1,100 ([ip-load-probe.log](ip-load-probe.log)). The 4 lines left are the epoch stores placed after the value, unchanged by
+  `NaiveDateTime::default()`, and its field order is needed for its not-file route.
+- In this packet, [harness/src/main.rs](harness/src/main.rs) adds one caller,
+  `ip_overrides(file: TrackedPath) -> FileModTimeTracker<IpOverrides>`, which passes `IpOverrides::default`. The callers
+  pass only the result slot, the path record and the Location (`rdx`), so there is no captured default. `IpOverrides`
+  gains `Default` and a stand-in `Serialize`. The node's serializers `0x2acc860` and `0x2accb90` are behind the out-of-line
+  writer `0x26a4e10`.
+- Result: `0x2c7e4d0` is 1,276/1,276 B, 1,102 raw-equal, 1,100 of 1,100 equal outside relocation fields, 3 literal
+  operands equal, accepted by the engine and registered. Its reader callee compiles to 896 B and is the registered
+  `0x26a3930` (896 B). The value drop is the registered `0x2c9ef10` (39 B). The writer and `report` are stand-ins of
+  other sizes, as for `0x57d1dc0`.
+- Adding this caller leaves `0x57d1dc0` and both RE-012 controls accepted. Two compare.py builds and two engine builds are
+  identical ([attempt.log](attempt.log), [offline.log](offline.log)).
+- So three node instances (`0x57d1dc0`, `0x2c7e4d0`, `0x57d2200`) share one generic source with one Location. Two
+  of them are byte-equal when compiled from it.
+
 ## Results and limitations
 
 - Resolved: `0x57d1dc0` is `FileModTimeTracker::<HeartbeatJailing>::load_or_default`, the same source as `0x57d2200`.
   It is generic, instantiated downstream, with the loader inlined for the small value, and the fallback captures an
   interval built before the load. Compiled that way it is relocation-qualified against #115 and registered (1,087 B).
+- Resolved: `0x2c7e4d0` is `FileModTimeTracker::<IpOverrides>::load_or_default` from the same generic source (above).
 - Not established: the real value types, the stand-in callees above, and the frame of `0x57d2200`.
-  `RE-001-foundation-ip-load-2c7e4d0` reports the same kind of fallback residual (interval after the map header) for
-  the IP-overrides instance `0x2c7e4d0`; this shape was not tried there.
 - `total_function_windows` and all gates are untouched.
-- Next question: does the captured interval also close `0x2c7e4d0`, and what moves the `0x57d2200` frame?
+- Next question: what moves the `0x57d2200` frame (its value type and the out-of-line loader `0x57d25e0`)?
 
 ## Reproduce (repository root)
 

@@ -1,0 +1,52 @@
+# Cross-check in the RE-001-foundation-ip-load-2c7e4d0 probe (its build.sh, 16 units), 0x2c7e4d0 constructor only.
+# base: its load.rs unchanged. cap: Cadence::fresh() bound before load_existing and moved into the fallback closure.
+# d1/d2: cap plus NaiveDateTime::default() in the fallback / in both routes. order: cap without its field reorder.
+== base
+0x2c7e4d0 node 1276 | IpOverrides::loadB1e_ 1276 | outside (1052, 1100) | literals None | difflines 10
+    --- node
+    +++ ours
+    @@ -156,3 +155,0 @@
+    -movabs rax, 0x4014000000000000
+    -mov qword ptr [rbx + 0x40], rax
+    -mov dword ptr [rbx + 0x48], 0
+    @@ -160,2 +156,0 @@
+    -mov dword ptr [rbx + 0x68], 0
+    -mov qword ptr [rbx + 0x60], 0xf6401a
+    @@ -164,0 +160,5 @@
+    +mov qword ptr [rbx + 0x60], 0xf6401a
+    +mov dword ptr [rbx + 0x68], 0
+    +movabs rcx, 0x4014000000000000
+    +mov qword ptr [rbx + 0x40], rcx
+    +mov dword ptr [rbx + 0x48], 0
+== cap
+0x2c7e4d0 node 1276 | IpOverrides::loadB1e_ 1276 | outside (1072, 1100) | literals None | difflines 4
+    --- node
+    +++ ours
+    @@ -160,2 +159,0 @@
+    -mov dword ptr [rbx + 0x68], 0
+    -mov qword ptr [rbx + 0x60], 0xf6401a
+    @@ -164,0 +163,2 @@
+    +mov qword ptr [rbx + 0x60], 0xf6401a
+    +mov dword ptr [rbx + 0x68], 0
+== d1
+0x2c7e4d0 node 1276 | IpOverrides::loadB1e_ 1276 | outside (1072, 1100) | literals None | difflines 4
+    --- node
+    +++ ours
+    @@ -160,2 +159,0 @@
+    -mov dword ptr [rbx + 0x68], 0
+    -mov qword ptr [rbx + 0x60], 0xf6401a
+    @@ -164,0 +163,2 @@
+    +mov qword ptr [rbx + 0x60], 0xf6401a
+    +mov dword ptr [rbx + 0x68], 0
+== d2
+0x2c7e4d0 node 1276 | IpOverrides::loadB1e_ 1276 | outside (1072, 1100) | literals None | difflines 4
+    --- node
+    +++ ours
+    @@ -160,2 +159,0 @@
+    -mov dword ptr [rbx + 0x68], 0
+    -mov qword ptr [rbx + 0x60], 0xf6401a
+    @@ -164,0 +163,2 @@
+    +mov qword ptr [rbx + 0x60], 0xf6401a
+    +mov dword ptr [rbx + 0x68], 0
+== o
+0x2c7e4d0 node 1276 | IpOverrides::loadB1e_ 1261 | outside None | literals None | difflines 6

@@ -190,6 +190,8 @@
         -mov rdi, qword ptr [rsp + 0x10]
         +mov rdi, qword ptr [rsp]
          xor edx, edx
+0x2c7e4d0 load_or_default::<IpOverrides> (node.rs:303:96 callers)
+    node 1276 B 281 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1276 B 281 insns | differing normalized lines 0 | raw equal 1102 | equal outside relocation fields (1100, 1100) | accepted True
 0x57d25e0 load::<GossipConfig> (out of line, also called by 0x5644c40)
     node 488 B 110 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load 533 B 121 insns | differing normalized lines 133 | raw equal None | equal outside relocation fields None | accepted False
         --- node

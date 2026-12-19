@@ -25,8 +25,19 @@ pub struct ValidatorConfig { pub ips: Vec<Ipv4Addr>, pub a: u64, pub b: u64, pub
 pub struct GossipConfig { pub limit: Option<u64>, pub roots: Vec<Ipv4Addr>, pub peers: BTreeSet<Ipv4Addr>, pub on: bool, pub off: bool, pub chain: u8 }
 
 /// The node visitor 0x5260b00 has exactly the fields enabled and ip_to_override_index.
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 pub struct IpOverrides { pub enabled: bool, pub ip_to_override_index: base::l1_map::L1Map<Ipv4Addr, usize> }
+
+/// Stand-in: the node writes IpOverrides with its own serializer (0x2acc860 JSON, 0x2accb90 MessagePack), called
+/// out of line from the writer 0x26a4e10. Only the call boundary matters for the constructor.
+impl Serialize for IpOverrides {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let mut s = serializer.serialize_struct("IpOverrides", 1)?;
+        s.serialize_field("enabled", &self.enabled)?;
+        s.end()
+    }
+}
 
 /// The caller 0x5a71ee0 (heartbeat_tracker.rs:59:39) passes create = true and the default 0.15 / true.
 #[inline(never)]
@@ -42,6 +53,13 @@ pub fn gossip_override(path: String, chain: &u8) -> FileModTimeTracker<GossipCon
         limit: None, roots: Vec::new(), peers: BTreeSet::new(), on: true, off: false, chain: *chain })
 }
 
+/// The callers 0x2aec55f and 0x2cb7b7f (node.rs:303:96) pass the path and create flag by reference and no default
+/// capture: the default is IpOverrides::default.
+#[inline(never)]
+pub fn ip_overrides(file: TrackedPath) -> FileModTimeTracker<IpOverrides> {
+    FileModTimeTracker::load_or_default(file, IpOverrides::default)
+}
+
 /// 0x5644c40 also calls the loader 0x57d25e0 directly (at 0x56450c3).
 #[inline(never)]
 #[track_caller]
@@ -53,6 +71,7 @@ fn main() {
     black_box(gossip_reload_path as fn(String) -> _);
     black_box(gossip_override as fn(String, &u8) -> _);
     black_box(heartbeat_jailing as fn(&str) -> _);
+    black_box(ip_overrides as fn(TrackedPath) -> _);
     black_box(base::u::ext_a::is as fn(&str) -> bool);
     black_box(base::u::ext_b::is as fn(&str) -> bool);
     black_box(FileModTimeTracker::<Multiplier>::reload_if_changed as fn(&mut _) -> _);
