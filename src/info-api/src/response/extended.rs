@@ -922,23 +922,41 @@ pub fn deploy_auction_status_json(opt: Option<&DeployAuctionStatusSnapshot>) -> 
     }
 }
 
+/// One row of the #115 spotDeployState reply (0x2f05f60). Collections keep
+/// their input order. As with max_supply, balances are already decimal text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpotDeployTokenState {
-    pub token: u32,
+    pub token: u64,
     pub spec_name: String,
     pub sz_decimals: u8,
     pub wei_decimals: u8,
     pub full_name: Option<String>,
     pub deployer_trading_fee_share: String,
+    pub spots: Vec<u64>,
     pub max_supply: Option<String>,
     pub hyperliquidity_genesis_balance: String,
     pub total_genesis_balance_wei: String,
+    pub user_genesis_balances: Vec<([u8; 20], String)>,
+    pub existing_token_genesis_balances: Vec<(u64, String)>,
+    pub blacklist_users: Vec<[u8; 20]>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SpotDeployStateSnapshot {
     pub states: Vec<SpotDeployTokenState>,
     pub gas_auction: Option<DeployAuctionStatusSnapshot>,
+}
+
+// The four collection fields are present even when the vector is empty.
+fn write_array<T>(out: &mut String, rows: &[T], item: impl Fn(&mut String, &T)) {
+    out.push('[');
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        item(out, row);
+    }
+    out.push(']');
 }
 
 impl SpotDeployStateSnapshot {
@@ -958,12 +976,40 @@ impl SpotDeployStateSnapshot {
             write_opt_str(&mut out, s.full_name.as_deref());
             out.push_str(r#","deployerTradingFeeShare":"#);
             write_json_str(&mut out, &s.deployer_trading_fee_share);
+            out.push_str(r#","spots":"#);
+            write_array(&mut out, &s.spots, |out, spot| {
+                let _ = write!(out, "{spot}");
+            });
             out.push_str(r#","maxSupply":"#);
             write_opt_str(&mut out, s.max_supply.as_deref());
             out.push_str(r#","hyperliquidityGenesisBalance":"#);
             write_json_str(&mut out, &s.hyperliquidity_genesis_balance);
             out.push_str(r#","totalGenesisBalanceWei":"#);
             write_json_str(&mut out, &s.total_genesis_balance_wei);
+            out.push_str(r#","userGenesisBalances":"#);
+            write_array(
+                &mut out,
+                &s.user_genesis_balances,
+                |out, (user, balance)| {
+                    out.push('[');
+                    write_0x_addr(out, user);
+                    out.push(',');
+                    write_json_str(out, balance);
+                    out.push(']');
+                },
+            );
+            out.push_str(r#","existingTokenGenesisBalances":"#);
+            write_array(
+                &mut out,
+                &s.existing_token_genesis_balances,
+                |out, (token, balance)| {
+                    let _ = write!(out, "[{token},");
+                    write_json_str(out, balance);
+                    out.push(']');
+                },
+            );
+            out.push_str(r#","blacklistUsers":"#);
+            write_array(&mut out, &s.blacklist_users, write_0x_addr);
             out.push('}');
         }
         out.push_str(r#"],"gasAuction":"#);

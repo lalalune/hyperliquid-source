@@ -210,9 +210,13 @@ fn populated_extended_server() -> InfoApiServer {
                 wei_decimals: 8,
                 full_name: Some("Test Token".into()),
                 deployer_trading_fee_share: "0.5".into(),
+                spots: vec![],
                 max_supply: Some("1000000.0".into()),
                 hyperliquidity_genesis_balance: "10000.0".into(),
                 total_genesis_balance_wei: "100000000000000".into(),
+                user_genesis_balances: vec![],
+                existing_token_genesis_balances: vec![],
+                blacklist_users: vec![],
             }],
             gas_auction: Some(auction.clone()),
         },
@@ -563,8 +567,18 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
 
     // 9. spotDeployState
     let sds = post(&format!(r#"{{"type":"spotDeployState","user":"{u}"}}"#));
-    assert!(sds.starts_with(r#"{"states":[{"token":42,"spec":{"name":"TEST","szDecimals":2,"weiDecimals":8}"#));
-    assert!(sds.contains(r#""gasAuction":{"startTimeSeconds":1710000000"#));
+    assert_eq!(
+        sds,
+        concat!(
+            r#"{"states":[{"token":42,"spec":{"name":"TEST","szDecimals":2,"weiDecimals":8},"#,
+            r#""fullName":"Test Token","deployerTradingFeeShare":"0.5","spots":[],"#,
+            r#""maxSupply":"1000000.0","hyperliquidityGenesisBalance":"10000.0","#,
+            r#""totalGenesisBalanceWei":"100000000000000","userGenesisBalances":[],"#,
+            r#""existingTokenGenesisBalances":[],"blacklistUsers":[]}],"#,
+            r#""gasAuction":{"startTimeSeconds":1710000000,"durationSeconds":111600,"#,
+            r#""startGas":"500.0","currentGas":"250.0","endGas":null}}"#
+        )
+    );
 
     // 10 & 11. spotPairDeployAuctionStatus & perpDeployAuctionStatus
     let expected_auction = r#"{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":null}"#;

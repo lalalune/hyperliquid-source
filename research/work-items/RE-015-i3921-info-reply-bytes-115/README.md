@@ -5,12 +5,13 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms, then the reserve and two annotation arms). No reference source for the node code.
 - The `outcomeTemplates` extension uses `08bd5da5dd3d3affc8a5327d39ba2d09901c1b4d` as its base.
+- The `spotDeployState` extension uses `393a0a1a4f5561b5e3948d6cac216c2ea6042150` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 26 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 115 replies.
-- Scope excluded: the other 29 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 27 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 121 replies.
+- Scope excluded: the other 28 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -26,7 +27,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 16 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 21 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
 ```
@@ -62,6 +63,7 @@ Checks made on every run:
 | 16 | userVaultEquities | `0x2ef8d60` | Vec of 40-B rows: f64 +0, u64 +8, [u8;20] +0x10 (row writer `0x2ed8510`) |
 | 22 | userRateLimit | `0x2efe1a0` | f64, u64, u64, u64 |
 | 26 | votes | `0x2efcaa0` | Vec of 48-B rows: [u8;32] id +0, u64 amount +0x20, u8 choice +0x28 (row writer `0x2ed83c0`) |
+| 23 | spotDeployState | `0x2ef89b0` | Optional auction at +0, vector of 216-byte state rows at +56 |
 | 24, 25 | spotPair/perpDeployAuctionStatus | `0x2effc50` | Option: tag 2 at +0 (u32 compare at `0x2effc9c`) is None |
 | 27 | delegations | `0x2efbf90` | Vec of 40-B rows, same shape (row writer `0x2ed8120`) |
 | 28 | delegatorSummary | `0x2ef4290` | f64, f64, f64, u64 |
@@ -84,7 +86,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 115 replies. Its SHA-256 is
+header key, Content-Type and body for 121 replies. Its SHA-256 is
+`b2b68adba9f2d174d00f3eee9247bb14cb80bf83bc22c0018ea365803eec97d9`.
+The header and first 115 rows retain their original SHA-256 of
 `5c1fd674a5e70aca101ae5d3b126cb3a1ac90d1cda1b6cd1cfa7e4c77bd83e26`.
 The header and first 109 rows retain their original SHA-256 of
 `5a673cffb9c6ffaa53ca5f13d525521d63e61356721f0528e14ee0ead8c6b994`.
@@ -200,6 +204,47 @@ The header and first 109 rows retain their original SHA-256 of
     when the Vec is non-empty, as `AssetAnnotationSnapshot::write_full_json` does. 14 replies,
     with every keyword String and the Vec freed at size.
 
+### Arm 23, spotDeployState
+
+The Rust handler returned a token row without its spot indices, either list of
+genesis balances or the blacklist. The existing router test checked a prefix
+and the start of the auction, so the truncated row passed. The
+[public SDK type](https://github.com/nktkas/hyperliquid/blob/db80d598f6e4672edc090fe69994ecec97ebc980/src/api/info/_methods/spotDeployState.ts)
+suggested those four fields. The expected bytes here come from #115.
+For example, the first and fourth new cases yield `gasAuction: null` although
+that SDK revision declares a non-null auction.
+
+The [request map](../RE-001-i11361-w20-info-request-evidence/table.md)
+links request 22 to tag 25 at `0x29749e8`. The selector subtracts two,
+so the six new synthetic payloads take **reply arm 23**. The call at
+`0x2f0144c` reaches `0x2ef89b0`. The writer `0x2f05e40` emits `states`
+before `gasAuction`, although the auction comes first in memory. The
+[projection](../RE-012-info-spot-projection-115/) and
+[drop](../RE-012-i3921-info-api-collection-drops-115/) established the
+row offsets and strides. The new replay interprets the entire reply from the
+selector, including the row writer `0x2f05f60` and cleanup through `0x2f02e80`
+and `0x2ee8750`. Addresses are unrebased ELF VAs.
+
+| Field | Row offset | Writer | Element layout observed in the replay |
+| --- | ---: | --- | --- |
+| `spots` | 48 | `0x2f07120` | 8-byte unsigned index |
+| `userGenesisBalances` | 96 | `0x2f07160` | 20-byte address, 4 padding bytes, f64 at +24 |
+| `existingTokenGenesisBalances` | 120 | `0x2f07220` | 8-byte unsigned index and f64 at +8 |
+| `blacklistUsers` | 144 | `0x2f071a0` | 20-byte address |
+
+All four keys are present even when their vectors are empty. In the existing
+TEST fixture this changes the response from 367 to 457 bytes. Populated rows
+keep vector order, including spots `[9,2]`. Balances are quoted decimal text
+paired with a lowercase hex address or an unquoted index. The token field
+at +192 and both index writers preserve values above `u32::MAX`. The new
+Rust fields therefore use `u64` for those identifiers. That width check
+does not imply the state builder admits such IDs.
+
+The six cases cover empty states with and without an auction, the original
+fixture, populated arrays with absent options, wide IDs and escaped strings,
+and two consecutive rows. The handler receives supplied snapshots. The next
+question is how the state query selects and orders rows for a given user.
+
 ### Arm 52, outcomeTemplates
 
 The existing Rust snapshot used a numeric ID, a free-form role and a list of strings.
@@ -237,20 +282,26 @@ iterator at `0x2f07960`.
 
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 115 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 121 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
-`outcomeTemplates` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
+`spotDeployState`, `outcomeTemplates` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
 The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` repeats the 115 cases with 16 separate mutations. All 16 changed
+- `verify.py --check` now rejects all 21 mutations over 121 cases. Shortening
+  each of the four collection keys changes all four replies with token rows.
+  Moving the spots read from +48 to +120 at `0x2f06050` changes the three
+  replies with populated vectors. In a scratch Rust build the test caught a
+  renamed key for empty spots, narrowed token ID, reordered spots, discarded
+  user balances, quoted token index and discarded blacklist.
+- The prior run repeated 115 cases with 16 separate mutations. All 16 changed
   replies. Shortening the ID key at `0x2ee2684` changed all five nonempty template
   replies. Changing `parent` at `0x642396` and shortening `shortString` at `0x2ee2da6`
   changed two each. The shared `keywords` mutation now changes nine replies.
@@ -282,9 +333,9 @@ Controls:
 
 ## Results and limitations
 
-- All 115 reply bodies across 26 of 55 selector arms match the Rust test, including
-  the six new template cases. This comparison uses exact bytes without masks.
-- Not covered: the other 29 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 121 reply bodies across 27 of 55 selector arms match the Rust test, including
+  the six new spot deployment cases. This comparison uses exact bytes without masks.
+- Not covered: the other 28 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
