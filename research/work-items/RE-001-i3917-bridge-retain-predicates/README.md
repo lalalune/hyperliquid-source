@@ -59,3 +59,13 @@ relocation operands. No function is raw-equal: 244 operands are bound one by one
 `python3 verify.py` compares the committed compiler output with #115. `--build` compiles twice first (rustc 1.95.0,
 opt-level 3, overflow checks, 16 codegen units, thin LTO, chrono 0.4.38 from `src/node115-base/vendor`; `base` and `support` are copied from [RE-010](../RE-010-i3919-exchange-prune-retain-callees/)). Output with
 the rejected corruptions: `offline.log`.
+
+## Owner of drop_listed_rows (2026-12-18)
+
+The eight drop_listed_rows bodies (VecDeque retain_mut 0x24c08f0 0x24c10a0 0x57f0a90 0x57f2020; BTreeMap ExtractIf::next
+0x239c260 0x239c580 0x51506d0 0x51509f0) were first given to l1-shared for want of a closer owner. callers.log shows each
+is called only from orderbook's Book user map filter and demotion bodies 0x2dcf030, 0x2dcf3d0, 0x4de1240 and 0x4de3340.
+functions.py now gives them to orderbook; bodies.bin is unchanged and only the component in records.json changes.
+The other l1-shared rows keep their owner for now: 0x3877d60 and 0x454f190 are called from 0x3ce8df0 (itself l1-shared,
+reached from block start), 0x454f450 from foundation 0x3cea900, 0x24c0ee0 and 0x57f0120 from uncompared exchange leads
+0x2dceaf0, 0x4de0910 and 0x4de2e00.

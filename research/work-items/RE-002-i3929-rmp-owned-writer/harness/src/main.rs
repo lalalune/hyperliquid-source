@@ -8,4 +8,5 @@ fn main() {
     println!("{}", s1::run());
     println!("{}", s2::run());
     println!("{}", s3::run());
+    println!("{}", s4::run());
 }

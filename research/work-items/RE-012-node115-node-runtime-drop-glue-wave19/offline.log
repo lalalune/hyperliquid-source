@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x5a3e880 163 bytes, 20 in relocation fields, 0 other differences, 4 destinations paired, LSDA equal | result of a shared-pair-or-single message part, or an error | node-runtime rust-core
+0x5a51780 107 bytes, 16 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | shared payload with an optional shared row list | node-runtime rust-core
+0x5a4bb80 131 bytes, 28 in relocation fields, 0 other differences, 6 destinations paired, LSDA equal | optional large state followed by a named registration guard | node-runtime rust-core
+PASS 3 FDEs, 401 bytes, 337 outside relocation fields, 337 changed-byte controls rejected, build: fresh, units [4]
+$ python3 -B verify.py --check
+0x5a3e880 163 bytes, 20 in relocation fields, 0 other differences, 4 destinations paired, LSDA equal | result of a shared-pair-or-single message part, or an error | node-runtime rust-core
+0x5a51780 107 bytes, 16 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | shared payload with an optional shared row list | node-runtime rust-core
+0x5a4bb80 131 bytes, 28 in relocation fields, 0 other differences, 6 destinations paired, LSDA equal | optional large state followed by a named registration guard | node-runtime rust-core
+PASS 3 FDEs, 401 bytes, 337 outside relocation fields, 337 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey
+units  1 equal  result of a shared-pair-or-single message part, or an error | target 163 | model sizes [163]
+units  1 equal  shared payload with an optional shared row list | target 107 | model sizes [107]
+units  1 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  2 equal  result of a shared-pair-or-single message part, or an error | target 163 | model sizes [163]
+units  2 equal  shared payload with an optional shared row list | target 107 | model sizes [107]
+units  2 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  3 DIFFERS result of a shared-pair-or-single message part, or an error | target 163 | model sizes [169]
+units  3 DIFFERS shared payload with an optional shared row list | target 107 | model sizes [113]
+units  3 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  4 equal  result of a shared-pair-or-single message part, or an error | target 163 | model sizes [163]
+units  4 equal  shared payload with an optional shared row list | target 107 | model sizes [107]
+units  4 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  5 DIFFERS result of a shared-pair-or-single message part, or an error | target 163 | model sizes [169]
+units  5 DIFFERS shared payload with an optional shared row list | target 107 | model sizes [113]
+units  5 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  6 DIFFERS result of a shared-pair-or-single message part, or an error | target 163 | model sizes [169]
+units  6 DIFFERS shared payload with an optional shared row list | target 107 | model sizes [113]
+units  6 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units  8 DIFFERS result of a shared-pair-or-single message part, or an error | target 163 | model sizes [169]
+units  8 DIFFERS shared payload with an optional shared row list | target 107 | model sizes [113]
+units  8 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+units 16 DIFFERS result of a shared-pair-or-single message part, or an error | target 163 | model sizes [169]
+units 16 DIFFERS shared payload with an optional shared row list | target 107 | model sizes [113]
+units 16 equal  optional large state followed by a named registration guard | target 131 | model sizes [131]
+$ python3 -B scan_terminate.py
+slot 0x64e4fa0 cleanup calls in 0x5a3d000..0x5aab700: 13 without terminate, 0 with
+slot 0x64e4fa0 cleanup calls elsewhere: 0 without terminate, 36 with
