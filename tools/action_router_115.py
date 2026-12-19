@@ -60,6 +60,8 @@ REAL = dict(base=0x86, default=20, mask=0x501d, maxbit=14, sentinel=1000000000,
 
 class Image:
     def __init__(self, data):
+        if type(data) is not bytes:
+            raise ValueError('image requires an exact bytes blob')
         self.parts = []
         for s in sections(data):
             if s['type'] != 8 and s['flags'] & 2 and s['size']:
@@ -67,6 +69,8 @@ class Image:
         self.patches = {}
 
     def byte(self, va):
+        if type(va) is not int:
+            raise ValueError('image byte requires an exact int va')
         if va in self.patches:
             return self.patches[va]
         for base, blob in self.parts:
@@ -75,16 +79,22 @@ class Image:
         raise ValueError('unmapped read at %#x' % va)
 
     def read(self, va, n):
+        if type(va) is not int or type(n) is not int:
+            raise ValueError('image read requires exact int va and n')
         return bytes(self.byte(va + i) for i in range(n))
 
 
 def payload_word(k):
     """Deterministic 8-byte word k of the action payload that follows the tag word."""
+    if type(k) is not int:
+        raise ValueError('payload word requires an exact int k')
     return (0x1122334455667788 + k * 0x0101010101010101) & M64
 
 
 def payload_at(offset, size):
     """Value a load of `size` bytes at tag pointer + offset sees (offset is a multiple of 8, >= 8)."""
+    if type(offset) is not int or type(size) is not int:
+        raise ValueError('payload load requires exact int offset and size')
     return payload_word((offset - 8) // 8) & ((1 << (8 * size)) - 1)
 
 
@@ -365,6 +375,8 @@ class Emu:
 # -- model ---------------------------------------------------------------------
 
 def handler_fill(target):
+    if type(target) is not int:
+        raise ValueError('handler fill requires an exact int target')
     out = bytearray()
     seed = target * 0x9e3779b97f4a7c15 & M64
     for _ in range(16):
