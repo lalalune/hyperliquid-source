@@ -1,0 +1,19 @@
+origin/main 0e349ffbaf
+$ bash research/work-items/RE-012-i3927-anyhow-display-ref/build.sh work/i3927-adr1; bash research/work-items/RE-012-i3927-anyhow-display-ref/build.sh work/i3927-adr2
+8a195bc7a3fb94603581c29baeb680b4db0e064417fa8ecf93c5b355c0b282bc  work/i3927-adr1/probe
+8a195bc7a3fb94603581c29baeb680b4db0e064417fa8ecf93c5b355c0b282bc  work/i3927-adr2/probe
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-012-i3927-anyhow-display-ref/verify.py --build work/i3927-adr1 work/i3927-adr2
+0x29b0270..0x29b027b <&anyhow::Error as Display>::fmt -> 0x1456ae0 (node115-vendor-1456ae0): 7/7 outside 1 PLT32 field, raw 7/11, compiled 0x164e0
+caller references {"0x2a45950": ["0x2a45ab0", "0x2a45d9b"], "0x2aeaef0": ["0x2aeb6f7"], "0x2cb6500": ["0x2cb6d17"]}
+same-shape twins [{"start": "0x14c29f0", "registered": null}, {"start": "0x16cb760", "registered": null}, {"start": "0x4746660", "registered": null}, {"start": "0x4e395b0", "registered": "node115-rateconfig-4e395b0"}]
+controls {"bit_flips_rejected": 56, "wrong_destination_rejected": 1, "wrong_extents_rejected": 2}
+OK 1 window 11 bytes
+$ python3 -B research/work-items/RE-012-i3927-anyhow-display-ref/verify.py   # after registration
+OK 1 window 11 bytes
+$ llvm-objdump -dr --start-address=0x164e0 --stop-address=0x164eb work/i3927-adr1/probe
+00000000000164e0 <_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h2387063473f2a0c7E>:
+   164e0: 48 8b 07                     	movq	(%rdi), %rax
+   164e3: 48 8b 38                     	movq	(%rax), %rdi
+   164e6: e9 d5 f1 ff ff               	jmp	0x156c0 <_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17h7f6cd7bddde17ccfE>
+		00000000000164e7:  R_X86_64_PLT32	_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17h7f6cd7bddde17ccfE-0x4
