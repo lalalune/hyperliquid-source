@@ -89,5 +89,57 @@ class LineWriterOwnersTests(unittest.TestCase):
         self._rejects(self._patch(0x2cc271f + 7, b'\x00'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'b': 1, 'a': 2}), b'{\n  "a": 2,\n  "b": 1\n}\n')
+        self.assertEqual(packet._disp(b'\xff', 0, 1), -1)
+        self.assertEqual(packet.decode(b'\xba\x05\x00\x00\x00'), ('len', 5, 5))
+        self.assertEqual(packet.decode(b'\x48\x89\xdf'), ('rdi', 'rbx', 3))
+        for fn, args in ((packet.read_va, (Blob(b''), 0, 0)),
+                         (packet.read_va, (b'', Va(0), 0)),
+                         (packet.fixed, (Blob(b''), 0, '')),
+                         (packet.fixed, (b'', Va(0), '')),
+                         (packet.fixed, (b'', 0, Text(''))),
+                         (packet.rip_target, (b'', 0, Blob(b''), 0)),
+                         (packet.rip_target, (b'', Va(0), b'', 0)),
+                         (packet.relative_relocations, (Blob(b''),)),
+                         (packet.text, (bytearray(b''),)),
+                         (packet.slot_calls, (Blob(b''), 0)),
+                         (packet.slot_calls, (b'', Va(0))),
+                         (packet._disp, (Blob(b'\xff'), 0, 1)),
+                         (packet._disp, (b'\xff', Va(0), 1)),
+                         (packet._disp, (b'\xff', 0, Va(1))),
+                         (packet.decode, (Blob(b'\xba\x05\x00\x00\x00'),)),
+                         (packet.args_before, (Blob(b''), 0)),
+                         (packet.args_before, (b'', Va(0))),
+                         (packet.args_after, (Blob(b''), 0)),
+                         (packet.args_after, (b'', Va(0))),
+                         (packet.args_after, (b'', 0, Va(3))),
+                         (packet.slot_call_at, (Blob(b''), 0, 0)),
+                         (packet.slot_call_at, (b'', Va(0), 0)),
+                         (packet.site, (Blob(b''), 0)),
+                         (packet.site, (b'', Va(0))),
+                         (packet.bind, (Blob(b''),)),
+                         (packet.render, (Map(),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
