@@ -1,0 +1,97 @@
+{
+  "schema": "re010-reply-dispatcher-cases-v1",
+  "status": "frozen_not_run",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "executed_count": 0,
+  "not_run_count": 12,
+  "blocked_by": [
+    "target_artifact_is_git_lfs_pointer_not_hydrated",
+    "target_execution_not_approved"
+  ],
+  "cases": [
+    {
+      "id": "reply-dispatch-01-fde-switch-boundary",
+      "status": "not_run",
+      "question": "Does 0x36aec00..0x36aef61 load the reply tag byte from [rsi], jump through exactly 15 rel32 words at 0x799db0, and store the tag back at [rdi]+0 (+0x31f) before returning rdi?",
+      "inputs_to_construct": ["Reply buffers with tags 0..14 and valid arm payloads", "Output buffer prefilled with marker bytes", "Trace of entry, table load, computed arm and tag-store instruction"],
+      "observation_fields": ["first 0x40 bytes of FDE decode", "relative jump-table word targets and instruction-start alignment", "output tag byte and returned pointer register"]
+    },
+    {
+      "id": "reply-dispatch-02-word15-out-of-range-tag",
+      "status": "not_run",
+      "question": "With a reply tag byte of 15 (whose table word 15 lands inside the call at 0x36aef5b rather than an arm start) or tags above 15, where does 0x36aec00 transfer control and what output/return state follows?",
+      "inputs_to_construct": ["Reply tags 15, 16, 127 and 255", "Output buffer prefilled with marker bytes", "Guarded instruction/exception trace around 0x36aef5b and the indirect jump"],
+      "observation_fields": ["computed jump destination for each tag", "instruction-boundary fault or unexpected code path", "output buffer and return-register state"]
+    },
+    {
+      "id": "reply-dispatch-03-caller-census-and-split-clearance",
+      "status": "not_run",
+      "question": "Which 12 direct callers invoke 0x36aec00, at which call sites, and which observed caller/agent boundaries are original FDEs versus in-FDE arm splits or downstream callees?",
+      "inputs_to_construct": ["Full aligned direct-call census for 0x36aec00", "Caller-to-callee edge trace for 0x27048a0, 0x2705280, 0x2c70fe0 and the remaining nine callers", "Boundary map separating 0x36aec00 from child FDEs 0x3d72170, 0x3d72990, 0x46de430 and writer FDEs"],
+      "observation_fields": ["ordered direct call sites and containing FDE starts", "entry/return registers per caller site", "classification of original function versus arm block or separate helper"]
+    },
+    {
+      "id": "reply-dispatch-04-success-converter-abi-signature",
+      "status": "not_run",
+      "question": "Does 0x36aec00 receive the success result by value or by reference, and how does the unresolved conflict between the end-block and stream-action rebuild observations resolve at the machine ABI?",
+      "inputs_to_construct": ["Caller contexts for 0x27048a0, 0x2c71250 and 0x2c70fe0 with distinct input/output slots", "Register and stack snapshots immediately before and after 0x36aec00", "Result layouts with and without out-of-line drop glue"],
+      "observation_fields": ["argument registers at entry (rsi/rdx/rdi role)", "bytes read from input result and bytes written to reply", "cleanup or drop calls before and after return"]
+    },
+    {
+      "id": "reply-dispatch-05-tag2-and-tag7-fixed20",
+      "status": "not_run",
+      "question": "For success tags 2 and 7 sharing arm 0x36aec40, does the converter copy exactly 20 bytes from source +1 to reply +1 and preserve all other output bytes?",
+      "inputs_to_construct": ["Tags 2 and 7 with 20 distinguished bytes at +1 and marker bytes elsewhere", "Boundary payloads of all-zero, all-ff and mixed bytes", "Output buffer with marker bytes outside +1..+21"],
+      "observation_fields": ["copied byte ranges and untouched marker bytes", "word/dword copy instructions at arm 0x36aec40", "final tag byte at reply +0"]
+    },
+    {
+      "id": "reply-dispatch-06-tag3-and-tag12-fixed24",
+      "status": "not_run",
+      "question": "For the still-unmodelled success tags 3 and 12 sharing arm 0x36aec2f, does the converter copy exactly 24 bytes from source +8 to reply +8, and what domain meaning do those bytes have?",
+      "inputs_to_construct": ["Tags 3 and 12 with 24 distinguished bytes at +8 and marker bytes elsewhere", "Boundary payloads including all-zero and all-ff", "Downstream writer handoff of the resulting reply"],
+      "observation_fields": ["copied byte ranges and untouched bytes", "bytes at source +0 and +1..+7", "final tag byte and reply size assumption"]
+    },
+    {
+      "id": "reply-dispatch-07-tag4-nested-result-word",
+      "status": "not_run",
+      "question": "For success tag 4 at arm 0x36aed6e, how is the nested word at source +0x10 compared with 0x1a2, and what does success versus failure write at reply +8 and +0x18?",
+      "inputs_to_construct": ["Tag 4 with nested word 0x1a2 and distinguished word at +0x18", "Tag 4 with nested error words other than 0x1a2", "Output buffer prefilled with marker bytes"],
+      "observation_fields": ["compare operand and branch target at arm 0x36aed6e", "success niche word 0x8000000000000000 and copied words", "nested error path target and final cleanup"]
+    },
+    {
+      "id": "reply-dispatch-08-tag5-nested-unit-and-tag11-copy32",
+      "status": "not_run",
+      "question": "For success tag 5 at arm 0x36aedf1 and tag 11 at arm 0x36aeddc, how do nested unit-result handling and the 32-byte source +1 copy affect reply bytes on success and failure?",
+      "inputs_to_construct": ["Tag 5 with nested word 0x1a2 and with nested error words", "Tag 11 with 32 distinguished bytes at +1 and marker bytes elsewhere", "Output buffer prefilled with marker bytes"],
+      "observation_fields": ["copied byte ranges for tag 11", "nested error branch and String layout for tag 5", "output tag byte and return-register state"]
+    },
+    {
+      "id": "reply-dispatch-09-tag6-tag8-tag9-copy8",
+      "status": "not_run",
+      "question": "For success tags 6, 8 and 9 sharing arm 0x36aec22, does the converter copy exactly 8 bytes from source +8 to reply +8, and which of these arms have established downstream models?",
+      "inputs_to_construct": ["Tags 6, 8 and 9 with 8 distinguished bytes at +8 and marker bytes elsewhere", "Boundary u64 values 0, 1, 2^63 and u64::MAX", "Comparison against existing token/spot observations for tags 8 and 9"],
+      "observation_fields": ["qword copy value and untouched markers", "arm identity across tags 6, 8 and 9", "observed model coverage versus unresolved tag 6 semantics"]
+    },
+    {
+      "id": "reply-dispatch-10-tag10-tag13-tag14-scalars",
+      "status": "not_run",
+      "question": "For success tag 10 (1 byte at +1), tag 13 (datetime date/seconds/nanoseconds to clamped Unix milliseconds plus 16-byte copy at +8), and tag 14 (tag only), what exact output bytes and clamping behavior occur?",
+      "inputs_to_construct": ["Tag 10 with byte 0, 1, 0x80 and 0xff", "Tag 13 with pre-epoch, epoch, normal, maximum and overflow boundary date/seconds/nanoseconds tuples", "Tag 14 with marker-filled source payload and output buffer"],
+      "observation_fields": ["tag 10 copied byte", "tag 13 arithmetic, clamp result, copied 16 bytes and precision", "tag 14 absence of payload copy and output marker preservation"]
+    },
+    {
+      "id": "reply-dispatch-11-nested-error-propagation",
+      "status": "not_run",
+      "question": "When the nested result word is not 0x1a2 on tags 4 or 5, how does 0x36aec00 forward the flag via movzx edx, dl to error converter copy 2 0x46de430, adopt the String niche, and drop with 0x3d57b80?",
+      "inputs_to_construct": ["Nested error replies for tags 4 and 5 with flag bytes 0, 1, 0x80 and 0xff", "Representative action error tags including display, display-flagged and masked classes", "Drop-site observation at 0x3d57b80"],
+      "observation_fields": ["edx flag value passed to 0x46de430", "reply +8/+0x10 capacity, pointer and length words", "error-drop call count and order"]
+    },
+    {
+      "id": "reply-dispatch-12-downstream-writer-handoff",
+      "status": "not_run",
+      "question": "After 0x36aec00 stores the tag at +0x31f and returns rdi, what boundary separates this converter from the JSON writer 0x59227c0/0x4d8e0a0 and the MessagePack writers, and which reply layouts are handed to them?",
+      "inputs_to_construct": ["Converted replies for tags 0, 2, 5, 8, 10 and 14 passed into JSON and MessagePack writer boundaries", "Writer input snapshots showing tag and payload offsets", "Marker bytes outside converter-written fields"],
+      "observation_fields": ["writer entry arguments derived from converted reply", "tag and payload offsets consumed by each downstream writer", "clear separation between converter output and downstream serialization"]
+    }
+  ]
+}

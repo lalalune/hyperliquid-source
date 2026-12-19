@@ -1,0 +1,92 @@
+{
+  "schema": "re010-reply-dispatcher-records-v1",
+  "target": {
+    "release": "Linux x86-64 hl-node #115",
+    "path": "artifacts/node/115/hl-node",
+    "expected_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "expected_size_bytes": 105896032,
+    "available": false
+  },
+  "artifact_observation": {
+    "path": "artifacts/node/115/hl-node",
+    "kind": "git_lfs_pointer",
+    "size_bytes": 134,
+    "pointer_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+    "lfs_oid_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "lfs_declared_size_bytes": 105896032,
+    "hydrated": false,
+    "target_execution_performed": false
+  },
+  "claim_status": "unresolved_not_run",
+  "static_observations": {
+    "fde": {
+      "start": "0x36aec00",
+      "end": "0x36aef61",
+      "size_bytes": 865,
+      "file_offset": 57334784,
+      "body_sha256": "774a96fabe511fc9c1abca5ae3fa893e1e96d6628f5be8116c37c610d32d55a1",
+      "instructions": 199,
+      "jump_table": "0x799db0",
+      "jump_table_words": 15,
+      "word_15_landing": "0x36aef5b",
+      "tag_store_va": "0x36aef1f",
+      "tag_store_offset": "0x31f",
+      "direct_caller_count": 12,
+      "first_level_caller_samples": ["0x27048a0", "0x2705280", "0x2c70fe0"],
+      "nested_error_copy": "0x46de430",
+      "nested_error_drop": "0x3d57b80"
+    },
+    "success_arms": [
+      {"tag": 0, "arm_va": "0x36aed8e", "shape": "vec_0x70_via_0x3d72170"},
+      {"tag": 1, "arm_va": "0x36aed20", "shape": "vec_0x70_via_0x3d72990"},
+      {"tag": 2, "arm_va": "0x36aec40", "shape": "copy_20_at_1"},
+      {"tag": 3, "arm_va": "0x36aec2f", "shape": "copy_24_at_8"},
+      {"tag": 4, "arm_va": "0x36aed6e", "shape": "nested_result_word_at_0x18"},
+      {"tag": 5, "arm_va": "0x36aedf1", "shape": "nested_result_unit"},
+      {"tag": 6, "arm_va": "0x36aec22", "shape": "copy_8_at_8"},
+      {"tag": 7, "arm_va": "0x36aec40", "shape": "copy_20_at_1"},
+      {"tag": 8, "arm_va": "0x36aec22", "shape": "copy_8_at_8"},
+      {"tag": 9, "arm_va": "0x36aec22", "shape": "copy_8_at_8"},
+      {"tag": 10, "arm_va": "0x36aed14", "shape": "copy_1_at_1"},
+      {"tag": 11, "arm_va": "0x36aeddc", "shape": "copy_32_at_1"},
+      {"tag": 12, "arm_va": "0x36aec2f", "shape": "copy_24_at_8"},
+      {"tag": 13, "arm_va": "0x36aec53", "shape": "datetime_millis_and_copy_16_at_8"},
+      {"tag": 14, "arm_va": "0x36aef1f", "shape": "tag_only"}
+    ],
+    "unresolved_success_tags": [3, 4, 6, 12, 13],
+    "caller_abi_conflict": {
+      "end_block_caller_0x2c71250_observation": "by_reference",
+      "stream_action_caller_0x27048a0_observation": "by_value",
+      "resolved": false,
+      "evidence": ["research/work-items/RE-010-node115-end-block-caller/README.md", "research/work-items/RE-010-node115-stream-action-caller/README.md"]
+    },
+    "boundary_clearance": {
+      "original_compiled_fde": "0x36aec00..0x36aef61",
+      "in_fde_arm_blocks_are_not_separate_functions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+      "child_fdes_excluded_from_this_packet": ["0x3d72170", "0x3d72990", "0x46de430", "0x3d57b80"],
+      "downstream_writers_excluded": ["0x59227c0", "0x4d8e0a0", "0x4d8fcd0", "0x4d8ead0"]
+    }
+  },
+  "summary": {
+    "total": 12,
+    "not_run": 12,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 12,
+    "gate_effect": "none"
+  },
+  "records": [
+    {"id": "reply-dispatch-01-fde-switch-boundary", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-02-word15-out-of-range-tag", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-03-caller-census-and-split-clearance", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-04-success-converter-abi-signature", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-05-tag2-and-tag7-fixed20", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-06-tag3-and-tag12-fixed24", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-07-tag4-nested-result-word", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-08-tag5-nested-unit-and-tag11-copy32", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-09-tag6-tag8-tag9-copy8", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-10-tag10-tag13-tag14-scalars", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-11-nested-error-propagation", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "reply-dispatch-12-downstream-writer-handoff", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"}
+  ]
+}
