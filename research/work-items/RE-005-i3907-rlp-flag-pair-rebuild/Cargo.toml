@@ -1,0 +1,28 @@
+[package]
+name = "rlp-read"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "rlp-read"
+path = "transactions.rs"
+
+[[bin]]
+name = "rlp-pair"
+path = "pair.rs"
+
+[dependencies]
+alloy-consensus = "=2.1.1"
+alloy-primitives = { version = "=1.6.1", features = ["rlp"] }
+alloy-rlp = "=0.3.16"
+node115-rlp-flag-pair = { path = "../../../src/node115-rlp-flag-pair" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
