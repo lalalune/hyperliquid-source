@@ -1,0 +1,164 @@
+{
+ "records": [
+  {
+   "id": "node115-i3924-book-user-state-from-58c2440",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with PerpMarket by address order only; payload types are layout stand-ins] (0x58c2440)",
+   "component": "orderbook",
+   "source_kind": "first-party rebuild",
+   "start": 93070400,
+   "end": 93070831,
+   "target_body_sha256": "fdbab43a77bfeb51417356e507eb0a1d7f107fa3e600762e51cec587af231211",
+   "source_body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400",
+   "source_offset": 0,
+   "source_length": 431,
+   "raw_equal_bytes": 400,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXCs2JVrafgmT5O_2usINtB2_13BookUserStateNtB2_10PerpMarketEINtNtCsgEmfK2I1SDS_4core7convert4FromINtB2_14UserStateSerdeBE_EE4fromB2_@7",
+   "relocations": [
+    {
+     "offset": 160,
+     "kind": 4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs2JVrafgmT5O_2us3OidINtB16_12TriggerOrderNtB16_10PerpMarketEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_",
+     "addend": -4,
+     "node_target": 86270096
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "symbol": "_RINvXs0_Csc1phLptK7Gn_2l1INtB6_5L1MapNtCs2JVrafgmT5O_2us3OidINtBB_16UntriggeredOrderNtBB_10PerpMarketEEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTBz_BW_EE9from_iterINtNtNtB1K_8adapters3map3MapINtB6_8IntoIterBz_INtBB_12TriggerOrderB1k_EENCNCNvXBB_INtBB_13BookUserStateB1k_EINtNtB1M_7convert4FromINtBB_14UserStateSerdeB1k_EE4from00EEBB_",
+     "addend": -4,
+     "node_target": 81089056
+    },
+    {
+     "offset": 245,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCs2JVrafgmT5O_2us3OidINtB17_12TriggerOrderNtB17_10PerpMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 270,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 377,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 413,
+     "kind": 4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs2JVrafgmT5O_2us3OidNtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_",
+     "addend": -4,
+     "node_target": 86257424
+    },
+    {
+     "offset": 421,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 427,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c25f0",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with SpotMarket by address order only; payload types are layout stand-ins] (0x58c25f0)",
+   "component": "orderbook",
+   "source_kind": "first-party rebuild",
+   "start": 93070832,
+   "end": 93071263,
+   "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
+   "source_body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400",
+   "source_offset": 431,
+   "source_length": 431,
+   "raw_equal_bytes": 400,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXCs2JVrafgmT5O_2usINtB2_13BookUserStateNtB2_10SpotMarketEINtNtCsgEmfK2I1SDS_4core7convert4FromINtB2_14UserStateSerdeBE_EE4fromB2_@7",
+   "relocations": [
+    {
+     "offset": 160,
+     "kind": 4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs2JVrafgmT5O_2us3OidINtB16_12TriggerOrderNtB16_10SpotMarketEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_",
+     "addend": -4,
+     "node_target": 86270096
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "symbol": "_RINvXs0_Csc1phLptK7Gn_2l1INtB6_5L1MapNtCs2JVrafgmT5O_2us3OidINtBB_16UntriggeredOrderNtBB_10SpotMarketEEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTBz_BW_EE9from_iterINtNtNtB1K_8adapters3map3MapINtB6_8IntoIterBz_INtBB_12TriggerOrderB1k_EENCNCNvXBB_INtBB_13BookUserStateB1k_EINtNtB1M_7convert4FromINtBB_14UserStateSerdeB1k_EE4from00EEBB_",
+     "addend": -4,
+     "node_target": 81087824
+    },
+    {
+     "offset": 245,
+     "kind": 4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCs2JVrafgmT5O_2us3OidINtB17_12TriggerOrderNtB17_10SpotMarketEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "addend": -4,
+     "node_target": 92641776
+    },
+    {
+     "offset": 270,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 377,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 413,
+     "kind": 4,
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs2JVrafgmT5O_2us3OidNtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_",
+     "addend": -4,
+     "node_target": 86257424
+    },
+    {
+     "offset": 421,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704
+    },
+    {
+     "offset": 427,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "addend": -4,
+     "node_target": 105772224
+    }
+   ]
+  }
+ ]
+}
