@@ -268,3 +268,22 @@ def test_braced_value_keeps_its_separators():
     assert parse_kv_text("a={x=1;y=2};b=3") == (OK, {"a": "x=1;y=2", "b": "3"}, "")
     assert parse_kv_text("a={x")[2] == "Mismatched curly braces for nested options"
     assert parse_kv_text("a={x}y")[2] == "Unexpected chars after nested options"
+
+
+def test_exact_obj_key_set():
+    # Extra/non-string keys and a dict subclass refuse before the
+    # id helper runs; the empty-name arm never reads the object.
+    class LyingDict(dict):
+        pass
+
+    for bad in (obj(extra=1), LyingDict(obj()), dict(obj(), **{1: 2})):
+        try:
+            configure_host("x", OPTS, bad, {}, DEFAULT,
+                           serialize_ok, parse_kv_text)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("obj undocumented key accepted")
+    assert configure_host("", OPTS, obj(extra=1), {"a": "1"}, DEFAULT,
+                          serialize_ok, parse_kv_text) == (
+        OK, "", {}, EMPTY_PATH)
