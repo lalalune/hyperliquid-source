@@ -1,0 +1,336 @@
+{
+ "target": "node115",
+ "rule": "A window belongs to the crate that defines the function item named by its recorded (mangled) symbol. core::ptr::drop_in_place glue and <core::... as Trait> items are rust-core, as for the 5,118 rust-core windows the same rule matches.",
+ "corrections": [
+  {
+   "id": "node115-i3929-hse-152a840",
+   "start": "0x152a840",
+   "end": "0x152a8bb",
+   "bytes": 123,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr153drop_in_place$LT$alloc..sync..ArcInner$LT$fut",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-152a9f0",
+   "start": "0x152a9f0",
+   "end": "0x152aa64",
+   "bytes": 116,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr122drop_in_place$LT$alloc..collections..vec_dequ",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-156b1b0",
+   "start": "0x156b1b0",
+   "end": "0x156b229",
+   "bytes": 121,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr93drop_in_place$LT$core..option..Option$LT$alloc",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-15f2880",
+   "start": "0x15f2880",
+   "end": "0x15f28f1",
+   "bytes": 113,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr282drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-sysroot-storage-shard-1696d90",
+   "start": "0x1696d90",
+   "end": "0x1696da5",
+   "bytes": 21,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-16cde70",
+   "start": "0x16cde70",
+   "end": "0x16cdee1",
+   "bytes": 113,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr282drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-16e6350",
+   "start": "0x16e6350",
+   "end": "0x16e63cb",
+   "bytes": 123,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr153drop_in_place$LT$alloc..sync..ArcInner$LT$fut",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-16e63d0",
+   "start": "0x16e63d0",
+   "end": "0x16e6444",
+   "bytes": 116,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr122drop_in_place$LT$alloc..collections..vec_dequ",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-17b01c0",
+   "start": "0x17b01c0",
+   "end": "0x17b0234",
+   "bytes": 116,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr122drop_in_place$LT$alloc..collections..vec_dequ",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-1c59e30",
+   "start": "0x1c59e30",
+   "end": "0x1c59eed",
+   "bytes": 189,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr296drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-1c5a2f0",
+   "start": "0x1c5a2f0",
+   "end": "0x1c5a3ad",
+   "bytes": 189,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr296drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-1c5add0",
+   "start": "0x1c5add0",
+   "end": "0x1c5ae8d",
+   "bytes": 189,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr296drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-1c5b450",
+   "start": "0x1c5b450",
+   "end": "0x1c5b50d",
+   "bytes": 189,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr296drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-24ad1e0",
+   "start": "0x24ad1e0",
+   "end": "0x24ad25b",
+   "bytes": 123,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr153drop_in_place$LT$alloc..sync..ArcInner$LT$fut",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-24ad8b0",
+   "start": "0x24ad8b0",
+   "end": "0x24ad924",
+   "bytes": 116,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr122drop_in_place$LT$alloc..collections..vec_dequ",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-29e4a60",
+   "start": "0x29e4a60",
+   "end": "0x29e4ad9",
+   "bytes": 121,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr93drop_in_place$LT$core..option..Option$LT$alloc",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-29f1d40",
+   "start": "0x29f1d40",
+   "end": "0x29f1db9",
+   "bytes": 121,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr93drop_in_place$LT$core..option..Option$LT$alloc",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2c8dca0",
+   "start": "0x2c8dca0",
+   "end": "0x2c8dd83",
+   "bytes": 227,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr167drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2c94750",
+   "start": "0x2c94750",
+   "end": "0x2c947d7",
+   "bytes": 135,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr282drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2e6dfc0",
+   "start": "0x2e6dfc0",
+   "end": "0x2e6e033",
+   "bytes": 115,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr159drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2e6ed90",
+   "start": "0x2e6ed90",
+   "end": "0x2e6ede0",
+   "bytes": 80,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr294drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2e87110",
+   "start": "0x2e87110",
+   "end": "0x2e87183",
+   "bytes": 115,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr159drop_in_place$LT$alloc..sync..ArcInner$LT$tok",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2e89740",
+   "start": "0x2e89740",
+   "end": "0x2e89790",
+   "bytes": 80,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr294drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-2f03140",
+   "start": "0x2f03140",
+   "end": "0x2f031b9",
+   "bytes": 121,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr93drop_in_place$LT$core..option..Option$LT$alloc",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse-2f1d910",
+   "start": "0x2f1d910",
+   "end": "0x2f1d960",
+   "bytes": 80,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr294drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-34a91d0",
+   "start": "0x34a91d0",
+   "end": "0x34a9222",
+   "bytes": 82,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr308drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-34aa040",
+   "start": "0x34aa040",
+   "end": "0x34aa092",
+   "bytes": 82,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr308drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-i3929-hse2-34aa4b0",
+   "start": "0x34aa4b0",
+   "end": "0x34aa502",
+   "bytes": 82,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr308drop_in_place$LT$alloc..collections..btree..d",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-sysroot-storage-shard-44e1160",
+   "start": "0x44e1160",
+   "end": "0x44e1175",
+   "bytes": 21,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-sysroot-storage-shard-4f32a80",
+   "start": "0x4f32a80",
+   "end": "0x4f32a95",
+   "bytes": 21,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-sysroot-storage-hub-543e5b0",
+   "start": "0x543e5b0",
+   "end": "0x543e773",
+   "bytes": 451,
+   "kind": "core trait impl item",
+   "symbol_prefix": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$a",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-sysroot-storage-shard-5a4b8d0",
+   "start": "0x5a4b8d0",
+   "end": "0x5a4b8e5",
+   "bytes": 21,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  },
+  {
+   "id": "node115-openssl-connector-5bab4a0",
+   "start": "0x5bab4a0",
+   "end": "0x5bab4b5",
+   "bytes": 21,
+   "kind": "core::ptr::drop_in_place glue",
+   "symbol_prefix": "_ZN4core3ptr48drop_in_place$LT$alloc..ffi..c_str..NulError$G",
+   "from": "rust-alloc",
+   "to": "rust-core"
+  }
+ ]
+}
