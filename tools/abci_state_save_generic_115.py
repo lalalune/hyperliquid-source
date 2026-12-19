@@ -89,6 +89,8 @@ def body_insns(image, start):
     out, va = [], lo
     while va < hi:
         insn = image.fetch(va)
+        if type(insn.size) is not int or insn.size <= 0:
+            raise Fail(f"instruction at {va:#x} has no positive size")
         out.append(insn)
         if insn.key == 0xCC:
             break
@@ -99,9 +101,13 @@ def body_insns(image, start):
 def slot_of(image, insn):
     if insn.modrm is None:
         return None
+    if type(insn.modrm) is not int or not 0 <= insn.modrm < len(image.data):
+        raise Fail("modrm offset is outside the image")
     modrm = image.data[insn.modrm]
     if modrm & 0xC7 != 0x05:
         return None
+    if insn.modrm + 5 > len(image.data):
+        raise Fail("rip-relative displacement is truncated")
     return insn.va + insn.size + struct.unpack_from("<i", image.data, insn.modrm + 1)[0]
 
 
@@ -110,9 +116,9 @@ def call_rows(image, start):
     for insn in body_insns(image, start)[2]:
         if insn.key == 0xE8:
             rows.append((insn.va, "call", insn.target, ""))
-        elif insn.key == 0xFF and (image.data[insn.modrm] >> 3) & 7 == 2:
+        elif insn.key == 0xFF:
             slot = slot_of(image, insn)
-            if slot is not None:
+            if slot is not None and (image.data[insn.modrm] >> 3) & 7 == 2:
                 rows.append((insn.va, "slot_call", image.slots.get(slot, 0), f"slot={slot:#x}"))
     return rows
 
@@ -134,20 +140,78 @@ def jcc_sites(image, start):
 
 
 def rodata_bytes(image, va, n):
+    if type(n) is not int or n < 0:
+        raise Fail("rodata read requires an exact non-negative length")
     off = image.file_offset(va)
-    return bytes(image.data[off:off + n])
+    raw = bytes(image.data[off:off + n])
+    if len(raw) != n:
+        raise Fail(f"rodata read at {va:#x} is truncated")
+    return raw
 
 
 def roles_for(image, start):
+    if type(start) is not int or start not in DIRECT:
+        raise Fail(f"{start!r} is not a reconstructed body")
     roles = {v: k for k, v in DIRECT[start].items()}
     for name in USED_SLOTS[start]:
+        if SLOTS[name] not in image.slots:
+            raise Fail(f"slot {SLOTS[name]:#x} has no relocation")
         roles[image.slots[SLOTS[name]]] = name
     return roles
 
 
 def eq_ignore_ascii_case(a, b):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise Fail("ascii-case equality requires exact bytes operands")
     return len(a) == len(b) and all((x | 0x20 if 0x41 <= x <= 0x5A else x) == (y | 0x20 if 0x41 <= y <= 0x5A else y)
                                     for x, y in zip(a, b))
+
+
+# ---------------------------------------------------------------- case records
+# Case fields model native words: path/norm are byte strings, tag is the
+# normaliser's tag byte, tp_kind a dword, the rest qwords.  Fields are read
+# through these accessors at the same program points the reconstructions
+# and stubs read them today, so fields on unreached arms stay unread.
+
+def _field(case, name):
+    if type(case) is not dict or name not in case or type(case[name]) is not int:
+        raise Fail(f"case field {name} must be an exact int")
+    return case[name]
+
+
+def _qword(case, name):
+    return _field(case, name) & U64
+
+
+def _flag(case, name):
+    return _field(case, name) != 0
+
+
+def _byte_field(case, name):
+    value = _field(case, name)
+    if not 0 <= value <= 0xFF:
+        raise Fail(f"case field {name} must be a byte")
+    return value
+
+
+def _dword_field(case, name):
+    value = _field(case, name)
+    if not 0 <= value < 1 << 32:
+        raise Fail(f"case field {name} must be a dword")
+    return value
+
+
+def _bytes_field(case, name):
+    if type(case) is not dict or name not in case or type(case[name]) is not bytes:
+        raise Fail(f"case field {name} must be exact bytes")
+    return case[name]
+
+
+def _opt_bytes_field(case, name):
+    if type(case) is not dict or name not in case or \
+            (case[name] is not None and type(case[name]) is not bytes):
+        raise Fail(f"case field {name} must be exact bytes or None")
+    return case[name]
 
 
 # ---------------------------------------------------------------- evaluator with stubs
@@ -196,13 +260,13 @@ class Machine(cpu.Machine):
 
     def stub_malloc(self, a):
         self.log.append(("malloc", a[0]))
-        return {cpu.RAX: 0 if self.case["oom"] else BUF + 0x400}
+        return {cpu.RAX: 0 if _flag(self.case, "oom") else BUF + 0x400}
 
     def stub_norm(self, a):
         if self.start in (SAVE_A, SAVE_B):
             self.log.append(("norm", self.rel(a[0]), self.load(a[1], 8), self.load(a[1] + 8, 8),
                              self.load(a[1] + 0x10, 1), self.load(a[1] + 0x38, 2), self.load(a[1] + 0x3A, 1)))
-            norm = self.case["norm"]
+            norm = _opt_bytes_field(self.case, "norm")
             if norm is None:
                 self.store(a[0], 1, 5)
             else:
@@ -212,7 +276,7 @@ class Machine(cpu.Machine):
             return
         self.log.append(("norm", self.rel(a[0]), self.load(a[1], 8), self.load(a[1] + 8, 8),
                          self.load(a[1] + 0x10, 1), self.load(a[1] + 0x38, 2), self.load(a[1] + 0x3A, 1)))
-        self.store(a[0], 1, self.case["tag"])
+        self.store(a[0], 1, _byte_field(self.case, "tag"))
 
     def stub_ser_rmp(self, a):
         cfg = a[2]
@@ -220,16 +284,16 @@ class Machine(cpu.Machine):
         self.log.append(("ser_rmp", self.rel(a[0]), a[1], self.rel(vec), self.load(cfg + 8, 4), self.load(cfg + 12, 1),
                          self.load(vec, 8), self.load(vec + 8, 8), self.load(vec + 16, 8)))
         c = self.case
-        if c["fmt_err"]:
+        if _flag(c, "fmt_err"):
             self.store(a[0], 8, NONE_CAP + 1)
             self.store(a[0] + 8, 8, SER_ERR_WORDS[0])
             self.store(a[0] + 16, 8, SER_ERR_WORDS[1])
-            self.store(vec, 8, c["cap"])
+            self.store(vec, 8, _qword(c, "cap"))
         else:
             self.store(a[0], 8, OK_TAG)
-            self.store(vec, 8, c["cap"])
+            self.store(vec, 8, _qword(c, "cap"))
             self.store(vec + 8, 8, BUF)
-            self.store(vec + 16, 8, c["len"])
+            self.store(vec + 16, 8, _qword(c, "len"))
 
     def stub_ser_json(self, a):
         w = a[1]
@@ -238,11 +302,11 @@ class Machine(cpu.Machine):
                          self.load(w + 24, 8), self.load(w + 32, 1), self.load(vec, 8), self.load(vec + 8, 8),
                          self.load(vec + 16, 8)))
         c = self.case
-        if c["fmt_err"]:
+        if _flag(c, "fmt_err"):
             return {cpu.RAX: JSON_ERR}
-        self.store(vec, 8, c["cap"])
+        self.store(vec, 8, _qword(c, "cap"))
         self.store(vec + 8, 8, BUF)
-        self.store(vec + 16, 8, c["len"])
+        self.store(vec + 16, 8, _qword(c, "len"))
         return {cpu.RAX: 0}
 
     def stub_err_a(self, a):
@@ -256,30 +320,30 @@ class Machine(cpu.Machine):
 
     def stub_prep(self, a):
         self.log.append(("prep", a[0], a[1]))
-        return {cpu.RAX: self.case["prep_err"]}
+        return {cpu.RAX: _qword(self.case, "prep_err")}
 
     def stub_write(self, a):
         self.log.append(("write", a[0], a[1], a[2], a[3], a[4]))
-        return {cpu.RAX: self.case["write_err"]}
+        return {cpu.RAX: _qword(self.case, "write_err")}
 
     # -- shared by the two file helpers
     def stub_parent(self, a):
         self.log.append(("parent", self.rel(a[0])))
-        return {cpu.RAX: self.case["parent"]}
+        return {cpu.RAX: _qword(self.case, "parent")}
 
     def stub_to_parent(self, a):
         self.log.append(("to_parent", self.rel(a[0]), a[1]))
-        self.store(a[0], 4, self.case["tp_kind"])
+        self.store(a[0], 4, _dword_field(self.case, "tp_kind"))
         self.store(a[0] + 8, 8, PAR_ADDR)
         self.store(a[0] + 16, 8, PAR_LEN)
 
     def stub_isdir(self, a):
         self.log.append(("isdir", a[0], a[1]))
-        return {cpu.RAX: self.case["isdir"]}
+        return {cpu.RAX: _qword(self.case, "isdir")}
 
     def stub_mkdir(self, a):
         self.log.append(("mkdir", self.rel(a[0]), self.load(a[0], 4), self.load(a[0] + 4, 1), a[1], a[2]))
-        return {cpu.RAX: self.case["mkdir_err"]}
+        return {cpu.RAX: _qword(self.case, "mkdir_err")}
 
     def stub_err(self, a):
         self.log.append(("err", self.rel(a[0]), a[1]))
@@ -288,25 +352,25 @@ class Machine(cpu.Machine):
     # -- the atomic writer only
     def stub_tmpname(self, a):
         self.log.append(("tmpname", self.rel(a[0])))
-        self.store(a[0], 8, self.case["tmp_cap"])
+        self.store(a[0], 8, _qword(self.case, "tmp_cap"))
         self.store(a[0] + 8, 8, TMP_ADDR)
         self.store(a[0] + 16, 8, TMP_LEN)
 
     def stub_fmt(self, a):
         self.log.append(("fmt", self.rel(a[0]), a[1], self.rel(self.load(a[2], 8)), self.load(a[2] + 8, 8)))
-        self.store(a[0], 8, self.case["fmt_cap"])
+        self.store(a[0], 8, _qword(self.case, "fmt_cap"))
         self.store(a[0] + 8, 8, FMT_ADDR)
         self.store(a[0] + 16, 8, FMT_LEN)
 
     def stub_push(self, a):
         self.log.append(("push", self.rel(a[0]), a[1], a[2]))
-        self.store(a[0], 8, self.case["join_cap"])
+        self.store(a[0], 8, _qword(self.case, "join_cap"))
         self.store(a[0] + 8, 8, JOIN_ADDR)
         self.store(a[0] + 16, 8, JOIN_LEN)
 
     def stub_open_write(self, a):
         self.log.append(("open_write", a[0], a[1], a[2], a[3]))
-        return {cpu.RAX: self.case["open_err"]}
+        return {cpu.RAX: _qword(self.case, "open_err")}
 
     def stub_err1(self, a):
         self.log.append(("err1", self.rel(a[0]), a[1]))
@@ -318,15 +382,17 @@ class Machine(cpu.Machine):
 
     def stub_rename(self, a):
         self.log.append(("rename", a[0], a[1], a[2], a[3]))
-        return {cpu.RAX: self.case["rename_err"]}
+        return {cpu.RAX: _qword(self.case, "rename_err")}
 
 
 # ---------------------------------------------------------------- running a body
 
 def setup(m, case, start):
+    if type(start) is not int or start not in BODIES:
+        raise Fail(f"{start!r} is not a reconstructed body")
     for reg in range(16):
         m.set_reg(reg, 0x0BAD_0000 + reg * 0x100)
-    path = case["path"]
+    path = _bytes_field(case, "path")
     m.set_reg(cpu.RSP, ENTRY_SP)
     m.store(ENTRY_SP, 8, cpu.RETURN_MARK)
     if start == WRITE:
@@ -344,9 +410,11 @@ def setup(m, case, start):
         m.set_reg(cpu.RCX, ARG4)
     for i, b in enumerate(path):
         m.store(PATH_ADDR + i, 1, b)
-    if start in (SAVE_A, SAVE_B) and case["norm"] is not None:
-        for i, b in enumerate(case["norm"]):
-            m.store(NORM_ADDR + i, 1, b)
+    if start in (SAVE_A, SAVE_B):
+        norm = _opt_bytes_field(case, "norm")
+        if norm is not None:
+            for i, b in enumerate(norm):
+                m.store(NORM_ADDR + i, 1, b)
 
 
 def run_body(image, start, case, seen=None):
@@ -410,6 +478,8 @@ def run_eq(image, a, b, seen=None):
 
 def last_dot(name):
     """Index of the last '.' scanning down to index 0, or None."""
+    if type(name) is not bytes:
+        raise Fail("last-dot scan requires an exact bytes name")
     for i in range(len(name) - 1, -1, -1):
         if name[i] == 0x2E:
             return i
@@ -418,6 +488,10 @@ def last_dot(name):
 
 def extension_of(name, variant=None):
     """The extension the body hands to the comparison, or None when it falls back to the default."""
+    if type(name) is not bytes:
+        raise Fail("extension lookup requires an exact bytes name")
+    if variant is not None and variant not in SAVE_VARIANTS:
+        raise Fail(f"unknown save variant {variant!r}")
     if len(name) == 2 and name == b".." and variant != "dotdot_allowed":
         return None
     i = last_dot(name)
@@ -432,11 +506,15 @@ def extension_of(name, variant=None):
 
 def save_consts(image, start):
     L = rip_leas(image, start)
+    if len(L) < 2:
+        raise Fail("save body has fewer than two rip-relative leas")
     return {"rmp": L[0], "indent": L[1]}
 
 
 def request_row(start, off, path, variant=None):
     """The normaliser request: (pointer, length, tag 6, u16 0x0201, absolute flag)."""
+    if type(start) is not int or start not in FRAME or type(off) is not int or type(path) is not bytes:
+        raise Fail("normaliser request requires a save body, exact int offset and bytes path")
     absf = 1 if path[:1] == b"/" else 0
     if variant == "abs_always":
         absf = 1
@@ -444,8 +522,12 @@ def request_row(start, off, path, variant=None):
 
 
 def model_save(start, case, c, variant=None):
+    if type(start) is not int or start not in (SAVE_A, SAVE_B):
+        raise Fail(f"{start!r} is not a save body")
+    if variant is not None and variant not in SAVE_VARIANTS:
+        raise Fail(f"unknown save variant {variant!r}")
     F = FRAME[start]
-    path, log = case["path"], []
+    path, log = _bytes_field(case, "path"), []
     null = path == b"/dev/null"
     if variant == "devnull_prefix":
         null = path[:8] == b"/dev/nul"
@@ -455,8 +537,9 @@ def model_save(start, case, c, variant=None):
         return ("ret", (), 0)
     log.append(request_row(start, 0, path, variant))
     use_rmp = False
-    if case["norm"] is not None:
-        ext = extension_of(case["norm"], variant)
+    norm = _opt_bytes_field(case, "norm")
+    if norm is not None:
+        ext = extension_of(norm, variant)
         if ext is not None:
             log.append(("eq", ext, c["rmp"], 3))
             if variant == "case_sensitive":
@@ -465,21 +548,21 @@ def model_save(start, case, c, variant=None):
                 use_rmp = ext[:3].lower() == RMP_EXT
             else:
                 use_rmp = eq_ignore_ascii_case(ext, RMP_EXT)
-    cap, ln, ptr = case["cap"], case["len"], BUF
+    cap, ln, ptr = _qword(case, "cap"), _qword(case, "len"), BUF
     if use_rmp:
         log.append(("ser_rmp", ("sp", F + 0x38), OBJ, ("sp", F), 0x1000400, 0, 0, 1, 0))
-        if case["fmt_err"]:
+        if _flag(case, "fmt_err"):
             if cap:
                 log.append(("free", 1, cap, 0))
             log.append(("err_b", ("sp", F + 0x78), PATH_ADDR, len(path), NONE_CAP + 1, *SER_ERR_WORDS))
             return ("ret", tuple(log), ERR_B_RET)
     else:
         log.append(("malloc", 0x80))
-        if case["oom"] and variant != "oom_ignored":
+        if _flag(case, "oom") and variant != "oom_ignored":
             log.append(("oom", 1, 0x80))
             return ("oom", tuple(log), None)
         log.append(("ser_json", OBJ, ("sp", F), c["indent"], 2, 0, 0, 0x80, BUF + 0x400, 0)[:10])
-        if case["fmt_err"]:
+        if _flag(case, "fmt_err"):
             log.append(("free", BUF + 0x400, 0x80, 0))
             log.append(("err_a", ("sp", F + 0x78), PATH_ADDR, len(path), JSON_ERR))
             return ("ret", tuple(log), ERR_A_RET)
@@ -487,7 +570,7 @@ def model_save(start, case, c, variant=None):
             log.append(("err_a", ("sp", F + 0x78), PATH_ADDR, len(path), BUF))
             return ("ret", tuple(log), ERR_A_RET)
     log.append(("prep", PATH_ADDR, len(path)))
-    prep_err = case["prep_err"]
+    prep_err = _qword(case, "prep_err")
     if variant == "write_first":
         log.pop()
     free = [("free", ptr, cap, 0)] if (cap or variant == "free_always") else []
@@ -495,7 +578,7 @@ def model_save(start, case, c, variant=None):
         log.extend(free)
         return ("ret", tuple(log), prep_err)
     log.append(("write", ptr, ln, PATH_ADDR, len(path), ARG4))
-    rax = case["write_err"]
+    rax = _qword(case, "write_err")
     if variant == "write_result_dropped":
         rax = 0
     if variant == "write_after_prep_err" and prep_err:
@@ -506,73 +589,95 @@ def model_save(start, case, c, variant=None):
 
 def parent_choice(case, tags=(7, 8, 9), variant=None):
     """True when the helper replaces the path by the parent handed back by the path library."""
-    return case["tag"] in tags and case["parent"] != 0 and case["tp_kind"] != 1
+    if _byte_field(case, "tag") not in tags:
+        return False
+    if _qword(case, "parent") == 0:
+        return False
+    return _dword_field(case, "tp_kind") != 1
 
 
 def model_prep(case, variant=None):
+    if variant is not None and variant not in PREP_VARIANTS:
+        raise Fail(f"unknown prep variant {variant!r}")
     F = FRAME[PREP]
-    path = case["path"]
+    path = _bytes_field(case, "path")
     log = [("norm", ("sp", F + 0x40), PATH_ADDR, len(path), 6, 0x201, 1 if path[:1] == b"/" else 0)]
     ptr, ln = PATH_ADDR, len(path)
     tags = (7, 8, 9, 10) if variant == "tag_range_wide" else (7, 8, 9)
-    if case["tag"] in tags:
+    if _byte_field(case, "tag") in tags:
         log.append(("parent", ("sp", F)))
-        if case["parent"] != 0 or variant == "no_parent_skip":
-            log.append(("to_parent", ("sp", F), case["parent"]))
-            if (case["tp_kind"] == 1) == (variant == "parent_fallback_inverted"):
+        parent = _qword(case, "parent")
+        if parent != 0 or variant == "no_parent_skip":
+            log.append(("to_parent", ("sp", F), parent))
+            if (_dword_field(case, "tp_kind") == 1) == (variant == "parent_fallback_inverted"):
                 ptr, ln = PAR_ADDR, PAR_LEN
-    isdir = case["isdir"] & 0xFF
+    isdir_word = _qword(case, "isdir")
+    isdir = isdir_word & 0xFF
     if variant == "isdir_full_word":
-        isdir = 1 if case["isdir"] else 0
+        isdir = 1 if isdir_word else 0
     log.append(("isdir", ptr, ln))
     if isdir and variant != "always_mkdir":
         return ("ret", tuple(log), 0)
     mode = 0x1FF if variant != "mode_0o755" else 0x1ED
     log.append(("mkdir", ("sp", F + 0x40), mode, 1, ptr, ln))
-    if case["mkdir_err"] == 0:
+    mkdir_err = _qword(case, "mkdir_err")
+    if mkdir_err == 0:
         return ("ret", tuple(log), 0)
-    log.append(("err", ("sp", F), case["mkdir_err"]))
+    log.append(("err", ("sp", F), mkdir_err))
     return ("ret", tuple(log), ERR_RET)
 
 
 def model_write(case, variant=None):
+    if variant is not None and variant not in WRITE_VARIANTS:
+        raise Fail(f"unknown write variant {variant!r}")
     F = FRAME[WRITE]
-    path, n = case["path"], len(case["path"])
+    path = _bytes_field(case, "path")
+    n = len(path)
     log = [("tmpname", ("sp", F + 0x20)), ("fmt", ("sp", F + 0x70), FMT_PIECES, ("sp", F + 0x20), FMT_FN)]
-    if case["tmp_cap"]:
-        log.append(("free", TMP_ADDR, case["tmp_cap"], 0))
+    tmp_cap = _qword(case, "tmp_cap")
+    if tmp_cap:
+        log.append(("free", TMP_ADDR, tmp_cap, 0))
     log.append(("push", ("sp", F + 8), FMT_ADDR, FMT_LEN))
-    if case["fmt_cap"]:
-        log.append(("free", FMT_ADDR, case["fmt_cap"], 0))
+    fmt_cap = _qword(case, "fmt_cap")
+    if fmt_cap:
+        log.append(("free", FMT_ADDR, fmt_cap, 0))
     log.append(("open_write", JOIN_ADDR, JOIN_LEN, DATA_ADDR, DATA_LEN))
-    cleanup = [("free", JOIN_ADDR, case["join_cap"], 0)] if case["join_cap"] else []
+    join_cap = _qword(case, "join_cap")
+    cleanup = [("free", JOIN_ADDR, join_cap, 0)] if join_cap else []
     if variant == "no_cleanup":
         cleanup = []
-    if case["open_err"] and variant != "open_err_ignored":
-        log.append(("err2", ("sp", F + 8), ("sp", F + 0x60), PATH_ADDR, n, case["open_err"]))
+    open_err = _qword(case, "open_err")
+    if open_err and variant != "open_err_ignored":
+        log.append(("err2", ("sp", F + 8), ("sp", F + 0x60), PATH_ADDR, n, open_err))
         return ("ret", tuple(log + cleanup), ERR2_RET)
     log.append(("norm", ("sp", F + 0x70), PATH_ADDR, n, 6, 0x201, 1 if path[:1] == b"/" else 0))
     ptr, ln = PATH_ADDR, n
-    if case["tag"] in (7, 8, 9):
+    if _byte_field(case, "tag") in (7, 8, 9):
         log.append(("parent", ("sp", F + 0x20)))
-        if case["parent"] != 0:
-            log.append(("to_parent", ("sp", F + 0x20), case["parent"]))
-            if case["tp_kind"] != 1:
+        parent = _qword(case, "parent")
+        if parent != 0:
+            log.append(("to_parent", ("sp", F + 0x20), parent))
+            if _dword_field(case, "tp_kind") != 1:
                 ptr, ln = PAR_ADDR, PAR_LEN
     log.append(("isdir", ptr, ln))
-    if not case["isdir"] & 0xFF:
+    if not _qword(case, "isdir") & 0xFF:
         mode = 0x1FF if variant != "mode_0o755" else 0x1ED
         log.append(("mkdir", ("sp", F + 0x70), mode, 1, ptr, ln))
-        if case["mkdir_err"]:
-            log.append(("err1", ("sp", F + 0x20), case["mkdir_err"]))
+        mkdir_err = _qword(case, "mkdir_err")
+        if mkdir_err:
+            log.append(("err1", ("sp", F + 0x20), mkdir_err))
             return ("ret", tuple(log + cleanup), ERR1_RET)
     log.append(("rename", JOIN_ADDR, JOIN_LEN, PATH_ADDR, n))
     if variant == "rename_target_parent":
         log[-1] = ("rename", JOIN_ADDR, JOIN_LEN, ptr, ln)
-    return ("ret", tuple(log + cleanup), case["rename_err"])
+    return ("ret", tuple(log + cleanup), _qword(case, "rename_err"))
 
 
 def model_eq(a, b, variant=None):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise Fail("ascii-case equality requires exact bytes operands")
+    if variant is not None and variant not in EQ_VARIANTS:
+        raise Fail(f"unknown equality variant {variant!r}")
     if len(a) != len(b):
         return 0
     fold = (lambda x: x) if variant == "case_sensitive" else (lambda x: x | 0x20 if 0x41 <= x <= 0x5A else x)
@@ -582,6 +687,10 @@ def model_eq(a, b, variant=None):
 
 
 def reconstruct(image, start, case, variant=None):
+    if type(start) is not int or start not in BODIES:
+        raise Fail(f"{start!r} is not a reconstructed body")
+    if variant is not None and variant not in VARIANTS[start]:
+        raise Fail(f"unknown variant {variant!r} for body {start:#x}")
     if start in (SAVE_A, SAVE_B):
         return model_save(start, case, save_consts(image, start), variant)
     if start == PREP:
@@ -743,6 +852,8 @@ def signature(case, key):
 
 
 def flipped(image, off):
+    if type(off) is not int or not 0 <= off < len(image.data):
+        raise Fail("flip offset is outside the image")
     data = bytearray(image.data)
     data[off] ^= 1
     mutant = copy.copy(image)

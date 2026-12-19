@@ -213,5 +213,121 @@ class Generation(unittest.TestCase):
             self.assertEqual(json.loads((pathlib.Path(a) / "measure.json").read_text()), sa["measure"])
 
 
+
+import signal
+
+
+class _FakeInsn:
+    def __init__(self, key, size, modrm=None, va=0, off=0, target=0):
+        self.key, self.size, self.modrm, self.va, self.off, self.target = key, size, modrm, va, off, target
+
+
+class _FakeImage:
+    def __init__(self, insns, data=b'', slots=None):
+        self._insns = insns
+        self.data = data
+        self.slots = slots or {}
+        self.cache = {}
+
+    def fde_of(self, start):
+        return (start, start + 0x10)
+
+    def fetch(self, va):
+        return self._insns.get(va, _FakeInsn(0xCC, 1, va=va))
+
+    def file_offset(self, va):
+        return va
+
+
+class CaseDomainRegressionTests(unittest.TestCase):
+    CONSTS = {'rmp': 0x1111, 'indent': 0x2222}
+
+    def test_equality_and_extension_helpers_require_exact_bytes(self):
+        self.assertTrue(tool.eq_ignore_ascii_case(b'RMP', b'rmp'))
+        for bad in ('RMP', [82, 77, 80], [True]):
+            with self.assertRaises(tool.Fail):
+                tool.eq_ignore_ascii_case(bad, b'rmp')
+        with self.assertRaises(tool.Fail):
+            tool.model_eq('RMP', b'rmp')
+        self.assertEqual(tool.extension_of(b'a.rmp'), b'rmp')
+        for bad in ('a.rmp', None):
+            with self.assertRaises(tool.Fail):
+                tool.extension_of(bad)
+        with self.assertRaises(tool.Fail):
+            tool.last_dot('a.rmp')
+
+    def test_model_save_validates_reached_case_fields(self):
+        self.assertEqual(tool.model_save(tool.SAVE_A, tool.save_case(b'p', b'a.rmp'), self.CONSTS)[0], 'ret')
+        # /dev/null returns before norm/cap are read.
+        self.assertEqual(tool.model_save(tool.SAVE_A, {'path': b'/dev/null'}, self.CONSTS), ('ret', (), 0))
+        # The JSON fmt_err arm returns before prep_err is read.
+        self.assertEqual(tool.model_save(tool.SAVE_A, {'path': b'p', 'norm': b'a.json', 'cap': 0x40,
+                                                       'len': 7, 'oom': 0, 'fmt_err': 1}, self.CONSTS)[0], 'ret')
+        for case in ({'path': b'p', 'norm': b'a.rmp'}, tool.save_case('p', b'a.rmp'),
+                     tool.save_case(b'p', 'a.rmp'), tool.save_case(b'p', b'a.json', cap=float(tool.NONE_CAP)),
+                     tool.save_case(b'p', b'a.rmp', fmt_err='false'), tool.save_case(b'p', b'a.rmp', cap=True)):
+            with self.assertRaises(tool.Fail):
+                tool.model_save(tool.SAVE_A, case, self.CONSTS)
+        # A negative cap is the u64 word the evaluator loads, not a negative log value.
+        got = tool.model_save(tool.SAVE_A, tool.save_case(b'p', b'a.rmp', cap=-1), self.CONSTS)
+        self.assertEqual(got[1][-1], ('free', tool.BUF, tool.U64, 0))
+
+    def test_model_prep_and_write_validate_native_widths(self):
+        self.assertEqual(tool.model_prep(tool.fs_case(b'a/b', isdir=0x100))[1][-1][0], 'mkdir')
+        self.assertEqual(tool.model_prep({'path': b'a/b', 'tag': 9, 'parent': 0, 'tp_kind': 0, 'isdir': 1})[0], 'ret')
+        for case in (tool.fs_case(b'a/b', tag=7.0, parent=5), tool.fs_case(b'a/b', tag=0x107, parent=5),
+                     tool.fs_case(b'a/b', isdir=1.0)):
+            with self.assertRaises(tool.Fail):
+                tool.model_prep(case)
+        with self.assertRaises(tool.Fail):
+            tool.model_write(tool.fs_case(b'a/b', tmp_cap='false'))
+        with self.assertRaises(tool.Fail):
+            tool.parent_choice(tool.fs_case(b'a', tag=7.0, parent=5))
+
+    def test_reconstruct_refuses_unknown_bodies_and_variants(self):
+        case = tool.fs_case(b'a/b')
+        for start, variant in ((0x1234, None), (float(tool.PREP), None), (tool.PREP, 'bogus')):
+            with self.assertRaises(tool.Fail):
+                tool.reconstruct(None, start, case, variant)
+        with self.assertRaises(tool.Fail):
+            tool.request_row(0x1234, 0, b'p')
+
+    def test_static_helpers_refuse_truncated_or_aliased_facts(self):
+        img = _FakeImage({0x1000: _FakeInsn(0xCC, 1, va=0x1000)}, data=b'\x00' * 16)
+        self.assertEqual(tool.body_insns(img, 0x1000)[2][0].key, 0xCC)
+        stuck = _FakeImage({0x1000: _FakeInsn(0x90, 0, va=0x1000)})
+
+        def alarm(signum, frame):
+            raise TimeoutError('hang')
+
+        old = signal.signal(signal.SIGALRM, alarm)
+        signal.alarm(2)
+        try:
+            with self.assertRaises(tool.Fail):
+                tool.body_insns(stuck, 0x1000)
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+        trunc = _FakeImage({}, data=b'\x00' * 14 + b'\x05\x01')
+        with self.assertRaises(tool.Fail):
+            tool.slot_of(trunc, _FakeInsn(0xFF, 6, modrm=14, va=0x1000))
+        neg = _FakeImage({}, data=b'\x00' * 14 + b'\x05\x01\x00\x00\x00')
+        with self.assertRaises(tool.Fail):
+            tool.slot_of(neg, _FakeInsn(0xFF, 6, modrm=-5, va=0x1000))
+        with self.assertRaises(tool.Fail):
+            tool.slot_of(img, _FakeInsn(0xFF, 6, modrm=100, va=0x1000))
+        none_modrm = _FakeImage({0x1000: _FakeInsn(0xFF, 6, modrm=None, va=0x1000)}, data=b'\x00' * 16)
+        self.assertEqual(tool.call_rows(none_modrm, 0x1000), [])
+        with self.assertRaises(tool.Fail):
+            tool.save_consts(img, tool.SAVE_A)
+        with self.assertRaises(tool.Fail):
+            tool.roles_for(img, 0x1234)
+        with self.assertRaises(tool.Fail):
+            tool.flipped(img, -1)
+        with self.assertRaises(tool.Fail):
+            tool.flipped(img, 100)
+        with self.assertRaises(tool.Fail):
+            tool.rodata_bytes(img, 14, 8)
+
 if __name__ == "__main__":
     unittest.main()
