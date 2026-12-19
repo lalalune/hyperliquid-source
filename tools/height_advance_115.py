@@ -94,6 +94,8 @@ BB_PATH = (0x449e4b, b'l1/src/exchange/begin_block.rs')
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -153,6 +155,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
@@ -164,8 +168,9 @@ def generate(binary=TARGET, output=PACKET):
     data = binary.read_bytes()
     _, fdes, _ = fde_extents(data)
     result = bind(data, fdes)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'evidence.json').write_bytes(render(result))
+    if output is not None:
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'evidence.json').write_bytes(render(result))
     return result
 
 
@@ -174,10 +179,19 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
-    expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
+    if args.check:
+        # A check must not rewrite the packet it is checking: with the
+        # default --out that is the committed evidence.json itself, so
+        # generating into it first would destroy the very bytes the
+        # comparison is meant to judge (and leave a dirty tree even
+        # when the check then fails). Render in memory instead.
+        expected = (PACKET / 'evidence.json').read_bytes()
+        result = generate(output=None)
+        if render(result) != expected:
+            raise SystemExit('evidence.json does not match the committed packet')
+        print('height advance runs=%s' % result['height_advance_runs'])
+        return 0
     result = generate(output=args.out)
-    if args.check and (args.out / 'evidence.json').read_bytes() != expected:
-        raise SystemExit('evidence.json does not match the committed packet')
     print('height advance runs=%s' % result['height_advance_runs'])
     return 0
 
