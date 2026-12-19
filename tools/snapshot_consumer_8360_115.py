@@ -156,6 +156,14 @@ def build_map(snapshot, slot_now):
     entries, then three per slot ("count." / "bytes." / "percent." plus
     the role name) for all 14 slots, including zero counts.
     """
+    # The snapshot is the documented 6-field shape: extra keys
+    # hid beside it, a dict subclass spelled the fields, and a
+    # missing field crashed with KeyError instead of refusing.
+    if type(snapshot) is not dict or any(
+            type(key) is not str for key in snapshot) or set(snapshot) != {
+            "name", "capacity", "prev_value", "last_value",
+            "counts", "values"}:
+        raise ValueError("snapshot carries undocumented keys")
     out = {}
     # Header (main.txt 0x5ef83cd..0x5ef84ea).
     out["di"] = snapshot["name"]
