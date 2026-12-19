@@ -15,8 +15,9 @@
   the row `0x58ec4f0` and the engine `0x5901dd0`. Excluded: the handler front end (decimal parsing,
   the `1..=50000` fraction range and the `+0xa71` switch belong to the RE-010 packet), the writer of
   the best price after placement, which orders the caller activates and when (`0x54d57b0`, lane
-  i3919), the twins on the `+0xb70` exchange copy (`0x5568a80`, `0x5919780`, `0x58ef750`), and a Rust
-  model. No byte windows, no gate change.
+  i3919), and the twins on the `+0xb70` exchange copy (`0x5568a80`, `0x5919780`, `0x58ef750`).
+  Rust model: `Exchange::place_perp_trailing` and the trailing arm of
+  `Exchange::activate_perp_stored` (below). No byte windows, no gate change.
 
 ## Call path (static, target bytes)
 
@@ -59,7 +60,10 @@ input, not a target path (the writer of `+0xd0` after placement is not identifie
 lines add each stored trailing order (oid, sell, size, price `+0x90`, stamp `+0x98`, reduce-only,
 mode, amount, activation, best; constant words are required, unwritten bytes are not printed),
 the total and limit (`trailing-count`) and the per-user counts (`trailing-user`).
-`activate` decodes the reply as in the trigger packet.
+`activate` decodes the reply as in the trigger packet, except that an Ok reply ends with the
+decoded per-owner map at result `+0x18` (layout of
+[`RE-006-i3915-activation-cancel-map`](../RE-006-i3915-activation-cancel-map/README.md)) instead
+of the ring head; the ring head is still required to equal the word at result `+0x28`.
 
 `trailing_scenarios.py`: 22 directed sequences and 24 random ones (seed `0x7a12`). Sizes and prices
 of `trail` are book units; the oracle is 50000.
@@ -97,10 +101,14 @@ Observed rules (each visible in `vectors.tsv`):
    45865; `best_moved_buy`, `best_moved_px`, `waiting_given_best`).
 7. The first status keeps the stored price `+0x90`. An unfilled remainder is closed with code 1,
    the inserted price and condition text `Triggered` with trigger price 0.
-8. The price check and its refusal (`price <p> limit <oid> <side>`), reduce-only (`3` then `21`,
+8. A trailing order cancelled by the reduce-only reconciliation after a position change (code 10)
+   leaves the counts too (`random_1`).
+9. The price check and its refusal (`price <p> limit <oid> <side>`), reduce-only (`3` then `21`,
    `error 5`), self-trade (`error 19`) and an engine refusal after the status (`px_carry` with a
-   trigger near `2^64`: `3` then `17`, `error 0`) behave as for trigger orders.
-9. A mixed book of trigger and trailing orders activates each by its own arm (`mixed_trigger`).
+   trigger near `2^64`: `3` then `17`, `error 0`) behave as for trigger orders. The `error 0` is
+   the engine's own price test (`0x5901dd0` at `0x590264b`/`0x59026f9`: above `10^15` or off the
+   tick, after its reduce-only test).
+10. A mixed book of trigger and trailing orders activates each by its own arm (`mixed_trigger`).
 
 ## Controls
 
@@ -114,6 +122,32 @@ Observed rules (each visible in `vectors.tsv`):
   outcome is in `records.json` (`mutations.swept`); the unchanged jumps are listed there and are
   not shown equivalent.
 
+## Rust model
+
+`src/exchange/src/perp_trailing.rs`: `Exchange::place_perp_trailing` (shaper steps from
+`RE-006-order-price-shape-115`: reference and best, move and `0xde`, limit price through
+`market_bound`, `0x6d`, the available amount `0x6c` through `notional_cap` (shared with
+`check_notional`, the `0x3d19870` cap), the minimum value `0xc8` on the limit price moved to the best
+bid (sell) or ask (buy) as `0x5aed180` reads them through `0x50eb690`, and the band `0x63`; then the
+insertion: `0xe0`, `0xdf`, the open-order cap, a new order ID, the counters). `TrailingCounts` holds
+exchange `+0xa38/+0xa60/+0xa68` in `OpenOrderState::perp_trailing`. `activate_perp_stored` takes the
+trailing arm (trigger from best by `Retracement::trigger_price`; zero best or zero trigger is
+`MissingOrder`) and then the market-trigger path; the engine's price test (reason 0) is added after
+the reduce-only test. `remove_perp_stored` and `reconcile_stored_orders` release the counters.
+`OrderDescription::TrailingStopMarket` is entry 10 of the kind-name table `0x7cf5b0`
+([`RE-006-node115-order-kind-name`](../RE-006-node115-order-kind-name/README.md)).
+
+`src/exchange/tests/whole_call_115.rs` replays `vectors.tsv` (copy:
+`src/exchange/tests/data/trailing_115.tsv`): `rust_trailing_matches_target_call_for_call` compares
+every line of all 623 operations (0 differ), and `edited_trailing_vectors_are_detected` checks that
+eight single-line edits (`0xdf`, the `0x6c` payload, a stored limit price, a waiting order's
+`missing 3`, a recomputed trigger, `error 0`, the total and a user count) each make exactly one
+operation differ. The place path of the replay now also prints the statuses of stored orders a
+position change cancels.
+
+Not modelled: the shaper's user test `0x19c`, reference lookup `0x5aed270`, gate `0x64e5a98` (taken
+as not skipping the minimum value) and time test `0x78`; none is reached in the vectors.
+
 ## Limits
 
 - One asset, cross margin, oracle 50000, the world's band 0.25. The available amount behind `0x6c`
@@ -121,8 +155,7 @@ Observed rules (each visible in `vectors.tsv`):
 - `best` is written directly. The function that moves best (and starts a waiting order) after
   placement is not run, so the behaviour between placement and activation is not covered.
 - The placement events go to `0x593a7a0` and are not printed. The twins on the `+0xb70` copy are not
-  run. No Rust model yet: `Exchange::activate_perp_stored` returns `InvalidLayout` for a trailing
-  rule, and `Exchange` has no trailing placement or the `+0xa38/+0xa60/+0xa68` counters.
+  run.
 - Behavioural comparison only. No byte equivalence is claimed.
 
 ## Reproduce

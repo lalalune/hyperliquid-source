@@ -31,6 +31,9 @@ pub enum OrderDescription {
     TakeProfitMarket,
     StopLimit,
     StopMarket,
+    /// Entry 10 of the kind-name table at 0x7cf5b0 (RE-006-node115-order-kind-name):
+    /// the description of a trailing-stop order.
+    TrailingStopMarket,
 }
 
 /// Trigger condition matching `#115` `struct Trigger` (3 elements: `is_market`, `trigger_px`, `tpsl`).

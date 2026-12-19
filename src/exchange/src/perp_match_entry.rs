@@ -28,6 +28,9 @@ pub struct OpenOrderState {
     /// Activated trigger orders still resting, with their description
     /// (RE-006-i3915-trigger-activation). Their closing status carries it.
     pub perp_triggered: BTreeMap<(PerpAsset, u64), node115_orderbook::OrderDescription>,
+    /// Trailing-order counters at exchange +0xa38/+0xa60/+0xa68
+    /// (RE-006-i3915-trailing-activation).
+    pub perp_trailing: crate::perp_trailing::TrailingCounts,
 }
 
 impl OpenOrderState {

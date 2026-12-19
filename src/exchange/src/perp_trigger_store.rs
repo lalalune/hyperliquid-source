@@ -126,6 +126,10 @@ impl Exchange {
             return Err(OrderError::InvalidLayout);
         }
         let removed = orders.remove(&oid).expect("present");
+        if matches!(removed.rule, PerpTriggerRule::Trailing { .. }) {
+            // 0x58f1c20 and the cancel 0x58e0280 take it off the trailing counts.
+            self.open_orders.perp_trailing.release(*user);
+        }
         if orders.is_empty() {
             self.open_orders.perp_stored.remove(&key);
         }

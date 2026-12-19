@@ -188,6 +188,7 @@ impl PerpStoredRemoval {
             OrderDescription::Market => "Market",
             OrderDescription::StopLimit => "Stop Limit",
             OrderDescription::StopMarket => "Stop Market",
+            OrderDescription::TrailingStopMarket => "Trailing Stop Market",
             OrderDescription::TakeProfitLimit => "Take Profit Limit",
             OrderDescription::TakeProfitMarket => "Take Profit Market",
         };

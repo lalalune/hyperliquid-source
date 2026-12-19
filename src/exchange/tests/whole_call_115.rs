@@ -26,7 +26,8 @@ use exchange::{
     perp_removal::PerpRemoval,
     perp_rest_risk::RestCancelError,
     perp_status::PerpOrderStatus,
-    perp_stored_status::{PerpStoredStatus, PerpTriggerRule},
+    perp_stored_status::{PerpStoredStatus, PerpTriggerRule, Retracement},
+    perp_trailing::TrailingRequest,
     perp_trade_limits::TradeTier,
     placement::PlacementRequest,
     trading::{OrderContext, OrderError, OrderRisk, PreparedOrder, PreparedType},
@@ -50,6 +51,12 @@ const ACTIVATION_VECTORS: &str = include_str!("data/activate_trigger_115.tsv");
 /// `reply activate ok` line of `ACTIVATION_VECTORS`, keyed by scenario and
 /// operation index.
 const ACTIVATION_CANCEL_MAP: &str = include_str!("data/activate_cancel_map_115.tsv");
+
+/// Trailing-stop placement (0x5569000) and activation (the trailing arm of
+/// 0x58f1c20), a copy of
+/// `research/work-items/RE-006-i3915-trailing-activation/vectors.tsv`. Its Ok
+/// activations already carry the decoded per-owner map.
+const TRAILING_VECTORS: &str = include_str!("data/trailing_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -133,6 +140,7 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
         OrderDescription::Market => "Market",
         OrderDescription::StopLimit => "Stop Limit",
         OrderDescription::StopMarket => "Stop Market",
+        OrderDescription::TrailingStopMarket => "Trailing Stop Market",
         OrderDescription::TakeProfitLimit => "Take Profit Limit",
         OrderDescription::TakeProfitMarket => "Take Profit Market",
     };
@@ -221,6 +229,8 @@ struct Replay {
     priority_alo: bool,
     cash: i64,
     users: Vec<Address>,
+    /// Print the trailing counters (vectors of RE-006-i3915-trailing-activation).
+    trailing: bool,
 }
 
 impl Replay {
@@ -309,6 +319,7 @@ impl Replay {
             priority_alo,
             cash,
             users: users.chars().map(|c| user(&c.to_string())).collect(),
+            trailing: false,
         };
         replay.set_clock(now);
         replay
@@ -340,6 +351,22 @@ impl Replay {
             }
             "cancel" => self.cancel(user(f[1]), int(2)),
             "activate" => self.activate(user(f[1]), int(2)),
+            "trail" => self.trail(user(f[1]), &f[2..]),
+            // The trailing limit at exchange +0xa60.
+            "cap" => {
+                self.ex.open_orders.perp_trailing.limit = int(1);
+                return vec![];
+            }
+            // World input: the best price of a stored trailing order.
+            "best" => {
+                let key = (ASSET, user(f[1]));
+                let row = self.ex.open_orders.perp_stored.get_mut(&key).unwrap();
+                let PerpTriggerRule::Trailing { best, .. } = &mut row.get_mut(&int(2)).unwrap().rule else {
+                    panic!("not a trailing order");
+                };
+                *best = Px(int(3));
+                return vec![];
+            }
             "modify" => {
                 let cloid = |text: &str| -> [u8; 16] {
                     std::array::from_fn(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap())
@@ -499,6 +526,32 @@ impl Replay {
                 (Some(tag), _) => format!("reply modify {tag:#x}"),
                 (None, _) => format!("rust error {e:?}"),
             },
+        };
+        vec![line]
+    }
+
+    /// `trail <user> <mode> <amount> <size> <activation|-> <sell> <reduce>`
+    fn trail(&mut self, who: Address, f: &[&str]) -> Vec<String> {
+        let int = |i: usize| f[i].parse::<u64>().unwrap();
+        let retracement = match int(0) {
+            0 => Retracement::Fraction(int(1)),
+            _ => Retracement::Price(Px(int(1))),
+        };
+        let request = TrailingRequest {
+            asset: ASSET,
+            retracement,
+            size: int(2),
+            activation: if f[3] == "-" { 0 } else { int(3) },
+            side: if int(4) != 0 { Side::Ask } else { Side::Bid },
+            reduce_only: int(5) != 0,
+        };
+        self.context.user = who;
+        let line = match self.ex.place_perp_trailing(who, request, &self.context) {
+            Ok(oid) => format!("reply trail ok {oid}"),
+            Err(OrderError::Notional { limit_bits }) => format!("reply trail 0x6c {limit_bits:016x}"),
+            Err(OrderError::Band { percent_bits }) => format!("reply trail 0x63 {percent_bits:016x}"),
+            Err(OrderError::Status(code)) => format!("reply trail {code:#x}"),
+            Err(e) => format!("rust error {e:?}"),
         };
         vec![line]
     }
@@ -680,6 +733,8 @@ impl Replay {
         let mut out = vec![format!("reply ok {} {}", pending.oid, u8::from(resting))];
         out.extend(fill_lines(&done));
         out.extend(settle_lines(&done));
+        // Stored orders the position change cancelled (code 10).
+        out.extend(done.stored_statuses.iter().map(stored_status));
         let mut original = pending.as_book_request();
         original.sz = Sz(order.lots);
         // The crate has no builder for this record. A liquidation-market
@@ -786,10 +841,33 @@ impl Replay {
         for ((asset, who), orders) in &self.ex.open_orders.perp_stored {
             assert_eq!(*asset, ASSET);
             for (oid, s) in orders {
-                let PerpTriggerRule::Fixed { condition, unspecified } = s.rule else {
-                    panic!("trailing order");
-                };
                 let o = &s.order;
+                let (condition, unspecified) = match s.rule {
+                    PerpTriggerRule::Fixed { condition, unspecified } => (condition, unspecified),
+                    PerpTriggerRule::Trailing {
+                        activation,
+                        retracement,
+                        best,
+                        ..
+                    } => {
+                        let (mode, amount) = match retracement {
+                            Retracement::Fraction(n) => (0, n),
+                            Retracement::Price(p) => (1, p.0),
+                        };
+                        out.push(format!(
+                            "trailing {} {oid} {} {} {} {} {} {mode} {amount} {} {}",
+                            name(who),
+                            o.side.as_u8(),
+                            o.sz.0,
+                            o.limit_px.0,
+                            o.timestamp,
+                            u8::from(o.reduce_only),
+                            activation.0,
+                            best.0,
+                        ));
+                        continue;
+                    }
+                };
                 out.push(format!(
                     "trigger {} {oid} {} {} {} {} {} {} {} {} {}",
                     name(who),
@@ -873,6 +951,13 @@ impl Replay {
             house.fill_fee_counters.zero_fee_volume,
             self.accounts.vaults.fee_value
         ));
+        if self.trailing {
+            let counts = &self.ex.open_orders.perp_trailing;
+            out.push(format!("trailing-count {} {}", counts.total, counts.limit));
+            for (who, count) in &counts.per_user {
+                out.push(format!("trailing-user {} {count}", name(who)));
+            }
+        }
         out
     }
 }
@@ -899,6 +984,12 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
 /// whose oid and last field (the ring head) equal its decoded row is
 /// compared with the decoded entries in place of the head.
 fn differences_with(vectors: &str, maps: &str) -> (usize, Vec<String>) {
+    run_vectors(vectors, maps, false)
+}
+
+/// As `differences_with`; `trailing` starts each replay as the trailing world
+/// does (limit 1000 at exchange +0xa60) and prints the trailing counters.
+fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>) {
     let maps: std::collections::HashMap<(String, usize), Vec<String>> = maps
         .lines()
         .skip(1)
@@ -921,6 +1012,10 @@ fn differences_with(vectors: &str, maps: &str) -> (usize, Vec<String>) {
                 for extra in &f[5..] {
                     let (who, cash) = extra.split_once('=').unwrap();
                     next.set_cash(user(who), cash.parse().unwrap());
+                }
+                if trailing {
+                    next.trailing = true;
+                    next.ex.open_orders.perp_trailing.limit = 1000;
                 }
                 replay = Some(next);
                 scenario = f[1];
@@ -1039,6 +1134,54 @@ fn edited_trigger_vectors_are_detected() {
             .collect();
         assert_ne!(edited[row], TRIGGER_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn rust_trailing_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(TRAILING_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed trailing line must make its operation differ.
+#[test]
+fn edited_trailing_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 8] = [
+        // The total against the limit and a user's tenth order.
+        ("reply trail 0xdf", "0xdf", "0xe0"),
+        // The available amount of the shaper.
+        ("reply trail 0x6c 41b1e1a300000000", "41b1", "41b2"),
+        // The shaper's limit price of a fractional sell.
+        ("trailing A 104 1 400 44101 25000 0 0 2000 0 50000", "44101", "44100"),
+        // A waiting order (best 0) is not found.
+        ("reply activate missing 3", " 3", " 2"),
+        // The trigger recomputed from a moved best (52000, 2%).
+        ("status A ABC Trailing Stop Market 104 25000 16138266/25/0 4011a3f141205bc0 4010000000000000 4010000000000000 1 0 0 - 5 3 | Activation immediate, retracement 2%, best 5.2 4014624dd2f1a9fc", "a9fc", "a9fd"),
+        // The engine's price test after consumption.
+        ("reply activate error 0", " 0", " 5"),
+        // Counters.
+        ("trailing-count 1 1000", " 1 ", " 2 "),
+        ("trailing-user A 1", " 1", " 2"),
+    ];
+    for (line, from, to) in edits {
+        let row = TRAILING_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = TRAILING_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], TRAILING_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
     }
 }
