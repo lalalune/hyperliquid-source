@@ -74,11 +74,16 @@ COPY_FIELDS = (("f58", "f80"), ("f68", "f88"), ("f48", "f98"),
 
 
 def _need(mapping, field):
-    # Element/result are field dicts: a list/str/int container
-    # otherwise crashes the membership test or the lookup with
-    # TypeError instead of refusing as a malformed model object.
-    if not isinstance(mapping, dict):
-        raise ValueError("field container must be a dict: %s" % field)
+    # Element/result are the documented plain field dicts: a
+    # list/str/int container otherwise crashes the membership
+    # test or the lookup with TypeError instead of refusing as
+    # a malformed model object, and a dict subclass spells the
+    # fields it yields (a lying flag reads as attempted, a
+    # no-op __setitem__ swallows the attempt store so the
+    # element retries forever, a lying result copies values
+    # never stored).
+    if type(mapping) is not dict:
+        raise ValueError("field container must be an exact dict: %s" % field)
     if field not in mapping:
         raise ValueError("missing field: %s" % field)
     return mapping[field]
@@ -143,8 +148,8 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
             # the attempt flag is already set.
             if type(error_calls) is not list:
                 raise ValueError("error_calls must be an exact list")
-            if not isinstance(obj, dict):
-                raise ValueError("obj must be a dict")
+            if type(obj) is not dict:
+                raise ValueError("obj must be an exact dict")
             error_calls.append({
                 "code": ERROR_CODE,
                 "target": obj.get("error_target"),

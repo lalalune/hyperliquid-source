@@ -193,6 +193,68 @@ def main():
     print("%d checks pass" % len(CHECKS))
 
 
+def test_inexact_shapes_refuse():
+    # The object record and the +0xd10 pointer array are the
+    # documented plain dict/list: a dict subclass spells the
+    # slots it yields, a list object crashes raw on its field
+    # read, a dict/string/tuple array aliases the entry list,
+    # and a float pointer spelling aliases the qword it hashes
+    # equal to. All refuse with ValueError; the callee-hit arm
+    # still never reads the object.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"array_0xd10": ["spelled"],
+                    "default_0xd08": "d"}[key]
+
+    class LyingList(list):
+        def __getitem__(self, index):
+            return "spelled"
+
+    miss = lambda q, i: None
+    hit = lambda q, i: "hit"
+    lying = LyingDict({"array_0xd10": ["real"], "default_0xd08": "d"})
+    assert fallback_lookup(lying, "q", 0, hit) == "hit"
+    assert fallback_lookup(["x"], "q", 0, hit) == "hit"
+    seen = []
+    for thunk in [
+        lambda: fallback_lookup(lying, "q", 0, miss),
+        lambda: fallback_lookup(["x"], "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": {0: "x"},
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": "ab",
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ("x",),
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": LyingList(["real"]),
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, "q", 0,
+                                 lambda q, i: 0.0),
+        lambda: fallback_lookup({"array_0xd10": [1.5],
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": [None],
+                                  "default_0xd08": 2.5}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, 1.0, 0,
+                                 lambda q, i: seen.append(q) or None),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, "q", 0, None),
+    ]:
+        try:
+            thunk()
+            raise AssertionError("inexact shape did not raise")
+        except ValueError:
+            pass
+    assert seen == []
+    # Missing-field KeyError fault mirroring is unchanged.
+    try:
+        fallback_lookup({"default_0xd08": "d"}, "q", 0, miss)
+        raise AssertionError("missing field did not raise")
+    except KeyError:
+        pass
+
+
 if __name__ == "__main__":
     main()
     test_pointer_slots_read_at_qword_width()
+    test_inexact_shapes_refuse()
