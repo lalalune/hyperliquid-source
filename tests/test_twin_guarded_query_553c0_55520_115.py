@@ -132,6 +132,18 @@ def test_probe_call_frees_nothing_when_inner_ptr_null():
     assert holder.freed == []
 
 
+def test_probe_call_frees_nothing_when_inner_ptr_zero_qword():
+    # The returned pointer is a qword slot: 0 and wide spellings
+    # wrapping to it are the same null as None, so delete[] is
+    # never recorded for them.
+    for ptr in (0, 1 << 64):
+        holder = Holder(flag="f")
+        out = Triple()
+        assert probe_call(holder, out, _inner(ptr=ptr),
+                          "ks", "ca", "k16", "p16") is None
+        assert holder.freed == []
+
+
 def test_output_pointer_identity_is_move_not_copy():
     holder = Holder(flag="f")
     token = object()
