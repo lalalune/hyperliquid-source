@@ -1,4 +1,4 @@
-"""RE-006 issue 3915: l1/src/book* panic Location records of node 115 as data windows."""
+"""RE-006 issue 3915: l1/src/book* and l1/src/slab* panic Location records of node 115 as data windows."""
 import hashlib
 import json
 from pathlib import Path
@@ -21,9 +21,9 @@ class BookLocations115(unittest.TestCase):
     def test_records_against_target(self):
         locations.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 33)
-        self.assertEqual(doc["probe_records"], 16)
-        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 16)
+        self.assertEqual(len(doc["records"]), 35)
+        self.assertEqual(doc["probe_records"], 17)
+        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 17)
 
     def test_probe_source_places_calls(self):
         doc = json.loads((PACKET / "records.json").read_text())
@@ -33,14 +33,14 @@ class BookLocations115(unittest.TestCase):
 
     def test_files_are_orderbook_patterns(self):
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertTrue(all(r["file"].startswith("l1/src/book/") or r["file"] == "l1/src/books.rs" for r in doc["records"]))
+        self.assertTrue(all(r["file"].startswith(("l1/src/book/", "l1/src/slab/")) or r["file"] == "l1/src/books.rs" for r in doc["records"]))
 
     def test_data_windows(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-location-")]
-        self.assertEqual(len(mine), 33)
-        self.assertEqual(sum(r["bytes"] for r in mine), 792)
+        self.assertEqual(len(mine), 35)
+        self.assertEqual(sum(r["bytes"] for r in mine), 840)
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "orderbook"
                             and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
 

@@ -1,13 +1,14 @@
-# RE-006 #3915: the 33 l1/src/book* panic Location records as data windows
+# RE-006 #3915: the 35 l1/src/book* and l1/src/slab* panic Location records as data windows
 
-- Component: `orderbook` (`components.json` patterns `l1/book/*` and `l1/books.rs`). Target: Linux x86-64 node
+- Component: `orderbook` (`components.json` patterns `l1/book/*`, `l1/books.rs` and `l1/slab/*`). Target: Linux x86-64 node
   #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`,
   read as data, never executed. Addresses are ELF virtual addresses.
-- Claim: `.data.rel.ro` holds exactly 33 `core::panic::Location` records whose file name starts with `l1/src/book`
-  (book/book/impl_insert_order.rs 10, book/book/mod.rs 8, book/book_orders.rs 8, book/level.rs 2, books.rs 5). A
-  rustc 1.95.0 probe emits one 24-byte record for each of the 16 distinct (file, line, column) triples, and all 33
-  #115 records are raw-equal to the probe record with the same triple. They are registered as 33 data windows
-  (792 B, 33 relocation words, first-party `orderbook`, no dependency tag) in
+- Claim: `.data.rel.ro` holds exactly 35 `core::panic::Location` records whose file name starts with `l1/src/book` or
+  `l1/src/slab` (book/book/impl_insert_order.rs 10, book/book/mod.rs 8, book/book_orders.rs 8, book/level.rs 2,
+  books.rs 5, slab/slab.rs 2), the 35 panic locations of the mapped gate. A
+  rustc 1.95.0 probe emits one 24-byte record for each of the 17 distinct (file, line, column) triples, and all 35
+  #115 records are raw-equal to the probe record with the same triple. They are registered as 35 data windows
+  (840 B, 35 relocation words, first-party `orderbook`, no dependency tag) in
   [fp-orderbook-book-locations.json](../../data-windows/fp-orderbook-book-locations.json).
 - No code window and no gate changes.
 
@@ -31,7 +32,7 @@ changed, and two changes to the probe source:
   `R_X86_64_64` to the file name, and its 24 bytes equal the #115 record (both relocation words are zero).
 - Limit: the lines and columns were read from #115 (`target.json`), and the relocation addends are #115
   `.rela.dyn` values. Equality confirms the record layout, the path spelling and the owner of each record (by file
-  pattern); it says nothing about the source text at those lines. Seventeen #115 records repeat the triple of
+  pattern); it says nothing about the source text at those lines. Eighteen #115 records repeat the triple of
   another record (the panicking code was codegened in more than one unit); each copy is its own window and compares
   to the same probe record.
 - Unknown: the file-name strings sit in merged `.rodata` and are not registered here.

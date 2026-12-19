@@ -57,17 +57,19 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
 | `.rodata` constant or text | 522 | 1,360 |
-| `.data.rel.ro` vtable | 0 | 255 |
+| `.data.rel.ro` vtable | 87 | 255 |
 | `.data.rel.ro` pointer table | 0 | 165 |
-| `.data.rel.ro` panic `Location` | 0 | 155 |
+| `.data.rel.ro` panic `Location` | 35 | 155 |
 | `.data` other | 0 | 4 |
 
-The covering windows belong to orderbook (504), library code under foundation (9), action-wire (8) and fees (1).
-No `.data.rel.ro` item that these functions use is compared yet. The registry allows such windows: the constants
-packet [RE-015-node115-constants-table-data-identity](../RE-015-node115-constants-table-data-identity/README.md)
-registers a `.data.rel.ro` string-slice table whose relocation fields are compared as relocations. A vtable window
-would need the same treatment: the size and alignment words raw, the drop and method words as relative relocations
-whose targets are the matched slot functions. Only the first byte of each address is looked up; the size of a
+The covering windows belong to orderbook (623), action-wire (11), library code under foundation (9) and fees (1).
+The `.data.rel.ro` windows are the 87 vtables of
+[RE-006-i3915-orderbook-expected-vtables](../RE-006-i3915-orderbook-expected-vtables/README.md) (size and alignment
+words raw, drop and method words compared as relative relocations to matched slot functions) and the 35 `l1/src/book*` and
+`l1/src/slab*` `Location` records of [RE-006-i3915-orderbook-book-locations](../RE-006-i3915-orderbook-book-locations/README.md). The
+other 120 `Location` records these functions use name files outside the orderbook patterns (crate sources under
+`/home/ubuntu` 74, the Rust sysroot 20, `l1/src/qtys` 14, `spot_meta.rs` 4, `base/src/l1_map` 3, `dex_registry` 3,
+`perp_meta.rs` 2), and the other 168 vtables have slots that belong to other components. Only the first byte of each address is looked up; the size of a
 `.rodata` item is not known, so a covered start does not prove the whole item is covered.
 
 ## How a vtable is recognised

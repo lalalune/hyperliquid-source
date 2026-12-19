@@ -4,3 +4,4 @@
 #[path = "book/book_orders.rs"] pub mod m2;
 #[path = "book/level.rs"] pub mod m3;
 #[path = "books.rs"] pub mod m4;
+#[path = "slab/slab.rs"] pub mod m5;

@@ -1,9 +1,9 @@
-"""Compare the l1/src/book* panic Location records of node #115 with records rustc emits for the same file, line and column.
+"""Compare the l1/src/book* and l1/src/slab* panic Location records of node #115 with records rustc emits for the same file, line and column.
 
 Static analysis only: the captured binary is read as data and never run.
 
-  locations.py --scan          list every .data.rel.ro Location record of #115 that names an l1/src/book* file (target.json)
-  locations.py --build DIR     write a probe workspace with l1/src/book*/<file>.rs at those lines and columns, build it
+  locations.py --scan          list every .data.rel.ro Location record of #115 that names an l1/src/book* or l1/src/slab* file (target.json)
+  locations.py --build DIR     write a probe workspace with l1/src/(book|slab)*/<file>.rs at those lines and columns, build it
   locations.py --objects DIR   read the probe Location sections, write probe.bin and records.json
   locations.py --verify        recheck records.json and probe.bin against #115
   locations.py --register      register one data window per #115 record
@@ -66,13 +66,13 @@ def scan():
         if not (8 < length < 200 and 0 < line < 100000 and 0 < column < 500):
             continue
         text = node.read(name, length)
-        if text.startswith(b"l1/src/book") and text.endswith(b".rs"):
+        if text.startswith((b"l1/src/book", b"l1/src/slab")) and text.endswith(b".rs"):
             rows.append(dict(address=hex(slot), file=text.decode(), line=line, column=column, name_address=hex(name),
                              target_body_sha256=digest(node.read(slot, 24))))
     (HERE / "target.json").write_text(json.dumps(dict(target_sha256=SHA, records=rows), indent=1) + NL)
     for r in rows:
         print(r["address"], r["file"], r["line"], r["column"])
-    print(len(rows), "Location records name l1/src/book* files")
+    print(len(rows), "Location records name l1/src/book* or l1/src/slab* files")
 
 
 def source(rows):
@@ -186,8 +186,8 @@ def register():
             section=".data.rel.ro", address=va, size=24, target_body_sha256=r["target_body_sha256"],
             source=dict(path=REL + "/probe.bin", encoding="binary", offset=r["source_offset"], length=24,
                         body_sha256=r["source_body_sha256"]),
-            source_kind="Rust 1.95.0 probe: Location::caller() at the same l1/src/book* path, line and column; name addend from #115 .rela.dyn",
-            boundary_basis="24-byte Location object (RELATIVE word to an l1/src/book* name, length, line, column); the probe emits it as a complete input section",
+            source_kind="Rust 1.95.0 probe: Location::caller() at the same l1/src/book* or l1/src/slab* path, line and column; name addend from #115 .rela.dyn",
+            boundary_basis="24-byte Location object (RELATIVE word to an l1/src/book* or l1/src/slab* name, length, line, column); the probe emits it as a complete input section",
             evidence=REL + "/records.json",
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + NL)
