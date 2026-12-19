@@ -51,14 +51,47 @@ def _byte(value, name):
     return value & 0xFF
 
 
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    # Truthiness spellings ("false", 1, []) must not take the
+    # arm the pinned flag/byte reads select.
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_entries(value, name="entries"):
+    """The parser's map: an exact dict of exact string pairs.
+
+    dict(parsed) alone spells the map from a list of pairs, and
+    a lying dict subclass or non-string keys/values feed the
+    id extraction and the surviving map unchecked.
+    """
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key, item in value.items():
+        _exact_str(key, "entry key")
+        _exact_str(item, "entry value")
+    return value
+
+
 class Status:
     """Minimal RocksDB Status: code 0 is kOk."""
 
     def __init__(self, code=0, message=""):
+        if type(code) is not int:
+            raise ValueError("status code must be an exact integer")
         self.code = code
-        self.message = message
+        self.message = _exact_str(message, "status message")
 
     def is_ok(self):
+        if type(self.code) is not int:
+            raise ValueError("status code must be an exact integer")
         return self.code == 0
 
 
@@ -79,23 +112,35 @@ def resolve_id_name(input_str, id_str, bss_str, parse_ok, parsed):
     None means the map was cleared, a dict means it survives.
     """
     status = Status(0)
+    # Each input is validated at its pinned read point: the
+    # .bss string is unread for empty input, id_str unread on
+    # the no-equals arm, parse_ok unread until an equals sign
+    # is present, and parsed unread on the parse-failure arm
+    # (the map is cleared there). A parsed map that survives
+    # is returned, so it is read -- and checked -- on the
+    # early arms.
+    input_str = _exact_str(input_str, "input_str")
     if input_str == "":
-        return id_str, parsed, status
+        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        return _exact_str(id_str, "id_str"), surviving, status
+    bss_str = _exact_str(bss_str, "bss_str")
     if input_str == bss_str:
-        return id_str, parsed, status
+        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        return _exact_str(id_str, "id_str"), surviving, status
     if "=" not in input_str:
-        return input_str, parsed, status
-    if not parse_ok:
+        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        return input_str, surviving, status
+    if not _exact_bool(parse_ok, "parse_ok"):
         # Parse failure is discarded: name falls back to the input, the
         # map is cleared, and out is reset to kOk.
         return input_str, None, status
-    entries = dict(parsed)
+    entries = dict(_exact_entries(parsed, "parsed"))
     if "id" in entries:
         out_name = entries.pop("id")
         if out_name == bss_str:
             out_name = ""
         return out_name, entries, status
-    if id_str != "":
+    if _exact_str(id_str, "id_str") != "":
         return id_str, entries, status
     return input_str, None, status
 
@@ -108,14 +153,18 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     'call_apply_609c8c0', 'call_setter_6099e70'.
     """
     actions = []
-    if map_empty:
+    # The branch flags are exact bools at their read points:
+    # config byte 0 stays unread on the empty-map arm, and
+    # apply_status_ok/s0_nonempty stay unread on the arms that
+    # return before consulting them, as pinned.
+    if _exact_bool(map_empty, "map_empty"):
         config_byte3 = _byte(config_byte3, "config byte 3")
         if config_byte3 == 0:
             return ["return_kok"]
         actions.append("call_slot5")
-        if apply_status_ok:
+        if _exact_bool(apply_status_ok, "apply_status_ok"):
             return actions + ["return_kok"]
-        if s0_nonempty:
+        if _exact_bool(s0_nonempty, "s0_nonempty"):
             return actions + ["call_setter_6099e70"]
         return actions + ["return_kok"]
     config_byte0 = _byte(config_byte0, "config byte 0")
@@ -126,9 +175,9 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     config_byte3 = _byte(config_byte3, "config byte 3")
     if config_byte3 != 0:
         return actions + ["call_setter_6099e70"]
-    if apply_status_ok:
+    if _exact_bool(apply_status_ok, "apply_status_ok"):
         return actions + ["return_kok"]
-    if s0_nonempty:
+    if _exact_bool(s0_nonempty, "s0_nonempty"):
         return actions + ["call_setter_6099e70"]
     return actions + ["return_kok"]
 
@@ -138,8 +187,8 @@ def nullchecked_entry(object_is_null, map_empty):
 
     Returns (status, forwarded_to_slot9).
     """
-    if object_is_null:
-        if map_empty:
+    if _exact_bool(object_is_null, "object_is_null"):
+        if _exact_bool(map_empty, "map_empty"):
             return Status(0), False
         return Status(NULL_OBJECT_CODE, NULL_OBJECT_MESSAGE), False
     return Status(0), True
@@ -147,11 +196,13 @@ def nullchecked_entry(object_is_null, map_empty):
 
 def map_find(entries, key):
     """Model of 0x609a1b0: returns the value for key, or None."""
-    return entries.get(key)
+    return _exact_entries(entries).get(_exact_str(key, "key"))
 
 
 def map_erase(entries, key):
     """Model of 0x609a2f0: remove key; returns True when it was present."""
+    _exact_entries(entries)
+    key = _exact_str(key, "key")
     if key in entries:
         del entries[key]
         return True
@@ -160,7 +211,7 @@ def map_erase(entries, key):
 
 def map_clear(entries):
     """Model of 0x5d5b300: drop every entry."""
-    entries.clear()
+    _exact_entries(entries).clear()
 
 
 def find_uses_linear_scan(element_count):
