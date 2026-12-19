@@ -83,7 +83,10 @@ pub(crate) fn check_entry(action: &ActionView<'_>) -> Result<(), DispatchError> 
 /// recorded under that validator (cmovne at 0x2bef802). Every other variant,
 /// including the unused niche word of O, is recorded under `user`.
 /// `validator_signers` maps validator to signer in key order, as in
-/// `HandlerContext::validator_signers`.
+/// `HandlerContext::validator_signers`. 0x3c3d240 returns the first match in
+/// storage order (compact rows from the deque head, B-tree through 0x37c8560),
+/// which is key order for every sorted L1Map state
+/// (RE-010-node115-signer-lookup-order, 60 interpreted rows).
 pub fn voter(word: u64, user: Address, validator_signers: &BTreeMap<Address, Address>) -> Address {
     if word >= NICHE_BASE {
         return user;
