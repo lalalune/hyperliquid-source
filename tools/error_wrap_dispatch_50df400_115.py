@@ -119,7 +119,22 @@ SIGN_BIT = 0x8000000000000000
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
 
+def _exact_qword(value, name):
+    # A native word is an exact integer read at qword width: a
+    # bool spelling must not alias the word 1, and bits above
+    # bit 63 never participate.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def _rd64(mem, addr):
+    # The value pointer is dereferenced at +0x00/+0x08/+0x10: a
+    # read outside the modelled memory faults in the binary, it
+    # does not read as zero (a short slice) or wrap to the end of
+    # the buffer (a negative slice).
+    if addr < 0 or addr + 8 > len(mem):
+        raise ValueError("value read at %#x is outside memory" % addr)
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
@@ -127,6 +142,7 @@ def discriminant(tag):
     """The routine's effective discriminant for a tag word:
     the tag with its sign bit flipped when the tag is
     negative as a signed qword, else the constant 4."""
+    tag = _exact_qword(tag, "tag")
     if tag & SIGN_BIT:
         return tag ^ SIGN_BIT
     return 4
@@ -135,8 +151,8 @@ def discriminant(tag):
 def build_descriptor(out, value):
     """The 32-byte stack descriptor the routine passes to
     the wrap callee, as a tuple of four qwords."""
-    return (out & MASK64, DESCRIPTOR_THUNK, value & MASK64,
-            DESCRIPTOR_FN)
+    return (_exact_qword(out, "out"), DESCRIPTOR_THUNK,
+            _exact_qword(value, "value"), DESCRIPTOR_FN)
 
 
 def error_wrap(mem, out, value, env):
@@ -152,6 +168,14 @@ def error_wrap(mem, out, value, env):
     drop calls. If `env.wrap` throws, `env.cleanup(value)`
     runs and the exception propagates.
     """
+    if type(mem) is not bytearray:
+        # `mem` is the documented bytearray memory: a list of byte
+        # values would be read as the value's words, and a bytes
+        # spelling is not the mutable memory the model documents.
+        # Refused before the wrap call, so no callee runs on a
+        # memory shape the routine never had.
+        raise ValueError("mem must be an exact bytearray")
+    value = _exact_qword(value, "value")
     try:
         result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
     except Exception:
