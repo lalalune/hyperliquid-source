@@ -181,6 +181,11 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     # sum as byte values/keys instead of +0x38 fields.
     if type(host) is not dict:
         raise ValueError("host must be an exact dict")
+    if any(type(key) is not str for key in host) or not (
+            set(host) <= {"f0_shift", "f928", "f938", "f940",
+                          "f948", "f950", "f960", "f9d0", "f9e0",
+                          "c88", "c98"}):
+        raise ValueError("host carries undocumented keys")
     if type(entry_fields) not in (list, tuple):
         raise ValueError("entry_fields must be an exact list/tuple")
     capacity = 1 << ((_exact(_host_field(host, "f0_shift"),
