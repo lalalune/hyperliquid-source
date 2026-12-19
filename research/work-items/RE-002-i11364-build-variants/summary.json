@@ -3,9 +3,9 @@
  "rustc": "1.95.0 (59807616e 2026-04-14)",
  "totals": {
   "improved.equal": {
-   "windows": 7,
-   "fde_bytes": 420,
-   "lsda_bytes": 100,
+   "windows": 11,
+   "fde_bytes": 764,
+   "lsda_bytes": 384,
    "under_8_literal_bytes": 0
   },
   "open.call-site-ranges": {
@@ -15,24 +15,30 @@
    "under_8_literal_bytes": 0
   },
   "open.equal": {
-   "windows": 2940,
-   "fde_bytes": 186380,
-   "lsda_bytes": 90982,
+   "windows": 4080,
+   "fde_bytes": 265756,
+   "lsda_bytes": 135648,
    "under_8_literal_bytes": 96
+  },
+  "open.padding": {
+   "windows": 6,
+   "fde_bytes": 384,
+   "lsda_bytes": 263,
+   "under_8_literal_bytes": 0
   }
  },
  "packets": {
   "RE-009-i3923-abci-relocations-wave2-115": {
    "reason": "not-built",
    "windows": 484,
-   "with_result": 46,
-   "equal": 46
+   "with_result": 119,
+   "equal": 115
   },
   "RE-002-node115-harness-rematch-05": {
    "reason": "not-built",
    "windows": 448,
-   "with_result": 18,
-   "equal": 18
+   "with_result": 76,
+   "equal": 74
   },
   "RE-010-alt-action-serializers": {
    "reason": "other-build",
@@ -55,8 +61,8 @@
   "RE-008-node115-vendored-p02-decoders": {
    "reason": "not-built",
    "windows": 276,
-   "with_result": 13,
-   "equal": 13
+   "with_result": 65,
+   "equal": 65
   },
   "RE-002-node115-deps-wave-alloy-serde": {
    "reason": "other-build",
@@ -73,8 +79,8 @@
   "RE-001-node115-foundation-l1-map-serde-visitors": {
    "reason": "not-built",
    "windows": 178,
-   "with_result": 4,
-   "equal": 4
+   "with_result": 6,
+   "equal": 6
   },
   "RE-002-node115-deps-wave-tasks": {
    "reason": "other-build",
@@ -97,20 +103,20 @@
   "RE-002-node115-rust-core-p02-state-drops": {
    "reason": "not-built",
    "windows": 147,
-   "with_result": 8,
-   "equal": 8
+   "with_result": 12,
+   "equal": 12
   },
   "RE-001-node115-p06-l1map-readers": {
    "reason": "not-built",
    "windows": 135,
-   "with_result": 26,
-   "equal": 26
+   "with_result": 27,
+   "equal": 27
   },
   "RE-002-node115-harness-rematch-01": {
    "reason": "not-built",
    "windows": 134,
-   "with_result": 36,
-   "equal": 36
+   "with_result": 53,
+   "equal": 53
   },
   "RE-002-node115-elf-root-shapes": {
    "reason": "other-build",
@@ -124,17 +130,47 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-001-i3906-foundation-relocations-wave3": {
+   "reason": "not-built",
+   "windows": 110,
+   "with_result": 65,
+   "equal": 65
+  },
   "RE-010-i3912-direct-action-serializers": {
    "reason": "other-build",
    "windows": 104,
    "with_result": 2,
    "equal": 2
   },
+  "RE-002-i3929-json-collect-seq-p10": {
+   "reason": "other-build",
+   "windows": 96,
+   "with_result": 96,
+   "equal": 96
+  },
   "RE-001-node115-state-type-drop-glue": {
    "reason": "not-built",
    "windows": 94,
-   "with_result": 19,
-   "equal": 19
+   "with_result": 21,
+   "equal": 21
+  },
+  "RE-002-i3929-pair-store-json-seq": {
+   "reason": "not-built",
+   "windows": 87,
+   "with_result": 25,
+   "equal": 25
+  },
+  "RE-002-node115-harness-rematch-02": {
+   "reason": "not-built",
+   "windows": 81,
+   "with_result": 3,
+   "equal": 3
+  },
+  "RE-002-node115-json-l1map-pair-seq": {
+   "reason": "not-built",
+   "windows": 81,
+   "with_result": 54,
+   "equal": 54
   },
   "RE-002-node115-wave20-mono-link": {
    "reason": "not-built",
@@ -145,10 +181,16 @@
   "RE-001-node115-vendored-p05-json-access": {
    "reason": "not-built",
    "windows": 79,
-   "with_result": 14,
-   "equal": 14
+   "with_result": 20,
+   "equal": 20
   },
   "RE-002-node115-thinlto-external-slots-link": {
+   "reason": "not-built",
+   "windows": 79,
+   "with_result": 4,
+   "equal": 4
+  },
+  "RE-008-node115-serde-json-newtype-variant": {
    "reason": "not-built",
    "windows": 79,
    "with_result": 3,
@@ -157,14 +199,14 @@
   "RE-002-node115-elf-json-struct-readers": {
    "reason": "other-build",
    "windows": 77,
-   "with_result": 57,
-   "equal": 57
+   "with_result": 77,
+   "equal": 77
   },
   "RE-002-node115-harness-rematch-03": {
    "reason": "not-built",
    "windows": 75,
-   "with_result": 15,
-   "equal": 15
+   "with_result": 60,
+   "equal": 60
   },
   "RE-002-node115-alloc-p03-row-layouts": {
    "reason": "not-built",
@@ -193,8 +235,8 @@
   "RE-002-node115-deps-wave-deployments": {
    "reason": "not-built",
    "windows": 65,
-   "with_result": 2,
-   "equal": 2
+   "with_result": 17,
+   "equal": 17
   },
   "RE-002-i3929-dep-coverage-wave2": {
    "reason": "other-build",
@@ -202,23 +244,47 @@
    "with_result": 64,
    "equal": 64
   },
+  "RE-010-alt-action-deserializers": {
+   "reason": "other-build",
+   "windows": 62,
+   "with_result": 59,
+   "equal": 59
+  },
   "RE-001-node115-foundation-p07-seqmap-rmp-readers": {
    "reason": "not-built",
    "windows": 61,
    "with_result": 15,
    "equal": 15
   },
+  "RE-002-node115-elf-json-small-map": {
+   "reason": "other-build",
+   "windows": 60,
+   "with_result": 60,
+   "equal": 60
+  },
   "RE-001-node115-foundation-drop-layouts": {
    "reason": "not-built",
    "windows": 59,
-   "with_result": 6,
-   "equal": 6
+   "with_result": 8,
+   "equal": 8
+  },
+  "RE-008-alt-state-type-decoders": {
+   "reason": "other-build",
+   "windows": 54,
+   "with_result": 53,
+   "equal": 53
   },
   "RE-008-alt-spot-evm-outcome": {
    "reason": "other-build",
    "windows": 47,
-   "with_result": 4,
-   "equal": 4
+   "with_result": 47,
+   "equal": 47
+  },
+  "RE-001-i3906-foundation-relocations-wave2": {
+   "reason": "not-built",
+   "windows": 41,
+   "with_result": 3,
+   "equal": 3
   },
   "RE-002-i3929-harness-same-extent-wave2": {
    "reason": "not-built",
@@ -238,11 +304,23 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-002-node115-elf-root-enums": {
+   "reason": "other-build",
+   "windows": 37,
+   "with_result": 37,
+   "equal": 37
+  },
+  "RE-001-i3929-rust-core-p06-stable-sorts": {
+   "reason": "not-built",
+   "windows": 36,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-002-node115-indexmap-cleanup-link": {
    "reason": "not-built",
    "windows": 33,
-   "with_result": 14,
-   "equal": 14
+   "with_result": 28,
+   "equal": 28
   },
   "RE-001-node115-foundation-seqmap-bin-visitors": {
    "reason": "not-built",
@@ -253,8 +331,20 @@
   "RE-007-node115-serde-field-visitors-2": {
    "reason": "not-built",
    "windows": 29,
-   "with_result": 12,
-   "equal": 12
+   "with_result": 15,
+   "equal": 15
+  },
+  "RE-001-node115-alt-l1map-insert": {
+   "reason": "other-build",
+   "windows": 27,
+   "with_result": 27,
+   "equal": 27
+  },
+  "RE-008-alt-exchange-book-multi": {
+   "reason": "other-build",
+   "windows": 25,
+   "with_result": 20,
+   "equal": 20
   },
   "RE-010-i3912-action-serializers-rmp0814": {
    "reason": "other-build",
@@ -268,11 +358,23 @@
    "with_result": 2,
    "equal": 2
   },
+  "RE-005-i3912-decoders-unit-layouts": {
+   "reason": "not-built",
+   "windows": 23,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-002-node115-data-equal-functions": {
    "reason": "not-built",
    "windows": 21,
-   "with_result": 4,
-   "equal": 4
+   "with_result": 7,
+   "equal": 7
+  },
+  "RE-002-node115-harness-rematch-04": {
+   "reason": "not-built",
+   "windows": 21,
+   "with_result": 7,
+   "equal": 7
   },
   "RE-002-node115-vendored-p16-json-readers": {
    "reason": "not-built",
@@ -295,14 +397,20 @@
   "RE-011-alt-evm-decoders": {
    "reason": "other-build",
    "windows": 17,
+   "with_result": 10,
+   "equal": 10
+  },
+  "RE-012-node115-node-runtime-drop-glue-wave16": {
+   "reason": "not-built",
+   "windows": 17,
    "with_result": 1,
    "equal": 1
   },
   "RE-002-node115-indexmap-wave21-drop-link": {
    "reason": "not-built",
    "windows": 16,
-   "with_result": 8,
-   "equal": 8
+   "with_result": 13,
+   "equal": 13
   },
   "RE-002-node115-thinlto-import-link": {
    "reason": "not-built",
@@ -316,11 +424,23 @@
    "with_result": 12,
    "equal": 12
   },
+  "RE-009-i3910-storage-snapshot-drops-wave2": {
+   "reason": "not-built",
+   "windows": 15,
+   "with_result": 3,
+   "equal": 3
+  },
   "RE-002-node115-blocking-task-callbacks": {
    "reason": "not-built",
    "windows": 14,
    "with_result": 12,
    "equal": 12
+  },
+  "RE-002-node115-elf-root-groups": {
+   "reason": "other-build",
+   "windows": 14,
+   "with_result": 14,
+   "equal": 14
   },
   "RE-009-i3923-abci-field-serializers-wave1": {
    "reason": "not-built",
@@ -334,6 +454,12 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-008-alt-global-votes": {
+   "reason": "other-build",
+   "windows": 12,
+   "with_result": 4,
+   "equal": 4
+  },
   "RE-008-node115-indexmap-struct-drop": {
    "reason": "not-built",
    "windows": 12,
@@ -345,6 +471,12 @@
    "windows": 12,
    "with_result": 2,
    "equal": 2
+  },
+  "RE-011-i3922-jsonrpc-result-drop": {
+   "reason": "other-build",
+   "windows": 12,
+   "with_result": 12,
+   "equal": 12
   },
   "RE-001-node115-foundation-supervision": {
    "reason": "build-failed",
@@ -364,6 +496,12 @@
    "with_result": 7,
    "equal": 7
   },
+  "RE-002-node115-btree-data-link": {
+   "reason": "not-built",
+   "windows": 9,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-001-node115-state-json-readers": {
    "reason": "not-built",
    "windows": 8,
@@ -382,17 +520,35 @@
    "with_result": 8,
    "equal": 8
   },
+  "RE-002-node115-btree-entry-link": {
+   "reason": "not-built",
+   "windows": 8,
+   "with_result": 3,
+   "equal": 3
+  },
   "RE-001-node115-foundation-small-map-json-wave2": {
    "reason": "other-build",
    "windows": 7,
    "with_result": 1,
    "equal": 1
   },
+  "RE-011-alt-wire-fields": {
+   "reason": "not-built",
+   "windows": 7,
+   "with_result": 5,
+   "equal": 5
+  },
   "RE-001-i3925-vaults-relationship-json": {
    "reason": "not-built",
    "windows": 6,
    "with_result": 4,
    "equal": 4
+  },
+  "RE-002-node115-deps-wave-content": {
+   "reason": "other-build",
+   "windows": 6,
+   "with_result": 6,
+   "equal": 6
   },
   "RE-002-node115-ruint-msgpack-link": {
    "reason": "not-built",
@@ -406,6 +562,18 @@
    "with_result": 3,
    "equal": 3
   },
+  "RE-001-node115-foundation-bytes-visit-seq-cgu": {
+   "reason": "not-built",
+   "windows": 5,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-002-node115-deps-wave-operations": {
+   "reason": "other-build",
+   "windows": 5,
+   "with_result": 5,
+   "equal": 5
+  },
   "RE-002-node115-alloy-signed-hash": {
    "reason": "not-built",
    "windows": 4,
@@ -417,6 +585,18 @@
    "windows": 4,
    "with_result": 4,
    "equal": 4
+  },
+  "RE-002-node115-serde-json-reserve-link": {
+   "reason": "not-built",
+   "windows": 4,
+   "with_result": 3,
+   "equal": 3
+  },
+  "RE-010-i3912-direct-action-decoders-wave2": {
+   "reason": "other-build",
+   "windows": 4,
+   "with_result": 2,
+   "equal": 2
   },
   "RE-002-i3929-vendor-peer-relocations": {
    "reason": "not-built",
@@ -430,6 +610,24 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-002-node115-integrated-node-windows": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-007-i3920-outcome-spec-bin-visitors": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 3,
+   "equal": 3
+  },
+  "RE-011-i3922-jsonrpc-result-deserialize": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 3,
+   "equal": 3
+  },
   "RE-012-node115-report-timestamps": {
    "reason": "not-built",
    "windows": 3,
@@ -442,11 +640,23 @@
    "with_result": 2,
    "equal": 2
   },
+  "RE-002-node115-indexmap-insert-link": {
+   "reason": "not-built",
+   "windows": 2,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-002-node115-indexmap-parent-link": {
    "reason": "not-built",
    "windows": 2,
-   "with_result": 1,
-   "equal": 1
+   "with_result": 2,
+   "equal": 2
+  },
+  "RE-002-node115-json-recursive-value-link": {
+   "reason": "not-built",
+   "windows": 2,
+   "with_result": 2,
+   "equal": 2
   },
   "RE-002-node115-serde-alloy-withdrawals": {
    "reason": "not-built",
@@ -455,6 +665,12 @@
    "equal": 2
   },
   "RE-002-node115-tokio-addr-stream-raw": {
+   "reason": "not-built",
+   "windows": 2,
+   "with_result": 2,
+   "equal": 2
+  },
+  "RE-002-node115-vendored-p16-bytebuf-visitor": {
    "reason": "not-built",
    "windows": 2,
    "with_result": 2,
@@ -472,6 +688,12 @@
    "with_result": 2,
    "equal": 2
   },
+  "RE-005-node115-wire-high-evm-data-drop": {
+   "reason": "not-built",
+   "windows": 2,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-009-i3910-rocksdb-error-vtables": {
    "reason": "not-built",
    "windows": 2,
@@ -484,7 +706,19 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-001-node115-foundation-smallmap-result-drops": {
+   "reason": "other-build",
+   "windows": 1,
+   "with_result": 1,
+   "equal": 1
+  },
   "RE-002-node115-chrono-uint-wave18-census": {
+   "reason": "not-built",
+   "windows": 1,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-002-node115-serde-json-reader-link": {
    "reason": "not-built",
    "windows": 1,
    "with_result": 1,
@@ -510,6 +744,18 @@
   },
   "RE-005-node115-action-serialize-dispatch": {
    "reason": "build-failed",
+   "windows": 1,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-009-i3910-storage-relocations-raw-equal": {
+   "reason": "not-built",
+   "windows": 1,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-010-i3912-multisig-bytes-field": {
+   "reason": "not-built",
    "windows": 1,
    "with_result": 1,
    "equal": 1
@@ -723,6 +969,237 @@
    "bound": 114,
    "new_windows": 0,
    "new_equal": 0
+  },
+  {
+   "name": "RE-002-i3929-json-collect-seq-p10@v0",
+   "functions": 11275,
+   "bound": 1544,
+   "new_windows": 377,
+   "new_equal": 377
+  },
+  {
+   "name": "RE-002-node115-elf-json-small-map@reference",
+   "functions": 5662,
+   "bound": 2772,
+   "new_windows": 428,
+   "new_equal": 428
+  },
+  {
+   "name": "RE-002-node115-elf-json-small-map@value",
+   "functions": 5666,
+   "bound": 2770,
+   "new_windows": 134,
+   "new_equal": 132
+  },
+  {
+   "name": "RE-002-node115-elf-json-struct-readers@first",
+   "functions": 2920,
+   "bound": 1646,
+   "new_windows": 50,
+   "new_equal": 50
+  },
+  {
+   "name": "RE-002-node115-elf-json-struct-readers@second",
+   "functions": 2452,
+   "bound": 1530,
+   "new_windows": 20,
+   "new_equal": 21
+  },
+  {
+   "name": "RE-010-alt-action-deserializers@units-16",
+   "functions": 20384,
+   "bound": 15182,
+   "new_windows": 3866,
+   "new_equal": 3864
+  },
+  {
+   "name": "RE-010-alt-action-deserializers@units-24",
+   "functions": 20624,
+   "bound": 15383,
+   "new_windows": 18,
+   "new_equal": 25
+  },
+  {
+   "name": "RE-010-alt-action-deserializers@units-3",
+   "functions": 18810,
+   "bound": 13736,
+   "new_windows": 135,
+   "new_equal": 136
+  },
+  {
+   "name": "RE-010-alt-action-deserializers@units-4",
+   "functions": 19231,
+   "bound": 14207,
+   "new_windows": 7,
+   "new_equal": 7
+  },
+  {
+   "name": "RE-010-alt-action-deserializers@units-5",
+   "functions": 19640,
+   "bound": 14575,
+   "new_windows": 56,
+   "new_equal": 56
+  },
+  {
+   "name": "RE-008-alt-spot-evm-outcome@units-1",
+   "functions": 14660,
+   "bound": 1927,
+   "new_windows": 128,
+   "new_equal": 128
+  },
+  {
+   "name": "RE-008-alt-spot-evm-outcome@units-16",
+   "functions": 29088,
+   "bound": 24730,
+   "new_windows": 35,
+   "new_equal": 35
+  },
+  {
+   "name": "RE-008-alt-spot-evm-outcome@units-4",
+   "functions": 26701,
+   "bound": 22192,
+   "new_windows": 150,
+   "new_equal": 150
+  },
+  {
+   "name": "RE-008-alt-spot-evm-outcome@units-8",
+   "functions": 28506,
+   "bound": 24136,
+   "new_windows": 14,
+   "new_equal": 15
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@artifacts",
+   "functions": 942,
+   "bound": 750,
+   "new_windows": 170,
+   "new_equal": 165
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@evm",
+   "functions": 10589,
+   "bound": 9089,
+   "new_windows": 630,
+   "new_equal": 630
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@evm-32",
+   "functions": 10644,
+   "bound": 9131,
+   "new_windows": 19,
+   "new_equal": 19
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@json",
+   "functions": 2548,
+   "bound": 1637,
+   "new_windows": 145,
+   "new_equal": 143
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@json-value",
+   "functions": 2550,
+   "bound": 1640,
+   "new_windows": 13,
+   "new_equal": 13
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@misc-alerts",
+   "functions": 761,
+   "bound": 689,
+   "new_windows": 6,
+   "new_equal": 6
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@misc-alerts-4",
+   "functions": 772,
+   "bound": 702,
+   "new_windows": 2,
+   "new_equal": 2
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@misc-alerts-json",
+   "functions": 665,
+   "bound": 584,
+   "new_windows": 1,
+   "new_equal": 1
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@misc-rpc",
+   "functions": 863,
+   "bound": 695,
+   "new_windows": 8,
+   "new_equal": 8
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@misc-snapshot",
+   "functions": 785,
+   "bound": 631,
+   "new_windows": 16,
+   "new_equal": 16
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@rmp-full",
+   "functions": 29815,
+   "bound": 25467,
+   "new_windows": 91,
+   "new_equal": 91
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@vt",
+   "functions": 30147,
+   "bound": 25723,
+   "new_windows": 181,
+   "new_equal": 181
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@vt-rows",
+   "functions": 8111,
+   "bound": 6977,
+   "new_windows": 64,
+   "new_equal": 64
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@vt-rows-json",
+   "functions": 3174,
+   "bound": 2049,
+   "new_windows": 9,
+   "new_equal": 9
+  },
+  {
+   "name": "RE-008-alt-state-type-decoders@vt-rows-json-value",
+   "functions": 3176,
+   "bound": 2049,
+   "new_windows": 4,
+   "new_equal": 4
+  },
+  {
+   "name": "RE-002-node115-elf-root-enums@constructors",
+   "functions": 524,
+   "bound": 35,
+   "new_windows": 31,
+   "new_equal": 31
+  },
+  {
+   "name": "RE-002-node115-elf-root-enums@large",
+   "functions": 565,
+   "bound": 86,
+   "new_windows": 80,
+   "new_equal": 76
+  },
+  {
+   "name": "RE-002-node115-elf-root-enums@small",
+   "functions": 56,
+   "bound": 26,
+   "new_windows": 20,
+   "new_equal": 20
+  },
+  {
+   "name": "RE-001-node115-alt-l1map-insert@cgu16",
+   "functions": 4812,
+   "bound": 3292,
+   "new_windows": 662,
+   "new_equal": 656
   }
  ]
 }
