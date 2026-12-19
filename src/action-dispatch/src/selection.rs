@@ -1151,6 +1151,11 @@ impl Admission<'_> {
                 args
             }
             24 => HandlerArgs::ReferenceOracle(self.reference_update(&action, original, context)?),
+            // 0x285c300 checks the vote text or token name before 0x2bef7b0.
+            21 => {
+                crate::l1_vote::check_entry(&action)?;
+                action.arguments()?
+            }
             // Selection already checked the row count, stride and limit.
             // All three delegated actions read one more byte after the Vec.
             2 => HandlerArgs::BatchModify {
