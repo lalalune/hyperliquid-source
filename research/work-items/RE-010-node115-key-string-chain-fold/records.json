@@ -1,0 +1,50 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "c7c4294b120e3e21a6f7a8902d191a82fa0fdc384f2f26e440b0a9e272b20c4f",
+ "records": [
+  {
+   "id": "node115-re010-kschain-2b7f3a0",
+   "label": "Chain<Map<vec::IntoIter<(u64, String)>, _>, option::IntoIter<Elem 0x28>>::fold pushing into Vec<Elem> (extend_trusted) (0x2b7f3a0)",
+   "component": "exchange",
+   "dependency": "rust-core",
+   "start": 45609888,
+   "end": 45610204,
+   "symbol": "_ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hd865611580eb4ee3E",
+   "source_offset": 0,
+   "source_body_sha256": "c7c4294b120e3e21a6f7a8902d191a82fa0fdc384f2f26e440b0a9e272b20c4f",
+   "raw_equal_bytes": 304,
+   "relocations": [
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbca393c1b295ce7E",
+     "destination": 42111328,
+     "section": ".text",
+     "callee_bytes": 123,
+     "callee_equal": true
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}
