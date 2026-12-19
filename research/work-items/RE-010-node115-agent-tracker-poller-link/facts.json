@@ -2470,6 +2470,50 @@
    ],
    "va": "0x2cc1a1c",
    "what": "off-walk load self+0xe0 at 0x2cc1a1b -> store (overwrites the box holder)"
+  },
+  {
+   "broken": [
+    "escape stores"
+   ],
+   "bytes": "90->e0",
+   "must_break": [
+    "escape stores"
+   ],
+   "va": "0x2cbffca",
+   "what": "0x2cbfd10 memcpy size 0x90 -> 0xe0 (copies the frame slot holding box+0xd88 to its rdi)"
+  },
+  {
+   "broken": [
+    "escape stores"
+   ],
+   "bytes": "4889d8->4c89e8",
+   "must_break": [
+    "escape stores"
+   ],
+   "va": "0x2cbffe4",
+   "what": "0x2cbfd10 returns r13 (the box) instead of rbx: mov rax, rbx -> r13"
+  },
+  {
+   "broken": [
+    "escape writes"
+   ],
+   "bytes": "4889df->4c89ef",
+   "must_break": [
+    "escape writes"
+   ],
+   "va": "0x2cbffce",
+   "what": "0x2cbfd10 memcpy destination rbx -> r13 (writes into the box)"
+  },
+  {
+   "broken": [
+    "escape uses"
+   ],
+   "bytes": "84c0->01d8",
+   "must_break": [
+    "escape uses"
+   ],
+   "va": "0x5c9b859",
+   "what": "0x5c9b830 test al, al -> add eax, ebx (reads the argument array)"
   }
  ],
  "slots": {

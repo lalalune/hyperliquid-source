@@ -31,9 +31,9 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
    the walk, and, for regions of at most AUDIT_LIMIT instructions, every path through it from a copy of the
    walk's state at the branch (calls that receive a tracked value, words holding the box that it overwrites,
    how it ends); larger regions are other loader arms (their join definitions and drop calls are listed);
-7. compares everything with the claims below and with facts.json, and checks that each of forty-eight one-byte
-   patches breaks a claim (fifteen of them a named one), and records the by-reference calls at a 0x1000-byte
-   window.
+7. compares everything with the claims below and with facts.json, and checks that each of fifty-two patches
+   (forty-nine of one byte, three of a run of bytes) breaks a claim (nineteen of them a named one), and records
+   the by-reference calls at a 0x1000-byte window.
 
     python3 verify.py            derive, compare and run the patch controls
     python3 verify.py --write    rewrite facts.json
@@ -122,7 +122,8 @@ AUDIT_LIMIT = 200           # off-walk regions up to this many instructions are 
 DISPATCH = (0x2CC1457, 0x2CC1489)
 DISPATCH_TAIL = (0x2CC151A, 0x2CC1523)
 NAME_LENGTHS, NAME_OFFSETS = 0x4588A0, 0x60FA04
-# (va, before, after, what[, expectation that must break]): each must break at least one expectation
+# (va, before, after, what[, expectation that must break]): each must break at least one expectation. before and
+# after are one byte (ints) or a run of bytes starting at va (bytes of equal length).
 PATCHES = [
     (0x2CC19F4 + 3, 0xE0, 0xE8, "box store self+0xe0 -> self+0xe8"),
     (0x2CC2BBD + 3, 0xE0, 0xE8, "fresh arm reads self+0xe8 instead of self+0xe0"),
@@ -179,7 +180,24 @@ PATCHES = [
     (0x2CC2BA1 + 4, 0xD8, 0x30, "off-walk dealloc 0x2cc2bab frees [rsp+0x730] (the box), not [rsp+0x7d8]", "off-walk"),
     (0x2CC3C4D + 4, 0xD0, 0x30, "off-walk Once call 0x2cc3c5a gets rdx = rsp+0x730 (holds the box)", "off-walk"),
     (0x2CC1A1B + 1, 0x8B, 0x89, "off-walk load self+0xe0 at 0x2cc1a1b -> store (overwrites the box holder)", "off-walk"),
+    # review of 32178c036d, finding 2: the escape scan's memcpy-store, return, memcpy-write and unmodelled-use legs
+    (0x2CBFFC9 + 1, 0x90, 0xE0, "0x2cbfd10 memcpy size 0x90 -> 0xe0 (copies the frame slot holding box+0xd88 to its rdi)",
+     "escape stores"),
+    (0x2CBFFE4, b"\x48\x89\xd8", b"\x4c\x89\xe8", "0x2cbfd10 returns r13 (the box) instead of rbx: mov rax, rbx -> r13",
+     "escape stores"),
+    (0x2CBFFCE, b"\x48\x89\xdf", b"\x4c\x89\xef", "0x2cbfd10 memcpy destination rbx -> r13 (writes into the box)",
+     "escape writes"),
+    (0x5C9B859, b"\x84\xc0", b"\x01\xd8", "0x5c9b830 test al, al -> add eax, ebx (reads the argument array)",
+     "escape uses"),
 ]
+
+
+def patch(va, before, after):
+    """A PATCHES entry as a patch map {va: byte}, the bytes it expects at va, and its label."""
+    if isinstance(before, int):
+        return {va: after}, bytes([before]), "%02x->%02x" % (before, after)
+    require(len(before) == len(after) > 1, "patch at %#x: runs of equal length" % va)
+    return {va + k: b for k, b in enumerate(after)}, before, "%s->%s" % (before.hex(), after.hex())
 
 
 # Objects whose receipt by a call the walks check: name -> [(region, lo, hi)]. "Self" is the function's own state.
@@ -1589,13 +1607,15 @@ def main():
             "wide window misses a by-reference call")
     controls = []
     for va, before, after, what, *must in PATCHES:
-        require(image.blob[image.offset(va)] == before, "patch site %#x (%s)" % (va, what))
+        patches, expected, label = patch(va, before, after)
+        at = image.offset(va)
+        require(image.blob[at:at + len(expected)] == expected, "patch site %#x (%s)" % (va, what))
         try:
-            broken = [name for name, ok in expectations(analyse(image, {va: after}, audit="off-walk" in must)) if not ok]
+            broken = [name for name, ok in expectations(analyse(image, patches, audit="off-walk" in must)) if not ok]
         except (SystemExit, x.EvidenceError, KeyError) as err:
             broken = ["halt: %s" % err]
         require(broken and all(name in broken for name in must), "patch control not detected: " + what)
-        control = dict(va="%#x" % va, bytes="%02x->%02x" % (before, after), what=what, broken=broken)
+        control = dict(va="%#x" % va, bytes=label, what=what, broken=broken)
         if must:
             control["must_break"] = must
         controls.append(control)

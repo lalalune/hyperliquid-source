@@ -60,8 +60,9 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
   state at each branch (Evidence 8);
 - builds the CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under forty-eight one-byte patches. Fifteen of them must break a named check: the two
-  receive checks, the "escape writes" and "escape stores" checks, the enum drop and the off-walk audit;
+- reruns the analysis under fifty-two patches, forty-nine of one byte and three of a run of two or three
+  bytes. Nineteen of them must break a named check: the two receive checks, the three escape checks
+  ("escape writes", "escape stores", "escape uses"), the enum drop and the off-walk audit;
 - repeats the by-reference check with a 0x1000-byte window and four hops (`wide_window`).
 
 It takes under a minute (20 s on the 16-vCPU build box).
@@ -337,7 +338,8 @@ to three stored pointers. The by-reference rows are the same with a 0x100-byte w
      tag and payload definitions there (`0x2cc35d6`, `0x2cc376f`, `0x2cc3958`, `0x2cc3985`, `0x2cc3999`,
      `0x2cc3beb`) and the box drop call `0x2cc39a1`. They are the other arms, outside this packet's scope.
 
-Controls (`facts.json`): forty-eight one-byte patches each break a claim. They cover:
+Controls (`facts.json`): fifty-two patches each break a claim. Three of them change a run of bytes; the others
+change one byte. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
@@ -360,6 +362,14 @@ Controls (`facts.json`): forty-eight one-byte patches each break a claim. They c
   `0x5a6dd30` (`0x5a6e035`) must break "escape writes"; storing the received pointer outside the frame in
   `0x5c9b830` (`0x5c9b83d`), `0x2600490` (`0x26004a5`) and `0x25fff90` (`0x25fffa5`) must break "escape
   stores";
+- the other legs of the escape scans:
+  - in `0x2cbfd10`, the memcpy size `0x2cbffca` 90->e0: the memcpy at `0x2cbffd1` then also copies the frame
+    slot that holds `box+0xd88` (stored at `0x2cbfdff`) to its `rdi`. It must break "escape stores";
+  - `0x2cbffe4` 4889d8->4c89e8 (`mov rax, r13`): `0x2cbfd10` returns the box. It must break "escape stores";
+  - `0x2cbffce` 4889df->4c89ef (`mov rdi, r13`): the memcpy at `0x2cbffd1` writes into the box. It must break
+    "escape writes";
+  - in `0x5c9b830`, `0x5c9b859` 84c0->01d8 (`add eax, ebx`): an unmodelled read of the argument array. It
+    must break "escape uses";
 - the enum drop (must break "enum drop"): `0x2cc28d8` 7c->7d (`jge`) and `0x2cc28d4` 02->01 (threshold
   `2^63+1`). Under either, the fresh tag reaches the box drop call `0x2cc28f7` with `rdi` = the box;
 - the off-walk audit (must break "off-walk"): `0x2cc2ba5` d8->30 (the deallocator call `0x2cc2bab` on the
@@ -412,6 +422,15 @@ Review of `32178c036d`:
   the census (Evidence 3), and audits the other side of the 24 stated branches that are not derived
   (Evidence 8). Both patches are controls that must break "enum drop", and three more must break "off-walk".
   The conclusions are unchanged.
+- Finding 2. Four detection legs of the escape scan had no control: a return of a received value, a memcpy
+  that copies a held value out of the frame, a memcpy into a held pointer, and an unmodelled read. A copy of
+  `verify.py` with any one of them disabled still passed. The README also said the controls covered three
+  escape checks, but none had to break "escape uses". The four patches the review constructed are now controls
+  (Controls, the other legs of the escape scans). Three of them change a run of bytes, which `PATCHES` now
+  allows. In `uses()`, four copies replace `elif levels(copied):` (the memcpy store), the return test
+  `if reaching(held.get("rax", set())):` or `if levels(dst):` (the memcpy write) with a false test, or drop the
+  general `unmodelled` event. Each copy passed before this change and now stops with "patch control not
+  detected" on its control.
 
 Review of `9fcbf4d04a` (the first version of this packet):
 - Finding 1. Evidence 1 said that no call on the walk receives self. The walk had started with `r12`
