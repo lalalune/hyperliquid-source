@@ -43,6 +43,12 @@ def element_visit_reset(obj, visit):
     visited element pointers. Mutates ``obj``: 0x00 becomes 0 and
     0x10 becomes the original begin; 0x08 is untouched.
     """
+    # Exact dict only: a subclass can lie through
+    # __contains__/__getitem__ about the range and swallow the
+    # 0x00/0x10 stores through __setitem__, so the reset would
+    # report visits while the object still holds the old range.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
@@ -83,6 +89,10 @@ def site1_call_arg(loaded_pointer, *, store_byte=None):
     if pointer == 0:
         return None
     if store_byte is not None:
+        # Read only on the nonzero arm; the null branch above
+        # never touches it, callable or not.
+        if not callable(store_byte):
+            raise ValueError("store_byte must be callable")
         store_byte((pointer + 0x321) & MASK64, 0)
     return (pointer + 0x18) & MASK64
 
