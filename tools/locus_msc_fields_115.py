@@ -137,12 +137,16 @@ FIXED = {
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def matcher_indices(data):
     """Decode the 16 compare blocks; return {name: index}."""
+    if type(data) is not bytes:
+        raise ValueError('matcher requires exact bytes data')
     out = {}
     head = read_va(data, MATCHER, 15)
     if head != bytes.fromhex('4889f8b1104883fa030f859a010000'):
@@ -171,6 +175,8 @@ def matcher_indices(data):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if read_va(data, NAME_TABLE, 48) != ''.join(NAMES).encode():
@@ -219,6 +225,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
