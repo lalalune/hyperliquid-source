@@ -88,11 +88,18 @@ RELOCATIONS = MappingProxyType({0x64df6f0: 0x1680500, 0x64e1158: 0x1628bc0, 0x64
 
 
 def fixed(data, va, expect):
+    # VA/expect are exact native-width values: an int subclass can
+    # spell a different address through __add__/__eq__ than its face
+    # value (and bool aliases 0/1), as in the sibling binders.
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def direct_call_sites(code, base, target):
+    if type(code) is not bytes or type(base) is not int or type(target) is not int:
+        raise ValueError('direct call sites requires exact bytes code and int base/target')
     out = []
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
@@ -102,6 +109,8 @@ def direct_call_sites(code, base, target):
 
 
 def callees(code, base, lo, hi):
+    if type(code) is not bytes or type(base) is not int or type(lo) is not int or type(hi) is not int:
+        raise ValueError('callees requires exact bytes code and int base/lo/hi')
     body = code[lo - base:hi - base]
     out = set()
     for m in re.finditer(rb'\xe8', body):
@@ -112,10 +121,17 @@ def callees(code, base, lo, hi):
 
 
 def extents(fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def find(va):
+        if type(va) is not int:
+            raise ValueError('extent lookup requires exact int va')
         import bisect
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
@@ -207,6 +223,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
