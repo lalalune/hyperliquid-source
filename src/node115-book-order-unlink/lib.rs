@@ -16,6 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub const ELEMENT_STRIDE: usize = 0x110;
+pub const LEVEL_STRIDE: usize = 0x80;
 pub const VACANT_TAG: u64 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +55,7 @@ pub struct Continued {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UnlinkStop {
     Vacant,
+    ShortLevel,
     EventFull,
     Continued(Continued),
 }
@@ -101,6 +103,9 @@ pub fn unlink(
     event_len: u64,
     event_cap: u64,
 ) -> UnlinkStop {
+    if level.as_ref().is_some_and(|level| level.len() < LEVEL_STRIDE) {
+        return UnlinkStop::ShortLevel;
+    }
     let length = elements.len() as u64;
     if index >= length || read_u64(&elements[index as usize], 0) == VACANT_TAG {
         return UnlinkStop::Vacant;
@@ -110,7 +115,7 @@ pub fn unlink(
     write_u64(&mut elements[index as usize], 8, *head);
     *counter = saturating_dec(*counter);
     *head = index;
-    if event_len == event_cap {
+    if event_len >= event_cap {
         return UnlinkStop::EventFull;
     }
     let mut field_f8 = [0u8; 16];
