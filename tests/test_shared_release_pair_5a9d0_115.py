@@ -123,3 +123,36 @@ def test_flag_byte_and_count_exactness():
             pass
         else:
             raise AssertionError("non-exact field not refused")
+
+
+def test_lying_control_lists_refused():
+    # A list subclass could spell a control through
+    # __getitem__/__iter__, or report itself empty through
+    # __bool__ after releasing so the end reset is swallowed.
+    class LyingList(list):
+        def __getitem__(self, index):
+            return 1
+
+        def __iter__(self):
+            return iter([1])
+
+        def __bool__(self):
+            return False
+
+    for fn in (lambda: release_counted_array(1, LyingList(), True),
+               lambda: release_vector(LyingList(), True),
+               lambda: release_holder(1, [1], LyingList(), True),
+               lambda: release_holder(1, LyingList(), [1], True),
+               # A short array refuses before any release,
+               # rather than draining part-way and faulting.
+               lambda: release_counted_array(3, [5, 1], True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying/short controls accepted")
+    # A zero holder count skips the counted phase and leaves
+    # its controls unread, exactly like the empty array.
+    assert release_counted_array(0, "unread", True) == ([], 0)
+    assert release_counted_array(1 << 64, "unread", True) == ([], 0)
