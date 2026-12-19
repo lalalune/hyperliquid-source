@@ -1,0 +1,19 @@
+Linux x86-64 node #115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ T=<fresh target dir>
+$ (cd research/work-items/RE-004-node115-aqav2-vec-fields && CARGO_TARGET_DIR=$T CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s)
+$ python3 research/work-items/RE-004-node115-aqav2-vec-fields/fields.py --write $T/release/deps
+0x293efb0 wo 394 raw-equal 382 operands {'function': 3} callees ['0x21ff820', '0x231e050', '0x231e050']
+0x293ff10 h 390 raw-equal 378 operands {'function': 3} callees ['0x223d8a0', '0x231e050', '0x231e050']
+0x3d307e0 wo 394 raw-equal 385 operands {'function': 3} callees ['0x4171310', '0x43bd910', '0x43bd910']
+0x3d318d0 h 390 raw-equal 381 operands {'function': 3} callees ['0x416e920', '0x43bd910', '0x43bd910']
+0x5aae4a0 wo 394 raw-equal 382 operands {'function': 3} callees ['0x52ded10', '0x5963a10', '0x5963a10']
+0x5aaf780 h 390 raw-equal 378 operands {'function': 3} callees ['0x5285e60', '0x5963a10', '0x5963a10']
+windows 6 bytes 2352 raw-equal 2286 distinct compiled bodies 2
+$ python3 research/work-items/RE-004-node115-aqav2-vec-fields/fields.py --verify --rebuild $T/release/deps
+verified 6 windows 2352 bytes 2286 raw-equal
+$ control: (cd research/work-items/RE-004-node115-aqav2-vec-fields && CARGO_TARGET_DIR=$T CARGO_INCREMENTAL=0 RUSTFLAGS="-Csave-temps -Ccodegen-units=3" cargo +1.95.0 build --release --offline --locked); serialize_field sizes (targets need 394 and 390)
+sizes [231, 384, 389]
+$ control: (cd research/work-items/RE-004-node115-aqav2-vec-fields && CARGO_TARGET_DIR=$T CARGO_INCREMENTAL=0 RUSTFLAGS="-Csave-temps -Ccodegen-units=8" cargo +1.95.0 build --release --offline --locked); serialize_field sizes (targets need 394 and 390)
+sizes [145, 280, 289]
