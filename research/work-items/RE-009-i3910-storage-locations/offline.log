@@ -1,0 +1,65 @@
+$ python3 research/work-items/RE-009-i3910-storage-locations/locations.py --scan
+0x64089c8 db/src/db_hub.rs 62 41
+0x64089e0 db/src/db_hub.rs 66 14
+0x64089f8 db/src/db_hub.rs 68 14
+0x6408bd0 db/src/owned_db_home.rs 21 9
+0x6432db8 db/src/db_home.rs 21 24
+0x6445168 db/src/block_reader.rs 45 114
+0x6445180 db/src/block_reader.rs 27 70
+0x644ab80 db/src/block_reader.rs 29 26
+0x646e320 db/src/owned_db_home.rs 72 37
+0x646e338 db/src/db_hub.rs 25 38
+0x646e350 db/src/db_hub.rs 51 18
+0x648b868 db/src/db_home.rs 286 44
+0x648b890 db/src/db_home.rs 317 27
+0x648b8a8 db/src/db_home.rs 291 13
+0x648b8c0 db/src/db_home.rs 291 88
+0x648b8d8 db/src/db_home.rs 302 21
+0x648b8f0 db/src/db_home.rs 302 106
+0x648b908 db/src/db_home.rs 309 29
+0x648b920 db/src/db_home.rs 310 34
+0x648b948 db/src/db_home.rs 21 24
+0x648b960 db/src/db_home.rs 85 13
+0x648f260 db/src/rocks_db.rs 58 49
+0x649d948 db/src/db_hub.rs 25 38
+0x649d960 db/src/db_hub.rs 51 18
+0x64b0a78 db/src/owned_db_home.rs 72 37
+0x64b0a90 db/src/rocks_db.rs 58 49
+0x64b7e78 db/src/db_home.rs 21 24
+0x64b7e90 db/src/db_home.rs 85 13
+28 Location records name db/src files
+$ python3 research/work-items/RE-009-i3910-storage-locations/locations.py --build DIR   (cargo +1.95.0 build --release --offline, CARGO_INCREMENTAL=0, RUSTFLAGS=-C save-temps; sources copied to probe-src/)
+$ python3 research/work-items/RE-009-i3910-storage-locations/locations.py --objects DIR
+probe Location sections 21 for 28 #115 records
+$ python3 research/work-items/RE-009-i3910-storage-locations/locations.py --verify
+0x64089c8 24 B raw_equal True db/src/db_hub.rs 62 41
+0x64089e0 24 B raw_equal True db/src/db_hub.rs 66 14
+0x64089f8 24 B raw_equal True db/src/db_hub.rs 68 14
+0x6408bd0 24 B raw_equal True db/src/owned_db_home.rs 21 9
+0x6432db8 24 B raw_equal True db/src/db_home.rs 21 24
+0x6445168 24 B raw_equal True db/src/block_reader.rs 45 114
+0x6445180 24 B raw_equal True db/src/block_reader.rs 27 70
+0x644ab80 24 B raw_equal True db/src/block_reader.rs 29 26
+0x646e320 24 B raw_equal True db/src/owned_db_home.rs 72 37
+0x646e338 24 B raw_equal True db/src/db_hub.rs 25 38
+0x646e350 24 B raw_equal True db/src/db_hub.rs 51 18
+0x648b868 24 B raw_equal True db/src/db_home.rs 286 44
+0x648b890 24 B raw_equal True db/src/db_home.rs 317 27
+0x648b8a8 24 B raw_equal True db/src/db_home.rs 291 13
+0x648b8c0 24 B raw_equal True db/src/db_home.rs 291 88
+0x648b8d8 24 B raw_equal True db/src/db_home.rs 302 21
+0x648b8f0 24 B raw_equal True db/src/db_home.rs 302 106
+0x648b908 24 B raw_equal True db/src/db_home.rs 309 29
+0x648b920 24 B raw_equal True db/src/db_home.rs 310 34
+0x648b948 24 B raw_equal True db/src/db_home.rs 21 24
+0x648b960 24 B raw_equal True db/src/db_home.rs 85 13
+0x648f260 24 B raw_equal True db/src/rocks_db.rs 58 49
+0x649d948 24 B raw_equal True db/src/db_hub.rs 25 38
+0x649d960 24 B raw_equal True db/src/db_hub.rs 51 18
+0x64b0a78 24 B raw_equal True db/src/owned_db_home.rs 72 37
+0x64b0a90 24 B raw_equal True db/src/rocks_db.rs 58 49
+0x64b7e78 24 B raw_equal True db/src/db_home.rs 21 24
+0x64b7e90 24 B raw_equal True db/src/db_home.rs 85 13
+28 of 28 records raw-equal, 672 B
+$ python3 research/work-items/RE-009-i3910-storage-locations/locations.py --register
+registered 28 data windows 672 B

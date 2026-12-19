@@ -11,7 +11,15 @@
 - Registered here: 2 of the 23 functions (9 B) that no window covered. The other 21 are already registered,
   4 of them by [RE-001-i3906-error-bytes-dispatch](../RE-001-i3906-error-bytes-dispatch/README.md) while this
   packet was in review (`0x1695d70`, `0x1695d80`, `0x1695d90`, `0x1698e20`).
-  The tables are not registered: the registry has no format for data windows yet.
+- Data (2026-12-18): the six tables (0x6408a90..0x6408bd0, 320 B, contiguous) are registered as one
+  `.data.rel.ro` data window, `node115-rocksdb-error-vtables-6408a90` in
+  `research/data-windows/storage-rocksdb-error-vtables.json`, component `storage`, dependency
+  `vendored-crates` (compiler vtables of upstream types; not first-party credit). One window, because the
+  48-byte ErrorVTable is pointer slots only and a data window needs comparable bytes. All 320 file bytes are
+  equal (the 29 slots are zero in both, as `R_X86_64_RELATIVE` words); the 88 non-slot bytes are size/align
+  words and the null drop slot of the &T table, all equal. Slot addends are the #115 `.rela.dyn` values, recorded in `tables.json`: they are target
+  values, checked by the walk to be the addresses it placed for the probe sections each slot names, not values
+  produced by linking the probe.
 
 ## Method
 
@@ -43,8 +51,8 @@ New windows: `0x1696020` (`no_backtrace`, 3 B) and `0x169b460` (`ErrorImpl` Debu
   them, which is the evidence; the bytes alone would not place them.
 - `type_id` bodies return a compiler TypeId. The isolated build has other values, so the Cargo graph of the
   node is not proven equal to the one of the probe.
-- The tables are equal outside pointer slots and the slots agree, but they are not counted anywhere until a
-  data-window format exists.
+- The data window counts the table bytes; which function each slot reaches rests on the walk in
+  `comparison.json`, not on a link of the probe.
 - Owner tags of the 21 windows already registered by other packets are not changed here.
 
 ## Reproduce
@@ -53,8 +61,11 @@ New windows: `0x1696020` (`no_backtrace`, 3 B) and `0x169b460` (`ErrorImpl` Debu
 P=research/work-items/RE-009-i3910-rocksdb-error-vtables
 (cd $P && sha256sum -c MANIFEST.sha256)
 python3 $P/match.py --verify
+python3 tools/run_tests.py --only tests/test_node115_data_windows.py
 python3 tools/run_tests.py --only tests/test_storage_rocksdb_error_vtables_3910_115.py
 ```
 
 A rebuild needs the Rust 1.95.0 toolchain: `python3 $P/match.py --build DIR` for a new directory DIR, then
-`python3 $P/match.py --objects DIR`. `offline.log` has the output of `--verify` and `--register`.
+`python3 $P/match.py --objects DIR`. `python3 $P/match.py --tables DIR` writes `tables.bin`
+(probe table sections in address order) and `tables.json`; `--data` registers the data window.
+`offline.log` has the output of `--verify`, `--register`, `--tables` and `--data`.

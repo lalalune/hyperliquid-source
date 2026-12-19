@@ -47,6 +47,21 @@ class RocksdbErrorVtables115(unittest.TestCase):
         for w in mine:
             self.assertFalse(any(o["start"] < w["end"] and w["start"] < o["end"] for o in others), hex(w["start"]))
 
+    def test_data_windows(self):
+        import byte_progress
+        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
+        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-rocksdb-error-vtables-")]
+        self.assertEqual([(r["start"], r["end"], r["relocation_bytes"]) for r in mine], [(0x6408a90, 0x6408bd0, 29 * 8)])
+        self.assertTrue(all(r["raw_equal"] and r["relocation_qualified"] and r["section"] == ".data.rel.ro"
+                            and r["component"] == "storage" and r["dependency"] == "vendored-crates" for r in mine))
+        doc = json.loads((PACKET / "tables.json").read_text())
+        comparison = {t["start"]: t for t in json.loads((PACKET / "comparison.json").read_text())["tables"]}
+        self.assertEqual(sorted(comparison), [t["start"] for t in doc["tables"]])
+        for t in doc["tables"]:
+            self.assertEqual([(r["offset"], r["addend"]) for r in t["relocations"]],
+                             [(o, int(to, 16)) for o, to, _ in comparison[t["start"]]["slots"]])
+        self.assertEqual(len(doc["window"]["relocations"]), 29)
 
 if __name__ == "__main__":
     unittest.main()
