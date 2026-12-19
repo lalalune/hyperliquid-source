@@ -41,6 +41,7 @@ mod spot_send;
 pub mod spot_state;
 pub mod sub_accounts;
 pub mod trades;
+pub mod user_fees;
 mod usd;
 pub mod user_vaults;
 mod user_rate_limit;

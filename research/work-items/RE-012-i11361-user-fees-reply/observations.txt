@@ -1,0 +1,42 @@
+anchor 0x2f00c4b 480f43c8           selector: a first word below 2 keeps index 0x15 (cmovae)
+anchor 0x2f011ac ba20010000         arm 21 copies 0x120 bytes of payload
+anchor 0x297b02f 48b8000000000e000000 dailyUserVlm range 0..=14 (start 0, end 14)
+anchor 0x297b07b e81015a0ff         dailyUserVlm collector 0x237c590 (rows by 0x2c81080, newest last)
+anchor 0x297b08a e821321f00         per-user record 0x2b6e2b0(exchange + 0x13f8, user)
+anchor 0x297b0bd ff158db9b603       user rates and trial through slot 0x64e6a50(exchange + 0x1348, user)
+anchor 0x297b125 ff1575bcb603       feeSchedule through slot 0x64e6da0(exchange + 0x1348)
+anchor 0x297b13f 4d8ba6104c0000     stakingLink map at exchange + 0x4c10
+anchor 0x297b20a c644240f03         no link: tag 3 (None)
+anchor 0x297b251 ff1551bbb603       activeReferralDiscount through slot 0x64e6da8(exchange + 0x1348, user)
+anchor 0x297b30d 4d8ba7a0000000     feeTrialEscrow: balance map at record + 0xa0
+anchor 0x297b44d 0fb64949           feeTrialEscrow: divided by the power of ten of the token decimals (+0x49)
+anchor 0x297b492 be5a000000         nextTrialAvailableTimestamp: record + 0xc0 date plus 90 days
+anchor 0x297b497 ff150356b603       NaiveDate add-days through slot 0x64e0aa0
+anchor 0x297b540 498bb680130000     activeStakingDiscount: stake tiers at exchange + 0x1380, last row at or below
+anchor 0x297b5ae 0f114340           store dailyUserVlm at +0x40
+anchor 0x297b5d2 0f114358           store feeSchedule from +0x58
+anchor 0x297b61a 0f1183c8000000     store user rates from +0xc8
+anchor 0x297b639 f20f1183e8000000   store activeReferralDiscount at +0xe8
+anchor 0x297b641 48892b             store trial tag at +0
+anchor 0x297b65c 4c896b28           store trial endTimestamp (ms) at +0x28
+anchor 0x297b665 f20f1183f0000000   store feeTrialEscrow at +0xf0
+anchor 0x297b66d 48894330           store nextTrialAvailableTimestamp tag at +0x30
+anchor 0x297b671 48894b38           store nextTrialAvailableTimestamp value at +0x38
+anchor 0x297b67a 888308010000       store stakingLink tag at +0x108
+anchor 0x297b69c f20f1183f8000000   store activeStakingDiscount.bpsOfMaxSupply at +0xf8
+anchor 0x297b6aa f20f118300010000   store activeStakingDiscount.discount at +0x100
+anchor 0x2c810a6 f7deff15f2f98503   daily row: date = today - i days (negl; add-days slot 0x64e0aa0)
+slot 0x64e6a50 -> 0x3c18260
+slot 0x64e6da0 -> 0x2ed6590
+slot 0x64e6da8 -> 0x3c17390
+slot 0x64e0aa0 -> 0x16290d0
+slot 0x64e1158 -> 0x1628bc0
+arm 21 at 0x2f011a9 calls 0x2ef9110 -> 0x2ed6f70
+OK: 5 userFees replies interpreted from #115 (0 failed); replies.tsv sha256 94e398ffae3b63a2ccbf9552792da0874a4d0d55e736e072dca2958bda3f65be
+  control stakingLink None tag 3 -> 2 (0x2ebd698)            changes 3/5 replies
+  control feeSchedule referralDiscount slot +0x68 -> +0x60   changes 5/5 replies
+  control vip row stride 0x28 -> 0x20 (0x2ec0cd5)            changes 1/5 replies
+  control daily row date slot +0x18 -> +0x10 (0x2ed765a)     changes 4/5 replies
+  control key activeStakingDiscount a -> x (0x641c53)        changes 5/5 replies
+  control trial tag test cmpb $0 -> $1 (0x2ec7018)           changes 5/5 replies
+OK: 6/6 mutation controls change the replies
