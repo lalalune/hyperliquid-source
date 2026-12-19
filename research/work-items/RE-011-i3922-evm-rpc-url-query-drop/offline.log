@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-url-query-drop/verify.py
+functions 1 of 1 bytes 101
+relocations 2 {'equal': 1, 'open': 1} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one call reference moved by eight bytes -> functions lost 1
+control: one code byte changed -> functions lost 1
+ok
+
+$ git rev-parse HEAD
+7654decf3e028b47bed2af992a4fdf4a1b89fc7e
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh research/work-items/RE-011-i3922-evm-rpc-url-query-drop/build.sh BUILD_A ; sh research/work-items/RE-011-i3922-evm-rpc-url-query-drop/build.sh BUILD_B   (two directories, last line of build.log)
+    Finished `release` profile [optimized] target(s) in 20.19s
+    Finished `release` profile [optimized] target(s) in 21.66s
+$ PYTHONPATH=research/work-items/RE-011-i3922-evm-rpc-url-query-drop python3 -B research/work-items/RE-011-i3922-evm-rpc-url-query-drop/extract.py "BUILD_A/target/release/deps/evm_rpc_url-*.rcgu.o" OUT_A $(cat research/work-items/RE-011-i3922-evm-rpc-url-query-drop/addresses.txt)
+objects 190 nodes 533 code 201 bytes 68544
+$ (same for BUILD_B into OUT_B) ; cmp OUT_A and OUT_B objects.bin/objects.json against the packet copies
+identical
+
+Negative control: drop_in_place::<url::UrlQuery> alone (no outer Option<UrlQuery> check) is 92 bytes, not 101:
+$ nm -S --defined-only BUILD_A/target/release/deps/evm_rpc_url-*.rcgu.o | grep -E "drop_in_place.*UrlQuery"
+101 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsjMiGg2XZbci_15form_urlencoded10SerializerNtCs5MQGOwpzHEV_3url8UrlQueryEECs5YRE3pThB0a_11evm_rpc_url
+92 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs5MQGOwpzHEV_3url8UrlQueryEBI_
+$ objdump -d -Mintel --start-address=0x174ed40 --stop-address=0x174eda5 artifacts/node/115/hl-node | grep -c .
+33
