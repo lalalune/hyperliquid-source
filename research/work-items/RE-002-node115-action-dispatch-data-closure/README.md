@@ -41,17 +41,22 @@ the 1,840 shared bytes above) carry the partition owner
 ## Jump tables already compared with a compiled object
 
 [jumptables.py](jumptables.py) turns each table's cells into block offsets from the start of the reading function and
-looks for the same list in two committed compiled-object outputs: the router arms of
+looks for the same list in committed compiled-object outputs of six packets:
 [RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md) (arms.tsv, only routers whose compiled
-extent equals the target) and the drop tables of [RE-010-node115-vote-event-handlers](../RE-010-node115-vote-event-handlers/README.md)
-(records.json). Result in [jump-tables.tsv](jump-tables.tsv):
+extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node115-vote-event-handlers/README.md)
+(records.json data tables), [RE-010-node115-inner-dispatch](../RE-010-node115-inner-dispatch/README.md) (arm_offsets),
+[RE-010-node115-key-selector](../RE-010-node115-key-selector/README.md) and
+[RE-010-node115-special-addresses](../RE-010-node115-special-addresses/README.md) (source_table_offsets) and
+[RE-010-node115-admission-freeze](../RE-010-node115-admission-freeze/README.md) (table_relocations, cell = addend - offset). Each of those
+lists comes from the .rodata relocations of the packet's compiled object. Result in [jump-tables.tsv](jump-tables.tsv):
 
-- 27 jump tables, 5,532 B. 6 tables, 848 B, equal a compiled table in every cell: the central router table 0x609f00
-  (92 cells) and the event drop tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0 (24 cells each).
-- The direct and timed router tables 0x60a360 and 0x927b08 are left out: dispatch-switches builds those routers 120 B
-  shorter than the target, so its compiled cells are not the target's (76 of 92 differ). Their registered windows come
-  from other packets that keep no table cells.
-- The other 19 tables (4,316 B) have no committed compiled cells. They are not shown to differ.
+- 27 jump tables, 5,532 B. 11 tables, 2,092 B, equal a compiled table in every cell: the four 92-cell tables 0x609f00
+  (central router), 0x60a360 (direct router), 0x927b08 (timed router) and 0x60a080 (key selector 0x2bdb5b0), the 30-cell
+  table 0x7c7548 (special_keys 0x4200a50), the 5-cell table 0x60a730 (freeze admission 0x2c202b0) and the 24-cell event drop tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0.
+- No committed compiled list of the right length differs from the target.
+- The other 16 tables (3,440 B) have no committed compiled cells found by this scan. They are not shown to differ: some
+  packets check them without keeping the cells (for example table_arms_verified in
+  RE-010-node115-timed-recording-routers-and-admission).
 
 These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
 
