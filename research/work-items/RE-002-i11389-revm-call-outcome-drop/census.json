@@ -1,0 +1,106 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "total_bytes": 256,
+ "raw_equal_bytes": 224,
+ "unique_bodies": 1,
+ "bodies_sha256": "0d3399d1abd835ae0694bb7a57ea13d355b303952512d6d4775761e5c0ac9fd4",
+ "callee_rows": {
+  "equal outside relocations": 2,
+  "not compared": 1
+ },
+ "records": [
+  {
+   "id": "node115-i11389-calloutcome-4357a90",
+   "start": 70613648,
+   "end": 70613904,
+   "bytes": 256,
+   "target_body_sha256": "21af352b1dc122b8c290942d8dce47ce2a651ea4585df334d465e020367c5fb0",
+   "harness_crate": "hl_i11389_revm_outcome",
+   "source_symbol": "_ZN4core3ptr84drop_in_place$LT$revm_interpreter..interpreter_action..call_outcome..CallOutcome$GT$17heaa1b204ee1092d8E.llvm.13484890250064161386",
+   "source_body_sha256": "0d3399d1abd835ae0694bb7a57ea13d355b303952512d6d4775761e5c0ac9fd4",
+   "source_offset": 0,
+   "raw_equal_bytes": 224,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$",
+     "destination": 70611328,
+     "body": "equal outside relocations",
+     "sites": [
+      173
+     ]
+    },
+    {
+     "callee": "_ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$",
+     "destination": 64547024,
+     "body": "equal outside relocations",
+     "sites": [
+      205
+     ]
+    },
+    {
+     "callee": "_Unwind_Resume",
+     "destination": 104794704,
+     "body": "not compared",
+     "sites": [
+      246
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 173,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
