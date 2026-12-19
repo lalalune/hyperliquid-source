@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from mutex_wrappers_115 import (  # noqa: E402
-    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, unlock,
+    ACCEPTED_RESULTS, ERROR_FORMAT, OPS, lock, lock_via_stub, unlock,
 )
 
 CHECKS = []
@@ -100,6 +100,47 @@ def main():
             check("int-subclass null mutex refused", False)
         except ValueError:
             check("int-subclass null mutex refused", True)
+
+    # The op word and error text are exact strings, and the
+    # pinned OPS table is read-only.
+    class LyingOp(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("lock")
+        def __str__(self):
+            return "invented"
+
+    class LyingText(str):
+        def __str__(self):
+            return "invented"
+
+    from mutex_wrappers_115 import run_wrapper
+    for fn, name in (
+            (lambda: run_wrapper(["lock"], "m", 1, "oops"),
+             "unhashable op refused"),
+            (lambda: run_wrapper(LyingOp("lock"), "m", 1, "oops"),
+             "lying op subclass refused"),
+            (lambda: run_wrapper("lock", "m", 1, 5),
+             "non-string error_text refused on fatal path"),
+            (lambda: lock("m", 0, None),
+             "non-string error_text refused on ok path"),
+            (lambda: lock("m", 1, LyingText("oops")),
+             "lying error_text subclass refused")):
+        try:
+            fn()
+            check(name, False)
+        except ValueError:
+            check(name, True)
+    try:
+        OPS["lock"] = "0x0"
+        check("OPS table is read-only", False)
+    except TypeError:
+        check("OPS table is read-only", True)
+    check("OPS addresses unchanged",
+          OPS == {"lock": "0x60d5230", "unlock": "0x60d52f0"})
+    check("exact op/text unchanged",
+          lock("m", 1, "oops")[1][1] == "fprintf:pthread lock: oops\n")
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
