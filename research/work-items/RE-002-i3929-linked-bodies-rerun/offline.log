@@ -1,0 +1,63 @@
+# RE-002-i3929-linked-bodies-rerun offline log; source 662ff9571f; rustc 1.95.0 (59807616e 2026-04-14); capstone 5.0.7
+## release build
+-rwxr-xr-x 2 user user 18591768 Dec 19 01:37 work/rel/release/hl-node
+[job exit 0]
+c0ea9a93f7ae71b40efd34700e5fc1d39bf1764e38bb3b61d3f03b547049ece6  work/rel/release/hl-node
+## thin-lto build, self-match control, run
+   Compiling hl-node v0.1.0 (/home/user/cl/i3929/src/hl-node)
+    Finished `release` profile [optimized] target(s) in 2m 00s
+c0ea9a93f7ae71b40efd34700e5fc1d39bf1764e38bb3b61d3f03b547049ece6  work/rel/release/hl-node
+51d1409f94877c78295d17eda976139796e8f491a144e7016105cd1908cd06cb  work/thin/release/hl-node
+self-match: 18262 bodies, 2183 lost, 0 not decoded
+74 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2045, 'bytes': 1834237, 'masked': 26, 'masked_bytes': 6919, 'consistent': 6, 'consistent_bytes': 2677}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+release registered first-party windows reached {'masked': 209, 'consistent': 14} of 23121
+thin-lto first-party now {'functions': 1876, 'bytes': 1918486, 'masked': 44, 'masked_bytes': 10042, 'consistent': 9, 'consistent_bytes': 2714}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+thin-lto registered first-party windows reached {'masked': 1385, 'consistent': 529} of 23121
+[job exit 0]
+## lost-function diagnosis (work/lost.py, work/lost2.py)
+Counter({'.text': 2183})
+0x371840 38 .text _start 1 2
+0x387830 7976 .text _ZN7hl_node4main17h49c1c2f03a26e957E 1 258
+0x3898c0 39 .text main 1 3
+0x6323f0 1388 .text _ZN7hl_node6engine10NodeEngine15open_or_restore17h858463f199e8d654E 1 25
+0x638cc0 5027 .text _ZN7hl_node7offline11OfflineNode3run17hf239f5620dc76158E 1 143
+0x63c9b0 336 .text _ZN105_$LT$node115_rocksdb_checkpoint..kv..NativeShardKvStore$u20$as$u20$node115_db..rocks 1 13
+0x63cbd0 460 .text _ZN26node115_rocksdb_checkpoint2kv18NativeShardKvStore4open17h3624e5e2ba16990dE 1 22
+0x63d4f0 492 .text _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$3get17hf7703b71d29c28beE 1 20
+0x63d8d0 4775 .text _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$7open_cf17h096f4c949 1 97
+0x63f5d0 192 .text _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$ 1 7
+0x640df0 311 .text _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iter 1 13
+0x641320 401 .text _ZN26node115_rocksdb_checkpoint5owned17options_for_shard17h7e10a3d23b7b402eE 1 18
+0x641b00 63 .text _ZN71_$LT$rocksdb..db_options..Options$u20$as$u20$core..default..Default$GT$7default17hfb2 1 4
+0x641c30 123 .text _ZN7rocksdb10db_options5Cache13new_lru_cache17h22fd21595c4e3525E 1 8
+0x641cd0 109 .text _ZN7rocksdb10db_options7Options29set_block_based_table_factory17hbeff1350d8587d20E 1 3
+[job exit 0]
+0x7167d4 8 .text sym - | inside FDE 0x7166dc _ZN7rocksdb13CompactionJob25ProcessKeyValueCompact
+0x853eef 8 .text sym - | inside FDE 0x853e92 _ZNK7rocksdb11VersionEdit8EncodeToEPNSt7__cxx1112b
+0x7d5abc 7 .text sym - | inside FDE 0x7d59cc _ZN7rocksdb8FlushJob3RunEPNS_19LogsWithPrepTracker
+0x75d432 6 .text sym - | inside FDE 0x75d3a4 _ZN7rocksdb6DBImpl9PromoteL0EPNS_18ColumnFamilyHan
+0x9cf3b6 6 .text sym - | inside FDE 0x9cf17a _ZN7rocksdb21PersistRocksDBOptionsERKNS_13ConfigOp
+0xe45a90 5 .text sym __popcountdi2 | inside FDE None 
+0x6ac9f5 5 .text sym - | inside FDE 0x6ac9ce _ZN7rocksdb16ColumnFamilyDataC2EjRKNSt7__cxx1112ba
+0x6e6994 5 .text sym - | inside FDE 0x6e698c _ZN7rocksdb6DBImpl12GetLiveFilesERSt6vectorINSt7__
+0x744d5d 5 .text sym - | inside FDE 0x744c9e _ZN7rocksdb18CompactionIterator13NextFromInputEv.c
+0x7d5ab2 5 .text sym - | inside FDE 0x7d59cc _ZN7rocksdb8FlushJob3RunEPNS_19LogsWithPrepTracker
+0x7f4e4a 5 .text sym - | inside FDE 0x7f4e38 _ZN7rocksdb13InternalStats11DumpDBStatsEPNSt7__cxx
+0x9c62a6 5 .text sym - | inside FDE 0x9c627e _ZN7rocksdb20RocksDBOptionsParser12CheckSectionENS
+[job exit 0]
+## replay
+74 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2045, 'bytes': 1834237, 'masked': 26, 'masked_bytes': 6919, 'consistent': 6, 'consistent_bytes': 2677}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+release registered first-party windows reached {'masked': 209, 'consistent': 14} of 23121
+thin-lto first-party now {'functions': 1876, 'bytes': 1918486, 'masked': 44, 'masked_bytes': 10042, 'consistent': 9, 'consistent_bytes': 2714}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+thin-lto registered first-party windows reached {'masked': 1385, 'consistent': 529} of 23121
+exit=0
