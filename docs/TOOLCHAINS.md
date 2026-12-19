@@ -36,7 +36,7 @@ one flag changes and only one value reproduces #115 bytes:
 
 Each covers the crates its test compiled; per-package overrides stay possible.
 `codegen-units` is not 1 for the crates the requests harness models, but 4 to 256 are not distinguished ([codegen-units sweep](../research/work-items/RE-002-i11391-codegen-units-sweep/README.md)). Other RUSTFLAGS and the dependency lock remain unresolved.
-The default rustc 1.95.0 link through rust-lld reproduces the #115 program headers, RELRO, dynamic flags, GNU-only hash style and 20-byte build-id without extra link arguments.
+The default rustc 1.95.0 link through rust-lld reproduces the #115 program headers, RELRO, dynamic flags, GNU-only hash style and 20-byte build-id without extra link arguments. The `.gcc_except_table`-before-`.rodata` order follows from the first Rust object in link order, not from a linker option ([link input order](../research/work-items/RE-002-i11391-link-input-order/README.md)).
 The clang stamp comes from Rust's precompiled compiler-builtins `popcountdi2.o` ([stamp origin](../research/work-items/RE-001-i11391-r6w11-clang-stamp-origin/README.md)),
 not from a node C/C++ build; those objects carry the GCC 13.3.0 stamp.
 

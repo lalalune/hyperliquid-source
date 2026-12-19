@@ -257,7 +257,7 @@
       "value": null,
       "would_resolve": "duplicate-copy counts of private helpers inside a large first-party crate, or a dependency rebuilt with the #115 feature set; the original build record",
       "constraints": "not 1 (and 2 strongly disfavoured) for the crates that instantiate the serde/rmp-serde/serde_json code of the requests harness; 4 to 256 not distinguished",
-      "reasoning": "RE-002-i11391-codegen-units-sweep builds the requests harness with thin LTO at 1, 2, 4, 8, 16, 32, 64 and 256 codegen units, nothing else changed. Records reproduced (of 250): 5, 103, 216, 218, 229, 232, 232, 232. Whole-image FDEs matched: 2,412, 12,550, 27,173, 28,275, 28,993, 29,240, 29,243, 29,240. 16 is consistent with 26,742 of the 27,349 value-dependent FDEs. Per-FDE constraints inside bytes and serde_json admit no single value, so the harness does not model their #115 partitioning.",
+      "reasoning": "RE-002-i11391-codegen-units-sweep builds the requests harness with thin LTO at 1, 2, 4, 8, 16, 32, 64 and 256 codegen units, nothing else changed. Records reproduced (of 250): 5, 103, 216, 218, 229, 232, 232, 232. Whole-image FDEs matched: 2,412, 12,550, 27,173, 28,275, 28,993, 29,240, 29,243, 29,240. 16 is consistent with 26,742 of the 27,349 value-dependent FDEs. Per-FDE constraints inside bytes and serde_json admit no single value, so the harness does not model their #115 partitioning. #115 also holds tokio 1.53.1 raw::dealloc in three shapes at once (30 x 68 B, 16 x 346/355 B, 38 x 379 B; RE-002-i11391-codegen-units-sweep/tokio_dealloc_check.py), which one harness (RE-002-i11389-tokio-dealloc-cgu4) gives at 1-2, 4 and 5-32 units: one more per-function conflict, not a global value.",
       "evidence": "research/work-items/RE-002-i11391-codegen-units-sweep/cgu-sweep.json"
     },
     {
@@ -295,17 +295,13 @@
     "platform": "Linux x86-64",
     "base_image": "Ubuntu 24.04 amd64 (glibc 2.39, GCC 13.3.0)",
     "toolchain": "rustup toolchain 1.95.0 (59807616e), target x86_64-unknown-linux-gnu, rust-lld 22.1.2",
-    "linker": "rust-lld, position independent, immediate binding, full RELRO, no runpath",
+    "linker": "rust-lld, position independent, immediate binding, full RELRO, no runpath; default section placement without a linker script (the .gcc_except_table-before-.rodata order follows from the first Rust object in link order, RE-002-i11391-link-input-order)",
     "source_layout": "workspace at /home/ubuntu/hl/code_Mainnet with z_vendor and z_forks directories",
     "cargo_profile": "release, panic=unwind, no debug symbols in the shipped file",
     "allocator": "tikv-jemalloc-sys with bundled jemalloc 5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
     "unresolved_inputs": [
-      "opt-level",
       "codegen-units",
-      "LTO",
-      "RUSTFLAGS",
-      "target-cpu features",
-      "overflow-checks",
+      "RUSTFLAGS beyond the inferred profile settings",
       "Cargo.lock and the vendored crate versions",
       "the C and C++ object flag set"
     ],
