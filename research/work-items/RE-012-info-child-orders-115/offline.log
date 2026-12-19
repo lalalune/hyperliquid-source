@@ -1,0 +1,74 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-012-info-child-orders-115/build.sh work/i88/A
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2.73s
+    Finished `release` profile [optimized] target(s) in 2.60s
+    Finished `release` profile [optimized] target(s) in 2.59s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2.65s
+    Finished `release` profile [optimized] target(s) in 2.59s
+    Finished `release` profile [optimized] target(s) in 2.62s
+python3 -B research/work-items/RE-012-info-child-orders-115/census.py work/i88/A
+0x234e5f0 raw 473 / 523 fields 13 FDE 84 LSDA 56
+masked ['0x234e5f0', '0x236a2e0'] of 27 placed 0x234e5f0
+0x2427800 raw 918 / 955 fields 10 FDE 80 LSDA 0
+masked ['0x2427800'] of 45 placed 0x2427800
+0x24c6ea0 raw 435 / 455 fields 5 FDE 76 LSDA 0
+0x24c68e0 raw 308 / 308 fields 0 FDE 20 LSDA 0
+0x26f5c10 raw 212 / 244 fields 8 FDE 60 LSDA 0
+0x230af10 raw 253 / 297 fields 11 FDE 104 LSDA 28
+0x23107f0 raw 170 / 194 fields 6 FDE 104 LSDA 28
+0x231e050 raw 130 / 142 fields 3 FDE 44 LSDA 0
+0x236a2e0 raw 474 / 523 fields 13 FDE 84 LSDA 56
+masked ['0x234e5f0', '0x236a2e0'] of 27 placed 0x236a2e0
+0x2427470 raw 864 / 897 fields 9 FDE 80 LSDA 0
+masked ['0x2427470'] of 21 placed 0x2427470
+0x24c6ea0 raw 435 / 455 fields 5 FDE 76 LSDA 0
+0x24c68e0 raw 308 / 308 fields 0 FDE 20 LSDA 0
+0x26f5c10 raw 212 / 244 fields 8 FDE 60 LSDA 0
+0x230af10 raw 253 / 297 fields 11 FDE 104 LSDA 28
+0x23107f0 raw 170 / 194 fields 6 FDE 104 LSDA 28
+0x231e050 raw 130 / 142 fields 3 FDE 44 LSDA 0
+census.json 21b5b5f3eae83d6b1f4f69096142e08cf54d1afe335d829444e4d86f16548ea9
+bodies.bin b72977247b0676eaf53d0cb2af8e02e4c7382d5aecb2b291157961e91ea12e1a
+bash research/work-items/RE-012-info-child-orders-115/build.sh work/i88/B
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2.70s
+    Finished `release` profile [optimized] target(s) in 2.88s
+    Finished `release` profile [optimized] target(s) in 2.69s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2.81s
+    Finished `release` profile [optimized] target(s) in 2.66s
+    Finished `release` profile [optimized] target(s) in 2.60s
+python3 -B research/work-items/RE-012-info-child-orders-115/census.py work/i88/B
+0x234e5f0 raw 473 / 523 fields 13 FDE 84 LSDA 56
+masked ['0x234e5f0', '0x236a2e0'] of 27 placed 0x234e5f0
+0x2427800 raw 918 / 955 fields 10 FDE 80 LSDA 0
+masked ['0x2427800'] of 45 placed 0x2427800
+0x24c6ea0 raw 435 / 455 fields 5 FDE 76 LSDA 0
+0x24c68e0 raw 308 / 308 fields 0 FDE 20 LSDA 0
+0x26f5c10 raw 212 / 244 fields 8 FDE 60 LSDA 0
+0x230af10 raw 253 / 297 fields 11 FDE 104 LSDA 28
+0x23107f0 raw 170 / 194 fields 6 FDE 104 LSDA 28
+0x231e050 raw 130 / 142 fields 3 FDE 44 LSDA 0
+0x236a2e0 raw 474 / 523 fields 13 FDE 84 LSDA 56
+masked ['0x234e5f0', '0x236a2e0'] of 27 placed 0x236a2e0
+0x2427470 raw 864 / 897 fields 9 FDE 80 LSDA 0
+masked ['0x2427470'] of 21 placed 0x2427470
+0x24c6ea0 raw 435 / 455 fields 5 FDE 76 LSDA 0
+0x24c68e0 raw 308 / 308 fields 0 FDE 20 LSDA 0
+0x26f5c10 raw 212 / 244 fields 8 FDE 60 LSDA 0
+0x230af10 raw 253 / 297 fields 11 FDE 104 LSDA 28
+0x23107f0 raw 170 / 194 fields 6 FDE 104 LSDA 28
+0x231e050 raw 130 / 142 fields 3 FDE 44 LSDA 0
+census.json 21b5b5f3eae83d6b1f4f69096142e08cf54d1afe335d829444e4d86f16548ea9
+bodies.bin b72977247b0676eaf53d0cb2af8e02e4c7382d5aecb2b291157961e91ea12e1a
