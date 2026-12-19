@@ -170,5 +170,61 @@ class Negative(unittest.TestCase):
         self.assertTrue(all(hit for _, hit in rows))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _exp = T.hashlib.sha256(b'abc').hexdigest()
+        self.assertEqual(T.check_digest(b'abc', _exp), _exp)
+        self.assertEqual(T.signed(0xff, 8), -1)
+        self.assertEqual(T.signed(0x7f, 8), 127)
+        self.assertEqual(T.b2f(T.f2b(1.5)), 1.5)
+        self.assertEqual(T.map_shape([], b'k'), 'empty')
+        self.assertEqual(T.map_shape([(b'k', 1)], b'k'), 'single+hit')
+        self.assertEqual(T.head_name('panic'), 'panic')
+        self.assertEqual(T.head_name(T.HEAD_PASS), 'pass')
+        self.assertEqual(T.head_name(0x123), '0x123')
+        self.assertEqual(T.Rng(7).below(10), T.Rng(7).below(10))
+        self.assertEqual(T.Rng(7).pick((5,)), 5)
+        self.assertEqual(T.Rng(7).pick([5]), 5)
+        for fn, args in ((T.check_digest, (Blob(b'abc'), _exp)),
+                         (T.check_digest, (bytearray(b'abc'), _exp)),
+                         (T.check_digest, (b'abc', Text(_exp))),
+                         (T.signed, (Va(0xff), 8)),
+                         (T.signed, (0xff, Va(8))),
+                         (T.signed, (True, 8)),
+                         (T.f2b, (Real(1.5),)),
+                         (T.f2b, (1,)),
+                         (T.b2f, (Va(T.f2b(1.5)),)),
+                         (T.b2f, (True,)),
+                         (T.map_shape, (Keys([(b'k', 1)]), b'k')),
+                         (T.map_shape, ([(b'k', 1)], Blob(b'k'))),
+                         (T.head_name, (Text('panic'),)),
+                         (T.head_name, (Va(T.HEAD_PASS),)),
+                         (T.head_name, (True,)),
+                         (T.Rng, (Va(7),)),
+                         (T.Rng, (True,)),
+                         (T.Rng(7).below, (Va(10),)),
+                         (T.Rng(7).below, (True,)),
+                         (T.Rng(7).pick, (Got((5,)),)),
+                         (T.Rng(7).pick, (Keys([5]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
