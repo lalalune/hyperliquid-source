@@ -52,8 +52,11 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    # Exact buffer types only: a subclass can override __bytes__
+    # and substitute a different key than the one it was built with.
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and value.itemsize != 1):
+        raise ValueError("%s must be an exact bytes-like buffer" % name)
     return bytes(value)
 
 
@@ -128,15 +131,28 @@ class Tree:
         self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
         self.root = None if root is None else \
             _exact(root, "root") & ((1 << 64) - 1)
+        if self.root == self.sentinel:
+            raise ValueError("root must not be the header sentinel")
         self.nodes = {}
 
     def add(self, node_id, node):
-        self.nodes[_exact(node_id, "node id") & ((1 << 64) - 1)] = node
+        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
+        # The sentinel is the header's own embedded node: a real
+        # node registered there is indistinguishable from a miss,
+        # because the walk records candidates by id and compares
+        # against the sentinel to decide nothing was found.
+        if node_id == self.sentinel:
+            raise ValueError("node id must not be the header sentinel")
+        if type(node) is not Node:
+            raise ValueError("node must be an exact Node")
+        self.nodes[node_id] = node
 
 
 def tree_find(tree, key):
     """Return the node id whose key equals key, else the sentinel."""
     key = _bytes_like(key, "search key")
+    if type(tree.nodes) is not dict:
+        raise ValueError("tree nodes must be an exact dict")
     sentinel = tree.sentinel
     candidate = sentinel
     node_id = tree.root
@@ -144,10 +160,12 @@ def tree_find(tree, key):
         return sentinel
     seen = set()
     while True:
+        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
+        if node_id == sentinel:
+            raise ValueError("walk reached the header sentinel as a node")
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
-        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)
