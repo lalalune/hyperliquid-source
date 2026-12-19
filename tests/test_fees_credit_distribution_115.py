@@ -489,5 +489,59 @@ class Facts(unittest.TestCase):
         self.assertEqual(fcd.scenario(key=9)['key'], 9)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(fcd.uleb(b'\x80\x01', 0), (128, 2))
+        self.assertEqual(fcd.signed(0xff, 8), -1)
+        self.assertEqual(fcd.b2f(fcd.f2b(1.5)), 1.5)
+        self.assertEqual(fcd.sat(2, 3), 5)
+        self.assertEqual(fcd.elems_for([10, 20]), ((10, 3), (20, 4)))
+        self.assertEqual(fcd.elems_for((70000,), base=5), ((70000, 5),))
+        self.assertEqual(fcd.path_tail(b'xxl1/src/a.rs'), 'l1/src/a.rs')
+        self.assertEqual(fcd.bits_to_double(fcd.double_to_bits(2.5)), 2.5)
+        self.assertEqual(fcd.u64_to_double(7), 7.0)
+        self.assertEqual(fcd.truncate_to_i64(3.7), 3)
+        self.assertEqual(fcd.double_to_u64(5.0), 5)
+        self.assertEqual(fcd.sample([1, 2, 3, 4], 2), [1, 3])
+        for fn, args, kw in ((fcd.uleb, (Blob(b'\x01'), 0), {}),
+                         (fcd.uleb, (b'\x01', Va(0)), {}),
+                         (fcd.signed, (Va(0xff), 8), {}),
+                         (fcd.signed, (0xff, True), {}),
+                         (fcd.f2b, (Real(1.5),), {}),
+                         (fcd.f2b, (1,), {}),
+                         (fcd.b2f, (Va(0),), {}),
+                         (fcd.sat, (True, 3), {}),
+                         (fcd.sat, (2, Va(3)), {}),
+                         (fcd.elems_for, (Keys([10]),), {}),
+                         (fcd.elems_for, ([10],), {'base': Va(3)}),
+                         (fcd.path_tail, (Blob(b'l1/src/a.rs'),), {}),
+                         (fcd.bits_to_double, (Va(0),), {}),
+                         (fcd.double_to_bits, (Real(2.5),), {}),
+                         (fcd.u64_to_double, (Va(7),), {}),
+                         (fcd.truncate_to_i64, (Real(3.7),), {}),
+                         (fcd.double_to_u64, (Real(5.0),), {}),
+                         (fcd.sample, (Keys([1, 2]), 2), {}),
+                         (fcd.sample, ([1, 2], Va(2)), {}),
+                         (fcd.sample, ([1, 2], 2), {'offset': True})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
