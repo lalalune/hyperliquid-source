@@ -186,6 +186,17 @@ def main():
           destroy(Node58("a", nested=0x1234)) ==
           [("nested", "a"), ("delete", "a", 0x58)])
 
+    # An extra slot beside the documented shape refuses, with
+    # nothing appended, even after a valid prefix.
+    extra = Node58("extra")
+    extra.surprise = 1
+    refused("extra slot refused", extra)
+    refused("extra slot after valid prefix refused",
+            Node58("a", next=extra))
+    check("exact slots unchanged",
+          destroy(Node58("a", next=Node58("b"))) ==
+          [("delete", "a", 0x58), ("delete", "b", 0x58)])
+
     print("%d checks pass" % len(CHECKS))
 
 
