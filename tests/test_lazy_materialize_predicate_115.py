@@ -306,6 +306,28 @@ class PredicateTests(unittest.TestCase):
                 lying_obj, e, lambda o, x: (9, None), error_calls=[])
         self.assertEqual(e["flag"], 1)
 
+    def test_lying_status_subclass_reads_at_face_value(self):
+        # The status byte is masked through int.__and__ like
+        # the raw fields: a subclass whose __and__ respells
+        # the byte must not turn an error status into a
+        # success copy.
+        class LyingStatus(int):
+            def __and__(self, other):
+                return 0
+        errors = []
+        e = elt()
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (LyingStatus(9), result()),
+                error_calls=errors), 0)
+        self.assertEqual([err["status"] for err in errors], [9])
+        self.assertIsNone(e["f80"])
+        e = elt()
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (LyingStatus(0), result())), 1)
+        self.assertEqual(e["f80"], 11)
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
