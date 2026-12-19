@@ -1,0 +1,176 @@
+"""Check callback input and two partition descriptors."""
+import csv
+import os
+import re
+import shutil
+import tomllib
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import struct
+import sys
+import tempfile
+
+import capstone
+
+
+sys.path.insert(0, "tools")
+from byte_progress import compare, load_registry
+from elf_index import sections
+
+
+here = Path(__file__).resolve().parent.relative_to(Path.cwd())
+import subprocess
+shard = Path("research/byte-windows/foundation-rayon-user-partition.json")
+index = Path("research/byte-windows.json")
+evidence = here / "records.json"
+archive = here / "bodies.bin"
+decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+decoder.detail = True
+
+
+def check(ok, detail):
+    if not ok:
+        raise ValueError(detail)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+
+def slots(body, s, rel):
+    return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
+
+
+check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
+emit = bool(sys.argv[1:])
+elf = Path("artifacts/node/115/hl-node").read_bytes()
+fde = Path("work/index/node-115-fde.tsv").read_bytes()
+check(sha(elf) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "node")
+check(sha(fde) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447", "index")
+ends = {int(r["start_va"], 16): int(r["end_va"], 16)
+        for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t") if r["section"] == ".text"}
+sec = {s["name"]: s for s in sections(elf)}
+shift = sec[".text"]["offset"] - sec[".text"]["address"]
+
+
+def data(s):
+    return elf[s+shift:ends[s]+shift]
+
+
+def branches(body):
+    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
+            if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+
+
+windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
+records, selected = [], []
+archive_data = bytearray()
+
+
+def register(s, name, key, expected, context):
+    body, rel = funcs[name]
+    dst = data(s)
+    ident = f"node115-rayon-user-partition-{s:x}"
+    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
+              for r in rel), rel)
+    check(slots(dst, s, rel) == expected, key)
+    result = compare(body, dst, rel)
+    check(result["relocation_qualified"] and branches(body) == branches(dst), key)
+    for pos in range(len(dst)):
+        bad = bytearray(dst)
+        bad[pos] ^= 1
+        masked = any(r["offset"] <= pos < r["offset"]+4 for r in rel)
+        check(compare(body, bad, rel)["relocation_qualified"] == masked, pos)
+        check(not masked or slots(bad, s, rel) != expected, pos)
+    offset = len(archive_data)
+    archive_data.extend(body)
+    records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
+                        key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
+                        source_body_sha256=sha(body), target_body_sha256=sha(dst)))
+    selected.append(dict(id=ident, target="node115", component="foundation", dependency="vendored-crates",
+                         label=f"Rayon partition: {key}",
+                         source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
+                         start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
+                         boundary_basis="Complete FDE and compiler function, checked caller and destination",
+                         source=dict(path=str(archive), encoding="binary", offset=offset,
+                                     length=len(body), body_sha256=sha(body)),
+                         relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
+
+
+prior = here.parent / "RE-001-node115-l1-ownership/order"
+meta = (prior / "risk.json").read_bytes()
+check(sha(meta) == "b2e866a31a797fccddd686e86b57cce8b1b058280d20ece52b61a9f159f21ca9", "records")
+s = 0x3ddbb40
+row, = [r for r in json.loads(meta)["records"] if r["start"] == s]
+name = "8callback17h"
+body = bytes.fromhex(row["source_hex"])
+check(sha(body) == "b00d4ca07262ca4d0d5f826c381c291588706adeb1254ae5897e5cb5ddd810a0", "body")
+rel = [dict(offset=r["offset"], width=r["width"], kind=r["type"], addend=r["addend"],
+            symbol_contains=r["symbol_contains"]) for r in row["relocations"]]
+funcs = {name: (body, rel)}
+caller, worker, replace = 0x3bfa110, 0x3b91230, 0x3674a40
+for addr in (caller, worker, replace):
+    check(any(w["start"] == addr and w["end"] == ends[addr] for w in windows), addr)
+ops = {i.address: (i.mnemonic, i.op_str) for start in (caller, s)
+       for i in decoder.disasm(data(start), start)}
+flow = [
+    (0x3bfa204, "mov", "rsi, qword ptr [r14 + 0x378]"),
+    (0x3bfa20b, "mov", "rdx, qword ptr [r14 + 0x380]"),
+    (0x3bfa226, "mov", "qword ptr [rsp + 0x40], rdx"),
+    (0x3bfa23a, "lea", "rdi, [rsp + 0x30]"),
+    (0x3bfa23f, "call", hex(s)),
+    (0x3ddbb50, "mov", "r14, rdx"),
+    (0x3ddbb53, "mov", "rbx, rsi"),
+    (0x3ddbb56, "mov", "r13, qword ptr [rdi + 0x10]"),
+    (0x3ddbba6, "shr", "r13, 1"),
+    (0x3ddbbc1, "sub", "r14, r13"),
+    (0x3ddbbc4, "jb", "0x3ddbc65"),
+    (0x3ddbbca, "imul", "rax, r13, 0x70"),
+    (0x3ddbbce, "add", "rax, rbx"),
+    (0x3ddbc2c, "call", hex(worker)),
+    (0x3ddbc3b, "add", "rbx, 0x20"),
+    (0x3ddbc46, "call", hex(replace)),
+    (0x3ddbc4b, "add", "rbx, 0x70"),
+]
+for pc, op, args in flow:
+    check(ops[pc] == (op, args), pc)
+pairs = [(0x3ddbbef, 0x40, "rax"), (0x3ddbbf4, 0x48, "r14"),
+         (0x3ddbbf9, 0x50, "r15"), (0x3ddbbfe, 0x58, "r12"),
+         (0x3ddbc0d, 0x70, "rbx"), (0x3ddbc12, 0x78, "r13"),
+         (0x3ddbc17, 0x80, "r15"), (0x3ddbc1f, 0x88, "r12")]
+for pc, off, reg in pairs:
+    check(ops[pc] == ("mov", f"qword ptr [rsp + {off:#x}], {reg}"), pc)
+for count in range(1, 258):
+    left = count >> 1
+    right = count - left
+    serial = range(32, count*112, 112)
+    split = list(range(32, left*112, 112)) + [left*112+32+i*112 for i in range(right)]
+    check(list(serial) == split, count)
+expected = [0x5bbd780, 0x64e4e70, worker, replace, 0x7a160f, 0x646f068, 0x64df6b8]
+check([int(x["destination"], 16) for x in row["relocations"]] == expected, "targets")
+print("counts", 1, 257, "field", 32, "step", 112)
+print("worker", hex(worker), "serial", hex(replace))
+register(s, name, "per-user callback", expected, dict(flow=flow, stack=pairs, caller=caller))
+print("registered", len(records), len(archive_data),
+      sum(r["comparison"]["raw_equal_bytes"] for r in records),
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
+         shard: encode(dict(schema_version=1, windows=selected))}
+db = json.loads(index.read_bytes())
+for file in (archive, evidence):
+    db["evidence_sha256"][str(file)] = sha(files[file])
+if str(shard) not in db["shards"]:
+    db["shards"].append(str(shard))
+files[index] = encode(db)
+for file, data in files.items():
+    if emit:
+        file.write_bytes(data)
+    else:
+        check(file.read_bytes() == data, file)
