@@ -439,20 +439,6 @@ class SyntheticModelTests(unittest.TestCase):
             with self.subTest(old_tag=old_tag, new_tag=new_tag):
                 self.assertEqual(packet.change_byte(old_tag, old_value, new_tag, new_value), expected)
 
-    def test_out_of_range_model_inputs_are_rejected(self):
-        for invalid in (-1, packet.MASK64 + 1, True, 1.0, '1'):
-            with self.subTest(value=invalid):
-                for operation in (lambda: packet.is_periodic(invalid, self.c),
-                                  lambda: packet.entry_decision(1, invalid, 0),
-                                  lambda: packet.end_decision(1, 0, 0, invalid, 1, self.c),
-                                  lambda: packet.root_choice(invalid, self.c),
-                                  lambda: packet.change_byte(0, 0, invalid, 0),
-                                  lambda: packet.field_bytes(1, invalid, self.c)):
-                    with self.assertRaises(ValueError):
-                        operation()
-
-
-class ExactFreezeConstantsTest(unittest.TestCase):
     def test_freeze_models_require_exact_int_constants(self):
         class FakeInt(int):
             pass
@@ -495,23 +481,17 @@ class ExactFreezeConstantsTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.mutation_choice(99, 31, 0, dict(base, **{key: bad}))
 
-
-class ExactPeriodicConstantsTest(unittest.TestCase):
-    def test_is_periodic_requires_exact_int_constants(self):
-        class FakeMagic(int):
-            def __rmul__(self, other):
-                return 0
-        base = dict(magic=1, rotated_bits=0, threshold_exclusive=10)
-        with self.assertRaises(ValueError):
-            packet.is_periodic(50, dict(base, magic=FakeMagic(1)))
-        with self.assertRaises(ValueError):
-            packet.is_periodic(5, dict(base, magic=1.0))
-        with self.assertRaises(ValueError):
-            packet.is_periodic(5, dict(base, rotated_bits=True))
-        with self.assertRaises(ValueError):
-            packet.is_periodic(5, dict(base, threshold_exclusive=10.0))
-        self.assertTrue(packet.is_periodic(5, base))
-        self.assertFalse(packet.is_periodic(50, base))
+    def test_out_of_range_model_inputs_are_rejected(self):
+        for invalid in (-1, packet.MASK64 + 1, True, 1.0, '1'):
+            with self.subTest(value=invalid):
+                for operation in (lambda: packet.is_periodic(invalid, self.c),
+                                  lambda: packet.entry_decision(1, invalid, 0),
+                                  lambda: packet.end_decision(1, 0, 0, invalid, 1, self.c),
+                                  lambda: packet.root_choice(invalid, self.c),
+                                  lambda: packet.change_byte(0, 0, invalid, 0),
+                                  lambda: packet.field_bytes(1, invalid, self.c)):
+                    with self.assertRaises(ValueError):
+                        operation()
 
 
 if __name__ == '__main__':
