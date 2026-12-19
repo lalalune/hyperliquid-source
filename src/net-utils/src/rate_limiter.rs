@@ -184,17 +184,16 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
         if let Some(config) = self.alert
             && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
         {
-            // Keep the limit the alert was raised at: later charges in
-            // the window may carry a different limit, and overwriting
-            // would rewrite `alert_limit` away from the crossing.
-            alert_newly_raised = !self.alerts.contains_key(key);
-            self.alerts.entry(*key).or_insert(limit);
+            // #115 0x59db54f calls HashMap::insert (0x4ef7fb0): a later
+            // crossing in the window overwrites the recorded limit.
+            alert_newly_raised = self.alerts.insert(*key, limit).is_none();
         }
         row.requests = row.requests.saturating_add(1);
         if let Some(source) = &self.source
             && row.amount > limit.saturating_mul(source.multiplier())
         {
-            self.over_multiplier.entry(*key).or_insert(limit);
+            // #115 0x59db624: the same HashMap::insert, also overwriting.
+            self.over_multiplier.insert(*key, limit);
         }
         if row.amount <= limit {
             return (false, alert_newly_raised);
@@ -552,7 +551,7 @@ mod alert_threshold_tests {
     }
 
     #[test]
-    fn alert_and_multiplier_limits_keep_the_crossing_limit() {
+    fn alert_and_multiplier_limits_take_the_latest_crossing_limit() {
         let ip: IpAddr = "203.0.113.7".parse().unwrap();
         let mut buckets: RateBuckets<IpAddr, u64> = RateBuckets::new(
             String::new(),
@@ -568,10 +567,10 @@ mod alert_threshold_tests {
         assert!(buckets.exceeds(ip, 25, 10, 1_700_000_000_000));
         assert_eq!(buckets.alert_limit(&ip), Some(10));
         assert_eq!(buckets.multiplier_limit(&ip), Some(10));
-        // A later charge under a different limit must not rewrite the
-        // recorded crossing limits.
+        // #115 inserts at both crossings (0x59db54f, 0x59db624), so a later
+        // charge that crosses again under another limit records that limit.
         assert!(buckets.exceeds(ip, 1, 5, 1_700_000_000_000));
-        assert_eq!(buckets.alert_limit(&ip), Some(10));
-        assert_eq!(buckets.multiplier_limit(&ip), Some(10));
+        assert_eq!(buckets.alert_limit(&ip), Some(5));
+        assert_eq!(buckets.multiplier_limit(&ip), Some(5));
     }
 }

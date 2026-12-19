@@ -297,3 +297,73 @@ OK
 Ran 14 tests in 55.884s
 
 OK
+
+## 2026-12-19 replay at 5de5e7f0fb (rate_limiter.rs inserts restored)
+
+before (5de5e7f0fb rate_limiter.rs, entry/or_insert at both crossings):
+ValueError: not enough values to unpack (expected 3, got 1)
+
+after, work/a1/rc6/a:
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 548 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 192 extent mismatch
+0x4773b90 862 695 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 85 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 877 fused guard
+0x477dea0 1016 12 reification shim
+replay rc=0
+=== replay work/a1/rc6/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 548 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 192 extent mismatch
+0x4773b90 862 695 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 85 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 877 fused guard
+0x477dea0 1016 12 reification shim
+replay rc=0
+
+after, work/a1/rc6/admit-b:
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 548 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 192 extent mismatch
+0x4773b90 862 695 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 85 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 877 fused guard
+0x477dea0 1016 12 reification shim
+replay rc=0
