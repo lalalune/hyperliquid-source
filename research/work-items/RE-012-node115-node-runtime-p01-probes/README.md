@@ -12,6 +12,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `g94` | `0x2c8eb50`, `0x562a3a0` | 94 | foundation / rust-core | `drop_in_place::<core::array::Guard<Vec<[u64; 2]>>>` |
 | `a280` | `0x2ca1b80` | 280 | node-runtime | `drop_in_place` of an async fn state machine (layout stand-in) |
 | `b280` | `0x2ac6e40` | 280 | node-runtime | `drop_in_place` of an async block future holding a stream (layout stand-in) |
+| `c297` | `0x2ac6d10`, `0x2ca9d90`, `0x5a5a3e0` | 297 | node-runtime | `drop_in_place` of an async fn future holding rocksdb options, a path and a DB (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -63,3 +64,23 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 - Inference: stand-in types only; the node types, the awaited future (`0x2a962a0`) and the stream are unknown here.
   The callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`). Owner: attributed to
   node-runtime from the two node-runtime callers and their `gossip_config.rs` locations; not proved.
+
+## c297: async fn future holding rocksdb options, a path and a DB
+- Observation: `0x2ac6d10`, `0x2ca9d90` and `0x5a5a3e0` (297 bytes each, one FDE each) are equal apart from call
+  displacements. Each is reached from a sysroot wrapper (`0x2ac34f0`, `0x2ca6d30`, `0x5a57d10`), from an 783/820-byte
+  glue, and from a large poll function (`0x2ad7140`, `0x2cad9b0`, `0x5a64aa0`; owners.tsv: node-runtime lead);
+  owners.tsv gives no owner for the three glues themselves. Only state 3 (state byte `+0x380`) owns values: three
+  nested futures (state bytes `+0x378`, `+0x371` and `+0x170`) whose innermost one holds a timed-header read
+  (`+0x178`) in its state 3 and a `String` (`+0x188`) plus a body-deadline read (`+0x1b0`) in its state 5, with a drop
+  flag at `+0x171`; then a rocksdb `DBCommon` at `+0x80`, a `String` at `+0x68` and rocksdb `Options` at `+0x40`
+  (`rocksdb_options_destroy` on `+0x60`, then `OptionsMustOutliveDB` glue on `+0x40`). The first copy calls the
+  `Listener` read cleanups, the other two the `RPC` ones.
+- Compiled: `probes::c297::outer`: 64 Copy upvar bytes, then `Opts` (stand-in with a `Drop` that calls an external C
+  function, here `free`, through the GOT, like `rocksdb_options_destroy`), a path `String` and a 240-byte DB stand-in,
+  awaiting three nested async fns. The innermost has no upvars (its state byte is at offset 0); its state-5 fields
+  need two 8-byte `Option<NonZeroU64>` locals in front of the `String` (16-byte locals are placed after it).
+  The middle future takes a `bool` upvar, which lands between its awaitee and its state byte. One compiled body
+  equals all three windows outside the relocation fields.
+- Inference: stand-in types; the real futures, DB type parameters and reads are unknown (the three copies are
+  probably instances of one generic async fn). The `free` GOT field stands for `rocksdb_options_destroy`; its
+  destination comes from node 115. Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
