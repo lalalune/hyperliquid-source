@@ -1,0 +1,596 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "input_sha256": "74d805999311402e21cb5f7173889fc8f0c7d2da1ff0a53fa952b1eb7ba3ef3b",
+  "stubs_sha256": "19f98fda2965ae30f0f22527c77c0d1556c53992e2f1363942786023521bc7b6",
+  "source_sha256": "ecfea453ad32a68944d35fe7cc8bead38a26a371ba80f3720bed85967c001286",
+  "sibling": 89734848,
+  "witness": 88930960,
+  "partners": {
+    "0x58ef750": {
+      "sha256": "65e63c691d9a98c0b939e5674722bb1ec8635f7ffffc64111fd19b3c326ff2d6",
+      "sites": {
+        "0x1bd": [
+          "cmp",
+          "rdx, qword ptr [r12 + 0x1340]"
+        ],
+        "0x1d2": [
+          "add",
+          "rax, qword ptr [r12 + 0x1338]"
+        ],
+        "0xdb4": [
+          "movzx",
+          "esi, byte ptr [r12 + 0x170a]"
+        ],
+        "0x1312": [
+          "cmp",
+          "rbx, qword ptr [r12 + 0x1340]"
+        ],
+        "0x1320": [
+          "mov",
+          "r14, qword ptr [r12 + 0x1338]"
+        ]
+      },
+      "calls": [
+        "0x5909b30",
+        "0x5913680"
+      ]
+    },
+    "0x58f1c20": {
+      "sha256": "600f34fe4f2707d9ee36982e8ddb589b8adb45a725f89e394b5a318137bdb127",
+      "sites": {
+        "0x1bd": [
+          "cmp",
+          "rdx, qword ptr [r12 + 0x7d0]"
+        ],
+        "0x1d2": [
+          "add",
+          "rax, qword ptr [r12 + 0x7c8]"
+        ],
+        "0xdb4": [
+          "movzx",
+          "esi, byte ptr [r12 + 0xb9a]"
+        ],
+        "0x1312": [
+          "cmp",
+          "rbx, qword ptr [r12 + 0x7d0]"
+        ],
+        "0x1320": [
+          "mov",
+          "r14, qword ptr [r12 + 0x7c8]"
+        ]
+      },
+      "calls": [
+        "0x5901dd0",
+        "0x59138d0"
+      ]
+    }
+  },
+  "cursor_callers": {
+    "90086864": 89602064,
+    "90087168": 89602528
+  },
+  "cases": {
+    "0x55e9dd0": {
+      "roles": [
+        "err",
+        "books",
+        "option",
+        "msg",
+        "vtable",
+        "dex",
+        "result",
+        "err",
+        "panic",
+        "scratch",
+        "resume",
+        "panic"
+      ],
+      "destinations": {
+        "books": 105604704,
+        "msg": 8164858,
+        "vtable": 105398592,
+        "dex": 105397792,
+        "err": 69411024,
+        "scratch": 93616992,
+        "resume": 104794704,
+        "option": 105773104,
+        "result": 105772704,
+        "panic": 105772224
+      },
+      "relocations": [
+        [
+          89,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          192,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.4"
+        ],
+        [
+          198,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          213,
+          2,
+          -4,
+          ".rodata..Lanon.25965be04ed0951059ef953521ac08cd.1"
+        ],
+        [
+          220,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.0"
+        ],
+        [
+          227,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.3"
+        ],
+        [
+          241,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+        ],
+        [
+          254,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          262,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ],
+        [
+          273,
+          4,
+          -4,
+          ".text._ZN4core3ptr66drop_in_place$LT$alloc..vec..Vec$LT$ob_stubs..OuterDiff2b8$GT$$GT$17ha30888a06f7ec861E"
+        ],
+        [
+          281,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          287,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ]
+      ],
+      "raw_sha256": "a6dd8b2b9933215460908613cb70876d5e15164e9e9862bee669cea3dbf2cae8",
+      "placed_sha256": "cd44bbbddd0ee0bf3abb991d70d722995d12dc8e084454a3fb1a1445ffefcdb6",
+      "raw_differences": [
+        89,
+        90,
+        91,
+        92,
+        192,
+        193,
+        194,
+        198,
+        199,
+        200,
+        213,
+        214,
+        215,
+        216,
+        220,
+        221,
+        222,
+        227,
+        228,
+        229,
+        241,
+        242,
+        243,
+        254,
+        255,
+        256,
+        257,
+        262,
+        263,
+        264,
+        273,
+        274,
+        275,
+        281,
+        282,
+        283,
+        287,
+        288,
+        289
+      ],
+      "offset": 0,
+      "fde": {
+        "fde": 20310272,
+        "cie": 17028612,
+        "start": 90086864,
+        "end": 90087155,
+        "lsda": 3889004
+      },
+      "raw_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "raw_fde": "480000004801000000000000230100000400000000420e10420e18420e20420e28410e30440ea00183068c058d048e038f0202a60e30410e28420e20420e18420e10420e08410ea001000000",
+      "lsda": "ff9b29012200bd010000bd010d8a0200d20123f70100fa01088402018d02089d020195020e00007f0000000000000000"
+    },
+    "0x55e9f00": {
+      "roles": [
+        "err",
+        "books",
+        "option",
+        "msg",
+        "vtable",
+        "dex",
+        "result",
+        "err",
+        "panic",
+        "scratch",
+        "resume",
+        "panic"
+      ],
+      "destinations": {
+        "books": 105604704,
+        "msg": 8164858,
+        "vtable": 105398592,
+        "dex": 105397792,
+        "err": 69411024,
+        "scratch": 93616992,
+        "resume": 104794704,
+        "option": 105773104,
+        "result": 105772704,
+        "panic": 105772224
+      },
+      "relocations": [
+        [
+          89,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          192,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.4"
+        ],
+        [
+          198,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          213,
+          2,
+          -4,
+          ".rodata..Lanon.25965be04ed0951059ef953521ac08cd.1"
+        ],
+        [
+          220,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.0"
+        ],
+        [
+          227,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.25965be04ed0951059ef953521ac08cd.6"
+        ],
+        [
+          241,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+        ],
+        [
+          254,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          262,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ],
+        [
+          273,
+          4,
+          -4,
+          ".text._ZN4core3ptr66drop_in_place$LT$alloc..vec..Vec$LT$ob_stubs..OuterDiff2b8$GT$$GT$17ha30888a06f7ec861E"
+        ],
+        [
+          281,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          287,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ]
+      ],
+      "raw_sha256": "b027b9119e8a863451e66f2882014b7b9f28e9ec77ebd21fe54536e387ee801b",
+      "placed_sha256": "33b8097901508a6614fb885c93278ce658d5f65b8a7de781eea3d5de8d9deae0",
+      "raw_differences": [
+        89,
+        90,
+        91,
+        92,
+        192,
+        193,
+        194,
+        198,
+        199,
+        200,
+        213,
+        214,
+        215,
+        216,
+        220,
+        221,
+        222,
+        227,
+        228,
+        229,
+        241,
+        242,
+        243,
+        254,
+        255,
+        256,
+        257,
+        262,
+        263,
+        264,
+        273,
+        274,
+        275,
+        281,
+        282,
+        283,
+        287,
+        288,
+        289
+      ],
+      "offset": 291,
+      "fde": {
+        "fde": 20310348,
+        "cie": 17028612,
+        "start": 90087168,
+        "end": 90087459,
+        "lsda": 3889052
+      },
+      "raw_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "raw_fde": "48000000e001000000000000230100000400000000420e10420e18420e20420e28410e30440ea00183068c058d048e038f0202a60e30410e28420e20420e18420e10420e08410ea001000000",
+      "lsda": "ff9b29012200bd010000bd010d8a0200d20123f70100fa01088402018d02089d020195020e00007f0000000000000000"
+    },
+    "0x559cb10": {
+      "roles": [
+        "err",
+        "book",
+        "flush",
+        "books",
+        "option",
+        "msg",
+        "vtable",
+        "dex",
+        "result",
+        "out",
+        "pending",
+        "panic",
+        "err",
+        "panic",
+        "scratch",
+        "resume",
+        "panic"
+      ],
+      "destinations": {
+        "books": 105604704,
+        "msg": 8164858,
+        "vtable": 105398592,
+        "dex": 105397792,
+        "err": 69411024,
+        "scratch": 93616992,
+        "resume": 104794704,
+        "option": 105773104,
+        "result": 105772704,
+        "panic": 105772224,
+        "book": 93255504,
+        "flush": 93565680,
+        "out": 90318416,
+        "pending": 90323184
+      },
+      "relocations": [
+        [
+          151,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          296,
+          4,
+          -4,
+          "_ZN6ob_pie7perp_op9l_559cb107book_op17h13f00fdf34d117e2E"
+        ],
+        [
+          332,
+          4,
+          -4,
+          "_ZN6ob_pie7perp_op9l_559cb105flush17h108c13ad4bdefff2E"
+        ],
+        [
+          443,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.bc42aaa7c964b1902914a844415a6929.5"
+        ],
+        [
+          449,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          465,
+          2,
+          -4,
+          ".rodata..Lanon.bc42aaa7c964b1902914a844415a6929.1"
+        ],
+        [
+          472,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.bc42aaa7c964b1902914a844415a6929.0"
+        ],
+        [
+          479,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.bc42aaa7c964b1902914a844415a6929.4"
+        ],
+        [
+          495,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+        ],
+        [
+          510,
+          4,
+          -4,
+          ".text._ZN4core3ptr43drop_in_place$LT$ob_pie..perp_op..OpOut$GT$17hd00f4ff8002191a9E"
+        ],
+        [
+          525,
+          4,
+          -4,
+          ".text._ZN4core3ptr63drop_in_place$LT$alloc..vec..Vec$LT$ob_stubs..SpotEv2b8$GT$$GT$17hf62d465387fc9d42E"
+        ],
+        [
+          533,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ],
+        [
+          546,
+          4,
+          -4,
+          ".text._ZN4core3ptr39drop_in_place$LT$ob_pie..err..L1Err$GT$17hed3931a4c08f4c32E"
+        ],
+        [
+          554,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ],
+        [
+          567,
+          4,
+          -4,
+          ".text._ZN4core3ptr66drop_in_place$LT$alloc..vec..Vec$LT$ob_stubs..OuterDiff2b8$GT$$GT$17ha30888a06f7ec861E"
+        ],
+        [
+          575,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          581,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ]
+      ],
+      "raw_sha256": "72b572899805653be6999b819d9d76cb9668325c8c2f766951b40b360c77f74e",
+      "placed_sha256": "269fdd2fb78bbe59bd33976bb5d13e40e1f30ef596358ea59c86ba3c5ed67e60",
+      "raw_differences": [
+        151,
+        152,
+        153,
+        154,
+        296,
+        297,
+        298,
+        332,
+        333,
+        334,
+        443,
+        444,
+        445,
+        449,
+        450,
+        451,
+        465,
+        466,
+        467,
+        468,
+        472,
+        473,
+        474,
+        479,
+        480,
+        481,
+        495,
+        496,
+        497,
+        510,
+        511,
+        512,
+        525,
+        526,
+        527,
+        533,
+        534,
+        535,
+        546,
+        547,
+        548,
+        549,
+        554,
+        555,
+        556,
+        567,
+        568,
+        569,
+        575,
+        576,
+        577,
+        581,
+        582,
+        583
+      ],
+      "offset": 582,
+      "fde": {
+        "fde": 20297252,
+        "cie": 17028612,
+        "start": 89770768,
+        "end": 89771353,
+        "lsda": 3879508
+      },
+      "raw_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "raw_fde": "500000007001000000000000490200000400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602039c010e38410e30420e28420e20420e18420e10410e08410e90020000",
+      "lsda": "ff9b390134009102000091021b840400c00210f50300b8030dae0400ce0325990400f803199304019c040aa80401b1040ac30401bb040e00007f000000000000"
+    }
+  }
+}
