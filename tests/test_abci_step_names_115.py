@@ -94,5 +94,33 @@ class AbciStepNames115Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\x48\x8b\x05' + struct.pack('<i', disp)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_and_slot_loads_require_exact_types(self):
+        import struct
+        from unittest import mock
+        class ExactInt(int):
+            pass
+        data = b'12345678' + b'\xff\x15' + struct.pack('<i', 0x100 - 14)
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 8), (0, b'12345678'))
+            for args in ((bytearray(data), 0, 8), (data, ExactInt(0), 8), (data, 0, ExactInt(8))):
+                with self.assertRaises(ValueError):
+                    packet.read_va(*args)
+            self.assertEqual(packet.text_slot_loads(data, 0x100), [8])
+            for args in ((bytearray(data), 0x100), (data, float(0x100))):
+                with self.assertRaises(ValueError):
+                    packet.text_slot_loads(*args)
+        body = b'\xff\x25' + struct.pack('<i', 10)
+        self.assertEqual(packet.rip_target(body, 0x1000, 0, b'\xff\x25', 6), 0x1010)
+        for args in ((bytearray(body), 0x1000, 0, b'\xff\x25', 6),
+                     (body, float(0x1000), 0, b'\xff\x25', 6),
+                     (body, 0x1000, False, b'\xff\x25', 6),
+                     (body, 0x1000, 0, bytearray(b'\xff\x25'), 6),
+                     (body, 0x1000, 0, b'\xff\x25', 6.0)):
+            with self.assertRaises(ValueError):
+                packet.rip_target(*args)
+
 if __name__ == '__main__':
     unittest.main()
