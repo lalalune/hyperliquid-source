@@ -233,15 +233,17 @@
       "field": "profile.panic_strategy",
       "status": "inferred",
       "value": "unwind",
-      "reasoning": ".gcc_except_table is 2,900,276 bytes and Rust cleanup landing pads are present. panic=abort emits no Rust landing pads.",
-      "would_resolve": "not stored in the ELF, so a matched rebuild is the remaining test"
+      "reasoning": ".gcc_except_table is 2,900,276 bytes and 52,682 FDEs carry an LSDA. A one-setting pair (RE-002-i11391-profile-flag-pairs) reproduces 229 of 250 records with panic=unwind and 10 with panic=abort; the 14 FDEs only a variant matches have no LSDA, and the abort build's panic_abort/src/lib.rs:28:5 Location is absent from #115",
+      "would_resolve": "per-package overrides are not tested; the original build configuration",
+      "evidence": "research/work-items/RE-002-i11391-profile-flag-pairs/pairs.json"
     },
     {
       "field": "profile.debug_assertions",
       "status": "inferred",
       "value": "off",
-      "reasoning": "the std debug-assertion precondition message is absent, which is what a release-like profile produces",
-      "would_resolve": "a matched rebuild; the absence alone is weak evidence because an unused checked API also omits the message"
+      "reasoning": "the std debug-assertion precondition message is absent. A one-setting pair (RE-002-i11391-profile-flag-pairs: requests harness, thin LTO, 16 units) reproduces 229 of 250 records with debug-assertions off and 14 with it on; the on build adds 49 standard-library panic Locations (btree node.rs, raw_vec, str validations, ...) and none occurs in #115, while all 163 of the off build occur in #115",
+      "would_resolve": "per-package overrides are not tested; the original build configuration",
+      "evidence": "research/work-items/RE-002-i11391-profile-flag-pairs/pairs.json"
     },
     {
       "field": "profile.opt_level",
@@ -255,8 +257,8 @@
       "field": "profile.codegen_units",
       "status": "unresolved",
       "value": null,
-      "would_resolve": "an upper bound: a window whose Location records need more than 16 objects, or code-copy counts that attribute function copies to objects; a dependency rebuilt with the #115 feature set; the original build record",
-      "constraints": "not 1 (and 2 strongly disfavoured) for the crates that instantiate the serde/rmp-serde/serde_json code of the requests harness; 4 to 256 not distinguished; at least 11 units for the crate that holds the l1 Location window of #115, at least 9 and 10 for the base and node windows (RE-002-i11391-location-copy-census); no window needs more than 16, so the default 16 is not falsified",
+      "would_resolve": "an upper bound, which Location records cannot give: file-name strings are merged across objects (808 names, 808 pointers) and code references Locations of other objects after ThinLTO promotion (200 of 2,117 harness references); an object-identity signal that is never shared across objects, a dependency rebuilt with the #115 feature set, or the original build record",
+      "constraints": "not 1 (and 2 strongly disfavoured) for the crates that instantiate the serde/rmp-serde/serde_json code of the requests harness; 4 to 256 not distinguished; at least 11 units for the crate that holds the l1 Location window of #115, at least 9, 10 and 8 for the base, node and node-bin windows (RE-002-i11391-location-copy-census); no window needs more than 16, so the default 16 is not falsified",
       "reasoning": "RE-002-i11391-codegen-units-sweep builds the requests harness with thin LTO at 1, 2, 4, 8, 16, 32, 64 and 256 codegen units, nothing else changed. Records reproduced (of 250): 5, 103, 216, 218, 229, 232, 232, 232. Whole-image FDEs matched: 2,412, 12,550, 27,173, 28,275, 28,993, 29,240, 29,243, 29,240. 16 is consistent with 26,742 of the 27,349 value-dependent FDEs. Per-FDE constraints inside bytes and serde_json admit no single value, so the harness does not model their #115 partitioning. #115 also holds tokio 1.53.1 raw::dealloc in three shapes at once (30 x 68 B, 16 x 346/355 B, 38 x 379 B; RE-002-i11391-codegen-units-sweep/tokio_dealloc_check.py), which one harness (RE-002-i11389-tokio-dealloc-cgu4) gives at 1-2, 4 and 5-32 units: one more per-function conflict, not a global value.",
       "evidence": "research/work-items/RE-002-i11391-codegen-units-sweep/cgu-sweep.json"
     },
