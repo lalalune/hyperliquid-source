@@ -46,12 +46,26 @@ pub struct HeartbeatSnapshot {
     pub trailing: ValidatorMap,
 }
 
+/// The two options 0x2cf04a0 decodes and returns as one value. When the trailing map fails,
+/// 0x2702800 drops this value whole, so the stakes are freed before the set (0x2784440,
+/// then the 0x2447f90 loop), the reverse of dropping two separately decoded fields.
+struct Prefix {
+    stakes: Option<ValidatorStakes>,
+    validators: Option<BTreeSet<Validator>>,
+}
+
 impl Decode for HeartbeatSnapshot {
     fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        Ok(Self {
+        let prefix = Prefix {
             stakes: decode_option(d, STAKES)?,
             validators: decode_option(d, SET)?,
-            trailing: Decode::decode(d)?,
+        };
+        let trailing = Decode::decode(d)?;
+        let Prefix { stakes, validators } = prefix;
+        Ok(Self {
+            stakes,
+            validators,
+            trailing,
         })
     }
 }

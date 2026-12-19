@@ -1,0 +1,151 @@
+{
+ "coverage": {
+  "0x1c83b40": {
+   "instructions": 539,
+   "interpreted": 474,
+   "range": "0x1c83b40..0x1c844da"
+  },
+  "0x232b210": {
+   "instructions": 86,
+   "interpreted": 86,
+   "range": "0x232b210..0x232b364"
+  },
+  "0x232b4e0": {
+   "instructions": 202,
+   "interpreted": 190,
+   "range": "0x232b4e0..0x232b855"
+  },
+  "0x232cb60": {
+   "instructions": 140,
+   "interpreted": 122,
+   "range": "0x232cb60..0x232cd83"
+  },
+  "0x23a87b0": {
+   "instructions": 88,
+   "interpreted": 59,
+   "range": "0x23a87b0..0x23a8930"
+  },
+  "0x2447f90": {
+   "instructions": 225,
+   "interpreted": 81,
+   "range": "0x2447f90..0x244833a"
+  },
+  "0x26de060": {
+   "instructions": 67,
+   "interpreted": 63,
+   "range": "0x26de060..0x26de175"
+  },
+  "0x2702800": {
+   "instructions": 154,
+   "interpreted": 139,
+   "range": "0x2702800..0x2702b58"
+  },
+  "0x2707930": {
+   "instructions": 81,
+   "interpreted": 72,
+   "range": "0x2707930..0x2707a91"
+  },
+  "0x2784440": {
+   "instructions": 57,
+   "interpreted": 46,
+   "range": "0x2784440..0x2784528"
+  },
+  "0x2cf04a0": {
+   "instructions": 178,
+   "interpreted": 172,
+   "range": "0x2cf04a0..0x2cf0785"
+  },
+  "0x2db0090": {
+   "instructions": 74,
+   "interpreted": 58,
+   "range": "0x2db0090..0x2db01b1"
+  },
+  "0x2e064e0": {
+   "instructions": 57,
+   "interpreted": 46,
+   "range": "0x2e064e0..0x2e065c8"
+  },
+  "0x4e8b1e0": {
+   "instructions": 368,
+   "interpreted": 221,
+   "range": "0x4e8b1e0..0x4e8b7c4"
+  },
+  "0x4f39af0": {
+   "instructions": 78,
+   "interpreted": 60,
+   "range": "0x4f39af0..0x4f39c04"
+  },
+  "0x4f44890": {
+   "instructions": 78,
+   "interpreted": 60,
+   "range": "0x4f44890..0x4f449a4"
+  },
+  "0x4f82db0": {
+   "instructions": 423,
+   "interpreted": 230,
+   "range": "0x4f82db0..0x4f83443"
+  },
+  "0x4faa980": {
+   "instructions": 423,
+   "interpreted": 143,
+   "range": "0x4faa980..0x4fab013"
+  }
+ },
+ "keyed_map_harness_sha256": "110477053a191070931f4de53554a05ee46636c2064dfea0ca0d6f0dd376f170",
+ "mutants": [
+  {
+   "changed_rows": 259,
+   "from": "0x14",
+   "label": "set: per-key claim 20 -> 21 bytes",
+   "to": "0x15",
+   "va": "0x232b522"
+  },
+  {
+   "changed_rows": 203,
+   "from": "0xec",
+   "label": "set: per-key unclaim 20 -> 19 bytes",
+   "to": "0xed",
+   "va": "0x232b63b"
+  },
+  {
+   "changed_rows": 58,
+   "from": "0x14",
+   "label": "set search: memcmp length 20 -> 19",
+   "to": "0x13",
+   "va": "0x232b6df"
+  },
+  {
+   "changed_rows": 749,
+   "from": "0x01",
+   "label": "prefix: stakes option Some tag 1 -> 2",
+   "to": "0x02",
+   "va": "0x2cf0533"
+  },
+  {
+   "changed_rows": 459,
+   "from": "0x01",
+   "label": "prefix: set option Some tag 1 -> 2",
+   "to": "0x02",
+   "va": "0x2cf0645"
+  },
+  {
+   "changed_rows": 1,
+   "from": "0x40",
+   "label": "trailing map: ring/tree split after 64 rows -> after 63",
+   "to": "0x3f",
+   "va": "0x2db00d1"
+  }
+ ],
+ "outcomes": {
+  "InvalidIntegerType": 2,
+  "LimitExceeded": 355,
+  "UnexpectedEnd": 299,
+  "UnexpectedVariant": 8,
+  "none": 1,
+  "noreturn": 23,
+  "some": 60
+ },
+ "rows": 748,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "209c69af245d4d2dbde0800ec2fb838a2a3cb4ceaf5833600d54ac8f1a463e2d"
+}
