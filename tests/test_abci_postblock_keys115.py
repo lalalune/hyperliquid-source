@@ -299,5 +299,59 @@ class ExactIntModelTest(unittest.TestCase):
         self.assertEqual(packet.ring_count_model(64, 1), 1)
 
 
+
+class ExactKeyModelValuesTest(unittest.TestCase):
+    VALUES = dict(
+        expanded_status_value=1, expanded_key_stack=0,
+        expanded_key_suffix_stack=12, expanded_tail_store_offset=7,
+        expanded_special_prefix=0x22, expanded_regular_prefix=0x20,
+        expanded_special_fill8=0x2222222222222222,
+        expanded_regular_fill8=0, expanded_special_fill4=0x22222222,
+        expanded_regular_fill4=0)
+    WORD = 0x0123456789abcdef
+
+    def test_key_model_values_must_be_exact_bounded(self):
+        values = self.VALUES
+        missing = dict(values)
+        del missing['expanded_regular_prefix']
+        for call in (
+            lambda: packet.key_model(missing, 0, self.WORD, self.WORD),
+            lambda: packet.key_model(
+                dict(values, expanded_special_prefix=True),
+                1, self.WORD, self.WORD),
+            lambda: packet.key_model(
+                dict(values, expanded_special_fill8=-1),
+                1, self.WORD, self.WORD),
+            lambda: packet.key_model(
+                dict(values, expanded_special_fill8=1 << 64),
+                1, self.WORD, self.WORD),
+            lambda: packet.key_model(
+                dict(values, expanded_tail_store_offset=100),
+                1, self.WORD, self.WORD),
+            lambda: packet.key_model(
+                dict(values, expanded_key_stack=16),
+                1, self.WORD, self.WORD),
+            lambda: packet.key_model(None, 1, self.WORD, self.WORD),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(packet.key_model(values, 1, self.WORD, self.WORD),
+                         b'\x22' * 20)
+        self.assertEqual(packet.key_model(values, 0, self.WORD, self.WORD),
+                         b'\x20' + b'\0' * 11
+                         + bytes.fromhex('0123456789abcdef'))
+
+    def test_derived_and_ring_values_must_be_exact(self):
+        prologue = bytes.fromhex('55415741564155415453')
+        for bad in ({}, None, {'expanded_stop_tag': True},
+                    {'expanded_special_fill8': 1 << 64}):
+            with self.assertRaises(ValueError):
+                packet.derived(bad, prologue)
+        for inverse in (True, -3, 1.5):
+            with self.assertRaises(ValueError):
+                packet.ring_count_model(0x1000, inverse)
+        self.assertEqual(packet.ring_count_model(0x1000, 0xAAAAAAAAAAAAAAAB),
+                         12297829382473034432)
+
 if __name__ == '__main__':
     unittest.main()

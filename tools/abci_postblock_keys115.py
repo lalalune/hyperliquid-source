@@ -604,6 +604,7 @@ def exception_links(edges, exceptions, functions):
 def derived(values, nested_prologue):
     # These equalities join independently decoded instructions; they are not a
     # claim that the two layouts are ABI-compatible in general.
+    require(type(values) is dict, 'layout values must be a dict')
     same = ('input_value_offset', 'status_offset', 'status_value', 'match_value_offset',
             'special_fill8', 'special_fill4', 'special_prefix', 'regular_prefix',
             'regular_fill4', 'regular_fill8', 'tail_store_offset',
@@ -612,12 +613,46 @@ def derived(values, nested_prologue):
             'wrapper_counter_offset', 'stack_argument', 'output_count_offset',
             'row_action_bytes', 'row_result_first', 'row_result_second', 'row_result_last',
             'row_key_first', 'row_key_last', 'zero_flag')
+    differences_keys = ('action_gate_offset', 'ring_offset', 'mode_zero_offset',
+                        'mode_one_offset', 'root_group_offset', 'state_mode_offset')
+    required = [prefix + suffix for suffix in same + differences_keys
+                for prefix in ('expanded_', 'compact_')] + [
+        'cleanup_first_tail_allocation', 'cleanup_first_tail_count', 'cleanup_first_tail_inner',
+        'cleanup_first_tail_pointer', 'cleanup_first_tail_release_stride', 'cleanup_first_tail_stride',
+        'cleanup_free_stride', 'cleanup_row_count_offset', 'cleanup_row_inner_offset',
+        'cleanup_row_stride', 'cleanup_second_tail_allocation', 'cleanup_second_tail_count',
+        'cleanup_second_tail_inner', 'cleanup_second_tail_pointer', 'cleanup_second_tail_release_stride',
+        'cleanup_second_tail_stride', 'compact_engine_late_cell', 'compact_engine_saved_cell',
+        'compact_engine_state_cell', 'compact_key_stack', 'compact_key_suffix_stack',
+        'compact_root_capture_offset', 'engine_late_cell_stack', 'engine_return_field_offset',
+        'engine_saved_cell_stack', 'engine_state_cell_offset', 'expanded_key_stack',
+        'expanded_key_suffix_stack', 'late_accum_count', 'late_accum_pointer',
+        'late_accum_stride', 'late_body_result_count', 'late_body_result_pointer',
+        'late_body_row_stride', 'late_call_result_stack', 'late_compact_call_state',
+        'late_compact_saved_state', 'late_expanded_call_state', 'late_expanded_saved_state',
+        'late_old_count_stack', 'late_old_pair_stack', 'late_return_count_local',
+        'late_return_pair_local', 'late_return_saved_count', 'late_return_saved_pair',
+        'late_saved_count_stack', 'late_saved_pair_stack', 'nested_direct_result_tag',
+        'nested_flag_stack_offset', 'nested_frame_allocation', 'nested_keyed_result_code',
+        'nested_keyed_result_tag', 'ring_divisor_inverse', 'ring_divisor_shift',
+        'ring_element_bytes', 'ring_scale_sib', 'root_capture_state_offset',
+        'upper_cleanup_stack', 'upper_engine_result_stack', 'upper_prior_count_stack',
+        'upper_prior_pointer_stack', 'upper_prior_release_stride', 'upper_prior_row_stride',
+    ]
+    require(all(type(values.get(key)) is int and values[key] >= 0
+                for key in required),
+            'layout values must be present exact non-negative int')
+    require(values['expanded_special_fill8'] < 1 << 64
+            and values['expanded_special_fill4'] < 1 << 32
+            and values['expanded_special_prefix'] <= 0xff
+            and values['ring_divisor_shift'] <= 64
+            and values['ring_divisor_inverse'] < 1 << 64,
+            'layout values outside their decoded widths')
     for suffix in same:
         require(values['expanded_' + suffix] == values['compact_' + suffix],
                 'layout comparison disagrees: ' + suffix)
-    differences = [values['expanded_' + k] - values['compact_' + k] for k in
-                   ('action_gate_offset', 'ring_offset', 'mode_zero_offset',
-                    'mode_one_offset', 'root_group_offset', 'state_mode_offset')]
+    differences = [values['expanded_' + k] - values['compact_' + k]
+                   for k in differences_keys]
     require(len(set(differences)) == 1, 'selected layout offset differences disagree')
     key_prefix_bytes = values['expanded_key_suffix_stack'] - values['expanded_key_stack']
     require(key_prefix_bytes == values['compact_key_suffix_stack'] - values['compact_key_stack'],
@@ -721,9 +756,26 @@ def key_model(values, status_word, state_word, input_word):
     """Synthetic model for the fixed selected key-construction windows."""
     require(all(type(x) is int and 0 <= x < 1 << 64 for x in
                 (status_word, state_word, input_word)), 'model input outside u64')
+    require(type(values) is dict
+            and all(type(values.get(key)) is int and values[key] >= 0 for key in (
+                'expanded_status_value', 'expanded_key_stack',
+                'expanded_key_suffix_stack', 'expanded_tail_store_offset',
+                'expanded_special_prefix', 'expanded_regular_prefix',
+                'expanded_special_fill8', 'expanded_regular_fill8',
+                'expanded_special_fill4', 'expanded_regular_fill4'))
+            and values['expanded_status_value'] <= 0xffffffff
+            and values['expanded_special_prefix'] <= 0xff
+            and values['expanded_regular_prefix'] <= 0xff
+            and values['expanded_special_fill8'] < 1 << 64
+            and values['expanded_regular_fill8'] < 1 << 64
+            and values['expanded_special_fill4'] < 1 << 32
+            and values['expanded_regular_fill4'] < 1 << 32,
+            'key model values must be exact bounded int')
+    prefix_len = values['expanded_key_suffix_stack'] - values['expanded_key_stack']
+    require(prefix_len == 1 + values['expanded_tail_store_offset'] + 4,
+            'key prefix and tail offsets do not join')
     special = ((status_word & 0xffffffff) == values['expanded_status_value'] and
                state_word == input_word)
-    prefix_len = values['expanded_key_suffix_stack'] - values['expanded_key_stack']
     result = bytearray(prefix_len + 8)
     result[0] = values['expanded_special_prefix' if special else 'expanded_regular_prefix']
     first = values['expanded_special_fill8' if special else 'expanded_regular_fill8']
@@ -746,6 +798,8 @@ def counter_model(tag, counter):
 
 def ring_count_model(span, inverse):
     require(type(span) is int and 0 <= span < 1 << 64, 'span outside u64')
+    require(type(inverse) is int and 0 <= inverse < 1 << 64,
+            'inverse outside u64')
     return ((span >> 6) * inverse) & ((1 << 64) - 1)
 
 
