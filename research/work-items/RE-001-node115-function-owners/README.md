@@ -409,6 +409,11 @@ begin with the new one.
   action-wire by `own-type`. Labels now name the calling decoder's type (old labels are in `moved-windows.tsv`). Ids, extents,
   sources and evidence are unchanged. Evidence: `payload_moves.py` and `payload-moves.tsv` in
   [RE-010 action-wire owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md).
+- risk dependency tags (issue 3916, 2026-12-19): the three rayon windows of the per-asset mark collection, the bridge helper
+  `0x29f9d30`, the join_context closure `0x2951bf0` and the Folder::consume_iter fold `0x24e5d00` (RE-007-node115-risk-mark-collect,
+  all three extent mismatches with no byte credit), keep component risk and gain dependency vendored-crates. Their labels name
+  rayon functions, and every other rayon window that risk owns (fold_with 0x3914420 and 0x3914de0, bridge helpers 0x3ebf2d0,
+  0x3ebe180, 0x3ec0260 and 0x3ec0cf0, par_extend 0x3d9bdf0) already carries that tag.
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 
