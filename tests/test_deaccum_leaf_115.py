@@ -176,7 +176,55 @@ def test_exact_dict_shapes():
     assert deaccumulate_from_obj(None, {"b5": 0}) is False
 
 
+def test_field_keys_must_be_exact_strings():
+    # A str subclass key hash-equals the field name without being
+    # it, and a lying subclass can claim equality with a name it
+    # does not spell; neither may supply the flag byte or a
+    # counter the record never carried under that exact field.
+    class Key(str):
+        pass
+
+    class LyingKey(str):
+        def __new__(cls):
+            return str.__new__(cls, "zzz")
+
+        def __hash__(self):
+            return hash("b5")
+
+        def __eq__(self, other):
+            return True
+
+    base = {"fb0": 100, "fb8": 50, "fc0": 3}
+    elt = {"b5": 1, "80": 10, "88": 30}
+    aliased_base = dict(base)
+    aliased_base[Key("fb0")] = aliased_base.pop("fb0")
+    aliased_obj = {"ff0": 100, "ff8": 50, "1000": 3}
+    aliased_obj[Key("ff0")] = aliased_obj.pop("ff0")
+    for fn in (lambda: deaccumulate(
+                   dict(base), {Key("b5"): 1, "80": 10, "88": 30}),
+               lambda: deaccumulate(
+                   dict(base), {LyingKey(): 1, "80": 10, "88": 30}),
+               lambda: deaccumulate(aliased_base, elt),
+               lambda: deaccumulate(
+                   dict(base), {"b5": 1, Key("80"): 10, "88": 30}),
+               lambda: deaccumulate_from_obj(aliased_obj, elt)):
+        try:
+            fn()
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("aliased field key not refused")
+    assert aliased_base[Key("fb0")] == 100
+    assert aliased_obj[Key("ff0")] == 100
+    # Exact keys still apply, and the zero-flag arm still reads
+    # no counter fields at all.
+    assert deaccumulate(base, elt) is True
+    assert base == {"fb0": 120, "fb8": 20, "fc0": 2}
+    assert deaccumulate({}, {"b5": 0}) is False
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_exactly_before_first_store()
     test_exact_dict_shapes()
+    test_field_keys_must_be_exact_strings()
