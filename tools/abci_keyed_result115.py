@@ -447,6 +447,9 @@ def materializer_boundary(data, sec_rows, relocs):
 
 
 def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expected_col=78):
+    if (type(loc) is not int or type(expected_line) is not int
+            or type(expected_col) is not int):
+        raise ValueError('Location address and dimensions must be exact int')
     raw = read_va(data, sec_rows, loc, 24)
     pointer, length, line, col = struct.unpack('<QQII', raw)
     rel = relocs.get(loc)
