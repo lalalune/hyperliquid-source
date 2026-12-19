@@ -1,0 +1,110 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh /home/user/tmp/l1-shared-p01/w/u2 2
+warning: struct `MarkerWriteError` is never constructed
+   --> /home/user/w/l1-shared-p01/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> l/src/book.rs:3:12
+  |
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  |            ^^^^^^^^^^^^^^^^^^^                ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::num::NonZeroU64`
+ --> l/src/book.rs:5:5
+  |
+5 | use std::num::NonZeroU64;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh /home/user/tmp/l1-shared-p01/w/u12 12
+warning: struct `MarkerWriteError` is never constructed
+   --> /home/user/w/l1-shared-p01/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> l/src/book.rs:3:12
+  |
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  |            ^^^^^^^^^^^^^^^^^^^                ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::num::NonZeroU64`
+ --> l/src/book.rs:5:5
+  |
+5 | use std::num::NonZeroU64;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+$ python3 -B research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/replay.py --write /home/user/tmp/l1-shared-p01/w/u2 /home/user/tmp/l1-shared-p01/w/u12
+RE-001-node115-bytes-visit-seq-perpmeta a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 5 windows 3 bytes 22926 distinct bodies 3 outside relocations 21538 raw equal 21594
+functions referred to 85 with the body of the compiled function 78 windows where all agree 2
+named by own text 3 by callers 0
+$ python3 -B research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/replay.py /home/user/tmp/l1-shared-p01/w/u2 /home/user/tmp/l1-shared-p01/w/u12
+RE-001-node115-bytes-visit-seq-perpmeta a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 5 windows 3 bytes 22926 distinct bodies 3 outside relocations 21538 raw equal 21594
+functions referred to 85 with the body of the compiled function 78 windows where all agree 2
+named by own text 3 by callers 0
+$ python3 -B research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/replay.py
+RE-001-node115-bytes-visit-seq-perpmeta a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 5 windows 3 bytes 22926 distinct bodies 3 outside relocations 21538 raw equal 21594
+functions referred to 85 with the body of the compiled function 78 windows where all agree 2
+named by own text 3 by callers 0
+$ python3 -B research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/register.py
+registered 3 in research/byte-windows/assets-bytes-visit-seq-perpmeta.json
+$ python3 -B -m unittest -v tests/test_bytes_visit_seq_perpmeta_115.py
+test_records (tests.test_bytes_visit_seq_perpmeta_115.BytesVisitSeqPerpMetaTests.test_records) ... ok
+test_registry (tests.test_bytes_visit_seq_perpmeta_115.BytesVisitSeqPerpMetaTests.test_registry) ... ok
+test_reject_another_type_name (tests.test_bytes_visit_seq_perpmeta_115.BytesVisitSeqPerpMetaTests.test_reject_another_type_name)
+The same code with the name of another struct is not accepted. ... ok
+test_reject_changed_bytes (tests.test_bytes_visit_seq_perpmeta_115.BytesVisitSeqPerpMetaTests.test_reject_changed_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.187s
+
+OK
+$ overlaps of node115 windows
+(end)
+$ SpotInfo visit_seq<SeqDeserializer<Copied<Iter<u8>>>> size per codegen-unit count (same harness: bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh WORK/uN N)
+codegen-units 2 bytes 501
+codegen-units 3 bytes 416
+codegen-units 4 bytes 501
+codegen-units 5 bytes 309
+codegen-units 6 bytes 309
+codegen-units 8 bytes 309
+codegen-units 10 bytes 309
+codegen-units 12 bytes 309
+codegen-units 16 bytes 309
+$ #115 FDE lengths
+0x1803f00 415
+0x2f88180 1485
+$ python3 research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/leas.py 642cbf8 64367f0
+0x642cbf8 ['0x1803f7b'] 1
+0x64367f0 ['0x269f030'] 1
+$ python3 research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/callers.py 269f010 18039c0 2f88180 (first 20 shown)
+0x269f010 0xe8 ['0x17fc341', '0x17fcc5e', '0x17fcd5f', '0x17fded5', '0x17fdf55', '0x180155a', '0x1802f2a', '0x1804047', '0x1805647', '0x18088a5', '0x1808f99', '0x180bfa1', '0x1811bb0', '0x18144ab', '0x1814556', '0x1818125', '0x181d1f9', '0x181f743', '0x1821f70', '0x1824283']
+0x269f010 0xe9 []
+0x18039c0 0xe8 ['0x1c3b841']
+0x18039c0 0xe9 []
+0x2f88180 0xe8 ['0x30ea4e7']
+0x2f88180 0xe9 []
+$ any_inner::<PerpMeta visitor> size per build (WORK/u2, WORK/u12 of the run above)
+codegen-units 2 bytes 10745
+codegen-units 12 bytes 10845
