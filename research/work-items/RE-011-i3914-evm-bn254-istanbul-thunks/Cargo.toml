@@ -1,0 +1,16 @@
+[package]
+name = "node115-evm-bn254-istanbul-thunks"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+description = "Node #115 HyperEVM bn254 Istanbul PrecompileEthFn closures (0x46e7fe0, 0x46e8790, 0x46e87a0)"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+revm-precompile = { version = "=36.0.3", default-features = false }
+
+[workspace]
