@@ -238,3 +238,26 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_exact_dict_shapes_and_callable_slot():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"field788": {"field950": {"slot": DEFAULT_SLOT}},
+                    "field950": {"slot": DEFAULT_SLOT},
+                    "slot": DEFAULT_SLOT}[key]
+
+    for outer in (Lying(),
+                  {"field788": Lying()},
+                  {"field788": {"field950": Lying()}},
+                  {"field788": {"field950": {"slot": 7},
+                                "field30": 0}}):
+        try:
+            predicate_getter(outer, [None])
+        except ValueError:
+            continue
+        raise AssertionError("lying shape or non-callable slot accepted")
+    out = [None]
+    assert predicate_getter(
+        {"field788": {"field950": {"slot": DEFAULT_SLOT}}}, out) == 1
+    assert out == [0]

@@ -76,8 +76,17 @@ def predicate_getter(outer, out):
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
+    # The state shapes are plain dicts: a dict subclass can lie
+    # through __getitem__ about the member/obj/slot loaded here.
+    for value, name in ((outer, "outer"),):
+        if type(value) is not dict:
+            raise ValueError("%s must be an exact dict" % name)
     member = outer["field788"]
+    if type(member) is not dict:
+        raise ValueError("member must be an exact dict")
     obj = member["field950"]
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     slot = obj["slot"]
     # The binary compares the slot against the default
     # implementation's address by value. The model carries that
@@ -95,6 +104,8 @@ def predicate_getter(outer, out):
     # Refuse a malformed out before the override is called, so a
     # refused store never leaves a call already made behind it.
     _check_out(out)
+    if not callable(slot):
+        raise ValueError("slot must be DEFAULT_SLOT or callable")
     arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64
     out[0] = _exact_int(slot(obj, arg), "override return") & 0xFF
     return 1
