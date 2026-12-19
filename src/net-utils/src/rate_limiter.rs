@@ -224,6 +224,7 @@ pub(crate) fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
         // IPv4-translated prefix (`::ffff:0:0/96`, RFC 2765 SIIT) embed
         // the same IPv4 client in the last 32 bits.
         if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
+            || segments[..6] == [0x64, 0xff9b, 1, 0, 0, 0]
             || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
         {
             return IpAddr::V4(Ipv4Addr::new(
@@ -238,7 +239,12 @@ pub(crate) fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
         // the IPv4 client split around the zero "u" octet (RFC 6052):
         // octets 1-2 in bits 48..64, 3 in bits 72..80, 4 in bits 80..88.
         // A non-zero "u" octet is not an embedded address.
-        if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+        if segments[..3] == [0x64, 0xff9b, 1]
+            && segments[4] >> 8 == 0
+            && (segments[5] & 0xff) == 0
+            && segments[6] == 0
+            && segments[7] == 0
+        {
             return IpAddr::V4(Ipv4Addr::new(
                 (segments[3] >> 8) as u8,
                 segments[3] as u8,
@@ -493,6 +499,25 @@ mod tests {
         assert_eq!(limiter.global_bytes(), u64::MAX);
         assert_eq!(limiter.ip_bytes(ip2), 0);
         assert_eq!(limiter.ip_rejected_bytes(ip2), 1);
+    }
+
+    #[test]
+    fn local_nat64_slash96_suffix_and_isatap_match_rfc6052() {
+        let a_nat64: IpAddr = "64:ff9b:1::203.0.113.7".parse().unwrap();
+        let a_plain: IpAddr = "203.0.113.7".parse().unwrap();
+        let b_nat64: IpAddr = "64:ff9b:1::198.51.100.1".parse().unwrap();
+        let b_plain: IpAddr = "198.51.100.1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(a_nat64), a_plain);
+        assert_eq!(canonical_rate_limit_ip(b_nat64), b_plain);
+
+        let non_zero_suffix: IpAddr = "64:ff9b:1:cb00:71:700::1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(non_zero_suffix), non_zero_suffix);
+
+        let isatap: IpAddr = "64:ff9b:1::5efe:203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(isatap), a_plain);
+
+        let valid_slash48: IpAddr = "64:ff9b:1:cb00:71:700::".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(valid_slash48), a_plain);
     }
 }
 

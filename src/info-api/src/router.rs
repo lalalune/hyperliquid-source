@@ -362,6 +362,7 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
             // reaching the limiter through a NAT64/SIIT translator
             // and directly would otherwise hold two buckets.
             if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
+                || segments[..6] == [0x64, 0xff9b, 1, 0, 0, 0]
                 || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
             {
                 return IpAddr::V4(Ipv4Addr::new(
@@ -382,7 +383,12 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
             // the well-known-prefix arm above closes. A non-zero
             // "u" octet is not an embedded address and keeps its
             // own bucket.
-            if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+            if segments[..3] == [0x64, 0xff9b, 1]
+                && segments[4] >> 8 == 0
+                && (segments[5] & 0xff) == 0
+                && segments[6] == 0
+                && segments[7] == 0
+            {
                 return IpAddr::V4(Ipv4Addr::new(
                     (segments[3] >> 8) as u8,
                     segments[3] as u8,
@@ -1049,6 +1055,36 @@ mod tests {
         // keeps its own IPv6 bucket.
         let other: IpAddr = "64:ff9b:1:cb00:171:700::".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn local_nat64_slash96_suffix_and_isatap_do_not_collapse_to_zero() {
+        let a_nat64: IpAddr = "64:ff9b:1::203.0.113.7".parse().unwrap();
+        let a_plain: IpAddr = "203.0.113.7".parse().unwrap();
+        let b_nat64: IpAddr = "64:ff9b:1::198.51.100.1".parse().unwrap();
+        let b_plain: IpAddr = "198.51.100.1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(a_nat64), a_plain);
+        assert_eq!(canonical_rate_limit_ip(b_nat64), b_plain);
+
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        limiter
+            .check_and_record(UserIp(a_nat64), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // Plain IPv4 shares client A's bucket; distinct client B keeps its own.
+        assert!(limiter
+            .check_and_record(UserIp(a_plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        assert!(limiter
+            .check_and_record(UserIp(b_nat64), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_ok());
+
+        // Non-zero 40-bit suffix violates RFC 6052 §2.2 /48 embedding.
+        let non_zero_suffix: IpAddr = "64:ff9b:1:cb00:71:700::1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(non_zero_suffix), non_zero_suffix);
+
+        // ISATAP under 64:ff9b:1::/48 must fall through to the ISATAP arm.
+        let isatap: IpAddr = "64:ff9b:1::5efe:203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(isatap), a_plain);
     }
 
 }
