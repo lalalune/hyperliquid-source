@@ -1,0 +1,321 @@
+{
+ "commit": "3cacac2966956ef550cb286e82f4965cff4adae5",
+ "components": {
+  "bridge": {
+   "bytes": 366209,
+   "count": 348,
+   "indirect_sites": 217,
+   "near": 46,
+   "split": {
+    "open": 12,
+    "raw": 144,
+    "reloc": 192
+   },
+   "through_dependencies": 74,
+   "with_raw_peer": 0
+  },
+  "dex-registry": {
+   "bytes": 730561,
+   "count": 645,
+   "indirect_sites": 505,
+   "near": 221,
+   "split": {
+    "open": 4,
+    "raw": 182,
+    "reloc": 459
+   },
+   "through_dependencies": 308,
+   "with_raw_peer": 1
+  },
+  "evm": {
+   "bytes": 1149254,
+   "count": 590,
+   "indirect_sites": 1109,
+   "near": 298,
+   "split": {
+    "open": 49,
+    "raw": 170,
+    "reloc": 371
+   },
+   "through_dependencies": 471,
+   "with_raw_peer": 15
+  },
+  "evm-rpc": {
+   "bytes": 260824,
+   "count": 170,
+   "indirect_sites": 308,
+   "near": 179,
+   "split": {
+    "open": 14,
+    "raw": 10,
+    "reloc": 146
+   },
+   "through_dependencies": 442,
+   "with_raw_peer": 0
+  },
+  "info-api": {
+   "bytes": 246506,
+   "count": 549,
+   "indirect_sites": 505,
+   "near": 123,
+   "split": {
+    "raw": 99,
+    "reloc": 450
+   },
+   "through_dependencies": 261,
+   "with_raw_peer": 1
+  },
+  "l1-shared": {
+   "bytes": 949701,
+   "count": 601,
+   "indirect_sites": 612,
+   "near": 681,
+   "split": {
+    "open": 47,
+    "raw": 47,
+    "reloc": 507
+   },
+   "through_dependencies": 867,
+   "with_raw_peer": 6
+  },
+  "staking": {
+   "bytes": 1098736,
+   "count": 749,
+   "indirect_sites": 598,
+   "near": 37,
+   "split": {
+    "miss": 6,
+    "open": 12,
+    "raw": 329,
+    "reloc": 402
+   },
+   "through_dependencies": 86,
+   "with_raw_peer": 30
+  }
+ },
+ "edges": {
+  "counts": {
+   "bridge": {
+    "address_slots": 70,
+    "call": 2572,
+    "got-call": 896,
+    "got-jmp": 57,
+    "got-ref": 18,
+    "jump": 11,
+    "ref": 180,
+    "table": 6,
+    "unresolved": 210,
+    "vtable": 182
+   },
+   "dex-registry": {
+    "address_slots": 106,
+    "call": 5380,
+    "got-call": 2222,
+    "got-jmp": 9,
+    "got-ref": 14,
+    "jump": 19,
+    "ref": 268,
+    "table": 41,
+    "unresolved": 480,
+    "vtable": 430
+   },
+   "evm": {
+    "address_slots": 144,
+    "call": 8117,
+    "got-call": 3276,
+    "got-jmp": 6,
+    "got-ref": 109,
+    "jump": 32,
+    "ref": 857,
+    "table": 153,
+    "unresolved": 943,
+    "vtable": 781
+   },
+   "evm-rpc": {
+    "address_slots": 109,
+    "call": 1922,
+    "got-call": 1980,
+    "got-jmp": 26,
+    "got-ref": 52,
+    "jump": 32,
+    "ref": 194,
+    "table": 34,
+    "unresolved": 454,
+    "vtable": 179
+   },
+   "info-api": {
+    "address_slots": 238,
+    "call": 1860,
+    "got-call": 2088,
+    "got-jmp": 89,
+    "got-ref": 66,
+    "jump": 65,
+    "ref": 5,
+    "table": 785,
+    "unresolved": 624,
+    "vtable": 421
+   },
+   "l1-shared": {
+    "address_slots": 144,
+    "call": 6637,
+    "got-call": 2944,
+    "got-jmp": 7,
+    "got-ref": 33,
+    "jump": 70,
+    "ref": 449,
+    "table": 41,
+    "unresolved": 507,
+    "vtable": 560
+   },
+   "staking": {
+    "address_slots": 172,
+    "call": 7450,
+    "got-call": 2931,
+    "got-jmp": 9,
+    "got-ref": 23,
+    "jump": 13,
+    "ref": 687,
+    "table": 23,
+    "unresolved": 429,
+    "vtable": 594
+   }
+  },
+  "extra": 209,
+  "reconstructed_sha256": "05a66013c41b597683470211464030699c183d2dcb9ef3ef9c622f33c788aa80",
+  "shared": 3443,
+  "source_sha256": "79951aaa9f82feea5385bca42f7a938d649e1c5705d9cf4082907f2d8105ca12"
+ },
+ "from_prune_sha256": "129c25f7fef74902d2ac22f9e306a686db3a62f811502c5f0ae74ed86cbb691f",
+ "frontier": {
+  "bridge": {
+   "data_only": 1,
+   "exclusive": 27,
+   "shared": 8,
+   "transitive": 11
+  },
+  "dex-registry": {
+   "data_only": 1,
+   "exclusive": 23,
+   "shared": 32,
+   "transitive": 166
+  },
+  "evm": {
+   "data_only": 4,
+   "exclusive": 81,
+   "shared": 62,
+   "transitive": 155
+  },
+  "evm-rpc": {
+   "data_only": 4,
+   "exclusive": 61,
+   "shared": 14,
+   "transitive": 104
+  },
+  "info-api": {
+   "data_only": 3,
+   "exclusive": 32,
+   "shared": 14,
+   "transitive": 77
+  },
+  "l1-shared": {
+   "data_only": 1,
+   "exclusive": 90,
+   "shared": 27,
+   "transitive": 564
+  },
+  "staking": {
+   "data_only": 4,
+   "exclusive": 23,
+   "shared": 12,
+   "transitive": 2
+  }
+ },
+ "members_sha256": "f377a210e3a8ee63da4ca53dd57b187532dedb4da4a46c9558f1d326fba273fe",
+ "placement_label": [
+  "0x3676390",
+  "0x3b5eaf0",
+  "0x449fd20",
+  "0x44d83f0",
+  "0x4526230",
+  "0x4526e40",
+  "0x549e040"
+ ],
+ "removed": {
+  "0x1bb8110": "action-wire",
+  "0x233a080": "dep/vendored-crates",
+  "0x233a0e0": "dep/vendored-crates",
+  "0x233b370": "dep/vendored-crates",
+  "0x233b8a0": "dep/vendored-crates",
+  "0x239c260": "orderbook",
+  "0x239c580": "orderbook",
+  "0x24b8a80": "transport",
+  "0x24c08f0": "orderbook",
+  "0x24c10a0": "orderbook",
+  "0x269a140": "dep/vendored-crates",
+  "0x26a0fe0": "transport",
+  "0x26a18d0": "action-wire",
+  "0x292d970": "action-wire",
+  "0x292db30": "action-wire",
+  "0x292db50": "action-wire",
+  "0x292de70": "action-wire",
+  "0x2afce10": "transport",
+  "0x2cc9a70": "transport",
+  "0x2e220e0": "transport",
+  "0x31e0c00": "action-wire",
+  "0x38f7430": "dep/rust-core",
+  "0x3927b60": "dep/rust-alloc",
+  "0x39cf110": "dep/vendored-crates",
+  "0x3a5c4e0": "dep/vendored-crates",
+  "0x3be2a50": "assets",
+  "0x3f0f2e0": "dep/vendored-crates",
+  "0x3f146d0": "action-wire",
+  "0x44dc3b0": "action-wire",
+  "0x44dc8f0": "action-wire",
+  "0x44dcbd0": "action-wire",
+  "0x46ddd70": "action-wire",
+  "0x4968b50": "action-wire",
+  "0x4dfa750": "dep/rust-core",
+  "0x4e03180": "foundation",
+  "0x4e06180": "foundation",
+  "0x4e06310": "foundation",
+  "0x4e064a0": "foundation",
+  "0x4e067d0": "foundation",
+  "0x4e06990": "foundation",
+  "0x4e07030": "foundation",
+  "0x4e071e0": "foundation",
+  "0x4e07850": "foundation",
+  "0x4e079e0": "foundation",
+  "0x4e07d10": "foundation",
+  "0x4e08050": "foundation",
+  "0x4e081f0": "foundation",
+  "0x4e08390": "foundation",
+  "0x4e08540": "foundation",
+  "0x4e39720": "action-wire",
+  "0x50d8f70": "action-wire",
+  "0x51506d0": "orderbook",
+  "0x51509f0": "orderbook",
+  "0x51c6bc0": "dep/rust-core",
+  "0x532ee30": "action-wire",
+  "0x532fe30": "action-wire",
+  "0x53d5a10": "action-wire",
+  "0x53d6170": "action-wire",
+  "0x53d69f0": "action-wire",
+  "0x56d4d90": "dep/vendored-crates",
+  "0x57f0a90": "orderbook",
+  "0x57f2020": "orderbook",
+  "0x5a2d200": "transport",
+  "0x5a8b000": "transport",
+  "0x5ab0840": "assets",
+  "0x5b16d00": "dep/rust-core",
+  "0x5b20920": "abci",
+  "0x5b68240": "dep/vendored-crates"
+ },
+ "sha256": "2a42823db3b2ad6027ca2e147f435cf67fb249e9e3f58ce2412c92a60fcd7ba1",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "total": {
+  "miss": 6,
+  "open": 138,
+  "raw": 981,
+  "reloc": 2527
+ }
+}
