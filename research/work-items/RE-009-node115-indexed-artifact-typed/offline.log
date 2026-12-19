@@ -1,0 +1,55 @@
+$ ./build.sh OUT
+OUT/x86_64-unknown-linux-gnu/release/deps
+[exit 0]
+$ python3 match.py --object OUT/x86_64-unknown-linux-gnu/release/deps
+object Indexed<NodeMetadata>::deserialize<Value>: 280 B, equals rebuilt.bin and named relocations: True
+object Indexed<VisorMetadata>::deserialize<Value>: 272 B, equals rebuilt.bin and named relocations: True
+object Indexed<HotfixMetadata>::deserialize<Value>: 266 B, equals rebuilt.bin and named relocations: True
+object Indexed<PublisherBinaryMetadata>::deserialize<Value>: 263 B, equals rebuilt.bin and named relocations: True
+object Value::deserialize_struct<IndexedArtifactSerde visitor>: 242 B, equals rebuilt.bin and named relocations: True
+object IndexedArtifactContentSerde visitor visit_enum<EnumDeserializer>: 629 B, equals rebuilt.bin and named relocations: True
+Indexed<NodeMetadata>::deserialize<Value> 0x14ffda0..0x14ffeb8: 280 B, raw equal 248, masked 36, unmasked equal True, relocations bound 9/9
+Indexed<VisorMetadata>::deserialize<Value> 0x14ffec0..0x14fffd0: 272 B, raw equal 240, masked 36, unmasked equal True, relocations bound 9/9
+Indexed<HotfixMetadata>::deserialize<Value> 0x14fffd0..0x15000da: 266 B, raw equal 230, masked 40, unmasked equal True, relocations bound 10/10
+Indexed<PublisherBinaryMetadata>::deserialize<Value> 0x15000e0..0x15001e7: 263 B, raw equal 231, masked 36, unmasked equal True, relocations bound 9/9
+Value::deserialize_struct<IndexedArtifactSerde visitor> 0x14ff880..0x14ff972: 242 B, raw equal 216, masked 32, unmasked equal True, relocations bound 6/8
+  UNBOUND +0x72 rtifactSerdeNtB1P_11Deserialize11deserialize9___VisitorEB2W_ -> 0x157a6a0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xab .data.rel.ro..Lanon.1701a6d22e836ee92ebd32b9451d2bbf.42 -> 0x63fbf50 unbound: no registered node115 window starts at the destination
+IndexedArtifactContentSerde visitor visit_enum<EnumDeserializer> 0x15001f0..0x1500465: 629 B, raw equal 550, masked 80, unmasked equal True, relocations bound 11/20
+  UNBOUND +0x60 tNtCsjTHVZNNjphx_10serde_json5value2de16EnumDeserializerEBb_ -> 0x46567c unbound: no registered node115 window starts at the destination
+  UNBOUND +0x1e7 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x1ee a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x210 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x217 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x230 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x237 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x251 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x258 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+Indexed<NodeMetadata>::deserialize<Value> 0x14ffda0..0x14ffeb8: 280 B, raw equal 248, masked 36, unmasked equal True, relocations bound 9/9
+Indexed<VisorMetadata>::deserialize<Value> 0x14ffec0..0x14fffd0: 272 B, raw equal 240, masked 36, unmasked equal True, relocations bound 9/9
+Indexed<HotfixMetadata>::deserialize<Value> 0x14fffd0..0x15000da: 266 B, raw equal 230, masked 40, unmasked equal True, relocations bound 10/10
+Indexed<PublisherBinaryMetadata>::deserialize<Value> 0x15000e0..0x15001e7: 263 B, raw equal 231, masked 36, unmasked equal True, relocations bound 9/9
+Value::deserialize_struct<IndexedArtifactSerde visitor> 0x14ff880..0x14ff972: 242 B, raw equal 216, masked 32, unmasked equal True, relocations bound 6/8
+  UNBOUND +0x72 rtifactSerdeNtB1P_11Deserialize11deserialize9___VisitorEB2W_ -> 0x157a6a0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xab .data.rel.ro..Lanon.1701a6d22e836ee92ebd32b9451d2bbf.42 -> 0x63fbf50 unbound: no registered node115 window starts at the destination
+IndexedArtifactContentSerde visitor visit_enum<EnumDeserializer> 0x15001f0..0x1500465: 629 B, raw equal 550, masked 80, unmasked equal True, relocations bound 11/20
+  UNBOUND +0x60 tNtCsjTHVZNNjphx_10serde_json5value2de16EnumDeserializerEBb_ -> 0x46567c unbound: no registered node115 window starts at the destination
+  UNBOUND +0x1e7 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x1ee a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x210 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x217 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x230 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x237 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x251 094c0257cae2ddc160d1024dfe7118d.27.llvm.11226415837280750198 -> 0x63ff2b0 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x258 a094c0257cae2ddc160d1024dfe7118d.2.llvm.11226415837280750198 -> 0x63fee40 unbound: no registered node115 window starts at the destination
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: 0x14ffda0 [280]/1; 0x14ffec0 [272]/1; 0x14fffd0 [266]/1; 0x15000e0 [263]/1; 0x14ff880 [242]/1; 0x15001f0 [629]/1
+control codegen-units-16: 0x14ffda0 [305]/0; 0x14ffec0 [297]/0; 0x14fffd0 [291]/0; 0x15000e0 [288]/0; 0x14ff880 [245]/0; 0x15001f0 [1045]/0
+control no-function-pointer: 0x14ffda0 [277]/0; 0x14ffec0 [269]/0; 0x14fffd0 [263]/0; 0x15000e0 [260]/0; 0x14ff880 [242]/1; 0x15001f0 [629]/1
+control codegen-units-4: 0x14ffda0 [305]/0; 0x14ffec0 [297]/0; 0x14fffd0 [291]/0; 0x15000e0 [288]/0; 0x14ff880 [245]/0; 0x15001f0 [1045]/0
+[exit 0]
