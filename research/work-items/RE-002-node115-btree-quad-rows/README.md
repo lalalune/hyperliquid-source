@@ -64,7 +64,17 @@ details decide the bytes:
    argument instead of copying it on entry, and `insert_recursing` is 4,090 bytes with a 0x868-byte frame. With it
    the probe makes the node's entry copy, 0x878-byte frame and 4,123 bytes. The node's value drop 0x1c5fe10 calls no
    `Drop` impl, so this is a stand-in for whatever keeps the node's value drop opaque to the optimizer at this call
-   site (not identified).
+   site.
+
+   Added 2026-12-19: the same source without the `Drop` impl, built with `-Cllvm-args=-import-instr-limit=70` (the
+   ThinLTO import device of RE-002-node115-btree-owned-values), also gives 4,123 bytes. They equal 0x1cb0890 outside
+   the relocation fields (a quick check; relocation targets not resolved; exploratory, not kept). This points to the
+   cause: the copy appears when the value drop's callee is not imported into the module of `insert_recursing`, so LLVM
+   cannot see that it does not keep the value's address. The node's value drop 0x1c5fe10 tail-calls the 659-byte
+   `Tail` drop 0x1c5d950 on value+0x18. The probe's `drop_in_place::<Tail>` is 271 bytes, small enough to be imported
+   at the default limit. RE-002-node115-build-plan (#11391) finds the node's import limit at its default, so in the
+   node the non-import would come from the larger drop, not from the flag. RE-002-node115-btree-act-rows replaced the same stand-in with an `Arc` field, but that is
+   not possible here: the node's drops show every dropped field.
 
 The probe calls `BTreeMap::insert` from two functions whose addresses are taken, as in
 RE-002-node115-alloc-p03-entry-layouts, whose scripts this packet reuses with only the crate names changed. Its
@@ -89,7 +99,7 @@ offsets of each window, a changed exception table, the four niche immediates set
 
 - 2 windows, 8,246 bytes, dependency `rust-alloc`; no first-party credit and no gate change.
 - All type names, the element types of the three B-trees and the untouched words are stand-ins: the node shows only
-  sizes, offsets, niche tags and which fields are dropped. The `Drop` impl is a stand-in (item 2 above).
+  sizes, offsets, niche tags and which fields are dropped. The `Drop` impl is a stand-in (item 2 above); the import-limit build shows the mechanism, not the node's types.
 - Next question: which first-party map is this? The callers of 0x26d97e0 and 0x51ed290 build the key and value.
 
 ## Reproduce
