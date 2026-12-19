@@ -139,6 +139,13 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
     }
 
 
+def _exact_keys(value, allowed, what):
+    if any(type(key) is not str for key in value) or not (
+            set(value) <= allowed):
+        raise ElementRatePassError(
+            "%s carries undocumented keys" % what)
+
+
 def _element_value(element, field):
     # Exact dict only: a dict subclass can lie through
     # __getitem__ about the qword fields read and swallow the
@@ -146,6 +153,8 @@ def _element_value(element, field):
     # a rate for an element it never actually updated.
     if type(element) is not dict or field not in element:
         raise ElementRatePassError("missing element field: %s" % field)
+    _exact_keys(element,
+                {"e10", "e80", "e88", "ea0", "ea8", "e78"}, "element")
     return _u64(element[field], field)
 
 
@@ -154,6 +163,8 @@ def _obj_field(obj, field):
     # can feed the pass rate/count/groups values it never held.
     if type(obj) is not dict or field not in obj:
         raise ElementRatePassError("missing object field: %s" % field)
+    _exact_keys(obj,
+                {"f88", "f90", "f98", "fa0", "count", "groups"}, "object")
     return obj[field]
 
 
