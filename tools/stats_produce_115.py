@@ -124,6 +124,15 @@ def histogram_line(name, data):
     """One histogram line: only P50/P95/P99/P100/count/sum are
     printed; average, stddev and min are computed but not
     printed by this format."""
+    # The data is the documented 9-field percentile struct: extra
+    # keys hid beside it and a dict subclass spelled the printed
+    # fields. average/stddev/min stay unread by this format, so
+    # only undocumented keys refuse.
+    if type(data) is not dict or any(
+            type(key) is not str for key in data) or not (
+            set(data) <= {"p50", "p95", "p99", "average", "stddev",
+                          "p100", "count", "sum", "min"}):
+        raise ValueError("histogram data carries undocumented keys")
     return HISTOGRAM_FORMAT % (
         name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
         _double(data["p99"], "p99"), _double(data["p100"], "p100"),
