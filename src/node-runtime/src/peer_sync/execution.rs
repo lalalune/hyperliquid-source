@@ -116,6 +116,10 @@ pub struct NvExecutionPublisher {
     pub stakes_through: u64,
 }
 
+fn valid_ring<T>(rows: &[T], head: usize, len: usize) -> bool {
+    len <= rows.len() && (head < rows.len() || (head == 0 && rows.is_empty()))
+}
+
 impl NvExecutionPublisher {
     /// Initialize from the histories shared with the NV workers. 0x595c600
     /// uses the maximum live key of each history or zero for an empty one.
@@ -130,13 +134,14 @@ impl NvExecutionPublisher {
         let jailed = initial.proposers.jailed.last_key_value().map(|(&r, _)| r);
         let stakes = match &initial.history.rounds {
             Rounds::Tree(rows) => rows.last_key_value().map(|(&r, _)| r),
-            Rounds::Ring { rows, head, len } => rows
-                .iter()
-                .cycle()
-                .skip(*head)
-                .take(*len)
-                .map(|row| row.0)
-                .max(),
+            Rounds::Ring { rows, head, len } => {
+                if valid_ring(rows, *head, *len) {
+                    let (front, tail) = rows.split_at(*head);
+                    tail.iter().chain(front).take(*len).map(|row| row.0).max()
+                } else {
+                    None
+                }
+            }
         };
         Self {
             jailed_through: jailed.unwrap_or_default(),
@@ -184,13 +189,18 @@ impl NvExecution<NvProposers> {
     /// An older execution round can still supply missing history entries.
     /// Preserve both base rounds, the warning counter and the extra members.
     pub fn apply_update(&mut self, update: &NvExecutionUpdate) {
-        merge(&mut self.proposers.jailed, &update.jailed);
-        // Normalize valid wrapped input to the ordered provider representation.
-        // Never include stale rows outside the live range.
+        // Normalize valid wrapped input to the ordered provider representation
+        // before mutating proposer history; never include stale rows outside the live range.
         if let Rounds::Ring { rows, head, len } = &mut self.history.rounds {
-            rows.rotate_left(*head);
-            self.history.rounds = Rounds::tree(rows.drain(..*len));
+            let normalized = if valid_ring(rows, *head, *len) {
+                let (front, tail) = rows.split_at(*head);
+                Rounds::tree(tail.iter().chain(front).take(*len).cloned())
+            } else {
+                Rounds::tree([])
+            };
+            self.history.rounds = normalized;
         }
+        merge(&mut self.proposers.jailed, &update.jailed);
         let Rounds::Tree(stakes) = &mut self.history.rounds else {
             unreachable!()
         };
