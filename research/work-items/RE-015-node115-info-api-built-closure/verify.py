@@ -57,7 +57,7 @@ def _check_all(handler_src: str, router_src: str, http_src: str, lock_texts: dic
     for sym in ("pub const INFO_REQUEST_WEIGHTS: [u64; 55]", "pub struct UserIp", "pub struct InfoRequestRateLimiter", "pub struct InfoHttpRouter"):
         if sym not in router_src:
             raise AssertionError(f"missing {sym} in src/info-api/src/router.rs")
-    for sym in ("InfoRequestRateLimiter", "UserIp::from_headers", "HANDLE_REQUEST_RATE_LIMITER"):
+    for sym in ("InfoRequestRateLimiter", "UserIp::from_peer", "HANDLE_REQUEST_RATE_LIMITER"):
         if sym not in http_src:
             raise AssertionError(f"missing {sym} wiring in src/hl-node/src/http_server.rs")
 
@@ -104,7 +104,7 @@ def _run_controls(handler_src: str, router_src: str, http_src: str, lock_texts: 
         "stripped_user_ip_wiring",
         handler_src,
         router_src,
-        http_src.replace("UserIp::from_headers", "peer_only"),
+        http_src.replace("UserIp::from_peer", "peer_only"),
         lock_texts,
         log_text,
     )

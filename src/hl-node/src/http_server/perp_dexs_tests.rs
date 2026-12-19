@@ -23,7 +23,6 @@ fn perp_dexs_matches_the_configured_exchange_and_never_counts_markets() {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            forwarded_headers: vec![],
             body: br#"{"type":"perpDexs"}"#.to_vec(),
         };
         dispatch_request(&req, IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), &state).unwrap()

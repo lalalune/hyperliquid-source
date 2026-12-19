@@ -35,5 +35,9 @@ run log: `offline.log`.
 ## Unknowns
 
 - Whether #115 reads any proxy header (through a non-text HeaderName) and the exact UserIp type.
-- This packet does not change src/: the header chain was introduced in cc8fcf1f19 and extended by later
-  commits; removing it is a source decision for the issue owner.
+- The header chain was introduced in cc8fcf1f19 and extended by later commits.
+
+## Outcome
+
+- The header chain was removed from src/: `UserIp::from_peer` takes the socket peer, and hl-node no longer
+  collects proxy headers. `census.py` now keeps the 11 recorded names instead of reading them from source.

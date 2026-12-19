@@ -184,8 +184,6 @@ struct Request {
     path: String,
     /// The first `Content-Type`, if there is one.
     content_type: Option<String>,
-    /// Client IP proxy headers (`cf-connecting-ip`, `x-forwarded-for`) for `user_ip.rs`.
-    forwarded_headers: Vec<(String, String)>,
     body: Vec<u8>,
 }
 
@@ -319,18 +317,12 @@ fn read_http_request(
     let path = parts.next().unwrap_or("").to_string();
 
     let (mut length, mut content_type) = (None, None);
-    let mut forwarded_headers = Vec::new();
     for (name, value) in lines.filter_map(|line| line.split_once(':')) {
         if name.eq_ignore_ascii_case("transfer-encoding") {
             return Err(HttpError::BadRequest("transfer encoding is not supported"));
         }
         if name.eq_ignore_ascii_case("content-type") && content_type.is_none() {
             content_type = Some(value.trim().to_owned());
-        }
-        if name.eq_ignore_ascii_case("cf-connecting-ip")
-            || name.eq_ignore_ascii_case("x-forwarded-for")
-        {
-            forwarded_headers.push((name.trim().to_owned(), value.trim().to_owned()));
         }
         if name.eq_ignore_ascii_case("content-length") {
             let value = value.trim();
@@ -359,7 +351,7 @@ fn read_http_request(
         read_more(stream, &mut buf, deadline, stop)?;
     }
     buf.truncate(body_start + length);
-    Ok(Request { method, path, content_type, forwarded_headers, body: buf.split_off(body_start) })
+    Ok(Request { method, path, content_type, body: buf.split_off(body_start) })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -371,7 +363,7 @@ fn dispatch_request(
     peer_ip: IpAddr,
     state: &ServerState,
 ) -> Result<Response, Rejection> {
-    let Request { method, path, content_type, forwarded_headers, body } = request;
+    let Request { method, path, content_type, body } = request;
     let (method, path) = (method.as_str(), path.as_str());
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
@@ -413,10 +405,7 @@ fn dispatch_request(
         }
         let t0 = Instant::now();
         let request = info_request::read(content_type.as_deref(), body)?;
-        let user_ip = UserIp::from_headers(
-            peer_ip,
-            forwarded_headers.iter().map(|(k, v)| (k.as_str(), v.as_str())),
-        );
+        let user_ip = UserIp::from_peer(peer_ip);
         let now_ms = state.started_at.elapsed().as_millis() as u64;
         let elapsed_secs = t0.elapsed().as_secs_f64();
         if let Err(rej) = state
@@ -1120,28 +1109,27 @@ mod spot_meta_tests {
             started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
-        let req = |xff: &str, body: &str| Request {
+        let req = |body: &str| Request {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            forwarded_headers: vec![("X-Forwarded-For".into(), xff.into())],
             body: body.as_bytes().to_vec(),
         };
-        let peer = IpAddr::V4(std::net::Ipv4Addr::LOCALHOST);
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
         // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
-        let r1 = dispatch_request(&req("198.51.100.10", r#"{"type":"perpDexs"}"#), peer, &state).unwrap();
+        let r1 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
         assert_ne!(r1.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        let r2 = dispatch_request(&req("198.51.100.10", r#"{"type":"perpDexs"}"#), peer, &state).unwrap();
+        let r2 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
         assert_eq!(r2.0, HTTP_STATUS_TOO_MANY_REQUESTS);
         assert!(r2.2.contains(HANDLE_REQUEST_RATE_LIMITER));
         // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
-        let r3 = dispatch_request(&req("198.51.100.11", r#"{"type":"exchangeStatus"}"#), peer, &state).unwrap();
+        let r3 = dispatch_request(&req(r#"{"type":"exchangeStatus"}"#), ip("198.51.100.11"), &state).unwrap();
         assert_eq!(r3.0, 200);
         // A client that is not local gets the reply of a written file, and no file.
         let snapshot = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
-        let r4 = dispatch_request(&req("198.51.100.12", snapshot), peer, &state).unwrap();
+        let r4 = dispatch_request(&req(snapshot), ip("198.51.100.12"), &state).unwrap();
         assert_eq!((r4.0, r4.2.as_str()), (200, "null"));
-        let r5 = dispatch_request(&req("127.0.0.1", snapshot), peer, &state).unwrap();
+        let r5 = dispatch_request(&req(snapshot), ip("127.0.0.1"), &state).unwrap();
         assert_eq!(r5.0, HTTP_STATUS_INTERNAL_ERROR);
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);
