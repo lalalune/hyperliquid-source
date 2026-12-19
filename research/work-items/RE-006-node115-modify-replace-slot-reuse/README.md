@@ -7,7 +7,8 @@
   exists; independent static analysis only. Continues `RE-006-node115-modify-cancel-replace`, whose
   verifier this one adapts.
 - Claim status: **observation** for decoded instructions, call edges, CFG walks, reaching
-  definitions, RSP-depth censuses, dominators, CFG regions and the call-graph reachability scan.
+  definitions, RSP-depth censuses, dominators, CFG regions, the call-graph reachability scan and
+  the indirect-transfer and materialization censuses of section (e).
   **Inference** for role names ("journal", "slab", "free head", "list A/B"), marked where used.
   Unresolved items are listed at the end.
 - Scope included: arm X of the modify copy `0x555d440` from the removal's unlink (`0x58e3174`) to
@@ -20,7 +21,8 @@
   insert record's stores, and the resulting `LevelDiffEvent` correction in `src/node115-orderbook`.
   Section (d) adds the size-modify record: the four record builders `0x5192060`, `0x25da3e0`,
   `0x5192240` and `0x25da200`, their direct callers, and the RSI source at the three calls in
-  insert_order `0x5901dd0`.
+  insert_order `0x5901dd0`. Section (e) classifies every indirect call and jump in the region
+  callees' closure and finds every place the 16 address-taken ancestors' addresses are formed.
 - Scope excluded: arm Y and the twin/CGU-A copies; callee internals other than those named; the
   meaning of the guarded counts; other writers of `Book.asset` (constructors, clones, map
   deserializers); the RSI sources of the `0x2c8` size-modify copies beyond their callers' loads;
@@ -35,9 +37,11 @@ make verify
 ```
 
 Python 3.12.3, Capstone 5.0.7 (required exactly) and NumPy 2.3.5 (required for the reachability
-scan). A run takes about 20 s. `verify.py` authenticates the whole-file SHA-256, reads eh_frame
-through `tools/fde_extents.py`, re-derives every record and requires `verification.json` to equal
-its summary byte for byte (`--write` regenerates it). Nothing from the target is executed.
+scan). A run takes about 10 minutes on a loaded 16-vCPU host. The section (e) census takes 2 to 3
+minutes and runs three times: on the authenticated image and for each of its two controls.
+`verify.py` authenticates the whole-file SHA-256, reads eh_frame through `tools/fde_extents.py`,
+re-derives every record and requires `verification.json` to equal its summary byte for byte
+(`--write` regenerates it). Nothing from the target is executed.
 
 ## Evidence
 
@@ -45,7 +49,8 @@ Coordinates are ELF virtual addresses. `records.json` holds 25 FDE identities, 3
 249 instruction facts, 9 caller censuses, 11 walks, 119 reaching-definition rows, 2 scoped slot
 rows, 2 import rows, 14 frame-slot censuses, 2 incoming-slot censuses, 3 dominator rows, 9 CFG
 regions with a whole-`.text` reachability summary, 4 guards, 10 string literals, 1 reciprocal, 2
-relocated `&str` slots, 21 unreachability rows and 41 corruption controls.
+relocated `&str` slots, 21 unreachability rows, an indirect-dispatch census (section (e)) and 43
+corruption controls.
 
 Reaching definitions resolve switch tables (`lea base; movsxd [base+idx*4]; jmp reg`) the same way
 the region and incoming-slot CFG does. insert_order needs this (table jump at `0x59025ae`); any
@@ -373,6 +378,128 @@ the order element, so the record has no timestamp. The
 `0x2c8` record of `0x25da200` has the same layout, with `+0x28` = RSI; its caller's source is not
 resolved.
 
+### (e) Indirect dispatch in the region callees' closure
+
+**Question.** Section (b) follows direct and relocated-slot call edges only. Sixteen of the 630
+ancestors are address-taken, so an indirect call or jump in the code that the regions run could
+still enter one. This section classifies every indirect transfer in that code and finds every place
+the sixteen addresses can come from.
+
+**Closure (observation).** The walk starts at the 64 region callees. It follows the reachability
+edges of section (b) and every static target of an indirect transfer, found by the value terms
+below. Static register and memory transfers name ten callees that the calling FDE's direct
+edges lack, for example `0x6355830` (through `mov reg, [rip+0x64df480]`) and `0x63be5c0`. The
+closure grows from the direct walk's 1,573 FDEs to 1,578. It holds four ancestors: the targets of
+the guarded post-match calls of section (b) (`0x58e2a80`, `0x58f6080`, `0x58e0280`) and the unlink
+`0x58dff20`. None of the sixteen address-taken ancestors is in the closure.
+
+**Value terms (method).** For each register or memory transfer, an all-path backward search finds
+where the target comes from. Each source is an incoming argument, a callee's return, a RIP-relative
+load or address, a load through another term, a stack store (also through `movups`), or an opaque
+instruction. Calls define the caller-saved registers. A definition met again on the same search path
+adds nothing. A jump through a register that is not a switch table ends a path. A target is static
+when every source is a RIP address, a load from a RIP slot, or a load at a fixed offset from a RIP
+address or from a relocated slot's value. Relocated slots resolve through `.rela.dyn` and
+`.rela.plt`.
+
+**Census (observation).** The closure holds 6,318 indirect transfers:
+
+- 5,067 go through a RIP-relative slot (`call/jmp [rip+slot]`);
+- 84 are switch-table jumps: 77 through `lea; movsxd; jmp` tables as in section (b), and 7 through
+  five relative `.rodata` tables (`add(movsxd [T+i*4], T)`, T a RIP address on every path). A
+  relative table is read up to the first entry that does not land on an instruction of its FDE;
+  each of the five has four. Two of the seven jumps bound the index to four (`cmp r14, 3; ja`
+  before `0x51d47de`, `and edx, 3` before `0x5c87ea4`). For the other five
+  (`0x35c17b5`, `0x35c1a33`, `0x4d3a81b`, `0x4d3ab1e`, `0x54924da`) the bound is not read (see
+  Assumptions);
+- 1,167 go through a register or memory operand: 1,025 `call reg`, 91 `call [mem]`, 44 `jmp reg`
+  and 7 `jmp [mem]`. 979 of them are static on every path.
+
+`sites_sha256` pins the classification of all 6,318.
+
+**No static target is a target (observation).** No slot transfer, switch table or static register
+or memory transfer names one of the ten slots below, a row of their tables, or one of the sixteen
+functions.
+
+**Where the sixteen addresses come from (observation).** The target is position-independent
+(`ET_DYN`, `FLAGS_1` `PIE`, no `TEXTREL`), so code obtains an address only from a RIP-relative
+operand or from relocated data. A whole-`.text` scan finds every decoded
+instruction whose RIP-relative operand addresses one of the sixteen functions or a table row from
+the first row to the slot. It allows an immediate of 0, 1, 2 or 4 bytes after the displacement. All
+relocations (`.rela.dyn` and `.rela.plt`) are also scanned. The result is 17 instructions and 10
+relocation slots, and none of the 17 is in the closure:
+
+| Ancestor | Held by | Formed at (FDE) |
+|---|---|---|
+| `0x29781a0` | slot `0x64429f8`, table from `0x64429e0` | `lea` `0x2982d67` (`0x2982cc0`) |
+| `0x2978c30` | slot `0x6442cd8`, table from `0x6442cc0` | `lea` `0x297db43` (`0x297dac0`) |
+| `0x2979800` | slot `0x64428f8`, table from `0x64428e0` | `lea` `0x297f967` (`0x297f8c0`) |
+| `0x29799d0` | slot `0x6442718`, table from `0x6442700` | `lea` `0x297e092` (`0x297dfe0`) |
+| `0x2a92960` | slot `0x64471b8`, table from `0x64471a0` | `lea` `0x2aee351` (`0x2aeaef0`), `lea` `0x2cb9881` (`0x2cb6500`) |
+| `0x2b1df60` | slot `0x6449fb0`, the table's first row | `lea` `0x2b3ac57` (`0x2b3aba0`) |
+| `0x2cf0080` | slot `0x644f6d8`, table from `0x644f6c0` | `lea` `0x2962510` (`0x29624c0`) |
+| `0x5a34440` | slot `0x64b8a18`, table from `0x64b8a00` | `lea` `0x5a6ce58` (`0x5a6cbc0`) |
+| `0x5a82670` | slot `0x64b91c0`, table from `0x64b91a8` | `lea` `0x5a82015` (`0x5a81ed0`) |
+| `0x5a6e1e0` | `.got` `0x64e71d0` | only `call [rip]` `0x2a929ba` (`0x2a92960`) |
+| `0x2a12500` | — | `lea` `0x29588bf` (`0x29587b0`) |
+| `0x2a109f0` | — | `lea` `0x295a2ef` (`0x295a260`) |
+| `0x2a13770` | — | `lea` `0x295f18c` (`0x295f0f0`) |
+| `0x2cd8370` | — | `lea` `0x2cef8f7` (`0x2cef8f0`) |
+| `0x565dd80` | — | `lea` `0x4f0d735` (`0x4f0d6b0`) |
+| `0x56696e0` | — | `lea` `0x59eae99` (`0x59eae00`) |
+
+Eight tables have four rows: a relocated drop routine, a size, an alignment of 8, and the
+ancestor. The sizes are `0x50`, `0x30`, `0x50`, `0x60`, `0x718`, `0x10`, `0xb8` and `0x2d80`.
+`records.json` pins each header. The `0x6449fb0` table starts at the slot. Its rows are not pinned;
+read once, they are seven relocated code pointers, then `0x390`, `0x20` and `0x30`. No relocation
+addend and no RIP-relative `lea` target is a later row of a four-row table, or lies in `.got`. The
+sixteen are exactly the ancestors whose address is a `lea` target or a relocation addend.
+
+How the forming code uses them (observation from the listed sites; roles are inference):
+
+- `0x2982cc0`, `0x297f8c0`, `0x297dac0`, `0x297dfe0` and `0x29624c0` store a fresh box and the table
+  into two adjacent fields of the object in RBX, or reload that pair on another path. Both paths
+  then call `[table+0x18]` (`0x2982d87`, `0x297f987`, `0x297db5a`, `0x297e0aa`, `0x296252d`). A
+  boxed one-method trait object.
+- `0x2aeaef0`, `0x2cb6500` and `0x5a6cbc0` copy a state into a new box (`0x718`, `0x718` and
+  `0xb8` bytes). They pass a `.rodata` address, a length (`0x19`, `0x19`, `0x1b`), the box and the
+  table to `0x15d63c0`. `0x5a81ed0` tail-jumps to `0x15d6ef0` with a `.rodata` address or zero
+  (`cmovne`), length `0x1f`, a `0x2d80`-byte box and the table. Likely a named thread or task
+  spawn.
+- `0x2b3aba0` writes `0xcc`, `0`, the table and `0` to `[rsp+0x80..0xa0)`, the start of a record
+  that it fills further. That matches a tokio raw-task header: initial state `0xcc`, then the
+  vtable.
+- `0x29587b0` stores the pair (`0x2a12500`, `rsp+0xc8`) into a 16-byte ring slot. `0x295a260`,
+  `0x295f0f0`, `0x4f0d6b0` and `0x59eae00` pass (object, code, stack data) to `0x5bbfe20`. Likely
+  job queues.
+- `0x2cef8f0` (39 B) stores `0x2cd8370` at `[rsp]` and passes `rsp` and table `0x6440b48` to
+  `0x5c99970`. That callee imports `sigaction`, `signal` and `pthread_getattr_np`: the C `main`
+  entering the Rust runtime, with `0x2cd8370` as the program's main.
+
+**Residual (observation).** 188 transfers in 74 FDEs keep at least one source outside the static
+view: an argument, a return, the frame, or an object reached through one. A slot-held ancestor can
+be loaded as `[P+d]` only if `P = slot - d`. Under the model in Assumptions, P is a materialized
+address: a RIP-relative `lea` target or a relocation addend. The scan takes any REX prefix and
+undecoded bytes too, so the set over-approximates.
+
+- **71 are excluded.** Every dynamic source is a load at a displacement (`0x8`, `0x10`, `0x20`,
+  `0x28` or `0x40`) where no target slot minus that displacement is a materialized address.
+- **117 in 59 FDEs stay open.** 44 use a plain function pointer: from an argument, a return,
+  the frame, an opaque instruction, an indexed load, or an `add` whose base is not a RIP address on
+  every path. 73 load at a compatible displacement:
+  - 46 at `+0`, compatible only with the `0x6449fb0` table;
+  - 10 at `+0x18`, compatible with the eight four-row tables;
+  - 17 at `+0x30`, `+0x38`, `+0x48`, `+0xf0` or `+0xf338`, where some materialized address lies
+    at that distance before a slot.
+
+**Answer.** Every static indirect transfer is excluded. None of the closure's code forms one of the
+sixteen addresses, a table row address or a `.got` address. `0x5a6e1e0` is only called through its
+`.got` entry, at `0x2a929ba` outside the closure; no instruction loads that entry and no relocation
+points at it, so under the model it cannot reach the closure. The other fifteen could be entered
+only through the 117 open transfers, and only if a caller or a heap object handed the closure one
+of the nine tables or one of the fifteen addresses. Showing that no such value reaches them needs
+the static types of those pointers. That is not done here.
+
 ## Implementation and comparison
 
 `src/node115-orderbook` models modify as cancel then insert and does not track slab indices, so
@@ -439,7 +566,7 @@ and the size-modify `asset ^ 1` and the forwarded `asset ^ 1` (`:605`).
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 41 corruption controls is
+`verification.json` records the result. All facts pass, and each of the 43 corruption controls is
 rejected by its expected family:
 
 - stores to either incoming slot and a pointer to `rsp+0x700` are rejected by `incoming`;
@@ -485,6 +612,12 @@ rejected by its expected family:
     `paths`;
   - `0x25da200` storing RDX at record `+0x28` is rejected by `insns`.
 
+- section (e) controls:
+  - a `lea` in the closure function `0x5911dd0` (`0x59124be`) retargeted to the table `0x64429e0`
+    is rejected by `indirect`: the materialization census gains a row;
+  - the `memcpy` slot load feeding `call r15` at `0x5912459` replaced by `mov r15, [rdi+0x18]`
+    (`0x591244a`) is rejected by `indirect`: the site classification changes.
+
 **Review correction (finding 1).** The first version of this packet proved the journal only on the
 `!= 1` arm (call `0x59119d1`). Before this fix, the `0x5911a32` overlay and the `0x5911a33` clobber
 both passed all 13 fact families (reproduced by running the families on each overlay). The new
@@ -503,14 +636,17 @@ Assumptions:
   pointer taken outside that region.
 - The closure run by `0x5b7f350` only reads the asset through the slot address captured at
   `0x59049a6`.
+- Section (e): every code or table pointer that an indirect transfer uses is a materialized address
+  (a RIP-relative `lea` target or a relocation addend), copied unchanged through registers or
+  memory. Code does not compute one by arithmetic or offset it before the transfer. A relative
+  switch index selects only the four entries read for its table.
 
 Unresolved:
 
-- **Indirect dispatch.** 16 of the 630 ancestors are address-taken: `0x29781a0`, `0x2978c30`,
-  `0x2979800`, `0x29799d0`, `0x2a109f0`, `0x2a12500`, `0x2a13770`, `0x2a92960`, `0x2b1df60`,
-  `0x2cd8370`, `0x2cf0080`, `0x565dd80`, `0x56696e0`, `0x5a34440`, `0x5a6e1e0` and `0x5a82670`. An
-  indirect call inside a region callee's transitive closure could enter one of them. That is not
-  excluded here.
+- **Indirect dispatch (narrowed in section (e)).** The 117 open transfers in 59 FDEs take their
+  target from arguments, returns, the frame or heap objects. Excluding them needs the types of
+  those pointers. `indirect.residual` in `records.json` lists all 188 dynamic transfers with the
+  slots each is compatible with; the 117 are those with a non-empty list.
 - **Completeness of the sinks.** Other writers of a slab's fields, for example a clear or a drop,
   are not enumerated.
 - **Slab identity.** Whether the removal's book (from the perp fetch) and the shared insert's
@@ -534,7 +670,7 @@ Unresolved:
 
 No gate change is requested.
 
-Next question: does any indirect call in the region callees' closure reach one of the 16
-address-taken ancestors? Ten are stored only in RELATIVE slots (nine in `.data.rel.ro`, `0x5a6e1e0`
-in `.got`), and six only by `lea`. Also: trace field `+0x248` of the fill struct at `rsp+0x7b0` in
-insert_order back through `0x5588d90` and `0x64e5ab0` to the book or order asset.
+Next question: for the 117 open transfers of section (e), which callers supply the pointer?
+Start with the 46 `+0` loads, which could only reach the `0x6449fb0` table. Also: trace field
+`+0x248` of the fill struct at `rsp+0x7b0` in insert_order back through `0x5588d90` and
+`0x64e5ab0` to the book or order asset.
