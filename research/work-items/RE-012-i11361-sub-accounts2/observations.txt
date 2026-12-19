@@ -1,0 +1,116 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x2a35de0..0x2a366a0
+FDE 0x236be20..0x236bf53
+FDE 0x2cfa800..0x2cfb464
+FDE 0x24c8280..0x24c8558
+FDE 0x2b91f90..0x2b92582
+FDE 0x2efac90..0x2efb072
+FDE 0x2f13750..0x2f138e1
+FDE 0x2ec1920..0x2ec1b6e
+FDE 0x2eaefc0..0x2eafb8e
+FDE 0x2f15ec0..0x2f15ef7
+FDE 0x2ec3d60..0x2ec3ee0
+FDE 0x2ede720..0x2ede8f8
+# reader 0x2a35de0 (timed closure of request 19): no DEX selection, rows of state +0x47c8
+0x2a35f10 4d8bbe000b0000 mov r15, qword ptr [r14 + 0xb00] ; exchange
+0x2a35f17 498dbfc8470000 lea rdi, [r15 + 0x47c8] ; sub-account rows of each owner
+0x2a35f23 e85809ce01 call 0x4716880 ; row lookup
+0x2a35f2b 0f849a010000 je 0x2a360cb ; miss: None
+0x2a35f39 48c1e006 shl rax, 6 ; 64-byte source rows
+0x2a35f5c e8bf5e93ff call 0x236be20 ; collect owned rows
+0x2a360cb 48b80000000000000080 movabs rax, 0x8000000000000000 ; None: capacity niche of Option<Vec>
+0x2a360d5 66c78424e0000000a201 mov word ptr [rsp + 0xe0], 0x1a2 ; success tag in both cases
+# collector 0x236be20: 272-byte rows from the constructor
+0x236be45 4c69e510010000 imul r12, rbp, 0x110 ; row size 0x110
+0x236beb9 e842e99800 call 0x2cfa800 ; row constructor
+# row constructor 0x2cfa800: one clearinghouseState per DEX the sub-account uses
+0x2cfa85e 488b8240130000 mov rax, qword ptr [rdx + 0x1340] ; DEX count
+0x2cfa86e 4d8bb738130000 mov r14, qword ptr [r15 + 0x1338] ; DEX rows
+0x2cfa875 4869c010050000 imul rax, rax, 0x510 ; 0x510-byte DEX rows, in registry order
+0x2cfa8be 498d7e60 lea rdi, [r14 + 0x60] ; user records of the DEX
+0x2cfa8c5 e816c3a101 call 0x4716be0 ; user record lookup
+0x2cfa8e2 480f44c1 cmove rax, rcx ; miss: the shared default record 0x64fda80
+0x2cfa8e6 4883784800 cmp qword ptr [rax + 0x48], 0 ; cross balance word
+0x2cfa8eb 750b jne 0x2cfa8f8 ; nonzero: included
+0x2cfa8ed 4883782000 cmp qword ptr [rax + 0x20], 0 ; nonzero-position count
+0x2cfa8f2 0f8482060000 je 0x2cfaf7a ; both zero: the DEX is skipped
+0x2cfa8f8 4d39ae78030000 cmp qword ptr [r14 + 0x378], r13 ; DEX name absent (i64::MIN) on the first DEX
+0x2cfa905 41bc01000000 mov r12d, 1 ; absent: empty key ""
+0x2cfa933 c78424b001000000000000 mov dword ptr [rsp + 0x1b0], 0 ; scope {u32 0, state}
+0x2cfa969 4989c0 mov r8, rax ; the selected user record
+0x2cfa971 e81a76e9ff call 0x2b91f90 ; clearinghouseState of the sub-account on this DEX
+0x2b91fb5 4d85c0 test r8, r8 ; a given record skips the lookup of 0x2b91fd4
+0x2cfaadb e8a0d77cff call 0x24c8280 ; find the key in the sorted pairs
+0x24c82f5 ff1555780104 call qword ptr [rip + 0x4017855] ; bytewise compare (GOT 0x64dfb50), then length
+0x24c83a8 48d1eb shr rbx, 1 ; binary search
+0x2cfabfc e8cf127cff call 0x24bbed0 ; insert at the found index
+0x2cfb1ed 31c9 xor ecx, ecx ; spot mode 0 (subAccounts passes 1 at 0x2cfa6ea)
+0x2cfb1ef e89cf1c6ff call 0x296a390 ; spot state of the sub-account
+0x2cfb217 e8e4f3d8ff call 0x2a8a600 ; account record
+0x2cfb21c 0fb6483c movzx ecx, byte ptr [rax + 0x3c] ; account class
+0x2cfb220 83f904 cmp ecx, 4 ; class 4:
+0x2cfb225 40b503 mov bpl, 3 ;   portfolioMargin
+0x2cfb228 4180bfb807000001 cmp byte ptr [r15 + 0x7b8], 1 ;   exchange +0x7b8 == 1: disabled
+0x2cfb234 4180bfb907000000 cmp byte ptr [r15 + 0x7b9], 0 ; other class, exchange +0x7b9 set: disabled
+0x2cfb23e 40b501 mov bpl, 1 ; disabled
+0x2cfb246 bd00010204 mov ebp, 0x4020100 ; class 0..3 -> 0, 1, 2, 4
+0x2cfb24b d3ed shr ebp, cl ; byte class of the table
+0x2cfb27a 410f1186e0000000 movups xmmword ptr [r14 + 0xe0], xmm0 ; subAccountUser at +0xe0
+0x2cfb28a 410f1186f4000000 movups xmmword ptr [r14 + 0xf4], xmm0 ; master at +0xf4
+0x2cfb2b0 410f1186c0000000 movups xmmword ptr [r14 + 0xc0], xmm0 ; pairs at +0xc0
+0x2cfb2c5 baa8000000 mov edx, 0xa8 ; spot value at +0
+0x2cfb2d3 4188ae08010000 mov byte ptr [r14 + 0x108], bpl ; abstraction at +0x108
+# row writer 0x2f13750
+0x2f13770 c604017b mov byte ptr [rcx + rax], 0x7b ; {
+0x2f13787 488d8ba8000000 lea rcx, [rbx + 0xa8] ; name at +0xa8
+0x2f1378e 488d35736954fd lea rsi, [rip - 0x2ab968d] ; key 0x45a108
+0x2f1379a ba04000000 mov edx, 4 ; key length
+0x2f137b8 488d8be0000000 lea rcx, [rbx + 0xe0] ; subAccountUser at +0xe0
+0x2f137bf 488d35160a73fd lea rsi, [rip - 0x28cf5ea] ; key 0x6441dc
+0x2f137cb ba0e000000 mov edx, 0xe ; key length
+0x2f137e9 488d8bf4000000 lea rcx, [rbx + 0xf4] ; master at +0xf4
+0x2f137f0 488d35f30973fd lea rsi, [rip - 0x28cf60d] ; key 0x6441ea
+0x2f137fc ba06000000 mov edx, 6 ; key length
+0x2f13816 488d8bc0000000 lea rcx, [rbx + 0xc0] ; pairs at +0xc0
+0x2f1381d 488d35cc0973fd lea rsi, [rip - 0x28cf634] ; key 0x6441f0
+0x2f13829 ba17000000 mov edx, 0x17 ; key length
+0x2f1382e e8ede0faff call 0x2ec1920 ; dexToClearinghouseState entry
+0x2f13840 e8bb270000 call 0x2f16000 ; spotState entry (as subAccounts)
+0x2f1384a 4881c308010000 add rbx, 0x108 ; abstraction at +0x108
+0x2f13851 803b00 cmp byte ptr [rbx], 0 ; 0 (default): field omitted
+0x2f1385e e85d260000 call 0x2f15ec0 ; abstraction entry
+0x2f15ec8 488d3584e272fd lea rsi, [rip - 0x28d1d7c] ; key 0x644153
+0x2f15ecf ba0b000000 mov edx, 0xb ; key length
+0x2f15ed4 e987defaff jmp 0x2ec3d60 ; entry
+0x2ec3e1a e901a90100 jmp 0x2ede720 ; value: the abstraction name
+0x2ede724 488d0d153876fd lea rcx, [rip - 0x289c7eb] ; jump table 0x641f40
+0x2ec19d2 7124 jno 0x2ec19f8 ; first word not i64::MIN: ring {cap, ptr, head, len}
+0x2ec1a99 e822d5feff call 0x2eaefc0 ; sequence of pairs
+0x2eaf037 c604305b mov byte ptr [rax + rsi], 0x5b ; [
+0x2eaf082 498d4718 lea rax, [r15 + 0x18] ; value at +0x18 of a pair
+0x2eaf07b 498daf88000000 lea rbp, [r15 + 0x88] ; 136-byte pairs
+0x45a108 literal 'name'
+0x6441dc literal 'subAccountUser'
+0x6441ea literal 'master'
+0x6441f0 literal 'dexToClearinghouseState'
+0x644153 literal 'abstraction'
+abstraction 0 -> 0x2ede734 'default'
+abstraction 1 -> 0x2ede7e6 'disabled'
+abstraction 2 -> 0x2ede78c 'dexAbstraction'
+abstraction 3 -> 0x2ede7b9 'portfolioMargin'
+abstraction 4 -> 0x2ede764 'unifiedAccount'
+arm 20 0x2f01154 calls 0x2efac90 at 0x2f0115e
+arm 8 0x2f0129e calls 0x2efa180 at 0x2f012ed
+arm 9 0x2f00fc9 calls 0x2efe550 at 0x2f00fe7
+# interpreted: 6 subAccounts2 replies (arm 20); each equals
+# [{name, subAccountUser, master, dexToClearinghouseState: [[dex, arm 8 body], ...],
+#   spotState: arm 9 body, abstraction unless 0}], 15 nested arm 8/9 replies
+main	1	[{"name":"trading desk","subAccountUser":"0x808182838485868788898a8b8c8d8e8f90919293","master":"0x5ac99df645f3414876c816caa18b2d234024b487","dexToClearinghouseState":[["",{"marginSummary":{"accountValue":"1000.5","totalNtlPos":"250.25","totalRawUsd":"1000.5","totalMarginUsed":"12.0"},"crossMarginSummary":{"accountValue":"750.0","totalNtlPos":"0.0","totalRawUsd":"750.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"1.5","withdrawable":"1000.0","assetPositions":[],"time":1710000000000}]],"spotState":{"balances":[{"coin":"USDC","token":0,"total":"1000.5","hold":"0.0","entryNtl":"0.0"},{"coin":"PURR","token":1,"total":"123.45678901","hold":"3.0","entryNtl":"17.5"}]}}]
+mutant 0x2f13773 0x7b->0x7c rejected
+mutant 0x2f137ec 0xf4->0xe0 rejected
+mutant 0x2f1382a 0x17->0x16 rejected
+mutant 0x2f13819 0xc0->0xc8 rejected
+mutant 0x2f1384d 0x08->0x09 rejected
+mutant 0x2f15ed0 0x0b->0x0a rejected
+mutant 0x2eaf085 0x18->0x20 rejected
