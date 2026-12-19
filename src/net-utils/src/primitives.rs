@@ -44,6 +44,10 @@ impl<T> Clone for BoundedChannel<T> {
 
 impl<T> BoundedChannel<T> {
     pub fn new(name: impl Into<String>, capacity: usize) -> Self {
+        // A zero capacity can never accept an item (`len >= 0` always), so
+        // every send is Full and every receive waits on an empty queue;
+        // floor it at one slot, as the rate limiter floors a zero window.
+        let capacity = capacity.max(1);
         Self {
             name: name.into(),
             state: Arc::new((
@@ -346,6 +350,15 @@ mod tests {
         for (policy, expected) in cases {
             assert_eq!(failed_sleeps(policy), expected, "policy: {policy:?}");
         }
+    }
+
+    #[test]
+    fn zero_capacity_channel_still_holds_one_item() {
+        let channel = BoundedChannel::new("zero", 0);
+        assert_eq!(channel.try_send(1), Ok(()));
+        assert_eq!(channel.try_send(2), Err((ChannelError::Full, 2)));
+        assert_eq!(channel.try_recv(), Ok(1));
+        assert_eq!(channel.try_recv(), Err(ChannelError::Empty));
     }
 
     #[test]
