@@ -188,6 +188,35 @@ def test_native_width_exactness():
     assert has_zero_stamp([[1 << 64]], 1) is True
 
 
+def test_groups_and_group_containers_are_exact():
+    # Groups are the list of element lists: bytes/dict groups spell
+    # stamps by byte value/key, and non-list groups crash raw.
+    class LyingList(list):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                return [[0]]
+            return super().__getitem__(index)
+
+    for fn in (lambda: has_zero_stamp([b"\x00\x01"], 1),
+               lambda: max_stamp([{0: 9, 7: 1}], 1),
+               lambda: has_zero_stamp(None, 1),
+               lambda: max_stamp({0: [9]}, 1),
+               lambda: has_zero_stamp(LyingList([[5]]), 1),
+               lambda: apply_group_stamp(1, [b"\x05\x00"], 999, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact groups container accepted")
+    # Arm-only reads stay unread: a non-positive count reads no
+    # groups, an early zero still short-circuits, and groups beyond
+    # the count stay carried through untouched.
+    assert has_zero_stamp(None, 0) is False
+    assert has_zero_stamp([[0], b"\x01"], 2) is True
+    out = apply_group_stamp(1, [[5], b"\x01"], 999, 0)
+    assert out["groups"][1] == b"\x01"
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
