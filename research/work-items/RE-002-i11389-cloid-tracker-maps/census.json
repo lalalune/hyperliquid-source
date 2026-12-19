@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "total_bytes": 188,
+ "raw_equal_bytes": 174,
+ "unique_bodies": 1,
+ "bodies_sha256": "6c09a47e9b0befe03b9b3abb32a63be9cb5539c602e1a98a81f03e2570e643f5",
+ "callee_rows": {
+  "equal outside relocations": 2
+ },
+ "records": [
+  {
+   "id": "node115-i11389-cloidmap-4716730",
+   "start": 74540848,
+   "end": 74541036,
+   "bytes": 188,
+   "target_body_sha256": "4718f638c0d53e843b0b4e84d5d5ead97a620261e7117af63625868fc85304c8",
+   "harness_crate": "hl_i11389_cloid_tracker",
+   "source_symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h992544871fe338e1E",
+   "source_body_sha256": "6c09a47e9b0befe03b9b3abb32a63be9cb5539c602e1a98a81f03e2570e643f5",
+   "source_offset": 0,
+   "raw_equal_bytes": 174,
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762"
+   ],
+   "calls": [
+    {
+     "callee": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash",
+     "destination": 74544560,
+     "body": "equal outside relocations",
+     "sites": [
+      88
+     ]
+    },
+    {
+     "callee": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find",
+     "destination": 65955360,
+     "body": "equal outside relocations",
+     "sites": [
+      124
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
