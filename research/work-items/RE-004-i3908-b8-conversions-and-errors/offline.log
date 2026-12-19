@@ -33,3 +33,20 @@ warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b8_bin v0.0.0 (research/work-items/RE-004-i3908-b8-conversions-and-errors/harness/bin)
     Finished `release` profile [optimized] target(s) in 47.07s
 Verified 8 complete FDEs, 4 first-party (3534 B, raw_equal=3229 B / 91.37%)
+
+== 2026-12-19 operand-content audit (spot_meta.rs 119/1206, qtys/impl_ntl.rs:70:1 add, qtys/mod.rs:847:1)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b8-conversions-and-errors/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b8-conversions-and-errors $T/x86_64-unknown-linux-gnu/release/deps
+0x2c01380 494 node115-fp-i3908-b8-assets-2c01380 ok _ZN14hl_i3908_b8_l112insufficient14extend_2c0138017h45926dc1f69e26e9E 15
+0x2f018d0 415 node115-fp-i3908-b8-assets-2f018d0 ok _ZN14hl_i3908_b8_l16excess14excess_2f018d017hff548b383f83ce19E 9
+0x46aa2e0 387 node115-fp-i3908-b8-assets-46aa2e0 ok _ZN14hl_i3908_b8_l17convert15wei_div_46aa2e017hf200ed7078bb47ddE 10
+0x54eecb0 494 node115-fp-i3908-b8-assets-54eecb0 ok _ZN14hl_i3908_b8_l112insufficient14extend_2c0138017h45926dc1f69e26e9E 15
+0x5b72670 436 node115-fp-i3908-b8-assets-5b72670 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E 10
+0x5b93f40 436 node115-fp-i3908-b8-assets-5b93f40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E 10
+0x5b94100 436 node115-fp-i3908-b8-assets-5b94100 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E 10
+0x5b9a9e0 436 node115-fp-i3908-b8-assets-5b9a9e0 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hb4ffa9c4a5aa35c2E 10
+path prefix differs: /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs -> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+windows 8 checked 8 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b8-conversions-and-errors/census.py --verify --rebuild
+Verified 8 complete FDEs, 4 first-party (3534 B, raw_equal=3229 B / 91.37%)
