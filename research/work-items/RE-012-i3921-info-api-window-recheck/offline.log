@@ -1,0 +1,19 @@
+$ git rev-parse --short origin/main
+4c2f04470f
+$ python3 --version; capstone
+Python 3.12.3
+capstone 5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ sha256sum research/work-items/RE-012-i3921-info-api-window-recheck/verify.py
+01efdfb187ce86ca68743b06b583e0d7e032630aa57c3cfb9669aaa32475ee7f  research/work-items/RE-012-i3921-info-api-window-recheck/verify.py
+$ python3 research/work-items/RE-012-i3921-info-api-window-recheck/verify.py --controls
+controls: byte outside fields, shifted field, wrong addend and wrong dest are each rejected
+windows 61 checked, 0 missing from the registry, 0 with problems
+bytes 66032, raw-equal windows 1, relocation fields 1115
+destination classes {'data': 251, 'function-entry': 485, 'got-relative': 296, 'got-symbol': 37, 'plt': 46}
+row symbols compared with GOT/PLT dynamic symbols: 82, all agree: True
+GOT RELATIVE slots: 296, to function entries 296, to data 0
+external PC-relative operands left unmasked: 0
+records.json matches
+exit 0
