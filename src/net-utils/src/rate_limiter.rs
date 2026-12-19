@@ -184,13 +184,17 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
         if let Some(config) = self.alert
             && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
         {
-            alert_newly_raised = self.alerts.insert(*key, limit).is_none();
+            // Keep the limit the alert was raised at: later charges in
+            // the window may carry a different limit, and overwriting
+            // would rewrite `alert_limit` away from the crossing.
+            alert_newly_raised = !self.alerts.contains_key(key);
+            self.alerts.entry(*key).or_insert(limit);
         }
         row.requests = row.requests.saturating_add(1);
         if let Some(source) = &self.source
             && row.amount > limit.saturating_mul(source.multiplier())
         {
-            self.over_multiplier.insert(*key, limit);
+            self.over_multiplier.entry(*key).or_insert(limit);
         }
         if row.amount <= limit {
             return (false, alert_newly_raised);
@@ -497,5 +501,29 @@ mod alert_threshold_tests {
         let mut negative = buckets(-1.0);
         negative.exceeds(ip, 1, 10, 1_700_000_000_000);
         assert_eq!(negative.alert_limit(&ip), None);
+    }
+
+    #[test]
+    fn alert_and_multiplier_limits_keep_the_crossing_limit() {
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut buckets: RateBuckets<IpAddr, u64> = RateBuckets::new(
+            String::new(),
+            std::num::NonZeroU64::new(60).unwrap(),
+            |_| false,
+            Some(AlertConfig {
+                bucket_limit_mult_threshold: 0.5,
+            }),
+            Some(2),
+            None,
+        );
+        // Crosses both thresholds at limit 10 (25 > 10 * 0.5, 25 > 10 * 2).
+        assert!(buckets.exceeds(ip, 25, 10, 1_700_000_000_000));
+        assert_eq!(buckets.alert_limit(&ip), Some(10));
+        assert_eq!(buckets.multiplier_limit(&ip), Some(10));
+        // A later charge under a different limit must not rewrite the
+        // recorded crossing limits.
+        assert!(buckets.exceeds(ip, 1, 5, 1_700_000_000_000));
+        assert_eq!(buckets.alert_limit(&ip), Some(10));
+        assert_eq!(buckets.multiplier_limit(&ip), Some(10));
     }
 }
