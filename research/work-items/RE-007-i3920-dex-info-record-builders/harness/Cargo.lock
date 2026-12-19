@@ -6,6 +6,7 @@ version = 4
 name = "alt_state_decode"
 version = "0.0.0"
 dependencies = [
+ "alt_u",
  "rmp-serde",
  "serde",
 ]
@@ -18,6 +19,10 @@ dependencies = [
  "rmp-serde",
  "tikv-jemallocator",
 ]
+
+[[package]]
+name = "alt_u"
+version = "0.0.0"
 
 [[package]]
 name = "autocfg"

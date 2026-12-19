@@ -1,4 +1,4 @@
-"""Outcome question info record builder 0x2f17210 in node #115 (issue 3920).
+"""Outcome question info record builder 0x2f17210 and id-to-name lookup 0x2f173b0 in node #115 (issue 3920).
 
 build.py --write OBJDIR      search a save-temps build of harness/, write bodies.bin and census.json
 build.py --register         write the packet shard and pin the evidence digests
@@ -22,7 +22,9 @@ spec.loader.exec_module(census)
 census.HERE = HERE
 CRATE = "alt_state_decode"
 WANT = {0x2f17210: ("alt_state_decode::question_info", "dex-registry",
-                    "Outcome question info record: clone name, description and named-outcome map, copy question and fallback ids (0x2f17210)")}
+                    "Outcome question info record: clone name, description and named-outcome map, copy question and fallback ids (0x2f17210)"),
+        0x2f173b0: ("alt_state_decode::named", "dex-registry",
+                    "Outcome or question id to Option of kind, name and description: GOT lookup, Result with L1Error, clone both texts (0x2f173b0)")}
 
 
 def sha(data):

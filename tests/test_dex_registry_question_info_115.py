@@ -1,4 +1,4 @@
-"""Outcome question info record builder 0x2f17210 in node 115 (issue 3920)."""
+"""Outcome question info record builders 0x2f17210 and 0x2f173b0 in node 115 (issue 3920)."""
 import hashlib
 import json
 import subprocess
@@ -19,8 +19,9 @@ class QuestionInfo(unittest.TestCase):
     def test_stored_window(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "build.py"), "--verify"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("1 windows 409 bytes 361 raw-equal", run.stdout)
+        self.assertIn("2 windows 958 bytes 858 raw-equal", run.stdout)
         self.assertIn("0x2f17210 409 dex-registry 361", run.stdout)
+        self.assertIn("0x2f173b0 549 dex-registry 497", run.stdout)
 
     def test_registered_once(self):
         plan = json.loads((PACKET / "plan.json").read_text())

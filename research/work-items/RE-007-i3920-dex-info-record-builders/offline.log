@@ -1,16 +1,16 @@
 $ cd harness && CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
-57 |     target_arch = "powerpc64le",
+   Compiling alt_u v0.0.0 (/home/user/w/dex-registry-p01/research/work-items/RE-007-i3920-dex-info-record-builders/harness/u)
+   Compiling alt_state_decode v0.0.0 (/home/user/w/dex-registry-p01/research/work-items/RE-007-i3920-dex-info-record-builders/harness/l)
    Compiling alt_state_decode_bin v0.0.0 (/home/user/w/dex-registry-p01/research/work-items/RE-007-i3920-dex-info-record-builders/harness/b)
-    Finished `release` profile [optimized] target(s) in 1m 03s
+    Finished `release` profile [optimized] target(s) in 30.14s
 $ python3 build.py --write $T/release/deps
-1 windows 409 bytes 361 raw-equal
+2 windows 958 bytes 858 raw-equal
 0x2f17210 409 dex-registry 361 {'function': 1, 'got-external': 2, 'got-function': 7, 'plt-or-data': 1, 'relocated-data': 1}
+0x2f173b0 549 dex-registry 497 {'got-external': 3, 'got-function': 9, 'plt-or-data': 1}
 $ python3 build.py --register
-registered 1 in research/byte-windows/dex-registry-question-info.json
+registered 2 in research/byte-windows/dex-registry-question-info.json
 $ python3 build.py --verify --rebuild $T/release/deps
-rebuild reproduces 1 windows
-1 windows 409 bytes 361 raw-equal
+rebuild reproduces 2 windows
+2 windows 958 bytes 858 raw-equal
 0x2f17210 409 dex-registry 361 {'function': 1, 'got-external': 2, 'got-function': 7, 'plt-or-data': 1, 'relocated-data': 1}
-$ python3 build.py --verify
-1 windows 409 bytes 361 raw-equal
-0x2f17210 409 dex-registry 361 {'function': 1, 'got-external': 2, 'got-function': 7, 'plt-or-data': 1, 'relocated-data': 1}
+0x2f173b0 549 dex-registry 497 {'got-external': 3, 'got-function': 9, 'plt-or-data': 1}

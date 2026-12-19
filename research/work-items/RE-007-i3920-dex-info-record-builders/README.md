@@ -1,21 +1,22 @@
-# RE-007-i3920: outcome question info record builder (0x2f17210)
+# RE-007-i3920: outcome question info builders (0x2f17210, 0x2f173b0)
 
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Issue 3920 (dex-registry). Independent Rust under MIT.
 
 ## Result
 
-One newly registered window, compiled from source with rustc 1.95.0 and compared with node #115:
+Two newly registered windows, compiled from source with rustc 1.95.0 and compared with node #115:
 
 | Window | Bytes | Raw equal | Component |
 | --- | ---: | ---: | --- |
 | `0x2f17210..0x2f173a9` | 409 | 361 | dex-registry |
+| `0x2f173b0..0x2f175d5` | 549 | 497 | dex-registry |
 
-All 409 bytes agree outside the 12 relocated fields recorded in `census.json`. Every relocated field of the node body points at a
-function, a GOT slot or equal relocated data (operand check of `RE-008-alt-state-decoders/census.py`). The two direct calls differ
-in displacement only: the out-of-line `BTreeMap::clone` subtree helper, node `0x2f0c6c0`, and `_Unwind_Resume`.
+Both bodies agree with the node outside the relocated fields recorded in `census.json`. Every relocated field of the node bodies
+points at a function, a GOT slot or equal relocated data (operand check of `RE-008-alt-state-decoders/census.py`). The direct calls
+differ in displacement only: the out-of-line `BTreeMap::clone` subtree helper, node `0x2f0c6c0`, and `_Unwind_Resume`.
 The numbers are in `offline.log`.
 
-## What the body shows
+## 0x2f17210: question info record
 
 - Observed: called only through GOT slot `0x64e7068`, from the info-api handler `0x2a3a2c0` at two call sites. Each call follows
   `IndexMap::get_index_of` on a map whose buckets are 96 bytes; the argument is the bucket base, so the value is the first 80 bytes.
@@ -29,7 +30,20 @@ The numbers are in `offline.log`.
 - Inferred, not proved: the names question, fallback outcome and named outcomes follow the outcome question rows reconstructed in
   `RE-007-i3920-dex-registry-outcome-encoders`. The dex-registry attribution rests on the GOT call from info-api, which is another
   crate, and on the neighbouring dex-registry encoders at `0x2f170f0`.
-- Not established: the siblings in the same GOT run, `0x2f173b0` (549 B) and `0x2f175e0` (530 B), are not compared here.
+
+## 0x2f173b0: name and description of an outcome or question id
+
+- Observed: called only through GOT slot `0x64e7070`, from the info-api handler `0x2a3ceb0`. It calls the GOT lookup `0x469b1d0`
+  with its second and third arguments swapped. That lookup, not compared here, resolves the id first in an IndexMap of 120-byte
+  buckets and then in an IndexMap of 96-byte buckets (the map 0x2f17210 reads from), and returns tag 0 or 1 with the id and the row,
+  tag 2 for neither, or an error; the u16 error tag uses 0x1a2 as the Ok niche, as in `RE-007-i3920-qtys-result-option-wrapper`.
+- Observed: on Ok it copies tag and id as one 16-byte value, then for tag 0 and for tag 1 separately clones the Strings at row
+  `+0x0` and `+0x18`; any other tag gives the None value 2. An error is moved out unchanged.
+- Inferred: the lookup returns a three-variant enum (outcome, question, neither), not an Option, since the node tests 0, then 1,
+  then falls through to None; the output kind is computed before the texts, which lets LLVM copy tag and id as one value. The
+  stand-in lookup in `harness/u` only reproduces the signature and the result layout.
+- Not established: the third function in the same GOT run, `0x2f175e0` (530 B, a deployer limit lookup that runs a rayon
+  bridge), is not compared here.
 
 ## Reproduce
 
