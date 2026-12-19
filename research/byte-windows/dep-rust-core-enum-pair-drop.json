@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-core-enum-pair-drop-15bfce0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a two-variant enum whose niche byte at +0x10 marks the second variant (value 2): tail-jumps to the drop glue at 0x15c0060 for it and to 0x15bb590 otherwise (0x15bfce0)",
+   "start": 22805728,
+   "end": 22805743,
+   "target_body_sha256": "0f71a4c1573b022f7a6deaa0b5449319144287e03e18faedb6baa782bcd405ef",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 15,
+    "body_sha256": "6e30b4ecdbfd8b82fed4f8b64ba24666a53ae0acad6b7c5878f6b41dbb3bcabf"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a niche-filled two-variant enum, packet pair.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-enum-pair-drop-1733ee0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a two-variant enum whose niche byte at +0x10 marks the second variant (value 2): tail-jumps to the drop glue at 0x17341d0 for it and to 0x1730510 otherwise (0x1733ee0)",
+   "start": 24329952,
+   "end": 24329967,
+   "target_body_sha256": "620d7d3bb0edb899c03ba44eeff193d1917dcdb55c8da0e235cbe27881d46217",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 15,
+    "body_sha256": "6e30b4ecdbfd8b82fed4f8b64ba24666a53ae0acad6b7c5878f6b41dbb3bcabf"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a niche-filled two-variant enum, packet pair.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-enum-pair-drop-2ac07b0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a two-variant enum whose niche byte at +0x10 marks the second variant (value 2): tail-jumps to the drop glue at 0x2ac5880 for it and to 0x2aa4980 otherwise (0x2ac07b0)",
+   "start": 44828592,
+   "end": 44828607,
+   "target_body_sha256": "99894e16e5f8589fecc981b3a571ee16b4551c67007e529d49344d70e55b4699",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 15,
+    "body_sha256": "6e30b4ecdbfd8b82fed4f8b64ba24666a53ae0acad6b7c5878f6b41dbb3bcabf"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a niche-filled two-variant enum, packet pair.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-enum-pair-drop/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
