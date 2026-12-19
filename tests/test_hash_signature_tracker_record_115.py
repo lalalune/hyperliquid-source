@@ -80,5 +80,32 @@ class HashSignatureTrackerRecordTests(unittest.TestCase):
         self._rejects(self._patch(0x4524e91 + 3, struct.pack('<i', disp)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_slot_map_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Slot(int):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xff\x15' + struct.pack('<i', 0x200 - 6) + b'\x90' * 10
+                + b'\x48\x8d\x05' + struct.pack('<i', packet.MAP - 23) + b'\x90' * 10)
+        data = code + b'\x00' * 100
+        with mock.patch.object(packet, 'text', lambda data: (0, data)):
+            self.assertEqual(packet.slot_calls(data, 0x200), [0])
+            self.assertEqual(packet.map_references(data), [16])
+            for fn, args in ((packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.slot_calls, (data, Slot(0x200))),
+                             (packet.map_references, (bytearray(data),))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(data))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
