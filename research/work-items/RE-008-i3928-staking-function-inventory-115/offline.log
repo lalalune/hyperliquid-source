@@ -154,3 +154,92 @@ rows 97 bytes 178801
 45 keep derive-generated serde impl/visitor of a first-party type
 7 keep drop glue of a first-party type
 26 keep first-party function rebuild per label
+
+== 2026-12-19 second rerun: set P (GOT-reached api) ==
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 740,
+   "bytes": 1027635,
+   "compared": 733,
+   "raw_equal": 333,
+   "compared_bytes": 943621
+  },
+  "B own-location": {
+   "functions": 1,
+   "bytes": 3409,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 11,
+   "bytes": 13515,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M mapped-closure": {
+   "functions": 7,
+   "bytes": 21698,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "P api": {
+   "functions": 1,
+   "bytes": 3480,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "T derive-twin": {
+   "functions": 2,
+   "bytes": 45148,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-staking-callers": {
+   "functions": 4,
+   "bytes": 4231,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-staking-callers": {
+   "functions": 2,
+   "bytes": 2483,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 762,
+  "bytes": 1114885,
+  "compared": 733,
+  "raw_equal": 333,
+  "normalized_only": 400,
+  "compared_bytes": 943621
+ }
+}
+$ grep -P "\tP\t" inventory.tsv
+0x4224b30	0x42258c8	3480	P	api;4/7-callers;3-callees	3691520 4dff980 5b2aa70		unknown	none
+$ python3 verify.py
+{
+ "rows": 768,
+ "counted": {
+  "functions": 762,
+  "bytes": 1114885
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": true,
+  "drop_P_callees_breaks_P": true
+ }
+}

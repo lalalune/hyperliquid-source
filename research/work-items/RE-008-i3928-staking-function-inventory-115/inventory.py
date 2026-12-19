@@ -3,7 +3,7 @@
 The captured binary is read as data and never run. Rules are in README.md.
 Usage: python3 inventory.py [--write]   (prints the summary; --write also rewrites inventory.tsv and summary.json)
 """
-import collections, gzip, json, sys
+import collections, gzip, json, re, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -16,7 +16,8 @@ from features import Features  # noqa: E402
 ME = 'staking'
 SYSROOT = ('/rustc/',)
 LOWER = {'foundation', 'transport'}
-COUNTED = ('A', 'B', 'M', 'C', 'T')
+COUNTED = ('A', 'B', 'M', 'C', 'T', 'P')
+API_MIN = 2
 
 
 FOREIGN_PATHS = ("l1/src/action/", "l1/src/exchange/")
@@ -76,6 +77,26 @@ def F_and_callers():
             data_callers[m] |= vt_refs[p]
     F.data_callers = data_callers
     return F, collections.defaultdict(set, {va: F.callers[va] | data_callers[va] for va in set(F.callers) | set(data_callers)})
+
+
+def got_callers(starts):
+    """Callers through GOT slots: every call or jmp [rip+disp32] whose slot holds an R_X86_64_RELATIVE target."""
+    import bisect
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import x86_115
+    img = x86_115.load_image(ROOT / 'artifacts/node/115/hl-node')
+    rel, blob, text = img.relative(), img.blob, img.named['.text']
+    va, off, size = text['address'], text['offset'], text['size']
+    out = collections.defaultdict(set)
+    code = bytes(blob[off:off + size])
+    for m in re.finditer(rb'(?=\xff[\x15\x25])', code):
+        at = m.start()
+        disp = int.from_bytes(code[at + 2:at + 6], 'little', signed=True)
+        target = rel.get(va + at + 6 + disp)
+        j = bisect.bisect_right(starts, va + at) - 1
+        if target is not None and j >= 0:
+            out[target].add(starts[j])
+    return out
 
 
 def build():
@@ -140,6 +161,20 @@ def build():
                 rows[va] = ['C', 'private-callee;' + how, ' '.join(sorted('%x' % c for c in callers)[:4])]
                 spread.add(va)
                 changed = True
+    got = got_callers(sorted(F.by))
+    counted = {va for va, r in rows.items() if r[0] in COUNTED}
+    callees = collections.defaultdict(set)
+    for va, cs in F.callers.items():
+        for c in cs:
+            callees[c].add(va)
+    for va in sorted(F.by):
+        if va in rows or va in reg or elsewhere(va) or set(comp(va)) - {ME}:
+            continue
+        callers = F.callers[va] | data_callers[va] | got[va]
+        mine = callees[va] & counted
+        if callers & counted and len(mine) >= API_MIN:
+            rows[va] = ['P', 'api;%d/%d-callers;%d-callees' % (len(callers & counted), len(callers), len(mine)),
+                        ' '.join(sorted('%x' % c for c in callers - counted)[:4])]
     out = []
     for va in sorted(rows):
         set_, rule, note = rows[va]

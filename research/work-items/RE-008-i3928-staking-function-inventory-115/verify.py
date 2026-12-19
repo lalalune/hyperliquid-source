@@ -4,15 +4,18 @@
 2. Every M row is a closure or code-region row of the staking mapped inventory. Every B row holds a first-party Location of staking, and its rule fits the Location counts.
 3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row. Every T row
    loads all field and struct tokens (at least 8) of the A row it names, and every caller is a counted row.
+   Every P row has no first-party Location of another component, at least one direct, address-taken, vtable or
+   GOT-slot caller that is a counted row, and at least API_MIN direct callees that are counted rows.
 4. summary.json totals equal a recount of inventory.tsv.
-5. Negative controls: dropping one B seed, shifting a C row or naming a wrong twin for a T row must fail.
+5. Negative controls: dropping one B seed, shifting a C row, naming a wrong twin for a T row or dropping the
+   counted callees of a P row must fail.
 """
 import collections, csv, json, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
-from inventory import COUNTED, F_and_callers, ME, LOWER, TWIN_MIN, field_tokens, mapped_seeds  # noqa: E402
+from inventory import API_MIN, COUNTED, F_and_callers, got_callers, ME, LOWER, TWIN_MIN, field_tokens, mapped_seeds  # noqa: E402
 
 
 def load():
@@ -21,6 +24,20 @@ def load():
 
 SEEDS = {va for va, _ in mapped_seeds()}
 TOK = field_tokens()
+GOT = None
+CALLEES = None
+
+
+def api_ok(va, F, callers, counted):
+    global GOT, CALLEES
+    if GOT is None:
+        GOT = got_callers(sorted(F.by))
+        CALLEES = collections.defaultdict(set)
+        for to, cs in F.callers.items():
+            for c in cs:
+                CALLEES[c].add(to)
+    foreign = {F.component[p[0]] for p in F.locations[va] if p[0] in F.component} - {ME}
+    return not foreign and (callers[va] | GOT[va]) & counted and len(CALLEES[va] & counted) >= API_MIN
 
 
 def check(rows, F, callers):
@@ -50,6 +67,8 @@ def check(rows, F, callers):
         if r['set'] == 'C':
             if F.locations[va] or not callers[va] or not callers[va] <= counted:
                 bad.append(('C caller rule does not hold', r['start_va']))
+        if r['set'] == 'P' and not api_ok(va, F, callers, counted):
+            bad.append(('P api rule does not hold', r['start_va']))
     return bad
 
 
@@ -74,6 +93,11 @@ def main():
                  and not TOK(int(r['start_va'], 16)) <= TOK(int(t['start_va'], 16)))
     retwinned = [dict(r, note=other) if r is t else r for r in rows]
     controls['wrong_T_twin_rejected'] = any(k[0].startswith('T') for k in check(retwinned, F, callers))
+    p = next(r for r in rows if r['set'] == 'P')
+    check(rows, F, callers)
+    gone = CALLEES[int(p['start_va'], 16)]
+    unfed = [r for r in rows if int(r['start_va'], 16) not in gone]
+    controls['drop_P_callees_breaks_P'] = any(k[0].startswith('P') for k in check(unfed, F, callers))
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))
     return 0 if not bad and all(controls.values()) else 1
