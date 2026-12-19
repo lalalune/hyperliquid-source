@@ -1,0 +1,18 @@
+$ cargo +1.95.0 build --locked --release, RUSTFLAGS=-C save-temps
+$ run harness, own build: prints TypeId of TryFromIntError
+TypeId TryFromIntError 8ecefdea75b681bab4be3e59881f47c6 err true
+00000000000280d0 0000000000000168 t _ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$std..backtrace..Backtrace$GT$$GT$17h5aceaab12496f0caE
+0000000000028670 0000000000000042 t _ZN6anyhow5error11object_drop17he86e7c89fe1e70c8E
+00000000000286e0 0000000000000021 t _ZN6anyhow5error15object_downcast17h4ac51a0c3fb31219E
+0000000000028710 0000000000000042 t _ZN6anyhow5error17object_drop_front17h42a224beb53804ffE
+0000000000028760 0000000000000096 t _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17heb8edc79c329497cE
+0000000000028800 000000000000001f t _ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from17h1e419efc692e708fE
+$ python3 research/work-items/RE-002-node115-anyhow-tryfromint/census.py --generate /home/user/tmp/vendored-crates-lead/ahb
+ErrorVTable 0x6444ca8 slots: 0x2a018e0 0x2a01840 0x2a01be0 0x2a01d00 0x2a01f70 0x2a01bb0
+0x2a023e0  150 B relocation-qualified, raw-equal False; rip-relative fields +10->0x6444ca8 +51->0x64df480 +119->0x64df490 +132->0x29f19b0 +140->0x63f0a50 +146->0x64df4c0
+0x2a02640   31 B relocation-qualified, raw-equal False; rip-relative fields +13->0x64e00b8 +21->0x2a023e0
+0x2a01d00   33 B relocation-qualified, raw-equal False; rip-relative fields +8->0x453a90
+object_downcast compares TypeId at 0x453a90 = 8ecefdea75b681bab4be3e59881f47c6 = TypeId::of::<TryFromIntError>() (rustc 1.95.0)
+construct loads ErrorVTable 0x6444ca8; from calls construct: True
+3 windows, 214 bytes, all relocation-qualified
+registered by this packet: 1 window, 150 bytes (0x2a023e0); the others were already registered
