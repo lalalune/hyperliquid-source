@@ -68,10 +68,11 @@ def _s32(value):
 
 
 def _exact(name, value):
-    # Model boundary: bool and non-int objects are malformed. Int
-    # subclasses carry their face value; base-int operations below keep
-    # overridden dunders from changing that value.
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Model boundary: native qword/byte/s32 fields are exact ints.
+    # An int subclass (bool included) is not a native field spelling:
+    # its overridden dunders must not decide the masked/compared
+    # value, so refuse it like any other non-int object.
+    if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value
 
