@@ -7,7 +7,7 @@
 - Question: how many functions make up `transport`, so that `total_function_windows` in `research/progress.json`
   is a count with a list behind it?
 - Claim status: the list is an observation of the registry and the owner table at the commit in [offline.log](offline.log).
-  The 19 lead rows are inferences of the owner table and are provisional.
+  The 12 lead rows are inferences of the owner table and are provisional.
 
 ## Rule
 
@@ -29,27 +29,48 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 92 | 48,430 |
-| Compared, equal outside relocation fields | 147 | 85,605 |
-| Registered after the catalogue (`0x5a2ff40`, an exact copy) | 1 | 365 |
+| Compared, equal outside relocation fields | 148 | 85,970 |
 | Extent mismatch | 5 | 17,796 |
 | Uncompared, owner proved | 3 | 6,634 |
-| Uncompared, owner lead | 19 | 25,076 |
-| **Total** | **267** | **183,906** |
+| Uncompared, owner lead | 12 | 7,217 |
+| **Total** | **260** | **166,047** |
 
 37 owner-table rows (55,928 B) are registered under another component or as dependency code and are excluded.
+7 more owner-table leads (17,859 B) were reviewed and reassigned; they are listed in [reassigned.tsv](reassigned.tsv)
+and excluded (see below).
 
 The five extent mismatches are `0x5ab4390`, `0x2b788e0`, `0x5ab2e60`, `0x5ab2680` and `0x4772530`. The proved
 uncompared functions are `0x5649680` (`net_utils/src/rw_lock.rs:110`), `0x5a35480` (`net_utils/src/channel.rs:117`)
 and `0x3f95240` (`GossipPriorityGasAuctionChange`, reviewed type owner).
 
+## Lead review
+
+All 19 owner-table leads were checked against their callers, callees and referenced strings
+([review_refs.py](review_refs.py), [review_windows.py](review_windows.py); raw output in [offline.log](offline.log)).
+Observations and the inference drawn from them:
+
+- `0x2b67e50`, `0x2b69d20` and `0x5a6a640` reference `node` crate strings ("could not establish abci stream from",
+  "abci_stream send tcp greeting", "send gossip rpc request") and are called only by node-runtime functions. The
+  `net_utils` Locations in them come from inlined code. Reassigned to node-runtime. `0x5a48720` and `0x5a48950`
+  are drop glue whose only caller is `0x5a6a640` and whose callees are node-runtime drops; reassigned with it (lead).
+- `0x2aa96b0` and `0x2aac510` are the drop glue of the two consensus connection futures (spawn paths `0x2b13a30`
+  and `0x2b13c40`, `node/src/consensus/server.rs:605`), as established by
+  [RE-001-node115-connection-reader-drops](../RE-001-node115-connection-reader-drops/README.md). Reassigned to consensus.
+- Kept as transport leads: `0x232b9b0` (only caller the TCP write encode wrapper `0x27013e0`), `0x26a8070` and
+  `0x26b0c40` (only callers `limited_decode` instances), `0x25ec850` and `0x50e9340` (only callers report-line
+  copies), `0x477cb30` (delay table), `0x4d54eb0`, `0x56419c0` (rw-lock `0x5649680`), `0x5626340`
+  (`with_tracking`), and `0x2ceda40`, `0x2cedc50`, `0x2cedf60` (between registered `net_utils` channel sends,
+  called from consensus). These remain inferences: several are drop glue of types owned elsewhere instantiated in
+  `net_utils` generics.
+
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 267 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 260 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
-- 11 of the 19 leads rest on the rule "all first-party callers are transport". A
-  [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak, so some leads will move to
-  other components. Counting them keeps the denominator on the larger side.
+- Before review, 11 of the 19 leads rested on the rule "all first-party callers are transport". A
+  [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak; the review above moved 7 leads. Counting the remaining leads keeps the denominator on the
+  larger side.
 - Counts move as windows land. Rerun `python3 inventory.py`; `--check` reports whether the committed files are current.
 
 ## Reproduce

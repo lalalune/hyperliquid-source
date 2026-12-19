@@ -32,7 +32,9 @@ class TransportFunctionInventory(unittest.TestCase):
         self.assertTrue(ex)
         for r in ex:
             self.assertNotIn(r['start_va'], inv)
-            self.assertEqual(r['state'], 'registered-elsewhere')
+            self.assertIn(r['state'], ('registered-elsewhere', 'reassigned-reviewed'))
+        moved = {r['start_va'] for r in rows('reassigned.tsv')}
+        self.assertEqual(moved, {r['start_va'] for r in ex if r['state'] == 'reassigned-reviewed'})
 
     def test_summary_matches_inventory(self):
         inv = rows('inventory.tsv')
@@ -44,7 +46,8 @@ class TransportFunctionInventory(unittest.TestCase):
             sel = [r for r in inv if r['state'] == state]
             self.assertEqual(summary[state], (len(sel), sum(int(r['bytes']) for r in sel)))
         self.assertEqual(summary['total'], (len(inv), sum(int(r['bytes']) for r in inv)))
-        self.assertEqual(summary['excluded-registered-elsewhere'][0], len(rows('excluded.tsv')))
+        self.assertEqual(summary['excluded-registered-elsewhere'][0] + summary['excluded-reassigned-reviewed'][0],
+                         len(rows('excluded.tsv')))
 
     def test_progress_denominator_is_this_inventory(self):
         row = json.loads((ROOT / 'research/progress.json').read_text())['components']['transport']
