@@ -210,5 +210,46 @@ class ContentValueReaderTests(unittest.TestCase):
             m.run(T.case(b'\x05'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(T.pattern('a', n=4)), 4)
+        self.assertEqual(T.sx(0xFF, 8), -1)
+        self.assertEqual(len(T.h16(b'a')), 16)
+        self.assertEqual(T.be(b'\x01\x00', 0, 2), 256)
+        self.assertEqual(T.hx(5), '0x5')
+        self.assertEqual(T.case_row('vr', 0, {'buf': b'a', 'peek': None, 'depth': 2}), ['61', '-', '2', '-', '-', '-'])
+        self.assertEqual(T.calls_text([(1, 'a')]), '0x1,a')
+        for fn, args in ((lambda: T.pattern('a', n=True), ()),
+                         (T.sx, (True, 8)),
+                         (T.sx, (1, Va(8))),
+                         (T.h16, (Blob(b'a'),)),
+                         (T.be, (Blob(b'\x01\x00'), 0, 2)),
+                         (T.be, (b'\x01\x00', 0, True)),
+                         (T.hx, (True,)),
+                         (T.hx, (Text('x'),)),
+                         (T.case_row, (Text('vr'), 0, {'buf': b'a', 'peek': None, 'depth': 2})),
+                         (T.case_row, ('vr', True, {'buf': b'a', 'peek': None, 'depth': 2})),
+                         (T.case_row, ('vr', 0, Map({'buf': b'a', 'peek': None, 'depth': 2}))),
+                         (T.calls_text, (Keys([(1, 'a')]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
