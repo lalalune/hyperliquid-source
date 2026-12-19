@@ -154,6 +154,10 @@ def test_scalar_sum():
     assert scalar_sum([]) == 0
     assert scalar_sum([(True, 5), (True, 7)]) == 0
     assert scalar_sum([(False, 5), (False, 7), (True, 100)]) == 12
+    # The leaf stops at the first null pointer instead of skipping
+    # it: entries after the null are never read.
+    assert scalar_sum([(False, 5), (True, 100), (False, 7)]) == 5
+    assert scalar_sum([(True, 5), (False, 7)]) == 0
     assert scalar_sum([(False, 2**63), (False, 2**63)]) == 0  # wraps mod 2**64
 
 

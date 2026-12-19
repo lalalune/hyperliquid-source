@@ -226,12 +226,22 @@ def insert_or_assign(out, key, value):
 
 
 def scalar_sum(entries):
-    """0x5f6c300 -> 0x5da4de0: sum of +0x10 over the non-null pointers
-    in [begin, end).  entries is a list of (is_null, plus10_value)."""
+    """0x5f6c300 -> 0x5da4de0: sum of +0x10 over the leading run of
+    non-null pointers in [begin, end).  entries is a list of
+    (is_null, plus10_value).
+
+    The leaf loads each pointer in turn and jumps back to add only
+    when it is non-null; a null pointer falls through to the
+    return, so the walk stops at the first null and entries after
+    it are never read -- the same walk the level-stats model pins
+    for this leaf (tools/level_stats_formatter_115.py leaf_sum).
+    Skipping a null and resuming would sum pointers the binary
+    never reaches."""
     total = 0
     for is_null, value in entries:
-        if not is_null:
-            total = (total + value) & MASK64
+        if is_null:
+            break
+        total = (total + value) & MASK64
     return total
 
 
