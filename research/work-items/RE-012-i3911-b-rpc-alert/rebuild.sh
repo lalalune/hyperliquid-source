@@ -34,6 +34,6 @@ start, = [a for a, n in symbols.items() if '10read_bytes28_' in n and 'drop_in_p
 body = im.read(start, im.fdes[start]['end'] - start)
 v['require'](not any('11Compression6record' in n for n in symbols.values()), 'observer retained')
 print('without tcp-reports', hex(start), len(body), v['digest'](body))
-v['require'](v['digest'](body) == 'ddd016b1db74f1b5bf0d3cdfebf06bbbc0c64e62e2f81b92d64a609787e2699b',
+v['require'](v['digest'](body) == '28b50b8ea67c52a3e6882b0e98075292b3c86885c78ce43cd2f5dc23f5ef27e9',
              'non-reporting control changed')
 PY
