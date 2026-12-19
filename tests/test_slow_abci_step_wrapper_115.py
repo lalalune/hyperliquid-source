@@ -83,5 +83,28 @@ class SlowAbciStepWrapperTests(unittest.TestCase):
         self._rejects(self._patch(0x929b14 + 32, b'<'))
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x59ec27f] = '00'
+        with self.assertRaises(TypeError):
+            packet.CALLERS[packet.WRAPPER] = ()
+        with self.assertRaises(AttributeError):
+            packet.CALLERS[packet.WRAPPER].append(0)
+        with self.assertRaises(TypeError):
+            packet.STRINGS[0x929b14] = b'x'
+
+    def test_freeze_changed_exact_tags_and_qword_values(self):
+        with self.assertRaisesRegex(ValueError, 'tag'):
+            packet.freeze_changed(True, 0, 1, 100)
+        with self.assertRaisesRegex(ValueError, 'tag'):
+            packet.freeze_changed(2, 100, 2, 100)
+        with self.assertRaisesRegex(ValueError, 'exact integer'):
+            packet.freeze_changed(1, True, 1, 100)
+        # Heights differing only above bit 63 are the same qword.
+        self.assertEqual(packet.freeze_changed(1, 100, 1, 100 + (1 << 64)), 0)
+        self.assertEqual(packet.freeze_changed(1, 100, 1, 200), 1)
+
 if __name__ == '__main__':
     unittest.main()
