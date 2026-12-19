@@ -146,6 +146,19 @@ def build_bom(repo_root: Path) -> dict:
         p['name'] for p in lock_packages if 'source' in p
     )
     lock_key_set = {(p['name'], p['version']) for p in lock_packages}
+
+    # Every first-party Cargo.lock under src/ (not only hl-node's) must resolve offline.
+    first_party_locks = sorted(
+        lock for lock in src_dir.rglob('Cargo.lock')
+        if 'vendor' not in lock.parts and 'target' not in lock.parts
+    )
+    first_party_lock_external_sources = []
+    for lock in first_party_locks:
+        for pkg in tomllib.loads(lock.read_text(encoding='utf-8')).get('package', []):
+            if 'source' in pkg:
+                first_party_lock_external_sources.append(
+                    f"{lock.relative_to(repo_root).as_posix()}: {pkg['name']}@{pkg['version']} {pkg['source']}"
+                )
     lock_name_set = {p['name'] for p in lock_packages}
 
     patched_crates = sorted(
@@ -437,6 +450,8 @@ def build_bom(repo_root: Path) -> dict:
             'first_party_missing_explicit_license': missing_license_field,
             'vendored_missing_license_files': missing_vendor_license_files,
             'vendored_non_permissive_licenses': non_permissive_vendor_licenses,
+            'first_party_cargo_locks': len(first_party_locks),
+            'first_party_lock_external_sources': first_party_lock_external_sources,
         },
         'hl_node_workspace': {
             'cargo_toml_sha256': sha256_file(hl_node_toml_path),
@@ -500,6 +515,10 @@ def assert_bom_invariants(bom: dict) -> None:
     if not ws['dockerfile_all_digest_pinned'] or ws['dockerfile_forbidden_tokens']:
         raise ValueError('Dockerfile failed pinned offline/no-binary checks')
     mi = bom['manifest_inventory']
+    if mi['first_party_lock_external_sources']:
+        raise ValueError(
+            f"External sources in first-party Cargo.lock files: {mi['first_party_lock_external_sources']}"
+        )
     if mi['vendored_missing_license_files']:
         raise ValueError(
             f"Vendored crates missing license file: {mi['vendored_missing_license_files']}"
@@ -544,6 +563,12 @@ def run_negative_controls(live_bom: dict) -> dict:
     expect_fail(
         'external_cargo_lock_source',
         lambda d: d['hl_node_workspace']['lock_external_sources'].append('tokio'),
+    )
+    expect_fail(
+        'external_source_in_any_src_lock',
+        lambda d: d['manifest_inventory']['first_party_lock_external_sources'].append(
+            'src/node115-foo/Cargo.lock: serde@1.0.0 registry+https://github.com/rust-lang/crates.io-index'
+        ),
     )
     expect_fail(
         'unlisted_src_directory',
@@ -645,12 +670,13 @@ def main() -> int:
             f"Verified SBOM: {live['ownership_reconciliation']['registered_src_dirs']}/"
             f"{live['ownership_reconciliation']['src_top_level_dirs']} src/ dirs owned, "
             f"{live['hl_node_workspace']['lock_packages_total']} offline hl-node lock packages "
-            f"(0 external sources), {len(live['vendored_crates'])} vendored crates licensed, "
+            f"(0 external sources), {live['manifest_inventory']['first_party_cargo_locks']} first-party "
+            f"Cargo.lock files offline, {len(live['vendored_crates'])} vendored crates licensed, "
             f"0 production binary/include_bytes references."
         )
         if args.self_test:
             controls = run_negative_controls(live)
-            print(f'Negative controls rejected ({len(controls)}/8): {", ".join(sorted(controls))}')
+            print(f'Negative controls rejected ({len(controls)}/9): {", ".join(sorted(controls))}')
         return 0
 
     parser.print_help()

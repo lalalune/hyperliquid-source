@@ -2,3 +2,119 @@
 $ python3 research/work-items/RE-002-i3929-release-source-license-bom/audit.py --self-test
 Verified SBOM: 361/361 src/ dirs owned, 385 offline hl-node lock packages (0 external sources), 224 vendored crates licensed, 0 production binary/include_bytes references.
 Negative controls rejected (8/8): external_cargo_lock_source, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
+
+# Refresh generated on origin/main 49863a5af9 and re-run on 77f62e5459 (lane i3929, 2026-12-19); rustc 1.95.0 (59807616e 2026-04-14), cargo 1.95.0 (f2d3ce0bd 2026-03-21), Python 3.12.3
+## control: main locks restored (impl-serde from crates.io)
+audit: External sources in first-party Cargo.lock files: ['src/node115-risk-outcome-pairs/Cargo.lock: impl-serde@0.4.0 registry+https://github.com/rust-lang/crates.io-index', 'src/node115-risk-settled-rmp/Cargo.lock: impl-serde@0.4.0 registry+https://github.com/rust-lang/crates.io-index']
+exit=1
+## after repointing impl-serde to the vendored copy
+Wrote /home/user/cl/i3929/research/work-items/RE-002-i3929-release-source-license-bom/bom.json (231 vendored crates, 414 locked hl-node packages)
+exit=0
+Verified SBOM: 382/382 src/ dirs owned, 414 offline hl-node lock packages (0 external sources), 437 first-party Cargo.lock files offline, 231 vendored crates licensed, 0 production binary/include_bytes references.
+exit=0
+Verified SBOM: 382/382 src/ dirs owned, 414 offline hl-node lock packages (0 external sources), 437 first-party Cargo.lock files offline, 231 vendored crates licensed, 0 production binary/include_bytes references.
+Negative controls rejected (9/9): external_cargo_lock_source, external_source_in_any_src_lock, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
+exit=0
+## vendored impl-serde-0.4.0 vs the registry impl-serde-0.4.0.crate (recursive diff)
+Only in src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0: LICENSE-APACHE2
+Only in src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0: LICENSE-MIT
+## manifest and lock change
+diff --git a/src/node115-risk-outcome-pairs/Cargo.lock b/src/node115-risk-outcome-pairs/Cargo.lock
+index 62c2749b98..ece4db0b18 100644
+--- a/src/node115-risk-outcome-pairs/Cargo.lock
++++ b/src/node115-risk-outcome-pairs/Cargo.lock
+@@ -25,8 +25,6 @@ version = "0.1.18"
+ [[package]]
+ name = "impl-serde"
+ version = "0.4.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ebc88fc67028ae3db0c853baa36269d398d5f45b6982f95549ff5def78c935cd"
+ dependencies = [
+  "serde",
+ ]
+diff --git a/src/node115-risk-outcome-pairs/Cargo.toml b/src/node115-risk-outcome-pairs/Cargo.toml
+index ec98fb2904..e4d26b82a9 100644
+--- a/src/node115-risk-outcome-pairs/Cargo.toml
++++ b/src/node115-risk-outcome-pairs/Cargo.toml
+@@ -28,6 +28,7 @@ overflow-checks = true
+ cc = { path = "../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+ find-msvc-tools = { path = "../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+ libc = { path = "../../src/net-utils/vendor/libc-0.2.191" }
++impl-serde = { path = "../../src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
+ shlex = { path = "../../src/node115-consensus/vendor/shlex-2.0.1" }
+ tikv-jemalloc-sys = { path = "../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+ tikv-jemallocator = { path = "../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+diff --git a/src/node115-risk-settled-rmp/Cargo.lock b/src/node115-risk-settled-rmp/Cargo.lock
+index 92754de544..608c287033 100644
+--- a/src/node115-risk-settled-rmp/Cargo.lock
++++ b/src/node115-risk-settled-rmp/Cargo.lock
+@@ -25,8 +25,6 @@ version = "0.1.18"
+ [[package]]
+ name = "impl-serde"
+ version = "0.4.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ebc88fc67028ae3db0c853baa36269d398d5f45b6982f95549ff5def78c935cd"
+ dependencies = [
+  "serde",
+ ]
+diff --git a/src/node115-risk-settled-rmp/Cargo.toml b/src/node115-risk-settled-rmp/Cargo.toml
+index 97da5846d6..2c59838549 100644
+--- a/src/node115-risk-settled-rmp/Cargo.toml
++++ b/src/node115-risk-settled-rmp/Cargo.toml
+@@ -28,6 +28,7 @@ overflow-checks = true
+ cc = { path = "../node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+ find-msvc-tools = { path = "../node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+ libc = { path = "../net-utils/vendor/libc-0.2.191" }
++impl-serde = { path = "../node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
+ shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+ tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+ tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+## RE-007-risk-outcome-pairs: check.py <build> --write into a scratch copy, old (crates.io) lock
+RE-007-risk-outcome-pairs a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d33340 sots 488d35706b72fcba040000004c89ffe81b2d49004883f8020f8532010000488d7c24084c89fe4c89f2e8617d4200
+0x64df480 RELATIVE 0x6355830
+0x64df4a0 RELATIVE 0x635de30
+...
+0x3c04e50 nested body and 20 field bindings reproduced
+0x3c04aa0 nested body and 19 field bindings reproduced
+0x3c03250 nested body and 11 field bindings reproduced
+0x3c02f50 nested body and 11 field bindings reproduced
+bodies.bin 6b4039e9e732bc9de992c320524c6526c500eb2902668da173f7024ba905a6c2
+records.json f5df63a24e4cab344c088a480f63fdee4f4fdb6b838692064eca634f0497b981
+bodies.bin equal to committed
+records.json equal to committed outside symbol lines
+## RE-007-risk-settled-rmp: check.py <build> --write into a scratch copy, old (crates.io) lock
+helper 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17he4f8e3203e50121bE target 142 built 142
+equal outside helper RELA, destinations not checked
+bodies.bin 9cb5624a1a45b977dee62af0697fa0190e2a4817ed17cdf38133f2d84af70af9
+records.json ebd601e97ab5bee65387a3050be4f20139f1878a2e25f012a3bcf57b42883d97
+bodies.bin equal to committed
+records.json equal to committed outside symbol lines
+## RE-007-risk-outcome-pairs: check.py <build> --write into a scratch copy, patched (vendored path) lock
+RE-007-risk-outcome-pairs a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d33340 sots 488d35706b72fcba040000004c89ffe81b2d49004883f8020f8532010000488d7c24084c89fe4c89f2e8617d4200
+0x64df480 RELATIVE 0x6355830
+0x64df4a0 RELATIVE 0x635de30
+...
+0x3c04e50 nested body and 20 field bindings reproduced
+0x3c04aa0 nested body and 19 field bindings reproduced
+0x3c03250 nested body and 11 field bindings reproduced
+0x3c02f50 nested body and 11 field bindings reproduced
+bodies.bin 6b4039e9e732bc9de992c320524c6526c500eb2902668da173f7024ba905a6c2
+records.json 078231ef82a4b023f360f084b94f28bc9c174e9127a516c129a60284be9601e6
+bodies.bin equal to committed
+records.json equal to committed outside symbol lines
+## RE-007-risk-settled-rmp: check.py <build> --write into a scratch copy, patched (vendored path) lock
+helper 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0541a95e82961a61E target 142 built 142
+equal outside helper RELA, destinations not checked
+bodies.bin 9cb5624a1a45b977dee62af0697fa0190e2a4817ed17cdf38133f2d84af70af9
+records.json b110c3b50efff1be5a5c4a9d87ae9773fe539060a97c40f50e947196558cd778
+bodies.bin equal to committed
+records.json equal to committed outside symbol lines
+## cargo +1.95.0 test --offline --locked --release (settled-rmp, outcome-pairs), patched locks
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## re-run after rebase onto origin/main 77f62e5459
+Verified SBOM: 382/382 src/ dirs owned, 414 offline hl-node lock packages (0 external sources), 437 first-party Cargo.lock files offline, 231 vendored crates licensed, 0 production binary/include_bytes references.
+exit=0
+Negative controls rejected (9/9): external_cargo_lock_source, external_source_in_any_src_lock, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
