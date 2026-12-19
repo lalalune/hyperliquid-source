@@ -225,8 +225,24 @@ impl OrderSlab {
         caller_total: &mut Sz,
         sink: &mut impl OverflowSink,
     ) -> Result<Option<UnlinkResult>, SlabError> {
-        if self.get(slot).is_none() {
+        let Some(rec) = self.get(slot) else {
             return Ok(None);
+        };
+        if level.is_some() {
+            // `level.rs:32` guard: sign bit on raw price key must be clear.
+            if (rec.limit_px.raw() as i64) < 0 {
+                return Err(SlabError::NegativePriceKey);
+            }
+            if let Some(prev_slot) = rec.prev {
+                if prev_slot == slot || self.get(prev_slot).is_none() {
+                    return Err(SlabError::MissingNeighbour(prev_slot));
+                }
+            }
+            if let Some(next_slot) = rec.next {
+                if next_slot == slot || self.get(next_slot).is_none() {
+                    return Err(SlabError::MissingNeighbour(next_slot));
+                }
+            }
         }
         let prev_free = self.next_free;
         let entry = std::mem::replace(
