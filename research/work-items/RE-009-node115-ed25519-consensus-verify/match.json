@@ -1,0 +1,181 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "VerificationKey::verify_prehashed",
+   "section": ".text._ZN17ed25519_consensus16verification_key15VerificationKey16verify_prehashed",
+   "start": 23706400,
+   "end": 23706950,
+   "bytes": 550,
+   "source_offset": 0,
+   "source_body_sha256": "d057e3b36d9912d32865fb8ecc2ce4f3cbbfb40000826485ccd0d4f4ddaf4261",
+   "target_body_sha256": "683d67d19cf2e4b6b6ec07b128cf4aa1ac1da8bc5adbe3a1e98e961bbd8e719f",
+   "raw_equal_bytes": 514,
+   "masked_bytes": 36,
+   "unmasked_equal": true,
+   "relocations_bound": 9,
+   "relocations": [
+    {
+     "offset": 35,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng6scalar6Scalar20from_canonical_bytes17h9e38273f5b2cbc66E",
+     "destination": "0x64e2020",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-168d450"
+    },
+    {
+     "offset": 125,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng7edwards18CompressedEdwardsY10decompress17h7bd22088b6e05a70E",
+     "destination": "0x64e2068",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-ovf-vendor-1690c60"
+    },
+    {
+     "offset": 155,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 244,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng7backend6serial10scalar_mul19vartime_double_base3mul17h2992f86ae028f1cbE",
+     "destination": "0x168ded0",
+     "bound": true,
+     "resolution": "registered window node115-w3-thinlto-vendored-crates-168ded0"
+    },
+    {
+     "offset": 267,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN84_$LT$curve25519_dalek_ng..edwards..EdwardsPoint$u20$as$u20$core..ops..arith..Sub$GT$3sub17hea93689807858c29E",
+     "destination": "0x64e2070",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-ovf-vendor-1690f30"
+    },
+    {
+     "offset": 287,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng7edwards12EdwardsPoint15mul_by_cofactor17hfe204d67b846bb7dE",
+     "destination": "0x64e2060",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-1690a00"
+    },
+    {
+     "offset": 383,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN110_$LT$$RF$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$u20$as$u20$core..ops..arith..Mul$GT$3mul17h3aaaef382afd6981E",
+     "destination": "0x64e1fe0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-w3-thinlto-vendored-crates-168be70"
+    },
+    {
+     "offset": 433,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng5field120_$LT$impl$u20$subtle_ng..ConstantTimeEq$u20$for$u20$curve25519_dalek_ng..backend..serial..u64..field..FieldElement51$GT$5ct_eq17h6d356b53bbbaece3E",
+     "destination": "0x64e1ff8",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-168c430"
+    },
+    {
+     "offset": 515,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN9subtle_ng9black_box17h301b9e6e8449396eE",
+     "destination": "0x64e2008",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-choice-5cae3f0"
+    }
+   ]
+  },
+  {
+   "name": "VerificationKey::verify",
+   "section": ".text._ZN17ed25519_consensus16verification_key15VerificationKey6verify",
+   "start": 23706960,
+   "end": 23707427,
+   "bytes": 467,
+   "source_offset": 550,
+   "source_body_sha256": "2422d04efc847d809a4e982a34ddb0f723fbf16c8894af97756f5247b8256e9c",
+   "target_body_sha256": "369f4e13d807646e163c149ac731b32c388ca41bc1829259ab79a8a8449bfdf1",
+   "raw_equal_bytes": 439,
+   "masked_bytes": 28,
+   "unmasked_equal": true,
+   "relocations_bound": 4,
+   "relocations": [
+    {
+     "offset": 105,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN4sha26consts4H51217h25daf766911a7c6fE",
+     "destination": "0x64e2148",
+     "bound": false,
+     "resolution": "unbound: no registered node115 window starts at the destination"
+    },
+    {
+     "offset": 164,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN4sha26sha5129Engine5126update17h3c5b66519183241aE",
+     "destination": "0x64e2150",
+     "bound": false,
+     "resolution": "unbound: no registered node115 window starts at the destination"
+    },
+    {
+     "offset": 194,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 283,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4sha26sha5129Engine5126finish17h4bf9164d5740bec5E.llvm.15544568951334737976",
+     "destination": "0x5c5f540",
+     "bound": false,
+     "resolution": "unbound: no registered node115 window starts at the destination"
+    },
+    {
+     "offset": 408,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng7backend6serial3u646scalar8Scalar5215from_bytes_wide17h29c4eecf72dad5b9E",
+     "destination": "0x168fc40",
+     "bound": true,
+     "resolution": "registered window node115-ovf-vendor-168fc40"
+    },
+    {
+     "offset": 427,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN19curve25519_dalek_ng6scalar77_$LT$impl$u20$curve25519_dalek_ng..backend..serial..u64..scalar..Scalar52$GT$4pack17hdbfff5e5e0ae4bbbE",
+     "destination": "0x168f400",
+     "bound": true,
+     "resolution": "registered window node115-vendor-168f400"
+    },
+    {
+     "offset": 445,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN17ed25519_consensus16verification_key15VerificationKey16verify_prehashed17h4e04e5b78205e618E",
+     "destination": "0x169bb20",
+     "bound": true,
+     "resolution": "record VerificationKey::verify_prehashed of this packet"
+    }
+   ]
+  }
+ ]
+}
