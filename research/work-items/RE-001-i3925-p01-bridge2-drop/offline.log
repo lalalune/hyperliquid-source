@@ -1,0 +1,35 @@
+$ sh research/work-items/RE-001-i3925-p01-bridge2-drop/rebuild.sh $TMPDIR/b2r/w
+rustc 1.95.0 (59807616e 2026-04-14)
+lines removed from the RE-001-node115-state-type-drop-glue harness:
+30:    walk::<CValidator, DepositStats>(std::hint::black_box(Default::default()));
+337:    keep_map::<alt_state_decode::CValidator, alt_state_decode::bridge::DepositStats>();
+341:    keep_map::<alt_state_decode::CValidator, alt_state_decode::bridge::DepositStats>();
+f7b1a5dac3392442c38bbbfdc29c7c3d6bee56f3153ac1060a01f7528476b71b  $TMPDIR/b2r/w/x/y/z/harness/l/src/bridge.rs
+60ff330c53b61fee2f9b1f886c786936cb62f8d7b793b37045f7e261a44ecdf2  $TMPDIR/b2r/w/x/y/z/harness/k/src/kinds.rs
+07c521e3d83d49065a9ebe9e19590414752aed417fd0f20b1fe8dd54c5e9301d  $TMPDIR/b2r/w/x/y/z/harness/Cargo.lock
+link step fails by design (allocator only declared); objects are written
+verified 2 windows 1306 bytes 1137 raw-equal; 1130 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-001-i3925-p01-bridge2-drop/packet.py --verify
+verified 2 windows 1306 bytes 1137 raw-equal; 1130 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i3925-p01-bridge2-drop/packet.py --sizes $TMPDIR/b2r/w/t/release/deps "drop_in_place.*(Bridge2|L1Map.*FinishedDeposit|L1Map.*DepositStats)|dying_next"
+101 _ZN4core3ptr176drop_in_place$LT$core..result..Result$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$C$rmp_serde..decode..Error$GT$$GT$
+103 _ZN4core3ptr64drop_in_place$LT$$u5b$alt_state_decode..bridge..Bridge2$u5d$$GT$
+10 _ZN4core3ptr82drop_in_place$LT$core..option..Option$LT$alt_state_decode..bridge..Bridge2$GT$$GT$
+119 _ZN4core3ptr204drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$
+132 _ZN4core3ptr131drop_in_place$LT$$u5b$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$u5d$$GT$
+155 _ZN4core3ptr132drop_in_place$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$GT$
+187 _ZN4core3ptr160drop_in_place$LT$core..option..Option$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$GT$$GT$
+194 _ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$alt_state_decode..bridge..Bridge2$GT$$GT$
+219 _ZN4core3ptr144drop_in_place$LT$alloc..vec..Vec$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$GT$$GT$
+235 _ZN4core3ptr187drop_in_place$LT$core..result..Result$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$C$rmp_serde..decode..Error$GT$$GT$
+251 _ZN4core3ptr215drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$
+39 _ZN4core3ptr121drop_in_place$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$GT$
+57 _ZN4core3ptr149drop_in_place$LT$core..option..Option$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$GT$$GT$
+5 _ZN4core3ptr160drop_in_place$LT$alloc..vec..into_iter..IntoIter$LT$alt_state_decode..L1Map$LT$alt_state_decode..CValidator$C$alt_state_decode..bridge..DepositStats$GT$$GT$$GT$
+5 _ZN4core3ptr171drop_in_place$LT$alloc..vec..into_iter..IntoIter$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$GT$$GT$
+5 _ZN4core3ptr93drop_in_place$LT$alloc..vec..into_iter..IntoIter$LT$alt_state_decode..bridge..Bridge2$GT$$GT$
+653 _ZN4core3ptr54drop_in_place$LT$alt_state_decode..bridge..Bridge2$GT$
+66 _ZN4core3ptr109drop_in_place$LT$core..result..Result$LT$alt_state_decode..bridge..Bridge2$C$rmp_serde..decode..Error$GT$$GT$
+75 _ZN4core3ptr137drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alt_state_decode..bridge..Bridge2$GT$$C$rmp_serde..decode..Error$GT$$GT$
+86 _ZN4core3ptr155drop_in_place$LT$alloc..vec..Vec$LT$alt_state_decode..L1Map$LT$alt_state_decode..bridge..EthEventId$C$alt_state_decode..bridge..FinishedDeposit$GT$$GT$$GT$
