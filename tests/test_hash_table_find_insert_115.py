@@ -373,5 +373,43 @@ def test_non_bytes_key_refused_before_insert():
     again, inserted = find_or_insert(table, b"alpha", 5, no_rehash)
     assert again is node and not inserted
 
+def test_qwords_table_and_policy_pair_are_exact():
+    class LyingInt(int):
+        def __and__(self, other):
+            return 1
+
+        def __rand__(self, other):
+            return 1
+
+    # A lying int subclass masks to 1 through its own __and__, so
+    # it must refuse instead of bucketing/comparing as 1.
+    for fn in (lambda: Table(LyingInt(8)),
+               lambda: find_or_insert(Table(4), b"a", LyingInt(8),
+                                      no_rehash),
+               lambda: find_or_insert(object(), b"a", 5, no_rehash),
+               lambda: find_or_insert(Table(4), b"a", 5,
+                                      lambda bc, ec, i: "ab"),
+               lambda: find_or_insert(
+                   Table(4), b"a", 5,
+                   lambda bc, ec, i: ("false", bc))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact qword/table/policy accepted")
+    table = Table(4)
+    node = insert(table, b"alpha", 5)
+    node.key = "alpha"  # mutated after insert: can never memcmp-hit
+    try:
+        find_or_insert(table, b"alpha", 5, no_rehash)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated non-bytes node key accepted")
+    node.key = b"alpha"
+    again, inserted = find_or_insert(table, b"alpha", 5, no_rehash)
+    assert again is node and not inserted
+
 if __name__ == "__main__":
     _run_all()
