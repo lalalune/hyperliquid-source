@@ -86,5 +86,45 @@ class OutputFlagsOriginTests(unittest.TestCase):
         self._rejects(self._patch(0x51d0876 + 6, b'\x30'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.frame([{'start': 0x1000, 'end': 0x1010}], 0x1005), (0x1000, 0x1010))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.read_va, (b'', Va(0), 1)),
+                         (packet.read_va, (b'', 0, True)),
+                         (packet.fixed, (b'', Va(0), 'aa')),
+                         (packet.fixed, (b'', 0, Text('aa'))),
+                         (packet.target, (b'', Va(0), b'\xe8', 5)),
+                         (packet.target, (b'', 0, Blob(b'\xe8'), 5)),
+                         (packet.target, (b'', 0, b'\xe8', True)),
+                         (packet.relative, (b'', Va(0))),
+                         (packet.relative, (b'', True)),
+                         (packet.jump_case, (b'', Va(0))),
+                         (packet.frame, (Keys([{'start': 0, 'end': 1}]), 0)),
+                         (packet.frame, ([{'start': 0, 'end': 1}], Va(0))),
+                         (packet.frame, ([{'start': 0, 'end': 1}], True)),
+                         (packet.rsp13_accesses, (b'', Va(0), 1)),
+                         (packet.rsp13_accesses, (b'', 0, True)),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
