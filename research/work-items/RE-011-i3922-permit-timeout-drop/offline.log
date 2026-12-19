@@ -1,0 +1,14 @@
+command: python3 -B research/work-items/RE-011-i3922-permit-timeout-drop/verify.py --rebuild --scan --self-test --target-dir TMP
+PASS (REBUILD): rebuilt objects equal committed bodies, fields, symbols and LSDA rows
+PASS: 1/1 windows relocation-qualified, 97 B, 85 B raw-equal, 4 relocation fields, 3 symbols to 3 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4a270085c9b833d3E
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hdeb7f31160ec6b7aE
+SCAN 124 B, 12 equal FDEs, unregistered ['0x5a41a80'] _ZN4core3ptr135drop_in_place$LT$tokio..time..timeout..Timeout$LT$tokio..sync..semaphore..Semaphore..acquire_ow
+SCAN 23 B, 8 equal FDEs, unregistered ['0x14cd390', '0x169b480', '0x16bfde0', '0x2a027d0', '0x3f46e90', '0x474ab80'] _ZN72_$LT$anyhow..error..ErrorImpl$LT$E$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h8ef25961720b369fE
+SCAN 20 B, 25 equal FDEs, unregistered ['0x15ced50', '0x15e94a0', '0x44e7ee0', '0x47470f0', '0x4775fa0', '0x543c630'] _ZN75_$LT$anyhow..wrapper..MessageError$LT$M$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h0cb9e40414341265E
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _ZN75_$LT$anyhow..wrapper..MessageError$LT$M$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h1238905cefa16b4fE
+SCAN 20 B, 63 equal FDEs, unregistered ['0x15ced30', '0x15e9480', '0x3d39fd0', '0x41d5360', '0x44e86d0', '0x4772ba0'] _ZN77_$LT$anyhow..wrapper..MessageError$LT$M$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h563c77e6c4ce5a33E
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _ZN77_$LT$anyhow..wrapper..MessageError$LT$M$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17hc1fc3aac137ff5f6E
+SCAN 51 B, 8 equal FDEs, unregistered ['0x4303130', '0x47471c0', '0x474f660'] unlikely._ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h455d043db4c52f6fE
+SCAN 58 B, 14 equal FDEs, unregistered ['0x43034f0', '0x4775f40', '0x5966e00'] unlikely._ZN6permit2lu10diagnostic17hcea6f8c080312f32E
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row

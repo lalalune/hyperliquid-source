@@ -1,0 +1,89 @@
+{
+ "packet": "RE-011-i3922-permit-timeout-drop",
+ "component": "evm-rpc",
+ "issue": 3922,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0, opt-level 3, ThinLTO, overflow checks, codegen units per record, save-temps",
+ "bodies_sha256": "4e1932a77d9393da7e9e8b9839ae58c47125e4016886af03756b712c7dbe642d",
+ "records": [
+  {
+   "label": "evm-rpc expensive_call_limiter permit acquire: drop glue of the base lu::timeout future (0x29ead60)",
+   "start": 43953504,
+   "end": 43953601,
+   "codegen_units": 16,
+   "length": 97,
+   "source_offset": 0,
+   "symbol": "_ZN4core3ptr274drop_in_place$LT$permit..lu..timeout$LT$core..result..Result$LT$tokio..sync..semaphore..OwnedSemaphorePermit$C$tokio..sync..batch_semaphore..AcquireError$GT$$C$tokio..sync..semaphore..Semaphore..acquire_owned..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h216d24d0e4bfb22aE",
+   "source_body_sha256": "4e1932a77d9393da7e9e8b9839ae58c47125e4016886af03756b712c7dbe642d",
+   "target_body_sha256": "8c2362a3e01223a51d4423d9637be4ae371f98a85c99570532f81f1665f187ba",
+   "raw_equal_bytes": 85,
+   "raw_difference_offsets": [
+    42,
+    43,
+    54,
+    55,
+    69,
+    70,
+    71,
+    72,
+    93,
+    94,
+    95,
+    96
+   ],
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 54,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "00:.text._ZN4core3ptr98drop_in_place$LT$tokio..sync..semaphore..Semaphore..acquire_owned..$u7b$$u7b$closure$u7d$$u7d$$GT$17h139763cb97117750E",
+    "00:.text._ZN4core3ptr98drop_in_place$LT$tokio..sync..semaphore..Semaphore..acquire_owned..$u7b$$u7b$closure$u7d$$u7d$$GT$17h139763cb97117750E",
+    "00:.text._ZN4core3ptr135drop_in_place$LT$tokio..time..timeout..Timeout$LT$tokio..sync..semaphore..Semaphore..acquire_owned..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hd60d1acc0b2499c2E",
+    "_Unwind_Resume"
+   ],
+   "call_sites": [
+    [
+     0,
+     68,
+     0,
+     0
+    ],
+    [
+     68,
+     5,
+     82,
+     0
+    ],
+    [
+     73,
+     24,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}
