@@ -1,0 +1,14 @@
+{
+ "id_prefix": "node115-core-drop-partial-",
+ "shard": "research/byte-windows/dep-rust-core-drop-partials.json",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x29e8e80": {"instance": "drop glue of a rayon join-closure value holding two 16-byte DrainProducer values at +0x18 and +0x50, each dropped by 0x29e7ff0 (layout stand-in; called from rayon StackJob::execute 0x2a10380, 0x2a17160)", "component": "abci", "dependency": "vendored-crates", "replaces": "node115-i3929-hse-29e8e80"},
+  "0x29e7670": {"instance": "core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x30 bytes whose only owned field is a byte buffer at +0 (layout stand-in)", "component": "foundation", "dependency": "rust-alloc", "replaces": "node115-i3929-hse2-29e7670"},
+  "0x29e8ff0": {"instance": "core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x40 bytes whose only owned field is a byte buffer at +0x10 (layout stand-in)", "component": "foundation", "dependency": "rust-alloc", "replaces": "node115-i3929-hse2-29e8ff0"},
+  "0x2ddd5b0": {"instance": "core::ptr::drop_in_place::<Result<Vec<T>, Box<E>>>, T of 16 bytes without drop glue, E a serde_json-ErrorImpl-shaped 0x28-byte error (Box<str> message, io::Error dropped by 0x2df7230); pointer argument promoted to two words (layout stand-in)", "component": "foundation", "dependency": "rust-core", "replaces": "node115-i3929-hse2-2ddd5b0"}
+ }
+}
