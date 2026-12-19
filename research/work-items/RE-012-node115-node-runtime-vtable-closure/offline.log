@@ -1,0 +1,25 @@
+$ git rev-parse HEAD
+2ebb8097308890a398bfbb9feea07b620e043e38
+$ python3 verify.py --seed
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 116, "vtables_listed_not_rederived": [], "slots": 178, "slots_by_registered_component": 4, "uncompared_slot_targets": ["0x2a98d90", "0x2a9e0f0", "0x2a9fca0", "0x2ad5980", "0x2ad6560", "0x2ae1360", "0x4e4cbb0", "0x5a34440", "0x5a35f50", "0x5a3ede0", "0x5a579d0", "0x5a5c3f0", "0x5a5c580", "0x5a5c610", "0x5a5e290", "0x5a820d0", "0x5a82670"], "inventory_functions_without_window_in_any_data_rel_ro_slot": ["0x2ad5980", "0x2ad6560", "0x2ae1360", "0x2b1df60", "0x2b20040", "0x4e4cbb0", "0x5a34440", "0x5a35f50", "0x5a5e290", "0x5a820d0", "0x5a82670"], "of_those_outside_listed_vtables_inventory": ["0x2b1df60", "0x2b20040"], "data_rel_ro_slots_of_those": 11, "first_party_node_runtime_windows_referenced_from_data_rel_ro": 70, "of_those_outside_listed_vtables": []}
+$ python3 verify.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 116, "vtables_listed_not_rederived": [], "slots": 178, "slots_by_registered_component": 4, "uncompared_slot_targets": ["0x2a98d90", "0x2a9e0f0", "0x2a9fca0", "0x2ad5980", "0x2ad6560", "0x2ae1360", "0x4e4cbb0", "0x5a34440", "0x5a35f50", "0x5a3ede0", "0x5a579d0", "0x5a5c3f0", "0x5a5c580", "0x5a5c610", "0x5a5e290", "0x5a820d0", "0x5a82670"], "inventory_functions_without_window_in_any_data_rel_ro_slot": ["0x2ad5980", "0x2ad6560", "0x2ae1360", "0x2b1df60", "0x2b20040", "0x4e4cbb0", "0x5a34440", "0x5a35f50", "0x5a5e290", "0x5a820d0", "0x5a82670"], "of_those_outside_listed_vtables_inventory": ["0x2b1df60", "0x2b20040"], "data_rel_ro_slots_of_those": 11, "first_party_node_runtime_windows_referenced_from_data_rel_ro": 70, "of_those_outside_listed_vtables": []}
+$ python3 tables.py
+vtable	size	align	drop	drop_owner	method	method_window_or_owner
+0x6447230	640	8	0x2a98d90	sysroot:core	0x2ae1360	component:node-runtime
+0x64478b8	832	8	0x2a9fca0	sysroot:core	0x2ad6560	component:node-runtime
+0x64478d8	832	8	0x2a9e0f0	sysroot:core	0x2ad5980	component:node-runtime
+0x649dc38	24	8	0x4e52300	foundation/rust-core	0x4e4cbb0	component:node-runtime
+0x64b8500	2640	8	0x5a5c3f0	sysroot:core	0x5a5e290	component:node-runtime
+0x64b87e0	24	8	0		0x5a35f50	component:node-runtime
+0x64b8a00	184	8	0x5a579d0	sysroot:core	0x5a34440	component:node-runtime
+0x64b8c40	264	8	0x5a3ede0	sysroot:core	0x5a71040	node115-fp-channel-forwarder-5a71040
+0x64b9188	96	8	0x5a5c580	sysroot:core	0x5a820d0	component:node-runtime
+0x64b91a8	11648	8	0x5a5c610	sysroot:core	0x5a82670	component:node-runtime
+slot0	target	relocated_words_0_6	word7	word8	word9
+0x6449fb0	0x2b1df60	7	0x390	0x20	0x30	(word 7..9 relocated: [False, False, False])
+0x6449650	0x2b20040	7	0x88	0x20	0x30	(word 7..9 relocated: [False, False, False])
+$ cut -f3 slots.tsv | tail -n +2 | sort -u | wc -l
+93
+$ python3 tools/run_tests.py --only tests/test_node_runtime_vtable_closure_115.py   (from the repository root)
+Isolated unittest discovery: 1 files attempted; 0 failed.
