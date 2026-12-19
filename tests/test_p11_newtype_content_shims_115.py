@@ -15,9 +15,9 @@ class P11NewtypeContentShims(unittest.TestCase):
     def test_replay(self):
         out = subprocess.run([sys.executable, str(HERE / 'rebuild.py')], capture_output=True, text=True, check=True).stdout
         total = json.loads(out.strip().splitlines()[-1])
-        self.assertEqual(total['functions'], 9)
-        self.assertEqual(total['bytes'], 153)
-        self.assertEqual(total['negative_controls_failed_as_expected'], 18)
+        self.assertEqual(total['functions'], 17)
+        self.assertEqual(total['bytes'], 289)
+        self.assertEqual(total['negative_controls_failed_as_expected'], 34)
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
