@@ -1,0 +1,28 @@
+$ python3 research/work-items/RE-002-node115-http-standard-header-as-str/verify.py --rebuild
+0x177e6a0: 22/22 bytes outside fields equal, raw-equal 22/30; tables 0x482c10 (.rodata) and 0x482e98: 81 lengths and 81 strings equal the probe
+0x2e542f0: 22/22 bytes outside fields equal, raw-equal 22/30; tables 0x619c28 (.rodata) and 0x619eb0: 81 lengths and 81 strings equal the probe
+0x2e5a4d0: 22/22 bytes outside fields equal, raw-equal 22/30; tables 0x61bf50 (.rodata) and 0x61c1d8: 81 lengths and 81 strings equal the probe
+0x2e69e40: 22/22 bytes outside fields equal, raw-equal 22/30; tables 0x61d710 (.rodata) and 0x61d998: 81 lengths and 81 strings equal the probe
+0x2e97c40: 22/22 bytes outside fields equal, raw-equal 22/30; tables 0x623998 (.rodata) and 0x623c20: 81 lengths and 81 strings equal the probe
+controls rejected: 880 one-bit flips, 5 moved row pairs, 400 string swaps, and the absolute-table body at 0x2e768f0
+registry: 5 windows, 150 bytes, 110 raw-equal; no overlapping window
+rebuild: body 46e983c1e01316b6 and 2 rows reproduced; tables: 81 lengths equal to all 5 #115 tables, 81 relative entries name the probe strings
+OK
+
+$ bash research/work-items/RE-002-node115-http-standard-header-as-str/build.sh work/hdrbuild && python3 research/work-items/RE-002-node115-perpdex-owner-drop/tools/relmatch.py --all --min 12 --show 10 work/hdrbuild/probe.o   # --all: registered FDEs too
+objects 1 functions 1; free FDEs 133480; hits 5 / 150 B ; no contradicted reference 5 / 150 B ; every reference equal 0 / 0 B
+0x177e6a0    30 eq=1 diff=0 consistent_names=1 <as_str>
+0x2e542f0    30 eq=1 diff=0 consistent_names=1 <as_str>
+0x2e5a4d0    30 eq=1 diff=0 consistent_names=1 <as_str>
+0x2e69e40    30 eq=1 diff=0 consistent_names=1 <as_str>
+0x2e97c40    30 eq=1 diff=0 consistent_names=1 <as_str>
+
+$ python3 research/work-items/RE-002-node115-http-standard-header-as-str/census.py 5
+unregistered FDEs 7208 repeated shapes 1053 bytes 3719306 distinct 1617998
+60709 2 121418 0x1850600 0x4827e70
+22950 3 68850 0x199ce60 0x32caf70 0x49da420
+16670 3 50010 0x1b1c130 0x3309630 0x495bae0
+23802 2 47604 0x1ac8460 0x49abeb0
+21490 2 42980 0x182ac30 0x48045b0
+
+Python 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
