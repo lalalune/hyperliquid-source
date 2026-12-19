@@ -116,17 +116,18 @@ impl Exchange {
         if old.side != order.side || old.reduce_only != order.reduce_only {
             return Err(PerpModifyError::NotAllowed);
         }
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            return Err(PerpModifyError::Unsupported(
+                "trigger orders are not implemented",
+            ));
+        }
         if !always {
             // ALO stays ALO and GTC becomes ALO; IOC and both market kinds
             // are refused. With `always` the time in force is kept.
             order.order_type = match order.order_type {
                 PreparedType::Limit(ALO | GTC) => PreparedType::Limit(ALO),
                 PreparedType::Limit(_) => return Err(PerpModifyError::NotAllowed),
-                PreparedType::Trigger { .. } => {
-                    return Err(PerpModifyError::Unsupported(
-                        "trigger orders are not implemented",
-                    ))
-                }
+                PreparedType::Trigger { .. } => unreachable!(),
             };
         }
         Ok(Some(old.oid))
@@ -149,6 +150,11 @@ impl Exchange {
         let mut order = self
             .prepare_perp_order(row, inputs.context)
             .map_err(PerpModifyError::Order)?;
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            return Err(PerpModifyError::Unsupported(
+                "trigger orders are not implemented",
+            ));
+        }
         let old = self.perp_modify_target(&user, target, &mut order, always)?;
         let asset: PerpAsset = order.asset;
         let removed = match old {
@@ -175,5 +181,133 @@ impl Exchange {
         } else {
             PerpModifyError::Placement(error)
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        clock::ExchangeTime,
+        orchestrator::PerpDexClearinghouse,
+        trading::{OrderContext, OrderRisk},
+    };
+    use action_dispatch::accounts::AccountState;
+    use dex_registry::schema::DexMetadata;
+    use node115_assets::{NoopOverflowSink, Pdi, PerpAssetMeta, PerpMeta, Px, Side, Sz};
+    use node115_orderbook::{tif_name_codec::Tif, InsertOrderRequest, UnboundedRiskOracle};
+
+    fn trigger_row(price: u64, lots: u64) -> [u8; 56] {
+        let mut row = [0u8; 56];
+        row[0..8].copy_from_slice(&(price * 10_000).to_le_bytes());
+        row[8] = 0; // limit trigger
+        row[9] = 0; // trigger kind (not 2 = limit)
+        row[16..24].copy_from_slice(&(price * 10_000).to_le_bytes());
+        row[24..32].copy_from_slice(&(lots * 1_000_000).to_le_bytes());
+        row[32..36].copy_from_slice(&0u32.to_le_bytes());
+        row[53] = 1; // is_buy = true -> Side::Bid
+        row
+    }
+
+    #[test]
+    fn modify_always_with_trigger_order_rejects_without_cancelling_resting_order() {
+        let asset = PerpAsset(0);
+        let user = [0x11; 20];
+        let mut ex = Exchange::new();
+        let house = PerpDexClearinghouse {
+            perp_meta: PerpMeta::new(
+                Pdi(0),
+                vec![PerpAssetMeta {
+                    name: "ABC".into(),
+                    sz_decimals: 2,
+                    max_leverage: 25,
+                }],
+            ),
+            oracle_prices: vec![50_000],
+            ..Default::default()
+        };
+        ex.dex_registry
+            .register_main(
+                DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                },
+                house,
+            )
+            .unwrap();
+        ex.perp_books
+            .entry_or_default(asset)
+            .insert_order(
+                InsertOrderRequest {
+                    oid: 100,
+                    user,
+                    side: Side::Bid,
+                    limit_px: Px(50_000),
+                    sz: Sz(10),
+                    tif: Tif::Gtc,
+                    reduce_only: false,
+                    timestamp: 0,
+                    cloid: None,
+                    builder: None,
+                },
+                &mut UnboundedRiskOracle::default(),
+                &mut NoopOverflowSink,
+            )
+            .unwrap();
+
+        let now = ExchangeTime::from_words([0xf6401a, 25, 0]).unwrap();
+        let context = OrderContext {
+            user,
+            markets: [(
+                asset,
+                OrderRisk {
+                    first_tier_leverage: Some(25),
+                    account_gate: None,
+                },
+            )]
+            .into(),
+            band: 0.25,
+            account_mode: 0,
+            now,
+            activation_time: now,
+            counter: 1,
+            activation_counter: 1,
+            base_counter: 1,
+        };
+        let row = trigger_row(50_000, 10);
+        let mut accounts = AccountState::default();
+        let builders = Default::default();
+        let inputs = PerpPretrade {
+            context: &context,
+            priority_alo: false,
+            risk_flag: false,
+        };
+        let execution = PerpExecutionContext {
+            accounts: &mut accounts,
+            mode: 0,
+            maker_builders: &builders,
+        };
+
+        let err = ex
+            .modify_perp_limit(
+                ModifyTarget::Oid(100),
+                &row,
+                true,
+                inputs,
+                execution,
+                &mut NoopOverflowSink,
+                |_| {},
+            )
+            .unwrap_err();
+        assert_eq!(
+            err,
+            PerpModifyError::Unsupported("trigger orders are not implemented")
+        );
+        assert!(
+            ex.perp_books.get(&asset).unwrap().get_order(100).is_some(),
+            "resting order must remain on the book when trigger modify is rejected"
+        );
     }
 }
