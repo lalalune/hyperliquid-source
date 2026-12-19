@@ -9,7 +9,7 @@
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
 pub const NICHE_BASE: u64 = 0x8000_0000_0000_000d;
@@ -83,7 +83,10 @@ pub(crate) fn check_entry(action: &ActionView<'_>) -> Result<(), DispatchError> 
 /// recorded under that validator (cmovne at 0x2bef802). Every other variant,
 /// including the unused niche word of O, is recorded under `user`.
 /// `validator_signers` maps validator to signer in key order, as in
-/// `HandlerContext::validator_signers`.
+/// `HandlerContext::validator_signers`. 0x3c3d240 returns the first match in
+/// storage order (compact rows from the deque head, B-tree through 0x37c8560),
+/// which is key order for every sorted L1Map state
+/// (RE-010-node115-signer-lookup-order, 60 interpreted rows).
 pub fn voter(word: u64, user: Address, validator_signers: &BTreeMap<Address, Address>) -> Address {
     if word >= NICHE_BASE {
         return user;
@@ -116,4 +119,39 @@ pub fn handle<V: Clone, E>(
     }
     apply(vote.clone())?;
     Ok(true)
+}
+
+/// Reply word of the tracker 0x3691520 when the voter is not an active
+/// validator or the tracker is disabled (0x3691551, 0x3691643, 0x3691c1d).
+pub const TRACKER_NOT_ADMITTED: u16 = 0x98;
+/// Reply word of the tracker when too many tracked entries already hold
+/// the voter (0x3691860).
+pub const TRACKER_VOTER_LIMIT: u16 = 0x38;
+/// At most this many tracked entries may already hold the voter
+/// (`cmp $0x3e7` at 0x3691859, `jbe`).
+pub const TRACKER_VOTER_ENTRIES_MAX: usize = 999;
+
+/// The admission prefix of the tracker 0x3691520 (0x3691520..0x369189f),
+/// before the vote is recorded. A zero byte at staking +0x35c
+/// (`skip_validator_check == false`) requires the voter in the validator
+/// set at staking +0x2d8; the tracker byte at +0x40 must be nonzero; and
+/// `entries_with_voter`, the number of tracked entries whose voter query
+/// 0x3f0ed80 holds the voter (every entry is queried), must not exceed
+/// `TRACKER_VOTER_ENTRIES_MAX`. On an error only the reply word is written
+/// and the vote clone is dropped (0x36dfda0). Evidence:
+/// research/work-items/RE-010-node115-vote-tracker-admission.
+pub fn tracker_admission(
+    skip_validator_check: bool,
+    validators: &BTreeSet<Address>,
+    enabled: bool,
+    voter: &Address,
+    entries_with_voter: usize,
+) -> Result<(), DispatchError> {
+    if !skip_validator_check && !validators.contains(voter) || !enabled {
+        return Err(DispatchError::Rejected(TRACKER_NOT_ADMITTED));
+    }
+    if entries_with_voter > TRACKER_VOTER_ENTRIES_MAX {
+        return Err(DispatchError::Rejected(TRACKER_VOTER_LIMIT));
+    }
+    Ok(())
 }
