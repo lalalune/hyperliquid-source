@@ -18,6 +18,10 @@ A name counts only if it is a type of RE-001 type-owners.tsv; the owner is that 
   G. otherwise, walk up at most four levels of direct callers through functions that are not registered
      first-party windows (dependency-tagged or unregistered generic code, FDE extents from tools/fde_extents.py);
      the first level that reaches registered first-party windows decides when they all belong to one component.
+  R. otherwise, a reviewed reference chain (CHAINS): every hop must be the only function whose decoded
+     instructions reference the one below it (rel32 call/jmp, rip-relative operands, and call/jmp through a
+     .got slot whose R_X86_64_RELATIVE addend is that function), and the top must be a registered first-party
+     window whose RE-001 owner row is proved by its own source Location.
 Run: python3 verify.py [--write]   (--write rewrites decisions.json)
 """
 import bisect, collections, json, re, struct, sys
@@ -273,6 +277,82 @@ if left:
             r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "generic-caller walk %d levels" % depth
         elif found == {"dex-registry"}:
             r["decision"], r["owner"] = "keep", "dex-registry"
+
+
+CHAINS = {
+    0x2f17210: [0x2a3a2c0, 0x29dcc70, 0x2979280],
+    0x2f173b0: [0x2a3ceb0, 0x29c7e40, 0x2979e70],
+}
+left = [r for r in rows if r["decision"] == "unresolved" and r["start"] in CHAINS]
+if left:
+    import gzip
+    import numpy as np
+    sys.path.insert(0, str(ROOT / "tools"))
+    import fde_extents  # noqa: E402
+    _, fdes, _ = fde_extents.fde_extents(NODE.read_bytes())
+    FX = sorted((f["start"], f["end"]) for f in fdes if f["section"] == ".text")
+    FXS = [f[0] for f in FX]
+    slot_of = {}
+    for i in range(0, len(rd) - 23, 24):
+        off, info, add = struct.unpack_from("<QQq", rd, i)
+        if info & 0xffffffff == 8:
+            slot_of.setdefault(add, []).append(off)
+    tb = np.frombuffer(TB, dtype=np.uint8).astype(np.int64)
+    d32 = tb[:-3] | (tb[1:-2] << 8) | (tb[2:-1] << 16) | (tb[3:] << 24)
+    d32 = np.where(d32 >= 1 << 31, d32 - (1 << 32), d32)
+    rip = T0 + np.arange(len(d32)) + 4 + d32
+
+    def fn_of(a):
+        i = bisect.bisect_right(FXS, a) - 1
+        return FX[i][0] if i >= 0 and FX[i][0] <= a < FX[i][1] else None
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+
+    def decoded(f, site, x):
+        e = FX[bisect.bisect_right(FXS, f) - 1][1]
+        for i in md.disasm(TB[f - T0:e - T0], f):
+            if i.address < site < i.address + i.size:
+                for o in i.operands:
+                    if o.type == capstone.x86.X86_OP_IMM and o.imm == x:
+                        return True
+                    if o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP \
+                            and i.address + i.size + o.mem.disp == x:
+                        return True
+                return False
+        return False
+
+    def referrers(t):
+        out = set()
+        for x in [t] + slot_of.get(t, []):
+            for p in np.nonzero(rip == x)[0].tolist():
+                f = fn_of(T0 + p)
+                if f is None or decoded(f, T0 + p, x):
+                    out.add(f)
+        return out
+
+    proved = {}
+    with gzip.open(ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz", "rt") as fh:
+        for line in fh:
+            p = line.rstrip(chr(10)).split(chr(9))
+            if len(p) > 7 and p[4] == "proved" and p[6] == "own-location":
+                proved[int(p[0], 16)] = (p[5], p[7])
+    regs = {w[0]: w for w in REGW}
+    for r in left:
+        hops, below, ok = [], r["start"], True
+        for f in CHAINS[r["start"]]:
+            got = referrers(below)
+            hops.append("%#x<-%s" % (below, ",".join("%#x" % g if g else "?" for g in sorted(got, key=lambda g: g or 0))))
+            ok = ok and got == {f}
+            below = f
+        top = CHAINS[r["start"]][-1]
+        w = regs.get(top)
+        own = proved.get(top)
+        ok = ok and w is not None and not w[3] and own is not None and own[0] == "component:" + w[2]
+        r["chain"] = hops + ["top %#x %s %s" % (top, w[2] if w else "unregistered", own[1] if own else "no proved Location")]
+        if ok and w[2] != "dex-registry":
+            r["method"], r["owner"], r["decision"] = "R", w[2], "move"
+            r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "reference chain " + "; ".join(r["chain"])
 
 for r in rows:
     print("%#x %5d %-10s %-6s %-34s %s | %s" % (r["start"], r["end"] - r["start"], r["decision"], r["method"] or "-",

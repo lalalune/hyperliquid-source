@@ -1,7 +1,7 @@
-# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 83 move to their owners
+# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 85 move to their owners
 
 Component `dex-registry` (lead), Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465`.
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465` (rule R rows: `4d6d4d4bf8`).
 Static reads of the ELF only (sections, `R_X86_64_RELATIVE` relocations, capstone). No execution.
 `python3 verify.py` re-derives every row; its output is [offline.log](offline.log) (`RESULT PASS`);
 the rows are in [decisions.json](decisions.json).
@@ -105,25 +105,37 @@ decoders `action-wire`); the table's owner is `exchange`, and this packet uses i
 reached from `action-wire` decoders through generic serde code, as RE-001 lists the `UnvalidatedTemplateRole`
 decoders under `action-wire`. The `info-api` rows are serialize-only (no `FIELDS` slice).
 
-In all: action-wire 54 (42,555 B), exchange 20 (12,272 B), info-api 9 (3,493 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
+In all: action-wire 54 (42,555 B), exchange 20 (12,272 B), info-api 9 (3,493 B) by rules V/F/C/G, plus 2 (958 B) by rule R below: info-api 11 (4,451 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
 and were not first-party credit before or after. Ids, extents, sources and evidence are unchanged; only `component`
 and `label` change. No window is newly registered or newly matched. `verify.py --apply` made the shard edits, and
 every move is appended to RE-001 `moved-windows.tsv` so packets built before it replay the old owners.
 
-## Unresolved: stay `dex-registry` (2 windows, 958 B)
+## Decided by reference chain (rule R: 2 moved, 958 B)
 
-| Start | Bytes | Label | Why |
+Neither row has a direct rel32 caller. Each is called only through a `.got` slot (`R_X86_64_RELATIVE`
+addend = the function): `call [rip+0x64e7068]` (twice) in `0x2a3a2c0` and `call [rip+0x64e7070]` (twice) in
+`0x2a3ceb0` (observed; the decoded-instruction scan is in verify.py, raw rows in offline.log).
+
+| Start | Bytes | Chain (each hop is the only referencing function) | Owner |
 | --- | ---: | --- | --- |
-| `0x2f17210` | 409 | Outcome question info record: clone name, description and named-outcom | no direct caller in an FDE-bounded function |
-| `0x2f173b0` | 549 | Outcome or question id to Option of kind, name and description: GOT lo | no direct caller in an FDE-bounded function |
+| `0x2f17210` | 409 | `0x2a3a2c0` (closure, unregistered) <- `0x29dcc70` (lock scope, registered foundation) <- `0x2979280` | info-api |
+| `0x2f173b0` | 549 | `0x2a3ceb0` (closure, unregistered) <- `0x29c7e40` (lock scope, registered foundation) <- `0x2979e70` | info-api |
 
-Neither has a direct rel32 caller (observed); they are presumably reached through a vtable or function pointer
-(inference), which no rule here follows.
+The tops `0x2979280` and `0x2979e70` are registered `info-api` windows that RE-001 proves by their own
+Location `info_server/src/abci_state_info_handler.rs:81`. The closures take a parking_lot read lock, look the id up
+in an `IndexMap` and call the row to clone the record into the response (inference from callees: `indexmap`
+`get_index_of`, `parking_lot` `lock_shared_slow`/`unlock_shared_slow`). The lock scopes are generic bodies
+registered under `foundation`, so rule G would have stopped there; rule R names the chain explicitly and verify.py
+checks every hop. A rel32-shaped byte run at `0x2f171f3` that "targets" `0x2f173b0` is not an instruction
+operand (inside `0x2f170f0`'s `call 0x2ef3770`) and is ignored by the decoded scan.
+
+The two closures `0x2a3a2c0` (3,238 B) and `0x2a3ceb0` (2,830 B) are unregistered; by the same chain they are
+`info-api` code (RE-001 lists them as `lead` `info-api`).
 
 ## Limits
 
 - The name is the nearest type-name load to the slice load; a derive could in principle load an unrelated name nearer.
-- Rules C and G see direct calls only (rel32 `call`/`jmp`); vtable and function-pointer uses are not followed. Rule G
+- Rules C and G see direct calls only (rule R also follows `.got` calls, for the listed chains only) (rel32 `call`/`jmp`); vtable and function-pointer uses are not followed. Rule G
   credits a generic body to the first-party code that instantiated it, as the function inventory's rule 8 does.
 - Owners of names come from `type-owners.tsv` (input, not re-derived here).
 - RE-001 owners.tsv.gz still records `registered-claim` / `dex-registry` for these rows; that file is regenerated

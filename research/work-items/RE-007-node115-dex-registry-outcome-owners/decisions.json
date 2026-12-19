@@ -978,7 +978,9 @@
    "type_basis": [],
    "owner": "info-api",
    "decision": "move",
-   "callers": [],
+   "callers": [
+    "0x2ec9fe0:foundation/vendored-crates"
+   ],
    "generic_walk": {
     "levels": 2,
     "owners": [
@@ -1009,18 +1011,24 @@
    "start": 49377808,
    "end": 49378217,
    "label": "Outcome question info record: clone name, description and named-outcome map, copy question and fallback ids (0x2f17210)",
-   "method": null,
-   "evidence": "",
+   "method": "R",
+   "evidence": "reference chain 0x2f17210<-0x2a3a2c0; 0x2a3a2c0<-0x29dcc70; 0x29dcc70<-0x2979280; top 0x2979280 info-api info_server/src/abci_state_info_handler.rs:81",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved",
+   "owner": "info-api",
+   "decision": "move",
    "callers": [],
    "generic_walk": {
     "levels": 1,
     "owners": []
-   }
+   },
+   "chain": [
+    "0x2f17210<-0x2a3a2c0",
+    "0x2a3a2c0<-0x29dcc70",
+    "0x29dcc70<-0x2979280",
+    "top 0x2979280 info-api info_server/src/abci_state_info_handler.rs:81"
+   ]
   },
   {
    "id": "node115-i3920-qinfo-2f173b0",
@@ -1028,18 +1036,24 @@
    "start": 49378224,
    "end": 49378773,
    "label": "Outcome or question id to Option of kind, name and description: GOT lookup, Result with L1Error, clone both texts (0x2f173b0)",
-   "method": null,
-   "evidence": "",
+   "method": "R",
+   "evidence": "reference chain 0x2f173b0<-0x2a3ceb0; 0x2a3ceb0<-0x29c7e40; 0x29c7e40<-0x2979e70; top 0x2979e70 info-api info_server/src/abci_state_info_handler.rs:81",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved",
+   "owner": "info-api",
+   "decision": "move",
    "callers": [],
    "generic_walk": {
     "levels": 1,
     "owners": []
-   }
+   },
+   "chain": [
+    "0x2f173b0<-0x2a3ceb0",
+    "0x2a3ceb0<-0x29c7e40",
+    "0x29c7e40<-0x2979e70",
+    "top 0x2979e70 info-api info_server/src/abci_state_info_handler.rs:81"
+   ]
   },
   {
    "id": "node115-fp-i3920-string-pair-3675b90",
