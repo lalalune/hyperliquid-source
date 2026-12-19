@@ -181,6 +181,18 @@ class ParserTests(unittest.TestCase):
             with self.subTest(params=params), self.assertRaises(ValueError):
                 re115.project_copy(*params)
 
+    def test_project_copy_requires_exact_int_geometry(self):
+        class FakeInt(int):
+            pass
+        self.assertEqual(re115.project_copy(0x28, 0x20, 0x40, 16, 8), 0x48)
+        args = (0x28, 0x20, 0x40, 16, 8)
+        for i, value in enumerate(args):
+            for bad in (FakeInt(value), float(value), True):
+                mutated = list(args)
+                mutated[i] = bad
+                with self.assertRaises(ValueError):
+                    re115.project_copy(*mutated)
+
     def test_bad_digest_aborts_before_creating_output(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
