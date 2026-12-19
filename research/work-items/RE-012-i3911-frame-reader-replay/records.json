@@ -1,0 +1,3081 @@
+{
+ "cases": [
+  {
+   "alerts": [],
+   "case": "raw_whole",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 8,
+     "result": [
+      "ok",
+      "616263"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000300616263",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "raw_header_then_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "ok",
+      "7778797a"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000400;7778797a",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "split_header_pending",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      3,
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2,
+      4,
+      2
+     ],
+     "requested": 4,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "7778797a"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000;p|00;p|0400;7778;p|797a",
+   "time_header": 0,
+   "timer_polls": 1
+  },
+  {
+   "alerts": [],
+   "case": "split_body_pending",
+   "desc": "",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      6,
+      4
+     ],
+     "requested": 11,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      4,
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "616263646566"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000600;6162;p|6364;p|p|6566",
+   "time_header": 0,
+   "timer_polls": 3
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_raw",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "ok",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_limit_zero",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 0,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "ok",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_lz4",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "lz4",
+      "Header",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000001",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "limit_exact",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 4,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "ok",
+      "31323334"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "000000040031323334",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"peer\"] @ [len: 5] @ [max_len: 4]"
+    ]
+   ],
+   "case": "over_limit_by_one",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 4,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 5] @ [max_len: 4]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000500",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"a\\nb\"] @ [len: 4294967295] @ [max_len: 11000000]"
+    ]
+   ],
+   "case": "over_limit_max_len",
+   "desc": "a\nb",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 11000000,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 4294967295] @ [max_len: 11000000]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "ffffffff00",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"rpc\"] @ [len: 3] @ [max_len: 2]"
+    ]
+   ],
+   "case": "over_limit_after_pending",
+   "desc": "rpc",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 2,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 3] @ [max_len: 2]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "000000;p|0300",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_empty",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_in_header",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000;e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_in_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4,
+      2
+     ],
+     "requested": 9,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000400;6162;e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "io_error_in_header",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "scripted",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00;x",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "io_error_in_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "err",
+      "io",
+      "scripted",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000400;x",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_ok",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    16
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     11,
+     16
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16
+     ],
+     "requested": 21,
+     "result": [
+      "ok",
+      "68656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000010010b000000b068656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_ok_split",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    16
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     11,
+     16
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16,
+      11
+     ],
+     "requested": 21,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      11
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "68656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000001001;0b000000b0;p|68656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 1
+  },
+  {
+   "alerts": [],
+   "case": "lz4_underfilled",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    9
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     4,
+     9
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      9
+     ],
+     "requested": 14,
+     "result": [
+      "ok",
+      "41424344"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000009010a0000004041424344",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_zero_offset",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    10,
+    11
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 64,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      11
+     ],
+     "requested": 16,
+     "result": [
+      "err",
+      "lz4",
+      "Decompress",
+      "3"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000b010a00000040414243440000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_declared_over_limit",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    5
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 8,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      5
+     ],
+     "requested": 10,
+     "result": [
+      "err",
+      "lz4",
+      "Limit",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000005010900000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_short_prefix",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    3
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 8,
+     "result": [
+      "err",
+      "lz4",
+      "Header",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000301010000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "marker_two_is_raw",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16
+     ],
+     "requested": 21,
+     "result": [
+      "ok",
+      "0b000000b068656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000010020b000000b068656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "marker_ff_is_raw",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 7,
+     "result": [
+      "ok",
+      "1041"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000002ff1041",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "body_timeout",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      4
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_read_exact: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000400;p|Tp",
+   "time_header": 0,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "body_timeout_after_progress",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4,
+      2
+     ],
+     "requested": 9,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_read_exact: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000400;6162;p|Tp",
+   "time_header": 0,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_ok",
+   "desc": "peer",
+   "durations": [
+    40.0,
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab498d",
+    "0x5ab49c0",
+    "0x5ab49c7",
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 7,
+     "result": [
+      "ok",
+      "6869"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "00000002006869",
+   "time_header": 1,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_split",
+   "desc": "peer",
+   "durations": [
+    40.0,
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab498d",
+    "0x5ab49c0",
+    "0x5ab49c7",
+    "0x5ab53ab",
+    "0x5ab53db",
+    "0x5ab53e0"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2,
+      2
+     ],
+     "requested": 2,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "6869"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "000000;p|0200;p|6869",
+   "time_header": 1,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_timeout",
+   "desc": "peer",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab498d",
+    "0x5ab49c0",
+    "0x5ab49c7"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "reads": [
+      3
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_bytes: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000;p|Tp",
+   "time_header": 1,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_eof",
+   "desc": "peer",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab498d",
+    "0x5ab49c0",
+    "0x5ab49c7"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "000000;e",
+   "time_header": 1,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"lim\"] @ [len: 2] @ [max_len: 1]"
+    ]
+   ],
+   "case": "timed_header_over_limit",
+   "desc": "lim",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x5ab498d",
+    "0x5ab49c0",
+    "0x5ab49c7"
+   ],
+   "limit": 1,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 2] @ [max_len: 1]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "rpc",
+   "script": "0000000200",
+   "time_header": 1,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "raw_whole",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 8,
+     "result": [
+      "ok",
+      "616263"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000300616263",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "raw_header_then_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "ok",
+      "7778797a"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000400;7778797a",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "split_header_pending",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      3,
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2,
+      4,
+      2
+     ],
+     "requested": 4,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "7778797a"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000;p|00;p|0400;7778;p|797a",
+   "time_header": 0,
+   "timer_polls": 1
+  },
+  {
+   "alerts": [],
+   "case": "split_body_pending",
+   "desc": "",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      6,
+      4
+     ],
+     "requested": 11,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      4,
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "616263646566"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000600;6162;p|6364;p|p|6566",
+   "time_header": 0,
+   "timer_polls": 3
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_raw",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "ok",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_limit_zero",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 0,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "ok",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "zero_length_lz4",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "lz4",
+      "Header",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000001",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "limit_exact",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 4,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "ok",
+      "31323334"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "000000040031323334",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"peer\"] @ [len: 5] @ [max_len: 4]"
+    ]
+   ],
+   "case": "over_limit_by_one",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 4,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 5] @ [max_len: 4]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000500",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"a\\nb\"] @ [len: 4294967295] @ [max_len: 11000000]"
+    ]
+   ],
+   "case": "over_limit_max_len",
+   "desc": "a\nb",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 11000000,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 4294967295] @ [max_len: 11000000]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "ffffffff00",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"rpc\"] @ [len: 3] @ [max_len: 2]"
+    ]
+   ],
+   "case": "over_limit_after_pending",
+   "desc": "rpc",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 2,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 4,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 3] @ [max_len: 2]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "000000;p|0300",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_empty",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_in_header",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000;e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "eof_in_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4,
+      2
+     ],
+     "requested": 9,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000400;6162;e",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "io_error_in_header",
+   "desc": "peer",
+   "durations": [],
+   "frees": [],
+   "fs_sites": [],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "scripted",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00;x",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "io_error_in_body",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": [
+      "err",
+      "io",
+      "scripted",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000400;x",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_ok",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    16
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     11,
+     16
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16
+     ],
+     "requested": 21,
+     "result": [
+      "ok",
+      "68656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000010010b000000b068656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_ok_split",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    16
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     11,
+     16
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16,
+      11
+     ],
+     "requested": 21,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      11
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "68656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000001001;0b000000b0;p|68656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 1
+  },
+  {
+   "alerts": [],
+   "case": "lz4_underfilled",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    9
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 64,
+   "observer": [
+    [
+     32,
+     4,
+     9
+    ]
+   ],
+   "polls": [
+    {
+     "reads": [
+      5,
+      9
+     ],
+     "requested": 14,
+     "result": [
+      "ok",
+      "41424344"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000009010a0000004041424344",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_zero_offset",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    10,
+    11
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 64,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      11
+     ],
+     "requested": 16,
+     "result": [
+      "err",
+      "lz4",
+      "Decompress",
+      "3"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000b010a00000040414243440000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_declared_over_limit",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    5
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 8,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      5
+     ],
+     "requested": 10,
+     "result": [
+      "err",
+      "lz4",
+      "Limit",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000005010900000000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "lz4_short_prefix",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    3
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 8,
+     "result": [
+      "err",
+      "lz4",
+      "Header",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000301010000",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "marker_two_is_raw",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      16
+     ],
+     "requested": 21,
+     "result": [
+      "ok",
+      "0b000000b068656c6c6f206672616d65"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000010020b000000b068656c6c6f206672616d65",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "marker_ff_is_raw",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 7,
+     "result": [
+      "ok",
+      "1041"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000002ff1041",
+   "time_header": 0,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "body_timeout",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4
+     ],
+     "requested": 9,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      4
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_read_exact: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000400;p|Tp",
+   "time_header": 0,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "body_timeout_after_progress",
+   "desc": "peer",
+   "durations": [
+    20.0
+   ],
+   "frees": [
+    4
+   ],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      4,
+      2
+     ],
+     "requested": 9,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_read_exact: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000400;6162;p|Tp",
+   "time_header": 0,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_ok",
+   "desc": "peer",
+   "durations": [
+    40.0,
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a",
+    "0x2b78e6e",
+    "0x2b78e9d",
+    "0x2b78ea3"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 7,
+     "result": [
+      "ok",
+      "6869"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "00000002006869",
+   "time_header": 1,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_split",
+   "desc": "peer",
+   "durations": [
+    40.0,
+    20.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b69905",
+    "0x2b69934",
+    "0x2b6993a",
+    "0x2b78e6e",
+    "0x2b78e9d",
+    "0x2b78ea3"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2,
+      2
+     ],
+     "requested": 2,
+     "result": null,
+     "state": 5,
+     "status": "P"
+    },
+    {
+     "reads": [
+      2
+     ],
+     "requested": 0,
+     "result": [
+      "ok",
+      "6869"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "000000;p|0200;p|6869",
+   "time_header": 1,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_timeout",
+   "desc": "peer",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b78e6e",
+    "0x2b78e9d",
+    "0x2b78ea3"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      3
+     ],
+     "requested": 5,
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "reads": [
+      3
+     ],
+     "requested": 0,
+     "result": [
+      "err",
+      "message",
+      "lu::timeout tcp_bytes: deadline has elapsed",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000;p|Tp",
+   "time_header": 1,
+   "timer_polls": 2
+  },
+  {
+   "alerts": [],
+   "case": "timed_header_eof",
+   "desc": "peer",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b78e6e",
+    "0x2b78e9d",
+    "0x2b78ea3"
+   ],
+   "limit": 16,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5,
+      2
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "io",
+      "kind37",
+      "early eof"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "000000;e",
+   "time_header": 1,
+   "timer_polls": 0
+  },
+  {
+   "alerts": [
+    [
+     4480637,
+     "net_utils/src/tcp/read.rs:35:13",
+     "tcp read bytes over limit @@ [desc: \"lim\"] @ [len: 2] @ [max_len: 1]"
+    ]
+   ],
+   "case": "timed_header_over_limit",
+   "desc": "lim",
+   "durations": [
+    40.0
+   ],
+   "frees": [],
+   "fs_sites": [
+    "0x2b78e6e",
+    "0x2b78e9d",
+    "0x2b78ea3"
+   ],
+   "limit": 1,
+   "observer": [],
+   "polls": [
+    {
+     "reads": [
+      5
+     ],
+     "requested": 5,
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 2] @ [max_len: 1]",
+      ""
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "reader": "listener",
+   "script": "0000000200",
+   "time_header": 1,
+   "timer_polls": 0
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "zero_length_limit_zero",
+    "limit_exact",
+    "marker_two_is_raw"
+   ],
+   "name": "limit_compare_inclusive",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "87",
+     "old": "83",
+     "va": "0x5ab4c03"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "zero_length_lz4",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw"
+   ],
+   "name": "marker_compare",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "02",
+     "old": "01",
+     "va": "0x5ab4da0"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "zero_length_raw",
+    "zero_length_limit_zero",
+    "zero_length_lz4",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_max_len",
+    "over_limit_after_pending",
+    "eof_empty",
+    "eof_in_header",
+    "eof_in_body",
+    "io_error_in_header",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress"
+   ],
+   "name": "header_len_5",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "04",
+     "old": "05",
+     "va": "0x5ab4736"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "limit_exact",
+    "eof_in_body",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress"
+   ],
+   "name": "chunk_cap",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "02000000b902000000",
+     "old": "00093d00b900093d00",
+     "va": "0x5ab56fc"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_after_pending",
+    "eof_in_body",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress"
+   ],
+   "name": "header_bswap_skip",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "909090",
+     "old": "410fce",
+     "va": "0x5ab4820"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "eof_empty",
+    "eof_in_header",
+    "eof_in_body",
+    "timed_header_eof"
+   ],
+   "name": "read_exact_eof_kind",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "15",
+     "old": "25",
+     "va": "0x5ab3af4"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "split_header_pending",
+    "split_body_pending",
+    "over_limit_after_pending",
+    "lz4_ok_split",
+    "body_timeout",
+    "body_timeout_after_progress",
+    "timed_header_split",
+    "timed_header_timeout"
+   ],
+   "name": "read_exact_pending_code",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "01",
+     "old": "02",
+     "va": "0x5ab3b24"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "zero_length_raw",
+    "zero_length_limit_zero",
+    "zero_length_lz4",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_max_len",
+    "over_limit_after_pending",
+    "eof_empty",
+    "eof_in_header",
+    "eof_in_body",
+    "io_error_in_header",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress",
+    "timed_header_ok",
+    "timed_header_split",
+    "timed_header_timeout",
+    "timed_header_eof",
+    "timed_header_over_limit"
+   ],
+   "name": "timed_header_bypass",
+   "reader": "rpc",
+   "sites": [
+    {
+     "new": "85",
+     "old": "84",
+     "va": "0x5ab43f6"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "zero_length_limit_zero",
+    "limit_exact",
+    "marker_two_is_raw"
+   ],
+   "name": "limit_compare_inclusive",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "87",
+     "old": "83",
+     "va": "0x2b79044"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "zero_length_lz4",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw"
+   ],
+   "name": "marker_compare",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "02",
+     "old": "01",
+     "va": "0x2b791c9"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "zero_length_raw",
+    "zero_length_limit_zero",
+    "zero_length_lz4",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_max_len",
+    "over_limit_after_pending",
+    "eof_empty",
+    "eof_in_header",
+    "eof_in_body",
+    "io_error_in_header",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress",
+    "timed_header_ok",
+    "timed_header_split",
+    "timed_header_timeout",
+    "timed_header_eof",
+    "timed_header_over_limit"
+   ],
+   "name": "header_len_5",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "04",
+     "old": "05",
+     "va": "0x2b78116"
+    },
+    {
+     "new": "04",
+     "old": "05",
+     "va": "0x2b78123"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "limit_exact",
+    "eof_in_body",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress"
+   ],
+   "name": "chunk_cap",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "02000000b902000000",
+     "old": "00093d00b900093d00",
+     "va": "0x2b799f8"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_after_pending",
+    "eof_in_body",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress",
+    "timed_header_ok",
+    "timed_header_split",
+    "timed_header_over_limit"
+   ],
+   "name": "header_bswap_skip",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "9090",
+     "old": "0fc9",
+     "va": "0x2b78228"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "eof_empty",
+    "eof_in_header",
+    "timed_header_eof"
+   ],
+   "name": "header_eof_kind",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "15",
+     "old": "25",
+     "va": "0x2b781cc"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "eof_in_body"
+   ],
+   "name": "body_eof_kind",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "15",
+     "old": "25",
+     "va": "0x2b69a19"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "split_header_pending",
+    "over_limit_after_pending",
+    "timed_header_split",
+    "timed_header_timeout"
+   ],
+   "name": "header_pending_tag",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "01",
+     "old": "02",
+     "va": "0x2b78207"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "raw_whole",
+    "raw_header_then_body",
+    "split_header_pending",
+    "split_body_pending",
+    "zero_length_raw",
+    "zero_length_limit_zero",
+    "zero_length_lz4",
+    "limit_exact",
+    "over_limit_by_one",
+    "over_limit_max_len",
+    "over_limit_after_pending",
+    "eof_empty",
+    "eof_in_header",
+    "eof_in_body",
+    "io_error_in_header",
+    "io_error_in_body",
+    "lz4_ok",
+    "lz4_ok_split",
+    "lz4_underfilled",
+    "lz4_zero_offset",
+    "lz4_declared_over_limit",
+    "lz4_short_prefix",
+    "marker_two_is_raw",
+    "marker_ff_is_raw",
+    "body_timeout",
+    "body_timeout_after_progress",
+    "timed_header_ok",
+    "timed_header_split",
+    "timed_header_timeout",
+    "timed_header_eof",
+    "timed_header_over_limit"
+   ],
+   "name": "timed_header_bypass",
+   "reader": "listener",
+   "sites": [
+    {
+     "new": "85",
+     "old": "84",
+     "va": "0x2b78946"
+    }
+   ]
+  }
+ ],
+ "formatter_pairs": [
+  {
+   "bytes": 19,
+   "listener": "0x24a7c50",
+   "rpc": "0x5616320"
+  },
+  {
+   "bytes": 120,
+   "listener": "0x2600090",
+   "rpc": "0x582a1a0"
+  },
+  {
+   "bytes": 120,
+   "listener": "0x2600610",
+   "rpc": "0x582a220"
+  },
+  {
+   "bytes": 120,
+   "listener": "0x2600690",
+   "rpc": "0x5829ba0"
+  }
+ ],
+ "polls": {
+  "listener": {
+   "bytes": 5454,
+   "end": "0x2b79e2e",
+   "entry": "0x2b788e0",
+   "error_boundaries": [
+    "0x2a026d0",
+    "0x2a02000",
+    "0x2a02070"
+   ],
+   "instructions": 1001,
+   "instructions_executed": 682,
+   "real_functions": [
+    "0x2a9e950",
+    "0x2aa8ca0",
+    "0x2aa91e0",
+    "0x2aaa0e0",
+    "0x2aaa730",
+    "0x2abc7e0",
+    "0x2b41590",
+    "0x2b698f0",
+    "0x2b780d0",
+    "0x477e5c0",
+    "0x477f8c0",
+    "0x5c84210",
+    "0x5cf1ce0"
+   ]
+  },
+  "rpc": {
+   "bytes": 6077,
+   "end": "0x5ab5b4d",
+   "entry": "0x5ab4390",
+   "error_boundaries": [
+    "0x4ece740",
+    "0x4ece230",
+    "0x4ece1f0"
+   ],
+   "instructions": 1109,
+   "instructions_executed": 751,
+   "real_functions": [
+    "0x477e5c0",
+    "0x477f8c0",
+    "0x5a423a0",
+    "0x5a462f0",
+    "0x5a466a0",
+    "0x5a47120",
+    "0x5a47790",
+    "0x5a52490",
+    "0x5aa9050",
+    "0x5ab3a50",
+    "0x5c84210",
+    "0x5cf1ce0"
+   ]
+  }
+ },
+ "scripted_boundaries": {
+  "direct": [
+   "0x4775b40",
+   "0x4775f10",
+   "0x477e770",
+   "0x5c842e0",
+   "0x5cdfa50"
+  ],
+  "slots": {
+   "0x64df4a0": "0x635de30",
+   "0x64df598": "0x6355900",
+   "0x64df6e8": "0x141e3a0",
+   "0x64dfe40": "0x5ceafd0",
+   "0x64e0178": "0x5ce9840",
+   "0x64e0750": "0x5c700a0",
+   "0x64e0848": "0x5cf2b50",
+   "0x64e0b18": "0x150b310",
+   "0x64e0f70": "0x15ed960",
+   "0x64e1358": "0x5ce94c0",
+   "0x64e7790": "0x477f8c0",
+   "0x64e7798": "0x47855c0"
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "ce906a18d5e4693d0e2d6abc9852cd4957f2590a2c1733f296778f0751cb348c"
+}
