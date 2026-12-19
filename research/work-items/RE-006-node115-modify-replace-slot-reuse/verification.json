@@ -130,6 +130,26 @@
       "0x5a82670"
     ]
   },
+  "indirect": {
+    "closure_fdes": 1578,
+    "site_counts": {
+      "call-mem": 91,
+      "call-reg": 1025,
+      "jmp-mem": 7,
+      "jmp-reg": 44,
+      "rip-slot": 5067,
+      "switch": 84
+    },
+    "sites_sha256": "30e3a1400d7ca9728a42b0dfb4e4f52ea9bbec75297ab09aa767e9cf45398372",
+    "materializations": 17,
+    "data_references": 10,
+    "dynamic_sites": 188,
+    "dynamic_fdes": 74,
+    "excluded_by_displacement": 71,
+    "open_sites": 117,
+    "open_fdes": 59,
+    "open_function_pointer_sites": 44
+  },
   "controls_rejected": [
     {
       "label": "prepare stores to its incoming journal slot (0x58fcdab mov rax,[rsp+0x700] -> mov [rsp+0x700],rax)",
@@ -416,7 +436,19 @@
       "rejected_by": [
         "insns: instruction size modify 0x25da200: RSI to record +0x28"
       ]
+    },
+    {
+      "label": "a closure function materializes a target table (0x59124be lea rdi -> 0x64429e0)",
+      "rejected_by": [
+        "indirect: indirect materializations"
+      ]
+    },
+    {
+      "label": "a closure call through the memcpy slot loads its target from memory (0x591244a mov r15, [rdi+0x18])",
+      "rejected_by": [
+        "indirect: indirect sites_sha256"
+      ]
     }
   ],
-  "scope": "selected static facts, CFG regions and direct/relocated call reachability; not runtime, indirect-dispatch or whole-component equivalence"
+  "scope": "selected static facts, CFG regions, direct/relocated call reachability and a census of the indirect transfers in the region-callee closure; not runtime, the types of dynamic pointers, or whole-component equivalence"
 }

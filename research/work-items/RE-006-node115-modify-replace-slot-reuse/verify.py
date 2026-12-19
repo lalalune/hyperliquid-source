@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import capstone
-from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP, X86_REG_RSP
+from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP, X86_REG_RSP
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -1065,12 +1065,490 @@ def check_unreachable(ctx, packet):
         require(to not in seen, f'unreachable {row["label"]}')
 
 
+# ---------------------------------------------------------------- indirect dispatch in the region-callee closure
+
+SSE_MOVES = frozenset({'movups', 'movaps', 'movdqu', 'movdqa', 'movq', 'movsd', 'movupd', 'movapd'})
+REG_OF = {name: fam for fam, names in FAMILY.items() for name in names}
+
+
+class Values:
+    """All-path intraprocedural value terms of call and jump targets (static, cycle-safe).
+
+    A term names where a register or a stack qword gets its value on every path to a
+    use: an incoming argument ('arg'), a callee's return ('ret'), a RIP-relative load
+    ('rip-load') or address ('addr'), a frame address ('stack-addr'), a load through
+    another term ('load'), a stack store ('stack'), or an opaque instruction ('other').
+    Calls define the caller-saved registers; callee-saved ones are assumed preserved.
+    An indirect jump that is not a switch table ends a path (it leaves the function).
+    A definition reached again on the same search path contributes nothing ('cycle').
+    """
+
+    def __init__(self, ctx):
+        self.ctx = ctx
+        self.preds, self.tables = {}, {}
+        self.on_path = set()
+
+    def cfg(self, fde):
+        if fde not in self.preds:
+            rows, by_addr = self.ctx.decode(fde)
+            f = self.ctx.fde_of(fde)
+            require(sum(r.size for r in rows) == f['end'] - f['start'], f'linear decode covers FDE {fde:#x}')
+            tables = build_cfg(self.ctx, fde)[2]
+            preds = {r.address: [] for r in rows}
+            for ins in rows:
+                succ = []
+                if ins.mnemonic in BRANCH_STOP:
+                    pass
+                elif ins.group(capstone.CS_GRP_JUMP):
+                    t = direct_target(ins)
+                    if t is None:
+                        succ.extend(tables.get(ins.address, (None, []))[1])
+                    else:
+                        if f['start'] <= t < f['end'] and t in by_addr:
+                            succ.append(t)
+                        if ins.mnemonic != 'jmp':
+                            succ.append(ins.address + ins.size)
+                else:
+                    succ.append(ins.address + ins.size)
+                for s in succ:
+                    if s in preds:
+                        preds[s].append(ins.address)
+            self.preds[fde], self.tables[fde] = preds, tables
+        return self.preds[fde]
+
+    def defs(self, fde, use, reg=None, slot=None):
+        """Definitions of a register family or an RSP-relative qword reaching `use`.
+
+        For a slot, None means RSP moves on a searched path (calls excepted)."""
+        by_addr = self.ctx.decode(fde)[1]
+        preds = self.cfg(fde)
+        out, seen, work = set(), set(), list(preds[use])
+        if use == fde:
+            out.add('entry')
+        while work:
+            a = work.pop()
+            if a in seen:
+                continue
+            seen.add(a)
+            ins = by_addr[a]
+            if reg is not None:
+                hit = (ins.mnemonic == 'call' and reg in CALLER_SAVED) or writes_reg(ins, [reg])
+            else:
+                if ins.mnemonic != 'call':
+                    _, written = ins.regs_access()
+                    if any(ins.reg_name(r) == 'rsp' for r in written):
+                        return None
+                hit = ins.mnemonic != 'lea' and writes_stack(ins, slot, slot + 8)
+            if hit:
+                out.add(a)
+                continue
+            if a == fde:
+                out.add('entry')
+            work.extend(preds[a])
+        return sorted(out, key=lambda d: -1 if d == 'entry' else d)
+
+    def reg(self, fde, at, reg, depth=0):
+        key = (fde, at, reg)
+        if key in self.on_path:
+            return [('cycle',)]
+        if depth > 12:
+            return [('deep',)]
+        self.on_path.add(key)
+        try:
+            by_addr = self.ctx.decode(fde)[1]
+            return [('arg', reg) if d == 'entry' else self.define(fde, by_addr[d], reg, depth)
+                    for d in self.defs(fde, at, reg=reg)]
+        finally:
+            self.on_path.discard(key)
+
+    def mem(self, fde, ins, op, depth, extra=0):
+        m = op.mem
+        if m.base == X86_REG_RIP:
+            return ('rip-load', ins.address + ins.size + m.disp + extra)
+        if m.base == X86_REG_RSP and m.index == 0:
+            lo = m.disp + extra
+            ds = self.defs(fde, ins.address, slot=lo)
+            if ds is None:
+                return ('other', 'stack slot with moving rsp')
+            by_addr = self.ctx.decode(fde)[1]
+            return ('stack', lo, [('arg', f'stack+{lo:#x}') if d == 'entry' else self.store(fde, by_addr[d], lo, depth + 1)
+                                  for d in ds])
+        base = REG_OF.get(ins.reg_name(m.base)) if m.base else None
+        if m.base and base is None:
+            return ('other', f'load base {ins.reg_name(m.base)}')
+        return ('load', self.reg(fde, ins.address, base, depth + 1) if base else [('none',)], m.disp + extra,
+                bool(m.index))
+
+    def store(self, fde, st, lo, depth):
+        ops = st.operands
+        dst = ops[0]
+        if st.mnemonic == 'mov' and len(ops) == 2 and dst.type == X86_OP_MEM and dst.mem.disp == lo and dst.size == 8:
+            if ops[1].type == X86_OP_REG and REG_OF.get(st.reg_name(ops[1].reg)):
+                return ('copy', self.reg(fde, st.address, REG_OF[st.reg_name(ops[1].reg)], depth + 1))
+            if ops[1].type == X86_OP_IMM:
+                return ('imm', ops[1].imm)
+        if st.mnemonic in SSE_MOVES and dst.type == X86_OP_MEM and ops[1].type == X86_OP_REG:
+            off, xr = lo - dst.mem.disp, st.reg_name(ops[1].reg)
+            rows, by_addr = self.ctx.decode(fde)
+            preds = self.cfg(fde)
+            seen, work, srcs = set(), list(preds[st.address]), []
+            while work:
+                a = work.pop()
+                if a in seen:
+                    continue
+                seen.add(a)
+                ins = by_addr[a]
+                _, written = ins.regs_access()
+                if ins.mnemonic == 'call' or any(ins.reg_name(r) == xr for r in written):
+                    if ins.mnemonic in SSE_MOVES and len(ins.operands) == 2 and ins.operands[1].type == X86_OP_MEM:
+                        srcs.append(self.mem(fde, ins, ins.operands[1], depth + 1, extra=off))
+                    else:
+                        srcs.append(('other', f'xmm {ins.mnemonic}'))
+                    continue
+                if a == fde:
+                    srcs.append(('arg', xr))
+                work.extend(preds[a])
+            return ('copy', srcs)
+        return ('other', f'store {st.mnemonic}')
+
+    def define(self, fde, ins, reg, depth):
+        m, ops = ins.mnemonic, ins.operands
+        if m == 'call':
+            return ('ret', direct_target(ins))
+        if m in ('mov', 'movabs') and len(ops) == 2 and ops[0].type == X86_OP_REG:
+            s = ops[1]
+            if s.type == X86_OP_REG:
+                name = ins.reg_name(s.reg)
+                if name == 'rsp':
+                    return ('stack-addr', 0)
+                if REG_OF.get(name):
+                    return ('copy', self.reg(fde, ins.address, REG_OF[name], depth + 1))
+            if s.type == X86_OP_MEM:
+                return self.mem(fde, ins, s, depth)
+            if s.type == X86_OP_IMM:
+                return ('imm', s.imm)
+        if m == 'lea' and len(ops) == 2:
+            s = ops[1].mem
+            if s.base == X86_REG_RIP:
+                return ('addr', ins.address + ins.size + s.disp)
+            if s.base == X86_REG_RSP and s.index == 0:
+                return ('stack-addr', s.disp)
+        regs = [REG_OF.get(ins.reg_name(o.reg)) for o in ops if o.type == X86_OP_REG]
+        if None in regs:
+            return ('other', m)
+        if m.startswith('cmov') and len(ops) == 2 and ops[0].type == X86_OP_REG:
+            new = (self.reg(fde, ins.address, regs[1], depth + 1) if ops[1].type == X86_OP_REG
+                   else [self.mem(fde, ins, ops[1], depth)])
+            return ('copy', self.reg(fde, ins.address, reg, depth + 1) + new)
+        if m == 'add' and len(ops) == 2 and len(regs) == 2:
+            return ('add', self.reg(fde, ins.address, regs[0], depth + 1), self.reg(fde, ins.address, regs[1], depth + 1))
+        if m == 'movsxd' and ops[1].type == X86_OP_MEM and ops[1].mem.scale == 4 and ops[1].mem.base:
+            b = REG_OF.get(ins.reg_name(ops[1].mem.base))
+            if b is not None:
+                return ('entry32', self.reg(fde, ins.address, b, depth + 1))
+        return ('other', m)
+
+
+def term_leaves(terms):
+    for t in terms:
+        if t[0] == 'copy':
+            yield from term_leaves(t[1])
+        elif t[0] == 'stack':
+            yield from term_leaves(t[2])
+        elif t[0] != 'cycle':
+            yield t
+
+
+def relative_table(vals, ctx, fde, leaf):
+    """Base of a relative jump table: add(movsxd [T + i*4], T) with T a RIP address on every path."""
+    if leaf[0] != 'add':
+        return None
+    sides = [list(term_leaves(leaf[1])), list(term_leaves(leaf[2]))]
+    for a, b in (sides, sides[::-1]):
+        bases = {x[1] for x in b if x[0] == 'addr'}
+        loads = [x for x in a if x[0] == 'entry32']
+        if len(bases) == 1 and len(b) == len([x for x in b if x[0] == 'addr']) and loads and len(loads) == len(a):
+            inner = {x[1] for e in loads for x in term_leaves(e[1]) if x[0] == 'addr'}
+            if inner == bases and all(x[0] == 'addr' for e in loads for x in term_leaves(e[1])):
+                return next(iter(bases))
+    return None
+
+
+def slot_meaning(relocs_all, syms, image, slot):
+    r = relocs_all.get(slot)
+    if r is None:
+        sec = [s['name'] for s in image.secs if s['address'] and s['address'] <= slot < s['address'] + s['size']]
+        return f'runtime:{sec[0] if sec else "?"}'
+    info, addend = r
+    return f'fn:{addend:#x}' if (info & 0xffffffff) == 8 else f'import:{syms[info >> 32]}'
+
+
+def classify_leaf(leaf, slot_of):
+    """('static', text) or ('dynamic', class, displacement-or-None)."""
+    k = leaf[0]
+    if k == 'addr':
+        return [('static', f'fn:{leaf[1]:#x}')]
+    if k == 'rip-load':
+        return [('static', f'slot:{leaf[1]:#x}={slot_of(leaf[1])}')]
+    if k == 'load':
+        out = []
+        if leaf[3]:
+            return [('dynamic', 'load-indexed', None)]
+        for b in term_leaves(leaf[1]):
+            if b[0] == 'addr':
+                out.append(('static', f'slot:{b[1] + leaf[2]:#x}={slot_of(b[1] + leaf[2])}'))
+            elif b[0] == 'rip-load' and slot_of(b[1]).startswith('fn:'):
+                vt = int(slot_of(b[1])[3:], 16)
+                out.append(('static', f'slot:{vt + leaf[2]:#x}={slot_of(vt + leaf[2])}'))
+            elif b[0] == 'stack-addr':
+                out.append(('dynamic', 'fnptr:frame', None))
+            else:
+                out.append(('dynamic', f'load:{b[0]}', leaf[2]))
+        return out
+    return [('dynamic', f'fnptr:{k}', None)]
+
+
+def materialized(image, text, relocs_all):
+    """Every RIP-relative lea target in .text (any REX, decoded or not) and every relocation addend."""
+    import numpy as np
+    base, size = text['address'], text['size']
+    buf = np.frombuffer(image.get(base, size), dtype=np.uint8)
+    out = set()
+    for plain in (False, True):
+        if plain:
+            m = (buf[:-6] == 0x8D) & ((buf[1:-5] & 0xC7) == 0x05)
+            pos = np.nonzero(m)[0].astype(np.int64) - 1
+        else:
+            m = ((buf[:-7] & 0xF8) == 0x48) & (buf[1:-6] == 0x8D) & ((buf[2:-5] & 0xC7) == 0x05)
+            pos = np.nonzero(m)[0].astype(np.int64)
+        pos = pos[pos >= 0]
+        d = (buf[pos + 3].astype(np.int64) | buf[pos + 4].astype(np.int64) << 8 |
+             buf[pos + 5].astype(np.int64) << 16 | buf[pos + 6].astype(np.int64) << 24)
+        d = np.where(d >= 1 << 31, d - (1 << 32), d)
+        out.update((pos + base + 7 + d).tolist())
+    out.update(addend for _, addend in relocs_all.values())
+    return out
+
+
+def rip_references(ctx, text, wanted):
+    """Decoded instructions in .text whose RIP-relative operand addresses one of `wanted`."""
+    import numpy as np
+    base, size = text['address'], text['size']
+    buf = np.frombuffer(ctx.image.get(base, size), dtype=np.uint8)
+    lo, hi = min(wanted), max(wanted)
+    found = set()
+    step = 1 << 24
+    for start in range(0, size - 4, step):
+        p = np.arange(start, min(size - 4, start + step), dtype=np.int64)
+        d = (buf[p].astype(np.int64) | buf[p + 1].astype(np.int64) << 8 | buf[p + 2].astype(np.int64) << 16 |
+             buf[p + 3].astype(np.int64) << 24)
+        d = np.where(d >= 1 << 31, d - (1 << 32), d)
+        for k in (0, 1, 2, 4):
+            ea = base + p + 4 + k + d
+            m = (ea >= lo) & (ea <= hi)
+            found.update(zip((p[m] + base).tolist(), ea[m].tolist()))
+    rows = set()
+    for at, ea in found:
+        if ea not in wanted:
+            continue
+        f = ctx.fde_of(at)
+        if f is None:
+            rows.add((at, 0, 'outside every FDE'))
+            continue
+        for ins in ctx.decode(f['start'])[0]:
+            if ins.address < at < ins.address + ins.size:
+                if rip_slot(ins) == ea:
+                    rows.add((ins.address, f['start'], norm_text(ins)))
+                break
+    return sorted(rows)
+
+
+def all_relocations(image):
+    out = {}
+    for name in ('.rela.dyn', '.rela.plt'):
+        sec = [s for s in image.secs if s['name'] == name][0]
+        for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
+            slot, info, addend = struct.unpack_from('<QQq', image.data, off)
+            out[slot] = (info, addend)
+    return out
+
+
+def dynamic_symbols(image):
+    sym = [s for s in image.secs if s['name'] == '.dynsym'][0]
+    names = [s for s in image.secs if s['name'] == '.dynstr'][0]
+    out = []
+    for off in range(sym['offset'], sym['offset'] + sym['size'], 24):
+        name = struct.unpack_from('<I', image.data, off)[0]
+        end = image.data.index(b'\0', names['offset'] + name)
+        out.append(image.data[names['offset'] + name:end].decode())
+    return out
+
+
+def indirect_materializations(ctx, packet, reach, text):
+    """Where the 16 address-taken ancestors and their slot rows are materialized in the whole binary."""
+    spec = packet['indirect']
+    relocs_all = all_relocations(ctx.image)
+    syms = dynamic_symbols(ctx.image)
+    mat = materialized(ctx.image, text, relocs_all)
+    targets = set(reach.address_taken())
+    wanted = {int(a, 16) for a in targets}
+    rows_of = {}
+    for row in spec['slots']:
+        slot = int(row['slot'], 16)
+        first = int(row['first_row'], 16)
+        require(slot_meaning(relocs_all, syms, ctx.image, slot) == f'fn:{row["function"]}' and row['function'] in targets,
+                f'indirect slot {row["slot"]}')
+        header = []
+        for va in range(first, slot, 8):
+            r = relocs_all.get(va)
+            header.append(f'R{r[1]:#x}' if r and (r[0] & 0xffffffff) == 8 else
+                          'reloc' if r else f'{struct.unpack("<Q", ctx.image.get(va, 8))[0]:#x}')
+        require(header == row['header'], f'indirect slot header {row["slot"]}')
+        rows_of[slot] = set(range(first, slot + 8, 8))
+        wanted |= rows_of[slot]
+    refs = rip_references(ctx, text, wanted)
+    data_refs = sorted((slot, info & 0xffffffff, addend) for slot, (info, addend) in relocs_all.items() if addend in wanted)
+    got = [s for s in ctx.image.secs if s['name'] == '.got'][0]
+    return {
+        'relocs_all': relocs_all, 'syms': syms, 'mat': mat, 'targets': targets, 'rows_of': rows_of,
+        'address_taken_equals_materialized': sorted(f'{a:#x}' for a in reach.dist if a in mat) == sorted(targets),
+        'materializations': [{'site': f'{a:#x}', 'fde': f'{f:#x}', 'insn': t} for a, f, t in refs],
+        'data_references': [{'slot': f'{s:#x}', 'type': t, 'addend': f'{a:#x}'} for s, t, a in data_refs],
+        'interior_materialized': sorted(f'{a:#x}' for a in mat for s, rows in rows_of.items()
+                                        if a in rows and a != min(rows)),
+        'materialized_in_got': sorted(f'{a:#x}' for a in mat if got['address'] <= a < got['address'] + got['size']),
+    }
+
+
+def indirect_closure(ctx, packet, reach, text, m):
+    """Closure of the region callees, census of its indirect transfers and the dynamic residual."""
+    relocs_all, syms, mat, targets, rows_of = m['relocs_all'], m['syms'], m['mat'], m['targets'], m['rows_of']
+
+    def slot_of(slot):
+        return slot_meaning(relocs_all, syms, ctx.image, slot)
+
+    vals = Values(ctx)
+    callees = sorted({int(s['callee'], 16) for r in packet['regions'] for s in r['sites'] if 'callee' in s})
+    starts = set(ctx.starts)
+    closure, work, sites, added = set(), list(callees), [], set()
+    while work:
+        f = work.pop()
+        if f in closure:
+            continue
+        closure.add(f)
+        succ = set(reach.edges.get(f, ()))
+        rows, _ = ctx.decode(f)
+        vals.cfg(f)
+        for ins in rows:
+            if ins.mnemonic not in ('call', 'jmp') or direct_target(ins) is not None:
+                continue
+            slot = rip_slot(ins)
+            if slot is not None:
+                res, kind = [('static', f'slot:{slot:#x}={slot_of(slot)}')], 'rip-slot'
+            elif ins.mnemonic == 'jmp' and ins.address in vals.tables[f]:
+                table = vals.tables[f][ins.address]
+                res, kind = [('static', f'switch:{table[0]:#x}:{len(table[1])}')], 'switch'
+            else:
+                op = ins.operands[0]
+                terms = ([vals.mem(f, ins, op, 0)] if op.type == X86_OP_MEM
+                         else vals.reg(f, ins.address, REG_OF[ins.reg_name(op.reg)]))
+                leaves = list(term_leaves(terms)) or [('none-found',)]
+                table = relative_table(vals, ctx, f, leaves[0]) if ins.mnemonic == 'jmp' and len(leaves) == 1 else None
+                if table is not None:
+                    entries = []
+                    for k in range(512):
+                        t = table + struct.unpack('<i', ctx.image.get(table + 4 * k, 4))[0]
+                        if not (ctx.fde_of(f)['start'] <= t < ctx.fde_of(f)['end'] and t in ctx.decode(f)[1]):
+                            break
+                        entries.append(t)
+                    require(entries, f'relative table entries {ins.address:#x}')
+                    res, kind = [('static', f'switch:{table:#x}:{len(entries)}')], 'switch'
+                else:
+                    res = [x for leaf in leaves for x in classify_leaf(leaf, slot_of)]
+                    kind = f'{ins.mnemonic}-{"mem" if op.type == X86_OP_MEM else "reg"}'
+            for r in res:
+                if r[0] == 'static':
+                    target = r[1].split('=')[-1]
+                    if target.startswith('fn:') and int(target[3:], 16) in starts:
+                        succ.add(int(target[3:], 16))
+                        if int(target[3:], 16) not in reach.edges.get(f, ()):
+                            added.add(int(target[3:], 16))
+            sites.append((ins.address, f, kind, sorted(set(res))))
+        work.extend(s for s in succ if s in starts)
+    sites.sort()
+    tslots = sorted(rows_of)
+    hits, residual = [], []
+    for at, f, kind, res in sites:
+        dyn = []
+        for r in res:
+            if r[0] == 'static':
+                parts = r[1].split('=')
+                if parts[0].startswith('slot:') and int(parts[0][5:], 16) in set().union(*rows_of.values()):
+                    hits.append((at, r[1]))
+                if parts[-1].startswith('fn:') and f'{int(parts[-1][3:], 16):#x}' in targets:
+                    hits.append((at, r[1]))
+            else:
+                compat = ([f'{s:#x}' for s in tslots if s - r[2] in mat] if r[2] is not None else ['any'])
+                dyn.append([r[1], r[2], compat])
+        if dyn:
+            residual.append({'site': f'{at:#x}', 'fde': f'{f:#x}', 'kind': kind, 'dynamic': sorted(dyn, key=str)})
+    canon = json.dumps([[f'{a:#x}', f'{f:#x}', k, [list(map(str, x)) for x in r]] for a, f, k, r in sites],
+                       separators=(',', ':'))
+    return {
+        'closure_fdes': len(closure),
+        'added_by_static_indirect': sorted(f'{a:#x}' for a in added),
+        'ancestors_in_closure': sorted(f'{a:#x}' for a in closure if a in reach.dist),
+        'site_counts': dict(sorted(collections.Counter(k for _, _, k, _ in sites).items())),
+        'sites_sha256': hashlib.sha256(canon.encode()).hexdigest(),
+        'materialized_in_closure': sorted(x['site'] for x in m['materializations'] if int(x['fde'], 16) in closure),
+        'static_hits': [[f'{a:#x}', t] for a, t in hits],
+        'residual': residual,
+    }
+
+
+def check_indirect(ctx, packet, reach, text):
+    spec = packet['indirect']
+    m = indirect_materializations(ctx, packet, reach, text)
+    require(m['address_taken_equals_materialized'], 'indirect address-taken set')
+    for key in ('materializations', 'data_references'):
+        require(m[key] == spec[key], f'indirect {key}')
+    require(not m['interior_materialized'] and not m['materialized_in_got'], 'indirect interior pointers')
+    got = indirect_closure(ctx, packet, reach, text, m)
+    for key in ('closure_fdes', 'added_by_static_indirect', 'ancestors_in_closure', 'site_counts',
+                'sites_sha256', 'residual'):
+        require(got[key] == spec[key], f'indirect {key}')
+    require(not got['materialized_in_closure'], 'indirect materialized in closure')
+    require(not got['static_hits'], f'indirect static hits {got["static_hits"]}')
+    require(not set(got['ancestors_in_closure']) & set(packet['reach_summary']['address_taken']),
+            'indirect address-taken ancestor in closure')
+    got.update({k: m[k] for k in ('materializations', 'data_references')})
+    return got
+
+
+def indirect_summary(got):
+    residual = got['residual']
+    open_sites = [r for r in residual if any(d[2] for d in r['dynamic'])]
+    return {
+        'closure_fdes': got['closure_fdes'],
+        'site_counts': got['site_counts'],
+        'sites_sha256': got['sites_sha256'],
+        'materializations': len(got['materializations']),
+        'data_references': len(got['data_references']),
+        'dynamic_sites': len(residual),
+        'dynamic_fdes': len({r['fde'] for r in residual}),
+        'excluded_by_displacement': len(residual) - len(open_sites),
+        'open_sites': len(open_sites),
+        'open_fdes': len({r['fde'] for r in open_sites}),
+        'open_function_pointer_sites': len([r for r in open_sites if any(d[2] == ['any'] for d in r['dynamic'])]),
+    }
+
+
 FAMILIES = ('fdes', 'calls', 'slot_calls', 'insns', 'census', 'paths', 'reaching', 'import_calls',
             'frame_slots', 'incoming', 'dominators', 'regions', 'guards', 'literals', 'reciprocals',
             'str_slots', 'unreachable', 'scoped_slots')
 
 
-def families(ctx, packet, relocs, text, reach, hashes=True):
+def families(ctx, packet, relocs, text, reach, hashes=True, indirect=True):
     run = {
         'fdes': lambda: check_fdes(ctx, packet, hashes),
         'calls': lambda: check_calls(ctx, packet),
@@ -1090,8 +1568,10 @@ def families(ctx, packet, relocs, text, reach, hashes=True):
         'str_slots': lambda: check_str_slots(ctx, packet, relocs),
         'unreachable': lambda: check_unreachable(ctx, packet),
         'scoped_slots': lambda: check_scoped_slots(ctx, packet),
+        'indirect': lambda: check_indirect(ctx, packet, reach, text),
     }
-    return [(name, run[name]) for name in FAMILIES]
+    names = FAMILIES + (('indirect',) if indirect else ())
+    return [(name, run[name]) for name in names]
 
 
 def relocations(image):
@@ -1124,8 +1604,7 @@ def main():
     packet = json.loads((HERE / 'records.json').read_text())
     data, image, fdes, relocs, text, reach = setup(args.target, packet)
     md = decoder()
-    for _, run in families(Ctx(image, fdes, md), packet, relocs, text, reach):
-        run()
+    results = {name: run() for name, run in families(Ctx(image, fdes, md), packet, relocs, text, reach)}
     rejected = []
     for control in packet['controls']:
         patches = [(int(a, 16), bytes.fromhex(x)) for a, x in control['patches']]
@@ -1136,7 +1615,9 @@ def main():
         # semantic fact family. The whole-binary reachability graph is built once from
         # the authenticated image; region call sites are re-decoded from the overlay.
         hits = []
-        for family, run in families(altered, packet, relocs, text, reach, hashes=False):
+        # The indirect census takes minutes; it runs only for the controls aimed at it.
+        for family, run in families(altered, packet, relocs, text, reach, hashes=False,
+                                    indirect=control['expect'] == 'indirect'):
             try:
                 run()
             except ValueError as exc:
@@ -1154,9 +1635,11 @@ def main():
         'regions': [[r['label'], r['blocks'], len(r['sites']), [s['site'] for s in r['sites'] if s.get('reaches')]]
                     for r in packet['regions']],
         'reach_summary': packet['reach_summary'],
+        'indirect': indirect_summary(results['indirect']),
         'controls_rejected': rejected,
-        'scope': 'selected static facts, CFG regions and direct/relocated call reachability; '
-                 'not runtime, indirect-dispatch or whole-component equivalence',
+        'scope': 'selected static facts, CFG regions, direct/relocated call reachability and a census of '
+                 'the indirect transfers in the region-callee closure; not runtime, the types of dynamic '
+                 'pointers, or whole-component equivalence',
     }
     rendered = json.dumps(summary, indent=2) + '\n'
     recorded = HERE / 'verification.json'

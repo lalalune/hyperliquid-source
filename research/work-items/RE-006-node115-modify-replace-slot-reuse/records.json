@@ -5076,6 +5076,26 @@
      "4889542438"
     ]
    ]
+  },
+  {
+   "label": "a closure function materializes a target table (0x59124be lea rdi -> 0x64429e0)",
+   "expect": "indirect",
+   "patches": [
+    [
+     "0x59124c1",
+     "1b05b300"
+    ]
+   ]
+  },
+  {
+   "label": "a closure call through the memcpy slot loads its target from memory (0x591244a mov r15, [rdi+0x18])",
+   "expect": "indirect",
+   "patches": [
+    [
+     "0x591244a",
+     "4c8b7f180f1f00"
+    ]
+   ]
   }
  ],
  "literals": [
@@ -5362,5 +5382,2886 @@
     "0x5904f84:rsp+0xc0": "the same Vec header, passed as RDI to the call 0x5904f8c; it ends below the slot"
    }
   }
- ]
+ ],
+ "indirect": {
+  "slots": [
+   {
+    "slot": "0x64429f8",
+    "first_row": "0x64429e0",
+    "function": "0x29781a0",
+    "header": [
+     "R0x29efbf0",
+     "0x50",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x29efbf0, size 0x50, align 8"
+   },
+   {
+    "slot": "0x6442cd8",
+    "first_row": "0x6442cc0",
+    "function": "0x2978c30",
+    "header": [
+     "R0x29ec2e0",
+     "0x30",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x29ec2e0, size 0x30, align 8"
+   },
+   {
+    "slot": "0x64428f8",
+    "first_row": "0x64428e0",
+    "function": "0x2979800",
+    "header": [
+     "R0x29efbf0",
+     "0x50",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x29efbf0, size 0x50, align 8"
+   },
+   {
+    "slot": "0x6442718",
+    "first_row": "0x6442700",
+    "function": "0x29799d0",
+    "header": [
+     "R0x29ee240",
+     "0x60",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x29ee240, size 0x60, align 8"
+   },
+   {
+    "slot": "0x64471b8",
+    "first_row": "0x64471a0",
+    "function": "0x2a92960",
+    "header": [
+     "R0x2a93c50",
+     "0x718",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x2a93c50, size 0x718, align 8"
+   },
+   {
+    "slot": "0x6449fb0",
+    "first_row": "0x6449fb0",
+    "function": "0x2b1df60",
+    "header": [],
+    "role": "first row of a table of seven code pointers and three small integers (0x390, 0x20, 0x30)"
+   },
+   {
+    "slot": "0x644f6d8",
+    "first_row": "0x644f6c0",
+    "function": "0x2cf0080",
+    "header": [
+     "R0x2df19b0",
+     "0x10",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x2df19b0, size 0x10, align 8"
+   },
+   {
+    "slot": "0x64b8a18",
+    "first_row": "0x64b8a00",
+    "function": "0x5a34440",
+    "header": [
+     "R0x5a579d0",
+     "0xb8",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x5a579d0, size 0xb8, align 8"
+   },
+   {
+    "slot": "0x64b91c0",
+    "first_row": "0x64b91a8",
+    "function": "0x5a82670",
+    "header": [
+     "R0x5a5c610",
+     "0x2d80",
+     "0x8"
+    ],
+    "role": "method row of a four-row table: drop 0x5a5c610, size 0x2d80, align 8"
+   },
+   {
+    "slot": "0x64e71d0",
+    "first_row": "0x64e71d0",
+    "function": "0x5a6e1e0",
+    "header": [],
+    "role": ".got entry"
+   }
+  ],
+  "materializations": [
+   {
+    "site": "0x29588bf",
+    "fde": "0x29587b0",
+    "insn": "lea rip->0x2a12500 size=7"
+   },
+   {
+    "site": "0x295a2ef",
+    "fde": "0x295a260",
+    "insn": "lea rip->0x2a109f0 size=7"
+   },
+   {
+    "site": "0x295f18c",
+    "fde": "0x295f0f0",
+    "insn": "lea rip->0x2a13770 size=7"
+   },
+   {
+    "site": "0x2962510",
+    "fde": "0x29624c0",
+    "insn": "lea rip->0x644f6c0 size=7"
+   },
+   {
+    "site": "0x297db43",
+    "fde": "0x297dac0",
+    "insn": "lea rip->0x6442cc0 size=7"
+   },
+   {
+    "site": "0x297e092",
+    "fde": "0x297dfe0",
+    "insn": "lea rip->0x6442700 size=7"
+   },
+   {
+    "site": "0x297f967",
+    "fde": "0x297f8c0",
+    "insn": "lea rip->0x64428e0 size=7"
+   },
+   {
+    "site": "0x2982d67",
+    "fde": "0x2982cc0",
+    "insn": "lea rip->0x64429e0 size=7"
+   },
+   {
+    "site": "0x2a929ba",
+    "fde": "0x2a92960",
+    "insn": "call rip->0x64e71d0 size=6"
+   },
+   {
+    "site": "0x2aee351",
+    "fde": "0x2aeaef0",
+    "insn": "lea rip->0x64471a0 size=7"
+   },
+   {
+    "site": "0x2b3ac57",
+    "fde": "0x2b3aba0",
+    "insn": "lea rip->0x6449fb0 size=7"
+   },
+   {
+    "site": "0x2cb9881",
+    "fde": "0x2cb6500",
+    "insn": "lea rip->0x64471a0 size=7"
+   },
+   {
+    "site": "0x2cef8f7",
+    "fde": "0x2cef8f0",
+    "insn": "lea rip->0x2cd8370 size=7"
+   },
+   {
+    "site": "0x4f0d735",
+    "fde": "0x4f0d6b0",
+    "insn": "lea rip->0x565dd80 size=7"
+   },
+   {
+    "site": "0x59eae99",
+    "fde": "0x59eae00",
+    "insn": "lea rip->0x56696e0 size=7"
+   },
+   {
+    "site": "0x5a6ce58",
+    "fde": "0x5a6cbc0",
+    "insn": "lea rip->0x64b8a00 size=7"
+   },
+   {
+    "site": "0x5a82015",
+    "fde": "0x5a81ed0",
+    "insn": "lea rip->0x64b91a8 size=7"
+   }
+  ],
+  "data_references": [
+   {
+    "slot": "0x6442718",
+    "type": 8,
+    "addend": "0x29799d0"
+   },
+   {
+    "slot": "0x64428f8",
+    "type": 8,
+    "addend": "0x2979800"
+   },
+   {
+    "slot": "0x64429f8",
+    "type": 8,
+    "addend": "0x29781a0"
+   },
+   {
+    "slot": "0x6442cd8",
+    "type": 8,
+    "addend": "0x2978c30"
+   },
+   {
+    "slot": "0x64471b8",
+    "type": 8,
+    "addend": "0x2a92960"
+   },
+   {
+    "slot": "0x6449fb0",
+    "type": 8,
+    "addend": "0x2b1df60"
+   },
+   {
+    "slot": "0x644f6d8",
+    "type": 8,
+    "addend": "0x2cf0080"
+   },
+   {
+    "slot": "0x64b8a18",
+    "type": 8,
+    "addend": "0x5a34440"
+   },
+   {
+    "slot": "0x64b91c0",
+    "type": 8,
+    "addend": "0x5a82670"
+   },
+   {
+    "slot": "0x64e71d0",
+    "type": 8,
+    "addend": "0x5a6e1e0"
+   }
+  ],
+  "closure_fdes": 1578,
+  "added_by_static_indirect": [
+   "0x5bb6400",
+   "0x5bb66b0",
+   "0x5bb6790",
+   "0x5c9ad9a",
+   "0x6355830",
+   "0x635de30",
+   "0x63be5c0",
+   "0x63bfa60",
+   "0x63bfa70",
+   "0x63bfae0"
+  ],
+  "ancestors_in_closure": [
+   "0x58dff20",
+   "0x58e0280",
+   "0x58e2a80",
+   "0x58f6080"
+  ],
+  "site_counts": {
+   "call-mem": 91,
+   "call-reg": 1025,
+   "jmp-mem": 7,
+   "jmp-reg": 44,
+   "rip-slot": 5067,
+   "switch": 84
+  },
+  "sites_sha256": "30e3a1400d7ca9728a42b0dfb4e4f52ea9bbec75297ab09aa767e9cf45398372",
+  "residual": [
+   {
+    "site": "0x167fdff",
+    "fde": "0x167fa70",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x167fe2c",
+    "fde": "0x167fa70",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x167fe3f",
+    "fde": "0x167fa70",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x167fe70",
+    "fde": "0x167fa70",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x1680575",
+    "fde": "0x1680500",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "fnptr:frame",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x16805c4",
+    "fde": "0x1680500",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "fnptr:frame",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x1680666",
+    "fde": "0x1680500",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load-indexed",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x16806a9",
+    "fde": "0x1680500",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x169e2a9",
+    "fde": "0x169e1d0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "fnptr:add",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x35c1787",
+    "fde": "0x35c14a0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "fnptr:add",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x38f6cce",
+    "fde": "0x38f6c90",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3d08e29",
+    "fde": "0x3d08df0",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3d09024",
+    "fde": "0x3d08df0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3d090b2",
+    "fde": "0x3d08df0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3d09c4e",
+    "fde": "0x3d09c10",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3d1154b",
+    "fde": "0x3d11500",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x3d1157c",
+    "fde": "0x3d11500",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x3ddcf6a",
+    "fde": "0x3ddcee0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x4232109",
+    "fde": "0x42320d0",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x4232304",
+    "fde": "0x42320d0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x4232392",
+    "fde": "0x42320d0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x4232481",
+    "fde": "0x4232440",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x4233f5b",
+    "fde": "0x4233f10",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x4233f8c",
+    "fde": "0x4233f10",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x44e0849",
+    "fde": "0x44e0810",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x44e0a44",
+    "fde": "0x44e0810",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x44e0ad2",
+    "fde": "0x44e0810",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x44e11be",
+    "fde": "0x44e1180",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x44e41fb",
+    "fde": "0x44e41b0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x44e422c",
+    "fde": "0x44e41b0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x46ec4a9",
+    "fde": "0x46ec470",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x46ec6a4",
+    "fde": "0x46ec470",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x46ec732",
+    "fde": "0x46ec470",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x46ec821",
+    "fde": "0x46ec7e0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x46ee77b",
+    "fde": "0x46ee730",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x46ee7ac",
+    "fde": "0x46ee730",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x4d3a843",
+    "fde": "0x4d3a440",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "fnptr:add",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x50f02b9",
+    "fde": "0x50f0280",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x50f04b0",
+    "fde": "0x50f0280",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x50f04eb",
+    "fde": "0x50f0280",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x50f05be",
+    "fde": "0x50f0580",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x50f1f8b",
+    "fde": "0x50f1f40",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x50f1fbc",
+    "fde": "0x50f1f40",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5630039",
+    "fde": "0x5630000",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5630234",
+    "fde": "0x5630000",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x56302c2",
+    "fde": "0x5630000",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5631781",
+    "fde": "0x5631740",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x563cf0b",
+    "fde": "0x563cec0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x563cf3c",
+    "fde": "0x563cec0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x57e1639",
+    "fde": "0x57e1600",
+    "kind": "jmp-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x57e1834",
+    "fde": "0x57e1600",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x57e18c2",
+    "fde": "0x57e1600",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x57e19ae",
+    "fde": "0x57e1970",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x57e4afb",
+    "fde": "0x57e4ab0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x57e4b2c",
+    "fde": "0x57e4ab0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5bb18cb",
+    "fde": "0x5bb18b0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5bb195a",
+    "fde": "0x5bb1950",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x5c74bd1",
+    "fde": "0x5c74b90",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c74c7b",
+    "fde": "0x5c74c60",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c8055f",
+    "fde": "0x5c80370",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:load",
+      72,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c805b8",
+    "fde": "0x5c80370",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      56,
+      [
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c81227",
+    "fde": "0x5c8116c",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      72,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c8125e",
+    "fde": "0x5c8116c",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      72,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c81289",
+    "fde": "0x5c8116c",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      72,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c87e44",
+    "fde": "0x5c87d50",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x5c87f25",
+    "fde": "0x5c87d50",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "fnptr:add",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b2a9",
+    "fde": "0x5c9b290",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b2d4",
+    "fde": "0x5c9b290",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b386",
+    "fde": "0x5c9b316",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b3b8",
+    "fde": "0x5c9b316",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b3df",
+    "fde": "0x5c9b316",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x5c9b45f",
+    "fde": "0x5c9b316",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636a27d",
+    "fde": "0x636a140",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636a474",
+    "fde": "0x636a140",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636ab4d",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636abdf",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636ac3b",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636ac9b",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636ad76",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636ae1e",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636aec1",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636af64",
+    "fde": "0x636aae0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x636c5c1",
+    "fde": "0x636c530",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c610",
+    "fde": "0x636c530",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c649",
+    "fde": "0x636c620",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c6b6",
+    "fde": "0x636c680",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c6e9",
+    "fde": "0x636c680",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c6fe",
+    "fde": "0x636c680",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636c71e",
+    "fde": "0x636c680",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      0,
+      [
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x636e680",
+    "fde": "0x636e340",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8952",
+    "fde": "0x63a88a0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "load:other",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8b70",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8ba1",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8bc6",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8beb",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8c3f",
+    "fde": "0x63a89f0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:other",
+      32,
+      []
+     ],
+     [
+      "load:ret",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8c87",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8ced",
+    "fde": "0x63a89f0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8e7f",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8eb1",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8ed5",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8efa",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8f8b",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a8fd0",
+    "fde": "0x63a8d00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a91ab",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a91f9",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a921d",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a9242",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a92fe",
+    "fde": "0x63a8ff0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:other",
+      32,
+      []
+     ],
+     [
+      "load:ret",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a933f",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63a9393",
+    "fde": "0x63a8ff0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b18b9",
+    "fde": "0x63b1810",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      64,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b1a4e",
+    "fde": "0x63b1810",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      64,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b2ecc",
+    "fde": "0x63b2e60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b2f90",
+    "fde": "0x63b2e60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b300d",
+    "fde": "0x63b2e60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3072",
+    "fde": "0x63b2e60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b31c2",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b338b",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3420",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b350a",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b357d",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3605",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b36bc",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3744",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b37a0",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3817",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3854",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b38b9",
+    "fde": "0x63b3080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3c77",
+    "fde": "0x63b3c00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3cf2",
+    "fde": "0x63b3c00",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      40,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3e17",
+    "fde": "0x63b3da0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b3e92",
+    "fde": "0x63b3da0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:load",
+      48,
+      [
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b7362",
+    "fde": "0x63b7240",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:other",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b74bc",
+    "fde": "0x63b73a0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:other",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63b7647",
+    "fde": "0x63b7500",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:other",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63bf590",
+    "fde": "0x63bf52c",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c00bd",
+    "fde": "0x63c0070",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c018b",
+    "fde": "0x63c0070",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      62264,
+      [
+       "0x6442718"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c020a",
+    "fde": "0x63c01b0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:other",
+      16,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c02d1",
+    "fde": "0x63c0280",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:other",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c03ca",
+    "fde": "0x63c0340",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:other",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c2d95",
+    "fde": "0x63c2d50",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      240,
+      [
+       "0x64471b8",
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c2e15",
+    "fde": "0x63c2dd0",
+    "kind": "jmp-reg",
+    "dynamic": [
+     [
+      "load:arg",
+      240,
+      [
+       "0x64471b8",
+       "0x6449fb0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c4d37",
+    "fde": "0x63c4c70",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c70fa",
+    "fde": "0x63c7080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7105",
+    "fde": "0x63c7080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c710f",
+    "fde": "0x63c7080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7461",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7489",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c74b6",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c74ec",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7524",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c755c",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c758f",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c75bd",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c75eb",
+    "fde": "0x63c7350",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7721",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7749",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7773",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c77a7",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c77e4",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c781a",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c784e",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7881",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c78ad",
+    "fde": "0x63c7620",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c79f1",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7a19",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7a43",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7a77",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7ab4",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7aea",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7b1e",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7b51",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c7b7d",
+    "fde": "0x63c78f0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63c804a",
+    "fde": "0x63c7fe0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c8096",
+    "fde": "0x63c7fe0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c80b9",
+    "fde": "0x63c7fe0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63c813d",
+    "fde": "0x63c7fe0",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      8,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63ce5be",
+    "fde": "0x63ce510",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "fnptr:arg",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63cff8d",
+    "fde": "0x63cff60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63cffc1",
+    "fde": "0x63cff60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63d000e",
+    "fde": "0x63cff60",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      32,
+      []
+     ]
+    ]
+   },
+   {
+    "site": "0x63d00d8",
+    "fde": "0x63d0080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63d0254",
+    "fde": "0x63d0080",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      24,
+      [
+       "0x6442718",
+       "0x64428f8",
+       "0x64429f8",
+       "0x6442cd8",
+       "0x64471b8",
+       "0x644f6d8",
+       "0x64b8a18",
+       "0x64b91c0"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63d7a1f",
+    "fde": "0x63d78a0",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:ret",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63d7b62",
+    "fde": "0x63d7b30",
+    "kind": "call-reg",
+    "dynamic": [
+     [
+      "fnptr:ret",
+      null,
+      [
+       "any"
+      ]
+     ]
+    ]
+   },
+   {
+    "site": "0x63da59b",
+    "fde": "0x63da210",
+    "kind": "call-mem",
+    "dynamic": [
+     [
+      "load:arg",
+      40,
+      []
+     ],
+     [
+      "load:ret",
+      40,
+      []
+     ]
+    ]
+   }
+  ]
+ }
 }
