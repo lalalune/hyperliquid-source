@@ -1,0 +1,54 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-dedup-iter-drops-p02/controls.sh BUILD   (negative controls; each overwrites windows.json, the last command rewrites it)
+== control A: drop_in_place::<(String, ..)> not address-taken
+ "windows": 3,
+ "bytes": 426,
+ "refused_bytes": 0
+== control B: u64 map key in the 244-byte type (ring stride also 0x60, tree node 1168 B instead of 1120 B)
+ "windows": 3,
+ "bytes": 392,
+ "refused_bytes": 0
+== control C: no second consumer of BTreeMap<u32, Words<11>> (collect_words11 removed)
+ "windows": 3,
+ "bytes": 392,
+ "refused_bytes": 0
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 DEDUP_OUT=BUILD-cgu1 python3 research/work-items/RE-001-node115-dedup-iter-drops-p02/match.py --build --match
+ "windows": 1,
+ "bytes": 91,
+ "refused_bytes": 0
+$ DEDUP_OUT=BUILD python3 research/work-items/RE-001-node115-dedup-iter-drops-p02/match.py --build --match --check
+{
+ "windows": 4,
+ "bytes": 636,
+ "raw_equal_bytes": 561,
+ "distinct_bodies": 4,
+ "destinations": {
+  "allocator window": 4,
+  "callee not registered": 1,
+  "callee registered under another label": 9,
+  "plt import equal": 4,
+  "registered callee of the same family": 4
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin f220a388ad1743fb4f5524fd5b0ae57475aa0c8ce9865b366f621a0ecf45707b
+rechecked 4 windows 636 bytes
+$ nm -C --size-sort BUILD/objects/* | grep -E "drop_in_place.*(V91|S91)" | sort -u
+000000000000005c t core::ptr::drop_in_place<dg::S91>
+000000000000005c T core::ptr::drop_in_place<dg::S91>
+0000000000000086 t core::ptr::drop_in_place<dg::V91>
+0000000000000086 T core::ptr::drop_in_place<dg::V91>
+$ python3 -c (windows.json records)
+0x1c5a1b0 91 76 core::iter::adapters::peekable::Peekable<into_iter::IntoIter<(Bytes<32>,V91)>>
+0x1c5a210 210 187 core::iter::adapters::peekable::Peekable<into_iter::IntoIter<(String,Pair<Vec<Pair<[u64; 4],Pair<String,[u64; 11]>>>,[u64; 11]>)>>
+0x1c5b150 244 222 core::iter::adapters::peekable::Peekable<into_iter::IntoIter<(Bytes<20>,Pair<l1_map::L1Map<u32,Words<11>>,[u64; 24]>)>>
+0x1c5b380 91 76 core::iter::adapters::peekable::Peekable<into_iter::IntoIter<(Bytes<48>,V91)>>
+$ python3 research/work-items/RE-001-node115-dedup-iter-drops-p02/callers.py
+callee 1c5b150  site 1cfb7cc  caller 1cfb3a0 (2159 B)  registered
+callee 1c5b150  site 1cfbbfa  caller 1cfb3a0 (2159 B)  registered
+callee 1c5b380  site 1cfe5b5  caller 1cfdaf0 (2784 B)
+callee 1c5a210  site 1d209b3  caller 1d1fe70 (2904 B)
+callee 1c5a1b0  site 1d25a70  caller 1d25060 (2603 B)
+dying_next 2448aa0 node sizes [1120]

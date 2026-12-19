@@ -1,0 +1,11 @@
+[package]
+name = "dg"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+overflow-checks = true
+lto = "thin"
+[workspace]
