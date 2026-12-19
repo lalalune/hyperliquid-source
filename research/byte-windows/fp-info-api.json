@@ -14821,6 +14821,112 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-child-orders-234e5f0",
+      "component": "info-api",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "label": "openOrders perp Vec collection of resolved child rows",
+      "start": 37021168,
+      "end": 37021691,
+      "target_body_sha256": "4c4e36c7225e8813bfffb8a7610bacdd56479d3229eb025762210a3f05b6a7ce",
+      "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+      "source_kind": "Rust 1.95.0 Vec specialization",
+      "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+      "source": {
+        "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "48bd3d91ff5f2018df09963d5632ca297857c79db20fd6add4ba9dcbc6d56fa0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-child-orders-2427800",
+      "component": "info-api",
+      "target": "node115",
+      "label": "openOrders perp child lookup by user and ID with slab fallback",
+      "start": 37910528,
+      "end": 37911483,
+      "target_body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500",
+      "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+      "source_kind": "Independent Rust query callback",
+      "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+      "source": {
+        "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 523,
+        "body_sha256": "bb35feb3c71bf791f5d3d5c382959b2333d254d8c09f3c76f6fabb2194f8f09e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-child-orders-236a2e0",
+      "component": "info-api",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "label": "openOrders spot Vec collection of resolved child rows",
+      "start": 37135072,
+      "end": 37135595,
+      "target_body_sha256": "1ffb9776293ea4d5500e82aa3d1686e0e942f74748b392d2621d1e2c35c10e65",
+      "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+      "source_kind": "Rust 1.95.0 Vec specialization",
+      "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+      "source": {
+        "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "48bd3d91ff5f2018df09963d5632ca297857c79db20fd6add4ba9dcbc6d56fa0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-child-orders-2427470",
+      "component": "info-api",
+      "target": "node115",
+      "label": "openOrders spot child lookup by user and ID with slab fallback",
+      "start": 37909616,
+      "end": 37910513,
+      "target_body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88",
+      "evidence": "research/work-items/RE-012-info-child-orders-115/census.json",
+      "source_kind": "Independent Rust query callback",
+      "boundary_basis": "Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",
+      "source": {
+        "path": "research/work-items/RE-012-info-child-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1478,
+        "body_sha256": "3abd843ff45e7a2a0450962cfcd49e89bec8a960469c6c827b8da35bdf52d6a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-child-orders-115/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
