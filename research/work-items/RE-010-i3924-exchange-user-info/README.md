@@ -6,7 +6,8 @@ Static comparison only; the node binary is never run.
 ## Result
 
 0x55e8cb0 and 0x55feb10, two complete 117-byte FDEs with identical code, both equal to one compiled body outside
-its 5 relocation fields (0 non-relocation differences, 202 / 234 B raw-equal). Registered as action-dispatch.
+its 5 relocation fields (0 non-relocation differences, 202 / 234 B raw-equal). Registered as exchange (moved from action-dispatch by the action-dispatch lead: no caller is a dispatch handler; see
+[RE-010-node115-exchange-user-info-central](../RE-010-node115-exchange-user-info-central/README.md)).
 
 ## Observations
 
@@ -16,7 +17,8 @@ its 5 relocation fields (0 non-relocation differences, 202 / 234 B raw-equal). R
   A hit returns the found row, a miss the static.
 - The same lookup is inlined in the user class gate 0x52562e0 (RE-010-node115-class-gate-52562e0) and the
   open-order cap (RE-004-node115-open-order-cap), which read byte +0x3c of the row as the user class.
-- Callers: 0x55e8cb0 from 0x547ddf0, 0x57caa40, 0x57caf30; 0x55feb10 from 0x547d430 (action handlers, uncompared).
+- Callers: 0x55e8cb0 from 0x547ddf0, 0x57caa40, 0x57caf30; 0x55feb10 from 0x547d430 (spot-metadata and perp-dex helpers, uncompared;
+  0x547ddf0 and 0x547d430 are called only from the spot clearinghouse planner 0x5af0760 / 0x5af1060).
 
 ## Inferences and unknowns
 
