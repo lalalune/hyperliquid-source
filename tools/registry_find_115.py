@@ -594,6 +594,12 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    # start is a byte offset into text: a negative spelling
+    # would index from the tail and extract a value the caller
+    # never pointed at, and a bool/float spelling aliases an
+    # offset. Refuse both before any scan or cursor write.
+    if type(start) is not int or start < 0:
+        raise ValueError("start must be a non-negative exact integer")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.

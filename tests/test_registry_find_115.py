@@ -93,6 +93,16 @@ def test_value_extract():
     st, val = m.value_extract("a=  spaced  ;b=2", 2, cur)
     check("extract trims", (st.is_ok(), val, cur[0]),
           (True, "spaced", 12))
+    # A negative start must not wrap to the tail ("b=2" for -3
+    # on "a=1;b=2"), and bool/float starts alias offsets 1/2.
+    for bad_start in (-3, -7, True, 2.0):
+        cur = [None]
+        try:
+            m.value_extract("a=1;b=2", bad_start, cur)
+        except ValueError:
+            check("extract bad start refused", cur[0], None)
+        else:
+            check("extract bad start refused", "accepted", "refused")
 
 
 def test_parse_options():
