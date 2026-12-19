@@ -106,11 +106,11 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Frozen(frozenset):
             pass
-        import struct as _s
-        self.assertIsNone(packet.fixed(b'\x90', 0, '90'))
-        self.assertEqual(packet.rip_target(b'\x48\x8d\x05\x00\x00\x00\x00', 0, b'\x48\x8d\x05', 7), 7)
-        _d = bytearray(128); _s.pack_into('<Q', _d, 8, 3); _s.pack_into('<II', _d, 16, 11, 29); _d[100:103] = b'abc'
-        self.assertEqual(packet.location(bytes(_d), {0: 100}, 0), (b'abc', 11, 29))
+        data = packet.TARGET.read_bytes()
+        self.assertIsNone(packet.fixed(data, 0x57c9fb0, '488b5e38'))
+        self.assertEqual(packet.rip_target(data, 0x57ca4c7, bytes.fromhex('4c8d05'), 7), 0x648b990)
+        rel = packet.relative_relocations(data)
+        self.assertEqual(packet.location(data, rel, 0x648b990), packet.LOCATIONS[0x648b990])
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for fn, args in ((packet.fixed, (Blob(b'\x90'), 0, '90')),
                          (packet.fixed, (bytearray(b'\x90'), 0, '90')),
@@ -121,9 +121,9 @@ class ExactTypeControls(unittest.TestCase):
                          (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', Va(0), b'\x48\x8d\x05', 7)),
                          (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, Blob(b'\x48\x8d\x05'), 7)),
                          (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, b'\x48\x8d\x05', True)),
-                         (packet.location, (Blob(bytes(_d)), {0: 100}, 0)),
-                         (packet.location, (bytes(_d), Map({0: 100}), 0)),
-                         (packet.location, (bytes(_d), {0: 100}, Va(0))),
+                         (packet.location, (Blob(b'x'), {0: 100}, 0)),
+                         (packet.location, (b'x', Map({0: 100}), 0)),
+                         (packet.location, (b'x', {0: 100}, Va(0))),
                          (packet.lea_census, (Blob(b'x'), 7)),
                          (packet.lea_census, (b'x', True)),
                          (packet.bind, (Blob(b'x'), [])),
