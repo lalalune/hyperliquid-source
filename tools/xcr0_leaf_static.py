@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from types import MappingProxyType
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
@@ -15,9 +16,9 @@ from foundation_millis import decode_export
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-leaf'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-OWNERS={
+OWNERS=MappingProxyType({
  'xcr0_leaf':(0x5cae3e0,0x5cae3ed,'f347a1395ba474e85f6c71330ca7f30e1d067cc6af42548744b6310ae2dbf0be'),
- 'consumer_refresh':(0x5cadd50,0x5cae3da,'f4cc818ee02b994599bfc53910323d3edf8420d0b404c2e5060faab72524c349')}
+ 'consumer_refresh':(0x5cadd50,0x5cae3da,'f4cc818ee02b994599bfc53910323d3edf8420d0b404c2e5060faab72524c349')})
 LEAF=0x5cae3e0
 CALL_SITE=0x5cae04c
 LIMITS=('XCR0 probe leaf result, its static boundaries, and its sole consumer\'s first '
@@ -32,6 +33,8 @@ LIMITS=('XCR0 probe leaf result, its static boundaries, and its sole consumer\'s
 
 
 def read(data,va,n):
+    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
+        raise ValueError('read requires exact image bytes and exact non-negative va/n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -42,6 +45,8 @@ def read(data,va,n):
 def leaf_semantics(body):
     """Pin the leaf's five instructions: xor ecx,ecx / xgetbv / shl rdx,0x20 /
     or rax,rdx / ret. ECX=0 selects XCR0; the result is the full 64-bit XCR0."""
+    if type(body) not in (bytes,bytearray):
+        raise ValueError('xcr0 leaf body must be exact bytes')
     if len(body)!=13:
         raise ValueError('xcr0 leaf body length changed')
     if body[0x00:0x02]!=b'\x31\xc9':
@@ -59,7 +64,11 @@ def leaf_semantics(body):
 
 
 def _pin(body,base,va,hexbytes,what):
+    if type(body) not in (bytes,bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
+        raise ValueError('consumer xcr0 pin requires exact body/base/va/hex')
     off=va-base;want=bytes.fromhex(hexbytes)
+    if off<0 or off+len(want)>len(body):
+        raise ValueError(f'consumer xcr0 {what} changed')
     if body[off:off+len(want)]!=want:
         raise ValueError(f'consumer xcr0 {what} changed')
 
@@ -127,6 +136,8 @@ def consumer_trace(data):
 
 
 def call_census(data):
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('call census requires exact image bytes')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
@@ -143,6 +154,8 @@ def call_census(data):
 
 
 def analyze(data):
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('analyze requires exact image bytes')
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     owners=[]
     for role,(a,b,sha) in OWNERS.items():
