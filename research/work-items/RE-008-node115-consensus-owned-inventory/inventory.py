@@ -131,6 +131,10 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
     helpers = generics if generics is not None else column("generics.tsv")
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and g.calls.get(s, set()) & helpers]:
         rows[s] = "generic-instance"
+    for s in [s for s, c in rows.items() if c == "lead"]:
+        callers = g.callers_of.get(s, set())
+        if callers and callers <= frontier:
+            rows[s] = "callers-elsewhere"
     proved = proved_elsewhere() if proved is None else proved
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in proved]:
         rows[s] = "owner-table"
@@ -173,6 +177,8 @@ def controls(g, registered, frontier, leads, rows):
     called = copy(g)
     called.callers_of = {**g.callers_of, mixed: g.callers_of.get(mixed, set()) | {min(registered)}}
     yield "consensus caller of inlined row", classify(called, registered, frontier, leads).get(mixed) != rows[mixed]
+    lead = next(s for s in sorted(rows) if rows[s] == "callers-elsewhere")
+    yield "lead caller unregistered", classify(g, registered, frontier - {min(g.callers_of[lead])}, leads).get(lead) != rows[lead]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
 
 
@@ -212,6 +218,7 @@ def main():
         rows = classify(g, own & set(g.fde), other, leads)
         near = {c for s in rows for c in g.calls.get(s, ())} | leads
         near |= {s for s in other if s in g.fde and any(p.startswith(OWN) for p in paths(g, s)[0])}
+        near |= {c for s in leads for c in g.callers_of.get(s, ())}
         put("registered.tsv", ["start"], [{"start": hex(s)} for s in sorted(own & set(g.fde))])
         put("frontier.tsv", ["start"], [{"start": hex(s)} for s in sorted(near & other)])
     registered, frontier = column("registered.tsv"), column("frontier.tsv")
