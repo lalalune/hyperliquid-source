@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Re-derive the #115 perpCategories and perpConciseAnnotations answers; compare info-api.
+
+1. Re-runs replay.py (the readers 0x2cf9fd0 and 0x2cfa1e0 with everything they reach and the
+   reply selector 0x2f00c30 on each result, run from the pinned #115 ELF by tools/x86_115.py) and
+   requires its output to equal observations.txt and the regenerated vectors.tsv and inputs.tsv
+   to equal the SHA-256s pinned in MANIFEST.sha256.
+2. Runs src/info-api/tests/perp_categories_115.rs, which answers the same requests with
+   the info-api handler and compares status and body bytes.
+"""
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    assert sha(ROOT / "artifacts/node/115/hl-node") == TARGET, "pinned #115 ELF digest"
+    print(f"#115 ELF sha256 {TARGET}")
+    pinned = {}
+    for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        pinned[name.strip()] = digest
+    run = subprocess.run([sys.executable, "-B", str(HERE / "replay.py")],
+                         cwd=ROOT, capture_output=True, text=True, check=True)
+    assert run.stdout == (HERE / "observations.txt").read_text(), "observations differ"
+    print("replay.py output equals observations.txt")
+    for name in ("vectors.tsv", "inputs.tsv"):
+        got = sha(HERE / name)
+        assert got == pinned[name], f"{name}: {got} != pinned {pinned[name]}"
+        print(f"{name} re-derived from #115, sha256 {got}")
+    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "work/target"))
+    test = subprocess.run(
+        ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
+         "src/info-api/Cargo.toml", "--test", "perp_categories_115"],
+        cwd=ROOT, env=env, capture_output=True, text=True)
+    lines = [l for l in test.stdout.splitlines() if l.startswith(("test ", "test result"))]
+    print("\n".join(lines))
+    assert test.returncode == 0 and "test result: ok. 2 passed" in test.stdout, test.stderr[-2000:]
+    print("verify: ok")
+
+
+if __name__ == "__main__":
+    main()

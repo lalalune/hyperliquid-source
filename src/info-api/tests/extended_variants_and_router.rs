@@ -343,8 +343,6 @@ fn populated_extended_server() -> InfoApiServer {
             keywords: vec!["btc".into(), "l1".into()],
         },
     );
-    snap.perp_categories.insert("BTC".into(), "crypto".into());
-    snap.perp_categories.insert("ETH".into(), "crypto".into());
 
     snap.token_annotations.insert(
         0,
@@ -658,7 +656,8 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     assert_eq!(post(r#"{"type":"perpAnnotation","coin":"ETH"}"#), "null");
     assert_eq!(
         post(r#"{"type":"perpCategories"}"#),
-        r#"[["BTC","crypto"],["ETH","crypto"]]"#
+        // Categories are the stored annotations' categories (#115 0x2cf9fd0): ETH has none.
+        r#"[["BTC","crypto"]]"#
     );
     assert_eq!(
         post(r#"{"type":"perpConciseAnnotations"}"#),
