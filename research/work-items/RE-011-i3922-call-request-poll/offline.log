@@ -1,0 +1,16 @@
+# python3 3.12.3, pyelftools 0.32, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-011-i3922-call-request-poll/verify.py
+PASS: 1/1 windows relocation-qualified, 4518 B, 4163 B raw-equal, 96 relocation fields, 51 symbols to 51 destinations one-to-one, 62 fields agree with the glue packet's symbols, LSDA call sites equal, registration and handler tables checked, 0 non-reloc diffs
+exit 0
+$ python3 -B research/work-items/RE-011-i3922-call-request-poll/verify.py --self-test
+PASS: 1/1 windows relocation-qualified, 4518 B, 4163 B raw-equal, 96 relocation fields, 51 symbols to 51 destinations one-to-one, 62 fields agree with the glue packet's symbols, LSDA call sites equal, registration and handler tables checked, 0 non-reloc diffs
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
+exit 0
+$ python3 -B research/work-items/RE-011-i3922-call-request-poll/verify.py --rebuild --control
+    Finished `release` profile [optimized] target(s) in 50.23s
+    Finished `release` profile [optimized] target(s) in 42.69s
+PASS (REBUILD): rebuilt poll equals the committed body, fields, symbols, LSDA rows and handler table
+PASS (GLUE): the 19 RE-011-i3922-jsonrpsee-server-glue windows still qualify in this build with byte-identical bodies
+PASS (CONTROL): glue lib.rs gives a same-length eth_call poll with 19 bytes differing outside relocation fields
+PASS: 1/1 windows relocation-qualified, 4518 B, 4163 B raw-equal, 96 relocation fields, 51 symbols to 51 destinations one-to-one, 62 fields agree with the glue packet's symbols, LSDA call sites equal, registration and handler tables checked, 0 non-reloc diffs
+exit 0
