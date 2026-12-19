@@ -28,6 +28,19 @@ class FieldIStopKindTests(unittest.TestCase):
         self.assertFalse(any(self.result['arm_table']['2'].values()))
         self.assertEqual(self.result['sha256'], packet.SHA256)
 
+    def test_arms_reads_byte_at_native_width(self):
+        # 0x100 / -0x100 spell byte 0, 0x101 byte 1, 0x102 byte 2 (None).
+        self.assertTrue(packet.arms('Some((h, false))', 0x100))
+        self.assertTrue(packet.arms('Some((h, false))', -0x100))
+        self.assertTrue(packet.arms('Some((h, true))', 0x101))
+        self.assertFalse(packet.arms('Some((h, true))', 0x102))
+        self.assertFalse(packet.arms('Some((h, false))', 0x102))
+        for bad in (True, 0.0, '0', None):
+            with self.assertRaises(ValueError):
+                packet.arms('Some((h, false))', bad)
+        with self.assertRaises(ValueError):
+            packet.arms('bogus', 0)
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
@@ -68,6 +81,30 @@ class FieldIStopKindTests(unittest.TestCase):
 
     def test_builder_site_rejected(self):
         self._rejects(self._patch(0x548bfc9 + 8, b'\x01'))
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        table = struct.pack('<4i', 0, 0, 0x3482435 - packet.BOOL_TABLE,
+                            0x3482549 - packet.BOOL_TABLE)
+        def fake_read(d, va, n):
+            if va == packet.BOOL_TABLE: return table
+            if va == packet.TUPLE_TEXT[0]: return packet.TUPLE_TEXT[1]
+            return b''
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.SLOTS)), \
+             mock.patch.object(packet, 'read_va', fake_read):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
 
 
 if __name__ == '__main__':
