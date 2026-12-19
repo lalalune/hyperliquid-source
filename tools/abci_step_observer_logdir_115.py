@@ -104,6 +104,8 @@ REFERENCES = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -113,11 +115,16 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
+            or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -125,6 +132,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative relocations require exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -138,11 +147,15 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -153,10 +166,14 @@ def slot_calls(data, slot):
 
 
 def frame_starts(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame lookup requires an exact list of FDEs')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -165,6 +182,8 @@ def frame_starts(fdes):
 
 
 def lea_rdi(window, j):
+    if type(window) is not bytes or type(j) is not int:
+        raise ValueError('lea decode requires exact bytes window and int index')
     """Decode `lea rdi, [base+disp8/disp32]` at window[j]; return (disp, base is rsp) or None."""
     rex, op, modrm = window[j], window[j + 1], window[j + 2]
     if rex not in (0x48, 0x49, 0x4c, 0x4d) or op != 0x8d:
@@ -182,6 +201,8 @@ def lea_rdi(window, j):
 
 
 def writer_copies(data):
+    if type(data) is not bytes:
+        raise ValueError('writer-copy census requires exact bytes data')
     """Every `mov edx, 0xb0` with a `lea rdi, [base+disp]` in the 24 bytes before it."""
     base, code = text(data)
     total, decoded, state_like = 0, 0, []
@@ -271,6 +292,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
