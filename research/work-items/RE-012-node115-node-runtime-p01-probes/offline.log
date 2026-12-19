@@ -10,6 +10,7 @@ callee: 2cab890: direct callees are opaque stand-ins, not compared
 callee: 5a5bd80: direct callees are opaque stand-ins, not compared
 callee: 2aa3e30: direct callees are opaque stand-ins, not compared
 callee: 2c8f290: direct callees are opaque stand-ins, not compared
+callee: 2abfa20: direct callees are opaque stand-ins, not compared
 2c8eb50   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x2c8eb50)
 562a3a0   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x562a3a0)
 2ca1b80  280 node-runtime -          5/8 destinations are registered windows  drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in) (0x2ca1b80)
@@ -22,24 +23,25 @@ callee: 2c8f290: direct callees are opaque stand-ins, not compared
 5a5bd80  113 node-runtime -          1/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x5a5bd80)
 2aa3e30  338 node-runtime -          5/7 destinations are registered windows  drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)
 2c8f290  338 node-runtime -          5/7 destinations are registered windows  drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2c8f290)
-{"window_count": 12, "total_bytes": 2654, "bytes_by_owner": {"foundation/rust-core": 188, "node-runtime": 2466}, "relocation_bytes": 348, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
+2abfa20  438 node-runtime -          9/13 destinations are registered windows  drop_in_place of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) (0x2abfa20)
+{"window_count": 13, "total_bytes": 3092, "bytes_by_owner": {"foundation/rust-core": 188, "node-runtime": 2904}, "relocation_bytes": 400, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
 exit 0
 $ python3 verify.py --self-test
 {
  "work_item": "RE-012-node115-node-runtime-p01-probes",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "cc907e698bf82543de54c20d5a2ab55babd85a6c20a007307496fbc9c6b04d86",
- "placed_sha256": "a982c9f9215223ee9e936f8fc276ae90cd0aa1dbf78675577740e498025d5d5e",
+ "bodies_sha256": "e211781a1e363ba3c411fb18f948b0d9380daa92fed08fe39e4164c055ecd19c",
+ "placed_sha256": "124f5d31290832e73de844a4eb255b7cdf05536a0d36654edfa3a2563174414f",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 12,
-  "total_bytes": 2654,
+  "window_count": 13,
+  "total_bytes": 3092,
   "bytes_by_owner": {
    "foundation/rust-core": 188,
-   "node-runtime": 2466
+   "node-runtime": 2904
   },
-  "relocation_bytes": 348,
+  "relocation_bytes": 400,
   "non_relocation_diffs": 0
  },
  "negative_controls": {

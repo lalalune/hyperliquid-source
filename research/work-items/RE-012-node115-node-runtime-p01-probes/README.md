@@ -15,6 +15,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `c297` | `0x2ac6d10`, `0x2ca9d90`, `0x5a5a3e0` | 297 | node-runtime | `drop_in_place` of an async fn future holding rocksdb options, a path and a DB (layout stand-in) |
 | `d113` | `0x2ac8ac0`, `0x2cab890`, `0x5a5bd80` | 113 | node-runtime | `drop_in_place` of four nested async fn futures (layout stand-in) |
 | `e338` | `0x2aa3e30`, `0x2c8f290` | 338 | node-runtime | `drop_in_place` of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) |
+| `g438` | `0x2abfa20` | 438 | node-runtime | `drop_in_place` of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -117,3 +118,26 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   inline the map drop as in #115. One compiled body equals both windows outside the relocation fields.
 - Inference: stand-in types only; the real enum, map key/value types, wrapper and the Copy fields are unknown.
   Callees are stand-ins (the map key/value types differ), so `verify.py` does not compare them (`STANDIN_CALLEES`).
+
+## g438: async fn future awaiting a join-handle block and two inner futures
+- Observation: `0x2abfa20` (438 bytes, one FDE, no other function of the same shape) switches on the byte at `+0x98`
+  (jump table at `0x603d64`). Unresumed drops a String at `+0x0`. State 3 drops an inner future at `+0xa0` (its own state
+  `+0xe0`: unresumed drops an `Option<Box<str>>` at `+0xa8`, then an Arc at `+0xa0`; state 3 drops a tokio-style join
+  handle at `+0xd8` with `lock cmpxchg` 0xcc to 0x84 and the slow path through vtable `+0x20`). State 4 drops the future
+  at `+0xc8` (glue `0x2abfeb0`, own state byte `+0x3a0`) and clears flag `+0x9a`; state 5 drops the same future type at
+  `+0xa8`. All three then drop an `Option<Box<str>>` at `+0x470` under flag `+0x99`, the Arc at `+0x60` (drop_slow through
+  the GOT), clear flag `+0x9b` and drop the String at `+0x30`. Callers: `0x2accee0` and `0x2ad0db0` (owners.tsv:
+  node-runtime, proved), `0x2aa59f0` and `0x2aa7750` (unknown), so the window is attributed to node-runtime.
+- Compiled: `probes::g438::gfut(s: String, c: [u64; 3])` with `a: Arc<dep::P0>` (payload from the upstream crate
+  `harness/dep`, so `drop_slow` is a GOT call), Copy locals `w`, `v` (`[u64; 3]` each), and `let mut n: Option<Box<str>>;`
+  declared before the first await and assigned only before the second. That gives `n` a drop flag that every state
+  checks while keeping it out of the prefix (it is stored in state 4 only, at `+0x470`). Await 1 is an `async move`
+  block capturing the Arc clone, an `Option<Box<str>>` and a `[u64; 4]` (an async fn instead adds two parameter drop
+  flags); await 2 is the `let l = kfut(); <unwinding call>; l.await` pattern (flag `+0x9a`) with a `[u64; 5]` scoped to it;
+  await 3 is in its own block with a scoped `u64` (a function-scope local is promoted into the prefix). A conditional
+  `drop(a)` followed by re-initialisation at the end gives `a` its flag (`+0x9b`) after the flags of `n` and `l`.
+- Inference: stand-in types only. The join handle (`Jh`) copies the tokio `drop_join_handle_fast` / `slow` sequence, `Kf`
+  stands in for the future whose glue is `0x2abfeb0`, and the Copy fields and the Arc payload are unknown. Callees are
+  stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`). The drop-flag order follows from rustc creating
+  flags in basic-block order of the first drop that may or may not find the local initialised (seen in the
+  `ElaborateDrops` MIR of a diagnostic build, which is not part of the recipe).
