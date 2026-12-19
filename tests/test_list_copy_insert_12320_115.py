@@ -380,6 +380,27 @@ def main():
     check(qword(h.mem, dest + 0x10) == 1,
           "cyclic source chain: destination size untouched")
 
+    # Field addresses wrap at qword width: a fresh node at
+    # 2**64 - 8 carries its payload at the wrapped address 8,
+    # and a destination at 2**64 - 0x10 carries its size at
+    # the wrapped address 0. The byte dict must not gain keys
+    # at or above 2**64, and the wrapped size grows in place.
+    mem = {}
+    store_qword(mem, 0x1000, 0x2000)   # source next = last
+    store_qword(mem, 0x1010, 0xAB)     # source payload
+    store_qword(mem, 0, 5)             # wrapped dest size
+    machine = ListCopyInsert(
+        mem, lambda size: (1 << 64) - 8, lambda addr, size: None,
+        lambda node, position: None,
+        lambda position, first, last: None)
+    machine.run((1 << 64) - 0x10, 0x3000, 0x1000, 0x2000)
+    check(qword(mem, 8) == 0xAB,
+          "payload stored at the wrapped node+0x10 address")
+    check(qword(mem, 0) == 6,
+          "size read and grown at the wrapped dest+0x10 address")
+    check(all(addr < (1 << 64) for addr in mem),
+          "no byte stored above the qword address space")
+
     print("%d checks pass" % CHECKS[0])
 
 
