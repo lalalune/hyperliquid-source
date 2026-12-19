@@ -1,4 +1,4 @@
-"""RE-001 #3929. Six, nine or eleven complete observer cleanup frames in one link, node #115. MIT."""
+"""RE-001 #3929. Six to thirteen complete observer cleanup frames in one link, node #115. MIT."""
 import json
 import struct
 from pathlib import Path
@@ -41,7 +41,10 @@ UNIX={
 }
 
 
-def evidence(split,twins):
+DISPLAY, FORMAT, LOCATION = 0x1500960, 0x4304a5, 0x63f8e10
+
+
+def evidence(split,twins,failure):
     std=json.loads((BASE/'RE-001-node115-foundation-liner/records.json').read_bytes())
     row,=[r for r in std['records'] if r['start']==FLUSH]
     assert std['target_sha256']==c.SHA
@@ -50,7 +53,12 @@ def evidence(split,twins):
         lazy,=[r for r in std['records'] if r['start']==OPEN]
         yield OPEN,lazy['source_body_sha256'],[(v['offset'],v['target']) for v in lazy['bindings']]
         if twins:
-            for a in OLDER,OPTIONS:
+            if failure:
+                io=json.loads((BASE/'RE-001-node115-foundation-io-diagnostics/comparisons.json').read_bytes())
+                assert io['target_sha256']==c.SHA
+                diag,=[r for r in io['roots'] if r['start']==PANIC]
+                yield PANIC,diag['source_sha256'],[(v['offset'],int(v['target_operand'],16)) for v in diag['bindings']]
+            for a in ([OLDER,OPTIONS,DISPLAY] if failure else [OLDER,OPTIONS]):
                 r,=[r for r in std['records'] if r['start']==a]
                 yield a,r['source_body_sha256'],[(v['offset'],v['target']) for v in r['bindings']]
         # Both sysroot copies have the same object bytes and destination vector.
@@ -68,17 +76,19 @@ def evidence(split,twins):
             yield r['start'], r['source_body_sha256'], [(v['offset'],v['destination']) for v in r['bindings']]
 
 
-def main(root,split,twins):
+def main(root,split,twins,failure):
     assert __debug__
     img = c.Image(c.TARGET.read_bytes())
     assert c.sha(img.data) == c.SHA
     print('node 115',c.SHA)
     ends = dict(c.load_fdes(img.data))
-    ref = {a:(digest,bindings) for a,digest,bindings in evidence(split,twins)}
+    ref = {a:(digest,bindings) for a,digest,bindings in evidence(split,twins,failure)}
     if twins:
         LOCAL[0x64e0a30]=0x167e030
         DATA[0x64c2fb8]=(b'file name contained an unexpected NUL byte',20,0)
-    assert set(ref)==({OLDER,OPTIONS} if twins else set()) | {OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,FLUSH} | ({OPEN,ERROR,OTHER} if split else set())
+    if failure:
+        LOCAL.update({0x64df4b0:0x5ca84b0,0x64df6b8:0x1680e80,0x64df720:0x167fa70})
+    assert set(ref)==({PANIC,DISPLAY} if failure else set()) | ({OLDER,OPTIONS} if twins else set()) | {OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,FLUSH} | ({OPEN,ERROR,OTHER} if split else set())
     frames = {r['start']:r for r in c.eh_frame_records(img.data)[1] if r['start'] in ref}
     linked = c.load(root/'libobserver.so')
     imports = timer.imports(linked)
@@ -105,6 +115,11 @@ def main(root,split,twins):
         units[OLDER]=0
         units.update({a:2 for a in (CTOR,OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,ERROR)})
         units[FLUSH]=units[OTHER]=3
+    if failure:
+        tags[PANIC]='11open_failed17h'
+        tags[DISPLAY]='$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt'
+        units[PANIC]=2
+        units[DISPLAY]=0
     symbols = list(linked.get_section_by_name('.symtab').iter_symbols())
     parts = {}
     for a,tag in tags.items():
@@ -149,6 +164,16 @@ def main(root,split,twins):
                 timer.plt(linked,x,imports)
             elif d in IMPORTS:
                 assert k==9 and sym==IMPORTS[d] and imports[x]==native[d]==(6,sym)
+            elif d==FORMAT:
+                assert k==2 and timer.fetch(linked,x,6)==c.read(img,d,6)==bytes.fromhex("c0023a20c000")
+            elif d==LOCATION:
+                assert k==2 and failure
+                for raw,line,col,record,filename,get in (
+                    (b'base/src/liner.rs',75,29,d,img.relative[d],lambda a,n:c.read(img,a,n)),
+                    (str(PARENT/'linked/failure.rs').encode(),132,9,x,local[x],lambda a,n:timer.fetch(linked,a,n))):
+                    assert get(record,24)==struct.pack('<QQII',0,len(raw),line,col)
+                    assert get(filename,len(raw))==raw
+                print('panic locations checked separately',hex(d),hex(x))
             elif d in DATA:
                 raw,line,col=DATA[d]
                 assert k==2 and timer.fetch(linked,x,24)==c.read(img,d,24)==struct.pack('<QQII',0,len(raw),line,col)
@@ -159,7 +184,8 @@ def main(root,split,twins):
                 assert ends[d]-d==size
             elif d in LOCAL:
                 assert k==9 and img.relative[d]==LOCAL[d] and local[x]==funcs[sym][0]
-                assert {0x64e0a30:'from_bytes_with_nul',ALLOC:'_rjem_malloc',FAIL:'handle_error',FREE:'_rjem_sdallocx', RELEASE:'registration..Registration$u20$as',
+                assert {0x64df4b0:'5ErrorNtNt',0x64df6b8:'panic_fmt',0x64df720:'9Formatter3pad',
+                        0x64e0a30:'from_bytes_with_nul',ALLOC:'_rjem_malloc',FAIL:'handle_error',FREE:'_rjem_sdallocx', RELEASE:'registration..Registration$u20$as',
                         CLEAN:'panic_in_cleanup',0x64df570:'slice_index_fail',0x64df578:'BufGuard'}[d] in sym
             else:
                 # Single-unit compilation coalesces the two error destructors.
@@ -167,7 +193,7 @@ def main(root,split,twins):
                 # This compiler folds the two target buffer drops at the two callers.
                 target,_,expected=parts[BUFFER if d==OLDER and not twins else key]
                 # c.raw removes the .text. prefix from section references.
-                assert k==4 and sym.removeprefix('unlikely.' if d==PANIC else '.text.')==target
+                assert k==(2 if d==DISPLAY else 4) and sym.removeprefix('unlikely.' if d==PANIC else '.text.')==target
                 assert x==expected
                 if d in ref:
                     redirects+=1
@@ -189,7 +215,7 @@ def main(root,split,twins):
                 wrong=OLDER if d==BUFFER else BUFFER
                 misroute=t[:o]+struct.pack('<i',wrong-a-o-4)+t[o+4:]
                 assert c.dest(misroute,a,o)==wrong and not valid(misroute)
-        if split and a in (STREAM,BUFFER,FLUSH,OLDER):
+        if split and a in (STREAM,BUFFER,FLUSH,OLDER,PANIC):
             o,d=next((o,d) for o,d in bound if d in (ERROR,OTHER))
             wrong=OTHER if d==ERROR else ERROR
             misroute=t[:o]+struct.pack('<i',wrong-a-o-4)+t[o+4:]
@@ -201,8 +227,8 @@ def main(root,split,twins):
               len(unwind['lsda_hex'])//2,unwind['same_fixed'])
         result[hex(a)]=dict(symbol=name,end=ends[a],linked=pc,linked_hex=y.hex(),source=b.hex(),
                             target=t.hex(),metrics=metrics,linked_raw=raw,fields=masks,unwind=unwind)
-    assert redirects==(17 if twins else 13 if split else 9)
-    print('direct internal redirects rejected',redirects)
+    assert redirects==(20 if failure else 17 if twins else 13 if split else 9)
+    print('internal reference mutations rejected' if failure else 'direct internal redirects rejected',redirects)
     ctor,pc=parts[CTOR][1:]
     fields=[o for o,k,add,s in c.raw(objects[units[CTOR]],ctor)['fields'] if s.removeprefix('.text.')==parts[OPTIONAL][0]]
     body=timer.fetch(linked,pc,ctor.data_size)
@@ -230,6 +256,16 @@ def main(root,split,twins):
             assert old['linked']==parts[OLDER][2]
             assert parts[OLDER][1].data()==parts[BUFFER][1].data()
             print('distinct buffer copies',hex(OLDER),hex(BUFFER))
+        if failure:
+            assert len(result[hex(PANIC)]['fields'])==8
+            err,=[m for m in result[hex(PANIC)]['fields'] if m['offset']==85]
+            assert err['node']==ERROR and err['linked']==parts[ERROR][2]
+            pc=parts[PANIC][2]
+            body=bytes.fromhex(result[hex(PANIC)]['linked_hex'])
+            wrong=body[:85]+struct.pack('<i',parts[OTHER][2]-pc-89)+body[89:]
+            assert c.dest(wrong,pc,85)==parts[OTHER][2]!=err['linked']
+            print('failure and release share',hex(ERROR),'distinct from',hex(OTHER))
+        elif twins:
             # The two target error copies are distinct from the alternate here.
             # The cold failure closure still drops a different error copy.
             name,sec,pc=parts[PANIC]
@@ -265,10 +301,11 @@ def main(root,split,twins):
 
 
 if __name__=='__main__':
-    twins='--twins' in sys.argv
+    failure='--failure' in sys.argv
+    twins=failure or '--twins' in sys.argv
     split=twins or '--split' in sys.argv
-    report=main(Path(sys.argv[1]),split,twins)
-    path=Path(__file__).with_name('twins.json' if twins else 'split.json' if split else 'link.json')
+    report=main(Path(sys.argv[1]),split,twins,failure)
+    path=Path(__file__).with_name('failure.json' if failure else 'twins.json' if twins else 'split.json' if split else 'link.json')
     data=json.dumps(report,sort_keys=True,indent=2)+'\n'
     if '--write' in sys.argv:
         path.write_text(data)
