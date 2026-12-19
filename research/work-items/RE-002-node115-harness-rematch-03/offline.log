@@ -8,3 +8,7 @@ $ python3 -m unittest tests/test_harness_rematch_115.py
 Ran 4 tests in 0.214s
 
 OK
+
+$ python3 research/work-items/RE-002-node115-harness-rematch-03/census.py   (after the RateCurve owner correction, 2026-12-19)
+skipped {"claimed by another task": 5, "fewer than 24 literal bytes": 38, "harness function without a settled reference": 3, "not generic and a reference names something else": 6, "owner of the harness function unknown": 3, "short concrete function with an open reference": 5}
+verified {"bytes": 92534, "bytes action-wire": 8398, "bytes assets": 5691, "bytes consensus": 1692, "bytes dex-registry": 5613, "bytes exchange": 18649, "bytes fees": 8470, "bytes foundation": 9274, "bytes l1-shared": 4319, "bytes orderbook": 2013, "bytes risk": 4128, "bytes rust-alloc": 1455, "bytes rust-core": 6591, "bytes vendored-crates": 16241, "distinct bodies": 89, "raw_equal_bytes": 85552, "references different": 7, "references equal": 1575, "references open": 151, "references same function": 159, "replaced": 24, "windows": 196, "windows action-wire": 7, "windows assets": 9, "windows consensus": 3, "windows dex-registry": 6, "windows exchange": 22, "windows fees": 8, "windows foundation": 15, "windows l1-shared": 3, "windows orderbook": 3, "windows risk": 6, "windows rust-alloc": 7, "windows rust-core": 64, "windows vendored-crates": 43}

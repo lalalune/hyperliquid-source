@@ -85,3 +85,24 @@ first-party rows whose RE-001 owner is not component:risk: 35
   registered-only none 6
   registered-only sysroot:alloc 1
 new leads called only by risk: 31 (13709 B)
+denominator ingredients (set, current state or kind, functions, bytes):
+  v1 confirmed open 29 277749
+  v1 confirmed other-component 62 115575
+  v1 confirmed risk 722 423830
+  v1 confirmed risk-dependency 10 114271
+  v1 lead-called-only-by-risk open 23 56335
+  v1 lead-called-only-by-risk other-component 27 9664
+  v1 lead-called-only-by-risk risk 26 34492
+  v1 lead-called-only-by-risk risk-dependency 11 4947
+  v2 confirmed-location first-party 1 834
+  v2 lead-called-only-by-risk dependency 4 3804
+  v2 lead-called-only-by-risk first-party 27 9905
+  v2 lead-risk-among-callers dependency 20 23578
+  v2 lead-risk-among-callers drop-glue 4 2396
+  v2 lead-risk-among-callers first-party 4 2763
+  v2 registered-only dependency 54 48198
+  v2 registered-only first-party 85 46707
+  A strict: confirmed, not under another component, not dependency-tagged 752 702413
+  B leads: called only by confirmed risk code, first-party 76 100732
+  C registry claims: risk label only, first-party 89 49470
+  A 752; A+B 828; A+B+C 917 functions
