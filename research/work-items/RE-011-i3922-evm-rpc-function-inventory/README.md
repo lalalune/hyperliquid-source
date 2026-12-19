@@ -34,13 +34,13 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 | --- | ---: | ---: | ---: |
 | A registered | 156 | 180,187 | 156 (10 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
-| C private callee | 18 | 7,430 | 0 |
-| **Counted** | **189** | **270,259** | **156** |
+| C private callee | 17 | 7,419 | 0 |
+| **Counted** | **188** | **270,248** | **156** |
 | library, only evm-rpc callers | 29 | 56,129 | not counted |
 | open | 4 | 5,776 | not counted |
 
-`total_function_windows` for evm-rpc is 189. 156 are compared (180,187 B): 10 raw-equal and 146 equal
-outside relocation fields. 33 functions (90,072 B) are not compared. The 15 B rows are the uncompared
+`total_function_windows` for evm-rpc is 188. 156 are compared (180,187 B): 10 raw-equal and 146 equal
+outside relocation fields. 32 functions (90,061 B) are not compared. The 15 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
 closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 and the router functions
@@ -58,7 +58,7 @@ one C start by 4 bytes is rejected. Both controls fire, and there are no failure
 - All 48 functions of the Location closure
   ([RE-011 closure](../RE-011-node115-evm-rpc-closure/README.md)) are in A (33) or B (15).
 - Against the reachability inventory of [RE-011 owned inventory](../RE-011-i3922-evm-rpc-owned-inventory/README.md):
-  4 counted rows (2,058 B) are not among the 3,908 functions reached only through evm_rpc roots. 98
+  4 counted rows (2,058 B) are not among the 3,908 functions reached only through evm_rpc roots. 99
   referrers-only functions are not counted here: they are registered under another component or as a
   dependency, or they carry a Location.
 - 16 A windows (2,506 B) are drops of evm-rpc handler futures (cancellation paths: 0x174dad0 and
@@ -73,7 +73,8 @@ The rerun after [RE-011 url query drop](../RE-011-i3922-evm-rpc-url-query-drop/R
 The rerun after [RE-011 json from_str](../RE-011-i3922-evm-rpc-json-from-str/README.md) drops C rows 0x1d78040 and
 0x1d78580 (serde_json::from_str instances, now dependency windows), and the rerun after
 [RE-011 tokio timeouts](../RE-011-i3922-evm-rpc-tokio-timeouts/README.md) drops 0x16f6bc0 and 0x2b13e50
-(tokio::time::timeout instances).
+(tokio::time::timeout instances). The next rerun drops 0x16cb760 (11 B), registered by rust-core as a
+`<&T as Debug>::fmt` forwarding thunk (dependency).
 
 All commands and outputs are in [offline.log](offline.log).
 
