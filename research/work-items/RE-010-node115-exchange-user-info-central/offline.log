@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=16 -Clto=thin -Awarnings --crate-type=rlib --crate-name=ext ext.rs
+$ rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=16 -Clto=thin -Awarnings --extern ext=libext.rlib --crate-type=bin --crate-name=ui --emit=obj -Csave-temps main.rs
+0x55e8c30 117 B  _ZN2ui8Exchange9user_info17h34c696b3cdd97efcE  non-relocation diffs 0  raw-equal 101/117  relocations 5
+0x55fea90 117 B  _ZN2ui8Exchange9user_info17h34c696b3cdd97efcE  non-relocation diffs 0  raw-equal 101/117  relocations 5
+  0x55e8c30+0x0f section                                  -> 0x4ef4480  twin 0x55e8cb0 -> 0x4ef4480  same
+  0x55e8c30+0x16 _ZN3ext7DEFAULT17he6f92fd0d1b857a6E      -> 0x64e71a8  twin 0x55e8cb0 -> 0x64e71a8  same
+  0x55e8c30+0x44 section                                  -> 0x64aa698  twin 0x55e8cb0 -> 0x64aa698  same
+  0x55e8c30+0x4b section                                  -> 0x64aa6c0  twin 0x55e8cb0 -> 0x64aa6c0  same
+  0x55e8c30+0x5e _3std3sys4sync4once5futexNtB5_4Once4call -> 0x64df9f0  twin 0x55e8cb0 -> 0x64df9f0  same
+  0x55fea90+0x0f section                                  -> 0x4ef4480  twin 0x55feb10 -> 0x4ef4480  same
+  0x55fea90+0x16 _ZN3ext7DEFAULT17he6f92fd0d1b857a6E      -> 0x64e71a8  twin 0x55feb10 -> 0x64e71a8  same
+  0x55fea90+0x44 section                                  -> 0x64aa698  twin 0x55feb10 -> 0x64aa698  same
+  0x55fea90+0x4b section                                  -> 0x64aa6c0  twin 0x55feb10 -> 0x64aa6c0  same
+  0x55fea90+0x5e _3std3sys4sync4once5futexNtB5_4Once4call -> 0x64df9f0  twin 0x55feb10 -> 0x64df9f0  same
+functions 2, bytes 234, raw-equal 202, non-relocation diffs 0
+$ python3 verify.py --build
+rebuild equals rebuilt.hex
+0x55e8c30 ok raw-equal 101/117
+0x55fea90 ok raw-equal 101/117
+  0x55e8c30+0x0f section                                  -> 0x4ef4480  twin 0x55e8cb0 -> 0x4ef4480  same
+  0x55e8c30+0x16 _ZN3ext7DEFAULT17he6f92fd0d1b857a6E      -> 0x64e71a8  twin 0x55e8cb0 -> 0x64e71a8  same
+  0x55e8c30+0x44 section                                  -> 0x64aa698  twin 0x55e8cb0 -> 0x64aa698  same
+  0x55e8c30+0x4b section                                  -> 0x64aa6c0  twin 0x55e8cb0 -> 0x64aa6c0  same
+  0x55e8c30+0x5e _3std3sys4sync4once5futexNtB5_4Once4call -> 0x64df9f0  twin 0x55e8cb0 -> 0x64df9f0  same
+  0x55fea90+0x0f section                                  -> 0x4ef4480  twin 0x55feb10 -> 0x4ef4480  same
+  0x55fea90+0x16 _ZN3ext7DEFAULT17he6f92fd0d1b857a6E      -> 0x64e71a8  twin 0x55feb10 -> 0x64e71a8  same
+  0x55fea90+0x44 section                                  -> 0x64aa698  twin 0x55feb10 -> 0x64aa698  same
+  0x55fea90+0x4b section                                  -> 0x64aa6c0  twin 0x55feb10 -> 0x64aa6c0  same
+  0x55fea90+0x5e _3std3sys4sync4once5futexNtB5_4Once4call -> 0x64df9f0  twin 0x55feb10 -> 0x64df9f0  same
+relocation destinations equal to the +0x14d8 twins

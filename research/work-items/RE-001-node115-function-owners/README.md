@@ -284,6 +284,15 @@ begin with the new one.
 - 6 kept: three `DelayedActionId` decoders (not an `Action` variant, see above) and three `GossipPriorityGasAuctionChange` decoders, whose owner rests on
   reviews only and which sits inside a gossip-priority action.
 
+- l1-shared-lead review (issue 3914, 2026-12-18) applied the dependency-tag rule to 16 rows of proposed-moves.tsv (64,020 B):
+  the decoders of ExtraAgent (5), Context (2), MultiSigSigners (3), MultiSigTracker (3) and RawSignatureTracker (3) go from foundation with the
+  vendored-crates tag to l1-shared without a tag. Six bodies load their own derive strings ("struct MultiSigSigners with 2 elements",
+  "struct Context with 13 elements", "struct ExtraAgent with 3 elements"); the other ten hold the type through their field decoders (owners.tsv.gz
+  rule own-type). l1-shared already holds the expecting, visit_str, visit_seq and any_inner decoders of the same five types, so each type now sits
+  in one component. Kept as leads: MultiSigVecData (split), ValidatorHardPolicy (layer; consensus holds its expecting functions), and the
+  AgentTracker serializers 0x2897360 and 0x4d6f9c0 and 0x3692f30, whose only evidence is their label. String loads and owner rows are in
+  l1-shared-lead-moves.log; the moves are rows of moved-windows.tsv.
+
 - transport-lead review (issue #3911, 2026-12-17) moved 6 windows.
   The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
   `InvalidRange`, `RangeTooLarge`, ...) and `0x5aaa0c0` (Display; "rate limited", "no client blocks to serve") go from transport to node-runtime:
