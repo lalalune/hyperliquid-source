@@ -1,0 +1,56 @@
+target sha256 checked by load_image
+ok   FDE 0x2bdf270..0x2bdf8ee
+ok   FDE 0x2bdf8f0..0x2beafa1
+ok   FDE 0x5483850..0x5483f43
+ok   FDE 0x54b66b0..0x54c2ae8
+ok   FDE 0x5483f50..0x5484663
+ok   FDE 0x54a9c70..0x54b66a2
+ok   FDE 0x446bf60..0x446c1fa
+ok   call 0x2bdf499 -> 0x2bdf8f0
+ok   call 0x5483a78 -> 0x54b66b0
+ok   call 0x5484194 -> 0x54a9c70
+census A: 16279 FDEs with a 0x60-stride idiom, 143 load/store+8 pairs in 50 FDEs
+ok   census A: three-slot shape only in 0x2bdf8f0, 0x54a9c70, 0x54b66b0
+ok   census A: 0x2bdf8f0 has 15 pairs (3 remainder + 12 unrolled)
+ok   census A: 0x54a9c70 has 15 pairs (3 remainder + 12 unrolled)
+ok   census A: 0x54b66b0 has 15 pairs (3 remainder + 12 unrolled)
+census B: 645 FDEs with the modulo constant, row stores in 2: 0x38bb330, 0x446bf60
+ok   census B: slot word +0x08/+0x28/+0x48 stored only by 0x446bf60
+ok   census B: 0x446bf60 stores one register at +0x00/+0x08/+0x20/+0x28/+0x40/+0x48
+ok   0x2d193f0: no qword store at +0x08/+0x28/+0x48 []
+ok   0x5180e40: no qword store at +0x08/+0x28/+0x48 []
+ok   0x38bb330: no qword store at +0x08/+0x28/+0x48 []
+ok   0x38ba5d0: no qword store at +0x08/+0x28/+0x48 []
+ok   0x38bb870: no qword store at +0x08/+0x28/+0x48 []
+ok   control: the filter finds the roll stores 0x2be2607..0x2be2653 in 0x2bdf8f0
+ok   +0x6c writer sites: 0x2bdf2ce in 0x2bdf270, 0x54838bf in 0x5483850, 0x5483fbf in 0x5483f50
+vectors: 36 per copy, 3 copies, copies identical: True, stray bytes: 0
+rolled: 25, unchanged: 8, no rows: 3 (primary copy)
+mutation day-test-jl          OK  33 rows differ
+mutation day-test-unsigned    OK  4 rows differ
+mutation rem-store-disp       OK  22 rows differ
+mutation unrolled-store-disp  OK  16 rows differ
+mutation dex-stride           OK  halts: read outside every mapping: 0xa5a5a5a5a5a5a5a5
+mutation twin-day-test-jl     OK  33 rows differ
+mutation twin2-day-test-jl    OK  33 rows differ
+sequences: 7, blocks: 22, bodies: 16
+mutation time-ja-jae          OK  1 rows differ
+mutation bucket-jbe-jb        OK  6 rows differ
+mutation prev-store-disp      OK  22 rows differ
+vectors sha256 44457bfd113eda6d2ea004d0c38898cf4b2cef7609f0e66e37b6dea7b6f17b41
+sequences sha256 b5690bcfc3cf0b4394d1beebea0f3a5fec705559fb780f5bd88257405f1e3520
+OK
+ok   emulate.py --self-test
+OK
+running 3 tests
+test roll_compares_signed_words ... ok
+test block_sequences_replay ... ok
+test roll_slice_vectors_replay ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+baseline: pass
+mutant day test non-strict                    fails the replay
+mutant day test unsigned                      fails the replay
+mutant slot 2 not rolled                      fails the replay
+mutant first dex only                         fails the replay
+mutant stamp refreshed                        fails the replay
+model mutants: 5 of 5 detected
