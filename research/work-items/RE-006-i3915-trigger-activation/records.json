@@ -1,0 +1,413 @@
+{
+ "activation_fills": 26,
+ "activation_replies": {
+  "error 19": 3,
+  "error 5": 24,
+  "missing 2": 3,
+  "missing 3": 15,
+  "ok": 33,
+  "price": 14
+ },
+ "activations": 92,
+ "entry": "0x58f1c20",
+ "function_digest": "4a1304ab2a660e1e2a1098daec205532c83f140d76341d81302b47759d5d4306",
+ "functions": 273,
+ "instructions": 4516476,
+ "main": [
+  {
+   "at": "0x58f1c20",
+   "sha256": "600f34fe4f2707d9ee36982e8ddb589b8adb45a725f89e394b5a318137bdb127",
+   "size": 9423
+  },
+  {
+   "at": "0x5593ec0",
+   "sha256": "1bc80a088c46b94f2bd1bcb1599bfa03d4720242182830b713d34f336f981e30",
+   "size": 585
+  }
+ ],
+ "mutations": {
+  "named": [
+   {
+    "at": "0x58f1d8a",
+    "scenario": "missing",
+    "why": "0x57f7bd0 owner lookup at book +0xe8: a miss returns 2^63+2"
+   },
+   {
+    "at": "0x58f1edb",
+    "scenario": "missing",
+    "why": "0x57fbf50 lookup of the oid in the owner's stored orders: a miss returns 2^63+3"
+   },
+   {
+    "at": "0x58f2037",
+    "scenario": "limit_sell_cross",
+    "why": "stored value tag 2 (trigger) takes 0x58ed0f0; otherwise 0x58ec4f0 (trailing)"
+   },
+   {
+    "at": "0x58f2a12",
+    "scenario": "refused_far",
+    "why": "0x4488e00 (slot 0x64e5a70) refuses the price: 2^63+1 with price, limit/opp, oid, side"
+   }
+  ],
+  "swept": {
+   "differs": 19,
+   "jumps": 61,
+   "rows": {
+    "0x58f1c97": {
+     "limit_sell_cross": "stops",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "stops",
+     "reduce_only": "differs",
+     "refused_far": "stops",
+     "self_trade": "differs"
+    },
+    "0x58f1d8a": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "refused_far": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f1d97": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "refused_far": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f1de5": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "missing": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "refused_far": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f1e27": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "missing": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "refused_far": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f1edb": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "refused_far": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f1ee1": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "refused_far": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f1f13": {},
+    "0x58f1f33": {
+     "limit_sell_cross": "stops"
+    },
+    "0x58f203b": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f206d": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "missing": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "differs",
+     "refused_far": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f2131": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "missing": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "refused_far": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f216a": {},
+    "0x58f21c2": {
+     "missing": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f2248": {},
+    "0x58f2872": {
+     "market_sell": "differs",
+     "missing": "differs",
+     "refused_far": "differs"
+    },
+    "0x58f28b0": {
+     "market_sell": "differs",
+     "missing": "differs",
+     "refused_far": "differs"
+    },
+    "0x58f28be": {
+     "market_sell": "differs",
+     "missing": "differs",
+     "refused_far": "differs"
+    },
+    "0x58f292d": {},
+    "0x58f2962": {
+     "market_sell": "differs",
+     "missing": "differs",
+     "refused_far": "differs"
+    },
+    "0x58f2a12": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "refused_far": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f2aa7": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f2b2e": {
+     "missing": "stops",
+     "refused_far": "stops"
+    },
+    "0x58f2b44": {
+     "missing": "stops",
+     "refused_far": "stops"
+    },
+    "0x58f2bab": {},
+    "0x58f2be1": {},
+    "0x58f2c38": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f2e6c": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f2f10": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f2f3a": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f2ffc": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f318d": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f31e7": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f323d": {},
+    "0x58f326d": {},
+    "0x58f32b6": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f356d": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3581": {},
+    "0x58f35bc": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f35cc": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f35e0": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3670": {
+     "no_size_no_position": "stops"
+    },
+    "0x58f36a9": {},
+    "0x58f3721": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f373f": {},
+    "0x58f38d8": {},
+    "0x58f39a5": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f39c6": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f39df": {
+     "no_size_no_position": "stops"
+    },
+    "0x58f39f9": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3a12": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3a96": {},
+    "0x58f3b14": {
+     "limit_sell_cross": "stops",
+     "market_sell": "differs",
+     "no_size_no_position": "stops",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f3b2c": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f3b39": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    },
+    "0x58f3b98": {
+     "limit_sell_cross": "stops",
+     "market_sell": "differs",
+     "missing": "stops",
+     "no_size_no_position": "differs",
+     "reduce_only": "stops",
+     "self_trade": "differs"
+    },
+    "0x58f3bac": {},
+    "0x58f3be1": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3c06": {
+     "limit_sell_cross": "stops",
+     "market_sell": "stops",
+     "no_size_no_position": "stops",
+     "reduce_only": "stops",
+     "self_trade": "stops"
+    },
+    "0x58f3c41": {},
+    "0x58f3c7c": {
+     "limit_sell_cross": "differs",
+     "market_sell": "differs",
+     "missing": "differs",
+     "no_size_no_position": "differs",
+     "reduce_only": "differs",
+     "self_trade": "differs"
+    }
+   },
+   "stops_only": 27,
+   "unchanged": [
+    "0x58f1f13",
+    "0x58f216a",
+    "0x58f2248",
+    "0x58f292d",
+    "0x58f2bab",
+    "0x58f2be1",
+    "0x58f323d",
+    "0x58f326d",
+    "0x58f3581",
+    "0x58f36a9",
+    "0x58f373f",
+    "0x58f38d8",
+    "0x58f3a96",
+    "0x58f3bac",
+    "0x58f3c41"
+   ]
+  }
+ },
+ "operations": 526,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stubs": {
+  "alloc": 3781,
+  "free": 1014,
+  "getrandom": 37,
+  "memcmp": 2765,
+  "memcpy": 11637,
+  "memset": 314,
+  "realloc": 458
+ },
+ "triggered_statuses": 22,
+ "vectors": "a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"
+}
