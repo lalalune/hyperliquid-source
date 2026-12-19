@@ -1,0 +1,264 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-error-serialize/verify.py --write
+#115 FDE 0x5a758f0..0x5a77000 (5904 B): derive(Serialize) for the 46-variant consensus error enum (serde name Error)
+harness _ZN4cons1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..Error$GT$9serialize17hb84812d86954cd61E at 0x29a40, 5904 B
+mutation controls: 5904 single-bit flips; only the 1028 relocation-field bytes are tolerated
+  +24 lea jump table 0x9397f8: 46 entries -> function offsets [37, 2344, 1972, 2089, 1529, 2680, 3050, 2309, 3268, 1815, 3190, 1458, 1630, 2847, 1194, 2004, 930, 2505, 3118, 4150, 2634, 2762, 3727, 4251, 1922, 1847, 4932, 606, 4458, 4508, 3345, 2423, 3427, 1408, 685, 506, 556, 456, 4582, 3936, 1579, 2583, 4201, 243, 1144, 3478], equal to the harness table
+  +44 GOT #115 0x6355830 = harness _rjem_malloc
+  +76 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +138 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +150 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +181 lea 0x459180 = 'hardfork' (8 B), same bytes as the harness string
+  +196 call #115 0x4feb940 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +216 lea 0x459990 = 'expected' (8 B), same bytes as the harness string
+  +234 call #115 0x4feb940 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +250 GOT #115 0x6355830 = harness _rjem_malloc
+  +289 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +351 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +363 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +394 lea 0x93b509 = 'tx_hash' (7 B), same bytes as the harness string
+  +409 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +429 lea 0x93b56a = 'n_bytes' (7 B), same bytes as the harness string
+  +447 call #115 0x4feb630 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +466 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +473 lea 0x93b4de = 'AddTxNotSignedAction' (20 B), same bytes as the harness string
+  +497 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +516 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +523 lea 0x93b4c2 = 'AddTxDuplicate' (14 B), same bytes as the harness string
+  +547 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +566 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +573 lea 0x93b4d0 = 'AddTxCommitted' (14 B), same bytes as the harness string
+  +597 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +613 GOT #115 0x6355830 = harness _rjem_malloc
+  +629 movups load 0x93b415: +0 bytes 7373696e67436f6d; +8 bytes 6d697450726f6f66
+  +640 movups load 0x93b408: +0 bytes 436c69656e74426c; +8 bytes 6f636b4d69737369
+  +692 GOT #115 0x6355830 = harness _rjem_malloc
+  +711 movups load 0x93b494: +0 bytes 56616c696461746f; +8 bytes 7249504d69736d61
+  +728 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +790 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +802 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +833 lea 0x93b4a7 = 'validator' (9 B), same bytes as the harness string
+  +848 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +868 lea 0x93b4b0 = 'node_ip' (7 B), same bytes as the harness string
+  +883 call #115 0x4feb340 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +903 lea 0x93b4b7 = 'expected_ip' (11 B), same bytes as the harness string
+  +921 call #115 0x4feb760 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +937 GOT #115 0x6355830 = harness _rjem_malloc
+  +977 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +1039 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +1051 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +1082 lea 0x93b372 = 'known_block' (11 B), same bytes as the harness string
+  +1097 call #115 0x4feafc0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +1117 lea 0x93b37d = 'new_block' (9 B), same bytes as the harness string
+  +1135 call #115 0x4feafc0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +1154 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +1161 lea 0x93b571 = 'SignerNotValidator' (18 B), same bytes as the harness string
+  +1185 call #115 0x51041f0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +1201 GOT #115 0x6355830 = harness _rjem_malloc
+  +1220 movups load 0x93b334: +0 bytes 617441636b446573; +8 bytes 74696e6174696f6e
+  +1231 movups load 0x93b32a: +0 bytes 4261644865617274; +8 bytes 6265617441636b44
+  +1241 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +1303 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +1315 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +1346 lea 0x93b344 = 'heartbeat_validator' (19 B), same bytes as the harness string
+  +1361 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +1381 lea 0x459990 = 'expected' (8 B), same bytes as the harness string
+  +1399 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +1418 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +1425 lea 0x93b482 = 'NodeMsgDeserialize' (18 B), same bytes as the harness string
+  +1449 call #115 0x51064f0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +1465 GOT #115 0x6355830 = harness _rjem_malloc
+  +1539 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +1546 lea 0x93b2b9 = 'BlockAlreadyRegistered' (22 B), same bytes as the harness string
+  +1570 0x51051b0 is an identical-code twin of 0x5104c10 (same FDE length and normalized listing)
+  +1570 call #115 0x51051b0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +1590 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +1597 lea 0x93b539 = 'MissingValidatorSetRound' (24 B), same bytes as the harness string
+  +1621 call #115 0x5105bd0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +1637 GOT #115 0x6355830 = harness _rjem_malloc
+  +1683 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +1745 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +1757 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +1788 lea 0x459b78 = 'qc_round' (8 B), same bytes as the harness string
+  +1806 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +1822 GOT #115 0x6355830 = harness _rjem_malloc
+  +1838 movups load 0x93b2f8: +0 bytes 5665726966795463; +8 bytes 5369676e61747572
+  +1854 GOT #115 0x6355830 = harness _rjem_malloc
+  +1870 movups load 0x93b3f5: +0 bytes 436c69656e74426c; +8 bytes 6f636b5478486173
+  +1932 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +1939 lea 0x93b3e8 = 'ClientBlockTx' (13 B), same bytes as the harness string
+  +1963 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +1979 GOT #115 0x6355830 = harness _rjem_malloc
+  +1995 movups load 0x93b27f: +0 bytes 5665726966795163; +8 bytes 5369676e61747572
+  +2011 GOT #115 0x6355830 = harness _rjem_malloc
+  +2096 GOT #115 0x6355830 = harness _rjem_malloc
+  +2142 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +2204 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +2216 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +2247 lea 0x93b29d = 'block_round' (11 B), same bytes as the harness string
+  +2262 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +2282 lea 0x93b2a8 = 'last_commit_round' (17 B), same bytes as the harness string
+  +2300 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +2316 GOT #115 0x6355830 = harness _rjem_malloc
+  +2351 GOT #115 0x6355830 = harness _rjem_malloc
+  +2367 movups load 0x93b26f: +0 bytes 7456657269667953; +8 bytes 69676e6174757265
+  +2378 movups load 0x93b261: +0 bytes 5369676e61626c65; +8 bytes 436f6e74656e7456
+  +2430 GOT #115 0x6355830 = harness _rjem_malloc
+  +2446 movups load 0x93b462: +0 bytes 436f6d6d69745072; +8 bytes 6f6f66436f6e7365
+  +2512 GOT #115 0x6355830 = harness _rjem_malloc
+  +2594 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +2601 lea 0x93b551 = 'BlockTooManyTxs' (15 B), same bytes as the harness string
+  +2625 call #115 0x5105500 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +2641 GOT #115 0x6355830 = harness _rjem_malloc
+  +2687 GOT #115 0x6355830 = harness _rjem_malloc
+  +2703 movups load 0x93b2cf: +0 bytes 5163526f756e6442; +8 bytes 65666f7265486172
+  +2769 GOT #115 0x6355830 = harness _rjem_malloc
+  +2854 GOT #115 0x6355830 = harness _rjem_malloc
+  +2873 movups load 0x453b90: +0 bytes 426164426c6f636b; +8 bytes 50726f706f736572
+  +2883 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +2945 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +2957 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +2988 lea 0x459ad0 = 'proposer' (8 B), same bytes as the harness string
+  +3003 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3023 lea 0x459990 = 'expected' (8 B), same bytes as the harness string
+  +3041 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3057 GOT #115 0x6355830 = harness _rjem_malloc
+  +3073 movups load 0x4549f0: +0 bytes 516347656e657369; +8 bytes 73496e76616c6964
+  +3125 GOT #115 0x6355830 = harness _rjem_malloc
+  +3141 movups load 0x93b391: +0 bytes 5270634e6f506565; +8 bytes 72526573706f6e73
+  +3197 GOT #115 0x6355830 = harness _rjem_malloc
+  +3275 GOT #115 0x6355830 = harness _rjem_malloc
+  +3352 GOT #115 0x6355830 = harness _rjem_malloc
+  +3368 movups load 0x93b44b: +0 bytes 436f6d6d69745072; +8 bytes 6f6f664772616e64
+  +3438 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +3445 lea 0x93b478 = 'RpcRequest' (10 B), same bytes as the harness string
+  +3469 call #115 0x5106740 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +3485 GOT #115 0x6355830 = harness _rjem_malloc
+  +3504 movups load 0x93b58c: +0 bytes 526f756e64734f75; +8 bytes 744f664f72646572
+  +3515 movups load 0x93b583: +0 bytes 4365727469666965; +8 bytes 64526f756e64734f
+  +3525 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +3587 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +3599 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +3630 lea 0x93b1ec = 'round' (5 B), same bytes as the harness string
+  +3645 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3665 lea 0x93b59c = 'certified_parent_round' (22 B), same bytes as the harness string
+  +3680 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3700 lea 0x93b5b2 = 'committed_round' (15 B), same bytes as the harness string
+  +3718 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3734 GOT #115 0x6355830 = harness _rjem_malloc
+  +3753 movups load 0x93b3c5: +0 bytes 436c69656e74426c; +8 bytes 6f636b5163526f75
+  +3769 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +3831 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +3843 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +3874 lea 0x93b1ec = 'round' (5 B), same bytes as the harness string
+  +3889 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3909 lea 0x459990 = 'expected' (8 B), same bytes as the harness string
+  +3927 call #115 0x4feb500 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +3943 GOT #115 0x6355830 = harness _rjem_malloc
+  +3962 movups load 0x93b529: +0 bytes 42726f6164636173; +8 bytes 7465724e6f6e6365
+  +3973 movups load 0x93b51b: +0 bytes 4164645478447570; +8 bytes 6c69636174654272
+  +3983 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +4045 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +4057 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +4088 lea 0x93b509 = 'tx_hash' (7 B), same bytes as the harness string
+  +4103 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4123 lea 0x4504d0 = 'existing_tx_hash' (16 B), same bytes as the harness string
+  +4141 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4161 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +4168 lea 0x93b3a2 = 'RpcPeer' (7 B), same bytes as the harness string
+  +4192 call #115 0x5106740 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +4211 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +4218 lea 0x456400 = 'BlockDuplicateTx' (16 B), same bytes as the harness string
+  +4242 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +4258 GOT #115 0x6355830 = harness _rjem_malloc
+  +4277 movups load 0x93b3d7: +0 bytes 436c69656e74426c; +8 bytes 6f636b5163486173
+  +4291 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +4353 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +4365 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +4396 lea 0x459eb4 = 'hash' (4 B), same bytes as the harness string
+  +4411 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4431 lea 0x459990 = 'expected' (8 B), same bytes as the harness string
+  +4449 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4468 lea 0x93a108 = 'Error' (5 B), same bytes as the harness string
+  +4475 lea 0x93b425 = 'ClientBlockMissingTx' (20 B), same bytes as the harness string
+  +4499 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +4515 GOT #115 0x6355830 = harness _rjem_malloc
+  +4531 movups load 0x93b439: +0 bytes 436f6d6d69745072; +8 bytes 6f6f664368696c64
+  +4589 GOT #115 0x6355830 = harness _rjem_malloc
+  +4608 movups load 0x93b4f2: +0 bytes 5478556e65787065; +8 bytes 6374656442726f61
+  +4632 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +4694 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +4706 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +4737 lea 0x93b509 = 'tx_hash' (7 B), same bytes as the harness string
+  +4752 call #115 0x4feaa00 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4767 lea 0x93b510 = 'broadcaster' (11 B), same bytes as the harness string
+  +4785 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4821 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +4926 GOT #115 0x5c55230 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +4939 GOT #115 0x6355830 = harness _rjem_malloc
+  +4955 movups load 0x458010: +0 bytes 6563746564436f6d; +8 bytes 6d697450726f6f66
+  +4966 movups load 0x458000: +0 bytes 436c69656e74426c; +8 bytes 6f636b556e657870
+  +5023 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5039 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5055 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5071 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5087 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5103 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5119 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5135 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5151 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5167 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5183 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5199 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5215 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5231 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5247 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5263 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5279 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5295 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5311 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5327 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +5334 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5340 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5352 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5358 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5370 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5376 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5388 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5394 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5406 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5412 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5421 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5427 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5436 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5442 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5451 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5457 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5466 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5472 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5481 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5487 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5496 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5502 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5511 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5517 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5526 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +5532 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +5547 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5565 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5583 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5601 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5619 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5634 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5649 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5664 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5679 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5694 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5709 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5724 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5739 call #115 0x5a517f0 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +5747 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+  +5886 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)
+  +5894 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+  +5900 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)
+0x5a758f0: non-relocation 4876/4876 equal, 257 relocation fields, relocation-qualified; archived body acc40a6f7d7569ea3ce3f56e08d1a91c09fddc357443b2649693fed26b437708
+PASS 1 windows, 5904 B, two builds, every relocation destination decoded on both sides, mutation controls
