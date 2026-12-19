@@ -236,11 +236,15 @@ MASK64 = (1 << 64) - 1
 
 
 def vtable_base(cls):
+    if type(cls) is not str:
+        raise ValueError('vtable_base requires exact str class name')
     """The vtable base address for a delegate-family class."""
     return VTABLES[cls]
 
 
 def name(cls):
+    if type(cls) is not str:
+        raise ValueError('name requires exact str class name')
     """Name() (slot 0x70): the class name literal.
 
     Returns None for SystemClockWrapper, whose slot 0x70 is NULL
@@ -255,6 +259,8 @@ def name(cls):
 
 
 def nickname(cls):
+    if type(cls) is not str:
+        raise ValueError('nickname requires exact str class name')
     """NickName() (slot 0x90): "" except PosixClock/PosixEnv."""
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x90 for %s" % cls)
@@ -262,6 +268,8 @@ def nickname(cls):
 
 
 def is_instance_of(cls, candidate):
+    if type(cls) is not str or type(candidate) is not str:
+        raise ValueError('is_instance_of requires exact str class name and candidate')
     """IsInstanceOf (slot 0x80): 1 when candidate matches Name() or
     NickName() by length then memcmp, else 0.
 
@@ -285,6 +293,8 @@ def is_instance_of(cls, candidate):
 
 
 def is_instance_of_canonical(cls):
+    if type(cls) is not str:
+        raise ValueError('is_instance_of_canonical requires exact str class name')
     """Whether find_entry's slot-0x80 identity check passes for this
     delegate: find_entry compares the delegate's slot-0x80 pointer
     against the canonical 0x5d2e770 (GOT 0x64eceb8). MockEnv and
@@ -296,6 +306,8 @@ def is_instance_of_canonical(cls):
 
 
 def wrapped_object(cls, fields):
+    if type(cls) is not str or type(fields) is not dict:
+        raise ValueError('wrapped_object requires exact str class name and dict fields')
     """The wrapped/parent object (slot 0x88).
 
     fields maps object offsets to values. Env returns 0 (no wrapped
@@ -315,6 +327,8 @@ def zero_status():
 
 
 def resolve_name(records, candidate):
+    if type(records) is not list or type(candidate) is not bytes:
+        raise ValueError('resolve_name requires exact list records and bytes candidate')
     """The shared resolver 0x60958c0 (slot 0x38's worker).
 
     records is a list of (name_bytes, field) pairs in array order,
@@ -329,6 +343,8 @@ def resolve_name(records, candidate):
 
 
 def dotted_name(cls, candidate):
+    if type(cls) is not str or type(candidate) is not str:
+        raise ValueError('dotted_name requires exact str class name and candidate')
     """Dotted-name lookup (slot 0x68): strip the delegate's Name()
     + '.' prefix from candidate and return the remainder; return
     None when the name does not start with that prefix (the binary
@@ -345,6 +361,8 @@ def dotted_name(cls, candidate):
 
 
 def get_option_id(option_name, delegate_name):
+    if type(option_name) is not str or type(delegate_name) is not str:
+        raise ValueError('get_option_id requires exact str option and delegate names')
     """GetOption (slot 0x10) fast path: when the option name is
     exactly "id", return (delegate_name, zero_status()); otherwise
     return None, meaning the binary forwards to Configurable's
@@ -355,6 +373,8 @@ def get_option_id(option_name, delegate_name):
 
 
 def configure_option(value_flags, delegate, this_name, delegate_name):
+    if type(value_flags) is not int or type(this_name) is not str or type(delegate_name) is not str:
+        raise ValueError('configure_option requires exact int value_flags and str names')
     """ConfigureOption (slot 0x18) guards, in order.
 
     value_flags is the value struct's +0x2c byte; delegate is the
@@ -386,6 +406,8 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
 
 
 def set_option(kind_byte, changeable, option_name):
+    if type(kind_byte) is not int or type(option_name) is not str:
+        raise ValueError('set_option requires exact int kind_byte and str option name')
     """SetOption (slot 0x50) dispatch on the value kind byte (+0x04)
     and the changeable flag (bit 0 of the byte at +0xb1; a bool
     still works). Returns:
@@ -404,6 +426,8 @@ def set_option(kind_byte, changeable, option_name):
 
 
 def validate(kind_ok, fallback_ok, target_name):
+    if type(kind_ok) is not bool or type(fallback_ok) is not bool or type(target_name) is not str:
+        raise ValueError('validate requires exact bool validators and str target name')
     """Validate (slot 0x58): calls the kind validator 0x60bf980,
     then 0x60bf7c0. Returns (1, name): always 1; the target name is
     blanked (replaced with "") only when both validators reject."""
@@ -413,6 +437,8 @@ def validate(kind_ok, fallback_ok, target_name):
 
 
 def serialize_id(options_name, delegate_name, value_name, kind):
+    if type(options_name) is not str or type(delegate_name) is not str or type(value_name) is not str or type(kind) is not int:
+        raise ValueError('serialize_id requires exact str names and int kind')
     """Serialize (slot 0x60) id composition: when the value kind
     (+0x28) is 1 or the delegate name is empty, the out string is
     <options name> + "id" + "=" + <delegate name> + <value name>;
@@ -425,6 +451,8 @@ def serialize_id(options_name, delegate_name, value_name, kind):
 
 
 def parse_gate_28(kind_qword, flag_40_clear, sub_a0_nonnull):
+    if type(kind_qword) is not int or type(flag_40_clear) is not bool or type(sub_a0_nonnull) is not bool:
+        raise ValueError('parse_gate_28 requires exact int kind_qword and bool flags')
     """Slot 0x28 worker gate: the worker 0x60b9e00 fires when
     (HIGH dword of the +0xd0 qword - 4) > 1 (unsigned; a high dword
     of 0..3 wraps and also passes) and the 0x40 bit of the byte at
@@ -445,6 +473,8 @@ def parse_gate_28(kind_qword, flag_40_clear, sub_a0_nonnull):
 
 
 def parse_gate_30(kind_qword, sub_c0_nonnull):
+    if type(kind_qword) is not int or type(sub_c0_nonnull) is not bool:
+        raise ValueError('parse_gate_30 requires exact int kind_qword and bool flag')
     """Slot 0x30 worker gate: the worker 0x60b9f50 fires when
     (HIGH dword of the +0xd0 qword - 4) > 1 (unsigned) and (the raw
     +0xc0 function pointer is non-null or (LOW dword of the +0xd0
@@ -462,12 +492,16 @@ def parse_gate_30(kind_qword, sub_c0_nonnull):
 
 
 def posix_clock_now(tv_sec, tv_usec):
+    if type(tv_sec) is not int or type(tv_usec) is not int:
+        raise ValueError('posix_clock_now requires exact int tv_sec and tv_usec')
     """PosixClock slot 0x98 (0x5fe1540): gettimeofday, returned as
     tv_sec * 1,000,000 + tv_usec (microseconds since the epoch)."""
     return (tv_sec & MASK64) * 1000000 + tv_usec
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
+    if type(wrapped_now) is not int or type(offset) is not int:
+        raise ValueError('emulated_clock_now requires exact int wrapped_now and offset')
     """EmulatedSystemClock slot 0x98 (0x60259e0): when the flag byte
     at +0x48 is clear, call the wrapped clock's (at +0x20) slot
     0x98; return that result plus the offset at +0x40 (0 when the
@@ -479,6 +513,8 @@ def emulated_clock_now(flag_set, wrapped_now, offset):
 
 
 def unwrap_chain(slot98_chain):
+    if type(slot98_chain) is not list:
+        raise ValueError('unwrap_chain requires exact list chain')
     """SystemClockWrapper slot 0x98 (0x5d4d490): walk the +0x20
     chain, comparing each level's slot-0x98 against the GOT slot
     0x64ecf80 (0x5d4d490 itself), 10 levels unrolled, then tail-jump

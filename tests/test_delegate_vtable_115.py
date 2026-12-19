@@ -461,5 +461,83 @@ def _run_all():
     print("all %d tests passed" % len(fns))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(m.vtable_base('Env'), 0x64CDAD0)
+        self.assertEqual(m.name('PosixEnv'), 'PosixEnv')
+        self.assertEqual(m.nickname('PosixEnv'), 'DefaultEnv')
+        self.assertEqual(m.is_instance_of('PosixEnv', 'PosixEnv'), 1)
+        self.assertEqual(m.is_instance_of('PosixEnv', 'Nope'), 0)
+        self.assertTrue(m.is_instance_of_canonical('PosixEnv'))
+        self.assertEqual(m.wrapped_object('MockEnv', {0x48: 7}), 7)
+        self.assertEqual(m.resolve_name([(b'a', 1), (b'b', 2)], b'b'), 2)
+        self.assertEqual(m.dotted_name('PosixEnv', 'PosixEnv.x'), 'x')
+        self.assertEqual(m.get_option_id('id', 'PosixEnv'), ('PosixEnv', bytes(16)))
+        self.assertEqual(m.configure_option(0, None, 'a', 'b'), ('return', 1, None))
+        self.assertEqual(m.set_option(0, 0, 'x'), ('forward',))
+        self.assertEqual(m.validate(True, False, 'x'), (1, 'x'))
+        self.assertEqual(m.serialize_id('opt', 'del', 'val', 1), 'optid=delval')
+        self.assertTrue(m.parse_gate_28(6 << 32, True, True))
+        self.assertTrue(m.parse_gate_30(6 << 32, True))
+        self.assertEqual(m.posix_clock_now(2, 3), 2000003)
+        self.assertEqual(m.emulated_clock_now(1, 100, 5), 5)
+        self.assertEqual(m.unwrap_chain([0x1234]), 0x1234)
+        for fn, args in ((m.vtable_base, (Text('Env'),)),
+                         (m.name, (Text('PosixEnv'),)),
+                         (m.nickname, (Text('PosixEnv'),)),
+                         (m.is_instance_of, (Text('PosixEnv'), 'PosixEnv')),
+                         (m.is_instance_of, ('PosixEnv', Text('PosixEnv'))),
+                         (m.is_instance_of_canonical, (Text('PosixEnv'),)),
+                         (m.wrapped_object, (Text('MockEnv'), {0x48: 7})),
+                         (m.wrapped_object, ('MockEnv', Map({0x48: 7}))),
+                         (m.resolve_name, (Keys([(b'b', 2)]), b'b')),
+                         (m.resolve_name, ([(b'b', 2)], Blob(b'b'))),
+                         (m.resolve_name, ([(b'b', 2)], bytearray(b'b'))),
+                         (m.dotted_name, (Text('PosixEnv'), 'PosixEnv.x')),
+                         (m.dotted_name, ('PosixEnv', Text('PosixEnv.x'))),
+                         (m.get_option_id, (Text('id'), 'PosixEnv')),
+                         (m.get_option_id, ('id', Text('PosixEnv'))),
+                         (m.configure_option, (True, None, 'a', 'b')),
+                         (m.configure_option, (Va(0), None, 'a', 'b')),
+                         (m.configure_option, (0, None, Text('a'), 'b')),
+                         (m.set_option, (True, 0, 'x')),
+                         (m.set_option, (0, 0, Text('x'))),
+                         (m.validate, (1, False, 'x')),
+                         (m.validate, (True, 0, 'x')),
+                         (m.validate, (True, False, Text('x'))),
+                         (m.serialize_id, (Text('opt'), 'del', 'val', 1)),
+                         (m.serialize_id, ('opt', 'del', 'val', True)),
+                         (m.parse_gate_28, (True, True, True)),
+                         (m.parse_gate_28, (6 << 32, 1, True)),
+                         (m.parse_gate_30, (Va(6 << 32), True)),
+                         (m.parse_gate_30, (6 << 32, 1)),
+                         (m.posix_clock_now, (True, 3)),
+                         (m.posix_clock_now, (2, Va(3))),
+                         (m.emulated_clock_now, (1, True, 5)),
+                         (m.emulated_clock_now, (1, 100, Va(5))),
+                         (m.unwrap_chain, (Keys([0x1234]),)),
+                         (m.unwrap_chain, ((0x1234,),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+def test_exact_type_controls():
+    import unittest as _ut
+    result = _ut.TextTestRunner(verbosity=0).run(
+        _ut.TestLoader().loadTestsFromTestCase(ExactTypeControls))
+    assert result.wasSuccessful()
+
 if __name__ == "__main__":
     _run_all()
