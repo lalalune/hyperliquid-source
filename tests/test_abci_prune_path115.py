@@ -13,6 +13,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import abci_prune_path115 as subject
 
 
+class ExactPrunePathTest(unittest.TestCase):
+    def test_exact_metadata_dedup_and_cutoff_operands(self):
+        class FakeInt(int):
+            pass
+        self.assertEqual(subject.metadata_flag(1, 0x4000), 1)
+        self.assertEqual(subject.metadata_flag(2, 0x4000), 0)
+        rows = [('a', 1, 'x'), ('a', 2, 'y')]
+        self.assertEqual(subject.deduplicate_adjacent(rows, True), rows)
+        self.assertEqual(subject.deduplicate_adjacent(rows, False),
+                         [('a', 2, 'y')])
+        self.assertEqual(subject.sort_small([3, 1, 2]), [1, 2, 3])
+        for kwargs in ({'tag': 1.0}, {'tag': True}, {'tag': FakeInt(1)},
+                       {'mode': FakeInt(0x4000)}, {'error_tag': 2.0},
+                       {'mask': FakeInt(0xf000)},
+                       {'directory': FakeInt(0x4000)}):
+            args = {'tag': 1, 'mode': 0x4000, **kwargs}
+            with self.assertRaises(ValueError):
+                subject.metadata_flag(**args)
+        for flag in (1, 0):
+            with self.assertRaises(ValueError):
+                subject.deduplicate_adjacent(rows, flag)
+        for cutoff in (21.0, FakeInt(21)):
+            with self.assertRaises(ValueError):
+                subject.sort_small([3, 1, 2], cutoff=cutoff)
+
+
 class PrunePathTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
