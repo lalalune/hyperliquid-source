@@ -1,25 +1,25 @@
 $ git rev-parse HEAD
-e56e4f11ad35990549fec7cfa59e8b45197090f9
+17ee3fe8da3015ae22f0bd5d2b437456654daec4
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 154,
-   "bytes": 175572,
-   "compared": 154,
+   "functions": 156,
+   "bytes": 180187,
+   "compared": 156,
    "raw_equal": 10,
-   "compared_bytes": 175572
+   "compared_bytes": 180187
   },
   "B own-location": {
-   "functions": 16,
-   "bytes": 87160,
+   "functions": 15,
+   "bytes": 82642,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 24,
-   "bytes": 9086,
+   "functions": 22,
+   "bytes": 8888,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,20 +40,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 194,
-  "bytes": 271818,
-  "compared": 154,
+  "functions": 193,
+  "bytes": 271717,
+  "compared": 156,
   "raw_equal": 10,
-  "normalized_only": 144,
-  "compared_bytes": 175572
+  "normalized_only": 146,
+  "compared_bytes": 180187
  }
 }
 $ python3 verify.py
 {
- "rows": 227,
+ "rows": 226,
  "counted": {
-  "functions": 194,
-  "bytes": 271818
+  "functions": 193,
+  "bytes": 271717
  },
  "failures": [],
  "failure_count": 0,
@@ -62,16 +62,15 @@ $ python3 verify.py
   "shift_C_start_rejected": true
  }
 }
-exit 0
 $ python3 checks.py
-closure FDEs 48 {'A': 32, 'B': 16}
+closure FDEs 48 {'A': 33, 'B': 15}
 reachability classes against this inventory
-  28 ('evm_rpc-referrers-only', 'A')
-  21 ('evm_rpc-referrers-only', 'C')
-  93 ('evm_rpc-referrers-only', 'not listed')
+  29 ('evm_rpc-referrers-only', 'A')
+  19 ('evm_rpc-referrers-only', 'C')
+  94 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
-  32 ('evm_rpc-source', 'A')
-  16 ('evm_rpc-source', 'B')
+  33 ('evm_rpc-source', 'A')
+  15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
   11 ('names-other-source', 'A')
   29 ('names-other-source', 'library')

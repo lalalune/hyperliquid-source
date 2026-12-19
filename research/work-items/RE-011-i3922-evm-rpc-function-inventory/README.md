@@ -32,18 +32,18 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 154 | 175,572 | 154 (10 raw-equal) |
-| B own-location | 16 | 87,160 | 0 |
-| C private callee | 24 | 9,086 | 0 |
-| **Counted** | **194** | **271,818** | **154** |
+| A registered | 156 | 180,187 | 156 (10 raw-equal) |
+| B own-location | 15 | 82,642 | 0 |
+| C private callee | 22 | 8,888 | 0 |
+| **Counted** | **193** | **271,717** | **156** |
 | library, only evm-rpc callers | 29 | 56,129 | not counted |
 | open | 4 | 5,776 | not counted |
 
-`total_function_windows` for evm-rpc is 194. 154 are compared (175,572 B): 10 raw-equal and 144 equal
-outside relocation fields. 40 functions (96,246 B) are not compared. The 16 B rows are the uncompared
+`total_function_windows` for evm-rpc is 193. 156 are compared (180,187 B): 10 raw-equal and 146 equal
+outside relocation fields. 37 functions (91,530 B) are not compared. The 15 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
-closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 0x2d087e0 and the router functions
+closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 and the router functions
 0x2e375a0 0x2e38640 0x2e3cb60. The library rows are mostly jsonrpsee-core (17), then tokio, serde_json and
 the hyper fork.
 
@@ -56,9 +56,9 @@ one C start by 4 bytes is rejected. Both controls fire, and there are no failure
 [checks.py](checks.py):
 
 - All 48 functions of the Location closure
-  ([RE-011 closure](../RE-011-node115-evm-rpc-closure/README.md)) are in A (32) or B (16).
+  ([RE-011 closure](../RE-011-node115-evm-rpc-closure/README.md)) are in A (33) or B (15).
 - Against the reachability inventory of [RE-011 owned inventory](../RE-011-i3922-evm-rpc-owned-inventory/README.md):
-  4 counted rows (2,058 B) are not among the 3,908 functions reached only through evm_rpc roots. 91
+  4 counted rows (2,058 B) are not among the 3,908 functions reached only through evm_rpc roots. 94
   referrers-only functions are not counted here: they are registered under another component or as a
   dependency, or they carry a Location.
 - 16 A windows (2,506 B) are drops of evm-rpc handler futures (cancellation paths: 0x174dad0 and
@@ -68,6 +68,8 @@ one C start by 4 bytes is rejected. Both controls fire, and there are no failure
 
 The rerun after [RE-011 log bloom filters](../RE-011-i3922-evm-rpc-log-bloom-filters/README.md) moved four
 former C rows (0x1452780, 0x14528e0, 0x1452960, 0x1452d50: alloy library code) to dependency windows.
+The rerun after [RE-011 url query drop](../RE-011-i3922-evm-rpc-url-query-drop/README.md) drops C row 0x174ed40
+(url drop glue, now a dependency window); 0x2d087e0 (B) and 0x29ead60 (C) are now registered evm-rpc windows (A).
 
 All commands and outputs are in [offline.log](offline.log).
 
