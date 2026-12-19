@@ -2,6 +2,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -95,7 +96,9 @@ class ExactTypeControls(unittest.TestCase):
         class Blob(bytes):
             pass
         data = b'\xe8\x00\x00\x00\x00'
-        self.assertEqual(packet.call_target(data, 0), 5)
+        # These synthetic addresses index a flat buffer. The packet tests cover ELF mapping.
+        with patch.object(packet, 'read_va', lambda buf, va, n: buf[va:va+n]):
+            self.assertEqual(packet.call_target(data, 0), 5)
         self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
         for fn, args in ((packet.call_target, (Blob(data), 0)),
                          (packet.call_target, (data, True)),
