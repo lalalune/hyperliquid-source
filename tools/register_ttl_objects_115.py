@@ -274,8 +274,12 @@ class StdFunction:
     def clone(self):
         """Bitwise copy of the (manager, invoker) pair; the
         manager op 2 call the compiler emits is a no-op."""
+        # The clone is the same std::function value, so it keeps
+        # the bound target invoke() dispatches to; dropping it
+        # made every clone raise "no target bound" instead.
         return StdFunction(self.functor, self.manager,
-                           self.invoker, self.typeinfo)
+                           self.invoker, self.typeinfo,
+                           target=self.target)
 
     def destroy(self):
         """Manager op 3: a no-op for these stateless lambdas."""
