@@ -150,9 +150,24 @@ impl ReplayWorker {
         // Evaluate on a copy so a failed relay never commits the new rounds.
         let mut next = self.rounds;
         let outcome = next.observe(input);
-        if let ConversionOutcome::IdentityMismatch { expected, observed } = outcome {
-            return Err(Parent { expected, observed });
-        }
+        let converted = match outcome {
+            ConversionOutcome::IdentityMismatch { expected, observed } => {
+                return Err(Parent { expected, observed });
+            }
+            ConversionOutcome::EmptyRecordSkipped => None,
+            ConversionOutcome::Converted { parent_round } => {
+                let stamp = client.block.header.timestamp;
+                let date = Date::new(
+                    (stamp.packed_date as i32) >> 13,
+                    ((stamp.packed_date >> 4) & 511) as u16,
+                );
+                let time = Time::new(stamp.second_of_day, stamp.nanoseconds);
+                let time = date
+                    .zip(time)
+                    .ok_or(Encode(ReplayEncodeError::InvalidTimestamp))?;
+                Some((parent_round, time))
+            }
+        };
         let payload = ReplayPayload::Block {
             block: Box::new(client.block),
             attachments: Some(client.attachments),
@@ -167,16 +182,7 @@ impl ReplayWorker {
         };
 
         let mut pause = false;
-        let step = if let ConversionOutcome::Converted { parent_round } = outcome {
-            let stamp = block.header.timestamp;
-            let date = Date::new(
-                (stamp.packed_date as i32) >> 13,
-                ((stamp.packed_date >> 4) & 511) as u16,
-            );
-            let time = Time::new(stamp.second_of_day, stamp.nanoseconds);
-            let time = date
-                .zip(time)
-                .ok_or(Encode(ReplayEncodeError::InvalidTimestamp))?;
+        let step = if let Some((parent_round, time)) = converted {
 
             // 0x4fad390 tests the source count before filtering. A nonempty
             // source can reach apply with zero successful bundles.
