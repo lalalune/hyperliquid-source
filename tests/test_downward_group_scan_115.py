@@ -217,6 +217,26 @@ def test_inexact_containers_refuse():
 
 
 
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented group/element shapes refuse;
+    # elements after the null stop stay unread.
+    for bad in (lambda: leaf_sum({"pointers": [], "extra": 1}),
+                lambda: leaf_sum(
+                    {"pointers": [{"size_field": 5, "extra": 1}]}),
+                lambda: downward_scan(
+                    3, [group(1), group(1),
+                        {"pointers": [1], "extra": 1}, group(1)],
+                    [0, 0, 0, 0])):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("extra key accepted")
+    assert leaf_sum({"pointers": [None, {"extra": 1}]}) == 0
+
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
