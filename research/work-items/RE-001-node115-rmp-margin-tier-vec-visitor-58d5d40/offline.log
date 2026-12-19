@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-001-node115-rmp-margin-tier-vec-visitor-58d5d40/record.py --out $TMPDIR/mtrec --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58d5d40 687 015abf5248e98f1a377f17c09afee86f88acc0b1339e237813c196615387dfe3 {'bytes': 687, 'raw_equal_bytes': 645, 'relocation_bytes': 52, 'non_relocation_bytes': 635, 'equal_non_relocation_bytes': 635, 'raw_equal': False, 'relocation_qualified': True}
+opcode mutation rejected, destination mutation detected
+  field 81 0x58d5d8f -> 0x64df480 0x6355830 malloc
+  field 100 0x58d5da2 -> 0x64df498 0x141e264 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  field 282 0x58d5e57 -> 0x649ad98  anon.21102f5d892a770aa9604c2f430dad56.6.llvm.11953279262368238610
+  field 310 0x58d5e73 -> 0x64dfed0 0x5c4f380 _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h2d5c5ff0f8f4c6edE
+  field 338 0x58d5e8f -> 0x57a6f70  _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha95e216c232ba2bbE
+  field 358 0x58d5ea3 -> 0x44f07a  anon.4d3aa69275adb0d1b056bbdb9b14f52b.8.llvm.17095506330414406011
+  field 371 0x58d5eb2 -> 0x4892290  _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17hc79490781a4666a7E.llvm.170955
+  field 444 0x58d5efa -> 0x64e6078 0x43bbf00 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h9198cfdbd7d421caE
+  field 619 0x58d5fa9 -> 0x64df4a0 0x635de30 sdallocx
+  field 631 0x58d5fb4 -> 0x649cef8  anon.21102f5d892a770aa9604c2f430dad56.33.llvm.11953279262368238610
+  field 637 0x58d5fbb -> 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  field 675 0x58d5fe1 -> 0x64df4a0 0x635de30 sdallocx
+  field 683 0x58d5fea -> 0x63f0a50  _Unwind_Resume
+control {'control': '4 codegen units in crate l', 'body_bytes': [299, 299, 469, 510, 549, 596, 655, 669], 'relocation_qualified': {'0x58d5d40': False}}
+control {'control': '6 codegen units in crate l', 'body_bytes': [299, 310, 469, 510, 549, 596, 655, 669], 'relocation_qualified': {'0x58d5d40': False}}
+control {'control': 'reader rmp_da (Vec<DelayedAction>) removed: other partition', 'body_bytes': [299, 310, 469, 510, 586, 596], 'relocation_qualified': {'0x58d5d40': False}}
+control {'control': 'max_leverage as plain u8 (no NonZeroU8 niche, Option<T> gets its own tag)', 'body_bytes': [299, 299, 416, 458, 469, 510, 606, 669], 'relocation_qualified': {'0x58d5d40': False}}
+bodies.bin 015abf5248e98f1a377f17c09afee86f88acc0b1339e237813c196615387dfe3
+compiled.json 5e31faa08acd4278fd8f8fb76c58bfe46c50e2568fef753e046c07b2b7769d4d
