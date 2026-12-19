@@ -1,4 +1,5 @@
-"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620) and compare them with node 115.
+"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620) and two IndexMap
+for_each sweeps (0x3ec18c0, 0x3ec1a20) and compare them with node 115.
 
 Usage: check.py --out DIR [--write]
 --out DIR  scratch directory for the cargo build
@@ -21,6 +22,10 @@ ROLE = ("rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User,
         "ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into %s (stand-in closure and row "
         "fields; only bucket stride, row size and row drop reach this body): fold_with %s, ListVecFolder::complete %s, "
         "join through in_worker %s, reached from par_extend %s for the L1Map collect %s")
+ROLE2 = ("rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a "
+         "parallel for_each over IndexMap values that updates the field at value offset %s in place (call 0x3674a40 "
+         "with the field and a u32 captured by reference), buckets of %s bytes (stand-in value type and field; only "
+         "bucket stride, field offset and callee reach this body): join through in_worker %s, reached from %s")
 EXPECTED = {
     0x3EBF5A0: ("bridge_producer_consumer6helper", ROLE % (
         "104-byte rows with a Vec of 72-byte elements at 0x18, buckets of 0x98 bytes", "0x3914040", "0x35c3610",
@@ -34,8 +39,11 @@ EXPECTED = {
     0x3EC0620: ("bridge_producer_consumer6helper", ROLE % (
         "56-byte rows with an enum (Vec of 16-byte or BTreeMap) at 0x18, buckets of 0x70 bytes", "0x3915260", "0x35c3710",
         "0x3b90ee0", "0x3d9d790", "0x3c6e0e0")),
+    0x3EC18C0: ("bridge_producer_consumer6helper", ROLE2 % ("0x28", "0x98", "0x3b91cb0", "the assets driver 0x44732a0")),
+    0x3EC1A20: ("bridge_producer_consumer6helper", ROLE2 % ("0x20", "0x70", "0x3b91230",
+                                                         "bridge 0x3ddbb40 of the risk function 0x3bfa110")),
 }
-COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation"}
+COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-scan-bridge-helpers.json"
 INDEX = ROOT / "research/byte-windows.json"

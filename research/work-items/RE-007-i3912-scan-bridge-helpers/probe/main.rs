@@ -1,5 +1,5 @@
 //! Independently authored reconstruction (MIT) for research/work-items/RE-007-i3912-scan-bridge-helpers:
-//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0, 0x3ebf870, 0x3ebfb40 and 0x3ec0620.
+//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620, 0x3ec18c0 and 0x3ec1a20.
 //! Derived unchanged from src/node115-risk-deficit-scan (RE-007-node115-risk-deficit-scan), whose
 //! deficits_all reproduces the registered helper 0x3ebf2d0, plus four stand-in scans with the same
 //! shape: IndexMap par_iter, filter_map, collect into a Vec of rows.
@@ -14,7 +14,14 @@
 //! The closures, row fields other than the vector, and map value types are stand-ins of the observed
 //! sizes; the helpers only depend on the bucket stride, the row size and the row drop. The folds they
 //! call (node 115 0x3914040, 0x3914680) are not compared.
-//! Build device: codegen-units = 8 for this crate (13 in the source crate). With the five scans, the
+//! Module `sweep`: two parallel for_each passes over IndexMap values that update one field of each
+//! value in place (node 115 0x3ec18c0: buckets of 0x98 bytes, field at value offset 0x28, driver
+//! 0x44732a0; 0x3ec1a20: buckets of 0x70 bytes, field at value offset 0x20, bridge 0x3ddbb40 called from
+//! 0x3bfa110). The loop calls one out-of-line function (node 115 0x3674a40) with the field and a u32
+//! that the closure captures by reference; it rebuilds an enum whose niche is the capacity of a Vec of
+//! 24-byte elements, the other variant a BTreeMap. Value types, field names and the body of
+//! `retain_since` are stand-ins of the observed sizes and offsets; `retain_since` is not compared.
+//! Build device: codegen-units = 8 for this crate (13 in the source crate). With the five scans and the two sweeps, the
 //! other counts tried (1 to 7, 9 to 14, 16, 20, 24, 32; sweep in the packet offline.log) give different
 //! inlining in these helpers.
 
@@ -144,6 +151,59 @@ pub mod scan {
 
 
 
+pub mod sweep {
+    use indexmap::IndexMap;
+    use rayon::prelude::*;
+    use std::collections::BTreeMap;
+
+    pub type User = [u8; 20];
+
+    pub enum Recent {
+        Few(Vec<[u64; 3]>),
+        Many(BTreeMap<u64, [u64; 2]>),
+    }
+
+    #[inline(never)]
+    pub fn retain_since(r: &mut Recent, t: u32) {
+        let t = t as u64;
+        let next = match r {
+            Recent::Few(v) => Recent::Few(v.iter().filter(|e| e[0] >= t).copied().collect()),
+            Recent::Many(m) => {
+                let kept: BTreeMap<u64, [u64; 2]> = m.range(t..).map(|(k, v)| (*k, *v)).collect();
+                if kept.len() < 8 {
+                    Recent::Few(kept.iter().map(|(k, v)| [*k, v[0], v[1]]).collect())
+                } else {
+                    Recent::Many(kept)
+                }
+            }
+        };
+        *r = next;
+    }
+
+    #[repr(C)]
+    pub struct Small {
+        pub head: [u64; 4],
+        pub recent: Recent,
+        pub tail: [u64; 2],
+    }
+
+    #[repr(C)]
+    pub struct Large {
+        pub head: [u64; 5],
+        pub recent: Recent,
+        pub tail: [u64; 6],
+    }
+
+    pub fn retain_small(m: &mut IndexMap<User, Small>, t: u32) {
+        m.par_values_mut().for_each(|v| retain_since(&mut v.recent, t));
+    }
+
+    pub fn retain_large(own: &mut Recent, m: &mut IndexMap<User, Large>, t: u32) {
+        retain_since(own, t);
+        m.par_values_mut().for_each(|v| retain_since(&mut v.recent, t));
+    }
+}
+
 use std::hint::black_box;
 fn main() {
     black_box(state::push_row as fn(_, _));
@@ -159,5 +219,14 @@ fn main() {
         println!("{}", scan::rows2_all(m, &black_box(5)).len());
         println!("{}", scan::users_all(m, &black_box(6)).len());
         println!("{}", scan::rows3_all(m, &black_box(7)).len());
+    }
+    let t: u32 = black_box(3);
+    let a: Option<&mut indexmap::IndexMap<sweep::User, sweep::Small>> = black_box(None);
+    if let Some(a) = a {
+        sweep::retain_small(a, t);
+    }
+    let b: Option<(&mut sweep::Recent, &mut indexmap::IndexMap<sweep::User, sweep::Large>)> = black_box(None);
+    if let Some((own, b)) = b {
+        sweep::retain_large(own, b, t);
     }
 }
