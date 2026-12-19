@@ -48,7 +48,17 @@ class StringField:
     """
 
     def __init__(self, data=b"", inline=True, capacity=None):
+        # The data is the string's bytes: bytes() alone spells
+        # an int as that many zero bytes and a list as its byte
+        # values, neither of which is the modelled string.
+        if type(data) not in (bytes, bytearray, memoryview):
+            raise ValueError("data must be exact bytes-like")
         self.data = bytes(data)
+        # Inline is the pointer-equals-slot fact, a boolean:
+        # "false"/1 must not select the inline arm (and skip
+        # the capacity read) by truthiness.
+        if type(inline) is not bool:
+            raise ValueError("inline must be an exact bool")
         if inline:
             self.inline = True
             self.capacity = None
@@ -60,6 +70,11 @@ class StringField:
 
     def dispose_size(self):
         """Delete size for the heap case, or None for inline."""
+        # Re-read the arm exactly: an inline replaced after
+        # construction must not select the inline arm (and
+        # leave capacity unread) by truthiness.
+        if type(self.inline) is not bool:
+            raise ValueError("inline must be an exact bool")
         if self.inline:
             return None
         return (_qword("capacity", self.capacity) + 1) & MASK64
@@ -100,6 +115,17 @@ def destroy_chain(head):
             continue
         if node is None:
             continue
+        # The chain holds modelled nodes: a fake object
+        # spelling name/string/child/next walked the teardown
+        # as a node, and a fake string spelled its delete size
+        # through dispose_size. A StringField subclass stays
+        # readable, as the pinned successor-load trace reads
+        # through one.
+        if type(node) is not Node:
+            raise ValueError("node must be an exact Node: %r" % (node,))
+        if not isinstance(node.string, StringField):
+            raise ValueError("string must be a StringField: %r"
+                             % (node.string,))
         if id(node) in seen:
             raise ValueError("cyclic tree: node %r revisited" % node.name)
         seen.add(id(node))
