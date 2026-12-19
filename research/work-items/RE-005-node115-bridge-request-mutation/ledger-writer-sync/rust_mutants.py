@@ -17,6 +17,12 @@ BODY = ("        self.drain_block();\n" + GATE + "            return;\n        }
 MUTANTS = [
     ("flush without the freeze flag (0x51fe0eb)", GATE, "        if self.block_time.is_none() {\n"),
     ("flush without a block time (0x51fd0e1)", GATE, "        if !freeze {\n"),
+    ("no block time blocks only the buffer-mode flush (0x51fd0e1 skips every mode)", GATE,
+     "        let buffered = matches!(\n            self.recorder.as_ref().map(|recorder| &recorder.mode),\n"
+     "            Some(RecorderMode::Buffer(_))\n        );\n"
+     "        if !freeze || (self.block_time.is_none() && buffered) {\n"),
+    ("the shift byte suppresses the flush (self+0xb68 is read only for the line's local time)", GATE,
+     "        if !freeze || self.block_time.is_none() || self.shift != 0 {\n"),
     ("flush only in buffer mode (js 0x51fe0e8 at 0x51fdeb5)", FLUSH,
      "            if matches!(recorder.mode, RecorderMode::Buffer(_)) {\n    " + FLUSH + "            }\n"),
     ("no flush (0x51fe0fd)", FLUSH, ""),

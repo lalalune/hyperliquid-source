@@ -133,7 +133,7 @@
    "patches": {
     "0x51fe0eb": "0x74->0x75"
    },
-   "rows_changed": 11,
+   "rows_changed": 15,
    "unit": "drain"
   },
   {
@@ -141,7 +141,7 @@
    "patches": {
     "0x51fe0f0": "0xe0->0xe8"
    },
-   "rows_changed": 11,
+   "rows_changed": 15,
    "unit": "drain"
   },
   {
@@ -149,7 +149,7 @@
    "patches": {
     "0x51fe0f9": "0xe0->0xe8"
    },
-   "rows_changed": 11,
+   "rows_changed": 15,
    "unit": "drain"
   },
   {
@@ -157,7 +157,23 @@
    "patches": {
     "0x51fe10d": "0x74->0x75"
    },
-   "rows_changed": 6,
+   "rows_changed": 8,
+   "unit": "drain"
+  },
+  {
+   "name": "drain_block_time_je_to_jne",
+   "patches": {
+    "0x51fd0e9": "0x84->0x85"
+   },
+   "rows_changed": 15,
+   "unit": "drain"
+  },
+  {
+   "name": "drain_mode_js_to_jns",
+   "patches": {
+    "0x51fdeb6": "0x88->0x89"
+   },
+   "rows_changed": 15,
    "unit": "drain"
   },
   {
@@ -257,6 +273,8 @@
    "0x14c3a20": "store cap 0x4000, buffer, len 0, panicked 0, fd",
    "0x4e3d4e6": "cmp rax(0), [r14+0x48] (the stream word)",
    "0x4e3d5f6": "byte +0xaa, the byte behind slot 0x64e0f88, then the stream word gate the flush",
+   "0x51fd0e1": "date word 0 at self+0xb58 (no block time) skips the whole drain",
+   "0x51fdea0": "None recorder +0x798 skips its step; a negative mode word goes to the flag test; buffer mode reads the shift",
    "0x51fe0e8": "flag test, then W = self+0x7e0 unless None",
    "0x51fe10a": "an Err result goes to the drop 0x14c4d00"
   },
@@ -298,7 +316,7 @@
   }
  },
  "rows": {
-  "drain": 11,
+  "drain": 15,
   "drop": 7,
   "flush": 10,
   "lazy": 9,
