@@ -128,13 +128,17 @@ def _exact_buckets(value, name):
 
 
 def _key_bytes(value, name):
-    # Keys are byte strings compared by memcmp: read any bytes-like
-    # spelling at byte width, and refuse a str/list spelling that
-    # would otherwise silently miss (or match by element values).
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be bytes-like, got %s"
-                         % (name, type(value).__name__))
-    return bytes(value)
+    # Keys are byte strings compared by memcmp over exactly the
+    # key length, read as the raw underlying bytes. Read them
+    # through the buffer protocol: bytes() on a bytes subclass
+    # substitutes whatever its __bytes__ returns, so a subclass
+    # key b"ZZ" matched node key b"AB" and fabricated a hit;
+    # a str/list spelling would otherwise silently miss (or
+    # match by element values).
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return memoryview(value).tobytes()
+    raise ValueError("%s must be bytes-like, got %s"
+                     % (name, type(value).__name__))
 
 
 def _exact(value, name):
