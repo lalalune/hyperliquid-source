@@ -1,0 +1,40 @@
+# RE-004-i3908-spot-amount-text-to-units offline log
+# commit base: 89de7d70ed4207556d02ef4385a52150e6e59278
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 emulate.py --self-test
+251 texts, 227 parsed, 24 refused, 2270 scaler rows re-derived from #115 bytes
+21176 apply-delta rows over 265 distinct unit amounts re-derived from #115 bytes
+control exact_tag_6_to_7               rejected
+control f64_error_byte_1_to_0          rejected
+control sign_setns_to_sets             rejected
+control normal_bias_fbcd_to_fbce       rejected
+control kernel_round_flag_1_to_0       rejected
+control credit_saturate_cmovae_to_cmovb rejected
+control hold_clamp_jae_to_jb           rejected
+control ntl_limit_5c_to_5d             rejected
+control ntl_credit_cmovne_to_cmove     rejected
+9/9 byte-patch controls rejected
+$ sha256sum vectors.tsv balances.tsv summary.json
+6abe11bd9c07ca3d8dda0791ebaaab2f0e37fb4469f70a7be427ec76735fff33  vectors.tsv
+fc71147c75c86a1cb6c9601ba571f09c6377ff8d48028abd59a53085ef31e0cc  balances.tsv
+74b75a48311387dd90c7fa2b9295e2ee63b7f9422e958268dfdbd0d89dc3093e  summary.json
+$ cargo test --offline --locked --test spot_amount_text_115 (debug)
+     Running tests/spot_amount_text_115.rs (work/i3908/tgt/debug/deps/spot_amount_text_115-c6c46b4c1ccabd29)
+test scale_stage_matches_0x421e9d0_on_parsed_values ... ok
+simplification 1: 64 of 251 texts differ from #115
+simplification 2: 64 of 251 texts differ from #115
+simplification 3: 34 of 251 texts differ from #115
+test parse_stage_matches_0x43099f0 ... ok
+test source_form_agrees_and_simplifications_disagree ... ok
+test stored_balance_stage_matches_0x3bfa910 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ cargo test --release --offline --locked --test spot_amount_text_115
+     Running tests/spot_amount_text_115.rs (work/i3908/tgt/release/deps/spot_amount_text_115-c631c7f4ada98a41)
+test source_form_agrees_and_simplifications_disagree ... ok
+test scale_stage_matches_0x421e9d0_on_parsed_values ... ok
+test parse_stage_matches_0x43099f0 ... ok
+test stored_balance_stage_matches_0x3bfa910 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
