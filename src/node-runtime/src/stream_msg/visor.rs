@@ -56,18 +56,24 @@ impl<C: FnMut() -> NaiveDateTime, D: FnMut() -> u32> VisorStatePublisher<C, D> {
             }
         }
         fs::write(&tmp, bytes)?;
-        ensure_dirs(&path).map_err(io::Error::other)?;
-        fs::metadata(&tmp)?;
-        // Preserve move semantics with literal paths. The target's shell
-        // dispatch and diagnostic output file remain outside this boundary.
-        let output = Command::new("mv").args(["--", &tmp, &path]).output()?;
-        if !output.status.success() {
-            return Err(io::Error::other(format!(
-                "mv {tmp}: {}",
-                String::from_utf8_lossy(&output.stderr)
-            )));
+        let moved = (|| -> io::Result<()> {
+            ensure_dirs(&path).map_err(io::Error::other)?;
+            fs::metadata(&tmp)?;
+            // Preserve move semantics with literal paths. The target's shell
+            // dispatch and diagnostic output file remain outside this boundary.
+            let output = Command::new("mv").args(["--", &tmp, &path]).output()?;
+            if !output.status.success() {
+                return Err(io::Error::other(format!(
+                    "mv {tmp}: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                )));
+            }
+            Ok(())
+        })();
+        if moved.is_err() {
+            let _ = fs::remove_file(&tmp);
         }
-        Ok(())
+        moved
     }
 
     /// The timestamp selecting the hourly file is sampled after the move.
