@@ -394,3 +394,55 @@ class ExactDigestModelTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactSectionAndSpanOperandsTest(unittest.TestCase):
+    def test_mapping_rejects_bool_and_malformed_sections(self):
+        secs = [section(0x1000, 0x100)]
+        self.assertEqual(re115.mapping(secs, 0x1000, 4)[1], 0)
+        for bad_secs, addr, size in [
+                (secs, True, 4), (secs, 0x1000, True), (secs, 0x1000, 4.0),
+                ([section(0x1000, 0x100, kind='1')], 0x1000, 4),
+                ([section(0x1000, 0x100, offset=-4)], 0x1000, 4),
+                ([{'name': '.text'}], 0x1000, 4), ('secs', 0x1000, 4)]:
+            with self.subTest(addr=addr, size=size), self.assertRaises(ValueError):
+                re115.mapping(bad_secs, addr, size)
+
+    def test_read_at_and_authenticate_reject_non_bytes(self):
+        secs = [section(0x1000, 0x100)]
+        self.assertEqual(re115.read_at(bytes(range(256)), secs, 0x1000, 4), b'\x00\x01\x02\x03')
+        with self.assertRaises(ValueError):
+            re115.read_at('x' * 256, secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            re115.authenticate('abc', 'x', None)
+        digest = __import__('hashlib').sha256(b'\x00').hexdigest()
+        with self.assertRaises(ValueError):
+            re115.authenticate(b'\x00', digest, True)
+
+    def test_transfer_and_operand_operands_are_exact(self):
+        secs = [section(0x1000, 0x100)]
+        data = bytes(range(256))
+        self.assertEqual(re115.decode_transfer(b'\xe8\x05\x00\x00\x00', 0x1000), ('call', 0x100a))
+        with self.assertRaises(ValueError):
+            re115.decode_transfer(bytearray(b'\xe8\x05\x00\x00\x00'), 0x1000)
+        with self.assertRaises(ValueError):
+            re115.decode_transfer(b'\xe8' + struct.pack('<i', -0x2000), 0x1000)
+        with self.assertRaises(ValueError):
+            re115.transfer_length('call', 232.0)
+        with self.assertRaises(ValueError):
+            re115.checked_operand(data, secs, 'x', 0x1000, '00 01', 0, 1)
+        with self.assertRaises(ValueError):
+            re115.checked_operand(data, secs, 'x', 0x1000, '0001', 1.0, 1)
+
+    def test_lsda_joins_and_tsv_rows_are_exact(self):
+        secs, fde = fixture_lsda(b'\xff\xff\x01\x00')
+        self.assertEqual(re115.parse_lsda(b'\xff\xff\x01\x00', secs, fde), [])
+        with self.assertRaises(ValueError):
+            re115.parse_lsda(b'\xff\xff\x01\x00', secs, dict(fde, lsda=True))
+        with self.assertRaises(ValueError):
+            re115.build_joins([('0x10',)])
+        with self.assertRaises(ValueError):
+            re115.tsv(('a', 'b'), ['xy'])
+        with self.assertRaises(ValueError):
+            re115.tsv(('a',), [(True,)])
+        self.assertEqual(re115.tsv(('a',), [('x',)]), b'a\nx\n')
