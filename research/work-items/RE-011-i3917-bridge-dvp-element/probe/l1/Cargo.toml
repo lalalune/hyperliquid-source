@@ -1,0 +1,8 @@
+[package]
+name = "l1"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+primitive-types = { version = "=0.12.2", default-features = false, features = ["impl-serde"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+chrono = { version = "=0.4.38", default-features = false, features = ["serde", "std"] }
