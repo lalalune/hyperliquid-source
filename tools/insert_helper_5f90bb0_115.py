@@ -339,5 +339,9 @@ def insert(state, key):
             old_bkt = _u64(nodes[old_head]["key"]) % state["bucket_count"]
             state["buckets"][old_bkt] = new_node
         state["buckets"][bkt] = BB
-    state["element_count"] += 1
+    # The element count is the qword at +0x18: its increment is a
+    # plain 64-bit add, so a count of 2**64 - 1 wraps to 0 instead
+    # of being stored past the field width (as _alloc already
+    # wraps alloc_next).
+    state["element_count"] = (element_count + 1) & MASK64
     return (new_node, True)
