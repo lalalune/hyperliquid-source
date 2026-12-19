@@ -84,3 +84,73 @@ RE-008-node115-staking-mapped-inventory 2 10447
 RE-015-node115-info-api-mapped-inventory 2 5085
 RE-008-node115-consensus-owned-inventory 1 10812
 RE-009-node115-abci-mapped-inventory 1 2364
+
+Refresh (2026-12-19, after the node_artifacts owner move):
+$ git rev-parse --short HEAD
+0ea0909274
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --live   (before the refresh)
+107 of 8234 rows changed registration since the snapshot 0x14ff880 0x14ffda0 0x1
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+{
+ "functions": 8234,
+ "bytes": 9488546,
+ "counted_functions": 6473,
+ "counted_bytes": 5228741,
+ "classes": {
+  "base-location": [
+   114,
+   240639
+  ],
+  "lead-callers-first-party": [
+   203,
+   153653
+  ],
+  "lead-elsewhere": [
+   46,
+   138335
+  ],
+  "lead-inlined-location": [
+   1,
+   871
+  ],
+  "lead-inventory": [
+   181,
+   259500
+  ],
+  "lead-type-unsettled": [
+   19,
+   64654
+  ],
+  "owner-elsewhere": [
+   77,
+   649583
+  ],
+  "proved-own-type": [
+   8,
+   18605
+  ],
+  "registered": [
+   5947,
+   4490819
+  ],
+  "registered_elsewhere": [
+   1631,
+   3461408
+  ],
+  "unknown": [
+   7,
+   10479
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6473, "counted_bytes": 5228741, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 2 negative controls fail as expected
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/scope.py
+before (mapped inventory): 6529 functions, 5901645 bytes, 4569307 matched bytes, 77.4%
+after (owned inventory): 6620 functions, 5310548 bytes, 4569307 matched bytes, 86.0%
+left scope: 130 functions, 798397 bytes
+joined scope: 221 functions, 207300 bytes
