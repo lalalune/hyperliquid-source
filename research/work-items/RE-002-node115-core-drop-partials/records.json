@@ -1,0 +1,320 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-core-drop-partial-29e7670",
+   "start": 43939440,
+   "end": 43939565,
+   "instance": "core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x30 bytes whose only owned field is a byte buffer at +0 (layout stand-in)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row30EEEB1B_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row30EEEB1B_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row30EEEB1B_",
+   "source_offset": 0,
+   "source_body_sha256": "f782ae06eee18730406a3eb7012a54538ed9170cf525d60068471f121ea7eb53",
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 32,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 111,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-29e7670",
+    "label": "alloc unmatched same-extent candidate: _ZN4core3ptr94drop_in_place$LT$alloc..sync..ArcInner$LT$alloc..vec..Vec$LT$alloc..string..String",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 53046,
+     "length": 125,
+     "body_sha256": "8bec98fa6d04c06573248c834322de5aac949e1b52c26e48f0c19e659b8dfed5"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  },
+  {
+   "id": "node115-core-drop-partial-29e8e80",
+   "start": 43945600,
+   "end": 43945664,
+   "instance": "drop glue of a rayon join-closure value holding two 16-byte DrainProducer values at +0x18 and +0x50, each dropped by 0x29e7ff0 (layout stand-in; called from rayon StackJob::execute 0x2a10380, 0x2a17160)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app11Pair29e8e80EBI_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app11Pair29e8e80EBI_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app11Pair29e8e80EBI_",
+   "source_offset": 125,
+   "source_body_sha256": "8f0a5b4bcc3f1cae0d7dd1c43f942cd4b5f2f8afeb4532e442f0c799d8e533c9",
+   "relocations": [
+    {
+     "offset": 12,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 31,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 12,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29e7ff0; destination 0x29e7ff0 is that address",
+     "symbol": "",
+     "field_target": 43941872,
+     "named": 43941872
+    },
+    {
+     "offset": 31,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29e7ff0; destination 0x29e7ff0 is that address",
+     "symbol": "",
+     "field_target": 43941872,
+     "named": 43941872
+    },
+    {
+     "offset": 46,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29e7ff0; destination 0x29e7ff0 is that address",
+     "symbol": "",
+     "field_target": 43941872,
+     "named": 43941872
+    },
+    {
+     "offset": 54,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 60,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse-29e8e80",
+    "label": "std unmatched same-extent candidate: _ZN4core3ptr105drop_in_place$LT$std..sync..mpmc..counter..Counter$LT$std..sync..mpmc..zero..Chan",
+    "component": "foundation",
+    "dependency": "rust-std",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 104557,
+     "length": 64,
+     "body_sha256": "a4aa915e4314f9004364b41e872d5c9bbb0882f0e40c9c16b1bd6b29e043eb56"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json"
+   }
+  },
+  {
+   "id": "node115-core-drop-partial-29e8ff0",
+   "start": 43945968,
+   "end": 43946089,
+   "instance": "core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x40 bytes whose only owned field is a byte buffer at +0x10 (layout stand-in)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row40EEEB1B_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row40EEEB1B_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerINtNtBL_3vec3VecNtCscAEuU5ehQ2G_3app5Row40EEEB1B_",
+   "source_offset": 189,
+   "source_body_sha256": "1bac11d336dc48ed9d511d56db6c069ac303477ffccdbe26e4ed037327a38115",
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 32,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 107,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-29e8ff0",
+    "label": "alloc unmatched same-extent candidate: _ZN4core3ptr108drop_in_place$LT$alloc..sync..ArcInner$LT$alloc..vec..Vec$LT$$LP$u64$C$alloc..str",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 22622,
+     "length": 121,
+     "body_sha256": "053fcd124ba2222f158b2d5f006141d7f2887a3e4f9a7ef1c24c12f2d50c6462"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  },
+  {
+   "id": "node115-core-drop-partial-2ddd5b0",
+   "start": 48092592,
+   "end": 48092726,
+   "instance": "core::ptr::drop_in_place::<Result<Vec<T>, Box<E>>>, T of 16 bytes without drop glue, E a serde_json-ErrorImpl-shaped 0x28-byte error (Box<str> message, io::Error dropped by 0x2df7230); pointer argument promoted to two words (layout stand-in)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCslNYArtu3iFV_5alloc3vec3VecAyj2_EINtNtB17_5boxed3BoxNtCscAEuU5ehQ2G_3app9ErrorImplEEEB20_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCslNYArtu3iFV_5alloc3vec3VecAyj2_EINtNtB17_5boxed3BoxNtCscAEuU5ehQ2G_3app9ErrorImplEEEB20_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCslNYArtu3iFV_5alloc3vec3VecAyj2_EINtNtB17_5boxed3BoxNtCscAEuU5ehQ2G_3app9ErrorImplEEEB20_",
+   "source_offset": 310,
+   "source_body_sha256": "8313c42496712979fd442bff3603dde0dfef0edc038854462ed50ae10c56efca",
+   "relocations": [
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 62,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 82,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2df7230; destination 0x2df7230 is that address",
+     "symbol": "",
+     "field_target": 48198192,
+     "named": 48198192
+    },
+    {
+     "offset": 103,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 122,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 130,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "replaces": {
+    "id": "node115-i3929-hse2-2ddd5b0",
+    "label": "core unmatched same-extent candidate: _ZN4core3ptr120drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$primitive_types..H256",
+    "component": "foundation",
+    "dependency": "rust-core",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+     "encoding": "binary",
+     "offset": 71781,
+     "length": 134,
+     "body_sha256": "8a089c797256b6f54fdacf6b7d0c55ff108f9367b493ff820672fd9029630433"
+    },
+    "source_kind": "published-crate rebuild",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json"
+   }
+  }
+ ]
+}

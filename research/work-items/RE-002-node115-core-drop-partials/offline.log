@@ -1,0 +1,13 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-core-drop-partials/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-core-drop-partials/tools/packet.py research/work-items/RE-002-node115-core-drop-partials --rebuild --objects OUT/objects
+rebuild: all 4 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-core-drop-partials/verify.py
+    1 functions    125 bytes  core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x30 bytes whose only owned field is a byte buffer at +0 (layout stand-in)
+    1 functions    121 bytes  core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x40 bytes whose only owned field is a byte buffer at +0x10 (layout stand-in)
+    1 functions    134 bytes  core::ptr::drop_in_place::<Result<Vec<T>, Box<E>>>, T of 16 bytes without drop glue, E a serde_json-ErrorImpl-shaped 0x28-byte error (Box<str> message, io::Error dropped by 0x2df7230); pointer argument promoted to two words (layout stand-in)
+    1 functions     64 bytes  drop glue of a rayon join-closure value holding two 16-byte DrainProducer values at +0x18 and +0x50, each dropped by 0x29e7ff0 (layout stand-in; called from rayon StackJob::execute 0x2a10380, 0x2a17160)
+check: 4 functions, 444 bytes, 390 raw-equal, 0 differences outside 14 relocation fields
+operands: {'equal': 10, 'stand-in': 4} ; controls: 24 one-bit changes and 4 one-byte shifts rejected
+superseded: 4 partial windows removed from the registry; 4 prior candidate bodies re-read, each still differs outside the new relocation fields
+verify: target observations hold for 4 functions
