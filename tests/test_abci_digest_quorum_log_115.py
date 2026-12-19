@@ -106,5 +106,39 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _bind(self, fdes):
+        refs = {va: t for va, p, l, t in packet.REFERENCES}
+        calls = {packet.WRITE: [0x5A05C5E, 0x5A0748E], packet.SERIALISE: [0x4E3A15C], packet.RECORD: [0x50E702E]}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: refs[va]), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.RELOCATIONS)), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: packet.STRINGS.get(va, b'\x00' * n)), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: calls[t]):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_reached_fde_records(self):
+        good = [{'start': packet.WRAP_A, 'end': packet.WRAP_A + 0x2000},
+                {'start': packet.WRAP_B, 'end': packet.WRAP_B + 0x2000},
+                {'start': packet.BUILDER, 'end': packet.BUILDER + 0x1000}]
+        self.assertEqual(self._bind(good)['writes']['calls'], {'0x5a05c5e': '0x5a04e40', '0x5a0748e': '0x5a06600'})
+        self.assertEqual(self._bind(good + [{'start': 0x9000000}])['writes']['calls'],
+                         {'0x5a05c5e': '0x5a04e40', '0x5a0748e': '0x5a06600'})
+        for bad in ([{'end': 1}] + good,
+                    [{'start': float(packet.WRAP_A), 'end': packet.WRAP_A + 0x2000}] + [f for f in good if f['start'] != packet.WRAP_A],
+                    None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()

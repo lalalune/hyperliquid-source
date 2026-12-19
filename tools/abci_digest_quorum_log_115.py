@@ -154,8 +154,8 @@ REFERENCES = (
 
 
 def bind(data, fdes):
-    if type(data) is not bytes:
-        raise ValueError('digest-quorum-log bind requires exact bytes data')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('digest-quorum-log bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -172,6 +172,12 @@ def bind(data, fdes):
     write_calls = direct_calls(data, WRITE)
     if write_calls != [0x5a05c5e, 0x5a0748e]:
         raise ValueError('writer call census changed')
+    reach = max(write_calls + [0x5a6c42c])
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= reach and ('end' not in f or type(f['end']) is not int):
+            raise ValueError('reached fde end must be an exact int')
     if [frame(fdes, v) for v in write_calls] != [WRAP_A, WRAP_B]:
         raise ValueError('writer callers moved')
     if frame(fdes, 0x5a6c42c) != BUILDER:
@@ -223,6 +229,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('digest-quorum-log render requires an exact dict result')
+    
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
