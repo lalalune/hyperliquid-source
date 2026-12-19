@@ -680,6 +680,8 @@ def call_wrapper(img, name, text, cap, parse_err, fmt_text, fmt_fail, patches=No
 
 
 def model_wrapper(name, text, cap, parse_err, fmt_text, fmt_fail):
+    if type(name) is not str or type(text) is not bytes or type(cap) is not int or type(fmt_text) is not bytes:
+        raise ValueError('model_wrapper requires exact str name, bytes text/fmt_text and int cap')
     """Observed wrapper contract: (outcome, events, frees) or None when the format-failure panic path is taken."""
     ev = [('parse', len(text))]
     if not parse_err:
@@ -726,6 +728,8 @@ def compare_wrapper(img, name, count, seed, patches=None, stop_on_diff=False, mo
 
 # ---- models (independent restatement of the observed behaviour)
 def model_u64(s):
+    if type(s) is not bytes:
+        raise ValueError('model_u64 requires exact bytes operand')
     if not s:
         return ('err', 'empty')
     t = s[1:] if s[:1] == b'+' else s
@@ -747,10 +751,14 @@ def model_u64(s):
 
 
 def model_bool(s):
+    if type(s) is not bytes:
+        raise ValueError('model_bool requires exact bytes operand')
     return ('ok',) if s in (b'true', b'false') else ('err', 'bool')
 
 
 def parse_ipv4(s):
+    if type(s) is not bytes:
+        raise ValueError('parse_ipv4 requires exact bytes operand')
     parts = s.split(b'.')
     if len(parts) != 4:
         return False
@@ -765,10 +773,14 @@ def parse_ipv4(s):
 
 
 def model_ip(s):
+    if type(s) is not bytes:
+        raise ValueError('model_ip requires exact bytes operand')
     return ('ok',) if len(s) <= 15 and parse_ipv4(s) else ('err', 'ip')
 
 
 def model_dispatch(name):
+    if type(name) is not str:
+        raise ValueError('model_dispatch requires exact str name')
     return {'u64': model_u64, 'bool': model_bool, 'ip': model_ip}[name]
 
 
