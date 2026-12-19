@@ -49,6 +49,20 @@ class CheckpointLifecycleTests(unittest.TestCase):
         changed = self.mutate(0x15029f0, struct.pack('<i', 0x465a05 - 0x15029f4))
         self.assertEqual(subject.command_projection(changed, 1)['flag'], b'-R-'.hex())
 
+    def test_mode_is_an_exact_input_byte(self):
+        # The mode is the byte tested at 0x44682e6: bool/float spellings
+        # must not alias a real mode, and an int subclass lying through
+        # __bool__ must not split the branch from the flag length.
+        class LyingMode(int):
+            def __bool__(self):
+                return False
+
+        for bad in [True, False, 1.0, 0.0, LyingMode(1), '1', None, 256, -1]:
+            with self.assertRaisesRegex(ValueError, 'mode must be an input byte'):
+                subject.command_projection(self.data, bad)
+        self.assertEqual(subject.command_projection(self.data, 0)['flag'], b'-R'.hex())
+        self.assertEqual(subject.command_projection(self.data, 1)['flag'], b'-al'.hex())
+
     def test_mode_branch_and_file_type_operands_are_observed(self):
         p = subject.predicates(self.data)
         self.assertEqual(p['zero_mode_target'], 0x4468692)
