@@ -1,0 +1,40 @@
+# 2026-12-19T10:12Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-i3920-dex-registration-commit/verify.py --check --self-test
+65 chains: 35 committed (one row and one state appended, nothing else changed), 30 rejected by the asset step (registry unchanged, no allocation left)
+stale rows+1: commit 0x194, registry unchanged, 12 frees ending with the box, no allocation left
+stale rows-1: commit 0x194, registry unchanged, 12 frees ending with the box, no allocation left
+selector 1: commit returns 0x1a2 and the stored index (0, 1, 7), registry unchanged, nothing freed
+mutant commit stale check jne -> je at 0x38b45ba                    changes base commit -> 0x194
+mutant suffix bound 0xa -> 0xb at 0x447d920                         changes coin-xyz:ABCDEFGHIJ asset -> 0x1a2
+mutant szDecimals bound 6 -> 7 at 0x3c4224a                         changes szd-7 asset -> halt: read outside every mapping: 0x6500090
+mutant margin-table bound 0x32 -> 0x31 at 0x3c4226b                 changes mt-49 asset -> 0x16a
+mutant initial-lane stamp source 0x7bd538 -> 0x7bd539 at 0x446c15d  changes base lanes -> 19a28,19a28,e91a1f00100e0000a0860100|19a28,19a28,e91a1f00100
+oracle corruption control: detected
+exit 0
+$ (cd src/dex-registry && cargo test --offline --locked --test dex_registration_commit_emulated -- --nocapture)
+
+running 1 test
+65 chains, 35 committed
+test registration_chain_matches_node115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-007-i3920-dex-registration-commit/mutants.sh
+killed: registry/admission.rs s/const MAX_SUFFIX_BYTES: usize = 9;/const MAX_SUFFIX_BYTES: usize = 10;/ -> panicked at tests/dex_registration_commit_emulated.rs:290:17:
+  left: "0xf0"
+killed: registry/asset.rs s/if record.decimals > 6 {/if record.decimals > 7 {/ -> panicked at src/registry/asset.rs:90:54:
+killed: registry/asset.rs s/if record.key >= 50 \&\& !contains_key/if record.key >= 49 \&\& !contains_key/ -> panicked at tests/dex_registration_commit_emulated.rs:343:17:
+  left: ("0x1a2", "append")
+killed: registry/decimal.rs s/(twice == divisor \&\& whole % 2 == 1)/(twice == divisor \&\& whole % 2 == 0)/ -> panicked at tests/dex_registration_commit_emulated.rs:303:17:
+  left: "a,4e20,0"
+killed: registry/decimal.rs s/(1..=0x7fff_ffff_ffff_fffe)/(1..=0x7fff_ffff_ffff_ffff_u64 as u128)/ -> panicked at tests/dex_registration_commit_emulated.rs:290:17:
+  left: "0x152"
+killed: registry/oracle.rs s/initial.stamp = \[0x1a, 0x40, 0xf6,/initial.stamp = [0x1b, 0x40, 0xf6,/ -> panicked at tests/dex_registration_commit_emulated.rs:320:17:
+  left: "19a28,19a28,e91a1f00100e0000a0860100|19a28,19a28,e91a1f00100e0000a0860100|19a28,19a28,1a40f6000000000000000000"
+killed: registry/oracle.rs s/map.insert(id, checked\[1\]);/map.insert(id, checked[0]);/ -> panicked at tests/dex_registration_commit_emulated.rs:339:17:
+  left: "map:4e20:0"
+killed: registry/oracle.rs s/tables: MarginTables::Flat(\[(50, ())\].into()),/tables: MarginTables::Flat([(51, ())].into()),/ -> panicked at tests/dex_registration_commit_emulated.rs:343:17:
+  left: ("0x1a2", "append")
+killed: registry.rs s/                word_108: applied\[1\],/                word_108: applied[0],/ -> panicked at tests/dex_registration_commit_emulated.rs:303:17:
+  left: "19a28,4e20,0"
+exit 0
