@@ -1,0 +1,46 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+split two builds
+0x2b3b3e0 discard 655 655 []
+nested 0x2b32cf0 522 431 True
+nested 0x2b39820 902 755 True
+nested 0x2aaf7d0 255 212 True
+0 0x2b2b3f0 1262 1262 True
+8 0x2b2d620 21 21 True
+16 0x2b2d3a0 68 68 True
+24 0x2b15f60 348 348 True
+32 0x2b19ea0 670 670 True
+40 0x2b17330 128 128 True
+48 0x2b2dfd0 200 200 True
+0x2b3d250 make 655 655 []
+nested 0x2b32ae0 522 431 True
+nested 0x2b36dd0 902 755 True
+nested 0x2ab09a0 255 212 True
+0 0x2b27960 1304 1304 True
+8 0x2b2d620 21 21 True
+16 0x2b2cd60 68 68 True
+24 0x2b157b0 368 368 True
+32 0x2b1ba90 670 670 True
+40 0x2b178b0 128 128 True
+48 0x2b2dba0 200 200 True
+retain two builds
+0x2b3b3e0 discard 655 655 []
+0 0x2b2b3f0 1245 1262 None
+8 0x2b2d620 21 21 True
+16 0x2b2d3a0 68 68 True
+24 0x2b15f60 318 348 None
+32 0x2b19ea0 613 670 None
+40 0x2b17330 128 128 True
+48 0x2b2dfd0 200 200 True
+0x2b3d250 make 655 655 []
+0 0x2b27960 1232 1304 None
+8 0x2b2d620 21 21 True
+16 0x2b2cd60 68 68 True
+24 0x2b157b0 335 368 None
+32 0x2b1ba90 613 670 None
+40 0x2b178b0 128 128 True
+48 0x2b2dba0 200 200 True
+implicit two builds
+0x2b3b3e0 discard 654 654 [653]
+0x2b3d250 make 654 654 [653]
+partition two builds
+root lengths [453, 453]
