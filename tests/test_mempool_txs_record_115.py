@@ -83,5 +83,60 @@ class MempoolTxsRecordTests(unittest.TestCase):
         self._rejects(self._patch(0x4e3ec3d, b'\xc6\x06\x01'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_fixed_rip_reloc_text_slot_frame_load_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Slot(int):
+            pass
+        class Expect(str):
+            pass
+        class ResultDict(dict):
+            pass
+        raw = bytearray(200)
+        raw[0:6] = b'\xff\x15' + struct.pack('<i', 0x200 - 6)
+        raw[16:26] = b'\x48\x8b\x05' + struct.pack('<i', 0x208 - 23) + b'\x90\x90\x90'
+        raw[64:88] = struct.pack('<QQq', 0x300, 8, 0x400)
+        data = bytes(raw)
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'},
+                {'type': 4, 'address': 0x1000, 'size': 24, 'offset': 64, 'name': '.rela'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 2), b'\xff\x15')
+            packet.fixed(data, 0, 'ff15')
+            self.assertEqual(packet.rip_target(data, 0, b'\xff\x15', 6), 0x200)
+            self.assertEqual(packet.relative_relocations(data), {0x300: 0x400})
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.slot_calls(data, 0x200), [0])
+            frame = packet.frame_starts([{'start': 0, 'end': 16}])
+            self.assertEqual(frame(5), (0, 16))
+            self.assertEqual(packet.slot_loads(data, 0x208), [(16, b'\x90\x90\x90')])
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 2)),
+                             (packet.read_va, (data, True, 2)),
+                             (packet.read_va, (data, 0, True)),
+                             (packet.fixed, (bytearray(data), 0, 'ff15')),
+                             (packet.fixed, (data, 0.0, 'ff15')),
+                             (packet.fixed, (data, 0, Expect('ff15'))),
+                             (packet.rip_target, (bytearray(data), 0, b'\xff\x15', 6)),
+                             (packet.rip_target, (data, 0.0, b'\xff\x15', 6)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xff\x15'), 6)),
+                             (packet.rip_target, (data, 0, b'\xff\x15', True)),
+                             (packet.relative_relocations, (bytearray(data),)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.frame_starts, (({'start': 0, 'end': 16},),)),
+                             (frame, (5.0,)),
+                             (packet.slot_loads, (bytearray(data), 0x208)),
+                             (packet.slot_loads, (data, Slot(0x208)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        for args in ((bytearray(data), []), (data, ())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
