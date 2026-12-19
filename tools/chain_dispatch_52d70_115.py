@@ -107,6 +107,16 @@ def chain_dispatch(owner, events):
     """
     if _is_null_pointer(owner):
         raise ValueError("null owner pointer")
+    # Exact shapes only, validated before the counter store and
+    # the first event: an Owner/Node subclass can spell the
+    # counter/head/handler through properties and swallow the
+    # increment, and a list subclass can swallow the event
+    # appends, so the dispatch would report steps that never
+    # landed in the owner or the trace.
+    if type(owner) is not Owner:
+        raise ValueError("owner must be an exact Owner")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     counter = _exact(owner.counter, "counter") & MASK32
     previous = _exact(owner.previous, "previous handler") & MASK64
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
@@ -116,6 +126,8 @@ def chain_dispatch(owner, events):
     node = owner.head_node
     if _is_null_pointer(node):
         raise ValueError("null head node at owner +0x318")
+    if type(node) is not Node:
+        raise ValueError("head node must be an exact Node")
     for step in range(5):
         handler = _exact(node.handler(), "handler") & MASK64
         if step < 4:
@@ -136,6 +148,9 @@ def chain_dispatch(owner, events):
             if _is_null_pointer(node):
                 raise ValueError(
                     "chain ends at step %d before a dispatch" % step)
+            if type(node) is not Node:
+                raise ValueError(
+                    "link at step %d must be an exact Node" % step)
         else:
             if handler == 0:
                 raise ValueError(
