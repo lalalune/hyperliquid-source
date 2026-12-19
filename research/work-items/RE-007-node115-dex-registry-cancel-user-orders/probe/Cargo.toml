@@ -1,0 +1,19 @@
+[package]
+name = "dexreg_cu"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.1"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fill_plain)", "cfg(fee_plain)", "cfg(no_company)", "cfg(len_in_arm)", "cfg(cancel_nounwind)", "cfg(sys_alloc)", "cfg(plain_target)", "cfg(loop_inline)"] }
