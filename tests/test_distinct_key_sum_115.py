@@ -282,8 +282,65 @@ def test_inexact_maps_records_and_pointer_spellings_refuse():
         raise AssertionError("expected ValueError for inexact spelling")
 
 
+
+def test_reached_addresses_resolve_exactly_and_unreachable_stay_unread():
+    # A complex or str-subclass token hashes/compares equal to
+    # records it never named; only the reached address is
+    # resolved (exact int/str/bytes by value, opaque tokens by
+    # identity), so unreachable malformed or colliding keys
+    # cannot refuse the walk, while a reached collision still
+    # raises ValueError and a missing reached record keeps its
+    # KeyError fault.
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return hash("h")
+
+    nodes = {"h": {"next": "n1", "entries": []},
+             "n1": {"next": "h", "entries": [{"obj": "o1"}]}}
+    objects = {"o1": {"key": 1, "field10": 10}}
+    assert distinct_key_sum("h", nodes, objects) == 72
+    # Unreachable colliding/malformed keys stay unread.
+    noisy_nodes = dict(nodes)
+    noisy_nodes[8192] = {"next": "h", "entries": []}
+    noisy_nodes[8192 + 2 ** 64] = {"next": "h", "entries": []}
+    noisy_nodes[True] = {"next": "h", "entries": []}
+    assert distinct_key_sum("h", noisy_nodes, objects) == 72
+    # A lying token does not spell return-to-head or a record.
+    lying = {"h": {"next": LyingStr("n1"), "entries": []},
+             "n1": {"next": "h", "entries": [{"obj": "o1"}]}}
+    try:
+        distinct_key_sum("h", lying, objects)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("lying token named a record")
+    # A complex token does not dereference object 1.
+    try:
+        distinct_key_sum(
+            "h", {"h": {"next": "n1", "entries": []},
+                  "n1": {"next": "h", "entries": [{"obj": 1 + 0j}]}},
+            {1: {"key": 1, "field10": 10}})
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("complex token aliased object 1")
+    # Two spellings of a reached address still collide.
+    try:
+        distinct_key_sum(
+            "h", {"h": {"next": 5, "entries": []},
+                  5: {"next": "h", "entries": []},
+                  5 + 2 ** 64: {"next": "h", "entries": []}}, {})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("reached collision not refused")
+
 TESTS = [
     test_inexact_maps_records_and_pointer_spellings_refuse,
+    test_reached_addresses_resolve_exactly_and_unreachable_stay_unread,
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
     test_duplicate_key_within_node_skipped,
