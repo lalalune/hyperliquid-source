@@ -1,4 +1,4 @@
-//! The probe crate of RE-002-node115-btree-owned-values plus one insertion layout (1-byte key, 0x260-byte value).
+//! The probe crate of RE-002-node115-btree-owned-values plus three insertion layouts (see README.md).
 //! The types are layout stand-ins. rebuild.py says which emitted functions equal which node windows.
 #![allow(dead_code)]
 #[global_allocator]
@@ -123,6 +123,8 @@ pub fn inserts() {
         Bytes<4> => (Option<u64>, u64, u64, u64, u64);
         Bytes<32> => Two<(u64, u64), Shared>;
         Bytes<32> => Shared;
+        u64 => Five<Option<u64>, OutOfLine<20>, OutOfLine<20>, OutOfLine<20>, OutOfLine<14>>;
+        Bytes<20> => Five<Vec<u64>, OutOfLine<5>, OutOfLine<5>, OutOfLine<5>, OutOfLine<4>>;
         u8 => Five<Option<u64>, OutOfLine<20>, OutOfLine<20>, OutOfLine<20>, OutOfLine<14>>;
     }
 }
