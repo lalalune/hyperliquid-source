@@ -548,12 +548,13 @@ impl FramedTcpStream {
             read_limit: self.stream.read_timeout().map_err(TcpError::Io)?,
             write_limit: self.stream.write_timeout().map_err(TcpError::Io)?,
         };
+        let decoded_limit = self.max_decoded_bytes.min(limit);
         let result = write_bincode_frame(&mut io, request, self.context_port).and_then(|_| {
             read_bincode_frame(
                 &mut io,
                 self.max_wire_bytes.min(limit),
-                self.max_decoded_bytes.min(limit),
-                Some(limit),
+                decoded_limit,
+                Some(decoded_limit),
             )
         });
         let read = self.stream.set_read_timeout(io.read_limit);
@@ -651,11 +652,12 @@ impl FramedTcpStream {
     /// The gossip request reader supplies the same ceiling for the wire body,
     /// decompressed payload and decoder. Keep any tighter transport limits.
     pub fn recv_limited_bincode<D: Decode>(&mut self, limit: u64) -> Result<D, TcpError> {
+        let decoded_limit = self.max_decoded_bytes.min(limit);
         read_bincode_frame(
             &mut self.stream,
             self.max_wire_bytes.min(limit),
-            self.max_decoded_bytes.min(limit),
-            Some(limit),
+            decoded_limit,
+            Some(decoded_limit),
         )
     }
 }
@@ -807,6 +809,54 @@ mod context_tests {
         let outgoing = FramedTcpStream::new(dial, 1024, 1024).unwrap();
         assert_eq!(outgoing.context_port, destination.port());
     }
+
+    #[test]
+    fn limited_bincode_and_exchange_honor_tighter_transport_decoded_limit() {
+        // `vec![0u64; 4]` encodes to 5 wire bytes (`[4, 0, 0, 0, 0]`) while
+        // bincode's byte-limit accounting charges 8 (len) + 4 * 8 = 40 bytes.
+        let payload = vec![0u64, 0, 0, 0];
+
+        // 1. `recv_limited_bincode`: tighter `max_decoded_bytes` (39 < 40) must
+        //    reject even when `limit` (100) exceeds the decoded size.
+        let listener = TcpListener::bind(([127, 0, 0, 1], 0).into()).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let client_raw = StdTcpStream::connect(addr).unwrap();
+        let (server_raw, _) = listener.inner.accept().unwrap();
+        let mut sender = FramedTcpStream::new(client_raw, 1024, 1024).unwrap();
+        let mut receiver = FramedTcpStream::new(server_raw, 1024, 39).unwrap();
+        sender.send_bincode(&payload).unwrap();
+        assert!(matches!(
+            receiver.recv_limited_bincode::<Vec<u64>>(100),
+            Err(TcpError::BincodeDecode(DecodeError::LimitExceeded))
+        ));
+
+        // Exact boundary (`max_decoded_bytes == 40`) succeeds.
+        let mut exact_receiver = FramedTcpStream::new(receiver.stream, 1024, 40).unwrap();
+        sender.send_bincode(&payload).unwrap();
+        assert_eq!(exact_receiver.recv_limited_bincode::<Vec<u64>>(100).unwrap(), payload);
+
+        // 2. `exchange_until`: tighter `max_decoded_bytes` (39 < 40) must also
+        //    clamp the bincode decoder limit when `limit` (100) is larger.
+        let listener = TcpListener::bind(([127, 0, 0, 1], 0).into()).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let reply = payload.clone();
+        let responder = std::thread::spawn(move || {
+            let (mut server, _) = listener.accept().unwrap();
+            let req: u8 = server.recv_limited_bincode(100).unwrap();
+            assert_eq!(req, 7);
+            server.send_bincode(&reply).unwrap();
+        });
+        let raw = StdTcpStream::connect(addr).unwrap();
+        let mut tight = FramedTcpStream::new(raw, 1024, 39).unwrap();
+        let err = tight
+            .exchange_until::<u8, Vec<u64>>(7, 100, Instant::now() + Duration::from_secs(5))
+            .unwrap_err();
+        responder.join().unwrap();
+        assert!(matches!(
+            err,
+            TcpError::BincodeDecode(DecodeError::LimitExceeded)
+        ));
+    }
 }
 
 #[cfg(test)]
@@ -865,7 +915,7 @@ mod connect_tests {
         assert!(client.is_connected());
         // Point the client at a port nothing listens on and reconnect:
         // the failure must not leave the old stream reported as live.
-        let dead = StdTcpListener::bind(([127, 0, 0, 1], 0)).unwrap();
+        let dead = StdTcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))).unwrap();
         client.addr = dead.local_addr().unwrap();
         drop(dead);
         assert!(client.connect().is_err());
