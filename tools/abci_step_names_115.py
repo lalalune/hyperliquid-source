@@ -87,6 +87,8 @@ HOST_WINDOWS = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -96,6 +98,9 @@ def read_va(data, va, size):
 
 
 def rip_target(body, start, offset, prefix, length):
+    if type(body) is not bytes or type(start) is not int or type(offset) is not int \
+            or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes body/prefix and int start/offset/length')
     if body[offset:offset + len(prefix)] != prefix:
         raise ValueError(f'instruction at {start + offset:#x} changed')
     return start + offset + length + struct.unpack_from('<i', body, offset + len(prefix))[0]
@@ -119,6 +124,8 @@ def text_slot_loads(data, slot):
     The encodings are 48/4c 8b, 48/4c 8d with a RIP modrm, and ff 15 / ff 25.
     Other encodings are outside this count.
     """
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-load census requires exact bytes data and int slot')
     text = next((s for s in sections(data) if s['name'] == '.text'), None)
     if text is None:
         raise ValueError('no .text section')
