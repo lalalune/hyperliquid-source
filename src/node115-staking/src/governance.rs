@@ -36,6 +36,9 @@ pub const PROPOSAL_TITLE_MAX_LEN: usize = 50; // 0x32
 pub const PROPOSAL_DESC_MIN_LEN: usize = 1;
 pub const PROPOSAL_DESC_MAX_LEN: usize = 1_000; // 0x3e8
 pub const PROPOSAL_MIN_DELEGATED_STAKE: u64 = 1_000_000_000; // 0x3b9aca00
+/// Stored instead of the end time when chrono cannot represent it (`0x4679d0`, read by
+/// `0x3c348b0` after a failed checked add): 262142-12-31 (CE day 95,745,399) 23:59:59.999999999.
+pub const PROPOSAL_END_FALLBACK: JailingTime = JailingTime::new(95_745_399, 86_399, 999_999_999);
 pub const MAX_ACTIVE_PROPOSALS_PER_USER: usize = 3; // rejects when existing > 2
 
 /// Exact `.rodata` IEEE-754 `f64` voting duration constants at `0x3c34c73..0x3c34cb2`.
@@ -118,7 +121,7 @@ impl ProposalKind {
 }
 
 /// Evaluates `0x3c348b0`'s admission predicates in exact native order and returns
-/// the proposal voting deadline (`now + duration`).
+/// the proposal voting deadline (`now + duration`, or [`PROPOSAL_END_FALLBACK`] past the last date).
 #[allow(clippy::too_many_arguments)]
 pub fn validate_proposal_creation(
     chain: StakingChain,
@@ -152,7 +155,9 @@ pub fn validate_proposal_creation(
         });
     }
     let duration = proposal_voting_duration_secs(chain, long_window);
-    Ok(add_secs_saturating(now, duration))
+    // chrono's checked add (0x15ed960, 0x162a9a0, 0x16290d0) fails past its last date, and the
+    // creator then stores the fallback at 0x4679d0 (RE-010-node115-gov-propose-creator).
+    Ok(add_secs_saturating(now, duration).min(PROPOSAL_END_FALLBACK))
 }
 
 /// Rejection reasons emitted by `CStaking::gov_vote` (`0x3c33f10..0x3c348ae`) in
