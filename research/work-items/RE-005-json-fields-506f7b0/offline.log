@@ -1,0 +1,32 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x506f7b0 0x506f9cc Modify.oid compact 540 bytes 499 raw 492 fixed 12 fields
+  caller 0x51a5790 0x51a580d oid 0x91e438 488d35368c77fb4889e7ba030000004889d9e89e9fecff
+16 equal CFI rows
+LSDA: none in target or candidate
+  reversed key inlining 295 93c769f3aa27f9b9767b7575c424a689e67b2eba01ba53ce447454d3e00e0347
+0x508e2c0 0x508e3fb Modify.oid pretty 315 bytes 284 raw 279 fixed 9 fields
+  caller 0x51a5bb0 0x51a5c33 oid 0x91e438 488d35108877fb4889e7ba030000004889d9e88886eeff
+12 equal CFI rows
+LSDA: none in target or candidate
+  reversed key inlining 782 c31bc7675f8650ec465c69f2e1a6b8ceea890ba7c7b7624efbbd59a28816966e
+0x506e0a0 0x506e228 EvmRawTx.data compact 392 bytes 362 raw 356 fixed 9 fields
+  caller 0x4f08430 0x4f0849e data 0x45a158 488d35c71c55fb488d7c2408ba040000004889d9e8fd5b1600
+16 equal CFI rows
+LSDA: none in target or candidate
+  reversed key inlining 135 b1f6f30a42320a12ae7c69da93e21fb590b03abcd84e05a6e9c9c2f8f7aff88d
+Two builds agree. All per-byte flips and both length mutations rejected per function.
+20-byte ID control 538 d29b93ad5d64cddb89e829607cca9b1856f4ee0aa113a3c12ac4a30483998000 buffer 42, input 20, data unchanged
+independent witness node115-xcopy-506e0a0 392 272402e1d544dc0162037f7b85426e6f2deb51f26f53af7694b246af4b2286ff
+independent witness node115-xcopy-50b46e0 235 3cce64a54a6e632ac8e347f14686fd082441817f95054fd39e2964210dc5006b
+independent witness node115-conc-w17-50a3510 552 a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+independent witness node115-re008-hex-4e1c250 260 2fd161a61e80981098445c5eaa9ca66c0ce9e4facb02c3eb859a4948d0074aca
+independent witness node115-re008-hex-4e1c140 260 2fd161a61e80981098445c5eaa9ca66c0ce9e4facb02c3eb859a4948d0074aca
+independent witness node115-w5-thinlto-vendored-crates-510d230 520 84955116b60da4d0cee205d578f8c465ec64b89fb81cc5437fa1a7b8667082ab
+independent witness node115-re008-referenced-54282a0 322 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553
+independent witness node115-coll-w12-5963a10 142 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+independent witness node115-std-1680e60 18 2c4e17b271b60cd074de9b63a359b89c8f04f3c59e8c076b156618dc7fba2aee
+independent witness node115-alt-action-serialize-51a5790 346 dabd18001b4aaf216e7ee33b4902cdfc9e88cc35b16a6f473ea8936431ddabe9
+independent witness node115-alt-action-serialize-51a5bb0 660 327327e7f148b4174a9912cac183bb64bed116e6d5b20e72ba833fd260399946
+independent witness node115-alt-action-serialize-4f08430 236 dbed975f58554579915e3102c22fb572d09c58e67a12edacabec8493f1b06e1d
+bodies.bin 7097b39289e1d1c6d9ec2f003092e5cfb3491206cd556927d6dce0023438f62a
+census.json 7fd2816667b3feb109d5e48ed8e23821bbe25a7877e8b78ff8bbd335fc5681e7
