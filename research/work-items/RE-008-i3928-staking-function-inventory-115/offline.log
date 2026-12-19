@@ -104,3 +104,11 @@ A windows whose owners.tsv owner is not staking 90 160604
   1 881 ('lead', 'component:l1-shared')
   1 544 ('lead', 'sysroot:alloc')
   1 17 ('lead', 'component:serialization')
+
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 90 bytes 160604
+8 keep copy rule: registered under the owner of its own callers
+41 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+25 keep first-party function rebuild per label
+9 open owners table names another component by type or claim

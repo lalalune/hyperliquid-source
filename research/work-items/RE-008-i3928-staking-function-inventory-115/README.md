@@ -69,6 +69,29 @@ seed breaks the caller rule of some C row, and moving one C start by 4 bytes is 
 
 All commands and outputs are in [offline.log](offline.log).
 
+## Owner review of set A rows with a non-staking owners-table owner
+
+`owner_review.py` writes `owner-review.tsv`. It covers the 90 set A rows (160,604 B)
+whose RE-001 owners-table owner is not `component:staking`. For each row it follows copy
+and twin links to the window whose compiled body is reused, and reads the compiled symbol
+from the evidence record of that window. Output (see `offline.log`):
+
+| decision | rows | basis |
+|---|---:|---|
+| keep | 41 | the compiled symbol is a derive-generated `impl Serialize` or a `Deserialize` visitor of a first-party type (CStaking, EpochState, ValidatorState, UserDelegation, Proposal, NodeIp, RetiredSigner, EpochVote replies, StakingLink) |
+| keep | 25 | first-party function rebuild per its label; the owners-table owner is a lead from inlined library Locations or from callers |
+| keep | 8 | copy registered under the owner of its own callers (the copy rule) |
+| keep | 7 | drop glue of a first-party type (CStaking, L1Map into-iter, L1Set) |
+| open | 9 | 42,074 B: `ActionTracker` and `EpochVote` decoders (owners table: action-wire, 4 rows), `PendingWithdrawals` decoders (bridge, 4 rows) and one 17 B `Decibps` forwarder copy (serialization) |
+
+Observation: on these rows the `crate:serde_json`, `crate:rmp_serde`, `crate:serde_core`
+and `sysroot:*` owners-table leads come from library Locations inlined into first-party
+derive code, or from caller rules. None of the 90 compiled symbols is an upstream crate
+function. Inference: under the dependency-tag rule none of these rows needs a `dependency`
+tag, so this review changes no registry entry and leaves `total_function_windows` at 757.
+Unknown: the owner of the 9 open rows, which needs the action-wire, bridge and
+serialization leads to settle the types.
+
 ## Limits
 
 - Not searched: staking code inlined completely into another component function, and staking functions
