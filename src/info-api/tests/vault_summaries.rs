@@ -283,21 +283,21 @@ fn startup_build_is_served_until_the_vault_count_changes() {
     assert!(VaultSummaryCache::from_startup_build(Vec::new()).refresh(1, Vec::new));
 }
 
+// Vault 1 is closed.
 fn vault(i: u8, equity: i64) -> VaultSnapshot {
     VaultSnapshot {
         name: format!("v{i}"),
         vault_address: [0xa0 + i; 20],
         leader: [0x01; 20],
-        is_closed: false,
+        is_closed: i == 1,
         relationship: VaultRelationship::Normal,
         create_time_millis: 7,
         equity,
     }
 }
 
-// The record the cache builder makes from `vault(i, equity)`.
-fn built(i: u8, equity: i64) -> VaultSummary {
-    let v = vault(i, equity);
+// The record the cache builder makes from `v`.
+fn summary_of(v: &VaultSnapshot) -> VaultSummary {
     let source = VaultSummarySource {
         name: &v.name,
         vault_address: v.vault_address,
@@ -306,14 +306,23 @@ fn built(i: u8, equity: i64) -> VaultSummary {
         relationship: &v.relationship,
         create_time_millis: v.create_time_millis,
     };
-    VaultSummary::from_source(&source, equity)
+    VaultSummary::from_source(&source, v.equity)
+}
+
+// The record the cache builder makes from `vault(i, equity)`.
+fn built(i: u8, equity: i64) -> VaultSummary {
+    summary_of(&vault(i, equity))
+}
+
+fn post(api: &mut InfoApiServer, body: &str) -> String {
+    let local = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let response = api.handle_post(local, body.as_bytes(), 0.0);
+    assert_eq!(response.status, 200, "{}", response.body);
+    response.body
 }
 
 fn post_vault_summaries(api: &mut InfoApiServer) -> String {
-    let local = IpAddr::V4(Ipv4Addr::LOCALHOST);
-    let response = api.handle_post(local, br#"{"type":"vaultSummaries"}"#, 0.0);
-    assert_eq!(response.status, 200, "{}", response.body);
-    response.body
+    post(api, r#"{"type":"vaultSummaries"}"#)
 }
 
 #[test]
@@ -327,8 +336,14 @@ fn request_serves_the_startup_build_while_the_vault_count_is_unchanged() {
     ] {
         assert_eq!(CACHE_READ.matches(entry).count(), 1, "{entry}");
     }
-    // Startup built two records while each vault's equity was 2.5e6 (tvl 2.5). The same two
-    // vaults now hold 7e6.
+    // num_vaults (0x2a366a0) and the compute stage read one table length, [Q + 0x15a0], and the
+    // builder runs once per table entry, copying isClosed (vault +0xb4 to record +0x70) with no
+    // branch on it. A closed vault therefore counts and is rebuilt.
+    assert_eq!(scalar("table_len"), "5536");
+    let closed_copy = "\"dst\": 112,\n    \"field\": \"isClosed\",\n    \"src\": 180\n";
+    assert_eq!(CACHE_READ.matches(closed_copy).count(), 1);
+    // Startup built two records, the second for the closed vault 1, while each vault's equity
+    // was 2.5e6 (tvl 2.5). The same two vaults now hold 7e6.
     let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 0);
     snap.vault_cache =
         VaultSummaryCache::from_startup_build(vec![built(0, 2_500_000), built(1, 2_500_000)]);
@@ -336,18 +351,94 @@ fn request_serves_the_startup_build_while_the_vault_count_is_unchanged() {
     let mut api = InfoApiServer::new(snap);
     let startup = render(&[built(0, 2_500_000), built(1, 2_500_000)]);
     assert_eq!(startup.matches(r#""tvl":"2.5""#).count(), 2);
+    assert_eq!(startup.matches(r#""isClosed":true"#).count(), 1);
+    // Two vaults, one closed, against two cached records: the startup body is served.
     assert_eq!(post_vault_summaries(&mut api), startup);
     assert_eq!(post_vault_summaries(&mut api), startup);
-    // A third vault changes the count: the request rebuilds from the current equity.
-    api.snapshot.vaults.as_mut().unwrap().push(vault(2, 7_000_000));
+    // A third vault changes the count: the request rebuilds every vault, the closed one
+    // included, from the current equity.
+    api.snapshot
+        .vaults
+        .as_mut()
+        .unwrap()
+        .push(vault(2, 7_000_000));
     let rebuilt = render(&[
         built(0, 7_000_000),
         built(1, 7_000_000),
         built(2, 7_000_000),
     ]);
     assert_eq!(rebuilt.matches(r#""tvl":"7.0""#).count(), 3);
+    assert_eq!(rebuilt.matches(r#""isClosed":true"#).count(), 1);
     assert_eq!(post_vault_summaries(&mut api), rebuilt);
     // The rebuilt records then stay while the count stays, whatever the equity.
     api.snapshot.vaults.as_mut().unwrap()[0].equity = 1;
     assert_eq!(post_vault_summaries(&mut api), rebuilt);
+}
+
+#[test]
+fn request_selects_by_the_requested_leader_or_the_wall_clock_cutoff() {
+    // 0x2969372..0x296937e copies the request's Option<[u8; 20]> to future +0x26 (38), the
+    // filter's leader argument; tag 1 compares only the leader bytes.
+    assert_eq!(scalar("request_copy_offset"), "38");
+    assert_eq!(scalar("leader_some_tag"), "1");
+    assert_eq!(scalar("leader_match_skips_cutoff"), "true");
+    // The leader-less cutoff comes from the wall clock read at 0x2969618 (GOT 0x64e0990 ->
+    // 0x1629690, which calls clock_gettime), not from the exchange time.
+    assert_eq!(scalar("got"), "0x64e0990");
+    assert_eq!(scalar("function"), "0x1629690");
+    assert_eq!(scalar("symbol"), "clock_gettime");
+    let leader_a = [0x0a; 20];
+    let leader_b = [0x0b; 20];
+    let now = 10_000_000;
+    let cutoff = now - RECENT_CREATION_WINDOW_MILLIS;
+    // (leader, creation millis, closed): before the cutoff, at it, one below it, after it, and
+    // after the wall clock itself.
+    let table: Vec<VaultSnapshot> = [
+        (leader_a, 7, false),
+        (leader_b, cutoff, true),
+        (leader_a, cutoff - 1, false),
+        (leader_b, now - 1, false),
+        (leader_a, now + 5_000_000, false),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(
+        |(i, (leader, create_time_millis, is_closed))| VaultSnapshot {
+            leader,
+            create_time_millis,
+            is_closed,
+            ..vault(i as u8, 1_000_000 * (i as i64 + 1))
+        },
+    )
+    .collect();
+    let pick = |rows: &[usize]| {
+        render(
+            &rows
+                .iter()
+                .map(|&i| summary_of(&table[i]))
+                .collect::<Vec<_>>(),
+        )
+    };
+    // The exchange time differs from the wall clock: its cutoff would keep only vault 4.
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 2 * now);
+    snap.vault_now_ms = now;
+    snap.vaults = Some(table.clone());
+    let mut api = InfoApiServer::new(snap);
+    // Without a leader (absent or null), records created at or after now - 7_200_000 are kept,
+    // the closed vault 1 included.
+    let recent = pick(&[1, 3, 4]);
+    assert_eq!(post_vault_summaries(&mut api), recent);
+    assert_eq!(api.snapshot.vault_cache.len(), table.len());
+    assert_eq!(
+        post(&mut api, r#"{"type":"vaultSummaries","leader":null}"#),
+        recent
+    );
+    // With a leader, every record of that leader is kept, whatever its creation time.
+    let request = |leader: [u8; 20]| {
+        let hex: String = leader.iter().map(|b| format!("{b:02x}")).collect();
+        format!(r#"{{"type":"vaultSummaries","leader":"0x{hex}"}}"#)
+    };
+    assert_eq!(post(&mut api, &request(leader_a)), pick(&[0, 2, 4]));
+    assert_eq!(post(&mut api, &request(leader_b)), pick(&[1, 3]));
+    assert_eq!(post(&mut api, &request([0x0c; 20])), "[]");
 }
