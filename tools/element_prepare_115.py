@@ -25,6 +25,18 @@ def _exact(value, name="field"):
     return value
 
 
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return value
+
+
 def _to_signed64(value):
     value = _exact(value) & MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
@@ -32,7 +44,8 @@ def _to_signed64(value):
 
 def count_total(collection):
     """The binary's count formula, exactly as written."""
-    span = (len(collection["second"]) * 8) & MASK64
+    _exact_dict(collection, "collection")
+    span = (len(_exact_list(collection["second"], "second array")) * 8) & MASK64
     # The binary subtracts end - begin in 64-bit wrapping arithmetic,
     # then arithmetic-shifts right by 3, then adds field + 0x00.
     shifted = _to_signed64(span) >> 3
@@ -50,6 +63,12 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
     These input checks are model preconditions. The native loop only
     tests whether the incremented index equals the saved count.
     """
+    _exact_dict(holder, "holder")
+    _exact_dict(collection, "collection")
+    _exact_list(collection["first"], "first array")
+    _exact_list(collection["second"], "second array")
+    if guard_log is not None:
+        _exact_list(guard_log, "guard log")
     total = count_total(collection)
     if total < 0:
         raise ValueError("negative total exceeds the model's array bounds")
@@ -67,6 +86,13 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             raise ValueError("holder must carry an integer counter")
         if not callable(prepare):
             raise ValueError("prepare must be callable")
+        # Every element the walk will visit is an exact dict,
+        # checked before the guard is acquired so a malformed
+        # later element leaves no earlier element zeroed/prepared.
+        for index in range(total):
+            element = (collection["first"][index] if index < 8
+                       else collection["second"][index - 8])
+            _exact_dict(element, "element")
 
     if guard_log is None:
         guard_log = []
@@ -75,10 +101,15 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         for index in range(total):
             # R12 holds the count. The array bases at +0x48/+0x50
             # are loaded afresh after each callback.
+            # Bases are loaded afresh after each callback, so
+            # re-validate the shape the callback may have swapped.
+            _exact_list(collection["first"], "first array")
+            _exact_list(collection["second"], "second array")
             if index < 8:
                 element = collection["first"][index]
             else:
                 element = collection["second"][index - 8]
+            _exact_dict(element, "element")
             element["zeroed_0xa88"] = True
             prepare(element)
             # The counter is a dword store: re-validate it
