@@ -1,0 +1,17 @@
+$ bash research/work-items/RE-001-node115-foundation-p07-lthashes-reader/build.sh $OUT1
+    Finished `release` profile [optimized] target(s) in N
+$ bash research/work-items/RE-001-node115-foundation-p07-lthashes-reader/build.sh $OUT2
+    Finished `release` profile [optimized] target(s) in N
+reload objects digest build 1: 954ebf183b6caa853a279df7fd850f2eef69ce82e21275890ffe912191d7a54c  -
+reload objects digest build 2: 954ebf183b6caa853a279df7fd850f2eef69ce82e21275890ffe912191d7a54c  -
+$ python3 research/work-items/RE-001-node115-foundation-p07-lthashes-reader/census.py --write $OUT1/release/deps
+('evm', '') 1 901
+windows 1 bytes 901 {'already registered': 19503}
+$ python3 research/work-items/RE-001-node115-foundation-p07-lthashes-reader/census.py --register
+registered research/byte-windows/foundation-p07-lthashes-reader.json 1 windows
+$ python3 research/work-items/RE-001-node115-foundation-p07-lthashes-reader/census.py --verify --rebuild $OUT2/release/deps
+verified 1 windows 901 bytes 811 raw-equal
+$ overlaps.py
+(overlaps.py printed nothing)
+$ python3 research/work-items/RE-001-node115-foundation-p07-lthashes-reader/callers.py 0x422e730
+0x422e730: 1 direct sites: 0x38c2749 in 0x38c2690
