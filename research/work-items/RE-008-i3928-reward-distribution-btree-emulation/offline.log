@@ -1,0 +1,36 @@
+$ python3 -B research/work-items/RE-008-i3928-reward-distribution-btree-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 43; statuses 0x8000000000000001 x6, 0x8000000000000002 x1, delegated x36; reward rows 455
+body instructions executed 922 of 1188 (ring packet cases: 744; reached only here: 216; union 960)
+B-tree callees entered 11 of 12: 0x34b4300 0x35837b0 0x37020e0 0x370dea0 0x37c3960 0x387cdd0 0x3904b80 0x3905690 0x3db3d20 0x3dd3f30 0x3ea6160
+control staged_tree_read_as_ring       0x422ad12 0x85 -> 0x84: 35 rows changed
+control staged_tree_value_offset       0x422af37 0x08 -> 0x10: 7 rows changed
+control staged_internal_free_size      0x3905791 0x44 -> 0x45: 6 rows changed
+control profile_tree_order_inverted    0x422aff5 0x9f -> 0x9c: 6 rows changed
+control profile_tree_no_descent        0x422b01f 0x73 -> 0x72: 4 rows changed
+control dels_tree_order_inverted       0x422b352 0x9f -> 0x9c: 4 rows changed
+control inner_tree_read_as_ring        0x422b420 0x75 -> 0x74: 31 rows changed
+control inner_next_tag_inverted        0x37c3975 0x85 -> 0x84: 12 rows changed
+control balance_promotion_at_65        0x3cd77d3 0x3f -> 0x40: 1 rows changed
+controls detected 9/9
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test distribute_body_115
+running 2 tests
+test distribution_body_matches_target_vectors ... ok
+test distribution_body_btree_maps_match_target_vectors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ sh research/work-items/RE-008-i3928-reward-distribution-btree-emulation/mutants.sh
+epoch_selection_inverted: killed
+commission_ceiling_lt: killed
+commission_credit_raw: killed
+payout_credit_uncapped: killed
+lockup_boundary_le: killed
+bonus_full_payout: killed
+row_without_bonus: killed
+expired_lockup_kept: killed
+remainder_not_returned: killed
+no_history_keeps_staged: killed
+unmutated: pass
+$ python3 -B research/work-items/RE-008-i3928-reward-distribution-emulation/emulate.py | tail -2
+controls detected 13/13
+vectors.tsv matches
