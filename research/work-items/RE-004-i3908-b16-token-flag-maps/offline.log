@@ -95,3 +95,14 @@ Ran 10 tests in 476.260s
 make catalogue
 python3 tools/catalogue.py
 Catalogue and progress tables regenerated.
+
+== 2026-12-19 operand-content audit (spot_meta.rs 119:33 and 590:25)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b16-token-flag-maps/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b16-token-flag-maps $T/x86_64-unknown-linux-gnu/release/deps
+0x54c8710 618 node115-fp-i3908-b16-assets-54c8710 ok _ZN15hl_i3908_b16_l15flags17set_flags_54c871017h68ce4de4305dc276E 12
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b16-token-flag-maps/census.py --verify --rebuild
+   Compiling hl_i3908_b16_bin v0.0.0 (research/work-items/RE-004-i3908-b16-token-flag-maps/harness/bin)
+    Finished `release` profile [optimized] target(s) in 27.46s
+Verified 1 active complete FDEs, 1 first-party (618 B, raw_equal=574 B / 92.88%), 1 canonical supersession
