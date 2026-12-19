@@ -55,9 +55,14 @@ pub fn format_wire_decimal(raw: u64, scale: u8) -> String {
     if raw == 0 || scale == 0 {
         return raw.to_string();
     }
-    let pow10 = 10_u128.pow(u32::from(scale));
-    let whole = u128::from(raw) / pow10;
-    let frac = u128::from(raw) % pow10;
+    // 10^39 overflows u128, and any scale past the u64 digit count puts the
+    // whole value in the fraction; avoid computing the power at all there.
+    let (whole, frac) = if scale >= 20 {
+        (0, u128::from(raw))
+    } else {
+        let pow10 = 10_u128.pow(u32::from(scale));
+        (u128::from(raw) / pow10, u128::from(raw) % pow10)
+    };
     if frac == 0 {
         return whole.to_string();
     }
@@ -66,4 +71,17 @@ pub fn format_wire_decimal(raw: u64, scale: u8) -> String {
         frac_str.pop();
     }
     format!("{whole}.{frac_str}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_wire_decimal;
+
+    #[test]
+    fn large_scales_do_not_overflow_the_power_of_ten() {
+        assert_eq!(format_wire_decimal(1, 39), format!("0.{}1", "0".repeat(38)));
+        assert_eq!(format_wire_decimal(15, 255), format!("0.{}15", "0".repeat(253)));
+        assert_eq!(format_wire_decimal(1_500, 3), "1.5");
+        assert_eq!(format_wire_decimal(1_000, 3), "1");
+    }
 }
