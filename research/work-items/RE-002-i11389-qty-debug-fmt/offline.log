@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 5.09s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 142, 'raw_equal_bytes': 119, 'unique_bodies': 1, 'callee_rows': {}}
+$ census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.01s
+VERIFIED: 1 FDEs, 142 B (119 raw-equal), every body rebuilt
+$ census.py --names
+0x434eaa0 Wei
+$ insn_diff.py 0x434eaa0 0x434eb2e <target>/x86_64-unknown-linux-gnu/release/hl_i11389_qty_fmt Debug$GT$3fmt   (RE-002-i11389-cloid-tracker-maps/insn_diff.py)
+_ZN59_$LT$hl_i11389_qty_fmt..Wei$u20$as$u20$core..fmt..Debug$GT$3fmt: target 142 B, built 142 B
+
+instructions: target 35, built 35, equal in place 35
+$ GOT slot 0x64e78e8 holds 0x434eaa0 (R_X86_64_RELATIVE); rip-relative loads of that slot (riprefs scan)
+rela r_offset 0x64e78e8 type 8 addend 0x434eaa0
+mov reg, [rip+slot] at 0x2be354b 0x3bfd877 0x3bfd992 0x3d5e711 0x54ad933 0x54ba35f
