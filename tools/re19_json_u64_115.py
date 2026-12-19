@@ -61,6 +61,56 @@ NEAR = (b"1844674407370955160", b"1844674407370955161", b"1844674407370955162", 
         b"9223372036854775808", b"99999999999999999999", b"18446744073709551619", b"10000000000000000000")
 
 
+# ---------------------------------------------------------------- exact case fields
+def _exact_int(name, value):
+    """Return ``value`` only when it is an exact integer case field.
+
+    Case fields spell machine words and byte offsets (the decoder
+    index, the positive flag, the ParserNumber tag/value and the
+    long-path flag/value). A bool or float spelling aliases the
+    exact integer under == and arithmetic, so the model's result
+    silently matches the machine's ints in compare() and the
+    negative controls stop detecting mismatches; other spellings
+    crash raw (TypeError on indexing, struct.error when the
+    harness packs the index). Refuse them instead.
+    """
+    if type(value) is not int:
+        raise ToolError("case %s must be an exact integer" % name)
+    return value
+
+
+def _exact_index(value):
+    value = _exact_int("idx", value)
+    if value < 0:
+        # A negative index would read data from the end in the
+        # model while the harness packs it as a huge u64 offset.
+        raise ToolError("case idx must not be negative")
+    return value
+
+
+def _exact_data(data):
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise ToolError("case data must be bytes-like")
+    return bytes(data)
+
+
+def _exact_pair(name, pair):
+    if type(pair) is not tuple or len(pair) != 2:
+        raise ToolError("case %s must be an exact (tag, value) pair" % name)
+    return _exact_int(name + " tag", pair[0]), _exact_int(name + " value", pair[1])
+
+
+def _exact_case(case):
+    for name in ("data", "idx", "positive", "pn", "long"):
+        if name not in case:
+            raise ToolError("case %s is required" % name)
+    case["data"] = _exact_data(case["data"])
+    _exact_index(case["idx"])
+    _exact_int("positive", case["positive"])
+    _exact_pair("pn", case["pn"])
+    _exact_pair("long", case["long"])
+
+
 # ---------------------------------------------------------------- static facts from the ELF bytes
 def rip_target(image, va, disp_at, length):
     disp = struct.unpack("<i", image.code(disp_at, 4))[0]
@@ -103,6 +153,7 @@ class Env:
     """
 
     def __init__(self, case):
+        _exact_case(case)
         self.case = case
         self.trace = []
         self.objs = {}
@@ -162,6 +213,9 @@ class Env:
 # ---------------------------------------------------------------- the reconstruction
 def model_number(env, data, idx, positive, k, mut=frozenset()):
     """0x3ef2440: returns (tag, value, idx)."""
+    data = _exact_data(data)
+    idx = _exact_index(idx)
+    positive = _exact_int("positive", positive)
     n = len(data)
     if idx >= n:
         code = k["number_eof_code"] + (1 if "eof_code" in mut else 0)
@@ -208,6 +262,8 @@ def model_number(env, data, idx, positive, k, mut=frozenset()):
 
 def model_reader(env, data, idx, k, mut=frozenset()):
     """0x3ef2dc0: returns (rax, rdx, idx)."""
+    data = _exact_data(data)
+    idx = _exact_index(idx)
     n = len(data)
     mask = k["whitespace_mask"] | (1 << 0x0b if "mask_vt" in mut else 0)
     if "mask_no_tab" in mut:
