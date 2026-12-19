@@ -271,7 +271,39 @@ def test_cursor_base_and_mutated_fields_at_qword_width():
         assert seen == [] and obj.scan_records == []
 
 
+
+def test_int_subclass_qwords_rejected():
+    class Evil(int):
+        def __and__(self, other):
+            return 0xDEAD
+    # Element fields / cursor / limit go through _wrap64.
+    for make in (lambda: Element(Evil(5), 1, 2, 3, 4),
+                 lambda: filter_pass(
+                     _obj(Evil(1), [(1, "g")] + [(0, "x")] * 7, [], {}),
+                     lambda *a: False),
+                 lambda: filter_pass(
+                     _obj(1, [(Evil(1), "g")] + [(0, "x")] * 7, [], {}),
+                     lambda *a: False)):
+        try:
+            make()
+            raise AssertionError("int subclass qword did not raise")
+        except ValueError:
+            pass
+    # A subclass element base is not masked via its lying __and__;
+    # it stays an unmasked key, so the masked-key element is missing.
+    obj = _obj(1, [(1, Evil(0x1000))] + [(0, "x")] * 7, [],
+               {(0xDEAD, 0): Element(7, 1, 2, 3, 4)})
+    try:
+        filter_pass(obj, lambda *a: False)
+        raise AssertionError("subclass base matched masked key")
+    except ValueError:
+        pass
+    assert obj.scan_records == []
+    # Exact ints still mask at qword width.
+    assert Element((1 << 64) + 5, 1, 2, 3, 4).f28 == 5
+
 if __name__ == "__main__":
     _rc = main()
     test_cursor_base_and_mutated_fields_at_qword_width()
+    test_int_subclass_qwords_rejected()
     sys.exit(_rc)
