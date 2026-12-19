@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-010-i3912-validator-l1-vote-rmp-bytes/verify.py
+34 vectors x 2 struct-map settings x 4 copies: equal bytes in every copy, 630270 steps interpreted
+control: 0x46d0470 with the Serializer owning its Vec -> rejected: read outside every mapping: 0x0
+control: 0x50cd9b0 with niche base 0x8000000000000005 (D, Q, E) -> 3 of 3 outputs changed
+control: E bytes, struct-map flag clear vs set -> array 0x95: 12, map 0x85: 12
+OK
+exit 0
+
+$ CARGO_TARGET_DIR=work/target-aw cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml --test validator_l1_vote_rmp_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/validator_l1_vote_rmp_115.rs (work/target-aw/debug/deps/validator_l1_vote_rmp_115-4cd32f55780f16e5)
+
+running 2 tests
+test validator_l1_vote_rmp_vectors_reject_corruption ... ok
+test validator_l1_vote_matches_115_rmp_serde_serializers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit 0
