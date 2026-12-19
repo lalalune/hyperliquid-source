@@ -191,8 +191,12 @@ fn before_balance<F>(
     if amount == 0 {
         return refuse(0x31);
     }
-    let needed = gate.bridge_reserve.unwrap_or(0).saturating_add(amount);
-    if needed > gate.bridge_balance {
+    if gate
+        .bridge_reserve
+        .unwrap_or(0)
+        .checked_add(amount)
+        .is_none_or(|needed| needed > gate.bridge_balance)
+    {
         return refuse(0x28);
     }
     if amount > MAX_UNITS {
