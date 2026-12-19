@@ -2,9 +2,11 @@
 //!
 //! The sweep selection callback `0x24e5f90` calls the dispatcher with tags 0..=4 and keeps an owner
 //! when any result is nonzero. This module reconstructs what the dispatcher does with the values its
-//! helpers return for tags 0, 1 and 4; the helpers themselves stay inputs here. Evidence:
-//! `research/work-items/RE-001-i3914-l1-shared-ownership-dispatch-tags` (the target bytes are
-//! interpreted over 1,557 vectors; tags 2 and 3 are covered by the earlier tag2-zero and tag3-net packets).
+//! helpers return for tags 0, 1 and 4, and what the tag-1 helper `0x3bf4cb0` sums ([`spot_total`]);
+//! pricing helpers stay inputs here. Evidence:
+//! `research/work-items/RE-001-i3914-l1-shared-ownership-dispatch-tags` (the dispatcher bytes are
+//! interpreted over 1,557 vectors; tags 2 and 3 are covered by the earlier tag2-zero and tag3-net packets)
+//! and `research/work-items/RE-001-i3914-l1-shared-ownership-spot-sum` (`0x3bf4cb0`, 903 vectors).
 //!
 //! Panics are returned as values so a caller can compare them with the target's panic sites.
 
@@ -24,6 +26,66 @@ pub enum SweepPanic {
     /// The registry has no clearinghouse 0: `Result::unwrap` with error `0x156`,
     /// Location `l1/src/dex_registry/clearinghouses.rs:11:29`.
     NoClearinghouse,
+    /// A token index at or past the metadata rows: `Option::unwrap` on `None`,
+    /// Location `l1/src/spot_meta.rs:119:33`.
+    NoTokenRow,
+}
+
+/// Per-token amounts above this are capped (`0x2386f26fc10000`, 10^16) unless the token is exempt.
+pub const TOKEN_VALUE_CAP: u64 = 10_000_000_000_000_000;
+
+/// What the pricing helpers return for one held token (`0x3bf61d0`, then `0x434f790`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Priced {
+    /// Result of `0x3bf61d0(spot, token, ctx+0x3ad8)`; zero means the token is worth 0 and stops here.
+    pub rate: u64,
+    /// Result of `0x434f790(amount, token, rate, 0, spot+0x10)`: `None` when its flag bit 0 is clear.
+    pub value: Option<u64>,
+}
+
+/// `0x3bf4cb0`: the sum the tag-1 helper returns for one key, over `(token, amount)` entries in
+/// collection order. Token 0 counts `amount / 100` without pricing. Other tokens are priced through
+/// `price`; a nonzero rate with a returned value counts that value. Except for token 1, the token must
+/// have a metadata row (`token < rows`), and the value is capped at [`TOKEN_VALUE_CAP`] unless
+/// `exempt(token)` (row kind 4 named `HYPE` in #115). The sum saturates at `u64::MAX`, one diagnostic
+/// per overflow (Location `l1/src/qtys/mod.rs:833:1`).
+pub fn spot_total(
+    entries: &[(u64, u64)],
+    mut price: impl FnMut(u64, u64) -> Priced,
+    rows: u64,
+    exempt: impl Fn(u64) -> bool,
+) -> Result<Reduced<u64>, SweepPanic> {
+    let mut total = 0u64;
+    let mut diagnostics = 0;
+    for &(token, amount) in entries {
+        let part = if token == 0 {
+            amount / 100
+        } else {
+            let priced = price(token, amount);
+            if priced.rate == 0 {
+                0
+            } else {
+                let value = priced.value.unwrap_or(0);
+                if token == 1 {
+                    value
+                } else if token >= rows {
+                    return Err(SweepPanic::NoTokenRow);
+                } else if exempt(token) {
+                    value
+                } else {
+                    value.min(TOKEN_VALUE_CAP)
+                }
+            }
+        };
+        total = match total.checked_add(part) {
+            Some(sum) => sum,
+            None => {
+                diagnostics += 1;
+                u64::MAX
+            }
+        };
+    }
+    Ok(Reduced { value: total, diagnostics })
 }
 
 /// Result of one reduction plus the number of overflow diagnostics it emitted (slot `0x64e4ea8`).

@@ -1,0 +1,142 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fde": [
+  "0x3bf4cb0",
+  "0x3bf4f9f"
+ ],
+ "size": 751,
+ "body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
+ "instructions": 198,
+ "slot": "0x64e7b60",
+ "slot_call_sites": [
+  {
+   "site": "0x2c32dee",
+   "fde": "0x2c32960"
+  },
+  {
+   "site": "0x2c76e8a",
+   "fde": "0x2c767d0"
+  },
+  {
+   "site": "0x5575b0e",
+   "fde": "0x5575680"
+  },
+  {
+   "site": "0x55763ee",
+   "fde": "0x5575f60"
+  },
+  {
+   "site": "0x560e4b8",
+   "fde": "0x560dd90"
+  },
+  {
+   "site": "0x560f238",
+   "fde": "0x560eb10"
+  }
+ ],
+ "slots": {
+  "rate": [
+   "0x64e78d0",
+   "0x3bf61d0"
+  ],
+  "scale": [
+   "0x64e71b8",
+   "0x434f790"
+  ],
+  "diag": [
+   "0x64e4ea8",
+   "0x4524e40"
+  ],
+  "none": [
+   "0x64df830",
+   "0x1680c10"
+  ],
+  "once": [
+   "0x64df9f0",
+   "0x5c87d50"
+  ]
+ },
+ "direct_calls": {
+  "lookup": "0x4716cc0",
+  "btree_next": "0x37c4880"
+ },
+ "statics": {
+  "default_value": "0x64fd958",
+  "once_state": "0x64fd9a8"
+ },
+ "locations": {
+  "0x64765d0": "l1/src/qtys/mod.rs:833:1",
+  "0x64768d8": "l1/src/spot_meta.rs:119:33",
+  "0x6476b48": "library/std/src/sync/once.rs:219:20"
+ },
+ "vectors": {
+  "count": 903,
+  "outcomes": {
+   "btree default ok": 29,
+   "btree default panic": 14,
+   "btree hit ok": 174,
+   "btree hit panic": 87,
+   "ring default ok": 53,
+   "ring default panic": 29,
+   "ring hit ok": 325,
+   "ring hit panic": 192
+  },
+  "diagnostics": 25,
+  "wrapped_rings": 200,
+  "file": "src/l1-shared/tests/spot_total_vectors.tsv",
+  "file_sha256": "45f03ff79498def95a0d5d2c77fb6f0c6bdcbdc9bbdb6188629383637da247cd"
+ },
+ "executed": {
+  "instructions": 198,
+  "not_executed": [
+   "0x3bf4e07",
+   "0x3bf4e0c",
+   "0x3bf4ebd",
+   "0x3bf4efa",
+   "0x3bf4f26",
+   "0x3bf4f29"
+  ]
+ },
+ "mutation_controls": [
+  {
+   "mutant": "token==1 test -> token==2 (0x3bf4e69)",
+   "changed_vectors": 54
+  },
+  {
+   "mutant": "bounds jae -> jb (0x3bf4e71)",
+   "changed_vectors": 414
+  },
+  {
+   "mutant": "row kind 4 -> 5 (0x3bf4e87)",
+   "changed_vectors": 16
+  },
+  {
+   "mutant": "cap jb -> jae (0x3bf4ea7)",
+   "changed_vectors": 135
+  },
+  {
+   "mutant": "token 0 branch je -> jne (0x3bf4e2c)",
+   "changed_vectors": 769
+  },
+  {
+   "mutant": "zero rate je -> jne (0x3bf4e41)",
+   "changed_vectors": 490
+  },
+  {
+   "mutant": "scale flag jne -> je (0x3bf4e61)",
+   "changed_vectors": 247
+  },
+  {
+   "mutant": "ring element stride 0x20 -> 0x28 (0x3bf4df8)",
+   "changed_vectors": 429
+  },
+  {
+   "mutant": "carry jb -> jae (0x3bf4ee1)",
+   "changed_vectors": 12
+  },
+  {
+   "mutant": "ring wrap ja -> jbe (0x3bf4d3e)",
+   "changed_vectors": 252
+  }
+ ]
+}

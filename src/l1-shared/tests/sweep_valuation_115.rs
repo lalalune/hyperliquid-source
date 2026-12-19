@@ -14,6 +14,7 @@ fn outcome<T: Into<i128>>(r: Result<(T, u32), SweepPanic>) -> (String, String) {
         Ok((v, d)) => (format!("{}", v.into() as u128 & u64::MAX as u128), d.to_string()),
         Err(SweepPanic::NegOverflow) => ("panic:neg".into(), "-".into()),
         Err(SweepPanic::Unwrap | SweepPanic::NoClearinghouse) => ("panic:unwrap".into(), "-".into()),
+        Err(SweepPanic::NoTokenRow) => ("panic:row".into(), "-".into()),
     }
 }
 

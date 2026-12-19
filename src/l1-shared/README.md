@@ -17,6 +17,7 @@ reconstructions of the binary-verified #115 L1 shared helpers:
   - `RE-010-i3914-system-address-predicate` (`0x421a680` — 570 vectors executed on the target bytes)
 - `sweep_valuation`:
   - `RE-001-i3914-l1-shared-ownership-dispatch-tags` (`0x2c32960` tags 0, 1, 4 — 1,122 of 1,557 vectors executed on the target bytes)
+  - `RE-001-i3914-l1-shared-ownership-spot-sum` (`0x3bf4cb0` tag-1 sum — 903 vectors executed on the target bytes)
 - `hyperliquidity`:
   - `exchange-hyperliquidity-ladder-115` (`0x3be2a50`, `0x38bddf0`, `0x38bcb80` — 12,000 cases)
   - `exchange-hyperliquidity-seed-115` (`0x38bc000`, `0x38bcaa0` — 12,000 cases, `l1/src/hyperliquidity.rs:360`)
