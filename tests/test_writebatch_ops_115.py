@@ -395,6 +395,26 @@ def test_exact_record_shapes():
                  "bytes status message refused")
     check_raises(lambda: CfResolve(ts_size=True),
                  "bool resolve ts_size refused")
+    # A WriteBatch subclass overriding _bump_count must not
+    # append a record while leaving the count word unchanged.
+    class EvilBatch(WriteBatch):
+        def _bump_count(self):
+            pass
+    evil = EvilBatch()
+    check_raises(lambda: evil.append_record("put", 0, b"k", b"v"),
+                 "WriteBatch subclass refused")
+    check(evil.count == 0 and evil.flags == 0 and len(evil.rep) == 12,
+          "refused subclass batch untouched")
+    # The +0x24 flag word is unsigned: a negative flags value
+    # (sign-spelled all-bits) refuses before the batch is touched.
+    for bad_flags in (-1, -2, True):
+        b = WriteBatch()
+        b.flags = bad_flags
+        check_raises(
+            lambda b=b: b.append_record("put", 0, b"k", b"v"),
+            "negative/bool batch flags refused")
+        check(b.count == 0 and len(b.rep) == 12,
+              "refused flags leave batch untouched")
 
 
 def main():
