@@ -1,0 +1,637 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probe_sha256": "64856839b3cb06ebb8b9c8d4f0f7f1c34c89499baf8e25715654fc3d0fa13b17",
+ "probe_strings": 34,
+ "records": [
+  {
+   "address": "0x43076d",
+   "size": 47,
+   "kind": "format template",
+   "text": "Failed to convert property value to string: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x1697261"
+   ],
+   "referrer_windows": [
+    "node115-rocksdb-storage-props-16971b0"
+   ],
+   "target_body_sha256": "bb8f8b95f2adedc6e1972ec95fbd769006467a6cec9ee01f8f6784028773aeea",
+   "source_offset": 706,
+   "source_body_sha256": "bb8f8b95f2adedc6e1972ec95fbd769006467a6cec9ee01f8f6784028773aeea"
+  },
+  {
+   "address": "0x431809",
+   "size": 30,
+   "kind": "format template",
+   "text": "Tokio spawn_blocking join: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x1694159"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-16940b0"
+   ],
+   "target_body_sha256": "beb9ab4280ed642c30db1812adf5f1c2bcd018df894d7df45c14c0b42abe0543",
+   "source_offset": 225,
+   "source_body_sha256": "beb9ab4280ed642c30db1812adf5f1c2bcd018df894d7df45c14c0b42abe0543"
+  },
+  {
+   "address": "0x431b95",
+   "size": 7,
+   "kind": "format template",
+   "text": "dhs/{}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x3d4c9e5",
+    "0x3d4ce05",
+    "0x3d4d225",
+    "0x57c5af5",
+    "0x57c5f15",
+    "0x57c6335"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-route-3d4c7c0",
+    "node115-fp-storage-route-3d4cbe0",
+    "node115-fp-storage-route-3d4d000",
+    "node115-fp-storage-route-57c58d0",
+    "node115-fp-storage-route-57c5cf0",
+    "node115-fp-storage-route-57c6110"
+   ],
+   "target_body_sha256": "caec9f9fc4026df4d552070d48e15df46378bd44ff0ec495657cb9867f653b89",
+   "source_offset": 0,
+   "source_body_sha256": "caec9f9fc4026df4d552070d48e15df46378bd44ff0ec495657cb9867f653b89"
+  },
+  {
+   "address": "0x431e54",
+   "size": 34,
+   "kind": "format template",
+   "text": "IO error while reading marker: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3ee6d"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "fd1cb1d351a27d6e743aa032265d91ca1b9d583b98205bf1df976623c17627cd",
+   "source_offset": 287,
+   "source_body_sha256": "fd1cb1d351a27d6e743aa032265d91ca1b9d583b98205bf1df976623c17627cd"
+  },
+  {
+   "address": "0x433a07",
+   "size": 39,
+   "kind": "format template",
+   "text": "checkpoint outer dir does not exist {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x25d4021",
+    "0x4468ede",
+    "0x59ffb31"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-home-scan-25d3f20",
+    "node115-fp-storage-home-scan-4468e30",
+    "node115-fp-storage-home-scan-59ffa30"
+   ],
+   "target_body_sha256": "87a4ab35012776efa14a9aea049970f25f372ead5946c03737729d767206af7c",
+   "source_offset": 428,
+   "source_body_sha256": "87a4ab35012776efa14a9aea049970f25f372ead5946c03737729d767206af7c"
+  },
+  {
+   "address": "0x434747",
+   "size": 47,
+   "kind": "format template",
+   "text": "Failed to convert property name to CString: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x16972a6"
+   ],
+   "referrer_windows": [
+    "node115-rocksdb-storage-props-16971b0"
+   ],
+   "target_body_sha256": "748ad02c1215cf6e9a3d033261ab514dab4468737ed6aa87a04f2e92b9aa84b0",
+   "source_offset": 659,
+   "source_body_sha256": "748ad02c1215cf6e9a3d033261ab514dab4468737ed6aa87a04f2e92b9aa84b0"
+  },
+  {
+   "address": "0x434f0b",
+   "size": 32,
+   "kind": "format template",
+   "text": "IO error while reading data: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3ef6f"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "e364e4c13e9f5054184b60859074b8554ca085dee730edb369bb07ffe8380e0a",
+   "source_offset": 255,
+   "source_body_sha256": "e364e4c13e9f5054184b60859074b8554ca085dee730edb369bb07ffe8380e0a"
+  },
+  {
+   "address": "0x435937",
+   "size": 27,
+   "kind": "format template",
+   "text": "no checkpoints to load: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x25d47bd",
+    "0x446969d",
+    "0x5a002cd"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-home-scan-25d3f20",
+    "node115-fp-storage-home-scan-4468e30",
+    "node115-fp-storage-home-scan-59ffa30"
+   ],
+   "target_body_sha256": "809389d833b02ce8983ef913e55fecb87ae16a9b5967970a941f2dc84f526911",
+   "source_offset": 198,
+   "source_body_sha256": "809389d833b02ce8983ef913e55fecb87ae16a9b5967970a941f2dc84f526911"
+  },
+  {
+   "address": "0x435bce",
+   "size": 64,
+   "kind": "format template",
+   "text": "pruning old evm state checkpoints: n_keep={}, first={}, last={}",
+   "args": 3,
+   "dependency": null,
+   "referrers": [
+    "0x38c53b7"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-checkpoint-prune-38c51f0"
+   ],
+   "target_body_sha256": "03a1cbdc00da0d81eb9153e803e184f57227b1f9d780806b65e95cc95f809a13",
+   "source_offset": 546,
+   "source_body_sha256": "03a1cbdc00da0d81eb9153e803e184f57227b1f9d780806b65e95cc95f809a13"
+  },
+  {
+   "address": "0x435e42",
+   "size": 36,
+   "kind": "format template",
+   "text": "serialize data model is invalid: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3f0b2"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-savep-5c3f000"
+   ],
+   "target_body_sha256": "65dbd4835e1a15956491e55767103cbb0ba9a855115f875c5b9f737c257ca030",
+   "source_offset": 356,
+   "source_body_sha256": "65dbd4835e1a15956491e55767103cbb0ba9a855115f875c5b9f737c257ca030"
+  },
+  {
+   "address": "0x436987",
+   "size": 49,
+   "kind": "format template",
+   "text": "unable to load any current checkpoint from {} {}",
+   "args": 2,
+   "dependency": null,
+   "referrers": [
+    "0x25d45fd",
+    "0x44694dd",
+    "0x5a0010d"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-home-scan-25d3f20",
+    "node115-fp-storage-home-scan-4468e30",
+    "node115-fp-storage-home-scan-59ffa30"
+   ],
+   "target_body_sha256": "03c6439738380b21ed88bdb3a6e0f96f77247210540b8d3057f6a0fc13b390b2",
+   "source_offset": 610,
+   "source_body_sha256": "03c6439738380b21ed88bdb3a6e0f96f77247210540b8d3057f6a0fc13b390b2"
+  },
+  {
+   "address": "0x4378d8",
+   "size": 17,
+   "kind": "panic Location file name",
+   "text": "db/src/db_hub.rs",
+   "args": 0,
+   "dependency": null,
+   "referrers": [],
+   "referrer_windows": [],
+   "target_body_sha256": "e7359d09f84281cded648dc37fe1de9a6a84546b6b77526d406049fd23bc9a74",
+   "locations": [
+    "0x64089c8",
+    "0x64089e0",
+    "0x64089f8",
+    "0x646e338",
+    "0x646e350",
+    "0x649d948",
+    "0x649d960"
+   ],
+   "source_offset": 794,
+   "source_body_sha256": "e7359d09f84281cded648dc37fe1de9a6a84546b6b77526d406049fd23bc9a74"
+  },
+  {
+   "address": "0x43d17d",
+   "size": 19,
+   "kind": "panic Location file name",
+   "text": "db/src/rocks_db.rs",
+   "args": 0,
+   "dependency": null,
+   "referrers": [],
+   "referrer_windows": [],
+   "target_body_sha256": "5c6420e817060d407b1a7576170e1558ab9b233e2fea0a35601bb7a24b92d0e9",
+   "locations": [
+    "0x648f260",
+    "0x64b0a90"
+   ],
+   "source_offset": 835,
+   "source_body_sha256": "5c6420e817060d407b1a7576170e1558ab9b233e2fea0a35601bb7a24b92d0e9"
+  },
+  {
+   "address": "0x43dde9",
+   "size": 19,
+   "kind": "format template",
+   "text": "{}/evm_db_hub_slow",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x1692a11"
+   ],
+   "referrer_windows": [
+    "node115-fp-w5-storage-16929b0"
+   ],
+   "target_body_sha256": "a32c287ee9dee0cdddede492cef69db3d73317949f130db672b81c05c83e9dd4",
+   "source_offset": 873,
+   "source_body_sha256": "a32c287ee9dee0cdddede492cef69db3d73317949f130db672b81c05c83e9dd4"
+  },
+  {
+   "address": "0x43e48f",
+   "size": 24,
+   "kind": "format template",
+   "text": "uncategorized error: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3efa9"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "d6bfd19812a292f9bd92e258e037b18b3b657b4a021cd4bafeed85f355697b97",
+   "source_offset": 99,
+   "source_body_sha256": "d6bfd19812a292f9bd92e258e037b18b3b657b4a021cd4bafeed85f355697b97"
+  },
+  {
+   "address": "0x43ef2c",
+   "size": 35,
+   "kind": "format template",
+   "text": "could not deserialize db value: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x1694123"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-16940b0"
+   ],
+   "target_body_sha256": "d96d29fce9b385f79f0e849506b815bf97d58ee79b1d6e6176481ff4d94d1cfd",
+   "source_offset": 321,
+   "source_body_sha256": "d96d29fce9b385f79f0e849506b815bf97d58ee79b1d6e6176481ff4d94d1cfd"
+  },
+  {
+   "address": "0x43f12f",
+   "size": 22,
+   "kind": "format template",
+   "text": "{} BlockReader::block",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x2a1925b"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-archive-joins-2a191e0"
+   ],
+   "target_body_sha256": "5cb75cf83017b31658b2243fda48a737332010a2befba52c1f2c845cf7d3891f",
+   "source_offset": 912,
+   "source_body_sha256": "5cb75cf83017b31658b2243fda48a737332010a2befba52c1f2c845cf7d3891f"
+  },
+  {
+   "address": "0x4401ce",
+   "size": 19,
+   "kind": "format template",
+   "text": "{}/evm_db_hub_fast",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x1692911"
+   ],
+   "referrer_windows": [
+    "node115-fp-w5-storage-16928b0"
+   ],
+   "target_body_sha256": "becf27d223bcb751d5c796232adc1269fb3d5c2d23bb938c9f873193a8635518",
+   "source_offset": 854,
+   "source_body_sha256": "becf27d223bcb751d5c796232adc1269fb3d5c2d23bb938c9f873193a8635518"
+  },
+  {
+   "address": "0x44112c",
+   "size": 25,
+   "kind": "format template",
+   "text": "invalid block height: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x16940ed"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-16940b0"
+   ],
+   "target_body_sha256": "b06ea4eb6fa9eb1f7ad579c9cd8eb7b6dad0973b2608bd114a98bdac2750abcd",
+   "source_offset": 147,
+   "source_body_sha256": "b06ea4eb6fa9eb1f7ad579c9cd8eb7b6dad0973b2608bd114a98bdac2750abcd"
+  },
+  {
+   "address": "0x4422bd",
+   "size": 23,
+   "kind": "panic Location file name",
+   "text": "db/src/block_reader.rs",
+   "args": 0,
+   "dependency": null,
+   "referrers": [],
+   "referrer_windows": [],
+   "target_body_sha256": "fb4af2d9337234a2385d2975171c837be63a65a3d3a1901bbf11a973898b6615",
+   "locations": [
+    "0x6445168",
+    "0x6445180",
+    "0x644ab80"
+   ],
+   "source_offset": 753,
+   "source_body_sha256": "fb4af2d9337234a2385d2975171c837be63a65a3d3a1901bbf11a973898b6615"
+  },
+  {
+   "address": "0x4426db",
+   "size": 36,
+   "kind": "format template",
+   "text": "string found to be invalid utf8: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3ef35"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "65aa2d76fc5874a04ff4b1acea84c96b4447dcf29f25a645096997ddd957d0b5",
+   "source_offset": 392,
+   "source_body_sha256": "65aa2d76fc5874a04ff4b1acea84c96b4447dcf29f25a645096997ddd957d0b5"
+  },
+  {
+   "address": "0x442eac",
+   "size": 25,
+   "kind": "format template",
+   "text": "{}/CHECKPOINT_COMPLETE_{}",
+   "args": 2,
+   "dependency": null,
+   "referrers": [
+    "0x1696c64"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-shard-1696b90"
+   ],
+   "target_body_sha256": "7117f01335d16d3b677e118bbfc2e76035dd1b952969e53ebdfa81d5b55dcb4e",
+   "source_offset": 957,
+   "source_body_sha256": "7117f01335d16d3b677e118bbfc2e76035dd1b952969e53ebdfa81d5b55dcb4e"
+  },
+  {
+   "address": "0x443e39",
+   "size": 27,
+   "kind": "format template",
+   "text": "{}/hyperliquid_data/db_hub",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x4e33f73",
+    "0x57c4483",
+    "0x5a00821"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-core-hub-4e33ef0",
+    "node115-fp-w6-storage-5a007c0",
+    "node115-storage-db-hub-dir-57c4420"
+   ],
+   "target_body_sha256": "c3ee83f24280024acf183fdf57153f8fea56a17d42f54fe5b52475089b9c7ba7",
+   "source_offset": 982,
+   "source_body_sha256": "c3ee83f24280024acf183fdf57153f8fea56a17d42f54fe5b52475089b9c7ba7"
+  },
+  {
+   "address": "0x4473dd",
+   "size": 24,
+   "kind": "format template",
+   "text": "invalid value write: {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3f059"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-savep-5c3f000"
+   ],
+   "target_body_sha256": "9c9be995811b4e36678b7d81a6647e6432f9757f3c2b2c5bf0406498fd917522",
+   "source_offset": 75,
+   "source_body_sha256": "9c9be995811b4e36678b7d81a6647e6432f9757f3c2b2c5bf0406498fd917522"
+  },
+  {
+   "address": "0x447e15",
+   "size": 19,
+   "kind": "format template",
+   "text": "rocks db error: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x169418f"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-16940b0"
+   ],
+   "target_body_sha256": "3581f055d43e748ca7648aebc61f39507c80deb635b82dd7a29e7e747bc5a79b",
+   "source_offset": 56,
+   "source_body_sha256": "3581f055d43e748ca7648aebc61f39507c80deb635b82dd7a29e7e747bc5a79b"
+  },
+  {
+   "address": "0x447e28",
+   "size": 26,
+   "kind": "format template",
+   "text": "OwnedDbDir invalid dir {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x1696253"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-owner-16961b0"
+   ],
+   "target_body_sha256": "4c79921d07b7e2ef72230a55ac70284c63e95b161ae6a0b6eea1a62644c50b10",
+   "source_offset": 172,
+   "source_body_sha256": "4c79921d07b7e2ef72230a55ac70284c63e95b161ae6a0b6eea1a62644c50b10"
+  },
+  {
+   "address": "0x448051",
+   "size": 18,
+   "kind": "panic Location file name",
+   "text": "db/src/db_home.rs",
+   "args": 0,
+   "dependency": null,
+   "referrers": [],
+   "referrer_windows": [],
+   "target_body_sha256": "0068c1c06b8935571042511278720f143941781c28e1554498e14fe59dc4e574",
+   "locations": [
+    "0x6432db8",
+    "0x648b868",
+    "0x648b890",
+    "0x648b8a8",
+    "0x648b8c0",
+    "0x648b8d8",
+    "0x648b8f0",
+    "0x648b908",
+    "0x648b920",
+    "0x648b948",
+    "0x648b960",
+    "0x64b7e78",
+    "0x64b7e90"
+   ],
+   "source_offset": 776,
+   "source_body_sha256": "0068c1c06b8935571042511278720f143941781c28e1554498e14fe59dc4e574"
+  },
+  {
+   "address": "0x4493ae",
+   "size": 40,
+   "kind": "format template",
+   "text": "array had incorrect length, expected {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3eea5"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "873df7c43f770c555c14d4d6c8bea956c6b100ca41988c051fbf0465e4498c8b",
+   "source_offset": 506,
+   "source_body_sha256": "873df7c43f770c555c14d4d6c8bea956c6b100ca41988c051fbf0465e4498c8b"
+  },
+  {
+   "address": "0x44bb44",
+   "size": 23,
+   "kind": "format template",
+   "text": "{}/CHECKPOINT_COMPLETE",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x25d43a7",
+    "0x4469287",
+    "0x59ffeb7"
+   ],
+   "referrer_windows": [
+    "node115-fp-storage-home-scan-25d3f20",
+    "node115-fp-storage-home-scan-4468e30",
+    "node115-fp-storage-home-scan-59ffa30"
+   ],
+   "target_body_sha256": "9182bbc1542cc35b599953ff6886150e22d87e6d953af7e4eabbecba0ecf5216",
+   "source_offset": 934,
+   "source_body_sha256": "9182bbc1542cc35b599953ff6886150e22d87e6d953af7e4eabbecba0ecf5216"
+  },
+  {
+   "address": "0x44d722",
+   "size": 20,
+   "kind": "format template",
+   "text": "{}/hyperliquid_data",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x16928e9",
+    "0x16929e9"
+   ],
+   "referrer_windows": [
+    "node115-fp-w5-storage-16928b0",
+    "node115-fp-w5-storage-16929b0"
+   ],
+   "target_body_sha256": "353a9eaf62a0a873184b970b98c142d20da52ab2090be36bf2a5a3d007bf8eba",
+   "source_offset": 892,
+   "source_body_sha256": "353a9eaf62a0a873184b970b98c142d20da52ab2090be36bf2a5a3d007bf8eba"
+  },
+  {
+   "address": "0x44dbf5",
+   "size": 39,
+   "kind": "format template",
+   "text": "db_home contains db_bundle in path: {}",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x4469b60",
+    "0x5a00a7f"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-44699c0",
+    "node115-fp-w6-storage-5a007c0"
+   ],
+   "target_body_sha256": "524cdff4ccdddf538df87101a61a402bdc156895873cb2e608689256aa39e146",
+   "source_offset": 467,
+   "source_body_sha256": "524cdff4ccdddf538df87101a61a402bdc156895873cb2e608689256aa39e146"
+  },
+  {
+   "address": "0x44dd05",
+   "size": 24,
+   "kind": "format template",
+   "text": "wrong msgpack marker {}",
+   "args": 1,
+   "dependency": "vendored-crates",
+   "referrers": [
+    "0x5c3eede"
+   ],
+   "referrer_windows": [
+    "node115-vendored-crates-storage-errors-5c3ee30"
+   ],
+   "target_body_sha256": "806ca8c9c4eea1d763d589355d050120851f1c565068c00ca1d8c8df2d4d0e2f",
+   "source_offset": 123,
+   "source_body_sha256": "806ca8c9c4eea1d763d589355d050120851f1c565068c00ca1d8c8df2d4d0e2f"
+  },
+  {
+   "address": "0x44e538",
+   "size": 49,
+   "kind": "format template",
+   "text": "More than {} archived blocks queried in one day",
+   "args": 1,
+   "dependency": null,
+   "referrers": [
+    "0x16941c5"
+   ],
+   "referrer_windows": [
+    "node115-fp-w6-storage-16940b0"
+   ],
+   "target_body_sha256": "60834d704dfa68eae06c3729385412f578d477dc35527292d6143cfd7a36fa0e",
+   "source_offset": 7,
+   "source_body_sha256": "60834d704dfa68eae06c3729385412f578d477dc35527292d6143cfd7a36fa0e"
+  },
+  {
+   "address": "0x44f3db",
+   "size": 24,
+   "kind": "panic Location file name",
+   "text": "db/src/owned_db_home.rs",
+   "args": 0,
+   "dependency": null,
+   "referrers": [],
+   "referrer_windows": [],
+   "target_body_sha256": "d02fbfc5c68e51b415e4973db848d85da300df11f3e97a9a4d85983ad7582e0d",
+   "locations": [
+    "0x6408bd0",
+    "0x646e320",
+    "0x64b0a78"
+   ],
+   "source_offset": 811,
+   "source_body_sha256": "d02fbfc5c68e51b415e4973db848d85da300df11f3e97a9a4d85983ad7582e0d"
+  }
+ ]
+}
