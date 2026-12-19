@@ -335,8 +335,11 @@ class World(x.Machine):
                 p=a+8; j=tags.count(6)-1; require(0<=j<len(fills),"fill event index")
                 require(self.fill_line(p,0x248)==fills[j] and self.q(p+0x240)==self.q(self.R_fill(j)+0x248),"event carries the fill")
                 if tag==6:
-                    # Observed constants: payload +0x278 = 1, +0x29a = 1, the rest zero up to +0x2a4.
-                    require(self.q(p+0x278)==1 and self.b(p+0x280,0x24)==bytes(0x1a)+b"\1"+bytes(9),"fill event tail")
+                    # Observed constants: payload +0x278 = 1, +0x29a = 1, zero between.
+                    # Bytes from +0x29b on are not always written by the target (stale
+                    # stack in 141 of 170 records; RE-006-i3915-event-record-unwritten),
+                    # so they are not checked. The earlier check required zero to +0x2a4.
+                    require(self.q(p+0x278)==1 and self.b(p+0x280,0x1b)==bytes(0x1a)+b"\1","fill event tail")
                     out.append("event fill %d"%j)
                 else:
                     k=(tags.count(8)-1)%2

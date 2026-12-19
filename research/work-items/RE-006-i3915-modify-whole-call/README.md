@@ -116,6 +116,12 @@ fill (-500) and the cap of the reduce-only order. `replay_modify.py` records suc
 `records.json` (`fill_event_tail_exceptions`) instead of stopping; the printed lines do not
 include the bytes. Which field it is remains unknown.
 
+Correction ([`RE-006-i3915-event-record-unwritten`](../RE-006-i3915-event-record-unwritten/README.md)):
+it is no field. Payload `+0x29b..+0x2a4` is written in only 29 of 170 tag 6 records; in this one
+the producer `0x5b02270` copies dead stack, last written by the engine at `0x5904a7d`. The decoder
+of `RE-006-node115-whole-match-call` now checks the tail only to `+0x29b`, so
+`fill_event_tail_exceptions` is empty.
+
 ## Limits
 
 - One asset on the main DEX, cross margin, mode 0, no builders, linked or trigger orders, no
