@@ -83,11 +83,13 @@ def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
     entries = _exact_dict(_exact_dict(_exact_dict(
         outer, "outer")["member788"], "member")["sub30"], "sub-object")["entries"]
-    # The getter is one of the two modelled callables; a
-    # non-callable crashes raw where the walk calls it. It is
-    # checked at the call site, after the entry range is read.
-    if not callable(getter):
-        raise ValueError("getter must be callable")
+    # The getter is one of the two modelled callables: any
+    # other callable fabricates a total neither modelled
+    # getter computes, and a non-callable crashes raw where
+    # the walk calls it. It is checked at the call site,
+    # after the entry range is read.
+    if getter is not getter_a and getter is not getter_b:
+        raise ValueError("getter must be getter_a or getter_b")
     return 1, getter(entries)
 
 

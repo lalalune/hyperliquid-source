@@ -139,6 +139,10 @@ def test_inexact_shapes_refuse():
         lambda: run_getter(getter_a, {"member788": []}),
         lambda: run_getter(getter_a, {"member788": {"sub30": []}}),
         lambda: run_getter(5, outer([])),
+        # A foreign callable fabricates a total neither
+        # modelled getter computes.
+        lambda: run_getter(lambda entries: 12345, outer([])),
+        lambda: run_getter(lambda entries: "70", outer([])),
     ):
         try:
             bad()
