@@ -1,0 +1,62 @@
+{
+ "codegen_units": [
+  3
+ ],
+ "identified_callees": {
+  "0x6355830": {
+   "symbol": "_rjem_malloc$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x635de30": {
+   "symbol": "_rjem_sdallocx$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x4ed0440": {
+   "symbol": "indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone",
+   "why": "IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README"
+  },
+  "0x5b1ca90": {
+   "symbol": "drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$17h",
+   "why": "registered window node115-re008-json-writers-5b1ca90: drop_in_place::<serde_json::Value>, built in another unit"
+  },
+  "0x5b28480": {
+   "symbol": "drop_in_place\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$",
+   "why": "registered window node115-re008-json-writers-5b28480: drop_in_place::<indexmap::Bucket<String, Value>>"
+  },
+  "0x6350210": {
+   "symbol": "do_rallocx$",
+   "why": "registered window node115-native-w3-tls-0313: tikv-jemalloc-sys do_rallocx"
+  },
+  "0x635a7a0": {
+   "symbol": "_rjem_realloc$",
+   "why": "registered window node115-native-w3-tls-0318: tikv-jemalloc-sys _rjem_realloc"
+  },
+  "0x63577f0": {
+   "symbol": "_rjem_mallocx$",
+   "why": "registered window node115-native-w3-tls-0317: tikv-jemalloc-sys _rjem_mallocx"
+  }
+ },
+ "windows": [
+  {
+   "start": "0x5b51ac0",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "symbol": "SpecCloneIntoVec\\$LT\\$T\\$C\\$A\\$GT\\$\\$GT\\$10clone_into",
+   "label": "<[indexmap::Bucket<String, serde_json::Value>] as alloc::slice::SpecCloneIntoVec>::clone_into (serde_json::Map clone_from, preserve_order)"
+  },
+  {
+   "start": "0x5b491c0",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "symbol": "Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone",
+   "label": "<Vec<serde_json::Value> as Clone>::clone (Value::Array arm, Value::clone inlined)"
+  },
+  {
+   "start": "0x5b4a330",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "indexmap\\.\\.Bucket\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone",
+   "label": "<indexmap::Bucket<String, serde_json::Value> as Clone>::clone (Value::clone inlined)"
+  }
+ ]
+}

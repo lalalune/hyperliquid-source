@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+build = "build.rs"
+
+[[bin]]
+name = "msg"
+path = "src/main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+indexmap = "=2.7.1"
+serde_json = { version = "=1.0.152", features = ["preserve_order"] }

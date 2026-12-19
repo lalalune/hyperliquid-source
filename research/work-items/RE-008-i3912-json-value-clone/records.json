@@ -1,0 +1,521 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "<[indexmap::Bucket<String, serde_json::Value>] as alloc::slice::SpecCloneIntoVec>::clone_into (serde_json::Map clone_from, preserve_order)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "start": 95754944,
+   "end": 95755995,
+   "source_symbol": "_ZN75_$LT$$u5b$T$u5d$$u20$as$u20$alloc..slice..SpecCloneIntoVec$LT$T$C$A$GT$$GT$10clone_into",
+   "codegen_units": 3,
+   "source_offset": 0,
+   "source_body_sha256": "1a8b1cde19574112ffe218e889ff25c5b530b0aa5e01ed55f6137756878f69a9",
+   "target_body_sha256": "4f28307c13ff3143b16cd10c2cc7c183f9ea7d598b58b1c166b29c2e67fc5529",
+   "comparison": {
+    "bytes": 1051,
+    "raw_equal_bytes": 991,
+    "relocation_bytes": 68,
+    "non_relocation_bytes": 983,
+    "equal_non_relocation_bytes": 983,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     93,
+     94,
+     95,
+     128,
+     129,
+     130,
+     131,
+     286,
+     287,
+     288,
+     339,
+     340,
+     341,
+     342,
+     411,
+     412,
+     413,
+     414,
+     463,
+     464,
+     465,
+     495,
+     496,
+     497,
+     507,
+     508,
+     509,
+     510,
+     555,
+     556,
+     557,
+     558,
+     634,
+     635,
+     636,
+     637,
+     743,
+     744,
+     745,
+     746,
+     887,
+     888,
+     889,
+     890,
+     923,
+     924,
+     925,
+     957,
+     958,
+     959,
+     960,
+     968,
+     969,
+     970,
+     991,
+     992,
+     993,
+     1047,
+     1048,
+     1049
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+93 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]",
+    "+128 0x5b1ca90 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window node115-re008-json-writers-5b1ca90: drop_in_place::<serde_json::Value>, built in another unit]",
+    "+286 slot import memcpy",
+    "+339 jump table, first 6 entries equal",
+    "+411 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+    "+463 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+495 slot import memcpy",
+    "+507 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]",
+    "+555 0x5b1ca90 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window node115-re008-json-writers-5b1ca90: drop_in_place::<serde_json::Value>, built in another unit]",
+    "+634 0x141c980 body equal to c7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_.llvm.1524389613005862818",
+    "+743 0x5b4a330 body equal to _ZN68_$LT$indexmap..Bucket$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+    "+887 0x5963a10 body equal to _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+    "+923 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+957 0x5b28480 identified callee _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$ [body differs; registered window node115-re008-json-writers-5b28480: drop_in_place::<indexmap::Bucket<String, Value>>]",
+    "+968 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "+991 import _Unwind_Resume",
+    "+1047 import _Unwind_Resume"
+   ],
+   "relocations": [
+    {
+     "offset": 93,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 286,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 339,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 411,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 495,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 507,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 555,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 634,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 887,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 957,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 968,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 991,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1047,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "name": "<Vec<serde_json::Value> as Clone>::clone (Value::Array arm, Value::clone inlined)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "start": 95719872,
+   "end": 95720582,
+   "source_symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "codegen_units": 3,
+   "source_offset": 1051,
+   "source_body_sha256": "130784c282772f149095f320431f9acc49273979b48fecd90eb937428ff958c9",
+   "target_body_sha256": "dcac6988f438931174d228746304f4380560a8345c8c15bdb9bd6138853f7d66",
+   "comparison": {
+    "bytes": 710,
+    "raw_equal_bytes": 670,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 662,
+    "equal_non_relocation_bytes": 662,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     55,
+     56,
+     57,
+     92,
+     93,
+     94,
+     341,
+     342,
+     343,
+     344,
+     384,
+     385,
+     386,
+     413,
+     414,
+     415,
+     439,
+     440,
+     441,
+     442,
+     489,
+     490,
+     491,
+     492,
+     654,
+     655,
+     656,
+     672,
+     673,
+     674,
+     692,
+     693,
+     694,
+     695,
+     700,
+     701,
+     702,
+     706,
+     707,
+     708
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+55 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+92 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+341 jump table, first 6 entries equal",
+    "+384 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+413 slot import memcpy",
+    "+439 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+    "+489 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]",
+    "+654 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+672 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+692 0x5b236a0 body equal to _ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$serde_json..value..Value$GT$$GT$",
+    "+700 import _Unwind_Resume",
+    "+706 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 92,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 384,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 413,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 489,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 654,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 672,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 692,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 700,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 706,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "name": "<indexmap::Bucket<String, serde_json::Value> as Clone>::clone (Value::clone inlined)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "start": 95724336,
+   "end": 95724819,
+   "source_symbol": "_ZN68_$LT$indexmap..Bucket$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "codegen_units": 3,
+   "source_offset": 1761,
+   "source_body_sha256": "f829e624557d45d213115df1bc5ff710a42fc5fbf4f33032158386edb70ad529",
+   "target_body_sha256": "770dfed39457c71728b17a536760d57387ee476ad2e63d5cd1e82810bb9b25ab",
+   "comparison": {
+    "bytes": 483,
+    "raw_equal_bytes": 447,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 439,
+    "equal_non_relocation_bytes": 439,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     46,
+     47,
+     48,
+     73,
+     74,
+     75,
+     129,
+     130,
+     131,
+     132,
+     203,
+     204,
+     205,
+     206,
+     247,
+     248,
+     249,
+     276,
+     277,
+     278,
+     286,
+     287,
+     288,
+     289,
+     433,
+     434,
+     435,
+     447,
+     448,
+     449,
+     471,
+     472,
+     473,
+     479,
+     480,
+     481
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+46 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+73 slot import memcpy",
+    "+129 jump table, first 6 entries equal",
+    "+203 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+    "+247 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+276 slot import memcpy",
+    "+286 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]",
+    "+433 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+447 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+471 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]",
+    "+479 import _Unwind_Resume"
+   ],
+   "relocations": [
+    {
+     "offset": 46,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 203,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 247,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 286,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 433,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 479,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "56fa66fff290d35718d24cfce306384fe3d756225247ead412ccdecdf042f7a1",
+  "harness/Cargo.toml": "aa0a639090c0e6dc583023cf2e71b0ee2d9ded17ab81bbcfb3180e7dea0e553d",
+  "harness/app/Cargo.toml": "c74e6b792baf750a3205bdf4c4684abcc6d3689076496d55a870859da362292a",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "e5c79cf4fdf5c57eaaf89524d40d3cdcba9477757fa97c374ce66cb2044c8a25"
+ }
+}
