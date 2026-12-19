@@ -28,8 +28,9 @@ next to the function windows. This packet is the data side of
      [reader-links](../RE-010-i3919-exchange-reader-links/README.md)) and of [describe/](describe), which
      rebuilds the [pair-contexts](../RE-008-alt-pair-contexts/README.md) and
      [walked-map](../RE-008-alt-walked-map-decoders/README.md) harnesses with their own recipes plus
-     `-C save-temps` (describe/build.sh) and describes their 58 registered bodies with the reader-links extractor
-     (describe/extract.py; all 58 found again by body digest). For every data relocation field of a
+     `-C save-temps`, and the [serde-field-visitors-2](../RE-007-node115-serde-field-visitors-2/README.md) crate
+     with its own `--emit=obj` recipe (describe/build.sh), and describes their 87 registered bodies with the
+     reader-links extractor (describe/extract.py; all 87 found again by body digest). For every data relocation field of a
      rebuilt body these record what the compiled object says is there: jump-table arms, literal bytes, 16-byte
      constants, `&[&str]` tables, panic Locations, and vtables with a digest of each function they name. The
      destination is read from the node operand (P + 4 + rel32, the rule extract.py uses on the object side), and the
@@ -45,11 +46,11 @@ comes from the build. This is the same kind of evidence as a placed relocation, 
 
 ## Result
 
-[link-data.json](link-data.json): 6,658 data fields of 1,034 rebuilt bodies (all components).
+[link-data.json](link-data.json): 6,696 data fields of 1,061 rebuilt bodies (all components).
 
 | Kind | Equal | Differs | Other |
 | --- | ---: | ---: | --- |
-| jump table | 980 | 0 | |
+| jump table | 1,018 | 0 | |
 | 16-byte constant | 904 | 3 | |
 | literal bytes | 1,204 | 0 | 454 equal for a prefix only (the build field runs to the end of its section) |
 | `&[&str]` table | 997 | 12 | |
@@ -76,14 +77,17 @@ directly:
 
 | Scope | Objects | Bytes | Equal | of which field-links | of which link packets | Open | Open, every user compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,559 | 205,950 | 164,664 | 2,212 | 35,785 | 41,286 | 9,635 |
-| shared | 967 | 13,720 | 6,989 | 0 | 569 | 6,731 | 1,565 |
+| exclusive | 1,560 | 205,964 | 166,430 | 2,212 | 37,537 | 39,534 | 7,883 |
+| shared | 971 | 13,871 | 7,140 | 0 | 569 | 6,731 | 1,565 |
 
-Open exclusive bytes by kind: jump tables 32,996, text 2,342, panic Locations 1,752, Rust vtables 1,632, constants
+Open exclusive bytes by kind: jump tables 31,244, text 2,342, panic Locations 1,752, Rust vtables 1,632, constants
 1,164, string slices 1,152, other 248. 31,651 open exclusive bytes have at least one uncompared exchange user, so they
-can close only with those functions. 9,635 open exclusive bytes have only compared users; data-inventory.tsv lists
+can close only with those functions. 7,883 open exclusive bytes have only compared users; data-inventory.tsv lists
 them (`all_users_compared` = yes). Before describe/ was added, the jump tables of the pair-contexts (36 tables,
-12,972 B) and walked-map (12 tables, 5,712 B) windows were the largest part of that remainder.
+12,972 B), walked-map (12 tables, 5,712 B) and serde-field-visitors-2 (25 tables, 1,752 B) windows were the largest
+part of that remainder. The open jump tables left with compared users (3,524 B) are spread over 17 packets whose
+harness objects are not described yet; the largest is remaining-relocations (944 B in 12 tables), which has no
+harness of its own.
 
 ## Limits
 
@@ -105,7 +109,7 @@ python3 tools/run_tests.py --only tests/test_exchange_data_inventory_115.py
 ```
 
 The first command writes work/RE-002-node115-data-objects/refs.pickle, which the inventory needs. The second (about
-1.8 GB) rewrites describe/symbols.json and describe/previous.json; the final link of the walked-map binary fails on
+1.9 GB) rewrites describe/symbols.json and describe/previous.json; the final link of the walked-map binary fails on
 the missing `_rjem_*` symbols, as in that packet, after its objects are written. The test checks
 the manifest, the target digest, the 553 field-links cells, that link_data.py reproduces link-data.json, a negative
 control (every reader-links jump table differs when each arm moves by one byte) and the inventory totals.

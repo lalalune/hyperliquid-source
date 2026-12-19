@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-1d79185fa9e4926b1a9ce7e1ae9ba7c70be447ab
+82f0be37e7c3c435b851d70d691bd02a2b96ae81
 exit 0
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
@@ -9,21 +9,21 @@ $ (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)   [0
 $ sha256sum work/RE-002-node115-data-objects/refs.pickle
 1c3f768f9592c34ea5348d1c4d573b94ef8294f9665da7c0c4b9fb9cbd342640  work/RE-002-node115-data-objects/refs.pickle
 exit 0
-$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/describe/select.py   [05:40Z, base 8eca1a963a]
-windows 58
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/describe/select.py   [06:25Z]
+windows 87
 $ sh research/work-items/RE-010-i3919-exchange-data-inventory/describe/build.sh TMPDIR/dbuild   [rustc 1.95.0; last lines]
           >>> referenced by alt_state_decode_bin.a66bb2425625feea-cgu.0
           >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.alt_state_decode_bin.a66bb2425625feea-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.18404424093091892873))
-          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
-          >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced by alt_state_decode.8b88b5ec68bedb2e-cgu.08
+          >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.alt_state_decode-65493c28e219da41.alt_state_decode.8b88b5ec68bedb2e-cgu.08.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.2366932904385034581))
           >>> referenced 1 more times
           rust-lld: error: undefined symbol: _rjem_calloc
           >>> referenced by alloc.rs:178 (library/alloc/src/alloc.rs:178)
           >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<std::backtrace_rs::symbolize::gimli::stash::Stash>::allocate)
           collect2: error: ld returned 1 exit status
 error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
-windows described 58 not rebuilt []
-fields 2553 {'unresolved': 2, 'object': 210, 'jump': 133, 'code': 1706, 'bytes': 143, 'location': 330, 'pool': 20, 'table': 9} left open because equal bodies differ 2
+windows described 87 not rebuilt []
+fields 2591 {'unresolved': 2, 'object': 210, 'jump': 171, 'code': 1706, 'bytes': 143, 'location': 330, 'pool': 20, 'table': 9} left open because equal bodies differ 2
 $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --arms
 field-links: 17 tables, 553 cells, 553 equal, 2212 bytes
 exit 0
@@ -36,7 +36,7 @@ $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py
   "fields": 904
  },
  "jump table / equal": {
-  "fields": 980
+  "fields": 1018
  },
  "literal / equal": {
   "fields": 1204
@@ -70,26 +70,26 @@ exit 0
 $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py
 {
  "exclusive": {
-  "bytes": 205950,
+  "bytes": 205964,
   "differs_by_link_packets_bytes": 0,
   "equal_by_field_links_bytes": 2212,
-  "equal_by_link_packets_bytes": 35785,
-  "equal_bytes": 164664,
-  "equal_objects": 796,
-  "objects": 1559,
+  "equal_by_link_packets_bytes": 37537,
+  "equal_bytes": 166430,
+  "equal_objects": 822,
+  "objects": 1560,
   "open_by_kind": {
    "Rust vtable": 1632,
    "binary data, referenced": 168,
    "constant loaded by code": 1164,
-   "jump table": 32996,
+   "jump table": 31244,
    "panic location": 1752,
    "string pointer table": 32,
    "string slices": 1152,
    "text, length from a slice": 48,
    "text, referenced": 2342
   },
-  "open_bytes": 41286,
-  "open_bytes_all_users_compared": 9635,
+  "open_bytes": 39534,
+  "open_bytes_all_users_compared": 7883,
   "open_bytes_some_user_uncompared": 31651
  },
  "field_links_bytes": 2212,
@@ -97,13 +97,13 @@ $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventor
  "field_links_cells_equal": 553,
  "field_links_tables": 17,
  "shared": {
-  "bytes": 13720,
+  "bytes": 13871,
   "differs_by_link_packets_bytes": 24,
   "equal_by_field_links_bytes": 0,
   "equal_by_link_packets_bytes": 569,
-  "equal_bytes": 6989,
-  "equal_objects": 484,
-  "objects": 967,
+  "equal_bytes": 7140,
+  "equal_objects": 488,
+  "objects": 971,
   "open_by_kind": {
    "Rust vtable": 720,
    "binary data, referenced": 36,
@@ -146,4 +146,4 @@ $ python3 (list link-data.json fields whose verdict is not equal or prefix)
 9 vtable or object pointers not compared 0x6464f10 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 6 vtable or object pointers not compared 0x64978f0 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 7 vtable or object pointers not compared 0x649a358 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
-fields 6658 bodies 1034
+fields 6696 bodies 1061
