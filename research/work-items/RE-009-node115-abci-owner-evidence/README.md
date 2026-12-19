@@ -57,6 +57,23 @@ l1/src/exchange/exchange.rs. Decision: abci owns both.
 * Inference: the body is engine.rs code with an inlined exchange.rs helper. This is a Location and caller rule, not a
   source match; the functions stay uncompared.
 
+Startup restore and loader pair
+-------------------------------
+
+0x2ae41e0 (11,142 B) and 0x2cde430 (10,657 B), the restore and loader startup functions of issue 3923, are also
+claimed by the node-runtime closure (issue 3927). RE-001-node115-function-owners gives both the lead
+`component:node-runtime` (rule inlined-location). Decision: node-runtime owns both; abci drops its claim.
+
+* Observation (detail.py --users, end of offline.log): each body references eight Locations in node/src/hl_node.rs
+  (lines 165 to 289) and two in l1/src/abci/state.rs (102:40 and 113:9). Every hl_node.rs record a body uses is used by
+  that body only; the two bodies hold separate records with the same lines and columns, so they are two codegen copies
+  of one hl_node.rs function. The state.rs records are shared: 102:40 by 3 functions and 113:9 by 2.
+* Observation: the callers are tokio block_on code (0x2ae1690, and 0x2b404b0, a registered tokio current_thread
+  window). The first-party callees mix abci windows (state diagnostic message 0x2600610, restore publishers
+  0x2a8df90 and 0x2c7cba0) with node-runtime windows (drop glue, wallet and action decode results).
+* Inference: the bodies are hl_node.rs async code that inlines abci state-load helpers. This is a Location and caller
+  rule, not a source match; the functions stay uncompared and belong to the node-runtime inventory.
+
 How far to trust the owner column
 ---------------------------------
 
