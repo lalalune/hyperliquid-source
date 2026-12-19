@@ -152,3 +152,45 @@ def test_exact_shapes_refused():
     else:
         raise AssertionError("non-callable dispatch accepted")
     assert lazy.dispatched_with is None and lazy.sub.vptr is None
+
+
+def test_exact_wrapper_subobject_released_shapes():
+    # Lying Wrapper/Subobject subclasses could spell slot0 or
+    # the released fields, or swallow the vptr writes; a list
+    # subclass could swallow a release record. All refuse
+    # before any vptr write, release or dispatch.
+    class LyingWrapper(Wrapper):
+        pass
+
+    class LyingSub(Subobject):
+        @property
+        def slot0(self):
+            return DERIVED_DESTRUCTOR
+        @slot0.setter
+        def slot0(self, value):
+            pass
+
+    class LyingList(list):
+        def append(self, item):
+            pass
+
+    fn = _dispatched()
+    for wrapper in (
+            LyingWrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                                   field_48="a")),
+            Wrapper(LyingSub(slot0=0x5D492E0, field_48="a"))):
+        try:
+            destroy(wrapper, fn)
+            raise AssertionError("lying subclass did not raise")
+        except ValueError:
+            pass
+    assert fn.calls == []
+    bad = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a",
+                            field_38="b"))
+    bad.released = LyingList()
+    try:
+        destroy(bad, fn)
+        raise AssertionError("lying released list did not raise")
+    except ValueError:
+        pass
+    assert bad.sub.vptr is None and bad.base_called_with is None
