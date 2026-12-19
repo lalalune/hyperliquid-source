@@ -31,7 +31,7 @@ class ActionClone(unittest.TestCase):
             self.assertEqual((row["component"], row.get("dependency")), (w["component"], w["dependency"]))
 
 
-EXPECT = "1 windows 4898 bytes 4730 raw-equal 1 bodies"
+EXPECT = "2 windows 5086 bytes 4906 raw-equal 2 bodies"
 
 if __name__ == "__main__":
     unittest.main()

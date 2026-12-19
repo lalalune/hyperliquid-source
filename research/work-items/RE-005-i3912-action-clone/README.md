@@ -10,25 +10,34 @@ the Action enum, so it is registered under action-wire) is `<Action as Clone>::c
 92 variants (niche tags 0x86.., dataful variant at index 20), each arm cloning its payload and writing the tag. The
 harness here compiles it to a body of the same length whose bytes equal #115 outside the relocation fields: 4,730 B
 raw-equal, 55 relocation fields masked (34 calls, 12 GOT function and 8 GOT data loads, 1 jump table). The jump table
-operand is checked. 1 window, first party, component action-wire. The extent was unregistered.
+operand is checked.
+
+`0x5b50b60..0x5b50c1c` (188 B, on the consensus part lists by address) is `<CancelAction as Clone>::clone`: the cancel
+list is copied with one allocation and one `memcpy` (the `Copy` specialisation of the slice clone), then the flag byte.
+It matches once `Cancel`, and the `Asset` and `Oid` newtypes it holds, are `Copy` (`harness/.../types.rs`).
+Inference: those types are `Copy` in #115; the earlier harness cloned the list element by element.
+
+2 windows, 5,086 B, 4,906 B raw-equal, both first party, component action-wire (`CancelAction` is an action
+payload). Both extents were unregistered.
 
 ### What changed against the earlier harness
 
 `harness/` is the harness of [RE-010-i3912-action-traits-clone-debug](../RE-010-i3912-action-traits-clone-debug/README.md)
-with one type changed. That harness compiled `Action::clone` to 4,885 B; the only difference was the `EvmRawTx` arm
+with two changes. That harness compiled `Action::clone` to 4,885 B; the only difference was the `EvmRawTx` arm
 (index 8). There #115 loads four words of the payload and calls the first through a pointer
 (`call qword ptr [r8]`, r8 = word 0, arguments word 3 by address, words 1 and 2): the inlined
 `bytes::Bytes::clone`, which calls `vtable.clone(&data, ptr, len)`. The earlier harness had a `Vec<u8>` stand-in
 with an out-of-line clone. `EvmBytes` is now a newtype of `bytes::Bytes` 1.11.1 (the version in
 RE-002-node115-data-objects/versions.tsv), vendored from `src/node115-l1-block-number-precompile/vendor`. rustc puts
 the vtable reference (the niche field) first, which gives the word order #115 uses.
+Second change (follow-up, same day): `Cancel`, `Asset` and `Oid` are `Copy`; `Action::clone` is unchanged by it.
 Inference: alloy-primitives `Bytes`, a newtype of `bytes::Bytes`, is the real type of `EvmRawTxAction.data`.
 
 ### Checks
 
 `clones.py` (after RE-005-i3912-indexmap-clones/clones.py) finds post-ThinLTO functions of equal length whose bytes
 equal the target outside relocation fields, then requires every string, jump table and data operand to agree
-(RE-008-alt-state-decoders/census.py). A scan of all unregistered matches of this build found only this function.
+(RE-008-alt-state-decoders/census.py). A scan of all unregistered matches of each build found only these functions.
 Two clean builds, at the checkout path and through the symlink `/tmp/node115-re005-i3912-action-clone`, give the
 same body (offline.log).
 
@@ -37,7 +46,12 @@ same body (offline.log).
 `0x5b58140` (6,219 B), `Hip3DeployAction::clone`, the callee of arm 68 (`Hip3Deploy`). The harness body is 4,561 B
 with a smaller frame (0x118 against 0x218). #115 calls five different BTreeMap clones, three different VecDeque
 clones and more Vec clones, so the #115 payload types of that enum differ from the harness (its jump table has 25
-entries, 23 distinct arms). Not attempted further here.
+entries, 23 distinct arms). A scratch build (not committed) reaches 6,209 B with these changes: the
+seven per-coin list variants as `UnvalidatedMap<PerpCoin, _>` (#115 calls a BTreeMap clone in each arm, an `L1Map`),
+no separate instantiation of the `Hip3StarProxyOperation` and `Hip3StarOperation` clones (#115 inlines them), and
+`CancelAll.assets` as an `Option` (#115 tests the capacity niche before copying). The one difference left is the
+clone loop of the 22-byte `SetSubDeployerInput` elements: #115 copies 2 bytes and then 20, the build copies 22 as one
+block. Field order and `Copy` on its field types did not change that. Not registered.
 
 ### Replay
 
