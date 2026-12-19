@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+14bdb254c9f8a37bb27084ebee6946e7da2ddbe9dd1bd2b435117f40e23c0eb3  research/work-items/RE-004-node115-spot-user-check/probe.rs
+28d4c006eae42e2dfd85dc51ff816e5aacffb399d935c2d9c7ba707cf6207da0  research/work-items/RE-004-node115-spot-user-check/verify.py
+bodies.bin 92d0a4ca5ddee96b4bca9634a167ff966647b44a7ea0f6aa73cf82b877340241
+census.json 3ff98eea7150f4883862300cce2691b0acccc5cd9fb013d47dbea70e0ba77fa5
+0x5af1960 check_a bytes 566 raw_equal 537 relocation_bytes 36 qualified True
+  callers ['0x517b12a', '0x57ca616']
+  spot_halted 0x64e4ec0, memcmp 0x64dfb50, search 0x57f8ff0, token_open 0x64e4ec8, token_refused 0x64e4ed0, get 0x4dc0590, convert 0x64e4ed8, Location 0x64bc590, panic_bounds_check 0x64df620
+0x5af1ba0 check_b bytes 566 raw_equal 537 relocation_bytes 36 qualified True
+  callers ['0x517c21a', '0x57cab06']
+  spot_halted 0x64e4ec0, memcmp 0x64dfb50, search 0x57f8ff0, token_open 0x64e4ec8, token_refused 0x64e4ed0, get 0x4dc0590, convert 0x64e4ed8, Location 0x64bc590, panic_bounds_check 0x64df620
+0x22e7f80 check_a bytes 566 raw_equal 532 relocation_bytes 36 qualified True
+  callers ['0x22e5d56', '0x289517a']
+  spot_halted 0x64e4ec0, memcmp 0x64dfb50, search 0x24cd450, token_open 0x64e4ec8, token_refused 0x64e4ed0, get 0x2db0710, convert 0x64e4ed8, Location 0x642d210, panic_bounds_check 0x64df620
+callee copies [(['0x57f8ff0', '0x24cd450'], 477), (['0x4dc0590', '0x2db0710'], 234)]
+negative control: declare token after the user check 12 non-relocation bytes differ
+two builds agree; CIE and FDE instructions equal
+verify OK: 3 windows, 1698 B, 1606 raw-equal, 0 non-relocation differences, 12720 single-bit edits rejected
