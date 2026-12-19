@@ -1,0 +1,22 @@
+$ (harness/setup.sh; harness/Cargo.toml [profile.release.package.hl_hf_probe] codegen-units = 3) RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml --target-dir $TMPDIR/hf3
+    Finished `release` profile [optimized] target(s) in 40.91s
+$ (harness/setup.sh; harness/Cargo.toml [profile.release.package.hl_hf_probe] codegen-units = 28) RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml --target-dir $TMPDIR/hf28
+$ python3 -B match.py --generate $TMPDIR/hf3/release/deps --packet .   (only: packet.json)
+0x15d8e90 1855 1661 futures-util 0.3.31 _ZN4core3ptr1164drop_in_place$LT$futures_util..future..try_future..try_flatten..TryFlatten$LT$futures_util..fu {"callee-differs": 10, "callee-equal": 45, "callee-not-in-build": 4, "data-not-in-build": 2, "import-equal": 2}
+0x15dbcd0 70 58 tokio 1.53.1 _ZN4core3ptr2090drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$futures_util..future..future..Map$LT$futur {"callee-equal": 3}
+2 windows, 1925 bytes, 1719 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 10, "callee-equal": 48, "callee-not-in-build": 4, "data-not-in-build": 2, "import-equal": 2}
+$ python3 -B match.py --generate $TMPDIR/hf28/release/deps --packet .   (only: packet.json)
+0x15dbcd0 70 58 futures-util 0.3.31 _ZN4core3ptr2022drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_future..MapErr {"callee-differs": 2, "callee-equal": 1}
+0x16cc370 2119 1879 futures-util 0.3.31 _ZN4core3ptr1602drop_in_place$LT$futures_util..future..try_future..into_future..IntoFuture$LT$hyper..common..l {"callee-differs": 3, "callee-equal": 59, "callee-not-in-build": 6, "data-not-in-build": 2, "import-equal": 2}
+2 windows, 2189 bytes, 1937 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 5, "callee-equal": 60, "callee-not-in-build": 6, "data-not-in-build": 2, "import-equal": 2}
+$ python3 -B match.py --generate $TMPDIR/hf3/release/deps $TMPDIR/hf28/release/deps --packet .
+0x15d8e90 1855 1661 futures-util 0.3.31 _ZN4core3ptr1164drop_in_place$LT$futures_util..future..try_future..try_flatten..TryFlatten$LT$futures_util..fu {"callee-differs": 10, "callee-equal": 45, "callee-not-in-build": 4, "data-not-in-build": 2, "import-equal": 2}
+0x15dbcd0 70 58 tokio 1.53.1 _ZN4core3ptr2090drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$futures_util..future..future..Map$LT$futur {"callee-equal": 3}
+0x16cc370 2119 1879 futures-util 0.3.31 _ZN4core3ptr1602drop_in_place$LT$futures_util..future..try_future..into_future..IntoFuture$LT$hyper..common..l {"callee-differs": 3, "callee-equal": 59, "callee-not-in-build": 6, "data-not-in-build": 2, "import-equal": 2}
+3 windows, 4044 bytes, 3598 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 13, "callee-equal": 107, "callee-not-in-build": 10, "data-not-in-build": 4, "import-equal": 4}
+$ python3 -B match.py --packet .
+0x15d8e90 1855 1661 futures-util 0.3.31 _ZN4core3ptr1164drop_in_place$LT$futures_util..future..try_future..try_flatten..TryFlatten$LT$futures_util..fu {"callee-differs": 10, "callee-equal": 45, "callee-not-in-build": 4, "data-not-in-build": 2, "import-equal": 2}
+0x15dbcd0 70 58 tokio 1.53.1 _ZN4core3ptr2090drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$futures_util..future..future..Map$LT$futur {"callee-equal": 3}
+0x16cc370 2119 1879 futures-util 0.3.31 _ZN4core3ptr1602drop_in_place$LT$futures_util..future..try_future..into_future..IntoFuture$LT$hyper..common..l {"callee-differs": 3, "callee-equal": 59, "callee-not-in-build": 6, "data-not-in-build": 2, "import-equal": 2}
+3 windows, 4044 bytes, 3598 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 13, "callee-equal": 107, "callee-not-in-build": 10, "data-not-in-build": 4, "import-equal": 4}
+rc=0

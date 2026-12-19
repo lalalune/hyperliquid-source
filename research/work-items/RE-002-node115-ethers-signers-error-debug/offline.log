@@ -1,0 +1,34 @@
+$ CGU=16 build.sh $TMPDIR/ee16 && python3 match.py $TMPDIR/ee16/objects --register
+   Compiling thiserror v1.0.69
+   Compiling thiserror-impl v1.0.69
+   Compiling ethers_err_probe v0.0.0 (/home/user/w/rust-core-p01/research/work-items/RE-002-node115-ethers-signers-error-debug/harness)
+    Finished `release` profile [optimized] target(s) in 44.73s
+{
+ "fmt_functions_compiled": 27,
+ "registered_windows_reproduced_as_controls": 614,
+ "windows": 8,
+ "bytes": 7880,
+ "raw_equal_bytes": 6931,
+ "no_contradicted_callee": [
+  8,
+  7880
+ ],
+ "distinct_bodies": 8
+}
+$ CGU=1 build.sh $TMPDIR/ee1 && python3 match.py $TMPDIR/ee1/objects
+1
+ "windows": 1,
+ "bytes": 172,
+$ CGU=4 build.sh $TMPDIR/ee4 && python3 match.py $TMPDIR/ee4/objects
+4
+ "windows": 1,
+ "bytes": 172,
+$ v0-mangled diagnostic build (RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0", codegen-units 16): compiled symbol of each registered body (masked relocation fields equal)
+0x158fb90 _RNvXse_NtNtCsdLkvHFBlnie_14ethers_signers6wallet11private_keyNtB5_11WalletErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+0x15600e0 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCs94Sl1bkdBt2_11coins_bip3210Bip32ErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x14c2070 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCsbo8LWTyrI1W_10coins_core3ser8SerErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x15ea990 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCs4mzUViAQT3B_4bs586decode5ErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x14d3bb0 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCs8wxYqbb8JoF_6base646decode11DecodeErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x15d5450 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCshZYLX7EmNcP_12eth_keystore5error13KeystoreErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x159fe60 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCs6mCFfK4sCkZ_11coins_bip398mnemonic13MnemonicErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
+0x15b89d0 _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCsesmn3MIDabg_9signature5error5ErrorNtB6_5Debug3fmtCs2lW93BDiKJw_16ethers_err_probe
