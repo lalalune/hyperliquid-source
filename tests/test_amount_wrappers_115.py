@@ -55,3 +55,21 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+def test_model_case_records_exact():
+    from amount_wrappers_115 import model
+    dec = (0, 5, 0, 0)
+    table = [(i, i + 6) for i in range(24)]
+    pairs = [(0, 1)] * 40
+    assert model("pair", {"dec": dec, "index": 0, "pairs": pairs, "table": table}) == (418, 50000000)
+    for kind, case in (("bogus", {"dec": dec, "asset": 30001, "sizes": [1] * 40}),
+                       ("const6", {}),
+                       ("pair", {"dec": dec, "index": 0, "pairs": [(-1, 23)] + pairs[1:], "table": table}),
+                       ("pair", {"dec": dec, "index": 5, "pairs": [(0, 1)], "table": table}),
+                       ("asset", {"dec": dec, "asset": 30001, "sizes": [True] * 40})):
+        try:
+            model(kind, case)
+        except Error:
+            pass
+        else:
+            raise AssertionError("malformed model case accepted")

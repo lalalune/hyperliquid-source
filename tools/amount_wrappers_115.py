@@ -127,6 +127,10 @@ def wrap_model(result, collapse_zero):
         raise Error('collapse_zero must be an exact bool')
     if result[0] == 'ok' and (len(result) != 2 or type(result[1]) is not int or result[1] < 0):
         raise Error('ok result must carry an exact non-negative integer value')
+    if result[0] == 'err' and len(result) != 1:
+        raise Error('err result must carry no value')
+    if result[0] == 'ok' and result[1] > BOUND:
+        raise Error('ok result value exceeds the scaler bound')
     if result[0] == 'err':
         return (WRAP_ERR, None) if collapse_zero else (SCALE_ERR, None)
     if collapse_zero and result[1] == 0:
@@ -134,38 +138,83 @@ def wrap_model(result, collapse_zero):
     return (OK, result[1])
 
 
+_KINDS = ('const6', 'digits', 'pair', 'asset')
+_MUTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000',
+         'digits_plus1', 'zero_pass', 'err_tag_keep')
+
+
+def _field(case, name):
+    if name not in case:
+        raise Error("case is missing %s" % name)
+    return case[name]
+
+
+def _sequence(case, name):
+    value = _field(case, name)
+    if type(value) not in (list, tuple):
+        raise Error("%s must be an exact sequence" % name)
+    return value
+
+
+def _pair_at(seq, index, name):
+    if index >= len(seq):
+        raise Error("case is missing its reached %s record" % name)
+    entry = seq[index]
+    if type(entry) not in (list, tuple) or len(entry) != 2:
+        raise Error("%s records must be exact pairs" % name)
+    return (_exact_word(entry[0], name + ' first'),
+            _exact_word(entry[1], name + ' second'))
+
+
 def model(kind, case, mut=None):
     """Expected (tag, value) or 'panic' for one case of a wrapper class."""
-    flags, lo, mid, hi = case['dec']
+    if type(kind) is not str or kind not in _KINDS:
+        raise Error('kind must be an exact wrapper kind')
+    if mut is not None and (type(mut) is not str or mut not in _MUTS):
+        raise Error('mut must be an exact mutant name')
+    if type(case) is not dict:
+        raise Error('case must be an exact dict')
+    dec = _field(case, 'dec')
+    if type(dec) not in (list, tuple) or len(dec) != 4:
+        raise Error('dec must hold the four exact decimal words')
+    flags, lo, mid, hi = (_exact_word(dec[0], 'flags', 32),
+                          _exact_word(dec[1], 'lo', 32),
+                          _exact_word(dec[2], 'mid', 32),
+                          _exact_word(dec[3], 'hi', 32))
     rnd = 2
     if mut == 'mode_half_up':
         rnd = 3
     if kind == 'const6':
         digits = 6 if mut != 'digits7' else 7
     elif kind == 'digits':
-        digits = _exact_word(case['digits'], 'digits') & 0xff
+        digits = _exact_word(_field(case, 'digits'), 'digits') & 0xff
     elif kind == 'pair':
-        idx = _exact_word(case['index'], 'index')
+        idx = _exact_word(_field(case, 'index'), 'index')
+        pairs = _sequence(case, 'pairs')
+        table = _sequence(case, 'table')
         if idx >= ARRAY_LEN:
             return 'panic'
-        a, b = case['pairs'][idx]
+        a, b = _pair_at(pairs, idx, 'pairs')
         if a >= TABLE_LEN or b >= TABLE_LEN:
             return 'panic'
-        base = case['table'][b][1]
-        quote = case['table'][a][0]
+        quote, a_second = _pair_at(table, a, 'table')
+        b_first, base = _pair_at(table, b, 'table')
         if base < quote:
             return 'panic'
         digits = base - quote
         if mut == 'swap_pair':
-            digits = case['table'][a][1] - case['table'][b][0] & 0xff
+            digits = a_second - b_first & 0xff
     else:
-        ident = _exact_word(case['asset'], 'asset')
+        ident = _exact_word(_field(case, 'asset'), 'asset')
+        sizes = _sequence(case, 'sizes')
         hi_part, lo_part = divmod(ident, 10000)
         if mut == 'div_1000':
             hi_part, lo_part = divmod(ident, 1000)
         if hi_part != DEX_NUMBER or lo_part >= ARRAY_LEN:
             return 'panic'
-        sz = case['sizes'][lo_part]
+        if lo_part >= len(sizes):
+            raise Error('case is missing its reached size record')
+        sz = _exact_word(sizes[lo_part], 'size')
         if sz >= 7:
             return 'panic'
         digits = 6 - sz
