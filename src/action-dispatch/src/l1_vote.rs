@@ -8,6 +8,8 @@
 //! carry the niche word 0x800000000000000d + variant. Evidence:
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
 use crate::selection::{load, ActionView, DispatchError};
+use action_wire::Address;
+use std::collections::BTreeMap;
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
 pub const NICHE_BASE: u64 = 0x8000_0000_0000_000d;
@@ -71,4 +73,47 @@ pub(crate) fn check_entry(action: &ActionView<'_>) -> Result<(), DispatchError> 
         }
         _ => Ok(()),
     }
+}
+
+/// The account a vote is recorded under by the handler 0x2bef7b0 (timed
+/// 0x54cbc70, recording 0x54cc2e0). Only a vote whose first word is below
+/// `NICHE_BASE` (the dataful variant O) is looked up (0x2bef7dd): slot
+/// 0x64e4f18 (0x3c3d240) scans the staking state at exchange +0xd88 for the
+/// first validator whose signer is `user` and, if one exists, the vote is
+/// recorded under that validator (cmovne at 0x2bef802). Every other variant,
+/// including the unused niche word of O, is recorded under `user`.
+/// `validator_signers` maps validator to signer in key order, as in
+/// `HandlerContext::validator_signers`.
+pub fn voter(word: u64, user: Address, validator_signers: &BTreeMap<Address, Address>) -> Address {
+    if word >= NICHE_BASE {
+        return user;
+    }
+    validator_signers
+        .iter()
+        .find_map(|(&validator, &signer)| (signer == user).then_some(validator))
+        .unwrap_or(user)
+}
+
+/// The handler 0x2bef7b0 after the entry checks. A clone of the vote goes to
+/// the tracker (slot 0x64e79a0, 0x3691520, with the exchange tracker at
+/// +0x4058, the mode byte +0xb9a, the time at +0x60 and the staking state at
+/// +0xd88) under `voter`. A tracker error is the reply. A success word with
+/// any byte other than 1 is `Ok(false)` and nothing is applied. Byte 1 applies
+/// a second clone of the vote (0x2913750): its error is the reply, otherwise
+/// `Ok(true)` (0x2befd6d). The entry wraps `Ok(b)` as tag 0x0a with byte `b`.
+/// The input vote is dropped exactly once on every path (0x2ca1930).
+pub fn handle<V: Clone, E>(
+    word: u64,
+    user: Address,
+    validator_signers: &BTreeMap<Address, Address>,
+    vote: &V,
+    record: impl FnOnce(Address, V) -> Result<u8, E>,
+    apply: impl FnOnce(V) -> Result<(), E>,
+) -> Result<bool, E> {
+    let voter = voter(word, user, validator_signers);
+    if record(voter, vote.clone())? != 1 {
+        return Ok(false);
+    }
+    apply(vote.clone())?;
+    Ok(true)
 }

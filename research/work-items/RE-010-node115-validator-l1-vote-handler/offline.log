@@ -1,0 +1,30 @@
+# offline.log: RE-010-node115-validator-l1-vote-handler (2026-12-19T05:58Z, base 01757d252f)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-validator-l1-vote-handler/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents: 0x2bef7b0, 0x54cbc70, 0x54cc2e0 each 1643 bytes
+RELATIVE slots: 0x64e4f18->0x3c3d240, 0x64e79a0->0x3691520, 0x64df480->0x6355830, 0x64df498->0x141e264, 0x64df4c0->0x1680cab
+witness instructions: 16
+jump tables: central 0x60a520, 0x60a53c; timed 0x926a9c, 0x926ab8; recording 0x926ad4, 0x926af0 (targets equal relative to each start)
+first table (variant -> +offset): D:+0x1d5, Q:+0x115, C:+0x220, P:+0x13f, G:+0x18a, O:+0x12d, E:+0x115
+second table (variant -> +offset): D:+0x443, Q:+0x37b, C:+0x484, P:+0x402, G:+0x4c5, O:+0x503, E:+0x37b
+timed copy: equal outside call targets and rip displacements; 0 state operands moved by 0x0
+recording copy: equal outside call targets and rip displacements; 6 state operands moved by 0xb70
+instructions per copy: 362
+control lookup_for_niche_words   0x2bef7de: 0x83 -> 0x82 changes 57 rows
+control lookup_result_ignored    0x2bef804: 0x45 -> 0x44 changes 13 rows
+control tracker_ok_word          0x2befaf2: 0xa2 -> 0xa3 changes 52 rows
+control apply_byte_2             0x2befaf9: 0x01 -> 0x02 changes 42 rows
+control apply_ok_word            0x2befd69: 0xa2 -> 0xa3 changes 32 rows
+control applied_byte_0           0x2befd6e: 0x01 -> 0x00 changes 32 rows
+control apply_clone_c_as_q       0x2befd24: 0x02 -> 0x01 changes 5 rows
+control tracker_c_as_q           0x2befa9e: 0x02 -> 0x01 changes 9 rows
+scenarios: 57 on each of 3 copies; copies agree
+cases.tsv matches
+$ (cd src/action-dispatch && cargo test --offline --test validator_l1_vote_handler_115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.36s
+     Running tests/validator_l1_vote_handler_115.rs (../../work/target-ad/debug/deps/validator_l1_vote_handler_115-4ff7eb391911a3cb)
+running 1 test
+test validator_l1_vote_handler_agrees_with_interpreted_node ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
