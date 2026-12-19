@@ -1,0 +1,71 @@
+$ python3 -B research/work-items/RE-008-node115-abci-context-rmp/verify.py
+0x4d93030..0x4d933b5 901 B <AbciContext as Serialize>::serialize, rmp_serde 1.3.0 writer: 13 fields hardfork_height..mac (JSON twin 0x4d92d00): 777/777 non-relocation bytes equal, 31 relocations bound (11 by identified callee)
+    +52 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +106 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +135 string 'hardfork_height'
+    +148 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +174 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +210 0x4e0bdb0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +239 string 'height'
+    +252 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +278 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +307 string 'tx_index'
+    +320 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +349 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +383 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +461 string 'round'
+    +474 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +501 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +527 string 'time'
+    +545 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +567 string 'prev_time'
+    +585 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +607 string 'next_oid'
+    +625 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +647 string 'next_lid'
+    +665 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +687 string 'next_twap_id'
+    +705 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +729 0x4e0cab0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +747 string 'use_system_nonce'
+    +765 0x4e0f0d0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; rmp_serde 1.3.0 Compound::serialize_field<bool> (registered as node115-ser-w14-4e0f0d0, 9 callers in #115 incl. Vault::serialize): key in rdx/rcx, bool in r8d, writes marker 0xc2 + b; the #115 copy inlines rmp write_marker and the Vec push, the harness copy calls write_marker]
+    +783 string 'mac'
+    +801 0x4e0b920 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+PASS 1 windows, 901 B; 0 rejected
+exit 0
+$ python3 -B research/work-items/RE-008-node115-abci-context-rmp/verify.py --two-builds
+16 units, two builds: 1457 named functions identical
+0x4d93030..0x4d933b5 901 B <AbciContext as Serialize>::serialize, rmp_serde 1.3.0 writer: 13 fields hardfork_height..mac (JSON twin 0x4d92d00): 777/777 non-relocation bytes equal, 31 relocations bound (11 by identified callee)
+    +52 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +106 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +135 string 'hardfork_height'
+    +148 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +174 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +210 0x4e0bdb0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +239 string 'height'
+    +252 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +278 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +307 string 'tx_index'
+    +320 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +349 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +383 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +461 string 'round'
+    +474 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +501 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]
+    +527 string 'time'
+    +545 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +567 string 'prev_time'
+    +585 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +607 string 'next_oid'
+    +625 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +647 string 'next_lid'
+    +665 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +687 string 'next_twap_id'
+    +705 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +729 0x4e0cab0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +747 string 'use_system_nonce'
+    +765 0x4e0f0d0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; rmp_serde 1.3.0 Compound::serialize_field<bool> (registered as node115-ser-w14-4e0f0d0, 9 callers in #115 incl. Vault::serialize): key in rdx/rcx, bool in r8d, writes marker 0xc2 + b; the #115 copy inlines rmp write_marker and the Vec push, the harness copy calls write_marker]
+    +783 string 'mac'
+    +801 0x4e0b920 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+PASS 1 windows, 901 B; 0 rejected
+exit 0

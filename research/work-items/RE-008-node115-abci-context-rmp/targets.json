@@ -1,0 +1,60 @@
+{
+ "identified_callees": {
+  "0x57ce100": {
+   "symbol": "rmp6encode13write_map_len",
+   "why": "rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently"
+  },
+  "0x57ceba0": {
+   "symbol": "rmp6encode15write_array_len",
+   "why": "rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently"
+  },
+  "0x57cf860": {
+   "symbol": "rmp6encode3str9write_str",
+   "why": "rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently"
+  },
+  "0x57d00b0": {
+   "symbol": "rmp6encode4uint10write_uint",
+   "why": "rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them"
+  },
+  "0x6350210": {
+   "symbol": "do_rallocx$",
+   "why": "tikv-jemalloc-sys 0.6.1 do_rallocx; registered window node115-native-w3-tls-0313 names the same symbol; the local C compiler inlines differently"
+  },
+  "0x6355830": {
+   "symbol": "_rjem_malloc$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x635de30": {
+   "symbol": "_rjem_sdallocx$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x635a7a0": {
+   "symbol": "^_rjem_realloc$",
+   "why": "unregistered 7975-byte body directly after _rjem_rallocx with the null/size checks of jemalloc.c realloc; the local C compiler inlines differently"
+  },
+  "0x63577f0": {
+   "symbol": "^_rjem_mallocx$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x162a760": {
+   "symbol": "chrono..naive..time..NaiveTime.u20.as.u20.core..fmt..Debug.GT.3fmt",
+   "why": "chrono NaiveTime Debug fmt, registered as node115-thinlto-162a760 (chrono 0.4.38); only chrono 0.4.46 is in the offline registry, so the harness body differs"
+  },
+  "0x4e0f0d0": {
+   "symbol": "rmp_serde..encode..Compound.*SerializeStruct.GT.15serialize_field",
+   "why": "rmp_serde 1.3.0 Compound::serialize_field<bool> (registered as node115-ser-w14-4e0f0d0, 9 callers in #115 incl. Vault::serialize): key in rdx/rcx, bool in r8d, writes marker 0xc2 + b; the #115 copy inlines rmp write_marker and the Vec push, the harness copy calls write_marker"
+  }
+ },
+ "codegen_units": [
+  16
+ ],
+ "windows": [
+  {
+   "start": "0x4d93030",
+   "codegen_units": 16,
+   "component": "abci",
+   "symbol": "ctx\\.\\.AbciContext\\$GT\\$9serialize",
+   "label": "<AbciContext as Serialize>::serialize, rmp_serde 1.3.0 writer: 13 fields hardfork_height..mac (JSON twin 0x4d92d00)"
+  }
+ ]
+}
