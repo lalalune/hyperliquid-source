@@ -46,3 +46,20 @@ $ python3 -B -m unittest tests.test_node115_btree_owned_values
 Ran 4 tests in 3.321s
 OK
 exit 0
+
+## 2026-12-18: removals() layouts (value with a set of one-byte keys at offset 8)
++ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 26.24s
+    Finished `release` profile [optimized] target(s) in 21.54s
+{"functions": 20, "windows": 27, "bytes": 79193, "relocation_fields": 1098, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_entry": {"windows": 2, "bytes": 965}, "insert_recursing": {"windows": 9, "bytes": 40198}, "remove_leaf_kv": {"windows": 2, "bytes": 1793}}
++ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py
+{"functions": 20, "windows": 27, "bytes": 79193, "relocation_fields": 1098, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_entry": {"windows": 2, "bytes": 965}, "insert_recursing": {"windows": 9, "bytes": 40198}, "remove_leaf_kv": {"windows": 2, "bytes": 1793}}
++ python3 tools/run_tests.py --only tests/test_node115_btree_owned_values.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+# h35 scratch sweep (sweep_lib; keys Bytes<32>, Words<4>; values C3<u64|Option<u64>, BTreeSet<u8>, [u64;4]|Bytes<32>>; insert, build, remove, entry remove, pop_first, retain):
+default hits 0 0 mine 0
+limit70 HIT 0x1d4a390 954 MINE <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, sweep_lib::Words<4: usize>, sweep_lib::C3<u64, al
+limit70 HIT 0x1d50600 839 MINE <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, sweep_lib::Words<4: usize>, sweep_lib::C3<u64, al
+limit70 HIT 0x26dcd90 452  <alloc::collections::btree::map::entry::VacantEntry<sweep_lib::Words<4: usize>, sweep_lib::C3<u64, alloc::collections::btree::set::BTreeSet<u8>, sweep_lib::Bytes<32: usize>>>>::inse
+limit70 hits 3 2245 mine 1793

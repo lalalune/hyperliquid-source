@@ -142,7 +142,50 @@ pub fn builds() {
     }
 }
 
+/// A 32-byte key of four words with derived order.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Key4([u64; 4]);
+
+mod remove {
+    use std::collections::BTreeMap;
+    use std::collections::btree_map::Entry;
+    pub fn tree_remove<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: &K) -> Option<V> { tree.remove(key) }
+    pub fn take<K: Ord, V>(m: &mut BTreeMap<K, V>, k: K) -> Option<(K, V)> {
+        match m.entry(k) { Entry::Occupied(e) => Some(e.remove_entry()), _ => None }
+    }
+    pub fn take2<K: Ord, V>(m: &mut BTreeMap<K, V>, k: K) -> Option<V> {
+        match m.entry(k) { Entry::Occupied(e) => Some(e.remove()), _ => None }
+    }
+    pub fn first<K: Ord, V>(m: &mut BTreeMap<K, V>) -> Option<(K, V)> { m.pop_first() }
+    pub fn keep_if<K: Ord, V>(m: &mut BTreeMap<K, V>, f: fn(&K) -> bool) { m.retain(|k, _| f(k)) }
+}
+
+macro_rules! remove {
+    ($($key:ty => $value:ty;)*) => {$(
+        insert! { $key => $value; }
+        build! { $key => $value; }
+        black_box(remove::tree_remove::<$key, $value> as *const ());
+        black_box(remove::take::<$key, $value> as *const ());
+        black_box(remove::take2::<$key, $value> as *const ());
+        black_box(remove::first::<$key, $value> as *const ());
+        black_box(remove::keep_if::<$key, $value> as *const ());
+    )*};
+}
+
+/// Values that hold a set of one-byte keys at offset 8: removal from the tree and the vacant-entry insert.
+pub fn removals() {
+    remove! {
+        Bytes<32> => Three<u64, BTreeSet<u8>, Words<4>>;
+        Bytes<32> => Three<Option<u64>, BTreeSet<u8>, Words<4>>;
+        Bytes<32> => Three<u64, BTreeSet<u8>, Bytes<32>>;
+        Key4 => Three<u64, BTreeSet<u8>, Words<4>>;
+        Key4 => Three<Option<u64>, BTreeSet<u8>, Words<4>>;
+        Key4 => Three<u64, BTreeSet<u8>, Bytes<32>>;
+    }
+}
+
 pub fn keep() {
+    black_box(removals as *const ());
     black_box(inserts as *const ());
     black_box(builds as *const ());
 }

@@ -2,14 +2,25 @@
 
 Issue #3929. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 18 key and value layouts, compiled with Rust 1.95.0, emit 16 functions that equal 23 complete `.eh_frame`
-FDEs (76,435 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
-relocation-qualified: the 1,048 operand fields are resolved, not placed. All 15 are code of Rust's `alloc` library.
+**Result.** 24 key and value layouts, compiled with Rust 1.95.0, emit 20 functions that equal 27 complete `.eh_frame`
+FDEs (79,193 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
+relocation-qualified: the 1,098 operand fields are resolved, not placed. All 27 are code of Rust's `alloc` library.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
 | `Handle::insert_recursing` | 9 | 40,198 |
 | `NodeRef::bulk_push` | 14 | 36,237 |
+| `Handle::remove_leaf_kv` | 2 | 1,793 |
+| `VacantEntry::insert_entry` | 2 | 965 |
+
+Added 2026-12-18: `removals()` compiles six layouts with a 32-byte key and a value whose only owned field is a set of
+one-byte keys at offset 8. The node's unwind pads in `0x1d50600` and `0x1d4a390` drop exactly that field
+(`call 0x24716c0` on value + 8). The equal functions are all for `Bytes<32> => Three<u64, BTreeSet<u8>, Words<4>>`:
+`remove_leaf_kv` reached from `OccupiedEntry::remove_kv` (`0x1d50600`, 839 B, `limit70`), `remove_leaf_kv` reached
+from the `ExtractIfInner::next` that `retain` uses (`0x1d4a390`, 954 B, `limit70`) and `VacantEntry::insert_entry`
+(`0x26dcd90`, 452 B, `limit70`). `0x26d7800` (513 B, `default`) is `VacantEntry::insert_entry` for the existing layout
+`Bytes<32> => Two<(u64, u64), Shared>`; it is new only because the scan now reads `insert_entry`. The other five layouts
+in `removals()` (`Key4` keys, `Option<u64>` first field, `Bytes<32>` last field) claim no window.
 
 ## Two builds
 
