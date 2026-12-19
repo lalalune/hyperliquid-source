@@ -134,8 +134,31 @@ def dict_subclass_records_refused():
                                    sequential_alloc()[0]))
 
 
+def exact_documented_key_sets():
+    # Extra keys beside the documented source/copy entry shapes
+    # refuse (the source entry before any allocation); nodes the
+    # walk never visits stay unread.
+    nodes = {0x1000: {"w0": 1, "tail": bytes(16), "next": 0,
+                      "child": 0, "extra": 1}}
+    alloc, state = sequential_alloc()
+    expect_raise("source entry extra key refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0, alloc))
+    check("no allocation before refusal", state["count"], 0)
+    nodes = {0x1000: {"w0": 1, "tail": bytes(16), "next": 0,
+                      "child": 0},
+             0x9999: {"extra": 1}}
+    alloc, _state = sequential_alloc()
+    head_copy, copies = copy_list(0x1000, nodes, 0, alloc)
+    check("unvisited node unread", site_tails(copies, head_copy),
+          (head_copy, head_copy))
+    copies[head_copy]["extra"] = 1
+    expect_raise("copy entry extra key refused", ValueError,
+                 lambda: site_tails(copies, head_copy))
+
+
 def main():
     native_width_exactness()
+    exact_documented_key_sets()
     dict_subclass_records_refused()
     expect_raise("null head raises",
                  ValueError, lambda: copy_list(0, {}, 0, lambda: 0x1000))
