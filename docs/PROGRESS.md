@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 861,497 | 2,311 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,082,525 | 4,191 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 671,047 | 669 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,297,519 | 903 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,304,356 | 909 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,399,604 | 1,290 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 511,961 | 881 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 804,770 | 854 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,516,581/83,719,936 | 83.03468% |
-| Target .text bytes raw-equal | 66,655,815/83,719,936 | 79.61761% |
-| Target .text bytes relocation-qualified | 69,456,675/83,719,936 | 82.96312% |
+| Target .text bytes compared | 69,523,418/83,719,936 | 83.04285% |
+| Target .text bytes raw-equal | 66,662,215/83,719,936 | 79.62526% |
+| Target .text bytes relocation-qualified | 69,463,512/83,719,936 | 82.97129% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,167,499/105,896,032 | 71.92668% |
-| Whole-ELF bytes raw-equal | 73,306,733/105,896,032 | 69.22519% |
-| First-party .text bytes compared | 20,142,104/83,719,936 | 24.05891% |
-| Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
+| Whole-ELF bytes compared | 76,174,336/105,896,032 | 71.93314% |
+| Whole-ELF bytes raw-equal | 73,313,133/105,896,032 | 69.23124% |
+| First-party .text bytes compared | 20,148,941/83,719,936 | 24.06708% |
+| Indexed unwind starts with a comparison window at the same address | 128,213/135,313 | 94.75291% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,901/13,029 | 99.02% |
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,516,581/83,719,936 bytes (83.03468%). Raw-equal positions: 66,655,815/83,719,936 (79.61761%). Whole ELF reproduced: no.
+Compared .text: 69,523,418/83,719,936 bytes (83.04285%). Raw-equal positions: 66,662,215/83,719,936 (79.62526%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,213 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -122434,6 +122434,8 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [Serialize for PriorityDequeEntry (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2401750..0x2401931` | first-party clean-room rebuild | 449/481 (93.35%) |
 | [Serialize for Trigger (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2402560..0x240282b` | first-party clean-room rebuild | 634/715 (88.67%) |
 | [Serialize for Trigger (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2402830..0x2402afb` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 635/715 (88.81%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x24165b0..0x2416bd7` | first-party clean-room rebuild | 1,489/1,575 (94.54%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2416be0..0x2416ea0` | first-party clean-room rebuild | 633/704 (89.91%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2418120..0x24187f4` | first-party clean-room rebuild | 1,619/1,748 (92.62%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2418cc0..0x24192eb` | first-party clean-room rebuild | 1,490/1,579 (94.36%) |
 | [Serialize for LiquidationCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x24192f0..0x241970b` | first-party clean-room rebuild | 972/1,051 (92.48%) |
@@ -122442,6 +122444,8 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [vendored-crates generic, type arguments not established (_ZN10serde_core3ser10Serializer11collect_seq)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x251fc60..0x25204ae` | published-crate rebuild | 2,032/2,126 (95.58%) |
 | [vendored-crates generic, type arguments not established (_ZN10serde_core3ser10Serializer11collect_seq)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2533480..0x2533cce` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 2,031/2,126 (95.53%) |
 | [Serialize for PriorityGasPaid (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x2bae7a0..0x2baeb4b` | first-party clean-room rebuild | 863/939 (91.91%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x3c2a3b0..0x3c2a670` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 633/704 (89.91%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x3c2b3c0..0x3c2b9e7` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,506/1,575 (95.62%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x3c2c2f0..0x3c2c9c4` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,626/1,748 (93.02%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x3c2c9d0..0x3c2cffb` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,501/1,579 (95.06%) |
 | [Serialize for LiquidationCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x3c2d000..0x3c2d41b` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 977/1,051 (92.96%) |
@@ -122493,6 +122497,8 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [vendored-crates generic, type arguments not established (_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x44fc6d0..0x44fc81e` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 318/334 (95.21%) |
 | [vendored-crates generic, type arguments not established (_ZN10serde_core3ser10Serializer11collect_seq)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x45fb4e0..0x45fbd2e` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 2,031/2,126 (95.53%) |
 | [vendored-crates generic, type arguments not established (_ZN10serde_core3ser10Serializer11collect_seq)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4603d90..0x46045de` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 2,032/2,126 (95.58%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4d94160..0x4d94787` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,506/1,575 (95.62%) |
+| [Serialize for AbstractionKind (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4d95590..0x4d95850` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 633/704 (89.91%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4d95d10..0x4d9633b` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,500/1,579 (95.00%) |
 | [Serialize for AbstractionCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4d96340..0x4d96a14` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,626/1,748 (93.02%) |
 | [Serialize for LiquidationCounters (trading state)](../research/work-items/RE-002-node115-trading-state-encoders/comparison.json) | `0x4d96a20..0x4d96e3b` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 977/1,051 (92.96%) |
