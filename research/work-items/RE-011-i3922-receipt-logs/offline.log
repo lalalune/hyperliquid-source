@@ -43,3 +43,38 @@ mutation blob-gas-per-blob-0x10000    replay fails: test blob_gas_used_follows_t
 mutation blob-gas-used-dropped        replay fails: test receipt_replies_follow_the_interpreted_builder ... FAILED, test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished
 mutation blob-overflow-bound-2-48     replay fails: test blob_gas_used_follows_the_builder_shift_and_overflow_test ... FAILED, test receipt_logs_and_gas_match_the_interpreted_builder ... FAILED, test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished
 unmutated replay: ok
+
+## Rerun after RE-011-i3922-receipt-effective-price (Rust store derives effectiveGasPrice)
+$ python3 -B research/work-items/RE-011-i3922-receipt-logs/verify.py
+static checks: 64 passed
+vectors: 27 rows (29 receipts) equal to receipt_vectors.jsonl
+mutation timestamp-tag-1-to-0               changes 13 of 27 rows
+mutation removed-0-to-1                     changes 13 of 27 rows
+mutation log-count-sum-reads-cumulative     changes 5 of 27 rows
+mutation saturation-cmove-to-cmovne         changes 4 of 27 rows
+mutation create-rlp-sender-header           changes 4 of 27 rows
+mutation blob-gas-shift-17-to-16            changes 3 of 27 rows
+mutation blob-test-inverted                 changes 26 of 27 rows
+coverage 0x171f7e0: 96 of 204 instructions executed
+coverage 0x17177d0: 149 of 165 instructions executed
+coverage 0x16c1830: 444 of 1401 instructions executed
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test receipt_logs_115
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B research/work-items/RE-011-i3922-receipt-logs/rust_mutations.py
+mutation logs-keep-stored-timestamp   replay fails
+mutation logs-keep-stored-removed     replay fails
+mutation log-index-wraps              replay fails
+mutation log-index-from-zero          replay fails
+mutation prefix-sums-every-row        replay fails
+mutation bloom-byte-order-reversed    replay fails
+mutation create-rlp-sender-header     replay fails
+mutation create-nonce-zero-as-0x00    replay fails
+mutation contract-address-for-calls   replay fails
+mutation gas-used-stored              replay fails
+mutation blob-gas-per-blob-0x10000    replay fails
+mutation blob-gas-used-dropped        replay fails
+mutation blob-overflow-bound-2-48     replay fails
+unmutated replay: ok

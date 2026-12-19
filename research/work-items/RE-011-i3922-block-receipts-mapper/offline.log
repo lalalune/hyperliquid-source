@@ -1,0 +1,28 @@
+# RE-011-i3922-block-receipts-mapper offline log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ uname -sm; python3 -V; rustc +1.95.0 -V; cargo +1.95.0 -V; llvm-objdump --version | rg -o "LLVM version [0-9.]+"
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM version 18.1.3
+$ sha256sum tools/x86_115.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+$ python3 -B research/work-items/RE-011-i3922-block-receipts-mapper/verify.py
+static checks: 90 passed
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test receipt_logs_115 --test block_array_commas
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B research/work-items/RE-011-i3922-block-receipts-mapper/rust_mutations.py
+mutation stored-receipt-locator             replay fails
+mutation index-from-stored-receipt          replay fails
+mutation block-number-from-stored-receipt   replay fails
+mutation block-hash-from-stored-receipt     replay fails
+mutation index-from-one                     replay fails
+unmutated replay: ok

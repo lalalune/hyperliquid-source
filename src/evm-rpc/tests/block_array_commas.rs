@@ -24,6 +24,7 @@ fn server_with_missing_first_tx() -> EvmRpcServer {
             gas_price: 100_000_000,
             nonce: 0,
             input: vec![],
+            dynamic_fee: None,
         },
         RpcReceipt {
             tx_hash: present_hash,

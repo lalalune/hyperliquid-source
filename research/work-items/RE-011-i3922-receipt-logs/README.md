@@ -44,7 +44,9 @@ python3 -B "$d/rust_mutations.py"         # optional: 13 Rust mutations, each mu
   5, 4, 4, 3 and 26 of 27 rows; `receipt_logs_115` replays the `logs` member and `gasUsed` of 27
   receipts through the Rust functions (plus one add-overflow and one blob-gas-overflow panic) and
   27 whole replies (26 `eth_getTransactionReceipt`, one `eth_getBlockReceipts`) byte for byte
-  through `EvmRpcServer`; 13 Rust mutations each fail it.
+  through `EvmRpcServer`; 13 Rust mutations each fail it. (Correction, see the end: since
+  RE-011-i3922-receipt-effective-price the replay also derives `effectiveGasPrice` for the 27
+  receipts and compares 25 whole replies.)
 - Proof of change: before this change the Rust receipt reply wrote each stored log as stored
   (no `blockTimestamp` unless stored, stored `logIndex`, stored `gasUsed`) and had no `type`,
   `logsBloom`, `effectiveGasPrice`, `from`, `to` or `contractAddress`; it had no
@@ -216,3 +218,14 @@ per blob, dropping `blobGasUsed` and an overflow bound of `2^48` each fail the r
 Next question: which store fields does the Rust model need to carry the fee inputs (max fee,
 priority fee, blob count) so `effectiveGasPrice` and `blobGasUsed` are derived rather than
 stored, and what does the `eth_getBlockReceipts` mapper `0x294cfc0` pass as the row slice?
+
+## Correction (RE-011-i3922-receipt-effective-price)
+
+The Rust store no longer keeps the effective price: `RpcTransaction` carries a u128 `gas_price`
+and the dynamic fee caps, and the reply derives `effectiveGasPrice` from them and the stored
+block's base fee (`receipt_price`). `tests/receipt_logs_115.rs` therefore stores the vectors' fee
+fields and base fee instead of the #115 price and checks the derived price of all 27 receipts; the
+two vectors without a base fee (`eip1559-no-base-fee`, `eip4844-zero-blobs`) cannot be stored as
+blocks (stored blocks always carry a base fee), so 25 whole replies are compared instead of 27.
+The assumption above that the stored price is already effective is withdrawn. The interpreted
+vectors and `receipt_vectors.jsonl` are unchanged.

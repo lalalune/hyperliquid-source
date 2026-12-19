@@ -28,6 +28,7 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
             gas_price: 100_000_000,
             nonce: 0,
             input: vec![],
+            dynamic_fee: None,
         },
         RpcReceipt {
             tx_hash,
