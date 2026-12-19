@@ -1834,7 +1834,7 @@ fn gov_vote_shares_the_original_delegations_and_staking_locks() {
     let earlier = JailingTime::new(719_162, 86399, 999_999_999);
     let proposal = Proposal {
         threshold: 0,
-        long_window: false,
+        kind: node115_staking::ProposalKind::Kind0,
         proposer: OTHER,
         title: "test".into(),
         description: "test".into(),
@@ -1991,8 +1991,8 @@ fn proposal_gates_supply_identifier_threshold_and_vote_share_one_state() {
         Err(Rejected(0x110))
     );
     assert_eq!(
-        propose(&mut gate, &context, "a", "b", 2),
-        Err(InvalidProposalWindow(2))
+        propose(&mut gate, &context, "a", "b", 4),
+        Err(InvalidProposalWindow(4))
     );
     gate.accounts
         .staking
@@ -2021,7 +2021,7 @@ fn proposal_gates_supply_identifier_threshold_and_vote_share_one_state() {
         (50, 1000, USER)
     );
     assert_eq!(p.end_time, JailingTime::new(719_164, 299, 123));
-    assert!(p.long_window);
+    assert_eq!(p.kind, node115_staking::ProposalKind::Kind1);
     // (10_000 - 25 - (20 + 120 + 20 + 10) - 5) * 0.10
     assert_eq!(p.threshold, 980);
     assert_eq!(create(&mut gate, &context), Err(Rejected(0x112)));

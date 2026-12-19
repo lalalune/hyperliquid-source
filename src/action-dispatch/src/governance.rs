@@ -6,7 +6,8 @@ use crate::{
 };
 use action_wire::Address;
 use node115_staking::{
-    apply_long_term_vote_boost, validate_proposal_creation, JailingTime, RecordedVote, VoteError,
+    apply_long_term_vote_boost, validate_proposal_creation, JailingTime, ProposalKind,
+    RecordedVote, VoteError,
 };
 use std::collections::BTreeMap;
 
@@ -35,7 +36,8 @@ pub struct Proposal {
     pub votes: BTreeMap<Address, RecordedVote>,
     /// Proposal record +0x50, stored by 0x3c34f1f.
     pub threshold: u64,
-    pub long_window: bool,
+    /// Proposal record +0x78: payload category byte +0x59, copied by 0x2484b11 and 0x3c34f2c.
+    pub kind: ProposalKind,
 }
 
 impl AccountState {
@@ -108,9 +110,13 @@ impl AccountState {
         let title = action.text(8)?;
         let description = std::str::from_utf8(action.bounded_string(0x20, 1000)?)
             .map_err(|_| DispatchError::InvalidText(0x20))?;
-        let long_window = match *action.bytes.get(0x61).ok_or(DispatchError::Truncated)? {
-            0 => false,
-            1 => true,
+        // Payload +0x59 is the category index the wire decoder produces (0..=3). 0x3c348b0
+        // indexes the quorum table 0x457660 with it unchecked; other bytes are not modelled.
+        let kind = match *action.bytes.get(0x61).ok_or(DispatchError::Truncated)? {
+            0 => ProposalKind::Kind0,
+            1 => ProposalKind::Kind1,
+            2 => ProposalKind::Kind2,
+            3 => ProposalKind::Kind3,
             other => return Err(DispatchError::InvalidProposalWindow(other)),
         };
         let key = context.event_words.map_or([0; 32], |[a, b]| {
@@ -129,14 +135,14 @@ impl AccountState {
             self.vote_amount(&original),
             self.proposals.contains_key(&key),
             existing,
-            long_window,
+            kind.long_window(),
         )
         .map_err(|e| DispatchError::Rejected(e.native_tag()))?;
         // The fallback cursor at 0x4679d0 is the last representable instant.
         let end_time = end.min(JailingTime::new(95_745_399, 86_399, 999_999_999));
-        // 0x3c34df5 converts the unsigned base to binary64 before multiplying.
-        let fraction = if long_window { 0.1 } else { 0.05 };
-        let threshold = (base as f64 * fraction) as u64;
+        // 0x3c34df5 converts the unsigned base to binary64 and multiplies by
+        // 0x457660[kind] (0.05, 0.1, 0.05, 0.1); categories 2 and 3 take the long window.
+        let threshold = kind.quorum(base);
         self.proposals.insert(
             key,
             Proposal {
@@ -146,7 +152,7 @@ impl AccountState {
                 end_time,
                 votes: BTreeMap::new(),
                 threshold,
-                long_window,
+                kind,
             },
         );
         Ok(HandlerResult::ProposalCreated(key))
