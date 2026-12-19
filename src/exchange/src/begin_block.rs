@@ -407,3 +407,104 @@ pub fn begin_block_new_day_windows(
     }
     outcome
 }
+
+/// A perp dex row (0x510 bytes at owner +0x1338) as the step
+/// `cancel_aggressive_orders_at_oi_cap` of 0x54a9c70 reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OiCapDex {
+    /// Row +0x50. The row's assets are `index_word * 10000 + i`.
+    pub index_word: u64,
+    /// Row +0x10, the number of assets scanned.
+    pub asset_count: u64,
+    /// Row +0x378 holds `i64::MIN`; the price routine is then not asked.
+    pub stored_set: bool,
+    /// Word 0 of the 0x60-byte rows at +0x150 (length +0x158).
+    pub prices: Vec<u64>,
+}
+
+/// Where the step panics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OiCapStop {
+    /// No perp dex (+0x1340 is 0); unwrap at clearinghouses.rs:11:29
+    /// (0x54b58ee), before the guard.
+    NoDex,
+    /// `index_word * 10000` or `+ i` overflows: pdi.rs:32:14.
+    AssetMul,
+    AssetAdd,
+    /// No book row `asset / 10000`: unwrap at perp_dex.rs:34:33.
+    BookRow,
+    /// No book `asset % 10000` in that row: books.rs:19:47.
+    Book,
+    /// No dex `asset / 10000`: unwrap at clearinghouses.rs:11:29.
+    Dex,
+    /// The fallback price row is out of bounds: oracle.rs:438:18.
+    Price,
+}
+
+/// The step's external calls. The at-cap test (RE-006-oi-cap-at-cap-test-115)
+/// and the order calls belong to other components.
+pub trait OiCapHost {
+    fn at_cap(&mut self, row: usize, asset: u64) -> bool;
+    /// Zero means no price; the step then reads the dex's price row.
+    fn price(&mut self, dex: usize, asset: u64) -> u64;
+    fn collect(&mut self, dex: usize, book: u64, price: u64) -> Vec<u64>;
+    fn cancel(&mut self, dex: usize, orders: Vec<u64>);
+}
+
+/// The step `cancel_aggressive_orders_at_oi_cap` of begin_block 0x54a9c70
+/// (0x54ab437..0x54abc85; bucket at owner +0x4ce8, the exchange clock).
+/// `book_rows[d]` is the book count of book row `d` (owner +0x4638, 0x200-byte
+/// rows, count at +0x10). Returns whether the guard admitted the step; the
+/// bucket is stored before the scan, so it stays advanced after a later stop.
+/// All candidates are collected before the first order call.
+pub fn cancel_aggressive_orders_at_oi_cap(
+    bucket: &mut Bucket,
+    exchange_ms: u64,
+    dexes: &[OiCapDex],
+    book_rows: &[u64],
+    host: &mut impl OiCapHost,
+) -> Result<bool, OiCapStop> {
+    if dexes.is_empty() {
+        return Err(OiCapStop::NoDex);
+    }
+    if !bucket.advance(exchange_ms) {
+        return Ok(false);
+    }
+    let mut candidates = Vec::new();
+    for (row, dex) in dexes.iter().enumerate() {
+        for i in 0..dex.asset_count {
+            let asset = dex
+                .index_word
+                .checked_mul(10_000)
+                .ok_or(OiCapStop::AssetMul)?
+                .checked_add(i)
+                .ok_or(OiCapStop::AssetAdd)?;
+            if host.at_cap(row, asset) {
+                candidates.push(asset);
+            }
+        }
+    }
+    for asset in candidates {
+        let d = asset / 10_000;
+        let book = asset % 10_000;
+        let books = *usize::try_from(d)
+            .ok()
+            .and_then(|d| book_rows.get(d))
+            .ok_or(OiCapStop::BookRow)?;
+        if book >= books {
+            return Err(OiCapStop::Book);
+        }
+        let dex = dexes.get(d as usize).ok_or(OiCapStop::Dex)?;
+        let d = d as usize;
+        let mut price = 0;
+        if !dex.stored_set {
+            price = host.price(d, asset);
+        }
+        if price == 0 {
+            price = *dex.prices.get(book as usize).ok_or(OiCapStop::Price)?;
+        }
+        let orders = host.collect(d, book, price);
+        host.cancel(d, orders);
+    }
+    Ok(true)
+}
