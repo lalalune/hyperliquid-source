@@ -308,7 +308,6 @@ pub struct InfoStateSnapshot {
     /// holds them (`abc:FOO`); the main DEX's names are `perp_universe`. `perpAnnotation` refuses
     /// a coin its DEX does not list (`PerpDex::parse_perp` `0x421a8b0`, error 0x68).
     pub perp_dex_coins: BTreeMap<String, Vec<String>>,
-    pub perp_categories: BTreeMap<String, String>,
     pub token_annotations: BTreeMap<u32, AssetAnnotationSnapshot>,
     /// Tokens whose class (`0x3c07600`) is not 0: in the excluded-token set or linked to an
     /// outcome. `tokenAnnotation` answers `null` for them (closure `0x2a40320`) and
@@ -369,7 +368,6 @@ impl InfoStateSnapshot {
             borrow_lend_reserve_states: BTreeMap::new(),
             perp_annotations: BTreeMap::new(),
             perp_dex_coins: BTreeMap::new(),
-            perp_categories: BTreeMap::new(),
             token_annotations: BTreeMap::new(),
             hidden_tokens: std::collections::BTreeSet::new(),
             settled_outcomes: BTreeMap::new(),
@@ -1153,13 +1151,16 @@ impl InfoApiServer {
                     body: annotation_opt_json(self.snapshot.perp_annotations.get(&coin)),
                 }
             }
+            // #115 0x2cf9fd0 reads the category of each stored annotation (the same store as
+            // perpConciseAnnotations 0x2cfa1e0): a coin without an annotation has no category row
+            // (RE-015-i3921-perp-categories-115).
             InfoRequestKind::PerpCategories => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: perp_categories_json(
                     self.snapshot
-                        .perp_categories
+                        .perp_annotations
                         .iter()
-                        .map(|(k, v)| (k.as_str(), v.as_str())),
+                        .map(|(k, v)| (k.as_str(), v.category.as_str())),
                 ),
             },
             InfoRequestKind::PerpConciseAnnotations => InfoHttpResponse {
