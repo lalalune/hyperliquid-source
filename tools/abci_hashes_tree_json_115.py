@@ -113,9 +113,16 @@ REFERENCES = (
 
 def render_tree(children):
     """Render a node exactly as the decoded writer does: children are (index, leaf bytes | list)."""
+    if type(children) is not list:
+        raise ValueError('tree children require an exact list')
     parts = []
-    for index, child in children:
-        value = render_tree(child) if isinstance(child, list) else '"0x' + child.hex() + '"'
+    for entry in children:
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError('tree child requires an exact (index, child) tuple')
+        index, child = entry
+        if type(index) is not int or type(child) not in (bytes, list):
+            raise ValueError('tree child requires an exact int index and bytes/list child')
+        value = render_tree(child) if type(child) is list else '"0x' + child.hex() + '"'
         parts.append('[' + str(index) + ',' + value + ']')
     return '[' + ','.join(parts) + ']'
 
@@ -124,6 +131,8 @@ EXAMPLE = [(0, bytes(range(0x00, 0x20))), (3, bytes(range(0x20, 0x40)))]
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('hashes-tree-json bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:

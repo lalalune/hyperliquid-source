@@ -81,5 +81,30 @@ class AbciHashesTreeJsonTests(unittest.TestCase):
         self._rejects(self._patch(0x5025add + 1, b'\x2f'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_render_tree_and_bind_require_exact_types(self):
+        from unittest import mock
+        self.assertTrue(packet.render_tree(packet.EXAMPLE).startswith('[[0,"0x000102'))
+        self.assertEqual(packet.render_tree([(1, [(2, b'\xab')])]), '[[1,[[2,"0xab"]]]]')
+        self.assertEqual(packet.render_tree([]), '[]')
+        for bad in (((0, b'\x00'),), [[0, b'\x00']], [(True, b'\x00')],
+                    [(1.0, b'\x00')], [(0, bytearray(b'\x00'))],
+                    [(0, ((1, b'\x00'),))]):
+            with self.assertRaises(ValueError):
+                packet.render_tree(bad)
+        refs = {va: target for va, prefix, length, target in packet.REFERENCES}
+        calls = {packet.NODE: [0x5025add, 0x5025c81], packet.LEAF: []}
+        fdes = [{'start': packet.NODE, 'end': packet.NODE + 0x1000}]
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda data, va, prefix, length: refs[va]), \
+                mock.patch.object(packet, 'read_va',
+                                  lambda data, va, n: b'0x' if n == 2 else b'000102'), \
+                mock.patch.object(packet, 'direct_calls', lambda data, target: calls[target]):
+            result = packet.bind(b'xx', fdes)
+            self.assertEqual(result['derived_example']['json'], packet.render_tree(packet.EXAMPLE))
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'xx'), fdes)
+
 if __name__ == '__main__':
     unittest.main()
