@@ -196,6 +196,8 @@ MEMCPY_GOT = 0x64df508
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -205,6 +207,8 @@ def read_va(data, va, size):
 
 
 def pinned(data, pin):
+    if type(data) is not bytes or type(pin) is not tuple:
+        raise ValueError('pinned requires exact bytes data and tuple pin')
     va, text = pin
     raw = bytes.fromhex(text)
     if read_va(data, va, len(raw))[1] != raw:
@@ -213,12 +217,16 @@ def pinned(data, pin):
 
 
 def rip(data, pin):
+    if type(data) is not bytes or type(pin) is not tuple:
+        raise ValueError('rip requires exact bytes data and tuple pin')
     """Target of a rip-relative instruction whose disp32 ends the instruction or precedes no immediate."""
     raw = pinned(data, pin)
     return pin[0] + len(raw) + struct.unpack_from('<i', raw, len(raw) - 4)[0]
 
 
 def rsp_disp(raw):
+    if type(raw) is not bytes:
+        raise ValueError('rsp disp requires exact bytes raw')
     """Displacement of the [rsp+disp] operand: ModRM rm=100 with SIB 0x24."""
     for i in range(1, len(raw) - 1):
         modrm = raw[i]
@@ -230,6 +238,8 @@ def rsp_disp(raw):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     rel, glob = {}, {}
     secs = sections(data)
     for sec in secs:
@@ -246,6 +256,8 @@ def relocations(data):
 
 
 def dynamic_symbol(data, index):
+    if type(data) is not bytes or type(index) is not int:
+        raise ValueError('dynamic symbol requires exact bytes data and int index')
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
@@ -255,6 +267,8 @@ def dynamic_symbol(data, index):
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -262,6 +276,8 @@ def frame(fdes, va):
 
 
 def direct_calls(data, targets):
+    if type(data) is not bytes:
+        raise ValueError('direct calls requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = collections.defaultdict(list), 0
@@ -276,6 +292,8 @@ def direct_calls(data, targets):
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call target requires exact bytes data and int va')
     _, raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'no direct call at {va:#x}')
@@ -283,6 +301,8 @@ def call_target(data, va):
 
 
 def clock_calls(data, fde):
+    if type(data) is not bytes or type(fde) is not tuple:
+        raise ValueError('clock calls requires exact bytes data and tuple fde')
     """mov edi, 1 immediately followed by call NOW inside the FDE."""
     off, raw = read_va(data, fde[0], fde[1] - fde[0])
     count, start = 0, 0
@@ -296,6 +316,8 @@ def clock_calls(data, fde):
 
 
 def record_follows(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('record follows requires exact bytes data and int va')
     _, raw = read_va(data, va + 5, 0x30)
     for i in range(len(raw) - 6):
         if raw[i:i + 2] == b'\xff\x15' and va + 5 + i + 6 + struct.unpack_from('<i', raw, i + 2)[0] == RECORD_SLOT:
@@ -304,6 +326,8 @@ def record_follows(data, va):
 
 
 def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
+    if type(data) is not bytes or type(lea) is not tuple or type(length_store) is not tuple or type(ptr_store) is not tuple or type(pair_lea) is not tuple or type(pair_store) is not tuple or type(name) is not str:
+        raise ValueError('name struct requires exact bytes data, tuple pins and str name')
     text_va = rip(data, lea)
     length_raw = pinned(data, length_store)
     length = struct.unpack_from('<I', length_raw, len(length_raw) - 4)[0]
@@ -324,6 +348,8 @@ def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel, glob = relocations(data)
     for slot, target in ((RECORD_SLOT, RECORD), (CTOR_SLOT, CTOR), (FORMAT_SLOT, FORMAT),
                          (PAD_SLOT, PAD), (GLOBAL_SLOT, GLOBAL)):
@@ -479,6 +505,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
