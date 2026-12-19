@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Verify immutable imported files and source repository commit pins."""
+"""Verify immutable imported files and source repository commit pins.
+
+Both provenance manifests are read whole through one validated reader
+before any file is hashed or any pinned source is inspected: an empty
+registry must not verify vacuously, a record's ``size`` must be the exact
+non-negative int the manifest writes (never ``true`` or ``7411.0``, which
+Python equality conflates with ``1``/``7411``), digests and commit pins
+must carry their recorded lowercase-hex shapes, and non-JSON numbers
+(``NaN``/``Infinity``/overflowing floats), duplicate keys, malformed
+JSON and invalid UTF-8 are refused as one manifest error. Unknown fields
+are tolerated for forward compatibility.
+"""
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -10,6 +22,8 @@ import tempfile
 from artifacts import check
 
 SETUP = 'run git submodule update --init --recursive'
+_SHA256 = re.compile(r'[0-9a-f]{64}\Z')
+_COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 
 
 def git(root, path, *args, env=None):
@@ -29,6 +43,17 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(token):
+    raise ValueError(f'Non-JSON number in provenance manifest: {token}')
+
+
+def _finite_float(token):
+    value = float(token)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError(f'Non-finite number in provenance manifest: {token}')
+    return value
+
+
 def _contained_path(root, relative):
     path = Path(relative)
     if path.is_absolute() or path.drive or path.anchor or '..' in path.parts:
@@ -43,18 +68,69 @@ def _load(root, name):
     path = _contained_path(root, f'provenance/{name}')
     if not path.is_file():
         raise ValueError(f'Missing manifest: provenance/{name}')
-    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    try:
+        text = path.read_text(encoding='utf-8')
+    except UnicodeDecodeError as error:
+        raise ValueError(f'Invalid manifest provenance/{name}: {error}') from None
+    try:
+        return json.loads(text, object_pairs_hook=_unique_object,
+                          parse_constant=_reject_constant,
+                          parse_float=_finite_float)
+    except ValueError as error:
+        if isinstance(error, json.JSONDecodeError):
+            raise ValueError(f'Invalid manifest provenance/{name}: {error}') from None
+        raise
+
+
+def _optional_strings(record, fields, label):
+    for field in fields:
+        if field in record and not isinstance(record[field], str):
+            raise ValueError(f'Invalid {label} record')
+
+
+def validate_imports(manifest):
+    """Return the imports manifest unchanged, or refuse it whole."""
+    if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
+        raise ValueError('Invalid import manifest')
+    _optional_strings(manifest, ('source_root', 'imported_on'), 'import manifest')
+    if not manifest['files']:
+        raise ValueError('Invalid import manifest: no imported files recorded')
+    for item in manifest['files']:
+        if (not isinstance(item, dict)
+                or not isinstance(item.get('path'), str) or not item['path']
+                or not isinstance(item.get('sha256'), str)
+                or not _SHA256.match(item['sha256'])
+                or type(item.get('size')) is not int or item['size'] < 0):
+            raise ValueError('Invalid import manifest record')
+        _optional_strings(item, ('origin', 'license'), 'import manifest')
+    return manifest
+
+
+def validate_sources(sources):
+    """Return the sources manifest unchanged, or refuse it whole."""
+    if not isinstance(sources, dict) or not isinstance(sources.get('repositories'), list):
+        raise ValueError('Invalid sources manifest')
+    _optional_strings(sources, ('captured_on',), 'sources manifest')
+    if not sources['repositories']:
+        raise ValueError('Invalid sources manifest: no pinned repositories recorded')
+    for repo in sources['repositories']:
+        if (not isinstance(repo, dict)
+                or not isinstance(repo.get('path'), str) or not repo['path']
+                or os.path.normpath(repo['path']) == '.'
+                or not isinstance(repo.get('commit'), str)
+                or not _COMMIT.match(repo['commit'])):
+            raise ValueError('Invalid source repository record')
+        _optional_strings(repo, ('url',), 'source repository')
+    return sources
 
 
 def verify(root):
     root = Path(root).resolve()
-    manifest = _load(root, 'imports.json')
-    if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
-        raise ValueError('Invalid import manifest')
-    if any(not isinstance(item, dict) or 'path' not in item
-           or not isinstance(item['path'], str) or not item['path']
-           for item in manifest['files']):
-        raise ValueError('Invalid import manifest record')
+    # Validate both registries whole before hashing or inspecting
+    # anything, so a malformed record is reported as itself rather than
+    # after (or masked by) filesystem and git failures.
+    manifest = validate_imports(_load(root, 'imports.json'))
+    sources = validate_sources(_load(root, 'sources.json'))
     resolved_files = []
     seen_files = set()
     for item in manifest['files']:
@@ -63,23 +139,16 @@ def verify(root):
             raise ValueError('Duplicate path in imports manifest')
         seen_files.add(target)
         resolved_files.append((target, item))
-    for target, item in resolved_files:
-        check(target, item)
-    sources = _load(root, 'sources.json')
-    if not isinstance(sources, dict) or not isinstance(sources.get('repositories'), list):
-        raise ValueError('Invalid sources manifest')
     resolved_sources = []
     seen_sources = set()
     for repo in sources['repositories']:
-        if (not isinstance(repo, dict) or 'path' not in repo or 'commit' not in repo
-                or not isinstance(repo['path'], str) or not repo['path']
-                or os.path.normpath(repo['path']) == '.'):
-            raise ValueError('Invalid source repository record')
         target = _contained_path(root, repo['path'])
         if target in seen_sources:
             raise ValueError('Duplicate path in sources manifest')
         seen_sources.add(target)
         resolved_sources.append((target, repo))
+    for target, item in resolved_files:
+        check(target, item)
     for target, repo in resolved_sources:
         git_entry = target / '.git'
         if os.path.lexists(git_entry) and not git_entry.resolve().is_relative_to(target):
