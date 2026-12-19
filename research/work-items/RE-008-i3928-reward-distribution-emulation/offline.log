@@ -1,0 +1,38 @@
+$ python3 -B research/work-items/RE-008-i3928-reward-distribution-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 51; statuses 0x8000000000000001 x3, 0x8000000000000002 x1, delegated x47; reward rows 190
+body instructions executed 744 of 1188; real callees entered 13 of 13
+control enabled_flag_inverted          0x422ac0e 0x84 -> 0x85: 51 rows changed
+control reserve_gate_inverted          0x422ac71 0x84 -> 0x85: 48 rows changed
+control commission_ceiling_jb          0x422b0e4 0x73 -> 0x77: 1 rows changed
+control commission_row_unconditional   0x422b1ff 0x84 -> 0x85: 45 rows changed
+control commission_row_flag_1          0x422b28e 0x00 -> 0x01: 37 rows changed
+control stake_selection_inverted       0x434f30a 0x94 -> 0x95: 3 rows changed
+control body_selection_inverted        0x422b710 0x94 -> 0x95: 2 rows changed
+control share_ceiling_inverted         0x422b76c 0x82 -> 0x83: 42 rows changed
+control lockup_date_signed             0x422b9c2 0x9c -> 0x9f: 2 rows changed
+control lockup_equal_nanos_active      0x422b9e2 0x82 -> 0x86: 3 rows changed
+control lockup_branch_inverted         0x422ba73 0x84 -> 0x85: 12 rows changed
+control delegator_row_flag_0           0x422b686 0x01 -> 0x00: 42 rows changed
+control reserve_replaced_not_added     0x422bc9e 0x75 -> 0xeb: 43 rows changed
+controls detected 13/13
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test distribute_body_115
+running 1 test
+test distribution_body_matches_target_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ sh research/work-items/RE-008-i3928-reward-distribution-emulation/mutants.sh
+epoch_selection_inverted: killed
+commission_ceiling_lt: killed
+commission_credit_raw: killed
+payout_credit_uncapped: killed
+lockup_boundary_le: killed
+bonus_full_payout: killed
+row_without_bonus: killed
+expired_lockup_kept: killed
+remainder_not_returned: killed
+no_history_keeps_staged: killed
+unmutated: pass
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml (all targets)
+test results: 40 binaries, 141 passed, 0 failed
+versions: Python 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
