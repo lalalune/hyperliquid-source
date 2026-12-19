@@ -314,6 +314,29 @@ def test_sar_diff_host_entries_and_lock_are_exact():
         raise AssertionError("spelled cmpxchg pair accepted")
     assert spin_acquire(FakeLock(0)) == (0, 0)
 
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented host shape refuse before
+    # either virtual query fires; table entries past the capacity
+    # stay unread.
+    calls = []
+
+    def query():
+        calls.append(1)
+        return 0
+
+    host = base_host()
+    host["extra"] = 1
+    try:
+        aggregate_total(host, [0], query, query)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("host extra key accepted")
+    assert calls == []
+    out = aggregate_total(base_host(), [0, "bogus"], query, query)
+    assert out["result"] == 56
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
