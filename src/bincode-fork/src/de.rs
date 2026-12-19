@@ -1150,16 +1150,12 @@ impl Decode for char {
 }
 
 const fn utf8_char_width(first: u8) -> usize {
-    if first < 0x80 {
-        1
-    } else if (first & 0xE0) == 0xC0 {
-        2
-    } else if (first & 0xF0) == 0xE0 {
-        3
-    } else if (first & 0xF8) == 0xF0 {
-        4
-    } else {
-        0
+    match first {
+        0x00..=0x7F => 1,
+        0xC2..=0xDF => 2,
+        0xE0..=0xEF => 3,
+        0xF0..=0xF4 => 4,
+        _ => 0,
     }
 }
 
