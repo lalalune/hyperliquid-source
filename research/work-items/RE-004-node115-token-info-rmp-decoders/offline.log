@@ -1,0 +1,15 @@
+$ python3 research/work-items/RE-004-node115-token-info-rmp-decoders/rebuild.py --write
+OK 0x1805380 3317 B, 3053/3053 non-relocation bytes equal, 3069 raw-equal, 66 relocations
+OK 0x1a83670 14543 B, 13591/13591 non-relocation bytes equal, 13643 raw-equal, 238 relocations
+REBUILD OK: {"windows": 2, "bytes": 17860, "relocations": 304}
+$ python3 research/work-items/RE-004-node115-token-info-rmp-decoders/rebuild.py --check
+OK 0x1805380 3317 B, 3053/3053 non-relocation bytes equal, 3069 raw-equal, 66 relocations
+OK 0x1a83670 14543 B, 13591/13591 non-relocation bytes equal, 13643 raw-equal, 238 relocations
+CHECK OK: {"windows": 2, "bytes": 17860, "relocations": 304}
+$ python3 research/work-items/RE-004-node115-token-info-rmp-decoders/rebuild.py --negatives
+NEGATIVE visit_seq body against the 0x47dc830 TokenInfo visit_seq (3,494 B) vs 0x47dc830: 3317 B (target 3494 B)
+NEGATIVE visit_seq body against the neighbouring 0x18039c0 decoder vs 0x18039c0: 3317 B (target 1336 B)
+NEGATIVE corrupted body rejected: FAIL: 0x1805380: non-relocation differences at [0]
+$ control: rebuild.build() on the unmodified research/work-items/RE-008-alt-top-state-trackers/harness
+CONTROL unmodified RE-008-alt-top-state-trackers harness: 0x1805380 compiled [3156] B
+CONTROL unmodified RE-008-alt-top-state-trackers harness: 0x1a83670 compiled [14988] B
