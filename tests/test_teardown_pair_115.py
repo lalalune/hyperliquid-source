@@ -225,8 +225,46 @@ def test_qword_fields_are_exact_integers_not_int_subclasses():
                             0x10: (1 << 64) + 0x1400}) == (0x1000, 0x400)
 
 
+def test_exact_obj_dicts_and_deletes():
+    # A dict subclass lying through __getitem__ could spell a
+    # live begin as null (skipping the delete) and one lying
+    # through __setitem__ could swallow the clear stores while
+    # the leaf reports the container emptied; a list subclass
+    # could swallow the recorded deletes. All refuse up front.
+    class Lying(dict):
+        def __contains__(self, key):
+            return True
+        def __getitem__(self, key):
+            return 0
+        def __setitem__(self, key, value):
+            pass
+    for fn in (release_storage, clear_container):
+        try:
+            fn(Lying())
+            raise AssertionError("lying obj did not raise")
+        except ValueError:
+            pass
+    class Swallowing(list):
+        def append(self, item):
+            pass
+    first = {0x00: 0x1000, 0x10: 0x1400}
+    middle = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    try:
+        cleanup_sequence(first, middle, dict(first), Swallowing())
+        raise AssertionError("swallowing deletes did not raise")
+    except ValueError:
+        pass
+    assert middle == {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    try:
+        landing_sequence(dict(first), dict(middle), True, Swallowing())
+        raise AssertionError("swallowing deletes did not raise")
+    except ValueError:
+        pass
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
     test_qword_fields_are_exact_integers_not_int_subclasses()
+    test_exact_obj_dicts_and_deletes()
