@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Launch the pinned REA package with a supported Node and native analysis tools."""
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ import subprocess
 import sys
 
 from doctor import locate_ghidra
-from artifacts import check, load_manifest
+from artifacts import check, load_manifest, manifest_path_key
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,18 +24,131 @@ def _unique_object(pairs):
     return out
 
 
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f'non-finite JSON number {text!r}')
+    return value
+
+
+def _reject_constant(text):
+    raise ValueError(f'non-JSON number {text!r}')
+
+
+# One canonical version spelling: decimal components without leading
+# zeros, bounded so a hostile digit run cannot crash int() conversion.
+_VERSION = re.compile(r'(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})')
+
+
+def _canonical_version(value):
+    """(major, minor, patch) for a canonical ``x.y.z`` string, else None."""
+    if not isinstance(value, str):
+        return None
+    match = _VERSION.fullmatch(value)
+    return tuple(map(int, match.groups())) if match else None
+
+
+def _is_identity(value):
+    """A config name/value matched exactly downstream: no padding/control."""
+    return (isinstance(value, str) and bool(value) and value == value.strip()
+            and all(ord(ch) >= 0x20 and ord(ch) != 0x7f for ch in value))
+
+
+def validate_config(config):
+    """Return ``config`` unchanged, or raise ValueError naming the defect.
+
+    The launcher is the reader that actually selects the binary and the
+    runtime, yet it used to accept any JSON shape: a list top level, an
+    int ``preferred_node`` (``'v' + 24`` TypeError in find_node), a list
+    ``default_target`` (unhashable in main), a list ``profiles``, an
+    escaping or alias-spelled target path (never matching the manifest
+    entry it must equal), two targets naming one file under case-folded
+    spellings, or a ``default_target`` naming no target at all -- each
+    surfacing later as a raw traceback or a misleading lookup failure.
+    This applies the contract tools/rea_smoke.py validate_config already
+    enforces on the same file, plus the launcher's own identities.
+    Fields stay optional here; consumers keep their missing-field errors.
+    Unknown fields stay tolerated for forward compatibility.
+    """
+    label = 'config/rea.json'
+    if not isinstance(config, dict):
+        raise ValueError(f'Invalid {label}: expected an object')
+    for field in ('package', 'version', 'provider', 'default_target'):
+        if field in config and not _is_identity(config[field]):
+            raise ValueError(f'Invalid {label}: {field} must be a non-empty string')
+    if 'policy' in config and not isinstance(config['policy'], str):
+        raise ValueError(f'Invalid {label}: policy must be a string')
+    if 'preferred_node' in config and _canonical_version(config['preferred_node']) is None:
+        raise ValueError(f'Invalid {label}: preferred_node must be a canonical x.y.z version')
+    targets = config.get('targets')
+    if targets is not None:
+        if not isinstance(targets, dict) or not targets:
+            raise ValueError(f'Invalid {label}: targets must be a non-empty object')
+        seen = {}
+        for name, relative in targets.items():
+            if not _is_identity(name):
+                raise ValueError(f'Invalid {label}: target name {name!r} is not an identity')
+            try:
+                key = manifest_path_key(relative)
+            except ValueError:
+                raise ValueError(
+                    f'Invalid {label}: target {name!r} must name a canonical '
+                    'repository-relative artifact path') from None
+            if key in seen:
+                raise ValueError(
+                    f'Invalid {label}: targets {seen[key]!r} and {name!r} name one file')
+            seen[key] = name
+        if 'default_target' in config and config['default_target'] not in targets:
+            raise ValueError(f'Invalid {label}: default_target names no target')
+    profiles = config.get('profiles')
+    if profiles is not None:
+        if not isinstance(profiles, dict):
+            raise ValueError(f'Invalid {label}: profiles must be an object')
+        for name, profile in profiles.items():
+            if not _is_identity(name) or not isinstance(profile, dict):
+                raise ValueError(f'Invalid {label}: profile {name!r} must be an object')
+            analyzers = profile.get('disabled_analyzers')
+            if analyzers is not None and (
+                    not isinstance(analyzers, list)
+                    or any(not _is_identity(item) or ',' in item for item in analyzers)
+                    or len(set(analyzers)) != len(analyzers)):
+                raise ValueError(
+                    f'Invalid {label}: profile {name!r} disabled_analyzers '
+                    'must be a list of distinct analyzer names')
+            if 'coverage' in profile and not isinstance(profile['coverage'], str):
+                raise ValueError(
+                    f'Invalid {label}: profile {name!r} coverage must be a string')
+    return config
+
+
 def load_config(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    try:
+        text = Path(path).read_bytes().decode('utf-8')
+    except (OSError, UnicodeDecodeError) as error:
+        raise ValueError(f'Invalid config/rea.json: {error}') from error
+    try:
+        config = json.loads(text, object_pairs_hook=_unique_object,
+                            parse_float=_finite_float,
+                            parse_constant=_reject_constant)
+    except ValueError as error:
+        raise ValueError(f'Invalid config/rea.json: {error}') from error
+    return validate_config(config)
 
 
 CONFIG = load_config(ROOT / 'config/rea.json')
 
 
 def supported_node(version):
-    match = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)', version.strip())
-    if not match:
+    # ``node --version`` prints one canonical line; padding, leading
+    # zeros or an unbounded digit run are not that identity (the last
+    # used to crash int() instead of reading as unsupported).
+    if isinstance(version, str) and version.endswith('\n'):
+        version = version[:-2] if version.endswith('\r\n') else version[:-1]
+    parsed = _canonical_version(version[1:] if isinstance(version, str)
+                                and version.startswith('v') else version)
+    if parsed is None:
         return False
-    major, minor, patch = map(int, match.groups())
+    major, minor, patch = parsed
     return ((major == 22 and (minor, patch) >= (23, 4)) or
             (major == 24 and (minor, patch) >= (22, 1)) or
             (major, minor, patch) >= (26, 12, 1))
