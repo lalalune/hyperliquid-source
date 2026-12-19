@@ -8,6 +8,25 @@ import unittest
 from tools import abci_result_bridge115 as m
 
 
+class ExactResultBridgeTest(unittest.TestCase):
+    def test_exact_operand_and_lea_operands(self):
+        class FakeInt(int):
+            pass
+        raw = bytes.fromhex('488d0d01000000')
+        self.assertEqual(m.check_operand(raw, '488d0d01000000', 3, 4, 'imm'), 1)
+        self.assertEqual(m.check_operand(b'\xc0', 'c0', 0, 1, 'sibscale'), 8)
+        self.assertEqual(m.lea_target(0x1000, raw), 0x1008)
+        for bad_raw, offset, width in ((bytearray(raw), 3, 4),
+                                       (memoryview(raw), 3, 4),
+                                       (raw, True, 4), (raw, 3, FakeInt(4))):
+            with self.assertRaises(ValueError):
+                m.check_operand(bad_raw, '488d0d01000000', offset, width, 'imm')
+        with self.assertRaises(ValueError):
+            m.lea_target(FakeInt(0x1000), raw)
+        with self.assertRaises(ValueError):
+            m.lea_target(0x1000, bytearray(raw))
+
+
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
