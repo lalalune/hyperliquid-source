@@ -44,9 +44,11 @@
     },
     {
       "field": "target.cpu_features",
-      "status": "unresolved",
-      "value": null,
-      "would_resolve": "unconditional AVX/BMI use outside runtime-dispatched paths, itemised per function"
+      "status": "inferred",
+      "value": "x86-64 baseline (SSE2); no global -C target-cpu above x86-64 and no global -C target-feature",
+      "reasoning": "RE-002-i11391-cpu-feature-census decodes all 135,313 FDE extents (18,827,581 instructions). 70 extents hold instructions beyond SSE2. The 33 outside the native-library range are AVX2/SSSE3/SSE4.1/SHA kernels of const-hex, httparse, memchr, rand_chacha, revm-precompile blake2, sha2 and compiler-builtins fma; every reference path into each reaches the std_detect cache slots 0x64dfa60/0x64dfa68 or a CPUID/XGETBV extent. The 37 native extents are blst mulx/adx/SHA-NI and zstd *_bmi2 variants. The image has no POPCNT, and blake3 merge_cv_stack (0x160b0e0) uses the SWAR count_ones that rustc emits without POPCNT. Building zmij 1.0.23 with only -C target-cpu changed reproduces 0x5d0e880 and 0x5d0eae0 at x86-64 only; x86-64-v2 differs in four table-displacement bytes and v3/v4 add BMI2 shlx/shrx.",
+      "evidence": "research/work-items/RE-002-i11391-cpu-feature-census/README.md",
+      "would_resolve": "original build records; whether target-cpu=x86-64 was explicit or the default, and per-crate or per-function target features that emit none of the census instructions, cannot be seen in the bytes"
     },
     {
       "field": "elf.type",

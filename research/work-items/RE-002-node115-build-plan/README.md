@@ -136,7 +136,7 @@ the visor capture or to any other release.
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
 marked `exact` carries the key that `verify.py` re-derives. The plan has 33 rows:
-17 `exact`, 7 `inferred` and 9 `unresolved`.
+17 `exact`, 8 `inferred` and 8 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -149,7 +149,6 @@ What remains unknown, and why the bytes cannot settle it:
 | `codegen_units` | function ordering and partitioning in a matched rebuild |
 | `lto` | cross-crate inlining evidence against a matched rebuild |
 | `RUSTFLAGS` | the original build configuration; it is not embedded |
-| `target.cpu_features` | itemised unconditional AVX/BMI use outside dispatched paths |
 | `overflow_checks` | per-crate compiler invocations or equivalent records covering profile overrides |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
@@ -166,6 +165,15 @@ four-byte PC32 field. The `yes` outputs add an RBP prologue/epilogue and are
 `profile.frame_pointers` to inferred `no`. It constrains the matched
 compilation, but does not observe original invocations or exclude per-crate
 overrides elsewhere.
+
+The [CPU-feature census](../RE-002-i11391-cpu-feature-census/README.md)
+decodes every FDE extent and finds no instruction beyond SSE2 outside
+runtime-dispatched kernels: 33 Rust extents (const-hex, httparse, memchr,
+rand_chacha, revm-precompile blake2, sha2, compiler-builtins fma) all reach a
+CPU-feature detector, and the 37 native extents are blst and zstd dispatch
+variants. The image has no POPCNT. A zmij build that changes only
+`-C target-cpu` reproduces two #115 FDEs at `x86-64` and at no v2/v3/v4 level.
+This moves `target.cpu_features` to inferred x86-64 baseline.
 
 The [RE-001 caller record](../RE-001-node115-loc-edge-1563f76/record.json)
 already identifies the taken edge at node VA `0x1563e9b`, the source location
@@ -214,4 +222,4 @@ states what a matched image must set, not that any image has matched.
 
 Next question: for one bounded function that this release's provenance record
 already binds, does a rebuild at the plan's settings reproduce its bytes, and
-which of the nine unresolved inputs changes the result first?
+which of the eight unresolved inputs changes the result first?
