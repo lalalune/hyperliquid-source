@@ -84,7 +84,9 @@ pub struct DepositEntry {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DepositTracker {
     pub entries: BTreeMap<EthEventKey, DepositEntry>,
-    /// The `f64` at `Bridge2 +0x50`. Where #115 sets it is not known.
+    /// The `f64` at `Bridge2 +0x50`. Selector 0 of the threshold setter
+    /// `0x54cf1b0` writes it (`mov ecx, 0xbf0` at `0x54cf1f1`, Bridge2 being
+    /// Exchange `+0xba0`); see [`DepositTracker::decide_open`].
     pub member_fraction: f64,
     /// The `f64` at `Bridge2 +0x58`, written as `hsc.i` after `member_fraction` (`hsc.q`) by
     /// `0x420ccf0` (RE-011-i3917-bridge-state-rmp). No read of it is known.
@@ -145,6 +147,32 @@ impl DepositTracker {
         }
         entry.decided = Some(report.clone());
         true
+    }
+
+    /// `0x36879a0`, which the threshold dispatchers (`0x54cae80`, `0x2beecd0`)
+    /// run for selector 0 right after the setter stores a new fraction: every
+    /// open deposit, in key order, is decided for its first report, in report
+    /// order, that both groups agree on now. Unlike a vote, this also decides
+    /// a report that agreed already before (stake that moved, a lower
+    /// fraction). Decided deposits are not looked at again. The stake test of
+    /// the target is `0x36c7f70`, not `0x422e0f0`; they agreed on every
+    /// interpreted case, overflow of the total included.
+    ///
+    /// Evidence: `research/work-items/RE-009-i3923-deposit-recheck-credit-115/`.
+    pub fn decide_open(&mut self, electorate: DepositElectorate) -> Vec<(EthEventKey, DepositVotePayload)> {
+        let fraction = self.member_fraction;
+        let mut decided = Vec::new();
+        for (event, entry) in &mut self.entries {
+            if entry.decided.is_some() {
+                continue;
+            }
+            let agreed = entry.votes.iter().find(|(_, voters)| voters.agree(fraction, electorate));
+            if let Some((report, _)) = agreed {
+                entry.decided = Some(report.clone());
+                decided.push((*event, report.clone()));
+            }
+        }
+        decided
     }
 }
 

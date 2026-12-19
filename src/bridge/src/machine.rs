@@ -493,6 +493,12 @@ impl Bridge2State {
         if finished || !decided {
             return Ok(DepositOutcome::Recorded);
         }
+        let credited = self.finish_deposit(event, payload, now);
+        Ok(DepositOutcome::Finished { credited })
+    }
+
+    /// `0x44d6680`: store the finished deposit and, from 5 USDC, add it to `bal`.
+    fn finish_deposit(&mut self, event: EthEventKey, payload: &DepositVotePayload, now: BridgeTime) -> bool {
         self.finished_deposits_data
             .insert(event, FinishedDeposit { payload: payload.clone(), finalized_time: now });
         let credited = payload.usd >= MIN_CREDITED_DEPOSIT_USD;
@@ -500,7 +506,34 @@ impl Bridge2State {
             // #115 reports an overflow and then saturates (0x44d69c8..0x44d69e5).
             self.bal = self.bal.saturating_add(payload.usd);
         }
-        Ok(DepositOutcome::Finished { credited })
+        credited
+    }
+
+    /// Selector 0 of the threshold setter `0x54cf1b0` with its dispatcher
+    /// `0x54cae80`: store the member fraction at `Bridge2 +0x50`, decide the
+    /// open deposits again ([`DepositTracker::decide_open`], `0x36879a0`) and
+    /// finish each one with `0x44d6680` at the block time `now` (Exchange
+    /// `+0x60`). Returns the decided deposits in order, with whether each was
+    /// credited. The setter also stores a second `f64` at `+0x58`, which is not
+    /// modelled. Crediting the user (`0x54ee070`, a copy of `0x2c00e90`) is
+    /// outside `Bridge2`.
+    ///
+    /// Evidence: `research/work-items/RE-009-i3923-deposit-recheck-credit-115/`.
+    pub fn set_deposit_member_fraction(
+        &mut self,
+        fraction: f64,
+        now: BridgeTime,
+        electorate: DepositElectorate,
+    ) -> Vec<(EthEventKey, DepositVotePayload, bool)> {
+        self.eth_id_to_deposit_votes.member_fraction = fraction;
+        let decided = self.eth_id_to_deposit_votes.decide_open(electorate);
+        decided
+            .into_iter()
+            .map(|(event, payload)| {
+                let credited = self.finish_deposit(event, &payload, now);
+                (event, payload, credited)
+            })
+            .collect()
     }
 
     /// `0x44d83f0`: open a withdrawal and take it off the balance. Both errors are panics in

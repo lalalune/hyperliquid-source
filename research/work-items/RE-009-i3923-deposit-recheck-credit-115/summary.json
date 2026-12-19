@@ -1,0 +1,222 @@
+{
+ "anchors": [
+  {
+   "bytes": "498db6a00b0000",
+   "meaning": "vote handler 0x5869820: rsi = S+0xba0 (Bridge2) for the vote step 0x44d6400",
+   "va": "0x58698d3"
+  },
+  {
+   "bytes": "498d86b80d0000",
+   "meaning": "vote handler 0x5869820: member set S+0xdb8",
+   "va": "0x58698c4"
+  },
+  {
+   "bytes": "488db5b80b0000",
+   "meaning": "dispatcher 0x54cae80 case 0: rsi = S+0xbb8 (Bridge2+0x18) for 0x36879a0",
+   "va": "0x54caece"
+  },
+  {
+   "bytes": "e8ca3289fe",
+   "meaning": "dispatcher 0x54cae80: call 0x3d5e200 on the scan result",
+   "va": "0x54caf31"
+  },
+  {
+   "bytes": "3c06",
+   "meaning": "dispatcher 0x54cae80: event tag 6 ends the decided list",
+   "va": "0x54caf86"
+  },
+  {
+   "bytes": "e860300200",
+   "meaning": "dispatcher 0x54cae80: call 0x54ee070 per decided deposit",
+   "va": "0x54cb00b"
+  },
+  {
+   "bytes": "4881c7a00b0000",
+   "meaning": "credit 0x54ee070: rdi = S+0xba0 for the finish slot 0x64e7a50",
+   "va": "0x54ee08d"
+  },
+  {
+   "bytes": "b9f00b0000",
+   "meaning": "setter 0x54cf1b0 selector 0 writes S+0xbf0 (Bridge2+0x50)",
+   "va": "0x54cf1f1"
+  },
+  {
+   "bytes": "498db610170000",
+   "meaning": "vote handler 0x5869b50: rsi = S+0x1710 (Bridge2 of layout C)",
+   "va": "0x5869c03"
+  },
+  {
+   "bytes": "498d8628190000",
+   "meaning": "vote handler 0x5869b50: member set S+0x1928",
+   "va": "0x5869bf4"
+  },
+  {
+   "bytes": "488db528170000",
+   "meaning": "dispatcher 0x54ca6b0 case 0: rsi = S+0x1728 (Bridge2+0x18) for 0x36879a0",
+   "va": "0x54ca6fe"
+  },
+  {
+   "bytes": "e89a3a89fe",
+   "meaning": "dispatcher 0x54ca6b0: call 0x3d5e200 on the scan result",
+   "va": "0x54ca761"
+  },
+  {
+   "bytes": "e8503e0200",
+   "meaning": "dispatcher 0x54ca6b0: call 0x54ee690 per decided deposit",
+   "va": "0x54ca83b"
+  },
+  {
+   "bytes": "4881c710170000",
+   "meaning": "credit 0x54ee690: rdi = S+0x1710 for the finish slot 0x64e7a50",
+   "va": "0x54ee6ad"
+  },
+  {
+   "bytes": "b960170000",
+   "meaning": "setter 0x54cf3c0 selector 0 writes S+0x1760 (Bridge2+0x50)",
+   "va": "0x54cf401"
+  },
+  {
+   "bytes": "488db5b80b0000",
+   "meaning": "dispatcher 0x2beecd0 case 0: rsi = S+0xbb8",
+   "va": "0x2beed1e"
+  },
+  {
+   "bytes": "e830200100",
+   "meaning": "dispatcher 0x2beecd0: call 0x2c00e90 per decided deposit",
+   "va": "0x2beee5b"
+  }
+ ],
+ "deposit_vote_packet_verify_sha256": "878b9abac43c88aafe2eeec5bac8d70470f3b149c9b012ef2ec456674fee9d18",
+ "functions": {
+  "0x2c00e90": {
+   "bytes": 1256,
+   "fde": [
+    "0x2c00e90",
+    "0x2c01378"
+   ],
+   "instructions": 258,
+   "instructions_reached": 186,
+   "sha256": "5aef9debb5309e6fbf8e0f0b2d2467c83481b98084e049ba677fbe4ec46152f4"
+  },
+  "0x36879a0": {
+   "bytes": 2943,
+   "fde": [
+    "0x36879a0",
+    "0x368851f"
+   ],
+   "instructions": 634,
+   "instructions_reached": 469,
+   "sha256": "d718aea2ee09c70a0e02b6b3396d4ef52a683e8fa6a2e99a11c77358e03d0aa9"
+  },
+  "0x36c7f70": {
+   "bytes": 1204,
+   "fde": [
+    "0x36c7f70",
+    "0x36c8424"
+   ],
+   "instructions": 283,
+   "instructions_reached": 147,
+   "sha256": "2157f7ef8edbf272d5f0be68209701b117550f6c2983725e4b46561d840a0f04"
+  },
+  "0x3d5e200": {
+   "bytes": 494,
+   "fde": [
+    "0x3d5e200",
+    "0x3d5e3ee"
+   ],
+   "instructions": 125,
+   "instructions_reached": 79,
+   "sha256": "544e93374a81f4b879dd49059bf332b3140715136f11a1637f80dfb7dd29edbc"
+  },
+  "0x44d6680": {
+   "bytes": 871,
+   "fde": [
+    "0x44d6680",
+    "0x44d69e7"
+   ],
+   "instructions": 180,
+   "instructions_reached": 131,
+   "sha256": "8c8bc482136ad0e11d85614ca2c35e062127249291b7e4a806a2ce648b60e888"
+  },
+  "0x54ee070": {
+   "bytes": 1557,
+   "fde": [
+    "0x54ee070",
+    "0x54ee685"
+   ],
+   "instructions": 321,
+   "instructions_reached": 241,
+   "sha256": "1f924596893adc5231f980d0bb88a2a57f5877e73d2ec594d68767a40bae001e"
+  },
+  "0x54ee690": {
+   "bytes": 1564,
+   "fde": [
+    "0x54ee690",
+    "0x54eecac"
+   ],
+   "instructions": 317,
+   "instructions_reached": 237,
+   "sha256": "8881120edaab8887723716c22ee6cd5936fdb28203b41a5e0f700c76e22e591b"
+  }
+ },
+ "layouts_equal_b_outside_the_credit_log": {
+  "A": true,
+  "C": true
+ },
+ "mutants": {
+  "killed": 42,
+  "sites": 49,
+  "survived_reached": [],
+  "unreached": [
+   "0x3d5e2f9",
+   "0x3d5e393",
+   "0x3d5e3b9",
+   "0x54ee12c",
+   "0x54ee224",
+   "0x54ee755",
+   "0x54ee844"
+  ]
+ },
+ "mutation_scenarios": 46,
+ "negative_controls_caught_sets": {
+  "credit_all": 4,
+  "dollars": 47,
+  "last_passing": 4,
+  "rescan_decided": 29,
+  "stale_fraction": 46,
+  "zero_time": 48
+ },
+ "rows": {
+  "A": 1114,
+  "B": 1114,
+  "C": 1114
+ },
+ "scenarios": 78,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "A": {
+   "bad_frees": 0,
+   "credited": 55,
+   "decisions": 59,
+   "halts": 0,
+   "mismatches": 0,
+   "sets": 249
+  },
+  "B": {
+   "bad_frees": 0,
+   "credited": 55,
+   "decisions": 59,
+   "halts": 0,
+   "mismatches": 0,
+   "sets": 249
+  },
+  "C": {
+   "bad_frees": 0,
+   "credited": 55,
+   "decisions": 59,
+   "halts": 0,
+   "mismatches": 0,
+   "sets": 249
+  }
+ }
+}
