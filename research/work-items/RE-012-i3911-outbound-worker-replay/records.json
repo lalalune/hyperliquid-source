@@ -1,0 +1,1925 @@
+{
+ "cases": [
+  {
+   "case": "send_one",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "send_two_one_connect",
+   "durations": [
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    },
+    {
+     "arguments": 0,
+     "clock": 1200,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 0,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "write"
+     ],
+     "now": 2,
+     "payload_hex": "68797065726c69",
+     "payload_sha256": "2c5dd16eadd49c1331b7671eb6f758fbf085f94b288f66d9e67f5430e73272dd",
+     "permits": 1,
+     "queued": 500,
+     "reject_before": null,
+     "released": 1,
+     "size": 7,
+     "writes": [
+      20.0
+     ],
+     "written": "000000070068797065726c69"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15,
+      12
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w15;q7@500/1200;w12",
+   "timers": []
+  },
+  {
+   "case": "stale_first_gate",
+   "durations": [],
+   "formats": [],
+   "items": [
+    {
+     "arguments": 0,
+     "clock": 5001,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [],
+     "dropped": 1,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "stale"
+     ],
+     "now": 1,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": []
+    }
+   ],
+   "script": "q10@0/5001",
+   "timers": []
+  },
+  {
+   "case": "age_exactly_5_passes",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 5000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/5000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "queued_in_future_age_zero",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3000,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@3000/1000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "connect_error_then_cooldown",
+   "durations": [],
+   "formats": [],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [
+      [
+       2.0,
+       "x"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "error drop: connect:scripted"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 0,
+     "clock": 2999,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [],
+     "dropped": 2,
+     "events": [],
+     "failed_at": 1000,
+     "marks": [
+      "drop"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 1500,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": []
+    }
+   ],
+   "script": "q10@0/1000;cx;q10@1500/2999",
+   "timers": []
+  },
+  {
+   "case": "cooldown_exactly_2_admits",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [
+      [
+       2.0,
+       "x"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "error drop: connect:scripted"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 1,
+     "clock": 3000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3000,
+     "reject_before": 3000,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;cx;q10@3000/3000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "repeat_failure_restarts_timer",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [
+      [
+       2.0,
+       "x"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "error drop: connect:scripted"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 0,
+     "clock": 3000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [
+      [
+       2.0,
+       "x"
+      ]
+     ],
+     "dropped": 2,
+     "events": [
+      "connect future drop",
+      "error drop: connect:scripted"
+     ],
+     "failed_at": 3000,
+     "marks": [
+      "connect",
+      "connect_err",
+      "drop"
+     ],
+     "now": 5,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3000,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 0,
+     "clock": 4500,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [],
+     "dropped": 3,
+     "events": [],
+     "failed_at": 3000,
+     "marks": [
+      "drop"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 4000,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 1,
+     "clock": 5000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 5000,
+     "reject_before": 5000,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;cx;q10@3000/3000;cx;q10@4000/4500;q10@5000/5000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "reconnect_fence",
+   "durations": [
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    },
+    {
+     "arguments": 1,
+     "clock": 1100,
+     "connected": 0,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 1,
+     "events": [
+      "client stream dropped",
+      "error drop: io:scripted"
+     ],
+     "failed_at": 1100,
+     "marks": [
+      "write",
+      "write_err",
+      "drop"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 1100,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ]
+    },
+    {
+     "arguments": 1,
+     "clock": 3200,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3200,
+     "reject_before": 3200,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    },
+    {
+     "arguments": 0,
+     "clock": 3300,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 1,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "drop"
+     ],
+     "now": 2,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3100,
+     "reject_before": 3200,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 0,
+     "clock": 3300,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 1,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "write"
+     ],
+     "now": 2,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3200,
+     "reject_before": 3200,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15,
+      15,
+      15,
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w15;q10@1100/1100;wx;q10@3200/3200;c;w15;q10@3100/3300;q10@3200/3300;w15",
+   "timers": []
+  },
+  {
+   "case": "fence_equality_accepted",
+   "durations": [
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 2,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "client stream dropped",
+      "error drop: io:scripted"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write",
+      "write_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ]
+    },
+    {
+     "arguments": 1,
+     "clock": 3000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3000,
+     "reject_before": 3000,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    },
+    {
+     "arguments": 0,
+     "clock": 3100,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 0,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "write"
+     ],
+     "now": 2,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 3000,
+     "reject_before": 3000,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15,
+      15,
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;wx;q10@3000/3000;c;w15;q10@3000/3100;w15",
+   "timers": []
+  },
+  {
+   "case": "connect_slow_makes_item_stale",
+   "durations": [],
+   "formats": [],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "drop"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": []
+    }
+   ],
+   "script": "q10@0/1000;c@5001",
+   "timers": []
+  },
+  {
+   "case": "connect_pending_then_ok",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "p"
+      ],
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": 0,
+     "queue": [],
+     "state": 4,
+     "status": "P",
+     "writes": []
+    },
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;cp|c;w15",
+   "timers": []
+  },
+  {
+   "case": "write_pending_then_ok",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": 0,
+     "queue": [],
+     "state": 5,
+     "status": "P",
+     "writes": [
+      15,
+      12
+     ]
+    },
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      12
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w3;wp|w12",
+   "timers": [
+    "chunk",
+    "outer"
+   ]
+  },
+  {
+   "case": "write_io_error",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 2,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "client stream dropped",
+      "error drop: io:scripted"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write",
+      "write_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15,
+      13
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w2;wx",
+   "timers": []
+  },
+  {
+   "case": "write_deadline",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001",
+    "lu::timeout tcp_chunk: deadline has elapsed"
+   ],
+   "items": [
+    {
+     "arguments": 2,
+     "clock": 1000,
+     "connected": 0,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 1,
+     "events": [
+      "connect future drop",
+      "client stream dropped",
+      "error drop: message:lu::timeout tcp_chunk: deadline has elapsed"
+     ],
+     "failed_at": 1000,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write",
+      "write_err",
+      "drop"
+     ],
+     "now": 4,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ]
+    }
+   ],
+   "polls": [
+    {
+     "open_item": 0,
+     "queue": [],
+     "state": 5,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    },
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;wp|Twp",
+   "timers": [
+    "chunk",
+    "outer",
+    "chunk"
+   ]
+  },
+  {
+   "case": "drops_reset_on_connect",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 0,
+     "clock": 9000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [],
+     "dropped": 1,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "stale"
+     ],
+     "now": 1,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 0,
+     "clock": 9000,
+     "connected": 0,
+     "connected_before": 0,
+     "connects": [],
+     "dropped": 2,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "stale"
+     ],
+     "now": 1,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": []
+    },
+    {
+     "arguments": 1,
+     "clock": 9000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 8000,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/9000;q10@0/9000;q10@8000/9000;c;w15",
+   "timers": []
+  },
+  {
+   "case": "first_success_no_fence",
+   "durations": [
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001",
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    },
+    {
+     "arguments": 0,
+     "clock": 1500,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [],
+     "dropped": 0,
+     "events": [],
+     "failed_at": null,
+     "marks": [
+      "write"
+     ],
+     "now": 2,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 500,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15,
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w15;q10@500/1500;w15",
+   "timers": []
+  },
+  {
+   "case": "empty_then_closed",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": []
+    },
+    {
+     "open_item": null,
+     "queue": [
+      "empty",
+      "waker register",
+      "empty"
+     ],
+     "state": 3,
+     "status": "P",
+     "writes": [
+      15
+     ]
+    },
+    {
+     "open_item": null,
+     "queue": [
+      "closed",
+      "stream drop",
+      "drain"
+     ],
+     "state": 1,
+     "status": "R",
+     "writes": []
+    }
+   ],
+   "script": "|q10@0/1000;c;w15|Z",
+   "timers": []
+  },
+  {
+   "case": "closed_with_stream",
+   "durations": [
+    20.0,
+    20.0
+   ],
+   "formats": [
+    "TcpClient write consensus 192.0.2.9:4001"
+   ],
+   "items": [
+    {
+     "arguments": 1,
+     "clock": 1000,
+     "connected": 1,
+     "connected_before": 1,
+     "connects": [
+      [
+       2.0,
+       "ok"
+      ]
+     ],
+     "dropped": 0,
+     "events": [
+      "connect future drop"
+     ],
+     "failed_at": null,
+     "marks": [
+      "connect",
+      "connect_ok",
+      "write"
+     ],
+     "now": 3,
+     "payload_hex": "68797065726c69717569",
+     "payload_sha256": "ad9482d48103c55b69a7a8608d4c0dfdaa35c7f0c8e46329b2719bd81544b8da",
+     "permits": 1,
+     "queued": 0,
+     "reject_before": null,
+     "released": 1,
+     "size": 10,
+     "writes": [
+      20.0
+     ],
+     "written": "0000000a0068797065726c69717569"
+    }
+   ],
+   "polls": [
+    {
+     "open_item": null,
+     "queue": [
+      "closed",
+      "stream drop",
+      "drain"
+     ],
+     "state": 1,
+     "status": "R",
+     "writes": [
+      15
+     ]
+    }
+   ],
+   "script": "q10@0/1000;c;w15;Z",
+   "timers": []
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "age_exactly_5_passes"
+   ],
+   "name": "stale_equality_drops",
+   "sites": [
+    {
+     "new": "7232",
+     "old": "7632",
+     "va": "0x5a7fae4"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "cooldown_exactly_2_admits",
+    "repeat_failure_restarts_timer",
+    "fence_equality_accepted"
+   ],
+   "name": "cooldown_equality_waits",
+   "sites": [
+    {
+     "new": "0f96c0",
+     "old": "0f92c0",
+     "va": "0x5a7fbb7"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "send_one",
+    "send_two_one_connect",
+    "age_exactly_5_passes",
+    "queued_in_future_age_zero",
+    "connect_error_then_cooldown",
+    "cooldown_exactly_2_admits",
+    "repeat_failure_restarts_timer",
+    "reconnect_fence",
+    "fence_equality_accepted",
+    "connect_slow_makes_item_stale",
+    "connect_pending_then_ok",
+    "write_pending_then_ok",
+    "write_io_error",
+    "write_deadline",
+    "drops_reset_on_connect",
+    "first_success_no_fence",
+    "empty_then_closed",
+    "closed_with_stream"
+   ],
+   "name": "connect_seconds",
+   "sites": [
+    {
+     "new": "48b80000000000000840",
+     "old": "48b80000000000000040",
+     "va": "0x5a7fbf3"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "send_one",
+    "send_two_one_connect",
+    "age_exactly_5_passes",
+    "queued_in_future_age_zero",
+    "cooldown_exactly_2_admits",
+    "repeat_failure_restarts_timer",
+    "reconnect_fence",
+    "fence_equality_accepted",
+    "connect_pending_then_ok",
+    "write_pending_then_ok",
+    "write_io_error",
+    "write_deadline",
+    "drops_reset_on_connect",
+    "first_success_no_fence",
+    "empty_then_closed",
+    "closed_with_stream"
+   ],
+   "name": "write_seconds",
+   "sites": [
+    {
+     "new": "48b80000000000003540",
+     "old": "48b80000000000003440",
+     "va": "0x5a7fdf3"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "send_one",
+    "send_two_one_connect",
+    "age_exactly_5_passes",
+    "queued_in_future_age_zero",
+    "reconnect_fence",
+    "fence_equality_accepted",
+    "connect_slow_makes_item_stale",
+    "connect_pending_then_ok",
+    "write_pending_then_ok",
+    "write_io_error",
+    "write_deadline",
+    "drops_reset_on_connect",
+    "first_success_no_fence",
+    "empty_then_closed",
+    "closed_with_stream"
+   ],
+   "name": "fence_on_first_connect",
+   "sites": [
+    {
+     "new": "9090",
+     "old": "741a",
+     "va": "0x5a7fc93"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "send_one",
+    "send_two_one_connect",
+    "age_exactly_5_passes",
+    "queued_in_future_age_zero",
+    "cooldown_exactly_2_admits",
+    "repeat_failure_restarts_timer",
+    "reconnect_fence",
+    "fence_equality_accepted",
+    "connect_slow_makes_item_stale",
+    "connect_pending_then_ok",
+    "write_pending_then_ok",
+    "write_io_error",
+    "write_deadline",
+    "drops_reset_on_connect",
+    "first_success_no_fence",
+    "empty_then_closed",
+    "closed_with_stream"
+   ],
+   "name": "drops_not_reset",
+   "sites": [
+    {
+     "new": "48c7836001000005000000",
+     "old": "48c7836001000000000000",
+     "va": "0x5a7fcc0"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "cooldown_exactly_2_admits",
+    "repeat_failure_restarts_timer",
+    "reconnect_fence",
+    "fence_equality_accepted"
+   ],
+   "name": "fence_equality_rejects",
+   "sites": [
+    {
+     "new": "400f96c7",
+     "old": "400f92c7",
+     "va": "0x5a7fdb5"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "reconnect_fence",
+    "fence_equality_accepted",
+    "write_io_error",
+    "write_deadline"
+   ],
+   "name": "write_error_as_success",
+   "sites": [
+    {
+     "new": "eb55",
+     "old": "7455",
+     "va": "0x5a7fe66"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "0x5a7f6f0": {
+   "bytes": 2907,
+   "end": "0x5a8024b",
+   "instructions": 596,
+   "instructions_executed": 425
+  },
+  "0x5ab2e60": {
+   "bytes": 3053,
+   "end": "0x5ab3a4d",
+   "instructions": 588,
+   "instructions_executed": 317
+  }
+ },
+ "entry": "0x5a7f6f0",
+ "real_functions": [
+  "0x477e5c0",
+  "0x477e7c0",
+  "0x477e950",
+  "0x477f040",
+  "0x477f750",
+  "0x5963a10",
+  "0x5a3bb10",
+  "0x5a419b0",
+  "0x5a423a0",
+  "0x5a44d30",
+  "0x5a47700",
+  "0x5a47a00",
+  "0x5a47f20",
+  "0x5a483f0",
+  "0x5a52490",
+  "0x5a59590",
+  "0x5a7f6f0",
+  "0x5aa9050",
+  "0x5ab2e60",
+  "0x5ab5be0",
+  "0x5ab6ce0",
+  "0x5c84210",
+  "0x5cf1ce0"
+ ],
+ "scripted_boundaries": {
+  "direct": [
+   "0x4ece230",
+   "0x4ece720",
+   "0x4ece740",
+   "0x58193b0",
+   "0x5a50650",
+   "0x5a5b2e0",
+   "0x5aab270",
+   "0x5ab2680",
+   "0x5b26b00",
+   "0x5c842e0",
+   "0x5cdfc90",
+   "0x5ce5310"
+  ],
+  "slots": {
+   "0x64df480": "0x6355830",
+   "0x64df4a0": "0x635de30",
+   "0x64df588": "0x635a7a0",
+   "0x64df598": "0x6355900",
+   "0x64df6e8": "0x141e3a0",
+   "0x64df9f0": "0x5c87d50",
+   "0x64dfe40": "0x5ceafd0",
+   "0x64e0178": "0x5ce9840",
+   "0x64e01f8": "0x5bb59d0",
+   "0x64e0510": "0x5ca0d20",
+   "0x64e0518": "0x5ce91b0",
+   "0x64e0520": "0x5cf3b90",
+   "0x64e0528": "0x5cf2ff0",
+   "0x64e0848": "0x5cf2b50",
+   "0x64e0f70": "0x15ed960",
+   "0x64e1358": "0x5ce94c0",
+   "0x64e4cb8": "0x5a8e7c0",
+   "0x64e5b80": "0x5a8bd00",
+   "0x64e7798": "0x47855c0",
+   "0x64e77a0": "0x477e950",
+   "0x64e77a8": "0x477f040"
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "0dbbd5b5ee96182bb767dd3665a8b4fee339234cf28c2b5d1dfcbab9faa3a9b5"
+}

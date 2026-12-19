@@ -277,19 +277,27 @@ fn queue_rechecks_age_after_connect_and_saturates_drop_count() {
         let edge = queued + Duration::from_secs(5);
         let late = edge + Duration::from_nanos(1);
         worker.dropped = u64::MAX;
-        assert!(!worker.send_at(queued, b"a", || late).await);
+        assert!(
+            !worker
+                .send_at(queued, b"a", || late, cached_arguments)
+                .await
+        );
         assert!(!worker.client.is_connected());
         assert_eq!(worker.dropped(), u64::MAX);
         let mut samples = [edge, edge, late].into_iter();
         assert!(
             !worker
-                .send_at(queued, b"b", || samples.next().unwrap())
+                .send_at(queued, b"b", || samples.next().unwrap(), cached_arguments)
                 .await
         );
         assert!(worker.client.is_connected());
         assert!(worker.reject_before.is_none());
         assert_eq!(worker.dropped(), 1);
-        assert!(worker.send_at(queued, b"c", || edge).await);
+        assert!(
+            worker
+                .send_at(queued, b"c", || edge, cached_arguments)
+                .await
+        );
         let (mut peer, _) = server.accept().await.unwrap();
         let mut frame = [0; 6];
         peer.read_exact(&mut frame).await.unwrap();
@@ -304,29 +312,45 @@ fn retry_at_two_seconds_discards_preconnect_items_including_first_recovery() {
         let (_reserved, refused_address) = refused();
         let mut worker = Outbound::new(refused_address, "queue".into());
         let failed = Instant::now();
-        assert!(!worker.send_at(failed, b"x", || failed).await);
+        assert!(
+            !worker
+                .send_at(failed, b"x", || failed, cached_arguments)
+                .await
+        );
         assert_eq!(worker.failed_at, Some(failed));
         assert_eq!(worker.dropped(), 1);
         let (server, address) = listener().await;
         worker.client.address = address;
         let retry = failed + Duration::from_secs(2);
         let earlier = retry - Duration::from_nanos(1);
-        assert!(!worker.send_at(earlier, b"a", || earlier).await);
+        assert!(
+            !worker
+                .send_at(earlier, b"a", || earlier, cached_arguments)
+                .await
+        );
         assert!(!worker.client.is_connected());
         assert_eq!(worker.dropped(), 2);
-        assert!(!worker.send_at(earlier, b"b", || retry).await);
+        assert!(
+            !worker
+                .send_at(earlier, b"b", || retry, cached_arguments)
+                .await
+        );
         assert!(worker.client.is_connected());
         assert_eq!(worker.reject_before, Some(retry));
         assert!(worker.failed_at.is_none());
         assert_eq!(worker.dropped(), 1);
-        assert!(worker.send_at(retry, b"c", || retry).await);
+        assert!(
+            worker
+                .send_at(retry, b"c", || retry, cached_arguments)
+                .await
+        );
         let (mut peer, _) = server.accept().await.unwrap();
         let mut frame = [0; 6];
         peer.read_exact(&mut frame).await.unwrap();
         assert_eq!(frame, [0, 0, 0, 1, 0, b'c']);
         worker.client.stream = None;
         let next = retry + Duration::from_secs(1);
-        assert!(!worker.send_at(retry, b"d", || next).await);
+        assert!(!worker.send_at(retry, b"d", || next, cached_arguments).await);
         assert_eq!(worker.reject_before, Some(next));
         assert_eq!(worker.dropped(), 1);
     });
