@@ -312,6 +312,117 @@ def reach(image):
     return funcs
 
 
+BEGIN_BLOCK = 0x2bdf270     # State::begin_block (RE-010-node115-begin-block-identity), only direct caller of 0x2bdf8f0
+PREV_LOAD = 0x2be28ee       # movq 0x2f8(%rsp), %rax: closure pointer, then [+0x10] -> 12-byte time -> stack +0x480
+
+
+def previous_time_binding(image):
+    """Static: stack +0x480 of 0x2bdf8f0 is begin_block's copy of exchange +0x60 taken before the clock update."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+
+    def body(f):
+        lo, hi = image.exact_fde(f)
+        insns = list(md.disasm(bytes(image.blob[image.offset(lo):image.offset(hi)]), lo))
+        require(sum(i.size for i in insns) == hi - lo, "disassembly covers %#x" % f)
+        return lo, hi, insns
+    lo0, hi0, outer = body(BEGIN_BLOCK)
+    ins0 = {i.address: (i.mnemonic, i.op_str) for i in outer}
+    want0 = {
+        0x2bdf281: ("mov", "rbx, rdi"),
+        0x2bdf288: ("mov", "eax, dword ptr [rdi + 0x68]"),
+        0x2bdf28b: ("mov", "dword ptr [rsp + 0xb0], eax"),
+        0x2bdf292: ("mov", "rax, qword ptr [rdi + 0x60]"),
+        0x2bdf296: ("mov", "qword ptr [rsp + 0xa8], rax"),
+        0x2bdf41b: ("mov", "qword ptr [rsp + 0xc8], rbx"),
+        0x2bdf423: ("mov", "qword ptr [rsp + 0xd0], rsi"),
+        0x2bdf42b: ("lea", "rdx, [rsp + 0xa8]"),
+        0x2bdf433: ("mov", "qword ptr [rsp + 0xd8], rdx"),
+        0x2bdf491: ("lea", "rdi, [rsp + 0xc8]"),
+        0x2bdf499: ("call", hex(OWNER_FN)),
+    }
+    for va, w in want0.items():
+        require(ins0.get(va) == w, "begin_block instruction at %#x: %s" % (va, w))
+    # 0xa8(%rsp) is written only at entry (no other store to [rsp + 0xa8..0xb3] in the FDE)
+    writes = [i.address for i in outer if i.mnemonic.startswith("mov") and
+              any(i.op_str.startswith("%s ptr [rsp + %#x]" % (w, off))
+                  for w in ("qword", "dword", "word", "byte") for off in range(0xa8, 0xb4))]
+    require(writes == [0x2bdf28b, 0x2bdf296], "stack +0xa8 written only at entry")
+    base, text = image.text_bytes()
+    e8 = [base + k for k in range(len(text) - 4) if text[k] == 0xE8 and
+          base + k + 5 + struct.unpack_from("<i", text, k + 1)[0] == OWNER_FN]
+    require(e8 == [0x2bdf499], "0x2bdf499 is the only call rel32 to 0x2bdf8f0: %s" % [hex(a) for a in e8])
+    require(OWNER_FN not in image.relative().values(), "no RELATIVE slot names 0x2bdf8f0")
+    lo1, hi1, inner = body(OWNER_FN)
+    ins1 = {i.address: (i.mnemonic, i.op_str) for i in inner}
+    want1 = {
+        0x2bdf901: ("mov", "rbx, rdi"),
+        0x2bdf90e: ("mov", "qword ptr [rsp + 0x2f8], rbx"),
+        PREV_LOAD: ("mov", "rax, qword ptr [rsp + 0x2f8]"),
+        0x2be28f6: ("mov", "rax, qword ptr [rax + 0x10]"),
+        0x2be28fa: ("mov", "rcx, qword ptr [rax]"),
+        0x2be28fd: ("mov", "qword ptr [rsp + 0x480], rcx"),
+        0x2be2905: ("mov", "eax, dword ptr [rax + 8]"),
+        0x2be2908: ("mov", "dword ptr [rsp + 0x488], eax"),
+        0x2be3ed3: ("mov", "eax, dword ptr [rsp + 0x488]"),
+        0x2be3ede: ("mov", "rax, qword ptr [rsp + 0x480]"),
+    }
+    for va, w in want1.items():
+        require(ins1.get(va) == w, "0x2bdf8f0 instruction at %#x: %s" % (va, w))
+    # Control-flow reachability inside 0x2bdf8f0: no other store to [rsp + 0x2f8] or [rsp + 0x480..0x48b]
+    # can reach the loads at PREV_LOAD / 0x2be3ed3.
+    order = [i.address for i in inner]
+    nxt = {a: b for a, b in zip(order, order[1:])}
+    succ = {}
+    indirect = []
+    for i in inner:
+        s = []
+        if i.mnemonic == "jmp":
+            if i.op_str.startswith("0x"):
+                s.append(int(i.op_str, 16))
+            else:
+                indirect.append(i.address)
+        elif i.mnemonic == "ret" or (i.mnemonic == "call" and i.op_str.startswith("0x") and
+                                     int(i.op_str, 16) == 0x63f0a50):
+            pass
+        elif i.mnemonic.startswith("j"):
+            s += [int(i.op_str, 16), nxt.get(i.address)]
+        else:
+            s.append(nxt.get(i.address))
+        succ[i.address] = [t for t in s if t is not None and lo1 <= t < hi1]
+
+    def reachable(src):
+        seen, todo = set(), [src]
+        while todo:
+            a = todo.pop()
+            for t in succ.get(a, ()):
+                if t not in seen:
+                    seen.add(t)
+                    todo.append(t)
+        return seen
+    slot_writes = {}
+    for i in inner:
+        if not i.mnemonic.startswith("mov") and i.mnemonic not in ("lea",):
+            continue
+        dst = i.op_str.split(", ")[0]
+        for off, name in [(0x2f8 + k, "0x2f8") for k in range(8)] + [(0x480 + k, "0x480") for k in range(12)]:
+            if dst.endswith("ptr [rsp + %#x]" % off):
+                slot_writes.setdefault(name, []).append(i.address)
+    require(slot_writes.get("0x2f8", [])[:1] == [0x2bdf90e], "first +0x2f8 store at entry")
+    late = {}
+    for name, sites in slot_writes.items():
+        load = PREV_LOAD if name == "0x2f8" else 0x2be3ed3
+        for a in sites:
+            if a in (0x2bdf90e, 0x2be28fd, 0x2be2908):
+                continue
+            r = reachable(a)
+            # an indirect jump could go anywhere: reaching one counts as reaching the load
+            late[hex(a)] = load in r or any(j in r for j in indirect)
+    require(not any(late.values()), "no later store to +0x2f8 / +0x480 reaches the loads: %s" % late)
+    return dict(begin_block=hex(BEGIN_BLOCK), call_site="0x2bdf499", indirect_jumps=[hex(a) for a in indirect], closure="stack +0xc8 = (state, new time ptr, "
+                "&copy of state +0x60 taken at 0x2bdf288..0x2bdf296, &flag)", previous_time_load=hex(PREV_LOAD),
+                other_slot_stores_unreachable=sorted(late))
+
+
 # ------------------------------------------------------------------------------------------------- cases
 
 def t_of(day, sec, nanos=0):
@@ -440,6 +551,10 @@ def main():
     write = "--write" in sys.argv
     image = load_image(ROOT / "artifacts/node/115/hl-node", SHA)
     fact, slice_insns = facts(image)
+    fact["previous_time"] = previous_time_binding(image)
+    print("previous time: stack +0x480 <- [closure +0x10] <- begin_block 0x2bdf270 copy of exchange +0x60 at entry;",
+          "call 0x2bdf499 is the only caller; later slot stores reaching the loads: none of",
+          len(fact["previous_time"]["other_slot_stores_unreachable"]))
     funcs = reach(image)
     rng = random.Random(3914_0715)
     cases = fixed_cases() + random_cases(rng, 420)
