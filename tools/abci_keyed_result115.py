@@ -306,7 +306,72 @@ REFERENCE_SPECS = (
 )
 
 
+
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+
+def _exact_data(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input data')
+    return data
+
+
+def _exact_hex(value):
+    if type(value) is not str or not value or len(value) % 2 \
+            or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise ValueError('invalid hex field')
+    return value
+
+
+def _canonical_hex(value):
+    if type(value) is not str:
+        raise ValueError('invalid hex field')
+    try:
+        number = int(value, 16)
+    except ValueError:
+        raise ValueError('invalid hex field')
+    if number < 0 or value != hex(number):
+        raise ValueError('invalid hex field')
+    return number
+
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
+
+def _exact_relocs(relocs):
+    if type(relocs) is not dict:
+        raise ValueError('invalid relocation rows')
+    for slot, rel in relocs.items():
+        if type(slot) is not int or slot < 0 or type(rel) not in (list, tuple) or len(rel) != 4 \
+                or any(type(x) is not int for x in rel) or rel[0] < 0 or rel[1] < 0 or rel[3] < 0:
+            raise ValueError('invalid relocation rows')
+    return relocs
+
+
 def authenticate(data, expected=TARGET_SHA256):
+    _exact_data(data)
+    if type(expected) is not str:
+        raise ValueError('input SHA-256 mismatch')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('input SHA-256 mismatch')
@@ -314,6 +379,9 @@ def authenticate(data, expected=TARGET_SHA256):
 
 
 def section_by_name(sec_rows, name):
+    if type(name) is not str:
+        raise ValueError('invalid section name')
+    _exact_section_rows(sec_rows)
     found = [s for s in sec_rows if s['name'] == name]
     if len(found) != 1 or found[0]['type'] == 8:
         raise ValueError('missing, duplicated, or fileless section: ' + name)
@@ -321,6 +389,10 @@ def section_by_name(sec_rows, name):
 
 
 def file_offset(data, sec_rows, va, size, *, executable=False):
+    _exact_data(data)
+    _exact_section_rows(sec_rows)
+    if type(executable) is not bool:
+        raise ValueError('invalid address range')
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address range')
     found = [s for s in sec_rows if s['type'] != 8 and s['size'] and
@@ -341,7 +413,12 @@ def read_va(data, sec_rows, va, size, *, executable=False):
 
 
 def require_fixed(data, sec_rows, va, expected, *, executable=True):
-    expected = bytes.fromhex(expected) if isinstance(expected, str) else bytes(expected)
+    if type(expected) is str:
+        expected = bytes.fromhex(_exact_hex(expected))
+    elif type(expected) is bytes and expected:
+        pass
+    else:
+        raise ValueError('expected bytes must be exact hex or exact bytes')
     actual = read_va(data, sec_rows, va, len(expected), executable=executable)
     if actual != expected:
         raise ValueError(f'changed selected bytes at {va:#x}')
@@ -397,6 +474,7 @@ def selected_fdes(data, sec_rows):
 
 
 def relocations(data, sec_rows):
+    _exact_data(data)
     sec = section_by_name(sec_rows, '.rela.dyn')
     if sec['size'] % 24:
         raise ValueError('truncated relocation table')
@@ -413,6 +491,7 @@ def relocations(data, sec_rows):
 
 
 def descriptor_rows(data, sec_rows, relocs):
+    _exact_relocs(relocs)
     rows = []
     for label, base, expected in DESCRIPTOR_SPECS:
         raw = read_va(data, sec_rows, base, 40)
@@ -439,6 +518,7 @@ def descriptor_rows(data, sec_rows, relocs):
 
 def materializer_boundary(data, sec_rows, relocs):
     """Check the existing materializer slot as a boundary, without owning it."""
+    _exact_relocs(relocs)
     slot = 0x64e73a0
     raw = read_va(data, sec_rows, slot, 8)
     rel = relocs.get(slot)
@@ -452,6 +532,7 @@ def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expec
     if (type(loc) is not int or type(expected_line) is not int
             or type(expected_col) is not int):
         raise ValueError('Location address and dimensions must be exact int')
+    _exact_relocs(relocs)
     raw = read_va(data, sec_rows, loc, 24)
     pointer, length, line, col = struct.unpack('<QQII', raw)
     rel = relocs.get(loc)
@@ -469,6 +550,14 @@ def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expec
 
 def lsda_rows(data, sec_rows, fde):
     """Decode bounded ULEB call-site rows, retaining uninterpreted action IDs."""
+    _exact_data(data)
+    if type(fde) is not dict or 'lsda' not in fde or type(fde.get('role')) is not str:
+        raise ValueError('invalid FDE record')
+    if fde['lsda'] is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
+        raise ValueError('invalid FDE record')
+    if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+            or not 0 <= fde['start'] < fde['end']:
+        raise ValueError('invalid FDE record')
     if fde['lsda'] is None:
         return []
     sec = section_by_name(sec_rows, '.gcc_except_table')
@@ -477,6 +566,8 @@ def lsda_rows(data, sec_rows, fde):
         raise ValueError('LSDA outside exception section')
     pos = file_offset(data, sec_rows, va, 1)
     limit = sec['offset'] + sec['size']
+    if limit > len(data):
+        raise ValueError('LSDA section outside input')
     if pos + 2 > limit or data[pos] != 0xff or data[pos + 1] not in (0x9b, 0xff):
         raise ValueError('unsupported LSDA encodings')
     type_encoding = data[pos + 1]
@@ -548,9 +639,40 @@ def reference_rows(data, sec_rows):
 
 
 def verify_joins(values, descriptor_table, starts, references, location, loader_location):
-    desc = {row[0]: tuple(int(value, 16) for value in row[3:8]) for row in descriptor_table}
-    desc_addresses = {row[0]: int(row[1], 16) for row in descriptor_table}
-    targets = {row[0]: int(row[4], 16) for row in references}
+    if type(values) is not dict or any(type(k) is not str or type(v) is not int
+                                       for k, v in values.items()):
+        raise ValueError('invalid join values')
+    if type(starts) is not dict or any(type(k) is not str or type(v) is not int or v < 0
+                                       for k, v in starts.items()):
+        raise ValueError('invalid join starts')
+    if type(descriptor_table) not in (list, tuple) or type(references) not in (list, tuple):
+        raise ValueError('invalid join rows')
+    for row in descriptor_table:
+        if type(row) not in (list, tuple) or len(row) < 8 or type(row[0]) is not str or not row[0]:
+            raise ValueError('invalid join rows')
+        _canonical_hex(row[1])
+        for value in row[3:8]:
+            _canonical_hex(value)
+    for row in references:
+        if type(row) not in (list, tuple) or len(row) < 5 or type(row[0]) is not str or not row[0]:
+            raise ValueError('invalid join rows')
+        _canonical_hex(row[4])
+    for row in (location, loader_location):
+        if type(row) not in (list, tuple) or not row:
+            raise ValueError('invalid join rows')
+        _canonical_hex(row[0])
+    desc = {}
+    desc_addresses = {}
+    for row in descriptor_table:
+        if row[0] in desc:
+            raise ValueError('duplicate descriptor label')
+        desc[row[0]] = tuple(int(value, 16) for value in row[3:8])
+        desc_addresses[row[0]] = int(row[1], 16)
+    targets = {}
+    for row in references:
+        if row[0] in targets:
+            raise ValueError('duplicate reference label')
+        targets[row[0]] = int(row[4], 16)
     joins = (
         ('future_retained_pointer', values['future_store_pointer'], values['future_load_pointer']),
         ('future_to_wrapper_pointer', values['future_output_pointer'],
@@ -600,6 +722,7 @@ def verify_joins(values, descriptor_table, starts, references, location, loader_
 
 
 def tsv(header, rows):
+    _exact_tsv(header, rows)
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
