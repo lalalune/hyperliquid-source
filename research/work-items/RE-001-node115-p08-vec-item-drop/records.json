@@ -1,0 +1,92 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p08-vec-item-drop-51b4350",
+   "start": 85672784,
+   "end": 85672932,
+   "instance": "Vec<T> where T is a 0xa8-byte item with a String at +0x10 and an optional String at +0x78",
+   "probe_symbol": "core::ptr::drop_in_place<alloc::vec::Vec<app::E2abefc0>>",
+   "same_code": [
+    "core::ptr::drop_in_place<alloc::vec::Vec<app::E2abefc0>>"
+   ],
+   "symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$app..E2abefc0$GT$$GT$17hdb77227439ee6f1dE",
+   "source_offset": 0,
+   "source_body_sha256": "0db0e01114137232cabb247efde2a6c4a364ea2d0f4e2ae5c5f619d88f270ee2",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 134,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  },
+  {
+   "id": "node115-p08-vec-item-drop-51c5fa0",
+   "start": 85745568,
+   "end": 85745716,
+   "instance": "Vec<T> where T is a 0xa8-byte item with a String at +0x10 and an optional String at +0x78",
+   "probe_symbol": "core::ptr::drop_in_place<alloc::vec::Vec<app::E2abefc0>>",
+   "same_code": [
+    "core::ptr::drop_in_place<alloc::vec::Vec<app::E2abefc0>>"
+   ],
+   "symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$app..E2abefc0$GT$$GT$17hdb77227439ee6f1dE",
+   "source_offset": 0,
+   "source_body_sha256": "0db0e01114137232cabb247efde2a6c4a364ea2d0f4e2ae5c5f619d88f270ee2",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 134,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  }
+ ]
+}
