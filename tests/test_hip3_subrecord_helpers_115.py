@@ -159,5 +159,55 @@ class Hip3SubrecordHelpersTest(unittest.TestCase):
             self.assertLessEqual(row[6], row[4])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.u64(-1), (1 << 64) - 1)
+        self.assertEqual(tool.sx(0xff, 8), -1)
+        self.assertTrue(tool.on_stack(tool.STACK_TOP - 1))
+        self.assertFalse(tool.on_stack(0))
+        self.assertEqual(tool.norm(0x1234), 0x1234)
+        self.assertEqual(tool.norm(tool.STACK_TOP - 1), tool.STK)
+        _it = tool.oi_iterator((8, 0x1000, 3, 4), {})
+        self.assertEqual(len(_it), 9)
+        self.assertEqual(_it[0], 2)
+        self.assertTrue(tool.name_is_ext(b'_ExtStruct', {}))
+        self.assertFalse(tool.name_is_ext(b'other', {}))
+        self.assertEqual(tool.fmt_log([('grow', 1, 2)]), 'grow(1,+2)')
+        self.assertEqual(tool.tsv(('a', 'b'), [['c', 1]]), 'a\tb\nc\t1\n')
+        for fn, args in ((tool.u64, (True,)),
+                         (tool.u64, (Va(5),)),
+                         (tool.sx, (Va(0xff), 8)),
+                         (tool.sx, (0xff, True)),
+                         (tool.on_stack, (Va(0),)),
+                         (tool.norm, (Va(0x1234),)),
+                         (tool.oi_iterator, (Got((8, 0x1000, 3, 4)), {})),
+                         (tool.oi_iterator, ((8, 0x1000, 3, 4), Map())),
+                         (tool.name_is_ext, (Blob(b'_ExtStruct'), {})),
+                         (tool.name_is_ext, (b'_ExtStruct', Map())),
+                         (tool.fmt_log, (Keys([]),)),
+                         (tool.build, (Blob(b''),)),
+                         (tool.build, (bytearray(b''),)),
+                         (tool.tsv, (Got(('a',)), [['c']])),
+                         (tool.tsv, (('a',), Keys([['c']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
