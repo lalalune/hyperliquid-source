@@ -30,9 +30,22 @@ pub fn locate<'a>(
         return Some(Entry::Empty);
     }
     let mut height = word(header, 8)?;
+    if height > 63 {
+        return None;
+    }
     let record = row.to_bytes();
+    let mut expected_parent = 0u64;
+    let mut expected_edge: Option<usize> = None;
     loop {
         let node = storage(&resolve, addr)?;
+        if word(node, 0x210)? != expected_parent {
+            return None;
+        }
+        if let Some(edge) = expected_edge {
+            if short(node, 0x218)? != edge {
+                return None;
+            }
+        }
         let count = short(node, 0x21a)?;
         if count > 11 {
             return None;
@@ -54,6 +67,8 @@ pub fn locate<'a>(
         if height == 0 {
             return Some(Entry::Vacant { leaf: addr, index });
         }
+        expected_parent = addr;
+        expected_edge = Some(index);
         addr = word(node, 0x220 + 8 * index)?;
         height -= 1;
     }
