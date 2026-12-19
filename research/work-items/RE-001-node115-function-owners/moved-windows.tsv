@@ -910,3 +910,36 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x58dc1f0	node115-fp-w3-field-bridge-withdrawal-req-rmp-58dc1f0	bridge		action-wire		l1/bridge BridgeWithdrawalRequest fields (5f) RMP visit_str (0x58dc1f0)
 0x58dc470	node115-fp-serde-58dc470	staking		action-wire		staking struct visit_bytes [signatureChainId, hyperliquidChain, tradingUser, ... (4 total)] (0x58dc470)
 0x58dc6f0	node115-fp-w3-field-link-trading-user-rmp-58dc6f0	staking		action-wire		l1/c_staking LinkTradingUserAction fields (4f) RMP visit_str (0x58dc6f0)
+0x2bb0220	node115-risk-outcome-rmp-2bb0220	risk		exchange		risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0220)
+0x2bb0660	node115-risk-outcome-rmp-2bb0660	risk		exchange		risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0660)
+0x2bb1880	node115-risk-outcome-rmp-2bb1880	risk		exchange		risk OutcomeSpec with bare H160 deployer rmp-serde serialize (0x2bb1880)
+0x2bb1ad0	node115-risk-outcome-rmp-2bb1ad0	risk		exchange		risk OutcomeSpec with bare H160 deployer rmp-serde serialize (0x2bb1ad0)
+0x3bde060	node115-risk-outcome-visitor-rmp-3bde060	risk		exchange		
+0x3bde300	node115-risk-outcome-visitor-json-3bde300	risk		exchange		
+0x3c02f50	node115-risk-outcome-rmp-3c02f50	risk		exchange		risk OutcomeEntry (OutcomeDeployer variant) rmp-serde serialize (0x3c02f50)
+0x3c03250	node115-risk-settled-rmp-3c03250	risk		exchange		
+0x3c03730	node115-risk-question-rmp-3c03730	risk		exchange		
+0x3c03900	node115-risk-question-rmp-3c03900	risk		exchange		
+0x3c03c10	node115-risk-question-json-3c03c10	risk		exchange		serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (name String +0x0), D (description String +0x18), u (u64 +0x30), o (collection +0x38) through the registered serialize_entry monomorphs 0x4663600 (x2), 0x4649740 and the unregistered 0x4644880, then SerializeStruct::end 0x3d2dd80 (0x3c03c10)
+0x3c04aa0	node115-risk-outcome-rmp-3c04aa0	risk		exchange		risk OutcomeSpec (OutcomeDeployer variant) rmp-serde serialize (0x3c04aa0)
+0x3c04e50	node115-risk-settled-rmp-3c04e50	risk		exchange		
+0x3c050b0	node115-risk-question-json-3c050b0	risk		exchange		
+0x3c05360	node115-risk-question-json-3c05360	risk		exchange		
+0x3c055a0	node115-risk-question-rmp-3c055a0	risk		exchange		
+0x3c057a0	node115-risk-question-rmp-3c057a0	risk		exchange		
+0x3c0bfe0	node115-risk-question-rmp-3c0bfe0	risk		exchange		
+0x3c0c1e0	node115-risk-question-json-3c0c1e0	risk		exchange		serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80 (0x3c0c1e0)
+0x3c0c360	node115-risk-question-rmp-3c0c360	risk		exchange		
+0x4491020	node115-risk-question-entry-4491020	risk		exchange		
+0x4648350	node115-risk-question-entry-4648350	risk		exchange		
+0x4649b80	node115-risk-question-entry-4649b80	risk		exchange		
+0x464fb00	node115-risk-question-entry-464fb00	risk		exchange		
+0x4658ca0	node115-risk-question-entry-4658ca0	risk		exchange		
+0x465a9e0	node115-risk-question-entry-465a9e0	risk		exchange		
+0x465cac0	node115-risk-question-entry-465cac0	risk		exchange		
+0x465e1c0	node115-risk-question-entry-465e1c0	risk		exchange		
+0x466e1a0	node115-risk-question-entry-466e1a0	risk		exchange		
+0x4d797f0	node115-risk-outcome-rmp-4d797f0	risk		exchange		risk OutcomeEntry (OutcomeDeployer variant) rmp-serde serialize (0x4d797f0)
+0x4d79da0	node115-risk-outcome-rmp-4d79da0	risk		exchange		risk OutcomeEntry (OutcomeDeployer variant) rmp-serde serialize (0x4d79da0)
+0x4d7aa20	node115-risk-outcome-rmp-4d7aa20	risk		exchange		risk OutcomeSpec (OutcomeDeployer variant) rmp-serde serialize (0x4d7aa20)
+0x4d7adf0	node115-risk-outcome-rmp-4d7adf0	risk		exchange		risk OutcomeSpec (OutcomeDeployer variant) rmp-serde serialize (0x4d7adf0)
