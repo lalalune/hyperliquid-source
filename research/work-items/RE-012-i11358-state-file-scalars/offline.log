@@ -1,0 +1,50 @@
+## 2026-12-19T10:16:50Z commit base 5de5e7f0fb
+$ python3 -B research/work-items/RE-012-i11358-state-file-scalars/verify.py
+field 12 max_order_distance_from_anchor     ok=37 err=28
+field 13 scheduled_freeze_height            ok=17 err=48
+field 17 post_only_until_height             ok=16 err=49
+field 23 spot_disabled                      ok= 2 err=63
+field 24 prune_agent_idx                    ok=16 err=49
+field 25 max_hlp_withdraw_fraction_per_day  ok=37 err=28
+field 26 hlp_start_of_day_account_value     ok=21 err=44
+field 37 partial_liquidation_cooldown       ok=23 err=42
+field 38 evm_enabled                        ok= 2 err=63
+field 46 hip3_no_cross                      ok= 2 err=63
+field 50 dex_abstraction_enabled            ok= 2 err=63
+field 55 pmn                                ok=16 err=49
+control 1 (0x46f3d97 setns->sets): caught
+control 2 (0x34232b2 Ok tag 9->8): caught
+control 3 (key prune_agent_idX): caught
+control 4 (records row u64:127 -> 126): caught
+rows=780 fields=12 values=65 controls=4/4 OK
+exit=0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_scalars --test state_file
+running 13 tests
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test reader_names_match_writer_order ... ok
+test array_records_and_their_lengths ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 4 tests
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test abci_state_file
+running 5 tests
+test writer_fixture_is_framed_and_then_refused ... ok
+test chain_is_read_from_locus ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

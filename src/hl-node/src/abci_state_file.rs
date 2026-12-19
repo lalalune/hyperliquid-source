@@ -4,8 +4,10 @@
 //! (0x422e4f7, [`CheckpointFormat::from_resolution`]) and otherwise the JSON
 //! decoder. This node frames a MessagePack file into its 58 Exchange fields
 //! and 16 Locus fields ([`read_state_file`]), rejecting or defaulting absent
-//! fields as #115 does (`RE-012-i11358-state-file-absent-fields`). The value
-//! codecs are not
+//! fields as #115 does (`RE-012-i11358-state-file-absent-fields`), and reads
+//! twelve scalar Exchange fields with the rules #115's map reader follows
+//! ([`read_scalars`], `RE-012-i11358-state-file-scalars`); a value #115
+//! refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
 
@@ -13,6 +15,7 @@ use std::path::Path;
 
 use node115_abci::state::restore::CheckpointFormat;
 use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
+use node115_abci::state::state_scalars::read_scalars;
 
 /// What a #115 state file contains, as far as this node can read it.
 pub fn frame(path: &Path) -> Result<String, String> {
@@ -39,7 +42,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -52,5 +55,9 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         },
         state.chain().map_or("unread", |c| c.name()),
         state.trailing,
+        match read_scalars(state) {
+            Ok(values) => format!("{}/12", values.iter().flatten().count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
     )
 }
