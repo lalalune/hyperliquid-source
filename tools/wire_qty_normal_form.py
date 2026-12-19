@@ -80,10 +80,20 @@ def divisible_ten(x,inverse,bound):
     return rotated<=bound
 
 
+def _exact_domain(n,label='normal-form'):
+    # The raw RSI value is an exact unsigned low-63-bit integer:
+    # bool/float spellings hash-compare inside the domain (True
+    # returned (True, 8), 10.0 returned (1.0, 7)) and an int
+    # subclass can lie through __mod__/__floordiv__ about the
+    # trailing-zero count, so refuse anything but an exact int.
+    if type(n) is not int or not 0<=n<(1<<63):
+        raise ValueError(f'{label} domain is the unsigned low63 bits')
+    return n
+
+
 def normal_form(n):
     """Independent mathematical normal form; not a recovered target implementation."""
-    if not 0<=n<(1<<63):
-        raise ValueError('normal-form domain is the unsigned low63 bits')
+    n=_exact_domain(n)
     if n==0:
         return 0,0
     coefficient,scale=n,8
@@ -94,8 +104,7 @@ def normal_form(n):
 
 def limb_relation(n,params):
     """Algebraic split-limb recurrence used only to check the preparation theorem."""
-    if not 0<=n<(1<<63):
-        raise ValueError('limb-relation domain is the unsigned low63 bits')
+    n=_exact_domain(n,'limb-relation')
     if n==0:
         return 0,0
     high0=n>>32;low=n&U32

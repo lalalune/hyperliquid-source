@@ -57,6 +57,19 @@ class WireQtyNormalFormTests(unittest.TestCase):
         for bad in [-1,1<<63]:
             with self.assertRaises(ValueError):subject.limb_relation(bad,self.params)
 
+    def test_exact_integer_domain_refuses_bool_float_and_subclass(self):
+        # The raw RSI value is an exact unsigned low-63-bit integer:
+        # bool/float spellings must not alias it (True gave (True, 8)
+        # and 10.0 gave (1.0, 7)), and an int subclass lying through
+        # __mod__ must not spell the trailing-zero count.
+        class LyingInt(int):
+            def __mod__(self,other):return 1
+        for bad in [True,False,10.0,1.5,'10',None,LyingInt(100)]:
+            with self.assertRaises(ValueError):subject.normal_form(bad)
+            with self.assertRaises(ValueError):subject.limb_relation(bad,self.params)
+        self.assertEqual(subject.normal_form(100),(1,6))
+        self.assertEqual(subject.normal_form(0),(0,0))
+
     def test_actual_inverse_reciprocal_and_shift_counterfactuals(self):
         # Real inverse-five immediate cd->ce; x=5 becomes a false match.
         changed=self.mutate(0x41c5861,0xce);p=subject.parameters(changed)
