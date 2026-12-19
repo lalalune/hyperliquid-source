@@ -80,5 +80,31 @@ class AbciDualStepFlagTests(unittest.TestCase):
         self._rejects(self._patch(0x2aebb5c + 6, b'\x01'))
 
 
+class HourBucketExactTypeTest(unittest.TestCase):
+    def test_hour_bucket_requires_exact_byte(self):
+        class Invented(int):
+            def __and__(self, other):
+                return 23
+
+        for value in (True, Invented(0), 3.0, -1, 256):
+            with self.subTest(value=repr(value)):
+                with self.assertRaises(ValueError):
+                    packet.hour_bucket(value)
+        self.assertEqual([packet.hour_bucket(h) for h in range(24)],
+                         [h // 3 for h in range(24)])
+
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for args in ((bytearray(64), []), (bytes(64), FdesList())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
