@@ -1,0 +1,40 @@
+$ python3 -B research/work-items/RE-008-i3928-undelegate-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 117; statuses 0x10c x3, 0x10d x10, 0x10e x6, 0x145 x4, 0x1a2 x92, 0x95 x1, 0x9b x1
+0x3c34fd0..0x3c35a0e instructions executed 501 of 547
+0x4221510..0x4221a8e instructions executed 313 of 326
+0x42258d0..0x4225a2c instructions executed 94 of 96
+tree rows equal to their ring twins: 17
+added callees entered 23 of 23
+control mode_2_compare_3               0x3c3516b 0x02 -> 0x03: 15 rows changed
+control checked_mode_1                 0x42217bc 0x00 -> 0x01: 12 rows changed
+control lockup_date_unsigned           0x42218c2 0x9f -> 0x97: 1 rows changed
+control lockup_nanos_strict            0x42218df 0x76 -> 0x72: 1 rows changed
+control min_self_strict                0x4221907 0x83 -> 0x87: 31 rows changed
+control disable_threshold_strict       0x3c3586a 0x83 -> 0x87: 1 rows changed
+control disable_value_0                0x3c35874 0x01 -> 0x00: 15 rows changed
+control record_epoch_inverted          0x42219a2 0x75 -> 0x74: 26 rows changed
+control delegation_row_kept            0x4221817 0x75 -> 0xeb: 34 rows changed
+control active_min_inverted            0x4225a18 0x42 -> 0x47: 81 rows changed
+control dlg_remove_demotion_never      0x3ce55eb 0x20 -> 0x00: 7 rows changed
+control vals_remove_demotion_never     0x3ce8c57 0x20 -> 0x00: 1 rows changed
+control dlg_inner_remove_demotion_never 0x3ce5a69 0x20 -> 0x00: 1 rows changed
+control vals_inner_remove_demotion_never 0x3ce4cab 0x20 -> 0x00: 2 rows changed
+controls detected 14/14
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test undelegate_body_115
+test undelegate_modes_match_target_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ sh research/work-items/RE-008-i3928-undelegate-emulation/mutants.sh
+lockup_inclusive: killed
+min_self_inclusive: killed
+record_epoch_inverted: killed
+record_min_overwritten: killed
+active_min_kept: killed
+disable_threshold_inclusive: killed
+disable_any_user: killed
+zero_row_kept: killed
+credit_overwrites: killed
+unchecked_checks_lockup: killed
+unmutated: pass
+exit=0
