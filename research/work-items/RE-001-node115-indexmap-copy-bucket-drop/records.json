@@ -1,0 +1,107 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "id": "node115-fp-indexmap-copy232-drop-4e4f120",
+   "start": 82112800,
+   "end": 82112990,
+   "probe": "probe",
+   "symbol": "_ZN4core3ptr85drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$alt_trading_json_w2..Row232$GT$$GT$",
+   "source_offset": 0,
+   "source_body_sha256": "b64389b55faf361fac41d56688b6f42af7a7432ebb14430cc9946cb1194ce3ae",
+   "target_body_sha256": "f6a5b39a96074c15bd473d0a8093ab80dc99debfe453236756ab59d63619a4b0",
+   "relocations": [
+    {
+     "offset": 73,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 178,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 73,
+     "probe_symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0",
+     "slot_value": "0x635de30",
+     "bytes": 165
+    },
+    {
+     "offset": 110,
+     "probe_symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0",
+     "slot_value": "0x635de30",
+     "bytes": 165
+    },
+    {
+     "offset": 128,
+     "probe_symbol": "anon.daa2519e2c10b2be1e03e48eaac18c74.706.llvm.14887242656815542153",
+     "target": "0x649e8b8",
+     "slot_value": "0x43b901"
+    },
+    {
+     "offset": 140,
+     "probe_symbol": "anon.daa2519e2c10b2be1e03e48eaac18c74.704.llvm.14887242656815542153",
+     "target": "0x649ea60",
+     "slot_value": "0x43b901"
+    },
+    {
+     "offset": 146,
+     "probe_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "target": "0x64df520",
+     "slot_value": "0x1681da0",
+     "bytes": 25
+    },
+    {
+     "offset": 178,
+     "probe_symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0",
+     "slot_value": "0x635de30",
+     "bytes": 165
+    },
+    {
+     "offset": 186,
+     "probe_symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ]
+  }
+ ]
+}
