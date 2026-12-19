@@ -307,6 +307,198 @@ def test_null_qword_member_and_table():
               and res.out_string[0] == "old")
 
 
+
+def test_exact_probe_containers_and_callee_results():
+    # Probe words are an exact list/tuple of qwords: a dict
+    # aliases slots by key, and a round index past the words
+    # refuses instead of crashing with a raw IndexError.
+    try:
+        m.probe_check({0: m.MASK64}, 1, 0, 0x12345678)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict probe words accepted")
+    check("tuple probe words scan",
+          m.probe_check((m.MASK64,), 1, 0, 0x12345678) is True)
+    try:
+        m.probe_check([m.MASK64], 1, 2, 0x12345678)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("short probe words accepted")
+
+    def scan_kw(**overrides):
+        kw = dict(host_c18=True, member=None, range_start=0,
+                  range_end=16, holder_adj=0, out_max=[0],
+                  out_string=None, pairs=[], table18_base=0,
+                  member90_ptr=0, transform_result=None,
+                  probe_table={"words": [0], "count": 1, "rounds": 0},
+                  raw_mode=1, r9_first_byte=6, predicate_result=False,
+                  transform_pair=None,
+                  hash_fn=lambda p, n, s: 0x12345678,
+                  driver=lambda: (1, 0), timer_start=0)
+        kw.update(overrides)
+        return m.scan(**kw)
+
+    # The probe table is an exact dict with its three fields.
+    for bad_table in (5, {"count": 1}):
+        try:
+            scan_kw(probe_table=bad_table)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad probe table accepted")
+
+    class LyingTable(dict):
+        def __getitem__(self, k):
+            return self._spell[k]
+
+        def __contains__(self, k):
+            return k in self._spell
+
+    lying = LyingTable()
+    lying._spell = {"words": [m.MASK64], "count": 1, "rounds": 0}
+    try:
+        scan_kw(probe_table=lying)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying probe table accepted")
+
+    # The virtual arm reads a predicate byte and an exact
+    # (pointer, length) transform pair; the hash/driver
+    # callees must be callable where consulted.
+    try:
+        scan_kw(raw_mode=0, predicate_result="false")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("string predicate accepted")
+    for bad_pair in ({0: 10, 1: 20}, [10, 20]):
+        try:
+            scan_kw(raw_mode=0, predicate_result=True,
+                    transform_pair=bad_pair)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transform pair accepted")
+    check("tuple transform pair hashes",
+          "probe_miss" in scan_kw(raw_mode=0, predicate_result=True,
+                                  transform_pair=(10, 20)).events)
+    try:
+        scan_kw(hash_fn="hash")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hash accepted")
+
+    # The driver writes two out bytes: an exact tuple of
+    # exact bytes (256 reads as byte 0).
+    for bad_driver in (lambda: [7, 0], lambda: {7: 0, 0: 1},
+                       lambda: (True, 0), "driver"):
+        try:
+            scan_kw(probe_table=None, driver=bad_driver)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad driver accepted")
+    check("wide driver byte wraps",
+          scan_kw(probe_table=None,
+                  driver=lambda: (256, 0)).return_value == 0)
+
+    # The timer start is a qword value: 2**64 wraps to the
+    # zero start that destroys nothing, a string refuses.
+    check("wrapped timer start destroys nothing",
+          "timer_destroyed" not in scan_kw(timer_start=1 << 64).events)
+    try:
+        scan_kw(timer_start="x")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("string timer start accepted")
+
+
+def test_transform_arm_validates_before_storing():
+    # A refused string replacement must not leave the max
+    # stored: pairs/out-string shapes and the pair index are
+    # validated before either output changes, and the
+    # transform result itself is an exact qword.
+    def member_scan(out_max, out_string, pairs, result=9):
+        return m.scan(True, {"member": 1}, 0, 16, 0, out_max,
+                      out_string, pairs, 100, 116, result, None,
+                      True, 0, False, None, lambda p, n, s: 0,
+                      lambda: (1, 0), 0)
+
+    out_max, out_string = [5], ("old",)
+    try:
+        member_scan(out_max, out_string, ["p0", "p1", "pair"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple out string accepted")
+    check("refused replacement leaves max untouched", out_max == [5])
+
+    out_max, out_string = [5], ["old"]
+    try:
+        member_scan(out_max, out_string, ["only"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("out-of-range pair accepted")
+    check("out-of-range pair leaves outputs untouched",
+          out_max == [5] and out_string == ["old"])
+
+    out_max, out_string = [5], ["old"]
+    try:
+        member_scan(out_max, out_string, {2: "pair"})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict pairs accepted")
+    check("dict pairs leave outputs untouched",
+          out_max == [5] and out_string == ["old"])
+
+    out_max, out_string = [5], ["old"]
+    try:
+        member_scan(out_max, out_string, ["p0", "p1", "pair"], result=9.5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float transform result accepted")
+    check("float transform leaves outputs untouched",
+          out_max == [5] and out_string == ["old"])
+
+    # Exact shapes still update and replace as before.
+    out_max, out_string = [5], ["old"]
+    res = member_scan(out_max, out_string, ["p0", "p1", "pair"])
+    check("exact transform arm updates",
+          out_max == [9] and out_string == ["pair"]
+          and "string_replaced" in res.events)
+
+
+def test_move_record_exact_record_lists():
+    # Records are [header, pointer] lists: tuple/dict records
+    # refuse before either record changes.
+    dst = (b"oldhdr", 0x1111)
+    src = [b"\x06\x00\x00\x00\x00\x00", None]
+    try:
+        m.move_record(dst, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple record accepted")
+    check("refused move leaves source untouched",
+          src == [b"\x06\x00\x00\x00\x00\x00", None])
+    dst = [b"oldhdr", 0x1111]
+    try:
+        m.move_record(dst, {0: b"\x06\x00\x00\x00\x00\x00", 1: None})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict record accepted")
+    check("refused move leaves destination untouched",
+          dst == [b"oldhdr", 0x1111])
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
