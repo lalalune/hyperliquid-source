@@ -119,5 +119,55 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _bind(self, fdes):
+        gap = 0x5A07527 - 0x5A05D07
+        code = packet.COMPARE + bytes(gap - len(packet.COMPARE)) + packet.COMPARE
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: packet.STRINGS[va]), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: {packet.RECORD_SLOT: packet.RECORD}), \
+                mock.patch.object(packet, 'text', lambda d: (0x5A05D07, code)), \
+                mock.patch.object(packet, 'lea_refs', lambda d, t: [0x2D2511B, 0x5A061FF, 0x5A07A54]), \
+                mock.patch.object(packet, 'direct_calls', lambda d, fn: [0x5A07FE5, 0x5A08845]):
+            return packet.bind(bytes(64), fdes)
+
+    def _fdes(self):
+        return [{'start': 0x2D23610, 'end': 0x2D30000},
+                {'start': packet.WRAPPER_A, 'end': packet.WRAPPER_A + 0x2000},
+                {'start': packet.WRAPPER_B, 'end': packet.WRAPPER_B + 0x2000}]
+
+    def test_bind_validates_reached_fde_records(self):
+        good = self._fdes()
+        self.assertEqual(self._bind(good)['compare']['wrappers'], ['0x5a04e40', '0x5a06600'])
+        self.assertEqual(self._bind(good + [{'start': 0x9000000}])['compare']['wrappers'], ['0x5a04e40', '0x5a06600'])
+        for bad in ([{'end': 1}] + good,
+                    [{'start': packet.WRAPPER_A}] + [f for f in good if f['start'] != packet.WRAPPER_A],
+                    [{'start': float(packet.WRAPPER_A), 'end': packet.WRAPPER_A + 0x2000}] + [f for f in good if f['start'] != packet.WRAPPER_A]):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_lea_refs_refuses_aliased_target(self):
+        lea_code = b'\x48\x8d\x3d' + struct.pack('<i', packet.PANIC_TEMPLATE - 0x5A061FF - 7)
+        with mock.patch.object(packet, 'text', lambda d: (0x5A061FF, lea_code)):
+            self.assertEqual(packet.lea_refs(b'xx', packet.PANIC_TEMPLATE), [0x5A061FF])
+            with self.assertRaises(ValueError):
+                packet.lea_refs(b'xx', float(packet.PANIC_TEMPLATE))
+        with self.assertRaises(ValueError):
+            packet.lea_refs(b'xx', True)
+        with self.assertRaises(ValueError):
+            packet.lea_refs(bytearray(b'xx'), packet.PANIC_TEMPLATE)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
