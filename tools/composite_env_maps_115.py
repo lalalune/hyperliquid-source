@@ -8,11 +8,17 @@ flags live at record+0xa8.
 """
 from __future__ import annotations
 
+from types import MappingProxyType
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 # map address -> (group base, key, pack, flags, insert site, atexit site)
-MAPS = {
-    0x6504C60: {
+# Pinned .bss contents: read-only mappings, so no importer can
+# rewrite a key/pack/flags/site before lookup/option_type read it
+# (lookup already hands out a copy; the tables themselves were
+# still mutable in place).
+MAPS = MappingProxyType({
+    0x6504C60: MappingProxyType({
         "group_base": "object+0x48 (Env*)",
         "key": "target",
         "key_literal": 0x44A390,
@@ -20,8 +26,8 @@ MAPS = {
         "flags": 0x2000,
         "insert_site": 0x5FE0B4A,
         "atexit_site": 0x5FE0BEE,
-    },
-    0x6504C20: {
+    }),
+    0x6504C20: MappingProxyType({
         "group_base": "object+0x28 (FileSystem shared_ptr)",
         "key": "file_system",
         "key_literal": 0x44B349,
@@ -29,8 +35,8 @@ MAPS = {
         "flags": 0x400,
         "insert_site": 0x5FE0D4B,
         "atexit_site": 0x5FE0D7F,
-    },
-    0x6504BE0: {
+    }),
+    0x6504BE0: MappingProxyType({
         "group_base": "object+0x38 (SystemClock shared_ptr)",
         "key": "clock",
         "key_literal": 0x4496D9,
@@ -38,26 +44,26 @@ MAPS = {
         "flags": 0x400,
         "insert_site": 0x5FE0ED1,
         "atexit_site": 0x5FE0F1A,
-    },
-}
+    }),
+})
 
 # The #3950 registration triples these maps belong to.
-REGISTRATIONS_3950 = [
-    {"call_site": 0x5FD73CB, "name": "", "base": "object+0x48 (Env*)",
-     "map": 0x6504C60},
-    {"call_site": 0x5FD73F1, "name": "", "base": "object+0x28 (FileSystem shared_ptr)",
-     "map": 0x6504C20},
-    {"call_site": 0x5FD7417, "name": "", "base": "object+0x38 (SystemClock shared_ptr)",
-     "map": 0x6504BE0},
-]
+REGISTRATIONS_3950 = (
+    MappingProxyType({"call_site": 0x5FD73CB, "name": "", "base": "object+0x48 (Env*)",
+     "map": 0x6504C60}),
+    MappingProxyType({"call_site": 0x5FD73F1, "name": "", "base": "object+0x28 (FileSystem shared_ptr)",
+     "map": 0x6504C20}),
+    MappingProxyType({"call_site": 0x5FD7417, "name": "", "base": "object+0x38 (SystemClock shared_ptr)",
+     "map": 0x6504BE0}),
+)
 
 # Shared std::function callback pairs (GOT slot -> resolved target).
-CALLBACK_PAIRS = [
-    {"got_slots": (0x64ED8D0, 0x64ED958),
-     "resolved": (0x5FCC660, 0x5FD4C30)},
-    {"got_slots": (0x64ED8C8, 0x64ED960),
-     "resolved": (0x5FD5460, 0x5FD7470)},
-]
+CALLBACK_PAIRS = (
+    MappingProxyType({"got_slots": (0x64ED8D0, 0x64ED958),
+     "resolved": (0x5FCC660, 0x5FD4C30)}),
+    MappingProxyType({"got_slots": (0x64ED8C8, 0x64ED960),
+     "resolved": (0x5FD5460, 0x5FD7470)}),
+)
 
 INSERT_HELPER = 0x5D405B0
 MAP_DESTRUCTOR = 0x5D3F820
