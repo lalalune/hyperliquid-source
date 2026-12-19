@@ -1,11 +1,13 @@
-$ bash research/work-items/RE-009-i3910-storage-relro/build.sh work/lit3910   (storage-literals builds plus relro.py --build-remap; cargo output omitted)
+$ bash research/work-items/RE-009-i3910-storage-relro/build.sh work/lit3910   (storage-literals builds, relro.py --build-remap, checkpoint-properties 16-unit build into OUT/props; cargo output omitted)
 $ python3 -B research/work-items/RE-009-i3910-storage-relro/relro.py work/lit3910
 dbcgu cumulative 8 240
 av cumulative 10 288
 alw cumulative 10 288
 oo cumulative 13 416
 oor cumulative 16 488
+props cumulative 39 1048
 rejected 0x63f9f60 32 0x14cb970 function differs
+rejected 0x6408c50 24 0x1696b90 string differs
 rejected 0x6464f60 24 0x3262b90 string differs
 rejected 0x6464f78 24 0x3262b90 string differs
 rejected 0x6464f90 24 0x3262b90 string differs
@@ -20,30 +22,76 @@ rejected 0x64b7e90 24 0x5a007c0 string differs
 rejected 0x64b80b8 48 0x5a007c0 function differs
 rejected 0x64c0f18 24 0x2a0e680 string differs
 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-{"bytes": 488, "consumers": 8, "dependency_bytes": {"rust-alloc": 144, "rust-core": 88, "rust-std": 152, "vendored-crates": 104}, "sections": 16, "slots": 25} 527af33d7f2f605fc0ac67841c3a7557b0315361f09a3e7e6a9d6b60c92e34c9
+{"bytes": 1048, "consumers": 16, "dependency_bytes": {"rust-alloc": 648, "rust-core": 144, "rust-std": 152, "vendored-crates": 104}, "sections": 39, "slots": 48} c2cc8c9c146e49785938e760045a7157060a03264c3c25365e475646a0a8674a
 0x63fe250 40 0x1692ff0 0x16931b0 488d0d99b0d604 rust-std vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim, +32 _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$]
    slot 24 0x1568980 function _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$E
    slot 32 0x155fd80 function _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$E
 0x63fe278 24 0x1692ff0 0x16931b7 4c8d05bab0d604 rust-std Location std/src/sync/once.rs:219:20
    slot 0 0x44e31f string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+0x6408910 24 0x1691e20 0x169262c 488d15dd62d704 rust-alloc Location alloc/src/collections/btree/node.rs:367:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x6408928 24 0x1691e20 0x1692657 488d15ca62d704 rust-alloc Location alloc/src/collections/btree/node.rs:698:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x6408940 24 0x1691e20 0x1692696 488d3da362d704 rust-alloc Location alloc/src/collections/btree/node.rs:240:77
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x6408958 24 0x1691e20 0x1692672 488d15df62d704 rust-alloc Location alloc/src/collections/btree/node.rs:1538:13
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
 0x6408970 40 0x5a007c0 0x5a00a30 488d0d397fa000 rust-std vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim, +32 _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$]
    slot 24 0x1692c30 function _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h0cd81005ee591e3fE.llvm.9040220916133716895
    slot 32 0x1692b80 function _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17he357927bd22665a8E.llvm.9040220916133716895
 0x6408998 24 0x5a007c0 0x5a00a37 4c8d055a7fa000 rust-std Location std/src/sync/once.rs:219:20
    slot 0 0x44e31f string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+0x6408a30 24 0x16991e0 0x1699438 488d3df1f5d604 rust-alloc Location alloc/src/collections/btree/navigate.rs:161:36
+   slot 0 0x43a956 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+0x6408a48 24 0x1694600 0x1694a86 488d3dbb3fd704 rust-alloc Location alloc/src/collections/btree/navigate.rs:600:48
+   slot 0 0x43a956 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+0x6408a60 24 0x16991e0 0x1699429 488d3d30f6d604 rust-alloc Location alloc/src/collections/btree/navigate.rs:534:47
+   slot 0 0x43a956 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+0x6408a78 24 0x1694600 0x1694a95 488d3ddc3fd704 rust-alloc Location alloc/src/collections/btree/navigate.rs:198:39
+   slot 0 0x43a956 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
 0x6408be8 48 0x1696d70 0x1696d76 488d356b1ed704 rust-alloc vtable [+0 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E, +24 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK, +32 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK, +40 _ZN4core3fmt5Write9write_fmtE]
    slot 0 0x1696d90 function _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E
    slot 24 0x1696aa0 function _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str
    slot 32 0x1696990 function _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char
    slot 40 0x1696d70 function _ZN4core3fmt5Write9write_fmtE
+0x6408c18 24 0x1696b90 0x1696cbc 4c8d05551fd704 rust-alloc Location alloc/src/string.rs:2916:14
+   slot 0 0x4313e9 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs
+0x6408c30 32 0x1696b90 0x1696cb5 488d0d741fd704 rust-core vtable [+24 _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt]
+   slot 24 0x1696970 function _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+0x641fa70 24 0x1d37f40 0x1d38514 488d1555756e04 rust-alloc Location alloc/src/collections/btree/node.rs:367:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x641fae8 24 0x1d37f40 0x1d38558 488d1589756e04 rust-alloc Location alloc/src/collections/btree/node.rs:698:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x641fb00 24 0x1d37f40 0x1d3857e 488d3d7b756e04 rust-alloc Location alloc/src/collections/btree/node.rs:240:77
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x641fbd8 24 0x1d37f40 0x1d3852d 488d15a4766e04 rust-alloc Location alloc/src/collections/btree/node.rs:1538:13
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
 0x64622f0 24 0x3262b90 0x32636bf 488d052aec1f03 rust-std str record "failed to fill whole buffer"
    slot 0 0x7930c4 string failed to fill whole buffer
+0x6465038 24 0x3577e30 0x3578404 488d152dccee02 rust-alloc Location alloc/src/collections/btree/node.rs:367:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x64650b0 24 0x3577e30 0x3578448 488d1561ccee02 rust-alloc Location alloc/src/collections/btree/node.rs:698:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x64650c8 24 0x3577e30 0x357846e 488d3d53ccee02 rust-alloc Location alloc/src/collections/btree/node.rs:240:77
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x64651a0 24 0x3577e30 0x357841d 488d157ccdee02 rust-alloc Location alloc/src/collections/btree/node.rs:1538:13
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
 0x647a740 24 0x3d9e820 0x3d9e979 488d3dc0bd6d02 rust-core Location core/src/iter/traits/accum.rs:204:1
    slot 0 0x43dae7 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs
+0x6487ff0 24 0x44e56d0 0x44e58a8 488d0d4127fa01 rust-core Location core/src/str/pattern.rs:521:55
+   slot 0 0x4344a8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/str/pattern.rs
 0x648c520 24 0x44699c0 0x4469af9 4c8d05202a0202 rust-alloc Location alloc/src/string.rs:2916:14
    slot 0 0x4313e9 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs
 0x648c5b8 32 0x44699c0 0x4469af2 488d0dbf2a0202 rust-core vtable [+24 _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt]
    slot 24 0x43ccf40 function _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+0x649a468 24 0x4ce0120 0x4ce06f4 488d156d9d7b01 rust-alloc Location alloc/src/collections/btree/node.rs:367:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x649a4e0 24 0x4ce0120 0x4ce0738 488d15a19d7b01 rust-alloc Location alloc/src/collections/btree/node.rs:698:9
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x649a4f8 24 0x4ce0120 0x4ce075e 488d3d939d7b01 rust-alloc Location alloc/src/collections/btree/node.rs:240:77
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
+0x649a5d0 24 0x4ce0120 0x4ce070d 488d15bc9e7b01 rust-alloc Location alloc/src/collections/btree/node.rs:1538:13
+   slot 0 0x4344f8 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs
 0x649f870 48 0x4f2cdb0 0x4f2cdb6 488d35b32a5701 rust-alloc vtable [+0 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E, +24 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK, +32 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK, +40 _ZN4core3fmt5Write9write_fmtE]
    slot 0 0x4f32a80 function _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E
    slot 24 0x4eff4e0 function _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str
@@ -62,6 +110,6 @@ node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
    slot 0 0x43f772 string /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs
 0x64c0f48 24 0x57c6530 0x57c6b54 488d15eda3cf00 vendored-crates Location rocksdb/src/db_options.rs:650:9
    slot 0 0x43f772 string /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs
-All 16 sections equal outside their RELATIVE slots; every slot target checked.
+All 39 sections equal outside their RELATIVE slots; every slot target checked.
 $ python3 -B research/work-items/RE-009-i3910-storage-relro/relro.py --verify
-verified 16 488
+verified 39 1048

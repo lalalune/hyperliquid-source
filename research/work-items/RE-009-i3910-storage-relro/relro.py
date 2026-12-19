@@ -23,7 +23,7 @@ import literals  # noqa: E402
 lit, bp, digest, require, scan, objects = (literals.literal, literals.bp, literals.digest, literals.require,
                                            literals.scan, literals.objects)
 INDEX = literals.INDEX
-BUILDS = dict(literals.BUILDS, oor="oor/target/release/deps")
+BUILDS = dict(literals.BUILDS, oor="oor/target/release/deps", props="props/release/deps")
 REPORT = (HERE / "records.json").relative_to(ROOT).as_posix()
 SOURCE = (HERE / "relro.bin").relative_to(ROOT).as_posix()
 SHARD = "research/data-windows/storage-relro.json"

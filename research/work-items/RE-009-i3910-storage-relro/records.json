@@ -5,19 +5,20 @@
   "av",
   "alw",
   "oo",
-  "oor"
+  "oor",
+  "props"
  ],
  "metrics": {
-  "bytes": 488,
-  "sections": 16,
-  "slots": 25,
+  "bytes": 1048,
+  "sections": 39,
+  "slots": 48,
   "dependency_bytes": {
-   "rust-alloc": 144,
-   "rust-core": 88,
+   "rust-alloc": 648,
+   "rust-core": 144,
    "rust-std": 152,
    "vendored-crates": 104
   },
-  "consumers": 8
+  "consumers": 16
  },
  "sections": [
   {
@@ -89,6 +90,126 @@
      "width": 8,
      "kind": 8,
      "addend": 4514591
+    }
+   ]
+  },
+  {
+   "va": "0x6408910",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1691e20",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.2",
+   "instruction": "0x169262c",
+   "raw": "488d15dd62d704",
+   "field": 2063,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x6408928",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1691e20",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.9",
+   "instruction": "0x1692657",
+   "raw": "488d15ca62d704",
+   "field": 2106,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x6408940",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1691e20",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.10",
+   "instruction": "0x1692696",
+   "raw": "488d3da362d704",
+   "field": 2169,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x6408958",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1691e20",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.18",
+   "instruction": "0x1692672",
+   "raw": "488d15df62d704",
+   "field": 2133,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
     }
    ]
   },
@@ -165,6 +286,126 @@
    ]
   },
   {
+   "va": "0x6408a30",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x16991e0",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.77911d370ecedcd3482fe86747bbc05a.1.llvm.10463886133996908846",
+   "instruction": "0x1699438",
+   "raw": "488d3df1f5d604",
+   "field": 603,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4434262,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4434262
+    }
+   ]
+  },
+  {
+   "va": "0x6408a48",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1694600",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.270179c39278ba2d219265142370f652.2.llvm.541057950933594617",
+   "instruction": "0x1694a86",
+   "raw": "488d3dbb3fd704",
+   "field": 1161,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4434262,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4434262
+    }
+   ]
+  },
+  {
+   "va": "0x6408a60",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x16991e0",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.77911d370ecedcd3482fe86747bbc05a.3.llvm.10463886133996908846",
+   "instruction": "0x1699429",
+   "raw": "488d3d30f6d604",
+   "field": 588,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4434262,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4434262
+    }
+   ]
+  },
+  {
+   "va": "0x6408a78",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1694600",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.270179c39278ba2d219265142370f652.4.llvm.541057950933594617",
+   "instruction": "0x1694a95",
+   "raw": "488d3ddc3fd704",
+   "field": 1176,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4434262,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4434262
+    }
+   ]
+  },
+  {
    "va": "0x6408be8",
    "size": 48,
    "build": "oo",
@@ -231,6 +472,186 @@
    ]
   },
   {
+   "va": "0x6408c18",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1696b90",
+   "consumer_dependency": null,
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.14f8391a5e54d71df3a751cc5531548c.25",
+   "instruction": "0x1696cbc",
+   "raw": "4c8d05551fd704",
+   "field": 303,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4396009,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4396009
+    }
+   ]
+  },
+  {
+   "va": "0x6408c30",
+   "size": 32,
+   "build": "props",
+   "consumer": "0x1696b90",
+   "consumer_dependency": null,
+   "dependency": "rust-core",
+   "section": ".data.rel.ro..Lanon.14f8391a5e54d71df3a751cc5531548c.26",
+   "instruction": "0x1696cb5",
+   "raw": "488d0d741fd704",
+   "field": 296,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 23685488,
+     "kind": "function",
+     "name": "_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 23685488
+    }
+   ]
+  },
+  {
+   "va": "0x641fa70",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1d37f40",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.2",
+   "instruction": "0x1d38514",
+   "raw": "488d1555756e04",
+   "field": 1495,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x641fae8",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1d37f40",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.9",
+   "instruction": "0x1d38558",
+   "raw": "488d1589756e04",
+   "field": 1563,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x641fb00",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1d37f40",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.10",
+   "instruction": "0x1d3857e",
+   "raw": "488d3d7b756e04",
+   "field": 1601,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x641fbd8",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x1d37f40",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.18",
+   "instruction": "0x1d3852d",
+   "raw": "488d15a4766e04",
+   "field": 1520,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
    "va": "0x64622f0",
    "size": 24,
    "build": "av",
@@ -261,6 +682,126 @@
    ]
   },
   {
+   "va": "0x6465038",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x3577e30",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.2",
+   "instruction": "0x3578404",
+   "raw": "488d152dccee02",
+   "field": 1495,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x64650b0",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x3577e30",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.9",
+   "instruction": "0x3578448",
+   "raw": "488d1561ccee02",
+   "field": 1563,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x64650c8",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x3577e30",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.10",
+   "instruction": "0x357846e",
+   "raw": "488d3d53ccee02",
+   "field": 1601,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x64651a0",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x3577e30",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.18",
+   "instruction": "0x357841d",
+   "raw": "488d157ccdee02",
+   "field": 1520,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
    "va": "0x647a740",
    "size": 24,
    "build": "av",
@@ -287,6 +828,36 @@
      "width": 8,
      "kind": 8,
      "addend": 4446951
+    }
+   ]
+  },
+  {
+   "va": "0x6487ff0",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x44e56d0",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-core",
+   "section": ".data.rel.ro..Lanon.cd33079fdf161d0aeedffa1ea8182a57.1",
+   "instruction": "0x44e58a8",
+   "raw": "488d0d4127fa01",
+   "field": 475,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408488,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/str/pattern.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408488
     }
    ]
   },
@@ -347,6 +918,126 @@
      "width": 8,
      "kind": 8,
      "addend": 71094080
+    }
+   ]
+  },
+  {
+   "va": "0x649a468",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x4ce0120",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.2",
+   "instruction": "0x4ce06f4",
+   "raw": "488d156d9d7b01",
+   "field": 1495,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x649a4e0",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x4ce0120",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.9",
+   "instruction": "0x4ce0738",
+   "raw": "488d15a19d7b01",
+   "field": 1563,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x649a4f8",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x4ce0120",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.10",
+   "instruction": "0x4ce075e",
+   "raw": "488d3d939d7b01",
+   "field": 1601,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
+    }
+   ]
+  },
+  {
+   "va": "0x649a5d0",
+   "size": 24,
+   "build": "props",
+   "consumer": "0x4ce0120",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c167b29be29fb5021b4d90619699a170.18",
+   "instruction": "0x4ce070d",
+   "raw": "488d15bc9e7b01",
+   "field": 1520,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4408568,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4408568
     }
    ]
   },

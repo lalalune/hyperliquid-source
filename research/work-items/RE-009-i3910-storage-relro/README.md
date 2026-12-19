@@ -5,11 +5,11 @@ Storage lane. Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 
 ## Result
 
-Sixteen complete `.data.rel.ro` input sections (488 bytes, 25 pointer slots) that registered `storage` code
+Thirty-nine complete `.data.rel.ro` input sections (1,048 bytes, 48 pointer slots) that registered `storage` code
 reads are equal to the input sections that the [storage-literals builds](../RE-009-i3910-storage-literals/README.md)
-and one path-remapped owned-open build (`oor`, below) emit, outside their `R_X86_64_RELATIVE` slots, and every slot addend in #115 `.rela.dyn` holds the target the
+one path-remapped owned-open build (`oor`, below) and the 16-unit checkpoint-properties build (`props`, below) emit, outside their `R_X86_64_RELATIVE` slots, and every slot addend in #115 `.rela.dyn` holds the target the
 compiled relocation names. They are registered as data windows in `research/data-windows/storage-relro.json`,
-component `storage` (they sit in storage codegen units and only storage consumers were searched). All sixteen
+component `storage` (they sit in storage codegen units and only storage consumers were searched). All thirty-nine
 are compiler tables or records of upstream types, so every window carries a dependency tag and none is
 first-party credit:
 
@@ -17,13 +17,36 @@ first-party credit:
 | --- | ---: | --- | --- | --- |
 | 0x63fe250 | 40 | 0x1692ff0 | `FnOnce` vtable of the `Once::call_once_force` closure (LazyLock init) | rust-std |
 | 0x63fe278 | 24 | 0x1692ff0 | Location `std/src/sync/once.rs` 219:20 | rust-std |
+| 0x6408910 | 24 | 0x1691e20 | Location `alloc/src/collections/btree/node.rs` 367:9 | rust-alloc |
+| 0x6408928 | 24 | 0x1691e20 | Location `alloc/src/collections/btree/node.rs` 698:9 | rust-alloc |
+| 0x6408940 | 24 | 0x1691e20 | Location `alloc/src/collections/btree/node.rs` 240:77 | rust-alloc |
+| 0x6408958 | 24 | 0x1691e20 | Location `alloc/src/collections/btree/node.rs` 1538:13 | rust-alloc |
 | 0x6408970 | 40 | 0x5a007c0 | `FnOnce` vtable of the `Once::call_once_force` closure (LazyLock init) | rust-std |
 | 0x6408998 | 24 | 0x5a007c0 | Location `std/src/sync/once.rs` 219:20 | rust-std |
+| 0x6408a30 | 24 | 0x16991e0 | Location `alloc/src/collections/btree/navigate.rs` 161:36 | rust-alloc |
+| 0x6408a48 | 24 | 0x1694600 | Location `alloc/src/collections/btree/navigate.rs` 600:48 | rust-alloc |
+| 0x6408a60 | 24 | 0x16991e0 | Location `alloc/src/collections/btree/navigate.rs` 534:47 | rust-alloc |
+| 0x6408a78 | 24 | 0x1694600 | Location `alloc/src/collections/btree/navigate.rs` 198:39 | rust-alloc |
 | 0x6408be8 | 48 | 0x1696d70 | `String as fmt::Write` vtable | rust-alloc |
+| 0x6408c18 | 24 | 0x1696b90 | Location `alloc/src/string.rs` 2916:14 | rust-alloc |
+| 0x6408c30 | 32 | 0x1696b90 | `fmt::Error as Debug` vtable | rust-core |
+| 0x641fa70 | 24 | 0x1d37f40 | Location `alloc/src/collections/btree/node.rs` 367:9 | rust-alloc |
+| 0x641fae8 | 24 | 0x1d37f40 | Location `alloc/src/collections/btree/node.rs` 698:9 | rust-alloc |
+| 0x641fb00 | 24 | 0x1d37f40 | Location `alloc/src/collections/btree/node.rs` 240:77 | rust-alloc |
+| 0x641fbd8 | 24 | 0x1d37f40 | Location `alloc/src/collections/btree/node.rs` 1538:13 | rust-alloc |
 | 0x64622f0 | 24 | 0x3262b90 | io `SimpleMessage` "failed to fill whole buffer", kind 37 | rust-std |
+| 0x6465038 | 24 | 0x3577e30 | Location `alloc/src/collections/btree/node.rs` 367:9 | rust-alloc |
+| 0x64650b0 | 24 | 0x3577e30 | Location `alloc/src/collections/btree/node.rs` 698:9 | rust-alloc |
+| 0x64650c8 | 24 | 0x3577e30 | Location `alloc/src/collections/btree/node.rs` 240:77 | rust-alloc |
+| 0x64651a0 | 24 | 0x3577e30 | Location `alloc/src/collections/btree/node.rs` 1538:13 | rust-alloc |
 | 0x647a740 | 24 | 0x3d9e820 | Location `core/src/iter/traits/accum.rs` 204:1 | rust-core |
+| 0x6487ff0 | 24 | 0x44e56d0 | Location `core/src/str/pattern.rs` 521:55 | rust-core |
 | 0x648c520 | 24 | 0x44699c0 | Location `alloc/src/string.rs` 2916:14 | rust-alloc |
 | 0x648c5b8 | 32 | 0x44699c0 | `fmt::Error as Debug` vtable | rust-core |
+| 0x649a468 | 24 | 0x4ce0120 | Location `alloc/src/collections/btree/node.rs` 367:9 | rust-alloc |
+| 0x649a4e0 | 24 | 0x4ce0120 | Location `alloc/src/collections/btree/node.rs` 698:9 | rust-alloc |
+| 0x649a4f8 | 24 | 0x4ce0120 | Location `alloc/src/collections/btree/node.rs` 240:77 | rust-alloc |
+| 0x649a5d0 | 24 | 0x4ce0120 | Location `alloc/src/collections/btree/node.rs` 1538:13 | rust-alloc |
 | 0x649f870 | 48 | 0x4f2cdb0 | `String as fmt::Write` vtable | rust-alloc |
 | 0x64b0c50 | 32 | 0x57c6530 | `rocksdb::Error as Debug` vtable (drop, 24, 8, fmt) | vendored-crates |
 | 0x64b80e8 | 24 | 0x5a007c0 | Location `alloc/src/string.rs` 2916:14 | rust-alloc |
@@ -34,7 +57,7 @@ first-party credit:
 
 Tags come from the `RULES` table in [relro.py](relro.py), applied to the slot symbols and strings (the
 `/rustc/<commit>/library/<crate>/` or `z_vendor/` path of a Location; the crate named by a vtable slot symbol). Bytes by tag:
-rust-std 152, rust-alloc 144, vendored-crates 104, rust-core 88.
+rust-alloc 648, rust-std 152, rust-core 144, vendored-crates 104.
 [offline.log](offline.log) lists each section with its slots (offset, #115 addend, kind, compiled symbol or
 string) and the fourteen rejected candidates with the reason. [records.json](records.json) holds the same with
 the instruction bytes and the relocation rows the catalogue reads; [relro.bin](relro.bin) holds the
@@ -68,12 +91,25 @@ The three `db_options.rs` Locations then verify with lines 3065, 56 and 650 of r
 that file. The wrapper adds `#[inline(never)]` above `open_raw` in `db.rs`, so `db.rs` Locations after that
 line are one line off and are not claimed here.
 
+## Checkpoint-properties build `props`
+
+`build.sh` also builds the [checkpoint-properties](../RE-009-node115-rocksdb-checkpoint-properties/README.md)
+crate once, with 16 codegen units for `node115-rocksdb-checkpoint` and `-C save-temps`, into `OUT/props`
+(a single build; that packet's own `check.sh` builds 12 and 16 units into one folder). Its compiled
+`0x1691e20`, `0x1694600`, `0x1696b90`, `0x16991e0`, `0x1d37f40`, `0x3577e30`, `0x44e56d0` and `0x4ce0120`
+equal their registered windows outside relocation fields and give 23 more sections (560 B), among them the
+four btree `navigate.rs` Locations `0x6408a30..0x6408a90` and the `String` / `fmt::Error` tables at
+`0x6408c18` and `0x6408c30` in the db crate's `.data.rel.ro` run. All 23 are std/alloc/core records, so
+none is first-party credit. Five of those consumers are `sysroot:alloc` / `sysroot:core` functions in the
+owner table (registered with component `storage` and a dependency tag); the data windows follow them.
+
 ## Negative results
 
-Fourteen candidates fail and are listed in `offline.log`: ten 24-byte records whose string slot differs
+Fifteen candidates fail and are listed in `offline.log`: eleven 24-byte records whose string slot differs
 from the compiled string (Location-shaped records; the builds compile from other source paths) and four vtables
 whose slot function differs from the #115 slot target (for example `0x648c4f0` and `0x64b80b8`, the 48-byte
-tables next to the `check_db_home_*` Locations). Only `.data.rel.ro`; no function window, unwind or gate claim.
+tables next to the `check_db_home_*` Locations). The eleventh string failure is `0x6408c50`, the three `DbKind`
+name pointers read by `0x1696b90`: the checkpoint-properties probe names its kinds differently. Only `.data.rel.ro`; no function window, unwind or gate claim.
 
 ## Reproduce
 
