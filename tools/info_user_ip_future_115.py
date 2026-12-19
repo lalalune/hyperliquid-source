@@ -120,6 +120,11 @@ REFERENCES = (
 
 
 def read_va(data, va, size):
+    # Exact types only: a bytes subclass can override __getitem__ to return
+    # fabricated instruction bytes, and an int subclass/bool is not a native
+    # address or size spelling.
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('data, va and size must be exact bytes/int/int')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -129,11 +134,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(expect) is not str:
+        raise ValueError('expect must be an exact str')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('prefix and length must be exact bytes/int')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -141,6 +150,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -152,11 +163,15 @@ def relative_relocations(data):
 
 
 def location(data, rel, va):
+    if type(va) is not int:
+        raise ValueError('va must be an exact int')
     length, line, column = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, rel[va], length).decode(), line, column
 
 
 def extent(fdes, va):
+    if type(va) is not int:
+        raise ValueError('va must be an exact int')
     for f in fdes:
         if f['start'] <= va < f['end']:
             return f['start'], f['end']
@@ -164,6 +179,8 @@ def extent(fdes, va):
 
 
 def lea_refs(data, lo, hi, target):
+    if type(lo) is not int or type(hi) is not int or type(target) is not int:
+        raise ValueError('lo, hi and target must be exact ints')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -174,11 +191,15 @@ def lea_refs(data, lo, hi, target):
 
 
 def jump_table(data, base, count):
+    if type(base) is not int or type(count) is not int:
+        raise ValueError('base and count must be exact ints')
     return [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
 
 
 def flag_byte_census(data, lo, hi):
     """Every `[rbx+disp32]` operand (mod 10, rm 011) naming one of FLAG_BYTES, with the two bytes before ModRM."""
+    if type(lo) is not int or type(hi) is not int:
+        raise ValueError('lo and hi must be exact ints')
     code = read_va(data, lo, hi - lo)
     out = []
     for disp in FLAG_BYTES:
@@ -191,6 +212,8 @@ def flag_byte_census(data, lo, hi):
 
 def rsp10_census(data, lo, hi):
     """Every `[rsp+0x10]` operand (mod 01, rm 100, SIB 0x24, disp8 0x10), with the two bytes before ModRM."""
+    if type(lo) is not int or type(hi) is not int:
+        raise ValueError('lo and hi must be exact ints')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\x24\x10', code):

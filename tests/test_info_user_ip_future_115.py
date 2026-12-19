@@ -55,6 +55,40 @@ class InfoUserIpFutureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data, self.fdes)
 
+    def test_exact_type_refusals(self):
+        class EvilBytes(bytes):
+            def __getitem__(self, key):
+                return bytes.fromhex('4084ed')
+
+        class EvilInt(int):
+            pass
+
+        # A bytes subclass must not fabricate the flag-test instruction.
+        with self.assertRaises(ValueError):
+            packet.fixed(EvilBytes(self.data), 0x2e3fd51, '4084ed')
+        for bad in (bytearray(self.data), EvilBytes(self.data)):
+            with self.assertRaises(ValueError):
+                packet.read_va(bad, 0x2e3fd51, 3)
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(bad)
+        for va, size in ((True, 3), (EvilInt(0x2e3fd51), 3), (0x2e3fd51, True),
+                         (0x2e3fd51, EvilInt(3))):
+            with self.assertRaises(ValueError):
+                packet.read_va(self.data, va, size)
+        with self.assertRaises(ValueError):
+            packet.jump_table(self.data, packet.OUTER_TABLE, True)
+        with self.assertRaises(ValueError):
+            packet.flag_byte_census(self.data, True, packet.HANDLER)
+        with self.assertRaises(ValueError):
+            packet.rsp10_census(self.data, packet.HANDLER, EvilInt(packet.HANDLER))
+        with self.assertRaises(ValueError):
+            packet.lea_refs(self.data, packet.HANDLER, packet.HANDLER, True)
+        with self.assertRaises(ValueError):
+            packet.extent(self.fdes, EvilInt(packet.HANDLER))
+        # Exact spellings still work.
+        packet.fixed(self.data, 0x2e3fd51, '4084ed')
+        self.assertEqual(packet.read_va(self.data, 0x2e3fd51, 3).hex(), '4084ed')
+
     def test_zero_store_rejected(self):
         # mov word [rbx+0x6da], 0 -> 1
         self._rejects(self._patch(0x2e3f7e2 + 7, b'\x01'))
