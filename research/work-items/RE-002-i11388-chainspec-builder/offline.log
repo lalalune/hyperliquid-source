@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7 0.33
+6adb035b83b319eaabbc785c9c74dc1633b86479fbfacea7ec45fef4ca6fc0c5  research/work-items/RE-002-i11388-chainspec-builder/harness/Cargo.lock
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x5bccf90..0x5bcd9e5 _ZN5probe5model4spec55_$LT$impl$u20$probe..model..types..ChainSpecBuilder$GT$5build17ha51728c2a9a2aa20E cgu=16
+bytes 2645 raw-equal 2543 relocation fields 35 qualified True source fb0fb3f5cbd37f107c87929c506cdaa2461928ebac4b1216179a1c7cf2598581 target 50c44c3e8afd748e4ed9e51360f6d6351a825a5765afd560d16aeb59acf6a2f9
+  +84 kind 2 0x45a5af hardfork name Paris
+  +168 kind 9 0x64dfb50 -> memcmp
+  +360 kind 2 0x452990 Option<Genesis> None niche, 128-bit 2
+  +421 kind 9 0x64df508 -> memcpy
+  +473 kind 9 0x64ec230 -> 0x5bcd9f0
+  +516 kind 9 0x64df508 -> memcpy
+  +999 kind 2 0x64be428 bytes static vtable
+  +1153 kind 2 0x457d80 empty ommers hash, low half
+  +1168 kind 2 0x457d90 empty ommers hash, high half
+  +1203 kind 2 0x457c40 empty trie root, low half
+  +1219 kind 2 0x457c50 empty trie root, high half
+  +1282 kind 9 0x64df750 -> memset
+  +1446 kind 4 0x5bd43f0
+  +2221 kind 4 0x5bce4d0
+  +2264 kind 4 0x5bcf6e0
+  +2301 kind 9 0x64df4a0 -> 0x635de30
+  +2314 kind 4 0x5bd2f30
+  +2354 kind 2 0x940a8c expect message
+  +2361 kind 2 0x64be3f8 z_forks/reth-chainspec/src/spec.rs:1220:36
+  +2372 kind 9 0x64df770 -> 0x1680bd0
+  +2381 kind 2 0x940aa3 expect message
+  +2388 kind 2 0x64be410 z_forks/reth-chainspec/src/spec.rs:1222:31
+  +2399 kind 9 0x64df770 -> 0x1680bd0
+  +2441 kind 9 0x64df4a0 -> 0x635de30
+  +2454 kind 4 0x5bd2f30
+  +2465 kind 9 0x64df4c0 -> 0x1680cab
+  +2516 kind 4 0x5bce700
+  +2534 kind 4 0x5bce4d0
+  +2542 kind 4 0x5bce700
+  +2555 kind 4 0x5bce4d0
+  +2598 kind 9 0x64df4c0 -> 0x1680cab
+  +2619 kind 4 0x5bce4d0
+  +2627 kind 4 0x5bce700
+  +2635 kind 4 0x63f0a50
+  +2641 kind 9 0x64df4c0 -> 0x1680cab
+unwind zPLR range 2645 program 67 B lsda 100 B personality 0x64efa28: CIE, program and LSDA equal
+repeat cgu=8 identical True
+control cgu=4 size 2531 (hardforks drop glue stays out of line)
+mutation bit flip at +256: qualified False
+mutation target shifted one byte: qualified False
+mutation first relocation field unmasked: qualified False
+helper 0x5bce4d0 target 348 B probe 348 B raw-equal 324 qualified True
+helper 0x5bce700 target 116 B probe 116 B raw-equal 98 qualified True
+helper 0x5bcf6e0 target 235 B probe 235 B raw-equal 219 qualified True
+helper 0x5bd2f30 target 849 B probe 849 B raw-equal 831 qualified True
+helper 0x5bd43f0 target 136 B probe 133 B raw-equal - qualified -
