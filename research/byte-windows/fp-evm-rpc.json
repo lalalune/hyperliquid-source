@@ -8490,6 +8490,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-permit-timeout-drop-29ead60",
+      "label": "evm-rpc expensive_call_limiter permit acquire: drop glue of the base lu::timeout future (0x29ead60)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43953504,
+      "end": 43953601,
+      "target_body_sha256": "8c2362a3e01223a51d4423d9637be4ae371f98a85c99570532f81f1665f187ba",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-permit-timeout-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 97,
+        "body_sha256": "4e1932a77d9393da7e9e8b9839ae58c47125e4016886af03756b712c7dbe642d"
+      },
+      "source_kind": "first-party model rebuild (RE-011-i3922-permit-wait harness: evm_rpc expensive_call_limiter + base lu.rs timeout, tokio 1.53.1)",
+      "boundary_basis": "Node #115 .text FDE, rustc 1.95.0 ThinLTO, codegen-units=16, one-to-one relocation symbol/destination map, LSDA call sites equal",
+      "evidence": "research/work-items/RE-011-i3922-permit-timeout-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-permit-timeout-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
