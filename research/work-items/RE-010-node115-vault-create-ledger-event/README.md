@@ -293,7 +293,7 @@ at two (`users[0]`); all are listed in the records. For every such read, and eve
 - the store dominates the read;
 - on every intra-FDE path from the store to the read, cycles through the read included, no instruction writes
   those bytes through `rsp`. An indexed `rsp` store counts as a write to any byte, and so does a write through a
-  register just loaded by `lea r,[rsp+d]` that lands on them;
+  register that may hold a frame address (`frame_writes`, "Review correction 4") that lands on them;
 - `rsp` moves only by `Vault::new`'s `push rbx; push rax` … `add rsp,0x10`;
 - no address inside the slot leaves `rsp`.
 
@@ -349,7 +349,8 @@ Assumptions, in addition to those in "Review correction 3":
 
 None of these assumptions is checked.
 
-Fourteen byte-level controls must each fail the check they target (14/14 detected, `slot_controls`):
+Fourteen byte-level controls must each fail the check they target (14/14 detected, `slot_controls`; three more
+are listed under "Review correction 4"):
 
 - `0x559b7e4 movaps [rsp+0x100],xmm0` is retargeted to `[rsp+0xb0]`, then `[rsp+0x90]`, then `[rsp+0x210]`. Each
   is a store over the amount, vault or first-user slot on its path;
@@ -366,6 +367,75 @@ Fourteen byte-level controls must each fail the check they target (14/14 detecte
 
 The Rust model is unchanged, because `from_frame` takes the word itself. The `create_events` documentation now
 cites these records.
+
+## Review correction 4: stores Capstone does not flag, and frame addresses across branches
+
+An evidence review found that the no-store checks missed two kinds of write. Both are confirmed on #115:
+
+- Capstone 5.0.7 leaves `CS_AC_WRITE` unset on the memory destination of `movups` and `movupd` and reports it as
+  READ. Examples are `0x44ae75f movups [rsp+0x270],xmm3` and `0x559af60 movupd [rdx],xmm0`. The old `mem_writes`
+  missed 26 stores in inner A, 26 in inner B, 20 in the arm, 27 in `Vault::new` and 4 in each outer. Of those,
+  11, 11, 8 and 20 go through `rsp`. By mnemonic they are 42 `movupd` and 69 `movups`. A probe of single
+  encodings found the same gap for `movq`, `movlps`/`movhps`/`movlpd`/`movhpd`, `movnt*`, `pextr*`/`extractps`,
+  `fstp`, `fnstcw`, `stmxcsr` and `lock cmpxchg` stores.
+- `lea_writes` followed a register loaded by `lea r,[rsp+d]` only up to the first branch or call. In inner A,
+  `0x559bc85 lea rcx,[rsp+0x258]` reaches `0x559bcad` and `0x559bcb9` past a `je`, and `0x559bdd8` and
+  `0x559bde4` repeat that pattern. None of these writes lands on a slot.
+
+The fix:
+
+- `mem_writes` now counts the first operand as written when it is memory and the mnemonic is not one that only
+  reads it (`READ_ONLY_FIRST`: `cmp`, `test`, `bt`, `push`, `call`, jumps and similar). This over-approximates
+  writes, which can only make the no-store checks stricter. A rep string store gets an open size, covering every
+  byte from its start up. The arm's flag-byte check in `fee_branch` and the `[rsp+0xc8]` check in `mode_word`
+  read `op.access` directly; both now use `frame_store`.
+- `frame_writes` replaces `lea_writes`. It is a forward dataflow over each FDE's CFG from its start. It tracks
+  which registers, and which frame qwords, may hold a frame address, as a set of offsets from `rsp` or "any".
+  The tracking runs through `lea`, `mov`, `add`/`sub` with an immediate, `xchg`, `cmov`, reloads of a frame qword,
+  and calls (callee-saved registers survive). Any other register write that reads a frame address makes the
+  result "any". A store through such a register counts as a frame write at each possible offset; a store at an
+  unknown offset counts as any byte. The analysis fails if a frame address is stored anywhere except a known
+  frame qword, or moves into a vector register. Neither happens in the ten FDEs.
+- Every no-store check now goes through `frame_store`: the slot paths, the closure spills (`reg_kept`), the outer's
+  words, the outer's flag byte and closure +0x88, the wrapper's closure slot and frame end, the body's
+  `[rsp+0xb0]` spill, the arm's `[rsp+0x18]` and `Vault::new`'s `[rsp+0xc8]`.
+
+`static.frame_flow` records, for the three bodies, wrappers and outers and for `Vault::new`, the register stores
+into the frame and the frame qwords that hold frame addresses. Inner A has 7 register stores and inner B 7 (all at
+`rsp+0x108` or above), and the arm has 1 (`0x2c3da00`, `rsp+0xb8`, 16 bytes). None overlaps a slot. The outers have
+none: their frame addresses sit in the closure qwords `rsp+0x80`, `+0xf0`, `+0xf8`, `+0x100` and `+0x108`. Every
+check and record from the earlier reviews is unchanged under the fix. The only additions are `static.frame_flow`
+and the new controls, so the conclusions hold.
+
+New assumption, not checked: a callee does not return an address into its caller's frame. A call handed a frame
+address could in principle return one in `rax`. `writes_if_callees_returned_frame_addresses` lists the writes
+whose verdict depends on this, with `failures_if_callees_returned_frame_addresses`:
+
+- the wrappers' `[rbp+0x30]` counter (`0x5591320`, `0x558fb00`), through the pointer `0x582c0a0` returns for
+  `rdi = rsp+0x40`;
+- five stores in each inner body, all `[reg+0x10]`/`[reg+0x18]` updates with an overflow check (inner A
+  `0x559b8ef`, `0x559b903`, `0x559bd21`, `0x559bd35`, `0x559be4e`; inner B `0x559f5df`, `0x559f5f3`, `0x559fa33`,
+  `0x559fa47`, `0x559fb61`). In inner A, `0x559b8ef` and `0x559b903` write through `r14` = the result of
+  `0x582c250(rdi = rsp+0x140)`, an entry built after the `0x4eff000` lookup. They fall through to the flag-0 fee
+  load `0x559b907`, so they lie on the slot paths.
+
+Under the opposite assumption, these become writes at an unknown frame offset, and the slot checks would fail on
+them. The returned pointers are probably table entries outside the frame, but that is not shown here.
+
+Controls the committed checks missed, which now fail (the original bytes are asserted first):
+
+- P1: `0x559b81d movupd [rsp+0x248],xmm0` → `[rsp+0xb0]` (`0x559b822` `48`→`b0`, `0x559b823` `02`→`00`) writes
+  over the amount slot. `slot_provenance` reports clobber `0x559b81d`. The `movapd` form of the same store was
+  already detected;
+- T4: `0x559af53 lea rdx,[rsp+0x148]` → `[rsp+0x208]` (`0x559af57` `48`→`08`, `0x559af58` `01`→`02`). The real
+  `movupd [rdx],xmm0` at `0x559af60` then writes `[rsp+0x208,0x218)` over the first-user slot, on the
+  `0x559acbb`→`0x559ba32` path;
+- T4 with a branch: as T4, with `movupd xmm0,[rdx+0x10]` at `0x559af5b` replaced by `jmp 0x559af60` and a
+  three-byte `nop`. The old straight-line scan stops at the `jmp`, while the frame flow follows it. Detected;
+- P2 (flag domain): the outer's `0x54a4b76 movdqa [rsp+0x150],xmm0` → `movupd [rsp+0x100]` (`0x54a4b78` `7f`→`11`,
+  `0x54a4b7b` `50`→`00`) writes over closure +0x88. `outer_constant` reports a second write to `[rsp+0x108]`.
+
+Counts are now 11/11 flag-domain controls and 17/17 frame-slot controls.
 
 ## Implementation and comparison
 
@@ -423,11 +493,14 @@ The original byte at each site is asserted before patching.
     and +0x68, unchanged on every path to both tails (no frame store, no `rsp` move besides `Vault::new`'s
     argument pushes, no escape of the slot). `Vault::new`'s deposit is closure +0x40, passed to the move core
     only when 99,999,999 < deposit < `0x0ccccccccccccccc`. The outer loads both words from action +0x40;
-  - 9/9 controls, 10/10 flag-domain controls and 14/14 frame-slot controls.
+  - 9/9 controls, 11/11 flag-domain controls and 17/17 frame-slot controls ("Review correction 4" added P1, P2,
+    T4 and T4 with a branch).
 - Not established:
   - writes by callees through the frame addresses below the slots (`escapes_below`: one below the amount and
     vault slots in each body, 24/24/19 below the first-user slot), and writes to the outer's words between the
     outer's stores and the body's entry reads;
+  - that no callee returns an address into its caller's frame (the writes this decides are listed in
+    `static.frame_flow`);
   - a run from the flag test to the tails: the test and its `je` run for every byte value, but the code between
     the `je`'s successors and the tails (the charges, the lookups on the non-zero side) is linked by the static
     CFG only and is not interpreted;
