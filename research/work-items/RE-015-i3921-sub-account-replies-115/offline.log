@@ -1,0 +1,53 @@
+$ python3 research/work-items/RE-015-i3921-sub-account-replies-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-012-i11361-sub-accounts/vectors.tsv re-derived from #115, sha256 d1a333b5ddbf427969834fc32bbf2a0568fd3fb06f4715c5a3e4191931cbfb59
+RE-012-i11361-sub-accounts/rows.tsv re-derived from #115, sha256 c86193aca74556bb5a1c2a612f715f3b127fd7c0d0eb1f0c89de0830bdacf558
+RE-012-i11361-sub-accounts2/vectors.tsv re-derived from #115, sha256 0ac2be46e415e49dd59524b76b4fcdcd203f312b757cc34ccc0df64e9ab54f53
+RE-012-i11361-sub-accounts2/rows.tsv re-derived from #115, sha256 fdac1d98f5cb1dfb6a867b494b6f732b8832f766849946b6477fb8027dc23b11
+test abstraction_bytes_above_four_are_not_names ... ok
+test node115_sub_accounts_replies_match_the_writer_and_the_handler ... ok
+test node115_sub_accounts2_replies_match_the_writer_and_the_handler ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-sub-account-replies-115/controls.sh
+control time-before-positions: rejected
+control no-cross-summary: rejected
+control no-total-margin-used: rejected
+control default-abstraction-written: rejected
+control no-entry-ntl: rejected
+controls done
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml (all targets)
+     Running unittests src/lib.rs (work/target/debug/deps/info_api-a5a3dd0f0b4a5447)
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-5f3ab2c6b90a703f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_approvals.rs (work/target/debug/deps/builder_approvals-79364ad9e11501b0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/clearinghouse_positions.rs (work/target/debug/deps/clearinghouse_positions-81617a732579c416)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extended_variants_and_router.rs (work/target/debug/deps/extended_variants_and_router-03f17bf70233cb0f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_and_variants.rs (work/target/debug/deps/handler_and_variants-aafbd27a027f0500)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-c806a70845aac662)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_fees.rs (work/target/debug/deps/outcome_fees-e106885119fcc61a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reply_bytes_115.rs (work/target/debug/deps/reply_bytes_115-14b8632a59947d25)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_state.rs (work/target/debug/deps/spot_state-f6cb4ee9b09cca65)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sub_accounts_115.rs (work/target/debug/deps/sub_accounts_115-73ff235894a9934e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_summaries.rs (work/target/debug/deps/vault_summaries-a16ee01e1141a1b9)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/info-api/Cargo.toml --all-targets -- -D warnings
+    Checking info-api v0.1.0 (/home/user/cl/i3921/src/info-api)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib spot
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 0.06s
