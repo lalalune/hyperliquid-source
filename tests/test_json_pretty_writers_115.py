@@ -210,5 +210,49 @@ class EvidenceRun(Base):
             self.assertTrue(all(line.endswith("True") for line in controls))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        esc, hexes = t.CANON_ESCAPE, b'0123456789abcdef'
+        lut = b''.join(b'%02d' % i for i in range(100))
+        self.assertEqual(t.ref_escape(b'a\n', esc, hexes), b'a\\n')
+        self.assertEqual(t.ref_indent(b'  ', 2, t.NORMAL), b'    ')
+        self.assertEqual(t.ref_key(0, 1, b'  ', 1, b'k', esc, hexes), (b'\n  "k"', 2))
+        self.assertEqual(t.ref_end(0, 1), b'}')
+        self.assertEqual(t.ref_digits(42, lut, t.NORMAL), b'42')
+        self.assertEqual(t.ref_array(b'  ', 0, b'\x01\x02', lut), (b'[\n  1,\n  2\n]', 0, 1))
+        self.assertEqual(t.ref_close(b'  ', 1, 1), (b'\n}', 0))
+        self.assertEqual(t.ref_begin(b'  ', 0, 0, b'k', esc, hexes)[1:], (0, 1))
+        for fn, args in ((t.ref_escape, (bytearray(b'a'), esc, hexes)),
+                         (t.ref_escape, (b'a', bytearray(esc), hexes)),
+                         (t.ref_escape, (b'a', esc, bytearray(hexes))),
+                         (t.ref_indent, (bytearray(b'  '), 2, t.NORMAL)),
+                         (t.ref_indent, (b'  ', True, t.NORMAL)),
+                         (t.ref_key, (True, 1, b'  ', 1, b'k', esc, hexes)),
+                         (t.ref_key, (0, 1, b'  ', Va(1), b'k', esc, hexes)),
+                         (t.ref_key, (0, 1, b'  ', 1, bytearray(b'k'), esc, hexes)),
+                         (t.ref_end, (True, 1)),
+                         (t.ref_end, (0, Va(1))),
+                         (t.ref_digits, (Va(42), lut, t.NORMAL)),
+                         (t.ref_digits, (42, bytearray(lut), t.NORMAL)),
+                         (t.ref_array, (bytearray(b'  '), 0, b'\x01', lut)),
+                         (t.ref_array, (b'  ', Va(0), b'\x01', lut)),
+                         (t.ref_array, (b'  ', 0, bytearray(b'\x01'), lut)),
+                         (t.ref_close, (bytearray(b'  '), 1, 1)),
+                         (t.ref_close, (b'  ', True, 1)),
+                         (t.ref_begin, (bytearray(b'  '), 0, 0, b'k', esc, hexes)),
+                         (t.ref_begin, (b'  ', Va(0), 0, b'k', esc, hexes)),
+                         (t.ref_begin, (b'  ', 0, 0, bytearray(b'k'), esc, hexes))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
