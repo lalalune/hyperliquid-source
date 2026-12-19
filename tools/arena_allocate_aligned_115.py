@@ -61,6 +61,26 @@ def _u64(value, name="value"):
     return _exact(value, name) & MASK64
 
 
+def _slot(obj, name):
+    """Read a modelled field slot; a slot deleted after
+    construction is a clean refusal, not a raw AttributeError
+    part-way through a window."""
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("missing slot %r" % name)
+
+
+def _hook(hooks, name):
+    """Resolve a callee hook at its call site: a missing slot or
+    a non-callable hook refuses cleanly instead of crashing raw
+    after earlier fields were already read or written."""
+    hook = _slot(hooks, name)
+    if not callable(hook):
+        raise ValueError("hook %r is not callable" % name)
+    return hook
+
+
 REPORT_FORMAT = "[%s:119] AllocateAligned fail to allocate huge TLB pages: %s"
 REPORT_FILE = "memory/arena.cc"
 REPORT_LEVEL = 2
@@ -121,38 +141,50 @@ class Arena115:
     def allocate_aligned(self, size, quantum, logger):
         """Window 0x605d7b0: aligned allocation with huge-block first try."""
         size = _u64(size, "size")
-        if _u64(self.gate, "gate") == 0:
+        if _u64(_slot(self, "gate"), "gate") == 0:
             return self._bump(size)
         quantum = _u64(quantum, "quantum")
         if quantum == 0 or size == 0:
             return self._bump(size)
         # div %rdi / imul %rdi,%rsi: the rounding wraps mod 2**64.
         rounded = _u64(((size - 1) // quantum + 1) * quantum)
-        block = _u64(self.hooks.grow(self, rounded), "grow result")
+        hooks = _slot(self, "hooks")
+        block = _u64(_hook(hooks, "grow")(self, rounded), "grow result")
         if block != 0:
             return block
+        # Resolve the report-path callees before the string is
+        # built, so a missing slot refuses before any report
+        # effect lands; sized_delete stays unread on the SSO arm.
+        build_string = _hook(hooks, "build_string")
+        errno = _hook(hooks, "errno")
+        report = _hook(hooks, "report")
+        dispose = _hook(hooks, "dispose")
         tmp = None
         try:
-            tmp = self.hooks.build_string(self.hooks.errno())
-            self.hooks.report(REPORT_LEVEL, logger, REPORT_FORMAT,
-                              REPORT_FILE, tmp.data)
+            tmp = build_string(errno())
+            data = _slot(tmp, "data")
+            is_sso = _slot(tmp, "is_sso")
+            report(REPORT_LEVEL, logger, REPORT_FORMAT,
+                   REPORT_FILE, data)
         except BaseException:
             if tmp is not None:
-                self.hooks.dispose(tmp)
+                dispose(tmp)
             raise
-        if not tmp.is_sso:
-            self.hooks.sized_delete(tmp.data_ptr, _u64(_u64(tmp.aux, "aux") + 1))
+        if not is_sso:
+            sized_delete = _hook(hooks, "sized_delete")
+            data_ptr = _slot(tmp, "data_ptr")
+            sized_delete(data_ptr, _u64(_u64(_slot(tmp, "aux"), "aux") + 1))
         return self._bump(size)
 
     def _bump(self, size):
         """The 16-byte-aligned bump path shared by both entry routes."""
         size = _u64(size)
-        ptr = _u64(self.cursor)
+        ptr = _u64(_slot(self, "cursor"), "cursor")
         pad = (-ptr) % ALIGNMENT
         # lea 0x0(%rbp,%rcx,1),%rsi: size+pad wraps mod 2**64
         # before the unsigned remaining compare.
         needed = _u64(size + pad)
-        remaining = _u64(self.remaining)
+        remaining = _u64(_slot(self, "remaining"), "remaining")
         if remaining < needed:
             return self.slow_allocate(size, consume=1)
         self.cursor = _u64(ptr + needed)
@@ -164,19 +196,26 @@ class Arena115:
         size = _u64(size, "size")
         # test %r13b,%r13b at 0x605d713: only the low byte decides.
         consume = _exact(consume, "consume") & 0xFF
-        block_hint = _u64(self.block_hint, "block hint")
+        block_hint = _u64(_slot(self, "block_hint"), "block hint")
+        hooks = _slot(self, "hooks")
         if size > (block_hint >> 2):
-            self.big_counter = _u64(_u64(self.big_counter, "big counter") + 1)
-            return _u64(self.hooks.new_block(self, size), "new block result")
-        gate = _u64(self.gate, "gate")
+            # Validate the counter slot and the callee before the
+            # increment lands, so a refusal leaves the counter
+            # untouched; the increment still precedes the call.
+            big_counter = _u64(_slot(self, "big_counter"), "big counter")
+            new_block = _hook(hooks, "new_block")
+            self.big_counter = _u64(big_counter + 1)
+            return _u64(new_block(self, size), "new block result")
+        gate = _u64(_slot(self, "gate"), "gate")
         if gate != 0:
-            block = _u64(self.hooks.grow(self, gate), "grow result")
+            block = _u64(_hook(hooks, "grow")(self, gate), "grow result")
             if block != 0:
                 return self._install(block, gate, size, consume)
             # 0x605d745 reloads +0x810 after a failed grow. The saved
             # R12 value survives the new_block call at 0x605d701.
-            block_hint = _u64(self.block_hint, "block hint")
-        block = _u64(self.hooks.new_block(self, block_hint), "new block result")
+            block_hint = _u64(_slot(self, "block_hint"), "block hint")
+        block = _u64(_hook(hooks, "new_block")(self, block_hint),
+                     "new block result")
         return self._install(block, block_hint, size, consume)
 
     def _install(self, block, hint, size, consume):
@@ -184,7 +223,7 @@ class Arena115:
         hint = _u64(hint)
         size = _u64(size)
         self.remaining = _u64(hint - size)
-        if consume & 0xFF:
+        if _exact(consume, "consume") & 0xFF:
             self.cursor = _u64(block + size)
             self.end = _u64(block + hint)
         else:
