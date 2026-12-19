@@ -1,0 +1,12 @@
+rebuild: harness summary equal to recorded
+serde_core positions 13: 1.0.228 13, 1.0.229 13, 1.0.230 10; serde positions 11
+probe 1.0.228 vs 1.0.229: functions equal=True constants equal=True aliases equal=True; derive expansion differs in 50 lines
+corruption controls rejected: 7/7
+OK
+rc=0
+
+# python3 verify.py
+serde_core positions 13: 1.0.228 13, 1.0.229 13, 1.0.230 10; serde positions 11
+probe 1.0.228 vs 1.0.229: functions equal=True constants equal=True aliases equal=True; derive expansion differs in 50 lines
+corruption controls rejected: 7/7
+OK
