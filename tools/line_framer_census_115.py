@@ -98,6 +98,8 @@ WRITER_NAMES = (
 
 
 def index_calls(base, code):
+    if type(base) is not int or type(code) is not bytes:
+        raise ValueError('call index requires exact int base and bytes code')
     calls = {}
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
@@ -107,6 +109,8 @@ def index_calls(base, code):
 
 
 def index_leas(base, code):
+    if type(base) is not int or type(code) is not bytes:
+        raise ValueError('lea index requires exact int base and bytes code')
     leas = {}
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
@@ -116,10 +120,14 @@ def index_leas(base, code):
 
 
 def frame_finder(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame finder requires an exact list of FDEs')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def find(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             return None
@@ -128,6 +136,8 @@ def frame_finder(fdes):
 
 
 def calls_in(base, code, lo, hi):
+    if type(base) is not int or type(code) is not bytes or type(lo) is not int or type(hi) is not int:
+        raise ValueError('call census requires exact int base/bounds and bytes code')
     body = code[lo - base:hi - base]
     out = []
     for m in re.finditer(rb'\xe8', body):
@@ -138,6 +148,8 @@ def calls_in(base, code, lo, hi):
 
 
 def display_steps(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('display check requires exact bytes data and int va')
     """Date slot call, 'T', time slot tail-jump: the 0x57a6f10 shape."""
     raw = read_va(data, va, 0x60)
     if raw[0x13:0x15] != b'\xff\x15' or raw[0x24:0x29] != b'\xbe\x54\x00\x00\x00' or raw[0x4b:0x4d] != b'\xff\x25':
@@ -148,6 +160,8 @@ def display_steps(data, va):
 
 
 def name_functions(data, leas, find):
+    if type(data) is not bytes or type(leas) is not dict:
+        raise ValueError('name census requires exact bytes data and dict leas')
     ro = next(s for s in sections(data) if s['name'] == '.rodata')
     blob = data[ro['offset']:ro['offset'] + ro['size']]
     out = {}
@@ -161,6 +175,8 @@ def name_functions(data, leas, find):
 
 
 def ancestors(start, calls, find, depth):
+    if type(start) is not int or type(calls) is not dict or type(depth) is not int:
+        raise ValueError('ancestor walk requires exact int start/depth and dict calls')
     seen, frontier = {start}, {start}
     for _ in range(depth):
         nxt = set()
@@ -253,6 +269,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
