@@ -132,16 +132,22 @@ class ListCopyInsert:
     def _qword(self, addr):
         value = 0
         for i in range(8):
-            byte = self.mem.get(addr + i, 0)
+            # Native addresses are qwords: a field offset past
+            # the top of the address space wraps (the payload
+            # at node+0x10 and the size at dest+0x10 included),
+            # so each byte address is read at 64-bit width
+            # instead of keying the byte dict above 2**64.
+            byte_addr = (addr + i) & MASK64
+            byte = self.mem.get(byte_addr, 0)
             if type(byte) is not int or not 0 <= byte <= 0xFF:
                 raise ListCopyInsertError(
-                    "memory byte at %#x is not a byte" % (addr + i))
+                    "memory byte at %#x is not a byte" % byte_addr)
             value |= byte << (8 * i)
         return value
 
     def _store_qword(self, addr, value):
         for i in range(8):
-            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+            self.mem[(addr + i) & MASK64] = (value >> (8 * i)) & 0xFF
 
     # -- the routine -------------------------------------------
     def run(self, dest, position, first, last):
