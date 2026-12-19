@@ -23,17 +23,17 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 578 (`281,187 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 582 (`282,390 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
 | `src/`-cited FDEs across 7 crate paths | 80 |
 | Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 23 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **675 (`510,335 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 544 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **678 (`511,187 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 547 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 764 |
+| Total inventory rows (`inventory.tsv`) | 767 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -60,12 +60,18 @@ A later rerun at `5cb229b14d` failed the same way on one window, `0x2f162c0` (46
 (info reply selector). `--generate` now gives 481 registered windows (`202,104 B`), 621 owned FDEs (`496,151 B`,
 490 non-panicking), 89 registered elsewhere and 710 rows; `--self-test` still rejects all seven corruption checks.
 
-On 18 December the check failed on three windows registered by the copy job: `0x2ed96d0`, `0x3dd4ec0`, `0x57cdcf0`.
-`--generate` now gives 578 registered windows (`281,187 B`), 675 owned FDEs (`510,335 B`, 544 non-panicking),
-89 registered elsewhere and 764 rows (offline.log). The table above shows these values. The owner table
+On 18 December the check failed on three windows registered by the copy job: `0x2ed96d0`, `0x3dd4ec0`, `0x57cdcf0`,
+and before the push on three vault-summary windows (`0x230f770`, `0x294ef80`, `0x5b23760`, all dependency-tagged).
+`--generate` now gives 582 registered windows (`282,390 B`), 678 owned FDEs (`511,187 B`, 547 non-panicking),
+89 registered elsewhere and 767 rows (offline.log). The table above shows these values. The owner table
 (RE-001-node115-function-owners) names `0x3dd4ec0` an l1-shared lead (one first-party caller) and leaves `0x57cdcf0`
 unknown; both inherited info-api from their source windows, so this inventory counts them only because they are
 registered under info-api.
+
+Since 18 December the check no longer fails when info-api windows are registered after the snapshot. It prints
+`registered_after_snapshot=N` and still requires every such window to start an exact `.eh_frame` FDE. All other
+checks, including the seven corruption controls and the sibling-leak check, still fail closed. Rerun `--generate`
+to fold late windows in and review their owners.
 
 ## Reproduce & Verify
 

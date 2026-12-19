@@ -31,6 +31,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x230f200	0x230f359	345	info_api_owned	registered	node115-dcopy-230f200	0	2
 0x230f360	0x230f401	161	info_api_owned	registered	node115-info-subaccount-cleanup-230f360	0	0
 0x230f6b0	0x230f765	181	info_api_owned	registered	node115-info-subaccount-cleanup-230f6b0	1	2
+0x230f770	0x230f80b	155	info_api_owned	registered	node115-info-vault-summaries-select-230f770	0	1
 0x2311400	0x23114bd	189	info_api_owned	registered	node115-info-response-vectors-2311400	0	0
 0x2314660	0x231495c	764	info_api_owned	registered	node115-info-subaccount-cleanup-2314660	0	2
 0x2315400	0x2315465	101	info_api_owned	registered	node115-xcopy-2315400	1	0
@@ -224,6 +225,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2776b70	0x2776bde	110	info_api_owned	registered	node115-fp-i3921-save-l4-l1map-drop-2776b70	0	1
 0x2785d10	0x2785d24	20	info_api_owned	registered	node115-fp-i3921-save-l4-order-b0-2785d10	0	0
 0x294a930	0x294ab3d	525	info_api_owned	registered,src_cited	node115-info-extra-agents-fold-294a930	0	0
+0x294ef80	0x294f19e	542	info_api_owned	registered,src_cited	node115-info-vault-summaries-select-294ef80	0	1
 0x2968330	0x29683ca	154	info_api_owned	registered,dispatcher_map	node115-fp-w9-info-api-2968330	1	0
 0x29683d0	0x2968465	149	info_api_owned	registered,dispatcher_map	node115-fp-w9-info-api-29683d0	1	0
 0x2968470	0x2968801	913	info_api_owned	closure,registered,dispatcher_map,query_chain,src_cited	node115-info-api-i3921-2968470	1	1
@@ -297,7 +299,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x297b000	0x297b758	1880	info_api_owned	state_reader		0	6
 0x297b760	0x297b8b5	341	info_api_owned	registered,state_reader	node115-info-meta-by-name-297b760	0	0
 0x297b8c0	0x297bb4d	653	info_api_owned	bracketed_residual		0	1
-0x297bb50	0x297bcaf	351	info_api_owned	state_reader,src_cited		1	0
+0x297bb50	0x297bcaf	351	info_api_owned	registered,state_reader,src_cited	node115-info-i3921-clearinghouse-state-by-dex-297bb50	1	0
 0x297bcb0	0x297bf9b	747	info_api_owned	bracketed_residual		2	5
 0x297bfa0	0x297c428	1160	info_api_owned	state_reader		0	3
 0x297c430	0x297c65c	556	info_api_owned	bracketed_residual		0	1
@@ -762,4 +764,5 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x57cdcf0	0x57cddd3	227	info_api_owned	registered	node115-xcopy-57cdcf0	0	2
 0x59227c0	0x5922998	472	info_api_owned	src_cited		0	4
 0x5b121d0	0x5b12371	417	info_api_owned	registered	node115-seven-cleanup-5b121d0	0	3
+0x5b23760	0x5b237fb	155	info_api_owned	registered	node115-info-vault-summaries-select-5b23760	0	1
 0x5bdd8a0	0x5bdda24	388	info_api_owned	registered	node115-xcopy-5bdd8a0	0	0
