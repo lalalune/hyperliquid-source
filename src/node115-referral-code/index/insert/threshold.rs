@@ -57,6 +57,13 @@ const CODE: Layout = Layout {
     stride: 48,
 };
 
+pub(super) fn address_tree_nodes(
+    header: &[u8],
+    view: &Allocations<'_>,
+) -> Result<alloc::collections::BTreeSet<u64>, SnapshotError> {
+    ADDRESS.validate_tree(header, view)
+}
+
 impl Layout {
     fn store(&self, node: &mut [u8], i: usize, row: &[u8]) {
         let key = self.key + i * self.width;

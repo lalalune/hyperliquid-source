@@ -85,7 +85,12 @@ pub fn modify(
         return Ok(NeedsStorageOrTree);
     }
     let right = word(b, 8)?;
-    if left == right || word(a, 24)? != word(b, 24)? {
+    let left_nodes = if tree {
+        threshold::address_tree_nodes(a, &view)?
+    } else {
+        alloc::collections::BTreeSet::from([left])
+    };
+    if left_nodes.contains(&right) || word(a, 24)? != word(b, 24)? {
         return Err(InvalidLayout);
     }
     let n = word(b, 24)? as usize;
@@ -110,7 +115,7 @@ pub fn modify(
         || [key, value]
             .into_iter()
             .flatten()
-            .any(|id| id == left || id == right)
+            .any(|id| left_nodes.contains(&id) || id == right)
     {
         return Err(InvalidLayout);
     }

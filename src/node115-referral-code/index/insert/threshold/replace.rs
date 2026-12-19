@@ -53,8 +53,11 @@ pub fn modify(
     if count <= 32 {
         return Ok(NeedsStorageOrTree);
     }
-    ADDRESS.validate_tree(a, &view)?;
-    CODE.validate_tree(b, &view)?;
+    let address_nodes = ADDRESS.validate_tree(a, &view)?;
+    let code_nodes = CODE.validate_tree(b, &view)?;
+    if !address_nodes.is_disjoint(&code_nodes) {
+        return Err(InvalidLayout);
+    }
     let (old, value) = occupied::string(&view[&address][offset..], &view)?;
     let (id, i) = find(old)?.ok_or(InvalidLayout)?;
     let node = view[&id];
@@ -62,6 +65,10 @@ pub fn modify(
     if owner((id, i)) != user
         || hit.is_some_and(|p| p != (id, i))
         || (key.is_some() && key == value)
+        || [key, value]
+            .into_iter()
+            .flatten()
+            .any(|alloc| address_nodes.contains(&alloc) || code_nodes.contains(&alloc))
     {
         return Err(InvalidLayout);
     }
