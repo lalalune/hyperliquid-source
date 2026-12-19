@@ -35,6 +35,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -49,10 +50,10 @@ UPDATE_A, UPDATE_B = 0x5afa7f0, 0x5afadd0
 INSERT_A, INSERT_B = 0x537b870, 0x537aa60
 QUORUM_CHECK, STAKE_CHECK = 0x5373810, 0x36c7f70
 TWIN_CALLEES = ((0x57c9430, 0x57c96c0), (0x537b870, 0x537aa60), (0x5376540, 0x5376f80))
-LOCATIONS = {0x64bc830: (174, 42), 0x64bc848: (184, 22), 0x64bc860: (107, 28), 0x64bc878: (123, 32)}
+LOCATIONS = MappingProxyType({0x64bc830: (174, 42), 0x64bc848: (184, 22), 0x64bc860: (107, 28), 0x64bc878: (123, 32)})
 LOCATION_FILE = (0x44d8e1, b'l1/src/abci/hash_signature_tracker.rs')
 
-FIXED = {
+FIXED = MappingProxyType({
     # update 0x5afa7f0: candidate built on the stack
     0x5afa9ee: '66817c2460a201',          # cmp word [rsp+0x60], 0x1a2   (slot 0x64e6478 Ok)
     0x5afaaeb: '4488bc24d8000000',        # mov [rsp+0xd8], r15b         (32-byte part tag)
@@ -92,15 +93,19 @@ FIXED = {
     0x537c1ad: 'f30f7f4b31',              # movdqu [rbx+0x31], xmm1
     # quorum check uses the stake check of #6051
     0x53738fa: 'e8714635fe',              # call 0x36c7f70
-}
+})
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_census(data, targets):
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
+        raise ValueError('call_census requires exact bytes data and int targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
@@ -113,6 +118,8 @@ def call_census(data, targets):
 
 
 def twin_diff(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('twin_diff requires exact bytes data and list/tuple fdes')
     ends = {f['start']: f['end'] for f in fdes}
     a, b = read_va(data, UPDATE_A, ends[UPDATE_A] - UPDATE_A), read_va(data, UPDATE_B, ends[UPDATE_B] - UPDATE_B)
     if len(a) != len(b):
@@ -145,6 +152,24 @@ def twin_diff(data, fdes):
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn or
+    # duplicated extent for either update twin would let twin_diff
+    # compare against whichever extent happened to be read last.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    seen = set()
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
+        if fde['start'] in (UPDATE_A, UPDATE_B):
+            if fde['start'] in seen:
+                raise ValueError('duplicate update twin extent')
+            seen.add(fde['start'])
+    if seen != {UPDATE_A, UPDATE_B}:
+        raise ValueError('update twin extent missing')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if read_va(data, LOCATION_FILE[0], len(LOCATION_FILE[1])) != LOCATION_FILE[1]:
@@ -154,7 +179,7 @@ def bind(data, fdes):
         if rel.get(va) != LOCATION_FILE[0] or struct.unpack('<II', read_va(data, va + 0x10, 8)) != (line, col):
             raise ValueError(f'location {va:#x} changed')
     calls = call_census(data, (INSERT_A, INSERT_B, QUORUM_CHECK))
-    if calls[INSERT_A] != [0x5afab8f] or len(calls[INSERT_B]) != 1:
+    if calls[INSERT_A] != [0x5afab8f] or calls[INSERT_B] != [0x5afb16f]:
         raise ValueError('insert call census changed')
     shifted, callees, other = twin_diff(data, fdes)
     if sorted(callees) != sorted((hex(a), hex(b)) for a, b in TWIN_CALLEES):
@@ -201,6 +226,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
