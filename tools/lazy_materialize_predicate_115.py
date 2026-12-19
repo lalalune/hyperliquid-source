@@ -137,8 +137,16 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     if isinstance(status, bool) or not isinstance(status, int):
         elt[FLAG_FIELD] = 1
         raise ValueError("status must be an integer byte")
-    status &= 0xFF  # status is a byte
-    failed = status != 0  # 0x5f77214
+    # The native compare (0x5f77214) runs before the attempt
+    # store below, so compare through the status value first;
+    # the branch itself is decided by the byte's face value,
+    # masked through int.__and__ like the raw fields above,
+    # so a subclass whose __and__/__ne__ respells the byte
+    # cannot turn an error status into a success copy (or a
+    # success into an error report).
+    failed = (status & 0xFF) != 0  # 0x5f77214
+    status = int.__and__(status, 0xFF)
+    failed = status != 0
     elt[FLAG_FIELD] = 1   # 0x5f77219 preserves the comparison flags
     if failed:            # 0x5f77220
         if error_calls is not None:
