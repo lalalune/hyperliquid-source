@@ -169,3 +169,39 @@ if __name__ == "__main__":
     for test in tests:
         test()
     print(f"{len(tests)} tests passed")
+
+
+def test_sentinels_read_only_and_exact_nodes_and_callable_handler():
+    # SENTINELS pins each sentinel's own address.
+    try:
+        SENTINELS[0x70] = 0x1111
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("SENTINELS is mutable")
+    assert SENTINELS[0x70] == SENT70
+    # A lying dict-subclass node is not the documented plain node.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"slot_id": 0x1111,
+                    "handler": lambda n: "evil",
+                    "next": None}[key]
+
+    recv = {"slot_id": SENT70, "handler": lambda n: "r",
+            "next": Lying()}
+    try:
+        run_sentinel(recv, 0x70)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying node subclass accepted")
+    # The dispatched slot's handler is the tail-jump target: a
+    # non-callable refuses with ValueError, not a raw TypeError.
+    recv = {"slot_id": SENT70, "handler": lambda n: "r",
+            "next": {"slot_id": 0x1111, "handler": 123, "next": None}}
+    try:
+        run_sentinel(recv, 0x70)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable handler accepted")
