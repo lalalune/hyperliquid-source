@@ -21,6 +21,7 @@ pub mod precompiles;
 pub mod result_hex;
 pub mod result_human;
 pub mod system;
+pub mod core_writer_action;
 
 pub use gas::{
     admit_mode13_gas, compute_mode13_gas, Mode13GasAdmission, Mode13GasBreakdown, Mode13GasInput,

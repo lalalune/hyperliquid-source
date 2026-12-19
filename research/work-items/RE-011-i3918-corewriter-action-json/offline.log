@@ -1,0 +1,35 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-corewriter-action-json/emulate.py
+cases 146, pushed 146, problems 0
+action id -> Action tag word / variant: 1:0x94=Order 2:0xb2=VaultTransfer 3:0xa8=TokenDelegate 4:0xc4=CDeposit 5:0xc3=CWithdraw 6:0xbf=SystemSpotSend 7:0xc1=SystemUsdClassTransfer 8:0xc9=FinalizeEvmContract 9:0x87=ApproveAgent3 10:0x89=Cancel 11:0x8a=CancelByCloid 12:0xcc=SystemApproveBuilderFee 13:0xcd=SystemSendAsset 15:0xbe=SystemBole 16:0xd3=UserSetAbstraction 17:0xd5=UserOutcome
+control vault-tag-b3 (0x38bfab5=0xb3): 2 of 2 JSON outputs changed
+control chain-offset-59 (0x38bf453=0x59): 2 of 2 JSON outputs changed
+control bole-op-bound-3 (0x38bf690=0x03): 1 of 1 JSON outputs changed
+
+$ python3 -B research/work-items/RE-011-i3918-corewriter-parser-emulation/emulate.py   # round-1 harness, unchanged
+cases 560, halts 0, pushed 286
+frame/word model agrees on 369 of 555; 186 model-accepted cases are refused after decoding
+action id -> first element byte: 1:94 2:b2 3:a8 4:c4 5:c3 6:bf 7:c1 8:c9 9:87 10:89 11:8a 12:cc 13:cd 15:be 16:d3 17:d5
+control version-imm-2 (0x38bf50b=0x02): 2 of 2 outcomes changed
+control action-bound-0f (0x38bf518=0x0f): 2 of 2 outcomes changed
+control scaled-bound-plus1 (0x38bfd4b=0xcd): 1 of 1 outcomes changed
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_action_json_115)  [rustc 1.95.0 (59807616e 2026-04-14)]
+test refused_and_inactive_actions_build_nothing ... ok
+test core_writer_action_json_matches_node115_writer ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ model mutation 1: drop the trailing-zero trim of p/s in scaled_1e8 (expected to fail)
+thread 'core_writer_action_json_matches_node115_writer' (2191673) panicked at tests/core_writer_action_json_115.rs:37:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ model mutation 2: null sentinel 0xfffffffe instead of 0xffffffff for action 13 (expected to fail)
+thread 'core_writer_action_json_matches_node115_writer' (2192403) panicked at tests/core_writer_action_json_115.rs:37:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked)   # whole evm crate after restoring the model
+all evm test binaries: 119 passed, 0 failed
