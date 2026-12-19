@@ -136,6 +136,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) not in (int, float) or type(right) not in (int, float):
+        raise ValueError('fdiv requires exact numeric left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -145,6 +147,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -162,10 +166,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) not in (int, float):
+        raise ValueError('to_bits requires exact numeric value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1202,30 +1210,44 @@ class Stopped(Exception):
 
 
 def u16(b, at):
+    if type(b) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('u16 requires exact bytes/bytearray b and int at')
     return int.from_bytes(b[at:at + 2], "little")
 
 
 def u32(b, at):
+    if type(b) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('u32 requires exact bytes/bytearray b and int at')
     return int.from_bytes(b[at:at + 4], "little")
 
 
 def u64(b, at):
+    if type(b) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('u64 requires exact bytes/bytearray b and int at')
     return int.from_bytes(b[at:at + 8], "little")
 
 
 def p64(v):
+    if type(v) is not int:
+        raise ValueError('p64 requires exact int v')
     return (v & M64).to_bytes(8, "little")
 
 
 def p16(v):
+    if type(v) is not int:
+        raise ValueError('p16 requires exact int v')
     return (v & 0xFFFF).to_bytes(2, "little")
 
 
 def p32(v):
+    if type(v) is not int:
+        raise ValueError('p32 requires exact int v')
     return (v & M32).to_bytes(4, "little")
 
 
 def sext(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sext requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -2020,6 +2042,8 @@ def fn_bytes(image, va):
 
 
 def find_all(data, pattern):
+    if type(data) is not bytes or type(pattern) is not bytes:
+        raise ValueError('find_all requires exact bytes data/pattern')
     at, found = 0, []
     while True:
         at = data.find(pattern, at)
