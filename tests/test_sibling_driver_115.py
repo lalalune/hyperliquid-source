@@ -316,6 +316,82 @@ def test_lazy_inner_null_qword_spelling():
         assert calls == [] and arg == {"inner": null_inner}
 
 
+
+
+def test_exact_dict_shapes_and_callable_callees():
+    class D(dict):
+        pass
+
+    class S(str):
+        pass
+
+    class LyingEq:
+        def __eq__(self, other):
+            return True
+
+    def expect(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    inner = {"position": "p", "counter": 0, "sum": 0}
+    expect(lambda: pre_call(D(inner), {}, lambda c: 3,
+                            lambda n, pos: None),
+           "dict-subclass inner accepted")
+    expect(lambda: pre_call(dict(inner), {}, "bogus",
+                            lambda n, pos: None),
+           "non-callable aggregate accepted")
+    expect(lambda: pre_call(dict(inner), {}, lambda c: 3, "bogus"),
+           "non-callable hook accepted")
+    expect(lambda: wrapper(inner, {}, 0, "bogus", lambda *a: 7),
+           "non-callable pre_call_fn accepted")
+    expect(lambda: wrapper(inner, {}, 0, lambda *a: None, "bogus"),
+           "non-callable drain accepted")
+    expect(lambda: lazy_init(D(inner=None), lambda *a: None),
+           "dict-subclass lazy arg accepted")
+    arg = {"inner": D(first="f", field20=0), "cb_arg": "x", "flag": 0}
+    expect(lambda: lazy_init(arg, lambda *a: None),
+           "dict-subclass lazy inner accepted")
+    assert arg["flag"] == 0
+    arg = {"inner": {"first": "f", "field20": 0}, "cb_arg": "x",
+           "flag": 0}
+    expect(lambda: lazy_init(arg, "bogus"),
+           "non-callable callback accepted")
+    assert arg["flag"] == 0
+    # Unread callees stay unread: flag already set, default slot,
+    # and null lazy inner never call callback/dispatch.
+    lazy_init({"inner": {"first": "f", "field20": 0}, "flag": 1},
+              "bogus")
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world()
+    assert drive(outer, coll, 0, prepare, wrap, "bogus", refresh,
+                 "bogus") == 1
+    # A lying slot spelling dispatches instead of skipping.
+    for slot in (S(DEFAULT_SLOT), LyingEq()):
+        outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+            make_world(slot=slot)
+        drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
+        assert ("dispatch", True) in calls, slot
+    # Dict-subclass outer/collection refuse before prepare runs,
+    # and a non-callable dispatch on the override arm refuses.
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world()
+    expect(lambda: drive(D(outer), coll, 0, prepare, wrap, dispatch,
+                         refresh, cb),
+           "dict-subclass outer accepted")
+    expect(lambda: drive(outer, D(coll), 0, prepare, wrap, dispatch,
+                         refresh, cb),
+           "dict-subclass collection accepted")
+    assert calls == []
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(slot="override-slot")
+    expect(lambda: drive(outer, coll, 0, prepare, wrap, "bogus",
+                         refresh, cb),
+           "non-callable dispatch accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
