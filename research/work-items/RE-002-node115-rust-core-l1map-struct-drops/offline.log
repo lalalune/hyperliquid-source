@@ -1,0 +1,32 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ research/work-items/RE-002-node115-rust-core-l1map-struct-drops/build.sh $TMPDIR/ls
+$ rustc +1.95.0 --edition=2021 --cfg layout -O -o $TMPDIR/lay research/work-items/RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs && $TMPDIR/lay
+S29f4540 a 0 b 20 x 40 c 58 y 78 d 80 e a0 size c0
+S29f3ba0 c 0 m 10 o1 30 o2 50 o3 70 size 90
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/relmatch.py --all --part rust-core-p04.tsv --show 5 --lib $SYSROOT_LIB $TMPDIR/ls/objects   (part list only; 0x29e4230 is on foundation-p05)
+objects 11 functions 107; free FDEs 340; hits 3 / 2909 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+0x29f3ba0  1093 eq=12 diff=5 consistent_names=0 core::ptr::drop_in_place<app::S29f3ba0>
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+0x29f4540   908 eq=11 diff=5 consistent_names=0 core::ptr::drop_in_place<app::S29f4540>
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958
+0x2ca98e0   908 eq=11 diff=5 consistent_names=0 core::ptr::drop_in_place<app::S29f4540>
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/relmatch.py --all --part foundation-p05.tsv --show 5 --lib $SYSROOT_LIB $TMPDIR/ls/objects
+objects 11 functions 107; free FDEs 502; hits 1 / 503 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+0x29e4230   503 eq=4 diff=2 consistent_names=0 core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<(u64,app::V80)>,alloc::collections
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-l1map-struct-drops --write --objects $TMPDIR/ls/objects --lib $SYSROOT_LIB
+objects 11 functions 107; free FDEs 7688; hits 4 / 3412 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 4 windows; matched but not taken: []
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-l1map-struct-drops --rebuild --check --objects $TMPDIR/ls/objects
+rebuild: all 3 distinct compiled bodies reproduced
+    1 functions    503 bytes  Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58
+    1 functions   1093 bytes  a struct of a 16-byte Copy enum with a u64 tag (largest niche, placed first), a Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58, and three Option of Result<VecDeque, BTreeMap> fields with 16-byte Copy entries; declaration order puts the three Options first
+    2 functions   1816 bytes  a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)
+check: 4 functions, 3412 bytes, 3200 raw-equal, 0 differences outside 55 relocation fields
+operands: {'equal': 38, 'registered': 17} ; controls: 193 one-bit changes and 4 one-byte shifts rejected

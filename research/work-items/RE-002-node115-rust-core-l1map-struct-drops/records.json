@@ -1,0 +1,806 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-rust-core-l1map-struct-drop-29e4230",
+   "start": 43926064,
+   "end": 43926567,
+   "instance": "Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58",
+   "probe_symbol": "core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<(u64,app::V80)>,alloc::collections::btree::map::BTreeMap<u64,app::V80>>>",
+   "same_code": [
+    "core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<(u64,app::V80)>,alloc::collections::btree::map::BTreeMap<u64,app::V80>>>"
+   ],
+   "symbol": "_ZN4core3ptr183drop_in_place$LT$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$u64$C$app..V80$RP$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$app..V80$GT$$GT$$GT$17hb8432336460dc25cE",
+   "source_offset": 0,
+   "source_body_sha256": "3df4562b60e15c9e1e5677d9fd57070fa18e25a1e70fd850f78672c6141905ee",
+   "relocations": [
+    {
+     "offset": 195,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 497,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 195,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 281,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 315,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x244a820 is registered window node115-w20-sysroot-mono-244a820; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "",
+     "field_target": 38053920,
+     "window": "node115-w20-sysroot-mono-244a820"
+    },
+    {
+     "offset": 342,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 359,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x244a820 is registered window node115-w20-sysroot-mono-244a820; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "",
+     "field_target": 38053920,
+     "window": "node115-w20-sysroot-mono-244a820"
+    },
+    {
+     "offset": 497,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-l1map-struct-drop-29f3ba0",
+   "start": 43989920,
+   "end": 43991013,
+   "instance": "a struct of a 16-byte Copy enum with a u64 tag (largest niche, placed first), a Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58, and three Option of Result<VecDeque, BTreeMap> fields with 16-byte Copy entries; declaration order puts the three Options first",
+   "probe_symbol": "core::ptr::drop_in_place<app::S29f3ba0>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::S29f3ba0>"
+   ],
+   "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S29f3ba0$GT$17h29d290e02b9eed9dE",
+   "source_offset": 503,
+   "source_body_sha256": "4af2a50a7689b3ca56810e4d3f37a335e9e51c22bbf94b87c14a8732aa09418c",
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 397,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 519,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 720,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 839,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 864,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 887,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 985,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1054,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1063,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1075,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1083,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1089,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 69,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 183,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 237,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 343,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 397,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 519,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 720,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 808,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 839,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x244a820 is registered window node115-w20-sysroot-mono-244a820; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8ac39b3c8c7d8a1cE",
+     "field_target": 38053920,
+     "window": "node115-w20-sysroot-mono-244a820"
+    },
+    {
+     "offset": 864,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 887,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x244a820 is registered window node115-w20-sysroot-mono-244a820; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8ac39b3c8c7d8a1cE",
+     "field_target": 38053920,
+     "window": "node115-w20-sysroot-mono-244a820"
+    },
+    {
+     "offset": 985,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1054,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<core::result::Result<alloc::collections::vec",
+     "symbol": "",
+     "field_target": 43919472
+    },
+    {
+     "offset": 1063,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<core::result::Result<alloc::collections::vec",
+     "symbol": "",
+     "field_target": 43919472
+    },
+    {
+     "offset": 1075,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<(u64",
+     "symbol": "",
+     "field_target": 43926064
+    },
+    {
+     "offset": 1083,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1089,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-l1map-struct-drop-29f4540",
+   "start": 43992384,
+   "end": 43993292,
+   "instance": "a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)",
+   "probe_symbol": "core::ptr::drop_in_place<app::S29f4540>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::S29f4540>"
+   ],
+   "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S29f4540$GT$17hd5cc316fc5fdf517E",
+   "source_offset": 1596,
+   "source_body_sha256": "5a49424abad0fecd691e1f397d510f48a73217337d73786cda3491d7a1dcc3d7",
+   "relocations": [
+    {
+     "offset": 101,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 757,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 807,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 863,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 875,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 890,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 898,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 904,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 101,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 151,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 265,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 311,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x2444fa0 is registered window node115-w20-sysroot-mono-2444fa0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8ee86a6f84d4e431E",
+     "field_target": 38031264,
+     "window": "node115-w20-sysroot-mono-2444fa0"
+    },
+    {
+     "offset": 414,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 471,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x2446d20 is registered window node115-w20-sysroot-mono-2446d20; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h073bc52fe6f8252cE",
+     "field_target": 38038816,
+     "window": "node115-w20-sysroot-mono-2446d20"
+    },
+    {
+     "offset": 586,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 631,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 757,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 807,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 854,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 43965248
+    },
+    {
+     "offset": 863,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 43917856
+    },
+    {
+     "offset": 875,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 43995696
+    },
+    {
+     "offset": 890,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 43995696
+    },
+    {
+     "offset": 898,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 904,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-l1map-struct-drop-2ca98e0",
+   "start": 46831840,
+   "end": 46832748,
+   "instance": "a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)",
+   "probe_symbol": "core::ptr::drop_in_place<app::S29f4540>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::S29f4540>"
+   ],
+   "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S29f4540$GT$17hd5cc316fc5fdf517E",
+   "source_offset": 1596,
+   "source_body_sha256": "5a49424abad0fecd691e1f397d510f48a73217337d73786cda3491d7a1dcc3d7",
+   "relocations": [
+    {
+     "offset": 101,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 757,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 807,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 863,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 875,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 890,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 898,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 904,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 101,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 151,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 265,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 311,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x2444fa0 is registered window node115-w20-sysroot-mono-2444fa0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8ee86a6f84d4e431E",
+     "field_target": 38031264,
+     "window": "node115-w20-sysroot-mono-2444fa0"
+    },
+    {
+     "offset": 414,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 471,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x2446d20 is registered window node115-w20-sysroot-mono-2446d20; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h073bc52fe6f8252cE",
+     "field_target": 38038816,
+     "window": "node115-w20-sysroot-mono-2446d20"
+    },
+    {
+     "offset": 586,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 631,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 757,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 807,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x24465c0 is registered window node115-w20-sysroot-mono-24465c0; the probe's own callee, a layout witness, compiles to a different body: alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h07c1a0f6d3874981E",
+     "field_target": 38036928,
+     "window": "node115-w20-sysroot-mono-24465c0"
+    },
+    {
+     "offset": 854,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 46772128
+    },
+    {
+     "offset": 863,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 46731680
+    },
+    {
+     "offset": 875,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 46840928
+    },
+    {
+     "offset": 890,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<([u3",
+     "symbol": "",
+     "field_target": 46840928
+    },
+    {
+     "offset": 898,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 904,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}
