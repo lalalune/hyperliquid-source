@@ -1,0 +1,29 @@
+elf	sha256	a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde	0x47710e0	0x477165a	1402
+fde	0x4771660	0x477174f	239
+fde	0x476fee0	0x476ff43	99
+fde	0x4770550	0x4770565	21
+fde	0x4770730	0x477079d	109
+fde	0x47702e0	0x4770350	112
+fde	0x4770f40	0x47710d9	409
+fde	0x4770650	0x47706e0	144
+slot	0x64df6e8	RELATIVE	0x141e3a0	FDE start 0x141e3a0..0x141e538 (408 B)
+slot	0x64e1020	RELATIVE	0x1548bb0	FDE start 0x1548bb0..0x1548f3d (909 B)
+slot	0x64df4a0	RELATIVE	0x635de30	FDE start 0x635de30..0x635ded5 (165 B)
+adapter	0x476f480	mov rax, rsi; mov rsi, qword ptr [rdi + 8]; mov rdx, qword ptr [rdi + 0x10]; mov rdi, rax	jmp [0x64df720] -> 0x167fa70
+adapter	0x47735c0	mov rax, rsi; mov rsi, qword ptr [rdi]; mov rdx, qword ptr [rdi + 8]; mov rdi, rax	jmp [0x64df720] -> 0x167fa70
+template	0x44c834	profiled_mutex/{}/compute/{}
+insn	0x4771671	mov qword ptr [rsp + 0x18], rsi
+insn	0x4771676	lea rax, [rip - 0x21fd]
+insn	0x477168c	lea rsi, [rip - 0x4324e5f]
+insn	0x477169b	call qword ptr [rip + 0x1d6e047]
+insn	0x47716af	movsd xmm0, qword ptr [rip - 0x4318407]
+insn	0x47716ba	xor esi, esi
+insn	0x47716bf	call qword ptr [rip + 0x1d6f95b]
+insn	0x47716c5	mov qword ptr [r14], 1
+insn	0x47716cc	movabs rax, 0x3fe0000000000000
+insn	0x47716d6	mov qword ptr [r14 + 8], rax
+insn	0x47716da	mov byte ptr [r14 + 0x25c], 1
+insn	0x47716ef	call qword ptr [rip + 0x1d6ddab]
+insn	0x4771703	call qword ptr [rip + 0x1d6dd97]
+insn	0x476ff00	call 0x4771660
