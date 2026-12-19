@@ -84,5 +84,49 @@ class InfoRequestTimingTests(unittest.TestCase):
         self._rejects(self._patch(packet.STATE_TABLE + 4, b'\x00'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        class Rel(dict):
+            pass
+        data = (b'ab' + b'\x00' * 14 + b'\x00' * 8 + struct.pack('<QII', 2, 3, 4)
+                + b'\x48\x8d\x05' + struct.pack('<i', 0x200 - 47) + b'\x90' * 8)
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 2), b'ab')
+            self.assertIsNone(packet.fixed(data, 0, '6162'))
+            self.assertEqual(packet.rip_target(data, 40, b'\x48\x8d\x05', 7), 0x200)
+            self.assertEqual(packet.relocations(data), ({}, {}))
+            self.assertEqual(packet.location(data, {16: 0}, 16), ('ab', 3, 4))
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.lea_refs(data, 0x200), [40])
+            self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 1)),
+                             (packet.read_va, (data, True, 1)),
+                             (packet.read_va, (data, 0, Va(1))),
+                             (packet.fixed, (data, 0, b'6162')),
+                             (packet.rip_target, (data, 40, bytearray(b'\x48\x8d\x05'), 7)),
+                             (packet.rip_target, (data, Va(40), b'\x48\x8d\x05', 7)),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.dynamic_symbol_name, (bytearray(data), 0)),
+                             (packet.dynamic_symbol_name, (data, Va(0))),
+                             (packet.location, (data, Rel({16: 0}), 16)),
+                             (packet.location, (bytearray(data), {16: 0}, 16)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.lea_refs, (bytearray(data), 0x200)),
+                             (packet.lea_refs, (data, Va(0x200))),
+                             (packet.bind, (bytearray(data),)),
+                             (packet.render, (ResultDict(a=1),))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
