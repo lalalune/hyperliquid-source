@@ -156,6 +156,8 @@ RECORD_SITES = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -165,6 +167,9 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
+            or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -172,6 +177,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_addends(data):
+    if type(data) is not bytes:
+        raise ValueError('relative addends require exact bytes data')
     rows = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -185,6 +192,8 @@ def relative_addends(data):
 
 
 def frame(fdes, va):
+    if type(va) is not int:
+        raise ValueError('frame lookup requires an exact int va')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -192,6 +201,8 @@ def frame(fdes, va):
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = [], 0
@@ -205,6 +216,8 @@ def slot_calls(data, slot):
 
 
 def decode_template(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('template decode requires exact bytes data and int va')
     """Literal pieces are a length byte (< 0x80) and bytes; 0xc0 is an argument slot
     followed by the next piece's length; 0x00 ends the template."""
     text, pos = '', va
@@ -230,6 +243,8 @@ def decode_template(data, va):
 
 
 def esi_ok(data, va, value):
+    if type(data) is not bytes or type(va) is not int or type(value) is not int:
+        raise ValueError('esi check requires exact bytes data and int va/value')
     _, raw = read_va(data, va, 5)
     if value == 0:
         return raw[:2] == b'\x31\xf6'
@@ -237,6 +252,8 @@ def esi_ok(data, va, value):
 
 
 def location(data, relocs, va):
+    if type(data) is not bytes or type(relocs) is not dict or type(va) is not int:
+        raise ValueError('location lookup requires exact bytes data, dict relocs and int va')
     if va not in relocs:
         raise ValueError(f'Location at {va:#x} has no relative file pointer')
     _, raw = read_va(data, va + 8, 16)
@@ -354,6 +371,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
