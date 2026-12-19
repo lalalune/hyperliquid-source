@@ -1,0 +1,23 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash build.sh DIR1 ; bash build.sh DIR2   (rustc -Vv and cargo lines from DIR1)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.38s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 51.13s
+$ census.py --write DIR1 DIR2 (selection against origin/main 444b563671)
+2 identical builds; excluded {}
+verified {"fdes": 3, "bytes": 4572, "raw_equal_bytes": 4178, "shapes": 2}
+$ census.py
+verified {"fdes": 3, "bytes": 4572, "raw_equal_bytes": 4178, "shapes": 2}
+$ records: start bytes raw-equal symbol
+0x1fb6f30 1533 1387 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
+0x1fbdc20 1506 1397 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2acd444759138c1bE
+0x568b0a0 1533 1394 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
+$ overlaps.py | grep content-rows
+no overlap with these windows
