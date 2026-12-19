@@ -630,6 +630,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "dependency": "vendored-crates",
+   "id": "node115-rand-shuffle-16-5a8a610",
+   "label": "rand (0.8.5) <[T] as SliceRandom>::shuffle with ThreadRng, 16-byte elements (0x5a8a610)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 94938640,
+   "end": 94939259,
+   "target_body_sha256": "dc6281f24ab5ab55d38bca185f4bbcab7c8f836ea825be9fd4abea7ef0ad5acd",
+   "source": {
+    "path": "research/work-items/RE-010-node115-rand-shuffle-16-5a8a610/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "fc37aad16cf07ed75df4cbaccada0c29c5731f1bebd227d40733c91d66e0a700"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete #115 619-byte FDE; one direct call site 0x4e36ff6 in registered window node115-thread-rng-shuffle-4e36fb0",
+   "evidence": "research/work-items/RE-010-node115-rand-shuffle-16-5a8a610/bindings.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-rand-shuffle-16-5a8a610/bindings.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
