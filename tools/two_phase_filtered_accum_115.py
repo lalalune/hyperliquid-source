@@ -86,6 +86,12 @@ def _exact(value, name):
 
 
 
+def _exact_keys(value, allowed, name):
+    if any(type(key) is not str for key in value) or not (
+            set(value) <= allowed):
+        raise ValueError("%s carries undocumented keys" % name)
+
+
 def u64(value):
     return _exact(value, "qword field") & MASK64
 
@@ -109,6 +115,9 @@ def accumulate(acc, elt):
         raise ValueError("element must be an exact dict")
     if type(acc) is not dict:
         raise ValueError("accumulator must be an exact dict")
+    _exact_keys(elt, set(LEAF_FIELDS), "element")
+    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
+                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
     for field in LEAF_FIELDS:
         if field not in elt:
             raise ValueError("element is missing field %s" % field)
@@ -185,6 +194,8 @@ def scan(groups, predicate, virtual_chain, acc=None):
             break
     if type(acc) is not dict:
         raise ValueError("accumulator must be an exact dict")
+    _exact_keys(acc, {"f88", "f90", "f98", "fa0",
+                      "fa8", "fb0", "fb8", "fc0"}, "accumulator")
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
