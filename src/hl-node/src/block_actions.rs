@@ -1071,16 +1071,20 @@ impl Planned {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, (signer, unpaid), &request)?
-                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+                // hl-node stores no quote_token_to_status: a fee for a new account refuses the block.
+                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, None, (signer, unpaid), &request)?;
+                if paid == Ok(true) {
+                    state.l1_validators.unpaid.remove(&signer);
+                }
+                paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             Step::SubAccountSpotSend(request) => {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
                 let tables = (state.token_ids, &*state.vaults, &*state.sub_accounts);
-                spot_send::sub_account_send(&dex.clearinghouse, spot, tables, *native_token, unpaid, signer, &request)?
-                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+                spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, None), unpaid, signer, &request)?
+                    .map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             // `0x2c1d590`
             Step::BigBlocks(on) => {

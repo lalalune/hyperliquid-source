@@ -1,0 +1,47 @@
+$ python3 research/work-items/RE-004-i3908-spot-send-fee-paid/emulate.py --self-test
+570 spotSend rows with quote tokens re-derived from #115 bytes
+control pay_status_0_cmp_to_1        rejected
+control pay_fee_x100_to_x101         rejected
+  halted: undecodable opcode 0x64 at 0x5c9f15f
+control pay_kind1_tag_1_to_2         rejected
+control take_fees_add_to_sub         rejected
+control take_ntl_scale_shift         rejected
+control take_mark_sender_0_to_1      rejected
+control scale_token_sz_48_to_49      rejected
+7/7 byte-patch controls rejected
+
+$ python3 -m unittest tests.test_assets_spot_send_fee_paid_115
+Ran 8 tests in 34.806s
+
+OK
+570 spotSend rows with quote tokens re-derived from #115 bytes
+
+$ python3 -m unittest tests.test_assets_spot_send_settle_115
+
+OK
+527 rows past the balance check re-derived from #115 bytes
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib spot_send
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_send::tests::spot_send_settles_as_0x2bfd360 ... ok
+test spot_send::tests::spot_send_fee_is_paid_as_0x2bfc4e0_and_0x2bfbe20 ... ok
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.08s
+
+$ hl-node mutation controls (work/i3908/mut.sh: each mutation applied to pay_fee, the fee test run, the file restored)
+unmutated: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.04s
+mutation sent_token_not_alone: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.01s
+mutation no_entry_ntl: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+mutation no_fees_collected: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+mutation round_up: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.03s
+mutation fee_not_held: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+mutation amount_not_added: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+restored: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.06s
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml
+75 test binaries, every "test result: ok" (lib 191 passed). An earlier run concurrent with another cargo build had
+tests/checkpoint_kill.rs killed_writer_always_reopens_and_never_loses_a_height fail once (a timing test outside spot_send); it passed on the rerun.
