@@ -65,7 +65,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,191 of 4,418 | 4,649 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,191 of 4,417 | 4,649 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **87%** | 854 of 895 | 922 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **87%** | 6,143 of 6,618 | 5,329 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 420 of 445 | 472 KB |
@@ -73,7 +73,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 129 of 149 | 118 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 541 of 576 | 896 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 667 of 718 | 812 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 262 of 289 | 374 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 263 of 289 | 374 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **81%** | 570 of 624 | 1,148 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **79%** | 341 of 376 | 379 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **79%** | 252 of 270 | 177 KB |
