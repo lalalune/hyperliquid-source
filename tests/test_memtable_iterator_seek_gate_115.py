@@ -62,6 +62,23 @@ def test_probe_round_zero_always():
     assert probe(words, 0, 1, h32 + (1 << 32)) is True
 
 
+def test_probe_base_reads_at_dword_width():
+    # base is the dword index probe_base returns, XORed with the
+    # dword round counter: a wide spelling wraps to index 0 and
+    # -1 reads index 0xffffffff instead of aliasing words[-1].
+    h32 = 0x12345678
+    h = (h32 * 0x9E3779B97F4A7C13) & ((1 << 64) - 1)
+    b0, b1 = mask_bits(h)
+    word = (1 << b0) | (1 << b1)
+    assert probe({0: word}, 1 << 32, 1, h32) is True
+    try:
+        probe({-1: word}, -1, 1, h32)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("base -1 aliased words[-1]")
+
+
 def test_probe_rotation_across_rounds():
     # Round 0 passes but round 1 fails only after the ror-12 rotation.
     h32 = 0x0BADF00D
