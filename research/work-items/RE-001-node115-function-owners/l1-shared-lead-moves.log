@@ -91,3 +91,12 @@ $ python3 typerefs.py (string loads) for the AgentTracker serializers, l1-shared
     0x4d6fa12 lea 0x916970 b'user_to_main_agentuser_to_extra_agents'
     0x4d6fa7a lea 0x916982 b'user_to_extra_agentsagent_to_useraddress'
     0x4d6fae3 lea 0x916996 b'agent_to_useraddress_to_nonce_set'
+
+$ Location strings referenced by 0x3be2a50 (from RE-010-node115-tick-size-identity/README.md, checked there by verify.py), l1-shared-lead 2026-12-18
+6:registry before this packet). It does not claim the rest of `spot_meta.rs` or the original source text.
+12:- Panic `Location` records referenced by the body: `l1/src/spot_meta.rs:590:25` (asset index bounds check),
+13:  `l1/src/spot_meta.rs:119:33` (one `Option::unwrap` site shared by both token lookups),
+$ grep -n spot_meta research/components.json
+503:        "l1/spot_meta.rs",
+ 432b6f l1/src/spot_meta.rs
+['assets'] <- components.json owner of l1/spot_meta.rs
