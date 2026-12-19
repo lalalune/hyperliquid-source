@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-001-node115-alloc-option-array-collect/rebuild.py --build OUT --discover --write   (fresh OUT, cargo +1.95.0 release, 16 codegen units)
+{"functions": 2, "windows": 3, "bytes": 757, "relocation_fields": 9, "from_iter": {"windows": 3, "bytes": 757}}
+$ sha256sum records.json bodies.bin (equal to the first build)
+4990608ba625e57b7484e35127adc7e78d915d88dfe483d223b5e575c7cf8cee  records.json
+4bdd45fbb01c3282e2b5522cadd59f9223df8a55a275774ddaf9fc731b0aebfb  bodies.bin
+$ python3 -B research/work-items/RE-001-node115-alloc-option-array-collect/rebuild.py   (stored bodies against the node)
+{"functions": 2, "windows": 3, "bytes": 757, "relocation_fields": 9, "from_iter": {"windows": 3, "bytes": 757}}
+$ python3 -B research/work-items/RE-001-node115-alloc-option-array-collect/register.py
+windows 3 bytes 757 shard ok
+$ python3 tools/overlaps.py (empty output = no overlapping node115 windows)
+$ size floor control: the same build with the shared 150-byte floor finds only 0x5b883e0 (479 B)
