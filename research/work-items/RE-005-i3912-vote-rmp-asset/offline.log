@@ -1,0 +1,35 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7570af6bfc4d4d7ee6bd51347be325be673a544366789e9ff8c08b1d159caf6d  research/work-items/RE-005-i3912-vote-rmp-asset/driver.rs
+asset
+0000000000420912 0000000000000222 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire>>
+0000000000421136 0000000000000644 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+0000000000422640 0000000000000250 t <core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire> as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+control
+0000000000420912 0000000000000222 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>>>
+0000000000421136 0000000000000644 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+0000000000422640 0000000000000250 t <core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>> as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+7570af6bfc4d4d7ee6bd51347be325be673a544366789e9ff8c08b1d159caf6d  research/work-items/RE-005-i3912-vote-rmp-asset/driver.rs
+asset
+0000000000420912 0000000000000222 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire>>
+0000000000421136 0000000000000644 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+0000000000422640 0000000000000250 t <core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire> as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+control
+0000000000420912 0000000000000222 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>>>
+0000000000421136 0000000000000644 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+0000000000422640 0000000000000250 t <core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>> as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 250 816e7c562095f4b8221bb4e7aea1edef439aeb3ab703cf6d31fc2353796c4eb7
+Unvalidated control differences [90]
+Content drop offsets calling 0x3d90d10 [115, 133, 177, 237, 301, 381, 429, 477, 611, 717, 765, 829, 877, 909, 957]
+Field context only 204 raw of 222
+0x4670210 212 of 250 raw, 210 of 210 outside RELA, CFI and 37 LSDA bytes equal
+Calls ['0x46bc99b', '0x46c589b']
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
