@@ -77,6 +77,8 @@ class Record:
         self.pointer = pointer
 
     def zero(self):
+        if type(self) is not Record:
+            raise ModelError("record must be an exact Record")
         self.value = 0
         self.flags = 0
         self.pointer = None
@@ -98,11 +100,21 @@ def move_assign(dest, src, delete_array):
     +0x08 pointer zeroing the source's, and delete the destination's
     old +0x08 pointer with delete[] when it is non-null.
     """
+    # Exact records only, before any store: a Record subclass
+    # spells value/flags/pointer and can drop the dest/src
+    # stores, reporting a move that never landed. A non-callable
+    # delete_array is refused before the move when the old
+    # pointer actually reaches it; a null old pointer never
+    # reads it.
+    if type(dest) is not Record or type(src) is not Record:
+        raise ModelError("dest/src must be exact Records")
     if dest is src:
         return
     value = _exact(src.value, "value") & VALUE_MASK
     flags = _exact(src.flags, "flags") & FLAGS_MASK
     old_pointer = dest.pointer
+    if not _is_null_pointer(old_pointer) and not callable(delete_array):
+        raise ModelError("delete_array must be callable")
     # Six movzbl byte copies: only the dword + word survive.
     dest.value = value
     dest.flags = flags
@@ -120,6 +132,20 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     # None-only model guard: the target has no out/source null test.
     if out is None or source is None:
         raise ModelError("null out or source")
+    # Exact out/source and callable callees, refused before the
+    # acquire: a Record/Source subclass spells the fields and
+    # can drop the out/slot stores, and a non-callable callee
+    # crashed raw mid-take (a non-callable release/delete_array
+    # inside the landing pad masked the protected call's error).
+    if type(out) is not Record or type(source) is not Source:
+        raise ModelError("out/source must be exact shapes")
+    for name, callee in (("acquire", acquire), ("release", release),
+                         ("fill", fill), ("destroy", destroy),
+                         ("delete_object", delete_object),
+                         ("report", report),
+                         ("delete_array", delete_array)):
+        if not callable(callee):
+            raise ModelError("%s must be callable" % name)
     guard = source.guard
     acquire(guard)
     out.value = 0
