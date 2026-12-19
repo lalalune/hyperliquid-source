@@ -208,9 +208,19 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     calls and atomic decrement. The optional on_call callback receives
     each call tuple and may raise to exercise its landing pad.
     """
+    # Exact StepObject only, before any field is read: a
+    # subclass spells tag/f64_bits/value_flag through properties
+    # and can drop the tag/value_flag stores, reporting a step
+    # that never landed.
+    if type(obj) is not StepObject:
+        raise ValueError("obj must be an exact StepObject")
     tag = _tag(obj.tag)
     if tag in (1, 2):
         raise GuardPanic(tag)
+    # The predicate outcome is a bool: "false"/[0]/2 spelled it
+    # through truthiness and took the completed arm.
+    if type(predicate_result) is not bool:
+        raise ValueError("predicate_result must be an exact bool")
     # on_call stands in for the callee invocations below: a
     # non-callable spelling is not a callee failure, so refuse
     # it before any effect instead of letting its TypeError be
@@ -242,13 +252,20 @@ def step(obj, predicate_result, counter_reaches_zero=True,
         except ConversionPanic:
             unwind_poisons_tag(obj)
             raise
+        # Refuse a malformed constructed flag before the
+        # constructor effect is recorded, not after it.
+        constructed = _byte(constructed_flag, "constructed flag")
         call(("construct", CONSTRUCTOR, secs, nanos))
-        obj.value_flag = _byte(constructed_flag, "constructed flag")
+        obj.value_flag = constructed
     call(("predicate", PREDICATE), ("drop", 0x5A423A0))
     if predicate_result:
         obj.tag = 3
         return (True, effects)
     selector = _byte(obj.value_flag, "value flag")
+    # Read only on this arm: "false"/[0]/2 spelled the counter
+    # reaching zero through truthiness and ran the destructor.
+    if type(counter_reaches_zero) is not bool:
+        raise ValueError("counter_reaches_zero must be an exact bool")
     effects.append(("decq",))
     if counter_reaches_zero:
         destructor = DESTRUCTOR_FOR_FLAG_NONZERO if selector else DESTRUCTOR_FOR_FLAG_ZERO
@@ -261,5 +278,7 @@ def step(obj, predicate_result, counter_reaches_zero=True,
 def unwind_poisons_tag(obj):
     """The landing pads' common literal effect: the tag byte is
     overwritten with 2 before the unwind resumes."""
+    if type(obj) is not StepObject:
+        raise ValueError("obj must be an exact StepObject")
     obj.tag = 2
     return obj.tag
