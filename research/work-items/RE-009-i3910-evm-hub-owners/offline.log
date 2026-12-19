@@ -1,0 +1,44 @@
+# RE-009-i3910-evm-hub-owners offline log (base 5e4ffe63b6, rustc 1.95.0, gcc-13 13.3.0, python 3.12.3)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-009-i3910-evm-hub-owners/rebuild.sh work/storage-evm/rebuilt
+f6bfe5013910b2be594d3b0edc6bc1bddcf4196390344d6dbc00b172467604fd  work/storage-evm/rebuilt/release/evm-hub-owners
+0x57c42d0 322 bytes, 279 raw equal, 13 bindings, zero differences outside fields
+0x5b722c0 288 bytes, 257 raw equal, 10 bindings, zero differences outside fields
+$ bash research/work-items/RE-009-i3910-evm-hub-owners/rebuild.sh work/storage-evm/rebuilt-2
+f6bfe5013910b2be594d3b0edc6bc1bddcf4196390344d6dbc00b172467604fd  work/storage-evm/rebuilt-2/release/evm-hub-owners
+0x57c42d0 322 bytes, 279 raw equal, 13 bindings, zero differences outside fields
+0x5b722c0 288 bytes, 257 raw equal, 10 bindings, zero differences outside fields
+$ python3 -B research/work-items/RE-009-i3910-evm-hub-owners/controls.py
+== production
+  0x57c42d0: 322 B, 0 bytes differ outside 13 relocation fields; all destinations keep the target role
+  0x5b722c0: 288 B, 0 bytes differ outside 10 relocation fields; all destinations keep the target role
+== array_iter
+  0x57c42d0: 356 B (target 322 B), not comparable
+  0x5b722c0: 237 B (target 288 B), not comparable
+== borrowed_helper
+  0x57c42d0: 334 B (target 322 B), not comparable
+  0x5b722c0: 288 B, 0 bytes differ outside 10 relocation fields; binding check fails: symbol
+== by_value
+  0x57c42d0: 322 B, 51 bytes differ outside 13 relocation fields; n/a
+  0x5b722c0: 288 B, 0 bytes differ outside 10 relocation fields; all destinations keep the target role
+== move_closure
+  0x57c42d0: 322 B, 0 bytes differ outside 13 relocation fields; all destinations keep the target role
+  0x5b722c0: 329 B (target 288 B), not comparable
+$ python3 -B -m unittest discover -s tests -p test_storage_evm_hub_owners_115.py -v
+test_borrowed_reference_formatter_is_rejected (test_storage_evm_hub_owners_115.EvmHubOwners.test_borrowed_reference_formatter_is_rejected) ... ok
+test_changed_data_items (test_storage_evm_hub_owners_115.EvmHubOwners.test_changed_data_items) ... ok
+test_context_controls (test_storage_evm_hub_owners_115.EvmHubOwners.test_context_controls) ... ok
+test_each_byte_including_all_displacements (test_storage_evm_hub_owners_115.EvmHubOwners.test_each_byte_including_all_displacements) ... ok
+test_registered_source (test_storage_evm_hub_owners_115.EvmHubOwners.test_registered_source) ... ok
+test_wrong_got_referents (test_storage_evm_hub_owners_115.EvmHubOwners.test_wrong_got_referents) ... ok
+Ran 6 tests in 0.579s
+OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml --target-dir work/storage-evm/tests
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test owned_db_home::evm_directories::tests::evm_root_checks_the_rendered_name ... ok
+test owned_db_home::evm_directories::tests::evm_hub_holds_only_the_evm_shard ... ok
+cargo test: 45 test binaries, 165 passed, 0 failed
+$ python3 tools/byte_window_overlaps.py
+(no output: no overlaps)

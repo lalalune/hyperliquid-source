@@ -79,6 +79,8 @@ impl OwnedDbOpenConfig {
 mod build_mode;
 mod core_directories;
 pub use core_directories::acquire_core_directories;
+mod evm_directories;
+pub use evm_directories::{EvmDirectories, EvmHubRoot};
 mod directory;
 mod singleton;
 pub use directory::OwnedDbDir;
