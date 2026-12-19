@@ -377,5 +377,32 @@ class ExactTypeResultDigestTest(unittest.TestCase):
         self.assertEqual(m.header_bytes(0, self.SCHEMA).hex(), '90')
 
 
+class ExactDigestOperandsTest(unittest.TestCase):
+    SECTION = {'type': 1, 'flags': 6, 'address': 100, 'size': 50, 'offset': 10}
+    SCHEMA = {'array_small_limit_exclusive': 16,
+              'array16_limit_exclusive': 65536, 'array_small_base': 0x90,
+              'array16_marker': 0xdc, 'array32_marker': 0xdd}
+
+    def test_range_periodic_and_header_operands_must_be_exact(self):
+        sec, schema = self.SECTION, self.SCHEMA
+        for call in (
+            lambda: m.map_range([dict(sec)], 110, True),
+            lambda: m.map_range([dict(sec)], 110, 5, "yes"),
+            lambda: m.map_range([{'type': 1}], 110, 5),
+            lambda: m.map_range(None, 110, 5),
+            lambda: m.is_periodic(22, -1, 100),
+            lambda: m.is_periodic(22, 3, 1 << 70),
+            lambda: m.is_periodic(22, 3, -1),
+            lambda: m.header_bytes(5, {}),
+            lambda: m.header_bytes(5, dict(schema, array_small_base=1.5)),
+            lambda: m.header_bytes(100, dict(schema, array16_marker="x")),
+            lambda: m.header_bytes(5, None),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(m.map_range([dict(sec)], 110, 5, True), 20)
+        self.assertTrue(m.is_periodic(22, 3, 100))
+        self.assertEqual(m.header_bytes(5, dict(schema)), b'\x95')
+
 if __name__ == '__main__':
     unittest.main()
