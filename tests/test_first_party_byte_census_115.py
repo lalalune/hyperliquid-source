@@ -217,9 +217,30 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual((row['bytes'], row['raw_equal_bytes'], len(residual)), (size, equal, count))
             self.assertEqual(residual, comparison['non_relocation_difference_offsets'])
             self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), pin)
+        # Partial comparisons that their own packets registered later, each with the
+        # residual its evidence records: #11389 BookFlags JSON copy (one differing byte),
+        # #3916 oracle special-duration (unmatched, no relocation masks) and #3916
+        # built-in tier initializer (three instruction-order differences).
+        later_partials = {
+            0x3699620: ('exchange', 'RE-010-p15-bookflags-abci-copy/comparison.json', 1134,
+                        lambda d: next(r for r in d['records'] if r['start'] == 0x3699620)['differing_offsets']),
+            0x366f900: ('risk', 'RE-007-risk-oracle-special-duration/records.json', 740,
+                        lambda d: d['raw_mismatch_offsets']),
+            0x38dfb50: ('risk', 'RE-007-risk-builtin-tier-aligned/records.json', 1450,
+                        lambda d: d['comparison']['non_relocation_difference_offsets']),
+        }
+        for address, (component, evidence, size, residual) in later_partials.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual((row['component'], row['bytes']), (component, size))
+            if row['relocation_qualified']:
+                continue
+            self.assertEqual(row['evidence'], f'research/work-items/{evidence}')
+            record = json.loads((ROOT / row['evidence']).read_bytes())
+            self.assertEqual(row['non_relocation_difference_offsets'], residual(record))
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
                             if r is not greeting and r['start'] not in ip_failures
-                            and r['start'] not in near_misses and r['start'] not in risk_candidates))
+                            and r['start'] not in near_misses and r['start'] not in risk_candidates
+                            and r['start'] not in later_partials))
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')
