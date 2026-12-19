@@ -16483,6 +16483,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-auth-item-5b64ad0",
+      "component": "evm",
+      "target": "node115",
+      "label": "Compact SignedAuthorizationWire JSON (0x5b64ad0)",
+      "start": 95832784,
+      "end": 95833159,
+      "target_body_sha256": "15cedf30ad0efe3d1f6b8befa7e405d75295c6e1bb64a23778654ca3d0fe4911",
+      "source": {
+        "path": "research/work-items/RE-011-evm-auth-json-5b64ad0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 375,
+        "body_sha256": "bf5c6f8ff89cb27fdbb7125063e501bc19854bd3aee9930f844744017fca47ae"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-auth-json-5b64ad0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-auth-json-5b64ad0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-auth-item-5b647e0",
+      "component": "evm",
+      "target": "node115",
+      "label": "Pretty SignedAuthorizationWire JSON (0x5b647e0)",
+      "start": 95832032,
+      "end": 95832784,
+      "target_body_sha256": "eb3a581b57122df236b4af5fc670f829afb7d0651c4b177a1eb1feabf42eca10",
+      "source": {
+        "path": "research/work-items/RE-011-evm-auth-json-5b64ad0/bodies.bin",
+        "encoding": "binary",
+        "offset": 375,
+        "length": 752,
+        "body_sha256": "67c65b428b73934ac0f7cb6b3c8f9067cd184a8600bdc88fc9f271313aaea9fb"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-auth-json-5b64ad0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-auth-json-5b64ad0/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-mp-signed-5b63fb0",
+      "component": "evm",
+      "target": "node115",
+      "label": "TransactionSigned FallibleWriter MessagePack (0x5b63fb0)",
+      "start": 95829936,
+      "end": 95830219,
+      "target_body_sha256": "628f48a7594d5c6f70763d1d2734a5ab6cabe453191fb725ef870669a15e1052",
+      "source": {
+        "path": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 283,
+        "body_sha256": "2be617c1ea8d93bfa08c90bade539890bf02f834dbb864e7830ef6d83fb296e1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-mp-signed-5b64380",
+      "component": "evm",
+      "target": "node115",
+      "label": "TransactionSigned Vec MessagePack (0x5b64380)",
+      "start": 95830912,
+      "end": 95831267,
+      "target_body_sha256": "171316bfc98dc47a05715d11487be49c48fda893052745bbe7fc18e342d3d1a2",
+      "source": {
+        "path": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/bodies.bin",
+        "encoding": "binary",
+        "offset": 283,
+        "length": 355,
+        "body_sha256": "3ba0795a592951b7164b1168c5b3b047ca55f324750f49e0d491725179dafe09"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-rmp-signed-5b63fb0/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
