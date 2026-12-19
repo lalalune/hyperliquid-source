@@ -115,6 +115,11 @@ def lookup_52660(key, value1, value2, node, hooks,
     out1_present or out2_present as False models a null out
     pointer, which returns 0 before any callee runs.
     """
+    # The out-presence flags model null out pointers: a truthy
+    # spelling ("false", 1, a lying __bool__) would run the
+    # lookup for an out pointer that is not there.
+    if type(out1_present) is not bool or type(out2_present) is not bool:
+        raise ValueError("out presence flags must be bools")
     # 0x5d52672..0x5d52699 returns before forming key + 0x988.
     if not out1_present or not out2_present:
         return 0
@@ -124,6 +129,20 @@ def lookup_52660(key, value1, value2, node, hooks,
     # qword, so all three are read at unsigned 64-bit width.
     value1 = _exact(value1, "value1")
     value2 = _exact(value2, "value2")
+    # The key/node are the modelled objects: a foreign key or
+    # node crashes on the root/fields reads raw, and one spelling
+    # root/header/fields would be searched and written as a
+    # record nobody modelled. Checked before any callee runs.
+    if type(key) is not Key:
+        raise ValueError("key is not an exact modelled key")
+    if type(node) is not Node:
+        raise ValueError("node is not an exact modelled node")
+    # The callees are opaque, but they must be callees: a missing
+    # or non-callable hook crashes raw mid-lookup (the release in
+    # the finally would mask the walk's own result).
+    for hook_name in ("aux_lookup", "aux_release", "payload"):
+        if not callable(getattr(hooks, hook_name, None)):
+            raise ValueError("hooks.%s is not callable" % hook_name)
     hooks.aux_lookup(key, value1, value2, node)
     # The aux callee is the acquire half of the 0x606ca40/0x60d52f0
     # pair, so its release must run on every exit after it -- in
@@ -135,6 +154,9 @@ def lookup_52660(key, value1, value2, node, hooks,
         # Root, left and right each have their own qword test. A null
         # child terminates the walk while keeping any earlier candidate.
         while not _is_null_pointer(current):
+            if type(current) is not TreeNode:
+                raise ValueError(
+                    "tree walk holds a non-modelled node")
             if _exact(current.key, "node key") < value1:
                 current = current.right
             else:
@@ -145,6 +167,8 @@ def lookup_52660(key, value1, value2, node, hooks,
         candidate_key = _exact(candidate.key, "candidate key")
         if candidate_key >= value2:
             return 0
+        if type(node.fields) is not dict:
+            raise ValueError("node fields must be an exact dict")
         node.fields[OUT1_OFFSET] = candidate_key
         hooks.payload(node, candidate)
         return 1
@@ -161,10 +185,16 @@ def finalize_6c680(node, value1, value2, hooks):
     """
     if node is None:
         raise ValueError("null node")
+    if type(node) is not Node:
+        raise ValueError("node is not an exact modelled node")
     key = node.key
     if _is_null_pointer(key):
+        if type(node.fields) is not dict:
+            raise ValueError("node fields must be an exact dict")
         node.fields[FLAG_OFFSET] = 0
         return 0
     result = lookup_52660(key, value1, value2, node, hooks)
+    if type(node.fields) is not dict:
+        raise ValueError("node fields must be an exact dict")
     node.fields[FLAG_OFFSET] = result
     return result

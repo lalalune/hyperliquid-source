@@ -333,6 +333,40 @@ def test_null_links_preserve_the_lower_bound_candidate():
                   [event[0] for event in hooks.events] == calls)
 
 
+def test_model_objects_and_out_flags_are_exact():
+    def refused(call):
+        try:
+            call()
+        except ValueError:
+            return True
+        return False
+
+    hooks = RecordingHooks()
+    check("foreign node refused",
+          refused(lambda: finalize_6c680(object(), 5, 20, hooks)))
+    check("foreign key refused",
+          refused(lambda: lookup_52660(object(), 5, 20, Node(), hooks)))
+    tree_hooks = RecordingHooks()
+    check("non-modelled tree node refused",
+          refused(lambda: lookup_52660(Key(5), 5, 20, Node(),
+                                       tree_hooks)))
+    check("tree refusal still releases",
+          [event[0] for event in tree_hooks.events]
+          == ["aux_lookup", "aux_release"])
+    check("truthy out-flag spelling refused",
+          refused(lambda: lookup_52660(Key(TreeNode(10)), 5, 20, Node(),
+                                       hooks, out1_present="false")))
+    node = Node(None)
+    node.fields = []
+    check("mutated fields refused",
+          refused(lambda: finalize_6c680(node, 5, 20, hooks)))
+    check("refusals ran no callees", hooks.events == [])
+    # The genuine shapes still run end to end.
+    node = Node(Key(TreeNode(10)))
+    check("genuine finalize still works",
+          finalize_6c680(node, 5, 20, RecordingHooks()) == 1)
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -353,6 +387,7 @@ def main():
     test_native_width_exactness()
     test_payload_exception_still_releases()
     test_null_qword_key_spelling()
+    test_model_objects_and_out_flags_are_exact()
     print("%d checks pass" % len(CHECKS))
 
 
