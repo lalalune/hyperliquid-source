@@ -1,0 +1,412 @@
+{
+ "packet": "RE-001-i3922-fees-referral-pretty-ser",
+ "component": "fees",
+ "issue": 3922,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0, opt-level 3, ThinLTO, overflow checks, codegen units per record, save-temps",
+ "bodies_sha256": "ad7741f244ba7a6cf9ee0b13b7ca07a02038eb6cb5670902e4e47101a48d55aa",
+ "records": [
+  {
+   "label": "fees pretty JSON serializer of a struct with one field required: Amount",
+   "start": 41180080,
+   "end": 41180687,
+   "codegen_units": 2,
+   "length": 607,
+   "source_offset": 0,
+   "symbol": "_ZN60_$LT$app..Required$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h1bb0581315abf6f7E",
+   "source_body_sha256": "ea8b9c15366e2004134a9ed22101410b18b55b1a4cecd01708dbc4b3a9ff194f",
+   "target_body_sha256": "48d8b6e2c0c40378a4acb367a3a21fb53f066fcc631ab2be09d8d16baab0dd92",
+   "raw_equal_bytes": 543,
+   "raw_difference_offsets": [
+    87,
+    88,
+    89,
+    90,
+    100,
+    101,
+    102,
+    103,
+    167,
+    168,
+    169,
+    170,
+    274,
+    275,
+    276,
+    277,
+    350,
+    351,
+    352,
+    353,
+    435,
+    436,
+    437,
+    438,
+    454,
+    455,
+    456,
+    457,
+    461,
+    462,
+    463,
+    464,
+    472,
+    473,
+    474,
+    475,
+    496,
+    497,
+    498,
+    499,
+    532,
+    533,
+    534,
+    535,
+    568,
+    569,
+    570,
+    571,
+    584,
+    585,
+    586,
+    587,
+    590,
+    591,
+    592,
+    593,
+    597,
+    598,
+    599,
+    600,
+    603,
+    604,
+    605,
+    606
+   ],
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 435,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 461,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 472,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 568,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 584,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 590,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 597,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 603,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "0:.Lanon.c9914f1bb13c4eb31ca995a41025eba8.39",
+    "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hd88b85df6a10e6deE.llvm.64870886562915066",
+    "_ZN58_$LT$app..Amount$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h7e1a463a1b380c13E",
+    "memcpy",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17haa4c2c7c1c1a7e38E.llvm.64870886562915066",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17haa4c2c7c1c1a7e38E.llvm.64870886562915066",
+    "anon.15a257a357b6608af7ef3ff0cfc78fe7.3.llvm.64870886562915066",
+    "anon.15a257a357b6608af7ef3ff0cfc78fe7.18.llvm.64870886562915066",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17haa4c2c7c1c1a7e38E.llvm.64870886562915066",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17haa4c2c7c1c1a7e38E.llvm.64870886562915066",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17haa4c2c7c1c1a7e38E.llvm.64870886562915066",
+    "anon.c9914f1bb13c4eb31ca995a41025eba8.47.llvm.4025168249350773841",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.c9914f1bb13c4eb31ca995a41025eba8.44.llvm.4025168249350773841",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   ],
+   "call_sites": []
+  },
+  {
+   "label": "fees pretty JSON serializer of a struct with fields code, nReferrals, referralStates",
+   "start": 41180688,
+   "end": 41181246,
+   "codegen_units": 3,
+   "length": 558,
+   "source_offset": 607,
+   "symbol": "_ZN61_$LT$app..Referrals$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h23e592f7a85b3a0bE",
+   "source_body_sha256": "08278b7626d91c79618a09a854d3f739fc24300d02d9f8d85671df185ac27b2d",
+   "target_body_sha256": "f3776a7bb5377382cd0124c6e4e5328684b64df991b467754861d3f0ffc0ccd1",
+   "raw_equal_bytes": 490,
+   "raw_difference_offsets": [
+    95,
+    96,
+    97,
+    98,
+    108,
+    109,
+    110,
+    111,
+    134,
+    135,
+    136,
+    137,
+    150,
+    151,
+    152,
+    153,
+    176,
+    177,
+    178,
+    179,
+    192,
+    193,
+    194,
+    195,
+    270,
+    271,
+    272,
+    273,
+    283,
+    284,
+    285,
+    286,
+    312,
+    313,
+    314,
+    315,
+    377,
+    378,
+    379,
+    380,
+    407,
+    408,
+    409,
+    410,
+    483,
+    484,
+    485,
+    486,
+    522,
+    523,
+    524,
+    525,
+    535,
+    536,
+    537,
+    538,
+    541,
+    542,
+    543,
+    544,
+    548,
+    549,
+    550,
+    551,
+    554,
+    555,
+    556,
+    557
+   ],
+   "relocations": [
+    {
+     "offset": 95,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 150,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 522,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 535,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 541,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 548,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "0:.Lanon.c7cde5d683a690cde4ea9520dd532873.40",
+    "_ZN10serde_core3ser12SerializeMap15serialize_entry17h2420341c24754653E",
+    "0:.rodata..Lanon.c7cde5d683a690cde4ea9520dd532873.41",
+    "_ZN10serde_core3ser12SerializeMap15serialize_entry17h725d7b4e8c5a67ceE",
+    "0:.rodata..Lanon.c7cde5d683a690cde4ea9520dd532873.42",
+    "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfcafaed777359660E",
+    "anon.c7cde5d683a690cde4ea9520dd532873.45.llvm.7078741475038348872",
+    "_ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_slice17h844930e9dbef1345E",
+    "memcpy",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb5220f342d72c427E.llvm.17041784799682134415",
+    "_ZN10serde_json5error5Error6syntax17hca4926f462d0937aE",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb5220f342d72c427E.llvm.17041784799682134415",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb5220f342d72c427E.llvm.17041784799682134415",
+    "anon.c7cde5d683a690cde4ea9520dd532873.47.llvm.7078741475038348872",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.c7cde5d683a690cde4ea9520dd532873.44.llvm.7078741475038348872",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   ],
+   "call_sites": []
+  }
+ ]
+}
