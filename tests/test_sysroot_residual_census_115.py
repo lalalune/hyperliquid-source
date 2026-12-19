@@ -32,6 +32,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 LAYOUTS = 'research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/'
+TRYFROMINT = 'research/work-items/RE-002-node115-anyhow-tryfromint-drops/'
+WAVE2 = 'research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json'
 
 class SysrootResidualCensus115Tests(unittest.TestCase):
     @classmethod
@@ -126,6 +128,32 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             for key in ('bytes', 'raw_equal_bytes', 'equal_non_relocation_bytes', 'relocation_qualified'):
                 self.assertEqual(result[key], record[key])
         return result['raw_equal']
+
+    def check_tryfromint_rematch(self, current, differences):
+        # c97f30b8dd (#11389, RE-002-node115-anyhow-tryfromint-drops) replaced the
+        # hse2 rows at 0x2a018e0 and 0x2a01f70 with object_drop::<TryFromIntError>
+        # rebuilds under new IDs and dropped the old rows. Replay the original
+        # wave2 candidate from its still-pinned census record (same residual as
+        # before), then require the new rebuild to match outside relocations.
+        index = {0x2a018e0: 342, 0x2a01f70: 344}[current['start']]
+        record = json.loads(self.pinned_bytes(WAVE2))['records'][index]
+        self.assertEqual(record['id'], 'node115-i3929-hse2-%x' % current['start'])
+        prior = {key: record[key] for key in
+                 ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256')}
+        prior['source'] = {
+            'path': str(Path(WAVE2).with_name('bodies.bin')), 'encoding': 'binary',
+            'offset': record['source_offset'], 'length': record['bytes'],
+            'body_sha256': record['source_body_sha256'],
+        }
+        prior['relocations'] = {'path': WAVE2, 'pointer': ['records', index, 'relocations']}
+        for key in ('target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
+            self.assertEqual(prior[key], current[key], key)
+        self.assertEqual(current['id'], 'node115-ahtfd-%x' % current['start'])
+        evidence = TRYFROMINT + 'census.json'
+        self.assertEqual(current['evidence'], evidence)
+        self.assertEqual(current['relocations']['path'], evidence)
+        self.assertFalse(self.check_placement(prior, differences, raw_bytes=record['raw_equal_bytes']))
+        return self.check_placement(current)
 
     def peer_snapshot(self):
         # The independent JSON path probe completes the second reference
@@ -483,7 +511,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
 
     def check_anyhow_rematch(self, current, differences):
         # The same registry ID now names the String object_drop_front body.
-        # Only this slot changed. The two nearby 141-byte candidates still fail.
+        # Only this slot changed here. The two nearby 141-byte candidates were
+        # replaced separately by c97f30b8dd; see check_tryfromint_rematch.
         prior = current['prior_candidate']
         self.assertEqual(current['id'], 'node115-i3929-hse2-2a01ee0')
         for key in ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
@@ -603,6 +632,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                     self.check_remove_kv_rematch(w, unmatched[w['start']])
                 elif w['start'] == 0x2a01ee0:
                     self.check_anyhow_rematch(w, unmatched[w['start']])
+                elif w['start'] in unmatched and w['source']['path'].startswith(TRYFROMINT):
+                    raw_equal += self.check_tryfromint_rematch(w, unmatched[w['start']])
                 elif w['start'] in unmatched and w['source']['path'].startswith(LAYOUTS):
                     # 1b61b12e4c (RE-002-node115-hashbrown-btree-remove-layouts) rebuilt these FDEs
                     # under the same ID and kept the original candidate as prior_candidate.
