@@ -105,3 +105,22 @@ No crate source changed. The 80 refused rows are target-only, because the Rust w
 - Next question: which registered serialization encoders call this writer with element types that
   `src/bincode-fork` does not yet model? Interpreting one of them would extend the encoder vectors beyond this
   pair type.
+
+## Addendum: refused rows checked on the Rust side
+
+The 80 refused rows above were target-only when this packet landed.
+[`src/bincode-fork/tests/deque_encoder_refusal_115.rs`](../../../src/bincode-fork/tests/deque_encoder_refusal_115.rs)
+now replays them. It uses the same ring rebuild, and its global allocator returns null for the n-th request. On
+every row bincode-fork returns `EncodeError::Other("allocation failed")` where #115 calls `0x141e264(1, size)`.
+In all 80 of 80 rows, the vector it leaves behind matches the target's: bytes, length, capacity and the requests
+up to the refused one. `vectors.tsv` and `verify.py` are unchanged.
+
+Three of the four Rust mutants of `rust_mutants.py` also fail this refusal-only test: exact reserve, the byte
+array written one byte at a time, and the ring slices in the wrong order. The fourth, u64 marker and payload in
+one write, passes it because no refused request in these rows is a u64 payload reservation. The complete-row
+test kills it, and [RE-005-i3907-scalar-encoder-emulation](../RE-005-i3907-scalar-encoder-emulation/README.md)
+covers refusals at the payload.
+
+```sh
+(cd src/bincode-fork && cargo test --offline --test deque_encoder_refusal_115)
+```
