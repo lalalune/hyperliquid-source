@@ -71,8 +71,13 @@ def new_capacity_for_size(size):
     """
     if type(size) is not int:
         raise QwordInsertGrowError("size must be an exact integer")
-    if size < 0:
-        raise QwordInsertGrowError("negative size")
+    # Size is the qword (end - begin) >> 3 register value: read it
+    # at native width, so a wide spelling wraps (2**64 is the empty
+    # size 0, 2**64 + MAX_ELEMENTS is the length-error size) and a
+    # negative spelling is its two's-complement qword (-1 is
+    # 2**64 - 1, whose doubling wraps onto the maximum-capacity
+    # arm), instead of being refused or capped as a huge size.
+    size &= QWORD_MASK
     if size == MAX_ELEMENTS:
         raise LengthError("vector::_M_realloc_insert: size at maximum")
     if size == 0:
