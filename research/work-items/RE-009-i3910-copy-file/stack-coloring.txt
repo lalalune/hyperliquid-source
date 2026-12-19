@@ -1,0 +1,60 @@
+# copy_file MIR before stack-coloring (rebuild, not the target). Command:
+# RUSTFLAGS="-C save-temps -C llvm-args=-print-before=stack-coloring -C llvm-args=-filter-print-funcs=_ZN4base2fu9copy_file17h4bdd3d63123d7a58E" cargo +1.95.0 build --offline --release (build.sh workspace)
+# Frame objects, then every LIFETIME marker and the calls between them, in instruction order.
+Frame Objects:
+  fi#0: size=8, align=4, at location [SP+8]
+  fi#1: size=56, align=8, at location [SP+8]
+  fi#2: size=64, align=8, at location [SP+8]
+  fi#3: size=24, align=8, at location [SP+8]
+  fi#4: size=16, align=8, at location [SP+8]
+  fi#5: size=16, align=8, at location [SP+8]
+  fi#6: size=16, align=8, at location [SP+8]
+  fi#7: size=16, align=8, at location [SP+8]
+  fi#8: size=24, align=8, at location [SP+8]
+  fi#9: size=16, align=8, at location [SP+8]
+  fi#10: size=16, align=8, at location [SP+8]
+0B	bb.0 (%ir-block.4):
+192B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_ZN4base2fu7is_file17he260aad2090da22dE, $noreg
+288B	bb.1 (%ir-block.19):
+304B	  LIFETIME_START %stack.7
+320B	  LIFETIME_START %stack.6
+464B	  LIFETIME_START %stack.5
+656B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner, $noreg
+688B	  LIFETIME_END %stack.5
+704B	  LIFETIME_END %stack.6
+720B	  LIFETIME_END %stack.7
+768B	  CALL64pcrel32 @"_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h878d7fda556d93b8E"
+848B	bb.2 (%ir-block.24):
+864B	  LIFETIME_START %stack.4
+880B	  LIFETIME_START %stack.1
+896B	  LIFETIME_START %stack.2
+992B	bb.3 (%ir-block.26):
+1056B	bb.4 (%ir-block.30):
+1248B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back, $noreg
+1360B	bb.5 (%ir-block.40):
+1376B	  LIFETIME_END %stack.2
+1392B	  LIFETIME_END %stack.1
+1424B	bb.6 (%ir-block.41):
+1488B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path, $noreg
+1600B	  LIFETIME_END %stack.2
+1616B	  LIFETIME_END %stack.1
+1680B	bb.7 (%ir-block.45):
+1696B	  LIFETIME_START %stack.3
+1792B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8, $noreg
+1872B	  LIFETIME_END %stack.3
+1936B	bb.8 (%ir-block.53):
+1952B	bb.9 (%ir-block.54):
+2000B	  MOV64mr %stack.4, 1, $noreg, 0, $noreg, %8:gr64 
+2016B	  MOV64mr %stack.4, 1, $noreg, 8, $noreg, %9:gr64 
+2080B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_ZN4base2fu6is_dir17h6871dea59ab75de5E, $noreg
+2176B	bb.10 (%ir-block.59):
+2192B	  LIFETIME_START %stack.0
+2320B	  CALL64m $rip, 1, $noreg, target-flags(x86-gotpcrel) @_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create, $noreg
+2384B	  LIFETIME_END %stack.0
+2448B	bb.11 (%ir-block.63):
+2528B	  CALL64pcrel32 @"_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$17hb21e006d2beaf73eE.llvm.14283367205372699573"
+2592B	  LIFETIME_END %stack.4
+2608B	bb.12 (%ir-block.65):
+2672B	bb.13 (%ir-block.67):
+2688B	  LIFETIME_END %stack.4
+2912B	  CALL64pcrel32 @_ZN4base11sleep_retry11sleep_retry17h7a8cb1f69a896669E
