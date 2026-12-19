@@ -25,10 +25,12 @@ def main():
     doc = json.loads((PACKET / "records.json").read_text())
     pins = {f"{REL}/{name}": hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
             for name in ("records.json", "bodies.bin")}
-    ours = {r["id"] for r in doc["records"]}
+    ours = {r["id"] for r in doc["records"] if not r.get("registered_by")}
     others = [w for w in load()["windows"] if w["id"] not in ours and w.get("target") == "node115"]
     windows = []
     for index, record in enumerate(doc["records"]):
+        if record.get("registered_by"):
+            continue  # compared here, registered by the packet named in the record
         if not record.get("relocation_qualified"):
             raise SystemExit(f"{record['id']} is not relocation-qualified")
         for other in others:

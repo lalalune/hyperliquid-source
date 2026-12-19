@@ -10,9 +10,11 @@
 - Claim status: observation (byte comparison of four complete FDEs, all masked fields resolved to
   registered windows, GOT slots or the import stub). The source names and the `Account` padding
   are inferences, see below.
-- Windows (complete .eh_frame FDEs, newly registered; register.py refuses overlaps):
-  0x3c6df60..0x3c6e0df (383 B), 0x3d9bdf0..0x3d9c14e (862 B), 0x3d9b560..0x3d9b72d (461 B),
-  0x3cf8840..0x3cf8969 (297 B).
+- Windows (complete .eh_frame FDEs; register.py refuses overlaps): newly registered
+  0x3c6df60..0x3c6e0df (383 B), 0x3d9bdf0..0x3d9c14e (862 B) and 0x3cf8840..0x3cf8969 (297 B),
+  1,542 B. 0x3d9b560..0x3d9b72d (461 B) is compared here too but was registered on main first by
+  RE-001-i3912-l1map-par-dedup (window node115-i3912-l1map-par-dedup-3d9b560); its record carries
+  `registered_by` and register.py skips it, so this packet adds no credit for it.
 - Crate: [src/node115-risk-deficit-rows](../../../src/node115-risk-deficit-rows/) (MIT). The
   `rows` library crate holds the L1Map model and the all-accounts deficit scan; the `state` crate
   of [src/node115-risk-deficit-scan](../../../src/node115-risk-deficit-scan/) is reused unchanged by
