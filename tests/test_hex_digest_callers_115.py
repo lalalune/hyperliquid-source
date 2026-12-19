@@ -91,5 +91,12 @@ class HexDigestCallersTests(unittest.TestCase):
         self._rejects(self._patch(site, b'\xe8' + rel + b'\x90'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
