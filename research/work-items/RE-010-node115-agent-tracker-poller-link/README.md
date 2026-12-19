@@ -6,7 +6,7 @@
   call `0x2cc19ea` to the selector call `0x2cb7a0f`.
 - Target release and full SHA-256: Linux x86-64 node #115 `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: base `b209c5f583`. No reference source is used.
+- Source commit: base `9ec5f3d02e` (first version `b209c5f583`). No reference source is used.
 - Claim status: static observations of the target bytes.
   - Paths are decoded by the shared `tools/x86_115.py` and walked with the restore-link engine. The engine is
     imported from `../RE-010-node115-agent-tracker-restore-link/verify.py` and pinned by SHA-256 `99663a9d…`.
@@ -14,7 +14,7 @@
   - The census and reaching definitions use capstone CFGs with jump tables resolved: 15 tables in the loader
     and 6 in the parent.
   - "Loader", "parent", "poller", "self", "fresh arm" and "child drop" are inferred labels. The variant names
-    are the strings the loader logs. Nothing is executed.
+    are the strings the loader logs. The node is not executed.
 - Scope included:
   - the loader `0x2cc1120` from `0x2cc19d4` to its Ready epilogue store `0x2cc9332`, with its enum dispatch,
     the tag/payload join `0x2cc1295`, and the writers and readers listed below;
@@ -24,14 +24,16 @@
   - the reaching definitions of the selector `rdi` and the parent-call `rdi` in both pollers;
   - sixteen exact FDE extents and four slots;
   - the drops `0x2c826a0` and `0x2ca66b0` on the walked states, and the box drop `0x2ca6e30`'s exit;
-  - one-level scans of the five functions that can reach a tracked value by reference (Evidence 7).
+  - the loader's enum drop `0x2cc28c3..0x2cc2915`, executed on the walk's tag (Evidence 1);
+  - one-level scans of the five functions that can reach a tracked value by reference (Evidence 7);
+  - the other side of each of the 24 stated branches whose outcome is not derived (Evidence 8).
 - Scope excluded:
   - the other enum arms, "network upgrade" (0), "stale" (2) and "missing" (3), apart from their definitions at
-    the join;
+    the join and the box drop call `0x2cc39a1` in their region;
   - the `[rsp+0x760]` source of the result (`0x2cc6f86`);
   - the twin chain `0x2aeaef0` → `0x2af0660` beyond its first hop;
-  - whether the stated branch outcomes outside the enum dispatch are feasible together;
-  - execution.
+  - whether the stated branch outcomes outside the enum dispatch and the enum drop are feasible together;
+  - execution of the node. The packet executes only decoded instruction fragments on chosen inputs.
 
 ## Question
 
@@ -51,14 +53,18 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
   the caller's argument and the bytes the caller's walk knows at the call (6 branches, all derived);
 - executes the decoded enum dispatch, its logged copy and the name-table reads on concrete inputs (the
   stored tag among them), with every immediate, displacement, scale and table base taken from the bytes;
+- executes the decoded enum drop `0x2cc28c3..0x2cc2915` the same way, from the walk's `r15`, `[rsp]`, tag and
+  payload at `0x2cc28c3`, so the guard `0x2cc28d8` of the box drop call `0x2cc28f7` is derived, not stated;
 - checks which calls reach a tracked value by reference, and scans the five callees that do (Evidence 7);
+- explores the other side of the 24 stated branches whose outcome is not derived, from a copy of the walk's
+  state at each branch (Evidence 8);
 - builds the CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under forty-three one-byte patches. Ten of them must break a named check: the two
-  receive checks and the three escape checks;
+- reruns the analysis under forty-eight one-byte patches. Fifteen of them must break a named check: the two
+  receive checks, the "escape writes" and "escape stores" checks, the enum drop and the off-walk audit;
 - repeats the by-reference check with a 0x1000-byte window and four hops (`wide_window`).
 
-It takes about 50 s.
+It takes under a minute (20 s on the 16-vCPU build box).
 
 ## Evidence
 
@@ -88,6 +94,43 @@ to three stored pointers. The by-reference rows are the same with a 0x100-byte w
      `0x2cc1354`), the same decoding as the dispatch.
    - The dispatch `0x2cc1457..0x2cc151d` takes `jae 0x2cc151a` and then `jne 0x2cc1649`.
    - `0x2cc1651`: `r15 = self+0x20`. `0x2cc16ae`: `[rsp+0x20] = r15`.
+   - `0x2cc28c3..0x2cc2915` drops the enum at `self+0x18`/`+0x20` (`r15` is self here). It can call the box drop
+     `0x2ca6e30` on the payload:
+
+     ```
+     0x2cc28c3 mov rsi, [r15+0x18]        ; tag
+     0x2cc28c7 movabs rcx, 2^63
+     0x2cc28d1 lea rax, [rcx+2]
+     0x2cc28d5 cmp rsi, rax
+     0x2cc28d8 jl 0x2cc2915               ; 7c 3b
+     0x2cc28da mov rdi, [r15+0x20]        ; payload
+     0x2cc28de..0x2cc28ed                 ; index, decoded as in the dispatch; cmp rax, 2
+     0x2cc28f1 jae 0x2cc28fe
+     0x2cc28f3 mov r15, [rsp]
+     0x2cc28f7 call 0x2ca6e30             ; the box drop, rdi = payload
+     0x2cc28fc jmp 0x2cc2915
+     0x2cc28fe mov r15, [rsp]
+     0x2cc2902 jne 0x2cc2915              ; flags of cmp rax, 2
+     0x2cc2904 test rsi, rsi
+     0x2cc2907 je 0x2cc2915
+     0x2cc2909 shl rsi, 2                 ; then deallocator slot 0x64df4a0 at 0x2cc290f
+     ```
+
+     `verify.py` executes these decoded instructions with the walk's `r15` and `[rsp]` (both self), its payload
+     (the box) and each tag below, until `0x2cc2915`, `0x2cc28f7` or `0x2cc2909`:
+
+     | tag | branches met | reaches |
+     | --- | --- | --- |
+     | `2^63` (index 0) | `0x2cc28d8` taken | `0x2cc2915` |
+     | `2^63+1` (stored by the walk, index 1) | `0x2cc28d8` taken | `0x2cc2915` |
+     | `2^63+2` (index 2), `0x10`, `2^63-1` | fall, `0x2cc28f1` taken, `0x2cc2902` fall, `0x2cc2907` fall | `0x2cc2909` |
+     | `2^63+3` (index 3), `2^64-1` | fall, `0x2cc28f1` taken, `0x2cc2902` taken | `0x2cc2915` |
+     | `0` | fall, `0x2cc28f1` taken, `0x2cc2902` fall, `0x2cc2907` taken | `0x2cc2915` |
+
+     The signed compare sends both tags whose index is below 2 to `0x2cc2915`, so no tag above reaches the box
+     drop call. For the stored tag (signed `-2^63+1` against `-2^63+2`) the derived outcome of `0x2cc28d8` is
+     the stated one, and the box is not freed here. Index 2 passes the payload and `tag << 2` bytes to the
+     deallocator slot (inferred: a vector of 4-byte elements whose capacity is the tag word).
    - `0x2cc292f..0x2cc294e`: memcpy(result, `rsp+0x1e60`, 0x308), then `result+0x380 = [rsp+0x20]`, which is
      the box. The walk then stores `+0x388..+0x3b0`, sets `al = 1` (`0x2cc2988`) and jumps to `0x2cc9332`.
      There it stores `al` to `self+0x4e` (`r15` is self at that point), and the epilogue returns.
@@ -173,6 +216,11 @@ to three stored pointers. The by-reference rows are the same with a 0x100-byte w
    - The result-pointer slot has one writer, `0x2cc1157` (the entry `rdi`). It has three loads: `0x2cc292f`,
      `0x2cc73ed` and `0x2cc9321`; the last two store tag 2 (`0x2cc73f5`, `0x2cc9329`). No other instruction
      reads the entry `rdi`.
+   - The FDE calls the box drop `0x2ca6e30` at ten sites (`0x2cc28f7`, `0x2cc39a1`, `0x2cc41bc`, `0x2cc4482`,
+     `0x2cc4896`, `0x2cc626b`, `0x2cc7915`, `0x2cc79a7`, `0x2cc7e2b`, `0x2cc7ed2`) and the sub-future drop
+     `0x2c826a0` at two (`0x2cc12ab`, `0x2cc7ee9`). The walk makes only the call at `0x2cc12ab` (Evidence 1).
+     `0x2cc28f7` is the enum drop's, which the derived guard skips. `0x2cc39a1` lies in the other arms' region
+     (Evidence 8). No explored off-walk path reaches any of the others.
 4. Parent `0x2cbbbe0` Ready path. The walk runs from `0x2cbc4a2` to `0x2cbdb13`. Branch `0x2cbc4c1` is taken
    (tag ≠ 2) and branch `0x2cbc53e` falls through.
    - It calls the loader with `rdi = rsp+0x6a0` and `rsi = self+0x68`.
@@ -257,8 +305,39 @@ to three stored pointers. The by-reference rows are the same with a 0x100-byte w
    - With a 0x1000-byte window and four hops, the loader walk also lists `0x2cc1827`, `0x2cc1890`, `0x2cc2324`,
      `0x2cc23c9`, `0x2cc243e` and `0x2cc281f` (`wide_window`). Each row uses an offset above 0x400 bytes or a
      fourth hop. Those calls were not analysed.
+8. The other side of the stated branches (`off-walk` in `facts.json`). Of the 30 stated outcomes, six are
+   derived: the poller's three state branches from the tracked byte, and `0x2cc1483`, `0x2cc151d` and
+   `0x2cc28d8` by execution. For each of the other 24, `verify.py` takes the successor the walk does not take
+   and collects the CFG region from there up to the instructions where it meets the walk again. It explores
+   every path through a region of at most 200 instructions from a copy of the walk's state at the branch. A
+   path ends when it meets the walk, returns, traps or jumps indirectly, or on a third visit to one address.
+   On each path it records the calls that receive a tracked value, directly or by reference as on the walk, and
+   the words that held the box at the branch and hold something else at the end.
+   - 21 regions are explored, with 1 to 18 paths each. None contains a call to `0x2ca6e30`, `0x2c826a0`,
+     `0x2ca5a00` or `0x2ca66b0`, and on no path does a word that held the box hold something else.
+     - Seven end only in `ud2`: `0x2cc16b9`, `0x2cc22e1`, `0x2cc236a`, `0x2cc23dc`, `0x2cc2570` and `0x2cc27f9`
+       in the loader, and `0x2cbc53e` in the parent.
+     - `0x2cb777e` (the poller) ends in `ret` at `0x2cbb7e8`.
+     - The other 13 meet the walk again. `0x2cc16b3`, `0x2cc1910` and `0x2cc1aad` can also reach `ud2`.
+       `0x2cc1910` has paths cut at a third visit to `0x2cc2220` or `0x2cc22b0`.
+   - Calls that receive a tracked value in an explored region:
+     - `0x2cc1aad` falls through when `cmp dword [rax+0x10e8], 1` is equal. Its region writes fields of the
+       box through `r14` (among them `+0x10`, `+0x18`, `+0x20`, and `+0x10e8 = 0`), calls the log slot and the
+       deallocator slot, and calls `0x2754c70` and slot `0x64e4f08` (RELATIVE to `0x3c374e0`) with
+       `rdi = box+0xd88`, `0x2754e50` with `box+0xed8`, and slot `0x64e4f10` (RELATIVE to `0x3bec320`) with
+       `box+0x40c0`. It meets the walk at `0x2cc1cfd`. These calls receive interior pointers of the box, not a
+       word that holds it. They were not followed.
+     - `0x2cbc53e`, the parent's `rax != 0` side, passes the loader result `rsp+0x6a0` to `0x2b7b7a0` and slot
+       `0x64df6b8` (RELATIVE to `0x1680e80`) and ends in `ud2` at `0x2cbf001`.
+     - `0x2cb7953` (`jne` on the word `0x64f01d8`) stores `rsp+0x3e0` at `rsp+0x730` and calls slot `0x64df9f0`
+       (RELATIVE to `0x5c87d50`) with `rdi = 0x64f01d8` and `rdx = rsp+0x730`. The by-reference row is the box
+       word at `rsp+0x730+0x380`, 0x380 bytes past the argument. The region meets the walk at `0x2cb7959`.
+   - The three largest regions are the other sides of `0x2cc1d19` (1,453 instructions), `0x2cc29d1` (1,525)
+     and `0x2cc2be3` (1,520). They are not explored. Each reaches the join `0x2cc1295` and contains the other
+     tag and payload definitions there (`0x2cc35d6`, `0x2cc376f`, `0x2cc3958`, `0x2cc3985`, `0x2cc3999`,
+     `0x2cc3beb`) and the box drop call `0x2cc39a1`. They are the other arms, outside this packet's scope.
 
-Controls (`facts.json`): forty-three one-byte patches each break a claim. They cover:
+Controls (`facts.json`): forty-eight one-byte patches each break a claim. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
@@ -280,7 +359,13 @@ Controls (`facts.json`): forty-three one-byte patches each break a claim. They c
 - the escape scans: a store into the box in `0x2cbfd10` (`0x2cbfd2b`) and through the box slot pointer in
   `0x5a6dd30` (`0x5a6e035`) must break "escape writes"; storing the received pointer outside the frame in
   `0x5c9b830` (`0x5c9b83d`), `0x2600490` (`0x26004a5`) and `0x25fff90` (`0x25fffa5`) must break "escape
-  stores".
+  stores";
+- the enum drop (must break "enum drop"): `0x2cc28d8` 7c->7d (`jge`) and `0x2cc28d4` 02->01 (threshold
+  `2^63+1`). Under either, the fresh tag reaches the box drop call `0x2cc28f7` with `rdi` = the box;
+- the off-walk audit (must break "off-walk"): `0x2cc2ba5` d8->30 (the deallocator call `0x2cc2bab` on the
+  other side of `0x2cc2b9f` gets `[rsp+0x730]`, the box), `0x2cc3c51` d0->30 (the call `0x2cc3c5a` on the other
+  side of `0x2cc1334` gets `rdx = rsp+0x730`, which holds the box) and `0x2cc1a1c` 8b->89 (the other side of
+  `0x2cc1a0e` overwrites the box word `self+0xe0`).
 
 ## Results and limitations
 
@@ -305,7 +390,10 @@ Controls (`facts.json`): forty-three one-byte patches each break a claim. They c
     (Evidence 7).
   - Receipt by reference is checked over words the walk has stored, within 0x400 bytes and three hops.
   - Of the 28 branch outcomes outside the dispatch, the poller's three state branches are derived from the
-    tracked state byte. The other 25 are stated, not proven feasible together.
+    tracked state byte and the enum drop's `0x2cc28d8` by execution. The other 24 are stated, not proven
+    feasible together. Their other sides are audited (Evidence 8), except the three regions that are the
+    other arms. The calls on the explored sides are not followed, and paths are cut at a third visit to one
+    address.
   - Async state machines are traced within one invocation. Across invocations, the census shows only that
     `self+0xe0` has no other writer that reaches the fresh-arm read.
 - Not shown:
@@ -315,6 +403,15 @@ Controls (`facts.json`): forty-three one-byte patches each break a claim. They c
 - No component gate is requested. All four `l1-shared` gates stay false.
 
 ## Corrections
+
+Review of `32178c036d`:
+- Finding 1. The walk stated the outcome of `0x2cc28d8` (taken), the guard of the box drop call
+  `0x2cc28f7(rdi = [self+0x20])`, and the README did not mention that call. The patches `0x2cc28d8` 7c->7d
+  and `0x2cc28d4` 02->01 make the binary free the box and still passed every expectation. `verify.py` now
+  executes the decoded enum drop from the walk's state (Evidence 1), records the loader's drop call sites in
+  the census (Evidence 3), and audits the other side of the 24 stated branches that are not derived
+  (Evidence 8). Both patches are controls that must break "enum drop", and three more must break "off-walk".
+  The conclusions are unchanged.
 
 Review of `9fcbf4d04a` (the first version of this packet):
 - Finding 1. Evidence 1 said that no call on the walk receives self. The walk had started with `r12`

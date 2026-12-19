@@ -525,6 +525,81 @@
     "byte_reads": {},
     "contradicted": [],
     "derived": {},
+    "enum drop": {
+     "outcomes": {
+      "0x0": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "fall",
+        "0x2cc2907": "taken"
+       },
+       "0x2cc2915"
+      ],
+      "0x10": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "fall",
+        "0x2cc2907": "fall"
+       },
+       "0x2cc2909"
+      ],
+      "0x7fffffffffffffff": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "fall",
+        "0x2cc2907": "fall"
+       },
+       "0x2cc2909"
+      ],
+      "0x8000000000000000": [
+       {
+        "0x2cc28d8": "taken"
+       },
+       "0x2cc2915"
+      ],
+      "0x8000000000000001": [
+       {
+        "0x2cc28d8": "taken"
+       },
+       "0x2cc2915"
+      ],
+      "0x8000000000000002": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "fall",
+        "0x2cc2907": "fall"
+       },
+       "0x2cc2909"
+      ],
+      "0x8000000000000003": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "taken"
+       },
+       "0x2cc2915"
+      ],
+      "0xffffffffffffffff": [
+       {
+        "0x2cc28d8": "fall",
+        "0x2cc28f1": "taken",
+        "0x2cc2902": "taken"
+       },
+       "0x2cc2915"
+      ]
+     },
+     "state": {
+      "payload": "ret:*0x64e73a0@0x2cc19ea:rax",
+      "r15": "at:rsp+0x0",
+      "rsp0": "at:rsp+0x0",
+      "tag": "*imm:0x8000000000000000+0x1"
+     },
+     "stored": "0x8000000000000001"
+    },
     "function": "0x2cc1120",
     "indexed": [
      [
@@ -616,6 +691,581 @@
     "watch": {
      "0x2cc1354": "imm:0x8000000000000000",
      "0x2cc9332": "at:rsp+0x0"
+    }
+   },
+   "off-walk": {
+    "0x2cb777e": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ret 0x2cbb7e8"
+     ],
+     "entry": "0x2cb7780",
+     "holders": [
+      "rsp+0xab0"
+     ],
+     "instructions": 20,
+     "meets": [],
+     "moved": [],
+     "path": "poller",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cb7953": {
+     "by_reference": [
+      [
+       "0x2cb9c70",
+       "*0x64df9f0",
+       "rdx",
+       "rsp+0x730+0x380",
+       "at:rsp+0xab0"
+      ]
+     ],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cb7959"
+     ],
+     "entry": "0x2cb9c2f",
+     "holders": [
+      "rsp+0x110",
+      "rsp+0x118",
+      "rsp+0xab0"
+     ],
+     "instructions": 11,
+     "meets": [
+      "0x2cb7959"
+     ],
+     "moved": [],
+     "path": "poller",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cbc4c1": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cbdb10"
+     ],
+     "entry": "0x2cbc4c3",
+     "holders": [
+      "rsp+0xa20"
+     ],
+     "instructions": 5,
+     "meets": [
+      "0x2cbdb10"
+     ],
+     "moved": [],
+     "path": "parent ready",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cbc53e": {
+     "by_reference": [
+      [
+       "0x2cbeeeb",
+       "0x2b7b7a0",
+       "rdi",
+       "rsp+0x6a0+0x380",
+       "at:rsp+0xa20"
+      ],
+      [
+       "0x2cbef3f",
+       "*0x64df6b8",
+       "rsi",
+       "rsp+0x6a0+0x380",
+       "at:rsp+0xa20"
+      ]
+     ],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cbf001"
+     ],
+     "entry": "0x2cbee73",
+     "holders": [
+      "rsp+0xa20",
+      "rsp+0x30d0"
+     ],
+     "instructions": 30,
+     "meets": [],
+     "moved": [],
+     "path": "parent ready",
+     "paths": 1,
+     "receives": [
+      [
+       "0x2cbeeeb",
+       "0x2b7b7a0",
+       "rdi",
+       "rsp",
+       "0x6a0"
+      ],
+      [
+       "0x2cbef3f",
+       "*0x64df6b8",
+       "rsi",
+       "rsp",
+       "0x6a0"
+      ]
+     ]
+    },
+    "0x2cc1334": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc133a"
+     ],
+     "entry": "0x2cc3c19",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x730"
+     ],
+     "instructions": 12,
+     "meets": [
+      "0x2cc133a"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc1440": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc1457"
+     ],
+     "entry": "0x2cc1442",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0"
+     ],
+     "instructions": 5,
+     "meets": [
+      "0x2cc1457"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 2,
+     "receives": []
+    },
+    "0x2cc16b3": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc180e",
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc16c8",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 59,
+     "meets": [
+      "0x2cc180e"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 18,
+     "receives": []
+    },
+    "0x2cc16b9": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc16bf",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 10,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc1910": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "loop 0x2cc2220",
+      "loop 0x2cc22b0",
+      "meets 0x2cc1955",
+      "meets 0x2cc22cc",
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc1912",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 68,
+     "meets": [
+      "0x2cc1955",
+      "0x2cc22cc"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 14,
+     "receives": []
+    },
+    "0x2cc1a0e": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc1a22"
+     ],
+     "entry": "0x2cc1a10",
+     "holders": [
+      "*at:rsp+0x0+0xe0"
+     ],
+     "instructions": 4,
+     "meets": [
+      "0x2cc1a22"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc1aad": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc1cfd",
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc1ab3",
+     "holders": [
+      "*at:rsp+0x0+0xe0"
+     ],
+     "instructions": 107,
+     "meets": [
+      "0x2cc1cfd"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 8,
+     "receives": [
+      [
+       "0x2cc1ca7",
+       "0x2754c70",
+       "rdi",
+       "*ret:*0x64e73a0@0x2cc19ea:rax",
+       "0xd88"
+      ],
+      [
+       "0x2cc1caf",
+       "*0x64e4f08",
+       "rdi",
+       "*ret:*0x64e73a0@0x2cc19ea:rax",
+       "0xd88"
+      ],
+      [
+       "0x2cc1cc7",
+       "0x2754e50",
+       "rdi",
+       "*ret:*0x64e73a0@0x2cc19ea:rax",
+       "0xed8"
+      ],
+      [
+       "0x2cc1cd3",
+       "*0x64e4f10",
+       "rdi",
+       "*ret:*0x64e73a0@0x2cc19ea:rax",
+       "0x40c0"
+      ]
+     ]
+    },
+    "0x2cc1d19": {
+     "drop_calls": [
+      [
+       "0x2cc39a1",
+       "call",
+       "0x2ca6e30"
+      ]
+     ],
+     "entry": "0x2cc2daf",
+     "instructions": 1453,
+     "join definitions": [
+      "0x2cc35d6",
+      "0x2cc376f",
+      "0x2cc3958",
+      "0x2cc3985",
+      "0x2cc3999",
+      "0x2cc3beb"
+     ],
+     "meets": [
+      "0x2cc1295",
+      "0x2cc9332"
+     ],
+     "path": "loader fresh arm"
+    },
+    "0x2cc1dc5": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc298f",
+      "meets 0x2cc29af"
+     ],
+     "entry": "0x2cc1dcb",
+     "holders": [
+      "*at:rsp+0x0+0xe0"
+     ],
+     "instructions": 22,
+     "meets": [
+      "0x2cc298f",
+      "0x2cc29af"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 3,
+     "receives": []
+    },
+    "0x2cc22e1": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc3c6f",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 5,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc236a": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc3c84",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 5,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc23dc": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc7f3b",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 1,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc2570": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc3c99",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 5,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc25af": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc274a"
+     ],
+     "entry": "0x2cc25dc",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 58,
+     "meets": [
+      "0x2cc274a"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 12,
+     "receives": []
+    },
+    "0x2cc25d1": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc274a"
+     ],
+     "entry": "0x2cc26ef",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 13,
+     "meets": [
+      "0x2cc274a"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc27f9": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "ud2 0x2cc7f3b"
+     ],
+     "entry": "0x2cc7f3b",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 1,
+     "meets": [],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc2828": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc2844"
+     ],
+     "entry": "0x2cc282a",
+     "holders": [
+      "*at:rsp+0x0+0x20",
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x20",
+      "rsp+0xe70"
+     ],
+     "instructions": 8,
+     "meets": [
+      "0x2cc2844"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 2,
+     "receives": []
+    },
+    "0x2cc29d1": {
+     "drop_calls": [
+      [
+       "0x2cc39a1",
+       "call",
+       "0x2ca6e30"
+      ]
+     ],
+     "entry": "0x2cc29d7",
+     "instructions": 1525,
+     "join definitions": [
+      "0x2cc35d6",
+      "0x2cc376f",
+      "0x2cc3958",
+      "0x2cc3985",
+      "0x2cc3999",
+      "0x2cc3beb"
+     ],
+     "meets": [
+      "0x2cc1295",
+      "0x2cc29f4",
+      "0x2cc2be1",
+      "0x2cc9332"
+     ],
+     "path": "loader fresh arm"
+    },
+    "0x2cc2b9f": {
+     "by_reference": [],
+     "drop_calls": [],
+     "ends": [
+      "meets 0x2cc2bb1"
+     ],
+     "entry": "0x2cc2ba1",
+     "holders": [
+      "*at:rsp+0x0+0xe0",
+      "rsp+0x730"
+     ],
+     "instructions": 3,
+     "meets": [
+      "0x2cc2bb1"
+     ],
+     "moved": [],
+     "path": "loader fresh arm",
+     "paths": 1,
+     "receives": []
+    },
+    "0x2cc2be3": {
+     "drop_calls": [
+      [
+       "0x2cc39a1",
+       "call",
+       "0x2ca6e30"
+      ]
+     ],
+     "entry": "0x2cc2be9",
+     "instructions": 1520,
+     "join definitions": [
+      "0x2cc35d6",
+      "0x2cc376f",
+      "0x2cc3958",
+      "0x2cc3985",
+      "0x2cc3999",
+      "0x2cc3beb"
+     ],
+     "meets": [
+      "0x2cc1295",
+      "0x2cc9332"
+     ],
+     "path": "loader fresh arm"
     }
    },
    "parent ready": {
@@ -839,6 +1489,116 @@
     ]
    ],
    "dispatch only after the join": true,
+   "drop calls": [
+    [
+     "0x2cc12ab",
+     "call",
+     "0x2c826a0"
+    ],
+    [
+     "0x2cc28f7",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc39a1",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc41bc",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc4482",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc4896",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc626b",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc7915",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc79a7",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc7e2b",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc7ed2",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc7ee9",
+     "call",
+     "0x2c826a0"
+    ]
+   ],
+   "enum drop": [
+    [
+     "0x2cc28c3",
+     "mov",
+     "rsi, qword ptr [r15 + 0x18]"
+    ],
+    [
+     "0x2cc28d1",
+     "lea",
+     "rax, [rcx + 2]"
+    ],
+    [
+     "0x2cc28d5",
+     "cmp",
+     "rsi, rax"
+    ],
+    [
+     "0x2cc28d8",
+     "jl",
+     "0x2cc2915"
+    ],
+    [
+     "0x2cc28da",
+     "mov",
+     "rdi, qword ptr [r15 + 0x20]"
+    ],
+    [
+     "0x2cc28f1",
+     "jae",
+     "0x2cc28fe"
+    ],
+    [
+     "0x2cc28f3",
+     "mov",
+     "r15, qword ptr [rsp]"
+    ],
+    [
+     "0x2cc28f7",
+     "call",
+     "0x2ca6e30"
+    ],
+    [
+     "0x2cc290f",
+     "call",
+     "qword ptr [rip + 0x381cb8b]"
+    ]
+   ],
+   "enum drop dealloc slot": "0x64df4a0",
    "join predecessors": [
     "0x2cc128b",
     "0x2cc2bdc",
@@ -1254,6 +2014,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "enum drop",
     "receives by reference",
     "loader census"
    ],
@@ -1264,6 +2025,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "enum drop",
     "receives by reference"
    ],
    "bytes": "e0->e8",
@@ -1273,6 +2035,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "enum drop",
     "dispatch"
    ],
    "bytes": "01->02",
@@ -1282,6 +2045,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "enum drop",
     "receives by reference",
     "loader census"
    ],
@@ -1648,6 +2412,64 @@
    ],
    "va": "0x5a6e035",
    "what": "0x5a6dd30 load [r12] -> store (writes the box slot)"
+  },
+  {
+   "broken": [
+    "enum drop",
+    "drop facts"
+   ],
+   "bytes": "7c->7d",
+   "must_break": [
+    "enum drop"
+   ],
+   "va": "0x2cc28d8",
+   "what": "enum drop jl -> jge (the fresh tag runs the box drop 0x2ca6e30)"
+  },
+  {
+   "broken": [
+    "enum drop",
+    "drop facts"
+   ],
+   "bytes": "02->01",
+   "must_break": [
+    "enum drop"
+   ],
+   "va": "0x2cc28d4",
+   "what": "enum drop threshold 2^63+2 -> 2^63+1 (the fresh tag runs the box drop)"
+  },
+  {
+   "broken": [
+    "off-walk"
+   ],
+   "bytes": "d8->30",
+   "must_break": [
+    "off-walk"
+   ],
+   "va": "0x2cc2ba5",
+   "what": "off-walk dealloc 0x2cc2bab frees [rsp+0x730] (the box), not [rsp+0x7d8]"
+  },
+  {
+   "broken": [
+    "off-walk"
+   ],
+   "bytes": "d0->30",
+   "must_break": [
+    "off-walk"
+   ],
+   "va": "0x2cc3c51",
+   "what": "off-walk Once call 0x2cc3c5a gets rdx = rsp+0x730 (holds the box)"
+  },
+  {
+   "broken": [
+    "loader census",
+    "off-walk"
+   ],
+   "bytes": "8b->89",
+   "must_break": [
+    "off-walk"
+   ],
+   "va": "0x2cc1a1c",
+   "what": "off-walk load self+0xe0 at 0x2cc1a1b -> store (overwrites the box holder)"
   }
  ],
  "slots": {

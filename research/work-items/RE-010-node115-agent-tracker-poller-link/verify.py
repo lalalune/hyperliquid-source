@@ -18,20 +18,28 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
    0x2ca5a00, 0x2ca66b0) are walked from their entry with the caller's rdi and known bytes (DROPS);
 3. executes the decoded enum dispatch (0x2cc1457..0x2cc151d), its logged copy (0x2cc1349..0x2cc1363) and the
    name-table reads (0x2cc1363..0x2cc137c) on concrete inputs, the walk's stored tag among them, and checks the
-   indices, the branch outcomes against the stated ones and the four variant names the loader logs;
+   indices, the branch outcomes against the stated ones and the four variant names the loader logs; executes
+   the enum drop 0x2cc28c3 (ENUM_DROP) the same way with the walk's r15, tag and payload at 0x2cc28c3, so its
+   guard 0x2cc28d8 of the box drop call 0x2cc28f7 is derived, not stated;
 4. derives the census: writers of the loader's self+0x18/+0x20/+0xe0 and of [rsp+0x20], the tag/payload
    definitions at the join 0x2cc1295, the output-pointer slots of the loader and the parent, and the
    reaching definitions of the selector rdi and the parent-call rdi in both pollers;
 5. checks which calls on the walks receive a tracked value directly (an argument register points into it) or by
    reference (an argument reaches a stored word that holds it, within WINDOW bytes and DEPTH hops), and scans
    the callees that receive one by reference (ESCAPES) for writes, stores, returns and calls;
-6. compares everything with the claims below and with facts.json, and checks that each of forty-three one-byte
-   patches breaks a claim (ten of them a named one), and records the by-reference calls at a 0x1000-byte window.
+6. audits the other side of every stated branch that is not derived (24): its CFG region up to where it meets
+   the walk, and, for regions of at most AUDIT_LIMIT instructions, every path through it from a copy of the
+   walk's state at the branch (calls that receive a tracked value, words holding the box that it overwrites,
+   how it ends); larger regions are other loader arms (their join definitions and drop calls are listed);
+7. compares everything with the claims below and with facts.json, and checks that each of forty-eight one-byte
+   patches breaks a claim (fifteen of them a named one), and records the by-reference calls at a 0x1000-byte
+   window.
 
     python3 verify.py            derive, compare and run the patch controls
     python3 verify.py --write    rewrite facts.json
 """
 import bisect
+import copy
 import hashlib
 import importlib.util
 import json
@@ -101,6 +109,15 @@ PATHS = {
 }
 POLLER_STATE = (0x2CB77E8, 0x2CB77ED, 0x2CB77F1)         # branches on the parent state byte
 PARENT_STATE_STORE = 0x2CBDB10                           # mov byte [rbx+0x21], al
+# The loader's drop of the enum at self+0x18 (tag) / self+0x20 (payload) on the walk, executed from its decoded bytes
+# (review of 32178c036d, finding 1): start, and the ends where it skips the drop (0x2cc2915), calls the box drop
+# 0x2ca6e30 on [r15+0x20] (0x2cc28f7), or frees a u32 vector through the deallocator slot (0x2cc2909, the shl
+# before that call).
+ENUM_DROP = (0x2CC28C3, (0x2CC2915, 0x2CC28F7, 0x2CC2909))
+# Stated branches whose outcomes are derived by executing decoded bytes (the dispatch and the enum drop) or from
+# tracked bytes (the poller's state branches); the off-walk audit covers every other stated branch.
+EXECUTED = (0x2CC1483, 0x2CC151D, 0x2CC28D8)
+AUDIT_LIMIT = 200           # off-walk regions up to this many instructions are explored path by path
 # The loader's enum dispatch: tag word self+0x18; variant names come from the logging tables it indexes.
 DISPATCH = (0x2CC1457, 0x2CC1489)
 DISPATCH_TAIL = (0x2CC151A, 0x2CC1523)
@@ -156,6 +173,12 @@ PATCHES = [
     (0x26004A2 + 3, 0x24, 0x20, "0x2600490 stores rdi at [rax+0x18], not its frame", "escape stores"),
     (0x25FFFA2 + 3, 0x24, 0x20, "0x25fff90 stores rdi at [rax+0x18], not its frame", "escape stores"),
     (0x5A6E034 + 1, 0x8B, 0x89, "0x5a6dd30 load [r12] -> store (writes the box slot)", "escape writes"),
+    # review of 32178c036d, finding 1: the enum drop's guard and the off-walk audit
+    (0x2CC28D8, 0x7C, 0x7D, "enum drop jl -> jge (the fresh tag runs the box drop 0x2ca6e30)", "enum drop"),
+    (0x2CC28D1 + 3, 0x02, 0x01, "enum drop threshold 2^63+2 -> 2^63+1 (the fresh tag runs the box drop)", "enum drop"),
+    (0x2CC2BA1 + 4, 0xD8, 0x30, "off-walk dealloc 0x2cc2bab frees [rsp+0x730] (the box), not [rsp+0x7d8]", "off-walk"),
+    (0x2CC3C4D + 4, 0xD0, 0x30, "off-walk Once call 0x2cc3c5a gets rdx = rsp+0x730 (holds the box)", "off-walk"),
+    (0x2CC1A1B + 1, 0x8B, 0x89, "off-walk load self+0xe0 at 0x2cc1a1b -> store (overwrites the box holder)", "off-walk"),
 ]
 
 
@@ -172,9 +195,9 @@ WINDOW, DEPTH = 0x400, 3        # by-reference test: bytes scanned past each fol
 LOG_CALL, LOG_ARGUMENTS = 0x2CC2B8E, 6                  # the log call and its format-argument count
 
 
-def run(code, name, seed=None, effects=None, snap=()):
+def run(code, name, seed=None, effects=None, snap=(), forks=()):
     function, start, decisions, stop = PATHS[name]
-    flow = Flow(effects, snap, TRACKED.get(name, ()))
+    flow = Flow(effects, snap, TRACKED.get(name, ()), forks)
     for reg, value in SEEDS.get(name, {}).items():
         flow.regs[reg] = value
     if seed:
@@ -217,13 +240,14 @@ class Flow(rl.Flow):
     WATCH = {0x2CC1354: 3, 0x2CC9332: 15, 0x2CBDB10: 3}       # rbx, r15, rbx
     READS = (0x2CB77DE,) + STATE_READS                         # byte reads to record
 
-    def __init__(self, effects=None, snap=(), tracked=()):
+    def __init__(self, effects=None, snap=(), tracked=(), forks=()):
         super().__init__()
         self.tracked, self.refs = list(tracked), []
         self.indexed, self.unplaced, self.seen = [], [], {}
         self.bytes, self.known, self.low, self.flags = {}, {}, {}, None
         self.derived, self.byte_reads, self.effects = {}, {}, effects or {}
         self.snap, self.snaps, self.snap_words = set(snap), {}, {}
+        self.fork_at, self.forks, self.fragment = set(forks), {}, None
 
     def write(self, place, width, values, va):
         region, lo = place
@@ -347,6 +371,15 @@ class Flow(rl.Flow):
     def step(self, r):
         if r.va in self.WATCH:
             self.seen[r.va] = self.reg(self.WATCH[r.va])
+        if r.va == ENUM_DROP[0]:            # the inputs of the executed enum drop: r15, [rsp], [r15+0x18], [r15+0x20]
+            base = rl.Flow.pointer(self.reg(15))
+            self.fragment = dict(r15=self.reg(15), rsp0=self.load(("rsp", 0)),
+                                 tag=self.load((base[0], base[1] + 0x18)), payload=self.load((base[0], base[1] + 0x20)))
+        if r.va in self.fork_at:            # a copy of the walk's state before a stated branch (off-walk audit)
+            saved, self.fork_at, self.forks = (self.fork_at, self.forks), set(), {}
+            twin = copy.deepcopy(self)
+            self.fork_at, self.forks = saved
+            self.forks[r.va] = twin
         update, store = self.concrete(r)
         self.symbolic(r)
         if r.op in ("call", "calli"):
@@ -390,11 +423,11 @@ class Flow(rl.Flow):
             self.bytes = {}
 
 
-def pointers_into(flow, ranges, skip=()):
-    """Calls (not memcpy, not the stated producers in `skip`) whose argument registers point into `ranges`;
-    a symbolic value counts as a pointer to offset 0 of its own region."""
+def pointers_into(flow, ranges, skip=(), start=0):
+    """Calls (not memcpy, not the stated producers in `skip`; from the start-th call on) whose argument registers
+    point into `ranges`; a symbolic value counts as a pointer to offset 0 of its own region."""
     hits = []
-    for va, label, pointers in flow.calls:
+    for va, label, pointers in flow.calls[start:]:
         if label == "memcpy" or va in skip:
             continue
         for reg, value in pointers.items():
@@ -408,11 +441,18 @@ def text(value):
     return value if isinstance(value, str) else "%s%+#x" % value
 
 
-def hops(code):
+def audited(name):
+    """The stated branches of a path whose outcomes are not derived (the off-walk audit's subjects)."""
+    return [va for va in sorted(PATHS[name][2]) if va not in EXECUTED and va not in POLLER_STATE]
+
+
+def hops(code, audit=False):
     out = {}
     flows = {}
-    flow, info = run(code, "loader fresh arm", snap=(0x2CC12AB, LOG_CALL))
+    forks = lambda name: audited(name) if audit else ()       # noqa: E731
+    flow, info = run(code, "loader fresh arm", snap=(0x2CC12AB, LOG_CALL), forks=forks("loader fresh arm"))
     flows["loader fresh arm"] = flow
+    info["enum drop"] = enum_drop(code, flow.fragment)
     loader_end = {off: v for (region, off), v in flow.bytes.items() if region == "*" + SELF}
     info["self bytes at the end"] = {"%#x" % off: v for off, v in sorted(loader_end.items())}
     materialize = [[label, {k: text(p[k]) for k in ("rdi", "rsi", "rdx")}] for va, label, p in flow.calls
@@ -439,7 +479,9 @@ def hops(code):
         region, base = rl.Flow.pointer(arguments["rsi"])
         for off, v in loader_end.items():
             f.bytes[(region, base + off)] = v
-    flow, info = run(code, "parent ready", effects={0x2CBC4B4: loader_returns}, snap=(0x2CBC4E1, 0x2CBC520))
+        named_result(f, arguments)
+    flow, info = run(code, "parent ready", effects={0x2CBC4B4: loader_returns}, snap=(0x2CBC4E1, 0x2CBC520),
+                     forks=forks("parent ready"))
     flows["parent ready"] = flow
     info["self_calls"] = pointers_into(flow, [("*in:rbx", 0, 1 << 20)])
     # bytes the walk leaves known in the parent's self (in:rbx, its entry rsi per the census)
@@ -460,7 +502,9 @@ def hops(code):
         region, base = rl.Flow.pointer(arguments["rsi"])
         for off, v in parent_end.items():
             f.bytes[(region, base + off)] = v
-    flow, info = run(code, "poller", effects={0x2CB7771: parent_returns})
+        named_result(f, arguments)
+    flow, info = run(code, "poller", effects={0x2CB7771: parent_returns}, forks=forks("poller"))
+    flows["poller"] = flow
     info["self_calls"] = pointers_into(flow, [("*in:rbx", 0, 1 << 20)])
     parent = [[label, {k: text(p[k]) for k in ("rdi", "rsi")}] for va, label, p in flow.calls if va == 0x2CB7771]
     info.update(parent=parent, rdi=text(flow.reg(7)), rsi=text(flow.reg(6)), rdx=text(flow.reg(2)),
@@ -471,7 +515,17 @@ def hops(code):
     out["poller"] = info
     for name, (caller, va, callee, decisions, stop) in DROPS.items():
         out[name] = drop_walk(code, flows[caller], va, callee, decisions, stop)
+    if audit:
+        out["off-walk"] = off_walk(code, {name: flows[name].forks for name in PATHS})
     return out
+
+
+def named_result(flow, arguments):
+    """A producer call wrote its 0x3b8-byte result at its rdi: name those words (as loads would) in the store, so
+    that the by-reference test sees the box word of the result block (review of 32178c036d, finding 1 audit)."""
+    region, base = rl.Flow.pointer(arguments["rdi"])
+    for k in range(RESULT_WORDS):
+        flow.store[(region, base + 8 * k)] = "at:%s+%#x" % (region, base + 8 * k)
 
 
 def drop_walk(code, caller, va, callee, decisions, stop):
@@ -490,6 +544,129 @@ def drop_walk(code, caller, va, callee, decisions, stop):
                 contradicted=["%#x" % v for v, d in sorted(flow.derived.items()) if decisions[v] != d],
                 calls=["%#x" % c[0] for c in flow.calls], stores=sorted({k[0] for k in flow.store}),
                 ends=r.op)
+
+
+def walk_vas(code, name):
+    """The VAs of a path, in order."""
+    function, va, decisions, stop = PATHS[name]
+    out = []
+    while va != stop:
+        r = x.decode(code.read, va)
+        out.append(va)
+        va = (r.target if decisions[va] == "taken" else r.next) if r.op == "jcc" else (r.target if r.op == "jmp" else r.next)
+    return out
+
+
+DROP_CALLEES = {"%#x" % va for va in (BOX_DROP, SUB_DROP, CHILD_DROP, WRAPPER_DROP)}
+# the tag (rbp) and payload (rbx) definitions that reach the join 0x2cc1295 (loader census)
+JOIN_DEFINITIONS = (0x2CC1283, 0x2CC2BCE, 0x2CC376F, 0x2CC3958, 0x2CC3BEB, 0x2CC121C, 0x2CC2BBD, 0x2CC35D6, 0x2CC3985,
+                    0x2CC3999)
+
+
+def off_walk(code, forks):
+    """Each audited stated branch's other side: the CFG region forward from the successor the walk does not take,
+    up to the VAs where it meets the walk again. Regions of at most AUDIT_LIMIT instructions are explored path by
+    path from a copy of the walk's state at the branch (explore). Larger regions are other arms of the loader:
+    the join definitions and drop calls they contain are listed instead."""
+    out = {}
+    for name, (function, start, decisions, stop) in PATHS.items():
+        g = Cfg(code, function, FDES[function])
+        on = set(walk_vas(code, name))
+        for va in audited(name):
+            r = x.decode(code.read, va)
+            entry = r.next if decisions[va] == "taken" else r.target
+            region, meets, todo = set(), set(), [entry]
+            while todo:
+                v = todo.pop()
+                if v in region:
+                    continue
+                if v in on:
+                    meets.add(v)
+                    continue
+                require(v in g.index, "off-walk region of %#x leaves the FDE at %#x" % (va, v))
+                region.add(v)
+                todo += g.succ[v]
+            info = dict(path=name, entry="%#x" % entry, instructions=len(region),
+                        meets=["%#x" % v for v in sorted(meets)],
+                        drop_calls=[r_ for r_ in (row(g, v) for v in sorted(region))
+                                    if r_[1] == "call" and r_[2] in DROP_CALLEES])
+            if len(region) <= AUDIT_LIMIT:
+                info.update(explore(code, g, forks[name][va], entry, on, TRACKED[name], BOXES[name]))
+            else:
+                info["join definitions"] = ["%#x" % v for v in sorted(region) if v in JOIN_DEFINITIONS]
+            out["%#x" % va] = info
+    return out
+
+
+def forget(flow, ins):
+    """An instruction the shared decoder does not decode (here `lock xadd`): forget what it writes."""
+    require(not (ins.group(capstone.CS_GRP_JUMP) or ins.group(capstone.CS_GRP_CALL) or ins.group(capstone.CS_GRP_RET)),
+            "undecoded control transfer at %#x" % ins.address)
+    for reg in ins.regs_access()[1]:
+        reg = full(ins.reg_name(reg))
+        if reg in rl.NAMES:
+            n = rl.NAMES.index(reg)
+            flow.regs[n] = "undecoded@%#x" % ins.address
+            flow.known.pop(n, None)
+            flow.low.pop(n, None)
+    for op in mem_ops(ins):
+        if op.access & capstone.CS_AC_WRITE:
+            require(op.mem.index == 0 and op.mem.base not in (0, cx.X86_REG_RIP), "undecoded store at %#x" % ins.address)
+            base = full(ins.reg_name(op.mem.base))
+            region, offset = ("rsp", 0) if base == "rsp" else rl.Flow.pointer(flow.reg(rl.NAMES.index(base)))
+            flow.write((region, offset + op.mem.disp), op.size, None, ins.address)
+    flow.flags = None
+
+
+# the box as each path names it: the materializer's return value, then the loader's result word +0x380 in the parent
+# (rsp+0x6a0+0x380) and the parent's result word +0x380 in the poller (rsp+0x730+0x380)
+BOXES = {"loader fresh arm": BOX, "parent ready": "at:rsp+0xa20", "poller": "at:rsp+0xab0"}
+
+
+def explore(code, g, twin, entry, on, tracked, box, limit=4000):
+    """Run every path from `entry` with a copy of the walk's state `twin` until it meets the walk (`on`), returns,
+    traps (ud2) or jumps indirectly; a VA is run at most twice per path. Reports how the paths end, the calls whose
+    argument registers point into a tracked object (directly, or by reference as on the walk), and the words that
+    hold the box before the branch that a path leaves holding something else."""
+    holders = sorted(k for k, v in twin.store.items() if v == box)
+    calls, refs = len(twin.calls), len(twin.refs)
+    todo, ends, receives, by_reference, moved, paths = [(entry, copy.deepcopy(twin), {})], set(), set(), set(), set(), 0
+    while todo:
+        va, flow, visits = todo.pop()
+        paths += 1
+        require(paths <= limit, "too many off-walk paths from %#x" % entry)
+        while True:
+            if va in on:
+                end = ("meets", va)
+                break
+            require(va in g.index, "off-walk path leaves the FDE at %#x" % va)
+            visits[va] = visits.get(va, 0) + 1
+            if visits[va] > 2:
+                end = ("loop", va)
+                break
+            try:
+                r = x.decode(code.read, va)
+            except x.EvidenceError:
+                ins = g.ins(va)
+                forget(flow, ins)
+                va = ins.address + ins.size
+                continue
+            if r.op in ("ret", "ud2", "jmpi"):
+                end = (r.op, va)
+                break
+            flow.step(r)
+            if r.op == "jcc":
+                todo.append((r.target, copy.deepcopy(flow), dict(visits)))
+                va = r.next
+            else:
+                va = r.target if r.op == "jmp" else r.next
+        ends.add(end)
+        receives.update(tuple(h) for h in pointers_into(flow, tracked, start=calls))
+        by_reference.update(tuple(h) for h in flow.refs[refs:])
+        moved.update(k for k in holders if flow.load(k) != box)
+    return dict(paths=paths, ends=sorted("%s %#x" % e for e in ends), receives=sorted(list(h) for h in receives),
+                by_reference=sorted(list(h) for h in by_reference), moved=sorted(text(k) for k in moved),
+                holders=[text(k) for k in holders])
 
 
 class Cfg:
@@ -683,6 +860,11 @@ def loader_census(code):
     out["dispatch arms 0 and 1"] = [row(g, va) for va in (0x2CC1523, 0x2CC1527, 0x2CC152B, 0x2CC1649, 0x2CC164D,
                                                           0x2CC1651)]
     out["pending stores"] = [row(g, va) for va in (0x2CC73F5, 0x2CC9329)]
+    out["enum drop"] = [row(g, va) for va in (0x2CC28C3, 0x2CC28D1, 0x2CC28D5, 0x2CC28D8, 0x2CC28DA, 0x2CC28F1,
+                                              0x2CC28F3, 0x2CC28F7, 0x2CC290F)]
+    tail = g.ins(0x2CC290F)
+    out["enum drop dealloc slot"] = "%#x" % (tail.address + tail.size + tail.operands[0].mem.disp)
+    out["drop calls"] = [row(g, i.address) for i in g.rows if i.mnemonic == "call" and i.op_str in DROP_CALLEES]
     out["seed r12"] = seed_chain(g, PATHS["loader fresh arm"][1], "r12")
     out["output pointer"] = dict(
         writers=[row(g, i.address) for i in g.rows if stores_to(i, rsp_base, 0x98, 0xA0)],
@@ -1131,6 +1313,35 @@ def dispatch(code, stored, rbx):
     return dict(instructions=shown, names=names, stored="%#x" % stored, outcomes=outcomes, logged=logged)
 
 
+# the dispatch tags plus the boundaries of the enum drop's signed compare and of its index decoding
+DROP_TAGS = TAGS + (0, (1 << 63) - 1, (1 << 64) - 1)
+
+
+def symbol(value):
+    """A pointer to offset 0 of a symbol's own region is shown as the symbol."""
+    if isinstance(value, tuple) and value[1] == 0 and value[0].startswith("*"):
+        return value[0][1:]
+    return text(value) if isinstance(value, (tuple, str)) else "%#x" % value
+
+
+def enum_drop(code, fragment):
+    """Execute the decoded enum drop from ENUM_DROP[0] to one of its ends with the walk's r15, [rsp] and payload
+    self+0x20 at that VA, for the walk's tag self+0x18 and for DROP_TAGS. Each outcome lists the conditional
+    branches met, the end, and at the box drop call 0x2cc28f7 its rdi."""
+    if fragment is None or as_int(fragment["tag"]) is None:
+        return None
+    r15, stored = rl.Flow.pointer(fragment["r15"]), as_int(fragment["tag"])
+    memory = {("rsp", 0): rl.Flow.pointer(fragment["rsp0"]),
+              (r15[0], r15[1] + 0x20): rl.Flow.pointer(fragment["payload"])}
+    outcomes = {}
+    for tag in DROP_TAGS + ((stored,) if stored not in DROP_TAGS else ()):
+        memory[(r15[0], r15[1] + 0x18)] = tag
+        end, regs, trace = execute(code, ENUM_DROP[0], ENUM_DROP[1], {4: ("rsp", 0), 15: r15}, memory)
+        outcomes["%#x" % tag] = [{t[0]: t[1] for t in trace}, "%#x" % end] + (
+            [symbol(regs[7])] if end == ENUM_DROP[1][1] else [])
+    return dict(state={k: symbol(v) for k, v in sorted(fragment.items())}, stored="%#x" % stored, outcomes=outcomes)
+
+
 def slots(image):
     rel = image.relative()
     dynsym, dynstr = image.named[".dynsym"], image.named[".dynstr"]
@@ -1145,9 +1356,9 @@ def slots(image):
     return names
 
 
-def analyse(image, patches=None):
+def analyse(image, patches=None, audit=False):
     code = rl.Code(image, patches)
-    h = hops(code)
+    h = hops(code, audit)
     f = h["loader fresh arm"]
     stored, rbx = f.pop("tag"), f.pop("rbx at 0x2cc1354")
     require(stored is not None and rbx is not None, "the walk's tag and logged-index rbx are immediates")
@@ -1179,6 +1390,24 @@ def expectations(facts):
                                and f["materialize"] == [["*%#x" % MATERIALIZE_SLOT,
                                                          {"rdi": "in:r15", "rsi": "rsp+0x140", "rdx": "rsp+0x1440"}]]
                                and f["result_head"] == [["0x2cc293a", "rsp+0x1e60"]])
+    # the enum drop 0x2cc28c3, executed on the walk's tag: variants 0 and 1 skip it (their box was moved out), and no
+    # tag reaches the box drop call 0x2cc28f7 (index 2 frees a u32 vector instead); review of 32178c036d, finding 1
+    n = f["enum drop"]
+    skip, vector = "0x2cc2915", "0x2cc2909"
+    index_2 = {"0x2cc28d8": "fall", "0x2cc28f1": "taken", "0x2cc2902": "fall"}
+    yield "enum drop", (
+        n is not None and n["state"] == dict(payload=BOX, r15=SELF, rsp0=SELF, tag=fresh)
+        and n["stored"] == "0x8000000000000001"
+        and n["outcomes"] == {
+            "0x8000000000000000": [{"0x2cc28d8": "taken"}, skip],
+            "0x8000000000000001": [{"0x2cc28d8": "taken"}, skip],
+            "0x8000000000000002": [dict(index_2, **{"0x2cc2907": "fall"}), vector],
+            "0x8000000000000003": [{"0x2cc28d8": "fall", "0x2cc28f1": "taken", "0x2cc2902": "taken"}, skip],
+            "0x10": [dict(index_2, **{"0x2cc2907": "fall"}), vector],
+            "0x0": [dict(index_2, **{"0x2cc2907": "taken"}), skip],
+            "0x7fffffffffffffff": [dict(index_2, **{"0x2cc2907": "fall"}), vector],
+            "0xffffffffffffffff": [{"0x2cc28d8": "fall", "0x2cc28f1": "taken", "0x2cc2902": "taken"}, skip]}
+        and n["outcomes"][n["stored"]][0] == {"0x2cc28d8": PATHS["loader fresh arm"][2][0x2CC28D8]})
     d = facts["dispatch"]
     stored = d["stored"]
     stated = PATHS["loader fresh arm"][2]
@@ -1220,7 +1449,15 @@ def expectations(facts):
                                                     ["0x2ca7778", "jmp", "qword ptr [rip + 0x3837d22]"]]
                          and r["box_drop_tail_slot"] == "%#x" % DEALLOC_SLOT and not r["box_drop_rets"]
                          and r["wrapper_state_3"] == [["0x2ca66c7", "lea", "rdi, [rbx + 0x40]"],
-                                                      ["0x2ca66cb", "call", "%#x" % CHILD_DROP]])
+                                                      ["0x2ca66cb", "call", "%#x" % CHILD_DROP]]
+                         # the off-walk box free in the loader's enum drop and its guard (executed in "enum drop")
+                         and facts["loader"]["enum drop"] == [
+                             ["0x2cc28c3", "mov", "rsi, qword ptr [r15 + 0x18]"], ["0x2cc28d1", "lea", "rax, [rcx + 2]"],
+                             ["0x2cc28d5", "cmp", "rsi, rax"], ["0x2cc28d8", "jl", "0x2cc2915"],
+                             ["0x2cc28da", "mov", "rdi, qword ptr [r15 + 0x20]"], ["0x2cc28f1", "jae", "0x2cc28fe"],
+                             ["0x2cc28f3", "mov", "r15, qword ptr [rsp]"], ["0x2cc28f7", "call", "%#x" % BOX_DROP],
+                             ["0x2cc290f", "call", "qword ptr [rip + 0x381cb8b]"]]
+                         and facts["loader"]["enum drop dealloc slot"] == "%#x" % DEALLOC_SLOT)
     k = facts["child_drop"]
     yield "child drop", (k["head"] == [["0x2ca5a0c", "movzx", "eax, byte ptr [rdi + 0x4e]"],
                                        ["0x2ca5a10", "test", "eax, eax"], ["0x2ca5a12", "je", "0x2ca5aaa"],
@@ -1284,6 +1521,10 @@ def expectations(facts):
         and c["ready epilogue"] == [["0x2cc2988", "mov", "al, 1"], ["0x2cc298a", "jmp", "0x2cc9332"],
                                     ["0x2cc9332", "mov", "byte ptr [r15 + 0x4e], al"]]
         and c["seed r12"] == seed_expected("r12", "r15", ("0x2cc11c1", "0x2cc11db"), "0x2cc1154")
+        and [r[:3] for r in c["drop calls"]] == [["0x2cc12ab", "call", "%#x" % SUB_DROP]] + [
+            ["%#x" % va, "call", "%#x" % BOX_DROP] for va in (0x2CC28F7, 0x2CC39A1, 0x2CC41BC, 0x2CC4482, 0x2CC4896,
+                                                             0x2CC626B, 0x2CC7915, 0x2CC79A7, 0x2CC7E2B, 0x2CC7ED2)] + [
+            ["0x2cc7ee9", "call", "%#x" % SUB_DROP]]
         and c["output pointer"]["writers"] == [["0x2cc1157", "mov", "qword ptr [rsp + 0x98], rdi"]]
         and [r[0] for r in c["output pointer"]["loads"]] == ["0x2cc292f", "0x2cc73ed", "0x2cc9321"]
         and [r[0] for r in c["output pointer"]["rdi_from_entry"]] == ["0x2cc1157"])
@@ -1306,6 +1547,29 @@ def expectations(facts):
             defs=[["0x2aec184", "mov", "rbp, qword ptr [rsp + 0x760]"]], entry=False,
             parent_call=["0x2aec151", "call", "0x2af0660"],
             parent_rdi=dict(defs=[["0x2aec141", "lea", "rdi, [rsp + 0x3e0]"]], entry=False)))
+    # the off-walk audit (review of 32178c036d, finding 1), present when analyse ran it
+    if "off-walk" in h:
+        o = h["off-walk"]
+        arms = {"0x2cc1d19", "0x2cc29d1", "0x2cc2be3"}               # other arms of the loader, not explored
+        traps = {"0x2cc16b9", "0x2cc22e1", "0x2cc236a", "0x2cc23dc", "0x2cc2570", "0x2cc27f9", "0x2cbc53e"}
+        explored = {k: v for k, v in o.items() if k not in arms}
+        interior = [[va, callee, "rdi", "*" + BOX, off] for va, callee, off in (
+            ("0x2cc1ca7", "0x2754c70", "0xd88"), ("0x2cc1caf", "*0x64e4f08", "0xd88"),
+            ("0x2cc1cc7", "0x2754e50", "0xed8"), ("0x2cc1cd3", "*0x64e4f10", "0x40c0"))]
+        panic = [["0x2cbeeeb", "0x2b7b7a0", "rdi"], ["0x2cbef3f", "*0x64df6b8", "rsi"]]
+        yield "off-walk", (
+            sorted(o) == sorted("%#x" % va for name in PATHS for va in audited(name)) and len(o) == 24
+            and all(o[k]["instructions"] > AUDIT_LIMIT and o[k]["drop_calls"] == [["0x2cc39a1", "call", "%#x" % BOX_DROP]]
+                    and o[k]["join definitions"] == ["0x2cc35d6", "0x2cc376f", "0x2cc3958", "0x2cc3985", "0x2cc3999",
+                                                     "0x2cc3beb"] for k in arms)
+            and all("paths" in v and not v["drop_calls"] and not v["moved"] and v["holders"] for v in explored.values())
+            and {k for k, v in explored.items() if all(e.startswith("ud2 ") for e in v["ends"])} == traps
+            and {k: v["receives"] for k, v in explored.items() if v["receives"]} == {
+                "0x2cc1aad": interior, "0x2cbc53e": [row + ["rsp", "0x6a0"] for row in panic]}
+            and {k: v["by_reference"] for k, v in explored.items() if v["by_reference"]} == {
+                "0x2cbc53e": [row + ["rsp+0x6a0+0x380", "at:rsp+0xa20"] for row in panic],
+                "0x2cb7953": [["0x2cb9c70", "*0x64df9f0", "rdx", "rsp+0x730+0x380", "at:rsp+0xab0"]]}
+            and o["0x2cb777e"]["ends"] == ["ret 0x2cbb7e8"] and o["0x2cbc4c1"]["ends"] == ["meets 0x2cbdb10"])
 
 
 def main():
@@ -1317,7 +1581,7 @@ def main():
     require(names == {"%#x" % MEMCPY_SLOT: "memcpy", "%#x" % MATERIALIZE_SLOT: "0x3c13610",
                       "%#x" % SELECTOR_SLOT: "0x5a6bfb0", "%#x" % DEALLOC_SLOT: "0x635de30"},
             "slot relocations %s" % names)
-    facts = analyse(image)
+    facts = analyse(image, audit=True)
     failed = [name for name, ok in expectations(facts) if not ok]
     require(not failed, "expectations not met: %s" % failed)
     wide = wide_window(rl.Code(image))
@@ -1327,7 +1591,7 @@ def main():
     for va, before, after, what, *must in PATCHES:
         require(image.blob[image.offset(va)] == before, "patch site %#x (%s)" % (va, what))
         try:
-            broken = [name for name, ok in expectations(analyse(image, {va: after})) if not ok]
+            broken = [name for name, ok in expectations(analyse(image, {va: after}, audit="off-walk" in must)) if not ok]
         except (SystemExit, x.EvidenceError, KeyError) as err:
             broken = ["halt: %s" % err]
         require(broken and all(name in broken for name in must), "patch control not detected: " + what)
@@ -1342,11 +1606,12 @@ def main():
         (HERE / "facts.json").write_text(out)
     require((HERE / "facts.json").read_text() == out, "facts.json differs from the derived facts")
     hops = facts["hops"]
-    print("verified: %d paths (%d stated branches, %d of them also derived from tracked bytes) and %d drop walks "
-          "(%d branches, all derived), the fresh-arm tag selects variant %d (%s), box reaches the selector rdi "
-          "through 0x2cbbbe0 and 0x2cb6500, %d patch controls detected"
+    print("verified: %d paths (%d stated branches: %d derived from tracked bytes, %d by executing decoded bytes, "
+          "%d audited off the walk) and %d drop walks (%d branches, all derived), the fresh-arm tag selects variant "
+          "%d (%s) and skips the enum drop, box reaches the selector rdi through 0x2cbbbe0 and 0x2cb6500, "
+          "%d patch controls detected"
           % (len(PATHS), sum(len(p[2]) for p in PATHS.values()), sum(len(hops[name]["derived"]) for name in PATHS),
-             len(DROPS), sum(hops[name]["branches"] for name in DROPS),
+             len(EXECUTED), len(hops["off-walk"]), len(DROPS), sum(hops[name]["branches"] for name in DROPS),
              facts["dispatch"]["outcomes"][facts["dispatch"]["stored"]][0], facts["dispatch"]["names"][1], len(controls)))
 
 
