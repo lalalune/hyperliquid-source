@@ -32,10 +32,18 @@ class CloidTrackerMapsTests(unittest.TestCase):
 
     def test_label_and_dependency(self):
         delta = self.census.build_delta(self.doc["records"], "x", "y")
-        self.assertEqual([(w["start"], w["end"]) for w in delta["windows"]], [(0x4716730, 0x47167EC)])
+        self.assertEqual([(w["start"], w["end"]) for w in delta["windows"]],
+                         [(0x434DCA0, 0x434DDC7), (0x4715D00, 0x4715F26), (0x4716730, 0x47167EC)])
+        tracker = delta["windows"].pop(0)
+        self.assertEqual(tracker["component"], "orderbook")
+        self.assertNotIn("dependency", tracker)
+        self.assertTrue(tracker["label"].startswith("Client order id tracker remove"))
+        labels = [w["label"] for w in delta["windows"]]
+        self.assertTrue(labels[0].startswith("indexmap 2.7.1 IndexMap::swap_remove for the spot user map"))
+        self.assertIn("spot user map", labels[0])
+        self.assertTrue(labels[1].startswith("indexmap 2.7.1 IndexMap::get for the client order id tracker map"))
         for w in delta["windows"]:
             self.assertEqual(w["dependency_identity"], "vendored-crates:indexmap")
-            self.assertTrue(w["label"].startswith("indexmap 2.7.1 IndexMap::get "))
 
     def test_no_tiny_bodies(self):
         self.assertTrue(all(r["bytes"] >= self.census.MIN_BYTES for r in self.doc["records"]))

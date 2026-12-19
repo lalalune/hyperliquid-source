@@ -92,8 +92,28 @@ pub fn o3(m: &IndexMap<String, u64>, k: &str) -> u64 { m.get(k).copied().unwrap_
 #[inline(never)]
 pub fn o4(m: &IndexMap<Vec<u8>, u64>, k: &[u8]) -> u64 { m.get(k).copied().unwrap_or(1) }
 
+pub enum Store<T, K> {
+    Deque(std::collections::VecDeque<T>),
+    Tree(std::collections::BTreeMap<K, ()>),
+}
+
+pub struct SpotUser {
+    pub a: Store<[u64; 4], u64>,
+    pub b: Store<[u64; 3], u32>,
+    pub x: u64,
+    pub y: u64,
+}
+
+#[inline(never)]
+pub fn spot_remove(m: &mut SeqMap<User, SpotUser>, u: &User) -> Option<SpotUser> {
+    m.0.swap_remove(u)
+}
+
 fn main() {
     let n = std::env::args().count() as u64;
+    let mut sm: SeqMap<User, SpotUser> = SeqMap::default();
+    sm.0.insert(User::repeat_byte(n as u8), SpotUser { a: Store::Deque(Default::default()), b: Store::Tree(Default::default()), x: n, y: 0 });
+    println!("{}", spot_remove(&mut sm, &User::zero()).map_or(0, |v| v.x + v.y));
     let mut t = CloidTracker::default();
     let u = User::repeat_byte(n as u8);
     let c = Cloid(H128::repeat_byte(n as u8 + 1));
