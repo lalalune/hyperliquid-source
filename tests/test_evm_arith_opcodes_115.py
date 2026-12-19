@@ -170,5 +170,48 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(len(a), tool.COUNTS[0x0a])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(tool.sgn(5), 5)
+        self.assertEqual(tool.sgn(1 << 255), -(1 << 255))
+        self.assertEqual(tool.exp_cost(0, 50), 0)
+        self.assertEqual(tool.exp_cost(256, 50), 100)
+        self.assertEqual(tool.apply_op(0x01, [2, 3], 20), 5)
+        self.assertEqual(tool.wtag(None), '-')
+        self.assertEqual(tool.wtag(5), '0x5')
+        self.assertEqual(tool.outcome({'op': 0x01}, (0,)), 'add/ok')
+        for fn, args, kw in ((tool.sgn, (True,), {}),
+                         (tool.sgn, (Va(5),), {}),
+                         (tool.exp_cost, (True, 50), {}),
+                         (tool.exp_cost, (256, Va(50)), {}),
+                         (tool.apply_op, (True, [2, 3], 20), {}),
+                         (tool.apply_op, (0x01, Keys([2, 3]), 20), {}),
+                         (tool.apply_op, (0x01, [2, 3], Va(20)), {}),
+                         (tool.apply_op, (0x01, [2, 3], 20), {'mut': Frozen()}),
+                         (tool.apply_op, (0x01, [2, 3], 20), {'mut': set()}),
+                         (tool.wtag, (Va(5),), {}),
+                         (tool.wtag, (True,), {}),
+                         (tool.outcome, (Map({'op': 1}), (0,)), {}),
+                         (tool.outcome, ({'op': 1}, Got((0,))), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == "__main__":
     unittest.main()
