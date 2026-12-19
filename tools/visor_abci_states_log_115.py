@@ -130,16 +130,38 @@ def glob_dat_symbol(data, slot):
         raise ValueError('symbol lookup requires exact bytes data and int slot')
     from elf_index import sections
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsyms = [s for s in secs if s['name'] == '.dynsym']
+    dynstrs = [s for s in secs if s['name'] == '.dynstr']
+    if len(dynsyms) != 1 or len(dynstrs) != 1:
+        raise ValueError('dynamic symbol sections changed')
+    dynsym, dynstr = dynsyms[0], dynstrs[0]
     for sec in secs:
         if sec['type'] != 4:
             continue
-        for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if sec['size'] % 24:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, _ in struct.iter_unpack('<QQq', blob):
             if va == slot and info & 0xffffffff == 6:
-                name_off = struct.unpack_from('<I', data, dynsym['offset'] + (info >> 32) * 24)[0]
-                end = data.index(b'\0', dynstr['offset'] + name_off)
-                return data[dynstr['offset'] + name_off:end].decode()
+                index = info >> 32
+                if index >= dynsym['size'] // 24:
+                    raise ValueError('dynamic symbol index is outside .dynsym')
+                entry = dynsym['offset'] + index * 24
+                if entry + 4 > len(data):
+                    raise ValueError('dynamic symbol entry is truncated')
+                name_off = struct.unpack_from('<I', data, entry)[0]
+                if name_off >= dynstr['size']:
+                    raise ValueError('dynamic symbol name is outside .dynstr')
+                start = dynstr['offset'] + name_off
+                end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+                if end < 0:
+                    raise ValueError('dynamic symbol name is not terminated in .dynstr')
+                try:
+                    return data[start:end].decode()
+                except UnicodeDecodeError:
+                    raise ValueError('dynamic symbol name is not text') from None
     return None
 
 
@@ -147,10 +169,14 @@ def field_table(data, start, span=0x1b0):
     if type(data) is not bytes or type(start) is not int or type(span) is not int:
         raise ValueError('field table requires exact bytes data and int start/span')
     """(string va, length) pairs: lea rsi,[rip+x] then mov edx,len within 16 bytes."""
+    if span < 0:
+        raise ValueError('field table span must not be negative')
     code = read_va(data, start, span)
     out = []
     for m in re.finditer(rb'\x48\x8d\x35', code):
         i = m.start()
+        if i + 7 > len(code):
+            raise ValueError('field table lea is truncated')
         target = start + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
         window = code[i + 7:i + 23]
         k = window.find(b'\xba')
@@ -185,11 +211,18 @@ def location(data, va, rel):
     if type(data) is not bytes or type(va) is not int or type(rel) is not dict:
         raise ValueError('location lookup requires exact bytes data, int va and dict relocs')
     ptr = rel.get(va)
-    length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
+    if type(ptr) is not int:
+        raise ValueError(f'location at {va:#x} has no exact relocation target')
+    raw = read_va(data, va + 8, 16)
+    if len(raw) != 16:
+        raise ValueError(f'location record at {va:#x} is truncated')
+    length, line, col = struct.unpack('<QII', raw)
     return read_va(data, ptr, length), line, col
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -199,7 +232,10 @@ def bind(data, fdes):
     for slot, target in RELOCS.items():
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
-    vt = struct.unpack('<QQQ', read_va(data, VTABLE + 8, 24))
+    vt_raw = read_va(data, VTABLE + 8, 24)
+    if len(vt_raw) != 24:
+        raise ValueError('closure vtable read is truncated')
+    vt = struct.unpack('<QQQ', vt_raw)
     if vt[:2] != (8, 8):
         raise ValueError('closure vtable size/align changed')
     for va, s in STRINGS.items():
@@ -220,7 +256,16 @@ def bind(data, fdes):
         raise ValueError('visor state field names changed')
 
     found = census(data, calls=(LOOP, READ, LINE_WRITER, COMPACT), leas=(VTABLE, 0x93b0b6))
-    starts = {f['start']: f['end'] for f in fdes}
+    starts = {}
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] in starts:
+            raise ValueError('duplicate fde start')
+        if f['start'] in (LOOP, READ, 0x5647720, LINE_WRITER, 0x50e50b0):
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            starts[f['start']] = f['end']
     for fn in (LOOP, READ, 0x5647720, LINE_WRITER, 0x50e50b0):
         if fn not in starts:
             raise ValueError(f'{fn:#x} has no FDE')
@@ -276,6 +321,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
