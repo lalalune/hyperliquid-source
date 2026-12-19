@@ -126,6 +126,8 @@ def read_va(data, secs, va, size):
 
 
 def check_window(actual, expected):
+    if type(actual) is not bytes or type(expected) is not str:
+        raise ValueError('window bytes and expected hex must be exact')
     if bytes(actual) != bytes.fromhex(expected):
         raise ValueError('selected instruction bytes changed')
 
@@ -156,6 +158,8 @@ def decode_transfer(raw, va, kind):
         'ja32': (b'\x0f\x87', 4),
         'lea_rdx': (b'\x48\x8d\x15', 4),
     }
+    if type(raw) is not bytes or type(va) is not int or type(kind) is not str:
+        raise ValueError('transfer bytes, address, and kind must be exact')
     if kind not in forms:
         raise ValueError('unsupported transfer form')
     prefix, width = forms[kind]

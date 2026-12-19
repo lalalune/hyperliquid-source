@@ -271,6 +271,30 @@ class ByteEvidenceTests(unittest.TestCase):
             growth.verify_historical(self.data)
 
 
+class ExactRingGrowthTest(unittest.TestCase):
+    def test_exact_window_and_transfer_operands(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = bytes.fromhex('e801000000')
+        growth.check_window(raw, raw.hex())
+        self.assertEqual(growth.decode_transfer(raw, 0x1000, 'call'), 0x1006)
+        with self.assertRaises(ValueError):
+            growth.check_window(bytearray(raw), raw.hex())
+        with self.assertRaises(ValueError):
+            growth.check_window(memoryview(raw), raw.hex())
+        with self.assertRaises(ValueError):
+            growth.check_window(raw, FakeStr(raw.hex()))
+        for bad_raw, va, kind in ((bytearray(raw), 0x1000, 'call'),
+                                  (memoryview(raw), 0x1000, 'call'),
+                                  (raw, FakeInt(0x1000), 'call'),
+                                  (raw, True, 'call'),
+                                  (raw, 0x1000, FakeStr('call'))):
+            with self.assertRaises(ValueError):
+                growth.decode_transfer(bad_raw, va, kind)
+
+
 class RingModelTests(unittest.TestCase):
     def test_capacity_boundaries_and_machine_width_wrap(self):
         self.assertEqual([growth.capacity_after_growth(x) for x in (0, 1, 2, 3, 31, 32, 63)],
