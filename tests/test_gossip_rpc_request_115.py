@@ -80,5 +80,47 @@ class GossipRpcRequestTests(unittest.TestCase):
         self._rejects(self._patch(0x2aceafc, b'\x89'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x8b\x83' + struct.pack('<i', 0x1268) + b'\x90' * 16
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 1), b'\xe8')
+            self.assertIsNone(packet.fixed(data, 0, 'e8'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x200)
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.direct_calls(data, 0x200), [0])
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.disp_uses(data, 5, len(data), 0x1268)['load'], [5])
+            self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 1)),
+                             (packet.read_va, (data, True, 1)),
+                             (packet.read_va, (data, 0, Va(1))),
+                             (packet.fixed, (data, 0, b'e8')),
+                             (packet.fixed, (bytearray(data), 0, 'e8')),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, Va(0), b'\xe8', 5)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.direct_calls, (bytearray(data), 0x200)),
+                             (packet.direct_calls, (data, Va(0x200))),
+                             (packet.frame, (Fdes([{'start': 0, 'end': 16}]), 5)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.disp_uses, (bytearray(data), 5, len(data), 0x1268)),
+                             (packet.disp_uses, (data, 5, len(data), Va(0x1268))),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes())),
+                             (packet.render, (ResultDict(a=1),))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
