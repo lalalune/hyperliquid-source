@@ -220,3 +220,47 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_exact_table_obj_and_count_shapes_refused():
+    class SubTable(Table):
+        pass
+
+    class SubObj(Obj):
+        pass
+
+    class SubList(list):
+        pass
+
+    class WideInt(int):
+        def __and__(self, other):
+            return 0
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    refused(lambda: free_size(WideInt(3)), "int-subclass header accepted")
+    refused(lambda: free_size(True), "bool header accepted")
+    control = Control(3, 1)
+    refused(lambda: release_table(SubTable(1, [(None, control)]), True),
+            "table subclass accepted")
+    refused(lambda: release_table(Table(1, SubList([(None, control)])), True),
+            "entries subclass accepted")
+    # A malformed entry refuses before any entry is released.
+    refused(lambda: release_table(
+        Table(2, [(None, control), [None, Control(1, 1)]]), True),
+        "list entry accepted")
+    assert control.use == 3 and control.dispose_calls == 0
+    refused(lambda: release_table(Table(1, [(None, object())]), True),
+            "non-control accepted")
+    bad = Control(1, 1)
+    bad.use = True
+    refused(lambda: release_entry(bad, True), "bool use count accepted")
+    assert bad.dispose_calls == 0
+    obj = SubObj(array=Table(0, []), log=3)
+    refused(lambda: replace(obj, 4), "obj subclass accepted")
+    assert obj.log == 3
