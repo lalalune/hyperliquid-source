@@ -46,4 +46,5 @@ pub fn exercise_all(b: &[u8]) {
     use_it::<L1Map<votes::ReferenceOracleScalar, votes::UnvalidatedReferenceOracleConfigChange>>(b);
     use_it::<L1Map<Ipv4Addr, mine::FirewallEntry>>(b);
     use_it::<L1Map<Unvalidated<trackers::PerpCoin>, Unvalidated<DecimalString>>>(b);
+    use_it::<L1Map<mine::UnvalidatedKeyword, mine::Hint>>(b);
 }
