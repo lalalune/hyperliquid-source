@@ -186,6 +186,35 @@ def test_short_and_wide_element_inputs_refused():
     return 3
 
 
+def test_buffer_subclasses_refused():
+    # A bytes/bytearray subclass overriding __bytes__ must not swap
+    # in a different buffer/length than the one handed over: the
+    # native body hashes exactly the pointer+length it is given,
+    # and the sibling hash64 model already requires exact types.
+    payload = bytes(range(256)) + b"seedless"
+
+    class SneakyBytes(bytes):
+        def __bytes__(self):
+            return bytes(241)
+
+    class SneakyBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x01" * 241
+
+    for bad in (SneakyBytes(payload), SneakyBytearray(payload)):
+        for fn in (hash_seedless, final_acc):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("buffer subclass accepted: %r" % type(bad))
+    # Exact buffer types still hash identically.
+    assert hash_seedless(bytearray(payload)) == hash_seedless(payload)
+    assert hash_seedless(memoryview(payload)) == hash_seedless(payload)
+    return 6
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
