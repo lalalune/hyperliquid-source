@@ -9,7 +9,7 @@
    "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
    "offset": 0,
    "length": 360,
-   "body_sha256": "7c22aa0a5da0d721af8335f6cd4b18f1c16029193c4ceee50ec0a904ccad2740",
+   "body_sha256": "84ff1d1317f68948b3cb67e000bb0eb86f14b1bbddec88a677d735bcc45aba91",
    "target_body_sha256": "aef2d0b01b62ce0052be4c3eb689ac3907f54d28cf1675b02f789fd295326ee2",
    "raw_equal_bytes": 352,
    "outside_relocation_bytes": 352,
@@ -49,7 +49,7 @@
    "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
    "offset": 360,
    "length": 360,
-   "body_sha256": "7c22aa0a5da0d721af8335f6cd4b18f1c16029193c4ceee50ec0a904ccad2740",
+   "body_sha256": "84ff1d1317f68948b3cb67e000bb0eb86f14b1bbddec88a677d735bcc45aba91",
    "target_body_sha256": "a2ce4ac90f19d7f6131e232b4d2da0291379a25df6df13b987c3a2cfd1ac8379",
    "raw_equal_bytes": 352,
    "outside_relocation_bytes": 352,
@@ -80,6 +80,178 @@
      "width": 4,
      "source": "<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>",
      "target": "GOT 0x64e6d48 -> 0x3ee52a0"
+    }
+   ]
+  },
+  {
+   "start": 65950368,
+   "end": 65952108,
+   "symbol": "<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>",
+   "offset": 720,
+   "length": 1740,
+   "body_sha256": "043137afff97b962edbe2744e76f13f21d7d962ba5a26e14d136158ba84ce38c",
+   "target_body_sha256": "76d3c604ea4cefeb02b05cc942a4fe7a1df3ba9ead1bbbae97ae2263cc009d9a",
+   "raw_equal_bytes": 1688,
+   "outside_relocation_bytes": 1688,
+   "outside_relocation_equal": 1688,
+   "differing_offsets": [
+    108,
+    109,
+    110,
+    111,
+    292,
+    293,
+    294,
+    295,
+    446,
+    447,
+    448,
+    449,
+    611,
+    612,
+    613,
+    614,
+    694,
+    695,
+    696,
+    697,
+    730,
+    731,
+    732,
+    733,
+    746,
+    747,
+    748,
+    749,
+    1522,
+    1523,
+    1524,
+    1525,
+    1529,
+    1530,
+    1531,
+    1532,
+    1688,
+    1689,
+    1690,
+    1691,
+    1708,
+    1709,
+    1710,
+    1711,
+    1715,
+    1716,
+    1717,
+    1718,
+    1726,
+    1727,
+    1728,
+    1729
+   ],
+   "relocations": [
+    {
+     "offset": 108,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<hashbrown::raw::RawTableInner>::fallible_with_capacity::<alloc::alloc::Global>",
+     "target": "0x3ed8040"
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 446,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 611,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": ".LCPI4_0",
+     "target": "0x454f80 (.rodata)"
+    },
+    {
+     "offset": 694,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": ".LCPI4_0",
+     "target": "0x454f80 (.rodata)"
+    },
+    {
+     "offset": 730,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memmove",
+     "target": "GOT 0x64df568 -> import memmove"
+    },
+    {
+     "offset": 746,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 1522,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 1529,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 1688,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "_rjem_sdallocx",
+     "target": "GOT 0x64df4a0 -> 0x635de30"
+    },
+    {
+     "offset": 1708,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.fc0f47fa9653821f57d5a55292b6eb36.0.llvm.11340752617015147710",
+     "target": "0x49bd80 (.rodata)"
+    },
+    {
+     "offset": 1715,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.fc0f47fa9653821f57d5a55292b6eb36.2.llvm.11340752617015147710",
+     "target": "0x641cc98 (.data.rel.ro)"
+    },
+    {
+     "offset": 1726,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_fmt",
+     "target": "GOT 0x64df6b8 -> 0x1680e80"
     }
    ]
   }
