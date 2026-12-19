@@ -1,0 +1,48 @@
+{
+ "target_dir": "work/i11389-tsmeas-target",
+ "pattern": "tokio|hl_mstub|tracing",
+ "min_len": 48,
+ "roles": {
+  "task_spawn": "tokio4task5spawn5spawn",
+  "closure_drop": "drop_in_place\\$LT\\$tokio\\.\\.task\\.\\.spawn\\.\\.spawn_inner",
+  "other": "."
+ },
+ "prefix": "node115-i11389-tokio-meas-",
+ "shard": "research/byte-windows/vendored-crates-i11389-tokio-metrics-spawn.json",
+ "standin_callees": "hl_tsmeas_bin|hl_tsmeas4_bin|hl_mstub",
+ "labels": {
+  "closure_drop": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) core::ptr::drop_in_place::<tokio::task::spawn::spawn_inner<F>::{closure}> for the metrics-instrumented worker future F that node #115 spawns from 0x15c8d30 (plain) and 0x15c9d40 (traced): the wrapper Drop (dropped counter +1 at Metrics+0x40) inlined, the task drop and the state Arc release [F: layout stand-in, !Unpin wrapper around Pin<Box<dyn Future>> or tracing 0.1.41 Instrumented of it]"
+  },
+  "task_spawn": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::task::spawn::spawn::<F>"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "compiled body"
+  }
+ },
+ "callers": {
+  "0x15bd620": [
+   "0x15c8d30"
+  ],
+  "0x15bd8f0": [
+   "0x15c9d40"
+  ],
+  "0x15be640": [
+   "0x15c9d40"
+  ]
+ },
+ "bins": [
+  [
+   "hl_tsmeas_bin",
+   8
+  ],
+  [
+   "hl_tsmeas4_bin",
+   4
+  ]
+ ]
+}
