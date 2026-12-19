@@ -65,19 +65,19 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,191 of 4,418 | 4,649 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,191 of 4,417 | 4,649 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **87%** | 854 of 895 | 922 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **87%** | 6,143 of 6,618 | 5,329 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 420 of 445 | 472 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 734 of 764 | 1,128 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 736 of 766 | 1,129 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 129 of 149 | 118 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 541 of 576 | 896 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 667 of 718 | 812 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 262 of 289 | 374 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 263 of 289 | 374 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **81%** | 570 of 624 | 1,148 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **79%** | 341 of 376 | 379 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **79%** | 252 of 270 | 177 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **73%** | 2,309 of 2,440 | 1,183 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **73%** | 2,309 of 2,439 | 1,183 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 646 of 759 | 974 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **71%** | 872 of 971 | 713 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,285 of 1,423 | 1,984 KB |
