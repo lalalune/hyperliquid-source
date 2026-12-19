@@ -260,6 +260,66 @@ def test_find_sites():
        "matcher neither flag -> other branch")
 
 
+def test_exact_name_shapes():
+    """Exact (bytes, qword length) shapes: spellings must not alias."""
+    class EvilBytes(bytes):
+        def __getitem__(self, key):
+            if isinstance(key, slice):
+                return b"nullptr"[:7]
+            return super().__getitem__(key)
+
+    class EvilInt(int):
+        pass
+
+    def raises(fn, label):
+        CHECKS[0] += 1
+        try:
+            fn()
+        except (TypeError, ValueError):
+            return
+        raise AssertionError("FAIL: %s accepted" % label)
+
+    # Exact spellings still work, including qword-wrapped lengths.
+    check(m.is_default_name(b"nullptr", 7 + (1 << 64)),
+          "length wraps at qword width")
+    check(m.is_default_name(bytearray(b"nullptr"), 7),
+          "exact bytearray buffer reads")
+    check(m.string_equal((b"a", 1 + (1 << 64)), (b"a", 1)),
+          "string_equal lengths wrap at qword width")
+    eq(m.create_host_decision(b"x", 1 << 64), "fresh",
+       "create length wraps to zero")
+    check(m.string_equal((None, 0), (None, 0)),
+          "zero length still reaches no memcmp")
+
+    raises(lambda: m.is_default_name(b"nullptr", 7.0), "float length")
+    raises(lambda: m.is_default_name(b"nullptr", EvilInt(7)),
+           "int subclass length")
+    raises(lambda: m.is_default_name([110, 117, 108, 108, 112, 116, 114], 7),
+           "list of byte values")
+    raises(lambda: m.is_default_name(EvilBytes(b"xxxxxxx"), 7),
+           "bytes subclass spelling nullptr")
+    raises(lambda: m.is_default_name("nullptr", 7), "str buffer")
+    raises(lambda: m.string_equal((b"ab", -1), (b"ac", -1)),
+           "negative length slicing from the end")
+    raises(lambda: m.string_equal((b"a", True), (b"a", 1)), "bool length")
+    raises(lambda: m.string_equal([b"a", 1], (b"a", 1)), "list pair")
+    raises(lambda: m.create_host_decision(b"x", 0.0), "float create length")
+    raises(lambda: m.find_entry_default_check(True, b"a"),
+           "bool find_entry length")
+    raises(lambda: m.matcher_wrapper_decision(0, True, DEFAULT, OTHER),
+           "bool matcher kind")
+    raises(lambda: m.matcher_wrapper_decision(True, 2, DEFAULT, OTHER),
+           "bool matcher code")
+    raises(lambda: m.matcher_default_check(1, True), "int matcher flag")
+    raises(lambda: m.resolver_host_decision(True, 1), "int resolver flag")
+    raises(lambda: m.MapEntry([97], (b"a", 1)), "list map key")
+    raises(lambda: m.map_find_name([object()], DEFAULT, 7), "fake entry")
+    big = [m.MapEntry(b"key%02d" % i, (b"key%02d" % i, 5))
+           for i in range(21)]
+    raises(lambda: m.map_find_name(big, DEFAULT, 0), "zero bucket count")
+    raises(lambda: m.map_find_name(big, DEFAULT, True), "bool bucket count")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -271,6 +331,7 @@ def main():
     test_matcher_wrapper()
     test_release_host()
     test_find_sites()
+    test_exact_name_shapes()
     print("all %d tests passed" % CHECKS[0])
     return 0
 
