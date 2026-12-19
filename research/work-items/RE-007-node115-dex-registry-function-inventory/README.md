@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a189075291`.
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `ade3ebccfe`.
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to **641..643**. It compares no bodies, registers no window, and does not
+`total_function_windows` to **643..644**. It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -39,7 +39,7 @@ Rules, in order:
 3. a reviewed scope-split row keeps its class (`0x3c48b40` registry, `0x44ad030` undecided);
 4. an open copy (above) of a first-party registry window is registry;
 5. this packet's REVIEWED table: the two read precompiles `0x38e06a0`/`0x38e2e10` go to `evm` (table `0x646e4e0`, state-index ledger),
-   and `0x4102fb0` stays undecided (below);
+   and `0x4102fb0` goes to `exchange` (below);
 6. a scope-split row with another component's Location or a generic body keeps that class;
 7. otherwise the owner follows the direct callers, iterated to a fixpoint over open candidates: registry only
    when every caller is registry and the body holds a registry or foundation Location or a registry name
@@ -54,13 +54,13 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 636 | 686,749 |
+| registered `dex-registry` first-party | 638 | 688,866 |
 | registered `dex-registry` dependency | 118 | 67,837 |
-| registered under another component (16 classes in the log) | 117 | 142,403 |
+| registered under another component (16 classes in the log) | 122 | 142,885 |
 | open, registry | 5 | 43,366 |
-| open, other components (callers or body) | 314 | 830,038 |
-| open, dependency | 24 | 23,689 |
-| open, undecided | 2 | 8,356 |
+| open, other components (callers or body) | 314 | 835,660 |
+| open, dependency | 23 | 23,548 |
+| open, undecided | 1 | 2,468 |
 
 Open registry rows (5, 43,366 B):
 
@@ -71,10 +71,14 @@ Open registry rows (5, 43,366 B):
 | `0x4042ae0` | 8,695 | own-type `PerpDex` |
 | `0x3c48b40` | 1,746 | deploy checks (scope split, reviewed) |
 
-Undecided (2, 8,356 B): `0x44ad030` (2,468 B, only a std `once.rs` Location; callers are the parked tag-52
-vault lookup group; RE-001 lists it in the vaults inventory) and `0x4102fb0` (5,888 B, JSON decoder of
-`struct DeployerState`, RE-001 `type-unsettled`). `DeployerState` has no reviewed owner: its other decoder
-`0x1ecec00` is registered under `assets`, its three `Visitor::expecting` windows under `dex-registry`.
+Undecided (1, 2,468 B): `0x44ad030` (only a std `once.rs` Location; callers are the parked tag-52
+vault lookup group; RE-001 lists it in the vaults inventory).
+
+`0x4102fb0` (5,888 B, JSON decoder of `struct DeployerState`) is decided `exchange` by the REVIEWED table:
+[RE-007-node115-dex-registry-deployerstate-owner](../RE-007-node115-dex-registry-deployerstate-owner/README.md)
+shows that its map key enum lists the five outcome sub-deployer actions. The same packet moves the three
+`Visitor::expecting(struct DeployerState)` windows from `dex-registry` and the decoder `0x1ecec00` from `assets`
+to `exchange`, so they no longer count in the registered term.
 
 The six open copies found at the first pin (`0x4207750`/`0x4d72a90` of `0x2751a50`, keys m n r k c;
 `0x2750eb0`/`0x433d0c0` of `0x5360d60`; `0x2751270`/`0x433d220` of `0x5360a20`) were registered by the copy
@@ -90,8 +94,8 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 636 registered + 5 open registry = **641** if both undecided rows belong
-elsewhere, **643** if both are registry. The owned term grows when parts register the open rows; copies
+`total_function_windows` = 638 registered + 5 open registry = **643** if `0x44ad030` belongs
+elsewhere, **644** if it is registry. The owned term grows when parts register the open rows; copies
 (`xcopy`/`dcopy`) move from `open, registry` to `registered` without changing the total.
 
 ## Limits

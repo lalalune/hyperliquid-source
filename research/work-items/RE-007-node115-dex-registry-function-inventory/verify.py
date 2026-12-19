@@ -28,8 +28,8 @@ ME = "dex-registry"
 REVIEWED = {
     0x38e06a0: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x0802 (state-index ledger)"),
     0x38e2e10: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x080f (state-index ledger)"),
-    0x4102fb0: ("undecided", "JSON decoder of struct DeployerState; its owner is disputed (decoder 0x1ecec00 assets, "
-                "expecting windows dex-registry, RE-001 foundation-reader-caller-owners: no reviewed owner)"),
+    0x4102fb0: ("callers:exchange", "JSON decoder of struct DeployerState, the outcome-deployer state: its map key enum "
+                "lists the five outcome sub-deployer actions (RE-007-node115-dex-registry-deployerstate-owner)"),
 }
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 

@@ -1,19 +1,17 @@
-main a189075291 Merge node #115 work from the Claude swarm
-$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py --write
-callers (other components)           314    830038
-dependency                            24     23689
+callers (other components)           314    835660
+dependency                            23     23548
 registered:abci                        2       654
 registered:action-dispatch             1       314
 registered:action-dispatch/dependency     2       260
 registered:action-wire                 6     17649
 registered:action-wire/dependency      1      4234
-registered:assets                      7     11469
-registered:dex-registry              636    686749
+registered:assets                      6      5624
+registered:dex-registry              638    688866
 registered:dex-registry/dependency   118     67837
-registered:exchange                    1      8583
+registered:exchange                    5     14503
 registered:exchange/dependency        10      8237
-registered:foundation                  9     30644
-registered:foundation/dependency      47     36997
+registered:foundation                 10     30785
+registered:foundation/dependency      48     37263
 registered:info-api                    5      3568
 registered:info-api/dependency         1       206
 registered:orderbook                  17     13723
@@ -21,45 +19,16 @@ registered:orderbook/dependency        3      3131
 registered:risk                        1       481
 registered:risk/dependency             4      2253
 registry                               5     43366
-undecided                              2      8356
-registered_first_party 636
+undecided                              1      2468
+registered_first_party 638
 open_registry 5
-undecided 2
-total_function_windows [641, 643]
+undecided 1
+total_function_windows [643, 644]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
 0x4042ae0   8695 registry   RE-001 owners proved own-type PerpDex (file)
-0x4102fb0   5888 undecided  JSON decoder of struct DeployerState; its owner is disputed (decoder 0x1ecec00 assets, exp
 0x44ad030   2468 undecided  scope-split reviewed: only std once.rs Location; callers are the parked tag-52 vault looku
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-wrote inventory.json
-$ python3 -B research/work-items/RE-007-node115-dex-registry-function-inventory/verify.py
-callers (other components)           314    830038
-dependency                            24     23689
-registered:abci                        2       654
-registered:action-dispatch             1       314
-registered:action-dispatch/dependency     2       260
-registered:action-wire                 6     17649
-registered:action-wire/dependency      1      4234
-registered:assets                      7     11469
-registered:dex-registry              636    686749
-registered:dex-registry/dependency   118     67837
-registered:exchange                    1      8583
-registered:exchange/dependency        10      8237
-registered:foundation                  9     30644
-registered:foundation/dependency      47     36997
-registered:info-api                    5      3568
-registered:info-api/dependency         1       206
-registered:orderbook                  17     13723
-registered:orderbook/dependency        3      3131
-registered:risk                        1       481
-registered:risk/dependency             4      2253
-registry                               5     43366
-undecided                              2      8356
-registered_first_party 636
-open_registry 5
-undecided 2
-total_function_windows [641, 643]
-pinned rows 1216, live rows 1216, decisions changed since pinning 0
+pinned rows 1221, live rows 1221, decisions changed since pinning 0
 PASS: inventory.json reproduces
