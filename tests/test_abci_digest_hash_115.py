@@ -109,5 +109,86 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.preset_slots(bytearray(b'xx'))
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _lea(self, *args, text_ret=(0, b'\x48\x8d\x05\xf9\x00\x00\x00')):
+        with mock.patch.object(packet, 'text', lambda data: text_ret):
+            return packet.lea_refs(*args)
+
+    def test_lea_refs_refuses_out_of_range_bounds(self):
+        self.assertEqual(self._lea(b'xx', 0, 7, {0x100}), 1)
+        for args in ((b'xx', -7, 7, {0x100}), (b'xx', 7, 0, {0x100}), (b'xx', 0, 0x10000, {0x100}),
+                     (b'xx', 0, 7, None), (b'xx', 0, 7, [0x100]), (b'xx', 0, 7, {0x100: 1})):
+            with self.assertRaises(ValueError):
+                self._lea(*args)
+
+    def test_field_table_refuses_truncated_and_aliased_ranges(self):
+        full = b'\x49\x8d\x87\x0c\x00\x00\x00'
+        with mock.patch.object(packet, 'text', lambda data: (0x4E34D06, full)):
+            self.assertEqual(packet.field_table(b'xx'), [12])
+        for text_ret in ((0x4E34D06, b'\x49\x8d\x87\x0c'), (0x4E40000, full * 4), (0x4E34D06 + 7, full * 73)):
+            with mock.patch.object(packet, 'text', lambda data, r=text_ret: r):
+                with self.assertRaises(ValueError):
+                    packet.field_table(b'xx')
+        with mock.patch.object(packet, 'text', lambda data: (0x4E40000, b'\x4c\x89\x60\x00' * 4)):
+            with self.assertRaises(ValueError):
+                packet.preset_slots(b'xx')
+
+    def _bind(self, fdes, rel_extra=None):
+        rel = dict(packet.SLOTS)
+        rel[packet.ABCI_HASH_LOC] = 0x900000
+        if rel_extra is not None:
+            rel = rel_extra
+
+        def fake_read_va(d, va, n):
+            if type(va) is not int:
+                raise TypeError('slice indices must be integers')
+            if va == packet.IV:
+                return struct.pack('<8I', *packet.BLAKE3_IV)
+            if va == packet.BLAKE3_LIB[0]:
+                return packet.BLAKE3_LIB[1]
+            if va == packet.LOG[0]:
+                return packet.LOG[1]
+            if va == packet.ABCI_HASH_LOC + 8:
+                return struct.pack('<QII', 22, 28, 37)
+            if va == 0x900000:
+                return b'l1/src/abci/abci_hash.rs'
+            raise ValueError('no va')
+
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: rel), \
+                mock.patch.object(packet, 'read_va', fake_read_va), \
+                mock.patch.object(packet, 'lea_refs', lambda d, s, e, t: 13), \
+                mock.patch.object(packet, 'direct_calls', lambda d, fn: [0x5A07FCE] if fn == packet.DIGEST else [0x4E46129, 0x4E461C9] if fn == packet.BUILD else []), \
+                mock.patch.object(packet, 'field_table', lambda d: [0x7C0] * 73), \
+                mock.patch.object(packet, 'preset_slots', lambda d: 59):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_update_fde_and_location(self):
+        good = [{'start': packet.UPDATE, 'end': packet.UPDATE + 0x100}]
+        self.assertEqual(self._bind(good)['task'], 'RE-008')
+        self.assertEqual(self._bind(good + [{'start': 0x600000}])['task'], 'RE-008')
+        for bad in ([{'end': 1}] + good, [{'start': 0x1000, 'end': 0x2000}],
+                    [{'start': float(packet.UPDATE), 'end': packet.UPDATE + 0x100}], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+        with self.assertRaises(ValueError):
+            self._bind(good, rel_extra=dict(packet.SLOTS))
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1, 2])
+
 if __name__ == '__main__':
     unittest.main()

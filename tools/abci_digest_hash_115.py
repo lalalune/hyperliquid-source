@@ -118,9 +118,11 @@ REFERENCES = (
 def lea_refs(data, start, end, targets):
     """Count RIP-relative lea instructions in [start, end) whose target is in targets."""
     if type(data) is not bytes or type(start) is not int or type(end) is not int \
-            or any(type(t) is not int for t in targets):
+            or type(targets) is not set or any(type(t) is not int for t in targets):
         raise ValueError('lea census requires exact bytes data and int bounds/targets')
     base, code = text(data)
+    if not base <= start <= end <= base + len(code):
+        raise ValueError('lea census bounds are outside .text')
     seg = code[start - base:end - base]
     n = 0
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg):
@@ -135,9 +137,14 @@ def field_table(data):
     if type(data) is not bytes:
         raise ValueError('field table requires exact bytes data')
     base, code = text(data)
+    if not base <= 0x4e34d06 <= base + len(code):
+        raise ValueError('field table range is outside .text')
     seg = code[0x4e34d06 - base:0x4e35155 - base]
-    offsets = [struct.unpack_from('<i', seg, m.start() + 3)[0]
-               for m in re.finditer(rb'\x49\x8d\x87', seg)]
+    offsets = []
+    for m in re.finditer(rb'\x49\x8d\x87', seg):
+        if m.start() + 7 > len(seg):
+            raise ValueError('field table lea is truncated')
+        offsets.append(struct.unpack_from('<i', seg, m.start() + 3)[0])
     return offsets
 
 
@@ -145,11 +152,15 @@ def preset_slots(data):
     if type(data) is not bytes:
         raise ValueError('preset slots requires exact bytes data')
     base, code = text(data)
+    if not base <= 0x4e35173 <= base + len(code):
+        raise ValueError('preset slot range is outside .text')
     seg = code[0x4e35173 - base:0x4e352fd - base]
     return len(re.findall(rb'\x4c\x89\x60.|\x4c\x89\xa0....|\x4c\x89\x20', seg, re.S))
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -166,12 +177,25 @@ def bind(data, fdes):
     if read_va(data, LOG[0], len(LOG[1])) != LOG[1]:
         raise ValueError('log text changed')
     loc_file = rel.get(ABCI_HASH_LOC)
+    if type(loc_file) is not int:
+        raise ValueError('abci_hash Location relocation changed')
     loc_len, loc_line, loc_col = struct.unpack('<QII', read_va(data, ABCI_HASH_LOC + 8, 16))
     loc_name = read_va(data, loc_file, loc_len).decode()
     if (loc_name, loc_line, loc_col) != ('l1/src/abci/abci_hash.rs', 28, 37):
         raise ValueError('abci_hash Location changed')
 
-    ends = {f['start']: f['end'] for f in fdes}
+    ends = {}
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] in ends:
+            raise ValueError('duplicate fde start')
+        if f['start'] == UPDATE:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            ends[f['start']] = f['end']
+    if UPDATE not in ends:
+        raise ValueError('update FDE changed')
     blake_locs = {va for va, a in rel.items() if a == BLAKE3_LIB[0]}
     update_refs = lea_refs(data, UPDATE, ends[UPDATE], blake_locs)
     if update_refs != 13:
@@ -223,6 +247,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
