@@ -209,5 +209,50 @@ class TifCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'result', b'\xff'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(codec.u64(1), 1)
+        self.assertEqual(codec.sx(0xFF, 8), -1)
+        self.assertEqual(codec.recon_serialize(0, 64, 0)[0], b'\xa3Alo')
+        self.assertEqual(codec.recon_classify(b'Alo'), 0)
+        self.assertEqual(codec.lossy(b'Alo'), (b'Alo', False))
+        self.assertEqual(codec.recon_visitor('str', 'result', b'Alo'), ('ok', 0, None, False))
+        self.assertEqual(codec.esc(b'\x01'), '01')
+        self.assertEqual(codec.tsv(('a',), [('1',)]), 'a\n1\n')
+        for fn, args in ((codec.u64, (True,)),
+                         (codec.u64, (Va(1),)),
+                         (codec.sx, (True, 8)),
+                         (codec.sx, (1, True)),
+                         (codec.recon_serialize, (True, 64, 0)),
+                         (codec.recon_serialize, (0, True, 0)),
+                         (codec.recon_serialize, (0, 64, True)),
+                         (codec.recon_classify, (Blob(b'Alo'),)),
+                         (codec.lossy, (Blob(b'Alo'),)),
+                         (codec.recon_visitor, (Text('str'), 'result', b'Alo')),
+                         (codec.recon_visitor, ('str', Text('result'), b'Alo')),
+                         (codec.recon_visitor, ('str', 'result', Blob(b'Alo'))),
+                         (codec.esc, (Blob(b'\x01'),)),
+                         (codec.tsv, (Got(('a',)), [('1',)])),
+                         (codec.tsv, (('a',), Keys([('1',)])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
