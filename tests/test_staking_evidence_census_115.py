@@ -14,10 +14,11 @@ class StakingEvidenceCensus115(unittest.TestCase):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         rows = mod.main([])
-        self.assertEqual(len(rows), 315)
+        self.assertEqual(len(rows), 309)
         self.assertIn("l1/src/c_staking/jailing.rs", rows[0x3c3c260])
         self.assertEqual(mod.kind("struct CStaking with 26 elements"), "state")
         self.assertEqual(mod.kind("struct variant CSignerAction::VoteJail with 2 elements"), "action")
+        self.assertIsNone(mod.kind("struct ValidatorConfig with 2 elements"))
         self.assertIsNone(mod.kind("struct Header with 23 elements"))
 
 

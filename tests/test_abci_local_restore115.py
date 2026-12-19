@@ -308,5 +308,26 @@ class ExactBytesModelTests(unittest.TestCase):
         self.assertEqual(subject.selected_suffix(b'abci_statX'), 'json')
 
 
+class ExactWidthAndCandidateTest(unittest.TestCase):
+    def test_checked_word_and_candidate_require_exact_types(self):
+        class FakeBits(int):
+            def __rlshift__(self, other):
+                return 1 << 200
+        class FakeTuple(tuple):
+            pass
+        self.assertEqual(subject.checked_word(255, 8), 255)
+        self.assertTrue(subject.candidate_ge((1, 2, 3), (1, 2, 3)))
+        self.assertFalse(subject.candidate_ge((1, 1, 0), (1, 1, 1)))
+        with self.assertRaises(ValueError):
+            subject.checked_word(1 << 100, FakeBits(8))
+        for bad in (8.0, True):
+            with self.assertRaises(ValueError):
+                subject.checked_word(1, bad)
+        for bad in ([1, 2, 3], FakeTuple((1, 2, 3))):
+            with self.assertRaises(ValueError):
+                subject.candidate_ge(bad, (1, 2, 3))
+            with self.assertRaises(ValueError):
+                subject.candidate_ge((1, 2, 3), bad)
+
 if __name__ == '__main__':
     unittest.main()

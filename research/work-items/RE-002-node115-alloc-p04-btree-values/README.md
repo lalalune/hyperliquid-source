@@ -1,22 +1,25 @@
-# RE-002 node #115: B-tree insertion for a 1-byte key and a 0x260-byte value, and two Vec drops
+# RE-002 node #115: B-tree insertion for three key/value layouts, and two Vec drops
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with one
-more insertion layout, compiled with Rust 1.95.0, emits 4 functions that equal 6 complete `.eh_frame` FDEs (9,086 bytes).
+**Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with three
+more insertion layouts, compiled with Rust 1.95.0, emits 7 functions that equal 9 complete `.eh_frame` FDEs (17,396 bytes).
 Every byte outside a relocation field and every exception table is equal, referenced constants are equal, and each of the
-198 relocation fields resolves consistently (one source symbol, one destination). All six are code of Rust `alloc` library
+357 relocation fields resolves consistently (one source symbol, one destination). All nine are code of Rust `alloc` library
 (`dependency: rust-alloc`). No first-party credit and no gate.
 
 | Window | Bytes | Function |
 | --- | ---: | --- |
 | `0x4c47d10`, `0x4c741e0` | 3,711 each | `Handle::insert_recursing`, instantiated by `VacantEntry::insert_entry` |
 | `0x51f16c0`, `0x51f1d30` | 395 each | `VacantEntry::insert_entry` (callers of the two above) |
+| `0x4c82320` | 3,758 | `Handle::insert_recursing`, 8-byte key, same 0x260-byte value |
+| `0x51ef6f0` | 395 | `VacantEntry::insert_entry` (caller of `0x4c82320`) |
+| `0x4c552b0` | 4,157 | `Handle::insert_recursing`, 20-byte key, 0xb0-byte value |
 | `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
 | `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 
 The two Vec drops come from layouts that the owned-values packet already compiles; that packet only scans insertion and
-bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all six; the
+bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all nine; the
 default release profile alone is enough (`--compare-builds` output in `offline.log`).
 
 ## Observations
@@ -38,6 +41,21 @@ OutOfLine<14>>`, keeps `drop_in_place` out of line as the node does and gives th
 `Three<Option<u64>, String, OutOfLine<71>>` (3,693 B) and `Four<Option<u64>, Vec<u64>, String, Words<68>>`
 (3,647 B) differ.
 
+## The two other insertion layouts
+
+- `0x4c82320` has the same value stride with the length at `+0x1a82`: 8-byte keys at `+0x1a28`. Stand-in key `u64`,
+  same value stand-in as above.
+- `0x4c552b0` moves 0xb0-byte values, keeps the length at `+0x876` with 20-byte keys at `+0x798`, and uses
+  `0x8000000000000000` in the first value word as the empty split result (a capacity niche). Stand-in value
+  `Five<Vec<u64>, OutOfLine<5>, OutOfLine<5>, OutOfLine<5>, OutOfLine<4>>`; the node calls destructor `0x4c321d0`.
+  Its caller `0x51f2020` (430 B) is equal too but already registered by RE-001-node115-upper-l1map-row-drops; not claimed here.
+
+## Not solved: `0x4c3d600` (3,569 B)
+
+A 20-byte key and a 16-byte value whose separate destructor (`0x4c34020`) drops a tokio-style sender (a count at
+`+0x1f0` of the shared block). Plain stand-ins (`Two<Ptr, Ptr>`: 3,593 B, 78% of mnemonics equal) differ; sender-like values
+with an inline `Drop` get the insertion inlined into the map insert. Not in this packet.
+
 ## Unknowns
 
 - Types are layout stand-ins chosen until the code was equal. A match fixes the key size, the value size, the niche and that
@@ -47,10 +65,9 @@ OutOfLine<14>>`, keeps `drop_in_place` out of line as the node does and gives th
 
 ## Other functions this build equals (not registered here)
 
-With `--discover` the build also equals seven free FDEs on other part lists: `0x26d7800` (`insert_entry`, 513 B,
+With `--discover` the build also equals nine free FDEs on other part lists: `0x26d7800` (`insert_entry`, 513 B,
 rust-alloc-p03) and six `<Vec<T> as Drop>::drop` bodies of 426 bytes: `0x2826430`, `0x3d653a0`, `0x59cfcf0`
-(rust-alloc-p03) and `0x2826870`, `0x3d63250`, `0x59d5460` (foundation-p05). `records.json` keeps this part six
-windows; the discovery output is in `offline.log`.
+(rust-alloc-p03) and `0x2826870`, `0x3d63250`, `0x59d5460` (foundation-p05), and two 194-byte `Vec::drop` bodies `0x59d0070`, `0x59d23e0` (rust-alloc-p05). `records.json` keeps the windows on this part list; the discovery output is in `offline.log`.
 
 ## Reproduction
 

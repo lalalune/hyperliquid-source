@@ -86,7 +86,10 @@ class BincodeVecDecode115(unittest.TestCase):
                              (rec['start'], rec['end'], 'serialization'))
             if window['id'] == rec['id']:
                 own += 1
-                self.assertEqual(window['source']['body_sha256'], rec['source_body_sha256'])
+                source = window['source']
+                if source['path'].endswith('RE-005-node115-serialization-relocation-fields/placed.bin'):
+                    source = window['prior_candidate']['source']
+                self.assertEqual(source['body_sha256'], rec['source_body_sha256'])
             self.assertNotIn('dependency', window)
         self.assertGreater(own, 0)
 

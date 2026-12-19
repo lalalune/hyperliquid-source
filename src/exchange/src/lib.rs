@@ -44,6 +44,7 @@ mod perp_ledgers;
 pub mod perp_match_entry;
 pub mod perp_match_fees;
 pub mod perp_match_size;
+pub mod perp_modify;
 pub mod perp_order_ids;
 pub mod perp_pretrade;
 pub mod perp_reduce_queue;

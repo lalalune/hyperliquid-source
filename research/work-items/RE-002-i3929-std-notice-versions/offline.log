@@ -1,0 +1,45 @@
+# base 3eb0fae87c3e9fddfb4404f048752e72b57ff099 rustc: rustc 1.95.0 (59807616e 2026-04-14) python: Python 3.12.3
+# inputs (downloaded to work/a2l, not committed)
+$ sha256sum rust-src-1.95.0.tar.xz addr2line-0.25.1.crate
+67b09138c8db96afc4bbfc69ea771ac9a091fd777698acb43f6dfd9fb7dea363  rust-src-1.95.0.tar.xz
+1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b  addr2line-0.25.1.crate
+# channel-rust-1.95.0.toml [pkg.rust-src] (static.rust-lang.org)
+version = "1.95.0 (59807616e 2026-04-14)"
+git_commit_hash = "59807616e1fa2540724bfbac14d7976d7e4a3860"
+xz_url = "https://static.rust-lang.org/dist/2026-04-16/rust-src-1.95.0.tar.xz"
+xz_hash = "67b09138c8db96afc4bbfc69ea771ac9a091fd777698acb43f6dfd9fb7dea363"
+# crates.io sparse index entry
+{"name":"addr2line","vers":"0.25.1","cksum":"1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b"}
+$ python3 research/work-items/RE-002-i3929-std-notice-versions/verify.py --crate work/a2l/addr2line-0.25.1.crate
+binary /rust/deps: addr2line-0.25.1 gimli-0.32.3 hashbrown-0.16.1 miniz_oxide-0.8.9 rustc-demangle-0.1.27
+binary /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/ paths: 110
+collector std packages: addr2line-0.25.1 adler2-2.0.1 memchr-2.7.6 miniz_oxide-0.8.9 object-0.37.3
+crate addr2line-0.25.1 licence files byte-equal: OK
+toolchain COPYRIGHT.html sha256 9bd02a099a3f9fdf977f9dd6ea3dc664723e992a267d86f447ea9e7d068824ac
+toolchain COPYRIGHT-library.html sha256 90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1
+COPYRIGHT.html addr2line sections addr2line-0.21.0 addr2line-0.24.2
+0.24.2 section LICENSE-APACHE equals 0.25.1 file after strip: True
+0.24.2 section LICENSE-MIT equals 0.25.1 file after strip: True
+control lock selects addr2line 0.24.2: rejected
+control collector names addr2line 0.24.2: rejected
+control collector names memchr 2.7.5: rejected
+control binary names gimli 0.31.1: rejected
+control binary rustc commit changed: rejected
+control notices directory missing: rejected
+OK: every linked standard library dependency has a notice at the version #115 links
+exit 0
+# control: collector at HEAD before this change
+['collector names addr2line-0.24.2, lock selects 0.25.1']
+$ sh src/hl-node/collect-notices.sh work/notices-out (fresh dir)
+exit 0
+90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1  rust/COPYRIGHT-library.html
+a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  rust/addr2line-0.25.1/LICENSE-APACHE
+e99d88d232bf57d70f0fb87f6b496d44b6653f99f8a63d250a54c61ea4bcde40  rust/addr2line-0.25.1/LICENSE-MIT
+056059ef7919bfd438aae56d478112a9992e61d3acb573de23d7189d678ceac4  rust/adler2-2.0.1.html
+a59180491aa5f070ac3c5cabc04b9b52151760099f99b9a413a87c434bd804cb  rust/memchr-2.7.6.html
+936cbca8141db1d9a26dbb3a8a8181ddc1c88f6b3305d94f1ea612666f380ec9  rust/miniz_oxide-0.8.9.html
+4c0fe4c2d774502c8904713fbe6c265a4773e299078d323e7753945dcbf09fda  rust/object-0.37.3.html
+linked vendored packages: 44
+$ python3 -m pytest -q tests/test_hl_node_notices_115.py tests/test_i3929_hl_node_docker_delivery_115.py
+.......                                                                  [100%]
+7 passed in 2.58s

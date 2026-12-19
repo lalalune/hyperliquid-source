@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-006-i3915-modify-whole-call/verify.py
+5662 lines, 537 operations, 238 modify calls, 3119390 instructions, 8.6 s
+0x555d440 {'jumps': 20, 'differs': 5, 'stops': 14} 1 unchanged
+0x58f9900 {'jumps': 25, 'differs': 13, 'stops': 4} 8 unchanged
+ok fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923
+
+$ bash research/work-items/RE-006-i3915-modify-whole-call/faults.sh
+== fault: GTC kept instead of becoming ALO
+48 of 537 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+== fault: owner not checked for an order ID
+28 of 537 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+== fault: side not compared
+62 of 537 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+== fault: 0xc8 placement error not wrapped as 0x3d
+43 of 537 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+== fault: a failed placement reported as 0x3c
+43 of 537 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+== restored
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test whole_call_115
+test rust_modify_matches_target_call_for_call ... ok
+test rust_engine_matches_target_call_for_call ... ok
+test edited_modify_vectors_are_detected ... ok
+test edited_vectors_are_detected ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test modify --test perp_orders
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test result: ok. 149 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s

@@ -742,8 +742,10 @@ def base_writes(code, results):
     (bytes +0x150..+0x157).
 
     The test is an overlap: a write that starts below +0x150 and reaches into it, or starts inside it,
-    counts. census() fills facts['base_writers'] with this function and controls 1, 2, 6 and 7 use it,
-    so the controls measure the rule that check() relies on."""
+    counts. A write counts whether or not it is also classified as a read ('RW': Capstone 5.0.7 marks
+    the memory operand of some VEX stores as read, see access()). census() fills facts['base_writers']
+    with this function and controls 1, 2, 6, 7 and 8 use it, so the controls measure the rule that
+    check() relies on."""
     out = []
     for start, event in events_of(results):
         if event[0] != 'mem':
@@ -947,7 +949,8 @@ def controls(image, lsda, entries):
     """Byte patches that must change the census, re-derived on patched copies of the image.
 
     A patched copy shares the section and FDE tables of the pinned image (no patch touches them). The
-    base-writer controls (1, 2, 6, 7) report the writers that base_writes() finds in the patched FDE."""
+    base-writer controls (1, 2, 6, 7, 8) report the writers that base_writes() finds in the patched FDE.
+    The patched writes of controls 1, 2, 6 and 7 are pure writes ('W'); control 8's is classified 'RW'."""
     out = []
 
     def writers(code, start, records, complete):
@@ -1005,10 +1008,22 @@ def controls(image, lsda, entries):
     records, complete = Flow(code, {LAZY: frozenset({('tp', TP_BOX)})}).run(0x1501360, {})
     out.append(['0x15013db 58->57 (store +0x158 -> +0x157)', 'base writers in 0x1501360',
                 writers(code, 0x1501360, records, complete)])
+    # 8. an RW-classified write that reaches the base. Capstone 5.0.7 marks the memory operand of the VEX
+    #    store 0x5bbb572 vmovdqa xmmword ptr [rdi + 0x20], xmm1 (c5 f9 7f 4f 20) as read, so access() gives
+    #    'RW'. Moved to [rdi + 0x21] (rdi = box + 0x120, the census entry state of 0x5bbb030) it covers
+    #    bytes +0x141..+0x150; a rule that counts only pure writes (acc == 'W') misses it. The assertion
+    #    keeps the control meaningful: the patched record must still be the RW row at +0x141.
+    img = patched(0x5bbb572 + 4, bytes([0x20]), bytes([0x21]))
+    code = Code(img, lsda)
+    records, complete = Flow(code, {}).run(0x5bbb030, entries[0x5bbb030])
+    moved = [e[2:] for e in records.get(0x5bbb572, []) if e[0] == 'mem']
+    assert moved == [('box', 0x141, 16, 'RW')], moved
+    out.append(['0x5bbb576 20->21 (16-byte RW store [rdi + 0x20] -> [rdi + 0x21], box +0x140 -> +0x141)',
+                'base writers in 0x5bbb030', writers(code, 0x5bbb030, records, complete)])
     return out
 
 
-EXPECTED_CONTROLS = [['0x15013d8'], [], 0, 8, '0/1', ['0x5bb998b'], ['0x15013d8']]
+EXPECTED_CONTROLS = [['0x15013d8'], [], 0, 8, '0/1', ['0x5bb998b'], ['0x15013d8'], ['0x5bbb572']]
 
 
 def main():

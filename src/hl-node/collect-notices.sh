@@ -10,8 +10,9 @@ mkdir -p "$out"
 cp LICENSE "$out/LICENSE"
 
 # The Rust standard library is linked statically. Its notice file leaves out the packages
-# that its backtrace module links; their texts are in the notices of the whole toolchain,
-# which has addr2line 0.24.2 for the linked 0.25.1. The versions belong to Rust 1.95.0.
+# that its backtrace module links; their texts are in the notices of the whole toolchain.
+# That file has no section for addr2line 0.25.1, the version library/Cargo.lock of Rust 1.95.0
+# selects and #115 names, so its licence files are kept in src/hl-node/notices.
 case $(rustc --version) in
     "rustc 1.95.0 "*) ;;
     *) echo "collect-notices: update the standard library packages for $(rustc --version)" >&2; exit 1 ;;
@@ -19,7 +20,8 @@ esac
 doc=$(rustc --print sysroot)/share/doc/rust
 mkdir "$out/rust"
 cp "$doc/COPYRIGHT-library.html" "$out/rust/"
-for package in addr2line-0.24.2 adler2-2.0.1 memchr-2.7.6 miniz_oxide-0.8.9 object-0.37.3; do
+cp -R src/hl-node/notices/addr2line-0.25.1 "$out/rust/"
+for package in adler2-2.0.1 memchr-2.7.6 miniz_oxide-0.8.9 object-0.37.3; do
     awk -v end="$package</h3>" '/<h3>/ { on = substr($0, length($0) - length(end)) == " " end } on' \
         "$doc/COPYRIGHT.html" > "$out/rust/$package.html"
     grep -q 'LICENSE-MIT' "$out/rust/$package.html" ||

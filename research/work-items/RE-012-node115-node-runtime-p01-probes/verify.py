@@ -29,7 +29,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CORE = ("foundation", "rust-core")
 # Probes whose direct callees are opaque stand-ins (their bodies are not #115 code).
-STANDIN_CALLEES = {"a280", "b280", "c297"}
+STANDIN_CALLEES = {"a280", "b280", "c297", "d113", "e338"}
 # (key, mangled-name regex, size, (component, dependency), label, addresses)
 SPEC = [
     ("g94", r"^_ZN4core3ptr\d+drop_in_place\$LT\$core\.\.array\.\.Guard\$LT\$alloc\.\.vec\.\.Vec\$LT\$\$u5b\$u64", 94, CORE,
@@ -44,6 +44,12 @@ SPEC = [
     ("c297", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.c297\.\.outer\.\.\$u7b\$\$u7b\$closure", 297,
      ("node-runtime", None), "drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in)",
      (0x2ac6d10, 0x2ca9d90, 0x5a5a3e0)),
+    ("d113", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.d113\.\.afut\.\.\$u7b\$\$u7b\$closure", 113,
+     ("node-runtime", None), "drop_in_place of four nested async fn futures (layout stand-in)",
+     (0x2ac8ac0, 0x2cab890, 0x5a5bd80)),
+    ("e338", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.e338\.\.efut\.\.\$u7b\$\$u7b\$closure", 338,
+     ("node-runtime", None), "drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in)",
+     (0x2aa3e30, 0x2c8f290)),
 ]
 
 

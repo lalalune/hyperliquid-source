@@ -1,0 +1,15 @@
+[package]
+name = "hl_i11389_cloid_tracker"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+indexmap = "=2.7.1"
+hashbrown = "=0.15.2"
+fixed-hash = { version = "=0.8.0", default-features = false }
+rustc-hash = "=2.1.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "issue": 3906,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "summary": {
+  "windows": 1,
+  "bytes": 525,
+  "first_party_bytes": 525,
+  "compared_code_bytes": 509,
+  "operands": 4,
+  "helper_bodies": 0
+ },
+ "records": [
+  {
+   "function": "pop first",
+   "start": 81673488,
+   "end": 81674013,
+   "bytes": 525,
+   "component": "foundation",
+   "dependency": null,
+   "source_offset": 0,
+   "raw_equal_bytes": 512,
+   "compared_code_bytes": 509,
+   "source_body_sha256": "68d9f899af4783a5d2cfa80d9e3474ce3a32af381eda1cebd233d27024ca1d03",
+   "target_body_sha256": "378bed9f1c45c1bfb15e88027619adc905f7231aa9b39414a2a6cef0a191cb9d",
+   "relocations": [
+    {
+     "offset": 50,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 521,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "operands": [
+  {
+   "function": "pop first",
+   "offset": 50,
+   "symbol": "tree pop",
+   "destination": "0x51d9930"
+  },
+  {
+   "function": "pop first",
+   "offset": 283,
+   "symbol": "rows of deque",
+   "destination": "0x5b86270"
+  },
+  {
+   "function": "pop first",
+   "offset": 423,
+   "symbol": "tree dying next",
+   "destination": "0x51e0e30"
+  },
+  {
+   "function": "pop first",
+   "offset": 521,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  }
+ ]
+}

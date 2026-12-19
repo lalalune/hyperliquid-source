@@ -1,0 +1,62 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-001-node115-l1map-serialize-s208/compare.py $TMPDIR/build --build
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+RE-001 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+L1Map::serialize instances [228]
+compiled callee _ZN10serde_core3ser10Serializer11collect_map
+caller 0x23f9980 writes key u at 0x23f9c2f then calls 0x2d56200 at 0x23f9c57
+0x2d56200 raw-equal 224 of 228 call -> 0x22487c0
+0x2d56920 raw-equal 224 of 228 call -> 0x2245940
+0x2d57710 raw-equal 224 of 228 call -> 0x2267cb0
+0x2d57e20 raw-equal 224 of 228 call -> 0x21faaa0
+0x3c6e340 raw-equal 225 of 228 call -> 0x417f2c0
+0x3c6e6d0 raw-equal 225 of 228 call -> 0x416e370
+0x3c6ea60 raw-equal 225 of 228 call -> 0x4187b40
+0x3c6eed0 raw-equal 225 of 228 call -> 0x4192a30
+0x4da9300 raw-equal 225 of 228 call -> 0x5293060
+0x4da93f0 raw-equal 225 of 228 call -> 0x52b80e0
+0x4da9da0 raw-equal 225 of 228 call -> 0x5293a10
+0x4da9e90 raw-equal 225 of 228 call -> 0x52ef7d0
+0x2d56200 placed body equals #115: True
+0x2d56200 5 equal CFI rows
+LSDA: none in target or candidate
+comparison.json c2e4902b3536d3662b29fb04e7d90844b4e955748d02b5bb23d33c80de5b12f3
+unlinked.bin 0847c8423bd19795e58268006f015f3ce66ab4aab593f36aa75b7707af71a12c
+bodies.bin fc9ca07fc1b41d563819cb3304a1af9fd4e9f9ffbac8b65e160a2bcd8d07b34a
+$ python3 research/work-items/RE-001-node115-l1map-serialize-s208/compare.py $TMPDIR/rebuild --build
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+RE-001 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+L1Map::serialize instances [228]
+compiled callee _ZN10serde_core3ser10Serializer11collect_map
+caller 0x23f9980 writes key u at 0x23f9c2f then calls 0x2d56200 at 0x23f9c57
+0x2d56200 raw-equal 224 of 228 call -> 0x22487c0
+0x2d56920 raw-equal 224 of 228 call -> 0x2245940
+0x2d57710 raw-equal 224 of 228 call -> 0x2267cb0
+0x2d57e20 raw-equal 224 of 228 call -> 0x21faaa0
+0x3c6e340 raw-equal 225 of 228 call -> 0x417f2c0
+0x3c6e6d0 raw-equal 225 of 228 call -> 0x416e370
+0x3c6ea60 raw-equal 225 of 228 call -> 0x4187b40
+0x3c6eed0 raw-equal 225 of 228 call -> 0x4192a30
+0x4da9300 raw-equal 225 of 228 call -> 0x5293060
+0x4da93f0 raw-equal 225 of 228 call -> 0x52b80e0
+0x4da9da0 raw-equal 225 of 228 call -> 0x5293a10
+0x4da9e90 raw-equal 225 of 228 call -> 0x52ef7d0
+0x2d56200 placed body equals #115: True
+0x2d56200 5 equal CFI rows
+LSDA: none in target or candidate
+comparison.json c2e4902b3536d3662b29fb04e7d90844b4e955748d02b5bb23d33c80de5b12f3
+unlinked.bin 0847c8423bd19795e58268006f015f3ce66ab4aab593f36aa75b7707af71a12c
+bodies.bin fc9ca07fc1b41d563819cb3304a1af9fd4e9f9ffbac8b65e160a2bcd8d07b34a
+$ python3 research/work-items/RE-001-node115-l1map-serialize-s208/compare.py $TMPDIR/control --build --control
+warning: struct `MarkerWriteError` is never constructed
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+RE-001 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+L1Map::serialize instances [241]
+control: without the inline hints no 228-byte body

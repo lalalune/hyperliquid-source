@@ -59,6 +59,10 @@ run lockup_never_shortens 'entry.locked_until = now.cooldown_deadline(lockup_sec
   'entry.locked_until = entry.locked_until.max(now.cooldown_deadline(lockup_secs, 0));'
 run no_lockup_releases_lock 'entry.locked_until = now.cooldown_deadline(lockup_secs, 0);' \
   'entry.locked_until = now.cooldown_deadline(lockup_secs, 0); } else { entry.locked_until = entry.locked_until.min(now);'
+# Review finding on 514d848c37: without lockup the existing rows ran only to now + 43200 s, so capping the kept
+# time at now + the lockup passed; existing_no_lockup_past_lockup keeps now + 604800 s.
+run no_lockup_caps_at_lockup 'entry.locked_until = now.cooldown_deadline(lockup_secs, 0);' \
+  'entry.locked_until = now.cooldown_deadline(lockup_secs, 0); } else { entry.locked_until = entry.locked_until.min(now.cooldown_deadline(lockup_secs, 0));'
 run absent_user_row_refused 'let user_map = self.user_delegations.entry(user).or_default();' \
   'let Some(user_map) = self.user_delegations.get_mut(&user) else { return Err(DelegationError::InsufficientBalanceToDelegate) };'
 run absent_total_starts_at_amount 'let total = self.validator_total_delegated.entry(validator).or_insert(0);' \

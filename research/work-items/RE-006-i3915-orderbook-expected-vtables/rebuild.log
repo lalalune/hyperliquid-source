@@ -1,0 +1,4 @@
+
+$ cd crate && cargo build --release --offline --locked && sha256sum target/release/ob_expected_vtables ../ours.elf
+3ff3e38d4b77d8880ce3bb49e1fa1277e37d4237d0d90af45c1d7a6fa4c4e5ae  target/release/ob_expected_vtables
+3ff3e38d4b77d8880ce3bb49e1fa1277e37d4237d0d90af45c1d7a6fa4c4e5ae  ../ours.elf

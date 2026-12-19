@@ -25,7 +25,11 @@ BIN = 'p16_hb'
 CARGO = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--quiet']
 RUSTFLAGS = '-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs'
 ENTRY = '<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry'
-FUNCS = [(0x3ED7040, 0x3ED71A8, ENTRY), (0x4EF78B0, 0x4EF7A18, ENTRY)]
+REHASH = ('<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::'
+          '<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, '
+          'alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>')
+FUNCS = [(0x3ED7040, 0x3ED71A8, ENTRY), (0x4EF78B0, 0x4EF7A18, ENTRY), (0x3EE52A0, 0x3EE596C, REHASH)]
+DIRECT_CALLS = {ENTRY: 1, REHASH: 0}  # reserve_rehash is reached only through the GOT slot rustc_entry names
 CALLERS = [(0x4323870, 0x4323F10), (0x5463980, 0x5463F8A)]
 PC_KINDS = (2, 4)
 GOT_KINDS = (9, 41, 42)
@@ -178,12 +182,11 @@ def main():
     calls = tgt.direct_calls()
     captured = [tgt.body(s, e) for s, e, _ in FUNCS]
     controls([first[n] for _, _, n in FUNCS], captured + [tgt.read(CALLERS[0][0], len(captured[0]))])
-    records, blob = [], b""
+    records, blob, bindings = [], b"", {}
     for (start, end, name), cap in zip(FUNCS, captured):
         body, edges = first[name]
-        bindings = {}
         diffs, mask = compare(body, edges, cap)
-        check(calls.count(start) == 1, "expected one direct call to %#x from the load_account callers" % start)
+        check(calls.count(start) == DIRECT_CALLS[name], "direct calls to %#x from the load_account callers" % start)
         rel = []
         for off, kind, addend, sym in edges:
             dest = tgt.destination(start, cap, off, kind)
@@ -198,6 +201,7 @@ def main():
             start, len(body), len(body) - len(diffs), len(body) - len(mask), len(body) - len(mask), len(edges)))
         for r in rel:
             print("   +%d type %d %s -> %s" % (r["offset"], r["type"], r["source"][:120], r["target"]))
+    check(bindings.get(REHASH, "").endswith("-> %#x" % FUNCS[2][0]), "rustc_entry GOT slot does not reach reserve_rehash")
     doc = dict(target_sha256=SHA, toolchain=rust, rustflags=RUSTFLAGS, windows=records)
     text = json.dumps(doc, indent=1) + "\n"
     for fname, content in [("bodies.bin", blob), ("records.json", text.encode())]:

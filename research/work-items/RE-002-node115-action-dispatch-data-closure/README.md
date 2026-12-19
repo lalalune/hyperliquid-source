@@ -38,6 +38,28 @@ routers. Eight carry the partition owner action-dispatch; the other five (0x60a1
 the 1,840 shared bytes above) carry the partition owner
 "(uncompared function)" although a registered action-dispatch window reads them now; the partition predates those windows.
 
+## Jump tables already compared with a compiled object
+
+[jumptables.py](jumptables.py) turns each table's cells into block offsets from the start of the reading function and
+looks for the same list in committed compiled-object outputs of six packets:
+[RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md) (arms.tsv, only routers whose compiled
+extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node115-vote-event-handlers/README.md)
+(records.json data tables), [RE-010-node115-inner-dispatch](../RE-010-node115-inner-dispatch/README.md) (arm_offsets),
+[RE-010-node115-key-selector](../RE-010-node115-key-selector/README.md) and
+[RE-010-node115-special-addresses](../RE-010-node115-special-addresses/README.md) (source_table_offsets) and
+[RE-010-node115-admission-freeze](../RE-010-node115-admission-freeze/README.md) (table_relocations, cell = addend - offset). Each of those
+lists comes from the .rodata relocations of the packet's compiled object. Result in [jump-tables.tsv](jump-tables.tsv):
+
+- 27 jump tables, 5,532 B. 11 tables, 2,092 B, equal a compiled table in every cell: the four 92-cell tables 0x609f00
+  (central router), 0x60a360 (direct router), 0x927b08 (timed router) and 0x60a080 (key selector 0x2bdb5b0), the 30-cell
+  table 0x7c7548 (special_keys 0x4200a50), the 5-cell table 0x60a730 (freeze admission 0x2c202b0) and the 24-cell event drop tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0.
+- No committed compiled list of the right length differs from the target.
+- The other 16 tables (3,440 B) have no committed compiled cells found by this scan. They are not shown to differ: some
+  packets check them without keeping the cells (for example table_arms_verified in
+  RE-010-node115-timed-recording-routers-and-admission).
+
+These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
+
 ## Inference
 
 The 0 equal bytes for exclusive objects follow from the partition's inputs: its [harnesses.txt](../RE-002-node115-data-objects/harnesses.txt)
@@ -52,6 +74,7 @@ timed/recording wrapper harnesses) to the RE-002 comparison, then rerun this scr
 
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py            # check against pinned inputs
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py --refresh  # re-read registry and partition
+    python3 research/work-items/RE-002-node115-action-dispatch-data-closure/jumptables.py      # check jump-tables.tsv
     python3 -m unittest tests/test_action_dispatch_data_closure_115.py
 
-[offline.log](offline.log) holds both runs.
+[offline.log](offline.log) holds every run.

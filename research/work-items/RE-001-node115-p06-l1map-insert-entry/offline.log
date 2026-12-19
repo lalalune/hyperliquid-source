@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ env RUSTFLAGS=-Csave-temps -Csymbol-mangling-version=v0 CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-node115-p06-l1map-insert-entry/harness/Cargo.toml --target-dir $TMPDIR/pkt
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling p06entry v0.0.0 (research/work-items/RE-001-node115-p06-l1map-insert-entry/harness)
+    Finished `release` profile [optimized] target(s) in 30.68s
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/census.py --write $TMPDIR/pkt/release/deps
+('foundation', '') 6 1067
+windows 6 bytes 1067 {'already registered': 1420}
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/census.py --verify --rebuild $TMPDIR/pkt/release/deps
+verified 6 windows 1067 bytes 1015 raw-equal
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/callees.py $TMPDIR/pkt/release/deps
+0x2424ce0	0x26d5810	330	393	DIFF	<alloc::collections::btree::map::entry::VacantEntry<[u8; 20: usize], [u64; 4: usize]>>::insert_entry
+0x2424ce0	0x24be360	265	296	DIFF	<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u64; 4: usize])>>::insert_mut
+0x3f19e60	0x370ed00	320	320	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<[u8; 20: usize], [u32; 3: usize]>>::insert_entry
+0x3f19e60	0x454b7c0	254	254	EQUAL	<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u32; 3: usize])>>::insert_mut
+0x3f19f10	0x3706900	283	286	DIFF	<alloc::collections::btree::map::entry::VacantEntry<(u64, u64), u64>>::insert_entry
+0x3f19f10	0x454caa0	253	253	EQUAL	<alloc::collections::vec_deque::VecDeque<((u64, u64), u64)>>::insert_mut
+0x3f19fa0	0x370f210	263	263	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<u64, u64>>::insert_entry
+0x3f19fa0	0x4546250	271	271	EQUAL	<alloc::collections::vec_deque::VecDeque<(u64, u64)>>::insert_mut
+0x3f1a030	0x454a1f0	293	282	DIFF	<alloc::collections::vec_deque::VecDeque<(p06entry::NicheKey, [u64; 16: usize])>>::insert_mut
+0x3f1a030	0x370faf0	531	633	DIFF	<alloc::collections::btree::map::entry::VacantEntry<p06entry::NicheKey, [u64; 16: usize]>>::insert_entry
+0x3f1a150	0x370e210	305	305	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<u64, [u64; 22: usize]>>::insert_entry
+0x3f1a150	0x4549a40	251	251	EQUAL	<alloc::collections::vec_deque::VecDeque<(u64, [u64; 22: usize])>>::insert_mut
+callees equal outside relocations: 7 of 12

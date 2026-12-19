@@ -36,6 +36,7 @@ pub mod a280 {
         }
     }
     pub fn leaf<const ID: usize, const N: usize>() -> Leaf<ID, N> { Leaf(Unw { z: (Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0)), p: [0; N] }) }
+    pub fn unw<const ID: usize, const N: usize>() -> Unw<ID, N> { Unw { z: (Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0)), p: [0; N] } }
     fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
     async fn inner(l: (std::alloc::Layout, u64), s: Option<String>, m: [u64; 5]) {
         black_box(s);
@@ -137,3 +138,46 @@ pub mod c297 {
     pub fn keep() -> usize { glue(outer) ^ glue0(afut) ^ glue(bfut) ^ glue0(cfut) ^ pin::<Must>() ^ pin::<Db>() ^ pin::<Leaf<311, 4>>() ^ pin::<Leaf<312, 54>>() }
 }
 
+
+/// 0x2ac8ac0 / 0x2cab890 / 0x5a5bd80: drop glue of four nested async fn futures (state bytes +0xd98, +0xd90,
+/// +0xd88, +0xd82). The third takes 80 + X + 40 bytes of upvars (X at +0x50); the innermost takes X, drops it,
+/// then awaits Y (+0x8e8) under one drop flag (+0xd81) with a saved u8 (+0xd80). X and Y are opaque stand-ins
+/// for the out-of-line glues 0x2a9d0a0 and 0x2aa3f90 (and their copies).
+pub mod d113 {
+    use std::hint::black_box;
+    use super::a280::{leaf, Leaf, Unw};
+    pub fn mk<const ID: usize, const N: usize>() -> Unw<ID, N> { super::a280::unw() }
+    async fn dfut(x: Unw<330, 133>) { drop(x); let l = leaf::<331, 145>(); drop(super::a280::Z::<332, 0>(0)); let k: u8 = black_box(0); l.await; black_box(k); }
+    async fn cfut(_a: [u64; 10], x: Unw<330, 133>, _b: [u64; 5]) { dfut(x).await; }
+    async fn bfut() { cfut(black_box([0; 10]), black_box(mk()), black_box([0; 5])).await; }
+    pub async fn afut() { bfut().await; }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue0<F>(_: fn() -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue0(afut) ^ pin::<Unw<330, 133>>() ^ pin::<Leaf<331, 145>>() }
+}
+
+/// 0x2aa3e30 / 0x2c8f290: drop glue of an async fn future (state byte +0xde0) that awaits the d113 future inside an
+/// 8-byte-tailed wrapper (+0x38) and keeps, across that await, an enum at +0x8 (a Vec of 56-byte values whose
+/// capacity hosts the niche, or a BTreeMap whose drop is inlined) and 16 Copy bytes. Stand-in types; the
+/// never-inlined BTreeMap consumer `coll` is a build device that makes rustc inline the map drop.
+pub mod e338 {
+    use std::hint::black_box;
+    use std::collections::BTreeMap;
+    pub struct Wrap<F>(pub F, pub u64);
+    impl<F: std::future::Future> std::future::Future for Wrap<F> {
+        type Output = F::Output;
+        fn poll(self: std::pin::Pin<&mut Self>, cx: &mut std::task::Context<'_>) -> std::task::Poll<F::Output> {
+            black_box(self.1);
+            unsafe { self.map_unchecked_mut(|w| &mut w.0) }.poll(cx)
+        }
+    }
+    pub enum M { L(Vec<[u64; 7]>, u32), Map(BTreeMap<u64, u64>) }
+    #[inline(never)]
+    pub fn coll(m: BTreeMap<u64, u64>) -> Vec<(u64, u64)> { m.into_iter().collect() }
+    pub async fn efut(u: u64) { black_box(u); let m: M = black_box(M::L(Vec::new(), 0)); let w: [u64; 2] = black_box(Default::default()); Wrap(super::d113::afut(), black_box(0)).await; black_box(&m); black_box(w); }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, F>(_: fn(A) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { black_box(coll as fn(_) -> _); glue(efut) ^ pin::<super::a280::Unw<330, 133>>() ^ pin::<super::a280::Leaf<331, 145>>() }
+}

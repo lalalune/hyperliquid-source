@@ -26,6 +26,12 @@ class ActionDispatchDataClosureTest(unittest.TestCase):
         self.assertEqual((s["windows"], s["objects"], s["object_bytes"]), (663, 109, 7109))
         self.assertEqual((s["exclusive_bytes"], s["exclusive_equal_bytes"]), (4386, 0))
 
+    def test_jump_tables(self):
+        out = subprocess.run([sys.executable, str(PACKET / "jumptables.py")], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("all cells equal: 11 bytes 2092", out.stdout)
+        self.assertIn("compared but different: 0", out.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,26 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object VerificationKey::verify_prehashed: 550 B, equals rebuilt.bin and named relocations: True
+object VerificationKey::verify: 467 B, equals rebuilt.bin and named relocations: True
+VerificationKey::verify_prehashed 0x169bb20..0x169bd46: 550 B, raw equal 514, masked 36, unmasked equal True, relocations bound 9/9
+VerificationKey::verify 0x169bd50..0x169bf23: 467 B, raw equal 439, masked 28, unmasked equal True, relocations bound 4/7
+  UNBOUND +0x69 _ZN4sha26consts4H51217h25daf766911a7c6fE -> 0x64e2148 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xa4 _ZN4sha26sha5129Engine5126update17h3c5b66519183241aE -> 0x64e2150 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x11b gine5126finish17h4bf9164d5740bec5E.llvm.15544568951334737976 -> 0x5c5f540 unbound: no registered node115 window starts at the destination
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+VerificationKey::verify_prehashed 0x169bb20..0x169bd46: 550 B, raw equal 514, masked 36, unmasked equal True, relocations bound 9/9
+VerificationKey::verify 0x169bd50..0x169bf23: 467 B, raw equal 439, masked 28, unmasked equal True, relocations bound 4/7
+  UNBOUND +0x69 _ZN4sha26consts4H51217h25daf766911a7c6fE -> 0x64e2148 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xa4 _ZN4sha26sha5129Engine5126update17h3c5b66519183241aE -> 0x64e2150 unbound: no registered node115 window starts at the destination
+  UNBOUND +0x11b gine5126finish17h4bf9164d5740bec5E.llvm.15544568951334737976 -> 0x5c5f540 unbound: no registered node115 window starts at the destination
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: 0x169bb20 [550]/1; 0x169bd50 [467]/1
+control codegen-units-1: 0x169bb20 [498]/0; 0x169bd50 [449]/0
+control codegen-units-8: 0x169bb20 [550]/1; 0x169bd50 [450]/0
+[exit 0]

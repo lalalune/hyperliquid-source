@@ -1,0 +1,47 @@
+# RE-012-i3911-frame-writer-replay offline log (2026-12-19T01:01Z, base f35429ec80)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-012-i3911-frame-writer-replay/verify.py --self-test
+control compress_size_threshold    changed 1/20 cases
+control port_exclusion_base        changed 2/20 cases
+control requested_charge           changed 20/20 cases
+control write_zero_kind            changed 2/20 cases
+control header_marker_store        changed 6/20 cases
+control chunk_size                 changed 20/20 cases
+control pending_code               changed 5/20 cases
+0x5ab6ce0 executed 50/65 instructions
+0x5ab5be0 executed 618/858 instructions
+cases=20 controls=7 vectors_sha256=6274a4dd9373d9d2cae46ba7b942204a288310b77c24085254398ec41514eef1
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --test frame_writer_replay_115
+test frame_writer_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --test frame_writer_replay_115
+test frame_writer_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --test frame_writer_replay_115
+test frame_writer_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# vector mutations (each must fail)
+== s/R:15+14+10:15/R:15+14+9:15/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+== s/000000b30101040000ff17/000000b30101040000ff16/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+== s/\t1025:179$/\t1025:178/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+# reconstruction mutations of src/net-utils/src/tcp/asynchronous.rs (each must fail; file restored)
+== s/let compress = (payload.len() > 1024)/let compress = (payload.len() >= 1024)/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+  left: "R:184:184"
+ right: "R:1029:1029"
+== s/(self.port != 3998)/(self.port != 3997)/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+  left: "R:313:313"
+ right: "R:2005:2005"
+== s/"tcp_chunk"/"tcp_chunK"/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+  left: ["err", "message", "lu::timeout tcp_chunK: deadline has elapsed"]
+ right: ["err", "message", "lu::timeout tcp_chunk: deadline has elapsed"]
+== s/wire.push(u8::from(compress));/wire.push(0);/
+test frame_writer_matches_the_115_poll_replay ... FAILED
+  left: [0, 0, 0, 179, 0, 1, 4, 0, 0, 255, 23, 104, 121, 112, 101, 114, 108, 105, 113, 117, 105, 100, 32, 110, 111, 100, 101, 32, 49, 49, 53, 32, 102, 114, 97, 
+ right: [0, 0, 0, 179, 1, 1, 4, 0, 0, 255, 23, 104, 121, 112, 101, 114, 108, 105, 113, 117, 105, 100, 32, 110, 111, 100, 101, 32, 49, 49, 53, 32, 102, 114, 97, 

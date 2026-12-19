@@ -1,0 +1,19 @@
+[package]
+name = "hx"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+members = ["base", "vals", "o0n", "o1n", "o0t", "s0", "s1", "s2", "s3"]
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+o0n = { path = "o0n" }
+o1n = { path = "o1n" }
+o0t = { path = "o0t" }
+s0 = { path = "s0" }
+s1 = { path = "s1" }
+s2 = { path = "s2" }
+s3 = { path = "s3" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

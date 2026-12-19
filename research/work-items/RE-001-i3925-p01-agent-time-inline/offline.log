@@ -1,0 +1,13 @@
+$ sh research/work-items/RE-001-i3925-p01-agent-time-inline/rebuild.sh $TMPDIR/agp3
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 24.58s
+verified 2 windows 923 bytes 865 raw-equal; 851 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-001-i3925-p01-agent-time-inline/packet.py --verify
+verified 2 windows 923 bytes 865 raw-equal; 851 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i3925-p01-agent-time-inline/packet.py --sizes $TMPDIR/agp3/release/deps MainAgent.*9serialize
+3 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize
+374 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize
+549 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize
+580 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize

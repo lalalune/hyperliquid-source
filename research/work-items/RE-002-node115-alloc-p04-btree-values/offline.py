@@ -31,7 +31,7 @@ run("python3", "-B", rel+"/rebuild.py", "--compare-builds", DIR/"probe")
 run("python3", "-B", rel+"/rebuild.py")
 run("python3", "-B", "-m", "unittest", "tests.test_node115_alloc_p04_btree_values")
 
-print("== discovery: every free FDE that a function of both builds equals (records.json keeps the six on this part list)")
+print("== discovery: every free FDE that a function of both builds equals (records.json keeps the ones on this part list)")
 spec = importlib.util.spec_from_file_location("packet", HERE/"rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)

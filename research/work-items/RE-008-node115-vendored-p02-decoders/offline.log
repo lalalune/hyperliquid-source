@@ -2,10 +2,10 @@ census.py --write CARGO_TARGET_DIR/release/deps
 ('foundation', '') 73 76431
 ('foundation', 'rust-alloc') 46 39494
 ('foundation', 'rust-core') 74 14175
-('foundation', 'vendored-crates') 100 111817
-windows 293 bytes 241917 {}
+('foundation', 'vendored-crates') 109 124546
+windows 302 bytes 254646 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 293 windows 241917 bytes 225441 raw-equal
+verified 302 windows 254646 bytes 237377 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates
 0x17b3490 656 raw-equal 614 foundation vendored-crates
 0x17b4900 656 raw-equal 614 foundation vendored-crates
@@ -14,6 +14,7 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x1818280 363 raw-equal 335 foundation vendored-crates
 0x1819b30 417 raw-equal 390 foundation vendored-crates
 0x1819ee0 337 raw-equal 306 foundation vendored-crates
+0x181aeb0 365 raw-equal 337 foundation vendored-crates
 0x181bc00 339 raw-equal 309 foundation vendored-crates
 0x181bd60 518 raw-equal 456 foundation vendored-crates
 0x181d8f0 339 raw-equal 309 foundation vendored-crates
@@ -39,6 +40,8 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x18900b0 228 raw-equal 192 foundation rust-core
 0x1891360 240 raw-equal 226 foundation rust-core
 0x1899c00 152 raw-equal 124 foundation rust-core
+0x18ae870 1875 raw-equal 1759 foundation vendored-crates
+0x18b24a0 2003 raw-equal 1886 foundation vendored-crates
 0x18bb790 144 raw-equal 141 foundation vendored-crates
 0x18bd3c0 407 raw-equal 400 foundation vendored-crates
 0x18bd560 174 raw-equal 167 foundation vendored-crates
@@ -124,12 +127,15 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x2fa1640 339 raw-equal 309 foundation vendored-crates
 0x2fa2710 476 raw-equal 445 foundation vendored-crates
 0x2fa3070 417 raw-equal 390 foundation vendored-crates
+0x2fa3390 365 raw-equal 338 foundation vendored-crates
 0x2fa3a10 363 raw-equal 335 foundation vendored-crates
 0x2fa5210 339 raw-equal 309 foundation vendored-crates
 0x2ffec10 589 raw-equal 521 foundation - struct UniqueKeyState with 2 elements
 0x3003ab0 167 raw-equal 159 foundation rust-core
 0x300b980 167 raw-equal 159 foundation rust-core
 0x301a910 184 raw-equal 153 foundation rust-core
+0x303bb20 2003 raw-equal 1883 foundation vendored-crates
+0x303f760 1875 raw-equal 1757 foundation vendored-crates
 0x30434b0 174 raw-equal 167 foundation vendored-crates
 0x3043b20 407 raw-equal 400 foundation vendored-crates
 0x3045a80 174 raw-equal 167 foundation vendored-crates
@@ -218,6 +224,7 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x47f3fb0 339 raw-equal 307 foundation vendored-crates
 0x47f4790 339 raw-equal 307 foundation vendored-crates
 0x47f9500 323 raw-equal 292 foundation vendored-crates
+0x47f9e80 365 raw-equal 338 foundation vendored-crates
 0x484be20 589 raw-equal 520 foundation - struct UniqueKeyState with 2 elements
 0x4850c30 167 raw-equal 159 foundation rust-core
 0x4856c40 155 raw-equal 124 foundation rust-core
@@ -231,6 +238,8 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x48648c0 228 raw-equal 192 foundation rust-core
 0x4865ba0 240 raw-equal 226 foundation rust-core
 0x486dfd0 152 raw-equal 124 foundation rust-core
+0x4887a80 2003 raw-equal 1883 foundation vendored-crates
+0x4888260 1875 raw-equal 1755 foundation vendored-crates
 0x488bee0 174 raw-equal 167 foundation vendored-crates
 0x488ff40 174 raw-equal 167 foundation vendored-crates
 0x48905f0 144 raw-equal 141 foundation vendored-crates

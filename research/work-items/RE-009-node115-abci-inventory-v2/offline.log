@@ -1,0 +1,118 @@
+$ git rev-parse HEAD
+6dd493650856c5642d9aaf54038be9687f5c0d8a
+$ python3 research/work-items/RE-009-node115-abci-inventory-v2/build.py --write
+{
+ "by_basis": {
+  "owner": {
+   "bytes": 560994,
+   "functions": 465
+  },
+  "owner+registry": {
+   "bytes": 714379,
+   "functions": 2056
+  },
+  "registry": {
+   "bytes": 107875,
+   "functions": 118
+  }
+ },
+ "compared_abci": {
+  "bytes": 822254,
+  "functions": 2174
+ },
+ "dropped_by_owner": {
+  "component": 108,
+  "crate": 42,
+  "sysroot": 180,
+  "unknown": 5
+ },
+ "inventory": {
+  "bytes": 1383248,
+  "functions": 2639
+ },
+ "old_inventory_dropped": {
+  "bytes": 299582,
+  "functions": 335
+ },
+ "old_inventory_kept": {
+  "bytes": 905980,
+  "functions": 2150
+ },
+ "owner_class": {
+  "lead": {
+   "bytes": 1146006,
+   "functions": 2475
+  },
+  "proved": {
+   "bytes": 223250,
+   "functions": 139
+  },
+  "unknown": {
+   "bytes": 13992,
+   "functions": 25
+  }
+ },
+ "registered_elsewhere": {
+  "bytes": 149715,
+  "functions": 192
+ },
+ "uncompared": {
+  "bytes": 411279,
+  "functions": 273
+ },
+ "uncompared_owner_class": {
+  "lead": {
+   "bytes": 327875,
+   "functions": 251
+  },
+  "proved": {
+   "bytes": 83404,
+   "functions": 22
+  },
+  "unknown": {
+   "bytes": 0,
+   "functions": 0
+  }
+ }
+}
+exit 0
+$ python3 research/work-items/RE-009-node115-abci-inventory-v2/build.py
+matches committed tables: True
+exit 0
+$ wc -l inventory.tsv dropped.tsv
+  2640 inventory.tsv
+   336 dropped.tsv
+  2976 total
+$ largest uncompared proved rows
+0x1ef3000	0x1ef566e	9838	owner	proved	own-type	none	0
+0x1f8c2f0	0x1f8e95e	9838	owner	proved	own-type	none	0
+0x4000c30	0x40030f2	9410	owner	proved	own-type	none	0
+0x40fd150	0x40ff612	9410	owner	proved	own-type	none	0
+0x1b44f30	0x1b463a7	5239	owner	proved	own-type	none	0
+0x3266520	0x3267997	5239	owner	proved	own-type	none	1
+0x4bacee0	0x4bae357	5239	owner	proved	own-type	none	0
+0x38c40f0	0x38c51ee	4350	owner	proved	own-location	none	1
+0x404c260	0x404cb22	2242	owner	proved	own-type	none	0
+0x54848e0	0x548519f	2239	owner	proved	own-location	none	1
+0x54851a0	0x5485a5f	2239	owner	proved	own-location	none	1
+0x483ea30	0x483f296	2150	owner	proved	own-type	none	0
+$ dropped rows by owner (top 15)
+    112 sysroot:core
+     48 sysroot:alloc
+     33 component:l1-shared
+     20 sysroot:std
+     18 component:action-wire
+     15 crate:rayon_core
+     12 crate:rayon
+     11 component:foundation
+      7 component:info-api
+      7 component:fees
+      6 crate:tokio
+      6 component:transport
+      6 component:node-runtime
+      6 component:assets
+      5 unknown
+$ registered-elsewhere split (python over inventory.tsv: dependency-tagged / vendored-crates / first-party other, with owner class)
+dependency-tagged (131, 104278) vendored-crates (97, 89799) first-party other (61, 45437)
+[('other:evm', 15), ('other:action-dispatch', 14), ('other:consensus', 10), ('other:serialization', 5), ('other:storage', 4), ('other:staking', 3), ('other:foundation', 3), ('other:action-wire', 2), ('other:fees', 2), ('other:exchange', 1), ('other:assets', 1), ('other:node-runtime', 1)]
+owner class of first-party other: {'lead': 61}

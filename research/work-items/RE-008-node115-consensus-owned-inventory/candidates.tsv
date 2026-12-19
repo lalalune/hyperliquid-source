@@ -1,9 +1,9 @@
 start	end	size	class	sources	consensus_callers	other_callers
 0x1545900	0x1545d11	1041	caller-only		1	0
-0x161b4b0	0x161b4ce	30	lead		0	2
+0x161b4b0	0x161b4ce	30	callers-elsewhere		0	2
 0x161b4d0	0x161b85f	911	lead-library		0	1
 0x1835d70	0x1836002	658	library-instance		1	0
-0x18a49a0	0x18a4c58	696	lead		0	2
+0x18a49a0	0x18a4c58	696	callers-elsewhere		0	2
 0x1c59de0	0x1c59e30	80	caller-only		1	0
 0x1c5b380	0x1c5b3db	91	caller-only		1	0
 0x1c778b0	0x1c78c36	4998	library-instance		1	0
@@ -19,12 +19,12 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x22fe9a0	0x22fea58	184	caller-only		1	0
 0x23020f0	0x23021cf	223	caller-only		1	0
 0x230c870	0x230c953	227	caller-only		1	0
-0x230eae0	0x230ebae	206	lead		0	2
+0x230eae0	0x230ebae	206	callers-elsewhere		0	2
 0x23108c0	0x2310bd6	790	lead		0	3
 0x2310d60	0x2310e25	197	lead		0	16
 0x2317460	0x231752e	206	caller-only		1	0
 0x2317b10	0x2317dae	670	library-instance		1	0
-0x23180c0	0x2318514	1108	lead		0	1
+0x23180c0	0x2318514	1108	lead		1	0
 0x2318d90	0x2319061	721	lead		0	1
 0x231b6f0	0x231b81f	303	caller-only		1	0
 0x233d5b0	0x233d6ed	317	library-instance		1	0
@@ -52,25 +52,18 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x24240b0	0x24243f8	840	base-instance	base/src/l1_map/entry.rs	1	0
 0x2424ce0	0x2424d8f	175	caller-only		1	0
 0x2424d90	0x2424e74	228	caller-only		1	0
-0x2434bc0	0x2434c58	152	caller-only		1	0
 0x243dd70	0x243deae	318	caller-only		1	0
 0x243e020	0x243e174	340	caller-only		1	0
-0x24758e0	0x24759ee	270	caller-only		3	0
 0x2476ae0	0x2476bd7	247	caller-only		1	0
 0x24ab6a0	0x24ab7ba	282	caller-only		1	0
-0x24ac510	0x24ac688	376	caller-only		1	0
-0x24b4d50	0x24b4e1e	206	lead		0	3
+0x24b4d50	0x24b4e1e	206	callers-elsewhere		0	3
 0x24b4e20	0x24b4f04	228	caller-only		1	0
 0x2502370	0x250244d	221	caller-only		1	0
-0x2502b50	0x2502f3a	1002	caller-only		2	0
-0x2504010	0x250458a	1402	library-instance		2	0
-0x2505040	0x25055c1	1409	library-instance		2	0
 0x25ebdb0	0x25ec3cc	1564	generic-instance		1	0
 0x25ed1c0	0x25ed7ea	1578	caller-only		1	0
 0x25edbb0	0x25ee1c6	1558	generic-instance		1	0
 0x25ee1d0	0x25eeb01	2353	generic-instance		1	0
 0x25eeb10	0x25ef13d	1581	caller-only		1	0
-0x25ef620	0x25ef85c	572	generic-instance		1	0
 0x25ef860	0x25efdb3	1363	generic-instance		1	0
 0x25f0ae0	0x25f1337	2135	generic-instance		1	0
 0x25f1340	0x25f19a3	1635	generic-instance		1	0
@@ -99,7 +92,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x277eab0	0x277faf0	4160	lead		0	6
 0x27807e0	0x2780900	288	lead		1	1
 0x2781840	0x2781af8	696	lead		0	3
-0x2781e60	0x2781f2e	206	lead		0	1
+0x2781e60	0x2781f2e	206	callers-elsewhere		0	1
 0x2784600	0x278473b	315	lead		0	1
 0x28abdd0	0x28abee2	274	caller-only		1	0
 0x28ad910	0x28ae256	2374	caller-only		1	0
@@ -112,16 +105,14 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x294bd80	0x294c08e	782	caller-only		1	0
 0x29eeed0	0x29ef000	304	library-instance		2	0
 0x29f5610	0x29f5851	577	lead		0	1
-0x29f5860	0x29f5d26	1222	lead		0	4
+0x29f5860	0x29f5d26	1222	callers-elsewhere		0	4
 0x29f5f00	0x29f6229	809	lead		0	1
-0x29f7dd0	0x29f80fe	814	lead		0	1
+0x29f7dd0	0x29f80fe	814	callers-elsewhere		0	1
 0x2a03490	0x2a03665	469	caller-only		4	0
 0x2a93410	0x2a93549	313	lead		2	1
-0x2a93cb0	0x2a93d84	212	lead		0	1
+0x2a93cb0	0x2a93d84	212	callers-elsewhere		0	1
 0x2a9a390	0x2a9a9d0	1600	lead-library		0	13
-0x2a9e9b0	0x2a9ec57	679	caller-only		1	0
 0x2aa1fe0	0x2aa2186	422	lead-library		0	3
-0x2aa5eb0	0x2aa6009	345	caller-only		1	0
 0x2aa6250	0x2aa6405	437	lead		0	2
 0x2aa6a40	0x2aa6ad9	153	lead		0	1
 0x2aa6ae0	0x2aa6dea	778	lead		0	2
@@ -137,25 +128,21 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2ac0f60	0x2ac0fb0	80	lead		0	4
 0x2ac24f0	0x2ac25e5	245	lead		0	2
 0x2ac25f0	0x2ac26ba	202	lead		0	2
-0x2ac88f0	0x2ac8913	35	lead		0	1
-0x2af0660	0x2af45e1	16257	mixed-source	base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs	0	1
+0x2ac88f0	0x2ac8913	35	callers-elsewhere		0	1
+0x2af0660	0x2af45e1	16257	inlined-into-other	base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs	0	1
 0x2af6580	0x2af714c	3020	lead		1	1
 0x2b13a30	0x2b13c33	515	library-instance		1	0
 0x2b13c40	0x2b13e43	515	library-instance		1	0
-0x2c82830	0x2c82904	212	lead		0	1
-0x2c83b40	0x2c84184	1604	caller-only		1	0
-0x2c84ed0	0x2c853f8	1320	caller-only		1	0
-0x2c8b790	0x2c8ba37	679	caller-only		1	0
+0x2c82830	0x2c82904	212	callers-elsewhere		0	1
 0x2c8dee0	0x2c8e086	422	lead-library		0	3
-0x2c8e830	0x2c8e8f7	199	lead		0	1
-0x2c90c60	0x2c90db9	345	caller-only		1	0
+0x2c8e830	0x2c8e8f7	199	callers-elsewhere		0	1
 0x2c94450	0x2c944b1	97	lead		0	1
 0x2c94910	0x2c94a9a	394	caller-only		1	0
 0x2c99a40	0x2c99f4a	1290	owner-table		0	2
 0x2ca4090	0x2ca427d	493	lead		1	4
 0x2ca6090	0x2ca6185	245	lead		0	1
 0x2ca6190	0x2ca625a	202	lead		0	1
-0x2cab610	0x2cab633	35	lead		0	1
+0x2cab610	0x2cab633	35	callers-elsewhere		0	1
 0x2cac4d0	0x2cac5cf	255	lead-library		0	2
 0x2cacdb0	0x2cad026	630	base-instance	base/src/l1_map/entry.rs	1	0
 0x2cad030	0x2cad32e	766	base-instance	base/src/l1_map/entry.rs	1	0
@@ -166,7 +153,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2cb2570	0x2cb37c4	4692	other-source	node/src/hl_node.rs	0	1
 0x2cb37d0	0x2cb64f1	11553	other-source	base/src/http_client.rs,base/src/lu.rs,node/src/hl_node.rs	0	1
 0x2cb6500	0x2cbbbdf	22239	other-source	base/src/file_mod_time_tracker.rs,base/src/lu.rs,base/src/production.rs,info_server/src/abci_state_info_handler.rs,node/src/hl_node.rs,node/src/node.rs	0	1
-0x2cbbbe0	0x2cbfc3f	16479	mixed-source	node/src/consensus/server.rs,node/src/startup.rs	0	1
+0x2cbbbe0	0x2cbfc3f	16479	inlined-into-other	node/src/consensus/server.rs,node/src/startup.rs	0	1
 0x2cc00c0	0x2cc02cd	525	library-instance		1	0
 0x2cdb160	0x2cdb3a5	581	library-instance		2	0
 0x2cde430	0x2ce0dd1	10657	other-source	l1/src/abci/state.rs,node/src/hl_node.rs	0	1
@@ -176,7 +163,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2d49a20	0x2d49b71	337	lead-library		0	1
 0x2d4e080	0x2d4e297	535	caller-only		1	0
 0x2dafe60	0x2daff6f	271	lead		0	1
-0x2daff70	0x2db0089	281	lead		0	2
+0x2daff70	0x2db0089	281	callers-elsewhere		0	2
 0x2db01c0	0x2db037c	444	lead		0	1
 0x2dcc970	0x2dccdf0	1152	caller-only		2	0
 0x2dd3fb0	0x2dd4310	864	caller-only		1	0
@@ -185,14 +172,13 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2dd9aa0	0x2dd9f28	1160	caller-only		2	0
 0x2df91e0	0x2df932e	334	caller-only		1	0
 0x2df9560	0x2df9a6a	1290	lead		0	1
-0x2dfcbc0	0x2dfcefe	830	owner-table		0	1
+0x2dfcbc0	0x2dfcefe	830	callers-elsewhere		0	1
 0x2dfcf00	0x2dfcf55	85	owner-table		0	2
 0x2dfe240	0x2dfe3a2	354	caller-only		2	0
 0x2e00890	0x2e009f9	361	caller-only		2	0
 0x2e04460	0x2e04643	483	caller-only		1	0
 0x2e065d0	0x2e066e3	275	lead		0	3
 0x2e06ac0	0x2e06e32	882	lead		0	2
-0x2e06e40	0x2e071b2	882	caller-only		2	0
 0x2e07a00	0x2e08745	3397	caller-only		2	0
 0x2e08b90	0x2e098d2	3394	library-instance	base/src/l1_map/entry.rs	1	0
 0x2e13ea0	0x2e153c9	5417	library-instance		4	0
@@ -204,47 +190,46 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2e21840	0x2e21c14	980	caller-only		1	0
 0x2e32e60	0x2e332cd	1133	library-instance		2	0
 0x2e38640	0x2e3941e	3550	other-source	evm_rpc/src/method_router.rs	0	1
-0x2e6f390	0x2e6f57a	490	lead		0	2
+0x2e6f390	0x2e6f57a	490	callers-elsewhere		0	2
 0x2ed6590	0x2ed6908	888	lead		0	1
 0x36ac200	0x36ac41c	540	caller-only		1	0
 0x36cab90	0x36cb1ac	1564	lead-library		0	4
 0x38d8980	0x38d91a8	2088	caller-only		1	0
-0x3d5c680	0x3d5c9ae	814	lead		0	1
-0x4214250	0x4214475	549	lead		0	1
-0x4214480	0x42146a5	549	lead		0	1
+0x3d5c680	0x3d5c9ae	814	callers-elsewhere		0	1
+0x4214250	0x4214475	549	callers-elsewhere		0	1
+0x4214480	0x42146a5	549	callers-elsewhere		0	1
 0x480e170	0x480e41e	686	library-instance		1	0
 0x4c65430	0x4c6644b	4123	library-instance		1	0
-0x4d6d450	0x4d6d5b2	354	lead		0	1
-0x4d6d740	0x4d6d886	326	lead		0	2
-0x4d6d890	0x4d6dbcc	828	lead		0	1
+0x4d6d450	0x4d6d5b2	354	lead		1	0
+0x4d6d740	0x4d6d886	326	callers-elsewhere		0	2
+0x4d6d890	0x4d6dbcc	828	callers-elsewhere		0	1
 0x4d99510	0x4d99661	337	library-instance		2	0
-0x4d99670	0x4d99a35	965	lead		0	1
+0x4d99670	0x4d99a35	965	callers-elsewhere		0	1
 0x4d9aa20	0x4d9ab71	337	lead-library		0	1
 0x4da74b0	0x4da774f	671	library-instance	base/src/l1_map/entry.rs	1	0
 0x4dbfbb0	0x4dbfd67	439	lead		0	2
 0x4dda030	0x4dda626	1526	base-instance	base/src/l1_map/entry.rs	1	0
 0x4ddf0e0	0x4ddf261	385	caller-only		1	0
 0x4de2150	0x4de2556	1030	caller-only		1	0
-0x4dfe550	0x4dfe6c6	374	caller-only		2	0
+0x4dfe550	0x4dfe6c6	374	lead		0	2
 0x4dff980	0x4dffb62	482	lead		1	1
 0x4e18aa0	0x4e18c50	432	lead-library		0	2
 0x4e2bbb0	0x4e2c157	1447	caller-only		3	0
-0x4e37090	0x4e3716d	221	library-instance		1	0
 0x4ec71b0	0x4ec79f7	2119	other-source	base/src/data_cache.rs,node/src/artifact.rs	0	2
 0x4ec7b10	0x4ec7fe4	1236	lead-library		2	2
 0x4f2cf20	0x4f2d135	533	caller-only		2	0
 0x4f33780	0x4f338b5	309	lead		0	1
 0x4f34aa0	0x4f34b34	148	lead		0	1
 0x4f34f60	0x4f350d1	369	caller-only		1	0
-0x4f35690	0x4f35752	194	lead		0	1
+0x4f35690	0x4f35752	194	callers-elsewhere		0	1
 0x4f38ef0	0x4f39015	293	caller-only		1	0
 0x4fadcc0	0x4fae0fb	1083	caller-only		1	0
 0x4fae100	0x4fae2e6	486	library-instance		1	0
 0x4fae2f0	0x4faea70	1920	caller-only		2	0
 0x4faffd0	0x4fb03c5	1013	library-instance		1	0
-0x4fbb4c0	0x4fbb62a	362	lead		0	1
-0x4fbba00	0x4fbbdb5	949	lead		0	1
-0x4fbbf50	0x4fbc3b1	1121	lead		0	2
+0x4fbb4c0	0x4fbb62a	362	callers-elsewhere		0	1
+0x4fbba00	0x4fbbdb5	949	callers-elsewhere		0	1
+0x4fbbf50	0x4fbc3b1	1121	callers-elsewhere		0	2
 0x50e3dc0	0x50e4173	947	generic-instance		1	0
 0x50ed620	0x50ed7fa	474	library-instance		1	0
 0x50f95f0	0x50f9720	304	caller-only		1	0
@@ -261,7 +246,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5302e20	0x5303012	498	caller-only		1	0
 0x5304ef0	0x53050ea	506	caller-only		1	0
 0x5305230	0x5305441	529	caller-only		1	0
-0x5347de0	0x5347fd8	504	lead		0	2
+0x5347de0	0x5347fd8	504	callers-elsewhere		0	2
 0x53485b0	0x534874a	410	lead		0	3
 0x5348750	0x5348948	504	lead		0	2
 0x5348950	0x5348aef	415	caller-only		1	0
@@ -278,25 +263,24 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x564bc00	0x564bdbe	446	lead-library		0	1
 0x57bbd90	0x57bbfcf	575	library-instance		1	0
 0x57bbfd0	0x57bc24c	636	caller-only		3	0
-0x57d1630	0x57d1839	521	lead		0	1
+0x57d1630	0x57d1839	521	callers-elsewhere		0	1
 0x57d1dc0	0x57d21ff	1087	library-instance	base/src/file_mod_time_tracker.rs	1	0
 0x57d4af0	0x57d557c	2700	library-instance		1	0
 0x57e22a0	0x57e2585	741	caller-only		1	0
-0x57e44e0	0x57e4574	148	lead		0	2
+0x57e44e0	0x57e4574	148	callers-elsewhere		0	2
 0x57e69b0	0x57e6d3e	910	lead	base/src/l1_map/entry.rs	1	1
 0x57e6d40	0x57e70f4	948	base-instance	base/src/l1_map/entry.rs	1	0
 0x57e7100	0x57e71ad	173	caller-only		4	0
 0x57e71b0	0x57e73c6	534	library-instance		1	0
-0x57e7720	0x57e77ee	206	lead		0	1
+0x57e7720	0x57e77ee	206	callers-elsewhere		0	1
 0x57e77f0	0x57e7af3	771	lead		0	1
 0x57e7b00	0x57e7f1a	1050	lead		0	1
 0x57e7f20	0x57e82e0	960	caller-only		1	0
 0x57e82e0	0x57e886c	1420	caller-only		1	0
 0x57e8870	0x57e896d	253	library-instance		2	0
-0x57e91c0	0x57e934e	398	library-instance		1	0
-0x57f35c0	0x57f36aa	234	lead		0	1
+0x57f35c0	0x57f36aa	234	callers-elsewhere		0	1
 0x581aeb0	0x581b0b5	517	library-instance		1	0
-0x5828a30	0x5828f7b	1355	lead		0	1
+0x5828a30	0x5828f7b	1355	callers-elsewhere		0	1
 0x5860830	0x586096d	317	library-instance		1	0
 0x5862980	0x5862cda	858	library-instance		1	0
 0x59404e0	0x59406ca	490	lead		0	1
@@ -313,12 +297,12 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x595b1a0	0x595b512	882	other-source	node/src/startup.rs	0	1
 0x595b520	0x595bc3a	1818	other-source	node/src/startup.rs	0	1
 0x595bc40	0x595c268	1576	library-instance		3	0
-0x595c600	0x595cb29	1321	lead		2	2
+0x595c600	0x595cb29	1321	lead		0	4
 0x595e810	0x595ebfe	1006	caller-only		1	0
 0x595ec00	0x595f2d7	1751	base-instance	base/src/file_mod_time_tracker.rs	2	0
 0x5961a30	0x5961e32	1026	other-source	node/src/visor_time_lock.rs	0	2
 0x5961e40	0x596203d	509	lead		0	1
-0x5962040	0x5962146	262	lead		0	2
+0x5962040	0x5962146	262	callers-elsewhere		0	2
 0x5963aa0	0x5963c6e	462	lead-library		0	1
 0x59664c0	0x596676b	683	lead		0	2
 0x59678c0	0x5967b7f	703	lead		0	2
@@ -328,7 +312,6 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a3ae50	0x5a3b0a4	596	lead		0	5
 0x5a3c2b0	0x5a3c3f6	326	lead		1	2
 0x5a3c400	0x5a3c554	340	lead		0	5
-0x5a3ede0	0x5a3ef3e	350	owner-table		1	0
 0x5a40910	0x5a409f1	225	lead		0	5
 0x5a40ae0	0x5a40ff3	1299	lead		0	4
 0x5a42400	0x5a4250a	266	caller-only		1	0
@@ -337,8 +320,8 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a45720	0x5a4578a	106	lead		0	2
 0x5a45a90	0x5a45b29	153	lead		0	1
 0x5a45c10	0x5a45cfa	234	lead		0	2
-0x5a45d00	0x5a45dc3	195	lead		0	5
-0x5a47d60	0x5a47e3b	219	lead		0	1
+0x5a45d00	0x5a45dc3	195	callers-elsewhere		0	5
+0x5a47d60	0x5a47e3b	219	lead		1	0
 0x5a48720	0x5a48781	97	lead		0	1
 0x5a49ed0	0x5a49fb2	226	lead		0	1
 0x5a49fd0	0x5a4a25e	654	lead		1	1
@@ -356,20 +339,20 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a5e290	0x5a60a43	10163	other-source	base/src/lu.rs,net_utils/src/async_sleep_retry.rs,net_utils/src/tcp/tcp_listener.rs,node/src/gossip_rpc.rs,node/src/node_port.rs	0	1
 0x5a72360	0x5a72578	536	base-instance	base/src/l1_map/entry.rs	1	0
 0x5a72580	0x5a728ce	846	base-instance	base/src/ema_tracker.rs	2	0
-0x5a7c7d0	0x5a7d380	2992	base-instance	base/src/lu.rs	2	0
-0x5a7e360	0x5a7e539	473	library-instance	base/src/lu.rs	2	0
+0x5a7c7d0	0x5a7d380	2992	lead	base/src/lu.rs	0	2
+0x5a7e360	0x5a7e539	473	lead-library	base/src/lu.rs	0	2
 0x5a8b630	0x5a8b83a	522	lead		1	4
-0x5a8b840	0x5a8b8d6	150	lead		3	15
-0x5a8b950	0x5a8ba98	328	lead		1	17
+0x5a8b840	0x5a8b8d6	150	lead		0	18
+0x5a8b950	0x5a8ba98	328	lead		4	14
 0x5a8bec0	0x5a8c0e8	552	lead-library		0	5
 0x5a8c9f0	0x5a8ca54	100	lead		0	15
-0x5a8cdb0	0x5a8cf3b	395	lead		3	31
-0x5a8da20	0x5a8dda7	903	lead		3	9
+0x5a8cdb0	0x5a8cf3b	395	lead		1	33
+0x5a8da20	0x5a8dda7	903	lead		0	12
 0x5a8df90	0x5a8e08b	251	lead		5	3
-0x5a8e090	0x5a8e142	178	lead		6	2
-0x5a8e230	0x5a8e319	233	lead		3	21
+0x5a8e090	0x5a8e142	178	lead		4	4
+0x5a8e230	0x5a8e319	233	lead		1	23
 0x5a8fd20	0x5a8ff53	563	library-instance		1	0
-0x5aab4c0	0x5aab734	628	lead		0	1
+0x5aab4c0	0x5aab734	628	callers-elsewhere		0	1
 0x5aab800	0x5aab981	385	caller-only		1	0
 0x5aabb20	0x5aabd15	501	library-instance		1	0
 0x5aac2c0	0x5aac694	980	caller-only		1	0
@@ -397,9 +380,9 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5b2aa70	0x5b2b150	1760	lead-library		3	3
 0x5b2cb80	0x5b2cd34	436	caller-only		1	0
 0x5b2d070	0x5b2d1c7	343	lead		0	2
-0x5b50b60	0x5b50c1c	188	lead		0	1
-0x5b5a120	0x5b5b358	4664	lead		0	1
-0x5b5c430	0x5b5c4e2	178	lead		0	1
+0x5b50b60	0x5b50c1c	188	callers-elsewhere		0	1
+0x5b5a120	0x5b5b358	4664	callers-elsewhere		0	1
+0x5b5c430	0x5b5c4e2	178	callers-elsewhere		0	1
 0x5b7fca0	0x5b7fe7e	478	caller-only		1	0
 0x5b8b830	0x5b8bb41	785	caller-only		1	0
 0x5b8df90	0x5b8e440	1200	caller-only		1	0

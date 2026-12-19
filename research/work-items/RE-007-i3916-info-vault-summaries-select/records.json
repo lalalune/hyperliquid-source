@@ -1,0 +1,258 @@
+{
+ "work_item": "RE-007-i3916-info-vault-summaries-select",
+ "task": "RE-007",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-info-vault-summaries-select",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 4
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 3,
+  "target_bytes": 852,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 3,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 806,
+  "relocation_bytes": 48,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-info-vault-summaries-select-294ef80",
+   "function": "<Cloned<Filter<slice::Iter<VaultSummary>, select_vault_summaries::{closure}>> as Iterator>::next",
+   "component": "info-api",
+   "role": "Cloned<Filter<slice::Iter<VaultSummary>>>::next of the vault-summary read path: leader filter or creation cutoff, then the derived VaultSummary clone",
+   "attribution": "Callers: 0x294ef80 is called only by 0x235d840 (Vec::from_iter), which 0x2a4a560 calls under the vault-summary cache lock (RE-012-node115-vault-summaries-cache-read, info-api). No string in this body; the 0x78-byte record layout, the leader/cutoff filter and the BTreeSet<[u8; 20]> clone_subtree callee 0x245e760 match that packet.",
+   "dependency": "rust-core",
+   "start": 43315072,
+   "end": 43315614,
+   "start_hex": "0x294ef80",
+   "end_hex": "0x294f19e",
+   "target_fde_bytes": 542,
+   "built_bytes": 542,
+   "source_offset": 0,
+   "source_body_sha256": "6e6a4961967d79018f59604734f80543d33b71b7c3452b550a44d26bd84c69c6",
+   "target_body_sha256": "2ceb6ee8d3504c796da33ecacfdc0b1a8ec707ae80b298216c26164e0dcf0595",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "data": null,
+     "resolved": "0x64df508",
+     "function": "import"
+    },
+    {
+     "offset": 307,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone13clone_subtreeAhj14_NtNtBa_7set_val9SetValZSTNtNtBe_5alloc6GlobalECs3T9AoSiBdH9_22vault_summaries_select.llvm.5265227857183764539",
+     "data": null,
+     "resolved": "0x245e760"
+    },
+    {
+     "offset": 486,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.e63e8f5deeb11b9e75b0043b49f55175.7.llvm.5265227857183764539",
+     "data": null,
+     "resolved": "0x64304c0"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "data": null,
+     "resolved": "0x64df830",
+     "function": "0x1680c10"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 538,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 542,
+   "raw_equal_bytes": 510,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 510,
+   "equal_non_relocation_bytes": 510,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-info-vault-summaries-select-230f770",
+   "function": "core::ptr::drop_in_place::<VaultSummary>",
+   "component": "info-api",
+   "role": "drop_in_place::<VaultSummary>: the name String and, for the Parent relationship, the child-address BTreeSet",
+   "attribution": "Called by 0x235d840 (the vault-summary Vec::from_iter cleanup) and by 0x23297e0 (drop of a Vec of 0x78-byte records). Drop glue depends only on layout: any type with the same layout and drop path compiles to these bytes.",
+   "dependency": "rust-core",
+   "start": 36763504,
+   "end": 36763659,
+   "start_hex": "0x230f770",
+   "end_hex": "0x230f80b",
+   "target_fde_bytes": 155,
+   "built_bytes": 155,
+   "source_offset": 542,
+   "source_body_sha256": "e14961f76ab981990e4b908822986b86dfc8bb7e337d1ac89b67886db96d5723",
+   "target_body_sha256": "1d4cfe88d2f90477ca800eeea5237bec5c7bb5fbe485ec2477c853cf82ee3949",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtB7_7set_val9SetValZSTE10dying_nextCs3T9AoSiBdH9_22vault_summaries_select.llvm.5265227857183764539",
+     "data": null,
+     "resolved": "0x2447f90"
+    }
+   ],
+   "bytes": 155,
+   "raw_equal_bytes": 148,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 147,
+   "equal_non_relocation_bytes": 147,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-info-vault-summaries-select-5b23760",
+   "function": "core::ptr::drop_in_place::<VaultSummary>",
+   "component": "info-api",
+   "role": "drop_in_place::<VaultSummary> layout (second instance)",
+   "attribution": "Same bytes as 0x230f770. Its only caller 0x5b4d2c0 has the shape of 0x23297e0 (308 bytes, 18 bytes differ, all in call or data fields). The type behind this instance is identified by layout only.",
+   "dependency": "rust-core",
+   "start": 95565664,
+   "end": 95565819,
+   "start_hex": "0x5b23760",
+   "end_hex": "0x5b237fb",
+   "target_fde_bytes": 155,
+   "built_bytes": 155,
+   "source_offset": 697,
+   "source_body_sha256": "e14961f76ab981990e4b908822986b86dfc8bb7e337d1ac89b67886db96d5723",
+   "target_body_sha256": "6d357519a4a99bd450033458b8ead1f0cf06aa931496cdd1f014dfd352c49ca6",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtB7_7set_val9SetValZSTE10dying_nextCs3T9AoSiBdH9_22vault_summaries_select.llvm.5265227857183764539",
+     "data": null,
+     "resolved": "0x51dc470"
+    }
+   ],
+   "bytes": 155,
+   "raw_equal_bytes": 148,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 147,
+   "equal_non_relocation_bytes": 147,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

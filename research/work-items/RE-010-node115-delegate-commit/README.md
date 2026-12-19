@@ -5,7 +5,7 @@
   `DelegationState::delegate_or_undelegate_at` (`delegate_core`, `add_active_stake`)
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Source commit: `7b398d037b95ca1dc282a1463be3f91c278ecd1f` (main when the table was last derived; first derived at
+- Source commit: `c42fcaccaf2c977e212abd366864abc1339062e6` (main when the table was last derived; first derived at
   `ed05e248b0e09cf662cfbbfd00b6a48c9dcb107b`)
 - Claim status: observation for the reachability census and the table (target bytes interpreted; the history
   lookup, `memcmp`/`memmove`/`memcpy`, the allocator, the overflow reporter and the panic stubbed by their contracts);
@@ -81,17 +81,17 @@ inner buffer unwritten; the allocator stub hands that buffer out (user's first, 
 that the new rows point at it. `calls` lists allocations and `0x42320d0` drops. `changed` lists every heap
 byte range that differs after the return; a whole-heap comparison fails the run when any other heap byte except the
 output record changes (control: with the user's inner ring left out of the compared regions, `new_lockup` fails at
-its new row `0x600017090`). 26 scenarios (`commit.tsv`):
+its new row `0x600017090`). 27 scenarios (`commit.tsv`):
 
 | Rows | Observation |
 | --- | --- |
-| all 26 | result `0x1a2`; one store at `0x4222002`, through the `+0x228` row value (row + 0x18) |
-| 25 caller rows | balance word minus the amount; `pending_left` (balance 1000, pending 300, amount 700) leaves 300: the debit uses the balance word, not the available amount |
+| all 27 | result `0x1a2`; one store at `0x4222002`, through the `+0x228` row value (row + 0x18) |
+| 26 caller rows | balance word minus the amount; `pending_left` (balance 1000, pending 300, amount 700) leaves 300: the debit uses the balance word, not the available amount |
 | `contract_balance_below_amount` | the balance word is lowered to 200 at `0x4221f88`, after the caller computed 1000 available: report `impl_wei.rs:6:1`, balance 0, still `0x1a2` |
 | new delegation | amount; locked until `now` + 86400 s (Mainnet), + 604800 s (Local), + 120 s (Sandbox, Testnet); `now` without lockup |
 | existing delegation | 200 + 500 = 700; locked until `now` + 86400 s with lockup, the old time without |
 | `existing_lock_unexpired`, `existing_lock_past_lockup` | the row's lock runs to `now` + 43200 s (`739417:46800:0`) or `now` + 604800 s (`739424:3600:0`), both after `now`; with lockup both store `now` + 86400 s (`739418:3600:0`): the lock restarts from `now`; it neither stacks on the old time (that would give `now` + 129600 s and `now` + 691200 s) nor keeps a later one, so `existing_lock_past_lockup` shortens the lock |
-| `existing_no_lockup_unexpired` | same row as `existing_lock_unexpired` without lockup: the time `now` + 43200 s is kept, not released to `now` |
+| `existing_no_lockup_unexpired`, `existing_no_lockup_past_lockup` | the rows of `existing_lock_unexpired` and `existing_lock_past_lockup` without lockup: the times `now` + 43200 s and `now` + 604800 s are kept (`changed` names the amount `dlg+0x18..0x1a` and no time byte), neither released to `now` nor capped at `now` + 86400 s |
 | `delegation_saturates`, `total_saturates`, `record_saturates` | `u64::MAX - 100` plus 500 is `u64::MAX`, one report `mod.rs:835:1`, `0x1a2` |
 | epoch record | new `{amount, 0, 7}`; same epoch `200/50/7` -> `700/50/7`; previous epoch `200/50/6` -> `700/200/7` |
 | active stake | current 5000 plus the amount, minimum unchanged |
@@ -102,24 +102,25 @@ its new row `0x600017090`). 26 scenarios (`commit.tsv`):
 | `no_user_row`, `no_validator_row`, `no_outer_rows`, `no_outer_rows_no_lockup` | the missing `+0xf0`/`+0x110` row is inserted at ring index 3 (outer ring head and length change) with an empty inner ring; the first inner insert grows it: one `alloc:0xc0` per missing row; the new validator row's total is the amount (0 + 500); everything else as for a new delegation |
 | `changed` | only the balance word, the user's inner ring header and row, the validator's inner ring header, total and record, the active current word, and for a missing outer row its ring header in the state and its new row; other state headers, the argument block, pending, profile and runtime rows are unchanged |
 
-Corruption controls (each changes the table): `debit_borrow_taken` `0x4221feb` (26 rows), `debit_adds` `0x4221fe9`
-(26), `delegation_subtracts` `0x422230a` (9), `no_lockup_test_inverted` `0x42220d5` (8), `total_subtracts`
-`0x422250a` (26), `epoch_test_inverted` `0x4222663` (9), `new_record_minimum` `0x422259c` (17), `success_tag`
-`0x42226d0` (26), `active_overflow_stores` `0x4225b54` (26), `new_row_date_max_elsewhere` `0x422222b` (1),
+Corruption controls (each changes the table): `debit_borrow_taken` `0x4221feb` (27 rows), `debit_adds` `0x4221fe9`
+(27), `delegation_subtracts` `0x422230a` (10), `no_lockup_test_inverted` `0x42220d5` (9; verify.py requires both
+no-lockup rows with a lock past `now` to change, and `existing_no_lockup_past_lockup` becomes `700@now+86400s`),
+`total_subtracts` `0x422250a` (27), `epoch_test_inverted` `0x4222663` (10), `new_record_minimum` `0x422259c` (17),
+`success_tag` `0x42226d0` (27), `active_overflow_stores` `0x4225b54` (27), `new_row_date_max_elsewhere` `0x422222b` (1),
 `existing_row_date_max_elsewhere` `0x4222456` (1), `grow_to_eight` `0x43bc3e7` (4), and `existing_row_base_is_row`
 `0x4222354..0x4222355` `04 24` -> `45 08` (7: `mov (%r12),%rax` becomes `mov 0x8(%r13),%rax`, so the existing-row
 lockup starts from the row's own date and seconds; verify.py requires both rows with a lock past `now` to change).
 
 ## Model check
 
-`src/node115-staking/tests/delegate_commit.rs` reads every column of the 26 rows. It maps each byte of `changed`
+`src/node115-staking/tests/delegate_commit.rs` reads every column of the 27 rows. It maps each byte of `changed`
 to the model field the harness layout puts there (`+0x10` active row `+0x18` minimum and `+0x20` current, `+0x228`
 balance word, the `+0x268`, `+0xd0` and `+0x288` rows, the `+0xf0`/`+0x110` ring headers in the state and the keys of
 new outer rows, the user's and the validator's inner ring headers, the validator total, the `USER -> VALIDATOR` and `VALIDATOR <- USER` rows field by field, and the two `OTHER` rows),
 and requires the named fields to be exactly those whose after value in the table differs from the before value.
 No row names a pending, profile, runtime or `OTHER` byte, an active minimum byte or a state-header byte.
 
-The 25 caller rows then run through `delegate_or_undelegate_at` from the before state. The result must be `Ok`
+The 26 caller rows then run through `delegate_or_undelegate_at` from the before state. The result must be `Ok`
 (the target's `0x1a2`) and the whole `DelegationState` afterwards must equal the before state with only the named
 fields set to the table's values: pending withdrawals, validator flags, the `OTHER` delegation (amount and locked
 until), the `OTHER` record and the active minimum must stay unchanged, and `add_overflow_alerts` must rise by the
@@ -129,13 +130,14 @@ the `delegation` column) and after, are `old`, the date maximum, `now` plus the 
 `days:secs:nanos` stamp. The landed model passes unchanged. The contract row cannot be reached through the model,
 whose available amount never exceeds the balance; the test checks that bound and the row's `changed` column.
 
-`mutants.sh` edits `delegate_core` (or the function `FN` names); 17/17 fail the test: `total_refuses_overflow` and
+`mutants.sh` edits `delegate_core` (or the function `FN` names); 18/18 fail the test: `total_refuses_overflow` and
 `delegation_refuses_overflow` (a refusal after the debit), `debit_from_available`, `no_lockup_relocks`,
 `epoch_minimum_not_rolled`, `new_record_minimum`, and three writes the target never makes, `debit_clears_pending`,
 `delegate_sets_disable_flag` and `lockup_relocks_all_user_rows`, the landed lockup arithmetic on either row
 (`lockup_without_date_maximum`, `new_row_lockup_without_date_maximum`), an existing lock that stacks
 (`lockup_stacks_from_unexpired`: `now.max(old)` plus the lockup), is never shortened (`lockup_never_shortens`:
-`old.max(now + lockup)`) or is released without lockup (`no_lockup_releases_lock`: `old.min(now)`),
+`old.max(now + lockup)`), is released without lockup (`no_lockup_releases_lock`: `old.min(now)`) or capped there
+(`no_lockup_caps_at_lockup`: `old.min(now + lockup)`),
 `absent_user_row_refused`, `absent_total_starts_at_amount` and `active_overflow_saturates` (`add_active_stake`).
 Five table controls edit one `changed` column (`names_pending`, `names_other_row`, `drops_locked_until`,
 `drops_new_user_row`, `names_active_on_overflow`); each fails the test.
@@ -161,6 +163,14 @@ Every existing row started from `old` (`739351:5:0`), before `now`, so `now`, `m
 Three rows with a lock past `now` were added, the input column now shows the row's time (`200@now+43200s`), five
 witnesses and the control `existing_row_base_is_row` were added, and the test reads the input time. The other 23
 rows are unchanged; the landed model passes unchanged.
+
+Correction (review of `514d848c37`): "without lockup the row keeps its own time" was tested only with a lock
+before `now` + the lockup (`existing_no_lockup_unexpired`, `now` + 43200 s), so the mutant `no_lockup_caps_at_lockup`
+(`old.min(now + lockup)`) passed `tests/delegate_commit.rs`. The row `existing_no_lockup_past_lockup`
+(no lockup, lock at `now` + 604800 s) was added: the target keeps `700@now+604800s` and writes no time byte (the plain
+copy `0x42220da`/`0x42220e2` -> `0x422246b`), the mutant fails on it (`existing_no_lockup_past_lockup: delegations`),
+and with `0x42220d5` inverted the row becomes `700@now+86400s`. The other 26 rows are unchanged; the landed model
+passes unchanged.
 
 ## Unresolved
 

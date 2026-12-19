@@ -1,0 +1,45 @@
+RE-005 · Data referenced by the serialization codecs (inventory, no data window registered)
+==========================================================================================
+
+- Component: `serialization` (#3907, audit #3929). Identity gate stays false.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
+
+Question: which data objects do the 192 serialization codecs use, and which are already compared?
+
+[refs.py](refs.py) disassembles the 192 serialization-owned windows of the
+[codec-closure inventory](../RE-005-node115-serialization-codec-closure/inventory.tsv) with capstone and
+collects every RIP-relative memory operand. It does not use the relocation records of the code packets, so
+it is an independent count. [references.tsv](references.tsv) lists each destination with its users, the
+instructions, the `.rela.dyn` RELATIVE addends stored in it and its leading bytes.
+
+Observations ([offline.log](offline.log))
+------------------------------------------
+
+| Section | Destinations | Covered by a registered data window |
+| --- | ---: | ---: |
+| `.rodata` | 113 (58 start with printable text, 55 do not) | 0 |
+| `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 0 |
+| `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 |
+| `.text` | 21 (function addresses taken with `lea`) | code windows, not data |
+
+Inferences (not checked byte by byte here)
+------------------------------------------
+
+- The vtable-shaped `.data.rel.ro` objects have no drop pointer, size and align 8 (one 16/8, one 1/1) and a
+  function in slot 3: `&dyn Debug` vtables of the fork error formatting (users 0x16087a0, 0x1609100).
+- The objects with a `.rodata` pointer, a length (0x24 to 0x5f) and two 32-bit numbers are
+  `core::panic::Location` records (file, line, column).
+- The text destinations include fork error variant and field names (`UnexpectedVariant`, `LimitExceeded`,
+  `InvalidCharEncoding`) and type_name strings such as `core::option::Option<node::gossip_rpc::GossipSta...`.
+
+Unknowns and next step
+----------------------
+
+- Object extents in `.rodata` are not decided: a destination is a start, not a size.
+- No data window is registered by this packet. Each object needs a compiled source (a rustc object holding
+  the same literal, vtable or Location) before it can be compared; the 21 `.text` and 44 `.got`
+  destinations depend on the linker, not on serialization source.
+
+Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-data-references/refs.py` (fails if
+references.tsv differs).

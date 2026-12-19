@@ -1,7 +1,7 @@
-RE-004 (issue 3913): referral state serializers (5 windows, 4,123 B relocation-qualified)
+RE-004 (issue 3913): referral state serializers (6 windows, 5,216 B relocation-qualified)
 =========================================================================================
 
-Status: matches outside relocation fields for five new #115 windows (four distinct bodies, 3,692 B raw-equal).
+Status: matches outside relocation fields for six new #115 windows (five distinct bodies, 4,667 B raw-equal).
 No gate flip.
 
 Observations (offline.log)
@@ -14,6 +14,9 @@ Observations (offline.log)
 - 0x2739c90 (806 B) is the referral state entry writer {cumVlm, cumRewardedFeesSinceReferred,
   cumFeesRewardedToReferrer, timeJoined, user, tokenToState}. Its source and harness come unchanged from
   RE-004-i3913-a-referrer-entry (harness/a here), which compared it but did not register it.
+- 0x2739840 (1,093 B) is the same entry writer for the owned Vec<u8> struct-map serializer, called from the
+  sequence writer 0x21f90a0 that 0x2739fc0 uses for referralStates. It comes from harness/c, where the entry
+  Serialize impl has no inline attribute (an ordinary out-of-line monomorphization, as at #115).
 - The same builds also reproduce the per-token stats writers {cumVlm, cumRewardedFeesSinceReferred,
   cumFeesRewardedToReferrer} at 0x273b550 (571 B, harness a and b) and 0x273b790 (884 B, harness b). Those two
   windows were registered first (ids node115-fees-i3921-referrer-cum-stats-rmp-*) and are not claimed here.
@@ -30,6 +33,10 @@ Build facts (negative.sh, logged)
   gives another unit partition: 0x2739fc0 (and the unclaimed 0x273b790) are no longer reproduced.
 - With the variants declared NeedToCreateCode, NeedToTrade, Ready the niche values swap and 0x273a730 and
   0x2739fc0 no longer match.
+- harness/c is harness/b without the inline(always) on the entry writer and without the owned_ref wrapper. It
+  reproduces all six windows and both stats writers in one build (select.py --alone, logged). With the
+  inline(always) put back, the tokenToState helper receives the struct compound by reference instead of the
+  serializer pointer and 0x2739840 differs.
 - harness/a is the unchanged RE-004-i3913-a-referrer-entry crate (codegen-units unset). Adding the
   ReferrerState entry points to it changes the partition and 0x2739c90 stops matching, so the two crates
   stay separate.
@@ -37,14 +44,16 @@ Build facts (negative.sh, logged)
 Inferences and unknowns
 - The type and field names (ReferrerState, ReadyData, Stats, Amount) are ours; only the wire keys are read
   from the binary. The element type of referralStates and the token map representation are provisional (they
-  only change callees here). The JSON writer of the same state (0x273ab80, 1,654 B, PrettyFormatter) and the
-  owned writer of the entry (0x2739840, 1,093 B) are not matched: the build gives 1,326 B and 1,122 B.
+  only change callees here). The JSON writer of the same state (0x273ab80, 1,654 B, PrettyFormatter) is not
+  matched: the build gives 1,326 B.
 
 Reproduce from the repository root:
-    for h in a b; do (cd research/work-items/RE-004-node115-fee-referrer-state/harness/$h && \
+    for h in a b c; do (cd research/work-items/RE-004-node115-fee-referrer-state/harness/$h && \
       CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-$h RUSTFLAGS="-C save-temps" \
       cargo +1.95.0 build --release --offline --locked); done
-    python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --rebuild work/target-fee-referrer-a/release/deps work/target-fee-referrer-b/release/deps
+    python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --rebuild work/target-fee-referrer-a/release/deps work/target-fee-referrer-b/release/deps \
+      work/target-fee-referrer-c/release/deps
+    python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --alone work/target-fee-referrer-c/release/deps
     bash research/work-items/RE-004-node115-fee-referrer-state/negative.sh
 Replay without a build: python3 research/work-items/RE-004-node115-fee-referrer-state/select.py
 Static analysis and compilation only; the captured binary is never run. New code is MIT.

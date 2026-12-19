@@ -42,9 +42,17 @@ class HlNodeNotices(unittest.TestCase):
         self.assertEqual((out / 'LICENSE').read_bytes(), (ROOT / 'LICENSE').read_bytes())
 
         # Third-party packages the linker received from the Rust toolchain.
-        std = ''.join(p.read_text() for p in (out / 'rust').iterdir())
+        rust = out / 'rust'
+        std = ''.join(p.read_text() for p in rust.glob('*.html'))
         for name in (PACKET / 'linked-std-packages.txt').read_text().split():
+            if name == 'addr2line':
+                continue
             self.assertIn(f'📦 {name}-', std)
+        # addr2line: the version Rust 1.95.0's library/Cargo.lock selects and #115 names.
+        self.assertNotIn('📦 addr2line-', std)
+        notices = ROOT / 'src/hl-node/notices/addr2line-0.25.1'
+        for name in ('LICENSE-APACHE', 'LICENSE-MIT'):
+            self.assertEqual((rust / 'addr2line-0.25.1' / name).read_bytes(), (notices / name).read_bytes())
 
     def test_image_contains_the_notices(self):
         dockerfile = (ROOT / 'src/hl-node/Dockerfile').read_text()

@@ -307,5 +307,42 @@ class ExactBucketFormulaTest(unittest.TestCase):
         self.assertEqual(packet.bucket_formula(0, 1 << 64, 0, 10000), 0)
 
 
+class ExactProjectionFieldsTest(unittest.TestCase):
+    def test_projection_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        class FakeDict(dict):
+            pass
+        base = dict(parent_result_stack=0, builder_height_offset=0,
+                    builder_flag_offset=0, height_lane_source=0,
+                    height_lane_destination=0x100, flag_word_source=0,
+                    flag_word_destination=0x180, copy_a_source=0x100,
+                    copy_a_destination=0x300, copy_a_length=0x100,
+                    copy_b_destination=0x500, copy_b_length=0x100,
+                    copy_c_source=0x500, copy_c_destination=0x700,
+                    copy_c_length=0x100, parent_source=0x700,
+                    parent_destination=0x900, parent_copy_length=0x100,
+                    callback_parent_source=0x900,
+                    callback_stack_destination=0xb00,
+                    callback_parent_length=0x100,
+                    allocation_stack_source=0xb00,
+                    allocation_copy_length=0x100, allocation_size=0x100,
+                    worker_sink_offset=0, sink_marker_offset=0,
+                    sink_marker_store_offset=0, sink_flag_offset=0x80,
+                    parent_mode_saved=1, checkpoint_mode_argument=1,
+                    builder_frame_size=0x100,
+                    builder_stack_argument=0x100 + 56, mode_compare=2,
+                    worker_mode_one=1, worker_mode_two=2)
+        stages = packet.projection(base)
+        self.assertEqual((stages[-1]['height'], stages[-1]['flag']),
+                         ('0x0', '0x80'))
+        for key in ('copy_a_length', 'mode_compare', 'parent_mode_saved',
+                    'worker_sink_offset', 'builder_stack_argument'):
+            for bad in (FakeInt(base[key]), float(base[key])):
+                with self.assertRaises(ValueError):
+                    packet.projection(dict(base, **{key: bad}))
+        with self.assertRaises(ValueError):
+            packet.projection(FakeDict(base))
+
 if __name__ == '__main__':
     unittest.main()
