@@ -327,6 +327,60 @@ def test_pointer_slots_read_at_qword_width():
              lambda o: seen.append("delegate"))
     assert obj["field10"] == 100 and seen == ["delegate"]
 
+def test_callees_checked_before_any_store_or_call():
+    # A non-callable delegate must refuse before the subtract, not
+    # crash with TypeError after field10 was already decremented.
+    obj = {"first": object(), "field20": 0, "field10": 100}
+    try:
+        callback(obj, 5, lambda o: None, 123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable delegate accepted")
+    assert obj["field10"] == 100
+    # A non-callable on_170/delegate on the field20 arm: neither
+    # callee runs.
+    seen = []
+    obj = {"first": None, "field20": 1, "field10": 100}
+    try:
+        callback(obj, 5, 123, lambda o: seen.append("delegate"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable on_170 accepted")
+    assert seen == []
+    # Non-callable lazy_init / callback_fn refuse with ValueError;
+    # flag11 is not set when the callback is refused.
+    holder = {"inner": {"first": object(), "field20": 0,
+                        "field10": 0},
+              "cb_arg": 1, "flag10": 0, "flag11": 0}
+    try:
+        variant_init(holder, 123, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable lazy_init accepted")
+    holder["flag10"] = 1
+    try:
+        variant_init(holder, lambda h: None, 123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable callback_fn accepted")
+    assert holder["flag11"] == 0
+    # A lying dict-subclass holder is not the plain state dict.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 0
+
+    try:
+        variant_init(Lying(holder), lambda h: None, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying holder subclass accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
