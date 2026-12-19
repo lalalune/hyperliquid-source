@@ -1,0 +1,17 @@
+[
+ {
+  "role": "rayon join job whose closure owns a vector of input vectors, result an optional (String, shared handle) record",
+  "rust_type": "rayon_core::job::StackJob<SpinLatch, call_b<Option<R>, ..>, Option<R>>",
+  "codegen_units": 6,
+  "symbol": "drop_in_place\\$LT\\$rayon_core..job..StackJob\\$LT\\$rayon_core..latch..SpinLatch\\$C\\$rayon_core..join..join_context..call_b\\$LT\\$core..option..Option\\$LT\\$m..g8..R",
+  "bytes": 435,
+  "addresses": [
+   {
+    "start": "0x4f35f30",
+    "component": "abci",
+    "dependency": "vendored-crates",
+    "owner_evidence": "each element is dropped by 0x5b0c670, registered as the ABCI batch producer input vector drop; only caller 0x4f0d6b0; RE-001 lead abci (callers-first-party)"
+   }
+  ]
+ }
+]

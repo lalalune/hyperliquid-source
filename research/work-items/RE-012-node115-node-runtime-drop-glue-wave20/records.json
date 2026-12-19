@@ -1,0 +1,121 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 94740400,
+   "end": 94740825,
+   "source_offset": 0,
+   "target_body_sha256": "22e3ed6e48862de1db371e6db3b87916990d9ff838b5f81739f2f91706298a14",
+   "source_body_sha256": "c327ea5009b3b5b0d8a159fe3ca79de7144a21320b3fa30b5ba04d83543b7c96",
+   "bytes": 425,
+   "relocation_bytes": 48,
+   "non_relocation_bytes": 377,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 69,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 129,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 190,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 271,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 286,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 351,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 372,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 387,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 395,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 413,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 421,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x5a4d200",
+    "0x64df4a0",
+    "0x4ecfb10",
+    "0x5a4d200",
+    "0x64df4c0",
+    "0x4ecfb50",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers 0x5a62220 (child peers status task, node/src/gossip_rpc.rs), 0x5a5e290 (node-runtime), the vtable drop slot 0x5a5c3f0 and the Arc drop_slow 0x5a8e750",
+   "role": "lock-guarded peer status state: four hash sets, a name, an optional last error and an optional record writer",
+   "rust_type": "std::sync::RwLock<S425>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5a4d200": "_ZN56_$LT$m..g5..WriterX$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x4ecfb10": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "0x4ecfb50": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (instance 2)",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  }
+ ]
+}
