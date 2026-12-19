@@ -1,0 +1,20 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2024 --cfg small_payload --emit=obj -O -Coverflow-checks=true -Ccodegen-units=8 -Clto=thin -Cllvm-args=-threads=2
+Rust tests passed at opt-level 0
+Rust tests passed at opt-level 3
+0x282bd80 346 raw 328 outside 326 fields 5 placed 346 peers 187 hits 2 unwind []
+0x22a0e80 274 raw 238 outside 238 fields 9 placed 274 peers 86 hits 8 unwind []
+0x2d4fbc0 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x22a0cf0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+0x282bd80 346 raw 328 outside 326 fields 5 placed 346 peers 187 hits 2 unwind []
+0x22a0e80 274 raw 238 outside 238 fields 9 placed 274 peers 86 hits 8 unwind []
+0x2d4fbc0 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x22a0cf0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+swapped records 346 8697b85e00896681d122391d9194e4e2a644d59d338e6153b5acf5cc44729e26
