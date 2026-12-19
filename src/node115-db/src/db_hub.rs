@@ -377,10 +377,29 @@ impl OfflineDbHub {
         marker_name: &str,
         marker_bytes: &[u8],
     ) -> io::Result<PathBuf> {
+        validate_single_component(shard_subdir)?;
+        validate_single_component(marker_name)?;
         let target = dest_dir.join(shard_subdir);
         fs::create_dir_all(&target)?;
         let marker_path = dest_dir.join(marker_name);
         fs::write(&marker_path, marker_bytes)?;
         Ok(marker_path)
+    }
+}
+
+fn validate_single_component(name: &str) -> io::Result<()> {
+    if name.contains('/') || name.contains('\\') {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("invalid relative path component: {name:?}"),
+        ));
+    }
+    let mut components = Path::new(name).components();
+    match (components.next(), components.next()) {
+        (Some(std::path::Component::Normal(_)), None) => Ok(()),
+        _ => Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("invalid relative path component: {name:?}"),
+        )),
     }
 }
