@@ -61,3 +61,75 @@ thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'm
 thin-lto with references corresponding: gained ['_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
 thin-lto registered first-party windows reached {'masked': 1385, 'consistent': 529} of 23121
 exit=0
+
+# round 3: source origin/main cc5c7fb130, built in checkout 1f99b7fe31 (cc5c7fb130 + this packet, no source change); rustc 1.95.0 (59807616e 2026-04-14); capstone 5.0.7
+## release build
+1f99b7fe31cf651e3c610b7086063d8157e4566b
+f23ad076c008d4ac024a76e94161ca32ce2ff2e7568ba5708285123b1ce7c3fc  work/rel/release/hl-node
+[job exit 0]
+## thin-lto build
+    Finished `release` profile [optimized] target(s) in 1m 53s
+38a43617519aa86440517c45fbbc52d65d53c057c9a2b60fbcb66a843b8f845b  work/thin/release/hl-node
+[job exit 0]
+## original linked_bodies.py --self-match, then resolve.py self-match (work/lost3.py, before the unsized-symbol extent)
+self-match: 20615 bodies, 2183 lost, 0 not decoded
+
+real	0m26.965s
+user	0m26.745s
+sys	0m0.145s
+patched self-match 20615 332 0
+Counter({'function': 108606, 'import': 67131, 'data': 45985, 'inside': 7027, 'fdeless': 9})
+
+real	0m30.500s
+user	0m29.733s
+sys	0m0.202s
+## controls
+## controls work/rel/release/hl-node
+control original resolution: 2183 lost (expected > 0 on a build that links C++)
+control patched self-match: 20615 bodies, 0 lost
+control flip fdeless symbol 0x10481c0: 15 lost, 15 expected, ok
+control flip inside host 0xb7a5e0: 3 lost, 3 expected, ok
+exit=0
+## controls work/thin/release/hl-node
+control original resolution: 2179 lost (expected > 0 on a build that links C++)
+control patched self-match: 19752 bodies, 0 lost
+control flip fdeless symbol 0x102ea50: 15 lost, 15 expected, ok
+control flip inside host 0xd97300: 3 lost, 3 expected, ok
+exit=0
+[job exit 0]
+## run (resolve.py), then the same builds with --original (records.json restored)
+347 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2639, 'bytes': 2058920, 'masked': 174, 'masked_bytes': 62944, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 545, 'consistent': 31} of 23344
+thin-lto first-party now {'functions': 2305, 'bytes': 2133113, 'masked': 153, 'masked_bytes': 63649, 'consistent': 18, 'consistent_bytes': 4530}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2243, 'consistent': 1104} of 23344
+exit=0
+## original resolution, same builds (not written)
+347 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2639, 'bytes': 2058920, 'masked': 174, 'masked_bytes': 62944, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 545, 'consistent': 31} of 23344
+thin-lto first-party now {'functions': 2305, 'bytes': 2133113, 'masked': 153, 'masked_bytes': 63649, 'consistent': 18, 'consistent_bytes': 4530}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2243, 'consistent': 1104} of 23344
+restored
+[job exit 0]
+## work/lost3.py after the unsized-symbol extent (resolve.py as committed)
+lost 0 not even masked-self 0
+## resolution comparison of the two records (work/records-patched.json vs work/records-original.json)
+release first-party hits equal: True dependency windows consistent 9415 -> 10090
+   library/large consistent 3606 -> 4058 bytes 880225 -> 1314180
+   library/small consistent 810 -> 838 bytes 12943 -> 13557
+   native/large consistent 2715 -> 2888 bytes 1224103 -> 1396258
+   native/small consistent 917 -> 939 bytes 12482 -> 12724
+thin-lto first-party hits equal: True dependency windows consistent 10086 -> 10845
+   library/large consistent 3706 -> 4229 bytes 918259 -> 1401247
+   library/small consistent 1162 -> 1196 bytes 21545 -> 22275
+   native/large consistent 2720 -> 2900 bytes 1225040 -> 1405534
+   native/small consistent 918 -> 940 bytes 12506 -> 12748
