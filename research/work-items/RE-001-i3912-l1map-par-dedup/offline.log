@@ -1,12 +1,20 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 research/work-items/RE-001-i3912-l1map-par-dedup/check.py --out <new directory>
-    Finished `release` profile [optimized] target(s) in 1m 08s
+    Finished `release` profile [optimized] target(s) in 28.57s
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 461 B   2 relocations _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h4f42ca7654fbd296E
+       census ['0x3d9b560']
+       0x3d9b560 alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 48-byte entries, for the L1Map parallel collect 0x3c6df60 [stand-in value: a Vec of 48-byte plain elements]: 453 of 453 bytes outside relocation fields equal, 453 raw-equal of 461
+ 290 B   0 relocations _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h6dcd6ce6f65da16aE
+       census ['0x3d99ff0']
+       0x3d99ff0 alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 20-byte entries, for the L1Map parallel collect 0x3c6d7b0 [unit value]: 290 of 290 bytes outside relocation fields equal, 290 raw-equal of 290
+ 357 B   0 relocations _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h8a25884b26e1ab2cE
+       census ['0x3d99140', '0x3d99e80', '0x3d9b8d0', '0x5b2cf00', '0x5b2d650']
  416 B   0 relocations _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17ha46e3bf16d79927aE
        census ['0x3d9b730']
        0x3d9b730 alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 56-byte entries, for the L1Map parallel collect 0x3c6dc40 [stand-in value type]: 416 of 416 bytes outside relocation fields equal, 416 raw-equal of 416
-bodies.bin d8a40c6e6eb6fc746b42eab3db283043644f6708c4bc0c4a1f9d659e7f64a44e
-records.json 875ed1f7b41e1890a398e74211271611b98e4671b0b7012dc5ec30a7a1e7179f
+bodies.bin 7e20939e611487772d4f2554e0c2c604da4e35b7ba78a8b019161721e137a42f
+records.json 03291a180fc499b24a316d2d50f50e01e4dc1d304e980b5473812dbf681e3ce9
 $ python3 ~/bin/overlaps.py
 (no output: no overlapping node115 windows)

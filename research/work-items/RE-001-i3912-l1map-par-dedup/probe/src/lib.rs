@@ -39,3 +39,18 @@ pub type Value = [u64; 4];
 pub fn collect(src: &[(Address, u64)], k: &u64) -> L1Map<Address, Value> {
     src.par_iter().map(|(a, b)| (*a, [*b, *k, 0, 1])).collect()
 }
+
+#[inline(never)]
+pub fn collect_set(src: &[(Address, u64)]) -> L1Map<Address, ()> {
+    src.par_iter().map(|(a, _)| (*a, ())).collect()
+}
+
+#[inline(never)]
+pub fn collect_pair(src: &[(Address, u64)], k: &u64) -> L1Map<Address, [u64; 2]> {
+    src.par_iter().map(|(a, b)| (*a, [*b, *k])).collect()
+}
+
+#[inline(never)]
+pub fn collect_rows(src: &[(Address, u64)], k: &u64) -> L1Map<Address, Vec<[u64; 6]>> {
+    src.par_iter().map(|(a, b)| (*a, vec![[*b; 6]; *k as usize])).collect()
+}

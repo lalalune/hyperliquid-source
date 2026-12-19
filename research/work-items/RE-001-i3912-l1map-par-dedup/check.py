@@ -17,9 +17,16 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-abci-config-readers"))
 import harness
 
-DEDUP = ("dedup_by", "alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, "
-         "56-byte entries, for the L1Map parallel collect 0x3c6dc40 [stand-in value type]")
-EXPECTED = {0x3D9B730: DEDUP}
+def dedup(collect, entry, value):
+    return ("dedup_by", "alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, "
+            "%s, for the L1Map parallel collect %s [%s]" % (entry, collect, value))
+
+
+EXPECTED = {
+    0x3D9B730: dedup("0x3c6dc40", "56-byte entries", "stand-in value type"),
+    0x3D99FF0: dedup("0x3c6d7b0", "20-byte entries", "unit value"),
+    0x3D9B560: dedup("0x3c6df60", "48-byte entries", "stand-in value: a Vec of 48-byte plain elements"),
+}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/dep-rust-alloc-02.json"
 INDEX = ROOT / "research/byte-windows.json"
