@@ -1,0 +1,50 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-deficit-rows",
+ "windows": [
+  {
+   "id": "node115-risk-deficit-rows-from-par-iter-3c6df60",
+   "function": "L1Map::from_par_iter",
+   "component": "foundation",
+   "shard": "research/byte-windows/fp-foundation.json",
+   "symbol": ["_RINvX", "5L1Map", "13from_par_iter"],
+   "start": "0x3c6df60",
+   "role": "L1Map<User, Vec<Deficit>>::from_par_iter for the all-accounts deficit scan: par_extend into a Vec, stable sort by the 20-byte user, Vec::dedup_by keeping the last row per user, then a VecDeque shrunk to fit for at most 64 rows or a BTreeMap (tag i64::MIN) above",
+   "attribution": "First-party generic L1Map collector (foundation owns L1Map, as for the registered sibling 0x3c6e0e0) instantiated for the risk deficit rows; sole caller the account selector 0x4479a20 (0x4479be8)."
+  },
+  {
+   "id": "node115-risk-deficit-rows-par-extend-3d9bdf0",
+   "function": "Vec::par_extend",
+   "component": "risk",
+   "shard": "research/byte-windows/fp-risk.json",
+   "dependency": "vendored-crates",
+   "symbol": ["14ParallelExtend", "10par_extend", "12deficits_all"],
+   "start": "0x3d9bdf0",
+   "role": "rayon 1.10.0 ParallelExtend<(User, Vec<Deficit>)> for Vec::par_extend over FilterMap<indexmap ParIter<User, Account>, deficit closure>: bridge into a LinkedList<Vec> through helper 0x3ebf2d0, reserve the summed length, append each list node",
+   "attribution": "Only caller 0x3c6df60; reaches the registered deficit-scan helper 0x3ebf2d0. Upstream rayon code instantiated for a risk closure: dependency vendored-crates, not first-party credit."
+  },
+  {
+   "id": "node115-risk-deficit-rows-dedup-3d9b560",
+   "function": "Vec::dedup_by",
+   "component": "foundation",
+   "shard": "research/byte-windows/dep-rust-alloc-02.json",
+   "dependency": "rust-alloc",
+   "symbol": ["8dedup_by", "5L1Map"],
+   "start": "0x3d9b560",
+   "role": "alloc Vec<(User, Vec<Deficit>)>::dedup_by with the L1Map closure (20-byte key compared as 16+4 bytes; on equality swap the rows, then drop the earlier Vec<Deficit> of 0x30-byte elements)",
+   "attribution": "Only caller 0x3c6df60. alloc generic instantiated for the first-party L1Map closure, registered like its 56-byte sibling 0x3d9b730 (foundation, rust-alloc)."
+  },
+  {
+   "id": "node115-risk-deficit-rows-deque-drop-3cf8840",
+   "function": "drop_in_place::<VecDeque<(User, Vec<Deficit>)>>",
+   "component": "foundation",
+   "shard": "research/byte-windows/dep-rust-core-drop-glue.json",
+   "dependency": "rust-core",
+   "symbol": ["13drop_in_place", "9vec_deque8VecDequeTAhj14_", "4rows"],
+   "start": "0x3cf8840",
+   "role": "core drop glue of VecDeque<(User, Vec<Deficit>)> (both ring halves, each row frees its Vec<Deficit>, then the 0x30-byte-row buffer)",
+   "attribution": "Only caller the 0x3c6df60 landing pad at 0x3c6e0a2 (unwind out of VecDeque::shrink_to). core drop glue, registered like 0x3cf37b0 (foundation, rust-core)."
+  }
+ ]
+}

@@ -1,0 +1,444 @@
+{
+ "work_item": "RE-007-node115-risk-deficit-rows",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-deficit-rows",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 13,
+   "rows_codegen_units": 8,
+   "dependency_codegen_units": 256
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 4,
+  "target_bytes": 2003,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 4,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1879,
+  "relocation_bytes": 136,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-deficit-rows-from-par-iter-3c6df60",
+   "function": "L1Map::from_par_iter",
+   "component": "foundation",
+   "shard": "research/byte-windows/fp-foundation.json",
+   "role": "L1Map<User, Vec<Deficit>>::from_par_iter for the all-accounts deficit scan: par_extend into a Vec, stable sort by the 20-byte user, Vec::dedup_by keeping the last row per user, then a VecDeque shrunk to fit for at most 64 rows or a BTreeMap (tag i64::MIN) above",
+   "attribution": "First-party generic L1Map collector (foundation owns L1Map, as for the registered sibling 0x3c6e0e0) instantiated for the risk deficit rows; sole caller the account selector 0x4479a20 (0x4479be8).",
+   "dependency": null,
+   "start": 63364960,
+   "end": 63365343,
+   "start_hex": "0x3c6df60",
+   "end_hex": "0x3c6e0df",
+   "target_fde_bytes": 383,
+   "built_bytes": 383,
+   "source_offset": 0,
+   "source_body_sha256": "9e550536c7ee8711a620924b25b135f9cddabe380c87a4968b6a4d476b0205cc",
+   "target_body_sha256": "f9f2073d3f2e493fed314e78ffbe44d57e1e9c2766ff3233eb3a4c1a48ea0295",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsv_NtNtCs4FLwSLBWC1z_5rayon4iter6extendINtNtCslNYArtu3iFV_5alloc3vec3VecTAhj14_IBH_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEINtB8_14ParallelExtendB1d_E10par_extendINtNtB8_10filter_map9FilterMapINtNtNtCslGnWsCYzi00_8indexmap5rayon3map7ParIterB1e_NtB1s_7AccountENCNvCsgmwIDLWlmD6_4rows12deficits_alls_0EEB4g_",
+     "resolved": "0x3d9bdf0"
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTAhj14_IBw_NtNtCs3wUashOTTJ9_5state2am7DeficitEEE8dedup_byNCINvXCsgmwIDLWlmD6_4rowsINtB1H_5L1MapBG_BM_EINtNtCs4FLwSLBWC1z_5rayon4iter20FromParallelIteratorBF_E13from_par_iterINtNtB2n_10filter_map9FilterMapINtNtNtCslGnWsCYzi00_8indexmap5rayon3map7ParIterBG_NtBU_7AccountENCNvB1H_12deficits_alls_0EEs_0EB1H_",
+     "resolved": "0x3d9b560"
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapAhj14_INtNtBd_3vec3VecNtNtCs3wUashOTTJ9_5state2am7DeficitEEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTB19_B1f_EE9from_iterINtNtB1i_9into_iter8IntoIterB36_EECsgmwIDLWlmD6_4rows",
+     "resolved": "0x388d9c0"
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_INtNtB9_3vec3VecNtNtCs3wUashOTTJ9_5state2am7DeficitEEE9shrink_toCsgmwIDLWlmD6_4rows",
+     "resolved": "0x4566240"
+    },
+    {
+     "offset": 289,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs3wUashOTTJ9_5state2am7DeficitEENCINvMNtB1y_5sliceSB1m_7sort_byNCINvXCsgmwIDLWlmD6_4rowsINtB3c_5L1MapB1n_B1t_EINtNtCs4FLwSLBWC1z_5rayon4iter20FromParallelIteratorB1m_E13from_par_iterINtNtB3U_10filter_map9FilterMapINtNtNtCslGnWsCYzi00_8indexmap5rayon3map7ParIterB1n_NtB24_7AccountENCNvB3c_12deficits_alls_0EE0E0EB3c_",
+     "resolved": "0x436cfe0"
+    },
+    {
+     "offset": 305,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs3wUashOTTJ9_5state2am7DeficitEENCINvMNtB1b_5sliceSBZ_7sort_byNCINvXCsgmwIDLWlmD6_4rowsINtB2O_5L1MapB10_B16_EINtNtCs4FLwSLBWC1z_5rayon4iter20FromParallelIteratorBZ_E13from_par_iterINtNtB3w_10filter_map9FilterMapINtNtNtCslGnWsCYzi00_8indexmap5rayon3map7ParIterB10_NtB1H_7AccountENCNvB2O_12deficits_alls_0EE0E0IB17_BZ_EEB2O_",
+     "resolved": "0x64e90a0"
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecDequeTAhj14_INtNtBN_3vec3VecNtNtCs3wUashOTTJ9_5state2am7DeficitEEEECsgmwIDLWlmD6_4rows",
+     "resolved": "0x3cf8840"
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTAhj14_IBH_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEECsgmwIDLWlmD6_4rows",
+     "resolved": "0x3cf37b0"
+    },
+    {
+     "offset": 352,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTAhj14_IBH_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEECsgmwIDLWlmD6_4rows.llvm.18194777148065427370",
+     "resolved": "0x452dac0"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved": "0x64df4c0"
+    }
+   ],
+   "bytes": 383,
+   "raw_equal_bytes": 338,
+   "relocation_bytes": 52,
+   "non_relocation_bytes": 331,
+   "equal_non_relocation_bytes": 331,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-deficit-rows-par-extend-3d9bdf0",
+   "function": "Vec::par_extend",
+   "component": "risk",
+   "shard": "research/byte-windows/fp-risk.json",
+   "role": "rayon 1.10.0 ParallelExtend<(User, Vec<Deficit>)> for Vec::par_extend over FilterMap<indexmap ParIter<User, Account>, deficit closure>: bridge into a LinkedList<Vec> through helper 0x3ebf2d0, reserve the summed length, append each list node",
+   "attribution": "Only caller 0x3c6df60; reaches the registered deficit-scan helper 0x3ebf2d0. Upstream rayon code instantiated for a risk closure: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 64601584,
+   "end": 64602446,
+   "start_hex": "0x3d9bdf0",
+   "end_hex": "0x3d9c14e",
+   "target_fde_bytes": 862,
+   "built_bytes": 862,
+   "source_offset": 383,
+   "source_body_sha256": "78f16b59a084db143a45792371e08540d484ab3c3bac5778ebd5b28b3cd9bf34",
+   "target_body_sha256": "43e2eaa17697e8e41923df3d4f89ffe2da5c77e58462b4b6c6ce97625d0a2b25",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 59,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvYNCNKNvNtCsfKbExnIJVPC_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.3745113836612223679",
+     "resolved": "0x5bbd780"
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsfKbExnIJVPC_10rayon_core8registry15global_registry",
+     "resolved": "0x64e4e70"
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvNtNtCs4FLwSLBWC1z_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtCs3wUashOTTJ9_5state7AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvCsgmwIDLWlmD6_4rows12deficits_alls_0ENvMs0_B1I_B1F_4refsEEB4p_",
+     "resolved": "0x3ebf2d0"
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f62d16bf1d5ea44b7483942a1f9483c4.3",
+     "resolved": "0x647a740"
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "resolved": "0x64df520"
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "resolved": "0x64df508"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 569,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgmwIDLWlmD6_4rows",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 784,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgmwIDLWlmD6_4rows",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTAhj14_IBH_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEECsgmwIDLWlmD6_4rows.llvm.1914407838756045148",
+     "resolved": "0x3d85e60"
+    },
+    {
+     "offset": 829,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs7_NtNtCslNYArtu3iFV_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTAhj14_IB1c_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsgmwIDLWlmD6_4rows",
+     "resolved": "0x45921c0"
+    },
+    {
+     "offset": 844,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs7_NtNtCslNYArtu3iFV_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTAhj14_IB1c_NtNtCs3wUashOTTJ9_5state2am7DeficitEEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsgmwIDLWlmD6_4rows",
+     "resolved": "0x45921c0"
+    },
+    {
+     "offset": 852,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    },
+    {
+     "offset": 858,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved": "0x64df4c0"
+    }
+   ],
+   "bytes": 862,
+   "raw_equal_bytes": 803,
+   "relocation_bytes": 64,
+   "non_relocation_bytes": 798,
+   "equal_non_relocation_bytes": 798,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-deficit-rows-dedup-3d9b560",
+   "function": "Vec::dedup_by",
+   "component": "foundation",
+   "shard": "research/byte-windows/dep-rust-alloc-02.json",
+   "role": "alloc Vec<(User, Vec<Deficit>)>::dedup_by with the L1Map closure (20-byte key compared as 16+4 bytes; on equality swap the rows, then drop the earlier Vec<Deficit> of 0x30-byte elements)",
+   "attribution": "Only caller 0x3c6df60. alloc generic instantiated for the first-party L1Map closure, registered like its 56-byte sibling 0x3d9b730 (foundation, rust-alloc).",
+   "dependency": "rust-alloc",
+   "start": 64599392,
+   "end": 64599853,
+   "start_hex": "0x3d9b560",
+   "end_hex": "0x3d9b72d",
+   "target_fde_bytes": 461,
+   "built_bytes": 461,
+   "source_offset": 1245,
+   "source_body_sha256": "295ee026a8099a2b0792a7b659a647ac658ef1d5cd08a230e324c17e57c4f730",
+   "target_body_sha256": "0cdab01b25b5d917bcd8e4832318e5d91d1e10ca764975c9a52985e91a7aacc5",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    }
+   ],
+   "bytes": 461,
+   "raw_equal_bytes": 453,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 453,
+   "equal_non_relocation_bytes": 453,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-deficit-rows-deque-drop-3cf8840",
+   "function": "drop_in_place::<VecDeque<(User, Vec<Deficit>)>>",
+   "component": "foundation",
+   "shard": "research/byte-windows/dep-rust-core-drop-glue.json",
+   "role": "core drop glue of VecDeque<(User, Vec<Deficit>)> (both ring halves, each row frees its Vec<Deficit>, then the 0x30-byte-row buffer)",
+   "attribution": "Only caller the 0x3c6df60 landing pad at 0x3c6e0a2 (unwind out of VecDeque::shrink_to). core drop glue, registered like 0x3cf37b0 (foundation, rust-core).",
+   "dependency": "rust-core",
+   "start": 63932480,
+   "end": 63932777,
+   "start_hex": "0x3cf8840",
+   "end_hex": "0x3cf8969",
+   "target_fde_bytes": 297,
+   "built_bytes": 297,
+   "source_offset": 1706,
+   "source_body_sha256": "76c84d3cdc909e341c5d1746a9c5ff9f92afac2c00d194504c20e6a7da437bdb",
+   "target_body_sha256": "686aefcb97114c4d3fa2b79891d7c9bff1d3afb24d82b729970d21e6f7fc8e84",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 247,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    }
+   ],
+   "bytes": 297,
+   "raw_equal_bytes": 285,
+   "relocation_bytes": 12,
+   "non_relocation_bytes": 285,
+   "equal_non_relocation_bytes": 285,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
