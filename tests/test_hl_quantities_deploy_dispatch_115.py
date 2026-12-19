@@ -393,5 +393,61 @@ class Determinism(unittest.TestCase):
         self.assertTrue(re.fullmatch("[0-9a-f]+", ok[:4].hex()))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.sse_arith('add', tool.to_bits(1.5), tool.to_bits(2.5)), tool.to_bits(4.0))
+        self.assertEqual(tool.to_float(tool.to_bits(2.5)), 2.5)
+        self.assertEqual(tool.tag_of(bytearray(b'\x02\x01')), 0x102)
+        _out = bytearray(tool.RESULT_SIZE)
+        tool.finish_out(_out, bytearray(b'\x02\x01') + bytearray(tool.RESULT_SIZE - 2))
+        self.assertEqual(tool.tag_of(_out), 0x102)
+        tool.free_buffer(None, 0, 0)
+        _spec = bytearray(0x29)
+        _spec[8:16] = (3).to_bytes(8, 'little')
+        _spec[24:32] = (3).to_bytes(8, 'little')
+        _spec[0x20:0x21] = b'b'
+        _spec[0x28] = 1
+        self.assertEqual(tool.search_model(b'abc', bytes(_spec)), ((1, 2), 2))
+        self.assertEqual(tool.arm_index(tool.NICHE + 13), 0)
+        self.assertEqual(tool.arm_index(0), 5)
+        self.assertEqual(tool.tag_text(b'\x00' * (tool.OUT - tool.HEAP_BASE) + b'\x02\x01'), '0x102')
+        for fn, args in ((tool.fdiv, (Real(1.0), 2.0)),
+                         (tool.fdiv, (1, 2.0)),
+                         (tool.sse_arith, (Text('add'), tool.to_bits(1.5), tool.to_bits(2.5))),
+                         (tool.sse_arith, ('add', Va(tool.to_bits(1.5)), tool.to_bits(2.5))),
+                         (tool.to_float, (Va(0),)),
+                         (tool.to_bits, (Real(2.5),)),
+                         (tool.to_bits, (2,)),
+                         (tool.tag_of, (Blob(b'\x02\x01'),)),
+                         (tool.tag_of, (Buf(b'\x02\x01'),)),
+                         (tool.finish_out, (Buf(tool.RESULT_SIZE), bytearray(tool.RESULT_SIZE))),
+                         (tool.finish_out, (bytearray(tool.RESULT_SIZE), Buf(tool.RESULT_SIZE))),
+                         (tool.free_buffer, (None, Va(0), 0)),
+                         (tool.free_buffer, (None, 0, Va(0))),
+                         (tool.search_model, (Blob(b'abc'), bytes(_spec))),
+                         (tool.search_model, (b'abc', Blob(bytes(_spec)))),
+                         (tool.arm_index, (Va(0),)),
+                         (tool.tag_text, (Blob(b'\x00' * (tool.OUT - tool.HEAP_BASE) + b'\x02\x01'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
