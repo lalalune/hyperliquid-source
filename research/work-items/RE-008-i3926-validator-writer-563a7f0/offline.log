@@ -1,0 +1,148 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64e10a0 0x1570bf0
+GLOB_DAT 0x64dfe78 close
+RPC buffer drop 0x5b0b790 0x582c410 5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa
+caller 0x567bc40 0x567bcd6 e815a2fbff 0x5635ef0
+caller 0x5635ef0 0x5635efc e8ef480000 0x563a7f0
+caller 0x5635ef0 0x5635f7e e81d2e0000 0x5638da0
+caller 0x563a7f0 0x563a8ad e8de7bfeff 0x5622490
+caller 0x595f2e0 0x595f38c e87ff4ffff 0x595e810
+caller 0x595f2e0 0x595f3da e831f4ffff 0x595e810
+caller 0x595e810 0x595ebeb e810f8feff 0x594e400
+caller 0x594e400 0x594e521 e8ca530000 0x59538f0
+caller 0x594e400 0x594e590 e85b530000 0x59538f0
+caller 0x59538f0 0x5953904 e8f7dcffff 0x5951600
+caller 0x59538f0 0x5953967 e8c40b0000 0x5954530
+caller 0x5951600 0x59516ae e81d48ffff 0x5945ed0
+build probe
+0x59538f0 0x5953993 _ZN4core3ptr50drop_in_place$LT$node..daily_liner..DailyLiner$GT$17h9a9a811b7ce67adaE 9ceb239febab5054f921b7ff1bf01d2cf13fca56a6277c7f984bfd31982cc4a0 34b2d2d2b7ea303b6f1ef0ebcac1cbcd5e04423d57237e206cdb5a14484a7061
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e2083048e038f0202440e18420e10420e08460e20410e18420e10420e08410e20000000 ff9b15011110095900310984010074087e017c2700007f0000 [(16, 9, 89, 0), (49, 9, 132, 0), (116, 8, 126, 1), (124, 39, 0, 0)]
+CFA lengths 48 48 48
+edge 0x15 4 -4 _ZN4core3ptr54drop_in_place$LT$node..record_writer..RecordWriter$GT$17h625acc38760d4b8dE 0x5951600
+edge 0x29 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x36 9 -4 _ZN82_$LT$node115_base..registration..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h355f1d65ee632031E 0x64e10a0
+edge 0x4f 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x6c 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x78 4 -4 _ZN4core3ptr61drop_in_place$LT$node115_base..registration..Registration$GT$17h17066c5947a7fe39E 0x5954530
+edge 0x80 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+edge 0x97 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x9f 4 -4 _Unwind_Resume 0x63f0a50
+comparison {'bytes': 163, 'raw_equal_bytes': 136, 'relocation_bytes': 36, 'non_relocation_bytes': 127, 'equal_non_relocation_bytes': 127, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [21, 22, 23, 24, 41, 42, 43, 54, 55, 56, 79, 80, 81, 108, 109, 110, 120, 121, 128, 129, 130, 151, 152, 153, 159, 160, 161], 'non_relocation_difference_offsets': []}
+rejected 0x59538f0 163 bit flips and both extent mutations
+0x5951600 0x59516d5 _ZN4core3ptr54drop_in_place$LT$node..record_writer..RecordWriter$GT$17h625acc38760d4b8dE 1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a 8a793c33b12cf1a574f106c01774d76ec0c56a0634ab16ed588a62612e43dce2
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e20440e3083048e038f0202670e20410e18420e10420e08460e30440e20410e18420e10420e08410e300000 ff9b1901150c21a70100350c850100ae0105cf0101b3012200007f0000 [(12, 33, 167, 0), (53, 12, 133, 0), (174, 5, 207, 1), (179, 34, 0, 0)]
+CFA lengths 56 56 56
+edge 0xd 4 -4 _ZN4node5liner5Liner6writer17h32124247e639b1feE 0x14c3950
+edge 0x15 4 -4 _ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf17hc6cf4397fd924b4cE.llvm.4230067975438940129 0x1533e80
+error destructor sizes [173, 206] selected 173
+edge 0x29 4 -4 _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h5a64742fe41ab6baE 0x14c4d00
+edge 0x3d 4 -4 _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ae0f60a029a632dE 0x582c410
+edge 0x51 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x5a 9 -4 close 0x64dfe78
+edge 0x77 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x98 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0xa1 9 -4 close 0x64dfe78
+edge 0xaf 4 -4 _ZN4core3ptr109drop_in_place$LT$core..option..Option$LT$std..io..buffered..bufwriter..BufWriter$LT$std..fs..File$GT$$GT$$GT$17hd7507d67b736a1b8E 0x5945ed0
+edge 0xc3 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0xcb 4 -4 _Unwind_Resume 0x63f0a50
+edge 0xd1 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+drop field 0x3d wrong sibling 0x4779700 rejected by placement
+comparison {'bytes': 213, 'raw_equal_bytes': 169, 'relocation_bytes': 52, 'non_relocation_bytes': 161, 'equal_non_relocation_bytes': 161, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [13, 14, 15, 16, 21, 22, 23, 24, 41, 42, 43, 44, 61, 62, 63, 64, 81, 82, 83, 90, 91, 92, 119, 120, 121, 152, 153, 154, 161, 162, 163, 175, 176, 177, 178, 195, 196, 197, 203, 204, 205, 209, 210, 211], 'non_relocation_difference_offsets': []}
+rejected 0x5951600 213 bit flips and both extent mutations
+0x5954530 0x595457f _ZN4core3ptr61drop_in_place$LT$node115_base..registration..Registration$GT$17h17066c5947a7fe39E 31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c 70ad05a5f7d41f93ed371f440a073a00fad766c389f59c8d7925600395373db3
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10410e18410e2083038e025b0e18410e10420e08460e20440e18410e10420e08410e200000 ffff0108070630000d420000 [(7, 6, 48, 0), (13, 66, 0, 0)]
+CFA lengths 44 44 44
+edge 0x9 9 -4 _ZN82_$LT$node115_base..registration..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h355f1d65ee632031E 0x64e10a0
+edge 0x24 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x43 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x4b 4 -4 _Unwind_Resume 0x63f0a50
+comparison {'bytes': 79, 'raw_equal_bytes': 67, 'relocation_bytes': 16, 'non_relocation_bytes': 63, 'equal_non_relocation_bytes': 63, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [9, 10, 11, 36, 37, 38, 67, 68, 69, 75, 76, 77], 'non_relocation_difference_offsets': []}
+rejected 0x5954530 79 bit flips and both extent mutations
+0x5945ed0 0x5945f37 _ZN4core3ptr109drop_in_place$LT$core..option..Option$LT$std..io..buffered..bufwriter..BufWriter$LT$std..fs..File$GT$$GT$$GT$17hd7507d67b736a1b8E 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 6140a4bb9e8117def8323028ff03435b4d2c55f3e96e106ce43c996dde2598dc
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10410e18410e2083038e024b0e18410e10420e08410e20630e18410e10420e08460e200000 ffff010813083f001b4c0000 [(19, 8, 63, 0), (27, 76, 0, 0)]
+CFA lengths 44 44 44
+edge 0x17 4 -4 _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ae0f60a029a632dE 0x582c410
+edge 0x2b 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x3b 9 -4 close 0x64dfe78
+edge 0x52 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x5b 9 -4 close 0x64dfe78
+edge 0x63 4 -4 _Unwind_Resume 0x63f0a50
+drop field 0x17 wrong sibling 0x4779700 rejected by placement
+comparison {'bytes': 103, 'raw_equal_bytes': 84, 'relocation_bytes': 24, 'non_relocation_bytes': 79, 'equal_non_relocation_bytes': 79, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 26, 43, 44, 45, 59, 60, 61, 82, 83, 84, 91, 92, 93, 99, 100, 101], 'non_relocation_difference_offsets': []}
+rejected 0x5945ed0 103 bit flips and both extent mutations
+helper sizes local/target 0x14c3950 165 354 f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f
+helper sizes local/target 0x1533e80 347 346 fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8
+helper sizes local/target 0x14c4d00 173 209 b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+helper sizes local/target 0x582c410 31 442 5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa
+helper sizes local/target 0x1570bf0 371 347 b3efcc9e6d4fda02c250cb9ae71ab77a9deba969cb967abafb81b5ecd4d473d6
+threshold 225 0x59538f0 163 9ceb239febab5054f921b7ff1bf01d2cf13fca56a6277c7f984bfd31982cc4a0
+threshold 225 0x5951600 132 aa42a5c68e5352eff469feb3ab1ab7dbbad1195c87aa25724334253a70aedf33
+threshold 225 0x5954530 79 31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c
+threshold 225 0x5945ed0 103 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0
+build optional
+0x5635ef0 0x5635f91 _ZN4core3ptr50drop_in_place$LT$node..daily_liner..DailyLiner$GT$17h9a9a811b7ce67adaE e07c1ced024fd2aa1d311b7c7ff6ec142b2f7e09b6a21607c54b52c740a8583f 09c1ab716b6cf16c4b053b8e7e11acaec3a21e30af630d95e328ab02319fce72
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e2083048e038f027c0e18420e10420e08460e20410e18420e10420e08410e20 ff9b1d01170c05700029095100325900008b01089b010193010e00007f00000000 [(12, 5, 112, 0), (41, 9, 81, 0), (50, 89, 0, 0), (139, 8, 155, 1), (147, 14, 0, 0)]
+CFA lengths 44 44 44
+edge 0xd 4 -4 _ZN4core3ptr82drop_in_place$LT$core..option..Option$LT$node..record_writer..RecordWriter$GT$$GT$17hf2c3c516ee5665bbE 0x563a7f0
+edge 0x21 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x2e 9 -4 _ZN82_$LT$node115_base..registration..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h355f1d65ee632031E 0x64e10a0
+edge 0x47 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x64 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x6c 4 -4 _Unwind_Resume 0x63f0a50
+edge 0x83 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x8f 4 -4 _ZN4core3ptr61drop_in_place$LT$node115_base..registration..Registration$GT$17h17066c5947a7fe39E 0x5638da0
+edge 0x97 4 -4 _Unwind_Resume 0x63f0a50
+edge 0x9d 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+comparison {'bytes': 161, 'raw_equal_bytes': 133, 'relocation_bytes': 40, 'non_relocation_bytes': 121, 'equal_non_relocation_bytes': 121, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [13, 14, 33, 34, 35, 46, 47, 48, 71, 72, 73, 100, 101, 102, 108, 109, 110, 131, 132, 133, 143, 144, 151, 152, 153, 157, 158, 159], 'non_relocation_difference_offsets': []}
+rejected 0x5635ef0 161 bit flips and both extent mutations
+0x563a7f0 0x563a8d4 _ZN4core3ptr82drop_in_place$LT$core..option..Option$LT$node..record_writer..RecordWriter$GT$$GT$17hf2c3c516ee5665bbE 25948875a41445326328bfb7af8bc10311d9971133c14f197e5c2d6df03d404e 18617739302280c7ff58302cbe46b00719310dd85d2fb93c2e77398b20c8d546
+unwind ['padding', 'padding'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e20440e3083048e038f0202760e20410e18420e10420e08460e30440e20410e18420e10420e08410e300000 ff9b1901151024b60100440c940100bd0105de0101c2012200007f0000 [(16, 36, 182, 0), (68, 12, 148, 0), (189, 5, 222, 1), (194, 34, 0, 0)]
+CFA lengths 56 60 60
+edge 0x14 4 -4 _ZN4node5liner5Liner6writer17h32124247e639b1feE 0x14c3950
+edge 0x1c 4 -4 _ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf17hc6cf4397fd924b4cE.llvm.4230067975438940129 0x1533e80
+error destructor sizes [173, 206] selected 173
+edge 0x30 4 -4 _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h5a64742fe41ab6baE 0x14c4d00
+edge 0x4c 4 -4 _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ae0f60a029a632dE 0x582c410
+edge 0x60 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x69 9 -4 close 0x64dfe78
+edge 0x86 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0xa7 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0xb0 9 -4 close 0x64dfe78
+edge 0xbe 4 -4 _ZN4core3ptr109drop_in_place$LT$core..option..Option$LT$std..io..buffered..bufwriter..BufWriter$LT$std..fs..File$GT$$GT$$GT$17hd7507d67b736a1b8E 0x5622490
+edge 0xd2 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0xda 4 -4 _Unwind_Resume 0x63f0a50
+edge 0xe0 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+drop field 0x4c wrong sibling 0x4779700 rejected by placement
+comparison {'bytes': 228, 'raw_equal_bytes': 185, 'relocation_bytes': 52, 'non_relocation_bytes': 176, 'equal_non_relocation_bytes': 176, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23, 28, 29, 30, 31, 48, 49, 50, 51, 76, 77, 78, 96, 97, 98, 105, 106, 107, 134, 135, 136, 167, 168, 169, 176, 177, 178, 190, 191, 192, 193, 210, 211, 212, 218, 219, 220, 224, 225, 226], 'non_relocation_difference_offsets': []}
+rejected 0x563a7f0 228 bit flips and both extent mutations
+0x5638da0 0x5638def _ZN4core3ptr61drop_in_place$LT$node115_base..registration..Registration$GT$17h17066c5947a7fe39E 31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c 1f0ee5839a908f4b4dafafc98c24dfdabbf71574a12b5035204211a7a2742cfe
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10410e18410e2083038e025b0e18410e10420e08460e20440e18410e10420e08410e200000 ffff0108070630000d420000 [(7, 6, 48, 0), (13, 66, 0, 0)]
+CFA lengths 44 44 44
+edge 0x9 9 -4 _ZN82_$LT$node115_base..registration..Registration$u20$as$u20$core..ops..drop..Drop$GT$4drop17h355f1d65ee632031E 0x64e10a0
+edge 0x24 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x43 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x4b 4 -4 _Unwind_Resume 0x63f0a50
+comparison {'bytes': 79, 'raw_equal_bytes': 67, 'relocation_bytes': 16, 'non_relocation_bytes': 63, 'equal_non_relocation_bytes': 63, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [9, 10, 11, 36, 37, 38, 67, 68, 69, 75, 76, 77], 'non_relocation_difference_offsets': []}
+rejected 0x5638da0 79 bit flips and both extent mutations
+0x5622490 0x56224f7 _ZN4core3ptr109drop_in_place$LT$core..option..Option$LT$std..io..buffered..bufwriter..BufWriter$LT$std..fs..File$GT$$GT$$GT$17hd7507d67b736a1b8E 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 154de46d9fcada1b9736004181fa03817f66df98c7292a9f3e5abc438c57bf03
+unwind ['equal', 'equal'] d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10410e18410e2083038e024b0e18410e10420e08410e20630e18410e10420e08460e200000 ffff010813083f001b4c0000 [(19, 8, 63, 0), (27, 76, 0, 0)]
+CFA lengths 44 44 44
+edge 0x17 4 -4 _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ae0f60a029a632dE 0x582c410
+edge 0x2b 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x3b 9 -4 close 0x64dfe78
+edge 0x52 9 -4 _rjem_sdallocx 0x64df4a0
+edge 0x5b 9 -4 close 0x64dfe78
+edge 0x63 4 -4 _Unwind_Resume 0x63f0a50
+drop field 0x17 wrong sibling 0x4779700 rejected by placement
+comparison {'bytes': 103, 'raw_equal_bytes': 85, 'relocation_bytes': 24, 'non_relocation_bytes': 79, 'equal_non_relocation_bytes': 79, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 43, 44, 45, 59, 60, 61, 82, 83, 84, 91, 92, 93, 99, 100, 101], 'non_relocation_difference_offsets': []}
+rejected 0x5622490 103 bit flips and both extent mutations
+helper sizes local/target 0x14c3950 165 354 f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f
+helper sizes local/target 0x1533e80 347 346 fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8
+helper sizes local/target 0x14c4d00 173 209 b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+helper sizes local/target 0x582c410 31 442 5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa
+helper sizes local/target 0x1570bf0 371 347 b3efcc9e6d4fda02c250cb9ae71ab77a9deba969cb967abafb81b5ecd4d473d6
+bodies.bin 57daa5c7ea63c014a49c25f7d34e1e9df3bc81e070f80687596249c2ab677725
+census.json f9d5e08a682e564c14be4591a6555e23ebe00e46f1ef0da856de5c2c4da902f7
