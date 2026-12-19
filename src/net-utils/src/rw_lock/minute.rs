@@ -19,7 +19,10 @@ struct Window {
 impl Window {
     fn advance(&mut self, now_ms: u64) -> bool {
         let minute = now_ms / self.width_ms;
-        let due = minute > self.minute;
+        // A stepped-back clock lands in an earlier bucket; treating only a
+        // later bucket as due would keep accumulating into the future
+        // bucket until wall time catches up past it.
+        let due = minute != self.minute;
         if due {
             self.minute = minute;
         }
@@ -127,8 +130,8 @@ mod tests {
         let boundary = 525_601 * 60_000;
         assert!(!guard.advance(boundary - 1));
         assert!(guard.advance(boundary));
-        assert!(!guard.advance(0));
-        assert!(!guard.advance(boundary));
+        assert!(guard.advance(0));
+        assert!(guard.advance(boundary));
         assert!(guard.advance(boundary + 60_000));
     }
 
