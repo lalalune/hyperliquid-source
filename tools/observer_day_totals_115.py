@@ -142,6 +142,8 @@ LEAS = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -151,11 +153,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 6)
     if raw[0] == 0xe8:
         return va + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -165,6 +171,8 @@ def call_target(data, va):
 
 
 def rip_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('rip target requires exact bytes data and int va')
     raw = read_va(data, va, 8)
     if raw[:3] == b'\x48\x8d\x35':
         return va + 7 + struct.unpack_from('<i', raw, 3)[0]
@@ -174,6 +182,8 @@ def rip_target(data, va):
 
 
 def frame_of(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires an exact list of FDEs and int va')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
     i = bisect.bisect_right(starts, va) - 1
@@ -183,6 +193,8 @@ def frame_of(fdes, va):
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('direct-call census requires exact bytes data and int target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
@@ -191,6 +203,9 @@ def direct_calls(data, target):
 
 
 def field_refs(data, lo, hi, disp):
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int \
+            or type(disp) is not int:
+        raise ValueError('field-ref census requires exact bytes data and int bounds/disp')
     """Instructions in [lo, hi) with a [rbx+disp32] memory operand (ModRM mod=10, rm=rbx)."""
     code = read_va(data, lo, hi - lo)
     pattern = re.compile(rb'[\x83\x8b\x93\x9b\xa3\xab\xb3\xbb]' + re.escape(struct.pack('<i', disp)))
@@ -265,6 +280,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
