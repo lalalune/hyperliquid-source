@@ -4,6 +4,7 @@
 pub mod account;
 pub mod map;
 pub mod outcome;
+pub mod qtys;
 pub mod spot_meta;
 
 #[inline(never)]
