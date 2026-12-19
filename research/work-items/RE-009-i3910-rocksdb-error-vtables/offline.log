@@ -39,3 +39,15 @@ registered 2 windows 9 B
 
 $ overlaps.py
 (no output: no overlapping windows)
+
+$ python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --build DIR && python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --objects DIR   (2026-12-18 rebuild; comparison.json and bodies.bin unchanged byte for byte)
+$ python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --tables DIR
+table 0x6408a90 32 B raw_equal True 1 RELATIVE slots
+table 0x6408ab0 32 B raw_equal True 2 RELATIVE slots
+table 0x6408ad0 88 B raw_equal True 9 RELATIVE slots
+table 0x6408b28 32 B raw_equal True 2 RELATIVE slots
+table 0x6408b48 88 B raw_equal True 9 RELATIVE slots
+table 0x6408ba0 48 B raw_equal True 6 RELATIVE slots
+window 0x6408a90 320 B raw_equal True 29 RELATIVE slots
+$ python3 research/work-items/RE-009-i3910-rocksdb-error-vtables/match.py --data
+data window 0x6408a90 320 B 29 RELATIVE slots rocksdb::Error behind anyhow: six contiguous vtables reached by the ErrorVTable walk (0x6408a90 &T as Debug vtable; 0x6408ab0 dyn Display vtable of rocksdb::Error; 0x6408ad0 dyn Error vtable of rocksdb::Error; 0x6408b28 dyn Display vtable of anyhow::ErrorImpl<rocksdb::Error>; 0x6408b48 dyn Error vtable of anyhow::ErrorImpl<rocksdb::Error>; 0x6408ba0 anyhow ErrorVTable for rocksdb::Error)

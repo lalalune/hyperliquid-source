@@ -33,7 +33,7 @@ class EvmStateEntry(unittest.TestCase):
             diffs, mask = verify.compare(body, edges, captured)
             self.assertEqual(diffs, r["differing_offsets"])
             self.assertEqual(len(body) - len(mask), r["outside_relocation_equal"])
-            self.assertEqual(calls.count(r["start"]), 1)
+            self.assertEqual(calls.count(r["start"]), verify.DIRECT_CALLS[r["symbol"]])
             for x in r["relocations"]:
                 dest = self.target.destination(r["start"], captured, x["offset"], x["type"])
                 self.assertEqual(dest, x["target"])
