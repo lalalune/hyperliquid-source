@@ -58,7 +58,7 @@ def _exact_int(value, field):
 
 def default_leaf(subobject):
     """The leaf at 0x5d8ce80: return subobject+0x118."""
-    if not isinstance(subobject, dict) or "default" not in subobject:
+    if type(subobject) is not dict or "default" not in subobject:
         raise ValueError("missing subobject +0x118 field")
     return _exact_int(subobject["default"], "subobject +0x118 default") & MASK64
 
@@ -73,13 +73,23 @@ def resolve(obj, obj_id, value_lookup):
     stores the resolved value at obj["slot_0x10"] and
     obj["slot_0x38"].
     """
-    if not isinstance(obj, dict) or "sub" not in obj:
+    # Exact dicts only: a dict subclass can lie through
+    # __contains__/__getitem__ about the subobject and drop the
+    # slot stores through __setitem__, so the cached slots would
+    # not hold the resolved qword the wrapper stores.
+    if type(obj) is not dict or "sub" not in obj:
         raise ValueError("missing object +0x08 subobject")
     subobject = obj["sub"]
+    if type(subobject) is not dict:
+        raise ValueError("subobject must be an exact dict")
     id_dword = _exact_int(obj_id, "id dword") & MASK32
     if id_dword == 0:
         result = default_leaf(subobject)
     else:
+        # The lookup is read only on this arm; on the zero-id arm
+        # it stays unread, callable or not.
+        if not callable(value_lookup):
+            raise ValueError("value lookup must be callable")
         result = _exact_int(
             value_lookup(subobject, id_dword), "value lookup result")
     # The resolved value is a qword pointer: it is stored and
