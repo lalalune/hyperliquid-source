@@ -1,0 +1,15 @@
+$ cd research/work-items/RE-004-node115-fee-referrer-state/harness/a && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-a RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 3.18s
+$ cd research/work-items/RE-004-node115-fee-referrer-state/harness/b && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-b RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 3.58s
+$ python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --rebuild work/target-fee-referrer-a/release/deps work/target-fee-referrer-b/release/deps
+verified 5 windows 4123 bytes 3692 raw-equal
+fresh objects reproduce 5 windows
+$ bash research/work-items/RE-004-node115-fee-referrer-state/negative.sh
+0
+    Finished `release` profile [optimized] target(s) in 33.85s
+negative control: codegen-units left unset (rustc default) instead of explicit 16 ; harness-b windows still equal: ['0x24a5ab0', '0x273a730'] of 0x24a5ab0 0x2739fc0 0x273a730
+1
+    Finished `release` profile [optimized] target(s) in 31.96s
+negative control: variant order NeedToCreateCode, NeedToTrade, Ready ; harness-b windows still equal: ['0x24a5ab0'] of 0x24a5ab0 0x2739fc0 0x273a730
+$ python3 tools/byte_window_overlaps.py
