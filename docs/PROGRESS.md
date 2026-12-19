@@ -8,13 +8,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,548,680 | 6,070 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,549,609 | 6,071 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,965 | 128 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 136,689 | 248 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 284,575 | 696 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 442,000 | 762 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 836,696 | 2,172 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 837,198 | 2,207 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,050,543 | 4,131 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 667,255 | 666 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,254,411 | 872 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12307 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12308 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,553,501/83,719,936 | 81.88432% |
-| Target .text bytes raw-equal | 65,688,927/83,719,936 | 78.46271% |
-| Target .text bytes relocation-qualified | 68,482,959/83,719,936 | 81.80006% |
+| Target .text bytes compared | 68,554,932/83,719,936 | 81.88603% |
+| Target .text bytes raw-equal | 65,690,120/83,719,936 | 78.46413% |
+| Target .text bytes relocation-qualified | 68,484,390/83,719,936 | 81.80177% |
 | Non-.text file-backed bytes compared | 6,544,775/22,176,096 | 29.51275% |
 | Non-.text file-backed bytes raw-equal | 6,544,775/22,176,096 | 29.51275% |
-| Whole-ELF bytes compared | 75,098,276/105,896,032 | 70.91699% |
-| Whole-ELF bytes raw-equal | 72,233,702/105,896,032 | 68.21191% |
-| First-party .text bytes compared | 19,728,011/83,719,936 | 23.56429% |
-| Indexed unwind starts with a comparison window at the same address | 126,904/135,313 | 93.78552% |
+| Whole-ELF bytes compared | 75,099,707/105,896,032 | 70.91834% |
+| Whole-ELF bytes raw-equal | 72,234,895/105,896,032 | 68.21303% |
+| First-party .text bytes compared | 19,729,442/83,719,936 | 23.56600% |
+| Indexed unwind starts with a comparison window at the same address | 126,940/135,313 | 93.81212% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,179/12,307 | 98.96% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,180/12,308 | 98.96% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,553,501/83,719,936 bytes (81.88432%). Raw-equal positions: 65,688,927/83,719,936 (78.46271%). Whole ELF reproduced: no.
+Compared .text: 68,554,932/83,719,936 bytes (81.88603%). Raw-equal positions: 65,690,120/83,719,936 (78.46413%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,544,775/22,176,096 bytes (29.51275%). Raw-equal positions: 6,544,775/22,176,096 (29.51275%).
 
-Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 126,940 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -100100,6 +100100,41 @@ Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1b44f30)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x1b44f30..0x1b463a7` | first-party clean-room rebuild | 4,892/5,239 (93.38%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor> (0x3266520)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x3266520..0x3267997` | first-party clean-room rebuild | 4,895/5,239 (93.43%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4bacee0)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x4bacee0..0x4bae357` | first-party clean-room rebuild | 4,894/5,239 (93.41%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x3d1af00)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x3d1af00..0x3d1af06` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf fixed16 forwarder to 0x141ba80 (0x3d1af10)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x3d1af10..0x3d1af16` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf packed_time forwarder to 0x141b1e0 (0x3d5e950)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x3d5e950..0x3d5e956` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x41ad060)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x41ad060..0x41ad066` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x14196d0 (0x41c9f60)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x41c9f60..0x41c9f66` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x14199b0 (0x41c9f70)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x41c9f70..0x41c9f76` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x41d45f0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x41d45f0..0x41d45f6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf fixed32 forwarder to 0x141bb50 (0x41d4600)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x41d4600..0x41d4606` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x43025f0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43025f0..0x43025f6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x14196d0 (0x4303710)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4303710..0x4303716` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x14199b0 (0x4303720)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4303720..0x4303726` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x4303cb0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4303cb0..0x4303cb6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf fixed32 forwarder to 0x141bb50 (0x4303cc0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4303cc0..0x4303cc6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x14199b0 (0x4305810)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4305810..0x4305816` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x1419a60 (0x4305820)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4305820..0x4305826` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf word forwarder to 0x1419c90 (0x4305830)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4305830..0x4305836` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x4305840)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x4305840..0x4305846` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x43084d0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43084d0..0x43084d6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf word forwarder to 0x141b470 (0x43084e0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43084e0..0x43084e6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x43087b0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43087b0..0x43087b6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x43d0ca0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43d0ca0..0x43d0ca6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf word forwarder to 0x141b470 (0x43d0cb0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43d0cb0..0x43d0cb6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x1419a60 (0x43d5b40)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43d5b40..0x43d5b46` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf word forwarder to 0x1419c90 (0x43d5b50)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43d5b50..0x43d5b56` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x43d6930)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x43d6930..0x43d6936` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x44e7ec0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e7ec0..0x44e7ec6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf fixed20 forwarder to 0x141b9b0 (0x44e7ed0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e7ed0..0x44e7ed6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x141a020 (0x44e8710)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e8710..0x44e8716` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x141b3c0 (0x44e8720)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e8720..0x44e8726` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x14196d0 (0x44e99e0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e99e0..0x44e99e6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x14199b0 (0x44e99f0)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44e99f0..0x44e99f6` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf byte forwarder to 0x141b700 (0x44fe280)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x44fe280..0x44fe286` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf leaf forwarder to 0x14196d0 (0x457d470)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x457d470..0x457d476` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI leaf wide forwarder to 0x14199b0 (0x457d480)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x457d480..0x457d486` | first-party clean-room rebuild | 2/6 (33.33%) |
+| [ABCI packed-time leaf constructor (0x3d5e820)](../research/work-items/RE-001-node115-abci-leaf-forwarders/census.json) | `0x3d5e820..0x3d5e94a` | first-party clean-room rebuild | 262/298 (87.92%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -114627,6 +114662,7 @@ Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a com
 | [L1Map<mine::L1TxHash, Proposal> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59b4580)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59b4580..0x59b499c` | first-party clean-room rebuild | 995/1,052 (94.58%) |
 | [L1Map<Oid, book::TriggerOrder<book::PerpMarket>> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59bf580)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59bf580..0x59bf8ec` | first-party clean-room rebuild | 824/876 (94.06%) |
 | [L1Map<Token, spot_evm::Aqav2TokenInfo> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59c39e0)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59c39e0..0x59c3e3d` | first-party clean-room rebuild | 1,054/1,117 (94.36%) |
+| [L1Map<mine::UnvalidatedKeyword, mine::Hint> visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x596cb00)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x596cb00..0x596cea1` | first-party clean-room rebuild | 863/929 (92.90%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
