@@ -1,0 +1,167 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "set_first",
+      "component": "dex-registry",
+      "start": 71881200,
+      "end": 71881644,
+      "symbol": "<user_flags::PerpDex>::set_first",
+      "source_sha256": "fbf75abc1e5b17665a007201aa1e2150db188186a308ade482177ff8133b5b96",
+      "target_body_sha256": "3939474e71138e4c78346d62aac8741754233bf44765992ed2d5e256a2f7bcce",
+      "raw_equal": 434,
+      "non_relocation_equal": 432,
+      "differing_offsets": [
+        195,
+        196,
+        197,
+        198,
+        314,
+        315,
+        316,
+        406,
+        407,
+        408
+      ],
+      "got_slot": 105806984,
+      "callers": [
+        46454820,
+        89885012,
+        89889060
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 195,
+          "source": "memcmp",
+          "target": "GOT 0x64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 314,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 0x455ada0..0x455afe1"
+        },
+        {
+          "offset": 406,
+          "source": "core::ptr::drop_in_place::<user_flags::DexError>",
+          "target": "direct call to FDE 0x44e0810..0x44e0b5a"
+        }
+      ],
+      "data_hex": {}
+    },
+    {
+      "key": "set_second",
+      "component": "dex-registry",
+      "start": 71881648,
+      "end": 71882092,
+      "symbol": "<user_flags::PerpDex>::set_second",
+      "source_sha256": "4061ae08bfaf55a40573a6ce6f448de6a2dc567c2fb375b6f7c8779e6d1ce34b",
+      "target_body_sha256": "8bc5c15876bb1dbc8b3e6011c18678f0543f2530824e2a2ef5834ce85801d054",
+      "raw_equal": 434,
+      "non_relocation_equal": 432,
+      "differing_offsets": [
+        195,
+        196,
+        197,
+        198,
+        314,
+        315,
+        316,
+        406,
+        407,
+        408
+      ],
+      "got_slot": 105806992,
+      "callers": [
+        46454869,
+        89885061,
+        89889109
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 195,
+          "source": "memcmp",
+          "target": "GOT 0x64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 314,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 0x455ada0..0x455afe1"
+        },
+        {
+          "offset": 406,
+          "source": "core::ptr::drop_in_place::<user_flags::DexError>",
+          "target": "direct call to FDE 0x44e0810..0x44e0b5a"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
