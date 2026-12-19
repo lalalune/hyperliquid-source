@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 7.45s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 188, 'raw_equal_bytes': 174, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 2}}
+$ census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.02s
+VERIFIED: 1 FDEs, 188 B (174 raw-equal), every body rebuilt
+$ insn_diff.py 0x434ddd0 0x434dfe9 <target>/release/hl_i11389_cloid_tracker CloidTracker6insert   (tracker insert, not registered)
+_ZN23hl_i11389_cloid_tracker12CloidTracker6insert: target 537 B, built 537 B
+@@ -109,2 +109,2 @@
+-cmp    DWORD PTR [rsp+0x40],0x1
+-jne    T+522
++cmp    BYTE PTR [rsp+0x40],0x0
++je     T+522
+instructions: target 141, built 141, equal in place 139
+$ insn_diff.py 0x434dca0 0x434ddc7 <target>/release/hl_i11389_cloid_tracker CloidTracker6remove 6   (tracker remove, not registered)
+_ZN23hl_i11389_cloid_tracker12CloidTracker6remove: target 295 B, built 462 B
+@@ -0,0 +1 @@
++push   r15
+@@ -1,0 +3,2 @@
++push   r13
++push   r12
+@@ -3,3 +6,39 @@
+instructions: target 77, built 117, equal in place 0
+$ insn_diff.py 0x4716730 0x47167ec <target>/release/hl_i11389_cloid_tracker IndexMap$LT$K$C$V$C$S$GT$3get17h9925   (registered)
+_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get: target 188 B, built 188 B
+
+instructions: target 56, built 56, equal in place 56
