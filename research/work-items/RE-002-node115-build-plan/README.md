@@ -145,7 +145,7 @@ What remains unknown, and why the bytes cannot settle it:
 
 | Field | What would resolve it |
 | --- | --- |
-| `codegen_units` | function ordering and partitioning in a matched rebuild |
+| `codegen_units` | duplicate copies inside a large first-party crate, or a dependency rebuilt with #115 features (1 is excluded, 4 to 256 are not distinguished) |
 | `RUSTFLAGS` | the original build configuration; it is not embedded |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
@@ -186,6 +186,22 @@ requests harness at 16 codegen units with only the LTO mode changed. Counting
 linked functions, thin reproduces 229 of its 250 registered FDEs; `false` 7,
 off 2 and fat 0. Across the whole image thin matches 29,005 FDEs against 21,697
 for `false`. This moves `profile.lto` to inferred `thin`.
+
+The [codegen-units sweep](../RE-002-i11391-codegen-units-sweep/README.md)
+rebuilds the same harness with thin LTO at 1, 2, 4, 8, 16, 32, 64 and 256
+units. One unit reproduces 5 records and 2,412 whole-image FDEs, two units 103
+and 12,550, and 4 to 256 units 216 to 232 and 27,173 to 29,243. This excludes 1
+for the code the harness models, but no single value from 4 up fits every
+value-dependent FDE, so `profile.codegen_units` stays unresolved with these
+constraints recorded.
+
+The [link layout test](../RE-002-i11391-link-layout/README.md) links the
+harness with rust-lld under the inferred profile. With Cargo `strip =
+"symbols"` it equals #115 in program headers, RELRO, dynamic tags and flags,
+GNU-only hash, 20-byte build-id, section attributes and file tail. Only the
+`.gcc_except_table`/`.rodata` order, input-driven alignments and the clang
+`.comment` differ. GNU strip, llvm-strip and rust-objcopy after the link each
+leave a mark that #115 lacks. This moves `strip.stage` to inferred linker strip.
 
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's

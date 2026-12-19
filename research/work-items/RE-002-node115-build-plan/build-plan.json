@@ -224,9 +224,10 @@
     {
       "field": "strip.stage",
       "status": "inferred",
-      "value": "either Cargo strip or a post-link strip",
-      "reasoning": "removed symbols and debug sections show that stripping happened; nothing in the file says which step did it",
-      "would_resolve": "the original build record"
+      "value": "linker (Cargo strip = \"symbols\" or true)",
+      "reasoning": "RE-002-i11391-link-layout links the requests harness with rustc 1.95.0 and rust-lld. The Cargo strip = \"symbols\" build keeps every strip-sensitive property of #115: no .symtab or .debug*, .comment kept, .init_array sh_entsize 0, .shstrtab without suffix merging, .comment directly after the allocated data and .shstrtab last. GNU strip --strip-all after the link sets .init_array sh_entsize to 8 and suffix-merges .shstrtab; llvm-strip and rust-objcopy --strip-all remove .comment.",
+      "would_resolve": "the original build record; post-link tools other than GNU strip, llvm-strip and rust-objcopy with --strip-all are not tested",
+      "evidence": "research/work-items/RE-002-i11391-link-layout/link-layout.json"
     },
     {
       "field": "profile.panic_strategy",
@@ -254,7 +255,10 @@
       "field": "profile.codegen_units",
       "status": "unresolved",
       "value": null,
-      "would_resolve": "function ordering and partitioning in a matched rebuild"
+      "would_resolve": "duplicate-copy counts of private helpers inside a large first-party crate, or a dependency rebuilt with the #115 feature set; the original build record",
+      "constraints": "not 1 (and 2 strongly disfavoured) for the crates that instantiate the serde/rmp-serde/serde_json code of the requests harness; 4 to 256 not distinguished",
+      "reasoning": "RE-002-i11391-codegen-units-sweep builds the requests harness with thin LTO at 1, 2, 4, 8, 16, 32, 64 and 256 codegen units, nothing else changed. Records reproduced (of 250): 5, 103, 216, 218, 229, 232, 232, 232. Whole-image FDEs matched: 2,412, 12,550, 27,173, 28,275, 28,993, 29,240, 29,243, 29,240. 16 is consistent with 26,742 of the 27,349 value-dependent FDEs. Per-FDE constraints inside bytes and serde_json admit no single value, so the harness does not model their #115 partitioning.",
+      "evidence": "research/work-items/RE-002-i11391-codegen-units-sweep/cgu-sweep.json"
     },
     {
       "field": "profile.lto",

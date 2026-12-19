@@ -32,9 +32,11 @@ one flag changes and only one value reproduces #115 bytes:
 | `lto` | thin | [LTO mode pair](../research/work-items/RE-002-i11391-lto-mode-pair/README.md) |
 | `force-frame-pointers` | no | [frame-pointer control](../research/work-items/RE-002-node115-frame-pointer-control/README.md) |
 | `target-cpu` / features | x86-64 baseline; SIMD only in runtime-dispatched kernels | [CPU-feature census](../research/work-items/RE-002-i11391-cpu-feature-census/README.md) |
+| `strip` | `symbols`, by the linker (not GNU strip, llvm-strip or rust-objcopy afterwards) | [link layout test](../research/work-items/RE-002-i11391-link-layout/README.md) |
 
 Each covers the crates its test compiled; per-package overrides stay possible.
-`codegen-units`, other RUSTFLAGS and the dependency lock remain unresolved.
+`codegen-units` is not 1 for the crates the requests harness models, but 4 to 256 are not distinguished ([codegen-units sweep](../research/work-items/RE-002-i11391-codegen-units-sweep/README.md)). Other RUSTFLAGS and the dependency lock remain unresolved.
+The default rustc 1.95.0 link through rust-lld reproduces the #115 program headers, RELRO, dynamic flags, GNU-only hash style and 20-byte build-id without extra link arguments.
 The clang stamp comes from Rust's precompiled compiler-builtins `popcountdi2.o` ([stamp origin](../research/work-items/RE-001-i11391-r6w11-clang-stamp-origin/README.md)),
 not from a node C/C++ build; those objects carry the GCC 13.3.0 stamp.
 
