@@ -1,0 +1,114 @@
+RE-012 validator IP collector: validation on 1535f9de25 (origin/main b79bcc3d07 plus the startup-root-entry review fix) with this packet, Linux x86-64
+p = research/work-items/RE-012-node115-validator-ip-collector; CARGO_TARGET_DIR=work/target for every cargo run
+Python 3.12.3 capstone 5.0.7 numpy 2.3.5
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cases.jsonl sha256 6638da45c1ab8cb1ac9ebda4a93875bc357b8b78c33b474638a9d6be070f53bd (99 lines)
+$ python3 -B $p/verify.py
+{
+ "references": {
+  "0x2ade34e": "FDE 0x2adce40",
+  "0x2b42277": "FDE 0x2b41b70",
+  "0x2cc2f47": "FDE 0x2cc1120"
+ },
+ "unaligned displacement matches": 0,
+ "collector": "0x3d6dc40..0x3d6e05c",
+ "getter": {
+  "0": "panic (0x7de6a6, 13 << 1 | 1)",
+  "1": "0x64fdb50",
+  "2": "0x64fdb70",
+  "3": "0x64fdb30"
+ },
+ "chain 1 keys": [
+  "7db9972a235370a311d0ae3dfc545a954c786599",
+  "a40cf273de4f77278b911dd4c6a023d60647d979",
+  "a89a7f8ab7bcf9c57542e22dc0e4b768b0101762",
+  "f027b2abfa8de836d8cdcce22af88bb8aacef849"
+ ],
+ "chain 2 keys": [
+  "172054cfc01b32effe0bf6af7a15b36e1ad730b3",
+  "3c83a5cae32a05e88ca6a0350edb540194851a76",
+  "4dbf394da4b348b88e8090d22051af83e4cbaef4",
+  "946bf3135c7d15e4462b510f74b6e304aabb5b21"
+ ],
+ "chain 3 keys": [
+  "5ac99df645f3414876c816caa18b2d234024b487",
+  "80f0cd23da5bf3a0101110cfd0f89c8a69a1384d",
+  "a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad",
+  "df35aee8ef5658686142acd1e5ab5dbcdf8c51e8"
+ ],
+ "cases": 99,
+ "capacities": [
+  0,
+  4
+ ]
+}
+control rejected: a fourth call reaches the collector: references: code 0x2add88f call 0x3d6dc40, 0x2ade34e call 0x3d6dc40, 0x2b42277 call 0x3d6dc40, 0x2cc2f47 call 0x3d6dc40
+control rejected: a relocation addend names the collector: references: relocations 0x63f36c0
+control rejected: local restore reads +0xb9b: local restore: 0x2cc2eb8 is 'movzx edi, byte ptr [rbx + 0xb9b]', expected 'movzx edi, byte ptr [rbx + 0xb9a]'
+control rejected: profile value read at +0x3c: collector: 0x3d6ddba is 'mov ebx, dword ptr [rbp + 0x3c]', expected 'mov ebx, dword ptr [rbp + 0x38]'
+control rejected: first allocation 0x20 bytes: collector: 0x3d6ddbd is 'mov edi, 0x20', expected 'mov edi, 0x10'
+control rejected: payload capture at iterator +0x40: collector: 0x3d6dc94 is 'mov rbx, qword ptr [r13 + 0x40]', expected 'mov rbx, qword ptr [r13 + 0x48]'
+control rejected: ring row stride 0x78: collector: 0x3d6ddae is 'imul rcx, rdx, 0x78', expected 'imul rcx, rdx, 0x70'
+control rejected: validator arm reads +0xb9b: validator arm: 0x2ade2dc is 'movzx edi, byte ptr [r14 + 0xb9b]', expected 'movzx edi, byte ptr [r14 + 0xb9a]'
+control rejected: UseLocal captures +0xd80: use local: 0x2b42201 is 'lea rcx, [rbp + 0xd80]', expected 'lea rcx, [rbp + 0xd88]'
+control rejected: getter slot redirected: validator arm: getter slot
+control rejected: iterator key stride 12: iterator: 0x37c5b41 is 'lea rax, [rax + rax*2]', expected 'lea rax, [rax + rax*4]'
+control rejected: ring search takes the wrong half: replay: 1 shared-0110 forms disagree [(0, []), (4, [b'\n\x01\x00\x07']), (4, [b'\n\x01\x00\x07', b'\n\x01\x00\x07']), (4, [b'\n\x01\x00\x07', b'\n\x01\x00\x07']
+control rejected: Mainnet initializer key byte: replay: results differ from cases.jsonl
+control rejected: later tree values at stride 0x60: replay: 1 shared-0110 forms disagree [(4, [b'\n\x01\x00\x07', b'\n\x01\x00\x07']), (4, [b'\n\x01\x00\x07', b'\n\x01\x00\x07']), (4, [b'\n\x01\x00\x07', b'\x00\x
+VERIFIED: validator IP collector, 99 cases, 14 corruption controls rejected
+exit 0
+cases.jsonl sha256 after: 6638da45c1ab8cb1ac9ebda4a93875bc357b8b78c33b474638a9d6be070f53bd
+
+$ cargo +1.95.0 test --locked --offline [--release] --manifest-path src/node-runtime/Cargo.toml --test <name> | --lib
+== debug validator_node_ips
+test local_chain_has_no_validator_set - should panic ... ok
+test model_matches_the_interpreted_collector ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== debug home_node
+test ip_precedes_identity - should panic ... ok
+test launch_checks_resolved_signers_before_the_home_ip ... ok
+test missing_ip_without_signer - should panic ... ok
+test local_signer_is_invalid_even_before_the_ip_check - should panic ... ok
+test one_read_per_round_and_no_guard_across_the_sleep - should panic ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== debug nv_execution
+test ips::refresh::peer_map_equality_uses_logical_order_across_the_ring_seam ... ok
+test named_and_unnamed_workers_share_state_through_receiver_close ... ok
+test publisher::closed_send_still_changes_the_next_relay_and_suppresses_previously_offered_rows ... ok
+test publisher::starts_with_live_maxima_even_when_bases_and_execution_are_larger ... ok
+test snapshots_follow_every_published_update_across_pending_and_close ... ok
+test publisher::checkpoint_builds_execution_context_before_publisher_cutoffs ... ok
+test ips::ip_candidates_decisions_and_reports_match_native_calls ... ok
+test publication::the_expanded_publication_matches_the_received_or_disposed_message ... ok
+test publisher::stake_snapshot_projection_matches_both_halves_of_the_target_set ... ok
+test ips::refresh::post_apply_checks_and_writes_match_the_target_before_send ... ok
+test publisher::prepared_updates_and_cutoffs_match_each_swap_and_push_or_drop ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+exit 0
+== debug startup_root_entries
+test explicit_roots_move_into_the_configuration_unchanged ... ok
+test root_arm_and_stale_handoff_make_exact_length_copies ... ok
+test stale_validator_plan_is_copied_at_exact_length ... ok
+test validator_lists_move_without_a_copy ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== release validator_node_ips
+test local_chain_has_no_validator_set - should panic ... ok
+test model_matches_the_interpreted_collector ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== lib unit tests
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+
+$ python3 -B $p/model_controls.py
+baseline: 2 passed
+control rejected: keys walked in descending order: model_matches_the_interpreted_collector failed
+control rejected: result shrunk to its length: model_matches_the_interpreted_collector failed
+control rejected: capacity 4 reserved before the walk: model_matches_the_interpreted_collector failed
+control rejected: repeated addresses dropped: model_matches_the_interpreted_collector failed
+VERIFIED: 4 model mutations each fail exactly their named tests; sources restored
+exit 0

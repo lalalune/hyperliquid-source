@@ -113,7 +113,9 @@ release. Two new corruption controls cover these checks.
 - `hl-node` `NonValidatorGossip::check_checkpoint` collects `root_ips()` into a temporary vector,
   and `prepare` then copies it. #115 copies once, under the guard, with `0x2323340`. The extra
   allocation is not observable.
-- What `0x3d6dc40` reads, and its element type before collection, are not examined.
+- [Validator IP collector](../RE-012-node115-validator-ip-collector/README.md) shows what `0x3d6dc40`
+  reads and that it emits in ascending key order. Each element is the four bytes at profile value
+  `+0x38`. It also finds a third caller, the local restore `0x2cc1120`.
 - Only linear ranges are decoded. The slow path `0x2ade626` and the branch `0x2ade3b5 → 0x2ade57f`
   are not followed.
 
@@ -137,6 +139,4 @@ for 19 corruption controls. Each control must be rejected by the check it names.
 - Model controls: 5 of 5 mutations fail exactly their named tests, and the sources are restored.
 - No progress gate is requested. This settles a type question; it adds no matched bytes.
 
-Next question: what does collector `0x3d6dc40` read from state `+0xb9a` and `+0xd88`, and in what
-order does it emit validator addresses? The model's `checkpoint_validators` callback leaves that
-order to the caller.
+Next question: model the two WARN lines by formatting `GossipConfigInner.root_node_ips`.
