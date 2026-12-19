@@ -11,9 +11,9 @@ them, come out equal when the known record types are compiled together with the 
 
 ## Observations
 
-* 293 functions (241,917 bytes) match 104 compiled bodies outside their relocation fields. 225,441 bytes are
+* 299 functions (253,551 bytes) match 106 compiled bodies outside their relocation fields. 236,364 bytes are
   raw-equal, the rest lies in masked fields. `offline.log` lists every window.
-* 47 of the functions take a `{pointer, length}` text operand, and each target text equals the harness text in
+* 53 of the functions take a `{pointer, length}` text operand, and each target text equals the harness text in
   full (6 of them hold `struct UniqueKeyState with 2 elements`, the rest serde and rmp messages). The other 246
   hold no such operand, so for them only code, layout and the operand classes of the shared census are compared.
 * 67 first-party windows are `visit_map`/`visit_seq` of the `L1Map<K, V>` row reader, 6 are `UniqueKeyState`.
@@ -25,7 +25,7 @@ them, come out equal when the known record types are compiled together with the 
 | Component | Dependency | Windows | Bytes |
 | --- | --- | ---: | ---: |
 | foundation | - | 73 | 76,431 |
-| foundation | vendored-crates | 100 | 111,817 |
+| foundation | vendored-crates | 106 | 123,451 |
 | foundation | rust-alloc | 46 | 39,494 |
 | foundation | rust-core | 74 | 14,175 |
 

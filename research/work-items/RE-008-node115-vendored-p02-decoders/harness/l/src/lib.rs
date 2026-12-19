@@ -355,7 +355,7 @@ impl<'de> Deserialize<'de> for Duration {
 #[derive(De)] #[serde(bound(deserialize = "H: Deserialize<'de> + Ord"))]
 pub struct SignatureTracker<H: Ord>(VoteTrackerInner<HardQuorum, u64, H, CValidator, Validator, Signature>);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct AbciDigest(pub Hash32);
-#[derive(De)] pub struct HashHardQuorum<H> { pub h: H, pub a: L1Map<H160, Signature>, pub b: L1Map<CValidator, Signature> }
+#[derive(De)] pub struct HashHardQuorum<H> { #[serde(alias = "l1_hash")] pub h: H, #[serde(alias = "hot_user_to_signature")] pub a: L1Map<H160, Signature>, #[serde(alias = "hard_voter_to_signature")] pub b: L1Map<CValidator, Signature> }
 #[derive(De)] pub struct HardforkHashTracker<H> { pub q: bool, pub l: Option<H> }
 impl<H> Default for HardforkHashTracker<H> { fn default() -> Self { Self { q: false, l: None } } }
 #[derive(De)] pub struct HeightTime { pub t: Time }
