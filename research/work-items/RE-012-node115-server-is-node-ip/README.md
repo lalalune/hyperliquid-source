@@ -93,7 +93,7 @@ hydrated. The binary is only read.
 ```sh
 p=research/work-items/RE-012-node115-server-is-node-ip
 python3 $p/verify.py                  # re-derives vectors.tsv, facts.tsv, controls.tsv (~3 s)
-python3 $p/rust_controls.py --check   # 43 Rust model mutants must fail (restores admission.rs)
+python3 $p/rust_controls.py --check   # 78 Rust model mutants must fail (restores admission.rs)
 (cd src/net-utils && cargo test --offline --features async-tcp --lib tcp::admission)
 python3 -m unittest tests/test_node115_server_is_node_ip.py
 (cd $p && sha256sum -c MANIFEST.sha256)
@@ -107,7 +107,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 
 ## Evidence
 
-- `vectors.tsv`, 202 rows. The first 40 are the original rows, unchanged:
+- `vectors.tsv`, 206 rows. The first 40 are the original rows, unchanged:
   17 cases on each timing path (ring and tree,
   empty, hits, misses, a ring wrapping at head 6 of 8 with stale slots, head
   equal to capacity, the peer address only inside a key, reversed octets) and
@@ -117,7 +117,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
   and miss. Rows 41..58 (round-2 review correction, below) add 9 cases on
   each timing path, rows 59..94 (round-3 review correction, below) 18
   more, rows 95..184 (round-4 review correction, below) 45 more, and rows
-  185..202 (round-5 review correction, below) 9 more. Every row answers
+  185..206 (round-5 review correction, below) 11 more. Every row answers
   `al` = 1 exactly when a live value equals the query; paths A and B agree on
   every shared case.
 - `facts.tsv`, 167 rows: the ELF entry, 13 FDE extents, 116 exact Capstone
@@ -128,7 +128,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
   censuses over `.text`, and the derived route rows.
 - `controls.tsv`: 7 closure byte patches (flat compare at +0x10, tree compare
   on the key pointer, `cmovb` wrap, hit stores 0, path B flat compare, writer
-  bit ignored, parked-unlock test) change 1..27 of 202 vector rows; 3 route
+  bit ignored, parked-unlock test) change 1..27 of 206 vector rows; 3 route
   patches (builder kind 0, `jne` → `je` at `0x2ae18d9`, `cmp dl, 1`) change
   6, 6 and 2 of 10 route rows.
 
@@ -138,10 +138,10 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 `table.any(|(_, ip)| ip == peer)` over `NodeIpEntry = ([u8; 20], Ipv4Addr)`
 entries in table order; callers pass it to `admit_network_peer`. The test
 `tcp::admission::node_ip_vectors` reads every row of `vectors.tsv`
-(119 misses, 83 hits). `rust_controls.py` kills forty-three mutants:
+(123 misses, 83 hits). `rust_controls.py` kills seventy-eight mutants:
 comparing the key's last four bytes, byte-swapped comparison, `all` for
-`any`, first entry only, and the five, eight, twenty-two and four listed in
-the four corrections below. The module documentation records the route result. No compiled-code
+`any`, first entry only, and the five, eight, twenty-two and thirty-nine
+listed in the four corrections below. The module documentation records the route result. No compiled-code
 comparison or byte-identity claim is made.
 
 ## Correction: round-2 review (loopback and 0.0.0.0 rows)
@@ -238,14 +238,16 @@ compare that ignores octet 3 was already killed (kept as a control).
 `verify.py` then appends, on each timing path and in each form, a live value
 equal to the query 192.0.2.10 except in octet 0 (10.0.2.10), octet 1
 (192.1.2.10), octet 2 (192.0.3.10), bit 0 of octet 3 (192.0.2.11), or octets
-0 and 2 (10.0.0.10). The closure answers AL 0 on all 20 rows: both scans
-compare the whole dword (`cmp dword ptr [rcx + 0x14], ebp` at `0x4fc5200`,
+0 and 2 (10.0.0.10). The closure answers AL 0 on all 20 rows. These rows
+pin differences in whole octets and, alone, in bits 0, 8 and 16 only (see
+the round-5 correction); that both scans compare the whole dword is read
+from the instructions (`cmp dword ptr [rcx + 0x14], ebp` at `0x4fc5200`,
 `cmp dword ptr [rdx], ebp` at `0x4fc51f1`, and the path-B copies at
-`0x4fc5500` and `0x4fc54f1`) with the peer dword loaded at `0x4fc4ea0`.
+`0x4fc5500` and `0x4fc54f1`) and the peer dword loaded at `0x4fc4ea0`.
 Rows 1..164 are unchanged. The eight edits are in `rust_controls.py` and all
 thirty-nine mutants are killed.
 
-## Correction: round-5 review (key independence)
+## Correction: round-5 review (key independence, single-bit neighbours)
 
 A bytes review and an evidence review of `e657dbd867` found that no row
 pinned the key's irrelevance for hits: every one of the 65 `al` = 1 rows
@@ -280,14 +282,35 @@ at commit `e657dbd867`), and the 7 closure byte controls now change 1..27 of
 202 rows. The four edits are in `rust_controls.py` and all forty-three
 mutants are killed.
 
+The evidence review of the same commit found that the round-4 rows did not
+pin the whole 32-bit compare either: their near-miss values differ from the
+query in whole octets or, alone, in bits 0, 8 and 16 (`u32::from` order:
+192.0.2.11, 192.0.3.10, 192.1.2.10), so compares that ignore any other
+single bit passed, and the round-4 text overstated what those rows show.
+Reproduced with `rust_controls.py` over rows 1..202 (raw output retained in
+`rust-controls-202-rows.log`): the reviewer's
+`u32::from(*ip) << 1 == u32::from(peer) << 1` (ignores bit 31),
+`u32::from(*ip) | 2 == u32::from(peer) | 2` (bit 1) and
+`u32::from(*ip) & 0x0fff_ffff == u32::from(peer) & 0x0fff_ffff` (bits
+28..31) SURVIVED, and so did 29 of the 32 compares that ignore one bit, all
+but bits 0, 8 and 16.
+
+`verify.py` now appends, on each timing path, a ring of capacity 33 and a
+tree holding the 32 values 192.0.2.10 ^ (1 << k), k = 0..31, keyed
+0x01..0x20, queried with 192.0.2.10. The closure answers AL 0 on all four
+rows: no value one bit away from the query matches on either scan. Rows
+1..202 are unchanged. The thirty-five edits (the reviewer's three masks and
+one per bit) are in `rust_controls.py` and all seventy-eight mutants are
+killed.
+
 ## Results and limitations
 
 | Metric | Value |
 | --- | --- |
-| Closure vectors (path A / B / lock and flag rows) | 98 / 98 / 6 |
+| Closure vectors (path A / B / lock and flag rows) | 100 / 100 / 6 |
 | Static facts, censuses and route rows | 167 |
 | Byte-patch controls changing rows | 10 / 10 |
-| Rust model mutants killed | 43 / 43 |
+| Rust model mutants killed | 78 / 78 |
 
 Unresolved:
 

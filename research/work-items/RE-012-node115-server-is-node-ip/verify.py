@@ -327,6 +327,16 @@ def round5_cases():
         for label, key in (("ascending", ASCENDING_KEY), ("ff_00", FF_00_KEY)):
             yield "ring_key_%s_hit" % label, dict(ring, live=[entry(key, A)], query=A)
             yield "tree_key_%s_hit" % label, dict(tree, live=[entry(key, A)], query=A)
+    # Round-5 review rows (single-bit neighbours), after the key rows. The near-miss values of rows
+    # 165..184 differ from the query in whole octets or, alone, in bits 0, 8 and 16 (u32::from
+    # order: 192.0.2.11, 192.0.3.10, 192.1.2.10), so a compare ignoring any other single bit
+    # passed. Here the table holds the 32 values 192.0.2.10 ^ (1 << k), k = 0..31, keyed 0x01..0x20
+    # in order (ring capacity 33), queried with 192.0.2.10.
+    neighbours = [entry(k + 1, ipaddress.IPv4Address(int(ipaddress.IPv4Address(A)) ^ (1 << k))) for k in range(32)]
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        yield "ring_single_bit_neighbours", dict(base, form="ring", cap=33, head=0, live=neighbours, query=A)
+        yield "tree_single_bit_neighbours", dict(base, form="tree", live=neighbours, query=A)
 
 
 HEADER ="case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"
