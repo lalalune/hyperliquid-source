@@ -1,0 +1,13 @@
+$ rustc +1.95.0 --version: rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-009-i3910-archive-scan/probe.sh work/i3910/scan
+    Finished `release` profile [optimized] target(s) in 13.30s
+probe output equals research/work-items/RE-009-i3910-archive-scan/rust-scan.tsv (1452 queries)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 facts 17 FDEs 8
+queries 1452 non-empty 620 decoder errors dropped 906 target instructions covered 618
+Rust model BlockReader::scan rows equal the target rows for all 1452 queries
+mutant rejected: start == end empty (ja -> jae)           110 queries differ
+mutant rejected: reverse stop Greater                     318 queries differ
+mutant rejected: stop on not-equal (je -> jne)            630 queries differ
+mutant rejected: 7-byte suffix decoded                    620 queries differ
+mutant rejected: limit off by one (jb -> jbe)             244 queries differ
+mutant rejected: decoder Err not skipped (jne -> jmp)     369 queries differ
