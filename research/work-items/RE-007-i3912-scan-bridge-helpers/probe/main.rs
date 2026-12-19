@@ -1,7 +1,7 @@
 //! Independently authored reconstruction (MIT) for research/work-items/RE-007-i3912-scan-bridge-helpers:
-//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0, 0x3ebf870 and 0x3ebfb40.
+//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0, 0x3ebf870, 0x3ebfb40 and 0x3ec0620.
 //! Derived unchanged from src/node115-risk-deficit-scan (RE-007-node115-risk-deficit-scan), whose
-//! deficits_all reproduces the registered helper 0x3ebf2d0, plus three stand-in scans with the same
+//! deficits_all reproduces the registered helper 0x3ebf2d0, plus four stand-in scans with the same
 //! shape: IndexMap par_iter, filter_map, collect into a Vec of rows.
 //! - rows_all: buckets of IndexMap<User, Account> (0x98 bytes), 104-byte rows with a Vec of 72-byte
 //!   plain elements at 0x18 (node 115 0x3ebf5a0, reached from the L1Map collect 0x3c6d940).
@@ -9,11 +9,14 @@
 //!   0x3ebf870, reached from the L1Map collect 0x3c6dac0).
 //! - users_all: buckets of 0x70 bytes, 20-byte rows without drop (node 115 0x3ebfb40, reached from
 //!   the L1Map collect 0x3c6d7b0); its temporary vector keeps the fold out of line.
+//! - rows3_all: buckets of 0x70 bytes, 56-byte rows (key, enum of Vec<16-byte> or BTreeMap at 0x18)
+//!   (node 115 0x3ec0620, reached from the L1Map collect 0x3c6e0e0); the row drop stays out of line.
 //! The closures, row fields other than the vector, and map value types are stand-ins of the observed
 //! sizes; the helpers only depend on the bucket stride, the row size and the row drop. The folds they
 //! call (node 115 0x3914040, 0x3914680) are not compared.
-//! Build device: codegen-units = 9 for this crate (13 in the source crate). The other counts tried
-//! (8, 10 to 14, 16; sweep in the packet offline.log) give different inlining in these helpers.
+//! Build device: codegen-units = 8 for this crate (13 in the source crate). With the five scans, the
+//! other counts tried (1 to 7, 9 to 14, 16, 20, 24, 32; sweep in the packet offline.log) give different
+//! inlining in these helpers.
 
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
@@ -104,6 +107,30 @@ pub mod scan {
             .collect()
     }
 
+    pub enum Kept {
+        Pairs(Vec<[u64; 2]>),
+        Map(std::collections::BTreeMap<u64, u64>),
+    }
+    #[repr(C)]
+    pub struct Row3 {
+        pub user: User,
+        pub kept: Kept,
+    }
+
+    pub fn rows3_all(states: &IndexMap<User, [u64; 10]>, k: &u64) -> Vec<Row3> {
+        states
+            .par_iter()
+            .filter_map(|(user, v)| {
+                let x: Vec<[u64; 2]> = v.iter().filter(|a| **a > *k).map(|a| [*a, a.wrapping_mul(*k)]).collect();
+                if x.is_empty() {
+                    return None;
+                }
+                let kept = if x.len() > 4 { Kept::Map(x.iter().map(|a| (a[0], a[1])).collect()) } else { Kept::Pairs(x) };
+                Some(Row3 { user: *user, kept })
+            })
+            .collect()
+    }
+
     pub fn users_all(states: &IndexMap<User, [u64; 10]>, k: &u64) -> Vec<User> {
         states
             .par_iter()
@@ -131,5 +158,6 @@ fn main() {
         let m: &indexmap::IndexMap<state::User, [u64; 10]> = black_box(&*Box::leak(Box::new(indexmap::IndexMap::new())));
         println!("{}", scan::rows2_all(m, &black_box(5)).len());
         println!("{}", scan::users_all(m, &black_box(6)).len());
+        println!("{}", scan::rows3_all(m, &black_box(7)).len());
     }
 }

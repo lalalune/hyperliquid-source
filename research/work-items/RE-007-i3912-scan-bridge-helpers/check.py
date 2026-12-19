@@ -1,4 +1,4 @@
-"""Rebuild the rayon bridge helpers of three IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40) and compare them with node 115.
+"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620) and compare them with node 115.
 
 Usage: check.py --out DIR [--write]
 --out DIR  scratch directory for the cargo build
@@ -31,8 +31,11 @@ EXPECTED = {
     0x3EBFB40: ("bridge_producer_consumer6helper", ROLE % (
         "20-byte rows (alignment 1, no drop; the user keys), buckets of 0x70 bytes", "0x3914f90", "0x35c3b40",
         "0x3b92150", "0x3d9e390", "0x3c6d7b0")),
+    0x3EC0620: ("bridge_producer_consumer6helper", ROLE % (
+        "56-byte rows with an enum (Vec of 16-byte or BTreeMap) at 0x18, buckets of 0x70 bytes", "0x3915260", "0x35c3710",
+        "0x3b90ee0", "0x3d9d790", "0x3c6e0e0")),
 }
-COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk"}
+COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-scan-bridge-helpers.json"
 INDEX = ROOT / "research/byte-windows.json"
