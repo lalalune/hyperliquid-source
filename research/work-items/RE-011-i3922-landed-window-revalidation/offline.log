@@ -1,0 +1,6 @@
+# python3 3.12.3, capstone 5.0.7, registry at 9ec5f3d02e
+$ python3 -B research/work-items/RE-011-i3922-landed-window-revalidation/verify.py --self-test
+PASS: 86/86 windows, 53654 B, 48341 B raw-equal, 1388 relocation fields on target rel32/disp32 operands, every window exactly one FDE, 0 differences outside 5579 masked bytes, 1000 destinations at FDE starts, 88 GOT imports, 0 symbols with two destinations in a window
+INFO: 86/86 pinned rows are unchanged in the live registry
+PASS (SELF-TEST): 5/5 corruptions of node115-i3922-log-bloom-144f960 rejected: source_byte, field_shift, fde_end, symbol_two_destinations, missing_field
+exit 0
