@@ -27,7 +27,7 @@ class VaultsFunctionInventory(unittest.TestCase):
         v = [r for r in self.rows if r['owner'] == 'vaults']
         self.assertEqual(len(v), 222)
         states = [r['state'] for r in v]
-        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('uncompared')), (185, 28, 9))
+        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('uncompared')), (185, 29, 8))
 
     def test_rows_are_fde_extents(self):
         for r in self.rows:

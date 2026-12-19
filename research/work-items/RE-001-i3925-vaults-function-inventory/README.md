@@ -35,15 +35,15 @@ Result
 | Universe | 288 | |
 | **vaults** | **222** | **340,964** |
 | raw-equal window | 185 | 266,991 |
-| equal outside relocation fields | 28 | 38,864 |
-| not compared | 9 | 35,109 |
+| equal outside relocation fields | 29 | 39,513 |
+| not compared | 8 | 34,460 |
 
 By rule: ledger 207, registered 10, decision 5. Elsewhere: action-wire 60, sysroot:core 3, orderbook 2, dex-registry 1.
 States are read from research/catalogue/byte-coverage.json of main a2810ac4bb: raw-equal when raw_equal_bytes equals bytes;
 some raw-equal windows have relocation fields filled from values decoded out of #115, as their own packets say.
 
-`progress.json` now records `total_function_windows: 222`, `raw_equal_bodies: 185`, `normalized_only_bodies: 27`.
-Those count only windows registered under vaults: 212 after the moves below. The 213th compared function,
+`progress.json` now records `total_function_windows: 222`, `raw_equal_bodies: 185`, `normalized_only_bodies: 28`.
+Those count only windows registered under vaults: 213 after the moves below. The 214th compared function,
 0x4515ea0 (VaultSpotMode reader, relocation-only), keeps its registered component action-wire, because copy windows
 take their component from the copy-registration records (tests/test_exact_copy_registration_115.py). --moves prints
 that one row as the only pending move; the copy job should place it once the owners table says vaults.
@@ -52,7 +52,8 @@ Revision 2 (main a2810ac4bb)
 ---------------------------
 
 - The three owners-table leads are now decisions (decisions.tsv, reasons there). 0x3694920 stays vaults: its only
-  caller is vault_amount 0x44a9430 (inference). 0x44fa140 and 0x44fa1f0 go to orderbook: they are rmp field writers whose
+  caller is vault_amount 0x44a9430 (inference). It is now matched from source by RE-001-i3925-vaults-holding-value
+  (relocation-only, 637/637 non-relocation bytes). 0x44fa140 and 0x44fa1f0 go to orderbook: they are rmp field writers whose
   only callers are the order writers 0x4499aa0 (reached from `l1/book slab::Entry::serialize` 0x4218d70 0x42190e0) and
   0x449add0; an old vaults mapped inventory had listed them by address proximity only. Both stay unregistered.
 - Three VaultRelationship serializers 0x28bb8a0 0x44a8150 0x4d800c0 were re-sourced on main by the compiled p12 rematch
