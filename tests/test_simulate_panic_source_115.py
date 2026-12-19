@@ -74,5 +74,31 @@ class SimulatePanicSourceTests(unittest.TestCase):
         self._rejects(self._patch(0x1b4587b, b'\x90'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        reads = {va: bytes.fromhex(expect) for va, expect in packet.FIXED.items()}
+        for rec in packet.EXCHANGE_RECORDS:
+            reads[rec + 8] = struct.pack('<Q', len(packet.EXCHANGE_STR[1]))
+        reads[packet.LOCUS_RECORD + 8] = struct.pack('<Q', len(packet.LOCUS_STR[1]))
+        reads[packet.EXCHANGE_STR[0]] = packet.EXCHANGE_STR[1]
+        reads[packet.LOCUS_STR[0]] = packet.LOCUS_STR[1]
+        rel = {rec: packet.EXCHANGE_STR[0] for rec in packet.EXCHANGE_RECORDS}
+        rel[packet.LOCUS_RECORD] = packet.LOCUS_STR[0]
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: reads[va]), \
+             mock.patch.object(packet, 'relative_relocations', lambda d: dict(rel)), \
+             mock.patch.object(packet, 'direct_calls',
+                               lambda d, fn: list(packet.CALLERS.get(fn, []))):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
