@@ -146,5 +146,41 @@ class ExactShapeTests(unittest.TestCase):
             packet.render(ResultDict(a=1))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def test_index_at_refuses_short_reads(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\xb1\x09'), \
+                mock.patch.object(packet, 'fixed', lambda *a: None):
+            self.assertEqual(packet.index_at(b'xx', 0x1000), 9)
+        for raw in (b'\xb1', b''):
+            with mock.patch.object(packet, 'read_va', lambda d, va, n, r=raw: r), \
+                    mock.patch.object(packet, 'fixed', lambda *a: None):
+                with self.assertRaises(ValueError):
+                    packet.index_at(b'xx', 0x1000)
+
+    def test_builder_refuses_truncated_and_aliased_ranges(self):
+        body73 = b'\x49\x8d\x87\x00\x00\x00\x00' * 73
+        fdes = [{'start': packet.BUILDER[0], 'end': packet.BUILDER[1]}]
+        with mock.patch.object(packet, 'text', lambda d: (packet.BUILDER[0], body73)):
+            self.assertEqual(len(packet.builder(b'', fdes)[1]), 58)
+        for text_ret in ((packet.BUILDER[0], body73 + b'\x49\x8d\x87'),
+                         (packet.BUILDER[0] + 511, body73),
+                         (packet.BUILDER[0] - 0x100, body73[:100])):
+            with mock.patch.object(packet, 'text', lambda d, r=text_ret: r):
+                with self.assertRaises(ValueError):
+                    packet.builder(b'', fdes)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_allows_bind_tuple_starts(self):
+        self.assertIn(b'"locus"', packet.render({'s': [('locus', '0x1')]}))
+
 if __name__ == '__main__':
     unittest.main()
