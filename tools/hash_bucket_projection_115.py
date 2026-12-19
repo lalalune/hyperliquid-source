@@ -109,6 +109,13 @@ def project(host_base, host_end, key, hash_fn):
     hash_fn the hash callee (key bytes -> unsigned 64-bit value).
     Returns the entry address the window returns.
     """
+    if type(key) is not bytes:
+        # The key is the slice at record +0x00/+0x08: a list of
+        # byte values (or a bytearray/str spelling) is not that
+        # slice, however a hash callee might iterate it. Refused
+        # before the hash call, so the callee never runs on a key
+        # shape the window never had.
+        raise ValueError("key must be exact bytes")
     host_base = _exact(host_base, "host base") & MASK64
     host_end = _exact(host_end, "host end") & MASK64
     span = _signed64((host_end - host_base) & MASK64)
