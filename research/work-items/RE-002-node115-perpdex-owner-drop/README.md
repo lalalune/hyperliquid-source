@@ -1,4 +1,4 @@
-RE-002 · node #115 drop of the PerpDex-owning state struct rebuilt (10 of 13 copies)
+RE-002 · node #115 drop of the PerpDex-owning state struct rebuilt (all 13 copies)
 ==================================================================================
 
 - Component ID: rust-core dependency code (issue 11390, "Drop glue without a location", part of 3929); owner
@@ -10,8 +10,7 @@ RE-002 · node #115 drop of the PerpDex-owning state struct rebuilt (10 of 13 co
 - Claim status: observation for the byte comparisons and target facts; inference for the stand-in types and for
   the field names taken from other packets' registry labels. Partial for #11390: no gate change.
 - Scope included: the four drop families the issue lists as `0x2ac3a80` (3,464 B x4), `0x2a9ff60` (3,464 B x2),
-  `0x18802e0` (3,451 B x4) and `0x3007980` (3,627 B x3). Registered: the first three, 10 windows, 34,588 bytes.
-  Excluded, reported only: the 0x3007980 family (0x3007980, 0x3cf1010, 0x3f22170), not reproduced.
+  `0x18802e0` (3,451 B x4) and `0x3007980` (3,627 B x3). Registered: all four, 13 windows, 45,469 bytes.
 
 Evidence
 --------
@@ -38,6 +37,10 @@ Target observations, re-derived by [verify.py](verify.py) from the pinned binary
   is generic over that field (a 0x26b0-byte block-building context in 0x2ac3a80, HyperEvm here).
 - 0x18802e0, 0x1d990c0, 0x2c881e0 and 0x4854da0 (3,451 B) touch the same offsets as 0x2a9ff60 and free no box: they
   are `drop_in_place` of the HyperEvm instance itself; the 13 missing bytes are the box free.
+- 0x3007980, 0x3cf1010 and 0x3f22170 (3,627 B) are also `drop_in_place` of the HyperEvm instance (no box free) in
+  a second inlining context: the maps of +0x3fa8 and +0x3ff8 are dropped by out-of-line B-tree drops (0x3938130,
+  0x3932310), while those of +0x4018 (an `IntoIter` dropped out of line), +0x4038, +0x40a0 and +0x37f0 (inline
+  `dying_next` loops) are inline; 0x2a9ff60 does the reverse.
 - Field names, inference from the registered labels of the callees at the same positions in 0x3007980: +0xba0
   `Bridge2`, +0x3c58 `SubAccountTracker`, +0x3ce8 `TwapTracker<PerpMarket>`, +0x3d98 and +0x3e50
   `HashSignatureTracker<AbciDigest>`, +0x3f08 `Staking`, +0x1108 `HyperEvm`, +0x3ac0 a `Vec` of PerpDex.
@@ -45,7 +48,8 @@ Target observations, re-derived by [verify.py](verify.py) from the pinned binary
 Implementation and comparison
 -----------------------------
 
-[probe/main.rs](probe/main.rs) declares `Outer<B>` with the 30 fields in drop order. Fields the node drops out of
+[probe/main.rs](probe/main.rs) declares `Outer<B, C>` with the 30 fields in drop order; `B` is the +0x1108 field
+and `C` selects the six map fields that differ between the two inlining contexts (`Fs`, `Gs`). Fields the node drops out of
 line are leaves: a payload of the right size whose `Drop` calls a function named after the node callee
 (`n115_2ab4180`, ...). Inline fields use library types with layout stand-ins (`Vec`, `VecDeque`, `BTreeMap`, an
 enum `Mod<D, M>` of a ring or a map). Rustc places 8-aligned fields by largest niche, then niche offset, then
@@ -56,27 +60,27 @@ declaration order; four niche classes give every node offset (checked by `offset
     class C (a capacity with one value taken, 2^63 - 1):   +0x3f08 0x3f88 ... 0x40c0 0x4138
     class D (a bool at +0x18, then the Box<dyn> option):   +0x41e8 0x4250 0x4278
 
-Three build facts were needed, found by builds (recorded, not proof of the node's crate graph): (1) the ring at
+Four build facts were needed, found by builds (recorded, not proof of the node's crate graph): (1) the ring at
 +0x3fc8 and +0x4058 must be a real `VecDeque` of droppable pairs (`(u64, (Option<Vec<[u64; 3]>>, u64))`, and the
 304-byte key/value pair), whose `<VecDeque as Drop>::drop` stays out of line; with a leaf stand-in the field drop
 costs 275 against LLVM's threshold of 250 and is not inlined; (2) two other consumers of the 304-byte map keep
 `drop_in_place::<btree_map::IntoIter<..>>` out of line (without them 3,368 bytes); (3) the ring at +0x4018 is a
-leaf that takes the ring by shared reference, so the capacity stays in a register across the call.
+leaf that takes the ring by shared reference, so the capacity stays in a register across the call; (4) for
+0x3007980, the maps inlined there are real `BTreeMap`s whose `dying_next` has other callers (or, at +0x4018, a
+`VecDeque`/`BTreeMap` of droppable leaf pairs with out-of-line ring and `IntoIter` drops), and the two maps called
+there are leaves.
 
 `tools/packet.py --check` (run by verify.py):
 
-    check: 10 functions, 34588 bytes, 31168 raw-equal, 0 differences outside 956 relocation fields
-    operands: {'stand-in': 380, 'equal': 466, 'registered': 110} ; controls: 1728 one-bit changes and 10 one-byte shifts rejected
+    check: 13 functions, 45469 bytes, 41052 raw-equal, 0 differences outside 1241 relocation fields
+    operands: {'stand-in': 485, 'equal': 607, 'registered': 149} ; controls: 2307 one-bit changes and 13 one-byte shifts rejected
 
 `equal` fields are `_rjem_sdallocx`, `panic_in_cleanup`, `_Unwind_Resume` and probe callees whose bodies equal the
-node's: 13 of the 14 landing-pad drops of inline fields (for example +0x3fc8 equals 0x2ab8090, 322 B, and +0x4058
+node's: in 0x2ac3a80, 13 of the 14 landing-pad drops of inline fields (for example +0x3fc8 equals 0x2ab8090, 322 B, and +0x4058
 equals 0x2abe6e0, 200 B; +0x4018's 0x2ab9b80 is only registered) and the ring drop 0x24fe430. `registered` fields reach registered `dying_next`, `<VecDeque as Drop>::drop` and B-tree drop
-windows. `stand-in` fields are the leaf calls: in 0x2ac3a80 and 0x2a9ff60 each reaches the named address; in the
+windows. `stand-in` fields are the leaf calls: in 0x2ac3a80 and 0x2a9ff60 each reaches the named address (the 0x3007980
+leaves for its two called maps are named 0x3938130 and 0x3932310); in the
 other copies they reach that copy's own field drop (records.json says which, and whether it is registered).
-
-Not reproduced: the 0x3007980 family (3,627 B x3). It is also `drop_in_place` of the HyperEvm instance (same
-offsets, no box free) but drops the maps at +0x3fa8 and +0x3ff8 through out-of-line B-tree drops (0x3938130,
-0x3932310) and inlines differently; this probe gives 3,451 bytes there.
 
 Reproduce
 ---------
@@ -93,8 +97,9 @@ downloaded. Raw output: [offline.log](offline.log).
 Results and limitations
 -----------------------
 
-10 windows, 34,588 bytes, new (rust-core, foundation). No gate change; total_function_windows unchanged.
-Unknown: the real field types (only layouts, drop order and callees are established) and the context that gives the
-0x3007980 family its inlining. Unregistered callees named by stand-ins: 0x2ac4810 (+0x0), 0x2ab59f0 (+0x3af0) and
+13 windows, 45,469 bytes, new (rust-core, foundation). This covers the issue's "drop glue without a location"
+item (its counts x3, x2, x2, x2 were low; the node has 4, 2, 3 and 4 copies). No gate change; total_function_windows unchanged.
+Unknown: the real field types (only layouts, drop order and callees are established) and the real crate/codegen-unit
+arrangement behind the two inlining contexts (the probe reproduces them with type choices, not the node's graph). Unregistered callees named by stand-ins: 0x2ac4810 (+0x0), 0x2ab59f0 (+0x3af0) and
 0x22fb890 (the 0x120-byte element), and their copies.
-Next question: rebuild 0x3007980 with map types whose B-tree drop stays out of line at +0x3fa8 and +0x3ff8.
+Next question: register the stand-in callees 0x2ac4810 and 0x2ab59f0 (the +0x0 and +0x3af0 field drops).
