@@ -10,6 +10,7 @@ Every FDE is disassembled; nothing from the captured program is executed.
 import argparse
 import collections
 import csv
+import gzip
 import io
 import json
 import re
@@ -187,7 +188,19 @@ def build():
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, state,
                      registered or ("dependency " + tagged if tagged else "uncompared"),
                      " ".join(sorted(parts.get("exchange", ()))), " ".join(others),
-                     "; ".join(sorted(specific))])
+                     "; ".join(sorted(specific)), ""])
+    seen = {int(r[0], 16) for r in rows}
+    for start, (rule, evidence) in sorted(proved_owners().items()):
+        if start in seen or start not in ENDS:
+            continue
+        window = windows.get(start)
+        registered = window["component"] if window and not window.get("dependency") else ""
+        tagged = window.get("dependency") if window else ""
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-type",
+                     registered or ("dependency " + tagged if tagged else "uncompared"), "", "", "",
+                     rule + ": " + evidence])
+    rows.sort(key=lambda r: int(r[0], 16))
     candidates = []
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
@@ -203,6 +216,15 @@ def build():
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
     return rows, candidates, partial, len(code), len(where), shared, callers
+
+
+def proved_owners():
+    """Rule 6: functions that RE-001-node115-function-owners proves to be exchange code (class proved) and that no
+    Location decided above are owned, with that packet's rule and evidence."""
+    path = HERE.parent / "RE-001-node115-function-owners/owners.tsv.gz"
+    with gzip.open(path, "rt") as fh:
+        return {int(r["start_va"], 16): (r["rule"], r["evidence"]) for r in csv.DictReader(fh, delimiter="	")
+                if r["class"] == "proved" and r["owner"] == "component:exchange"}
 
 
 def render(header, rows):
@@ -243,7 +265,7 @@ def main():
         found = collections.Counter(state.get(r["start_va"], "no exchange evidence") for r in prior if r["sources"] == source)
         print("earlier inventory, only", source, sorted(found.items()))
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
-                                         "other_components", "other_specific_locations"], rows),
+                                         "other_components", "other_specific_locations", "type_owner_evidence"], rows),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
                                           "specific_location_owners"], candidates)}
     if args.check:
