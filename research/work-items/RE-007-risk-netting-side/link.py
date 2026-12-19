@@ -18,8 +18,8 @@ LIB = ["rustc", "+1.95.0", "--crate-type=rlib", "-Cembed-bitcode=yes", "-O",
 SIDE = RUST + ["-Cllvm-args=-import-instr-limit=180"]
 
 
-def build(root, deps, name="convert"):
-    src = reader.source(root)
+def build(root, deps, name="convert", *, source=reader.source, vt_fields=(0x5bf, 0xd88)):
+    src = source(root)
     lib = root / "convert.rs"
     lib.write_text((P / "convert.rs").read_text().replace("mod qty", "pub mod qty"))
     src.write_text(src.read_text()
@@ -42,7 +42,7 @@ def build(root, deps, name="convert"):
         units[label] = data, ELFFile(BytesIO(data)), funcs
     method_data = rows[joined.MOVE][-1]
     math = ELFFile(BytesIO(method_data))
-    vt, = {r["symbol"] for r in rows[joined.MOVE][2] if r["offset"] in (0x5bf, 0xd88)}
+    vt, = {r["symbol"] for r in rows[joined.MOVE][2] if r["offset"] in vt_fields}
     (_, method), = convert.pointers(math, math.get_section_by_name(vt))
     helper = elf.functions(method_data)[method][1][2]["symbol"]
     for member in subprocess.check_output(["ar", "t", archive], text=True).splitlines():
