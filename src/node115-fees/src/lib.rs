@@ -10,6 +10,7 @@
 
 pub mod cached_state;
 pub mod credit;
+pub mod fill_settlement;
 pub mod daily_credit;
 pub mod daily_lanes;
 pub mod lifecycle;

@@ -1,0 +1,112 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 7,
+ "byte_facts": 36,
+ "quote_output_reads_in_fee_pass": [
+  [
+   "0x4485d51",
+   "lea"
+  ],
+  [
+   "0x4485d6e",
+   "mov"
+  ],
+  [
+   "0x4485d76",
+   "mov"
+  ],
+  [
+   "0x4485d8f",
+   "mov"
+  ],
+  [
+   "0x4485d9c",
+   "mov"
+  ],
+  [
+   "0x4485da4",
+   "mov"
+  ],
+  [
+   "0x4485db4",
+   "mov"
+  ],
+  [
+   "0x4485dc1",
+   "mov"
+  ],
+  [
+   "0x448627d",
+   "cmp"
+  ],
+  [
+   "0x4486287",
+   "mov"
+  ],
+  [
+   "0x448632c",
+   "lea"
+  ],
+  [
+   "0x4486746",
+   "mov"
+  ],
+  [
+   "0x4486753",
+   "mov"
+  ]
+ ],
+ "cases": 26,
+ "outcomes": {
+  "ok": 24,
+  "panic": 2
+ },
+ "quote_cases_debit_rebate_trial": {
+  "trial, referred": [
+   854999,
+   0,
+   474999
+  ],
+  "trial, not referred": [
+   1000000,
+   0,
+   500000
+  ],
+  "trial, add lane, large notional": [
+   164197528,
+   0,
+   93827159
+  ],
+  "trial below active rate": [
+   760000,
+   0,
+   0
+  ],
+  "no trial": [
+   380000,
+   0,
+   0
+  ]
+ },
+ "functions_run_as_target_code": 40,
+ "distinct_instructions_run": 3262,
+ "writer_fee_path_instructions_run": 117,
+ "interpreted_instructions": {
+  "0x44896f0": 401,
+  "0x46a6860": 79,
+  "0x3c1ae50": 255,
+  "0x3c1a3f0": 61,
+  "0x3c1a250": 83
+ },
+ "controls_detected": "9 of 9",
+ "outputs_sha256": "f576416967d1860d943dd49afdcf7144c47eb8a7dba2b7fa7a505be5f1bb7341",
+ "cases_tsv_sha256": "77e225b6a3e78940fea9425683a0b4979682656ab7d0d5feeb7a076c61673663"
+}
+
+running 3 tests
+test held_trial_surcharge_is_settled_by_the_daily_records ... ok
+test quote_cases_carry_the_trial_surcharge_into_t ... ok
+test settle_perp_fill_replays_the_interpreted_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
