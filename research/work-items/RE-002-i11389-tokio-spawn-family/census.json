@@ -1,0 +1,1361 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "bin": "hl_tspawn_bin",
+  "target_dir": "work/i11389-tspawn-target",
+  "codegen_units": 8,
+  "pattern": "tokio",
+  "min_len": 48,
+  "roles": {
+   "bind_new_task": "multi_thread6handle6Handle13bind_new_task",
+   "task_spawn": "tokio4task5spawn5spawn",
+   "option_driver_drop": "drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$tokio\\.\\.runtime\\.\\.driver\\.\\.Driver\\$GT",
+   "other": "."
+  },
+  "prefix": "node115-i11389-tokio-",
+  "shard": "research/byte-windows/vendored-crates-i11389-tokio-spawn-family.json",
+  "standin_callees": "hl_tspawn_bin",
+  "labels": {
+   "bind_new_task": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) tokio::runtime::scheduler::multi_thread::handle::Handle::bind_new_task::<F, Arc<Handle>> with Cell::new inlined [future F: layout-equivalent representative of the memcpy size]"
+   },
+   "task_spawn": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) tokio::task::spawn::spawn::<F> with scheduler::Handle::spawn inlined and the spawn_inner closure drop out of line [future F: layout-equivalent representative of the memcpy size]"
+   },
+   "option_driver_drop": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) core::ptr::drop_in_place::<Option<tokio::runtime::driver::Driver>>"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) compiled body"
+   }
+  },
+  "confirm": {
+   "0x2abfd20": "option_driver_drop"
+  },
+  "confirm_note": "registered by RE-002-node115-rust-core-crate-drops (3a67c8b687) while this packet was built; verify.py checks that this harness qualifies it too, it is not re-registered"
+ },
+ "summary": {
+  "windows": 5,
+  "replaced": 5,
+  "new": 0,
+  "bytes": 2952,
+  "raw_equal_bytes": 2629,
+  "replaced_non_relocation_differences": 115,
+  "by_role_length": {
+   "bind_new_task/606": 4,
+   "task_spawn/528": 1
+  },
+  "compiled_bodies": 420,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 81
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i3929-hse-16011d0",
+   "start": 23073232,
+   "end": 23073838,
+   "role": "bind_new_task",
+   "body": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h4366519b870c194dE",
+   "source_offset": 140137,
+   "source_body_sha256": "e8f895f62d1dd645867aee814f7e309919e24bc120f7408810dd80953533c2c8",
+   "target_body_sha256": "20534a7e1b4e1a6ebc1fa9313d9c7efac457db7562d1cfc0f9e61a15abc35a3e",
+   "comparison": {
+    "bytes": 606,
+    "raw_equal_bytes": 550,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 550,
+    "equal_non_relocation_bytes": 550,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 2,
+   "replaces": {
+    "id": "node115-i3929-hse-16011d0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h2a7a35a5bc4ad949E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+    "source_body_sha256": "cb39e779c4d9cd5b818d9a1c567f9b83b908755a63aee34b772988419e511fc8",
+    "non_relocation_differences": 21
+   },
+   "relocations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "callee": "anon.1dc45ac2c28ccbe628113e24536916f5.41",
+     "node": "0x6402b90",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "callee": "_rjem_mallocx",
+     "node": "0x63577f0",
+     "got_slot": "0x64df590",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx"
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h7684655ec7dd8c86E",
+     "node": "0x1600830",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h28262392c56e8cdeE"
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "callee": "anon.7676af1144e30ddd5428626cee7454a7.60",
+     "node": "0x64c5ae0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime7context14with_scheduler17h4518f64f8266f523E",
+     "node": "0x5cf3a10",
+     "section": ".text",
+     "registered_label": "tokio (1.44.2,1.54.1) _ZN5tokio7runtime7context14with_scheduler17h2fce2accdec6fa36E"
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "callee": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node": "0x141e251",
+     "got_slot": "0x64df490",
+     "section": ".text",
+     "registered_label": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "callee": "_ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb7ebfe1943989c1E",
+     "node": "0x150d9f0",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE"
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "callee": "_ZN4core3ptr175drop_in_place$LT$tokio..runtime..task..core..Cell$LT$hl_tspawn_bin..F$LT$80_usize$GT$$C$alloc..sync..Arc$LT$tokio..runtime..scheduler..multi_thread..handle..Handle$GT$$GT$$GT$17hc5fe976dea0a075bE",
+     "node": "0x15f3660",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) drop_in_place::<tokio::runtime::task::core::Cell<F, S>>, trailer hooks at 0x2e0, future size 0x288, align 128 [layout-equivalent representative F"
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse-1601e80",
+   "start": 23076480,
+   "end": 23077086,
+   "role": "bind_new_task",
+   "body": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h4366519b870c194dE",
+   "source_offset": 140137,
+   "source_body_sha256": "e8f895f62d1dd645867aee814f7e309919e24bc120f7408810dd80953533c2c8",
+   "target_body_sha256": "94a15ee664e91931d3df6ba5cbdbd3438927e096892e64aaa02adfa497043179",
+   "comparison": {
+    "bytes": 606,
+    "raw_equal_bytes": 551,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 550,
+    "equal_non_relocation_bytes": 550,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 2,
+   "replaces": {
+    "id": "node115-i3929-hse-1601e80",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h2a7a35a5bc4ad949E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+    "source_body_sha256": "cb39e779c4d9cd5b818d9a1c567f9b83b908755a63aee34b772988419e511fc8",
+    "non_relocation_differences": 21
+   },
+   "relocations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "callee": "anon.1dc45ac2c28ccbe628113e24536916f5.41",
+     "node": "0x6402460",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "callee": "_rjem_mallocx",
+     "node": "0x63577f0",
+     "got_slot": "0x64df590",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx"
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h7684655ec7dd8c86E",
+     "node": "0x1600830",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h28262392c56e8cdeE"
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "callee": "anon.7676af1144e30ddd5428626cee7454a7.60",
+     "node": "0x64c5ae0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime7context14with_scheduler17h4518f64f8266f523E",
+     "node": "0x5cf3a10",
+     "section": ".text",
+     "registered_label": "tokio (1.44.2,1.54.1) _ZN5tokio7runtime7context14with_scheduler17h2fce2accdec6fa36E"
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "callee": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node": "0x141e251",
+     "got_slot": "0x64df490",
+     "section": ".text",
+     "registered_label": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "callee": "_ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb7ebfe1943989c1E",
+     "node": "0x150d9f0",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE"
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "callee": "_ZN4core3ptr175drop_in_place$LT$tokio..runtime..task..core..Cell$LT$hl_tspawn_bin..F$LT$80_usize$GT$$C$alloc..sync..Arc$LT$tokio..runtime..scheduler..multi_thread..handle..Handle$GT$$GT$$GT$17hc5fe976dea0a075bE",
+     "node": "0x15f3660",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) drop_in_place::<tokio::runtime::task::core::Cell<F, S>>, trailer hooks at 0x2e0, future size 0x288, align 128 [layout-equivalent representative F"
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse-1602e70",
+   "start": 23080560,
+   "end": 23081166,
+   "role": "bind_new_task",
+   "body": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h3ebab11a31b0baa8E",
+   "source_offset": 139531,
+   "source_body_sha256": "a54d5483cdb43e57383b5aab8a592c3914b186bbed5b829c04687cee565007ab",
+   "target_body_sha256": "48c3ca619fd02a20420c59e6cd9170ac1960f61e2d51bcfd8ddda3f8321bbb03",
+   "comparison": {
+    "bytes": 606,
+    "raw_equal_bytes": 550,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 550,
+    "equal_non_relocation_bytes": 550,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 2,
+   "replaces": {
+    "id": "node115-i3929-hse-1602e70",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17hda5849b4f510fa52E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+    "source_body_sha256": "8e4f8ae81df2b1aeaa8d0735b742c33bef6cf6302d9771a73f5a8965c601581a",
+    "non_relocation_differences": 20
+   },
+   "relocations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "callee": "anon.1dc45ac2c28ccbe628113e24536916f5.28",
+     "node": "0x6402be0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "callee": "_rjem_mallocx",
+     "node": "0x63577f0",
+     "got_slot": "0x64df590",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx"
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h7684655ec7dd8c86E",
+     "node": "0x1600830",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h28262392c56e8cdeE"
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "callee": "anon.7676af1144e30ddd5428626cee7454a7.60",
+     "node": "0x64c5ae0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime7context14with_scheduler17h4518f64f8266f523E",
+     "node": "0x5cf3a10",
+     "section": ".text",
+     "registered_label": "tokio (1.44.2,1.54.1) _ZN5tokio7runtime7context14with_scheduler17h2fce2accdec6fa36E"
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "callee": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node": "0x141e251",
+     "got_slot": "0x64df490",
+     "section": ".text",
+     "registered_label": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "callee": "_ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb7ebfe1943989c1E",
+     "node": "0x150d9f0",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE"
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "callee": "_ZN4core3ptr175drop_in_place$LT$tokio..runtime..task..core..Cell$LT$hl_tspawn_bin..G$LT$19_usize$GT$$C$alloc..sync..Arc$LT$tokio..runtime..scheduler..multi_thread..handle..Handle$GT$$GT$$GT$17h0576f5a59a906f3aE",
+     "node": "0x15f1350",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) drop_in_place::<tokio::runtime::task::core::Cell<F, S>>, trailer hooks at 0x118, future size 0xc0, align 128 [layout-equivalent representative F "
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse-1603340",
+   "start": 23081792,
+   "end": 23082398,
+   "role": "bind_new_task",
+   "body": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h84164dbff302ebe1E",
+   "source_offset": 143335,
+   "source_body_sha256": "5baab495d3ad1bc5cd6c653dac75c9bb944f3adccadf88113e91630b425a2750",
+   "target_body_sha256": "b749061f883cf6c9f4b679d4e6cc671a2b53fca33bfda3e50f7cb9e7e5072696",
+   "comparison": {
+    "bytes": 606,
+    "raw_equal_bytes": 550,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 550,
+    "equal_non_relocation_bytes": 550,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 2,
+   "replaces": {
+    "id": "node115-i3929-hse-1603340",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17hea7771335f7b4063E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+    "source_body_sha256": "7097eef7cc65fe412bdb3fd5e7bcd0e608ddb414c0f7115afb847061754f1e33",
+    "non_relocation_differences": 13
+   },
+   "relocations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 128,
+     "kind": 2,
+     "callee": "anon.1dc45ac2c28ccbe628113e24536916f5.10",
+     "node": "0x64022d0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "callee": "_rjem_mallocx",
+     "node": "0x63577f0",
+     "got_slot": "0x64df590",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx"
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h7684655ec7dd8c86E",
+     "node": "0x1600830",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$10bind_inner17h28262392c56e8cdeE"
+    },
+    {
+     "offset": 426,
+     "kind": 2,
+     "callee": "anon.7676af1144e30ddd5428626cee7454a7.60",
+     "node": "0x64c5ae0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime7context14with_scheduler17h4518f64f8266f523E",
+     "node": "0x5cf3a10",
+     "section": ".text",
+     "registered_label": "tokio (1.44.2,1.54.1) _ZN5tokio7runtime7context14with_scheduler17h2fce2accdec6fa36E"
+    },
+    {
+     "offset": 471,
+     "kind": 9,
+     "callee": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node": "0x141e251",
+     "got_slot": "0x64df490",
+     "section": ".text",
+     "registered_label": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "callee": "_ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb7ebfe1943989c1E",
+     "node": "0x150d9f0",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN77_$LT$tokio..runtime..task..Task$LT$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ed082ae5ab7920fE"
+    },
+    {
+     "offset": 534,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 572,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "callee": "_ZN4core3ptr175drop_in_place$LT$tokio..runtime..task..core..Cell$LT$hl_tspawn_bin..F$LT$28_usize$GT$$C$alloc..sync..Arc$LT$tokio..runtime..scheduler..multi_thread..handle..Handle$GT$$GT$$GT$17hb71a8b411bd30a2cE",
+     "node": "0x15f0310",
+     "section": ".text"
+    },
+    {
+     "offset": 596,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse-16bc580",
+   "start": 23840128,
+   "end": 23840656,
+   "role": "task_spawn",
+   "body": "_ZN5tokio4task5spawn5spawn17hcf274018f61a9ffeE",
+   "source_offset": 29805,
+   "source_body_sha256": "b3c11a29c51183889b65dc9a2953239a4be0b687c23720f9f3b9c236d048ea89",
+   "target_body_sha256": "beea65a210d4647f5ef26c1369074b4752135d2325675c8549c8b0078e48aeae",
+   "comparison": {
+    "bytes": 528,
+    "raw_equal_bytes": 428,
+    "relocation_bytes": 103,
+    "non_relocation_bytes": 425,
+    "equal_non_relocation_bytes": 425,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": {
+    "id": "node115-i3929-hse-16bc580",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio4task5spawn5spawn17h3d4b60029a9568ffE",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+    "source_body_sha256": "0d5d20132f8886268d691eb497b13eb511bd9e4be69bd35a98cd1d93e6aadf6e",
+    "non_relocation_differences": 40
+   },
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 97,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 135,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 182,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 199,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 245,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 387,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 429,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 435,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 474,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 494,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 518,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 524,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 23,
+     "kind": 9,
+     "callee": "_ZN5tokio7runtime4task2id2Id4next7NEXT_ID17ha994d281275de3f8E",
+     "node": "0x64fee40",
+     "got_slot": "0x64e16c0",
+     "section": ".data"
+    },
+    {
+     "offset": 64,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 97,
+     "kind": 22,
+     "callee": "_ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h495dcf562ff634c9E",
+     "node": "tls-le -4400"
+    },
+    {
+     "offset": 135,
+     "kind": 4,
+     "callee": "_ZN4core3ptr121drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_tspawn_bin..G$LT$58_usize$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h4b2a581161b393fcE",
+     "node": "0x16ba800",
+     "section": ".text",
+     "registered_label": "futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f"
+    },
+    {
+     "offset": 167,
+     "kind": 9,
+     "callee": "_ZN78_$LT$tokio..runtime..handle..TryCurrentError$u20$as$u20$core..fmt..Display$GT$3fmt17h6374c044a5feb582E",
+     "node": "0x5cf3050",
+     "got_slot": "0x64e16c8",
+     "section": ".text",
+     "registered_label": "tokio (1.44.2,1.45.1) _ZN78_$LT$tokio..runtime..handle..TryCurrentError$u20$as$u20$core..fmt..Display$GT$3fmt17h9b25c6fc9839bb65E"
+    },
+    {
+     "offset": 182,
+     "kind": 2,
+     "callee": "anon.f8ebb4da5e492e48fdd307ee6440be60.0",
+     "node": "0x43b857",
+     "section": ".rodata"
+    },
+    {
+     "offset": 199,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "node": "0x1680e80",
+     "got_slot": "0x64df6b8",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 206,
+     "kind": 2,
+     "callee": "_ZN3std3sys12thread_local6native5eager7destroy17hfd07298982af0c1eE",
+     "node": "0x16f0f10",
+     "section": ".text",
+     "registered_label": "foundation runtime TLS destructor (0x4e39140) [FDE twin of 0x4e39140; relocation destinations unverified]"
+    },
+    {
+     "offset": 215,
+     "kind": 9,
+     "callee": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+     "node": "0x5ca0d20",
+     "got_slot": "0x64e0510",
+     "section": ".text",
+     "registered_label": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register"
+    },
+    {
+     "offset": 245,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 304,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 334,
+     "kind": 9,
+     "callee": "memcpy",
+     "node": "dynsym memcpy",
+     "got_slot": "0x64df508",
+     "section": "GLOB_DAT"
+    },
+    {
+     "offset": 362,
+     "kind": 2,
+     "callee": "anon.11cd8e3bab7db50570f7dfc384da9f42.19",
+     "node": "0x640c058",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 378,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17hfd285ccda2b2495aE",
+     "node": "0x16e3130",
+     "section": ".text",
+     "registered_label": "tokio (1.53.1) _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h039706e3e6530c0cE"
+    },
+    {
+     "offset": 387,
+     "kind": 2,
+     "callee": "anon.11cd8e3bab7db50570f7dfc384da9f42.17",
+     "node": "0x640c040",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 403,
+     "kind": 4,
+     "callee": "_ZN5tokio7runtime9scheduler14current_thread6Handle5spawn17ha526fd043fe70ee3E",
+     "node": "0x16e9220",
+     "section": ".text",
+     "registered_label": "tokio 1.53.1 _ZN5tokio7runtime9scheduler14current_thread6Handle5spawn17hc2fa347b902eec3aE"
+    },
+    {
+     "offset": 429,
+     "kind": 2,
+     "callee": "anon.f8ebb4da5e492e48fdd307ee6440be60.2",
+     "node": "0x64093b0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 435,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+     "node": "0x1680ba0",
+     "got_slot": "0x64e1090",
+     "section": ".text",
+     "registered_label": "held lock borrow panic"
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "callee": "_ZN4core3ptr121drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_tspawn_bin..G$LT$58_usize$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h4b2a581161b393fcE",
+     "node": "0x16ba800",
+     "section": ".text",
+     "registered_label": "futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f"
+    },
+    {
+     "offset": 474,
+     "kind": 4,
+     "callee": "_ZN4core3ptr121drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_tspawn_bin..G$LT$58_usize$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h4b2a581161b393fcE",
+     "node": "0x16ba800",
+     "section": ".text",
+     "registered_label": "futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f"
+    },
+    {
+     "offset": 482,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 494,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 510,
+     "kind": 4,
+     "callee": "_ZN4core3ptr121drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_tspawn_bin..G$LT$58_usize$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h4b2a581161b393fcE",
+     "node": "0x16ba800",
+     "section": ".text",
+     "registered_label": "futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f"
+    },
+    {
+     "offset": 518,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 524,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}

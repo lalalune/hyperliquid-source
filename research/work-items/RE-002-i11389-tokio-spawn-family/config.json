@@ -1,0 +1,38 @@
+{
+ "bin": "hl_tspawn_bin",
+ "target_dir": "work/i11389-tspawn-target",
+ "codegen_units": 8,
+ "pattern": "tokio",
+ "min_len": 48,
+ "roles": {
+  "bind_new_task": "multi_thread6handle6Handle13bind_new_task",
+  "task_spawn": "tokio4task5spawn5spawn",
+  "option_driver_drop": "drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$tokio\\.\\.runtime\\.\\.driver\\.\\.Driver\\$GT",
+  "other": "."
+ },
+ "prefix": "node115-i11389-tokio-",
+ "shard": "research/byte-windows/vendored-crates-i11389-tokio-spawn-family.json",
+ "standin_callees": "hl_tspawn_bin",
+ "labels": {
+  "bind_new_task": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::runtime::scheduler::multi_thread::handle::Handle::bind_new_task::<F, Arc<Handle>> with Cell::new inlined [future F: layout-equivalent representative of the memcpy size]"
+  },
+  "task_spawn": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::task::spawn::spawn::<F> with scheduler::Handle::spawn inlined and the spawn_inner closure drop out of line [future F: layout-equivalent representative of the memcpy size]"
+  },
+  "option_driver_drop": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) core::ptr::drop_in_place::<Option<tokio::runtime::driver::Driver>>"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) compiled body"
+  }
+ },
+ "confirm": {
+  "0x2abfd20": "option_driver_drop"
+ },
+ "confirm_note": "registered by RE-002-node115-rust-core-crate-drops (3a67c8b687) while this packet was built; verify.py checks that this harness qualifies it too, it is not re-registered"
+}

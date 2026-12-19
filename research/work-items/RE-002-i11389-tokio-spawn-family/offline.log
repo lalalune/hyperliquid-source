@@ -1,0 +1,40 @@
+# RE-002-i11389-tokio-spawn-family offline log (static; hl-node never executed)
+# host: Linux x86_64; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21); python Python 3.12.3
+$ make fde-index
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+$ rm -rf work/i11389-tspawn-target; python3 research/work-items/RE-002-i11389-tokio-spawn-family/build.py --build --match
+    Finished `release` profile [optimized] target(s) in 25.86s
+objects 8 bodies 420 bytes 149013 roles {('other', 117): 7, ('other', 357): 22, ('other', 379): 44, ('other', 164): 1, ('other', 482): 1, ('other', 138): 1, ('other', 127): 1, ('other', 162): 1, ('other', 111): 1, ('other', 268): 1, ('other', 190): 1, ('option_driver_drop', 205): 1, ('other', 49): 1, ('other', 169): 43, ('task_spawn', 528): 5, ('task_spawn', 682): 1, ('task_spawn', 533): 5, ('other', 290): 2, ('other', 58): 44, ('other', 67): 1, ('other', 339): 20, ('other', 432): 2, ('other', 225): 18, ('other', 219): 4, ('other', 404): 20, ('other', 490): 2, ('other', 340): 2, ('other', 395): 10, ('other', 498): 1, ('other', 364): 20, ('other', 443): 2, ('other', 421): 18, ('other', 418): 4, ('other', 1019): 11, ('other', 964): 11, ('other', 706): 18, ('other', 710): 4, ('other', 262): 22, ('other', 454): 2, ('other', 351): 20, ('bind_new_task', 606): 10, ('bind_new_task', 774): 1, ('other', 273): 11, ('other', 64): 2, ('other', 123): 1}
+{
+ "windows": 6,
+ "replaced": 5,
+ "new": 1,
+ "bytes": 3157,
+ "raw_equal_bytes": 2807,
+ "replaced_non_relocation_differences": 115,
+ "by_role_length": {
+  "bind_new_task/606": 4,
+  "option_driver_drop/205": 1,
+  "task_spawn/528": 1
+ },
+ "compiled_bodies": 420,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 88
+}
+$ sha256sum bodies.bin (first clean build)
+aa3ffff00061207ff2854753c9fefa163e9c9731b20fa2aea3eb61699b2788c4  research/work-items/RE-002-i11389-tokio-spawn-family/bodies.bin
+$ rm -rf work/i11389-tspawn-target; python3 research/work-items/RE-002-i11389-tokio-spawn-family/build.py --build   # second clean build
+    Finished `release` profile [optimized] target(s) in 25.07s
+objects 8 bodies 420 bytes 149013 roles {('other', 117): 7, ('other', 357): 22, ('other', 379): 44, ('other', 164): 1, ('other', 482): 1, ('other', 138): 1, ('other', 127): 1, ('other', 162): 1, ('other', 111): 1, ('other', 268): 1, ('other', 190): 1, ('option_driver_drop', 205): 1, ('other', 49): 1, ('other', 169): 43, ('task_spawn', 528): 5, ('task_spawn', 682): 1, ('task_spawn', 533): 5, ('other', 290): 2, ('other', 58): 44, ('other', 67): 1, ('other', 339): 20, ('other', 432): 2, ('other', 225): 18, ('other', 219): 4, ('other', 404): 20, ('other', 490): 2, ('other', 340): 2, ('other', 395): 10, ('other', 498): 1, ('other', 364): 20, ('other', 443): 2, ('other', 421): 18, ('other', 418): 4, ('other', 1019): 11, ('other', 964): 11, ('other', 706): 18, ('other', 710): 4, ('other', 262): 22, ('other', 454): 2, ('other', 351): 20, ('bind_new_task', 606): 10, ('bind_new_task', 774): 1, ('other', 273): 11, ('other', 64): 2, ('other', 123): 1}
+aa3ffff00061207ff2854753c9fefa163e9c9731b20fa2aea3eb61699b2788c4  research/work-items/RE-002-i11389-tokio-spawn-family/bodies.bin
+$ python3 research/work-items/RE-002-i11389-tokio-spawn-family/build.py --register
+replaced 5 new 1
+$ python3 research/work-items/RE-002-i11389-tokio-spawn-family/verify.py
+{"records_verified": 6, "raw_equal_bytes": 2807, "relocation_fields": 88, "other_body_rejections": 36, "mutation_rejections": 18, "replaced_candidates_still_partial": 5, "data_checks": 0, "bytes": 3157}
+$ git merge --ff-only origin/main (db60fb4564); python3 research/work-items/RE-002-i11389-tokio-spawn-family/build.py --register; python3 research/work-items/RE-002-i11389-tokio-spawn-family/verify.py
+replaced 5 new 1
+{"records_verified": 6, "raw_equal_bytes": 2807, "relocation_fields": 88, "other_body_rejections": 36, "mutation_rejections": 18, "replaced_candidates_still_partial": 5, "data_checks": 0, "confirmed_other_packet_windows": 0, "bytes": 3157}
+$ git rebase origin/main (5de5e7f0fb): 0x2abfd20 now registered by RE-002-node115-rust-core-crate-drops; python3 research/work-items/RE-002-i11389-tokio-spawn-family/build.py --register; python3 research/work-items/RE-002-i11389-tokio-spawn-family/verify.py
+replaced 5 new 0
+{"records_verified": 5, "raw_equal_bytes": 2629, "relocation_fields": 81, "other_body_rejections": 36, "mutation_rejections": 15, "replaced_candidates_still_partial": 5, "data_checks": 0, "confirmed_other_packet_windows": 1, "bytes": 2952}
