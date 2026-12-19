@@ -86,5 +86,33 @@ class LuUnfoldStateTests(unittest.TestCase):
         self._rejects(self._patch(packet.JUMP_TABLE, struct.pack('<i', struct.unpack('<i', raw)[0] + 1)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict):
+            pass
+        raw = bytearray(200)
+        raw[0:6] = b'\xff\x15' + struct.pack('<i', 0x200 - 6)
+        raw[64:88] = struct.pack('<QQq', 0x300, 8, 0x400)
+        data = bytes(raw)
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'},
+                {'type': 4, 'address': 0x1000, 'size': 24, 'offset': 64, 'name': '.rela'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 2), b'\xff\x15')
+            self.assertEqual(packet.relative_relocations(data), {0x300: 0x400})
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 2)),
+                             (packet.read_va, (data, True, 2)),
+                             (packet.read_va, (data, 0, True)),
+                             (packet.relative_relocations, (bytearray(data),))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(data))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
