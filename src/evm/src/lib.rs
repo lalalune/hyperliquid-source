@@ -25,6 +25,7 @@ pub mod system;
 pub mod core_writer_action;
 pub mod core_writer_gate;
 pub mod block_log_scan;
+pub mod block_receipts;
 
 pub use gas::{
     admit_mode13_gas, compute_mode13_gas, Mode13GasAdmission, Mode13GasBreakdown, Mode13GasInput,
