@@ -156,6 +156,8 @@ def hour_bucket(hour):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -168,8 +170,10 @@ def bind(data, fdes):
     for va, text in (TAR_TEXT, PRUNE_TEXT, SLOW_NAME):
         if read_va(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
-    if read_va(data, TAR_TEXT[0] - 1, 1)[0] != len(TAR_TEXT[1]) or \
-            read_va(data, PRUNE_TEXT[0] - 1, 1)[0] != len(PRUNE_TEXT[1]):
+    tar_len = read_va(data, TAR_TEXT[0] - 1, 1)
+    prune_len = read_va(data, PRUNE_TEXT[0] - 1, 1)
+    if len(tar_len) != 1 or len(prune_len) != 1 or tar_len[0] != len(TAR_TEXT[1]) or \
+            prune_len[0] != len(PRUNE_TEXT[1]):
         raise ValueError('template literal lengths changed')
     buckets = [hour_bucket(h) for h in range(24)]
     if buckets != [h // 3 for h in range(24)]:
@@ -179,6 +183,8 @@ def bind(data, fdes):
     if census[hex(SPAWN_A)] != ['0x5a08485'] or census[hex(SPAWN_B)] != ['0x5a08ce5']:
         raise ValueError('spawn call census changed')
     setter = output_flags_path_115.bind(data)
+    if type(setter) is not dict or type(setter.get('setter_bytes')) is not dict:
+        raise ValueError('setter evidence changed')
     if setter['setter_bytes'].get('0x18') != 'constant 0':
         raise ValueError('setter byte +0x18 is no longer the constant 0 (#5892)')
 
@@ -223,6 +229,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

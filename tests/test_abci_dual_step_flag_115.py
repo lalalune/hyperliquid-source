@@ -94,5 +94,54 @@ class HourBucketExactTypeTest(unittest.TestCase):
                          [h // 3 for h in range(24)])
 
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _bind(self, data=b'xx', fdes=None, short_len=False, setter=None):
+        if fdes is None:
+            fdes = []
+        if setter is None:
+            setter = {'setter_bytes': {'0x18': 'constant 0'}}
+
+        def fake_read_va(d, va, n):
+            if va in (packet.TAR_TEXT[0] - 1, packet.PRUNE_TEXT[0] - 1):
+                return b'' if short_len else bytes([len(packet.TAR_TEXT[1]) if va == packet.TAR_TEXT[0] - 1 else len(packet.PRUNE_TEXT[1])])
+            for tva, text in (packet.TAR_TEXT, packet.PRUNE_TEXT, packet.SLOW_NAME):
+                if va == tva:
+                    return text
+            raise ValueError('no va')
+
+        census = {packet.SPAWN_A: [0x5A08485], packet.SPAWN_B: [0x5A08CE5]}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.RELOCS)), \
+                mock.patch.object(packet, 'read_va', fake_read_va), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: census.get(t, [])), \
+                mock.patch.object(packet.output_flags_path_115, 'bind', return_value=setter):
+            return packet.bind(data, fdes)
+
+    def test_bind_refuses_aliased_operands_and_short_reads(self):
+        self.assertEqual(self._bind()['flag_source']['value'], 'setter argument byte +0x18 = constant 0 (#5892 tool)')
+        with self.assertRaises(ValueError):
+            self._bind(data=bytearray(b'xx'))
+        with self.assertRaises(ValueError):
+            self._bind(fdes='not-a-list')
+        with self.assertRaises(ValueError):
+            self._bind(short_len=True)
+        with self.assertRaises(ValueError):
+            self._bind(setter={'setter_bytes': []})
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render('x')
+
 if __name__ == '__main__':
     unittest.main()
