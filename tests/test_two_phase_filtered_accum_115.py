@@ -199,5 +199,27 @@ class TestNativeWidthExactness(unittest.TestCase):
                 bad()
 
 
+    def test_exact_documented_key_sets(self):
+        # Extra keys beside the documented element/accumulator
+        # shapes refuse before any counter write; an element the
+        # predicate rejects and an empty table's accumulator stay
+        # unread.
+        acc = subject.new_acc()
+        bad_elt = elt(f10=1)
+        bad_elt["extra"] = 1
+        with self.assertRaises(ValueError):
+            subject.accumulate(acc, bad_elt)
+        self.assertEqual(acc, subject.new_acc())
+        acc["extra"] = 1
+        with self.assertRaises(ValueError):
+            subject.accumulate(acc, elt(f10=1))
+        self.assertEqual(acc["fc0"], 0)
+        result = run([[bad_elt]], predicate=lambda e: False)
+        self.assertEqual(result["phase2"], "complete")
+        self.assertEqual(
+            subject.scan([], 5, 5, acc={"extra": 1})["phase2"],
+            "not-run")
+
+
 if __name__ == "__main__":
     unittest.main()
