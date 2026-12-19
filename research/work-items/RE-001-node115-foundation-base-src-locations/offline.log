@@ -1,0 +1,509 @@
+$ git rev-parse --short HEAD
+129a59879b
+$ python3 -B research/work-items/RE-001-node115-foundation-base-src-locations/locations.py --scan
+0x63f8db0 base/src/lazy_mutex.rs 46 17
+0x63f8dc8 base/src/bucket_guard.rs 66 84
+0x63f8de0 base/src/liner.rs 17 74
+0x63f8df8 base/src/liner.rs 17 84
+0x63f8e10 base/src/liner.rs 75 29
+0x63f8e28 base/src/liner.rs 28 38
+0x63fa4c8 base/src/chain_ext.rs 39 25
+0x63fc108 base/src/fu.rs 256 23
+0x63fc1b8 base/src/crit_msg.rs 766 13
+0x63fc1d0 base/src/crit_msg.rs 767 13
+0x63fc1e8 base/src/crit_msg.rs 648 13
+0x63fd718 base/src/production.rs 156 39
+0x63fd748 base/src/production.rs 106 9
+0x63fd790 base/src/curl.rs 55 13
+0x63fdbf0 base/src/daily_liner.rs 58 51
+0x63fdc08 base/src/daily_liner.rs 27 13
+0x63fdc20 base/src/ema_tracker.rs 41 13
+0x63fdc38 base/src/ema_tracker.rs 58 13
+0x63fdc50 base/src/short_string.rs 29 39
+0x63fdc68 base/src/short_string.rs 52 9
+0x63fdc80 base/src/short_string.rs 52 28
+0x63fdcc8 base/src/file_mod_time_tracker.rs 119 17
+0x63fdce0 base/src/file_mod_time_tracker.rs 62 13
+0x63fdcf8 base/src/cid.rs 39 57
+0x63fdd10 base/src/cid.rs 39 73
+0x63fdd28 base/src/log/state.rs 35 17
+0x63fdd40 base/src/api_url.rs 90 38
+0x63fdd58 base/src/c_guard.rs 27 13
+0x63fdd70 base/src/c_guard.rs 31 9
+0x63fdd88 base/src/c_guard.rs 32 9
+0x63fdda0 base/src/c_guard.rs 25 9
+0x63fddc0 base/src/crit_msg.rs 356 19
+0x63fe390 base/src/build_mode.rs 30 26
+0x63fe3a8 base/src/build_mode.rs 28 13
+0x63fe3c0 base/src/build_mode.rs 175 30
+0x63fe3d8 base/src/api_secrets.rs 37 5
+0x63fe3f0 base/src/api_secrets.rs 37 31
+0x63fe408 base/src/singleton_set.rs 46 13
+0x63fe420 base/src/singleton_set.rs 34 13
+0x63fe438 base/src/singleton_set.rs 12 13
+0x63fe450 base/src/u.rs 595 5
+0x63fe468 base/src/u.rs 431 9
+0x63fe480 base/src/u.rs 457 21
+0x63fe498 base/src/u.rs 574 68
+0x63fe4b0 base/src/u.rs 388 11
+0x63fe4c8 base/src/u.rs 391 29
+0x63fe4e0 base/src/u.rs 512 15
+0x63fe4f8 base/src/u.rs 515 17
+0x63fe510 base/src/u.rs 518 17
+0x63fe528 base/src/u.rs 507 13
+0x63fe540 base/src/u.rs 507 41
+0x63fe558 base/src/u.rs 163 17
+0x63fe570 base/src/u.rs 665 9
+0x63fe588 base/src/fu.rs 529 23
+0x63fe5a0 base/src/cid.rs 28 73
+0x63fe5e8 base/src/ren.rs 228 42
+0x63fe600 base/src/ren.rs 234 14
+0x63fe618 base/src/ren.rs 209 21
+0x63fe630 base/src/ren.rs 262 21
+0x63fe648 base/src/ren.rs 51 17
+0x63fe660 base/src/time.rs 57 44
+0x63fe678 base/src/time.rs 57 54
+0x63fe690 base/src/time.rs 71 55
+0x63fe6a8 base/src/shell.rs 55 32
+0x63fe6c0 base/src/fodname.rs 29 35
+0x63fefd0 base/src/slack_alert.rs 24 67
+0x63fefe8 base/src/slack_alert.rs 41 48
+0x63ff000 base/src/slack_alert.rs 15 71
+0x63ff018 base/src/slack_alert.rs 65 10
+0x63ff030 base/src/slack_alert.rs 51 22
+0x63ff048 base/src/slack_alert.rs 44 16
+0x63ff060 base/src/lu.rs 63 46
+0x63ff078 base/src/lu.rs 35 15
+0x63ff090 base/src/lu.rs 33 16
+0x63ff0a8 base/src/lu.rs 75 5
+0x63ff0c0 base/src/lu.rs 74 57
+0x63ff0d8 base/src/lu.rs 24 16
+0x63ff0f0 base/src/lu.rs 89 16
+0x63ff108 base/src/wallet.rs 31 66
+0x63ff120 base/src/crit_msg.rs 371 34
+0x63ff9c0 base/src/http_client.rs 29 67
+0x63ff9d8 base/src/slack_alert.rs 24 67
+0x63ff9f0 base/src/slack_alert.rs 41 48
+0x63ffa08 base/src/slack_alert.rs 15 71
+0x63ffa20 base/src/slack_alert.rs 65 10
+0x63ffa38 base/src/slack_alert.rs 51 22
+0x63ffa50 base/src/slack_alert.rs 44 16
+0x63ffa88 base/src/lu.rs 63 46
+0x63ffaa0 base/src/lu.rs 35 15
+0x63ffab8 base/src/lu.rs 33 16
+0x63ffad0 base/src/lu.rs 75 5
+0x63ffae8 base/src/lu.rs 74 57
+0x63ffb00 base/src/lu.rs 24 16
+0x63ffb18 base/src/lu.rs 89 16
+0x63ffb30 base/src/log/handle.rs 167 60
+0x63ffb48 base/src/log/handle.rs 144 84
+0x63ffb60 base/src/log/handle.rs 145 84
+0x63ffba0 base/src/log/handle.rs 119 48
+0x63ffbb8 base/src/log/handle.rs 109 25
+0x63ffc58 base/src/log/handle.rs 136 30
+0x63ffca0 base/src/log/handle.rs 77 10
+0x63ffd30 base/src/log/handle.rs 41 49
+0x63ffd48 base/src/crit_msg.rs 371 34
+0x6401258 base/src/lazy_mutex.rs 35 29
+0x6401270 base/src/production.rs 125 61
+0x6401288 base/src/lu.rs 63 46
+0x64012a0 base/src/lu.rs 368 9
+0x64012b8 base/src/lu.rs 75 5
+0x64012d0 base/src/lu.rs 74 57
+0x6401308 base/src/lu.rs 159 64
+0x6401320 base/src/lu.rs 162 5
+0x6401410 base/src/lu.rs 247 13
+0x6401448 base/src/lu.rs 242 12
+0x6401480 base/src/lu.rs 215 36
+0x64014c8 base/src/lu.rs 220 26
+0x64014e0 base/src/lu.rs 148 9
+0x64014f8 base/src/lu.rs 58 76
+0x6401510 base/src/lu.rs 55 40
+0x6401528 base/src/lu.rs 60 13
+0x6401540 base/src/lock_id.rs 115 74
+0x6401558 base/src/lock_id.rs 73 43
+0x6401570 base/src/lock_id.rs 108 43
+0x6401588 base/src/lock_id.rs 98 27
+0x64015a0 base/src/lock_id.rs 101 70
+0x64015b8 base/src/lock_id.rs 52 49
+0x6401d38 base/src/lu.rs 63 46
+0x6401d50 base/src/lu.rs 260 46
+0x6401d68 base/src/lu.rs 75 5
+0x6401d80 base/src/lu.rs 74 57
+0x6401d98 base/src/lu.rs 162 18
+0x6401db0 base/src/lu.rs 174 88
+0x6401dc8 base/src/lu.rs 183 22
+0x6401de0 base/src/lu.rs 280 64
+0x6401df8 base/src/lu.rs 310 62
+0x6401e10 base/src/lu.rs 328 38
+0x6401e28 base/src/lu.rs 336 34
+0x640b478 base/src/file_mod_time_tracker.rs 119 17
+0x640b490 base/src/file_mod_time_tracker.rs 62 13
+0x640eb98 base/src/http_client.rs 101 25
+0x640ebb0 base/src/http_client.rs 64 33
+0x640ebc8 base/src/lu.rs 35 15
+0x640ebe0 base/src/lu.rs 33 16
+0x642fad8 base/src/l1_map/entry.rs 60 13
+0x642faf0 base/src/l1_map/entry.rs 64 17
+0x642fb08 base/src/l1_map/entry.rs 210 39
+0x6437590 base/src/u.rs 104 9
+0x64375a8 base/src/u.rs 531 9
+0x6443d28 base/src/lu.rs 35 15
+0x6443d40 base/src/lu.rs 33 16
+0x6443d58 base/src/lu.rs 116 5
+0x6443d70 base/src/lu.rs 111 16
+0x6443d88 base/src/lu.rs 24 16
+0x6443da0 base/src/lock_id.rs 115 74
+0x6443db8 base/src/lock_id.rs 73 43
+0x6443dd0 base/src/lock_id.rs 108 43
+0x6443de8 base/src/lock_id.rs 98 27
+0x6443e00 base/src/lock_id.rs 101 70
+0x6447068 base/src/production.rs 20 84
+0x6447080 base/src/production.rs 68 54
+0x6447098 base/src/http_client.rs 101 25
+0x64470b0 base/src/http_client.rs 64 33
+0x64470c8 base/src/fu.rs 250 51
+0x64470e0 base/src/fu.rs 252 32
+0x64470f8 base/src/fu.rs 261 51
+0x6447110 base/src/lu.rs 63 46
+0x6447128 base/src/lu.rs 35 15
+0x6447140 base/src/lu.rs 33 16
+0x6447158 base/src/lu.rs 116 5
+0x6447170 base/src/lu.rs 111 16
+0x6447188 base/src/lu.rs 70 36
+0x64471c0 base/src/lu.rs 75 5
+0x64471d8 base/src/lu.rs 74 57
+0x6447270 base/src/lu.rs 24 16
+0x6447288 base/src/lu.rs 16 16
+0x64472a0 base/src/shell.rs 48 49
+0x64472b8 base/src/shell.rs 126 52
+0x64472d0 base/src/shell.rs 129 42
+0x644daf0 base/src/production.rs 20 84
+0x644db08 base/src/production.rs 68 54
+0x644db20 base/src/http_client.rs 101 25
+0x644db38 base/src/http_client.rs 64 33
+0x644db50 base/src/bucket_guard.rs 118 21
+0x644db68 base/src/file_mod_time_tracker.rs 119 17
+0x644db80 base/src/file_mod_time_tracker.rs 62 13
+0x644db98 base/src/lu.rs 63 46
+0x644dbb0 base/src/lu.rs 35 15
+0x644dbc8 base/src/lu.rs 33 16
+0x644dbe0 base/src/lu.rs 116 5
+0x644dbf8 base/src/lu.rs 111 16
+0x644dc10 base/src/lu.rs 70 36
+0x644dc28 base/src/lu.rs 75 5
+0x644dc40 base/src/lu.rs 74 57
+0x644dc58 base/src/lu.rs 16 16
+0x644dc70 base/src/shell.rs 48 49
+0x644dc88 base/src/shell.rs 126 52
+0x6451428 base/src/lu.rs 63 46
+0x6451440 base/src/lu.rs 386 64
+0x6451458 base/src/lu.rs 75 5
+0x6451470 base/src/lu.rs 74 57
+0x6461510 base/src/l1_map/entry.rs 64 17
+0x6475bd8 base/src/quorum_policy.rs 72 9
+0x647dc70 base/src/l1_map/entry.rs 60 13
+0x647dc88 base/src/l1_map/entry.rs 64 17
+0x647dca0 base/src/l1_map/entry.rs 210 39
+0x647dcb8 base/src/wallet.rs 38 55
+0x64840b8 base/src/bucket_guard.rs 118 21
+0x648f2e8 base/src/u.rs 531 9
+0x6496458 base/src/lock_id.rs 115 74
+0x6496470 base/src/lock_id.rs 73 43
+0x6496488 base/src/lock_id.rs 108 43
+0x64964a0 base/src/lock_id.rs 98 27
+0x64964b8 base/src/lock_id.rs 101 70
+0x6496530 base/src/l1_map/entry.rs 64 17
+0x6496e78 base/src/file_mod_time_tracker.rs 119 17
+0x64973a8 base/src/bucket_guard.rs 118 21
+0x64973c0 base/src/lu.rs 63 46
+0x64973d8 base/src/lu.rs 75 5
+0x64973f0 base/src/lu.rs 74 57
+0x64975a8 base/src/lu.rs 63 46
+0x64975c0 base/src/lu.rs 75 5
+0x64975d8 base/src/lu.rs 74 57
+0x649cbf0 base/src/l1_map/entry.rs 60 13
+0x649cc08 base/src/l1_map/entry.rs 64 17
+0x649cc20 base/src/l1_map/entry.rs 210 39
+0x649dae8 base/src/u.rs 104 9
+0x649db00 base/src/u.rs 531 9
+0x649db18 base/src/curl.rs 55 13
+0x649f8b8 base/src/lock_id.rs 73 43
+0x649f8d0 base/src/lock_id.rs 108 43
+0x649f8e8 base/src/lock_id.rs 98 27
+0x649f900 base/src/lock_id.rs 115 74
+0x649f918 base/src/lock_id.rs 101 70
+0x64aa860 base/src/bucket_guard.rs 118 21
+0x64b0c00 base/src/file_mod_time_tracker.rs 119 17
+0x64b0c18 base/src/file_mod_time_tracker.rs 62 13
+0x64b6778 base/src/data_cache.rs 97 9
+0x64b8100 base/src/fu.rs 193 88
+0x64b8118 base/src/fu.rs 195 32
+0x64b8130 base/src/lu.rs 63 46
+0x64b8148 base/src/lu.rs 35 15
+0x64b8160 base/src/lu.rs 33 16
+0x64b8178 base/src/lu.rs 116 5
+0x64b8190 base/src/lu.rs 111 16
+0x64b81a8 base/src/lu.rs 75 5
+0x64b81c0 base/src/lu.rs 74 57
+0x64b81d8 base/src/lu.rs 24 16
+0x64b81f0 base/src/lu.rs 16 16
+247 Location records name base/src files
+$ python3 -B research/work-items/RE-001-node115-foundation-base-src-locations/locations.py --build $TMPDIR/locprobe2
+   Compiling base v0.1.0 ($TMPDIR/locprobe2/base)
+    Finished `release` profile [optimized] target(s) in 0.06s
+$ python3 -B research/work-items/RE-001-node115-foundation-base-src-locations/locations.py --objects $TMPDIR/locprobe2
+probe Location sections 142 for 247 #115 records
+$ python3 -B research/work-items/RE-001-node115-foundation-base-src-locations/locations.py --verify
+0x63f8db0 24 B raw_equal True base/src/lazy_mutex.rs 46 17
+0x63f8dc8 24 B raw_equal True base/src/bucket_guard.rs 66 84
+0x63f8de0 24 B raw_equal True base/src/liner.rs 17 74
+0x63f8df8 24 B raw_equal True base/src/liner.rs 17 84
+0x63f8e10 24 B raw_equal True base/src/liner.rs 75 29
+0x63f8e28 24 B raw_equal True base/src/liner.rs 28 38
+0x63fa4c8 24 B raw_equal True base/src/chain_ext.rs 39 25
+0x63fc108 24 B raw_equal True base/src/fu.rs 256 23
+0x63fc1b8 24 B raw_equal True base/src/crit_msg.rs 766 13
+0x63fc1d0 24 B raw_equal True base/src/crit_msg.rs 767 13
+0x63fc1e8 24 B raw_equal True base/src/crit_msg.rs 648 13
+0x63fd718 24 B raw_equal True base/src/production.rs 156 39
+0x63fd748 24 B raw_equal True base/src/production.rs 106 9
+0x63fd790 24 B raw_equal True base/src/curl.rs 55 13
+0x63fdbf0 24 B raw_equal True base/src/daily_liner.rs 58 51
+0x63fdc08 24 B raw_equal True base/src/daily_liner.rs 27 13
+0x63fdc20 24 B raw_equal True base/src/ema_tracker.rs 41 13
+0x63fdc38 24 B raw_equal True base/src/ema_tracker.rs 58 13
+0x63fdc50 24 B raw_equal True base/src/short_string.rs 29 39
+0x63fdc68 24 B raw_equal True base/src/short_string.rs 52 9
+0x63fdc80 24 B raw_equal True base/src/short_string.rs 52 28
+0x63fdcc8 24 B raw_equal True base/src/file_mod_time_tracker.rs 119 17
+0x63fdce0 24 B raw_equal True base/src/file_mod_time_tracker.rs 62 13
+0x63fdcf8 24 B raw_equal True base/src/cid.rs 39 57
+0x63fdd10 24 B raw_equal True base/src/cid.rs 39 73
+0x63fdd28 24 B raw_equal True base/src/log/state.rs 35 17
+0x63fdd40 24 B raw_equal True base/src/api_url.rs 90 38
+0x63fdd58 24 B raw_equal True base/src/c_guard.rs 27 13
+0x63fdd70 24 B raw_equal True base/src/c_guard.rs 31 9
+0x63fdd88 24 B raw_equal True base/src/c_guard.rs 32 9
+0x63fdda0 24 B raw_equal True base/src/c_guard.rs 25 9
+0x63fddc0 24 B raw_equal True base/src/crit_msg.rs 356 19
+0x63fe390 24 B raw_equal True base/src/build_mode.rs 30 26
+0x63fe3a8 24 B raw_equal True base/src/build_mode.rs 28 13
+0x63fe3c0 24 B raw_equal True base/src/build_mode.rs 175 30
+0x63fe3d8 24 B raw_equal True base/src/api_secrets.rs 37 5
+0x63fe3f0 24 B raw_equal True base/src/api_secrets.rs 37 31
+0x63fe408 24 B raw_equal True base/src/singleton_set.rs 46 13
+0x63fe420 24 B raw_equal True base/src/singleton_set.rs 34 13
+0x63fe438 24 B raw_equal True base/src/singleton_set.rs 12 13
+0x63fe450 24 B raw_equal True base/src/u.rs 595 5
+0x63fe468 24 B raw_equal True base/src/u.rs 431 9
+0x63fe480 24 B raw_equal True base/src/u.rs 457 21
+0x63fe498 24 B raw_equal True base/src/u.rs 574 68
+0x63fe4b0 24 B raw_equal True base/src/u.rs 388 11
+0x63fe4c8 24 B raw_equal True base/src/u.rs 391 29
+0x63fe4e0 24 B raw_equal True base/src/u.rs 512 15
+0x63fe4f8 24 B raw_equal True base/src/u.rs 515 17
+0x63fe510 24 B raw_equal True base/src/u.rs 518 17
+0x63fe528 24 B raw_equal True base/src/u.rs 507 13
+0x63fe540 24 B raw_equal True base/src/u.rs 507 41
+0x63fe558 24 B raw_equal True base/src/u.rs 163 17
+0x63fe570 24 B raw_equal True base/src/u.rs 665 9
+0x63fe588 24 B raw_equal True base/src/fu.rs 529 23
+0x63fe5a0 24 B raw_equal True base/src/cid.rs 28 73
+0x63fe5e8 24 B raw_equal True base/src/ren.rs 228 42
+0x63fe600 24 B raw_equal True base/src/ren.rs 234 14
+0x63fe618 24 B raw_equal True base/src/ren.rs 209 21
+0x63fe630 24 B raw_equal True base/src/ren.rs 262 21
+0x63fe648 24 B raw_equal True base/src/ren.rs 51 17
+0x63fe660 24 B raw_equal True base/src/time.rs 57 44
+0x63fe678 24 B raw_equal True base/src/time.rs 57 54
+0x63fe690 24 B raw_equal True base/src/time.rs 71 55
+0x63fe6a8 24 B raw_equal True base/src/shell.rs 55 32
+0x63fe6c0 24 B raw_equal True base/src/fodname.rs 29 35
+0x63fefd0 24 B raw_equal True base/src/slack_alert.rs 24 67
+0x63fefe8 24 B raw_equal True base/src/slack_alert.rs 41 48
+0x63ff000 24 B raw_equal True base/src/slack_alert.rs 15 71
+0x63ff018 24 B raw_equal True base/src/slack_alert.rs 65 10
+0x63ff030 24 B raw_equal True base/src/slack_alert.rs 51 22
+0x63ff048 24 B raw_equal True base/src/slack_alert.rs 44 16
+0x63ff060 24 B raw_equal True base/src/lu.rs 63 46
+0x63ff078 24 B raw_equal True base/src/lu.rs 35 15
+0x63ff090 24 B raw_equal True base/src/lu.rs 33 16
+0x63ff0a8 24 B raw_equal True base/src/lu.rs 75 5
+0x63ff0c0 24 B raw_equal True base/src/lu.rs 74 57
+0x63ff0d8 24 B raw_equal True base/src/lu.rs 24 16
+0x63ff0f0 24 B raw_equal True base/src/lu.rs 89 16
+0x63ff108 24 B raw_equal True base/src/wallet.rs 31 66
+0x63ff120 24 B raw_equal True base/src/crit_msg.rs 371 34
+0x63ff9c0 24 B raw_equal True base/src/http_client.rs 29 67
+0x63ff9d8 24 B raw_equal True base/src/slack_alert.rs 24 67
+0x63ff9f0 24 B raw_equal True base/src/slack_alert.rs 41 48
+0x63ffa08 24 B raw_equal True base/src/slack_alert.rs 15 71
+0x63ffa20 24 B raw_equal True base/src/slack_alert.rs 65 10
+0x63ffa38 24 B raw_equal True base/src/slack_alert.rs 51 22
+0x63ffa50 24 B raw_equal True base/src/slack_alert.rs 44 16
+0x63ffa88 24 B raw_equal True base/src/lu.rs 63 46
+0x63ffaa0 24 B raw_equal True base/src/lu.rs 35 15
+0x63ffab8 24 B raw_equal True base/src/lu.rs 33 16
+0x63ffad0 24 B raw_equal True base/src/lu.rs 75 5
+0x63ffae8 24 B raw_equal True base/src/lu.rs 74 57
+0x63ffb00 24 B raw_equal True base/src/lu.rs 24 16
+0x63ffb18 24 B raw_equal True base/src/lu.rs 89 16
+0x63ffb30 24 B raw_equal True base/src/log/handle.rs 167 60
+0x63ffb48 24 B raw_equal True base/src/log/handle.rs 144 84
+0x63ffb60 24 B raw_equal True base/src/log/handle.rs 145 84
+0x63ffba0 24 B raw_equal True base/src/log/handle.rs 119 48
+0x63ffbb8 24 B raw_equal True base/src/log/handle.rs 109 25
+0x63ffc58 24 B raw_equal True base/src/log/handle.rs 136 30
+0x63ffca0 24 B raw_equal True base/src/log/handle.rs 77 10
+0x63ffd30 24 B raw_equal True base/src/log/handle.rs 41 49
+0x63ffd48 24 B raw_equal True base/src/crit_msg.rs 371 34
+0x6401258 24 B raw_equal True base/src/lazy_mutex.rs 35 29
+0x6401270 24 B raw_equal True base/src/production.rs 125 61
+0x6401288 24 B raw_equal True base/src/lu.rs 63 46
+0x64012a0 24 B raw_equal True base/src/lu.rs 368 9
+0x64012b8 24 B raw_equal True base/src/lu.rs 75 5
+0x64012d0 24 B raw_equal True base/src/lu.rs 74 57
+0x6401308 24 B raw_equal True base/src/lu.rs 159 64
+0x6401320 24 B raw_equal True base/src/lu.rs 162 5
+0x6401410 24 B raw_equal True base/src/lu.rs 247 13
+0x6401448 24 B raw_equal True base/src/lu.rs 242 12
+0x6401480 24 B raw_equal True base/src/lu.rs 215 36
+0x64014c8 24 B raw_equal True base/src/lu.rs 220 26
+0x64014e0 24 B raw_equal True base/src/lu.rs 148 9
+0x64014f8 24 B raw_equal True base/src/lu.rs 58 76
+0x6401510 24 B raw_equal True base/src/lu.rs 55 40
+0x6401528 24 B raw_equal True base/src/lu.rs 60 13
+0x6401540 24 B raw_equal True base/src/lock_id.rs 115 74
+0x6401558 24 B raw_equal True base/src/lock_id.rs 73 43
+0x6401570 24 B raw_equal True base/src/lock_id.rs 108 43
+0x6401588 24 B raw_equal True base/src/lock_id.rs 98 27
+0x64015a0 24 B raw_equal True base/src/lock_id.rs 101 70
+0x64015b8 24 B raw_equal True base/src/lock_id.rs 52 49
+0x6401d38 24 B raw_equal True base/src/lu.rs 63 46
+0x6401d50 24 B raw_equal True base/src/lu.rs 260 46
+0x6401d68 24 B raw_equal True base/src/lu.rs 75 5
+0x6401d80 24 B raw_equal True base/src/lu.rs 74 57
+0x6401d98 24 B raw_equal True base/src/lu.rs 162 18
+0x6401db0 24 B raw_equal True base/src/lu.rs 174 88
+0x6401dc8 24 B raw_equal True base/src/lu.rs 183 22
+0x6401de0 24 B raw_equal True base/src/lu.rs 280 64
+0x6401df8 24 B raw_equal True base/src/lu.rs 310 62
+0x6401e10 24 B raw_equal True base/src/lu.rs 328 38
+0x6401e28 24 B raw_equal True base/src/lu.rs 336 34
+0x640b478 24 B raw_equal True base/src/file_mod_time_tracker.rs 119 17
+0x640b490 24 B raw_equal True base/src/file_mod_time_tracker.rs 62 13
+0x640eb98 24 B raw_equal True base/src/http_client.rs 101 25
+0x640ebb0 24 B raw_equal True base/src/http_client.rs 64 33
+0x640ebc8 24 B raw_equal True base/src/lu.rs 35 15
+0x640ebe0 24 B raw_equal True base/src/lu.rs 33 16
+0x642fad8 24 B raw_equal True base/src/l1_map/entry.rs 60 13
+0x642faf0 24 B raw_equal True base/src/l1_map/entry.rs 64 17
+0x642fb08 24 B raw_equal True base/src/l1_map/entry.rs 210 39
+0x6437590 24 B raw_equal True base/src/u.rs 104 9
+0x64375a8 24 B raw_equal True base/src/u.rs 531 9
+0x6443d28 24 B raw_equal True base/src/lu.rs 35 15
+0x6443d40 24 B raw_equal True base/src/lu.rs 33 16
+0x6443d58 24 B raw_equal True base/src/lu.rs 116 5
+0x6443d70 24 B raw_equal True base/src/lu.rs 111 16
+0x6443d88 24 B raw_equal True base/src/lu.rs 24 16
+0x6443da0 24 B raw_equal True base/src/lock_id.rs 115 74
+0x6443db8 24 B raw_equal True base/src/lock_id.rs 73 43
+0x6443dd0 24 B raw_equal True base/src/lock_id.rs 108 43
+0x6443de8 24 B raw_equal True base/src/lock_id.rs 98 27
+0x6443e00 24 B raw_equal True base/src/lock_id.rs 101 70
+0x6447068 24 B raw_equal True base/src/production.rs 20 84
+0x6447080 24 B raw_equal True base/src/production.rs 68 54
+0x6447098 24 B raw_equal True base/src/http_client.rs 101 25
+0x64470b0 24 B raw_equal True base/src/http_client.rs 64 33
+0x64470c8 24 B raw_equal True base/src/fu.rs 250 51
+0x64470e0 24 B raw_equal True base/src/fu.rs 252 32
+0x64470f8 24 B raw_equal True base/src/fu.rs 261 51
+0x6447110 24 B raw_equal True base/src/lu.rs 63 46
+0x6447128 24 B raw_equal True base/src/lu.rs 35 15
+0x6447140 24 B raw_equal True base/src/lu.rs 33 16
+0x6447158 24 B raw_equal True base/src/lu.rs 116 5
+0x6447170 24 B raw_equal True base/src/lu.rs 111 16
+0x6447188 24 B raw_equal True base/src/lu.rs 70 36
+0x64471c0 24 B raw_equal True base/src/lu.rs 75 5
+0x64471d8 24 B raw_equal True base/src/lu.rs 74 57
+0x6447270 24 B raw_equal True base/src/lu.rs 24 16
+0x6447288 24 B raw_equal True base/src/lu.rs 16 16
+0x64472a0 24 B raw_equal True base/src/shell.rs 48 49
+0x64472b8 24 B raw_equal True base/src/shell.rs 126 52
+0x64472d0 24 B raw_equal True base/src/shell.rs 129 42
+0x644daf0 24 B raw_equal True base/src/production.rs 20 84
+0x644db08 24 B raw_equal True base/src/production.rs 68 54
+0x644db20 24 B raw_equal True base/src/http_client.rs 101 25
+0x644db38 24 B raw_equal True base/src/http_client.rs 64 33
+0x644db50 24 B raw_equal True base/src/bucket_guard.rs 118 21
+0x644db68 24 B raw_equal True base/src/file_mod_time_tracker.rs 119 17
+0x644db80 24 B raw_equal True base/src/file_mod_time_tracker.rs 62 13
+0x644db98 24 B raw_equal True base/src/lu.rs 63 46
+0x644dbb0 24 B raw_equal True base/src/lu.rs 35 15
+0x644dbc8 24 B raw_equal True base/src/lu.rs 33 16
+0x644dbe0 24 B raw_equal True base/src/lu.rs 116 5
+0x644dbf8 24 B raw_equal True base/src/lu.rs 111 16
+0x644dc10 24 B raw_equal True base/src/lu.rs 70 36
+0x644dc28 24 B raw_equal True base/src/lu.rs 75 5
+0x644dc40 24 B raw_equal True base/src/lu.rs 74 57
+0x644dc58 24 B raw_equal True base/src/lu.rs 16 16
+0x644dc70 24 B raw_equal True base/src/shell.rs 48 49
+0x644dc88 24 B raw_equal True base/src/shell.rs 126 52
+0x6451428 24 B raw_equal True base/src/lu.rs 63 46
+0x6451440 24 B raw_equal True base/src/lu.rs 386 64
+0x6451458 24 B raw_equal True base/src/lu.rs 75 5
+0x6451470 24 B raw_equal True base/src/lu.rs 74 57
+0x6461510 24 B raw_equal True base/src/l1_map/entry.rs 64 17
+0x6475bd8 24 B raw_equal True base/src/quorum_policy.rs 72 9
+0x647dc70 24 B raw_equal True base/src/l1_map/entry.rs 60 13
+0x647dc88 24 B raw_equal True base/src/l1_map/entry.rs 64 17
+0x647dca0 24 B raw_equal True base/src/l1_map/entry.rs 210 39
+0x647dcb8 24 B raw_equal True base/src/wallet.rs 38 55
+0x64840b8 24 B raw_equal True base/src/bucket_guard.rs 118 21
+0x648f2e8 24 B raw_equal True base/src/u.rs 531 9
+0x6496458 24 B raw_equal True base/src/lock_id.rs 115 74
+0x6496470 24 B raw_equal True base/src/lock_id.rs 73 43
+0x6496488 24 B raw_equal True base/src/lock_id.rs 108 43
+0x64964a0 24 B raw_equal True base/src/lock_id.rs 98 27
+0x64964b8 24 B raw_equal True base/src/lock_id.rs 101 70
+0x6496530 24 B raw_equal True base/src/l1_map/entry.rs 64 17
+0x6496e78 24 B raw_equal True base/src/file_mod_time_tracker.rs 119 17
+0x64973a8 24 B raw_equal True base/src/bucket_guard.rs 118 21
+0x64973c0 24 B raw_equal True base/src/lu.rs 63 46
+0x64973d8 24 B raw_equal True base/src/lu.rs 75 5
+0x64973f0 24 B raw_equal True base/src/lu.rs 74 57
+0x64975a8 24 B raw_equal True base/src/lu.rs 63 46
+0x64975c0 24 B raw_equal True base/src/lu.rs 75 5
+0x64975d8 24 B raw_equal True base/src/lu.rs 74 57
+0x649cbf0 24 B raw_equal True base/src/l1_map/entry.rs 60 13
+0x649cc08 24 B raw_equal True base/src/l1_map/entry.rs 64 17
+0x649cc20 24 B raw_equal True base/src/l1_map/entry.rs 210 39
+0x649dae8 24 B raw_equal True base/src/u.rs 104 9
+0x649db00 24 B raw_equal True base/src/u.rs 531 9
+0x649db18 24 B raw_equal True base/src/curl.rs 55 13
+0x649f8b8 24 B raw_equal True base/src/lock_id.rs 73 43
+0x649f8d0 24 B raw_equal True base/src/lock_id.rs 108 43
+0x649f8e8 24 B raw_equal True base/src/lock_id.rs 98 27
+0x649f900 24 B raw_equal True base/src/lock_id.rs 115 74
+0x649f918 24 B raw_equal True base/src/lock_id.rs 101 70
+0x64aa860 24 B raw_equal True base/src/bucket_guard.rs 118 21
+0x64b0c00 24 B raw_equal True base/src/file_mod_time_tracker.rs 119 17
+0x64b0c18 24 B raw_equal True base/src/file_mod_time_tracker.rs 62 13
+0x64b6778 24 B raw_equal True base/src/data_cache.rs 97 9
+0x64b8100 24 B raw_equal True base/src/fu.rs 193 88
+0x64b8118 24 B raw_equal True base/src/fu.rs 195 32
+0x64b8130 24 B raw_equal True base/src/lu.rs 63 46
+0x64b8148 24 B raw_equal True base/src/lu.rs 35 15
+0x64b8160 24 B raw_equal True base/src/lu.rs 33 16
+0x64b8178 24 B raw_equal True base/src/lu.rs 116 5
+0x64b8190 24 B raw_equal True base/src/lu.rs 111 16
+0x64b81a8 24 B raw_equal True base/src/lu.rs 75 5
+0x64b81c0 24 B raw_equal True base/src/lu.rs 74 57
+0x64b81d8 24 B raw_equal True base/src/lu.rs 24 16
+0x64b81f0 24 B raw_equal True base/src/lu.rs 16 16
+247 of 247 records raw-equal, 5928 B
+$ python3 -B research/work-items/RE-001-node115-foundation-base-src-locations/locations.py --register
+registered 247 data windows 5928 B
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
