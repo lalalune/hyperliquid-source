@@ -222,7 +222,36 @@ def test_exact_shapes_and_validate_before_events():
     holder = {"records": [_rec(_vec([(True, "bogus")], 1000, 1100),
                                 {"elems": [], "begin": 1 << 64},
                                 _empty_vec())],
-              "begin": 100, "cap": 300, "unmodelled": object()}
+              "begin": 100, "cap": 300}
     assert destroy(holder, events) is events
     assert events == [("sentinel",), ("free_span", 100),
                       ("free_span", 200)]
+
+
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented holder/record/vector shapes
+    # refuse before any event is appended; the pinned unread arms
+    # (short-form capacity, null-begin cap) stay unread above.
+    good = _rec(_vec([(False, 1)], 1000, 1100),
+                _empty_vec(), _empty_vec())
+    bad_vec = _vec([], None, None)
+    bad_vec["extra"] = 1
+    bad_rec = _rec(_empty_vec(), _empty_vec(), _empty_vec())
+    bad_rec["extra"] = 1
+    for bad in ({"records": [], "begin": None, "cap": None,
+                 "extra": 1},
+                {"records": [bad_rec], "begin": 100, "cap": 300},
+                {"records": [_rec(bad_vec, _empty_vec(),
+                                   _empty_vec())],
+                 "begin": 100, "cap": 300}):
+        events = [("sentinel",)]
+        try:
+            destroy(bad, events)
+        except ValueError:
+            assert events == [("sentinel",)]
+        else:
+            raise AssertionError("extra key accepted: %r" % (bad,))
+    assert destroy({"records": [good], "begin": 100,
+                    "cap": 300}) == [("free", 2),
+                                      ("free_span", 100),
+                                      ("free_span", 200)]
