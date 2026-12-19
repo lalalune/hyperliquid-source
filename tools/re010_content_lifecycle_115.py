@@ -33,6 +33,8 @@ from fde_extents import eh_frame_records, uleb  # noqa: E402,F401
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -118,6 +120,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -385,6 +389,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -916,10 +922,14 @@ class Unwound(Exception):
 
 
 def be(buf, pos, n):
+    if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
+        raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
     return int.from_bytes(buf[pos:pos + n], 'big')
 
 
 def utf8_check(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('utf8_check requires exact bytes/bytearray b')
     """Reference `core::str::from_utf8` error: None if valid, else (valid_up_to, error_len or None)."""
     i, n = 0, len(b)
     while i < n:
@@ -1550,15 +1560,21 @@ FN_NAMES.update({UTF8: 'from_utf8', PRIM: 'scalar_leaf', GROW[0]: 'grow_one', GR
 
 
 def fnname(a):
+    if type(a) is not int:
+        raise ValueError('fnname requires exact int a')
     return FN_NAMES.get(a, 'unnamed')
 
 
 def show(node, lim=70):
+    if type(lim) is not int:
+        raise ValueError('show requires exact int lim')
     s = repr(node)
     return s if len(s) <= lim else s[:lim - 3] + '...'
 
 
 def res_text(res):
+    if type(res) not in (tuple, type(None)):
+        raise ValueError('res_text requires exact tuple/None res')
     if res is None:
         return '-'
     if res[0] == 'ok':
@@ -1567,10 +1583,14 @@ def res_text(res):
 
 
 def ev_text(evs):
+    if type(evs) not in (list, tuple):
+        raise ValueError('ev_text requires exact list/tuple evs')
     return ';'.join(','.join(str(x) for x in e) for e in evs) or '-'
 
 
 def case_cols(c):
+    if type(c) is not dict:
+        raise ValueError('case_cols requires exact dict c')
     b = c['buf'].hex()
     return [c['label'], (b if len(b) <= 72 else b[:72] + '+%d' % (len(c['buf']) - 36)) or '-',
             '-' if c['peek'] is None else '%x:%x' % c['peek'], '%x' % c['depth'],
@@ -1741,6 +1761,8 @@ def generate(out_dir, data=None):
 
 
 def hx(v):
+    if type(v) not in (int, str):
+        raise ValueError('hx requires exact int/str v')
     return v if isinstance(v, str) else '%#x' % v
 
 
