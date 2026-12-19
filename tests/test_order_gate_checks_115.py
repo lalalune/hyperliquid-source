@@ -277,5 +277,49 @@ class Controls(Base):
         self.assertEqual(digest_of(), digest_of())
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        with self.assertRaises(t.ToolError):
+            t.fail('x')
+        self.assertEqual(t.Lcg(7).below(10), t.Lcg(7).below(10))
+        self.assertEqual(t.Lcg(7).pick((5,)), 5)
+        self.assertIsInstance(t.seed_of('body'), int)
+        self.assertEqual(t.region(t.STATE)[0], 'state')
+        self.assertEqual(t.tsv(('a', 'b'), ['1\t2']), 'a\tb\n1\t2\n')
+        self.assertEqual(len(t.gen_keys(t.Lcg(3), 2)), 2)
+        for fn, args in ((t.fail, (Text('x'),)),
+                         (t.Lcg, (Va(7),)),
+                         (t.Lcg, (True,)),
+                         (t.Lcg(7).below, (Va(10),)),
+                         (t.Lcg(7).below, (True,)),
+                         (t.Lcg(7).pick, (Got((5,)),)),
+                         (t.Lcg(7).pick, (Keys([5]),)),
+                         (t.seed_of, (Text('body'),)),
+                         (t.region, (Va(t.STATE),)),
+                         (t.region, (True,)),
+                         (t.tsv, (Got(('a',)), ['1'])),
+                         (t.tsv, (('a',), Keys(['1']))),
+                         (t.gen_keys, (t.Lcg(3), Va(2))),
+                         (t.gen_keys, (t.Lcg(3), True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
