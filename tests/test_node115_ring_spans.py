@@ -38,6 +38,27 @@ class RingSpansTests(unittest.TestCase):
         for args in ((-1,0,0,0),(0,0,0,1<<64)):
             with self.assertRaises(ValueError): subject.model(*args)
 
+    def test_exact_shapes(self):
+        # Bool/subclass spellings refuse instead of spelling the
+        # u64 registers or the evidence buffers.
+        class LyingInt(int):
+            pass
+
+        class LyingBytes(bytes):
+            pass
+
+        for args in ((10,100,8,True),(True,100,8,2),
+                     (10,100,8,LyingInt(2))):
+            with self.assertRaises(ValueError):
+                subject.model(*args)
+        with self.assertRaises(ValueError):
+            subject.decode(LyingBytes(self.body))
+        with self.assertRaises(ValueError):
+            subject.decode_call(b'\xe8\x00\x00\x00\x00', True,
+                                subject.START)
+        self.assertEqual(subject.model(10,100,8,2),
+                         (548,660,100,100))
+
     def test_full_instruction_walk(self):
         self.assertEqual(subject.decode(self.body),self.record['instructions'])
         self.assertEqual(hashlib.sha256(self.body).hexdigest(),self.record['body']['sha256'])
