@@ -201,6 +201,53 @@ def test_getter_refuses_non_list_out_before_storing():
     assert distinct_sum_getter(outer, out) == 1
     assert out[0] == 10
 
+def test_inexact_shapes_refuse():
+    # The head, node, member and outer records are plain dicts
+    # and the chain, group table and groups are plain lists: a
+    # list head crashed raw, an object spelling node fields
+    # with __getitem__ was walked as a node, a dict group
+    # iterated its keys as (key, value) pairs, a list pair was
+    # walked as the documented tuple, and dict/list subclasses
+    # spelled their reads. Inexact shapes refuse with
+    # ValueError, while a skipped node's groups, groups past
+    # the count, and a duplicate key's value stay unread.
+    class SubDict(dict):
+        pass
+
+    class SubList(list):
+        pass
+
+    class FakeNode:
+        def __getitem__(self, key):
+            return {"count": 1, "groups": [[(7, 10)]]}[key]
+
+    assert distinct_sum({"chain": [node(0, "junk")]}) == 0
+    assert distinct_sum({"chain": [node(1, [[(1, 7)], "junk"])]}) == 7
+    assert distinct_sum({"chain": [node(1, [[(1, 7), (1, "x")]])]}) == 7
+    for bad in (
+        lambda: distinct_sum([]),
+        lambda: distinct_sum(SubDict(chain=[])),
+        lambda: distinct_sum({"chain": {0: node(1, [[(7, 10)]])}}),
+        lambda: distinct_sum({"chain": "x"}),
+        lambda: distinct_sum({"chain": SubList([])}),
+        lambda: distinct_sum({"chain": [FakeNode()]}),
+        lambda: distinct_sum({"chain": [[]]}),
+        lambda: distinct_sum({"chain": [node(1, {0: [(7, 10)]})]}),
+        lambda: distinct_sum({"chain": [node(1, "ab")]}),
+        lambda: distinct_sum({"chain": [node(1, [{(7, 10): 1}])]}),
+        lambda: distinct_sum({"chain": [node(1, [[[7, 10]]])]}),
+        lambda: distinct_sum({"chain": [node(1, [[(7, 10, 1)]])]}),
+        lambda: forwarding_stub([]),
+        lambda: distinct_sum_getter([], [None]),
+        lambda: distinct_sum_getter({"field788": []}, [None]),
+    ):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

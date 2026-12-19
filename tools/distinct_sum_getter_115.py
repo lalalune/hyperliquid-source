@@ -59,6 +59,30 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_dict(value, what):
+    # The head, node, member and outer records are the plain
+    # dicts of the documented state shapes. A list record
+    # crashes raw on its first field read, an object spelling
+    # the fields with __getitem__ is walked as a record it is
+    # not, and a dict subclass spells its reads; a missing
+    # field keeps its KeyError, mirroring a fault on a record
+    # the model was not handed.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % what)
+    return value
+
+
+def _exact_list(value, what):
+    # The chain, the group table and each group are the
+    # documented lists. A dict group iterates its keys as
+    # (key, value) pairs, a dict or string chain walks keys or
+    # characters into the node read, and a dict group table
+    # crashes raw on the count slice.
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % what)
+    return value
+
+
 def _s32(value):
     """Read a value as the signed 32-bit field the binary loads."""
     value &= 0xFFFFFFFF
@@ -75,7 +99,8 @@ def distinct_sum(head):
     """
     seen = set()
     total = 0
-    for node in head["chain"]:
+    for node in _exact_list(_exact_dict(head, "head")["chain"], "chain"):
+        _exact_dict(node, "node")
         # The count is the signed 32-bit field at node + 0x50
         # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
         # 0x5f91092, loop bound cmp %r12d,%edx at 0x5f9110b), so
@@ -84,6 +109,10 @@ def distinct_sum(head):
         count = _s32(_exact_int(node["count"], "group count"))
         if count <= 0:
             continue
+        # The group table is read only on the count > 0 arm: a
+        # skipped node's groups stay unread, as do the groups
+        # past the count slice below.
+        _exact_list(node["groups"], "groups")
         if count > len(node["groups"]):
             # The native loop reads the first count groups; a model
             # that supplies fewer is missing required values, so it
@@ -91,7 +120,17 @@ def distinct_sum(head):
             # aggregate-sum model guards the same way).
             raise ValueError("fewer groups than count")
         for group in node["groups"][:count]:
-            for key, value in group:
+            _exact_list(group, "group")
+            for pair in group:
+                # An element is the documented (key, value)
+                # pair: a list pair is walked as the tuple it
+                # is not, and a string pair unpacks its
+                # characters into the key read. The pair shape
+                # is checked before the key, but the value
+                # itself stays unread for a duplicate key.
+                if type(pair) is not tuple or len(pair) != 2:
+                    raise ValueError("element must be an exact (key, value) pair")
+                key, value = pair
                 # The key is the qword at element + 0x08, compared
                 # at full 64-bit width (cmp 0x8(%rax),%rcx at
                 # 0x5f910f4), so keys differing only above bit 63
@@ -110,7 +149,7 @@ def forwarding_stub(member):
     Loads the distinct-sum head object at [member + 0x28] and
     returns the distinct sum's result unchanged.
     """
-    return distinct_sum(member["field28"])
+    return distinct_sum(_exact_dict(member, "member")["field28"])
 
 
 def distinct_sum_getter(outer, out):
@@ -134,6 +173,6 @@ def distinct_sum_getter(outer, out):
         raise ValueError("out must be an exact list")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
-    member = outer["field788"]
+    member = _exact_dict(outer, "outer")["field788"]
     out[0] = forwarding_stub(member)
     return 1
