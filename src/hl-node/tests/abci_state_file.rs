@@ -48,7 +48,7 @@ fn writer_fixture_is_framed_and_then_refused() {
     assert_eq!(code, Some(4));
     assert!(
         stdout.contains(
-            "#115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 missing=none chain=unread trailing=0"
+            "#115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=unread trailing=0"
         ),
         "{stdout}"
     );
@@ -101,4 +101,39 @@ fn json_names_and_corrupt_files_fail_without_framing() {
     let (code, _, stderr) = check(&dir.0, "dup.rmp", &dup);
     assert_eq!(code, Some(4));
     assert!(stderr.contains("duplicate field `c_staking`"), "{stderr}");
+}
+
+/// Rename one fixstr key of the fixture to an unknown name of equal length.
+fn renamed(key: &[u8], to: &[u8]) -> Vec<u8> {
+    let mut bytes = FIXTURE.to_vec();
+    let mut needle = vec![0xa0 | key.len() as u8];
+    needle.extend_from_slice(key);
+    let at = bytes
+        .windows(needle.len())
+        .position(|w| w == needle)
+        .unwrap()
+        + 1;
+    bytes[at..at + to.len()].copy_from_slice(to);
+    bytes
+}
+
+#[test]
+fn absent_fields_are_defaulted_or_rejected_as_115_does() {
+    let dir = Dir::new("absent");
+    let (code, stdout, _) = check(&dir.0, "vtg.rmp", &renamed(b"vtg", b"xtg"));
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains("ignored_keys=2 defaulted=vtg chain"),
+        "{stdout}"
+    );
+    let (code, stdout, _) = check(&dir.0, "uar.rmp", &renamed(b"uaR", b"xaR"));
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains("locus=map fields=15/16 ignored_keys=2 defaulted=uaR"),
+        "{stdout}"
+    );
+    let (code, stdout, stderr) = check(&dir.0, "pvs.rmp", &renamed(b"pvs", b"xvs"));
+    assert_eq!(code, Some(4));
+    assert!(stdout.is_empty());
+    assert!(stderr.contains("missing field `pvs`"), "{stderr}");
 }

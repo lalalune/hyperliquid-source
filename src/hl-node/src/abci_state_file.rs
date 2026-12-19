@@ -3,7 +3,9 @@
 //! #115 chooses the MessagePack decoder when the file name ends in `.rmp`
 //! (0x422e4f7, [`CheckpointFormat::from_resolution`]) and otherwise the JSON
 //! decoder. This node frames a MessagePack file into its 58 Exchange fields
-//! and 16 Locus fields ([`read_state_file`]). The value codecs are not
+//! and 16 Locus fields ([`read_state_file`]), rejecting or defaulting absent
+//! fields as #115 does (`RE-012-i11358-state-file-absent-fields`). The value
+//! codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
 
@@ -35,18 +37,18 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         Layout::Array => "array",
     };
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
-    let missing = state.missing();
+    let defaulted = state.defaulted();
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} missing={} chain={} trailing={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
         present(&state.locus.fields),
         state.exchange.ignored.len() + state.locus.ignored.len(),
-        if missing.is_empty() {
+        if defaulted.is_empty() {
             "none".to_owned()
         } else {
-            missing.join(",")
+            defaulted.join(",")
         },
         state.chain().map_or("unread", |c| c.name()),
         state.trailing,
