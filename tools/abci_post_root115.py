@@ -377,6 +377,8 @@ def selected_fdes(data, secs, index, all_fdes):
 
 
 def decode_transfer(raw, va):
+    if type(raw) is not bytes or type(va) is not int:
+        raise ValueError('transfer bytes and address must be exact')
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
         kind = 'call' if raw[0] == 0xe8 else 'jump'
         disp = struct.unpack_from('<i', raw, 1)[0]
@@ -395,6 +397,8 @@ def decode_transfer(raw, va):
 
 
 def transfer_length(kind, opcode):
+    if type(kind) is not str or type(opcode) is not int:
+        raise ValueError('transfer kind and opcode must be exact')
     if kind in ('call', 'jump') and opcode in (0xe8, 0xe9):
         return 5
     if kind in ('branch', 'jump') and (opcode == 0xeb or 0x70 <= opcode <= 0x7f):
@@ -742,6 +746,8 @@ def gate_model(height, head, flag, tag, target, queue_word):
 
 
 def equal_saved_digest(saved, computed):
+    if type(saved) is not bytes or type(computed) is not bytes:
+        raise ValueError('expected two exact 32-byte values')
     if len(saved) != 32 or len(computed) != 32:
         raise ValueError('expected two 32-byte values')
     return all(a == b for a, b in zip(saved, computed))
