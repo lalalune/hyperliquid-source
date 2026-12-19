@@ -191,7 +191,7 @@ impl HeartbeatTracker {
         self.validators
             .iter()
             .filter_map(|(&addr, rec)| {
-                (rec.last_seen_secs >= cutoff && rec.sample_count > 0)
+                (rec.last_seen_secs >= cutoff && rec.last_seen_secs <= now_secs && rec.sample_count > 0)
                     .then_some((addr, rec.latency_ema_ms))
             })
             .collect()
