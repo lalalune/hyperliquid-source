@@ -5,7 +5,8 @@ analysis only; the captured node was never executed.
 
 ### Result
 
-`0x5b3ea20..0x5b3fd42` (4,898 B, action-wire part 5 list) is `<Action as Clone>::clone`: one jump table over the
+`0x5b3ea20..0x5b3fd42` (4,898 B; allocated by address to the rust-alloc part 5 list, but the code is the first-party derived Clone of
+the Action enum, so it is registered under action-wire) is `<Action as Clone>::clone`: one jump table over the
 92 variants (niche tags 0x86.., dataful variant at index 20), each arm cloning its payload and writing the tag. The
 harness here compiles it to a body of the same length whose bytes equal #115 outside the relocation fields: 4,730 B
 raw-equal, 55 relocation fields masked (34 calls, 12 GOT function and 8 GOT data loads, 1 jump table). The jump table
