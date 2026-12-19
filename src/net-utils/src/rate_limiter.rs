@@ -194,7 +194,7 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
 /// limiter through a translator or tunnel and directly over IPv4 would
 /// otherwise hold two buckets and twice the budget by alternating
 /// spellings. Other IPv6 clients keep their own bucket.
-fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+pub(crate) fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
     let ip = ip.to_canonical();
     if let IpAddr::V6(v6) = ip {
         let segments = v6.segments();
