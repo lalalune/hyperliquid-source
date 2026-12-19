@@ -1,0 +1,10 @@
+$ bash research/work-items/RE-002-node115-abci-root-bytes-drop/build.sh work/abci-root-bytes-drop
+rustc 1.95.0 (59807616e 2026-04-14)
+b9bb1089950cd24a1d327e0e9396b7ed6a794e5c764b447688ca45f6cde44185  OUT/release/deps/by-c3bbbfc3453be073.o
+$ python3 research/work-items/RE-002-node115-abci-root-bytes-drop/root_drop.py build work/abci-root-bytes-drop
+$ python3 research/work-items/RE-002-node115-abci-root-bytes-drop/root_drop.py verify
+0x23106a0 31 B raw-equal 31/31; vtable 0x642c398: drop, size 192, align 8, 0x37bed40, 0x37bece0
+0x24b52b0 31 B raw-equal 31/31; vtable 0x6430608: drop, size 192, align 8, 0x37bed40, 0x37bece0
+0x57e4080 31 B raw-equal 31/31; vtable 0x64b02e8: drop, size 192, align 8, 0x37bed40, 0x37bece0
+0x5b24640 31 B raw-equal 31/31; vtable 0x64bb328: drop, size 192, align 8, 0x37bed40, 0x37bece0
+4 windows, 124 bytes, raw-equal, no relocations
