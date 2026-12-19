@@ -1,14 +1,14 @@
-$ git rev-parse HEAD   (base: main 145eadf6f0 plus the owner-review and vtable commits; working tree refreshes inventory.tsv and summary.json and picks a B control seed that calls a C row)
-26805afdfe3cebd7fa8bdf2dd16ea8ef2d43728c
+$ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main)
+eb0c057503c9e4b16f1de33566aff72857a825bd
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 652,
-   "bytes": 397109,
-   "compared": 650,
-   "raw_equal": 169,
-   "compared_bytes": 391660
+   "functions": 678,
+   "bytes": 401926,
+   "compared": 672,
+   "raw_equal": 186,
+   "compared_bytes": 394440
   },
   "B own-location": {
    "functions": 41,
@@ -32,34 +32,34 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 153,
-   "bytes": 82909,
+   "functions": 145,
+   "bytes": 80989,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 22,
-   "bytes": 20420,
+   "functions": 18,
+   "bytes": 16343,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 26,
-   "bytes": 64827,
+   "functions": 25,
+   "bytes": 64259,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 872,
-  "bytes": 964225,
-  "compared": 650,
-  "raw_equal": 169,
-  "normalized_only": 481,
-  "compared_bytes": 391660
+  "functions": 890,
+  "bytes": 967122,
+  "compared": 672,
+  "raw_equal": 186,
+  "normalized_only": 486,
+  "compared_bytes": 394440
  }
 }
 $ python3 checks.py
@@ -69,10 +69,10 @@ A windows whose owners.tsv proved owner is not node-runtime 13 572
   13 572 ('component:foundation', 'copy')
 $ python3 verify.py
 {
- "rows": 920,
+ "rows": 933,
  "counted": {
-  "functions": 872,
-  "bytes": 964225
+  "functions": 890,
+  "bytes": 967122
  },
  "failures": [],
  "failure_count": 0,

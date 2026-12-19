@@ -1,25 +1,25 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 872,
- "distinct_targets": 2333,
+ "counted_functions": 890,
+ "distinct_targets": 2332,
  "by_class": {
   "counted": {
-   "targets": 480,
-   "bytes": 500918
+   "targets": 475,
+   "bytes": 500199
   },
   "registered": {
-   "targets": 1660,
-   "bytes": 686737
+   "targets": 1676,
+   "bytes": 690760
   },
   "unregistered": {
-   "targets": 193,
-   "bytes": 248436
+   "targets": 181,
+   "bytes": 237841
   }
  },
  "registered_by_component": {
   "abci": {
-   "targets": 30,
-   "bytes": 21570
+   "targets": 28,
+   "bytes": 16133
   },
   "abci/rust-alloc": {
    "targets": 5,
@@ -34,8 +34,8 @@
    "bytes": 3738
   },
   "abci/vendored-crates": {
-   "targets": 2,
-   "bytes": 473
+   "targets": 3,
+   "bytes": 1127
   },
   "action-wire": {
    "targets": 4,
@@ -46,8 +46,12 @@
    "bytes": 101
   },
   "action-wire/vendored-crates": {
-   "targets": 3,
-   "bytes": 985
+   "targets": 5,
+   "bytes": 2801
+  },
+  "bridge/rust-core": {
+   "targets": 1,
+   "bytes": 296
   },
   "consensus": {
    "targets": 101,
@@ -86,24 +90,24 @@
    "bytes": 350
   },
   "foundation": {
-   "targets": 157,
-   "bytes": 106279
+   "targets": 160,
+   "bytes": 108439
   },
   "foundation/rust-alloc": {
    "targets": 175,
    "bytes": 96085
   },
   "foundation/rust-core": {
-   "targets": 364,
-   "bytes": 89192
+   "targets": 361,
+   "bytes": 88576
   },
   "foundation/rust-std": {
    "targets": 19,
    "bytes": 5940
   },
   "foundation/vendored-crates": {
-   "targets": 457,
-   "bytes": 201624
+   "targets": 467,
+   "bytes": 204972
   },
   "info-api": {
    "targets": 4,
@@ -113,25 +117,25 @@
    "targets": 4,
    "bytes": 1738
   },
-  "node-runtime": {
-   "targets": 2,
-   "bytes": 763
-  },
   "node-runtime/rust-alloc": {
    "targets": 8,
    "bytes": 1842
   },
   "node-runtime/rust-core": {
-   "targets": 61,
-   "bytes": 16419
+   "targets": 67,
+   "bytes": 17636
   },
   "node-runtime/vendored-crates": {
-   "targets": 8,
-   "bytes": 3177
+   "targets": 10,
+   "bytes": 4073
   },
   "orderbook": {
    "targets": 3,
    "bytes": 51
+  },
+  "orderbook/vendored-crates": {
+   "targets": 1,
+   "bytes": 654
   },
   "risk/rust-core": {
    "targets": 3,
@@ -154,16 +158,16 @@
    "bytes": 3035
   },
   "storage/rust-core": {
-   "targets": 19,
-   "bytes": 2453
+   "targets": 18,
+   "bytes": 2433
   },
   "storage/vendored-crates": {
    "targets": 8,
    "bytes": 2420
   },
   "transport": {
-   "targets": 79,
-   "bytes": 51727
+   "targets": 77,
+   "bytes": 51545
   },
   "transport/rust-alloc": {
    "targets": 4,
@@ -184,16 +188,16 @@
  },
  "unregistered_by_owner": {
   " (unknown)": {
-   "targets": 91,
-   "bytes": 94108
+   "targets": 86,
+   "bytes": 89250
   },
   "sysroot:alloc (lead)": {
    "targets": 13,
    "bytes": 53879
   },
   "component:foundation (lead)": {
-   "targets": 18,
-   "bytes": 21375
+   "targets": 17,
+   "bytes": 20807
   },
   "crate:hashbrown (lead)": {
    "targets": 10,
@@ -207,10 +211,6 @@
    "targets": 9,
    "bytes": 7734
   },
-  "crate:serde_json (lead)": {
-   "targets": 6,
-   "bytes": 5445
-  },
   "sysroot:core (proved)": {
    "targets": 7,
    "bytes": 5170
@@ -223,6 +223,10 @@
    "targets": 6,
    "bytes": 3710
   },
+  "crate:serde_json (lead)": {
+   "targets": 3,
+   "bytes": 3483
+  },
   "sysroot:std (lead)": {
    "targets": 5,
    "bytes": 3395
@@ -230,14 +234,6 @@
   "crate:hyper (lead)": {
    "targets": 2,
    "bytes": 3083
-  },
-  "component:abci (proved)": {
-   "targets": 1,
-   "bytes": 2115
-  },
-  "component:abci (lead)": {
-   "targets": 5,
-   "bytes": 1964
   },
   "crate:rmp_serde (lead)": {
    "targets": 1,
@@ -259,6 +255,10 @@
    "targets": 4,
    "bytes": 1305
   },
+  "component:abci (lead)": {
+   "targets": 4,
+   "bytes": 1168
+  },
   "crate:tokio (proved)": {
    "targets": 2,
    "bytes": 1114
@@ -275,10 +275,6 @@
    "targets": 1,
    "bytes": 328
   },
-  "component:bridge (lead)": {
-   "targets": 1,
-   "bytes": 296
-  },
   "crate:axum (lead)": {
    "targets": 1,
    "bytes": 295
@@ -286,21 +282,21 @@
  },
  "unregistered_by_inventory_set": {
   "library": {
-   "targets": 22,
-   "bytes": 20420
+   "targets": 18,
+   "bytes": 16343
   },
   "not listed": {
-   "targets": 145,
-   "bytes": 163189
+   "targets": 138,
+   "bytes": 157239
   },
   "open": {
-   "targets": 26,
-   "bytes": 64827
+   "targets": 25,
+   "bytes": 64259
   }
  },
  "unregistered_called_from_a_compared_window": {
-  "targets": 49,
-  "bytes": 49020
+  "targets": 45,
+  "bytes": 46762
  },
  "unregistered_largest": [
   [
