@@ -31,12 +31,33 @@ residual or a control changes.
 
 ## Evidence (target, all three copies)
 
-| Path | Handler FDE | Caller site (wrapper) | Outcome clone | Vote function | Tables |
-|---|---|---|---|---|---|
-| Central | 0x285c300..0x285c72f | 0x2c13877 (0x2c13570) | 0x2938c20 | 0x2bef7b0 | 0x5f7a1c 0x5f7a38 |
-| Timed | 0x50a4f80..0x50a53af | 0x5538697 (0x5538080) | 0x510e650 | 0x54cbc70 | 0x919ce8 0x919d04 |
-| Recording | 0x50a53b0..0x50a57df | 0x5530fc7 (0x55309b0) | 0x510e650 | 0x54cc2e0 | 0x919d20 0x919d3c |
+| Path | Handler FDE | Outcome clone | Vote function | Tables |
+|---|---|---|---|---|
+| Central | 0x285c300..0x285c72f | 0x2938c20 | 0x2bef7b0 | 0x5f7a1c 0x5f7a38 |
+| Timed | 0x50a4f80..0x50a53af | 0x510e650 | 0x54cbc70 | 0x919ce8 0x919d04 |
+| Recording | 0x50a53b0..0x50a57df | 0x510e650 | 0x54cc2e0 | 0x919d20 0x919d3c |
 
+Each copy has exactly two callers, one per dispatch route (both are the arm for
+outer tag 0x9b, index 21 of a rel32 table indexed by `[action] - 0x86`, 0x14 below
+0x86):
+
+| Path | Direct route: dispatcher, table entry, call site | Wrapper route: dispatcher, table entry, wrapper, guards, call site |
+|---|---|---|
+| Central | 0x2bdbaa0, 0x60a360[21] = 0x2bdc46a, 0x2bdc48d | 0x2bda7c0, 0x609f00[21] = 0x2bdadf8, 0x2c13570, 0x2c202b0 and 0x2c206b0, 0x2c13877 |
+| Timed | 0x55f99b0, 0x927b08[21] = 0x55fa366, 0x55fa389 | 0x54a3a00, 0x92688c[21] = 0x54a4038, 0x5538080, 0x5551140 and 0x5551540, 0x5538697 |
+| Recording | 0x55faa80, 0x927c78[21] = 0x55fb436, 0x55fb459 | 0x54a2f90, 0x92671c[21] = 0x54a35c8, 0x55309b0, 0x5551140 and 0x5551920, 0x5530fc7 |
+
+- Caller set: `verify.py` scans every byte offset of `.text` for a rel32 or RIP-relative
+  disp32 (followed by 0, 1, 2 or 4 immediate bytes) that reaches the handler, keeps the
+  sites that a linear decode of their FDE confirms, and scans `.rela.dyn` for RELATIVE
+  slots holding the handler. It requires exactly the two call sites above and no slot.
+  The same scan finds exactly one caller for each wrapper, the wrapper-route arm.
+- Direct route: the arm passes `rdi` = `rsp+0x70`, `rsi` = action payload (`r12+8`),
+  `rdx` = a 20-byte copy of the user at `[rsp]`, `rcx` = `r15`, and calls the handler.
+- Wrapper route: the arm calls the wrapper with the payload (`r15+8`) last. The wrapper
+  calls the two guard functions in turn and calls the handler only when each leaves the
+  result word 0x1a2 (`cmp word ptr [rsp+K], 0x1a2; jne`). It also runs 20-byte memcmp
+  searches before them; `verify.py` does not check those.
 - 239 instructions, no LSDA or personality. Arguments: `rdi` reply, `rsi` action, `rdx`
   user, `rcx` state. The state is only passed on, so the copies differ only in rel32 and
   disp32 fields.
@@ -102,8 +123,10 @@ fields changes the residual; the probe is built twice with equal bytes and field
 
 ## Results and limitations
 
-- Observed: extents, callers, callees, GOT targets, both jump tables, the validation
-  limits and error tags, and the copy and reply forms of all three copies.
+- Observed: extents, the complete caller set (two dispatch routes per copy), callees,
+  GOT targets, both jump tables, the validation limits and error tags, and the copy and
+  reply forms of all three copies. The first version of this packet listed only the
+  wrapper route; the direct tag-0x9b arms were added after review of `b8958826ad`.
 - 1,053/1,071 bytes equal outside relocation fields in each copy; 0 of 3 windows match.
   Nothing is registered, `research/byte-windows*` is unchanged, and no gate is requested.
 - Next question: which source shape keeps lifetime markers on the validation result
