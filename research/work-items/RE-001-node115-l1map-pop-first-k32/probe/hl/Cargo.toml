@@ -1,0 +1,12 @@
+[package]
+name = "hl"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+node = { path = "../node" }
+n32 = { path = "../n32" }
+tikv-jemallocator = "=0.6.0"
