@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compile the probe (2 codegen units, ThinLTO, rustc 1.95.0) and copy its objects (probe crate to objects/, the rest to libs/); nothing is run.
+# Compile the probe (3 codegen units, ThinLTO, rustc 1.95.0) and copy its objects (probe crate to objects/, the rest to libs/); nothing is run.
 # Usage: build.sh OUTPUT_DIRECTORY
 set -euo pipefail
 packet=$(realpath "$(dirname "$0")"); out=$(realpath -m "${1:?usage: build.sh OUTPUT_DIRECTORY}")

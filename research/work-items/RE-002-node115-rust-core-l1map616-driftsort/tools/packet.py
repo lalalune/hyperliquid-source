@@ -5,7 +5,7 @@ packet.py PACKET --rebuild --objects DIR                 the compiled functions 
 packet.py PACKET --check                                 compare bodies.bin with the target, offline, with controls
 
 PACKET/packet.json: id_prefix, shard, component, dependency, source_kind, min_bytes, symbol (substring of the
-mangled name), labels (ordered pairs of a mangled-name substring and the text of its instance). Nothing is executed.
+mangled name), labels (ordered pairs of a regular expression on the mangled name and the text of its instance), dependency_rules. Nothing is executed.
 """
 import argparse, collections, hashlib, json, re, struct, sys
 from pathlib import Path
@@ -24,20 +24,33 @@ def need(ok, why):
         raise SystemExit("FAIL: " + why)
 
 
+FUNCTIONS = (("14driftsort_main", "core::slice::sort::stable::driftsort_main"),
+             ("dedup_sorted_iter15DedupSortedIter", "core::ptr::drop_in_place::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<..>>"),
+             ("9into_iterINtB5_8IntoIter", "<alloc::vec::IntoIter<T> as Drop>::drop"),
+             ("E10insert_mut", "alloc::collections::VecDeque::insert_mut"),
+             ("E16binary_search_by", "alloc::collections::VecDeque::binary_search_by (closure of node115_base::l1_map::L1Map::entry)"))
+
+
 def method(symbol):
-    names = ("quicksort9quicksort", "drift4sort", "median3_rec", "small_sort_general_with_scratch", "sort4_stable", "sort8_stable", "insert_tail", "driftsort_main")
-    found = [x for x in names if x in symbol]
+    found = [n for k, n in FUNCTIONS if k in symbol]
     need(len(found) == 1, "method of " + symbol)
-    return {"quicksort9quicksort": "stable::quicksort", "drift4sort": "stable::drift::sort"}.get(found[0], found[0])
+    return found[0]
+
+
+def dependency(cfg, symbol):
+    for k, dep in cfg.get("dependency_rules", ()):
+        if k in symbol:
+            return dep
+    return cfg.get("dependency")
 
 
 def owners(objects, labels):
-    """Mangled function -> instance text: the first label whose key is a substring of the mangled name."""
+    """Mangled function -> instance text: the first label whose key (a regular expression) occurs in the mangled name."""
     out = {}
     for ob in members(objects):
         for k, nm, _, _ in ob.funcs():
             for key, text in labels:
-                if key in nm:
+                if re.search(key, nm):
                     out.setdefault(strip(nm), text); break
     return out
 
@@ -48,7 +61,7 @@ def write(packet, cfg, objects, libs):
     own = owners(objects, cfg["labels"]); rows = []; blob = b""; place = {}; skipped = []
     only = {int(x, 16) for x in cfg["starts"]} if cfg.get("starts") else None
     for va in sorted(best):
-        hs = [h for h in best[va] if cfg.get("symbol", "") in h["symbol"] and not any(x in h["symbol"] for x in cfg.get("exclude", ())) and not h["differs"] and h["symbol"] in own]
+        hs = [h for h in best[va] if any(k in h["symbol"] for k, _ in FUNCTIONS) and not any(x in h["symbol"] for x in cfg.get("exclude", ())) and not h["differs"] and h["symbol"] in own]
         if not hs or (only is not None and va not in only):
             skipped.append(va); continue
         h = hs[0]; body = bytes.fromhex(h["body"])
@@ -65,8 +78,8 @@ def write(packet, cfg, objects, libs):
     for i, r in enumerate(rows):
         n = r["end"] - r["start"]
         w = dict(id=r["id"], label=cfg["label"] % dict(function=method(r["symbol"]), instance=r["instance"], start=hex(r["start"])), component=cfg["component"])
-        if cfg.get("dependency"):
-            w["dependency"] = cfg["dependency"]
+        if dependency(cfg, r["symbol"]):
+            w["dependency"] = dependency(cfg, r["symbol"])
         w.update(target="node115", start=r["start"], end=r["end"], target_body_sha256=sha(node.at(r["start"], n)),
                  source=dict(path=rel + "/bodies.bin", encoding="binary", offset=r["source_offset"], length=n, body_sha256=r["source_body_sha256"]),
                  source_kind=cfg["source_kind"], boundary_basis="Complete .eh_frame .text FDE and complete compiler function",

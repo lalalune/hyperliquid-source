@@ -4,22 +4,35 @@
  "component": "foundation",
  "dependency": "rust-core",
  "source_kind": "Rust sysroot monomorphization",
- "min_bytes": 100,
- "symbol": "14driftsort_main",
+ "min_bytes": 80,
  "exclude": [],
- "label": "core (rustc 1.95.0) %(function)s for a stand-in element: %(instance)s (%(start)s)",
+ "label": "rustc 1.95.0 %(function)s for a stand-in element: %(instance)s (%(start)s)",
  "labels": [
   [
-   "12p07_l1map6165OuterINt",
-   "616-byte L1Map row (1-byte nested fieldless enum key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter"
+   "_12p07_l1map6165OuterNtNt",
+   "616-byte L1Map row (1-byte nested fieldless enum key at 0, 608-byte value with destructor at 8 (Observer stand-in))"
   ],
   [
-   "12p07_l1map6163SixINt",
-   "616-byte L1Map row (1-byte fieldless enum key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter"
+   "_12p07_l1map6163SixNtNt",
+   "616-byte L1Map row (1-byte fieldless enum key at 0, 608-byte value with destructor at 8 (Observer stand-in))"
   ],
   [
-   "14driftsort_mainTyINt",
-   "616-byte L1Map row (u64 key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter"
+   "yNtNtCs[0-9A-Za-z]+_12p07_l1map6168guardenv8Observer",
+   "616-byte L1Map row (u64 key at 0, 608-byte value with destructor at 8 (Observer stand-in))"
+  ]
+ ],
+ "dependency_rules": [
+  [
+   "NtCsgEmfK2I1SDS_4core3ptr13drop_in_place",
+   "rust-core"
+  ],
+  [
+   "4core5slice4sort",
+   "rust-core"
+  ],
+  [
+   "5alloc",
+   "rust-alloc"
   ]
  ]
 }
