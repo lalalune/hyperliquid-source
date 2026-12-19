@@ -1,0 +1,85 @@
+"""Rebuild the derived Clone of the OrderAction and SetGlobalAction payloads and compare it with node 115.
+
+Usage: check.py --out DIR [--write]
+--out DIR  scratch directory for the cargo build
+--write    rewrite bodies.bin and records.json, register the windows and pin their digests
+Without --write the build must reproduce the committed bodies.bin and records.json.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent / "RE-009-node115-abci-config-readers"))
+import harness
+
+ORDER = ("payload_clones..action..OrderAction$u20$as$u20$core..clone..Clone$GT$5clone", "Clone for OrderAction")
+SET_GLOBAL = ("payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone", "Clone for SetGlobalAction")
+EXPECTED = {
+    **{start: ORDER for start in (0x5B4AA60,)},
+    **{start: SET_GLOBAL for start in (0x3D1E300, 0x51FECE0, 0x5B55CF0)},
+}
+REL = HERE.relative_to(ROOT).as_posix()
+SHARD = ROOT / "research/byte-windows/fp-action-wire.json"
+INDEX = ROOT / "research/byte-windows.json"
+PREFIX = "node115-i3912-payload-clones-"
+
+
+def build(out, probe):
+    """Build the probe and return the per-unit objects of the program, which holds the clone after ThinLTO."""
+    target = Path(out).resolve() / HERE.name
+    env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": "-Csave-temps"}
+    for stale in (target / "release/deps").glob("payload_clones*"):
+        stale.unlink()
+    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline",
+                    "--manifest-path", str(probe / "Cargo.toml")], cwd=ROOT, env=env, check=True)
+    return sorted((target / "release/deps").glob("payload_clones_probe-*.rcgu.o"))
+
+
+def window(index, record):
+    return dict(
+        id=PREFIX + format(record["start"], "x"), component="action-wire", target="node115",
+        start=record["start"], end=record["end"],
+        label="%s (0x%x)" % (EXPECTED[record["start"]][1], record["start"]), source_kind="first-party clean-room rebuild",
+        target_body_sha256=record["target_body_sha256"],
+        boundary_basis="Complete node #115 .text FDE body (%d B) and whole rustc 1.95.0 function section"
+        % (record["end"] - record["start"]),
+        evidence=REL + "/records.json",
+        source=dict(path=REL + "/bodies.bin", encoding="binary", offset=record["source_offset"],
+                    length=record["source_length"], body_sha256=record["source_body_sha256"]),
+        relocations=dict(path=REL + "/records.json", pointer=["records", index, "relocations"]))
+
+
+def windows(records):
+    return [window(i, r) for i, r in enumerate(records)]
+
+
+def register(records):
+    shard = json.loads(SHARD.read_text())
+    shard["windows"] = [w for w in shard["windows"] if not w["id"].startswith(PREFIX)]
+    shard["windows"] += windows(records)
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index = json.loads(INDEX.read_text())
+    for name in ("bodies.bin", "records.json"):
+        index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
+    INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    print("registered", len(records), "windows,", sum(r["end"] - r["start"] for r in records), "bytes")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    harness.build = build
+    records = harness.run(HERE, EXPECTED, args.write, args.out)
+    if args.write:
+        register(records)
+
+
+if __name__ == "__main__":
+    main()
