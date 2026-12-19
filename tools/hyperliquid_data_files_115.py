@@ -160,6 +160,8 @@ LOCATIONS = {
 
 
 def str_record(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('str_record requires exact bytes data, dict relocations and int va')
     """A (ptr, len) slice record whose pointer word is filled by an R_X86_64_RELATIVE entry."""
     ptr = rel.get(va)
     if ptr is None:
@@ -169,6 +171,8 @@ def str_record(data, rel, va):
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call_target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -176,6 +180,8 @@ def call_target(data, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -265,6 +271,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
