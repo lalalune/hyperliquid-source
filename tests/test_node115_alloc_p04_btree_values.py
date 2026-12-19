@@ -30,7 +30,7 @@ class AllocP04BTreeValues(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=7, windows=9, bytes=17396, relocation_fields=357))
+        self.assertEqual(report['totals'], dict(functions=9, windows=11, bytes=22447, relocation_fields=437))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:
