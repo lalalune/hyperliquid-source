@@ -100,6 +100,8 @@ OK_TAG_CHECKS = (0x5390247, 0x539b067, 0x28d0cca)   # cmp eax, 0x1a2
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for site, slot in SLOT_CALLS:
@@ -155,10 +157,14 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
+        raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
