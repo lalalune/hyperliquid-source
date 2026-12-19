@@ -14,49 +14,67 @@ controls:
 ok
 $ cd src/bridge && cargo +1.95.0 test --offline --locked --test state_rmp_emulated
 test a_state_with_unmodelled_rows_is_refused ... ok
-test every_member_is_varied_by_some_row ... ok
 test finished_rows_with_changed_values_differ ... ok
 test every_row_matches_interpreted_115_bytes ... ok
 test controls_are_told_apart_by_the_oracle ... ok
+test every_member_is_varied_by_some_row ... ok
 test withdrawal_signature_controls_are_told_apart ... ok
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... ok
 test withdrawal_signature_rows_match_interpreted_115_bytes ... ok
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 $ cd src/bridge && cargo +1.95.0 test --offline --locked   (all bridge tests; summary of result lines)
       2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
       1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-      8 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      9 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
      12 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
       8 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
       5 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
       2 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-      5 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
 # Rust mutations of src/bridge/src/state_rmp.rs (each: cargo +1.95.0 test --offline --locked --test state_rmp_emulated)
 # 1: U256 keeps leading zeros
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 2: Q without the one-entry map
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 3: N written as nil
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 4: r read from bytes 32..64
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 5: hvs written as nil
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 6: signer key cut to 20 bytes
 test withdrawal_signature_controls_are_told_apart ... FAILED
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 7: vote written usd first
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 8: join: Q before the quorum
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # 9: join: a vote row without signatures
 test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
-test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 10: H256 vote hex reversed
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+# 11: unit vks value as an empty array
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+# 12: finalized join: Q status set
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+# 13: finalized join: voters in reverse order
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+mutexit=0
