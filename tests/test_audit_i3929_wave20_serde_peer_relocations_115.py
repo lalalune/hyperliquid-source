@@ -40,9 +40,12 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         cls.secs = {s["name"]: s for s in sections(cls.node)}
         cls.shift = cls.secs[".text"]["offset"] - cls.secs[".text"]["address"]
         cls.frames = {f["start"]: f["end"] for f in fde_extents(cls.node)[1] if f["section"] == ".text"}
+        # Owners as the packet was built: RE-001-node115-function-owners logged later moves.
+        sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+        from moved import restore
         cls.registry = {
             w["start"]: w
-            for w in load_registry(ROOT)["windows"]
+            for w in restore(load_registry(ROOT)["windows"])
             if w["target"] == "node115"
         }
 
@@ -168,6 +171,9 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         # Recheck the complete linked bodies, then give the historical
         # trial its original peer inputs and witness partition.
         registry = load_registry(ROOT)
+        # Owners as the trial was built (RE-001-node115-function-owners moved-windows.tsv).
+        from moved import restore
+        registry["windows"] = restore(registry["windows"])
         peers = {
             "research/work-items/RE-002-node115-deps-wave-serde/comparison.json",
             "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",
