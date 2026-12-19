@@ -68,6 +68,12 @@ and RE-004-i3908-b5-prices-at-precision 0x5a00b00 and 0x5a00cc0. RE-004-node115-
 0x55debb0, and test_collections_peer_relocations_115 freezes 0x5bd0470 and 0x4529a30. These keep the
 compiled body until those packets accept the filled one.
 
+The FROZEN records lead `strict.json` and `differing.json`, by address; the others keep the search order.
+RE-004-node115-wei-two-leg-settle and RE-004-i3908-b5-prices-at-precision name their copy by its record index
+(`canonical_window.pointer`), and every rerun used to move those indices (c720160c92 and the rerun of #12388
+re-pointed them by hand). The order is now `strict` 0x4529a30, 0x5afb3b0, 0x5bd0470 and `differing` 0x54c8980, 0x55debb0,
+0x5a00b00, 0x5a00cc0 at records 0 to 3; `--check` requires it.
+
 ## Owners
 
 `owners.py` places each copy by its own evidence and falls back to the source window's owner only when there

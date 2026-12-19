@@ -47,6 +47,15 @@ FROZEN = {0x5afb3b0: 'RE-004-node115-qty-aggregate-ratio', 0x54c8980: 'RE-004-i3
           0x5a00b00: 'RE-004-i3908-b5-prices-at-precision', 0x5a00cc0: 'RE-004-i3908-b5-prices-at-precision',
           0x55debb0: 'RE-004-node115-wei-two-leg-settle', 0x5bd0470: 'tests/test_collections_peer_relocations_115.py',
           0x4529a30: 'tests/test_collections_peer_relocations_115.py'}
+
+
+def pinned(r):
+    """Sort key that puts the FROZEN records first, by address, and keeps the search order of the others.
+
+    Those packets point at their record by its index in GROUP.json, so the index must not move on a rerun."""
+    return (0, r['start']) if r['start'] in FROZEN else (1, 0)
+
+
 REUSED = re.compile(r'twin|duplicate|\bcop(?:y|ies)\b|reused|xcopy|dcopy', re.I)
 COMPARED = ('offset', 'width', 'kind', 'type', 'addend', 'relaxation', 'tls_offset')
 MIN = 12
@@ -353,7 +362,7 @@ def refill(group):
     doc = json.loads((HERE / f'{group}.json').read_text())
     shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
     kept = refreshed(group)
-    rows = [r for r in doc['records'] if free(r)]
+    rows = sorted((r for r in doc['records'] if free(r)), key=pinned)
     # The fill changes sources only: a kept record is the live window of its id, or is registered again when its
     # window was dropped although no other window covers the function.
     for r in rows:
@@ -382,7 +391,7 @@ def register(group):
     doc = json.loads(CANDIDATES.read_text())
     # Other packets register windows all the time: drop what they took since the search.
     free = taken_by_others()
-    rows = [r for r in doc[group] if free(r)]
+    rows = sorted((r for r in doc[group] if free(r)), key=pinned)
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and not w['id'].startswith(tuple(PREFIX.values()))]
     im = Image()
@@ -501,6 +510,8 @@ def check(group):
     doc = json.loads((HERE / f'{group}.json').read_text())
     kept = refreshed(group)
     controls = 0
+    first = sorted(s for s in FROZEN if s in {r['start'] for r in doc['records']})
+    assert [r['start'] for r in doc['records'][:len(first)]] == first, 'the FROZEN records lead, by address'
     for r in doc['records']:
         a, s, n = r['twin_start'], r['start'], r['end'] - r['start']
         at = hex(s)
