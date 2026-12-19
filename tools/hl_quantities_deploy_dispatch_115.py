@@ -134,6 +134,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) is not float or type(right) is not float:
+        raise ValueError('fdiv requires exact float operands')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -143,6 +145,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bit operands')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -160,10 +164,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float operand')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1359,14 +1367,20 @@ KECCAK_EMPTY = bytes.fromhex("c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7b
 
 
 def tag_of(block):
+    if type(block) is not bytearray:
+        raise ValueError('tag_of requires exact bytearray block')
     return int.from_bytes(block[:2], "little")
 
 
 def finish_out(out, block):
+    if type(out) is not bytearray or type(block) is not bytearray:
+        raise ValueError('finish_out requires exact bytearray out and block')
     out[:RESULT_SIZE] = block[:RESULT_SIZE]
 
 
 def free_buffer(env, cap, ptr):
+    if type(cap) is not int or type(ptr) is not int:
+        raise ValueError('free_buffer requires exact int cap and ptr')
     if cap:
         env.dealloc(ptr, cap, 0)
 
@@ -1464,6 +1478,8 @@ def image_bytes(image, va, count):
 
 
 def search_model(hay, spec):
+    if type(hay) is not bytes or type(spec) is not bytes:
+        raise ValueError('search_model requires exact bytes haystack and spec')
     """0x43cd290: next match of a one-to-four byte needle, as the char searcher over `hay` with the finger and back finger of `spec`.
 
     spec is the record: pointer, haystack length, finger, back finger, needle bytes at 0x20, needle size at 0x28. Returns ((start, end) or
@@ -1485,6 +1501,8 @@ def search_model(hay, spec):
 
 
 def arm_index(tag):
+    if type(tag) is not int:
+        raise ValueError('arm_index requires exact int tag')
     """Jump-table slot for a tag word: values 0x800000000000000d..0x13 map to 0..6, anything at or below 0x800000000000000c is the default arm 5."""
     return (tag - NICHE - 13) & M64 if tag > NICHE + 12 else 5
 
@@ -1987,6 +2005,8 @@ class Prefixed:
 
 
 def tag_text(blob):
+    if type(blob) is not bytes:
+        raise ValueError('tag_text requires exact bytes blob')
     return "%#x" % int.from_bytes(blob[OUT - HEAP_BASE:OUT - HEAP_BASE + 2], "little")
 
 
