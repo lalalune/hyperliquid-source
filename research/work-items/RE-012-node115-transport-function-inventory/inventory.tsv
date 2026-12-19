@@ -14,16 +14,18 @@ start_va	end_va	bytes	state	window_id	basis
 0x1c54130	0x1c5423e	270	compared-relocation	node115-fp-channel-sender-drop-twin-1c54130	registered window
 0x22fa5f0	0x22fa6fe	270	compared-relocation	node115-fp-channel-sender-drop-twin-22fa5f0	registered window
 0x232b860	0x232b9a9	329	compared-raw	node115-fp-greeting-write-232b860	registered window
-0x232b9b0	0x232ba98	232	uncompared-lead		callers-first-party: all 1 callers
+0x232b9b0	0x232ba98	232	registered-not-in-catalogue	node115-transport-p01-greeting-232b9b0	registered after the committed catalogue was generated
 0x232d9e0	0x232dadb	251	compared-raw	node115-fp-i3911-wire-sig-vec-encode-232d9e0	registered window
 0x2428dc0	0x2428ece	270	compared-relocation	node115-fp-channel-sender-drop-twin-2428dc0	registered window
 0x24a9a20	0x24a9a83	99	compared-relocation	node115-xcopy-24a9a20	registered window
 0x24aa600	0x24aa70e	270	compared-relocation	node115-fp-channel-sender-drop-twin-24aa600	registered window
+0x24b8a80	0x24b8ba5	293	compared-relocation	node115-fp-w4-24b8a80	registered window
 0x2503400	0x25034ef	239	compared-relocation	node115-xcopy-2503400	registered window
 0x25ec850	0x25ecc03	947	uncompared-lead		callers-first-party: all 1 callers
 0x2600090	0x2600108	120	compared-raw	node115-fp-frame-read-2600090	registered window
 0x26745e0	0x267468a	170	compared-raw	node115-fp-dbg-w2-transport-26745e0	registered window
 0x2674690	0x26746bf	47	compared-raw	node115-fp-dbg-w2-transport-2674690	registered window
+0x26a0fe0	0x26a1108	296	compared-relocation	node115-fp-w4-26a0fe0	registered window
 0x26a18b0	0x26a18c9	25	compared-raw	node115-fp-w3-exp-006-enum-nodeip-26a18b0	registered window
 0x26a4020	0x26a40c0	160	compared-relocation	node115-dcopy-26a4020	registered window
 0x26a40c0	0x26a4133	115	compared-relocation	node115-dcopy-26a40c0	registered window
@@ -55,6 +57,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x292d930	0x292d949	25	compared-raw	node115-fp-w3-exp-054-struct-gossipprioritygasauction-292d930	registered window
 0x2a8e070	0x2a8e089	25	compared-raw	node115-fp-w3-exp-085-struct-nodegossippriorityconfig-2a8e070	registered window
 0x2a94a40	0x2a94b4e	270	compared-relocation	node115-fp-channel-sender-drop-twin-2a94a40	registered window
+0x2afce10	0x2afcf35	293	compared-relocation	node115-fp-w4-2afce10	registered window
 0x2b40880	0x2b4097d	253	compared-raw	node115-fp-w8-transport-2b40880	registered window
 0x2b415d0	0x2b41603	51	compared-raw	node115-fp-gossip-greeting-2b415d0	registered window
 0x2b780d0	0x2b782d5	517	compared-raw	node115-fp-tcp-2b780d0	registered window
@@ -66,6 +69,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x2b7a290	0x2b7b523	4755	compared-raw	node115-fp-greeting-write-2b7a290	registered window
 0x2c7bc50	0x2c7bc69	25	compared-raw	node115-fp-gossip-greeting-2c7bc50	registered window
 0x2c7ca40	0x2c7cb3d	253	compared-relocation	node115-fp-w8-transport-2c7ca40	registered window
+0x2cc9a70	0x2cc9b95	293	compared-relocation	node115-fp-w4-2cc9a70	registered window
 0x2cd3e80	0x2cd3f7d	253	compared-relocation	node115-fp-w8-transport-2cd3e80	registered window
 0x2cd48d0	0x2cd4903	51	compared-raw	node115-fp-gossip-greeting-2cd48d0	registered window
 0x2cd80f0	0x2cd8262	370	compared-raw	node115-fp-i3911-wire-sig-tuple-encode-2cd80f0	registered window
@@ -91,6 +95,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x2cef6e0	0x2cef8e5	517	compared-relocation	node115-residual-stream-channels-2cef6e0	registered window
 0x2d4e520	0x2d4e729	521	compared-relocation	node115-dcopy-2d4e520	registered window
 0x2dd8a20	0x2dd8b2e	270	compared-relocation	node115-fp-channel-forwarder-2dd8a20	registered window
+0x2e220e0	0x2e22205	293	compared-relocation	node115-fp-w4-2e220e0	registered window
 0x2ffbcc0	0x2ffbdcf	271	compared-relocation	node115-foundation-gas-auction-change-visit-seq-2ffbcc0	registered window
 0x3355140	0x33563d7	4759	compared-relocation	elf-rmp-action-readers-3355140	registered window
 0x3f95240	0x3f959f7	1975	uncompared-proved		own-type: GossipPriorityGasAuctionChange (reviewed)
@@ -163,7 +168,6 @@ start_va	end_va	bytes	state	window_id	basis
 0x48491c0	0x48492cf	271	compared-relocation	node115-foundation-gas-auction-change-visit-seq-48491c0	registered window
 0x4a71960	0x4a72bf7	4759	compared-relocation	elf-rmp-action-readers-4a71960	registered window
 0x4bd33e0	0x4bd4544	4452	compared-relocation	node115-fp-elf-rmp-struct-reader-4bd33e0	registered window
-0x4d54eb0	0x4d55038	392	uncompared-lead		callers-first-party: all 1 callers
 0x4e40010	0x4e40219	521	compared-relocation	node115-dcopy-4e40010	registered window
 0x4e44fd0	0x4e452bc	748	compared-relocation	node115-i3911-rwlock-bip-4e44fd0	registered window
 0x4e45700	0x4e45a22	802	compared-relocation	node115-i3911-net-utils-bip-4e45700	registered window
@@ -198,8 +202,6 @@ start_va	end_va	bytes	state	window_id	basis
 0x53d60b0	0x53d60c9	25	compared-raw	node115-fp-w3-exp-221-struct-variant-setgossippriority-params-53d60b0	registered window
 0x53d67d0	0x53d67e9	25	compared-raw	node115-fp-w3-exp-174-struct-variant-gossipprioritygasauctionchange-en-53d67d0	registered window
 0x5626340	0x562645a	282	uncompared-lead		callers-first-party: all 1 callers
-0x56419c0	0x5641a56	150	uncompared-lead		callers-first-party: all 1 callers
-0x5649680	0x5649deb	1899	uncompared-proved		own-location: net_utils/src/rw_lock.rs:110
 0x567bc40	0x567bd43	259	compared-relocation	node115-fp-rw-tracking-567bc40	registered window
 0x57d1010	0x57d1029	25	compared-raw	node115-fp-gossip-greeting-57d1010	registered window
 0x57d12a0	0x57d139d	253	compared-relocation	node115-fp-w8-transport-57d12a0	registered window
@@ -237,6 +239,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x59db990	0x59dbc1d	653	compared-raw	node115-fp-rate-59db990	registered window
 0x59fc2a0	0x59fc34a	170	compared-raw	node115-fp-dbg-w2-transport-59fc2a0	registered window
 0x59fc350	0x59fc37f	47	compared-raw	node115-fp-dbg-w2-transport-59fc350	registered window
+0x5a2d200	0x5a2d328	296	compared-relocation	node115-fp-w4-5a2d200	registered window
 0x5a2ead0	0x5a2ecd5	517	compared-relocation	node115-xcopy-5a2ead0	registered window
 0x5a2f1f0	0x5a2f209	25	compared-raw	node115-fp-w3-exp-006-enum-nodeip-5a2f1f0	registered window
 0x5a2f3f0	0x5a2f409	25	compared-raw	node115-fp-w3-exp-085-struct-nodegossippriorityconfig-5a2f3f0	registered window
@@ -245,6 +248,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x5a35410	0x5a35473	99	compared-relocation	node115-fp-ip-twin-5a35410	registered window
 0x5a35480	0x5a35f48	2760	uncompared-proved		own-location: net_utils/src/channel.rs:117
 0x5a5ba50	0x5a5bacb	123	compared-relocation	node115-fp-transport-forward-capture-5a5ba50	registered window
+0x5a8b000	0x5a8b125	293	compared-relocation	node115-fp-w4-5a8b000	registered window
 0x5aa85a0	0x5aa869d	253	compared-relocation	node115-fp-w8-transport-5aa85a0	registered window
 0x5aa92e0	0x5aa9313	51	compared-raw	node115-fp-gossip-greeting-5aa92e0	registered window
 0x5aac6a0	0x5aac7b7	279	compared-raw	node115-fp-w7-transport-5aac6a0	registered window

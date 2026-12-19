@@ -28,9 +28,12 @@ start_va	end_va	bytes	state	window_id	basis
 0x480c6f0	0x480c76c	124	registered-elsewhere	node115-w20-serde-core-480c6f0	foundation/vendored-crates
 0x4837f70	0x48381a4	564	registered-elsewhere	node115-harness-rematch-03-4837f70	consensus
 0x4afd380	0x4afeaae	5934	registered-elsewhere	node115-alt-decode8-4afd380	consensus
+0x4d54eb0	0x4d55038	392	reassigned-reviewed		component:abci: only direct caller is 0x5649680 (lead)
 0x4de6040	0x4de6205	453	registered-elsewhere	node115-re005-paired-maps-4de6040	serialization
 0x542bfd0	0x542c28e	702	registered-elsewhere	node115-re005-vote-tuple-542bfd0	serialization
 0x542efe0	0x542f1c2	482	registered-elsewhere	node115-re005-vote-tuple-542efe0	serialization
+0x56419c0	0x5641a56	150	reassigned-reviewed		component:abci: only direct caller is 0x5649680 (lead)
+0x5649680	0x5649deb	1899	reassigned-reviewed		component:abci: slow ABCI engine runner builder reached through slot 0x64ebc98 from 0x5a6bfb0; references "SlowAbciThreadPool::new" and "compute_write/spawn_slow_abci_driver_apply_block" (RE-008-slow-abci-engine-115); the net_utils/src/rw_lock.rs:110 Location is inlined
 0x575f090	0x575fef9	3689	registered-elsewhere	node115-deps-wave-deployments-575f090	foundation/vendored-crates
 0x57d7990	0x57d79c8	56	registered-elsewhere	node115-i3911-response-decode-57d7990	node-runtime
 0x582b520	0x582bce8	1992	registered-elsewhere	node115-re005-greeting-hash-582b520	serialization
