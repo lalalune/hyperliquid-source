@@ -641,10 +641,10 @@ pub mod frame {
                     Ok(ProviderExit::Commit([0, 8, 0]))
                 }
                 _ => {
-                    if self.owner.log_len < self.saved[0] {
+                    let Some(suffix) = self.owner.logs.get(self.saved[0]..self.owner.log_len)
+                    else {
                         return Err(FrameError::ShortLogs);
-                    }
-                    let suffix = &self.owner.logs[self.saved[0]..self.owner.log_len];
+                    };
                     let descriptor = collect(suffix).map_err(FrameError::Collect)?;
                     self.owner
                         .revert_checkpoint(
