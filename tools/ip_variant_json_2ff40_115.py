@@ -58,6 +58,21 @@ def _qword(name, value):
     return value & MASK64
 KEY_ADDRESS = 0x93A200
 
+
+def _exact_bytes(value, name):
+    """Exact bytes/bytearray only: bytes() alone would spell a
+    chunk from an int (five NULs for 5), a list of ints, or a
+    subclass lying about its contents."""
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes" % name)
+    return bytes(value)
+
+
+def _dword(name, value):
+    if type(value) is not int:
+        raise ValueError("%s is not a dword: %r" % (name, value))
+    return value & 0xFFFFFFFF
+
 OPEN_BRACE = 0x7B  # '{'
 QUOTE = 0x22  # '"'
 COLON = 0x3A  # ':'
@@ -75,6 +90,7 @@ class Buffer:
 
     def __init__(self, capacity=0, initial=b""):
         capacity = _qword("capacity", capacity)
+        initial = _exact_bytes(initial, "initial")
         if capacity < len(initial):
             raise ValueError("capacity below initial length")
         self.capacity = capacity
@@ -84,6 +100,27 @@ class Buffer:
         self.grow_calls = []
         self.append_log = []
 
+    def _check_state(self):
+        """Re-read the pinned layout before any append lands.
+
+        A data/length/capacity triple replaced after construction
+        (a list data, length past capacity, or a data allocation
+        shorter than capacity) otherwise takes the first appends
+        and then dies part-way, leaving a half-written member no
+        run of the routine can produce.
+        """
+        if type(self.data) is not bytearray:
+            raise ValueError("data must be an exact bytearray")
+        if type(self.grow_calls) is not list or \
+                type(self.append_log) is not list:
+            raise ValueError("grow_calls/append_log must be exact lists")
+        self.length = _qword("length", self.length)
+        self.capacity = _qword("capacity", self.capacity)
+        if self.length > self.capacity:
+            raise ValueError("length above capacity: buffer triple broken")
+        if len(self.data) < self.capacity:
+            raise ValueError("data shorter than capacity: buffer triple broken")
+
     def grow(self, edx, ecx, r8d):
         """The grow helper 0x5963a10, modeled by its call contract.
 
@@ -92,9 +129,10 @@ class Buffer:
         capacity rises to at least length + 1. The recorded
         arguments are the pinned constants.
         """
-        self.grow_calls.append((edx, ecx, r8d))
-        self.length = _qword("length", self.length)
-        self.capacity = _qword("capacity", self.capacity)
+        args = (_dword("edx", edx), _dword("ecx", ecx),
+                _dword("r8d", r8d))
+        self._check_state()
+        self.grow_calls.append(args)
         need = self.length + 1
         if self.capacity < need:
             self.data.extend(b"\x00" * (need - self.capacity))
@@ -107,19 +145,19 @@ class Buffer:
         is the callee's own business and is not recorded in
         grow_calls.
         """
-        chunk = bytes(chunk)
-        self.append_log.append(chunk)
-        self.length = _qword("length", self.length)
-        self.capacity = _qword("capacity", self.capacity)
+        chunk = _exact_bytes(chunk, "chunk")
+        self._check_state()
         end = self.length + len(chunk)
         if end > self.capacity:
             self.data.extend(b"\x00" * (end - self.capacity))
             self.capacity = end
         self.data[self.length : end] = chunk
         self.length = end
+        self.append_log.append(chunk)
 
     def bytes(self):
-        return bytes(self.data[: _qword("length", self.length)])
+        self._check_state()
+        return bytes(self.data[: self.length])
 
 
 def _append_inline(buf, byte):
@@ -127,8 +165,7 @@ def _append_inline(buf, byte):
     grow (with the constant arguments) exactly when the buffer is
     full, then write at data[length] without re-testing capacity.
     """
-    buf.length = _qword("length", buf.length)
-    buf.capacity = _qword("capacity", buf.capacity)
+    buf._check_state()
     if buf.length == buf.capacity:
         buf.grow(1, 1, 1)
     buf.data[buf.length] = byte
@@ -145,14 +182,32 @@ def write_ip_variant(value, ctx, payload_writer):
     payload through ctx[0] and returns a status word; 0 is
     success.
     """
+    # Refuse a malformed context/buffer/writer before the first
+    # byte lands: a non-callable writer otherwise crashes raw
+    # after {"Ip": is already in the buffer, and a dict/str ctx
+    # or a fake buffer spells the pinned layout unchecked.
+    if type(ctx) not in (list, tuple) or len(ctx) == 0:
+        raise ValueError("ctx must be an exact list/tuple holding the buffer")
     buf = ctx[0]
+    if type(buf) is not Buffer:
+        raise ValueError("ctx[0] must be an exact Buffer")
+    if not callable(payload_writer):
+        raise ValueError("payload_writer is not callable")
+    buf._check_state()
     _append_inline(buf, OPEN_BRACE)
     _append_inline(buf, QUOTE)
     buf.append_bytes(KEY)
     _append_inline(buf, QUOTE)
     _append_inline(buf, COLON)
     status = payload_writer(value, ctx)
+    # The status is a status word: False/0.0 must not spell
+    # success (appending the closing brace) and a truthy
+    # spelling must not be returned verbatim as the status.
+    if type(status) is not int:
+        raise ValueError("payload writer status is not an exact integer")
     if status != 0:
         return status
+    if ctx[0] is not buf:
+        raise ValueError("payload writer replaced the context buffer")
     _append_inline(buf, 0x7D)  # '}'
     return 0
