@@ -1,0 +1,17 @@
+tag	pre	used	price	token	users_before	fees_before	status	detail	reached	transfer	alerts	users_after	fees_after	effect	n	record	row448
+one-row-300	2	0	300	0	D:0/1000/100/0	-	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=300 token=0 reserve=1 payer=D	-	D:0/700/100/0	0/300	row-2	4	xyz:NEW/1/1/2	1
+one-row-exact	2	6	900	0	D:0/1000/100/0	-	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=900 token=0 reserve=1 payer=D	-	D:0/100/100/0	0/900	row-2	4	xyz:NEW/1/1/2	7
+one-row-over	2	0	901	0	D:0/1000/100/0	-	0x18f	w8=0	charge	-	-	D:0/1000/100/0	-	same	3	-	0
+four-rows-hype	2	0	20	2	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	2/5	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=20 token=2 reserve=1 payer=D	-	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/30/0/9;Q:	2/25	row-2	4	xyz:NEW/1/1/2	1
+four-rows-usdc	2	0	900	0	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=900 token=0 reserve=1 payer=D	-	O:0/5/0/0;P:2/7/0/0;D:0/100/100/0,2/50/0/9;Q:	0/900	row-2	4	xyz:NEW/1/1/2	1
+four-rows-over	2	0	51	2	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	0x18f	w8=0	charge,hashed	-	-	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	same	3	-	0
+four-rows-missing-token	2	0	1	1	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	0x18f	w8=0	charge,hashed	-	-	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	same	3	-	0
+fees-saturate	2	0	300	0	D:0/1000/100/0	0/18446744073709551515	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=300 token=0 reserve=1 payer=D	0x6487460	D:0/700/100/0	0/18446744073709551615	row-2	4	xyz:NEW/1/1/2	1
+no-rows-p0	2	0	0	0	-	-	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=0 token=0 reserve=1 payer=D	-	D:0/0/0/0	0/0	row-2	4	xyz:NEW/1/1/2	1
+no-rows-p0-used7	2	7	0	0	-	-	0xf0	msg=no reserve deployments remaining	-	-	-	-	-	same	3	-	7
+p0-new-row	2	0	0	2	O:0/5/0/0	-	0x1a2	-	charge,hashed,stake,commit,transfer,hold,debit,fees,sink,tail	price=0 token=2 reserve=1 payer=D	-	O:0/5/0/0;D:2/0/0/0	2/0	row-2	4	xyz:NEW/1/1/2	1
+token-past-count-p0	2	0	0	6	D:0/1000/100/0	-	0x18f	w8=1	charge,stake,commit,transfer,hold	price=0 token=6 reserve=1 payer=D	-	D:0/1000/100/0	-	row-2	4	xyz:NEW/1/1/2	0
+token-past-count-p0-4rows	2	0	0	9	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	0x18f	w8=1	charge,hashed,stake,commit,transfer,hold	price=0 token=9 reserve=1 payer=D	-	O:0/5/0/0;P:2/7/0/0;D:0/1000/100/0,2/50/0/9;Q:	-	row-2	4	xyz:NEW/1/1/2	0
+token-past-count-p1	2	0	1	6	D:0/1000/100/0	-	0x18f	w8=0	charge	-	-	D:0/1000/100/0	-	same	3	-	0
+owner-pays-not	2	0	300	0	O:0/1000/0/0	-	0x18f	w8=0	charge	-	-	O:0/1000/0/0	-	same	3	-	0
+free-2	1	0	300	0	D:0/1000/100/0	-	0x1a2	-	stake,commit	-	-	D:0/1000/100/0	-	row-2	3	xyz:NEW/1/1/2	0
