@@ -392,6 +392,44 @@ def test_acquire_has_no_cleanup():
     assert (out.value, out.flags, out.pointer) == (7, 8, "old")
 
 
+def test_exact_shapes_and_callees():
+    # A Record/Source subclass spells its fields and can drop
+    # the stores; a non-callable callee crashes raw mid-take.
+    class LyingRecord(Record):
+        pass
+
+    class LyingSource(Source):
+        pass
+
+    def refuses(fn):
+        try:
+            fn()
+        except ModelError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    refuses(lambda: move_assign(LyingRecord(), Record(), lambda p: None))
+    refuses(lambda: move_assign(Record(), LyingRecord(), lambda p: None))
+    dest = Record(value=1, flags=1, pointer="old")
+    src = Record(value=2, flags=2, pointer="new")
+    refuses(lambda: move_assign(dest, src, None))
+    assert (dest.value, dest.pointer) == (1, "old")
+    assert (src.value, src.pointer) == (2, "new")
+    # A null old pointer never reaches delete_array.
+    dest = Record()
+    move_assign(dest, Record(value=3, pointer="new"), None)
+    assert (dest.value, dest.pointer) == (3, "new")
+    source, calls, hooks = harness("slot")
+    refuses(lambda: run(LyingRecord(), source, *hooks))
+    refuses(lambda: run(Record(), LyingSource(slot="slot"), *hooks))
+    for i in range(len(hooks)):
+        bad_hooks = list(hooks)
+        bad_hooks[i] = None
+        refuses(lambda h=bad_hooks: run(Record(), source, *h))
+    assert calls == []
+    print("ok: exact shapes and callees")
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -408,6 +446,7 @@ def main():
     test_report_skips_reload()
     test_protected_calls_unwind()
     test_acquire_has_no_cleanup()
+    test_exact_shapes_and_callees()
     print("ALL MODEL TESTS PASSED")
 
 
