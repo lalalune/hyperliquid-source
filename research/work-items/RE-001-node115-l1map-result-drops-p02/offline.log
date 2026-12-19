@@ -1,0 +1,39 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+DROPGLUE_OUT=BUILD/dgN
+$ python3 research/work-items/RE-001-node115-l1map-result-drops-p02/match.py --build
+12 27
+    Finished `release` profile [optimized] target(s) in 23.09s
+$ python3 research/work-items/RE-001-node115-l1map-result-drops-p02/match.py --match
+{
+ "windows": 5,
+ "bytes": 1923,
+ "raw_equal_bytes": 1753,
+ "distinct_bodies": 2,
+ "destinations": {
+  "allocator window": 10,
+  "callee registered under another label": 16,
+  "jump table equal": 5,
+  "plt import equal": 5,
+  "registered callee of the same family": 14
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin ea868943276238c7c4fc41d8cf81aff54269cf3541f80f69db431d91b93a1f66
+
+negative control: packet copy whose harness/gen.py also takes the address of drop_in_place::<std::io::Error> (line 7, as in RE-002-node115-l1map-result-drop-glue); match.py ROOT pointed at the checkout
+$ python3 match.py --build && python3 match.py --match
+ "windows": 0,
+ "bytes": 0,
+matched starts: []
+
+$ python3 research/work-items/RE-001-node115-l1map-result-drops-p02/match.py --check
+rechecked 5 windows 1923 bytes
