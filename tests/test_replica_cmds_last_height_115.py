@@ -82,5 +82,46 @@ class ReplicaCmdsLastHeightTests(unittest.TestCase):
         self._rejects(self._patch(0x439f32 + 18, b'n'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_glob_census_location_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Targets(list):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        code = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\xff\x15' + struct.pack('<i', 0x300 - 11) + b'\x90' * 10
+        data = code + b'\x00' * 50
+        secs = [{'name': '.dynsym', 'type': 0, 'offset': 0}, {'name': '.dynstr', 'type': 0, 'offset': 0}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertIsNone(packet.glob_dat_symbol(data, 0x1000))
+        with mock.patch.object(packet, 'text', lambda data: (0, data)):
+            self.assertEqual(packet.call_census(data, [0x200], [0x300]), ({0x200: [0]}, {0x300: [5]}))
+            self.assertEqual(packet.call_census(data, (0x200,), (0x300,)), ({0x200: [0]}, {0x300: [5]}))
+            for fn, args in ((packet.call_census, (bytearray(data), [0x200], [0x300])),
+                             (packet.call_census, (data, Targets([0x200]), [0x300])),
+                             (packet.call_census, (data, [True], [0x300])),
+                             (packet.call_census, (data, [0x200], [Va(0x300)])),
+                             (packet.call_census, (data, [512.0], [0x300]))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        for fn, args in ((packet.glob_dat_symbol, (bytearray(data), 0x1000)),
+                         (packet.glob_dat_symbol, (data, True)),
+                         (packet.location, (bytearray(data), 0x1000)),
+                         (packet.location, (data, 4096.0)),
+                         (packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, Fdes())),
+                         (packet.bind, (data, ()))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
