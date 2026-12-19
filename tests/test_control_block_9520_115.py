@@ -195,6 +195,101 @@ def test_freed_block_cannot_reset_or_delete_again():
     check("refused delete leaves count", target.use_count == 5)
 
 
+def test_exact_object_shapes():
+    # A list subclass can swallow the out-slot store while the
+    # count is still incremented and "out_write" is reported.
+    class EvilList(list):
+        def __setitem__(self, index, value):
+            pass
+
+    target = Target(use_count=3)
+    out = EvilList([None])
+    try:
+        make_control_block(out, target)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list-subclass out slot not refused")
+    check("refused evil out leaves count", target.use_count == 3)
+    check("refused evil out stays empty", list(out) == [None])
+
+    # A duck-typed target / Target subclass with a lying
+    # use_count property is not the modelled +0x00 count field.
+    class FakeTarget:
+        use_count = 5
+
+    class EvilTarget(Target):
+        @property
+        def use_count(self):
+            return 7
+
+        @use_count.setter
+        def use_count(self, value):
+            pass
+
+    for bad in (FakeTarget(), EvilTarget.__new__(EvilTarget)):
+        out = [None]
+        try:
+            make_control_block(out, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact target not refused")
+        check("refused target leaves out empty", out == [None])
+
+    # Reset/delete act only on an exact Block holding an exact
+    # Target with an exact bool freed flag: a fake block, a
+    # swapped-in fake target, or a falsy freed spelling must not
+    # decrement a count.
+    class FakeBlock:
+        pass
+
+    fake = FakeBlock()
+    fake.target = Target(use_count=5)
+    fake.freed = False
+    fake.vptr = None
+    try:
+        reset_control_block(fake)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fake block not refused")
+    check("refused fake block leaves count", fake.target.use_count == 5)
+
+    target = Target(use_count=5)
+    out = [None]
+    make_control_block(out, target)
+    block = out[0]
+    block.target = FakeTarget()
+    try:
+        reset_control_block(block)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("swapped fake target not refused")
+    check("refused swapped target leaves count",
+          block.target.use_count == 5)
+    block.target = target
+
+    class Falsy:
+        def __bool__(self):
+            return False
+
+    for spelling in (0, Falsy()):
+        block.freed = spelling
+        try:
+            delete_control_block(block)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bool freed flag not refused")
+        check("refused freed spelling leaves count",
+              target.use_count == 6)
+    block.freed = False
+    check("exact shapes still delete", delete_control_block(block)
+          == BLOCK_SIZE and target.use_count == 5)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -206,6 +301,7 @@ def main():
     test_guards()
     test_native_width_exactness()
     test_freed_block_cannot_reset_or_delete_again()
+    test_exact_object_shapes()
     print("%d checks pass" % len(CHECKS))
 
 
