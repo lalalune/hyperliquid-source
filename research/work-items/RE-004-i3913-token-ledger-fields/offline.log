@@ -1,0 +1,76 @@
+$ python3 -B research/work-items/RE-004-i3913-token-ledger-fields/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 20,
+ "byte_facts": 70,
+ "field_names": {
+  "0x3c1d076": "0x7b9caf user_states",
+  "0x3d2d4e8": "0x7b9d0c collected_builder_fees",
+  "0x3c1cb5d": "0x7b9b44 r",
+  "0x3c1cb8e": "0x7bb502 F",
+  "0x3c1cbea": "0x7b9b4f m",
+  "0x3c1cc26": "0x7b9af7 l",
+  "0x3c1cc83": "0x7bb503 T",
+  "0x3c1e030": "0x7bb51a V",
+  "0x3c1e0af": "0x7bb51b U",
+  "0x3c1e0e5": "0x7bae48 C",
+  "0x3c1e11f": "0x7b9b44 r",
+  "0x3c1e159": "0x7bb502 F",
+  "0x3c1e193": "0x7bb503 T",
+  "0x2750961": "0x459ef4 meta",
+  "0x282d668": "0x5f6af7 usdc_ntl_scale",
+  "0x2924341": "0x5ff83b collateralToken",
+  "0x3c43b31": "0x7b9895 spot_infos",
+  "0x3d2d398": "0x7b98e7 token_to_approx_usdc_pxs",
+  "0x3c43c67": "0x7b98ff liquid_base_tokens",
+  "0x3c43cc5": "0x7b9935 liquid_quote_tokens",
+  "0x3c43515": "0x7bbf77 tokens"
+ },
+ "dataflow": [
+  "0x4489862 r13 entry:rdi",
+  "0x4489b3e r13 entry:rdi",
+  "0x44897ce r13 unknown",
+  "0x3c1004b rdi entry:rdi",
+  "0x3c10056 rcx def@0x3c1004b",
+  "0x3c10056 rbp def@0x3c10052",
+  "0x3c1006c rdi entry:rdi",
+  "0x3c105ef rcx entry:rdi",
+  "0x3c1064e rax def@0x3c105ef",
+  "0x3c1064e rbp def@0x3c10052",
+  "0x3c1082f [rsp+0x48] def@0x3c1064e",
+  "0x3c10939 [rsp+0x48] def@0x3c1064e",
+  "0x3c10f82 [rsp+0x48] unknown"
+ ],
+ "cases": {
+  "cell": 77,
+  "ledger": 9
+ },
+ "functions_run_as_target_code": {
+  "0x37c6220": 89,
+  "0x3c1df50": 207,
+  "0x4301950": 77,
+  "0x4638270": 330,
+  "0x46505b0": 48,
+  "0x4655f10": 84,
+  "0x465f980": 48,
+  "0x46708b0": 44,
+  "0x46ef580": 77,
+  "0x4713ba0": 88
+ },
+ "distinct_instructions_run": 1092,
+ "model_agreement": "86 of 86",
+ "controls_detected": "6 of 6",
+ "outputs_sha256": "0af50faaf4eede3e6becf099f9c29b855769b205b755e597193963d3fa0877bd",
+ "cases_tsv_sha256": "e7ef6d136eeb9822df4cc5e809a69019c9b2179246b6d579e20a179efc418e33"
+}
+exit status 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test token_state_json_emulation
+
+running 3 tests
+test every_word_has_its_own_key ... ok
+test a_wrong_key_order_is_refuted ... ok
+test rust_writers_reproduce_the_interpreted_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
