@@ -19,7 +19,7 @@ start	end	status	owner	claim	anchors	note
 0x18083c0	0x1808527	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
 0x1809610	0x18099d6	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
 0x1828400	0x1828741	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
-0x1834fa0	0x18350ee	open	-	unknown		three-field sequence visitor; the calling decoder names no type
+0x1834fa0	0x18350ee	other	node-runtime	inferred	caller:0x1bb2790	IpOverrides MessagePack sequence visitor, registered node-runtime by RE-012-node115-ip-overrides-bytes-seq
 0x18350f0	0x183527b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
 0x1835280	0x183540b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
 0x1835520	0x1835ae7	other	dex-registry	intrinsic	ty:struct PerpDex with 4 elements	
@@ -182,7 +182,7 @@ start	end	status	owner	claim	anchors	note
 0x4212b50	0x4212c4d	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	MessagePack block variant
 0x4212c50	0x4212d5a	evm	evm	intrinsic	str:EvmBlockWire | ty:Reth115	block wire writer
 0x4212d60	0x421315c	evm	evm	intrinsic	str:SealedBlockWireheader	JSON block variant reader
-0x433bcf0	0x433c5c9	open	-	unknown		used by opcode handlers and by first-party state code
+0x433bcf0	0x433c5c9	evm	evm	inferred	got:0x64e6d98@0x4326080 | callee:0x3d48700 | callee:0x3d48970	EVM database storage load for the opcode handlers: hash_one into an in-memory cache, on a miss reads Table<Address, Account> and Table<SlotKey, U256>
 0x433dc40	0x433e79c	evm	evm	inferred	got:0x64e6e10@0x29a6b90 | got:0x64e6e10@0x5601e50	block gas limit, hardfork and base fee
 0x4344cf0	0x4344f8d	evm	evm	intrinsic	str:evm_dbblock_hashes	EvmState writer, JSON
 0x4345010	0x4345473	evm	evm	inferred	callee:0x5bd51a0	builds a chain specification with the reth hardfork table
@@ -193,7 +193,7 @@ start	end	status	owner	claim	anchors	note
 0x434daa0	0x434dc93	evm	evm	inferred	callee:0x42119d0 | gotcallee:0x433dc40	mempool step; reads the block context
 0x43506c0	0x4350751	other	assets	inferred	str:Wei)	Debug for a wei quantity
 0x4350cb0	0x4350df8	dependency	nybbles	intrinsic	str:Nibbles(0x	
-0x43c89a0	0x43c8b17	open	-	unknown		map helper with two unnamed callers
+0x43c89a0	0x43c8b17	evm	evm	inferred	got:0x64e7060@0x2a39b80 | callee:0x3d48700 | callee:0x3d48970	EvmDb storage_ref: account table then slot table (evm-p01 analysis); GOT users 0x2a39b80 and 0x5441fe0
 0x43c8b20	0x43c8eb8	open	-	unknown		Keccak over a decimal length; used by opcode handlers and others
 0x43cbbf0	0x43cbc50	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
 0x43cc390	0x43cc3f0	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
@@ -217,7 +217,7 @@ start	end	status	owner	claim	anchors	note
 0x47df990	0x47dfbd9	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
 0x47e0cc0	0x47e10ee	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
 0x48017b0	0x4801af1	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
-0x480d3a0	0x480d4ee	open	-	unknown		three-field sequence visitor; the calling decoder names no type
+0x480d3a0	0x480d4ee	other	node-runtime	inferred	caller:0x49eea80	IpOverrides MessagePack sequence visitor, registered node-runtime by RE-012-node115-ip-overrides-bytes-seq
 0x480d4f0	0x480d67b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
 0x480d680	0x480d80b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
 0x480d920	0x480dee7	other	dex-registry	intrinsic	ty:struct PerpDex with 4 elements	

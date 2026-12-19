@@ -125,7 +125,15 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   Both drive the LtHash operations above. The owners table had `0x38c3240` as a storage lead.
 - Unknown: whether `0x422f030` (storage, "Write checkpoint LtHashes by extension", sole caller `0x38c2580`) is storage
   or evm code. It stays with storage (#3910).
-- 12 rows (8,304 bytes) are still open.
+- Four more open rows are placed. `0x433bcf0` (2,265 bytes) is evm, inferred: it is reached only through GOT slot
+  `0x64e6d98` from the opcode handlers `0x4326080`, `0x4330ea0`, `0x4f00c30`, `0x4f04140` and from `0x2977cd0`,
+  `0x2993bd0`; it hashes the key into an in-memory cache and on a miss calls `Table<Address, Account>::get` and
+  `Table<SlotKey, U256>::get`, so it is the node database's storage load. `0x43c89a0` (375 bytes) is evm, inferred:
+  reached only through GOT slot `0x64e7060` (users `0x2a39b80`, `0x5441fe0`), it calls the same two table readers
+  (`EvmDb::storage_ref`, from the evm-p01 analysis). `0x1834fa0` and `0x480d3a0` are the IpOverrides sequence
+  visitors that `RE-012-node115-ip-overrides-bytes-seq` registered under node-runtime; other, inferred.
+- 8 rows (4,996 bytes) are still open. `0x518d140` stays open: it clones an EvmDb (through `0x3915d30`) together with an
+  L1Map, but the struct that holds them is not identified.
 
 ## Limits
 
@@ -135,4 +143,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 12 open functions.
+Place the 8 open functions.

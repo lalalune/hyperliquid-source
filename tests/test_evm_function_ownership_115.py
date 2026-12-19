@@ -36,8 +36,8 @@ class EvmFunctionOwnership115(unittest.TestCase):
         got = dict((k, (v["functions"], v["bytes"])) for k, v in s.items())
         self.assertEqual(got, {
             "dependency/inferred": (14, 28445), "dependency/intrinsic": (8, 9479),
-            "evm/inferred": (56, 102506), "evm/intrinsic": (159, 540616), "open/unknown": (12, 8304),
-            "other/inferred": (12, 15197), "other/intrinsic": (21, 31720)})
+            "evm/inferred": (58, 105146), "evm/intrinsic": (159, 540616), "open/unknown": (8, 4996),
+            "other/inferred": (14, 15865), "other/intrinsic": (21, 31720)})
 
     def test_census_is_listed_or_compared(self):
         windows, _ = self.a.registered(self.rows)
