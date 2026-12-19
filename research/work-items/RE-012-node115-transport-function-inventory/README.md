@@ -29,14 +29,14 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 92 | 48,430 |
-| Compared, equal outside relocation fields | 155 | 88,027 |
-| Registered after the catalogue (`0x232b9b0`) | 1 | 232 |
+| Compared, equal outside relocation fields | 155 | 88,263 |
 | Extent mismatch | 5 | 17,796 |
 | Uncompared, owner proved | 2 | 4,735 |
-| Uncompared, owner lead | 9 | 6,443 |
-| **Total** | **264** | **165,663** |
+| Uncompared, owner lead | 8 | 6,161 |
+| **Total** | **262** | **165,385** |
 
-37 owner-table rows (55,928 B) are registered under another component or as dependency code and are excluded.
+39 owner-table rows (56,206 B) are registered under another component or as dependency code and are excluded
+(the exact copies `0x422eac0` and `0x422ecc0` are now registered as `evm`, so they left the count).
 10 more owner-table rows (20,300 B) were reviewed and reassigned; they are listed in [reassigned.tsv](reassigned.tsv)
 and excluded (see below).
 
@@ -65,14 +65,14 @@ Observations and the inference drawn from them:
 - Kept as transport leads: `0x232b9b0` (since registered by transport-p01; only caller the TCP write encode wrapper `0x27013e0`), `0x26a8070` and
   `0x26b0c40` (only callers `limited_decode` instances), `0x25ec850` and `0x50e9340` (only callers report-line
   copies), `0x477cb30` (delay table), `0x5626340`
-  (`with_tracking`), and `0x2ceda40`, `0x2cedc50`, `0x2cedf60` (between registered `net_utils` channel sends,
+  (`with_tracking`; since registered as `node115-fp-transport-lock-drop-5626340`), and `0x2ceda40`, `0x2cedc50`, `0x2cedf60` (between registered `net_utils` channel sends,
   called from consensus). These remain inferences: several are drop glue of types owned elsewhere instantiated in
   `net_utils` generics.
 
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 264 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 262 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and

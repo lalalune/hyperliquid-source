@@ -1,15 +1,15 @@
 $ git rev-parse --short HEAD
-f4d9cedade
+e72d0cf0d0
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
 compared-raw	92	48430
-compared-relocation	155	88027
+compared-relocation	155	88263
 compared-differs	0	0
 extent-mismatch	5	17796
-registered-not-in-catalogue	1	232
+registered-not-in-catalogue	0	0
 uncompared-proved	2	4735
-uncompared-lead	9	6443
-total	264	165663
-excluded-registered-elsewhere	37	55928
+uncompared-lead	8	6161
+total	262	165385
+excluded-registered-elsewhere	39	56206
 excluded-reassigned-reviewed	10	20300
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
@@ -17,14 +17,14 @@ $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/invent
      92 compared-raw
     155 compared-relocation
       5 extent-mismatch
-      1 registered-not-in-catalogue
       1 state
-      9 uncompared-lead
+      8 uncompared-lead
       2 uncompared-proved
 $ cut -f4,6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | cut -d: -f1 | sort | uniq -c
      10 reassigned-reviewed	component
       1 registered-elsewhere	action-wire/vendored-crates
       6 registered-elsewhere	consensus
+      2 registered-elsewhere	evm
       3 registered-elsewhere	foundation/rust-core
       8 registered-elsewhere	foundation/vendored-crates
       6 registered-elsewhere	node-runtime
@@ -295,7 +295,7 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
 0x2b69d20 unregistered
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
 0x2aaece0	288	2	unknown	['', 'component:transport']
-0x5628d20	169	3	unknown	['component:node-runtime', 'component:transport', 'sysroot:alloc']
+0x5628d20	169	3	unknown	['component:node-runtime', 'sysroot:alloc', 'transport']
 0x5642360	3451	4	unknown	['component:node-runtime', 'component:transport', 'node-runtime']
 0x57e44e0	148	2	unknown	['transport', 'transport/rust-core']
 0x5a41000	455	13	unknown	['', 'component:abci', 'component:consensus', 'component:node-runtime', 'component:transport', 'node-runtime']
