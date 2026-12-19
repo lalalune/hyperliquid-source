@@ -1,0 +1,9 @@
+$ bash build.sh SCRATCH
+12
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    2 functions    296 bytes  Vec<T> where T is a 0xa8-byte item with a String at +0x10 and an optional String at +0x78
+check: 2 functions, 296 bytes, 280 raw-equal, 0 differences outside 4 relocation fields
+operands: {'equal': 4} ; controls: 16 one-bit changes and 2 one-byte shifts rejected
+$ overlaps.py (node115 overlapping windows, empty = none)
