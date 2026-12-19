@@ -1,4 +1,4 @@
-"""Compare the abci copy of the BookFlags serializer and three of its field writers with node #115.
+"""Compare the abci copies of the BookFlags serializers and three of its field writers with node #115.
 
   python3 compare.py                      verify the stored result against #115
   python3 compare.py --build DIR --write  extract the bodies from a cargo build of harness/
@@ -149,20 +149,25 @@ def register(doc):
     others = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                     if w['target'] == 'node115' and not w['id'].startswith(PREFIX) and w['id'] not in replaced)
     shard = json.loads(SHARD.read_text()) if SHARD.exists() else dict(schema_version=1, windows=[])
+    for w in shard['windows']:
+        if w['id'].startswith(PREFIX) and w.get('prior_candidate', {}).get('id') in replaced:
+            prior.setdefault(w['prior_candidate']['id'], w['prior_candidate'])
     shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)]
     added = 0
     for i, r in enumerate(doc['records']):
-        require(not r['differing_offsets'], 'only windows equal outside relocations are registered')
+        row = plan[r['start']]
+        require(bool(r['differing_offsets']) == bool(row.get('partial')), 'only planned partial windows may differ')
         if any(a < r['end'] and r['start'] < b for a, b in others):
             print('already registered', hex(r['start']))
             continue
-        row = plan[r['start']]
         w = dict(id=PREFIX + f"{r['start']:x}", label=row['what'] + f" (0x{r['start']:x})",
                  component=row['component'], target='node115', start=r['start'], end=r['end'],
                  target_body_sha256=r['target_body_sha256'],
                  source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=r['source_offset'],
                              length=r['end'] - r['start'], body_sha256=r['source_body_sha256']),
-                 source_kind='rustc 1.95.0 ThinLTO build of the committed harness (equal outside unplaced relocation fields)',
+                 source_kind=('rustc 1.95.0 ThinLTO build of the committed harness (partial: differing bytes listed in the evidence)'
+                              if row.get('partial') else
+                              'rustc 1.95.0 ThinLTO build of the committed harness (equal outside unplaced relocation fields)'),
                  boundary_basis='Complete #115 .eh_frame FDE and complete compiler function of the same length',
                  evidence=f'{REL}/comparison.json',
                  relocations=dict(path=f'{REL}/comparison.json', pointer=['records', i, 'relocations']))
