@@ -6,6 +6,8 @@ Static analysis only: the captured binary is read as data and never run.
   match.py --objects DIR   walk the built tables against #115, write comparison.json
   match.py --verify        recheck comparison.json and bodies.bin against #115
   match.py --register      register the compared functions that no window covers yet
+  match.py --tables DIR    rerun the walk on a build in DIR and write tables.bin and tables.json
+  match.py --data          register the six compared tables as .data.rel.ro data windows
 
 The walk starts at the ErrorVTable that anyhow::Error::from passes for
 rocksdb::Error and follows relocations: table slot to function, function to
@@ -33,6 +35,7 @@ class Walk:
                 if s[2] and s[3]:
                     self.exported[s[0]] = (o, s)
         self.done, self.tables, self.functions = dict(), [], []
+        self.table_bodies = dict()
 
     def resolve(self, obj, index):
         s = obj.symbols[index]
@@ -75,6 +78,7 @@ class Walk:
         if ours != theirs or bytes(masked) != body:
             raise ValueError("table differs at " + hex(va))
         self.tables.append(dict(start=hex(va), size=len(body), slots=slots))
+        self.table_bodies[va] = bytes(body)
         return follow
 
     def function(self, obj, section, va):
@@ -158,6 +162,80 @@ SHARD = "research/byte-windows/storage-rocksdb-error-vtables.json"
 REL = "research/work-items/RE-009-i3910-rocksdb-error-vtables"
 
 
+def tables(directory):
+    """Write the probe's table sections (pointer slots zero, as in the relocatable object) and their slots.
+
+    Each slot records the R_X86_64_RELATIVE addend of #115 .rela.dyn at that address. The walk already
+    required that addend to be the address it placed for the section the probe relocation names, so the
+    addends are #115 values checked against the walk, not values produced by linking the probe.
+
+    The 48-byte ErrorVTable is pointer slots only, which a data window cannot hold alone. The six sections
+    are contiguous in #115, so tables.json also records them as one window in address order.
+    """
+    walk = Walk(directory)
+    walk.run()
+    doc = json.loads((HERE / "comparison.json").read_text())
+    if [dict(t) for t in walk.tables] != doc["tables"]:
+        raise ValueError("walk differs from comparison.json")
+    blob, rows = b"", []
+    for t in sorted(walk.tables, key=lambda t: int(t["start"], 16)):
+        va = int(t["start"], 16)
+        body, target = walk.table_bodies[va], walk.node.read(va, t["size"])
+        relocations = [dict(offset=o, width=8, kind=8, addend=walk.node.relative[va + o]) for o, _, _ in t["slots"]]
+        rows.append(dict(start=t["start"], size=t["size"], source_offset=len(blob),
+                         source_body_sha256=digest(body), target_body_sha256=digest(target),
+                         raw_equal=body == target, relocations=relocations))
+        blob += body
+    start = int(rows[0]["start"], 16)
+    if any(int(r["start"], 16) - start != r["source_offset"] for r in rows):
+        raise ValueError("tables are not contiguous in #115")
+    window = dict(start=hex(start), size=len(blob), source_body_sha256=digest(blob),
+                  target_body_sha256=digest(walk.node.read(start, len(blob))), raw_equal=blob == walk.node.read(start, len(blob)),
+                  relocations=[dict(r, offset=r["offset"] + t["source_offset"]) for t in rows for r in t["relocations"]])
+    (HERE / "tables.bin").write_bytes(blob)
+    (HERE / "tables.json").write_text(json.dumps(dict(target_sha256=SHA, tables_sha256=digest(blob), tables=rows,
+                                                       window=window), indent=1) + "\n")
+    for r in rows:
+        print("table", r["start"], r["size"], "B raw_equal", r["raw_equal"], len(r["relocations"]), "RELATIVE slots")
+    print("window", window["start"], window["size"], "B raw_equal", window["raw_equal"], len(window["relocations"]), "RELATIVE slots")
+
+
+DATA_SHARD = "research/data-windows/storage-rocksdb-error-vtables.json"
+ROLES = {"0x6408ba0": "anyhow ErrorVTable for rocksdb::Error",
+         "0x6408ad0": "dyn Error vtable of rocksdb::Error",
+         "0x6408b48": "dyn Error vtable of anyhow::ErrorImpl<rocksdb::Error>",
+         "0x6408ab0": "dyn Display vtable of rocksdb::Error",
+         "0x6408b28": "dyn Display vtable of anyhow::ErrorImpl<rocksdb::Error>",
+         "0x6408a90": "&T as Debug vtable"}
+
+
+def data():
+    doc = json.loads((HERE / "tables.json").read_text())
+    w, va = doc["window"], int(doc["window"]["start"], 16)
+    roles = "; ".join(f"{t['start']} {ROLES[t['start']]}" for t in doc["tables"])
+    windows = [dict(
+        id=f"node115-rocksdb-error-vtables-{va:x}", target="node115", component="storage",
+        dependency="vendored-crates",
+        label=f"rocksdb::Error behind anyhow: six contiguous vtables reached by the ErrorVTable walk ({roles})",
+        section=".data.rel.ro", address=va, size=w["size"], target_body_sha256=w["target_body_sha256"],
+        source=dict(path=REL + "/tables.bin", encoding="binary", offset=0, length=w["size"],
+                    body_sha256=w["source_body_sha256"]),
+        source_kind="Rust 1.95.0 ThinLTO probe .data.rel.ro sections (rocksdb 0.21.0, anyhow 1.0.86); slot addends from #115 .rela.dyn, checked by the walk",
+        boundary_basis="Six complete relocatable input sections reached from From<rocksdb::Error> for anyhow::Error, contiguous in #115",
+        evidence=REL + "/tables.json",
+        relocations=dict(path=REL + "/tables.json", pointer=["window", "relocations"]))]
+    (ROOT / DATA_SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + "\n")
+    path = ROOT / "research/data-windows.json"
+    reg = json.loads(path.read_text())
+    if DATA_SHARD not in reg["shards"]:
+        reg["shards"].append(DATA_SHARD)
+    for name in ("tables.bin", "tables.json"):
+        reg["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
+    path.write_text(json.dumps(reg, indent=2) + "\n")
+    for x in windows:
+        print("data window", hex(x["address"]), x["size"], "B", len(w["relocations"]), "RELATIVE slots", x["label"])
+
+
 def owner(symbol):
     """All walked code is upstream: anyhow, or core::error defaults for rocksdb::Error and ErrorImpl."""
     return "vendored-crates" if "anyhow" in symbol or "rocksdb" in symbol else "rust-core"
@@ -205,6 +283,8 @@ def main():
     mode.add_argument("--objects", type=Path)
     mode.add_argument("--verify", action="store_true")
     mode.add_argument("--register", action="store_true")
+    mode.add_argument("--tables", type=Path)
+    mode.add_argument("--data", action="store_true")
     args = parser.parse_args()
     if args.build:
         return build(args.build.resolve())
@@ -212,6 +292,10 @@ def main():
         write(args.objects.resolve())
     if args.register:
         return register()
+    if args.tables:
+        return tables(args.tables.resolve())
+    if args.data:
+        return data()
     verify()
 
 
