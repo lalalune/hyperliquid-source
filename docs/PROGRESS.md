@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,768 | 127 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 136,693 | 247 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 286,344 | 699 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 444,161 | 774 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 444,399 | 776 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 843,359 | 2,212 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,056,772 | 4,153 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 667,255 | 666 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12445 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12446 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,719,183/83,719,936 | 82.08222% |
-| Target .text bytes raw-equal | 65,844,719/83,719,936 | 78.64879% |
-| Target .text bytes relocation-qualified | 68,648,542/83,719,936 | 81.99784% |
+| Target .text bytes compared | 68,719,421/83,719,936 | 82.08251% |
+| Target .text bytes raw-equal | 65,844,935/83,719,936 | 78.64905% |
+| Target .text bytes relocation-qualified | 68,648,780/83,719,936 | 81.99813% |
 | Non-.text file-backed bytes compared | 6,620,547/22,176,096 | 29.85443% |
 | Non-.text file-backed bytes raw-equal | 6,620,547/22,176,096 | 29.85443% |
-| Whole-ELF bytes compared | 75,339,730/105,896,032 | 71.14500% |
-| Whole-ELF bytes raw-equal | 72,465,266/105,896,032 | 68.43058% |
-| First-party .text bytes compared | 19,802,227/83,719,936 | 23.65294% |
-| Indexed unwind starts with a comparison window at the same address | 127,204/135,313 | 94.00723% |
+| Whole-ELF bytes compared | 75,339,968/105,896,032 | 71.14522% |
+| Whole-ELF bytes raw-equal | 72,465,482/105,896,032 | 68.43078% |
+| First-party .text bytes compared | 19,802,465/83,719,936 | 23.65323% |
+| Indexed unwind starts with a comparison window at the same address | 127,206/135,313 | 94.00871% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,317/12,445 | 98.97% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,318/12,446 | 98.97% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,719,183/83,719,936 bytes (82.08222%). Raw-equal positions: 65,844,719/83,719,936 (78.64879%). Whole ELF reproduced: no.
+Compared .text: 68,719,421/83,719,936 bytes (82.08251%). Raw-equal positions: 65,844,935/83,719,936 (78.64905%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,620,547/22,176,096 bytes (29.85443%). Raw-equal positions: 6,620,547/22,176,096 (29.85443%).
 
-Of 135,313 node #115 unwind-index entries, 127,204 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 127,206 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -116147,6 +116147,8 @@ Of 135,313 node #115 unwind-index entries, 127,204 start at the address of a com
 | [Nested timeout inner future drop (0x5a48950)](../research/work-items/RE-012-node115-nested-timeout-drops/census.json) | `0x5a48950..0x5a48994` | first-party clean-room rebuild | 57/68 (83.82%) |
 | [Nested timeout middle future drop (0x5a48720)](../research/work-items/RE-012-node115-nested-timeout-drops/census.json) | `0x5a48720..0x5a48781` | first-party clean-room rebuild | 82/97 (84.54%) |
 | [Nested timeout outer future drop (0x5a5cdc0)](../research/work-items/RE-012-node115-nested-timeout-drops/census.json) | `0x5a5cdc0..0x5a5ce28` | first-party clean-room rebuild | 89/104 (85.58%) |
+| [Gossip exchange request future drop (0x5a3da50)](../research/work-items/RE-012-node115-gossip-exchange-drops/census.json) | `0x5a3da50..0x5a3dac1` | first-party clean-room rebuild | 104/113 (92.04%) |
+| [Gossip exchange gossip future drop (0x5a44390)](../research/work-items/RE-012-node115-gossip-exchange-drops/census.json) | `0x5a44390..0x5a4440d` | first-party clean-room rebuild | 112/125 (89.60%) |
 | [Book::cancel order and its child orders, user passed by reference, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0280..0x58e06e0` | first-party rebuild | 1,072/1,120 (95.71%) |
 | [Book::cancel order and its child orders, user passed by value, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e06e0..0x58e0b38` | first-party rebuild | 1,064/1,112 (95.68%) |
 | [Book::cancel order and its child orders, user passed by value, instance B (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0b40..0x58e0f98` | first-party rebuild | 1,064/1,112 (95.68%) |
