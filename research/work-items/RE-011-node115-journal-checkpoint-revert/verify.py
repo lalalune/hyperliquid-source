@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""RE-011 #3918: node #115 0x29710e0 is revm-context 41.0.0 JournalInner<JournalEntry>::checkpoint_revert.
+
+Static only; the node is never executed and neither is the harness executable.
+
+Default mode re-derives every claim from the pinned binary and the committed compiler capture
+(object.json): the FDE extent, the relocation-qualified comparison, the six relocation destinations
+(decoded from #115 and, where a compiled body exists, compared with it), corruption controls and the two
+configuration controls. It checks records.json and bodies.bin byte for byte.
+
+--rebuild builds harness/ twice and two configuration controls with cargo +1.95.0 --offline --locked under
+work/ (post-ThinLTO objects via -Csave-temps on the final crate), requires the two builds to agree and the
+capture to equal object.json. --write regenerates object.json (with --rebuild), records.json and bodies.bin.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+
+import capstone
+from elftools.elf.elffile import ELFFile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import compare  # noqa: E402
+from fde_extents import fde_extents  # noqa: E402
+
+TARGET = ROOT / "artifacts/node/115/hl-node"
+TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+RUSTC = "rustc 1.95.0 (59807616e 2026-04-14)"
+BIN = "re11_journal_revert_115"
+WORK = ROOT / "work/re11-journal-checkpoint-revert-115"
+WINDOW_ID = "node115-evm-journal-checkpoint-revert-29710e0"
+START, END = 0x29710E0, 0x29712BC
+
+# Function key -> fragment of its exact legacy-mangled symbol in the post-ThinLTO objects.
+NEEDLES = {
+    "checkpoint_revert": "JournalInner$LT$ENTRY$GT$17checkpoint_revert",
+    "journal_entry_revert": "JournalEntryTr$GT$6revert",
+    "drain_drop": "drop_in_place$LT$alloc..vec..drain..Drain$LT$revm_context_interface..journaled_state..entry"
+                  "..JournalEntry$GT$$GT$",
+    "log_drop": "drop_in_place$LT$alloy_primitives..log..Log$GT$",
+    "panic_in_cleanup": "panic_in_cleanup",
+}
+# Relocation symbol of checkpoint_revert -> (how #115 reaches it, GOT/PLT slot, destination).
+# Each row is decoded from the #115 field; nothing here is fed into the comparison.
+EXPECTED = {
+    "journal_entry_revert": ("got", 0x64E6D68, 0x5BE3400),
+    "_rjem_sdallocx": ("got", 0x64DF4A0, 0x635DE30),
+    "drain_drop": ("direct", None, 0x29E1C30),
+    "_Unwind_Resume": ("plt", 0x64EE178, 0x63F0A50),
+    "log_drop": ("direct", None, 0x29ED2B0),
+    "panic_in_cleanup": ("got", 0x64DF4C0, 0x1680CAB),
+}
+# psABI x86-64 TLS local-dynamic -> local-exec rewrite of "lea rdi,[rip+x@tlsld]; call __tls_get_addr":
+# data16 data16 data16 mov rax, qword ptr fs:[0] (12 bytes from the TLSLD field - 3).
+LD_LE = bytes.fromhex("666666" "64488b0425" "00000000")
+
+
+def require(ok, message):
+    if not ok:
+        raise SystemExit("FAIL: " + message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def bare(fields):
+    return [{k: f[k] for k in ("offset", "width", "kind", "addend")} for f in fields]
+
+
+# ---------------------------------------------------------------- compiler capture
+
+def functions(paths, needle):
+    rows = []
+    for path in sorted(paths):
+        raw = path.read_bytes()
+        if raw[:4] != b"\x7fELF" or needle.encode() not in raw:
+            continue
+        elf = ELFFile(io.BytesIO(raw))
+        require(elf["e_type"] == "ET_REL" and elf["e_machine"] == "EM_X86_64", "unexpected object " + path.name)
+        sections = list(elf.iter_sections())
+        symtab = elf.get_section_by_name(".symtab")
+        relas = {s["sh_info"]: s for s in sections if s["sh_type"] == "SHT_RELA"}
+        for symbol in symtab.iter_symbols():
+            if needle not in symbol.name or symbol["st_info"]["type"] != "STT_FUNC" or not symbol["st_size"]:
+                continue
+            lo, size = symbol["st_value"], symbol["st_size"]
+            code = sections[symbol["st_shndx"]].data()[lo:lo + size]
+            fields = []
+            if symbol["st_shndx"] in relas:
+                for rel in relas[symbol["st_shndx"]].iter_relocations():
+                    if lo <= rel["r_offset"] < lo + size:
+                        ref = symtab.get_symbol(rel["r_info_sym"])
+                        name = ref.name or sections[ref["st_shndx"]].name
+                        offset = rel["r_offset"] - lo
+                        require(code[offset:offset + 4] == bytes(4), "nonzero relocation field")
+                        fields.append(dict(offset=offset, width=4, kind=rel["r_info_type"], addend=rel["r_addend"],
+                                           symbol=name))
+            fields.sort(key=lambda f: f["offset"])
+            rows.append(dict(symbol=symbol.name, hex=code.hex(), relocations=fields))
+    require(rows, "no compiled function for " + needle)
+    first = rows[0]
+    require(all(r["hex"] == first["hex"] and bare(r["relocations"]) == bare(first["relocations"]) for r in rows),
+            "different compiled copies for " + needle)
+    return dict(first, copies=len(rows))
+
+
+def cargo_build(harness, target_dir):
+    env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
+    env.pop("RUSTFLAGS", None)
+    subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--quiet", "--bin", BIN,
+                    "--manifest-path", str(harness / "Cargo.toml"), "--", "-Csave-temps"], check=True, env=env)
+    return sorted((target_dir / "release/deps").glob(BIN + "-*.o"))
+
+
+def rebuild(keep):
+    require(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip() == RUSTC, "rustc 1.95.0 required")
+    if WORK.exists():
+        shutil.rmtree(WORK)
+    WORK.mkdir(parents=True)
+    captures = []
+    for tag in ("a", "b"):
+        objects = cargo_build(HERE / "harness", WORK / tag)
+        captures.append({key: functions(objects, needle) for key, needle in NEEDLES.items()})
+    require(captures[0] == captures[1], "two clean builds differ")
+    controls = {}
+    # Control 1: the default system allocator instead of the tikv-jemallocator global allocator.
+    sysalloc = WORK / "harness-system-allocator"
+    shutil.copytree(HERE / "harness", sysalloc)
+    main = (sysalloc / "src/main.rs").read_text()
+    drop = "#[global_allocator]\nstatic GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;\n\n"
+    require(main.count(drop) == 1, "global allocator lines not found")
+    (sysalloc / "src/main.rs").write_text(main.replace(drop, "use tikv_jemallocator as _;\n\n"))
+    controls["system_allocator"] = functions(cargo_build(sysalloc, WORK / "ctl-system-allocator"),
+                                             NEEDLES["checkpoint_revert"])
+    # Control 2: bytes 1.12.2 (the Wave 6 lock's version) instead of bytes 1.11.1.
+    newer = WORK / "harness-bytes-1.12.2"
+    shutil.copytree(HERE / "harness", newer)
+    toml = (newer / "Cargo.toml").read_text()
+    require(toml.count('bytes = "=1.11.1"') == 1, "bytes pin not found")
+    (newer / "Cargo.toml").write_text(toml.replace('bytes = "=1.11.1"', 'bytes = "=1.12.2"'))
+    subprocess.run(["cargo", "+1.95.0", "update", "--offline", "--quiet", "-p", "bytes", "--precise", "1.12.2",
+                    "--manifest-path", str(newer / "Cargo.toml")], check=True)
+    controls["bytes_1_12_2"] = functions(cargo_build(newer, WORK / "ctl-bytes-1.12.2"), NEEDLES["checkpoint_revert"])
+    if not keep:
+        for name in ("a", "b", "ctl-system-allocator", "ctl-bytes-1.12.2"):
+            shutil.rmtree(WORK / name)
+    inputs = {name: sha((HERE / "harness" / name).read_bytes()) for name in ("Cargo.toml", "Cargo.lock", "src/main.rs")}
+    return dict(rustc=RUSTC, harness_sha256=inputs, functions=captures[0], controls=controls,
+                two_builds_identical=True)
+
+
+# ---------------------------------------------------------------- target side
+
+class Target:
+    def __init__(self):
+        self.raw = TARGET.read_bytes()
+        require(sha(self.raw) == TARGET_SHA, "target digest differs")
+        elf = ELFFile(io.BytesIO(self.raw))
+        self.sections = {s.name: s for s in elf.iter_sections()}
+        self.relative, self.imports = {}, {}
+        dynsym = self.sections[".dynsym"]
+        for name in (".rela.dyn", ".rela.plt"):
+            for rel in self.sections[name].iter_relocations():
+                if rel["r_info_type"] == 8:
+                    self.relative[rel["r_offset"]] = rel["r_addend"]
+                elif rel["r_info_type"] in (6, 7):
+                    self.imports[rel["r_offset"]] = (rel["r_info_type"], dynsym.get_symbol(rel["r_info_sym"]).name)
+        _, ordered, _ = fde_extents(self.raw)
+        self.frames = {}
+        for fde in ordered:
+            self.frames.setdefault(fde["start"], set()).add(fde["end"])
+
+    def read(self, section, va, n):
+        s = self.sections[section]
+        require(s["sh_addr"] <= va and va + n <= s["sh_addr"] + s["sh_size"], "read outside " + section)
+        off = s["sh_offset"] + va - s["sh_addr"]
+        return self.raw[off:off + n]
+
+    def fde(self, va):
+        ends = self.frames.get(va, set())
+        require(len(ends) == 1, "no unique FDE at %#x" % va)
+        return next(iter(ends))
+
+    def body(self, va):
+        return self.read(".text", va, self.fde(va) - va)
+
+
+def decode(target, start, native, field):
+    """Destination of one PC-relative field as #115 resolves it."""
+    place = start + field["offset"]
+    value = struct.unpack_from("<i", native, field["offset"])[0]
+    dest = place + value - field["addend"]
+    row = dict(offset=field["offset"], kind=field["kind"], symbol=field["symbol"], field_value=value)
+    if field["kind"] == 9:
+        require(target.sections[".got"]["sh_addr"] <= dest < target.sections[".got"]["sh_addr"] + target.sections[".got"]["sh_size"],
+                "GOTPCREL field does not name .got")
+        row.update(via="got", slot=dest)
+        if dest in target.relative:
+            row["destination"] = target.relative[dest]
+        else:
+            row["import"] = target.imports[dest][1]
+    else:
+        plt = target.sections[".plt"]
+        if plt["sh_addr"] <= dest < plt["sh_addr"] + plt["sh_size"]:
+            stub = target.read(".plt", dest, 6)
+            require(stub[:2] == b"\xff\x25", "PLT entry is not jmp [rip+slot]")
+            slot = dest + 6 + struct.unpack_from("<i", stub, 2)[0]
+            kind, name = target.imports[slot]
+            row.update(via="plt", stub=dest, slot=slot, import_=name, import_kind=kind)
+        else:
+            row.update(via="direct", destination=dest)
+    return row
+
+
+def key_of(symbol):
+    for key, needle in NEEDLES.items():
+        if needle in symbol:
+            return key
+    return symbol
+
+
+def tls_ld_le(code, native, fields):
+    """Offsets rewritten by the exact psABI LD->LE relaxation, checked for every TLSLD field."""
+    plt = {f["offset"]: f for f in fields if f["kind"] == 4}
+    rewritten, sites = set(), []
+    for f in fields:
+        if f["kind"] != 20:
+            continue
+        o = f["offset"]
+        require(code[o - 3:o] == b"\x48\x8d\x3d" and code[o + 4] == 0xE8, "TLSLD site is not lea rdi; call")
+        require(plt.get(o + 5, {}).get("symbol") == "__tls_get_addr", "TLSLD call is not __tls_get_addr")
+        require(native[o - 3:o + 9] == LD_LE, "target bytes are not the LD->LE rewrite")
+        rewritten |= set(range(o - 3, o + 9))
+        sites.append(o)
+    return rewritten, sites
+
+
+def compare_tls(code, native, fields):
+    require(len(code) == len(native), "unequal extents")
+    rewritten, sites = tls_ld_le(code, native, fields)
+    masked = set(rewritten)
+    for f in fields:
+        masked |= set(range(f["offset"], f["offset"] + 4))
+    differences = [i for i in range(len(code)) if code[i] != native[i]]
+    dtpoff = sorted({struct.unpack_from("<i", native, f["offset"])[0] for f in fields if f["kind"] == 21})
+    return dict(bytes=len(code), raw_equal_bytes=len(code) - len(differences), masked_bytes=len(masked),
+                tlsld_sites=sites, ld_le_rewritten_bytes=len(rewritten),
+                local_exec_offsets=dtpoff, kinds=sorted({f["kind"] for f in fields}),
+                unmasked_difference_offsets=[i for i in differences if i not in masked])
+
+
+def analyse(capture):
+    target = Target()
+    fns = capture["functions"]
+    main = fns["checkpoint_revert"]
+    code = bytes.fromhex(main["hex"])
+    fields = main["relocations"]
+    require(target.fde(START) == END, "FDE extent of 0x29710e0 differs")
+    native = target.body(START)
+    require(len(code) == len(native) == END - START == 476, "length differs")
+    require({f["kind"] for f in fields} <= {4, 9}, "unexpected relocation kinds")
+    result = compare(code, native, bare(fields))
+    require(result["relocation_qualified"] and not result["raw_equal"], "not relocation-qualified")
+
+    # Relocation destinations, decoded from #115 only.
+    destinations, mapping = [], {}
+    for f in fields:
+        row = decode(target, START, native, f)
+        key = key_of(f["symbol"])
+        how, slot, dest = EXPECTED[key]
+        require(row["via"] == how, "%s reached differently" % key)
+        if how == "got":
+            require(row["slot"] == slot and row.get("destination") == dest, "%s GOT destination differs" % key)
+        elif how == "plt":
+            require(row["slot"] == slot and row["stub"] == dest and row["import_"] == key, "%s PLT import differs" % key)
+        else:
+            require(row["destination"] == dest, "%s destination differs" % key)
+        row["function"] = key
+        mapping.setdefault(f["symbol"], set()).add(row.get("destination", row.get("stub")))
+        destinations.append(row)
+    one_each = all(len(v) == 1 for v in mapping.values())
+    distinct = len({next(iter(v)) for v in mapping.values()}) == len(mapping)
+    require(one_each and distinct and len(mapping) == 6, "symbol/destination map is not one-to-one")
+
+    # Destination bodies that the same link compiled.
+    bodies = {}
+    for key, addr in (("drain_drop", 0x29E1C30), ("log_drop", 0x29ED2B0), ("panic_in_cleanup", 0x1680CAB)):
+        c, d = bytes.fromhex(fns[key]["hex"]), target.body(addr)
+        cmp_ = compare(c, d, bare(fns[key]["relocations"]))
+        require(cmp_["relocation_qualified"], key + " destination body differs")
+        bodies[key] = dict(start=addr, end=target.fde(addr), symbol=fns[key]["symbol"],
+                           relocations=bare(fns[key]["relocations"]), comparison=cmp_)
+    revert = bytes.fromhex(fns["journal_entry_revert"]["hex"])
+    tls = compare_tls(revert, target.body(0x5BE3400), fns["journal_entry_revert"]["relocations"])
+    require(tls["bytes"] == 1865 and not tls["unmasked_difference_offsets"] and len(tls["local_exec_offsets"]) == 1,
+            "JournalEntry::revert destination differs outside fields and the LD->LE rewrite")
+    bodies["journal_entry_revert"] = dict(start=0x5BE3400, end=target.fde(0x5BE3400),
+                                          symbol=fns["journal_entry_revert"]["symbol"], comparison=tls,
+                                          note="byte_progress.compare does not accept TLSLD/DTPOFF32 fields; "
+                                               "compared here with an exact LD->LE rewrite check")
+    # The sized free of each truncated Log's topic buffer: sdallocx(ptr, cap * 32, flags 0), r13 = GOT 0x64df4a0.
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    site = [(i.address, i.mnemonic, i.op_str) for i in md.disasm(native[0x184:0x199], START + 0x184)]
+    require([(m, o) for _, m, o in site] == [
+        ("mov", "rsi, qword ptr [r15]"), ("test", "rsi, rsi"), ("je", "0x2971240"),
+        ("mov", "rdi, qword ptr [r15 + 8]"), ("shl", "rsi, 5"), ("xor", "edx, edx"), ("call", "r13")],
+        "sized dealloc call site differs")
+    load = next(md.disasm(native[0x14B:0x152], START + 0x14B))
+    require((load.mnemonic, load.op_str.split(" + ")[0]) == ("mov", "r13, qword ptr [rip"), "r13 is not loaded from the GOT")
+    sd = target.body(0x635DE30)
+    bodies["_rjem_sdallocx"] = dict(start=0x635DE30, end=target.fde(0x635DE30), compared=False,
+                                    call_site=["%#x %s %s" % s for s in site], target_body_sha256=sha(sd),
+                                    note="local gcc 13.3.0 build of tikv-jemalloc-sys 0.6.1 _rjem_sdallocx is 152 "
+                                         "bytes against 165; body not compared")
+
+    # Corruption controls on the registered comparison.
+    masked = {j for f in fields for j in range(f["offset"], f["offset"] + 4)}
+    flips = 0
+    for i in range(len(code)):
+        if i in masked:
+            continue
+        changed = bytearray(code)
+        changed[i] ^= 1
+        require(not compare(bytes(changed), native, bare(fields))["relocation_qualified"], "flip %d accepted" % i)
+        flips += 1
+    for i in range(len(fields)):
+        require(not compare(code, native, bare(fields[:i] + fields[i + 1:]))["relocation_qualified"], "omission accepted")
+    shifts = 0
+    for k in range(-16, 17):
+        if k:
+            other = target.read(".text", START + k, len(code))
+            require(not compare(code, other, bare(fields))["relocation_qualified"], "shift %d accepted" % k)
+            shifts += 1
+
+    # Configuration controls: what the #115 bytes rule out.
+    controls = {}
+    for name, item in capture["controls"].items():
+        c = bytes.fromhex(item["hex"])
+        row = dict(symbol=item["symbol"], length=len(c))
+        if len(c) == len(native):
+            cmp_ = compare(c, native, bare(item["relocations"]))
+            row.update(relocation_qualified=cmp_["relocation_qualified"],
+                       non_relocation_difference_offsets=cmp_["non_relocation_difference_offsets"])
+            require(not cmp_["relocation_qualified"], name + " control matches")
+        controls[name] = row
+
+    record = dict(id=WINDOW_ID, start=START, end=END, source_offset=0, source_body_sha256=sha(code),
+                  target_body_sha256=sha(native), symbol=main["symbol"], relocations=bare(fields), comparison=result)
+    return dict(
+        target=dict(path="artifacts/node/115/hl-node", sha256=TARGET_SHA, fde=[START, END]),
+        harness=dict(rustc=capture["rustc"], sha256=capture["harness_sha256"],
+                     two_builds_identical=capture["two_builds_identical"]),
+        records=[record],
+        destinations=sorted(destinations, key=lambda r: r["offset"]),
+        symbol_destination_one_to_one=True,
+        destination_bodies=bodies,
+        corruption_controls=dict(byte_flips_rejected=flips, field_omissions_rejected=len(fields),
+                                 shifts_rejected=shifts),
+        configuration_controls=controls,
+    ), code
+
+
+def dump(value):
+    return (json.dumps(value, indent=1, sort_keys=True) + "\n").encode()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--keep", action="store_true", help="keep the cargo target directories")
+    args = ap.parse_args()
+    if args.rebuild:
+        capture = rebuild(args.keep)
+        if args.write:
+            (HERE / "object.json").write_bytes(dump(capture))
+        require(dump(capture) == (HERE / "object.json").read_bytes(), "rebuilt capture differs from object.json")
+        print("rebuild: two clean builds identical; capture equals object.json")
+    capture = json.loads((HERE / "object.json").read_text())
+    for name, digest in capture["harness_sha256"].items():
+        require(sha((HERE / "harness" / name).read_bytes()) == digest, "harness file changed: " + name)
+    records, body = analyse(capture)
+    if args.write:
+        (HERE / "records.json").write_bytes(dump(records))
+        (HERE / "bodies.bin").write_bytes(body)
+    require((HERE / "records.json").read_bytes() == dump(records), "records.json differs")
+    require((HERE / "bodies.bin").read_bytes() == body, "bodies.bin differs")
+    r = records["records"][0]["comparison"]
+    print("0x29710e0..0x29712bc checkpoint_revert: %d bytes, %d raw-equal, %d relocation bytes, relocation-qualified %s"
+          % (r["bytes"], r["raw_equal_bytes"], r["relocation_bytes"], r["relocation_qualified"]))
+    for d in records["destinations"]:
+        print("  +%#x kind %d %-20s via %-6s -> %s" % (d["offset"], d["kind"], d["function"], d["via"],
+              hex(d["destination"]) if "destination" in d else "%s (PLT %#x)" % (d["import_"], d["stub"])))
+    for key, b in records["destination_bodies"].items():
+        c = b.get("comparison")
+        print("  destination %-20s %#x: %s" % (key, b["start"], "not compared" if c is None else
+              "raw %d/%d, unmasked differences %s" % (c["raw_equal_bytes"], c["bytes"],
+              c.get("non_relocation_difference_offsets", c.get("unmasked_difference_offsets")))))
+    cc = records["corruption_controls"]
+    print("controls: %d byte flips, %d field omissions, %d shifts rejected" % (
+        cc["byte_flips_rejected"], cc["field_omissions_rejected"], cc["shifts_rejected"]))
+    for name, c in records["configuration_controls"].items():
+        print("configuration control %s: length %d, %s" % (name, c["length"], c.get("non_relocation_difference_offsets", "length differs")))
+    print("records.json", sha((HERE / "records.json").read_bytes()))
+    print("bodies.bin", sha(body))
+
+
+if __name__ == "__main__":
+    main()

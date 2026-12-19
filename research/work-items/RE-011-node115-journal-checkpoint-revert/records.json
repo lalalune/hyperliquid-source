@@ -1,0 +1,331 @@
+{
+ "configuration_controls": {
+  "bytes_1_12_2": {
+   "length": 476,
+   "non_relocation_difference_offsets": [
+    354,
+    355,
+    358,
+    359,
+    361,
+    362,
+    363
+   ],
+   "relocation_qualified": false,
+   "symbol": "_ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$17checkpoint_revert17hfa5ee168889605f8E"
+  },
+  "system_allocator": {
+   "length": 460,
+   "symbol": "_ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$17checkpoint_revert17hd52e9dfe901ed5f7E"
+  }
+ },
+ "corruption_controls": {
+  "byte_flips_rejected": 452,
+  "field_omissions_rejected": 6,
+  "shifts_rejected": 32
+ },
+ "destination_bodies": {
+  "_rjem_sdallocx": {
+   "call_site": [
+    "0x2971264 mov rsi, qword ptr [r15]",
+    "0x2971267 test rsi, rsi",
+    "0x297126a je 0x2971240",
+    "0x297126c mov rdi, qword ptr [r15 + 8]",
+    "0x2971270 shl rsi, 5",
+    "0x2971274 xor edx, edx",
+    "0x2971276 call r13"
+   ],
+   "compared": false,
+   "end": 104193749,
+   "note": "local gcc 13.3.0 build of tikv-jemalloc-sys 0.6.1 _rjem_sdallocx is 152 bytes against 165; body not compared",
+   "start": 104193584,
+   "target_body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+  },
+  "drain_drop": {
+   "comparison": {
+    "bytes": 94,
+    "equal_non_relocation_bytes": 90,
+    "non_relocation_bytes": 90,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     77,
+     78,
+     79,
+     80
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 90,
+    "relocation_bytes": 4,
+    "relocation_qualified": true
+   },
+   "end": 43916430,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 77,
+     "width": 4
+    }
+   ],
+   "start": 43916336,
+   "symbol": "_ZN4core3ptr113drop_in_place$LT$alloc..vec..drain..Drain$LT$revm_context_interface..journaled_state..entry..JournalEntry$GT$$GT$17hdc30e8a7f3a0747aE"
+  },
+  "journal_entry_revert": {
+   "comparison": {
+    "bytes": 1865,
+    "kinds": [
+     2,
+     4,
+     9,
+     20,
+     21
+    ],
+    "ld_le_rewritten_bytes": 12,
+    "local_exec_offsets": [
+     -1400
+    ],
+    "masked_bytes": 248,
+    "raw_equal_bytes": 1657,
+    "tlsld_sites": [
+     1036
+    ],
+    "unmasked_difference_offsets": []
+   },
+   "end": 96353097,
+   "note": "byte_progress.compare does not accept TLSLD/DTPOFF32 fields; compared here with an exact LD->LE rewrite check",
+   "start": 96351232,
+   "symbol": "_ZN143_$LT$revm_context_interface..journaled_state..entry..JournalEntry$u20$as$u20$revm_context_interface..journaled_state..entry..JournalEntryTr$GT$6revert17h3afd5bde06dcaef5E"
+  },
+  "log_drop": {
+   "comparison": {
+    "bytes": 57,
+    "equal_non_relocation_bytes": 53,
+    "non_relocation_bytes": 53,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     27,
+     28,
+     29,
+     30
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 53,
+    "relocation_bytes": 4,
+    "relocation_qualified": true
+   },
+   "end": 43963113,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 27,
+     "width": 4
+    }
+   ],
+   "start": 43963056,
+   "symbol": "_ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$17hbdd9eab57aab8fddE"
+  },
+  "panic_in_cleanup": {
+   "comparison": {
+    "bytes": 20,
+    "equal_non_relocation_bytes": 12,
+    "non_relocation_bytes": 12,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     7,
+     8,
+     9,
+     10,
+     16,
+     17,
+     18,
+     19
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 12,
+    "relocation_bytes": 8,
+    "relocation_qualified": true
+   },
+   "end": 23596223,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 7,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 16,
+     "width": 4
+    }
+   ],
+   "start": 23596203,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+  }
+ },
+ "destinations": [
+  {
+   "destination": 96351232,
+   "field_value": 62348236,
+   "function": "journal_entry_revert",
+   "kind": 9,
+   "offset": 184,
+   "slot": 105803112,
+   "symbol": "_ZN143_$LT$revm_context_interface..journaled_state..entry..JournalEntry$u20$as$u20$revm_context_interface..journaled_state..entry..JournalEntryTr$GT$6revert17h3afd5bde06dcaef5E",
+   "via": "got"
+  },
+  {
+   "destination": 104193584,
+   "field_value": 62317166,
+   "function": "_rjem_sdallocx",
+   "kind": 9,
+   "offset": 334,
+   "slot": 105772192,
+   "symbol": "_rjem_sdallocx",
+   "via": "got"
+  },
+  {
+   "destination": 43916336,
+   "field_value": 461219,
+   "function": "drain_drop",
+   "kind": 4,
+   "offset": 425,
+   "symbol": ".text._ZN4core3ptr113drop_in_place$LT$alloc..vec..drain..Drain$LT$revm_context_interface..journaled_state..entry..JournalEntry$GT$$GT$17hdc30e8a7f3a0747aE",
+   "via": "direct"
+  },
+  {
+   "field_value": 61339579,
+   "function": "_Unwind_Resume",
+   "import_": "_Unwind_Resume",
+   "import_kind": 7,
+   "kind": 4,
+   "offset": 433,
+   "slot": 105832824,
+   "stub": 104794704,
+   "symbol": "_Unwind_Resume",
+   "via": "plt"
+  },
+  {
+   "destination": 43963056,
+   "field_value": 507903,
+   "function": "log_drop",
+   "kind": 4,
+   "offset": 461,
+   "symbol": ".text._ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$17hbdd9eab57aab8fddE",
+   "via": "direct"
+  },
+  {
+   "destination": 23596203,
+   "field_value": 62317060,
+   "function": "panic_in_cleanup",
+   "kind": 9,
+   "offset": 472,
+   "slot": 105772224,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "via": "got"
+  }
+ ],
+ "harness": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "sha256": {
+   "Cargo.lock": "ce0216d292863f600bcdc2037234269140e5fd797f1dfe2f323263838c15a455",
+   "Cargo.toml": "5abbc3b89c67cc47b2fd3af7bddc39dbf034fc9d272d22f6082fae72df3b1c41",
+   "src/main.rs": "b984cef257129deaf995a1a8b4c841d42f4cecd2b76a0512db5d11e97c109cf4"
+  },
+  "two_builds_identical": true
+ },
+ "records": [
+  {
+   "comparison": {
+    "bytes": 476,
+    "equal_non_relocation_bytes": 452,
+    "non_relocation_bytes": 452,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     184,
+     185,
+     186,
+     187,
+     334,
+     335,
+     336,
+     337,
+     425,
+     426,
+     427,
+     433,
+     434,
+     435,
+     436,
+     461,
+     462,
+     463,
+     472,
+     473,
+     474,
+     475
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 454,
+    "relocation_bytes": 24,
+    "relocation_qualified": true
+   },
+   "end": 43455164,
+   "id": "node115-evm-journal-checkpoint-revert-29710e0",
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 184,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 334,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 425,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 433,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 461,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 472,
+     "width": 4
+    }
+   ],
+   "source_body_sha256": "a1e621e97a3c26d7905a6b9aa41afbe7b03177f9107ebde3ab9d4fc2faeb0547",
+   "source_offset": 0,
+   "start": 43454688,
+   "symbol": "_ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$17checkpoint_revert17hd52e9dfe901ed5f7E",
+   "target_body_sha256": "9efc06c602ba274a085ae45dc96fd27f0dafadab9da77ac0db7fd1015cb8c661"
+  }
+ ],
+ "symbol_destination_one_to_one": true,
+ "target": {
+  "fde": [
+   43454688,
+   43455164
+  ],
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ }
+}

@@ -1,0 +1,46 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; python3 --version; pyelftools/capstone
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.32 capstone 5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py --rebuild
+rebuild: two clean builds identical; capture equals object.json
+0x29710e0..0x29712bc checkpoint_revert: 476 bytes, 454 raw-equal, 24 relocation bytes, relocation-qualified True
+  +0xb8 kind 9 journal_entry_revert via got    -> 0x5be3400
+  +0x14e kind 9 _rjem_sdallocx       via got    -> 0x635de30
+  +0x1a9 kind 4 drain_drop           via direct -> 0x29e1c30
+  +0x1b1 kind 4 _Unwind_Resume       via plt    -> _Unwind_Resume (PLT 0x63f0a50)
+  +0x1cd kind 4 log_drop             via direct -> 0x29ed2b0
+  +0x1d8 kind 9 panic_in_cleanup     via got    -> 0x1680cab
+  destination drain_drop           0x29e1c30: raw 90/94, unmasked differences []
+  destination log_drop             0x29ed2b0: raw 53/57, unmasked differences []
+  destination panic_in_cleanup     0x1680cab: raw 12/20, unmasked differences []
+  destination journal_entry_revert 0x5be3400: raw 1657/1865, unmasked differences []
+  destination _rjem_sdallocx       0x635de30: not compared
+controls: 452 byte flips, 6 field omissions, 32 shifts rejected
+configuration control bytes_1_12_2: length 476, [354, 355, 358, 359, 361, 362, 363]
+configuration control system_allocator: length 460, length differs
+records.json 99f383aee9140527872d6251d8e1f016a7b98a7ebb7d47e9ba1aa95eed0e668a
+bodies.bin a1e621e97a3c26d7905a6b9aa41afbe7b03177f9107ebde3ab9d4fc2faeb0547
+exit 0
+$ python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py
+0x29710e0..0x29712bc checkpoint_revert: 476 bytes, 454 raw-equal, 24 relocation bytes, relocation-qualified True
+  +0xb8 kind 9 journal_entry_revert via got    -> 0x5be3400
+  +0x14e kind 9 _rjem_sdallocx       via got    -> 0x635de30
+  +0x1a9 kind 4 drain_drop           via direct -> 0x29e1c30
+  +0x1b1 kind 4 _Unwind_Resume       via plt    -> _Unwind_Resume (PLT 0x63f0a50)
+  +0x1cd kind 4 log_drop             via direct -> 0x29ed2b0
+  +0x1d8 kind 9 panic_in_cleanup     via got    -> 0x1680cab
+  destination drain_drop           0x29e1c30: raw 90/94, unmasked differences []
+  destination log_drop             0x29ed2b0: raw 53/57, unmasked differences []
+  destination panic_in_cleanup     0x1680cab: raw 12/20, unmasked differences []
+  destination journal_entry_revert 0x5be3400: raw 1657/1865, unmasked differences []
+  destination _rjem_sdallocx       0x635de30: not compared
+controls: 452 byte flips, 6 field omissions, 32 shifts rejected
+configuration control bytes_1_12_2: length 476, [354, 355, 358, 359, 361, 362, 363]
+configuration control system_allocator: length 460, length differs
+records.json 99f383aee9140527872d6251d8e1f016a7b98a7ebb7d47e9ba1aa95eed0e668a
+bodies.bin a1e621e97a3c26d7905a6b9aa41afbe7b03177f9107ebde3ab9d4fc2faeb0547
+exit 0
