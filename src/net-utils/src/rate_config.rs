@@ -133,7 +133,10 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
         let Ok(stamp) = result else {
             return false;
         };
-        if stamp > self.modified {
+        // A restored or copied config can carry an older mtime than the
+        // loaded one; `>` alone then never reloads it. Any different
+        // stamp is a different file state worth loading.
+        if stamp != self.modified {
             match self.store.load(path) {
                 Ok(value) => {
                     self.factor = value;
@@ -180,5 +183,59 @@ impl<S: MultiplierStore> LimitSource for TrackedMultiplier<S> {
 
     fn refresh(&mut self) {
         self.reload_if_changed();
+    }
+}
+
+#[cfg(test)]
+mod reload_tests {
+    use super::*;
+    use std::cell::Cell;
+
+    #[derive(Debug)]
+    struct Fake {
+        now_ms: Cell<u64>,
+        stamp_ms: Cell<u64>,
+        value: Cell<u64>,
+    }
+
+    impl MultiplierStore for Fake {
+        type Error = String;
+        fn now(&self) -> NaiveDateTime {
+            from_unix_millis(self.now_ms.get()).unwrap()
+        }
+        fn is_file(&self, _path: &str) -> bool {
+            true
+        }
+        fn write_default(&self, _path: &str, _value: u64) -> Result<(), String> {
+            Ok(())
+        }
+        fn modified(&self, _path: &str) -> Result<NaiveDateTime, String> {
+            Ok(from_unix_millis(self.stamp_ms.get()).unwrap())
+        }
+        fn load(&self, _path: &str) -> Result<u64, String> {
+            Ok(self.value.get())
+        }
+        fn report(&self, _message: fmt::Arguments<'_>) {}
+    }
+
+    #[test]
+    fn a_config_restored_with_an_older_mtime_still_reloads() {
+        let store = Fake {
+            now_ms: Cell::new(0),
+            stamp_ms: Cell::new(10_000),
+            value: Cell::new(7),
+        };
+        let mut tracked = TrackedMultiplier::open("config.json".into(), store);
+        assert_eq!(tracked.factor, 7);
+        // The file is replaced by a copy whose mtime is older.
+        tracked.store.stamp_ms.set(5_000);
+        tracked.store.value.set(9);
+        assert!(tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 9);
+        // An unchanged stamp does not reload again.
+        tracked.store.now_ms.set(60_000);
+        tracked.store.value.set(11);
+        assert!(!tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 9);
     }
 }
