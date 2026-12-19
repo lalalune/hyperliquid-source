@@ -77,9 +77,15 @@ def _qword(value, name="value"):
 
 
 def _double(value, name="value"):
-    if type(value) not in (int, float):
+    if type(value) is not int and type(value) is not float:
         raise ValueError("%s must be a number" % name)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        # An int too wide for a double has no native spelling;
+        # refuse it like the non-finite percentiles below instead
+        # of leaking a raw OverflowError.
+        raise ValueError("%s must be a finite number" % name) from None
 
 
 class LengthError(Exception):
@@ -187,6 +193,14 @@ class Histogram:
         # qword per boundary): a truncated list is not that
         # array. Indexing it raised IndexError mid-operation --
         # in merge, after min/max/count/sum had already moved.
+        # Only the exact list is that array: a tuple/dict alias
+        # iterates as bucket qwords here but cannot take the
+        # in-place store add/merge perform (merge raised
+        # TypeError after min/max/count/sum had moved), and a
+        # list subclass can lie through __len__/__iter__ so the
+        # snapshot spells buckets the storage does not hold.
+        if type(self.buckets) is not list:
+            raise ValueError("buckets must be an exact list")
         if len(self.buckets) != BUCKET_COUNT:
             raise ValueError(
                 "buckets must hold %d entries" % BUCKET_COUNT)
