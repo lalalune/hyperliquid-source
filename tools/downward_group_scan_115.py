@@ -78,10 +78,12 @@ def _exact(value, name, mask):
     return value & mask
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, allowed):
     # Exact dict only: a dict subclass can spell the modelled
     # entry's fields through __getitem__.
-    if type(value) is not dict:
+    if type(value) is not dict or any(
+            type(key) is not str for key in value) or not (
+            set(value) <= allowed):
         raise ValueError("%s must be a dict" % name)
     return value
 
@@ -111,12 +113,12 @@ def leaf_sum(group):
     through to the return, so the sum covers the leading non-null run
     and stops at the first null. The result wraps at 64 bits.
     """
-    _exact_dict(group, "group")
+    _exact_dict(group, "group", {"pointers"})
     total = 0
     for element in _exact_list(group["pointers"], "pointers"):
         if element is None:
             break
-        _exact_dict(element, "element")
+        _exact_dict(element, "element", {"size_field"})
         total = _wrap_signed(
             total + _exact(element["size_field"], "size_field", _MASK64))
     return total
@@ -145,7 +147,7 @@ def downward_scan(n, groups, index_array):
     _exact_list(groups, "groups")
     i = _signed32(n - 1)
     while True:
-        group = _exact_dict(groups[i], "group")
+        group = _exact_dict(groups[i], "group", {"pointers"})
         # Native: sar $0x3 then `test %eax,%eax; jle` — the fall-through
         # (count > 0) goes straight to the epilogue returning i + 1.
         if _signed32(len(_exact_list(group["pointers"], "pointers"))) > 0:
