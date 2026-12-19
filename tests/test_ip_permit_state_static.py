@@ -100,3 +100,29 @@ class IPPermitStateTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    PARAMS={'capacity_shift':61,'closed_mask':1,'threshold':2,'delta':-2}
+
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):subject.OWNERS['step']=(0,0,'')
+        with self.assertRaises(TypeError):subject.BINDINGS[0x6496548]=0
+        with self.assertRaises(TypeError):subject.DIRECT[0x4770fe7]=0
+
+    def test_guard_exact_qword_and_shift(self):
+        self.assertTrue(subject.guard_passes(self.PARAMS,(1<<61)-1))
+        self.assertFalse(subject.guard_passes(self.PARAMS,1<<61))
+        for bad in (True,1.0,(1<<64)):
+            with self.assertRaisesRegex(ValueError,'exact|domain'):subject.guard_passes(self.PARAMS,bad)
+        for bad in (True,61.0,64):
+            with self.assertRaisesRegex(ValueError,'exact integer'):
+                subject.guard_passes(dict(self.PARAMS,capacity_shift=bad),1)
+
+    def test_attempt_exact_word_and_byte_parameters(self):
+        self.assertEqual(subject.attempt_projection(self.PARAMS,4),('eligible',2))
+        for bad in (True,4.0,-2):
+            with self.assertRaisesRegex(ValueError,'domain'):subject.attempt_projection(self.PARAMS,bad)
+        for name,bad in (('closed_mask',True),('threshold',2.0),('delta',128),('delta',-2.0)):
+            with self.assertRaisesRegex(ValueError,'exact integer'):
+                subject.attempt_projection(dict(self.PARAMS,**{name:bad}),4)

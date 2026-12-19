@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from types import MappingProxyType
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
@@ -15,11 +16,11 @@ from foundation_millis import decode_export
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-ip-permit-state'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-OWNERS={'step':(0x4770f40,0x47710d9,'085721faf2d6da872af52d3a7d41f276d7e77f54dd112d73fe2ce593453d7c1a'),
-        'constructor':(0x47710e0,0x477165a,'42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677')}
-BINDINGS={0x6496548:0x432e0f,0x6496560:0x432e0f,0x64e21f8:0x5ce88c0,
-          0x64e01f8:0x5bb59d0,0x64e1078:0x154c700,0x64df480:0x6355830}
-DIRECT={0x4770fe7:0x4774c50,0x477106e:0x5ce5310,0x47710c6:0x47707a0,0x47710ce:0x63f0a50}
+OWNERS=MappingProxyType({'step':(0x4770f40,0x47710d9,'085721faf2d6da872af52d3a7d41f276d7e77f54dd112d73fe2ce593453d7c1a'),
+        'constructor':(0x47710e0,0x477165a,'42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677')})
+BINDINGS=MappingProxyType({0x6496548:0x432e0f,0x6496560:0x432e0f,0x64e21f8:0x5ce88c0,
+          0x64e01f8:0x5bb59d0,0x64e1078:0x154c700,0x64df480:0x6355830})
+DIRECT=MappingProxyType({0x4770fe7:0x4774c50,0x477106e:0x5ce5310,0x47710c6:0x47707a0,0x47710ce:0x63f0a50})
 U64=(1<<64)-1
 
 
@@ -47,16 +48,27 @@ def parameters(data):
             'delta':struct.unpack('<b',read(data,0x4770f85,1)[1])[0]}
 
 
+def _exact(p,fields):
+    if type(p) is not dict:
+        raise ValueError('permit parameters must be an exact dict')
+    for name,lo,hi in fields:
+        value=p.get(name)
+        if type(value) is not int or not lo<=value<=hi:
+            raise ValueError(f'permit parameter {name} must be an exact integer in range')
+
+
 def guard_passes(p,capacity):
     """Projection of the captured SHR/JNE guard, not target execution."""
-    if not 0<=capacity<=U64 or not 0<=p['capacity_shift']<64:
+    _exact(p,(('capacity_shift',0,63),))
+    if type(capacity) is not int or not 0<=capacity<=U64:
         raise ValueError('outside static u64 guard domain')
     return capacity>>p['capacity_shift']==0
 
 
 def attempt_projection(p,word):
     """Local bit predicates and proposed update, conditional on a winning CAS."""
-    if not 0<=word<=U64:
+    _exact(p,(('closed_mask',0,255),('threshold',0,255),('delta',-128,127)))
+    if type(word) is not int or not 0<=word<=U64:
         raise ValueError('outside static state-word domain')
     if word&p['closed_mask']:
         return 'flag-gate',word
