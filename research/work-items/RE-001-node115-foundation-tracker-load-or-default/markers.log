@@ -1,0 +1,74 @@
+# Round 6: alloca and lifetime lines of the out-of-line instance (load_or_default::<GossipConfig>) in post-LTO LLVM IR.
+# $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/forms.py --markers base letres
+== base
+    %2 = alloca [8 x i8], align 8
+    %3 = alloca [8 x i8], align 8
+    %4 = alloca [8 x i8], align 8
+    %5 = alloca [8 x i8], align 8
+    %args1.i = alloca [16 x i8], align 8
+    %args.i = alloca [16 x i8], align 8
+    %_7.i = alloca [16 x i8], align 8
+    %_4.i = alloca [24 x i8], align 8
+    %error.i = alloca [8 x i8], align 8
+    %e.i = alloca [8 x i8], align 8
+    %_20 = alloca [144 x i8], align 8
+    %value = alloca [72 x i8], align 8
+    call void @llvm.lifetime.start.p0(ptr nonnull %value)
+    call void @llvm.lifetime.start.p0(ptr nonnull %5)
+    call void @llvm.lifetime.start.p0(ptr nonnull %4)
+    call void @llvm.lifetime.end.p0(ptr nonnull %4)
+    call void @llvm.lifetime.end.p0(ptr nonnull %5)
+    call void @llvm.lifetime.start.p0(ptr nonnull %3)
+    call void @llvm.lifetime.start.p0(ptr nonnull %2)
+    call void @llvm.lifetime.end.p0(ptr nonnull %2)
+    call void @llvm.lifetime.end.p0(ptr nonnull %3)
+    call void @llvm.lifetime.end.p0(ptr nonnull %value)
+    call void @llvm.lifetime.start.p0(ptr nonnull %e.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %_20)
+    invoke void @"_ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load17hd43cf8addebf501dE"(sret ...)
+    call void @llvm.lifetime.start.p0(ptr nonnull %error.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %_4.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %_7.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %args.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %args1.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %_20)
+    call void @llvm.lifetime.end.p0(ptr nonnull %_4.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %args1.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %args.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %_7.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %error.i)
+== letres
+    %2 = alloca [8 x i8], align 8
+    %3 = alloca [8 x i8], align 8
+    %4 = alloca [8 x i8], align 8
+    %5 = alloca [8 x i8], align 8
+    %args1.i = alloca [16 x i8], align 8
+    %args.i = alloca [16 x i8], align 8
+    %_7.i = alloca [16 x i8], align 8
+    %_4.i = alloca [24 x i8], align 8
+    %error.i = alloca [8 x i8], align 8
+    %e.i = alloca [8 x i8], align 8
+    %loaded = alloca [144 x i8], align 8
+    %value = alloca [72 x i8], align 8
+    call void @llvm.lifetime.start.p0(ptr nonnull %value)
+    call void @llvm.lifetime.start.p0(ptr nonnull %5)
+    call void @llvm.lifetime.start.p0(ptr nonnull %4)
+    call void @llvm.lifetime.end.p0(ptr nonnull %4)
+    call void @llvm.lifetime.end.p0(ptr nonnull %5)
+    call void @llvm.lifetime.start.p0(ptr nonnull %3)
+    call void @llvm.lifetime.start.p0(ptr nonnull %2)
+    call void @llvm.lifetime.end.p0(ptr nonnull %2)
+    call void @llvm.lifetime.end.p0(ptr nonnull %3)
+    call void @llvm.lifetime.end.p0(ptr nonnull %value)
+    call void @llvm.lifetime.start.p0(ptr nonnull %e.i)
+    invoke void @"_ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load17hd43cf8addebf501dE"(sret ...)
+    call void @llvm.lifetime.start.p0(ptr nonnull %error.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %_4.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %_7.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %args.i)
+    call void @llvm.lifetime.start.p0(ptr nonnull %args1.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %_4.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %args1.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %args.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %_7.i)
+    call void @llvm.lifetime.end.p0(ptr nonnull %error.i)

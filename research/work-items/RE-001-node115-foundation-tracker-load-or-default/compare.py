@@ -3,12 +3,14 @@
     python3 -B compare.py WORKDIR > attempt.log
 
 WORKDIR must not exist. The build uses the engine of RE-012-node115-state-encoders (rustc 1.95.0, offline, locked,
-ThinLTO, 16 codegen units, the fixed /tmp path that keeps crate hashes stable). Nothing is registered: every pair is
+ThinLTO, 16 codegen units, the fixed /tmp path that keeps crate hashes stable), once per
+configuration in packet.json. Nothing is registered: every pair is
 reported with its length, raw-equal bytes, bytes equal outside the compiler's relocation fields and the differing
 normalized instructions (rip displacements and direct branch targets masked). Each target is compared with the
 closest compiled instance of its function.
 """
 import difflib
+import json
 import re
 import sys
 from pathlib import Path
@@ -42,26 +44,27 @@ def norm(code):
 
 def main():
     work = Path(sys.argv[1])
-    funcs = engine.build(HERE, work, {'configurations': [{'name': 'units16', 'units': 16}]})
+    packet = json.loads((HERE / 'packet.json').read_text())  # round 6: every configuration of the packet
+    funcs = engine.build(HERE, work, {'configurations': packet['configurations']})
     image = engine.Image(engine.S.NODE.read_bytes())
     for start, pattern, role in PAIRS:
         target = image.body(start)
         best = None
-        for _, name, body, fields, _ in funcs:
+        for configuration, name, body, fields, _ in funcs:
             if not re.search(pattern, name):
                 continue
             x, y = norm(target), norm(body)
             diff = [l for l in difflib.unified_diff(x, y, lineterm='', n=0) if l[:1] in '+-' and l[:3] not in ('---', '+++')]
             if best is None or (len(diff), abs(len(body) - len(target))) < best[0]:
-                best = (len(diff), abs(len(body) - len(target))), name, body, fields, x, y
-        (ndiff, _), name, body, fields, x, y = best
+                best = (len(diff), abs(len(body) - len(target))), name, body, fields, x, y, configuration
+        (ndiff, _), name, body, fields, x, y, configuration = best
         masked = {f['offset'] + i for f, _ in fields for i in range(4)}
         same_len = len(body) == len(target)
         raw = sum(a == b for a, b in zip(body, target)) if same_len else None
         outside = (sum(a == b for i, (a, b) in enumerate(zip(body, target)) if i not in masked), len(body) - len(masked)) if same_len else None
         accepted = same_len and outside[0] == outside[1] and engine.check(image, start, body, fields) is not None
         print(f'{start:#x} {role}')
-        print(f'    node {len(target)} B {len(x)} insns | ours {engine.S.short(name)} {len(body)} B {len(y)} insns | '
+        print(f'    node {len(target)} B {len(x)} insns | ours [{configuration}] {engine.S.short(name)} {len(body)} B {len(y)} insns | '
               f'differing normalized lines {ndiff} | raw equal {raw} | equal outside relocation fields {outside} | accepted {accepted}')
         for line in difflib.unified_diff(x, y, 'node', 'ours', lineterm='', n=1):
             print('       ', line)

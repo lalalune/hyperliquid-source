@@ -1,16 +1,18 @@
-$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --build work/i3906/reg4
+$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --build work/i3906/r6reg6
 build reproduces the stored result
-{"bytes": 2363, "callees_equal_size": 15, "callees_other_size": 6, "callees_unsized": 8, "functions": 2, "literal_operands_equal": 6, "raw_equal_bytes": 2064}
+{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
 negative controls rejected: 5
-$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py
-{"bytes": 2363, "callees_equal_size": 15, "callees_other_size": 6, "callees_unsized": 8, "functions": 2, "literal_operands_equal": 6, "raw_equal_bytes": 2064}
+$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py 
+{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
 negative controls rejected: 5
 $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --callees
+{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
+negative controls rejected: 5
 0x2c7e4d0 1276 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default
     _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
     _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
     memcpy None -> 0x64df508 None no window
-    _ZN4base1u13write_to_file 297 -> 0x26a4e10 740 same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x2accb90, +0x1c9 0x3
+    _ZN4base1u13write_to_file 297 -> 0x26a4e10 740 same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x2accb90, +0x1c9 0x38
     _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
     _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
     _ZN4base1u14read_from_file 896 -> 0x26a3930 896 base file reader read_from_file<T>, 40-byte T, hl-node unit (0x26a3930)
@@ -26,7 +28,7 @@ $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-defau
     _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
     _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
     memcpy None -> 0x64df508 None no window
-    _ZN4base1u13write_to_file 297 -> 0x50dd6e0 740 same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5a72a20, +0x1c9 0x3
+    _ZN4base1u13write_to_file 297 -> 0x50dd6e0 740 same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5a72a20, +0x1c9 0x38
     _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
     _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
     _ZN4base1u14read_from_file 789 -> 0x50dce20 789 node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dce20)
@@ -36,4 +38,19 @@ $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-defau
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
     _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x57d2200 980 units16-named _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
+    _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+    memcpy None -> 0x64df508 None no window
+    _ZN4base1u13write_to_file 297 -> 0x50df110 740 same compiled body as node115-fp-storage-savep-422f030 (0x422f030), but 4 of 17 callee/data referents differ: +0x143 0x38c20b0->0x5646410, +0x1c9 0x38
+    _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+    _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load 488 -> 0x57d25e0 488 base file_mod_time_tracker load-from-path constructor, 72-byte IP-config value (mtime, read_from_file 0x50dbcb0, build-mode LazyLock, 5 s interval) (0
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    _ZN4core3ptr50drop_in_place$LT$tracker_harness..GossipConfig$GT$ 45 -> 0x57e2bd0 45 masked twin of FDE 0x5a509e0 (0x57e2bd0)
     _Unwind_Resume None -> 0x63f0a50 None no window

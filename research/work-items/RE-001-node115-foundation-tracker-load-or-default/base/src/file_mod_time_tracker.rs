@@ -67,15 +67,30 @@ impl<T: DeserializeOwned + Serialize> FileModTimeTracker<T> {
         // Built before the load and moved into the fallback: this is what puts the interval and gate stores right
         // after the path in the error route of 0x57d1dc0.
         let checks = Cadence::new(5.0);
-        Self::load(file.path).unwrap_or_else(move |error| {
-            report(LogFields::default(), format_args!("{}", LimitedDisplay(format_args!(
-                "could not load file, using default value. Error: {error}"))));
-            Self { path: copy, value: default(), checks, error: Some(error), modified: NaiveDateTime::default() }
-        })
+        macro_rules! fallback {
+            () => {
+                move |error| {
+                    report(LogFields::default(), format_args!("{}", LimitedDisplay(format_args!(
+                        "could not load file, using default value. Error: {error}"))));
+                    Self { path: copy, value: default(), checks, error: Some(error), modified: NaiveDateTime::default() }
+                }
+            };
+        }
+        // Round 6: the loader result as a temporary reproduces 0x57d1dc0 and 0x2c7e4d0; bound to a named local it
+        // reproduces 0x57d1dc0 and 0x57d2200 (the local has no lifetime markers, so its 0x90-byte slot is not shared
+        // with the default value). No single form reproduces all three yet; see README.md.
+        #[cfg(not(feature = "named-result"))]
+        return Self::load(file.path).unwrap_or_else(fallback!());
+        #[cfg(feature = "named-result")]
+        {
+            let loaded = Self::load(file.path);
+            loaded.unwrap_or_else(fallback!())
+        }
     }
 
     #[track_caller]
     pub fn load(path: String) -> anyhow::Result<Self> {
+        let path = path;
         let modified = modified_time(&path)?;
         let value = read_from_file::<T>(&path)?;
         let _ = node115_base::build_mode::cached_arguments();

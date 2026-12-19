@@ -1,16 +1,19 @@
-# RE-001 #3906: 0x57d1dc0 and 0x57d2200 and 0x2c7e4d0 are instances of one generic FileModTimeTracker constructor; 0x57d1dc0 and 0x2c7e4d0 match
+# RE-001 #3906: 0x57d1dc0, 0x57d2200 and 0x2c7e4d0 are instances of one generic FileModTimeTracker constructor; all three are byte-matched
 
 - Component ID: foundation (`base/src/file_mod_time_tracker.rs`, Location `file_mod_time_tracker.rs:119:17`; issue #3906).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Reference commit: eb0c057503 (origin/main); round 5 rebased on 66a9542745. Static analysis and offline compilation only; the node is never executed.
+- Reference commit: eb0c057503 (origin/main); round 5 rebased on 66a9542745; round 6 on 366bd49357. Static analysis and offline compilation only; the node is never executed.
 - Claim status: the call graph, constants, Locations and store order below are observations re-derived by
-  [verify.py](verify.py) ([static.log](static.log), 24 checks). That both functions compile from one generic source is an
+  [verify.py](verify.py) ([static.log](static.log), 30 checks). That both functions compile from one generic source is an
   inference from the rebuild in [attempt.log](attempt.log). The value types are stand-ins. Round 5: `0x57d1dc0` is
   relocation-qualified (1,087 B, 962 raw-equal, 927 of 927 equal outside relocation fields, 3 literal operands equal) and
   registered as window `node115-i3906-tld-57d1dc0` in `research/byte-windows/transport-p01.json`. The same source,
   instantiated for `IpOverrides`, also matches `0x2c7e4d0` (1,276 B, 1,102 raw-equal, 1,100 of 1,100 outside relocation
-  fields), registered as `node115-i3906-tld-2c7e4d0`. `0x57d2200` is still not byte-equal. No gate changes.
+  fields), registered as `node115-i3906-tld-2c7e4d0`. Round 6: `0x57d2200` (980 B) is relocation-qualified from the
+  same generic with the GossipConfigInner layout and the loader result bound to a named local, and registered as
+  `node115-i3906-tld-57d2200` (see [Round 6](#round-6-the-gossip-instance-0x57d2200)). That one source form does not also
+  give `0x2c7e4d0`, so the packet builds two configurations; this is an open question about the source, stated below. No gate changes.
 - Scope: `0x57d1dc0` (1,087 B, previously only an owner-table lead with no packet) and `0x57d2200` (980 B, modelled in
   [RE-001-node115-foundation-file-tracker-default](../RE-001-node115-foundation-file-tracker-default/README.md)).
   Excluded: the writers `0x50dd6e0`/`0x50df110`, the readers and the loader `0x57d25e0`, which are already registered.
@@ -58,8 +61,8 @@ non-generic function and missed by 15 B and a 0x30-byte frame. What is `0x57d1dc
 | --- | ---: | ---: | ---: | --- |
 | `0x57d1dc0` load_or_default (heartbeat) | 1,087 B | 1,087 B | 0 (round 4: 6, 3 instructions moved) | 927 of 927 B, raw 962, accepted (round 4: 872) |
 | `0x2c7e4d0` load_or_default (IpOverrides, round 5) | 1,276 B | 1,276 B | 0 | 1,100 of 1,100 B, raw 1,102, accepted |
-| `0x57d2200` load_or_default (gossip) | 980 B | 986 B | 109 (round 4: 115) | n/a (length differs) |
-| `0x57d25e0` load (gossip) | 488 B | 533 B | 133 | n/a |
+| `0x57d2200` load_or_default (gossip, round 6, `units16-named`) | 980 B | 980 B | 0 (round 5: 109) | 844 of 844 B, raw 875, accepted |
+| `0x57d25e0` load (gossip, round 6) | 488 B | 488 B | 0 (round 5: 133) | 436 of 436 B, raw 448, accepted (already registered by RE-015) |
 | control `0x57d37c0` reload_if_changed | 632 B | 632 B | 0 | 552 of 552, accepted |
 | control `0x50dce20` read_from_file | 789 B | 789 B | 0 | 693 of 693, accepted |
 
@@ -116,25 +119,89 @@ non-generic function and missed by 15 B and a 0x30-byte frame. What is `0x57d1dc
 - So three node instances (`0x57d1dc0`, `0x2c7e4d0`, `0x57d2200`) share one generic source with one Location. Two
   of them are byte-equal when compiled from it.
 
+## Round 6: the gossip instance `0x57d2200`
+
+Observations ([verify.py](verify.py), 6 new checks):
+
+- `0x57d2200` takes the path record in `rsi` (create byte at `+0x18`), `&chain` in `rdx` (kept in `rbp`) and the caller
+  Location in `rcx`. Its frame is `0x118` bytes.
+- The not-file route builds the default at `rsp+0x30` in this order: root_node_ips cap 0 and pointer 1 (`+0x10/+0x18`), 16
+  zero bytes (`+0x20..+0x30`), try_new_peers 1 (`+0x40`), chain from `[rbp]` (`+0x42`), reserved length 0 (`+0x38`),
+  n_gossip_peers None (`+0`) and split_client_blocks 0 (`+0x41`). These are the GossipConfigInner offsets of
+  [RE-012-node115-gossip-config-field-types](../RE-012-node115-gossip-config-field-types/README.md).
+- The default and the report fields share `rsp+0x30`. The loader result has its own `0x90`-byte slot at `rsp+0x88`. The
+  unwind path drops the default through `0x57e2bd0`.
+
+Changes:
+
+- [harness/src/main.rs](harness/src/main.rs): the gossip stand-in becomes the RE-012 layout,
+  `GossipConfig { root_node_ips: Vec<RootNodeIp>, try_new_peers: bool, chain: Chain, reserved_peer_ips: BTreeSet<Ipv4Addr>,
+  n_gossip_peers: Option<usize>, split_client_blocks: bool }`. `Chain` has four unit variants, as in `src/node-runtime/src/cli.rs`.
+  The default closure lists the fields in declaration order with `chain: *chain`. The not-file stores then come out in the node's
+  order. The drop of this type compiles to 45 B, the size of the node's `0x57e2bd0`.
+- [base/src/file_mod_time_tracker.rs](base/src/file_mod_time_tracker.rs): `load` starts with `let path = path;`, as
+  [RE-015-node115-file-tracker-load-config](../RE-015-node115-file-tracker-load-config/README.md) found. With it the
+  generic `load::<GossipConfig>` compiles to `0x57d25e0` (488/488 B, accepted). This revises that packet's inference that
+  `0x57d25e0` must be a non-generic function: a downstream generic instance gives the same bytes. Its window stays RE-015's.
+  `0x57d1dc0`, `0x2c7e4d0` and both RE-012 controls stay accepted.
+- After both changes `0x57d2200` differs only in stack offsets (106 lines, 992 B, frame `0xe8`). In our build the default
+  value shares the loader result's slot. In the node it does not.
+
+The form that matches, and its conflict ([forms.log](forms.log), generator [forms.py](forms.py)):
+
+- Binding the result, `let loaded = Self::load(file.path); loaded.unwrap_or_else(fallback)`, gives `0x57d2200` exactly
+  (980/980 B, 844 of 844 outside relocation fields, accepted). `0x57d1dc0` stays accepted. Five other bindings of the result
+  (a deferred `let loaded;` at the top, before the `if`, before the clone or right before the call, or the load before `checks`)
+  give the same result. A binding that also defers `copy` changes all three functions.
+- [markers.log](markers.log) is the post-LTO LLVM IR of the out-of-line instance for both forms. As a temporary the
+  `[144 x i8]` result alloca has `llvm.lifetime.start/end`. Bound to `loaded` it has none, so LLVM stack colouring cannot
+  share its slot. That is the node's `0x118` frame.
+- The same binding breaks `0x2c7e4d0` (1,306 B against 1,276, frame `0xb8` against `0xa8`). There the 40-byte value
+  slice of the inlined result loses its markers as well. The harness codegen-units count (4, 8, 16, 32 or 256) does not change
+  this. Eight other forms (`FnOnce`, `if/else` in either order, one interval shared by both routes, the value first in the
+  fallback, a deferred `let value`, a whole `Self` first, one build-mode call) either leave `0x57d2200` unmatched or also
+  break the other instances.
+- Policy: [packet.json](packet.json) has two configurations of the same harness. `units16` builds the temporary form.
+  `units16-named` enables the `named-result` feature, which only switches to the bound form
+  (`#[cfg(feature = "named-result")]` in `load_or_default`). Each record in [records.json](records.json) names its
+  configuration: `0x57d1dc0` and `0x2c7e4d0` come from `units16`, `0x57d2200` from `units16-named`. Both forms mean the same
+  thing. They differ only in whether the loader result is a named local.
+  **Not established:** which form the node's source has. One generic source must give all three instances, and neither form
+  does. The difference must come from something not yet modelled, such as MIR inlining, the real CGU contents, or the real value
+  types.
+- [rebuild.py](rebuild.py) now registers 3 windows (3,343 B). It rejects 5 negative controls, and a second fresh build
+  reproduces the stored result ([offline.log](offline.log)). Two [compare.py](compare.py) runs, now over both
+  configurations, are identical ([attempt.log](attempt.log)).
+- Callees of `0x57d2200`: `load` `0x57d25e0` (488 B, registered), the drop `0x57e2bd0` (45 B, equal size), `is_file`,
+  `modified_time`, `unwrap_failed`, `Once::call` and `handle_error` are equal in size. The writer `write_to_file::<GossipConfig>`
+  (297 B against `0x50df110`, 740 B) and `report` (37 B against `0x150b310`) are stand-ins of other sizes, as for the other
+  two instances.
+
 ## Results and limitations
 
 - Resolved: `0x57d1dc0` is `FileModTimeTracker::<HeartbeatJailing>::load_or_default`, the same source as `0x57d2200`.
   It is generic, instantiated downstream, with the loader inlined for the small value, and the fallback captures an
   interval built before the load. Compiled that way it is relocation-qualified against #115 and registered (1,087 B).
 - Resolved: `0x2c7e4d0` is `FileModTimeTracker::<IpOverrides>::load_or_default` from the same generic source (above).
-- Not established: the real value types, the stand-in callees above, and the frame of `0x57d2200`.
+- Resolved (round 6): `0x57d2200` is `FileModTimeTracker::<GossipConfigInner>::load_or_default`, matched with the loader result
+  bound to a named local and registered (980 B).
+- Not established: the real value types (GossipConfigInner follows RE-012's field evidence; the others are stand-ins), the
+  stand-in callees above, and one source form that gives all three instances (round 6).
 - `total_function_windows` and all gates are untouched.
-- Next question: what moves the `0x57d2200` frame (its value type and the out-of-line loader `0x57d25e0`)?
+- Next question: what gives the result local of `0x57d2200` no lifetime markers while `0x2c7e4d0` keeps them, from one
+  source? The node's own CGU contents and MIR inlining of `unwrap_or_else` are untested.
 
 ## Reproduce (repository root)
 
 ```sh
 p=research/work-items/RE-001-node115-foundation-tracker-load-or-default
-python3 -B $p/verify.py                       # 24 static checks, exit 0
+python3 -B $p/verify.py                       # 30 static checks, exit 0
 python3 -B $p/rebuild.py                      # replay 0x57d1dc0 and 5 negative controls
 python3 -B $p/rebuild.py --build work/tld-r   # fresh build must reproduce bodies.bin and records.json
 python3 -B $p/compare.py work/tld-a > work/tld-a.log && python3 -B $p/compare.py work/tld-b > work/tld-b.log
 cmp work/tld-a.log work/tld-b.log && diff $p/attempt.log work/tld-a.log
 python3 -B $p/shapes.py capchecks checksfirst  # optional: rebuild error-route shapes (edits base/ and restores it)
+python3 -B $p/forms.py base letres          # optional, round 6: result forms for all targets (edits base/, restores it)
+python3 -B $p/forms.py --markers base letres  # optional, round 6: lifetime markers of the gossip instance (markers.log)
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```

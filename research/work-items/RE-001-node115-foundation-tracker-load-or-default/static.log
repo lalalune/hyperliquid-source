@@ -22,4 +22,10 @@ ok   three Once::call_once_force routes through GOT 0x64df9f0
 ok   error route stores: path, interval, gate, mtime, value, error (offsets 0,8,0x10,0x28,0x30,0x50,0x48,0x18,0x20,0x40)
 ok   0x57d2200 calls the loader 0x57d25e0 directly
 ok   reload 0x57d37c0 (LatencyJail) calls reader 0x50dce20 directly
+ok   0x57d2200 frame is sub rsp, 0x118
+ok   rsi = path record (path at +0, create byte at +0x18), rdx = &chain kept in rbp, rcx = caller Location kept in r12
+ok   not-file default at rsp+0x30: n_gossip_peers None (+0), root_node_ips cap 0 / ptr 1 (+0x10/+0x18), len and reserved root 0 (+0x20..+0x30), reserved length 0 (+0x38), try_new_peers 1 (+0x40), split_client_blocks 0 (+0x41), chain = *rbp (+0x42)
+ok   the writer 0x50df110 gets the default at rsp+0x30; the report gets its fields at rsp+0x30 too (one shared slot)
+ok   the loader result has its own slot at rsp+0x88 (0x90 bytes, copied whole to the result on Ok)
+ok   the unwind path drops the default through 0x57e2bd0 at rsp+0x30
 failures: 0
