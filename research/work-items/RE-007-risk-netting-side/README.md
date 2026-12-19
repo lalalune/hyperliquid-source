@@ -784,3 +784,147 @@ That branch and product overflow at +0x4a1 both reach the tag 2
 store at +0x619. Twelve branch inversions fail validation. This
 check stops before the later payment subtraction. It does not
 establish full paths through the panic blocks or a second overflow.
+
+## RE-007 #3916 · Payment and settlement after a fitting quotient
+
+Base 4256faeeeac8c06b8a7f2495579fb0d22bb2666e. Same Linux x86-64
+node #115 and digest as above. Can a different register allocation,
+report spill order and flat-position test preserve the updates on
+**both** sides of every remaining overflow branch?
+
+### Evidence
+
+The caller at 0x469bab2 enters the 0x448bc30..0x448c925 FDE.
+After either width of unsigned division and a successful signed
+conversion, price.py reaches +0x471 (0x448c0a1), or +0x484 in
+the Rust symbol. The inputs at that cut are the quotient in RAX,
+the signed capped product in R14, the original price in R12 (Rust
+R15), remaining size change in RCX, old size in RBX, cash in R8,
+floor in R9, position in RSI and return storage in RDI. These
+roles are inferred from the instructions in flat.log. In particular
+RDX at this point contains a dead division remainder.
+
+* Both paths write the accumulator at position +8 before testing
+  the original payment price. The target can reach 0x448c249
+  after reporting both the fee addition at 0x448c1b4 and cash
+  subtraction at 0x448c223. All eight rejection paths write only
+  the four-byte tag 2 to the result. The earlier accumulator write
+  remains in the input scratch record, with no size write in this
+  suffix. This says nothing about committing the scratch record
+  to an account.
+* After the product check, 0x448c0da subtracts payment from cash.
+  Even on overflow, the continuation at 0x448c29e restores the
+  saturated difference to R12 and proceeds to the size addition.
+  The normal size store is 0x448c0ef. Its overflow counterpart
+  is 0x448c2ee. Both precede subtracting exposure from the
+  accumulator and adding it back to cash.
+* At 0x448c10f the target tests the new size and saves equality
+  in BPL before comparing cash with the floor. Rust tests R15
+  after handling the floor. Even the two-report shortfall path
+  preserves this decision across calls. At 0x448c527 the target
+  skips folding when BPL is zero. The low half of the vector
+  loaded at 0x448c54a contains the updated size. The result copy
+  writes 64 bytes and the final cash word at +64.
+
+### Comparison and controls
+
+payment.py rebuilds events.py twice and requires the complete
+events.log replay, including the ELF Location and GOT operand
+checks. It uses the same whole bodies in flat.log. The Rust
+transition is still 3,333 bytes versus 3,317. No relocation mask
+or aligned-window credit applies. Local raw comparisons follow.
+
+| Target VA | Object offset | Region | Equal bytes |
+| --- | --- | --- | ---: |
+| 0x448c0d7 | +0x4ba | Payment through final exposure addition and JO | 40/56 |
+| 0x448c543 | +0x541 | Successful result copy | 48/48 |
+| 0x448c573 | +0x68f | Shared epilogue | 18/18 |
+
+The object jumps between the last two regions. The target falls
+through. The epilogue is the one already checked for zero delta.
+
+The comparison follows both successors of each conditional jump,
+ordering them by predicate truth. It compares the ordered predicates,
+report sites and store addresses, widths and value expressions.
+It treats ADD as commutative, represents indexed sums as additions,
+tracks SETE through the byte test, and preserves conditional moves
+as expressions. It drops volatile registers and flags at each report.
+The input, result and stack are disjoint. Only private aligned
+spills are omitted from the effect trace. Calls are assumed to
+return without changing those buffers. Expression comparison is
+specific to the decoded instruction subset and the validated
+entry roles. No captured code runs.
+
+payment.log records the half-open spans, local bytes and counts.
+The comparison visits 248 target instructions (1,009 bytes) and
+253 object instructions (1,020 bytes) before the epilogue.
+The 968 paired control-flow paths include 960 successes and eight
+rejections. This enumerates syntactic alternatives without solving
+their feasibility. For example, the nine-report path takes both
+size overflow and a zero-size result, which saturation precludes.
+The 15 same-length edits include arithmetic direction, inverted
+conditions, a missing payment restore, wrong tag, shifted cash
+store and copying the wrong vector. Each changes a compared
+predicate or effect.
+
+From the repository root, with the events.py toolchain and locked
+dependencies, reproduce with
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/payment.py" > work/netting-payment.log
+diff -u "$p/payment.log" work/netting-payment.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+This leaves entry paths, quotient panic, divisor validity,
+nonreturning reports, caller integration and full identity open.
+
+### Residual size and direct settlement
+
+guard.py also compares the updates **before** the decision to open.
+At 0x448bffd (object +0x3d9) the incoming RCX is the requested
+delta, R11 the signed closed amount, and RBX the prior size.
+The target subtracts R11 from RCX, then adds R11 to RBX. Across
+both saturation handlers the remaining delta and stored size
+stay in RCX and RBX at the guard, versus R14 and R15 in Rust.
+The four syntactic overflow combinations preserve the same two
+expressions, the price, floor and cash and the ordered report
+sites. The normal and overflow stores are 0x448c01b and 0x448c4e5.
+The comparison visits 58 target instructions (222 bytes) and 56
+object instructions (217 bytes) before the tests. This cut treats
+the incoming quantities as independent. In a valid close the
+opposite signs and bounded magnitude constrain both operations.
+
+The instruction checks cover the fallthrough and overflow continuations.
+The object tests residual delta first. Zero skips opening and leaves
+the actual new size in R15. Otherwise, zero size selects opening.
+For two nonzero values, equality of SETLE(delta) and SETG(size)
+selects the floor and R15D holds the nonzero sentinel 1. The target
+tests size first. Zero size with zero residual sets BPL to one at
+0x448c518, and zero size with nonzero residual selects opening.
+For nonzero size the target clears EBP and bypasses opening on zero
+residual or unequal SETG results. Thus the nine sign pairs give four
+opening choices, four direct settlements without folding and one
+direct settlement with folding.
+
+guard.log includes the nine cases and checks the floor exits again
+from these sentinel states. The five shortfall alternatives are no
+shortfall or the four combinations of two subtraction overflow flags.
+Folding adds another possible report for each, yielding ten paths
+when enabled. These reuse the settlement code already measured above.
+Eight inverted branch conditions fail the instruction checks. Five
+same-width changes to the residual arithmetic, post-report restore
+or store fail the expression checks. No new window or gate is claimed.
+
+Run after payment.py so the archive and relocation checks apply.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+python3 -B "$p/guard.py" > work/netting-guard.log
+diff -u "$p/guard.log" work/netting-guard.log
+```
+
+Next bind the two close branches to these inputs at 0x448bffd,
+especially the path that folds a negative accumulator before crossing
+through zero size.

@@ -1,0 +1,25 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x448bc30 unmatched 3333 3317 317279ced340984a08641028a67344062fad98a65efa1212fbf91d9df9aa087a 27f592f1886fce8741b2aa4efdab6a57116ed3682a1681ba215907fee9e1409e
+overflows (False, False) sites [] last store 0x3f1 0x448c01b
+overflows (False, True) sites ['0x648b9d8'] last store 0x943 0x448c4e5
+overflows (True, False) sites ['0x648ba08'] last store 0x3f1 0x448c01b
+overflows (True, True) sites ['0x648ba08', '0x648b9d8'] last store 0x943 0x448c4e5
+residual instructions 56 bytes 217
+residual instructions 58 bytes 222
+signs -1 -1 open None
+signs -1 0 floor False
+signs -1 1 floor False
+signs 0 -1 open None
+signs 0 0 floor True
+signs 0 1 open None
+signs 1 -1 floor False
+signs 1 0 floor False
+signs 1 1 open None
+floor paths 5 fold False
+floor paths 10 fold True
+rejected at 0x448c001 residual effects or guards
+rejected at 0x448c010 residual effects or guards
+rejected at 0x448c479 residual effects or guards
+rejected at 0x448c48d residual effects or guards
+rejected at 0x448c4e8 guard uses stored size
+eight branch inversions rejected
