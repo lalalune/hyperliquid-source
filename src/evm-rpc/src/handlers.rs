@@ -406,6 +406,18 @@ impl InMemoryEvmRpcBackend {
             })
     }
 
+    /// The #115 block-at read `0x2a0bf50` as `eth_getBlockByNumber` (`0x2a24880` -> materializer
+    /// `0x2a0b330`) and `eth_getBlockReceipts` (`0x2a238e0`) await it
+    /// (RE-011-i3922-block-number-missing). `pending` is `Ok(None)` without a read
+    /// (`0x2a0c265`); every other selector reads its height with no comparison against the head,
+    /// and a block that cannot be read there is [`invalid_block_height`] (-32603), not `null`.
+    pub fn read_block_115(&self, selector: crate::block_read::BlockSelector) -> Result<Option<&RpcBlock>, RpcError> {
+        let Some(height) = selector.height(self.latest_block_number()) else {
+            return Ok(None);
+        };
+        self.blocks_by_number.get(&height).map(Some).ok_or_else(|| invalid_block_height(height))
+    }
+
     // Positional number visitors pass decoded text directly to 0x143e0e0,
     // including 66-byte strings. Only BlockId visitors divert those to hashes.
     fn archive_block(&self, param: &JsonVal) -> Result<Option<&RpcBlock>, RpcError> {
@@ -756,7 +768,12 @@ impl EvmRpcServer {
                         .as_bool()
                         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                 };
-                Ok(match self.backend.archive_block(blk_param)? {
+                let selector = blk_param
+                    .as_str()
+                    .and_then(|text| parse_number_text(text).ok())
+                    .and_then(crate::block_read::BlockSelector::from_number)
+                    .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                Ok(match self.backend.read_block_115(selector)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
                 })
@@ -855,8 +872,25 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
+                // #115 0x2a238e0 resolves the BlockId itself before the block-at read
+                // (RE-011-i3922-block-number-missing): an unknown hash (0x2698b20 not 1,
+                // 0x2a23cc9) and `pending` (0x6014b4 entry 4) reply null; latest, safe and
+                // finalized take the head, earliest 0, and the read of that height through
+                // 0x2a0bf50 (0x2a23d76) turns a missing block into -32603 (0x2a23ea8).
+                let Some(text) = blk_param.as_str() else {
+                    return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+                };
+                let selector = match parse_block_id_text(text)
+                    .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?
+                {
+                    BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
+                        Some(&n) => crate::block_read::BlockSelector::Number(n),
+                        None => return Ok("null".to_string()),
+                    },
+                    BlockIdText::Number(sel) => crate::block_read::BlockSelector::from_number(sel)
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                };
+                let Some(blk) = self.backend.read_block_115(selector)? else {
                     return Ok("null".to_string());
                 };
                 // #115 0x2a238e0 zips the block's transactions with its receipt rows, enumerates

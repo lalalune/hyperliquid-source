@@ -1,0 +1,20 @@
+static checks: 90 passed (6 negative controls rejected)
+converter vectors: 5 equal
+mutation limit-arm-compares-tag-2           changes the vectors
+mutation height-arm-code-32005              changes the vectors
+mutation height-template-plus-1             changes the vectors
+running 5 tests
+test pending_is_null ... ok
+test above_head_is_not_null ... ok
+test receipts_by_hash ... ok
+test named_tags_read_their_height ... ok
+test missing_height_replies_the_interpreted_error ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation missing-block-is-null    replay fails: above_head_is_not_null, missing_height_replies_the_interpreted_error, named_tags_read_their_height
+mutation head-comparison          replay fails: above_head_is_not_null, missing_height_replies_the_interpreted_error
+mutation pending-reads-head       replay fails: pending_is_null
+mutation unknown-hash-errors      replay fails: receipts_by_hash
+mutation message-block-not-found  replay fails: above_head_is_not_null, missing_height_replies_the_interpreted_error, named_tags_read_their_height
+unmutated replay: ok
