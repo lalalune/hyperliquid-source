@@ -68,16 +68,21 @@ def zero(m, addr, size):
 
 # ---- models -------------------------------------------------------------------------
 
-def _exact_word(value, name):
+def _exact_word(value, name, bits=None):
     """Refuse inexact spellings of a model word.
 
     The binary words are unsigned integers. A bool aliases 0/1, a
     float leaks float arithmetic into the scaled result, and a
     negative mantissa word yields a negative "u64" the binary
     cannot produce, so only an exact non-negative int is a word.
+    A word wider than its native field (the decimal's flags and
+    mantissa limbs are u32) would leak into the neighbouring
+    limb or past the sign/scale bits, so it is refused too.
     """
     if type(value) is not int or value < 0:
         raise Error("%s must be an exact non-negative integer" % name)
+    if bits is not None and value >> bits:
+        raise Error("%s must fit in %d bits" % (name, bits))
     return value
 
 
@@ -88,10 +93,10 @@ def _exact_digits(value):
 
 def scaler_model(flags, lo, mid, hi, mode, digits):
     """Decimal (flags, 96-bit mantissa) * 10**digits rounded by mode 2 -> ('ok', n) or ('err',)."""
-    flags = _exact_word(flags, 'flags')
-    lo = _exact_word(lo, 'lo')
-    mid = _exact_word(mid, 'mid')
-    hi = _exact_word(hi, 'hi')
+    flags = _exact_word(flags, 'flags', 32)
+    lo = _exact_word(lo, 'lo', 32)
+    mid = _exact_word(mid, 'mid', 32)
+    hi = _exact_word(hi, 'hi', 32)
     if type(mode) is not int:
         raise Error('mode must be an exact integer')
     digits = _exact_digits(digits)
@@ -182,10 +187,10 @@ def model(kind, case, mut=None):
 
 
 def half_up(flags, lo, mid, hi, digits):
-    flags = _exact_word(flags, 'flags')
-    lo = _exact_word(lo, 'lo')
-    mid = _exact_word(mid, 'mid')
-    hi = _exact_word(hi, 'hi')
+    flags = _exact_word(flags, 'flags', 32)
+    lo = _exact_word(lo, 'lo', 32)
+    mid = _exact_word(mid, 'mid', 32)
+    hi = _exact_word(hi, 'hi', 32)
     digits = _exact_digits(digits)
     mant = lo | (mid << 32) | (hi << 64)
     if digits > 19:
@@ -533,7 +538,9 @@ def patch_bytes(data, image, edits):
 def range_controls():
     rows = []
     for label, args in (('scale29', (29 << 16, 1, 0, 0)), ('reserved_bits', (0x00000001, 1, 0, 0)),
-                        ('scale_neg', (0xff << 16, 1, 0, 0))):
+                        ('scale_neg', (0xff << 16, 1, 0, 0)), ('flags32', (1 << 32, 1, 0, 0)),
+                        ('lo32', (0, 1 << 32, 0, 0)), ('mid32', (0, 0, 1 << 32, 0)),
+                        ('hi32', (0, 0, 0, 1 << 32))):
         try:
             scaler_model(*args, 2, 6)
             rows.append((label, False))
