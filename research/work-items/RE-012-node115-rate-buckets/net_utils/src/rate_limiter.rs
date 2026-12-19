@@ -1,0 +1,422 @@
+//! Node #115 rate accounting. The native IP path at 0x59db3a0 charges
+//! rejected requests. The legacy facade adds a separate global allowance.
+
+use node115_base::bucket_guard::BucketGuard;
+use node115_base::time::NaiveDateTime;
+use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
+use std::net::{IpAddr, Ipv4Addr};
+use std::time::{Duration, Instant};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AlertConfig {
+    pub bucket_limit_mult_threshold: f64,
+}
+
+impl Default for AlertConfig {
+    fn default() -> Self {
+        Self {
+            bucket_limit_mult_threshold: 2.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RateLimitDecision {
+    Allowed,
+    AllowedWithAlert,
+    RejectedPerIp,
+    RejectedGlobal,
+}
+
+/// Optional configuration reloaded between clearing usage and the first-rejection set.
+pub trait LimitSource {
+    fn multiplier(&self) -> u64;
+    #[track_caller]
+    fn refresh(&mut self);
+}
+
+impl LimitSource for u64 {
+    fn multiplier(&self) -> u64 {
+        *self
+    }
+
+    fn refresh(&mut self) {}
+}
+
+/// One per-key counter pair at the end of a 40-byte IP entry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(C)]
+pub struct Usage {
+    pub amount: u64,
+    pub requests: u64,
+}
+
+/// The entry callback runs at most once per key and UTC bucket.
+pub trait ExcessObserver<K> {
+    fn exceeded(&mut self, start: NaiveDateTime, key: K);
+}
+
+impl<K> ExcessObserver<K> for fn(NaiveDateTime, K) {
+    fn exceeded(&mut self, start: NaiveDateTime, key: K) {
+        self(start, key);
+    }
+}
+
+#[derive(Clone, Debug)]
+#[repr(C)]
+pub struct RateBuckets<K, C = u64, O = fn(NaiveDateTime, K)> {
+    alert: Option<AlertConfig>,
+    name: String,
+    source: Option<C>,
+    observer: Option<O>,
+    usage: HashMap<K, Usage>,
+    window: BucketGuard,
+    exempt: fn(K) -> bool,
+    over_multiplier: HashMap<K, u64>,
+    rejected: HashSet<K>,
+    alerts: HashMap<K, u64>,
+}
+
+impl<K: Hash + Eq + Copy, C: LimitSource, O> RateBuckets<K, C, O> {
+    pub fn new(
+        name: String,
+        seconds: std::num::NonZeroU64,
+        exempt: fn(K) -> bool,
+        alert: Option<AlertConfig>,
+        source: Option<C>,
+        observer: Option<O>,
+    ) -> Self {
+        // The constructor caps the interval before converting to milliseconds.
+        let bucket_millis = seconds.get().min(0x2a300) * 1_000;
+        Self {
+            alert,
+            name,
+            source,
+            observer,
+            usage: HashMap::new(),
+            window: BucketGuard {
+                bucket_millis,
+                last_bucket: 0x757b12c00 / bucket_millis,
+            },
+            exempt,
+            over_multiplier: HashMap::new(),
+            rejected: HashSet::new(),
+            alerts: HashMap::new(),
+        }
+    }
+
+    pub fn usage(&self, key: &K) -> Option<Usage> {
+        self.usage.get(key).copied()
+    }
+
+    pub fn alert_limit(&self, key: &K) -> Option<u64> {
+        self.alerts.get(key).copied()
+    }
+
+    pub fn multiplier_limit(&self, key: &K) -> Option<u64> {
+        self.over_multiplier.get(key).copied()
+    }
+
+    #[inline(never)]
+    pub fn reset(&mut self) {
+        self.collect_limits(&self.over_multiplier);
+        if self.alert.is_some_and(|_| !self.alerts.is_empty()) {
+            self.collect_limits(&self.alerts);
+        }
+        self.usage.clear();
+        self.over_multiplier.clear();
+        self.alerts.clear();
+        if let Some(source) = &mut self.source {
+            source.refresh();
+        }
+        self.rejected.clear();
+    }
+
+    // Each of 0x5b98500 and 0x5b6e420 produces a Vec of optional
+    // three-reference rows. The reset callers free this allocation
+    // immediately without publishing the contents.
+    #[inline(always)]
+    fn collect_limits(&self, limits: &HashMap<K, u64>) {
+        if !limits.is_empty() {
+            let rows: Vec<_> = limits
+                .iter()
+                .map(|(key, limit)| self.usage.get(key).map(|usage| (key, limit, usage)))
+                .collect();
+            drop(rows);
+        }
+    }
+}
+
+impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C, O> {
+    /// Guard runs even for exempt keys. Return true for excess, as at 0x59db629.
+    pub fn exceeds(&mut self, key: K, amount: u64, limit: u64, unix_millis: u64) -> bool {
+        if self.window.guard(unix_millis) {
+            self.reset();
+        }
+        self.charge(&key, amount, limit)
+    }
+
+    fn charge(&mut self, key: &K, amount: u64, limit: u64) -> bool {
+        if (self.exempt)(*key) {
+            return false;
+        }
+        let row = self.usage.entry(*key).or_default();
+        row.amount = row.amount.saturating_add(amount);
+        if let Some(config) = self.alert
+            && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
+        {
+            self.alerts.insert(*key, limit);
+        }
+        row.requests = row.requests.saturating_add(1);
+        if let Some(source) = &self.source
+            && row.amount > limit.saturating_mul(source.multiplier())
+        {
+            self.over_multiplier.insert(*key, limit);
+        }
+        if row.amount <= limit {
+            return false;
+        }
+        if self.rejected.insert(*key)
+            && let Some(observer) = &mut self.observer
+        {
+            observer.exceeded(self.window.last_bucket_start_time(), *key);
+        }
+        true
+    }
+}
+
+/// Per-IP bucket key for the facade: the canonical form
+/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus the
+/// IPv6 spellings that embed the same IPv4 client, folded in the same
+/// order and with the same exclusions as `canonical_rate_limit_ip` in
+/// info-api's router so the two limiters agree. A client reaching the
+/// limiter through a translator or tunnel and directly over IPv4 would
+/// otherwise hold two buckets and twice the budget by alternating
+/// spellings. Other IPv6 clients keep their own bucket.
+fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+    let ip = ip.to_canonical();
+    if let IpAddr::V6(v6) = ip {
+        let segments = v6.segments();
+        // The well-known NAT64 prefix (`64:ff9b::/96`, RFC 6052) and the
+        // IPv4-translated prefix (`::ffff:0:0/96`, RFC 2765 SIIT) embed
+        // the same IPv4 client in the last 32 bits.
+        if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
+            || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
+        {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
+
+        // The local-use NAT64 prefix (`64:ff9b:1::/48`, RFC 8215) embeds
+        // the IPv4 client split around the zero "u" octet (RFC 6052):
+        // octets 1-2 in bits 48..64, 3 in bits 72..80, 4 in bits 80..88.
+        // A non-zero "u" octet is not an embedded address.
+        if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[3] >> 8) as u8,
+                segments[3] as u8,
+                segments[4] as u8,
+                (segments[5] >> 8) as u8,
+            ));
+        }
+
+        // A 6to4 address (`2002::/16`, RFC 3056) embeds the site's IPv4
+        // address in bits 16..48.
+        if segments[0] == 0x2002 {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[1] >> 8) as u8,
+                segments[1] as u8,
+                (segments[2] >> 8) as u8,
+                segments[2] as u8,
+            ));
+        }
+
+        // A Teredo address (`2001:0000::/32`, RFC 4380) carries the
+        // client's external IPv4 address in the last 32 bits, XORed with
+        // all ones.
+        if segments[0] == 0x2001 && segments[1] == 0 {
+            return IpAddr::V4(Ipv4Addr::new(
+                !(segments[6] >> 8) as u8,
+                !segments[6] as u8,
+                !(segments[7] >> 8) as u8,
+                !segments[7] as u8,
+            ));
+        }
+
+        // An ISATAP interface identifier (`0000:5efe:a.b.c.d`, or
+        // `0200:5efe:a.b.c.d` for a public IPv4 address, RFC 5214) embeds
+        // the client's IPv4 address in the last 32 bits under any prefix.
+        // Checked after 6to4 and Teredo, as in the router.
+        if (segments[4] == 0 || segments[4] == 0x0200) && segments[5] == 0x5efe {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
+
+        // A 6over4 address (`fe80::a.b.c.d`, RFC 2529) embeds the client's
+        // IPv4 address in the low 32 bits of the link-local interface
+        // identifier. `fe80::` and `fe80::1` embed no IPv4 client.
+        if segments[0] == 0xfe80
+            && segments[1..6] == [0; 5]
+            && !(segments[6] == 0 && segments[7] <= 1)
+        {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
+
+        // The deprecated IPv4-compatible spelling (`::a.b.c.d`) names the
+        // same client. `::` and `::1` are not the IPv4 unspecified or
+        // loopback addresses and keep their own buckets.
+        if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
+    }
+    ip
+}
+
+/// Compatibility facade with an Instant-based reset and a global byte budget.
+/// The additional global gate is specific to this Rust interface.
+#[derive(Debug)]
+pub struct RateLimiter {
+    window: Duration,
+    window_start: Instant,
+    per_ip_bytes_limit: u64,
+    global_bytes_limit: u64,
+    buckets: RateBuckets<IpAddr>,
+    ip_rejected_bytes: HashMap<IpAddr, u64>,
+    global_bytes: u64,
+}
+
+impl RateLimiter {
+    pub fn new(
+        window: Duration,
+        per_ip_bytes_limit: u64,
+        global_bytes_limit: u64,
+        alert_config: Option<AlertConfig>,
+    ) -> Self {
+        // A zero window makes `maybe_reset` fire on every charge
+        // (`elapsed >= 0` always), clearing the per-IP buckets and the
+        // global counter before each request so neither limit ever
+        // accumulates. The bucket guard below already floors its
+        // interval at one second (`NonZeroU64::MIN`); floor the facade
+        // window the same way.
+        let window = window.max(Duration::from_secs(1));
+        Self {
+            window,
+            window_start: Instant::now(),
+            per_ip_bytes_limit,
+            global_bytes_limit,
+            buckets: RateBuckets::new(
+                String::new(),
+                std::num::NonZeroU64::new(window.as_secs()).unwrap_or(std::num::NonZeroU64::MIN),
+                |_| false,
+                alert_config,
+                None,
+                None,
+            ),
+            ip_rejected_bytes: HashMap::new(),
+            global_bytes: 0,
+        }
+    }
+
+    pub fn reset_window(&mut self, now: Instant) {
+        self.buckets.reset();
+        self.ip_rejected_bytes.clear();
+        self.global_bytes = 0;
+        self.window_start = now;
+    }
+
+    pub fn maybe_reset(&mut self, now: Instant) {
+        if now.saturating_duration_since(self.window_start) >= self.window {
+            self.reset_window(now);
+        }
+    }
+
+    pub fn check_and_charge(&mut self, ip: IpAddr, bytes: u64, now: Instant) -> RateLimitDecision {
+        // An IPv4-mapped IPv6 address (`::ffff:203.0.113.7`, as a
+        // dual-stack socket or a proxy header spells it) is the same
+        // client as the plain IPv4 form, so keying the per-IP bucket
+        // on the raw `IpAddr` gives that client two buckets and twice
+        // the budget by alternating spellings — the split
+        // `canonical_rate_limit_ip` in info-api's router already
+        // closes for its limiter. Canonicalize the facade key the
+        // same way; plain IPv6 clients keep their own bucket.
+        let ip = canonical_rate_limit_ip(ip);
+        self.maybe_reset(now);
+        let next_global = self.global_bytes.saturating_add(bytes);
+        let rejection = if next_global > self.global_bytes_limit {
+            RateLimitDecision::RejectedGlobal
+        } else if self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit) {
+            RateLimitDecision::RejectedPerIp
+        } else {
+            self.global_bytes = next_global;
+            return if self.buckets.alert_limit(&ip).is_some() {
+                RateLimitDecision::AllowedWithAlert
+            } else {
+                RateLimitDecision::Allowed
+            };
+        };
+        let rejected = self.ip_rejected_bytes.entry(ip).or_default();
+        *rejected = rejected.saturating_add(bytes);
+        rejection
+    }
+
+    pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
+        self.buckets
+            .usage(&canonical_rate_limit_ip(ip))
+            .map_or(0, |row| row.amount)
+    }
+
+    pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {
+        self.ip_rejected_bytes
+            .get(&canonical_rate_limit_ip(ip))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub fn global_bytes(&self) -> u64 {
+        self.global_bytes
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_zero_window_does_not_reset_the_limiter_on_every_charge() {
+        let now = Instant::now();
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut limiter = RateLimiter::new(Duration::ZERO, 10, 1_000, None);
+        assert_eq!(
+            limiter.check_and_charge(ip, 10, now),
+            RateLimitDecision::Allowed
+        );
+        // Same instant, same window: the first charge still counts, so
+        // one more byte is over the per-IP limit instead of starting
+        // from a freshly reset bucket.
+        assert_eq!(
+            limiter.check_and_charge(ip, 1, now),
+            RateLimitDecision::RejectedPerIp
+        );
+        assert_eq!(limiter.ip_bytes(ip), 11);
+        assert_eq!(limiter.global_bytes(), 10);
+    }
+}
