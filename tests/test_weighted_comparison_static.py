@@ -81,6 +81,25 @@ class WeightedComparisonTests(unittest.TestCase):
             fde=int(owner['frames']['fde']['va'],16)
             with self.assertRaisesRegex(ValueError,'FDE changed'):subject.analyze(self.mutate(fde+12))
 
+    def test_exact_parameter_record_and_words(self):
+        # Pinned owner/call tables are read-only evidence.
+        for table in (subject.OWNERS,subject.CALLS):
+            with self.assertRaises(TypeError):table['x']=1
+        p=dict(self.params)
+        for bad in (dict(p,extra=1),{k:v for k,v in p.items() if k!='fast_stride'},
+                    dict(p,right_factor=1<<32),dict(p,left_carry_shift=True),
+                    dict(p,condition_opcode=0x100)):
+            with self.assertRaises(ValueError):subject.wide_relation(bad,1,1)
+        class Params(dict):pass
+        with self.assertRaises(ValueError):subject.wide_relation(Params(p),1,1)
+        for s,b in ((True,1),(1,False)):
+            with self.assertRaises(ValueError):subject.wide_relation(p,s,b)
+        for row in ([True],(1,True),'12',b'\x01\x02'):
+            with self.assertRaises(ValueError):subject.checked_sum(row)
+        self.assertEqual(subject.checked_sum((1,2)),3)
+        with self.assertRaises(ValueError):subject.read(self.data,0x422e280,-1)
+        with self.assertRaises(ValueError):subject.analyze(memoryview(self.data))
+
     def test_public_identity_gate_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'bad';out=Path(directory)/'out'
