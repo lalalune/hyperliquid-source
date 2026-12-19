@@ -1,0 +1,141 @@
+{
+ "bodies": {
+  "vec_t400": "0x5824570..0x582483c",
+  "vec_u8_a": "0x5824b60..0x5824c59",
+  "vec_u8_b": "0x232bd60..0x232be87"
+ },
+ "coverage": {
+  "u64_a": {
+   "instructions": 69,
+   "interpreted": 60,
+   "not_reached": [
+    "0x58212ce",
+    "0x58212d1",
+    "0x582131d",
+    "0x5821320",
+    "0x5821325",
+    "0x582132a",
+    "0x5821330",
+    "0x5821333",
+    "0x5821334"
+   ]
+  },
+  "u64_b": {
+   "instructions": 69,
+   "interpreted": 60,
+   "not_reached": [
+    "0x2cd7b3e",
+    "0x2cd7b41",
+    "0x2cd7b8d",
+    "0x2cd7b90",
+    "0x2cd7b95",
+    "0x2cd7b9a",
+    "0x2cd7ba0",
+    "0x2cd7ba3",
+    "0x2cd7ba4"
+   ]
+  },
+  "vec_t400": {
+   "instructions": 164,
+   "interpreted": 138,
+   "not_reached": [
+    "0x5824659",
+    "0x58247c1",
+    "0x58247c8",
+    "0x58247ce",
+    "0x58247de",
+    "0x58247e1",
+    "0x58247e6",
+    "0x58247e9",
+    "0x58247eb",
+    "0x58247f0",
+    "0x58247f7",
+    "0x58247f9",
+    "0x58247ff",
+    "0x5824802",
+    "0x5824807",
+    "0x582480a",
+    "0x5824812",
+    "0x5824817",
+    "0x5824819",
+    "0x582481f",
+    "0x5824821",
+    "0x5824824",
+    "0x5824829",
+    "0x582482e",
+    "0x5824831",
+    "0x5824836"
+   ]
+  },
+  "vec_u8_a": {
+   "instructions": 77,
+   "interpreted": 76,
+   "not_reached": [
+    "0x5824be7"
+   ]
+  },
+  "vec_u8_b": {
+   "instructions": 92,
+   "interpreted": 84,
+   "not_reached": [
+    "0x232bdf4",
+    "0x232be2d",
+    "0x232be30",
+    "0x232be34",
+    "0x232be37",
+    "0x232be3a",
+    "0x232be3c",
+    "0x232be42"
+   ]
+  }
+ },
+ "mutants": [
+  {
+   "byte": "0x73",
+   "changed_rows": 13,
+   "label": "vec_u8_a: jb->jae on budget add overflow",
+   "va": "0x5824b99"
+  },
+  {
+   "byte": "0x77",
+   "changed_rows": 9,
+   "label": "vec_u8_a: jbe->ja on limit compare",
+   "va": "0x5824ba6"
+  },
+  {
+   "byte": "0x72",
+   "changed_rows": 43,
+   "label": "vec_u8_a: jae->jb on slice check",
+   "va": "0x5824bdb"
+  },
+  {
+   "byte": "0x77",
+   "changed_rows": 43,
+   "label": "vec_u8_b: jbe->ja on slice check",
+   "va": "0x232bdd8"
+  },
+  {
+   "byte": "0x77",
+   "changed_rows": 8,
+   "label": "vec_t400: jbe->ja on limit compare",
+   "va": "0x58245c8"
+  },
+  {
+   "byte": "0x71",
+   "changed_rows": 6,
+   "label": "vec_t400: unclaim subtracts 0x18f instead of 0x190",
+   "va": "0x58246a4"
+  }
+ ],
+ "rows": 155,
+ "rows_by_kind": {
+  "vec_t400": 26,
+  "vec_t400_refuse": 1,
+  "vec_u8_a": 62,
+  "vec_u8_a_refuse": 2,
+  "vec_u8_b": 62,
+  "vec_u8_b_refuse": 2
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "9b0cd71b0b5428402d4f530b4a4ba4c899de84cb7f2dc6bd364b1f4febf96bba"
+}
