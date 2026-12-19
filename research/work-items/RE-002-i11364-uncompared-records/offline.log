@@ -1,0 +1,65 @@
+# Offline check of RE-002-i11364-uncompared-records against node #115 (rustc not used)
+$ python3 research/work-items/RE-002-i11364-uncompared-records/verify.py
+uncompared.tsv: 7307 rows equal to the list derived from #115 and catalogue ce2bf64f9382d3c4
+{
+ "all": {
+  "functions": 135313,
+  "fde_bytes": 7803680,
+  "lsda_bytes": 2667338,
+  "lsdas": 52682
+ },
+ "compared": {
+  "functions": 128006,
+  "fde_bytes": 7197052,
+  "lsda_bytes": 2154539,
+  "lsdas": 47448
+ },
+ "uncompared": {
+  "functions": 7307,
+  "fde_bytes": 606628,
+  "lsda_bytes": 512799,
+  "lsdas": 5234
+ }
+}
+{
+ "why": {
+  "no-window": {
+   "functions": 7228,
+   "fde_bytes": 601124,
+   "lsda_bytes": 509282,
+   "lsdas": 5170,
+   "code_bytes": 13310861
+  },
+  "not-qualified": {
+   "functions": 78,
+   "fde_bytes": 5456,
+   "lsda_bytes": 3464,
+   "lsdas": 63,
+   "code_bytes": 60187
+  },
+  "partial": {
+   "functions": 1,
+   "fde_bytes": 48,
+   "lsda_bytes": 53,
+   "lsdas": 1,
+   "code_bytes": 451
+  }
+ },
+ "cie": {
+  "0": {
+   "functions": 2073,
+   "fde_bytes": 141744,
+   "lsda_bytes": 0,
+   "lsdas": 0,
+   "code_bytes": 1739911
+  },
+  "1": {
+   "functions": 5234,
+   "fde_bytes": 464884,
+   "lsda_bytes": 512799,
+   "lsdas": 5234,
+   "code_bytes": 11631588
+  }
+ }
+}
+controls: {"compared window removed is listed": true, "unqualified window is listed not-qualified": true, "new exact window removes the row": true, "short window is partial": true, "changed size rejected": true}
