@@ -1023,7 +1023,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 if has_value && self.journal.is_empty(&ben) {
                     f.charge(25_000)?;
                 }
-                self.journal.selfdestruct(&f.address, &ben);
+                self.journal.selfdestruct_with_eip6780(&f.address, &ben, spec_cancun);
                 return Ok(Flow::Exit(ExitKind::Success, Vec::new()));
             }
             other => return Err(Halt::InvalidOpcode(other).into()),

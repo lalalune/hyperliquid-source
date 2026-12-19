@@ -295,6 +295,17 @@ impl<'db, D: EvmDatabase + ?Sized> Journal<'db, D> {
     /// EIP-6780 `SELFDESTRUCT`: move the whole balance; delete only when created in this
     /// transaction. Returns the transferred value.
     pub fn selfdestruct(&mut self, addr: &Address, beneficiary: &Address) -> U256 {
+        self.selfdestruct_with_eip6780(addr, beneficiary, true)
+    }
+
+    /// `SELFDESTRUCT` parameterized by whether EIP-6780 (Cancun+) restricts account deletion
+    /// to contracts created in the current transaction.
+    pub fn selfdestruct_with_eip6780(
+        &mut self,
+        addr: &Address,
+        beneficiary: &Address,
+        eip6780: bool,
+    ) -> U256 {
         let value = self.balance(addr);
         self.touch(beneficiary);
         if addr != beneficiary {
@@ -302,10 +313,10 @@ impl<'db, D: EvmDatabase + ?Sized> Journal<'db, D> {
             let b = self.balance(beneficiary);
             self.modify(beneficiary).info.balance = b.wrapping_add(value);
         }
-        if self.load(addr).created {
+        if !eip6780 || self.load(addr).created {
             let a = self.modify(addr);
             a.selfdestructed = true;
-            // Balance sent to self by a same-transaction destruct is burnt.
+            // Balance sent to self by a destructed contract is burnt.
             a.info.balance = U256::ZERO;
         }
         value
