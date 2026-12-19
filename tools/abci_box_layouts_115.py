@@ -63,6 +63,8 @@ def classify(data, a0, b0, length, starts):
              (each copy has its own jump table).
     'other': none of these (reported, never ignored).
     """
+    if type(data) is not bytes or type(a0) is not int or type(b0) is not int or type(length) is not int or type(starts) is not set:
+        raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     A = read_va(data, a0, length)
     B = read_va(data, b0, length)
     ro = _ranges(data)['.rodata']
@@ -148,6 +150,8 @@ def fixed(data, va, expect):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va in ALLOC_CALLS:
@@ -202,6 +206,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
