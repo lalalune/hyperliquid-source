@@ -18,7 +18,36 @@ impl PeriodCounter {
         let previous = unix_millis(&self.last) / period_millis;
         let current = unix_millis(now) / period_millis;
         self.count = if previous < current { 1 } else { self.count.saturating_add(1) };
-        self.last = *now;
+        // A stepped-back clock must not move the anchor into an earlier
+        // period: returning to the original period would then look like a
+        // fresh period and reset the count a second time.
+        if current >= previous {
+            self.last = *now;
+        }
         self.count <= limit
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeDelta;
+
+    #[test]
+    fn a_clock_step_back_does_not_reset_the_original_period_twice() {
+        let period = NonZeroU64::new(60_000).unwrap();
+        let start = NaiveDateTime::default() + TimeDelta::seconds(120);
+        let mut counter = PeriodCounter { count: 0, last: start };
+        assert!(counter.record(&start, period, 2));
+        assert!(counter.record(&start, period, 2));
+        // Clock steps back into the previous period, then returns.
+        let stepped_back = start - TimeDelta::seconds(60);
+        assert!(!counter.record(&stepped_back, period, 2));
+        assert!(!counter.record(&start, period, 2));
+        assert_eq!(counter.count, 4);
+        // The next genuine period still restarts the count.
+        let next = start + TimeDelta::seconds(60);
+        assert!(counter.record(&next, period, 2));
+        assert_eq!(counter.count, 1);
     }
 }
