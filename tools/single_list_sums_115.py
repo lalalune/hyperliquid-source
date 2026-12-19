@@ -61,6 +61,18 @@ class Header:
 
 def link(header, nodes):
     """Chain ``nodes`` after ``header`` in order; terminates at header."""
+    # Only the modelled header and nodes form the chain the windows
+    # walk: any other object either crashes on the attribute writes
+    # below or, when it happens to spell first/payload/next, is
+    # chained and later summed as a list nobody modelled.
+    if type(header) is not Header:
+        raise ValueError("header is not an exact list header")
+    if type(nodes) not in (list, tuple):
+        raise ValueError("nodes must be a list or tuple of Node")
+    for node in nodes:
+        if type(node) is not Node:
+            raise ValueError("nodes holds a node that is not an "
+                             "exact list node")
     prev = header
     for node in nodes:
         if prev is header:
@@ -73,13 +85,27 @@ def link(header, nodes):
 
 
 def _sum_field(header, field):
+    # The header is the modelled list header and each node a
+    # modelled list node holding a plain payload dict: any other
+    # object either crashes on the attribute reads below with a
+    # raw AttributeError/TypeError or, when it happens to spell
+    # first/payload/next (or a dict subclass spells its reads), is
+    # silently summed as a chain nobody modelled. Refuse inexactly
+    # shaped inputs the same way malformed chains refuse.
+    if type(header) is not Header:
+        raise ValueError("header is not an exact list header")
     total = 0
     node = header.first
     seen = set()
     while node is not header:
+        if type(node) is not Node:
+            raise ValueError("list chain holds a node that is not "
+                             "an exact list node")
         if id(node) in seen:
             raise ValueError("non-terminating chain: node revisited")
         seen.add(id(node))
+        if type(node.payload) is not dict:
+            raise ValueError("node payload is not an exact dict")
         total = (total + _exact_qword(node.payload[field], field)) & MASK64
         node = node.next
     return total
@@ -111,14 +137,26 @@ class Outer:
         self.inner = inner
 
 
+def _inner(outer):
+    # The getters load the inner object from the modelled outer's
+    # + 0x788 slot: a non-Outer crashes on .inner, and an object
+    # merely spelling inner (or an Inner spelling list_header) is
+    # read as the modelled pair nobody built.
+    if type(outer) is not Outer:
+        raise ValueError("outer is not an exact outer object")
+    if type(outer.inner) is not Inner:
+        raise ValueError("inner is not an exact inner object")
+    return outer.inner
+
+
 def getter_a(outer):
     """Getter 0x5eeb510: (window A sum, 1)."""
-    return sum_a70(outer.inner.list_header), 1
+    return sum_a70(_inner(outer).list_header), 1
 
 
 def getter_b(outer):
     """Getter 0x5eeb540: (window B sum, 1)."""
-    return sum_a78(outer.inner.list_header), 1
+    return sum_a78(_inner(outer).list_header), 1
 
 
 def composite(outer, g_func):
@@ -126,12 +164,19 @@ def composite(outer, g_func):
 
     ``g_func`` stands in for the 0x5f6ad70 callee by contract.
     """
-    inner = outer.inner
+    inner = _inner(outer)
     # Validate the record/field30 qwords before calling G, so a
-    # malformed operand refuses with no callee side effect.
+    # malformed operand refuses with no callee side effect. The
+    # record is the plain dict at inner + 0x8e8: a list record
+    # crashed on the reads below, and a dict subclass could spell
+    # a different qword than the one stored.
+    if type(inner.record) is not dict:
+        raise ValueError("record is not an exact dict")
     record_a70 = _exact_qword(inner.record["a70"], "record a70")
     record_a78 = _exact_qword(inner.record["a78"], "record a78")
     field30 = _exact_qword(inner.field30, "field30")
+    if not callable(g_func):
+        raise ValueError("G callee is not callable")
     base = (record_a70 + sum_a70(inner.list_header)
             + _exact_qword(g_func((field30 + 0x40) & MASK64),
                            "G result")) & MASK64

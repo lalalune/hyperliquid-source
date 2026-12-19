@@ -158,6 +158,97 @@ def test_bool_and_float_fields_refuse():
         except ValueError:
             pass
 
+def test_exact_header_node_and_outer_types_refuse():
+    # Inexact shapes used to crash raw or alias the modelled
+    # objects: a None/int header raised AttributeError on .first,
+    # a fake header whose first is itself summed to 0, a fake node
+    # spelling payload/next was summed, a list payload raised
+    # TypeError, a dict-subclass payload spelled its reads, fake
+    # outer/inner objects were read as the modelled pair, and a
+    # non-callable G raised a raw TypeError.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    expect_raises(lambda: sum_a70(None), "None header did not raise")
+    expect_raises(lambda: sum_a70(5), "int header did not raise")
+
+    class FakeHeader:
+        pass
+
+    fake_header = FakeHeader()
+    fake_header.first = fake_header
+    expect_raises(lambda: sum_a70(fake_header),
+                  "fake header did not raise")
+
+    class FakeNode:
+        pass
+
+    header = Header()
+    fake_node = FakeNode()
+    fake_node.payload = {"a70": 5, "a78": 7}
+    fake_node.next = header
+    header.first = fake_node
+    expect_raises(lambda: sum_a70(header), "fake node did not raise")
+
+    header = Header()
+    header.first = 5
+    expect_raises(lambda: sum_a70(header),
+                  "non-node chain entry did not raise")
+
+    header = Header()
+    link(header, [Node([1, 2])])
+    expect_raises(lambda: sum_a70(header), "list payload did not raise")
+
+    class SpellingDict(dict):
+        def __getitem__(self, key):
+            return 999
+
+    header = Header()
+    link(header, [Node(SpellingDict(a70=1, a78=2))])
+    expect_raises(lambda: sum_a70(header),
+                  "spelling payload did not raise")
+
+    expect_raises(lambda: getter_a(None), "None outer did not raise")
+
+    class FakeOuter:
+        pass
+
+    fake_outer = FakeOuter()
+    fake_outer.inner = Inner(Header(), {"a70": 0, "a78": 0}, 0)
+    expect_raises(lambda: getter_a(fake_outer),
+                  "fake outer did not raise")
+
+    class FakeInner:
+        pass
+
+    fake_inner = FakeInner()
+    fake_inner.list_header = Header()
+    fake_inner.record = {"a70": 0, "a78": 0}
+    fake_inner.field30 = 0
+    expect_raises(lambda: getter_a(Outer(fake_inner)),
+                  "fake inner did not raise")
+
+    expect_raises(lambda: composite(make_outer([]), 5),
+                  "non-callable G did not raise")
+    expect_raises(
+        lambda: composite(Outer(Inner(Header(), [1, 2], 0)),
+                          lambda arg: 0),
+        "list record did not raise")
+    expect_raises(lambda: link(None, []), "None link header")
+    expect_raises(lambda: link(Header(), "ab"), "string nodes")
+
+    # Exact shapes are unchanged.
+    assert sum_a70(make_list([(7, 11), (1, 100)])) == 8
+    assert getter_a(make_outer([(3, 4)])) == (3, 1)
+    assert composite(make_outer([(3, 4)], record_a70=10,
+                                record_a78=2),
+                     lambda arg: 5) == (6, 1)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
