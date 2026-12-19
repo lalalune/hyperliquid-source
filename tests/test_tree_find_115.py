@@ -230,6 +230,31 @@ def main():
     assert tree_find(tree, b"cherry") == tree.sentinel
     count += 3
 
+    # The sentinel id is the header's embedded node, never a real
+    # node: registering or rooting a node there would make a hit
+    # indistinguishable from a miss. Buffer subclasses refuse too.
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"banana"
+    for fn in (lambda: Tree(header=0x1000, root=0x1008),
+               lambda: Tree(header=0x1000).add(0x1008, Node(b"banana")),
+               lambda: Node(EvilBytes(b"banana")),
+               lambda: tree_find(tree, EvilBytes(b"banana"))):
+        try:
+            fn()
+        except ValueError:
+            count += 1
+        else:
+            raise AssertionError("sentinel/subclass spelling accepted")
+    mutated = build([b"banana"])
+    mutated.root = mutated.sentinel
+    try:
+        tree_find(mutated, b"banana")
+    except ValueError:
+        count += 1
+    else:
+        raise AssertionError("mutated sentinel root accepted")
+
     print("%d checks pass" % count)
 
 
