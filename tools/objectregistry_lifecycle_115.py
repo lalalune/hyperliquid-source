@@ -70,6 +70,8 @@ class ControlBlock:
     """The 0x10-byte header of a make-shared block."""
 
     def __init__(self, vtable, use=1, weak=1):
+        if type(vtable) is not int or type(use) is not int or type(weak) is not int:
+            raise ValueError('ControlBlock requires exact int vtable/use/weak')
         self.vtable = vtable
         self.use = use
         self.weak = weak
@@ -78,6 +80,8 @@ class ControlBlock:
         self.events = []
 
     def _update(self, delta):
+        if type(delta) is not int:
+            raise ValueError('_update requires exact int delta')
         # The binary gates every count update on the selector byte.
         self.events.append("lock xadd" if selector == 0 else "plain addl")
         self.use += delta
@@ -115,6 +119,8 @@ class ControlBlock:
         self.destroyed = True
 
     def get_deleter(self, typeinfo_name):
+        if type(typeinfo_name) is not str:
+            raise ValueError('get_deleter requires exact str typeinfo_name')
         """_M_get_deleter: the _Sp_make_shared_tag typeinfo
         returns the object; `*`-prefixed names return None;
         otherwise the name must equal this block's typeinfo."""
@@ -166,6 +172,8 @@ class MapNode:
     0x20-byte string key, and the weak_ptr value."""
 
     def __init__(self, key, weak):
+        if type(key) is not str:
+            raise ValueError('MapNode requires exact str key')
         self.color = 0
         self.parent = None
         self.left = None
@@ -177,6 +185,8 @@ class MapNode:
         """The rec-destroy routine 0x61f81d0: recurse the right
         child, release the weak_ptr, destroy the string key,
         delete the node, then move to the left sibling."""
+        if type(events) is not list:
+            raise ValueError('destroy requires exact list events')
         if self.right is not None:
             self.right.destroy(events)
         if self.weak is not None:
@@ -202,6 +212,8 @@ class RegistryMap:
         self.nodes = {}
 
     def insert(self, key, weak):
+        if type(key) is not str:
+            raise ValueError('insert requires exact str key')
         node = MapNode(key, weak)
         self.nodes[key] = node
         if self.root is None:
@@ -228,6 +240,8 @@ class RegistryMap:
     def destroy(self, events):
         """The dispose-time tree teardown: the loop at
         0x61f87a0 walks the root the same way rec-destroy does."""
+        if type(events) is not list:
+            raise ValueError('destroy requires exact list events')
         if self.root is not None:
             self.root.destroy(events)
         self.root = None
@@ -261,6 +275,8 @@ class SharedPtrVector:
         """The vec-sharedptr-destroy routine 0x61f89e0:
         release every element's control block, then free the
         buffer."""
+        if type(events) is not list:
+            raise ValueError('destroy requires exact list events')
         for shared in self.items:
             shared.release()
             events.append("release library")
@@ -274,6 +290,8 @@ class ObjectLibrary:
     block vtable 0x64d00f0). Only the name matters here."""
 
     def __init__(self, name):
+        if type(name) is not str:
+            raise ValueError('ObjectLibrary requires exact str name')
         self.name = name
         self.cb = ControlBlock(LIBRARY_CB_VTABLE)
 
@@ -299,6 +317,8 @@ class ObjectRegistry:
         self.mutex_locked = False
 
     def add_library(self, name, creator):
+        if type(name) is not str:
+            raise ValueError('add_library requires exact str name')
         """AddLibrary 0x61f8dc0. Returns -1 when the name is
         empty or the creator's manager is null; otherwise 0.
         The creator is invoked with (new library, name) after
@@ -355,6 +375,8 @@ def default_library():
 
 
 def construct(default_lib, registrar_nodes):
+    if type(registrar_nodes) is not list:
+        raise ValueError('construct requires exact list registrar_nodes')
     """The registry constructor 0x61f91b0: zero the fields,
     seed libraries[0] with the default library via
     _M_realloc_insert, then replay the global registrar map,
