@@ -404,5 +404,27 @@ class SuffixMaskAndThresholdExactTest(unittest.TestCase):
         self.assertEqual(len(models['single_suffix_byte']), 256)
 
 
+
+class ExactFileMappingTest(unittest.TestCase):
+    ROW = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100,
+           'offset': 10, 'size': 50}
+
+    def test_mapping_operands_must_be_exact(self):
+        row = self.ROW
+        for call in (
+            lambda: m.file_mapping(bytes(100), [dict(row)], 110, True),
+            lambda: m.file_mapping(bytes(100), [dict(row)], 110, 5, "yes"),
+            lambda: m.file_mapping(bytes(100), [{'type': 1}], 110, 5, True),
+            lambda: m.file_mapping(bytes(100), [dict(row, flags="6")], 110, 5, True),
+            lambda: m.file_mapping(bytes(100), None, 110, 5),
+            lambda: m.file_mapping(bytes(100), [5], 110, 5),
+            lambda: m.file_mapping(bytes(100), [dict(row, offset="10")], 110, 5),
+            lambda: m.file_mapping("x" * 100, [dict(row)], 110, 5),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(m.file_mapping(bytes(100), [dict(row)], 110, 5, True),
+                         (20, '.text'))
+
 if __name__ == '__main__':
     unittest.main()

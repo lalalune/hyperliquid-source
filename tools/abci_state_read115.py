@@ -393,8 +393,16 @@ def one_section(rows, name):
 
 
 def file_mapping(data, rows, va, size, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid byte range')
+    if type(executable) is not bool or type(rows) not in (list, tuple) \
+            or type(data) not in (bytes, bytearray):
+        raise ValueError('invalid byte range')
+    for row in rows:
+        if type(row) is not dict or any(
+                type(row.get(key)) is not int or row[key] < 0
+                for key in ('type', 'flags', 'address', 'size')):
+            raise ValueError('invalid byte range')
     matches = [row for row in rows if row['type'] != 8
                and (not executable or row['flags'] & 4)
                and row['address'] <= va
@@ -402,6 +410,9 @@ def file_mapping(data, rows, va, size, executable=False):
     if len(matches) != 1:
         raise ValueError('unmapped, fileless or ambiguous virtual address')
     row = matches[0]
+    if type(row.get('offset')) is not int or row['offset'] < 0 \
+            or type(row.get('name')) is not str:
+        raise ValueError('invalid byte range')
     offset = row['offset'] + va - row['address']
     if offset < 0 or offset + size > len(data):
         raise ValueError('byte range outside file')
