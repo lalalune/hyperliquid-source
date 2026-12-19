@@ -1,0 +1,138 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "cddf55c29c7b4cb52bcc7f1c3373213f8e5ad1fde9029ea40819ff151029adc4",
+ "records": [
+  {
+   "start": 22936368,
+   "end": 22936378,
+   "kind": "tag2",
+   "source_offset": 0,
+   "dest": 22917120,
+   "dest_id": "node115-zforks-thinlto-rust-core-15db000",
+   "dest_label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr164drop_in_place$LT$hyper..client..conn..ProtoClient$LT$hyper_tls..stream..MaybeHttp",
+   "vtables": [
+    {
+     "slot": 104863792,
+     "size": 504,
+     "align": 8,
+     "first_method": 23098992,
+     "first_method_id": "node115-conc-w17-1607670",
+     "first_method_component": "foundation"
+    }
+   ],
+   "source_body_sha256": "ea9d68a03cb084a5c3f21886e3a86652745124d434dbdb3be43a4df9d4edae1a",
+   "target_body_sha256": "e770e7eb279df77790c2babf7477049e581eee53ba2c573931cd14bf833a6a6c",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr34drop_in_place$LT$guards..Three$GT$17h5b56a58e14517090E"
+    }
+   ]
+  },
+  {
+   "start": 48211328,
+   "end": 48211338,
+   "kind": "tag2",
+   "source_offset": 0,
+   "dest": 48114160,
+   "dest_id": "node115-w20-unattributed-a-2de29f0",
+   "dest_label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr74drop_in_place$LT$http..response..Response$LT$axum_core..body..Body$GT$$GT$17h7148a943f3944faaE",
+   "vtables": [
+    {
+     "slot": 105194856,
+     "size": 128,
+     "align": 8,
+     "first_method": 47124832,
+     "first_method_id": "node115-zforks-w3-vendored-crates-2cf1160",
+     "first_method_component": "foundation"
+    }
+   ],
+   "source_body_sha256": "ea9d68a03cb084a5c3f21886e3a86652745124d434dbdb3be43a4df9d4edae1a",
+   "target_body_sha256": "213faff9a5d3ee7f732f0d075510428b4316c7fb518cb0318a6d701a6499c240",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr34drop_in_place$LT$guards..Three$GT$17h5b56a58e14517090E"
+    }
+   ]
+  },
+  {
+   "start": 24318576,
+   "end": 24318586,
+   "kind": "tag8",
+   "source_offset": 10,
+   "dest": 24313168,
+   "dest_id": "node115-i3929-hse-172fd50",
+   "dest_label": "hyper relocation-qualified match: _ZN4core3ptr1537drop_in_place$LT$hyper..common..lazy..Lazy$LT$hyper..client..client..Client$LT$h",
+   "vtables": [
+    {
+     "slot": 104915048,
+     "size": 344,
+     "align": 8,
+     "first_method": 24205696,
+     "first_method_id": null,
+     "first_method_component": null
+    }
+   ],
+   "source_body_sha256": "ee5fc01df03daae58709b75a945fbe0f19e7a97e63b7748105082c6169911c91",
+   "target_body_sha256": "387262151f9a6298e5c597d48bcb2a9ca2ad33ebd36a607a0907cc53020eb934",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr33drop_in_place$LT$guards..Nine$GT$17h7d6d8e73fe733a99E"
+    }
+   ]
+  },
+  {
+   "start": 22929392,
+   "end": 22929403,
+   "kind": "byte68",
+   "source_offset": 20,
+   "dest": 22912304,
+   "dest_id": "node115-i3929-hse-15d9d30",
+   "dest_label": "hyper relocation-qualified match: _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient",
+   "vtables": [
+    {
+     "slot": 104863728,
+     "size": 112,
+     "align": 8,
+     "first_method": 23098944,
+     "first_method_id": null,
+     "first_method_component": null
+    }
+   ],
+   "source_body_sha256": "79b23ccdf82d0bcaccc5a192416c96ee07aa2642d3942c2698b6ed1dd9d53891",
+   "target_body_sha256": "86a39cb21550ee9c7793a0dba5b1dc7f680b446abe09244d25c3ef967d47a072",
+   "relocations": [
+    {
+     "offset": 6,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr36drop_in_place$LT$guards..Flagged$GT$17h3d5347e567f36188E"
+    }
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "start": 44820944,
+   "kind": "tag2",
+   "reason": "conditional jump target is not a registered drop-glue window"
+  },
+  {
+   "start": 44777120,
+   "kind": "byte68",
+   "reason": "conditional jump target is not a registered drop-glue window"
+  }
+ ]
+}

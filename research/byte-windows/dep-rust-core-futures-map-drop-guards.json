@@ -1,0 +1,117 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-futures-map-drop-guard-15dfb30",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of an enum over a niche-carrying payload, futures Map shape (drop slot of the vtable at 0x6401830, size 504, align 8): when its u32 tag at +0 is at most 2 it tail-jumps to the payload drop glue at 0x15db000, otherwise the value is Complete and nothing is dropped (0x15dfb30)",
+   "start": 22936368,
+   "end": 22936378,
+   "target_body_sha256": "e770e7eb279df77790c2babf7477049e581eee53ba2c573931cd14bf833a6a6c",
+   "source": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 10,
+    "body_sha256": "ea9d68a03cb084a5c3f21886e3a86652745124d434dbdb3be43a4df9d4edae1a"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a Map enum over a niche-carrying future, packet guards.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-futures-map-drop-guard-2dfa580",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of an enum over a niche-carrying payload, futures Map shape (drop slot of the vtable at 0x6452568, size 128, align 8): when its u32 tag at +0 is at most 2 it tail-jumps to the payload drop glue at 0x2de29f0, otherwise the value is Complete and nothing is dropped (0x2dfa580)",
+   "start": 48211328,
+   "end": 48211338,
+   "target_body_sha256": "213faff9a5d3ee7f732f0d075510428b4316c7fb518cb0318a6d701a6499c240",
+   "source": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 10,
+    "body_sha256": "ea9d68a03cb084a5c3f21886e3a86652745124d434dbdb3be43a4df9d4edae1a"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a Map enum over a niche-carrying future, packet guards.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-futures-map-drop-guard-1731270",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of an enum over a niche-carrying payload, futures Map shape (drop slot of the vtable at 0x640e068, size 344, align 8): when its u32 tag at +0 is at most 8 it tail-jumps to the payload drop glue at 0x172fd50, otherwise the value is Complete and nothing is dropped (0x1731270)",
+   "start": 24318576,
+   "end": 24318586,
+   "target_body_sha256": "387262151f9a6298e5c597d48bcb2a9ca2ad33ebd36a607a0907cc53020eb934",
+   "source": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/bodies.bin",
+    "encoding": "binary",
+    "offset": 10,
+    "length": 10,
+    "body_sha256": "ee5fc01df03daae58709b75a945fbe0f19e7a97e63b7748105082c6169911c91"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a Map enum over a niche-carrying future, packet guards.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-futures-map-drop-guard-15ddff0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of an enum over a niche-carrying payload, futures Map shape (drop slot of the vtable at 0x64017f0, size 112, align 8): when the niche byte at +0x68 is not 2 it tail-jumps to the payload drop glue at 0x15d9d30, otherwise the value is Complete and nothing is dropped (0x15ddff0)",
+   "start": 22929392,
+   "end": 22929403,
+   "target_body_sha256": "86a39cb21550ee9c7793a0dba5b1dc7f680b446abe09244d25c3ef967d47a072",
+   "source": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/bodies.bin",
+    "encoding": "binary",
+    "offset": 20,
+    "length": 11,
+    "body_sha256": "79b23ccdf82d0bcaccc5a192416c96ee07aa2642d3942c2698b6ed1dd9d53891"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a Map enum over a niche-carrying future, packet guards.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-futures-map-drop-guards/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
