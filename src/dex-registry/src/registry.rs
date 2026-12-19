@@ -78,7 +78,8 @@ impl AssetRegistration {
         if word_90 & 1 != 0 && word_98 > 0x0ccc_cccc_cccc_cccb {
             return Err(RegistryError::RegistrationValueTooLarge);
         }
-        // Existing rows enter a second name lookup at 0x2c46338.
+        // Existing rows enter a second name lookup at 0x2c46338 and reach
+        // the same 0x190 check later: `existing_registration_fee`.
         // New rows reach 0x2c4e2c0 with the byte at +0x2d set.
         if self.route == AssetRegistrationRoute::PrepareNew
             && self.caller != [0; 20]
@@ -132,6 +133,90 @@ impl AssetRegistration {
             }
         }
         Ok(())
+    }
+
+    /// Existing route of 0x2c46270 after the first name lookup and before
+    /// the stake gate: the reserve check 0x45294a0, then the fee decision
+    /// of 0x2c4e2c0. `metadata` and `assets` (record count, row +0x10) are
+    /// the found row's. `check_helper_prefix` has already applied the
+    /// `word_98` bound.
+    ///
+    /// - `word_90 & 1 != 0 && word_98 == 0` asks for a reserve deployment
+    ///   (0x2c46319..0x2c46320). With at least [`FREE_ASSET_COUNT`] records
+    ///   the reserve check runs first, even for the zero caller
+    ///   (0x2c463ae..0x2c463d3).
+    /// - The zero caller is exempt; otherwise an absent context
+    ///   (`exchange_tag == 2`) is 0x190 on this route too (0x2c4e307,
+    ///   0x2c4e310). Fewer than [`FREE_ASSET_COUNT`] records is exempt
+    ///   (byte +0x2d at 0x2c4e312).
+    /// - Otherwise the request takes the charge path, which is not
+    ///   modelled: [`RegistrationFee::Charge`].
+    pub fn existing_registration_fee(
+        &self,
+        metadata: &DexMetadata,
+        assets: u64,
+        word_90: u64,
+        word_98: u64,
+        exchange_tag: u32,
+    ) -> Result<RegistrationFee, RegistryError> {
+        let reserve = word_90 & 1 != 0 && word_98 == 0;
+        let free = assets < FREE_ASSET_COUNT;
+        if reserve && !free {
+            check_reserve_deployment(metadata, assets)?;
+        }
+        if self.caller == [0; 20] {
+            return Ok(RegistrationFee::Exempt);
+        }
+        if exchange_tag == 2 {
+            return Err(RegistryError::RegistrationContextAbsent);
+        }
+        if free {
+            return Ok(RegistrationFee::Exempt);
+        }
+        Ok(RegistrationFee::Charge {
+            reserve,
+            // 0x2c4e334..0x2c4e347: only a reserve request whose context
+            // tag byte is nonzero skips the price call 0x3be5790.
+            priced: !(reserve && exchange_tag as u8 != 0),
+        })
+    }
+}
+
+/// Existing rows with fewer records than this pass 0x2c4e2c0 without a
+/// charge (`cmpq $3, 0x10(%rsi)` / `setb` at 0x2c463ae).
+pub const FREE_ASSET_COUNT: u64 = 3;
+
+/// Byte +0x18 of the 0x2c4e2c0 result: how 0x2c46270 ends after the commit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RegistrationFee {
+    /// Byte 2: plain success after the commit (0x2c46e33).
+    Exempt,
+    /// The charge path through the gas price 0x3be5790 (`priced`) and the
+    /// charge 0x3bf4fa0. Not modelled. `reserve` is byte +0x2c, which the
+    /// tail 0x2c47160 uses to add one to `n_reserve_deployments_used`.
+    Charge { reserve: bool, priced: bool },
+}
+
+/// Reserve deployments a HIP-3 DEX with `assets` records may have used
+/// before the next is refused (0x4529501..0x4529535):
+/// `7 + ((assets - used) - 3) / 5`, both subtractions saturating at zero.
+pub const fn reserve_deployment_allowance(assets: u64, used: u64) -> u64 {
+    7 + assets.saturating_sub(used).saturating_sub(3) / 5
+}
+
+/// The reserve-deployment check 0x45294a0 on one row.
+pub fn check_reserve_deployment(metadata: &DexMetadata, assets: u64) -> Result<(), RegistryError> {
+    match metadata {
+        // Row +0x378 is the Main niche (0x45294a6).
+        DexMetadata::Main { .. } => Err(RegistryError::ReserveUnavailableForMain),
+        DexMetadata::Hip3 { state, .. } => {
+            let used = state.n_reserve_deployments_used;
+            if used >= reserve_deployment_allowance(assets, used) {
+                Err(RegistryError::NoReserveDeploymentsRemaining)
+            } else {
+                Ok(())
+            }
+        }
     }
 }
 
@@ -366,6 +451,10 @@ pub enum RegistryError {
     RegistrationValueTooLarge,
     /// A nonzero caller needs a context pointer at 0x2c4e310 (0x190).
     RegistrationContextAbsent,
+    /// 0xf0 "reserve deployments not available for main dex" (0x45294e3).
+    ReserveUnavailableForMain,
+    /// 0xf0 "no reserve deployments remaining" (0x4529566).
+    NoReserveDeploymentsRemaining,
     /// The effective deployer class failed the creation check (0x180).
     RegistrationClassDenied,
     /// RegisterAsset found another non-migrated DEX for this address (0xf0).
