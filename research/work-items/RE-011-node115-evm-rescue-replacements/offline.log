@@ -1,0 +1,25 @@
+$ python3 research/work-items/RE-011-node115-evm-rescue-replacements/register.py
+already registered node115-evm-rescue-field-2339dc0
+already registered node115-evm-rescue-field-233a080
+already registered node115-evm-rescue-field-233a5b0
+already registered node115-evm-rescue-field-233af30
+already registered node115-evm-rescue-field-233b370
+already registered node115-evm-rescue-field-233b840
+already registered node115-evm-rescue-field-233b900
+already registered node115-evm-rescue-field-233bc40
+already matched node115-i3929-hse2-1768f50
+already matched node115-i3929-hse2-176ba60
+exit=0
+$ python3 -m unittest tests.test_evm_rescue_packets_replay_115 -v
+test_bodies_differ_only_in_relocation_fields (tests.test_evm_rescue_packets_replay_115.EvmRescuePacketsReplay115.test_bodies_differ_only_in_relocation_fields) ... ok
+test_control_dropped_relocation (tests.test_evm_rescue_packets_replay_115.EvmRescuePacketsReplay115.test_control_dropped_relocation) ... ok
+test_control_flipped_byte_outside_fields (tests.test_evm_rescue_packets_replay_115.EvmRescuePacketsReplay115.test_control_flipped_byte_outside_fields) ... ok
+test_node_digest (tests.test_evm_rescue_packets_replay_115.EvmRescuePacketsReplay115.test_node_digest) ... ok
+test_records_are_registered_with_this_evidence (tests.test_evm_rescue_packets_replay_115.EvmRescuePacketsReplay115.test_records_are_registered_with_this_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.069s
+
+OK
+$ overlaps.py  (swarm overlap checker; prints nothing when no node115 windows overlap)
+exit=0
