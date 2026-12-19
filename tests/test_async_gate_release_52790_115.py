@@ -92,5 +92,35 @@ class AsyncGateRelease52790Tests(unittest.TestCase):
             subject.check_body(self.body[:-1])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(subject.canonical_export(b'a \nb\t'), b'a\nb\n')
+        self.assertEqual(subject.canonical_export(b''), b'\n')
+        for fn, args in ((subject.check_body, (Blob(b'\x90'),)),
+                         (subject.check_body, (bytearray(b'\x90'),)),
+                         (subject.check_window, (Blob(b'\x90'), 0x1000, 0x1000, 'r12')),
+                         (subject.check_window, (b'\x90', True, 0x1000, 'r12')),
+                         (subject.check_window, (b'\x90', 0x1000, Va(0x1000), 'r12')),
+                         (subject.check_window, (b'\x90', 0x1000, 0x1000, Text('r12'))),
+                         (subject.produce, (Blob(b'x'),)),
+                         (subject.produce, (bytearray(b'x'),)),
+                         (subject.canonical_export, (Blob(b'a \n'),)),
+                         (subject.canonical_export, (bytearray(b'a \n'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
