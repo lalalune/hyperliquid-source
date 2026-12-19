@@ -5,16 +5,23 @@ Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 `library-location`); registered as component `foundation`, dependency `vendored-crates`, like the other serde_json
 `collect_seq` packets.
 
-**Question.** Which source gives the 652-byte `Serializer::collect_seq` at `0x2548c20` and its copy at `0x50283f0`?
+**Question.** Which source gives the 652-byte `Serializer::collect_seq` at `0x2548c20` (copy `0x50283f0`) and the
+1,653-byte one at `0x255d390` (copy `0x5017c20`)?
 
-**Result.** Both match a rustc 1.95.0 build of `collect_seq(&VecMap)` with serde_json 1.0.152 and `PrettyFormatter`, where
-`VecMap<K, X>` is a `Vec<(X, K)>` whose own iterator yields `(&K, &X)`. 2 functions, 1,304 bytes, one compiled body; every byte
-outside relocation fields is equal (1,199 raw-equal bytes).
+**Result.** All four match a rustc 1.95.0 build with serde_json 1.0.152 and `PrettyFormatter`. 4 functions, 4,610 bytes,
+two compiled bodies; every byte outside relocation fields is equal (4,339 raw-equal bytes).
+
+- 652 B: `collect_seq(&VecMap)`, where `VecMap<K, X>` is a `Vec<(X, K)>` whose own iterator yields `(&K, &X)`.
+- 1,653 B: `collect_seq(&RowsC)`, where `RowsC<K, X>` is a `Vec` of `#[repr(C)]` rows `(u64, X, K)` (96 bytes with
+  `X` = 64 bytes, `K` = H160) and an iterator yielding `(&row.2, &row.1)`. Here the pair writer is inlined: the key goes
+  straight to `serialize_raw` (`0x2630fd0`) and the value to an out-of-line writer (`0x2413f00`).
 
 | Target | Length | Pair writer it calls |
 | --- | ---: | --- |
 | `0x2548c20` | 652 | `0x2608420` |
 | `0x50283f0` | 652 | `0x510dea0` |
+| `0x255d390` | 1,653 | inlined; value writer `0x2413f00` |
+| `0x5017c20` | 1,653 | inlined; value writer `0x54a94c0` |
 
 ## Observations (from the binary)
 
@@ -39,6 +46,9 @@ outside relocation fields is equal (1,199 raw-equal bytes).
 - Proven: code outside relocation fields; 6 panic locations (serde_json `src/ser.rs` line and column; the node uses its
   `z_vendor` copy); 8 GOT slots; 12 call targets, of which 10 (`reserve` helpers) have equal code. Controls: flipped
   bits, shifted starts and omitted relocations are refused (offline.log).
+- 1,653-byte body: 2 calls per function are recorded as `stand-in` (`serialize_raw` and the value writer); their
+  addresses are checked, their code is not compared. `U<8>` (64 bytes, no niche) is a layout stand-in for the value and
+  the leading `u64` word of each row is not serialized; its meaning is unknown.
 - Not proven: the key and value types. `H160` and `P<3>` are layout stand-ins (20-byte key, 32-byte value);
   `V<4>` gives the same body. The harness pair writer has other code than `0x2608420`/`0x510dea0` (recorded as
   `same_code: false`), because its value writer is a stand-in. Exception tables are not compared. No gate changes.
