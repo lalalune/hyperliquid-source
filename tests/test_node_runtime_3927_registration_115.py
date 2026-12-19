@@ -9,6 +9,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  owners the packet was built with (moved-windows.tsv)
 
 ITEMS = ROOT / 'research/work-items'
 # Functions without a node type carry no first-party credit.
@@ -37,7 +39,7 @@ def recorded(row, evidence):
 
 class NodeRuntimeRegistration(unittest.TestCase):
     def test_rows_are_the_recorded_bodies(self):
-        rows = {w['start']: w for w in load_registry(ROOT)['windows']}
+        rows = {w['start']: w for w in restore(load_registry(ROOT)['windows'])}
         for packet, dependency in PACKETS.items():
             for record in json.loads((ITEMS / packet / 'records.json').read_bytes())['records']:
                 if record['function'] in ('earlier_startup', 'wallet', 'maps') \

@@ -29,7 +29,10 @@ class ExactCopyRegistration115(unittest.TestCase):
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
-        node = [w for w in registry['windows'] if w['target'] == 'node115']
+        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore  # owners the copies were registered with (moved-windows.tsv)
+        node = [w for w in restore(registry['windows']) if w['target'] == 'node115']
+        current = {w['id']: w for w in registry['windows'] if w['target'] == 'node115'}
         prefixes = tuple(search.PREFIX.values())
         active = [w for w in node if w['id'].startswith(prefixes)]
         by_id = {w['id']: w for w in active}
@@ -62,6 +65,10 @@ class ExactCopyRegistration115(unittest.TestCase):
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
                 w = by_id[ident] if ident in by_id else archived[ident]
+                now = current.get(ident)
+                if ident in by_id and now is not None and now['component'] == r['component'] \
+                        and now.get('dependency') == r.get('dependency'):
+                    w = now
                 if ident == 'node115-dcopy-3c6f090':
                     self.check_bridge_refresh(registry, w, r)
                     continue

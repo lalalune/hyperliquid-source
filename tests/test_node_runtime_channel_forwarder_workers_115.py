@@ -10,6 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  owners the packet was built with (moved-windows.tsv)
 
 PACKET = ROOT / 'research/work-items/RE-012-node115-channel-forwarder-workers'
 SPEC = importlib.util.spec_from_file_location('channel_forwarder_workers', PACKET / 'rebuild.py')
@@ -64,7 +66,7 @@ class ChannelForwarder(unittest.TestCase):
         self.assertNotIn(b'/src/net-utils/vendor'.hex(), text)
 
     def test_registered(self):
-        rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        rows = {w['start']: w for w in restore(load_registry(ROOT)['windows']) if w['target'] == 'node115'}
         for record in self.document['records']:
             row = rows[record['start']]
             self.assertEqual((row['end'], row['component'], row.get('dependency')),
