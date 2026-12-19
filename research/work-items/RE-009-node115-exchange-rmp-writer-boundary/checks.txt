@@ -1,0 +1,34 @@
+RE-009 node #115 exchange state-export RMP writer boundary packet checks
+
+manifest:
+- MANIFEST.sha256 lists exactly 7 packet files (README.md, cases.json, census.json, checks.txt, plan.json, records.json, verify_packet.py)
+- sha256sum -c MANIFEST.sha256: OK
+- manifest byte mutation: rejected
+- manifest missing/extra entry: rejected
+
+schema and pinned-state checks:
+- target digest and size pinned in plan/cases/records/census/README
+- FDE 0x3c13960..0x3c154c1, 7009 bytes, FDE 0xe51184, CIE 0xca6ed8 and body hash 290b1896...4d pinned in plan/census/README
+- 12 frozen fixture IDs match across plan/cases/records
+- all 12 fixtures and records remain not_run with zero outputs/observations
+- plan target_execution remains not_authorized; approval required; hydration not_done
+- GitHub issues/comments/PRs: none; gate effect: none
+- census counts: 2270 RE-009 progress rows, 143983 total rows, 0 naming 0x3c13960, 909 RE-009 work items, 25 RE-009/50 all-queue dirs and 55/94 files referencing 0x3c13960, 0 dedicated packets, 0 overlapping open PRs (#12044/#12045/#12052) and 0 overlap with merged PRs #12064/#12070/#12071 (#12070 changes shared registry evidence only, 0 FDE windows)
+- registered byte windows: 0 overlaps with 0x3c13960..0x3c154c1 across main registry and shards
+- repository evidence files: 13/13 SHA-256 and byte sizes match
+- extents.tsv and residual.tsv rows reconcile FDE size 7009 and body hash
+- artifact: pinned 134-byte Git LFS pointer; hydrated=false; target_execution_performed=false
+- target execution: not_run (execution_authorized=false)
+
+offline mutation/negative controls (unittest):
+- manifest byte mutation: rejected
+- manifest missing entry: rejected
+- census progress-count mutation with refreshed manifest: rejected
+- census registered-window mutation with refreshed manifest: rejected
+- census overlap mutation with refreshed manifest: rejected
+- case claim mutation with refreshed manifest: rejected
+- record output injection with refreshed manifest: rejected
+- authorization/target-digest mutation with refreshed manifest: rejected
+- fake ELF and wrong LFS pointer: rejected
+- standalone packet verification outside repository: OK
+- current-repository evidence and artifact verification: OK

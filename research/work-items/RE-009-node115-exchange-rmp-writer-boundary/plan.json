@@ -1,0 +1,73 @@
+{
+  "schema": "re009-exchange-rmp-writer-plan-v1",
+  "task_id": "RE-009",
+  "component_id": "abci",
+  "bounded_question": "What is the exact boundary contract of the unregistered 7,009-byte node #115 state-export MessagePack serializer FDE 0x3c13960..0x3c154c1: its direct caller 0x422ed40, outer/inner map headers, the exchange key, observed named-field offsets, result/error propagation, and the unresolved complete field order and helper closure?",
+  "target": {
+    "release": "Linux x86-64 hl-node #115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "source_commit": "ade211cb0b78f171790529127998a11aa13c8f61",
+  "claim_status": {
+    "repository_recorded_static_observations": "observation",
+    "case_questions": "inference",
+    "target_behavior": "unresolved_not_run"
+  },
+  "function_boundary": {
+    "fde_start": "0x3c13960",
+    "fde_end_exclusive": "0x3c154c1",
+    "size_bytes": 7009,
+    "fde_record": "0xe51184",
+    "cie_record": "0xca6ed8",
+    "file_offset": "0x3c12960",
+    "fde_body_sha256": "290b189680a9d08a432c8da1c696f5975e6aa88d33bef5d40eb40248ae43d54d",
+    "direct_caller": "0x422ed40",
+    "direct_call_site": "0x422ee82"
+  },
+  "authorization": {
+    "target_execution": "not_authorized",
+    "execution_approval_required": true,
+    "target_artifact_hydration": "not_done",
+    "network_access_required": false,
+    "github_issues_comments_or_prs": "none",
+    "gate_effect": "none"
+  },
+  "scope": {
+    "included": [
+      "Static justification from docs/TASKS.md RE-009 and docs/PROGRESS.md census rows",
+      "Overlap review against existing RE-009 work items, other queue references, and open pull requests",
+      "Digest-pinned 12-case offline fixture plan for serializer FDE 0x3c13960..0x3c154c1",
+      "Offline manifest, schema, target digest, not-run boundary, evidence digest, registry-overlap, and mutation controls"
+    ],
+    "excluded": [
+      "Executing the captured node or any target machine code",
+      "Hydrating or downloading the Git LFS node artifact",
+      "Disassembling or reconstructing bytes beyond cited repository observations",
+      "Claiming the complete 59-field schema, child-helper semantics, state-root compatibility, or any component gate",
+      "Opening or editing GitHub issues, comments, reviews, or pull requests"
+    ]
+  },
+  "preconditions_before_any_run": [
+    "Separate explicit execution approval under the RE-003 offline differential protocol",
+    "Hydrated artifacts/node/115/hl-node matching the pinned SHA-256 and byte size",
+    "Verified immutable manifest for every constructed fixture input and expected observation",
+    "No network, signing keys, chain traffic, or live validator side effects"
+  ],
+  "fixture_ids": [
+    "rmp-state-01-outer-inner-map-headers",
+    "rmp-state-02-exchange-key-writer",
+    "rmp-state-03-options-named-flag-one",
+    "rmp-state-04-options-named-flag-zero",
+    "rmp-state-05-complete-field-order",
+    "rmp-state-06-known-field-offsets",
+    "rmp-state-07-map-header-growth-error",
+    "rmp-state-08-first-field-failure",
+    "rmp-state-09-child-writer-dispatch",
+    "rmp-state-10-buffer-capacity-state",
+    "rmp-state-11-caller-and-reachability",
+    "rmp-state-12-success-result-cleanup"
+  ],
+  "next_concrete_question": "When the pinned node #115 artifact and separate execution approval are available, what exact 59-entry field order, per-field helper contract, flag-zero encoding, growth/error path, input mutation behavior and success cleanup govern 0x3c13960..0x3c154c1?"
+}
