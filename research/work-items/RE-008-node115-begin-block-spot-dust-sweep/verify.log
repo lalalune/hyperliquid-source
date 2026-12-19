@@ -1,0 +1,10 @@
+static: 12 FDE extents, 15 instruction sites, 4 GOT slots match
+mutant sweep: total-0 return jne -> je at 0x3bfc2ac                             changes usdc -> E:deque:0/500/0/0 | deque:
+mutant sweep: hold result je -> jne at 0x3bfc2f6                                changes held-1 -> E:deque:0/0/0/0 | deque:0/500
+mutant sweep: debit flag 1 -> 0 at 0x3bfc303                                    changes usdc -> halt: exchange bytes 0x5d0..0x1000 changed
+mutant sweep: fees + total -> fees + rcx (add r12 -> add rcx) at 0x3bfc339      changes fees-existing -> E:deque:0/0/0/0 | deque:0/1001,2/5
+mutant sweep: saturating jb -> jae at 0x3bfc33c                                 changes fees-saturate -> E:deque:0/0/0/0 | deque:0/399
+mutant debit: entry_ntl bound jae -> jb at 0x3bfaac0                            changes hype-ntl-bound -> E:deque:2/0/0/0 | deque:2/1000
+mutant debit: token-0 skip je -> jne at 0x3bfaa85                               changes usdc-ntl-kept -> E:deque:0/0/0/0 | deque:0/500
+vector corruption control: detected
+49 runs: 31 swept, 7 refused by the hold, 9 with nothing to sweep, 2 panics; vectors sha256 72d8088f6033d46d743044405dae0719faea473524e0dc96cf5a5383202e1295
