@@ -294,7 +294,7 @@ def authenticate(data, expected=SHA115):
 
 
 def file_offset(secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or span')
     found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
              and s['address'] <= va and va + size <= s['address'] + s['size']]
@@ -544,7 +544,7 @@ def ascii_trim_split(raw, delimiter):
     """Model the bounded ASCII subset, with a single-byte delimiter."""
     if not isinstance(raw, bytes) or any(x >= 128 for x in raw):
         raise ValueError('ASCII-only model')
-    if not isinstance(delimiter, int) or not 0 <= delimiter <= 127:
+    if type(delimiter) is not int or not 0 <= delimiter <= 127:
         raise ValueError('invalid delimiter')
     return raw.strip(bytes((9, 10, 11, 12, 13, 32))).split(bytes((delimiter,)))
 
