@@ -101,6 +101,8 @@ LITERALS = (
 
 
 def authenticate(data):
+    if type(data) is not bytes:
+        raise ValueError('authenticate requires exact bytes data')
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA:
         raise ValueError("digest mismatch")
 
@@ -119,6 +121,8 @@ def _section_map(data):
 
 
 def read_va(data, rows, va, size):
+    if type(rows) is not list or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact list rows and int va/size')
     matches = [row for row in rows
                if row["type"] != 8 and row["address"] <= va < row["address"] + row["size"]]
     if len(matches) != 1:
@@ -131,6 +135,8 @@ def read_va(data, rows, va, size):
 
 
 def _relatives(data, rows):
+    if type(rows) is not list:
+        raise ValueError('_relatives requires exact list rows')
     section = next(row for row in rows if row["name"] == ".rela.dyn")
     if section["size"] % 24:
         raise ValueError("truncated relocation section")
@@ -145,11 +151,15 @@ def _relatives(data, rows):
 
 
 def _text(data, rows):
+    if type(rows) is not list:
+        raise ValueError('_text requires exact list rows')
     section = next(row for row in rows if row["name"] == ".text")
     return data[section["offset"]:section["offset"] + section["size"]], section["address"]
 
 
 def _direct_calls(text, base, target):
+    if type(text) is not bytes or type(base) is not int or type(target) is not int:
+        raise ValueError('_direct_calls requires exact bytes text and int base/target')
     found = []
     index = 0
     while True:
@@ -165,6 +175,8 @@ def _direct_calls(text, base, target):
 
 
 def _fde(data, rows, start):
+    if type(rows) is not list or type(start) is not int:
+        raise ValueError('_fde requires exact list rows and int start')
     _sections, entries = unwind_index(data)
     matches = [row for row in entries if row["start"] == start]
     if len(matches) != 1:
@@ -181,6 +193,8 @@ def _fde(data, rows, start):
 
 
 def inspect(data, *, authenticated=True):
+    if type(authenticated) is not bool:
+        raise ValueError('inspect requires exact bool authenticated')
     """Return the pinned record, or raise ValueError on the first mismatch."""
     if authenticated:
         authenticate(data)
