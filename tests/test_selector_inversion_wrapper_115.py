@@ -191,6 +191,19 @@ def test_malformed_source_shape_refused_before_selector_call():
                                      source=[0, 8, 0, 8]) == 1)
 
 
+def test_non_callable_selector_refused_at_call_point():
+    for bad in (42, None, "selector", object()):
+        try:
+            selector_inversion_wrapper(3, bad, link=0x1000,
+                                       source=(0, 8, 0, 8))
+            check("non-callable selector refused: %r" % (bad,), False)
+        except ValueError:
+            check("non-callable selector refused", True)
+    # The zero-index fast path never reads the selector.
+    check("zero index ignores non-callable selector",
+          selector_inversion_wrapper(0, 42) == 1)
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
@@ -201,6 +214,7 @@ def main():
     test_nonzero_index_requires_inputs()
     test_exact_integer_reads_refuse_malformed_values()
     test_malformed_source_shape_refused_before_selector_call()
+    test_non_callable_selector_refused_at_call_point()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0
