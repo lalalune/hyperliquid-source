@@ -40,6 +40,9 @@ pub fn render_checkpoint_clock(
 
 mod ingress;
 pub use ingress::{ClockIngressError, parse_checkpoint_clock, stage_decoded_clock_pair};
+/// The crate of [`parse_checkpoint_clock`]'s value type, for callers that
+/// build the same values (node115-abci `state_times`).
+pub use node115_time_producer as time_producer;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CompactClockError {

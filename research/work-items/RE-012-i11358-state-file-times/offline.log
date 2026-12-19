@@ -1,0 +1,53 @@
+# RE-012-i11358-state-file-times offline log (static interpretation and reconstruction tests only; #115 never executed)
+$ python3 -B research/work-items/RE-012-i11358-state-file-times/verify.py
+field 15 last_hlp_cancel_time   eof_data=24 eof_marker=1 invalid_type=69 marker=1 parse:invalid=14 parse:out_of_range=20 parse:too_long=6 parse:too_short=18 time=34 utf8=4
+field 16 post_only_until_time   eof_data=24 eof_marker=1 invalid_type=69 marker=1 parse:invalid=14 parse:out_of_range=20 parse:too_long=6 parse:too_short=18 time=34 utf8=4
+field 45 lvt                    eof_data=24 eof_marker=1 invalid_type=69 marker=1 parse:invalid=14 parse:out_of_range=20 parse:too_long=6 parse:too_short=18 time=34 utf8=4
+control 1 (0x2fd86d2 Ok tag 9->8): caught
+control 2 (key post_only_until_timE): caught
+control 3 (0x1620caa literal mismatch branch -> nop): caught
+control 4 (records row seconds 11045 -> 11046): caught
+rows=573 fields=3 values=191 texts=83 controls=4/4 OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_times --test state_scalars
+     Running tests/state_scalars.rs (work/abci-target/debug/deps/state_scalars-686dbf736f23c64c)
+running 4 tests
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_times.rs (work/abci-target/debug/deps/state_times-fea6b12bdb17793e)
+running 5 tests
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test abci_state_file
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-8bbcfa541106017b)
+running 6 tests
+test writer_fixture_is_framed_and_then_refused ... ok
+test chain_is_read_from_locus ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test time_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-checkpoint-clock-text/Cargo.toml
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# source mutations of src/node115-abci/src/state/state_times.rs (each restored afterwards); the state_times test must fail
+mutation [s/(1, 12)/(0, 12)/]: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutation [s/let leap_second = u32::from(second == 60);/let leap_second = 0u32;/]: test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutation [s/0xd9 | 0xc4 => cursor.be(1)?,/0xd9 | 0xc4 => cursor.be(2)?,/]: test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# hl-node (reconstruction) on the RE-009 writer fixture index-values.rmp
+hl-node 0.1.0 check-reachability: #115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=unread trailing=0 scalars=refused:spot_disabled:invalid_type:unsigned:38 times=refused:last_hlp_cancel_time:invalid_type:unsigned:30
+error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked
+exit 4
