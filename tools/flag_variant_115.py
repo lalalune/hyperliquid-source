@@ -41,7 +41,13 @@ def flag_variant(obj, flag):
     absent, so a caller cannot silently model a partially known
     record. Returns the 32-bit result.
     """
-    if 0x10 not in obj:
+    # The object is the documented plain dict keyed by field
+    # offset: a dict subclass spells the field through
+    # __contains__/__getitem__, a list/string crashes raw on the
+    # membership read, and a float key (16.0) hash-equals offset
+    # 0x10 without being it.
+    if type(obj) is not dict or not any(
+            type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     field = _require_int("field 0x10", obj[0x10], MASK32)
     flag = _require_int("flag", flag, MASK64)
