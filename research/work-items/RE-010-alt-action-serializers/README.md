@@ -134,6 +134,11 @@ This rejects 323 functions that equal one of the bodies outside relocations. 0x5
 example, equals `Cancel {a, o}` but writes other keys. Another 515 are left out
 because nothing identifies them.
 
+Call operands are judged afterwards by [RE-010-i3912-serializer-callee-identity](../RE-010-i3912-serializer-callee-identity/README.md)
+(#3912). Where #115 calls a function that the builds identify as another one, and no build gives a function with the right
+callee, `register()` leaves the record out (`callee_identity()`, 52 library generics). Payload serializers named by their
+own literals stay with a label (7). The record's callee names for 0x50ac7d0, 0x50b0260 and 0x467afe0 are corrected there.
+
 ### Attribution of library generics (audit follow-up, 2026-12-17)
 
 The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. With the present record, 889 registered windows (372,186 B) are neutral, 833 (374,752 B) have an established Action caller and 997 (830,069 B) are first-party `Serialize` bodies.

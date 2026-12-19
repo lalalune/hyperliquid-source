@@ -1,0 +1,46 @@
+# RE-010-i3912-serializer-callee-identity offline log (static; hl-node never executed)
+target: artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-010 comparison.json 250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 research/work-items/RE-010-i3912-serializer-callee-identity/census.py --build work/i3912/full   # build 1: rebuild.build_all(), 13 layouts via /tmp/node115-re010-action-serializers
+{"records": 4127, "identified_destinations": 4685, "unidentified-only": 1534, "identified": 2314, "kept-with-alternative": 160, "withdrawn": 102, "kept-callee-differs": 17, "rows": 279, "rows_registered_here": 152, "withdrawn_here": 52, "withdrawn_here_bytes": 10036, "rows_registered_elsewhere": 127}
+table.json 268e4f28b5ad4bfe89805816abfbd43a4400f8b94d6f81b83d5df6c116325f6d
+
+$ python3 research/work-items/RE-010-i3912-serializer-callee-identity/census.py --build work/i3912/full2  # build 2: separate clean build directory, same 13 layouts
+{"records": 4127, "identified_destinations": 4685, "unidentified-only": 1534, "identified": 2314, "kept-with-alternative": 160, "withdrawn": 102, "kept-callee-differs": 17, "rows": 279, "rows_registered_here": 152, "withdrawn_here": 52, "withdrawn_here_bytes": 10036, "rows_registered_elsewhere": 127}
+table.json 268e4f28b5ad4bfe89805816abfbd43a4400f8b94d6f81b83d5df6c116325f6d  (identical)
+
+$ registry update (withdraw verdict=withdrawn RE-010 windows, relabel kept-callee-differs ones via rebuild.window())
+removed 52 10036 relabelled 7
+Counter({('foundation', 'vendored-crates'): 52})
+
+$ python3 research/work-items/RE-010-i3912-serializer-callee-identity/verify.py
+control swapped_callee: rejected (0x2278a40+75: no call to _ZN36node115_alt_trading_action_serialize11vote_global1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..vote_global..Counter$GT$9serialize)
+control shifted_destination: rejected (0x2278a40+75: #115 calls another address)
+control withdrawn_registered: rejected (0x2278a40: withdrawn record still registered from RE-010)
+{"records": 4127, "rows": 279, "identified": 2314, "kept-callee-differs": 17, "kept-with-alternative": 160, "unidentified-only": 1534, "withdrawn": 102, "withdrawn_from_re010": 52, "withdrawn_from_re010_bytes": 10036, "labelled_in_re010": 7, "sites": 343}
+OK
+
+$ python3 -m pytest -q tests/test_alt_action_serializers_115.py tests/test_action_wire_compiler_windows_115.py tests/test_foundation_same_destination_duplicates_115.py tests/test_first_party_byte_census_115.py tests/test_shared_source_rule_h_census_115.py tests/test_rule_h_cgu_copy_split_115.py tests/test_function_owners_115.py
+FAILED tests/test_alt_action_serializers_115.py::ActionSerializers::test_corrected_build_and_historical_archive_are_independently_bound
+FAILED tests/test_first_party_byte_census_115.py::FirstPartyByteCensus115Tests::test_registry_registers_first_party_windows_separately_from_dependencies
+ERROR tests/test_foundation_same_destination_duplicates_115.py::SameDestinationDuplicates::test_no_overlap
+ERROR tests/test_foundation_same_destination_duplicates_115.py::SameDestinationDuplicates::test_pins
+ERROR tests/test_foundation_same_destination_duplicates_115.py::SameDestinationDuplicates::test_records
+2 failed, 41 passed, 9 skipped, 3 errors in 48.71s
+# Environment failures, the same without this change: order-wire/delta.json.gz is a Git LFS pointer on this box (build_projection digest);
+# RE-008-node115-vendored-p02-decoders bodies.bin digests differ on main (5 hse3 windows); work/index/node-115-fde.tsv absent (make index writes only the unwind index here).
+
+$ python3 tools/byte_window_overlaps.py
+overlaps exit 0
+
+$ sha256sum -c research/work-items/RE-010-alt-action-serializers/MANIFEST.sha256 (failures only)
+order-wire/delta.json.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+# delta.json.gz: Git LFS pointer on this box, unchanged by this packet
+
+$ make verify / make catalogue-check
+# both stop before this change matters, with or without it: artifacts.py (hl-visor is an LFS pointer), verify_imports (upstream/block-importer submodule absent),
+# verify_packets (RE-001-adjacent-last-115/catalogue-check.log.gz LFS pointer), catalogue-check (ValueError: Unknown dependency attribution, also with the shard of origin/main).
