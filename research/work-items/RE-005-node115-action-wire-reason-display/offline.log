@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-005-node115-action-wire-reason-display/build.sh OUT
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-005-node115-action-wire-reason-display/tools/packet.py research/work-items/RE-005-node115-action-wire-reason-display --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-005-node115-action-wire-reason-display/tools/packet.py research/work-items/RE-005-node115-action-wire-reason-display --check
+    1 functions     47 bytes  a bool field shown as 'during extreme L1 congestion' (true) or 'immediately after network upgrade' (false); type name is a stand-in
+check: 1 functions, 47 bytes, 39 raw-equal, 0 differences outside 2 relocation fields
+operands: {'equal': 2} ; controls: 3 one-bit changes and 1 one-byte shifts rejected
+$ python3 -B research/work-items/RE-005-node115-action-wire-reason-display/tools/refs.py 0x46dd780
+0x46dd780: displacement at 0x46efd35 after bytes 8d05 in FDE 0x46ef710 (14879 bytes)
+0x46dd780: displacement at 0x46f0e08 after bytes 8d05 in FDE 0x46ef710 (14879 bytes)
+$ bash research/work-items/RE-005-node115-action-wire-reason-display/tools/negative.sh WORK
+shape write_str_branches:
+  compiled size 58 bytes (target 47)
+objects 1 functions 9; free FDEs 1; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+shape write_str_select:
+  compiled size 58 bytes (target 47)
+objects 1 functions 9; free FDEs 1; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
