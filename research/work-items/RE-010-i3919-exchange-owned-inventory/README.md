@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 283 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 269 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
@@ -10,19 +10,19 @@ the identity gate stays false.
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 860 | 1,245,083 | 860 |
-| owned, type proved by the owner table (rule 6) | 44 | 527,296 | 5 (29,783 B) |
-| **owned, total** | **939** | **2,162,470** | **865 (1,274,866 B)** |
+| owned, reviewed first-party window | 913 | 1,299,672 | 913 |
+| owned, type proved by the owner table (rule 6) | 40 | 515,366 | 5 (29,783 B) |
+| **owned, total** | **988** | **2,205,129** | **918 (1,329,455 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 978 rows. 939 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,027 rows. 988 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
 exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue's component row. It grew from 747
 because 79 derived decoders of exchange types moved to exchange (75ffd283bf, RE-001-node115-function-owners
-exchange_moves.py) and because new windows landed. Of the 74 uncompared owned functions (887,604 B), 39 (497,513 B) are
+exchange_moves.py) and because new windows landed. Of the 70 uncompared owned functions (875,674 B), 35 (485,583 B) are
 type-proved, mostly the exchange state decoders.
-[candidates.tsv](candidates.tsv) lists 283 more uncompared functions (834,865 B) whose every direct caller is owned.
+[candidates.tsv](candidates.tsv) lists 269 more uncompared functions (824,188 B) whose every direct caller is owned.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
 component's own functions, not exchange leads. Column specific_location_owners lists them.
@@ -118,4 +118,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 283 candidates the same way.
+outcome) and read the type it works on. Then decide the 269 candidates the same way.
