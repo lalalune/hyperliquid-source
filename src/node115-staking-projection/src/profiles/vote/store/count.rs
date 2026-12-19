@@ -25,7 +25,7 @@ impl Rows {
             if head > 63 {
                 return Err(InvalidStore);
             }
-            self.walk(addr, head, &mut left, view, &mut f)?;
+            self.walk(addr, head, 0, None, &mut left, view, &mut f)?;
             return if left == 0 { Ok(()) } else { Err(InvalidStore) };
         }
         let (stride, skip) = match self {
@@ -45,30 +45,58 @@ impl Rows {
 
     // The native iterators follow parent links on ascent. For a consistent
     // tree, recursive in-order traversal yields the same remaining prefix.
+    #[allow(clippy::too_many_arguments)]
     fn walk<'a>(
         self,
         addr: u64,
         height: u64,
+        expected_parent: u64,
+        expected_edge: Option<usize>,
         left: &mut u64,
         view: &impl Fn(u64) -> Option<&'a [u8]>,
         f: &mut impl FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
+        if addr == 0 {
+            return Err(InvalidStore);
+        }
         let node = load(addr, view)?;
-        let (edge, start, width) = match self {
-            Self::Epoch => (0x220, 96, 40),
-            Self::Pair => (0x2d0, 0, 64),
+        let (parent_at, edge, start, width) = match self {
+            Self::Epoch => (0, 0x220, 96, 40),
+            Self::Pair => (0x2c0, 0x2d0, 0, 64),
         };
+        if word(node, parent_at)? != expected_parent {
+            return Err(InvalidStore);
+        }
+        if let Some(want) = expected_edge {
+            let got = u16::from_le_bytes(
+                node.get(edge - 8..edge - 6)
+                    .ok_or(InvalidStore)?
+                    .try_into()
+                    .unwrap(),
+            ) as usize;
+            if got != want {
+                return Err(InvalidStore);
+            }
+        }
         let n = slots(node, edge - 6)?;
         for i in 0..=n {
             if *left == 0 {
                 break;
             }
             if height != 0 {
-                self.walk(word(node, edge + i * 8)?, height - 1, left, view, f)?;
+                self.walk(
+                    word(node, edge + i * 8)?,
+                    height - 1,
+                    addr,
+                    Some(i),
+                    left,
+                    view,
+                    f,
+                )?;
             }
             if i < n && *left != 0 {
                 let offset = start + i * width;
-                f(&node[offset..offset + width])?;
+                f(node.get(offset..offset + width).ok_or(InvalidStore)?)?;
                 *left -= 1;
             }
         }
