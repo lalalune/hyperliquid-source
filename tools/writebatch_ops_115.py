@@ -212,10 +212,16 @@ class WriteBatch:
         the tail callee wrote the record with the plain key.
         Returns (record bytes, path) where path is "inner" or
         "tail"."""
+        # Exact WriteBatch only: a subclass overriding
+        # _bump_count (or lying through rep/flags properties)
+        # could append a record while leaving the count word
+        # at its old value, breaking the rep_ invariant.
+        if type(self) is not WriteBatch:
+            raise ValueError("batch must be an exact WriteBatch")
         if type(op) is not str or op not in OPS:
             raise ValueError("unknown WriteBatch operation %r" % (op,))
         if type(self.rep) is not bytearray or len(self.rep) < 12 \
-                or type(self.flags) is not int:
+                or type(self.flags) is not int or self.flags < 0:
             raise ValueError("batch rep/flags shape is not the modelled one")
         if type(key) is not bytes:
             raise ValueError("record key must be exact bytes")
