@@ -1,0 +1,963 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "start": 22380624,
+   "end": 22382007,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "(&str, u32) key, 24-byte value without drop, 48-byte buckets",
+   "probe_function": "2lk2a1",
+   "source_offset": 0,
+   "source_body_sha256": "944d841078a77119aa4b2a5aab1af1bf403eac1e30d4451d036eb1d27ef2a752",
+   "target_body_sha256": "9cded55774e5c664116b38b73297cdc4d239b99a5126a74a294de111640ade00",
+   "bytes": 1383,
+   "equal_outside_operands": 1347,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTTRemEAyj3_EE14reserve_rehashNCINvNtBa_3map11make_hasherBS_BX_NtCs_10rustc_hash13FxBuildHasherE0E0Cs_2lk",
+     "code": true
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 410,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1335,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1347,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1354,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1365,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1379,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155bbf0",
+     "role": "function 0x155bbf0"
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 410,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1335,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1347,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1354,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1365,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1379,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  },
+  {
+   "start": 22382016,
+   "end": 22383447,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "((&str, u32), u8) key, 16-byte value without drop, 48-byte buckets",
+   "probe_function": "2lk2a2",
+   "source_offset": 1383,
+   "source_body_sha256": "44d2e8cb54d5a9b19d33dcd141e3afe6dd64363e7767ace550ce7410ec5dd84c",
+   "target_body_sha256": "dc863f06a25286a827f3bc474f6ab32e3a059ce92e3e1edd0247a9dbb5381169",
+   "bytes": 1431,
+   "equal_outside_operands": 1395,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTTTRemEhEAyj2_EE14reserve_rehashNCINvNtBa_3map11make_hasherBS_B10_NtCs_10rustc_hash13FxBuildHasherE0E0Cs_2lk",
+     "code": true
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 344,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1383,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1395,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1402,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1413,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1427,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155b700",
+     "role": "function 0x155b700"
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 344,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1383,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1395,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1402,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1413,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1427,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  },
+  {
+   "start": 22385264,
+   "end": 22386623,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "String key, 608-byte value with drop, 632-byte buckets",
+   "probe_function": "2lk2a3",
+   "source_offset": 2814,
+   "source_body_sha256": "0690c57004ce9e7da123351a39b97bacfa3b0eb7420311fbe5d201e781605eb4",
+   "target_body_sha256": "c257a5d76ebca9530b8d10c831db2170dcc3a94258971c25d08f037bdc6df709",
+   "bytes": 1359,
+   "equal_outside_operands": 1315,
+   "operands": [
+    {
+     "offset": 144,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTNtNtCs_5alloc6string6StringNtCs_2lk6TimingEE14reserve_rehashNCINvNtBa_3map11make_hasherBS_B1u_NtCs_10rustc_hash13FxBuildHasherE0E0B1w_",
+     "code": true
+    },
+    {
+     "offset": 151,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNvYNCINvMs6_NtCs_9hashbrown3rawINtBb_8RawTableTNtNtCs_5alloc6string6StringNtCs_2lk6TimingEE14reserve_rehashNCINvNtBd_3map11make_hasherBV_B1x_NtCs_10rustc_hash13FxBuildHasherE0Es_0INtNtNtCs_4core3ops8function6FnOnceTOhEE9call_onceB1z_",
+     "code": true
+    },
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 352,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 420,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1088,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1296,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1323,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1330,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1341,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1355,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 144,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155c0c0",
+     "role": "function 0x155c0c0"
+    },
+    {
+     "offset": 151,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x154e970",
+     "role": "function 0x154e970"
+    },
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 352,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 420,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1088,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df508",
+     "role": "slot memcpy"
+    },
+    {
+     "offset": 1296,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1323,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1330,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1341,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1355,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  },
+  {
+   "start": 22388352,
+   "end": 22389798,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "{u64, (&str, u32)} key hashed id first, String value, 56-byte buckets",
+   "probe_function": "2lk2a4",
+   "source_offset": 4173,
+   "source_body_sha256": "7d268787600367f08418ffed375c884bd51d75d3d0e280e5115f093c86b32e72",
+   "target_body_sha256": "3b665b4d9e090526aa0c3ebbc91f07229c229b8c95b4f4871f15024bd7bb6c05",
+   "bytes": 1446,
+   "equal_outside_operands": 1406,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTNtCs_2lk2KANtNtCs_5alloc6string6StringEE14reserve_rehashNCINvNtBa_3map11make_hasherBS_B1e_NtCs_10rustc_hash13FxBuildHasherE0E0BU_",
+     "code": true
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNvYNCINvMs6_NtCs_9hashbrown3rawINtBb_8RawTableTNtCs_2lk2KANtNtCs_5alloc6string6StringEE14reserve_rehashNCINvNtBd_3map11make_hasherBV_B1h_NtCs_10rustc_hash13FxBuildHasherE0Es_0INtNtNtCs_4core3ops8function6FnOnceTOhEE9call_onceBX_",
+     "code": true
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 356,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 417,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1383,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1410,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1417,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1428,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1442,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155b8b0",
+     "role": "function 0x155b8b0"
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x154d280",
+     "role": "function 0x154d280"
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 356,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 417,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1383,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1410,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1417,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1428,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1442,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  },
+  {
+   "start": 22391728,
+   "end": 22393182,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "(&str, u32) key, 64-byte value with a String, 88-byte buckets",
+   "probe_function": "2lk2a5",
+   "source_offset": 5619,
+   "source_body_sha256": "03c938e70c231bbfe45517a2263c7ee4bca67f23836c42f33c69519569eac414",
+   "target_body_sha256": "a9beb8e5976d51bd1ecd5bba91844b262161db3af45c42dd490bbfd94177aab1",
+   "bytes": 1454,
+   "equal_outside_operands": 1414,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTTRemENtCs_2lk2V5EE14reserve_rehashNCINvNtBa_3map11make_hasherBS_BX_NtCs_10rustc_hash13FxBuildHasherE0E0BZ_",
+     "code": true
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNvYNCINvMs6_NtCs_9hashbrown3rawINtBb_8RawTableTTRemENtCs_2lk2V5EE14reserve_rehashNCINvNtBd_3map11make_hasherBV_B10_NtCs_10rustc_hash13FxBuildHasherE0Es_0INtNtNtCs_4core3ops8function6FnOnceTOhEE9call_onceB12_",
+     "code": true
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 357,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 423,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1391,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1418,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1425,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1436,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1450,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155ba60",
+     "role": "function 0x155ba60"
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x154d250",
+     "role": "function 0x154d250"
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 357,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 423,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1391,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1418,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1425,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1436,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1450,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  },
+  {
+   "start": 22393184,
+   "end": 22394614,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "((&str, u32), u8) key, 56-byte value without drop, 88-byte buckets",
+   "probe_function": "2lk2a6",
+   "source_offset": 7073,
+   "source_body_sha256": "13f361e5a76713ac98ca6dc75df93429a750a83e2a7ae9ea6b240d7833e33b55",
+   "target_body_sha256": "6666a6f7d354411d9dd2d6f06e67a7e36fa25d13349bf727a3c4e7ed169d45b2",
+   "bytes": 1430,
+   "equal_outside_operands": 1394,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTTTRemEhEAyj7_EE14reserve_rehashNCINvNtBa_3map11make_hasherBS_B10_NtCs_10rustc_hash13FxBuildHasherE0E0Cs_2lk",
+     "code": true
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 353,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 417,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1367,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1394,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1401,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1426,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155bd80",
+     "role": "function 0x155bd80"
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 353,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 417,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1367,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1394,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1401,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1426,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 8503,
+  "omitted_operands_rejected": 58
+ }
+}
