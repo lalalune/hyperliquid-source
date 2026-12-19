@@ -511,5 +511,47 @@ class Callers(unittest.TestCase):
         self.assertEqual(slots, {})
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        with self.assertRaises(tool.ToolError):
+            tool.fail('x')
+        self.assertEqual(tool.const(5).v, 5)
+        self.assertTrue(tool.is_conditional(0x70))
+        self.assertTrue(tool.is_conditional((0, 0x80)))
+        self.assertFalse(tool.is_conditional(0x90))
+        self.assertEqual(tool.outcome_text(('tag', 0x1a)), 'tag 0x1a')
+        self.assertEqual(tool.tsv(['a'], [['1']]), 'a\n1\n')
+        self.assertEqual(tool.modrm_length(b'\xc0\xc0', 0), 1)
+        for fn, args in ((tool.fail, (Text('x'),)),
+                         (tool.const, (Va(5),)),
+                         (tool.const, (True,)),
+                         (tool.is_conditional, (Va(0x70),)),
+                         (tool.is_conditional, (Got((0, 0x80)),)),
+                         (tool.is_conditional, (True,)),
+                         (tool.outcome_text, (Got(('tag', 0x1a)),)),
+                         (tool.tsv, (Keys(['a']), [['1']])),
+                         (tool.tsv, (['a'], Keys([['1']]))),
+                         (tool.modrm_length, (b'\xc0\xc0', Va(0))),
+                         (tool.modrm_length, (b'\xc0\xc0', True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
