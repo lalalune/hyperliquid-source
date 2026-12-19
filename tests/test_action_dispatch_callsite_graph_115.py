@@ -65,5 +65,25 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         self.assertEqual(row["caller_fde_end"], "0x2c71ea5")
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_direct_call_helpers_exact(self):
+        import struct
+        class Site(int):
+            pass
+        raw = b"\xe8" + struct.pack("<i", 0x200 - 0x105)
+        verify_direct_call(raw, 0x100, 0x200)
+        with self.assertRaises(EvidenceError):
+            build_rows(b"not the node binary")
+        for fn, args in ((verify_direct_call, (bytearray(raw), 0x100, 0x200)),
+                         (verify_direct_call, (raw, True, 0x200)),
+                         (verify_direct_call, (raw, Site(0x100), 0x200)),
+                         (verify_direct_call, (raw, 0x100, 512.0)),
+                         (build_rows, (bytearray(b"x"),)),
+                         (build_rows, (bytearray(b"x"),)),
+                         (write_outputs, (bytearray(b"x"),)),
+                         (write_outputs, (b"x", "out"))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
