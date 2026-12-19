@@ -21,12 +21,14 @@ PC32, PLT, GOT = 2, 4, 9
 
 
 def build():
-    """Compile both probe programs; pick each collect through its probe function and the sort through the collect."""
+    """Compile the three probe programs; pick each collect through its probe function and the sort through the collect."""
     every = {}
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
         env = {**os.environ, "RUSTC_BOOTSTRAP": "1", "RUSTC_WRAPPER": str(HERE / "share-generics.sh"),
                "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all"}
-        for crate, extra in (("sets", ["-Ccodegen-units=5"]), ("addrs", [])):
+        for crate, extra in (("sets", ["-Ccodegen-units=5"]), ("addrs", []), ("refs", ["-Ccodegen-units=5"]),
+                             ("quads", ["-Ccodegen-units=5"]), ("nrefs", ["-Ccodegen-units=5"]),
+                             ("oids", ["-Ccodegen-units=5"]), ("addrs2", ["-Ccodegen-units=3"])):
             subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                             "--manifest-path", HERE / "probe/Cargo.toml", "-p", crate, "--bin", crate,
                             "--target-dir", out, "--", "-Csave-temps", *extra],
@@ -48,8 +50,14 @@ def build():
 
     collect = callee("sets", probe("sets", "4sets5key_a"), "8BTreeSet")
     address = every["addrs"][callee("addrs", probe("addrs", "4sets7addr_80"), "8BTreeSet")]
+    refs = every["refs"][callee("refs", probe("refs", "4sets5ref_a"), "8BTreeSet")]
+    quads = every["quads"][callee("quads", probe("quads", "4sets5num_a"), "8BTreeSet")]
+    nrefs = every["nrefs"][callee("nrefs", probe("nrefs", "4sets6nref_a"), "8BTreeSet")]
     return [every["sets"][collect], every["sets"][callee("sets", collect, "25insertion_sort_shift_left")],
-            address, address]
+            address, address, refs, refs, quads, quads, nrefs,
+            *(every["oids"][callee("oids", probe("oids", mark), "8BTreeSet")]
+              for mark in ("4sets5oid_a", "4sets5big_a", "4sets9row_ids_a")),
+            every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")]]
 
 
 def clean(row):
@@ -74,6 +82,8 @@ def packed(compiled):
 
 
 def one(table, name):
+    if name in table:
+        return table[name]
     hits = [v for k, v in table.items() if k in name]
     require(len(hits) == 1, "source symbol " + name)
     return hits[0]
@@ -84,7 +94,8 @@ def check_operand(image, start, row, dest, slots, calls):
     name, kind = row["symbol"], row["kind"]
     if kind == GOT:
         require(image.dynamic.get(dest) == one(slots, name), "slot value")
-        return hex(image.dynamic[dest])
+        value = image.dynamic[dest]
+        return value if isinstance(value, str) else hex(value)
     if kind == PLT:
         require(dest in one(calls, name), "callee")
         return hex(dest)
