@@ -334,6 +334,28 @@ def test_packet_files_present():
     assert records["windows"]["gate"]["start"] == "0x5f6b720"
 
 
+def test_non_dict_obj_refuses_cleanly():
+    # obj is the plain state dict: a list/str/None crashed the
+    # field reads with a raw TypeError instead of refusing like
+    # the missing-field guards.
+    for bad in (["needs"], "needs", None, 5):
+        for fn in (lambda: predicate(bad), lambda: level_gate(bad)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-dict obj accepted: %r" % (bad,))
+    # A missing gate field refuses the same way through level_gate
+    # directly, and a set flag still never reads count.
+    try:
+        level_gate({"count": 5})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing flag accepted")
+    assert level_gate({"flag": 1}) == 0
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

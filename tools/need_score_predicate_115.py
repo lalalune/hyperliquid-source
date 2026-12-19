@@ -89,15 +89,32 @@ def need_sum(first, second, base):
     return int.__and__(int.__add__(diff >> 4, base), MASK64)
 
 
+def _field(obj, key):
+    try:
+        return obj[key]
+    except KeyError as exc:
+        raise ValueError("missing object field: %s" % exc.args[0])
+
+
 def level_gate(obj):
     """The 0x5f6b720 gate: 0 when flag set, else count - 2 (s32 wrap)."""
-    if int.__and__(_exact("flag", obj["flag"]), 0xFF) != 0:
+    # obj is the plain state dict from the module docstring: a
+    # list/str/None crashes the field reads raw with TypeError
+    # instead of refusing like the missing-field guards. Dict
+    # subclasses stay readable: the gate re-reads flag/count on
+    # every scan iteration, and the pinned tests trace those
+    # reloads through a dict subclass.
+    if not isinstance(obj, dict):
+        raise ValueError("obj must be a dict")
+    if int.__and__(_exact("flag", _field(obj, "flag")), 0xFF) != 0:
         return 0
-    return _s32(int.__sub__(_exact("count", obj["count"]), 2))
+    return _s32(int.__sub__(_exact("count", _field(obj, "count")), 2))
 
 
 def predicate(obj):
     """The whole 0x5dbd6d0 predicate; returns 1 or 0."""
+    if not isinstance(obj, dict):
+        raise ValueError("obj must be a dict")
     try:
         needs = obj["needs"]
     except KeyError as exc:
