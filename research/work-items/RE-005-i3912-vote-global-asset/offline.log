@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+b9467a12fa40f806f45f3f687a3e3f905c06fa2a0db3844c34f74a7cb8b2b0d5  research/work-items/RE-005-i3912-vote-global-asset/driver.rs
+asset
+0000000000433312 0000000000000386 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire>>
+0000000000433712 0000000000000531 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+control
+0000000000433312 0000000000000386 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>>>
+0000000000433712 0000000000000531 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+b9467a12fa40f806f45f3f687a3e3f905c06fa2a0db3844c34f74a7cb8b2b0d5  research/work-items/RE-005-i3912-vote-global-asset/driver.rs
+asset
+0000000000433312 0000000000000386 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::vote_global::AssetWire>>
+0000000000433712 0000000000000531 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+control
+0000000000433312 0000000000000386 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<core::option::Option<node115_alt_trading_action_serialize::unvalidated::Unvalidated<u32>>>
+0000000000433712 0000000000000531 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<node115_alt_trading_action_serialize::vote_global::User>
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 386 c340b84fa79425aa261ce48452e49b4ee59b78a462e787e5e228d20c20417e2f
+Unvalidated control differences [41, 78, 108, 151, 183]
+0x4675a10 337 of 386 raw, 334 of 334 outside RELA, CFI and 49 LSDA bytes equal
+Calls ['0x46bf08b']
+0x43bbb80 target 100 compiled 88 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1079 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
