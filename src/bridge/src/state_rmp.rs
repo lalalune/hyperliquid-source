@@ -3,15 +3,17 @@
 //! Grounded in `research/work-items/RE-011-i3917-bridge-state-rmp`, which runs `0x44d2370` on the
 //! target bytes. The state is one map (`0x8f`, struct-map mode) or array (`0x9f`) of 15 members in
 //! the order of [`crate::serialize::StateField`]. The members the crate does not encode element by
-//! element yet are the vote maps (`i`) of the five trackers; the encoder refuses a state where any
-//! of them holds rows. The two finished maps are written as arrays of `[key, value]` pairs in key
+//! element yet are the vote maps (`i`) of four trackers; the encoder refuses a state where any of
+//! them holds rows. The vote map of `withdrawal_signatures` is written from the crate's signatures
+//! and pending withdrawals (`RE-011-i3917-bridge-withdrawal-signatures-rmp`, see
+//! [`withdrawal_signature_rows`]). The two finished maps are written as arrays of `[key, value]` pairs in key
 //! order (`0x41682a0`, `0x44f7d10`); this order is the crate's `Ord` of the keys, and that it is
 //! the order #115 keeps its rows in is not checked here.
 
 use crate::dvp::{encode_dvp_msgpack, time_text};
 use crate::dvs::encode_dvs_msgpack;
 use crate::eth_event::{encode_0x_hex, put_array_len, put_str, put_uint};
-use crate::{Bridge2State, EthEventId, EthEventKey, Node115BridgeEvent};
+use crate::{Bridge2State, BridgeRequestKey, EthEventId, EthEventKey, Node115BridgeEvent, ValidatorKey};
 
 /// The member `r` (state +0). Tag word 1 is `C` (`0x44f9c12`); any other tag is the unit variant
 /// `B`, written as the string `"b"`. `C` is written as a one-entry map `{"c": {i, a}}` with `i` at
@@ -39,6 +41,12 @@ fn key(out: &mut Vec<u8>, named: bool, name: &str) {
 /// Tracker struct (`name`, `hsc`, `i`) with an empty vote map. `hsc` is the pair `q`, `i` of the
 /// deposit tracker (`0x420ccf0`) and a unit struct (an empty array) in the other four.
 fn tracker(out: &mut Vec<u8>, named: bool, name: &str, hsc: Option<(f64, f64)>) {
+    tracker_head(out, named, name, hsc);
+    out.push(0x90);
+}
+
+/// Tracker struct up to the key `i`; the caller writes the vote map.
+fn tracker_head(out: &mut Vec<u8>, named: bool, name: &str, hsc: Option<(f64, f64)>) {
     out.push(if named { 0x83 } else { 0x93 });
     key(out, named, "name");
     put_str(out, name.as_bytes());
@@ -54,7 +62,120 @@ fn tracker(out: &mut Vec<u8>, named: bool, name: &str, hsc: Option<(f64, f64)>) 
         None => out.push(0x90),
     }
     key(out, named, "i");
-    out.push(0x90);
+}
+
+/// The vote of `withdrawal_signatures` (`0x44d6240`, 32 bytes: `usd` at +0, `destination` at +8),
+/// written `{destination, usd}`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct WithdrawalVote {
+    pub destination: [u8; 20],
+    pub usd: u64,
+}
+
+/// One row of the `withdrawal_signatures` vote map: the `UniqueKeyState` at row +0x20 (`0x3680740`,
+/// 0x48 bytes). `qst` is the tag word at +0 (1 writes `"N"`, else `{"Q": vote}` with the vote at
+/// +8); `vts` (+0x28) holds per vote the `vks` rows (32-byte key, 65-byte signature: `r` and `s`
+/// as little-endian U256 limbs, then `v`). The `hvs` map at ValueState +0x20 is always written
+/// empty: its rows have the uninhabited `NoVoter` key, and `0x4191d40` fails on any row.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WithdrawalSignatureState {
+    pub qst: Option<WithdrawalVote>,
+    pub vts: Vec<(WithdrawalVote, Vec<(ValidatorKey, [u8; 65])>)>,
+}
+
+/// U256 limbs stored little endian (`0x41fa1b0`): `"0x"` and the big-endian value in lowercase
+/// hex without leading zeros (`"0x0"` for zero).
+fn put_u256(out: &mut Vec<u8>, le: &[u8]) {
+    let be: Vec<u8> = le.iter().rev().copied().collect();
+    let text = encode_0x_hex(&be);
+    let digits = text[2..].trim_start_matches('0');
+    let text = format!("0x{}", if digits.is_empty() { "0" } else { digits });
+    put_str(out, text.as_bytes());
+}
+
+fn put_withdrawal_vote(out: &mut Vec<u8>, named: bool, vote: &WithdrawalVote) {
+    out.push(if named { 0x82 } else { 0x92 });
+    key(out, named, "destination");
+    put_str(out, encode_0x_hex(&vote.destination).as_bytes());
+    key(out, named, "usd");
+    put_uint(out, vote.usd);
+}
+
+/// The vote map `i` of `withdrawal_signatures` (`0x4186fd0`): an array of `[{u, n}, {qst, vts}]`
+/// pairs; `vts` an array of `[vote, {vks, hvs}]`; `vks` an array of `[key, {r, s, v}]`, the key as
+/// `0x` and 64 hex digits (`0x41cf830`), the signature through `0x46e1500`.
+pub fn encode_withdrawal_signature_map(
+    rows: &[(BridgeRequestKey, WithdrawalSignatureState)],
+    named: bool,
+    out: &mut Vec<u8>,
+) -> Option<()> {
+    put_array_len(out, u32::try_from(rows.len()).ok()?);
+    for (request, state) in rows {
+        out.push(0x92);
+        out.push(if named { 0x82 } else { 0x92 });
+        key(out, named, "u");
+        put_str(out, encode_0x_hex(&request.address).as_bytes());
+        key(out, named, "n");
+        put_uint(out, request.word);
+        out.push(if named { 0x82 } else { 0x92 });
+        key(out, named, "qst");
+        match &state.qst {
+            None => put_str(out, b"N"),
+            Some(vote) => {
+                out.push(0x81);
+                put_str(out, b"Q");
+                put_withdrawal_vote(out, named, vote);
+            }
+        }
+        key(out, named, "vts");
+        put_array_len(out, u32::try_from(state.vts.len()).ok()?);
+        for (vote, signatures) in &state.vts {
+            out.push(0x92);
+            put_withdrawal_vote(out, named, vote);
+            out.push(if named { 0x82 } else { 0x92 });
+            key(out, named, "vks");
+            put_array_len(out, u32::try_from(signatures.len()).ok()?);
+            for (validator, signature) in signatures {
+                out.push(0x92);
+                put_str(out, encode_0x_hex(validator).as_bytes());
+                out.push(if named { 0x83 } else { 0x93 });
+                key(out, named, "r");
+                put_u256(out, &signature[..32]);
+                key(out, named, "s");
+                put_u256(out, &signature[32..64]);
+                key(out, named, "v");
+                put_uint(out, u64::from(signature[64]));
+            }
+            key(out, named, "hvs");
+            out.push(0x90);
+        }
+    }
+    Some(())
+}
+
+/// The `withdrawal_signatures` rows of `state`, in key order. Each signature map of the crate is
+/// one #115 row: `qst` is `Q` with the vote of the pending withdrawal once it is `signed` (the
+/// quorum store `0x368b49d` writes tag 0 and the 32-byte vote at +8), `N` before; `vts` holds that
+/// one vote with the crate's signatures, sorted by key, or nothing while there are none (the crate
+/// refuses signatures for any other destination or amount). `None` when a row has no pending
+/// withdrawal. That #115 keeps exactly these rows after the same actions is not checked here.
+pub fn withdrawal_signature_rows(state: &Bridge2State) -> Option<Vec<(BridgeRequestKey, WithdrawalSignatureState)>> {
+    state
+        .withdrawal_signatures
+        .iter()
+        .map(|(request, signatures)| {
+            let pending = state.pending_withdrawals.get(request)?;
+            let vote = WithdrawalVote { destination: pending.destination, usd: pending.usd };
+            let vks: Vec<_> = signatures.iter().map(|(k, s)| (*k, *s)).collect();
+            Some((
+                request.clone(),
+                WithdrawalSignatureState {
+                    qst: pending.signed.then_some(vote),
+                    vts: if vks.is_empty() { Vec::new() } else { vec![(vote, vks)] },
+                },
+            ))
+        })
+        .collect()
 }
 
 fn time(out: &mut Vec<u8>, time: &crate::BridgeTime) -> Option<()> {
@@ -108,18 +229,23 @@ fn finished_withdrawals(out: &mut Vec<u8>, state: &Bridge2State, named: bool) ->
 }
 
 /// Encode `state` as `0x44d2370` does (`named` is the serializer's struct-map flag). `None` when a
-/// tracker vote map has rows (not modelled here), or a time or event tag has no text.
+/// vote map other than that of `withdrawal_signatures` has rows (not modelled here), a signature
+/// row has no pending withdrawal or a pending withdrawal no signature row, or a time or event tag
+/// has no text.
 pub fn encode_bridge2_msgpack(state: &Bridge2State, named: bool) -> Option<Vec<u8>> {
     let votes = &state.eth_id_to_deposit_votes;
     if !votes.entries.is_empty()
-        || !state.pending_withdrawals.is_empty()
-        || !state.withdrawal_signatures.is_empty()
         || !state.withdrawal_finalized_votes.is_empty()
         || !state.validator_set_signatures.is_empty()
         || !state.validator_set_finalized_votes.is_empty()
     {
         return None;
     }
+    // A pending withdrawal is kept by #115 only through its row in this vote map.
+    if state.pending_withdrawals.keys().any(|request| !state.withdrawal_signatures.contains_key(request)) {
+        return None;
+    }
+    let signature_rows = withdrawal_signature_rows(state)?;
     let names = &state.tracker_names;
     let mut out = Vec::with_capacity(512);
     out.push(if named { 0x8f } else { 0x9f });
@@ -139,7 +265,8 @@ pub fn encode_bridge2_msgpack(state: &Bridge2State, named: bool) -> Option<Vec<u
         None => out.push(0xc0),
     }
     key(&mut out, named, "withdrawal_signatures");
-    tracker(&mut out, named, &names[1], None);
+    tracker_head(&mut out, named, &names[1], None);
+    encode_withdrawal_signature_map(&signature_rows, named, &mut out)?;
     key(&mut out, named, "withdrawal_finalized_votes");
     tracker(&mut out, named, &names[2], None);
     key(&mut out, named, "finished_withdrawal_to_time");

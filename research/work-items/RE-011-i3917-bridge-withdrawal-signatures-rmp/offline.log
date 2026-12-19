@@ -1,0 +1,62 @@
+$ python3 research/work-items/RE-011-i3917-bridge-withdrawal-signatures-rmp/verify.py
+oracle.tsv rows 70 sha256 625faa7f52ac178b96e9e31525c5d138baad17f9ebba163d712475ccc726800b
+functions.tsv rows 78 sha256 e6ad69e4c1c3060fa63b2fcb051569f83ca40ffab58f917d8924309c139156b2
+controls.tsv rows 7 sha256 8d9cfdb7b4788477ca7c369c6c40635b521533ba532c748c72793c4a4541036b
+controls:
+0x41871b2	68->60	i flat row stride 0x68 -> 0x60	changed=0	stopped=60	of=66
+0x36807dd	01->00	qst test: tag 0 writes N	changed=66	stopped=0	of=66
+0x44d62d5	08->10	destination read from vote +0x10	changed=64	stopped=0	of=66
+0x41cf92d	20->1f	vks key hex of 31 bytes	changed=64	stopped=0	of=66
+0x46e15f7	40->41	v read from signature +0x41	changed=64	stopped=0	of=66
+0x4153240	20->28	vks signature read from row +0x28	changed=62	stopped=0	of=66
+-	-	one hvs row (struct_map=0)	result word 0x8000000000000000
+-	-	one hvs row (struct_map=1)	result word 0x8000000000000000
+ok
+$ cd src/bridge && cargo +1.95.0 test --offline --locked --test state_rmp_emulated
+test a_state_with_unmodelled_rows_is_refused ... ok
+test every_member_is_varied_by_some_row ... ok
+test finished_rows_with_changed_values_differ ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+test withdrawal_signature_controls_are_told_apart ... ok
+test withdrawal_signature_rows_match_interpreted_115_bytes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+$ cd src/bridge && cargo +1.95.0 test --offline --locked   (all bridge tests; summary of result lines)
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      8 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     12 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      8 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      5 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      5 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+# Rust mutations of src/bridge/src/state_rmp.rs (each: cargo +1.95.0 test --offline --locked --test state_rmp_emulated)
+# 1: U256 keeps leading zeros
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 2: Q without the one-entry map
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 3: N written as nil
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 4: r read from bytes 32..64
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 5: hvs written as nil
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 6: signer key cut to 20 bytes
+test withdrawal_signature_controls_are_told_apart ... FAILED
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 7: vote written usd first
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 8: join: Q before the quorum
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+# 9: join: a vote row without signatures
+test withdrawal_signature_rows_match_interpreted_115_bytes ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
