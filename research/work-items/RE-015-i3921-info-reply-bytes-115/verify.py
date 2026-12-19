@@ -85,6 +85,7 @@ ARMS = {
     43: ('perpAnnotation', 0x2EF81E0),  # -> 0x2f052a0
     46: ('tokenAnnotation', 0x2EF81E0),
     52: ('outcomeTemplates', 0x2EF49F0),
+    23: ('spotDeployState', 0x2EF89B0),
 }
 
 
@@ -408,6 +409,43 @@ def amount_row(amount: float, ts: int, address: str) -> bytes:
     return struct.pack('<dQ', amount, ts) + addr(address) + b'\0' * 4
 
 
+def auction(mem, dst, args):
+    """Optional 56-byte auction shared by arms 23, 24 and 25."""
+    if args is None:
+        mem.write(dst, 4, 2)  # outer None uses the first Option<f64> tag
+        return
+    start, duration, price, current, end = args
+    mem.put_bytes(dst, struct.pack('<QdQdQQd',
+                                   int(current is not None), 0.0 if current is None else current,
+                                   int(end is not None), 0.0 if end is None else end,
+                                   start, duration, price))
+
+
+def spot_deploy_state(b: Builder, dst, rows, gas):
+    """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
+    mem = b.m.memory
+    auction(mem, dst, gas)
+    b.vec(dst + 56, [b'\xa5' * 216] * len(rows), 216)
+    buf = mem.read(dst + 64, 8)
+    for i, (token, name, sz, wei, full, share, spots, maximum, genesis, total,
+            users, existing, blacklist) in enumerate(rows):
+        row = buf + 216 * i
+        mem.put_bytes(row, struct.pack('<Qd', int(maximum is not None), 0.0 if maximum is None else maximum))
+        b.string(row + 16, name)
+        mem.put_bytes(row + 40, bytes([sz, wei]))
+        b.vec(row + 48, [struct.pack('<Q', spot) for spot in spots], 8)
+        b.string(row + 72, total)
+        b.vec(row + 96, [addr(user) + b'\xa5' * 4 + struct.pack('<d', amount)
+                         for user, amount in users], 32)
+        b.vec(row + 120, [struct.pack('<Qd', key, amount) for key, amount in existing], 16)
+        b.vec(row + 144, [addr(user) for user in blacklist], 20, align=1)
+        if full is None:
+            mem.write(row + 168, 8, 1 << 63)
+        else:
+            b.string(row + 168, full)
+        mem.put_bytes(row + 192, struct.pack('<Qdd', token, share, genesis))
+
+
 def fill(kind, args, b: Builder):
     """Write the reply payload at REPLY+8; return the jump-table index."""
     p = REPLY + 8
@@ -434,17 +472,12 @@ def fill(kind, args, b: Builder):
         # movzbl at 0x2ec07b9). The 7 padding bytes are filled with 0xa5 so a wider read would show.
         b.vec(p + 0x18, [struct.pack('<dB', lb, lev) + b'\xa5' * 7 for lb, lev in tiers], 16)
         return 34
+    if kind == 'spotDeployState':
+        spot_deploy_state(b, p, *args)
+        return 23
     if kind in ('spotPairDeployAuctionStatus', 'perpDeployAuctionStatus'):
-        index = 24 if kind.startswith('spot') else 25
-        if args is None:
-            mem.write(p, 4, 2)  # niche: tag 2 of the first Option<f64> is the outer None
-            return index
-        start_t, dur, start_g, cur_g, end_g = args
-        mem.put_bytes(p, struct.pack('<QdQdQQd',
-                                     0 if cur_g is None else 1, cur_g or 0.0,
-                                     0 if end_g is None else 1, end_g or 0.0,
-                                     start_t, dur, start_g))
-        return index
+        auction(mem, p, args)
+        return 24 if kind.startswith('spot') else 25
     if kind == 'delegations':
         b.vec(p, [amount_row(*r) for r in args], 40)
         return 27
@@ -607,6 +640,15 @@ ESC = b'q"b\\s/ \x08\x0c\n\r\t\x01\x1f\x7f \xc3\xa9\xe2\x82\xac'
 AMOUNTS = [0.0, -0.0, 123456.78, 1.23456789016, -0.00000000006, -0.00000000004, 999.99999999999,
            1.0 / 2048.0, 1e21, 2.0 ** 70, float('inf'), float('-inf'), float('nan')]
 
+GAS = (1710000000, 111600, 500.0, 250.0, None)
+# token, spec name/decimals, full name, fee share, spots, max supply, genesis,
+# total wei text, user balances, existing-token balances, blacklisted users.
+DEPLOY_EMPTY = (42, b'TEST', 2, 8, b'Test Token', 0.5, [], 1e6, 1e4, b'100000000000000', [], [], [])
+DEPLOY_FULL = (7, b'ABC', 1, 6, None, 0.125, [9, 2], None, 0.0, b'123456789012345678901234',
+               [(B, 10.5), (A, 0.000001)], [(18, 3.25), (3, 4.0)], [B, C])
+DEPLOY_WIDE = (2**32 + 42, ESC, 0, 8, ESC, 0.0, [2**32 + 5], 0.0, 1.23456789016, b'0',
+               [(C, 0.0)], [(2**32 + 7, 0.125)], [A])
+
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
     + [('perpDexStatus', [v]) for v in AMOUNTS]
@@ -686,6 +728,10 @@ CASES = (
          (b'single', (0, b'Up', b'Down'), b'Second', b'Two', TREE,
           [(b'k%02d' % i, i % 7) for i in range(13)])],
     )]
+    + [('spotDeployState', state) for state in (
+        ([], None), ([], GAS), ([DEPLOY_EMPTY], GAS), ([DEPLOY_FULL], None),
+        ([DEPLOY_WIDE], GAS), ([DEPLOY_FULL, DEPLOY_EMPTY], (1, 2, 3.0, None, 4.0)),
+    )]
 )
 
 
@@ -762,6 +808,10 @@ def static_checks(img):
                        (0x2EB6A40, 0x2EB7600), (0x2EE2CE0, 0x2EE2F5D),
                        (0x2F03A30, 0x2F03AF2)):
         need(img.exact_fde(start) == (start, end), 'outcomeTemplates FDE at %#x' % start)
+    for start, end in ((0x2EF89B0, 0x2EF8D5B), (0x2F05E40, 0x2F05F59),
+                       (0x2EC1280, 0x2EC150E), (0x2F05F60, 0x2F061A8),
+                       (0x2F02E80, 0x2F02F43), (0x2EE8750, 0x2EE8812)):
+        need(img.exact_fde(start) == (start, end), 'spotDeployState FDE at %#x' % start)
     off = img.offset(TABLE)
     from x86_115 import decode
     read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
@@ -797,13 +847,20 @@ CONTROLS = [
     ('template id key length 2 -> 1', 'code', 0x2EE2684, 1),
     ('questionOutcome parent key p -> x', 'data', 0x642396, ord('x')),
     ('template shortString length 11 -> 10', 'code', 0x2EE2DA6, 10),
+    ('spots key length 5 -> 4', 'code', 0x2F07130, 4),
+    ('userGenesisBalances key length 19 -> 18', 'code', 0x2F07170, 18),
+    ('existingTokenGenesisBalances length 28 -> 27', 'code', 0x2F07230, 27),
+    ('blacklistUsers key length 14 -> 13', 'code', 0x2F071B0, 13),
+    ('spots vector offset 0x30 -> 0x78', 'code', 0x2F06050, 0x78),
 ]
 
 
 CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
                     0x2ED64FB: 0x0D, 0x6423E2: ord('Q'), 0x45A158: ord('d'), 0x6420CB: ord('p'),
                     0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t'),
-                    0x2EE2684: 2, 0x642396: ord('p'), 0x2EE2DA6: 11}
+                    0x2EE2684: 2, 0x642396: ord('p'), 0x2EE2DA6: 11,
+                    0x2F07130: 5, 0x2F07170: 19, 0x2F07230: 28, 0x2F071B0: 14,
+                    0x2F06050: 0x30}
 
 
 def mutated_image(img, kind, at, value):

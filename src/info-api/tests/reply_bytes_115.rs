@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 115 replies over 26 arms, interpreted from
+//! selector `0x2f00c30` produces for 121 replies over 27 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -17,6 +17,7 @@ use info_api::response::extended::{
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
     annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
     BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
+    SpotDeployStateSnapshot, SpotDeployTokenState,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -202,6 +203,40 @@ fn outcome_template(row: &V) -> OutcomeTemplateEntry {
         name: text(name),
         description: text(description),
         keywords,
+    }
+}
+
+fn spot_deploy_token(row: &V) -> SpotDeployTokenState {
+    let [token, name, sz, wei, full, share, spots, maximum, genesis, total, users, existing, blacklist] =
+        row.list()
+    else {
+        panic!("spot deployment row {row:?}")
+    };
+    SpotDeployTokenState {
+        token: token.u(),
+        spec_name: text(name),
+        sz_decimals: u8::try_from(sz.u()).unwrap(),
+        wei_decimals: u8::try_from(wei.u()).unwrap(),
+        full_name: match full {
+            V::None => None,
+            v => Some(text(v)),
+        },
+        deployer_trading_fee_share: wire_amount(share.f()),
+        spots: spots.list().iter().map(V::u).collect(),
+        max_supply: maximum.opt_f().map(wire_amount),
+        hyperliquidity_genesis_balance: wire_amount(genesis.f()),
+        total_genesis_balance_wei: text(total),
+        user_genesis_balances: users
+            .list()
+            .iter()
+            .map(|p| (addr20(&p.list()[0]), wire_amount(p.list()[1].f())))
+            .collect(),
+        existing_token_genesis_balances: existing
+            .list()
+            .iter()
+            .map(|p| (p.list()[0].u(), wire_amount(p.list()[1].f())))
+            .collect(),
+        blacklist_users: blacklist.list().iter().map(addr20).collect(),
     }
 }
 
@@ -433,6 +468,23 @@ fn rust_body(kind: &str, input: &V) -> String {
             })),
             other => panic!("annotation {other:?}"),
         },
+        "spotDeployState" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.spot_deploy_states.insert(
+                [0x11; 20],
+                SpotDeployStateSnapshot {
+                    states: a()[0].list().iter().map(spot_deploy_token).collect(),
+                    gas_auction: auction(&a()[1]),
+                },
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"spotDeployState","user":"0x1111111111111111111111111111111111111111"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
         "outcomeTemplates" => {
             let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
             snap.outcome_templates = a().iter().map(outcome_template).collect();
@@ -475,7 +527,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 115);
+    assert_eq!(rows, 121);
 }
 
 #[test]

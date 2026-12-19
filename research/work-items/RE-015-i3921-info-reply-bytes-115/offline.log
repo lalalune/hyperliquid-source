@@ -1,3 +1,82 @@
+# RE-015-i3921-info-reply-bytes-115  spotDeployState, request 22 / reply arm 23
+# 2026-12-19 UTC  macOS arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
+# Base 393a0a1a4f5561b5e3948d6cac216c2ea6042150
+# Pinned input and offline interpreter
+$ sha256sum artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Original router fixture. On the base change only the two spotDeployState assertions
+# in extended_variants_and_router.rs to the full assert_eq! from this change.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router all_32_extended_variants_emit_node115_wire_schemas -- --exact
+assertion `left == right` failed
+  left: "{\"states\":[{\"token\":42,\"spec\":{\"name\":\"TEST\",\"szDecimals\":2,\"weiDecimals\":8},\"fullName\":\"Test Token\",\"deployerTradingFeeShare\":\"0.5\",\"maxSupply\":\"1000000.0\",\"hyperliquidityGenesisBalance\":\"10000.0\",\"totalGenesisBalanceWei\":\"100000000000000\"}],\"gasAuction\":{\"startTimeSeconds\":1710000000,\"durationSeconds\":111600,\"startGas\":\"500.0\",\"currentGas\":\"250.0\",\"endGas\":null}}"
+ right: "{\"states\":[{\"token\":42,\"spec\":{\"name\":\"TEST\",\"szDecimals\":2,\"weiDecimals\":8},\"fullName\":\"Test Token\",\"deployerTradingFeeShare\":\"0.5\",\"spots\":[],\"maxSupply\":\"1000000.0\",\"hyperliquidityGenesisBalance\":\"10000.0\",\"totalGenesisBalanceWei\":\"100000000000000\",\"userGenesisBalances\":[],\"existingTokenGenesisBalances\":[],\"blacklistUsers\":[]}],\"gasAuction\":{\"startTimeSeconds\":1710000000,\"durationSeconds\":111600,\"startGas\":\"500.0\",\"currentGas\":\"250.0\",\"endGas\":null}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+exit 101
+# After the writer and snapshot changes, including four empty arrays in the same fixture
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+running 3 tests
+test user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation ... ok
+test all_32_extended_variants_emit_node115_wire_schemas ... ok
+test zero_placeholder_type_chain_height_responses_across_all_55_variants ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test node115_escapes_backspace_and_form_feed_by_name ... ok
+test node115_reply_bodies_match_the_writers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# Body hashes, excluding newline. Before and after use the same question and token 42 inputs.
+44197c0f1c0688ca1a86d211fc0e5a52102127145e2003aea0a6c31cf210e701  base (367 B)
+737cf350510d021e1414d24e4dc0436f31319b77d560c6a1005973abd8ee8762  changed (457 B)
+737cf350510d021e1414d24e4dc0436f31319b77d560c6a1005973abd8ee8762  row 119 of replies.tsv, body only (457 B)
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 121 replies over 27 selector arms interpreted from #115 (0 failed); replies.tsv sha256 b2b68adba9f2d174d00f3eee9247bb14cb80bf83bc22c0018ea365803eec97d9
+  control selector discriminant bias subq $2 -> $3   changes 116/121 replies
+  control margin table key length 0xb -> 0xa         changes  5/121 replies
+  control f64 text trims "1" instead of "0"          changes 41/121 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 10/121 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/121 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/121 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/121 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/121 replies
+  control role "data" key d -> x (0x45a158)          changes  2/121 replies
+  control abstraction text portfolioMargin p -> q    changes  1/121 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/121 replies
+  control shared key keywords k -> x (0x459368)      changes  9/121 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  3/121 replies
+  control template id key length 2 -> 1              changes  5/121 replies
+  control questionOutcome parent key p -> x          changes  2/121 replies
+  control template shortString length 11 -> 10       changes  2/121 replies
+  control spots key length 5 -> 4                    changes  4/121 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/121 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/121 replies
+  control blacklistUsers key length 14 -> 13         changes  4/121 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/121 replies
+OK: 21/21 mutation controls rejected
+
+# Isolated Rust control builds. Each changes only one behavior in the extended.rs writer.
+# The listed input rows are the first byte mismatch in replies.tsv for each build.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+rename empty spots to ignored  exit 101  line 119
+narrow token to u32  exit 101  line 121
+sort the spots vector  exit 101  line 120
+write an empty user balance list  exit 101  line 120
+quote the existing token index  exit 101  line 120
+write an empty blacklist  exit 101  line 120
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  163 passed, 0 failed
+# Linux x86-64 on Docker Desktop, network disabled, read-only source and test fixtures.
+# rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+$ cargo test --offline --locked --manifest-path src/info-api/Cargo.toml
+Linux x86-64  163 passed, 0 failed
+
+# ---- previous 115-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  outcomeTemplates, selector arm 52
 # 2026-12-19 UTC  macOS 26.6.2 arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
 # Static interpretation only. The two executable probes below contain reconstructed Rust.
