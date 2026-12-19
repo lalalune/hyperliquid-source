@@ -262,6 +262,50 @@ class PredicateTests(unittest.TestCase):
             subject.lazy_materialize_predicate(
                 [], elt(p78=7), None, error_calls=()), 0)
 
+    def test_inexact_dict_shapes_refuse(self):
+        # Element/result/obj are the documented plain field
+        # dicts: a dict subclass spells the fields it yields (a
+        # lying flag reads as attempted, a lying result copies
+        # values never stored, a lying obj spells the error
+        # target) and a no-op __setitem__ swallows the attempt
+        # store so the element retries forever. All refuse with
+        # ValueError; a refused result still marks the attempt
+        # and writes no copy field.
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return self._spelled[key]
+
+        class NoStoreDict(dict):
+            def __setitem__(self, key, value):
+                pass
+
+        calls = []
+        oracle = lambda o, x: calls.append(1) or (0, result())
+        lying_elt = LyingDict(elt())
+        lying_elt._spelled = elt(flag=1)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate({}, lying_elt, oracle)
+        self.assertEqual(calls, [])
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate({}, NoStoreDict(elt()), oracle)
+        self.assertEqual(calls, [])
+        lying_result = LyingDict(result())
+        lying_result._spelled = result(f58=999)
+        e = elt(f80=101)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, lying_result))
+        self.assertEqual(e["flag"], 1)
+        self.assertEqual(e["f80"], 101)
+        lying_obj = LyingDict({"error_target": "real"})
+        lying_obj._spelled = {"error_target": "spelled"}
+        lying_obj.get = lambda key, default=None: "spelled"
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                lying_obj, e, lambda o, x: (9, None), error_calls=[])
+        self.assertEqual(e["flag"], 1)
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
