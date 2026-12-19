@@ -1,0 +1,94 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-001-node115-abci-leaf-forwarders-2/build.sh work/lf2-a && bash research/work-items/RE-001-node115-abci-leaf-forwarders-2/build.sh work/lf2-b  (work = $TMPDIR)
+$ cmp work/lf2-a/forward.o work/lf2-b/forward.o && sha256sum
+identical
+14270d7063b5946098d40a940f813e0e3d0f25354f83d92789bccf37e08e49a9
+$ python3 research/work-items/RE-001-node115-abci-leaf-forwarders-2/census.py work/lf2-a work/lf2-b
+365ca74968b71c0e8eebac7dcaa4c31f2f2d100d636910526a14dcf73ecfe2eb bodies.bin
+74e3af1720765fdca4bb9324625f0b068766ac661d1c27a01bd4456e5d9a5a97 census.json
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds identical
+34 forwarders compared by RE-001-node115-abci-leaf-forwarders
+0x141b3b0..0x141b3b6 leaf 2 raw 2 stable equal 0x141a020 4 descriptors 1 got 0 calls
+0x141b520..0x141b526 leaf 2 raw 2 stable equal 0x141a020 3 descriptors 0 got 0 calls
+0x141b600..0x141b606 leaf 2 raw 2 stable equal 0x141a020 13 descriptors 0 got 0 calls
+0x141b640..0x141b646 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x141b7b0..0x141b7b6 leaf 2 raw 2 stable equal 0x141a020 8 descriptors 0 got 0 calls
+0x141b890..0x141b896 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x141b9a0..0x141b9a6 leaf 2 raw 2 stable equal 0x141a020 4 descriptors 0 got 0 calls
+0x141bb40..0x141bb46 leaf 2 raw 2 stable equal 0x141a020 3 descriptors 0 got 0 calls
+0x141bcf0..0x141bcf6 leaf 2 raw 2 stable equal 0x141a020 0 descriptors 1 got 0 calls
+0x141bec0..0x141bec6 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x14ce9e0..0x14ce9e6 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x14ce9f0..0x14ce9f6 fixed20 2 raw 2 stable equal 0x141b9b0 2 descriptors 0 got 0 calls
+0x150d540..0x150d546 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x150d550..0x150d556 date 2 raw 2 stable equal 0x141bdb0 2 descriptors 0 got 0 calls
+0x150d990..0x150d996 leaf 2 raw 2 stable equal 0x141a020 5 descriptors 1 got 0 calls
+0x150d9a0..0x150d9a6 fixed32 2 raw 2 stable equal 0x141bb50 5 descriptors 1 got 0 calls
+0x150d9d0..0x150d9d6 leaf 2 raw 2 stable equal 0x141a020 6 descriptors 0 got 0 calls
+0x150d9e0..0x150d9e6 fixed20 2 raw 2 stable equal 0x141b9b0 6 descriptors 0 got 0 calls
+0x15433c0..0x15433c6 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x15433d0..0x15433d6 fixed20 2 raw 2 stable equal 0x141b9b0 1 descriptors 0 got 0 calls
+0x156f390..0x156f396 leaf 2 raw 2 stable equal 0x141a020 0 descriptors 1 got 0 calls
+0x156f3a0..0x156f3a6 packed_time 2 raw 2 stable equal 0x141b1e0 0 descriptors 1 got 0 calls
+0x1603eb0..0x1603eb6 leaf 2 raw 2 stable equal 0x14196d0 9 descriptors 1 got 0 calls
+0x1603ec0..0x1603ec6 real 2 raw 2 stable equal 0x1419900 9 descriptors 1 got 0 calls
+0x2a5f3c0..0x2a5f3c6 leaf 2 raw 2 stable equal 0x141a020 3 descriptors 0 got 2 calls
+0x3714c70..0x3714c76 leaf 2 raw 2 stable equal 0x14196d0 1 descriptors 0 got 0 calls
+0x3714c80..0x3714c86 real 2 raw 2 stable equal 0x1419900 1 descriptors 0 got 0 calls
+0x3716950..0x3716956 leaf 2 raw 2 stable equal 0x14196d0 1 descriptors 0 got 0 calls
+0x3716960..0x3716966 wide 2 raw 2 stable equal 0x14199b0 1 descriptors 0 got 0 calls
+0x3916020..0x3916026 leaf 2 raw 2 stable equal 0x14196d0 20 descriptors 0 got 0 calls
+0x3916030..0x3916036 wide 2 raw 2 stable equal 0x14199b0 20 descriptors 0 got 0 calls
+0x3916040..0x3916046 leaf 2 raw 2 stable equal 0x14196d0 5 descriptors 0 got 0 calls
+0x3916050..0x3916056 wide 2 raw 2 stable equal 0x14199b0 5 descriptors 0 got 0 calls
+0x3916960..0x3916966 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x3916970..0x3916976 fixed32 2 raw 2 stable equal 0x141b530 1 descriptors 0 got 0 calls
+0x3b83130..0x3b83136 leaf 2 raw 2 stable equal 0x14196d0 10 descriptors 0 got 0 calls
+0x3b83140..0x3b83146 wide 2 raw 2 stable equal 0x14199b0 10 descriptors 0 got 0 calls
+0x3d292d0..0x3d292d6 leaf 2 raw 2 stable equal 0x14196d0 1 descriptors 0 got 0 calls
+0x3d292e0..0x3d292e6 wide 2 raw 2 stable equal 0x14199b0 1 descriptors 0 got 0 calls
+0x41f8040..0x41f8046 leaf 2 raw 2 stable equal 0x141a020 11 descriptors 0 got 0 calls
+0x41f8050..0x41f8056 fixed20 2 raw 2 stable equal 0x141b9b0 31 descriptors 1 got 0 calls
+0x4302e50..0x4302e56 fixed16 2 raw 2 stable equal 0x141ba80 3 descriptors 1 got 0 calls
+0x4302e60..0x4302e66 leaf 2 raw 2 stable equal 0x14196d0 9 descriptors 0 got 0 calls
+0x4302e70..0x4302e76 wide 2 raw 2 stable equal 0x14199b0 7 descriptors 0 got 0 calls
+0x4303b70..0x4303b76 wide 2 raw 2 stable equal 0x14199b0 5 descriptors 1 got 0 calls
+0x4303b80..0x4303b86 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x43060f0..0x43060f6 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x43ce3e0..0x43ce3e6 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x44eade0..0x44eade6 fixed32 2 raw 2 stable equal 0x141bb50 5 descriptors 0 got 0 calls
+0x4507050..0x4507056 leaf 2 raw 2 stable equal 0x141a020 8 descriptors 0 got 0 calls
+0x4507060..0x4507066 leaf 2 raw 2 stable equal 0x141a020 14 descriptors 0 got 2 calls
+0x457d600..0x457d606 leaf 2 raw 2 stable equal 0x14196d0 2 descriptors 0 got 0 calls
+0x457d610..0x457d616 wide 2 raw 2 stable equal 0x14199b0 2 descriptors 0 got 0 calls
+0x457d620..0x457d626 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x457d630..0x457d636 wide 2 raw 2 stable equal 0x141b3c0 1 descriptors 0 got 0 calls
+0x459c7d0..0x459c7d6 leaf 2 raw 2 stable equal 0x14196d0 18 descriptors 0 got 0 calls
+0x459c7e0..0x459c7e6 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 1 calls
+0x459c7f0..0x459c7f6 leaf 2 raw 2 stable equal 0x14196d0 8 descriptors 0 got 0 calls
+0x459c800..0x459c806 leaf 2 raw 2 stable equal 0x141a020 15 descriptors 0 got 1 calls
+0x459c810..0x459c816 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x459c870..0x459c876 leaf 2 raw 2 stable equal 0x141a020 2 descriptors 0 got 0 calls
+0x459c880..0x459c886 leaf 2 raw 2 stable equal 0x141a020 1 descriptors 0 got 0 calls
+0x459c8f0..0x459c8f6 leaf 2 raw 2 stable equal 0x14196d0 2 descriptors 0 got 0 calls
+0x459c960..0x459c966 wide 2 raw 2 stable equal 0x14199b0 13 descriptors 0 got 0 calls
+0x459c970..0x459c976 wide 2 raw 2 stable equal 0x141b3c0 2 descriptors 0 got 0 calls
+0x459ca20..0x459ca26 byte 2 raw 2 stable equal 0x141b700 1 descriptors 0 got 0 calls
+0x459ca30..0x459ca36 word 2 raw 2 stable equal 0x141b470 2 descriptors 0 got 0 calls
+0x459ca40..0x459ca46 wide 2 raw 2 stable equal 0x14199b0 2 descriptors 0 got 0 calls
+0x459ca80..0x459ca86 wide 2 raw 2 stable equal 0x14199b0 3 descriptors 0 got 0 calls
+0x459ca90..0x459ca96 wide 2 raw 2 stable equal 0x14199b0 5 descriptors 0 got 0 calls
+0x459caa0..0x459caa6 wide 2 raw 2 stable equal 0x14199b0 5 descriptors 0 got 0 calls
+0x46f3220..0x46f3226 leaf 2 raw 2 stable equal 0x14196d0 3 descriptors 0 got 0 calls
+0x46f3230..0x46f3236 real 2 raw 2 stable equal 0x1419900 3 descriptors 0 got 0 calls
+0x46f53d0..0x46f53d6 leaf 2 raw 2 stable equal 0x1419a60 4 descriptors 0 got 0 calls
+0x46f53e0..0x46f53e6 word 2 raw 2 stable equal 0x1419c90 4 descriptors 0 got 0 calls
+0x57ba3e0..0x57ba3e6 leaf 3 raw 2 stable equal 0x141a020 1 descriptors 0 got 1 calls
+0x57ba3f0..0x57ba3f6 leaf 3 raw 2 stable equal 0x141a020 0 descriptors 0 got 1 calls
+$ python3 research/work-items/RE-001-node115-abci-leaf-forwarders-2/register.py
+77 ABCI windows 462 bytes
+$ overlaps.py
+(no output: no overlapping node115 windows)
