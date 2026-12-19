@@ -81,13 +81,19 @@ def dispose_record_strings(record):
     # Exact Record/StringField only: a subclass spelling
     # `inline` through a property could report a heap string
     # inline and skip its free, or spell pointer/capacity.
-    if type(record) is not Record:
-        raise ValueError("record must be an exact Record")
+    if type(record) is not Record or type(record.fields) is not dict:
+        raise ValueError("record must be an exact Record with an exact fields dict")
     freed = []
     for offset in FIELD_OFFSETS:
         field = record.fields[offset]
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
+        # The inline flag is the pointer-equality outcome, an exact
+        # bool (as the sibling string-dispose models read it): a
+        # truthy "false" skipped every heap free and a falsy []
+        # freed inline SSO buffers.
+        if type(field.inline) is not bool:
+            raise ValueError("inline must be an exact bool")
         if field.inline:
             continue
         capacity = field.capacity
