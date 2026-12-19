@@ -67,6 +67,7 @@ fn seeded_server() -> EvmRpcServer {
             nonce: 6,
             input: vec![0x01, 0x02],
             dynamic_fee: None,
+            blob_count: None,
         },
         RpcReceipt {
             tx_hash,
@@ -75,7 +76,6 @@ fn seeded_server() -> EvmRpcServer {
             tx_index: 0,
             status: 1,
             gas_used: 21_000,
-            blob_gas_used: None,
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
             tx_type: 0,

@@ -76,6 +76,7 @@ fn backend_for(blocks: &str, chain: &str) -> InMemoryEvmRpcBackend {
                     nonce: index as u64,
                     input: Vec::new(),
                     dynamic_fee: None,
+                    blob_count: None,
                 },
                 RpcReceipt {
                     tx_hash: hash,
@@ -84,7 +85,6 @@ fn backend_for(blocks: &str, chain: &str) -> InMemoryEvmRpcBackend {
                     tx_index: index as u64,
                     status: 1,
                     gas_used: 0,
-                    blob_gas_used: None,
                     blob_gas_price: None,
                     cumulative_gas_used: hex64(cumulative),
                     tx_type: 0,

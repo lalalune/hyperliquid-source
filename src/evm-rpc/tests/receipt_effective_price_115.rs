@@ -6,7 +6,7 @@
 //! `eth_getTransactionReceipt` reply must equal the #115 output byte for byte.
 
 use evm_rpc::{
-    parse_json, receipt_blob_gas_used, receipt_effective_gas_price, receipt_price, DynamicFee, EvmRpcServer,
+    parse_json, receipt_effective_gas_price, receipt_price, DynamicFee, EvmRpcServer,
     ExpensiveCallLimiter, InMemoryEvmRpcBackend, JsonVal, RpcBlock, RpcReceipt, RpcTransaction,
 };
 use global_constants::ChainName;
@@ -38,7 +38,6 @@ struct Vector {
     tx: RpcTransaction,
     base_fee: Option<u64>,
     tx_type: u8,
-    blobs: Option<u64>,
     number: u64,
     timestamp: u64,
     block_hash: [u8; 32],
@@ -79,10 +78,10 @@ fn vectors() -> Vec<Vector> {
                         max_fee_per_gas: u128_field(tx, "max_fee").unwrap(),
                         max_priority_fee_per_gas: u128_field(tx, "priority_fee").unwrap(),
                     }),
+                    blob_count: u128_field(tx, "blobs").map(|b| u64::try_from(b).unwrap()),
                 },
                 base_fee: u128_field(block, "base_fee").map(|b| u64::try_from(b).unwrap()),
                 tx_type,
-                blobs: u128_field(tx, "blobs").map(|b| b as u64),
                 number,
                 timestamp: u128_field(block, "timestamp").unwrap() as u64,
                 block_hash,
@@ -130,7 +129,6 @@ fn receipt_replies_carry_the_derived_price() {
             tx_index: 0,
             status: 1,
             gas_used: 0xdead,
-            blob_gas_used: v.blobs.map(|n| receipt_blob_gas_used(n).unwrap()),
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
             logs: Vec::new(),

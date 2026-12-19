@@ -25,6 +25,7 @@ fn server_with_missing_first_tx() -> EvmRpcServer {
             nonce: 0,
             input: vec![],
             dynamic_fee: None,
+            blob_count: None,
         },
         RpcReceipt {
             tx_hash: present_hash,
@@ -33,7 +34,6 @@ fn server_with_missing_first_tx() -> EvmRpcServer {
             tx_index: 1,
             status: 1,
             gas_used: 21_000,
-            blob_gas_used: None,
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
             tx_type: 0,
