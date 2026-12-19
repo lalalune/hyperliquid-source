@@ -11,7 +11,7 @@ use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
-use hl_node::l1_validators::ValidatorStore;
+use hl_node::l1_validators::{Profile, ValidatorStore};
 use hl_node::perp_ledger::PerpMarket;
 use hl_node::trades::{TradeTerms, Trading};
 use node115_base::bucket_guard::BucketGuard;
@@ -90,7 +90,10 @@ impl Net {
 
     /// Stakes of the signers, one key each.
     fn stake(&mut self, signers: &[(Address, u64)]) {
-        let member = |(index, &(signer, other))| ([index as u8 + 1; 32], Member { signer, other });
+        let member = |(index, &(signer, stake))| {
+            let other = Profile { cold: [0xcc; 20], stakes: [([0xdd; 20], stake)].into() };
+            ([index as u8 + 1; 32], Member { signer, other })
+        };
         self.engine.l1_validators_mut().store = Some(ValidatorStore {
             history: Default::default(),
             active: signers.iter().enumerate().map(member).collect(),

@@ -19,6 +19,7 @@ pub mod info_request;
 pub mod l1_validators;
 mod withdraw3;
 mod withdrawal_votes;
+mod validator_set_votes;
 pub mod l4_snapshot;
 mod ledgers;
 mod isolated_margin;

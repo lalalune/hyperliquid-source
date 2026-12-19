@@ -12,7 +12,7 @@ use action_wire::replay::BlockClock;
 use action_wire::user::nested::{DepositVote, EthEvent, NestedAction};
 use bridge::{
     Bridge2State, BridgeTime, DepositElectorate, DepositOutcome, DepositVotePayload, DepositVoter,
-    EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
+    EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorSetUpdate, ValidatorStake,
 };
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use exchange::orchestrator::PerpDexClearinghouse;
@@ -24,8 +24,28 @@ use crate::ledgers::{put, take};
 
 const TAG_MISSING_EPOCH: u16 = 0x9b;
 
-/// Each member carries its stake.
-pub type ValidatorStore = Store<u64>;
+/// What a snapshot of #115 holds for a validator besides its key and its
+/// signer: the 0x48-byte value has the stakes at `+0x00`, the signer at
+/// `+0x20` ([`Member::signer`]) and the cold address at `+0x34`.
+pub type ValidatorStore = Store<Profile>;
+
+/// The rest of a validator row of a snapshot.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Profile {
+    /// `+0x34`, the second address of a row of `0x36c7b30`: the cold address
+    /// that the bridge contract is told.
+    pub cold: Address,
+    /// `+0x00`, the stake of each delegator (0x20-byte rows: address, u64).
+    pub stakes: BTreeMap<Address, u64>,
+}
+
+impl Profile {
+    /// `0x4351de0`, called by the stake rows `0x3dd9480` of the quorum and by
+    /// the set `0x36c7b30`: the sum saturates.
+    pub fn power(&self) -> u64 {
+        self.stakes.values().fold(0, |total, &stake| total.saturating_add(stake))
+    }
+}
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct L1Validators {
@@ -40,16 +60,24 @@ pub struct L1Validators {
 }
 
 type MomentRow = (i32, (u32, u32));
-type MemberRow = ([u8; 32], (Address, u64));
+type MemberRow = ([u8; 32], (Address, (Address, Vec<(Address, u64)>)));
 type StoreRow =
     ((Vec<MemberRow>, MomentRow), ((u64, (u64, u64)), Vec<(u64, (Vec<MemberRow>, MomentRow))>));
 
-fn member_rows(members: &Members<u64>) -> Vec<MemberRow> {
-    members.iter().map(|(key, member)| (*key, (member.signer, member.other))).collect()
+fn member_rows(members: &Members<Profile>) -> Vec<MemberRow> {
+    let row = |(key, member): (&[u8; 32], &Member<Profile>)| {
+        let Profile { cold, stakes } = &member.other;
+        (*key, (member.signer, (*cold, stakes.iter().map(|(a, s)| (*a, *s)).collect())))
+    };
+    members.iter().map(row).collect()
 }
 
-fn members(rows: Vec<MemberRow>) -> Members<u64> {
-    rows.into_iter().map(|(key, (signer, other))| (key, Member { signer, other })).collect()
+fn members(rows: Vec<MemberRow>) -> Members<Profile> {
+    let member = |(key, (signer, (cold, stakes))): MemberRow| {
+        let other = Profile { cold, stakes: stakes.into_iter().collect() };
+        (key, Member { signer, other })
+    };
+    rows.into_iter().map(member).collect()
 }
 
 fn moment_row(moment: Moment) -> MomentRow {
@@ -124,11 +152,13 @@ impl L1Validators {
         let store = self.store.as_ref()?;
         let epoch = store.selected_epoch;
         let members = &store.history.get(&epoch)?.members;
-        let entry = |(&key, member): (_, &Member<u64>)| ValidatorEntry {
+        let entry = |(&key, member): (_, &Member<Profile>)| ValidatorEntry {
             key,
             signer: member.signer,
-            hot_address: member.signer,
-            stake: member.other,
+            // The staking crate's name for the address at `+0x34`, the second
+            // address of a row of `0x36c7b30`.
+            hot_address: member.other.cold,
+            stake: member.other.power(),
         };
         Some(EpochSnapshot { epoch, entries: members.iter().map(entry).collect() })
     }
@@ -138,14 +168,32 @@ impl L1Validators {
         let store = self.store.as_ref().ok_or(TAG_MISSING_EPOCH)?;
         let epoch = store.selected_epoch;
         let snapshot = store.history.get(&epoch).ok_or(TAG_MISSING_EPOCH)?;
-        let validators = snapshot.members.iter().map(|(&key, member)| ValidatorStake {
-            key,
-            hot_address: member.signer,
-            cold_address: member.signer,
-            power: member.other,
-        });
-        Ok(ValidatorSetSnapshot { epoch, validators: validators.collect() })
+        Ok(ValidatorSetSnapshot { epoch, validators: stakes(&snapshot.members) })
     }
+
+    /// `0x36c7b30` (`l1/src/staking.rs:239`), which `0x44d69f0` and
+    /// `0x44d7f10` call with the epoch of a proposed set: the rows (stake,
+    /// signer, cold address) of that epoch. `Ok(None)` is its `0x9b`. Two
+    /// validators with the same row make #115 panic
+    /// (`assertion failed: profiles.insert(validator_profile)`, line 243),
+    /// which is the error.
+    pub(crate) fn recorded(&self, epoch: u64) -> Result<Option<ValidatorSetUpdate>, String> {
+        let Some(snapshot) = self.store.as_ref().and_then(|store| store.history.get(&epoch)) else {
+            return Ok(None);
+        };
+        let set = ValidatorSetSnapshot { epoch, validators: stakes(&snapshot.members) };
+        set.update().map(Some).ok_or_else(|| "assertion failed: profiles.insert(validator_profile)".into())
+    }
+}
+
+fn stakes(members: &Members<Profile>) -> Vec<ValidatorStake> {
+    let stake = |(&key, member): (_, &Member<Profile>)| ValidatorStake {
+        key,
+        hot_address: member.signer,
+        cold_address: member.other.cold,
+        power: member.other.power(),
+    };
+    members.iter().map(stake).collect()
 }
 
 /// A vote of a validator (`0x283cc50`), or of a member (`0x285eb90`).
@@ -230,7 +278,8 @@ pub(crate) fn vote(
 #[cfg(test)]
 impl L1Validators {
     pub(crate) fn sample() -> Self {
-        let rows = |n: u8| members(vec![([n; 32], ([n; 20], n.into())), ([n + 1; 32], ([n; 20], 0))]);
+        let row = |n: u8, stakes| ([n; 32], ([n; 20], ([n.wrapping_add(100); 20], stakes)));
+        let rows = |n: u8| members(vec![row(n, vec![([n; 20], n.into()), ([1; 20], 2)]), row(n + 1, vec![])]);
         let at = |seconds| Moment { packed_date: -180, seconds, nanos: 181 };
         let snapshot = |n, seconds| Snapshot { members: rows(n), moment: at(seconds) };
         let store = Store {

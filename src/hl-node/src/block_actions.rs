@@ -71,6 +71,7 @@ use crate::user_vaults::{self, Vaults};
 use crate::usd;
 use crate::withdraw3;
 use crate::withdrawal_votes;
+use crate::validator_set_votes;
 use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
@@ -147,6 +148,7 @@ enum Step {
     Signer(JailingAction),
     DepositVote(l1_validators::Request),
     WithdrawalVote(withdrawal_votes::Request),
+    ValidatorSetVote(validator_set_votes::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -310,6 +312,19 @@ pub(crate) fn plan(
             {
                 Step::WithdrawalVote(
                     withdrawal_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                )
+            }
+            // Arms 30 and 46. Only the signature is for a contract.
+            ("SignValidatorSetUpdateAction", _)
+                if ledgers.l1_validators.store.is_some() && canonical_bridge2_address(chain).is_some() =>
+            {
+                Step::ValidatorSetVote(
+                    validator_set_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                )
+            }
+            ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
+                Step::ValidatorSetVote(
+                    validator_set_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // #115 panics without a DEX.
@@ -912,7 +927,8 @@ impl Planned {
             | Step::SubAccount(_)
             | Step::Vault(_)
             | Step::ConvertMultiSig(_)
-            | Step::WithdrawalVote(_) => ActionWeight::ONE,
+            | Step::WithdrawalVote(_)
+            | Step::ValidatorSetVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -971,6 +987,10 @@ impl Planned {
             }
             Step::WithdrawalVote(request) => {
                 withdrawal_votes::run(state.l1_validators, state.bridge, clock, signer, &request)
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::ValidatorSetVote(request) => {
+                validator_set_votes::run(state.l1_validators, state.bridge, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SubAccount(request) => {
