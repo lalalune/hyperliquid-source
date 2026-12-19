@@ -55,18 +55,24 @@ pub struct Client<S = TcpStream> {
 }
 
 /// Expands the items once for `Client`, or in test builds once for any
-/// writable socket type.
+/// writable (`read:` readable and writable) socket type.
 macro_rules! socket_impl {
-    ($($item:item)*) => {
+    (read: $($item:item)*) => {
+        socket_impl!(@ [tokio::io::AsyncRead + tokio::io::AsyncWrite] $($item)*);
+    };
+    (@ [$($bound:tt)*] $($item:item)*) => {
         #[cfg(not(test))]
         impl Client {
             $($item)*
         }
 
         #[cfg(test)]
-        impl<S: tokio::io::AsyncWrite + Unpin> Client<S> {
+        impl<S: $($bound)* + Unpin> Client<S> {
             $($item)*
         }
+    };
+    ($($item:item)*) => {
+        socket_impl!(@ [tokio::io::AsyncWrite] $($item)*);
     };
 }
 
@@ -147,7 +153,7 @@ socket_impl! {
     }
 }
 
-impl Client {
+socket_impl! { read:
     /// The response decoder runs after the frame deadline completes.
     /// A failed decode, read or deadline invalidates the connection.
     pub async fn read_response<T>(
@@ -213,6 +219,25 @@ impl Client {
         decode(&bytes, limit, mode, &self.description)
     }
 
+    /// What the exchange at 0x59f73d0 does once connected
+    /// (RE-012-i3911-client-read-replay): encode after the connection
+    /// exists (0x59f7e11), write within 2.0 s (0x59f7c9c), then read at most
+    /// 40,000,000 bytes within 6.0 s in decode mode one
+    /// (0x59f7feb..0x59f801a). The read logs through the frame reader's
+    /// handler, which #115 delivers to the log sink 0x150b310.
+    async fn request<T>(
+        &mut self,
+        encode: impl FnOnce() -> Result<Vec<u8>>,
+        alert: impl FnMut(std::fmt::Arguments<'_>),
+        decode: impl FnMut(&[u8], u64, bool, &str) -> Result<T>,
+    ) -> Result<T> {
+        self.write(&encode()?, 2.0).await?;
+        self.read_response_with_alert(40_000_000, 6.0, alert, decode)
+            .await
+    }
+}
+
+impl Client {
     /// The exchange at 0x59f7c13..0x59f903f. The caller supplies its own
     /// codecs and remains responsible for any surrounding task deadline.
     pub async fn rpc<T>(
@@ -221,8 +246,11 @@ impl Client {
         decode: impl FnOnce(&[u8]) -> Result<T>,
     ) -> Result<T> {
         self.connect(2.0).await?;
-        self.write(&encode()?, 2.0).await?;
-        self.read_response(40_000_000, 6.0, decode).await
+        let mut decode = Some(decode);
+        self.request(encode, super::asynchronous::ignore_alert, |bytes, _, _, _| {
+            decode.take().expect("one response per request")(bytes)
+        })
+        .await
     }
 }
 
@@ -344,3 +372,6 @@ mod retry_tests;
 
 #[cfg(test)]
 mod write_replay_115;
+
+#[cfg(test)]
+mod read_replay_115;
