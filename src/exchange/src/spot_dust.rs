@@ -1,0 +1,168 @@
+//! Per-user spot dust selection of node #115's spot period step.
+//!
+//! begin_block 0x54a9c70 calls the spot period step 0x3bf6950 when the gate
+//! modelled by `begin_block::spot_period_step_due` is due. That step collects,
+//! over the spot user states, the `Some` results of 0x38d9ee0, called once
+//! per user with (spot clearinghouse, spot meta clone, the books at exchange
+//! `+0x4648`, the chain byte, the exchange time). This module models
+//! 0x38d9ee0; the run that backs it is
+//! `research/work-items/RE-008-node115-begin-block-spot-dust-select/`.
+//!
+//! The name "dust" is an inference: the step selects, per user, the balances
+//! smaller than one unit of the token's size decimals whose value is at most a
+//! fixed amount, and the ledger status list carries "Spot Dust Conversion"
+//! (`spot_status.rs`). What the step does with the selection is not modelled
+//! here.
+
+use std::collections::BTreeSet;
+use std::time::Duration;
+
+use crate::clock::ExchangeTime;
+
+/// Users compared at 0x38d9f0d, 0x38d9f31 and 0x38d9f5d (20 bytes each:
+/// `.rodata` 0x450f10 + 0x4557b0 and 0x4543c0 + 0x455bb0) and never selected.
+pub const SKIPPED_USERS: [[u8; 20]; 3] = [[0; 20], [0xee; 20], [0xfe; 20]];
+
+/// The 1,209,600.0 s (`.rodata` 0x4597b8) added to a token's deploy time on
+/// the testnet path, through `Duration::from_secs_f64` 0x15ed960.
+pub const TESTNET_WINDOW: Duration = Duration::from_secs(14 * 86_400);
+
+/// Value limits (`0x5f5e100`, `0x3b9aca00`, `0x174876e800`).
+pub const LIMIT: u64 = 100_000_000;
+pub const TESTNET_NEW_LIMIT: u64 = 1_000_000_000;
+pub const TESTNET_OLD_LIMIT: u64 = 100_000_000_000;
+
+/// The chain byte of the Testnet variant.
+pub const TESTNET: u8 = 2;
+
+/// One row of the spot meta's token table (stride 0x158).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DustToken {
+    /// `+0x48`.
+    pub sz_decimals: u8,
+    /// `+0x49`.
+    pub wei_decimals: u8,
+    /// `+0x58`/`+0x60`: indices into the spot universe, searched in order.
+    pub spots: Vec<u64>,
+    /// `+0x120`: packed date, seconds and nanoseconds (valid Chrono words).
+    pub deployed: [u32; 3],
+}
+
+/// A user's balance row, in the order of the user's token map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DustBalance {
+    pub token: u64,
+    pub total: u64,
+    pub hold: u64,
+}
+
+/// What 0x38d9ee0 reads besides the user and their balances.
+#[derive(Debug, Clone, Copy)]
+pub struct DustMarkets<'a> {
+    /// Spot clearinghouse `+0x0` (tag 1) / `+0x8`.
+    pub native_token: Option<u64>,
+    /// Spot clearinghouse `+0x5c8`: the users who opted out.
+    pub opted_out: &'a BTreeSet<[u8; 20]>,
+    pub tokens: &'a [DustToken],
+    /// Quote token (`+0x8` of each 32-byte universe row).
+    pub spot_quotes: &'a [u64],
+    /// Best bid and ask of each spot book (0x46dfb90 on book `+0xa8`).
+    pub best_prices: &'a [(u64, u64)],
+    pub chain: u8,
+    /// Valid Chrono words of the exchange time.
+    pub now: [u32; 3],
+}
+
+/// The panics 0x38d9ee0 can reach, by Location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DustPanic {
+    /// `l1/src/spot_meta.rs:119:33` (0x38da97e): no token row.
+    TokenIndex,
+    /// `l1/src/spot_meta.rs:590:25` (bounds check): a spot index past the universe.
+    SpotIndex,
+    /// `l1/src/books.rs:14:16` (bounds check): no book for the spot.
+    BookIndex,
+    /// `l1/src/spot_meta.rs:1206:57`, raised inside the value conversion
+    /// 0x434f660 when `wei - sz` underflows or `10^(wei - sz)` overflows.
+    /// 0x38d9ee0's own check of the same scale (0x38da927) comes after it.
+    ValueScale,
+}
+
+fn scale(token: &DustToken) -> Result<u64, DustPanic> {
+    token
+        .wei_decimals
+        .checked_sub(token.sz_decimals)
+        .and_then(|d| 10u64.checked_pow(d.into()))
+        .ok_or(DustPanic::ValueScale)
+}
+
+fn limit(markets: &DustMarkets<'_>, token: &DustToken) -> u64 {
+    if markets.chain != TESTNET {
+        return LIMIT;
+    }
+    let time = |words| ExchangeTime::from_words(words).expect("valid Chrono words");
+    if time(markets.now) >= time(token.deployed).deadline(TESTNET_WINDOW) {
+        TESTNET_OLD_LIMIT
+    } else {
+        TESTNET_NEW_LIMIT
+    }
+}
+
+/// 0x38d9ee0: the `(token, total)` pairs selected for `user`, or `None` when
+/// the user is skipped or nothing is selected.
+pub fn select_spot_dust(
+    markets: &DustMarkets<'_>,
+    user: [u8; 20],
+    balances: &[DustBalance],
+) -> Result<Option<Vec<(u64, u64)>>, DustPanic> {
+    if SKIPPED_USERS.contains(&user) || markets.opted_out.contains(&user) {
+        return Ok(None);
+    }
+    let mut selected = Vec::new();
+    for balance in balances {
+        if balance.token == 0 || markets.native_token == Some(balance.token) {
+            continue;
+        }
+        let token = usize::try_from(balance.token)
+            .ok()
+            .and_then(|i| markets.tokens.get(i))
+            .ok_or(DustPanic::TokenIndex)?;
+        let mut spot = None;
+        for &s in &token.spots {
+            let quote = usize::try_from(s)
+                .ok()
+                .and_then(|i| markets.spot_quotes.get(i))
+                .ok_or(DustPanic::SpotIndex)?;
+            if *quote == 0 {
+                spot = Some(s);
+                break;
+            }
+        }
+        let Some(spot) = spot else { continue };
+        let &(bid, ask) = usize::try_from(spot)
+            .ok()
+            .and_then(|i| markets.best_prices.get(i))
+            .ok_or(DustPanic::BookIndex)?;
+        let mid = (bid & ask) + ((bid ^ ask) >> 1);
+        if bid == 0 || ask == 0 || mid == 0 {
+            continue;
+        }
+        // 0x434f660: on overflow the amount is divided first.
+        let factor = scale(token)?;
+        let value = match balance.total.checked_mul(mid) {
+            Some(product) => product / factor,
+            None => match (balance.total / factor).checked_mul(mid) {
+                Some(value) => value,
+                None => continue,
+            },
+        };
+        if balance.total == 0 || balance.total >= factor || value > limit(markets, token) {
+            continue;
+        }
+        // 0x38da7d7: hold + total must not wrap and must not exceed total.
+        if balance.hold.checked_add(balance.total) == Some(balance.total) {
+            selected.push((balance.token, balance.total));
+        }
+    }
+    Ok((!selected.is_empty()).then_some(selected))
+}
