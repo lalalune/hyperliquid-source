@@ -1,0 +1,12 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-novoter-median3/build.sh OUT
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-002-node115-rust-core-novoter-median3/tools/packet.py research/work-items/RE-002-node115-rust-core-novoter-median3 --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-novoter-median3/tools/packet.py research/work-items/RE-002-node115-rust-core-novoter-median3 --check
+    1 functions     10 bytes  (NoVoter, Time) of the RE-008-alt-vote-trackers harness: NoVoter has no variants, so the comparison is unreachable and the body is 10 bytes
+check: 1 functions, 10 bytes, 6 raw-equal, 0 differences outside 1 relocation fields
+operands: {'equal': 1} ; controls: 1 one-bit changes and 1 one-byte shifts rejected
+$ python3 -B research/work-items/RE-002-node115-rust-core-novoter-median3/tools/refs.py 0x43584d0
+0x43584d0: displacement at 0x42d0fa2 after bytes c8e8 in FDE 0x42d0f20 (136 bytes)
+0x43584d0: displacement at 0x43584d6 after bytes 03e8 in FDE 0x43584d0 (10 bytes)
