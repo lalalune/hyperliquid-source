@@ -86,5 +86,28 @@ class AbciDigestHashTests(unittest.TestCase):
         self._rejects(self._patch(0x4e35329 + 1, b'\x05'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_lea_census_and_tables_require_exact_types(self):
+        from unittest import mock
+        code = b'\x48\x8d\x05\xf9\x00\x00\x00'
+        with mock.patch.object(packet, 'text', lambda data: (0, code)):
+            self.assertEqual(packet.lea_refs(b'xx', 0, 7, {0x100}), 1)
+            for args in ((bytearray(b'xx'), 0, 7, {0x100}), (b'xx', 0.0, 7, {0x100}),
+                         (b'xx', 0, 7.0, {0x100}), (b'xx', 0, 7, {float(0x100)}),
+                         (b'xx', False, 7, {0x100})):
+                with self.assertRaises(ValueError):
+                    packet.lea_refs(*args)
+        table = b'\x49\x8d\x87\x0c\x00\x00\x00'
+        with mock.patch.object(packet, 'text', lambda data: (0x4e34d06, table)):
+            self.assertEqual(packet.field_table(b'xx'), [12])
+            with self.assertRaises(ValueError):
+                packet.field_table(bytearray(b'xx'))
+        slots = b'\x4c\x89\x60\x00'
+        with mock.patch.object(packet, 'text', lambda data: (0x4e35173, slots)):
+            self.assertEqual(packet.preset_slots(b'xx'), 1)
+            with self.assertRaises(ValueError):
+                packet.preset_slots(bytearray(b'xx'))
+
 if __name__ == '__main__':
     unittest.main()
