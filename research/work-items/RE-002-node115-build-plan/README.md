@@ -203,6 +203,15 @@ GNU-only hash, 20-byte build-id, section attributes and file tail. Only the
 `.comment` differ. GNU strip, llvm-strip and rust-objcopy after the link each
 leave a mark that #115 lacks. This moves `strip.stage` to inferred linker strip.
 
+The [link input-order test](../RE-002-i11391-link-input-order/README.md) explains
+the remaining order difference. rust-lld emits `.gcc_except_table` and `.rodata` in
+the order their first input sections appear. rustc passes the post-ThinLTO objects
+sorted by name. In #115 the first LSDA belongs to the first Rust function
+(`0x14193f0`). Relinking the harness with an exception-table-first object at the
+front gives the #115 order, and 20 of 22 link properties then equal #115. No linker
+option or script is implied. The codegen-units sweep now also records that #115 holds
+tokio `raw::dealloc` in three shapes that one harness gives at different unit values.
+
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
 precompiled compiler-builtins `popcountdi2.o`, whose `__popcountdi2` equals
