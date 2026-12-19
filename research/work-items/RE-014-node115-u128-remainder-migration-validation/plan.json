@@ -1,0 +1,177 @@
+{
+  "schema": "cairn-hyperliquid-re014-u128-remainder-migration-plan-v1",
+  "work_item": "RE-014-node115-u128-remainder-migration-validation",
+  "task": "RE-014",
+  "bounded_question": "Can the retired node94 unsigned-128 remainder component (nonzero-divisor value rule) be validated for node #115 as a bounded reusable implementation while preserving target, address and compiler mismatches and without inheriting retired addresses, activating a component, advancing a gate, or duplicating existing #115 __umodti3/__udivti3 provenance?",
+  "target": {
+    "platform": "linux-x86-64",
+    "release": 115,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "source_snapshot": {
+    "repo_branch": "re014-node115-u128-remainder-migration-packet",
+    "base_commit": "15351440b8da18fdc752332db4df876ce3c39193",
+    "scope": "local upstream/main checkout with docs, research work items and Git LFS pointer only"
+  },
+  "no_production_keys": true,
+  "no_gate": true,
+  "selected_candidate": {
+    "migration_name": "u128-remainder",
+    "historical_path": "src/node94-u128-remainder",
+    "historical_pre_retirement_commit": "c3b77a8e84c3f2b10db7a2a69b6b66bfddea93d4",
+    "retirement_commit": "8fd8db680ec4bfef40996e5616bce3d5156d0b86",
+    "historical_files": {
+      "src/node94-u128-remainder/README.md": {
+        "git_blob": "54b7e77ef943fcc052ea1d8cb508ff3a0e9794f6",
+        "sha256": "741020112d66de68b097309eccdfdfe388fff3ad4c9d50592c51547375321b6b",
+        "size": 2027
+      },
+      "src/node94-u128-remainder/input_only_driver.rs": {
+        "git_blob": "b26dde630dcd734dcfcfcb923562235099cc1500",
+        "sha256": "2b61af32482b6ea6c3c7f358c5366ec9a14565d1364e42d9d07a667885219395",
+        "size": 1132
+      },
+      "src/node94-u128-remainder/lib.rs": {
+        "git_blob": "07a97c5262c90eac3a1e64f2032f46e31913a966",
+        "sha256": "3646981ca7eb1a1cac4ebca77d26b035dc58ca49cb3a88e8d2263f64fc353b3c",
+        "size": 1528
+      },
+      "src/node94-u128-remainder/unit-vectors.tsv": {
+        "git_blob": "a9d5de53b88b45df0d8a95994a25085d26d2122b",
+        "sha256": "8331af3b177680a02da0bea4da6681bade4c6c94c0e620846dc714a2092cec89",
+        "size": 1400
+      }
+    },
+    "active_tree_present": false,
+    "source_component_activated": false,
+    "old_address": "0x565f7f0..0x565f8b5",
+    "old_address_inherited": false,
+    "node115_target_coordinate": {
+      "symbol": "__umodti3",
+      "window": "0x63efd70..0x63efe35",
+      "file_offset": "0x63eed70",
+      "length": 197
+    },
+    "sibling_candidate_out_of_scope": {
+      "migration_name": "u128-division",
+      "historical_path": "src/node94-u128-division",
+      "node115_anchor": "RE-002-node115-u128-division-source",
+      "symbol": "__udivti3",
+      "window": "0x63efec0..0x63eff7e",
+      "length": 190
+    }
+  },
+  "reused_anchors": [
+    {
+      "id": "RE-002-node115-umodti3-source-build",
+      "readme_sha256": "0c029fe45ea0f0fbf47c2dee9de6e028fd23cd92dffdb312268949365afb6d66",
+      "role": "existing #115 target source provenance for __umodti3; cited, not rebuilt or re-counted"
+    },
+    {
+      "id": "RE-002-node115-u128-division-source",
+      "readme_sha256": "31b7a22eaef9c7b3667009880bd81752561b4f49522c1739b059873fb90a2c25",
+      "role": "existing #115 sibling __udivti3 source provenance; cited only as a boundary, excluded from this packet"
+    }
+  ],
+  "mismatch_policy": {
+    "preserve_historical_target": "node94, SHA-256 3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f, 91,774,280 bytes",
+    "preserve_historical_address": "0x565f7f0..0x565f8b5",
+    "do_not_inherit_old_address": true,
+    "use_node115_coordinate_only_for_validation": true,
+    "preserve_compiler_mismatch": "historical node94 correspondence used Rust 1.94.1; #115 __umodti3 anchor uses Rust 1.95.0",
+    "source_component_activation": "none; candidate remains inactive until separately authorized #115 migration"
+  },
+  "phases": [
+    {
+      "id": "phase0",
+      "name": "scope pin, historical blob pin, mismatch map and non-duplication census",
+      "status": "complete",
+      "requires_target_bytes": false,
+      "outputs": [
+        "census.json",
+        "cases.json",
+        "verify_packet.py",
+        "README.md"
+      ],
+      "evidence": "RE-014 task row and migration.json unmatched candidate u128-remainder pinned; historical retired blobs pinned at pre-retirement commit; 51 existing RE-014 work-item directories and one RE-014 progress row scanned with zero selected-identifier matches; existing #115 __umodti3 and __udivti3 anchors cited rather than repeated; no component gate changed."
+    },
+    {
+      "id": "phase0-target-availability",
+      "name": "authenticated target artifact availability",
+      "status": "blocked",
+      "requires_target_bytes": true,
+      "blocker": "artifacts/node/115/hl-node is a 134-byte Git LFS pointer declaring the pinned 105,896,032-byte SHA-256; authenticated target bytes are not hydrated in this checkout."
+    },
+    {
+      "id": "phase1",
+      "name": "node #115 target-byte and semantic validation of the retired nonzero-divisor u128 remainder component",
+      "status": "not-run",
+      "requires_target_bytes": true,
+      "requires": [
+        "authenticated artifacts/node/115/hl-node matching SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 and size 105896032",
+        "provenance/artifacts.json identity authority",
+        "explicit migration/validation tooling and exact options bound to the node #115 coordinate 0x63efd70..0x63efe35"
+      ],
+      "planned_outputs": [
+        "target-byte comparison of the node #115 __umodti3 leaf against the frozen nonzero-divisor value rule",
+        "observed mismatches retained verbatim without inheriting node94 address 0x565f7f0..0x565f8b5",
+        "explicit reuse boundary with RE-002-node115-umodti3-source-build and exclusion of sibling u128-division"
+      ]
+    },
+    {
+      "id": "phase2",
+      "name": "case-by-case target observation and mismatch preservation",
+      "status": "not-run",
+      "requires_target_bytes": true,
+      "requires": [
+        "completion of phase1",
+        "separate explicit approval for any captured-target execution, exact arguments, fixtures, isolation and limits",
+        "observations recorded independently of the frozen mathematical remainder values"
+      ],
+      "case_matrix_file": "cases.json",
+      "case_count": 18
+    },
+    {
+      "id": "phase3",
+      "name": "offline packet verification, frozen value-rule oracle and mutation controls",
+      "status": "complete",
+      "requires_target_bytes": false,
+      "outputs": [
+        "MANIFEST.sha256",
+        "checks.txt",
+        "records.json"
+      ],
+      "evidence": "SHA-256 manifest verification, JSON not-run/blocked/no-gate/no-key/mismatch checks, frozen 18-case integer-modulo oracle check, no-NUL/ELF scan, deterministic census reproduction from pinned local files, and mutation-control unit tests performed locally."
+    },
+    {
+      "id": "phase4",
+      "name": "node #115 source component activation",
+      "status": "not-run",
+      "requires_target_bytes": false,
+      "reason": "No src/node115-u128-remainder path is created, copied, activated or claimed; no component gate is advanced."
+    }
+  ],
+  "target_execution": "not-run",
+  "target_bytes_read": false,
+  "network": "not-run",
+  "authorization": {
+    "captured_target_execution": "not-run; requires new explicit approval for exact question, target hash, arguments, fixtures, isolation and limits",
+    "live_network": "not-run; no sockets or remote fetches used during this packet",
+    "signing_chain_money": "not-run; no production keys imported, no signing, no chain action, no money movement",
+    "issue_pr_comments_reviews_merge_deploy": "none; no GitHub issue/PR creation or comment/review, no self-approval, no merge or deployment",
+    "publishing": "none; local commit/patch only, no push attempted"
+  },
+  "method_inputs": {
+    "migration_manifest": "research/migration.json declares unmatched_migration_candidates u128-division and u128-remainder; this packet selects only u128-remainder and excludes sibling u128-division.",
+    "historical_evidence": "Retired src/node94-u128-remainder files read only from local Git object blobs at c3b77a8e84c3f2b10db7a2a69b6b66bfddea93d4; no retired path exists in the active tree.",
+    "node115_anchors": "Reuse RE-002-node115-umodti3-source-build and RE-002-node115-u128-division-source by reference only; do not repeat their source builds, byte comparisons or windows.",
+    "frozen_oracle": "Frozen cases use 16-byte hexadecimal unsigned integers and Python big-integer modulo for the nonzero-divisor value rule; no target bytes or instruction evaluator are used.",
+    "no_duplicate_overlap": "Selected candidate u128-remainder is explicitly unmatched in research/migration.json; existing RE-014 work-item directories and progress rows contain zero selected-identifier matches; existing #115 __umodti3 and __udivti3 source anchors are reused rather than rebuilt; sibling u128-division is excluded."
+  },
+  "provider_model_client": {
+    "provider": "divebar",
+    "model": "deepseek-flash",
+    "client": "pi coding agent"
+  }
+}

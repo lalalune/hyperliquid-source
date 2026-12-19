@@ -1,0 +1,196 @@
+{
+  "schema": "cairn-hyperliquid-re014-u128-remainder-migration-records-v1",
+  "work_item": "RE-014-node115-u128-remainder-migration-validation",
+  "task": "RE-014",
+  "target": {
+    "platform": "linux-x86-64",
+    "release": 115,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "base_commit": "15351440b8da18fdc752332db4df876ce3c39193",
+  "status": "phase0_and_offline_verification_complete_target_phases_not_run",
+  "target_executed": false,
+  "target_bytes_read": false,
+  "network_used": false,
+  "signing_or_chain_action": false,
+  "production_keys_used": false,
+  "gate_advanced": false,
+  "issue_pr_comment_review_merge_deploy": false,
+  "artifact_availability": {
+    "status": "blocked",
+    "path": "artifacts/node/115/hl-node",
+    "observed_size": 134,
+    "observed_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+    "is_lfs_pointer": true,
+    "declared_oid_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "declared_size": 105896032,
+    "target_bytes_present": false,
+    "note": "Checkout contains only the Git LFS pointer; no hydrated authenticated target bytes were read or substituted."
+  },
+  "historical_source": {
+    "migration_name": "u128-remainder",
+    "historical_pre_retirement_commit": "c3b77a8e84c3f2b10db7a2a69b6b66bfddea93d4",
+    "retirement_commit": "8fd8db680ec4bfef40996e5616bce3d5156d0b86",
+    "historical_target": {
+      "release": 94,
+      "sha256": "3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f",
+      "size": 91774280,
+      "address": "0x565f7f0..0x565f8b5",
+      "compiler_release_match": "Rust 1.94.1",
+      "old_work_item": "RE-004-u128-remainder-94",
+      "old_work_item_active": false
+    },
+    "files": {
+      "src/node94-u128-remainder/README.md": {
+        "git_blob": "54b7e77ef943fcc052ea1d8cb508ff3a0e9794f6",
+        "sha256": "741020112d66de68b097309eccdfdfe388fff3ad4c9d50592c51547375321b6b",
+        "size": 2027
+      },
+      "src/node94-u128-remainder/input_only_driver.rs": {
+        "git_blob": "b26dde630dcd734dcfcfcb923562235099cc1500",
+        "sha256": "2b61af32482b6ea6c3c7f358c5366ec9a14565d1364e42d9d07a667885219395",
+        "size": 1132
+      },
+      "src/node94-u128-remainder/lib.rs": {
+        "git_blob": "07a97c5262c90eac3a1e64f2032f46e31913a966",
+        "sha256": "3646981ca7eb1a1cac4ebca77d26b035dc58ca49cb3a88e8d2263f64fc353b3c",
+        "size": 1528
+      },
+      "src/node94-u128-remainder/unit-vectors.tsv": {
+        "git_blob": "a9d5de53b88b45df0d8a95994a25085d26d2122b",
+        "sha256": "8331af3b177680a02da0bea4da6681bade4c6c94c0e620846dc714a2092cec89",
+        "size": 1400
+      }
+    }
+  },
+  "migration_decision": {
+    "selected_candidate": "u128-remainder",
+    "historical_path": "src/node94-u128-remainder",
+    "candidate_status": "candidate-not-activated",
+    "source_component_activated": false,
+    "old_address": "0x565f7f0..0x565f8b5",
+    "old_address_inherited": false,
+    "node115_target_coordinate": {
+      "symbol": "__umodti3",
+      "window": "0x63efd70..0x63efe35",
+      "file_offset": "0x63eed70",
+      "length": 197
+    },
+    "reuse_existing_target_anchor": "RE-002-node115-umodti3-source-build",
+    "sibling_candidate_out_of_scope": {
+      "migration_name": "u128-division",
+      "historical_path": "src/node94-u128-division",
+      "node115_anchor": "RE-002-node115-u128-division-source",
+      "symbol": "__udivti3",
+      "window": "0x63efec0..0x63eff7e",
+      "length": 190
+    }
+  },
+  "mismatches": [
+    {
+      "kind": "target_artifact",
+      "historical": "node94 SHA-256 3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f, 91,774,280 bytes",
+      "node115": "node115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, 105,896,032 bytes",
+      "handling": "preserved as separate target identities; no node94 evidence promoted to node115"
+    },
+    {
+      "kind": "address_range",
+      "historical": "0x565f7f0..0x565f8b5",
+      "node115": "0x63efd70..0x63efe35 (file offset 0x63eed70)",
+      "handling": "old address preserved only as retired metadata; validation coordinate does not inherit it"
+    },
+    {
+      "kind": "compiler_release",
+      "historical": "node94 source/archive correspondence recorded against Rust 1.94.1",
+      "node115": "existing __umodti3 source build anchor reproduces 197 bytes with Rust 1.95.0",
+      "handling": "preserved as a mismatch; the retired build recipe is not inherited as node115 proof"
+    },
+    {
+      "kind": "active_reference_packet",
+      "historical": "RE-004-u128-remainder-94 is retired and absent from the active tree",
+      "node115": "RE-002-node115-umodti3-source-build is the existing target source-provenance anchor",
+      "handling": "reuse the node115 anchor by reference and do not rebuild or re-count its 197 target bytes"
+    },
+    {
+      "kind": "activation_state",
+      "historical": "src/node94-u128-remainder was removed by migration commit 8fd8db680e",
+      "node115": "no src/node115-u128-remainder implementation exists or is created here",
+      "handling": "candidate remains inactive; target validation phases are not-run and no gate advances"
+    }
+  ],
+  "checks": {
+    "offline_packet_verifier": {
+      "command": "python3 research/work-items/RE-014-node115-u128-remainder-migration-validation/verify_packet.py --packet-dir research/work-items/RE-014-node115-u128-remainder-migration-validation --repo .",
+      "result": "pass",
+      "checks": [
+        "manifest file set and SHA-256 digests",
+        "target identity, work-item and RE-014 task consistency",
+        "all target-read/execution/network/action/no-gate boundaries remain false/not-run/none",
+        "historical blobs and old-address non-inheritance preserved; source component not activated",
+        "migration.json unmatched u128-remainder selection and sibling exclusion",
+        "all 18 frozen cases remain not-run/pending-phase1 and satisfy the integer-modulo value rule",
+        "no NUL bytes or ELF magic in packet files",
+        "census.json reproduced exactly from pinned local files, including LFS pointer block"
+      ]
+    },
+    "unittest": {
+      "command": "python3 -m unittest discover -s tests -p 'test_re014_node115_u128_remainder_migration_validation.py' -v",
+      "result": "8 tests pass",
+      "tests": [
+        "packet verifies with pinned repo census",
+        "claimed boundaries and frozen cases remain not-run/no-key/no-gate/blocked",
+        "one-byte README manifest mutation rejected",
+        "census mutation rejected despite manifest refresh",
+        "frozen case value-rule mutation rejected despite manifest refresh",
+        "old-address inheritance mutation rejected despite manifest refresh",
+        "no-gate field mutation rejected despite manifest refresh",
+        "appended ELF magic rejected despite manifest refresh"
+      ]
+    },
+    "historical_blob_pins": {
+      "command": "git show c3b77a8e84c3f2b10db7a2a69b6b66bfddea93d4:src/node94-u128-remainder/<file> | sha256sum",
+      "result": "all four historical blob SHA-256 values and sizes match plan/records pins"
+    }
+  },
+  "census_summary": {
+    "existing_re014_work_item_dirs_excluding_self": 51,
+    "existing_re014_dirs_matching_selected_identifiers": 0,
+    "existing_re014_files_matching_selected_identifiers": 0,
+    "progress_re014_rows": 1,
+    "progress_re014_unique_work_item_ids": 1,
+    "progress_re014_rows_matching_selected_identifiers": 0,
+    "progress_anchor_rows": 2,
+    "components_implementation_paths": 52,
+    "node115_u128_binary64_present": true,
+    "retired_node94_u128_paths_present": 0,
+    "migration_unmatched_candidates": [
+      "u128-division",
+      "u128-remainder"
+    ],
+    "selected_candidate_unmatched": true,
+    "frozen_case_count": 18,
+    "gate_advanced": false
+  },
+  "not_run": [
+    "authenticated target byte read or inspection (Git LFS pointer only)",
+    "captured target execution (target unavailable and no execution approval)",
+    "Phase 1 node #115 target-byte semantic validation",
+    "Phase 2 case-by-case target observation",
+    "Phase 4 node #115 source component activation",
+    "live network, production keys, signing, chain action, money movement",
+    "component gate advancement",
+    "GitHub issue/PR creation or comment/review, push, merge, deployment"
+  ],
+  "authorization_required_before_next_phase": [
+    "hydrated authenticated artifacts/node/115/hl-node matching SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 and size 105896032",
+    "provenance/artifacts.json or equivalent target identity authority",
+    "explicit approval for any captured target execution with exact question, arguments, fixtures, isolation and limits",
+    "separate approval to activate or migrate a src/node115-u128-remainder component and any gate changes"
+  ],
+  "provider_model_client": {
+    "provider": "divebar",
+    "model": "deepseek-flash",
+    "client": "pi coding agent"
+  }
+}
