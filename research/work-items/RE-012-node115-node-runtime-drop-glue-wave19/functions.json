@@ -1,0 +1,47 @@
+[
+ {
+  "role": "result of a shared-pair-or-single message part, or an error",
+  "rust_type": "Result<In3, anyhow::Error>",
+  "codegen_units": 4,
+  "symbol": "drop_in_place\\$LT\\$core..result..Result\\$LT\\$up..g1..In3\\$C\\$anyhow..Error\\$GT\\$\\$GT\\$",
+  "bytes": 163,
+  "addresses": [
+   {
+    "start": "0x5a3e880",
+    "component": "node-runtime",
+    "dependency": "rust-core",
+    "owner_evidence": "only caller 0x5a806f0, the gossip stream message handler (strings \"gossip stream msg\", \"nv_stream_msg\", \"client block receiver closed\")"
+   }
+  ]
+ },
+ {
+  "role": "shared payload with an optional shared row list",
+  "rust_type": "Pair",
+  "codegen_units": 4,
+  "symbol": "drop_in_place\\$LT\\$up..g1..Pair\\$GT\\$",
+  "bytes": 107,
+  "addresses": [
+   {
+    "start": "0x5a51780",
+    "component": "node-runtime",
+    "dependency": "rust-core",
+    "owner_evidence": "only caller 0x5a82670 (node/src/gossip_config.rs:103), three call sites"
+   }
+  ]
+ },
+ {
+  "role": "optional large state followed by a named registration guard",
+  "rust_type": "Holder",
+  "codegen_units": 4,
+  "symbol": "drop_in_place\\$LT\\$m..g3..Holder\\$GT\\$",
+  "bytes": 131,
+  "addresses": [
+   {
+    "start": "0x5a4bb80",
+    "component": "node-runtime",
+    "dependency": "rust-core",
+    "owner_evidence": "callers 0x5a546c0 and 0x5a59a70 (node-runtime by their callers), 0x5a3ded0 and 0x5a50a10; the guard Drop 0x1570bf0 is foundation code reached through the GOT"
+   }
+  ]
+ }
+]
