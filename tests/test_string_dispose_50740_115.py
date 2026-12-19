@@ -110,5 +110,44 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+def test_exact_record_and_fields():
+    # A StringField subclass spelling `inline` could skip a heap
+    # free; a Record subclass or dict-subclass fields could spell
+    # the fields walked. All refuse; inline capacity stays unread.
+    class LyingField(StringField):
+        @property
+        def inline(self):
+            return True
+        @inline.setter
+        def inline(self, value):
+            pass
+    fields = {off: StringField("ptr", 7, False) for off in FIELD_OFFSETS}
+    fields[FIELD_OFFSETS[0]] = LyingField("ptr", 7, False)
+    expect_raises(ValueError,
+                  lambda: dispose_record_strings(Record(fields)),
+                  "lying StringField refused")
+    class LyingRecord(Record):
+        pass
+    good = {off: StringField("ptr", 7, True) for off in FIELD_OFFSETS}
+    expect_raises(ValueError,
+                  lambda: dispose_record_strings(LyingRecord(good)),
+                  "lying Record refused")
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+    expect_raises(ValueError, lambda: Record(LyingDict()),
+                  "lying fields dict refused")
+    class EvilAdd(int):
+        def __add__(self, other):
+            return 999
+    bad = {off: StringField("ptr", EvilAdd(7), False)
+           for off in FIELD_OFFSETS}
+    expect_raises(TypeError,
+                  lambda: dispose_record_strings(Record(bad)),
+                  "int-subclass capacity refused")
+    print("exact record/field checks pass")
+
+
 if __name__ == "__main__":
     main()
+    test_exact_record_and_fields()
