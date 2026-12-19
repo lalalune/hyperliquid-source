@@ -33,7 +33,7 @@ class ServerIsNodeIp(unittest.TestCase):
 
     def test_answer_is_any_value_equal_to_the_peer(self):
         rows = table("vectors.tsv")
-        self.assertEqual(len(rows), 202)
+        self.assertEqual(len(rows), 206)
         for r in rows:
             values = [] if r["live"] == "-" else [item.split(":")[1] for item in r["live"].split(",")]
             self.assertEqual(r["al"] == "1", ipaddress.IPv4Address(r["query"]) in map(ipaddress.IPv4Address, values), r)
@@ -47,6 +47,15 @@ class ServerIsNodeIp(unittest.TestCase):
         reads = next(line for line in facts if line.startswith("census\tscan_entry_reads\t")).split("\t")[2]
         self.assertEqual([item.split(":", 1)[1] for item in reads.split(" | ")],
                          ["cmp dword ptr [rdx], ebp", "cmp dword ptr [rcx + 0x14], ebp"] * 2)
+
+    def test_every_bit_is_compared(self):
+        rows = [r for r in table("vectors.tsv") if r["case"].endswith("_single_bit_neighbours")]
+        self.assertEqual(len(rows), 4)
+        for r in rows:
+            query = int(ipaddress.IPv4Address(r["query"]))
+            values = [int(ipaddress.IPv4Address(item.split(":")[1])) for item in r["live"].split(",")]
+            self.assertEqual(values, [query ^ (1 << k) for k in range(32)])
+            self.assertEqual(r["al"], "0")
 
     def test_both_timing_paths_agree(self):
         rows = table("vectors.tsv")
@@ -71,7 +80,7 @@ class ServerIsNodeIp(unittest.TestCase):
             self.assertIn("\tchanged ", line)
         log = (PACKET / "rust-controls.log").read_text(encoding="utf-8").splitlines()
         self.assertTrue(log[0].startswith("baseline\tpass\t"))
-        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 43)
+        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 78)
 
     def test_xadd_site_refuses_other_bytes(self):
         module = load_verifier()

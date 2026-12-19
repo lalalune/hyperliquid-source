@@ -102,6 +102,19 @@ CONTROLS = [
     ("key_nonzero", "table.into_iter().any(|(key, ip)| *key != [0u8; 20] && *ip == peer)"),
     ("key_uniform", "table.into_iter().any(|(key, ip)| key.iter().all(|b| *b == key[0]) && *ip == peer)"),
     ("key_last_byte_nonzero", "table.into_iter().any(|(key, ip)| key[19] != 0 && *ip == peer)"),
+    # Round-5 review (single-bit neighbours): the near-miss values of rows 165..184 differ from the
+    # query 192.0.2.10 in whole octets or, alone, in bits 0, 8 and 16 (u32::from order), so
+    # compares ignoring any other single bit survived (rust-controls-202-rows.log). Rows 203..206
+    # hold the 32 values 192.0.2.10 ^ (1 << k) and miss on both scans; the reviewers' three masks
+    # come first, then every single-bit mask.
+    ("shift_out_bit_31", "table.into_iter().any(|(_, ip)| u32::from(*ip) << 1 == u32::from(peer) << 1)"),
+    ("or_bit_1", "table.into_iter().any(|(_, ip)| u32::from(*ip) | 2 == u32::from(peer) | 2)"),
+    ("mask_top_nibble",
+     "table.into_iter().any(|(_, ip)| u32::from(*ip) & 0x0fff_ffff == u32::from(peer) & 0x0fff_ffff)"),
+] + [
+    ("ignores_bit_%02d" % k,
+     "table.into_iter().any(|(_, ip)| u32::from(*ip) | %#010x == u32::from(peer) | %#010x)" % (1 << k, 1 << k))
+    for k in range(32)
 ]
 
 
