@@ -7,7 +7,7 @@
 use action_wire::Address;
 use action_wire::user::nested::{CSigner, NestedAction};
 use chrono::{Datelike, NaiveDateTime, Timelike};
-use l1_shared::chain_ext::{ChainKind, chain_wrapper_addresses};
+use l1_shared::chain_ext::{ChainKind, chain_addresses, chain_wrapper_addresses};
 use node115_staking::StakingChain;
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::{JailingAction, JailingTime};
@@ -53,13 +53,21 @@ pub(crate) fn run(
         live_limit: epochs.limit,
     };
     let kind = ChainKind::from_byte(chain as u8).ok_or("unknown chain")?;
-    match chain_wrapper_addresses(kind) {
-        Ok(wrapper) => state.protected_validators = wrapper.iter().copied().collect(),
+    // `0x3c3c260` asks `0x46f3fc0` for the unjail and vote exemptions, and `0x3c35a10` and the
+    // weights ask `0x46f40b0`; on Mainnet the second list has one more owner
+    // (RE-008-i3928-protected-set-selectors-emulation).
+    let lists = chain_addresses(kind).and_then(|own| Ok((own, chain_wrapper_addresses(kind)?)));
+    match lists {
+        Ok((own, wrapper)) => {
+            state.private_ip_exempt = own.iter().copied().collect();
+            state.protected_validators = wrapper.iter().copied().collect();
+        }
         // `Local` has no list, and only a signer gets as far as that.
         Err(error) if view.contains_signer(state, &signer) => return Err(error.into()),
         Err(_) => {}
     }
     let result = view.apply_signer_action(state, signer, now, action);
+    state.private_ip_exempt.clear();
     state.protected_validators.clear();
     Ok(result.map_err(|error| error.status_code()))
 }
@@ -68,7 +76,7 @@ pub(crate) fn run(
 mod tests {
     use super::*;
     use action_wire::user::ContainerMode;
-    use l1_shared::chain_ext::TESTNET_ADDRESSES;
+    use l1_shared::chain_ext::{MAINNET_ADDRESSES, MAINNET_WRAPPER_EXTRA, TESTNET_ADDRESSES};
     use node115_staking::delegation::{ActiveValidatorStake, ValidatorDelegationInfo};
     use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorProfileInput};
 
@@ -192,6 +200,32 @@ mod tests {
         assert!(state.validators.jail_votes.is_empty() && state.validators.jailed_signers.is_empty());
         // What belongs to the chain does not stay.
         assert!(state.validators.protected_validators.is_empty());
+        assert!(state.validators.private_ip_exempt.is_empty());
+    }
+
+    #[test]
+    fn the_extra_mainnet_owner_can_be_voted_on_and_has_to_wait() {
+        let [a, ..] = MAINNET_ADDRESSES;
+        let mainnet = || {
+            let mut state = State::new(&[(a, 11, 10), (MAINNET_WRAPPER_EXTRA, 12, 10), ([4; 20], 14, 100)]);
+            state.chain = StakingChain::Mainnet;
+            state
+        };
+        let mut state = mainnet();
+        assert_eq!(state.run(0, 14, vote(11, 900)), Ok(Ok(())));
+        assert!(state.validators.jail_votes.is_empty() && state.validators.jailed_signers.is_empty());
+        // Only the list of `0x46f40b0` has this owner, and the vote asks the other one.
+        assert_eq!(state.run(0, 14, vote(12, 900)), Ok(Ok(())));
+        let counted = state.validators.jail_votes.contains_key(&[12; 20]);
+        assert!(counted || state.validators.jailed_signers.contains(&[12; 20]));
+        // Both leave the jail by themselves, but only `a` skips the five minutes.
+        for (signer, second) in [(11, Ok(())), (12, Err(0x9f))] {
+            let mut state = mainnet();
+            assert_eq!(state.run(0, signer, JailingAction::SelfJail), Ok(Ok(())));
+            assert_eq!(state.run(1, signer, JailingAction::ManualUnjail), Ok(Ok(())));
+            assert_eq!(state.run(2, signer, JailingAction::SelfJail), Ok(Ok(())));
+            assert_eq!(state.run(3, signer, JailingAction::ManualUnjail), Ok(second));
+        }
     }
 
     #[test]

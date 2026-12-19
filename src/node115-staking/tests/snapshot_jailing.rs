@@ -60,7 +60,10 @@ fn floor_changes_first_crossing_and_rotation_rekeys_voters() {
 #[test]
 fn protected_additions_supply_fallback_voters_and_change_median() {
     let mut s = registered(2);
+    // Chains 1 and 2: the vote-target set (selector A) equals the weight set (selector B).
     s.protected_validators
+        .extend((1..=5).filter(|&i| i != 2).map(|i| [i; 20]));
+    s.private_ip_exempt
         .extend((1..=5).filter(|&i| i != 2).map(|i| [i; 20]));
     let selected = SelectedOwners(BTreeMap::from([([1; 20], 1)]));
     let later = NOW.add_seconds(300);

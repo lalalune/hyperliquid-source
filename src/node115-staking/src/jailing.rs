@@ -160,7 +160,9 @@ pub struct JailingState {
     pub active_validators: BTreeMap<Address, u64>,
     /// Disabled validators that cannot manually unjail (`state+0x1e8`).
     pub disabled_validators: BTreeSet<Address>,
-    /// Signer addresses resolved from the chain's exempt validator keys.
+    /// Signer addresses resolved (0x451d7f0) from the owner keys of chain-set selector A
+    /// `0x46f3fc0`, which both 0x3c3c5ab (vote target) and 0x3c3cc04 (manual unjail) call. The
+    /// self-jail guard of `jail_validator` reads selector B instead; pass that as `guard_blocks_exempt`.
     pub exempt_validators: BTreeSet<Address>,
     /// Currently jailed validators (`state+0x180`).
     pub jailed_validators: BTreeSet<Address>,

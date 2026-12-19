@@ -1,0 +1,40 @@
+$ python3 -B research/work-items/RE-008-i3928-protected-set-selectors-emulation/emulate.py
+control B_cmp_3_to_2             0x46f40b3=02: 3 rows changed, first selector/B_chain2/static=0x64fdb90;len=5/keys=5ac99df645f3414876c816caa18b2d234024b487+66b
+control tag2_key_byte            0x46e8813=16: 5 rows changed, first selector/A_chain2/static=0x64fdb70;len=4/keys=162054cfc01b32effe0bf6af7a15b36e1ad730b3+3c8
+control wrapper_extra_key_byte   0x46e7fae=48: 3 rows changed, first selector/B_chain3/static=0x64fdb90;len=5/keys=5ac99df645f3414876c816caa18b2d234024b487+66b
+control A_tag1_skips_once        0x46f3fe1=74: halts (set at 0x64fdb50: 49311 keys, len 0)
+control unjail_site_uses_slot_B  0x3c3cc06=76,0x3c3cc07=b2: 1 rows changed, first unjail/chain3_wrapper/0x1a2/jailed=-
+control vote_site_uses_slot_B    0x3c3c5ad=cf,0x3c3c5ae=b8: 1 rows changed, first vote/chain3_wrapper/0x1a2/no_vote
+0x46f3fc0..0x46f40b0 instructions executed 58 of 58
+0x46f40b0..0x46f411d instructions executed 23 of 23
+0x46e7ec0..0x46e7fd5 instructions executed 54 of 58
+callees entered on target bytes 26
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows 52 {'site': 9, 'selector': 9, 'unjail': 15, 'vote': 15, 'jail_validator': 4}
+controls detected 6/6
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test protected_set_selectors_115
+
+running 3 tests
+test selectors_jail_validator_and_site_census_agree ... ok
+test manual_unjail_and_vote_targets_use_selector_a ... ok
+test selector_b_in_both_exemptions_is_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-008-i3928-protected-set-selectors-emulation/mutants.sh
+unjail_reads_selector_b: killed
+vote_reads_selector_b: killed
+unjail_no_exemption: killed
+vote_no_exemption: killed
+unmutated: pass
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib signers::tests::the_extra_mainnet_owner
+test signers::tests::the_extra_mainnet_owner_can_be_voted_on_and_has_to_wait ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --no-fail-fast (node115-staking, action-dispatch, hl-node)
+crate node115-staking
+test binaries 48, passed 154, failed 0
+crate action-dispatch
+test binaries 55, passed 342, failed 0
+crate hl-node
+test binaries 79, passed 546, failed 0

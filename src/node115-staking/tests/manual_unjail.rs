@@ -13,7 +13,9 @@ fn registered(protected: bool) -> ValidatorLifecycleState {
         ..Default::default()
     };
     if protected {
+        // 0x3c3cc04 reads selector A; on chains 1 and 2 it equals selector B.
         state.protected_validators.insert(OWNER);
+        state.private_ip_exempt.insert(OWNER);
     }
     let profile = ValidatorProfileInput {
         signer: SIGNER,
