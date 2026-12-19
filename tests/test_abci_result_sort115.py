@@ -410,5 +410,33 @@ class ExactIntModelTest(unittest.TestCase):
         self.assertEqual(research.ring_lookup_model(4, 0, [1, 2], 2), (0, 1))
 
 
+class ExactSortConstantsTest(unittest.TestCase):
+    CONSTANTS = {'row_shift': 6, 'entry_count_cap': 125000,
+                 'stack_threshold': 65, 'small_mode_threshold': 65,
+                 'maximum_allocation_bytes': 0x7ffffffffffffff8,
+                 'minrun_threshold': 4097, 'minrun_cap': 64}
+
+    def test_constants_and_rows_must_be_exact(self):
+        c = self.CONSTANTS
+        for call in (
+            lambda: research.classify_buffer(10, {}),
+            lambda: research.classify_buffer(10, None),
+            lambda: research.classify_buffer(10, dict(c, entry_count_cap=True)),
+            lambda: research.classify_buffer(1000, dict(c, row_shift=6.0)),
+            lambda: research.classify_buffer(1000, dict(c, row_shift=100)),
+            lambda: research.min_run(100, dict(c, minrun_threshold="x")),
+            lambda: research.scan_run("cba"),
+            lambda: research.scan_run([(1.5, 1), (2.5, 2)]),
+            lambda: research.scan_run(None),
+            lambda: research.validate_sorted_rows([{0: 1, 1: 2}]),
+            lambda: research.validate_sorted_rows(None),
+            lambda: research.validate_sorted_rows([5]),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(research.classify_buffer(10, dict(c))['storage'], 'stack')
+        self.assertEqual(research.min_run(100, dict(c)), 50)
+        self.assertEqual(research.scan_run([(1, 1), (2, 2)]), (2, 'nondecreasing'))
+
 if __name__ == '__main__':
     unittest.main()
