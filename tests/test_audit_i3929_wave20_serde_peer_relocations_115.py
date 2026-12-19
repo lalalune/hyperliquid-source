@@ -171,6 +171,9 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         # Recheck the complete linked bodies, then give the historical
         # trial its original peer inputs and witness partition.
         registry = load_registry(ROOT)
+        # Owners as the trial was built (RE-001-node115-function-owners moved-windows.tsv).
+        from moved import restore
+        registry["windows"] = restore(registry["windows"])
         peers = {
             "research/work-items/RE-002-node115-deps-wave-serde/comparison.json",
             "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",

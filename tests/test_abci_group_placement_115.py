@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import json
+import runpy
 from pathlib import Path
 import sys
 import unittest
@@ -78,6 +79,10 @@ class GroupPlacement(unittest.TestCase):
 
     def test_registry_keeps_ownership_and_prior_candidate(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
+        # 25590b159b (#3923, RE-009-node115-abci-dependency-copies) later tagged abci windows
+        # that copy dependency code with their source's dependency. Count them as placed here.
+        copies = runpy.run_path(str(ROOT / "research/work-items/RE-009-node115-abci-dependency-copies/check.py"))
+        sources = {copy: source for copy, source, _ in copies["PAIRS"]}
         dependency = 0
         for row in self.accepted:
             w = windows[row["start"]]
@@ -87,9 +92,13 @@ class GroupPlacement(unittest.TestCase):
             self.assertEqual(w["source"]["offset"], row["offset"])
             self.assertEqual(w["prior_candidate"]["source"]["body_sha256"], row["source_sha256"])
             self.assertTrue(w["prior_candidate"]["relocations"])
+            if row["start"] in sources and "dependency" in w:
+                self.assertEqual(w["dependency"], windows[sources[row["start"]]]["dependency"])
+                continue
             dependency += "dependency" in w
         # Library specializations earn no first-party credit.
-        self.assertEqual((dependency, len(self.accepted) - dependency), (30, 5))
+        later = sum(r["start"] in sources and "dependency" in windows[r["start"]] for r in self.accepted)
+        self.assertEqual((dependency, len(self.accepted) - later - dependency), (30, 5 - later))
 
 
 if __name__ == "__main__":

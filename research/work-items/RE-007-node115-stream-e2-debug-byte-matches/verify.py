@@ -217,9 +217,10 @@ def same_rate_body(window, built, peer, index, report, raw, owner, registry):
 FLOAT = "RE-001-node115-l1shared-high-float-unwind"
 RATES = "RE-001-node115-l1shared-high-rate-unwind"
 VAULTS = "RE-001-i3925-upper-residual-census"
+TABLES = "research/work-items/RE-010-i3925-vaults-debug-tables/"
 CITATIONS = {
-    FLOAT: ("88b733f025f6a9f8d3f914cd9b4af59faae474cb2dea52ffb7faa5ee6bfeeb2e", {0: 0x44DB400}),
-    RATES: ("50ac39c81f59aac0e80ab1de83bad3276f384bb679b0a1aa18900d0940fce2e8",
+    FLOAT: ("95d14009fc727fec42546d9cc5fb9466d51179a9c066030b25b933f32e942e63", {0: 0x44DB400}),
+    RATES: ("ac4af46fd461b9e7c4e2bd9b423377c4aa193b331f259f3d29f5fe2f731c3a83",
             {0: 0x50D8A20, 1: 0x51F5840, 2: 0x53D4CE0, 3: 0x5960B20}),
     VAULTS: ("53c3a15502005f088ff27edc3f99d96dad47dcc793a950a7749f1e6ab729e7e7",
              {41: 0x44DBAB0, 47: 0x44E5C60}),
@@ -273,6 +274,24 @@ def same_citation(window, built, peer, index, report, raw, owner, registry):
                  ("RE-001-i3925-vaults-remaining-relocations", n + 4),
                  ("RE-001-node115-first-party-wave5-consolidation", n + 100)]
     pins = registry["evidence_sha256"]
+    if packet == VAULTS and owner.get("source", {}).get("path") == TABLES + "placed.bin":
+        # RE-010-i3925-vaults-debug-tables later placed every operand of this same compiler
+        # body (raw-equal) and kept the reviewed registration as prior_candidate.
+        source, prior = owner["source"], owner.get("prior_candidate", {})
+        saved, data = (REPO / TABLES / "records.json").read_bytes(), (REPO / TABLES / "placed.bin").read_bytes()
+        if (hashlib.sha256(saved).hexdigest() != pins.get(TABLES + "records.json")
+                or hashlib.sha256(data).hexdigest() != pins.get(TABLES + "placed.bin")):
+            return False
+        hits = [r for r in json.loads(saved)["records"] if r["start"] == start]
+        placed = data[source.get("offset", -1):source.get("offset", -1) + len(body)]
+        if not (len(hits) == 1 and hits[0]["end"] == end == owner["end"] and owner["start"] == start
+                and hits[0]["object_sha256"] == hashlib.sha256(body).hexdigest()
+                and hits[0]["target_sha256"] == window["target_sha256"] == owner["target_body_sha256"]
+                and hits[0]["placed_offset"] == source["offset"] >= 0 and source.get("length") == len(body)
+                and hashlib.sha256(placed).hexdigest() == source["body_sha256"] == window["target_sha256"]
+                and "relocations" not in owner and prior.get("id") == key):
+            return False
+        owner = prior
     for i, (folder, n) in enumerate(steps):
         last = i == len(steps) - 1
         base = f"research/work-items/{folder}/"
@@ -300,6 +319,34 @@ def same_citation(window, built, peer, index, report, raw, owner, registry):
                     and fields == [j for r in record["relocations"] for j in range(r["offset"], r["offset"] + r["width"])])
         owner = owner.get("prior_candidate", {})
     return False
+
+
+def same_table_placement(window, built, peer, index, report, raw, owner, registry):
+    """A cited vaults window placed by RE-010-i3925-vaults-debug-tables, accepted through its citation.
+
+    The placement packet itself (hash-pinned), or a later RE-010 #3925 packet whose record re-derives
+    the same compiler body and the same placed target bytes, cites the registration; neither claims it.
+    """
+    if json.loads(raw) != report or owner.get("source", {}).get("path") != TABLES + "placed.bin":
+        return False
+    start = int(window["start_va"], 16)
+    rows = report.get("records", [])
+    if not (0 <= index < len(rows) and isinstance(rows[index], dict) and rows[index].get("start") == start
+            and rows[index].get("end") == int(window["end_va"], 16)):
+        return False
+    if peer == REPO / TABLES / "records.json":
+        if hashlib.sha256(raw).hexdigest() != registry["evidence_sha256"].get(TABLES + "records.json"):
+            return False
+    else:
+        body = built[window["compiled_section"]][0]
+        if not (peer.parent.name.startswith("RE-010-i3925-vaults-")
+                and rows[index].get("object_sha256") == hashlib.sha256(body).hexdigest()
+                and rows[index].get("placed_sha256") == window["target_sha256"]):
+            return False
+    position = {va: i for i, va in CITATIONS[VAULTS][1].items()}.get(start)
+    vaults = HERE.parent / VAULTS / "records.json"
+    data = vaults.read_bytes()
+    return position is not None and same_citation(window, built, vaults, position, json.loads(data), data, owner, registry)
 
 
 def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) -> None:
@@ -344,7 +391,7 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
             if iv:
                 if built and iv[0] in rows and iv[0] in owners:
                     args = (rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)
-                    if same_rate_body(*args) or same_citation(*args):
+                    if same_rate_body(*args) or same_citation(*args) or same_table_placement(*args):
                         continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 

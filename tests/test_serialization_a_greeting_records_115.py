@@ -22,12 +22,23 @@ class GreetingRecords115(unittest.TestCase):
         subprocess.run(["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], cwd=ITEM, check=True)
         V["verify"](self.saved, self.bodies, self.tgt, self.image)
         reg = V["bp"].load_registry(ROOT)
-        hit, = [w for w in reg["windows"] if w["id"] == V["ID"]]
         row = self.saved["records"][0]
-        self.assertEqual(hit, V["window"](row))
         self.assertEqual(row["comparison"]["equal_non_relocation_bytes"], 549)
         self.assertFalse(row["comparison"]["raw_equal"])
         self.assertEqual(self.saved["loop_control"]["size"], 581)
+        hits = [w for w in reg["windows"] if w["id"] == V["ID"]]
+        if not hits:
+            # Registered elsewhere: main already credits this exact FDE to the
+            # RE-005 vec-writer window (now RE-005-node115-serialization-relocation-fields),
+            # so this partial comparison was never added. Require the same extent and target bytes.
+            other, = [w for w in reg["windows"] if w["target"] == "node115"
+                      and w["start"] < row["end"] and row["start"] < w["end"]]
+            self.assertNotEqual(other["source"]["path"], V["PACKET"] + "/bodies.bin")
+            self.assertEqual((other["start"], other["end"], other["target_body_sha256"], other["component"]),
+                             (row["start"], row["end"], row["target_body_sha256"], "serialization"))
+            return
+        hit, = hits
+        self.assertEqual(hit, V["window"](row))
         for name in ("bodies.bin", "records.json"):
             self.assertEqual(reg["evidence_sha256"][V["PACKET"]+"/"+name],
                              V["bp"].digest((ITEM/name).read_bytes()))

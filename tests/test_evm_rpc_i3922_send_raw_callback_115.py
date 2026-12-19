@@ -25,17 +25,31 @@ class SendRawCallbackTest(unittest.TestCase):
                          [0x16B3D20, 0x16B60B0, 0x16B85B0, 0x16BA1B0, 0x16BA380])
         self.assertEqual(sum(r["comparison"]["raw_equal_bytes"] for r in rows), 869)
         self.assertEqual(sum(len(r["call_sites"]) for r in rows), 19)
+        sys.path.insert(0, str(ROOT / "tools"))
+        from byte_progress import load_registry
+        live = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+        own = 0
         for i, row in enumerate(rows):
-            win, = [w for w in shard["windows"] if w["start"] == row["start"]]
+            for rel in row["relocations"]:
+                off = row["source_offset"] + rel["offset"]
+                self.assertEqual(data[off:off+4], bytes(4))
+            wins = [w for w in shard["windows"] if w["start"] == row["start"]]
+            if not wins:
+                # Registered elsewhere first (exact-copy registration); the packet's
+                # window was dropped as overlapping. Same extent and target bytes.
+                other, = [w for w in live if w["start"] < row["end"] and row["start"] < w["end"]]
+                self.assertEqual((other["start"], other["end"], other["target_body_sha256"]),
+                                 (row["start"], row["end"], row["target_body_sha256"]))
+                continue
+            win, = wins
+            own += 1
             self.assertEqual(win["end"], row["end"])
             self.assertEqual(win["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
             self.assertEqual(win["source"]["offset"], row["source_offset"])
             self.assertEqual(win["relocations"], {
                 "path": str((PACKET / "records.json").relative_to(ROOT)),
                 "pointer": ["records", i, "relocations"]})
-            for rel in row["relocations"]:
-                off = row["source_offset"] + rel["offset"]
-                self.assertEqual(data[off:off+4], bytes(4))
+        self.assertGreater(own, 0)
 
     def test_evidence(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

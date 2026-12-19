@@ -31,6 +31,7 @@ VENDORED = {'hashbrown', 'gimli', 'addr2line', 'object', 'miniz_oxide', 'adler2'
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+LAYOUTS = 'research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/'
 
 class SysrootResidualCensus115Tests(unittest.TestCase):
     @classmethod
@@ -602,11 +603,49 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                     self.check_remove_kv_rematch(w, unmatched[w['start']])
                 elif w['start'] == 0x2a01ee0:
                     self.check_anyhow_rematch(w, unmatched[w['start']])
+                elif w['start'] in unmatched and w['source']['path'].startswith(LAYOUTS):
+                    # 1b61b12e4c (RE-002-node115-hashbrown-btree-remove-layouts) rebuilt these FDEs
+                    # under the same ID and kept the original candidate as prior_candidate.
+                    prior = w['prior_candidate']
+                    for key in ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
+                        self.assertEqual(prior[key], w[key], key)
+                    self.assertTrue(prior['source']['path'].startswith(
+                        'research/work-items/RE-002-i3929-harness-same-extent-wave3/'))
+                    self.check_placement(prior, unmatched[w['start']])
+                    raw_equal += self.check_placement(w)
                 else:
                     raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
         for va in gained:
             w = by_start[int(va, 16)]
             self.assertEqual(w['end'], extents[w['start']], va)
+            if w.get('comparison_mode') == 'extent-mismatch':
+                # An unmatched different-length candidate (e.g. RE-007-risk-spot-split) gets no
+                # byte credit: authenticate both bodies, never their equivalence.
+                self.assertEqual(sha(self.read(w['start'], w['end'] - w['start'])), w['target_body_sha256'], va)
+                source = w['source']
+                blob = self.pinned_bytes(source['path'])
+                body = blob[source.get('offset', 0):source.get('offset', 0) + source['length']]
+                self.assertEqual(sha(body), source['body_sha256'], va)
+                self.assertNotEqual(len(body), w['end'] - w['start'], va)
+                continue
+            if w['start'] == 0x38dfb50:
+                # 0d98c52448 (#3916) registered the built-in tier initializer as a partial
+                # first-party comparison; reproduce the residual its packet records.
+                self.assertEqual(w['evidence'], 'research/work-items/RE-007-risk-builtin-tier-aligned/records.json')
+                self.assertEqual(w['relocations'], {'path': w['evidence'], 'pointer': ['relocations']})
+                packet = json.loads(self.pinned_bytes(w['evidence']))
+                size = w['end'] - w['start']
+                source = w['source']
+                body = self.pinned_bytes(source['path'])[source['offset']:source['offset'] + size]
+                self.assertEqual((sha(body), packet['source_body_sha256']), (source['body_sha256'],) * 2)
+                target = self.read(w['start'], size)
+                self.assertEqual((sha(target), packet['target_body_sha256']), (w['target_body_sha256'],) * 2)
+                result = byte_progress.compare(body, target, packet['relocations'])
+                for key in ('bytes', 'raw_equal_bytes', 'equal_non_relocation_bytes', 'relocation_qualified',
+                            'non_relocation_difference_offsets'):
+                    self.assertEqual(result[key], packet['comparison'][key], key)
+                self.assertFalse(result['relocation_qualified'])
+                continue
             self.check_placement(w)
         # Later placements may fill in more operands, so the raw-equal count can only grow.
         self.assertGreaterEqual(raw_equal, 38)

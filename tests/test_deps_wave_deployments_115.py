@@ -102,14 +102,29 @@ class DeploymentTests(unittest.TestCase):
 
     def test_registry_rows(self):
         self.m["sys"].path.insert(0, str(ROOT / "tools"))
+        self.m["sys"].path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
         from byte_progress import load_registry
-        live = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        from moved import restore
+        # Compare under the owners the packet was built with: RE-001-node115-function-owners
+        # moved some of these windows later and logged each move in moved-windows.tsv.
+        live = {w["id"]: w for w in restore(load_registry(ROOT)["windows"])}
+        # RE-002-node115-data-objects/relabels.tsv records owner corrections made after the build.
+        import csv
+        with (ROOT / "research/work-items/RE-002-node115-data-objects/relabels.tsv").open() as table:
+            changes = {r["window"]: r for r in csv.DictReader(table, delimiter="\t")}
         rows = [w for w in self.m["windows"](self.doc) if w["id"] in live]
         self.assertGreater(len(rows), 0)
         for w in rows:
             actual = live[w["id"]]
-            for key in ("start", "end", "target_body_sha256", "dependency", "component"):
+            for key in ("start", "end", "target_body_sha256"):
                 self.assertEqual(actual[key], w[key])
+            change = changes.get(w["id"])
+            if change:
+                self.assertEqual((change["old_component"], change["old_dependency"]), (w["component"], w["dependency"]))
+                self.assertEqual((actual["component"], actual.get("dependency")),
+                                 (change["component"], change["dependency"] or None))
+            else:
+                self.assertEqual((actual["component"], actual.get("dependency")), (w["component"], w["dependency"]))
 
 
 if __name__ == "__main__":

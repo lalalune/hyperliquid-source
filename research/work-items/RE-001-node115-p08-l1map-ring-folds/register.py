@@ -36,8 +36,14 @@ def windows(root=Path('.')):
     return out
 
 
+def foreign():
+    """Rows other packets keep in this shard (RE-001-ring-clones-38dd950 moves its rust-core rows here)."""
+    rows = json.loads(Path(SHARD).read_text())['windows'] if Path(SHARD).exists() else []
+    return [w for w in rows if not w['evidence'].startswith(ITEM+'/') and not w['source']['path'].startswith(ITEM+'/')]
+
+
 def main():
-    shard = json.dumps({'schema_version': 1, 'windows': windows()}, separators=(',', ':'), ensure_ascii=False)+'\n'
+    shard = json.dumps({'schema_version': 1, 'windows': windows()+foreign()}, separators=(',', ':'), ensure_ascii=False)+'\n'
     digests = {ITEM+'/records.json': hashlib.sha256(Path(ITEM, 'records.json').read_bytes()).hexdigest(),
                ITEM+'/bodies.bin': hashlib.sha256(Path(ITEM, 'bodies.bin').read_bytes()).hexdigest()}
     if '--write' in sys.argv:
@@ -52,7 +58,7 @@ def main():
     reg = json.loads(Path('research/byte-windows.json').read_text())
     assert Path(SHARD).read_text() == shard, 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
-    print('windows', len(json.loads(shard)['windows']), 'shard ok')
+    print('windows', len(windows()), 'shard ok')
 
 
 if __name__ == '__main__':

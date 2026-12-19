@@ -39,12 +39,12 @@ class FoundationVtableClosureTests(unittest.TestCase):
     def test_every_listed_vtable_rederives_from_the_elf(self):
         self.assertEqual(self.summary["vtables_listed_not_rederived"], [])
         listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
-        self.assertEqual(len(listed), 656)
-        self.assertEqual(self.summary["vtables"], 656)
-        self.assertEqual(self.summary["slots"], 701)
+        self.assertEqual(len(listed), 660)
+        self.assertEqual(self.summary["vtables"], 660)
+        self.assertEqual(self.summary["slots"], 705)
 
     def test_no_foundation_window_in_data_rel_ro_outside_a_listed_vtable(self):
-        self.assertEqual(self.summary["first_party_foundation_windows_referenced_from_data_rel_ro"], 151)
+        self.assertEqual(self.summary["first_party_foundation_windows_referenced_from_data_rel_ro"], 155)
         self.assertEqual(self.summary["of_those_outside_listed_vtables"], [])
 
     def test_slot_targets_match_committed_list(self):

@@ -39,9 +39,15 @@ def apply():
 def registered():
     return dict((w["id"], w) for f in files() for w in json.loads(f.read_text())["windows"])
 
+def corrected(w, r):
+    return w.get("dependency") == r["dependency"] and w["label"] == r.get("label", w["label"])
+
 def check():
+    # A later placement may supersede a corrected row and keep it as prior_candidate (same id).
     cur = registered()
-    bad = [r["id"] for r in rows if r["id"] in cur and (cur[r["id"]].get("dependency") != r["dependency"] or cur[r["id"]]["label"] != r.get("label", cur[r["id"]]["label"]))]
+    bad = [r["id"] for r in rows if r["id"] in cur and not corrected(cur[r["id"]], r)
+           and not ((cur[r["id"]].get("prior_candidate") or {}).get("id") == r["id"] and corrected(cur[r["id"]]["prior_candidate"], r)
+                    and cur[r["id"]].get("dependency") == r["dependency"])]
     if bad: raise SystemExit(f"{len(bad)} windows carry the old owner, first {bad[0]}")
     print("CHECKED", len(rows), "windows")
 

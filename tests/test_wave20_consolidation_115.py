@@ -8,6 +8,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -69,7 +70,10 @@ class Wave20Consolidation115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
                          '77355dd5c61886d64e0bbb3eab066ab10d76fcfb0d801b08ec4c99a6d801e443')
         self.assertEqual(len(peers), 2010)
-        active = {w['id']: w for w in self.registry['windows']}
+        # Owners as planned: RE-001-node115-function-owners moved some serde rows later (moved-windows.tsv).
+        sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        active = {w['id']: w for w in restore(self.registry['windows'])}
         nested = []
         for uid, peer in peers.items():
             row = active[uid]

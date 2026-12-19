@@ -18,10 +18,15 @@ Observations ([offline.log](offline.log))
 
 | Section | Destinations | Covered by a registered data window |
 | --- | ---: | ---: |
-| `.rodata` | 113 (58 start with printable text, 55 do not) | 0 |
-| `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 0 |
+| `.rodata` | 113 (58 start with printable text, 55 do not) | 30 |
+| `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 14 |
 | `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 |
 | `.text` | 21 (function addresses taken with `lea`) | code windows, not data |
+
+When this inventory was taken none of the destinations was covered. The five bincode-fork CGU data windows that
+RE-005-node115-serialization-fork-cgu-data registered later (59655220ad) now cover 30 `.rodata` and 14
+`.data.rel.ro` destinations; references.tsv was regenerated with
+`refs.py --write`, which changes only its covered_by column.
 
 Inferences (not checked byte by byte here)
 ------------------------------------------

@@ -28,6 +28,22 @@ class TablePrefix(unittest.TestCase):
         p.replay(self.node, self.report, self.data)
         name = "research/byte-windows/storage-b-table-prefix.json"
         registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+        if name not in registry["shards"]:
+            # Registered elsewhere: 7444817c86 landed this packet without its shard because
+            # RE-009-node115-db-prefix-key and RE-015-node115-evm-db-table-helpers already
+            # registered both FDEs. Each must be one live window with the same extent and bytes.
+            import sys
+            sys.path.insert(0, str(ROOT / "tools"))
+            from byte_progress import load_registry
+            live = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+            for row in self.report["records"][:2]:
+                other, = [w for w in live if w["start"] < row["end"] and row["start"] < w["end"]]
+                self.assertEqual((other["start"], other["end"], other["target_body_sha256"], other["component"]),
+                                 (row["start"], row["end"], row["target_body_sha256"], "storage"))
+                self.assertNotIn(PACKET.relative_to(ROOT).as_posix(), other["source"]["path"])
+            self.assertEqual([(r["start"], r["end"]) for r in self.report["records"][:2]],
+                             [(0x57c4620, 0x57c4710), (0x57c4710, 0x57c4869)])
+            return
         self.assertEqual(registry["shards"].count(name), 1)
         shard = json.loads((ROOT / name).read_text())
         self.assertEqual([(r["start"], r["end"]) for r in shard["windows"]],

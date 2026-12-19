@@ -20,15 +20,24 @@ class L1MapValidatorDecode115(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").stat().st_size, 951)
 
     def test_registered_once(self):
-        hits = []
+        hits, decode = [], []
         for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(f.read_text())["windows"]:
                 if w.get("target") != "node115":
                     continue
-                for lo, hi in ((0x5B2D7C0, 0x5B2D9B3), (0x4DE6040, 0x4DE6205)):
-                    if w["start"] < hi and lo < w["end"]:
-                        hits.append(w["id"])
+                if w["start"] < 0x5B2D9B3 and 0x5B2D7C0 < w["end"]:
+                    hits.append(w["id"])
+                if w["start"] < 0x4DE6205 and 0x4DE6040 < w["end"]:
+                    decode.append(w)
         self.assertEqual(hits, [WID])
+        # This packet leaves the partial decode 0x4de6040 unregistered. Another packet
+        # may register the exact FDE (433e8574ac, RE-005-node115-serialization-paired-maps).
+        rel = PACKET.relative_to(ROOT).as_posix()
+        for w in decode:
+            self.assertEqual((w["start"], w["end"]), (0x4DE6040, 0x4DE6205), w["id"])
+            self.assertFalse(w["evidence"].startswith(rel + "/"), w["id"])
+            self.assertFalse(w["source"]["path"].startswith(rel + "/"), w["id"])
+        self.assertLessEqual(len(decode), 1)
 
     def test_log(self):
         log = (PACKET / "offline.log").read_text()
