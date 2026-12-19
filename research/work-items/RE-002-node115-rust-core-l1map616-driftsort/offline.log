@@ -1,0 +1,73 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-l1map616-driftsort/build.sh OUT
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-002-node115-rust-core-l1map616-driftsort/tools/packet.py research/work-items/RE-002-node115-rust-core-l1map616-driftsort --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-l1map616-driftsort/tools/packet.py research/work-items/RE-002-node115-rust-core-l1map616-driftsort --check
+    1 functions    258 bytes  616-byte L1Map row (1-byte fieldless enum key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter
+    1 functions    258 bytes  616-byte L1Map row (1-byte nested fieldless enum key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter
+    1 functions    258 bytes  616-byte L1Map row (u64 key at 0, 608-byte value with destructor at 8), sort_by closure of BTreeMap::from_iter
+check: 3 functions, 774 bytes, 682 raw-equal, 0 differences outside 24 relocation fields
+operands: {'equal': 24} ; controls: 45 one-bit changes and 3 one-byte shifts rejected
+$ python3 -B research/work-items/RE-002-node115-rust-core-l1map616-driftsort/tools/relmatch.py --all --part PART --show 4 OUT/objects --lib OUT/libs   (PART: 0x4f38750 0x4f40a30 0x4f412d0, and 0x4c2f0d0 as a negative)
+objects 2 functions 446; free FDEs 4; hits 4 / 861 B ; no contradicted reference 3 / 774 B ; every reference equal 3 / 774 B
+0x4f38750   258 eq=8 diff=0 consistent_names=1 _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtCs7rjKjdJnfmQ_12p07_l1map6165OuterINtB12_4FlatNtB12_4
+0x4f40a30   258 eq=8 diff=0 consistent_names=1 _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtCs7rjKjdJnfmQ_12p07_l1map6163SixINtB12_4FlatNtB12_4Fl
+0x4f412d0   258 eq=8 diff=0 consistent_names=1 _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTyINtCs7rjKjdJnfmQ_12p07_l1map6164FlatNtB14_4FlagKj43_EE
+0x4c2f0d0    87 eq=3 diff=2 consistent_names=0 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupS
+      differs: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs7rjKjdJnfmQ_12p07_l1map6164FlatNtBJ_4Fla: length 188 vs 141
+      differs: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs7rjKjdJnfmQ_12p07_l1map6164FlatNtBJ_4Fla: length 188 vs 141
+$ codegen-unit sweep: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=N cargo +1.95.0 build --release --offline --locked in probe/, then nm -S of the probe objects (target: driftsort_main 258, drift::sort 2337 Outer, 1811 Six and u64)
+units 1 (symbol size in bytes, key):
+  drift::sort 1837 Six
+  drift::sort 1837 u64
+  drift::sort 2337 Outer
+  driftsort_main 248 Outer
+  driftsort_main 248 Six
+  driftsort_main 248 u64
+units 2 (symbol size in bytes, key):
+  drift::sort 1811 Six
+  drift::sort 1811 u64
+  drift::sort 2337 Outer
+  driftsort_main 258 Outer
+  driftsort_main 258 Six
+  driftsort_main 258 u64
+units 3 (symbol size in bytes, key):
+  drift::sort 1811 Six
+  drift::sort 1811 u64
+  drift::sort 2337 Outer
+  driftsort_main 295 Outer
+  driftsort_main 295 Six
+  driftsort_main 295 u64
+units 4 (symbol size in bytes, key):
+  drift::sort 1837 Six
+  drift::sort 1837 u64
+  drift::sort 2337 Outer
+  driftsort_main 258 Outer
+  driftsort_main 258 Six
+  driftsort_main 258 u64
+units 5 (symbol size in bytes, key):
+  drift::sort 1648 Outer
+  drift::sort 1811 Six
+  drift::sort 1811 u64
+  driftsort_main 258 Outer
+  driftsort_main 258 Six
+  driftsort_main 258 u64
+units 8 (symbol size in bytes, key):
+  drift::sort 1648 Outer
+  drift::sort 1811 Six
+  drift::sort 1811 u64
+  driftsort_main 258 Outer
+  driftsort_main 258 Six
+  driftsort_main 258 u64
+units 16 (symbol size in bytes, key):
+  drift::sort 1648 Outer
+  drift::sort 1811 Six
+  drift::sort 1811 u64
+  driftsort_main 258 Outer
+  driftsort_main 258 Six
+  driftsort_main 258 u64
+$ python3 -B research/work-items/RE-002-node115-rust-core-l1map616-driftsort/tools/callers.py 0x4f38750 0x4f40a30 0x4f412d0
+0x4f38750: GOT slot 0x64eba40; read by opcode ff15 at 0x5154ab9 in FDE 0x5154930 (452 bytes)
+0x4f40a30: GOT slot 0x64ebaf8; read by opcode ff15 at 0x5161f90 in FDE 0x5161e20 (427 bytes)
+0x4f412d0: GOT slot 0x64ebb08; read by opcode ff15 at 0x516dfc0 in FDE 0x516de50 (427 bytes)
