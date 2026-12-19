@@ -1,0 +1,95 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# static anchors
+0x297b77b 4983fc65 cmp r12, 0x65 ; meta: a name of 101 bytes or more is refused
+0x297b798 6641c7075801 mov word ptr [r15], 0x158 ; meta: tag 0x158
+0x297bb6e 4983fc65 cmp r12, 0x65 ; clearinghouseState: same bound
+0x297bb8b 6641c747105801 mov word ptr [r15 + 0x10], 0x158 ; clearinghouseState: tag 0x158 at +0x10
+0x297bb92 49c70701000000 mov qword ptr [r15], 1 ; clearinghouseState: Err discriminant 1
+0x297acfb 4883f964 cmp rcx, 0x64 ; subAccounts: same bound (jbe)
+0x297ad01 66c7035801 mov word ptr [rbx], 0x158 ; subAccounts: tag 0x158
+0x446afc8 70e6 jo 0x446afb0 ; lookup: a row whose +0x378 word is i64::MIN is skipped
+0x446afd2 4c397010 cmp qword ptr [rax + 0x10], r14 ; lookup: name length must be equal
+0x446afe2 ff15104a0702 call qword ptr [rip + 0x2074a10] ; lookup: then bcmp (GOT 0x64df9f8)
+0x446b011 66b95601 mov cx, 0x156 ; lookup: no row has the name -> 0x156
+0x2a46fa1 e8aa4bf3ff call 0x297bb50 ; clearinghouseState closure, reader call 1
+0x2a47368 e8e347f3ff call 0x297bb50 ; clearinghouseState closure, reader call 2
+0x2a472b8 0f2903 movaps xmmword ptr [rbx], xmm0 ; closure stores the result words at its output
+0x29cde4b e8a08f0700 call 0x2a46df0 ; wrapper calls the closure with its own output
+0x29ce5ec e8ff870700 call 0x2a46df0 ; wrapper, second call site
+0x2a4b744 e877f5f2ff call 0x297acc0 ; subAccounts closure
+0x2a544b4 e8a772f2ff call 0x297b760 ; meta closure (unconditional)
+0x29740bf 0f85f70c0000 jne 0x2974dbc ; clearinghouseState arm: ready
+0x2974e30 41f6c401 test r12b, 1 ; clearinghouseState arm: Err discriminant
+0x2974e76 e96f060000 jmp 0x29754ea ; clearinghouseState arm: error join
+0x2974c16 0f85a3080000 jne 0x29754bf ; meta arm: tag != 0x1a2 -> error join
+0x297471f 0f859a0d0000 jne 0x29754bf ; subAccounts arm: tag != 0x1a2 -> error join
+0x29754f8 41bd39000000 mov r13d, 0x39 ; service output tag 0x39 = error
+0x2975c0c 4d892e mov qword ptr [r14], r13 ; tag stored at the service output
+0x2e403ee 4183fc39 cmp r12d, 0x39 ; handler: service error
+0x2e403f4 b801000000 mov eax, 1 ; handler: error flag
+0x2e404cb ff155f846a03 call qword ptr [rip + 0x36a845f] ; handler: otherwise selector 0x2f00c30 (GOT 0x64e8930)
+0x2e4072b 48c78424c80e000004000000 mov qword ptr [rsp + 0xec8], 4 ; handler: error reply, tag 4
+0x2e40827 4983fd04 cmp r13, 4 ; handler: status from the reply tag
+0x2e4082b b8f4010000 mov eax, 0x1f4 ; status 500
+0x2e40830 bdc8000000 mov ebp, 0xc8 ; status 200
+0x2e40835 0f44e8 cmove ebp, eax ; 500 exactly for tag 4
+0x2e40b0e 89ea mov edx, ebp ; status argument
+0x2e40b10 e87b1ad5ff call 0x2b92590 ; reply conversion
+0x2b925a9 83f804 cmp eax, 4 ; tag 4
+0x2b925b1 31f6 xor esi, esi ; 
+0x2b925b3 e8b87c2b00 call 0x2e4a270 ; JSON response of a unit value
+0x2b925b8 66896b68 mov word ptr [rbx + 0x68], bp ; status from the handler
+0x2e4a2c4 4c8d357dfc60fd lea r14, [rip - 0x29f0383] ; the 4 bytes 'null' at 0x459f48
+0x459f48 literal 'null'
+0x453040 literal 'application/json'
+0x61808c literal 'text/plain; charset=utf-8'
+FDE 0x297b760..0x297b8b5 (341 B)
+FDE 0x297bb50..0x297bcaf (351 B)
+FDE 0x297acc0..0x297ae87 (455 B)
+FDE 0x446af70..0x446b06e (254 B)
+FDE 0x2b92590..0x2b92721 (401 B)
+FDE 0x2e4a270..0x2e4a797 (1319 B)
+FDE 0x2a46df0..0x2a47701 (2321 B)
+FDE 0x29cddc0..0x29ce77d (2493 B)
+FDE 0x2a4b590..0x2a4bec4 (2356 B)
+FDE 0x2a54310..0x2a54c34 (2340 B)
+FDE 0x29738e0..0x2977559 (15481 B)
+FDE 0x2e3ed10..0x2e414d3 (10179 B)
+# registry rows: niche, abc, xyz, niche
+reader meta               empty        -> Ok row 0
+reader meta               abc          -> Ok row 1
+reader meta               xyz          -> Ok row 2
+reader meta               prefix ab    -> Err 0x156 row -
+reader meta               longer abcd  -> Err 0x156 row -
+reader meta               case ABC     -> Err 0x156 row -
+reader meta               unknown      -> Err 0x156 row -
+reader meta               100 bytes    -> Err 0x156 row -
+reader meta               101 bytes    -> Err 0x158 len=101 row -
+reader clearinghouseState empty        -> Ok row 0
+reader clearinghouseState abc          -> Ok row 1
+reader clearinghouseState xyz          -> Ok row 2
+reader clearinghouseState prefix ab    -> Err 0x156 row -
+reader clearinghouseState longer abcd  -> Err 0x156 row -
+reader clearinghouseState case ABC     -> Err 0x156 row -
+reader clearinghouseState unknown      -> Err 0x156 row -
+reader clearinghouseState 100 bytes    -> Err 0x156 row -
+reader clearinghouseState 101 bytes    -> Err 0x158 len=101 row -
+reader subAccounts        empty        -> Ok row -
+reader subAccounts        abc          -> Ok row -
+reader subAccounts        xyz          -> Ok row -
+reader subAccounts        prefix ab    -> Err 0x156 row -
+reader subAccounts        longer abcd  -> Err 0x156 row -
+reader subAccounts        case ABC     -> Err 0x156 row -
+reader subAccounts        unknown      -> Err 0x156 row -
+reader subAccounts        100 bytes    -> Err 0x156 row -
+reader subAccounts        101 bytes    -> Err 0x158 row -
+respond tag 4 status 500 -> status 500 header 0/29 (Content-Type, as the 200 replies) 'application/json' body 'null'
+respond tag 4 status 200 (control) -> status 200 value 'application/json' body 'null'
+# mutation controls
+control meta bound 0x65 -> 0x66: rejected (vectors differ)
+control clearinghouseState bound 0x65 -> 0x66: rejected (vectors differ)
+control subAccounts bound 0x64 -> 0x65: rejected (vectors differ)
+control lookup jo -> jno (skip rule inverted): rejected (run failed: read outside every mapping: 0xdead0010)
+control lookup length compare jne -> je: rejected (vectors differ)
+control lookup bcmp result jne -> je: rejected (vectors differ)
+control reply conversion: tag 4 compare -> 5: rejected (body '{}')
