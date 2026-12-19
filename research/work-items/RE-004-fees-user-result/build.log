@@ -1,0 +1,18 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+b6e5f762a86c5b0dc98277b632b7e9f1f3f99ab6be49745c014de08c8afba45b  work/fees-user-result/model.rs
+b689af67d6142d072f9ced6790c35d804e8149e8c7b3dbecca5ab4032272fa3a  roots.rs
+dda3722967934f1173702bd3da65698b9b76c48e68e97228ac9b62a467fc3b85  entry.rs
+000000000000019f t core::ptr::drop_in_place::<core::result::Result<indexmap::map::IndexMap<[u8; 20], model::FeeUserState>, rmp_serde::decode::Error>>
+running 3 tests
+test drop_tracker_both_representations ... ok
+test observed_allocation_sizes ... ok
+test release_result_arms ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+000000000000019f t core::ptr::drop_in_place::<core::result::Result<indexmap::map::IndexMap<[u8; 20], model::FeeUserState>, rmp_serde::decode::Error>>
+000000000000017e t core::ptr::drop_in_place::<core::result::Result<indexmap::map::IndexMap<[u8; 20], model::FeeUserState>, rmp_serde::decode::Error>>
