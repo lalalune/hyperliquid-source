@@ -1,0 +1,53 @@
+same missing 7 ops 36 lines 12338 instructions
+same limit_sell_cross 5 ops 46 lines 48856 instructions
+same limit_buy_rest 5 ops 44 lines 46369 instructions
+same limit_buy_cross 5 ops 54 lines 57342 instructions
+same market_sell 5 ops 44 lines 46414 instructions
+same market_buy 4 ops 35 lines 40103 instructions
+same market_buy_wide 3 ops 34 lines 39943 instructions
+same refused_far 5 ops 50 lines 21643 instructions
+same self_trade 4 ops 54 lines 62662 instructions
+same no_size_no_position 4 ops 31 lines 19594 instructions
+same no_size_position 10 ops 119 lines 98216 instructions
+same reduce_only 7 ops 87 lines 85342 instructions
+same client_id 6 ops 50 lines 23250 instructions
+same after_cancel 4 ops 36 lines 19085 instructions
+same random_0 22 ops 391 lines 190682 instructions
+same random_1 18 ops 277 lines 146756 instructions
+same random_2 18 ops 177 lines 152436 instructions
+same random_3 18 ops 275 lines 161333 instructions
+same random_4 18 ops 284 lines 180210 instructions
+same random_5 22 ops 296 lines 113400 instructions
+same random_6 22 ops 416 lines 181896 instructions
+same random_7 18 ops 285 lines 148395 instructions
+same random_8 22 ops 268 lines 153643 instructions
+same random_9 14 ops 170 lines 79463 instructions
+same random_10 22 ops 410 lines 293673 instructions
+same random_11 22 ops 362 lines 208690 instructions
+same random_12 22 ops 341 lines 192528 instructions
+same random_13 18 ops 276 lines 149035 instructions
+same random_14 18 ops 243 lines 148529 instructions
+same random_15 14 ops 204 lines 84328 instructions
+same random_16 22 ops 272 lines 212944 instructions
+same random_17 14 ops 244 lines 155712 instructions
+same random_18 14 ops 219 lines 130241 instructions
+same random_19 18 ops 175 lines 109048 instructions
+same random_20 18 ops 247 lines 187821 instructions
+same random_21 14 ops 140 lines 92021 instructions
+same random_22 22 ops 369 lines 188564 instructions
+same random_23 22 ops 431 lines 240307 instructions
+control jump 0x58ef8ba inverted (copy of 0x58f1d8a): missing differs; limit_sell_cross differs; market_sell differs; refused_far differs; no_size_no_position differs; reduce_only differs; self_trade differs
+control jump 0x58f1d8a inverted (original only): missing same; limit_sell_cross same; market_sell same; refused_far same; no_size_no_position same; reduce_only same; self_trade same
+control jump 0x58efa0b inverted (copy of 0x58f1edb): missing differs; limit_sell_cross differs; market_sell differs; refused_far differs; no_size_no_position differs; reduce_only differs; self_trade differs
+control jump 0x58f1edb inverted (original only): missing same; limit_sell_cross same; market_sell same; refused_far same; no_size_no_position same; reduce_only same; self_trade same
+control jump 0x58efb6b inverted (copy of 0x58f203b): missing same; limit_sell_cross differs; market_sell differs; refused_far same; no_size_no_position differs; reduce_only differs; self_trade differs
+control jump 0x58f203b inverted (original only): missing same; limit_sell_cross same; market_sell same; refused_far same; no_size_no_position same; reduce_only same; self_trade same
+control jump 0x58f0542 inverted (copy of 0x58f2a12): missing differs; limit_sell_cross differs; market_sell differs; refused_far differs; no_size_no_position differs; reduce_only differs; self_trade differs
+control jump 0x58f2a12 inverted (original only): missing same; limit_sell_cross same; market_sell same; refused_far same; no_size_no_position same; reduce_only same; self_trade same
+control fields at the original offsets: missing stops; limit_sell_cross stops; market_sell stops; refused_far stops; no_size_no_position stops; reduce_only stops; self_trade stops
+sweep: 61 of 61 copied jumps give the original's per-probe outcome
+sink read 0x6d0 at 0x51cee40
+sequences 38 same 38 operations 526 activations 92
+functions executed 273 instructions 4522812 originals executed []
+vectors sha256 a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3
+seconds 119

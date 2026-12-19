@@ -22,7 +22,9 @@ PROBES=("missing","limit_sell_cross","market_sell","refused_far","no_size_no_pos
 NAMED=[
     (0x58f1d8a,"missing","0x57f7bd0 owner lookup at book +0xe8: a miss returns 2^63+2"),
     (0x58f1edb,"missing","0x57fbf50 lookup of the oid in the owner's stored orders: a miss returns 2^63+3"),
-    (0x58f2037,"limit_sell_cross","stored value tag 2 (trigger) takes 0x58ed0f0; otherwise 0x58ec4f0 (trailing)"),
+    # jne after `cmp dword [rbp], 2` at 0x58f2037 (the first version named the cmp itself,
+    # which inverted() refused and the except below counted as a change).
+    (0x58f203b,"limit_sell_cross","stored value tag 2 (trigger) takes 0x58ed0f0; otherwise 0x58ec4f0 (trailing)"),
     (0x58f2a12,"refused_far","0x4488e00 (slot 0x64e5a70) refuses the price: 2^63+1 with price, limit/opp, oid, side"),
 ]
 
@@ -71,7 +73,8 @@ def mutations(image):
     named=[]
     for at,name,why in NAMED:
         require(at in executed,f"named jump not executed {at:#x}")
-        try: _,lines=run(image,cases[name],inverted(image,at)); changed=lines!=base[name]
+        patch=inverted(image,at)  # outside the try: a non-jump address must fail, not count
+        try: _,lines=run(image,cases[name],patch); changed=lines!=base[name]
         except Exception: changed=True
         require(changed,f"undetected {at:#x}")
         named.append(dict(at=hex(at),scenario=name,why=why))
