@@ -85,6 +85,11 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
+    # The summed object is the documented plain dict: a non-dict
+    # (a float or bool null spelling included) crashes on the
+    # reads below with a raw TypeError, and a dict subclass could
+    # spell a different field than the one stored.
+    _exact_shape(obj, dict, "sum object")
     total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
                          - _exact_qword(obj["vec_begin"],
                                         "vec_begin")) >> 4)
@@ -95,13 +100,32 @@ def group_sum(obj, callee):
         return 0
     result = 0
     for i in range(total):
+        # Only the addressed descriptor list is read: a dict there
+        # silently aliases the list by key, a list descriptor
+        # aliases the documented (count, [items]) tuple, a dict
+        # items aliases the item list by index, and a string items
+        # or list item crashes on the field28 read with a raw
+        # TypeError. The field10 object is likewise the documented
+        # plain dict.
         if i <= 7:
-            count, items = obj["inline_descs"][i]
+            descs = _exact_shape(obj["inline_descs"], list,
+                                 "inline_descs")
+            desc = descs[i]
         else:
-            count, items = obj["vec_descs"][i - 8]
+            descs = _exact_shape(obj["vec_descs"], list, "vec_descs")
+            desc = descs[i - 8]
+        _exact_shape(desc, tuple, "group descriptor")
+        count, items = desc
         count = _exact_qword(count, "descriptor count")
+        if count:
+            # A zero-count group never reads its items or calls
+            # the callee, so both stay unchecked on that arm.
+            _exact_shape(items, list, "descriptor items")
+            if not callable(callee):
+                raise ValueError("callee is not callable")
         for j in range(count):
-            field10 = obj["field10"]
+            field10 = _exact_shape(obj["field10"], dict, "field10")
+            _exact_shape(items[j], dict, "group item")
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.

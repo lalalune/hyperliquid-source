@@ -225,6 +225,68 @@ def test_getter_refuses_malformed_out_before_callee():
     assert bad == {}
 
 
+def test_exact_object_and_descriptor_shapes_refuse():
+    # Inexact shapes used to crash raw or alias the documented
+    # plain shapes: a None/int/float/bool sum object raised a raw
+    # TypeError, a dict inline_descs aliased the list by key, a
+    # list descriptor aliased the (count, [items]) tuple, a dict
+    # items aliased the item list by index, string items and list
+    # items raised raw TypeErrors, and a non-callable callee
+    # raised a raw TypeError on the calling arm.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    callee = lambda *a: 7  # noqa: E731
+    expect_raises(lambda: m.group_sum(None, callee),
+                  "None object did not raise")
+    expect_raises(lambda: m.group_sum(5, callee),
+                  "int object did not raise")
+    expect_raises(lambda: m.getter("x", [0], 0.0, callee),
+                  "float object did not raise")
+    expect_raises(lambda: m.getter("x", [0], True, callee),
+                  "bool object did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj({0: (1, [{"field28": "A"}])}, [], 1), callee),
+        "dict inline_descs did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([[1, [{"field28": "A"}]]], [], 1), callee),
+        "list descriptor did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([(1, {0: {"field28": "A"}})], [], 1), callee),
+        "dict items did not raise")
+    expect_raises(
+        lambda: m.group_sum(_obj([(1, "x")], [], 1), callee),
+        "string items did not raise")
+    expect_raises(
+        lambda: m.group_sum(_obj([(1, [["field28"]])], [], 1),
+                            callee),
+        "list item did not raise")
+    bad_field10 = _obj([(1, [{"field28": "A"}])], [], 1)
+    bad_field10["field10"] = [1]
+    expect_raises(lambda: m.group_sum(bad_field10, callee),
+                  "list field10 did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([(1, [{"field28": "A"}])], [], 1), 5),
+        "non-callable callee did not raise")
+
+    # Zero-count groups never read their items or call the callee,
+    # and exact shapes are unchanged.
+    assert m.group_sum(_obj([(0, "x")], [], 1), 5) == 0
+    assert m.group_sum(
+        _obj([(2, [{"field28": "A"}, {"field28": "B"}])], [], 1),
+        lambda *a: 10) == 20
+    out = [9]
+    assert m.getter("x", out, None, callee) == 1 and out == [0]
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
