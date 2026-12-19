@@ -2098,6 +2098,53 @@ mod tests {
     }
 
     #[test]
+    fn sub_accounts2_lists_the_dexes_that_each_sub_account_uses() {
+        use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+        let mut ledgers = traded();
+        ledgers.spot.tokens = vec![SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 }];
+        let balance = SpotBalance { total: 1_000_000_000, hold: 0, entry_ntl: 0 };
+        ledgers.spot.user_states.entry(OWNER).or_default().insert(0, balance);
+        let (first, second) = (sub_account(0, START), sub_account(1, START));
+        stored(&mut ledgers, OWNER, START, [create("desk \"a\""), create("b")]);
+        let send = Step::SubAccountSpotSend(spot_send::SubAccountSend {
+            account: second,
+            is_deposit: true,
+            token: "USDC".into(),
+            amount: "1.25".into(),
+        });
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, [fund(first, true, 3_000_000), send]), [APPLIED, APPLIED]);
+
+        let time = START + 10;
+        let reply = |ledgers: &Ledgers, who: &Address| crate::sub_accounts::info2_reply(ledgers, who, time);
+        let perp = |ledgers: &Ledgers, who: &Address| crate::clearinghouse_state::json(&ledgers.perps, who, "", time).unwrap();
+        let spot = |ledgers: &Ledgers, who: &Address| {
+            crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(who)).unwrap()
+        };
+        // Only the sub-account with a cross balance has the first DEX. No abstraction is written.
+        let main = perp(&ledgers, &first);
+        let expected = format!(
+            "[{},{}]",
+            crate::sub_accounts::info2_row_json("desk \"a\"", &first, &OWNER, &[("", &main)], &spot(&ledgers, &first), 0),
+            crate::sub_accounts::info2_row_json("b", &second, &OWNER, &[], &spot(&ledgers, &second), 0),
+        );
+        assert_eq!(reply(&ledgers, &OWNER), Ok(expected.clone()));
+        let value: serde_json::Value = serde_json::from_str(&expected).unwrap();
+        assert_eq!(value[0]["dexToClearinghouseState"][0][0], "");
+        assert_eq!(value[0]["dexToClearinghouseState"][0][1]["withdrawable"], "3.0");
+        assert_eq!(value[0]["spotState"], serde_json::json!({ "balances": [] }));
+        assert_eq!(value[1]["dexToClearinghouseState"], serde_json::json!([]));
+        assert_eq!(value[1]["spotState"]["balances"][0]["total"], "1.25");
+        assert!(value[0].get("abstraction").is_none() && value[1].get("abstraction").is_none());
+        // A sub-account and an account without rows are null; there is no DEX to refuse.
+        assert_eq!(reply(&ledgers, &first), Ok("null".into()));
+        assert_eq!(reply(&ledgers, &USER), Ok("null".into()));
+        // Moving the balance back leaves the sub-account without a DEX.
+        assert_eq!(stored(&mut ledgers, OWNER, START + 20, [fund(first, false, 3_000_000)]), [APPLIED]);
+        let value: serde_json::Value = serde_json::from_str(&reply(&ledgers, &OWNER).unwrap()).unwrap();
+        assert_eq!(value[0]["dexToClearinghouseState"], serde_json::json!([]));
+    }
+
+    #[test]
     fn a_sub_account_has_the_fees_of_its_owner() {
         let mut ledgers = traded();
         let vip = VipRow { rates: [0.25, 0.125, 0.0, 0.0], ntl_cutoff: 100_000, staking_keep_frac_for_referrer: 0.5 };

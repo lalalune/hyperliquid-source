@@ -534,6 +534,14 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // Rows list the clearinghouseState of each DEX the sub-account uses
+        // (`0x2f13750`). See RE-012-i11361-sub-accounts2.
+        InfoRequest::SubAccounts2 { user: User(user) } if !eng.perps().markets.is_empty() => {
+            match eng.sub_accounts2_json(user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
         // The local ledger has only Main/USDC markets and cannot represent a
         // custom table description or the optional asset flags. The row builder
         // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the

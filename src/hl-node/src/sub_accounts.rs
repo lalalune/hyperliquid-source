@@ -272,6 +272,101 @@ pub(crate) fn info_reply(ledgers: &Ledgers, owner: &Address, dex: &str, time_ms:
     })
 }
 
+/// The names of the abstraction byte at row +0x108 of a `subAccounts2` row, by value
+/// (jump table 0x641f40 of `0x2ede720`). The row writer `0x2f13750` omits the field for 0.
+pub const ABSTRACTIONS: [&str; 5] = ["default", "disabled", "dexAbstraction", "portfolioMargin", "unifiedAccount"];
+
+/// The abstraction byte that the #115 row constructor `0x2cfa800` stores
+/// (`0x2cfb21c`..`0x2cfb2d3`) from the account class (byte +0x3c of `0x2a8a600`) and the
+/// exchange bytes +0x7b8 and +0x7b9. Class 4 is portfolioMargin, or disabled when
+/// +0x7b8 is 1. Another class is disabled when +0x7b9 is set, else the byte of
+/// 0x04020100 at the class: 0, 1, 2 and 3 give 0, 1, 2 and 4.
+pub fn abstraction(class: u8, exchange_7b8: u8, exchange_7b9: u8) -> u8 {
+    if class == 4 {
+        return if exchange_7b8 == 1 { 1 } else { 3 };
+    }
+    if exchange_7b9 != 0 {
+        return 1;
+    }
+    (0x0402_0100u32 >> ((u32::from(class) * 8) & 31)) as u8
+}
+
+/// One row of the `subAccounts2` reply. The #115 row writer `0x2f13750` writes the name,
+/// the two addresses, then `dexToClearinghouseState` as `[dex, clearinghouseState]` pairs
+/// (`0x2ec1920` -> `0x2eaefc0`, each value through `0x2f13fb0` as arm 8), the spot state
+/// as `subAccounts` does, and `abstraction` unless its byte is 0.
+/// Evidence: `research/work-items/RE-012-i11361-sub-accounts2`.
+pub fn info2_row_json(
+    name: &str,
+    account: &Address,
+    master: &Address,
+    dexes: &[(&str, &str)],
+    spot_state: &str,
+    abstraction: u8,
+) -> String {
+    let text = |text: &str| serde_json::to_string(text).expect("a string serializes to memory");
+    let pairs: Vec<_> = dexes.iter().map(|(dex, state)| format!("[{},{state}]", text(dex))).collect();
+    let mut out = format!(
+        r#"{{"name":{},"subAccountUser":"{}","master":"{}","dexToClearinghouseState":[{}],"spotState":{spot_state}"#,
+        text(name),
+        crate::engine::format_hex_20(account),
+        crate::engine::format_hex_20(master),
+        pairs.join(","),
+    );
+    if abstraction != 0 {
+        let name = ABSTRACTIONS.get(usize::from(abstraction)).expect("an abstraction byte of the constructor");
+        out.push_str(&format!(r#","abstraction":"{name}""#));
+    }
+    out.push('}');
+    out
+}
+
+/// What `subAccounts2` gives for one sub-account: the clearinghouseState of each DEX it
+/// uses, by name, the spot state and the abstraction byte.
+pub(crate) struct Row2 {
+    pub dexes: Vec<(String, String)>,
+    pub spot_state: String,
+    pub abstraction: u8,
+}
+
+/// The `subAccounts2` reply of `owner`, as the #115 reader `0x2a35de0` makes it. It has no
+/// DEX to select, so an owner without rows is `null` and nothing is refused. The
+/// constructor `0x2cfa800` visits every DEX and keeps it when the sub-account's record
+/// there has a nonzero cross balance (+0x48) or nonzero-position count (+0x20).
+pub(crate) fn info2_json(
+    rows: Option<&[SubAccount]>,
+    owner: &Address,
+    mut replies: impl FnMut(&Address) -> Result<Row2, String>,
+) -> Result<String, String> {
+    let Some(rows) = rows else { return Ok("null".into()) };
+    let mut out = Vec::with_capacity(rows.len());
+    for row in rows {
+        let Row2 { dexes, spot_state, abstraction } = replies(&row.address)?;
+        let dexes: Vec<_> = dexes.iter().map(|(dex, state)| (dex.as_str(), state.as_str())).collect();
+        out.push(info2_row_json(&row.name, &row.address, owner, &dexes, &spot_state, abstraction));
+    }
+    Ok(format!("[{}]", out.join(",")))
+}
+
+/// `info2_json` on the stored state. Only the first DEX (no name) exists here; it is kept
+/// when the cross balance or a position size is nonzero. Mode 0 of `0x296a390` would take
+/// the portfolio-margin path for class 3 and up, which no account here has. Accounts
+/// have class 0, and the engine has no state for exchange +0x7b9, taken as clear, so
+/// the abstraction is 0 and omitted.
+pub(crate) fn info2_reply(ledgers: &Ledgers, owner: &Address, time_ms: u64) -> Result<String, String> {
+    info2_json(ledgers.sub_accounts.rows(owner), owner, |account| {
+        let cash = ledgers.perps.balances.get(account).copied().unwrap_or(0);
+        let mut held = ledgers.perps.trading.iter().flat_map(|trading| trading.positions_of(account));
+        let dexes = if cash != 0 || held.any(|(_, held)| held.size != 0) {
+            vec![(String::new(), crate::clearinghouse_state::json(&ledgers.perps, account, "", time_ms)?)]
+        } else {
+            Vec::new()
+        };
+        let spot_state = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
+        Ok(Row2 { dexes, spot_state, abstraction: abstraction(0, 0, 0) })
+    })
+}
+
 pub(crate) fn moment(ms: u64) -> Option<Moment> {
     let days = i32::try_from(ms / 86_400_000 + 719_163).ok()?;
     Moment::new(days, (ms / 1000 % 86_400) as u32, (ms % 1000 * 1_000_000) as u32)
@@ -385,6 +480,16 @@ mod tests {
             seen += 1;
         }
         assert_eq!(seen, 14);
+    }
+
+    #[test]
+    fn the_abstraction_byte_follows_the_class_and_the_exchange_flags() {
+        // 0x2cfb21c..0x2cfb24b for classes 0 to 4 and each flag value.
+        let table: Vec<_> = (0..=4).map(|class| abstraction(class, 0, 0)).collect();
+        assert_eq!(table, [0, 1, 2, 4, 3]);
+        assert_eq!([abstraction(4, 1, 0), abstraction(4, 2, 1), abstraction(4, 0, 1)], [1, 3, 3]);
+        assert_eq!((0..=3).map(|class| abstraction(class, 1, 1)).collect::<Vec<_>>(), [1; 4]);
+        assert_eq!(ABSTRACTIONS[usize::from(abstraction(3, 0, 0))], "unifiedAccount");
     }
 
     #[test]
