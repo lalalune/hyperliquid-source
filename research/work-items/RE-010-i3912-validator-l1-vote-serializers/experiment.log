@@ -1,0 +1,103 @@
+# Harness builds (rebuild.build(), rustc 1.95.0, offline vendored tree), 2026-12-19T05:30:53Z, checkout 9ec5f3d02e751ac282029f6e9dff93637e96d013
+## A. unchanged harness, the 13 settings of rebuild.BUILDS
+features=- units=12 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4363, 0), (4444, 0), (4444, 0), (4444, 0)]
+features=- units=15 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4267, 0), (4348, 0), (4444, 0)]
+features=inline-maps units=16 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4348, 0), (4348, 0)]
+features=inline-maps units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4109, 0), (4195, 2), (4195, 2), (4484, 0), (4632, 2), (4632, 2), (4781, 2), (4781, 2), (4781, 2), (4781, 2)]
+features=- units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4109, 0), (4195, 2), (4195, 2), (4484, 0), (4632, 2), (4632, 2), (4762, 2), (4762, 2), (4781, 2), (4781, 2)]
+features=- units=24 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4348, 0), (4348, 0), (4348, 0), (4363, 0)]
+features=separate-unit units=3 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4109, 0), (4195, 2), (4195, 2), (4348, 0), (4834, 2)]
+features=- units=3 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4028, 0), (4348, 0), (4520, 2), (4748, 2), (4748, 2), (4753, 0), (4834, 2)]
+features=inline-maps units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4028, 0), (4348, 0), (4444, 0)]
+features=separate-unit units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4028, 0), (4444, 0), (4475, 2), (4743, 0), (4760, 2), (4760, 2)]
+features=inline-maps units=5 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4195, 2), (4195, 2), (4444, 0), (4713, 0)]
+features=- units=6 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4215, 0), (4713, 0), (4713, 0)]
+features=inline-maps units=7 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4444, 0), (4444, 0)]
+## B. with l1-vote-text.patch (feature l1-vote-text added to each setting)
+features=l1-vote-text units=12 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4448, 0), (4722, 0), (5202, 0), (5283, 0), (5283, 0)]
+features=l1-vote-text units=15 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (4652, 0), (4722, 0), (5187, 0), (5283, 0)]
+features=inline-maps,l1-vote-text units=16 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (4652, 0), (4722, 0), (5187, 0), (5187, 0)]
+features=inline-maps,l1-vote-text units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4068, 2), (4177, 1), (4577, 0), (5102, 1), (5102, 1), (5174, 2), (5174, 2), (5237, 1), (5237, 1), (5323, 0), (5592, 1), (5592, 1)]
+features=l1-vote-text units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4001, 1), (4018, 0), (4193, 1), (4587, 2), (4846, 2), (4846, 2), (5102, 1), (5102, 1), (5237, 1), (5237, 1), (5298, 0), (5323, 0), (5592, 1), (5592, 1)]
+features=l1-vote-text units=24 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (5187, 0), (5187, 0), (5187, 0), (5202, 0)]
+features=l1-vote-text units=3 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4747, 0), (4834, 2), (5078, 1), (5202, 1), (5389, 0), (5464, 1), (5571, 0)]
+features=separate-unit,l1-vote-text units=3 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4071, 0), (4195, 2), (4195, 2), (4671, 0), (4834, 2), (5102, 1), (5102, 1), (5217, 0), (5237, 1), (5237, 1), (5592, 1), (5592, 1)]
+features=inline-maps,l1-vote-text units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4071, 0), (4747, 0), (4934, 0), (5283, 0), (5453, 0)]
+features=separate-unit,l1-vote-text units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4747, 0), (5082, 1), (5205, 1), (5283, 0), (5451, 1), (5571, 0)]
+features=inline-maps,l1-vote-text units=5 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4195, 2), (4195, 2), (4320, 0), (4577, 0), (4722, 0), (5187, 0), (5568, 0)]
+features=l1-vote-text units=6 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4320, 0), (4652, 0), (4722, 0), (5568, 0), (5568, 0)]
+features=inline-maps,l1-vote-text units=7 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (4652, 0), (4722, 0), (5283, 0), (5568, 0)]
+features=separate-unit,l1-vote-text units=12 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4448, 0), (4722, 0), (5187, 0), (5202, 0), (5283, 0)]
+features=separate-unit,inline-maps,l1-vote-text units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4020, 1), (4177, 1), (4289, 1), (4289, 1), (4337, 1), (4385, 1), (4385, 1), (4417, 1), (5323, 0)]
+features=separate-unit,l1-vote-text units=2 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4001, 1), (4018, 0), (4020, 1), (4193, 1), (4289, 1), (4289, 1), (4337, 1), (4385, 1), (4385, 1), (4417, 1), (5323, 0)]
+features=separate-unit,inline-maps,l1-vote-text units=3 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4195, 2), (4195, 2), (4671, 0), (4834, 2), (5102, 1), (5102, 1), (5237, 1), (5237, 1), (5389, 0), (5592, 1), (5592, 1)]
+features=l1-vote-text units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4071, 0), (4747, 0), (4934, 0), (5283, 0), (5453, 0)]
+features=separate-unit,inline-maps,l1-vote-text units=4 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4018, 0), (4747, 0), (5082, 1), (5205, 1), (5283, 0), (5451, 1), (5592, 0)]
+features=l1-vote-text units=5 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4195, 2), (4195, 2), (4320, 0), (4577, 0), (4722, 0), (5187, 0), (5453, 0)]
+features=separate-unit,inline-maps,l1-vote-text units=5 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4195, 2), (4195, 2), (4320, 0), (4671, 0), (4722, 0), (5187, 0), (5283, 0)]
+features=separate-unit,l1-vote-text units=5 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4195, 2), (4195, 2), (4320, 0), (4671, 0), (4722, 0), (5187, 0), (5283, 0)]
+features=separate-unit,l1-vote-text units=6 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4320, 0), (4722, 0), (4864, 0), (5453, 0), (5568, 0)]
+features=separate-unit,inline-maps,l1-vote-text units=7 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (4652, 0), (4722, 0), (5283, 0), (5568, 0)]
+features=separate-unit,l1-vote-text units=8 ValidatorL1VoteAction serializers >4000 B (size, TaggedSerializer newtype_variant calls): [(4087, 0), (4652, 0), (4722, 0), (5283, 0), (5283, 0)]
+## C. rebuild.search() restricted to ValidatorL1VoteAction/VoteGlobalAction functions: accepted target FDEs among the 7 copies and 4 unregistered VoteGlobalAction copies
+### A
+ 12 50 13 {'0x53b7790': (12641, 'literals')}
+ 15 50 13 {'0x53b7790': (12641, 'literals')}
+inline-maps 16 50 13 {'0x53b7790': (12641, 'literals')}
+inline-maps 2 48 4 {}
+ 2 48 4 {}
+ 24 50 10 {'0x53b7790': (12641, 'literals')}
+separate-unit 3 48 4 {}
+ 3 49 8 {'0x53b7790': (12641, 'literals')}
+inline-maps 4 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit 4 49 8 {'0x53b7790': (12641, 'literals')}
+inline-maps 5 50 13 {'0x53b7790': (12641, 'literals')}
+ 6 50 13 {'0x53b7790': (12641, 'literals')}
+inline-maps 7 50 13 {'0x53b7790': (12641, 'literals')}
+### B
+l1-vote-text 12 50 13 {'0x53b7790': (12641, 'literals')}
+l1-vote-text 15 50 10 {'0x53b7790': (12641, 'literals')}
+inline-maps,l1-vote-text 16 50 10 {'0x53b7790': (12641, 'literals')}
+inline-maps,l1-vote-text 2 48 4 {}
+l1-vote-text 2 48 4 {}
+l1-vote-text 24 50 10 {'0x53b7790': (12641, 'literals')}
+l1-vote-text 3 49 8 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 3 48 4 {}
+inline-maps,l1-vote-text 4 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 4 49 8 {'0x53b7790': (12641, 'literals')}
+inline-maps,l1-vote-text 5 50 13 {'0x53b7790': (12641, 'literals')}
+l1-vote-text 6 50 13 {'0x53b7790': (12641, 'literals')}
+inline-maps,l1-vote-text 7 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 12 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,inline-maps,l1-vote-text 2 38 4 {}
+separate-unit,l1-vote-text 2 38 4 {}
+separate-unit,inline-maps,l1-vote-text 3 48 4 {}
+l1-vote-text 4 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,inline-maps,l1-vote-text 4 49 8 {'0x53b7790': (12641, 'literals')}
+l1-vote-text 5 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,inline-maps,l1-vote-text 5 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 5 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 6 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,inline-maps,l1-vote-text 7 50 13 {'0x53b7790': (12641, 'literals')}
+separate-unit,l1-vote-text 8 50 10 {'0x53b7790': (12641, 'literals')}
+## D. closest bodies, instruction alignment (mnemonics, branch targets and rip displacements masked)
+1 ratio 0.9686 1021 1015
+replace ['0x79 lea r15, [r13 - 4]', '0x7d mov qword ptr [rsp + 0xa8], r15', '0x85 mov qword ptr [rsp + 0xb0], r15'] || ['0x79 lea rax, [r13 - 4]', '0x7d mov qword ptr [rsp + 0xa8], rax', '0x85 mov qword ptr [rsp + 0xb0], rax']
+replace ['0x131 lea r9, [rip]'] || ['0x131 lea rax, [rip]']
+insert [] || ['0x13b mov ecx, 1']
+replace ['0x13e push 2', '0x140 push 1'] || ['0x143 mov rdx, rax']
+delete ['0x147 add rsp, 0x10'] || []
+replace ['0x204 lea r9, [rip]'] || ['0x204 lea rax, [rip]']
+insert [] || ['0x20e mov ecx, 1']
+replace ['0x211 push 2', '0x213 push 1'] || ['0x216 mov rdx, rax']
+delete ['0x21a add rsp, 0x10'] || []
+replace ['0x2cf lea r9, [rip]'] || ['0x2cf lea rax, [rip]']
+insert [] || ['0x2d9 mov ecx, 1']
+1 ratio 0.9519 987 988
+delete ['0x0 push rbp'] || []
+replace ['0xa sub rsp, 0x118'] || ['0x9 sub rsp, 0x110']
+delete ['0x4d mov rbp, rdx'] || []
+replace ['0x54 mov rdi, rsp', '0x57 mov rsi, r15', '0x5a mov edx, 2', '0x5f call T', '0x64 mov rax, qword ptr [rsp]', '0x68 cmp rax, 2', '0x6c jne T', '0x72 lea r13, [r12 - 4]'] || ['0x50 mov rsi, qword ptr [r15 + 0x10]', '0x54 cmp qword ptr [r15], rsi', '0x57 je T', '0x5d mov rax, qword ptr [r15 + 8]', '0x61 mov byte ptr [rax + rsi], 0x82', '0x65 inc rsi', '0x68 mov qword ptr [r15 + 0x10], rsi', '0x6c lea rax, [r12 - 4]']
+replace ['0x9b mov rdx, qword ptr [rbp + 0x20]', '0x9f mov rcx, qword ptr [rbp + 0x28]', '0xa3 mov r8, qword ptr [rbp + 0x30]', '0xa7 mov r9, qword ptr [rbp + 0x38]'] || ['0x95 mov rax, qword ptr [rdx + 0x20]', '0x99 mov rcx, qword ptr [rdx + 0x28]', '0x9d mov r8, qword ptr [rdx + 0x30]', '0xa1 mov r9, qword ptr [rdx + 0x38]']
+insert [] || ['0xb0 mov rdx, rax']
+replace ['0x488 call T'] || ['0x485 add rsp, 0x110', '0x48c pop rbx', '0x48d pop r12', '0x48f pop r13', '0x491 pop r14', '0x493 pop r15']
