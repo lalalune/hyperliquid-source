@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py
+OK: 676 rows from #115 0x5822850 0x5822b90 0x58220e0 0x5822910; 7 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-scalar-encoder-emulation/rust_mutants.py
+size writer saturates instead of failing -> thread 'scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/scalar_encoder_emulation_115.rs:73:23: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test scalar_encoder
+u32 marker and payload in one write -> thread 'scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/scalar_encoder_emulation_115.rs:79:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test scalar_encoder_
+one-byte threshold 252 instead of 251 -> thread 'scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/scalar_encoder_emulation_115.rs:79:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test scalar_encoder_
+exact reserve instead of amortized growth -> thread 'scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/scalar_encoder_emulation_115.rs:114:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test scalar_encoder
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test scalar_encoder_emulation_115)
+test scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

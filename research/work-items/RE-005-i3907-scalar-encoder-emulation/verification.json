@@ -1,0 +1,134 @@
+{
+ "coverage": {
+  "0x58220e0": {
+   "instructions": 35,
+   "interpreted": 35,
+   "not_reached": []
+  },
+  "0x5822850": {
+   "instructions": 53,
+   "interpreted": 53,
+   "not_reached": []
+  },
+  "0x5822910": {
+   "instructions": 168,
+   "interpreted": 168,
+   "not_reached": []
+  },
+  "0x5822b90": {
+   "instructions": 53,
+   "interpreted": 53,
+   "not_reached": []
+  },
+  "0x5963650": {
+   "instructions": 74,
+   "interpreted": 57,
+   "not_reached": [
+    "0x596368a",
+    "0x596368f",
+    "0x5963692",
+    "0x59636ad",
+    "0x59636b2",
+    "0x59636b5",
+    "0x59636b7",
+    "0x59636ba",
+    "0x59636bd",
+    "0x59636c3",
+    "0x59636e9",
+    "0x59636ee",
+    "0x59636f1",
+    "0x59636f3",
+    "0x59636f6",
+    "0x59636fc",
+    "0x5963717"
+   ]
+  },
+  "0x5963a10": {
+   "instructions": 41,
+   "interpreted": 39,
+   "not_reached": [
+    "0x5963a1f",
+    "0x5963a21"
+   ]
+  }
+ },
+ "mutants": [
+  {
+   "changed_rows": 12,
+   "from": "0x01",
+   "label": "0x5822910: reserve for the 2-byte payload when 2 or fewer bytes are free",
+   "to": "0x02",
+   "va": "0x5822969"
+  },
+  {
+   "changed_rows": 12,
+   "from": "0x07",
+   "label": "0x5822910: reserve for the 8-byte payload when 8 or fewer bytes are free",
+   "to": "0x08",
+   "va": "0x58229e1"
+  },
+  {
+   "changed_rows": 26,
+   "from": "0x00",
+   "label": "0x5822910: 3-byte threshold 0x10100 instead of 0x10000",
+   "to": "0x01",
+   "va": "0x582293e"
+  },
+  {
+   "changed_rows": 3,
+   "from": "0xf7",
+   "label": "0x5822b90: 9-byte overflow check at -8 instead of -9",
+   "to": "0xf8",
+   "va": "0x5822c24"
+  },
+  {
+   "changed_rows": 3,
+   "from": "0xf7",
+   "label": "0x5822850: 9-byte overflow check at -8 instead of -9",
+   "to": "0xf8",
+   "va": "0x58228e4"
+  },
+  {
+   "changed_rows": 2,
+   "from": "0xfb",
+   "label": "0x58220e0: 5-byte overflow check at -4 instead of -5",
+   "to": "0xfc",
+   "va": "0x5822133"
+  },
+  {
+   "changed_rows": 10,
+   "from": "0xfb",
+   "label": "0x58220e0: one-byte threshold 252 instead of 251",
+   "to": "0xfc",
+   "va": "0x58220e4"
+  }
+ ],
+ "outcomes": {
+  "size_u32": {
+   "ok": 66,
+   "overflow": 22
+  },
+  "size_u64": {
+   "ok": 78,
+   "overflow": 43
+  },
+  "size_usize": {
+   "ok": 78,
+   "overflow": 43
+  },
+  "vec_u64": {
+   "ok": 242,
+   "refused": 104
+  }
+ },
+ "overflow_panic": {
+  "column": 9,
+  "file": "z_forks/bincode-fork/src/enc/write.rs",
+  "file_ptr": "0x439c31",
+  "line": 78,
+  "location": "0x64b0ef0"
+ },
+ "rows": 676,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "327c0f37c864a1b7c3bdee605107aa7f3257d79ed3c7bc269575590c982fd36f"
+}
