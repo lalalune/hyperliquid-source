@@ -53,5 +53,43 @@ class EvmJsonBytesWriterTests(unittest.TestCase):
             subject.extract(bytes(changed), expected_digest=None)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        _sec = {'address': 0, 'size': 10, 'offset': 0, 'name': 'x'}
+        self.assertIsNone(subject.require(True, 'x'))
+        with self.assertRaisesRegex(ValueError, 'boom'):
+            subject.require(False, 'boom')
+        self.assertEqual(subject.read_at(b'0123456789', _sec, 0, 2), b'01')
+        for fn, args, kw in ((subject.require, (1, 'x'), {}),
+                         (subject.require, (True, Text('x')), {}),
+                         (subject.read_at, (Blob(b'0123456789'), _sec, 0, 2), {}),
+                         (subject.read_at, (bytearray(b'0123456789'), _sec, 0, 2), {}),
+                         (subject.read_at, (b'0123456789', Map(_sec), 0, 2), {}),
+                         (subject.read_at, (b'0123456789', _sec, Va(0), 2), {}),
+                         (subject.read_at, (b'0123456789', _sec, 0, True), {}),
+                         (subject.relocation_targets, (Blob(b'x'), []), {}),
+                         (subject.relocation_targets, (b'x', Keys([])), {}),
+                         (subject.extract, (Blob(b'x'),), {}),
+                         (subject.extract, (b'x',), {'expected_digest': Text('y')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
