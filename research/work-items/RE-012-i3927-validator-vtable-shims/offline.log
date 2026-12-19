@@ -1,0 +1,32 @@
+$ bash research/work-items/RE-012-i3927-validator-vtable-shims/build.sh work/i3927-vs1   # dead-code warnings of the probe omitted
+rustc 1.95.0 (59807616e 2026-04-14)
+ea756cffd66c30e6b36c2e6dd59885024c759aa9e5c4e877f577dfd7a0603bc3  /home/user/cl/i3927/work/i3927-vs1/hl-node1
+$ bash research/work-items/RE-012-i3927-validator-vtable-shims/build.sh work/i3927-vs2   # dead-code warnings of the probe omitted
+rustc 1.95.0 (59807616e 2026-04-14)
+ea756cffd66c30e6b36c2e6dd59885024c759aa9e5c4e877f577dfd7a0603bc3  /home/user/cl/i3927/work/i3927-vs2/hl-node1
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py --build work/i3927-vs1 work/i3927-vs2
+0x561fc30 -> 0x56546c0 (NodeIp) vtables 0x64aa9c8: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad380 by callee
+0x561fca0 -> 0x564df90 (Chain) vtables 0x64aac08: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3b0 by owner
+0x561fcb0 -> 0x56544b0 (u64) vtables 0x64aa8d8,0x64aaab8,0x64aab48,0x64aac68: 1/1 outside 1 PLT32 field, raw 3/5, compiled 0xad3a0 by body
+0x56200f0 -> 0x5654a90 (Address) vtables 0x64aab78: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3c0 by body
+0x5620100 -> 0x56547d0 (bool) vtables 0x64aaa58: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad390 by body
+0x5620110 -> 0x5659830 (ReplicaCmdsStyle) vtables 0x64aa908: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3e0 by owner
+0x56202e0 -> 0x5654920 (User) vtables 0x64aacc8: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3d0 by callee
+controls {"bit_flips_rejected": 56, "wrong_destinations_rejected": 42, "wrong_extents_rejected": 14}
+OK 7 shims 35 bytes
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py
+0x561fc30 -> 0x56546c0 (NodeIp) vtables 0x64aa9c8: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad380 by callee
+0x561fca0 -> 0x564df90 (Chain) vtables 0x64aac08: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3b0 by owner
+0x561fcb0 -> 0x56544b0 (u64) vtables 0x64aa8d8,0x64aaab8,0x64aab48,0x64aac68: 1/1 outside 1 PLT32 field, raw 3/5, compiled 0xad3a0 by body
+0x56200f0 -> 0x5654a90 (Address) vtables 0x64aab78: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3c0 by body
+0x5620100 -> 0x56547d0 (bool) vtables 0x64aaa58: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad390 by body
+0x5620110 -> 0x5659830 (ReplicaCmdsStyle) vtables 0x64aa908: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3e0 by owner
+0x56202e0 -> 0x5654920 (User) vtables 0x64aacc8: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3d0 by callee
+controls {"bit_flips_rejected": 56, "wrong_destinations_rejected": 42, "wrong_extents_rejected": 14}
+OK 7 shims 35 bytes
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py --build work/i3927-so-default   # probe packet layout default, negative control
+ValueError: expected 7 validator shims, found 6
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py --build work/i3927-so-clap32   # probe packet layout clap32, negative control
+ValueError: expected 7 validator shims, found 6
+$ python3 -c "import sys, elftools, capstone; print(...)"
+3.12.3 0.33 5.0.7
