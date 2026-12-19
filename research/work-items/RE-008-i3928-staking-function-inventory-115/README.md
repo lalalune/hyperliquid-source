@@ -1,0 +1,83 @@
+# RE-008: caller- and data-backed function inventory of staking in node #115
+
+- Component: `staking` (issue #3928). The identity gate stays false.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
+  addresses. The binary is read as data and never run.
+- Question: which functions make up staking, so that `total_function_windows` is a count from rules
+  and not a guess?
+- Claim status: the set is an observation under the rules below. The owners of A windows and of M rows are
+  provisional (see "Limits").
+- Method: the rules and code of
+  [RE-012 node-runtime function inventory](../RE-012-node115-node-runtime-function-inventory/README.md), with
+  `ME = "staking"`, plus one seed set M. Built at commit ae724c1d8c; the compared counts read
+  `research/catalogue/byte-coverage.json` as committed in bd91611c6e.
+
+## Rules
+
+Functions are the 135,313 complete `.text` FDEs, decoded by
+[RE-001 function owners](../RE-001-node115-function-owners/README.md). A caller is a direct call, a
+RIP-relative address reference, or a function that references a `.data.rel.ro` vtable holding the function.
+
+| Set | Rule |
+| --- | --- |
+| A | Registered window with component `staking` and no `dependency` tag. |
+| B `own-location` | Not registered. Its only non-travelling first-party panic Locations are staking files. |
+| B `own-location-majority` / `-upward` | As in the node-runtime packet (no rows here). |
+| M `mapped-closure` | Not registered and not proved to belong elsewhere by `owners.tsv.gz`: a closure or code-region row (`in_closure` or `in_cgu_region`) of [RE-008 staking mapped inventory](../RE-008-node115-staking-mapped-inventory/README.md), unless its cited source is under `l1/src/action/` (the vote_global bodies) or `l1/src/exchange/`. |
+| C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
+| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open). |
+
+M exists because only 5 functions carry a direct staking Location. The unmatched bodies that the issue lists
+(lifecycle `0x3c3d480`, reward distribution `0x422abf0`, `TokenDelegate` `0x2c68bb0`) carry inlined
+Locations of other crates and would otherwise not be counted at all.
+
+## Result
+
+| Set | Functions | Bytes | Compared (catalogue) |
+| --- | ---: | ---: | ---: |
+| A registered | 732 | 1,009,409 | 728 (330 raw-equal), 940,526 B |
+| B own-location | 1 | 3,409 | 0 |
+| M mapped-closure | 8 | 22,418 | 0 |
+| C private callee | 16 | 18,385 | 0 |
+| **Counted** | **757** | **1,053,621** | **728** |
+| library, only staking callers | 6 | 49,379 | not counted |
+| open | 2 | 2,483 | not counted |
+
+`total_function_windows` for staking is 757. The B row is the jailing body `0x3c3c260` (`jailing.rs`). The
+M rows are `0x2c68bb0`, `0x3c36ba0`, `0x3c374e0`, `0x3c37ae0`, `0x3c3ae00`, `0x3c3b2b0`, `0x3c3d480` and
+`0x422abf0`. 4 A windows (68,883 B) are registered extents without a compared body: the CStaking map visitors
+`0x182ac30`, `0x2fb0a00` and `0x1d793e0`, and the vote-lock extension `0x4221ca0`.
+
+## Checks
+
+[verify.py](verify.py) checks the table against the binary only: every row is a complete FDE, every B row fits
+its Location rule, every M row is a closure or code-region row of the mapped inventory, every C row has no
+Location and only counted callers, and the totals equal `summary.json`. Negative controls: removing one B
+seed breaks the caller rule of some C row, and moving one C start by 4 bytes is rejected. Both hold.
+
+[checks.py](checks.py) compares with the mapped inventory and the owners table:
+
+- Of the 45 closure functions of the mapped inventory, 33 are counted: 29 A, 1 B and 3 M. The other 12 are
+  registered under exchange or action-wire (`stake_requirement.rs`, `impl_user.rs`, `category_count`,
+  `admission_other_chain`), or are the three vote_global bodies (`l1/src/action/vote_global.rs`, #3912).
+  All 39 code-region functions are counted: 32 A, 1 B and 6 M.
+- 90 A windows (160,604 B) have an owners-table owner other than staking: 59 serde_json, rmp_serde or
+  serde_core leads, probably generic instantiations over staking types that may need a `dependency` tag;
+  18 other-component leads; 1 unknown; and 12 sysroot or foundation owners, 9 of them proved (5 core,
+  2 alloc, 2 foundation). If all 90 moved out, the count would be 667.
+
+All commands and outputs are in [offline.log](offline.log).
+
+## Limits
+
+- Not searched: staking code inlined completely into another component function, and staking functions
+  without a Location that are called from outside the set (shared helpers). Both would raise the count.
+- Not counted because no rule admits them: `0x36c8a10` (register_validator handler, owners table: unknown),
+  `0x36c93c0` and `0x4224b30`, which the issue lists as staking work, and the `TokenDelegate` copy
+  `0x55f3d50`. Each would raise the count by one once its owner is settled.
+- M follows the mapped inventory, which is earlier evidence. The owners table gives six M rows leads to
+  another owner: foundation or assets through inlined Locations (`0x3c36ba0`, `0x3c37ae0`, `0x3c3d480`,
+  `0x422abf0`), sysroot std (`0x3c374e0`) and action-dispatch by callers (`0x2c68bb0`). Their owner is open.
+- A, and therefore the total, follows the registry at the commit above. Rerun `inventory.py --write` after
+  owner moves.
