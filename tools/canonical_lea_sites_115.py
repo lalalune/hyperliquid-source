@@ -98,7 +98,18 @@ SCALE = 0x431BDE82D7B634DB
 
 
 def scaled_add(v40):
-    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae."""
+    """Mirror the imul/sar sequence at 0x6025f92..0x6025fae.
+
+    The +0x40 operand is a signed 64-bit qword: read it at
+    native width, so a wide spelling wraps and bit 63 is
+    the sign (2**63 is -2**63, 2**64 is 0). A bool/float/
+    str is not an i64 spelling and is refused.
+    """
+    if type(v40) is not int:
+        raise ValueError("v40 must be an exact integer: %r" % (v40,))
+    v40 &= (1 << 64) - 1
+    if v40 >= 1 << 63:
+        v40 -= 1 << 64
     product = SCALE * v40  # signed 128-bit product
     high = product >> 64  # arithmetic shift, floor for negatives
     return (high >> 18) + (1 if v40 < 0 else 0)
