@@ -170,6 +170,18 @@ def test_probe_filter():
     words[base] ^= 1 << (probe_mask((h * MASK_CONST) & MASK64).bit_length() - 1)
     check("corrupted probe word fails",
           probe_passes(h, count, words, 1) is False)
+    # A missing probe word refuses with ValueError, whether the
+    # table is a dict (including a float key aliasing index 0)
+    # or a short list; a present exact word still probes.
+    for table in ({}, {0.0: 1}, {True: 1}, [], [1][1:]):
+        try:
+            probe_passes(0, 1, table, 1)
+        except ValueError:
+            check("missing probe word refused", True)
+        else:
+            check("missing probe word refused", False)
+    check("present probe word still passes",
+          probe_passes(0, 1, {0: 1}, 1) is True)
 
 
 def test_driver_outcomes():
@@ -252,6 +264,29 @@ def test_end_to_end_sweep_limit():
     check("no fill when the limit is reached", 3 not in records)
 
 
+def test_run_batch_shapes():
+    base = dict(n=2, skip=set(), flag=1, probe_present=True,
+                probe_pass={0: True, 1: True},
+                driver={0: "next", 1: "status6"},
+                second_word={}, f10=0, options78=100)
+    for bad in (dict(skip={1: "x"}), dict(skip=[True]),
+                dict(skip="1"), dict(probe_present=1),
+                dict(probe_pass=[True, True]),
+                dict(probe_pass={0: 1}),
+                dict(driver={0: "swep"}), dict(driver=[("next",)]),
+                dict(second_word={0: True}), dict(f10="x"),
+                dict(options78=None)):
+        try:
+            run_batch(**{**base, **bad})
+            raise AssertionError("malformed run_batch accepted: %r" % (bad,))
+        except ValueError:
+            pass
+    records, counters, f10, ended = run_batch(**base)
+    check("well-formed run_batch still runs",
+          records.get(1) == (6, 0, None) and counters["hit"] == 2
+          and f10 == 0 and ended == "normal")
+
+
 def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..", "research",
                          "work-items", "RE-014-batch-lookup-115")
@@ -317,6 +352,7 @@ def main():
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
     test_native_width_exactness()
+    test_run_batch_shapes()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))
