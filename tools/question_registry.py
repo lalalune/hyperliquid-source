@@ -4,6 +4,7 @@ import argparse
 from collections import deque
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -43,15 +44,184 @@ def _unique_object_pairs(pairs):
     return result
 
 
+def _reject_constant(name):
+    raise ValueError(f"non-JSON number {name}")
+
+
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"non-finite JSON number {text}")
+    return value
+
+
+def _loads(raw, what):
+    """Parse one JSON document strictly: no duplicate keys, no NaN or
+    Infinity spellings, no overflowing floats, no invalid UTF-8. Every
+    registry file and every gh response goes through this one reader, so
+    a value the writer would refuse can never be read back in."""
+    if isinstance(raw, bytes):
+        try:
+            raw = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{what}: invalid UTF-8: {error}") from error
+    try:
+        return json.loads(raw, object_pairs_hook=_unique_object_pairs,
+                          parse_constant=_reject_constant,
+                          parse_float=_finite_float)
+    except ValueError as error:
+        raise ValueError(f"{what}: {error}") from error
+
+
 def read_json(path, root=ROOT):
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object_pairs)
-    except (OSError, json.JSONDecodeError, ValueError) as error:
-        try:
-            display = path.relative_to(root)
-        except ValueError:
-            display = path
+        display = path.relative_to(root)
+    except ValueError:
+        display = path
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
         raise ValueError(f"Cannot read {display}: {error}") from error
+    return _loads(raw, f"Cannot read {display}")
+
+
+REVIEW_STATES = {"APPROVED", "CHANGES_REQUESTED", "COMMENTED", "DISMISSED",
+                 "PENDING"}
+SNAPSHOT_REVIEW_STATES = {"merged", "changes-requested", "review-requested",
+                          "approved-on-current-head",
+                          "no-approval-on-current-head"}
+
+
+def _login(value, what):
+    if not isinstance(value, dict) or not isinstance(value.get("login"), str) \
+            or not value["login"]:
+        raise ValueError(f"{what} has no GitHub login")
+    return value["login"]
+
+
+def _gh_issue(raw, number):
+    """Validate one gh issue response; return the snapshot entry for it."""
+    what = f"GitHub issue {number} response"
+    issue = _loads(raw, what)
+    if not isinstance(issue, dict):
+        raise ValueError(f"{what} is not an object")
+    if issue.get("state") not in ("open", "closed"):
+        raise ValueError(f"{what} has no open/closed state")
+    if not isinstance(issue.get("assignees"), list):
+        raise ValueError(f"{what} assignees is not a list")
+    if issue.get("html_url") != f"https://github.com/{REPO}/issues/{number}":
+        raise ValueError(f"{what} html_url does not name issue {number}")
+    return {"state": issue["state"],
+            "assignees": [_login(a, f"{what} assignee")
+                          for a in issue["assignees"]],
+            "url": issue["html_url"]}
+
+
+def _gh_pull(raw, number):
+    """Validate one gh pull response; return the fields the snapshot uses."""
+    what = f"GitHub pull request {number} response"
+    pull = _loads(raw, what)
+    if not isinstance(pull, dict):
+        raise ValueError(f"{what} is not an object")
+    if pull.get("state") not in ("open", "closed"):
+        raise ValueError(f"{what} has no open/closed state")
+    merged_at = pull.get("merged_at")
+    if merged_at is not None:
+        parse_utc(merged_at, f"{what} merged_at")
+    head = pull.get("head")
+    if not isinstance(head, dict) or not isinstance(head.get("sha"), str) \
+            or not re.fullmatch(r"[0-9a-f]{40}", head["sha"]):
+        raise ValueError(f"{what} head has no commit sha")
+    if pull.get("html_url") != f"https://github.com/{REPO}/pull/{number}":
+        raise ValueError(f"{what} html_url does not name pull request {number}")
+    return {"state": pull["state"], "merged": merged_at is not None,
+            "author": _login(pull.get("user"), f"{what} author"),
+            "url": pull["html_url"], "head_sha": head["sha"]}
+
+
+def _gh_reviews(raw, number):
+    """Validate one page of gh reviews for a pull request."""
+    what = f"GitHub pull request {number} reviews response"
+    batch = _loads(raw, what)
+    if not isinstance(batch, list):
+        raise ValueError(f"Unexpected reviews response for pull request {number}")
+    for review in batch:
+        if not isinstance(review, dict):
+            raise ValueError(f"{what} entry is not an object")
+        if review.get("state") not in REVIEW_STATES:
+            raise ValueError(f"{what} entry has no known review state")
+        if review.get("commit_id") is not None \
+                and not isinstance(review["commit_id"], str):
+            raise ValueError(f"{what} entry commit_id is not a string")
+        if review.get("submitted_at") is not None:
+            parse_utc(review["submitted_at"], f"{what} entry submitted_at")
+        # A deleted account reviews as user: null; that is a real shape,
+        # not a login, and must not crash the refresh.
+        if review.get("user") is not None:
+            _login(review["user"], f"{what} entry reviewer")
+    return batch
+
+
+def _gh_requested_reviewers(raw, number):
+    """Validate one gh requested-reviewers response; return its logins.
+
+    A missing "users" key is drift, not "nobody requested": defaulting it
+    to [] would silently downgrade review-requested to no-approval.
+    """
+    what = f"GitHub pull request {number} requested reviewers response"
+    data = _loads(raw, what)
+    if not isinstance(data, dict) or not isinstance(data.get("users"), list):
+        raise ValueError(f"{what} has no users list")
+    return [_login(user, f"{what} user") for user in data["users"]]
+
+
+def validate_ownership_snapshot(data):
+    """Validate the ownership snapshot exactly as refresh_ownership writes
+    it, so the reader and the writer share one contract: a snapshot the
+    refresh would never produce reads as unknown instead of crashing the
+    catalogue render or reporting garbage as fresh."""
+    if not isinstance(data, dict) or set(data) != {
+            "schema_version", "source", "fetched_at", "issues",
+            "pull_requests"}:
+        raise ValueError("ownership snapshot fields differ from schema 1")
+    if type(data["schema_version"]) is not int or data["schema_version"] != 1:
+        raise ValueError("ownership snapshot schema_version is not 1")
+    if not isinstance(data["source"], str) or not data["source"]:
+        raise ValueError("ownership snapshot source is not a string")
+    parse_utc(data["fetched_at"], "ownership snapshot fetched_at")
+    for section, kind in (("issues", "issues"), ("pull_requests", "pull")):
+        entries = data[section]
+        if not isinstance(entries, dict):
+            raise ValueError(f"ownership snapshot {section} is not an object")
+        for number, entry in entries.items():
+            if not isinstance(number, str) or not number.isdigit() \
+                    or str(int(number)) != number or int(number) < 1:
+                raise ValueError(
+                    f"ownership snapshot {section} key {number!r} is not a number")
+            url = f"https://github.com/{REPO}/{kind}/{number}"
+            if section == "issues":
+                if not isinstance(entry, dict) or set(entry) != {
+                        "state", "assignees", "url"} \
+                        or entry["state"] not in ("open", "closed") \
+                        or not isinstance(entry["assignees"], list) \
+                        or not all(isinstance(a, str) and a
+                                   for a in entry["assignees"]) \
+                        or entry["url"] != url:
+                    raise ValueError(
+                        f"ownership snapshot issue {number} entry is malformed")
+            else:
+                if not isinstance(entry, dict) or set(entry) != {
+                        "state", "author", "url", "review_state"} \
+                        or entry["state"] not in ("open", "closed", "merged") \
+                        or not isinstance(entry["author"], str) \
+                        or not entry["author"] \
+                        or entry["url"] != url \
+                        or entry["review_state"] not in SNAPSHOT_REVIEW_STATES \
+                        or (entry["state"] == "merged") \
+                        != (entry["review_state"] == "merged"):
+                    raise ValueError(
+                        f"ownership snapshot pull request {number} entry is malformed")
+    return data
 
 
 def parse_utc(value, field="timestamp"):
@@ -332,7 +502,7 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
-    path.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return load_questions(root)
 
 
@@ -611,14 +781,10 @@ def refresh_ownership(root=ROOT):
               "issues": {}, "pull_requests": {}}
     for number in sorted(issues):
         raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/issues/{number}"], text=True)
-        issue = json.loads(raw)
-        result["issues"][number] = {
-            "state": issue["state"], "assignees": [a["login"] for a in issue.get("assignees", [])],
-            "url": issue["html_url"],
-        }
+        result["issues"][number] = _gh_issue(raw, number)
     for number in sorted(pulls, key=int):
         raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}"], text=True)
-        pull = json.loads(raw)
+        pull = _gh_pull(raw, number)
         # The reviews endpoint caps a page at 100 entries; a prior-attempt
         # PR with more reviews would otherwise lose its latest current-head
         # decision and be reported with a stale review state.
@@ -628,24 +794,22 @@ def refresh_ownership(root=ROOT):
             suffix = "?per_page=100" if page == 1 else f"?per_page=100&page={page}"
             reviews_raw = subprocess.check_output(
                 ["gh", "api", f"repos/{REPO}/pulls/{number}/reviews{suffix}"], text=True)
-            batch = json.loads(reviews_raw)
-            if not isinstance(batch, list):
-                raise ValueError(f"Unexpected reviews response for pull request {number}")
+            batch = _gh_reviews(reviews_raw, number)
             reviews.extend(batch)
             if len(batch) < 100:
                 break
             page += 1
         latest_by_reviewer = {}
         for review in reviews:
-            if review.get("commit_id") == pull["head"]["sha"]:
-                login = review.get("user", {}).get("login")
+            if review.get("commit_id") == pull["head_sha"]:
+                login = review["user"]["login"] if review.get("user") else None
                 if login and (login not in latest_by_reviewer or
-                              review.get("submitted_at", "") > latest_by_reviewer[login].get("submitted_at", "")):
+                              (review.get("submitted_at") or "") > (latest_by_reviewer[login].get("submitted_at") or "")):
                     latest_by_reviewer[login] = review
         current_states = {review.get("state") for review in latest_by_reviewer.values()}
         requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True)
-        requested = json.loads(requested_raw).get("users", [])
-        if pull.get("merged_at"):
+        requested = _gh_requested_reviewers(requested_raw, number)
+        if pull["merged"]:
             review_state = "merged"
         elif "CHANGES_REQUESTED" in current_states:
             review_state = "changes-requested"
@@ -656,12 +820,16 @@ def refresh_ownership(root=ROOT):
         else:
             review_state = "no-approval-on-current-head"
         result["pull_requests"][number] = {
-            "state": "merged" if pull.get("merged_at") else pull["state"],
-            "author": pull["user"]["login"], "url": pull["html_url"],
+            "state": "merged" if pull["merged"] else pull["state"],
+            "author": pull["author"], "url": pull["url"],
             "review_state": review_state,
         }
+    # Every response is validated above and the assembled snapshot is
+    # checked against the reader's contract before anything is written,
+    # so a refused refresh leaves the previous snapshot byte-unchanged.
+    validate_ownership_snapshot(result)
     path = root / "research/questions/ownership-snapshot.json"
-    path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Fetched read-only GitHub ownership context for {len(issues)} issues and {len(pulls)} pull requests.")
 
 
@@ -670,15 +838,9 @@ def read_ownership_snapshot(root):
     if not path.is_file():
         return None
     try:
-        data = read_json(path, root=root)
-        fetched = datetime.fromisoformat(data["fetched_at"].replace("Z", "+00:00"))
-    except (AttributeError, KeyError, TypeError, ValueError):
+        return validate_ownership_snapshot(read_json(path, root=root))
+    except ValueError:
         return None
-    if fetched.tzinfo is None:
-        return None
-    if not isinstance(data.get("issues"), dict) or not isinstance(data.get("pull_requests"), dict):
-        return None
-    return data
 
 
 def snapshot_state(root):
