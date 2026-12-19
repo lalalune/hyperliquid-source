@@ -91,5 +91,58 @@ class AbciStepObserverLogdirTests(unittest.TestCase):
         self._rejects(self._patch(0x43de2f + 3, b'C'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_fixed_reloc_text_slot_frame_lea_writer_render_exact(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        data = code + b'\x00' * 300
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+
+        rela = bytearray(data)
+        struct.pack_into('<QQq', rela, 280, 0x300, 8, 0x400)
+        secs2 = secs + [{'type': 4, 'address': 0x1000, 'size': 24, 'offset': 280, 'name': '.rela.dyn'}]
+        writer = b'\x48\x8d\xbb' + struct.pack('<i', 0x98) + b'\xba\xb0\x00\x00\x00' + b'\x00' * 100
+        wsecs = [{'type': 1, 'address': 0, 'size': len(writer), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs2):
+            self.assertEqual(packet.read_va(data, 5, 2), b'\x90\x90')
+            self.assertEqual(packet.rip_target(data, 7, b'\xff\x15', 6), 0x200)
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.relative_relocations(bytes(rela)), {0x300: 0x400})
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.slot_calls(data, 0x200), [7])
+            self.assertEqual(packet.frame_starts([{'start': 0, 'end': 16}])(5), (0, 16))
+            self.assertEqual(packet.lea_rdi(b'\x48\x8d\x7d\x10', 0), (16, False))
+            for fn, args in ((packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 7, bytearray(b'\xff\x15'), 6)),
+                             (packet.rip_target, (data, 7, b'\xff\x15', 6.0)),
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.relative_relocations, (bytearray(data),)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.frame_starts, (({'start': 0, 'end': 16},),)),
+                             (packet.lea_rdi, (bytearray(b'\x48\x8d\x7d\x10'), 0)),
+                             (packet.lea_rdi, (b'\x48\x8d\x7d\x10', 0.0)),
+                             (packet.writer_copies, (bytearray(writer),))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+            with self.assertRaises(ValueError):
+                packet.frame_starts([{'start': 0, 'end': 16}])(5.0)
+        with mock.patch.object(packet, 'sections', lambda data: wsecs):
+            self.assertEqual(packet.writer_copies(writer), (1, 1, [(7, 0x98)]))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
