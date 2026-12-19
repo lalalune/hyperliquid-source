@@ -177,6 +177,12 @@ fn walk_tree<'a, const N: usize>(
     let root = word(descriptor, 8)?;
     let height = word(descriptor, 16)?;
     let count = if root == 0 { 0 } else { word(descriptor, 24)? };
+    if count == 0 {
+        return Some(());
+    }
+    if height > 63 || word(node(root)?, layout.parent)? != 0 {
+        return None;
+    }
 
     let mut current = root;
     let mut depth = height;
@@ -185,7 +191,19 @@ fn walk_tree<'a, const N: usize>(
         // Initially descend at edge zero. After yielding an internal
         // separator, descend at its right edge, then follow left edges.
         while depth > 0 {
-            current = word(node(current)?, layout.children + index * 8)?;
+            let cur_bytes = node(current)?;
+            let len = short(cur_bytes, layout.edge + 2)?;
+            if len > 11 || index > len {
+                return None;
+            }
+            let child = word(cur_bytes, layout.children + index * 8)?;
+            let child_bytes = node(child)?;
+            if word(child_bytes, layout.parent)? != current
+                || short(child_bytes, layout.edge)? != index
+            {
+                return None;
+            }
+            current = child;
             depth -= 1;
             index = 0;
         }
