@@ -543,6 +543,8 @@ def checked_calls(image):
 
 
 def subject_call_target(rows, role):
+    if type(rows) not in (list, tuple) or type(role) not in (str, bytes):
+        raise ValueError('subject_call_target requires exact list/tuple rows and exact str/bytes role')
     matches = [row[-1] for row in rows if row[0] == role]
     demand(len(matches) == 1, 'context call is absent or duplicated')
     return matches[0]
@@ -591,11 +593,15 @@ def pair_records(image, first, second, instructions):
 
 
 def fixed_division_model(value, multiplier, shift):
+    if type(value) is not int or type(multiplier) is not int or type(shift) is not int:
+        raise ValueError('fixed_division_model requires exact int value/multiplier/shift')
     demand(isinstance(value, int) and 0 <= value < 1 << 64, 'value outside u64')
     return (value * multiplier) >> (64 + shift)
 
 
 def field_key_model(value):
+    if type(value) is not bytes:
+        raise ValueError('field_key_model requires exact bytes value')
     """Synthetic spelling model for the four pinned comparison paths."""
     if value in (b'a', b'asset'):
         return 0
@@ -605,6 +611,8 @@ def field_key_model(value):
 
 
 def compact_remove_plan(capacity, head, length, index):
+    if type(capacity) is not int or type(head) is not int or type(length) is not int or type(index) is not int:
+        raise ValueError('compact_remove_plan requires exact int capacity/head/length/index')
     """Synthetic model for the selected callers and 96/112-byte shift helpers.
 
     A copy is (destination index, source index, element count). This model is
@@ -652,6 +660,8 @@ def compact_remove_plan(capacity, head, length, index):
 
 
 def record_arithmetic_model(value, selector, multiplier, offset):
+    if type(value) is not int or type(selector) is not int or type(multiplier) is not int or type(offset) is not int:
+        raise ValueError('record_arithmetic_model requires exact int value/selector/multiplier/offset')
     """Synthetic unsigned model for the selected selector-less-than-two path."""
     maximum = (1 << 64) - 1
     demand(isinstance(value, int) and 0 <= value <= maximum and selector in (0, 1)
@@ -663,6 +673,8 @@ def record_arithmetic_model(value, selector, multiplier, offset):
 
 
 def as_hex(value):
+    if type(value) is not int:
+        raise ValueError('as_hex requires exact int value')
     return hex(value)
 
 
