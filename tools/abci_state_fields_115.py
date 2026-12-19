@@ -82,6 +82,8 @@ RETURN_TAIL = '884801c600095bc3'
 
 
 def index_at(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('index lookup requires exact bytes data and int va')
     raw = read_va(data, va, 2)
     if raw == b'\x31\xc9':
         idx = 0
@@ -105,7 +107,8 @@ def pool(data):
 
 
 def matcher(data, fdes):
-    hits = [f for f in fdes if f['start'] == MATCHER[0] and f['end'] == MATCHER[1]]
+    hits = [f for f in fdes if type(f['start']) is int and type(f['end']) is int
+            and f['start'] == MATCHER[0] and f['end'] == MATCHER[1]]
     if len(hits) != 1:
         raise ValueError('matcher extent changed')
     seen = {}
@@ -125,7 +128,8 @@ def matcher(data, fdes):
 
 
 def builder(data, fdes):
-    hits = [f for f in fdes if f['start'] == BUILDER[0] and f['end'] == BUILDER[1]]
+    hits = [f for f in fdes if type(f['start']) is int and type(f['end']) is int
+            and f['start'] == BUILDER[0] and f['end'] == BUILDER[1]]
     if len(hits) != 1:
         raise ValueError('builder extent changed')
     base, code = text(data)

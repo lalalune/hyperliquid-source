@@ -87,5 +87,38 @@ class AbciStateFieldsTests(unittest.TestCase):
         self._rejects(self._patch(0x4e35146 + 3, b'\xb0\x39'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_index_and_fde_extents_require_exact_types(self):
+        from unittest import mock
+        idx = {rva: i for _, _, _, rva, i in packet.MATCH_PINS}
+        idx.update({block: i for _, _, _, _, block, i in packet.JE_PINS})
+        idx[0x5478203] = packet.UNKNOWN_INDEX
+        body = b'\x49\x8d\x87\x00\x00\x00\x00' * 73
+        with mock.patch.object(packet, 'read_va', lambda data, va, n: b'\xb1\x09'), \
+                mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target',
+                                  lambda data, va, p, n: next(b for _, _, _, j, b, _ in packet.JE_PINS if j == va)), \
+                mock.patch.object(packet, 'text', lambda data: (packet.BUILDER[0], body)):
+            self.assertEqual(packet.index_at(b'xx', 0x1000), 9)
+            for data, va in ((bytearray(b'xx'), 0x1000), (b'xx', True), (b'xx', float(0x1000))):
+                with self.assertRaises(ValueError):
+                    packet.index_at(data, va)
+            real_index_at = packet.index_at
+            with mock.patch.object(packet, 'index_at', lambda data, va: idx[va]):
+                fdes = [{'start': packet.MATCHER[0], 'end': packet.MATCHER[1]}]
+                self.assertEqual(packet.matcher(b'', fdes)['locus'], 0)
+                for bad in ({'start': float(packet.MATCHER[0]), 'end': packet.MATCHER[1]},
+                            {'start': packet.MATCHER[0], 'end': float(packet.MATCHER[1])}):
+                    with self.assertRaises(ValueError):
+                        packet.matcher(b'', [bad])
+            fdes = [{'start': packet.BUILDER[0], 'end': packet.BUILDER[1]}]
+            group, slots = packet.builder(b'', fdes)
+            self.assertEqual((len(group), len(slots)), (15, 58))
+            for bad in ({'start': float(packet.BUILDER[0]), 'end': packet.BUILDER[1]},
+                        {'start': packet.BUILDER[0], 'end': float(packet.BUILDER[1])}):
+                with self.assertRaises(ValueError):
+                    packet.builder(b'', [bad])
+
 if __name__ == '__main__':
     unittest.main()
