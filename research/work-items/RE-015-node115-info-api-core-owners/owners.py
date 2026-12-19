@@ -7,8 +7,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from fde_extents import fde_extents
 BIN = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-TARGETS = [0x2aeaef0, 0x2cb6500, 0x2c7fd80]
+TARGETS = [0x2aeaef0, 0x2cb6500, 0x2c7fd80, 0x296a390, 0x2972390, 0x29837a0]
 CONTROLS = [0x2e3ed10, 0x29738e0]
+CONTEXT = [0x2b7d0a0, 0x2cfa800]
 raw = BIN.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == SHA
 def sections():
@@ -82,7 +83,7 @@ disp = (d[pos + 1].astype(np.int64) | (d[pos + 2].astype(np.int64) << 8) | (d[po
 disp = np.where(disp >= 1 << 31, disp - (1 << 32), disp)
 tgt = tv + pos + 5 + disp
 report = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA), functions=[])
-for t in TARGETS + CONTROLS:
+for t in TARGETS + CONTROLS + CONTEXT:
     f = fde_of(t); assert f and f['start'] == t, hex(t)
     locs, _ = refs(f)
     files = collections.Counter(l[1] for l in locs)
@@ -95,6 +96,6 @@ for t in TARGETS + CONTROLS:
         if ins is None or ins.mnemonic != 'call': continue
         cl, _ = refs(cf)
         callers.append(dict(site=hex(sva), fde=hex(cf['start']), size=cf['end'] - cf['start'], location_files=dict(collections.Counter(l[1] for l in cl))))
-    report["functions"].append(dict(role="control" if t in CONTROLS else "subject", start=hex(t), end=hex(f['end']), size=f['end'] - f['start'], location_refs=len(locs),
+    report["functions"].append(dict(role="control" if t in CONTROLS else "context" if t in CONTEXT else "subject", start=hex(t), end=hex(f['end']), size=f['end'] - f['start'], location_refs=len(locs),
         location_files=dict(files.most_common()), crates=dict(collections.Counter(crate_of(l[1]) for l in locs).most_common()), direct_callers=callers))
 print(json.dumps(report, indent=1))
