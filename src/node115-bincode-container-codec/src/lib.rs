@@ -510,7 +510,10 @@ pub fn decode_vec_with<T, R: Reader>(
 ) -> Result<Vec<T>, DecodeError> {
     let len = decode_slice_len(decoder)?;
     decoder.claim_container_read::<T>(len)?;
-    let mut vec = Vec::with_capacity(len.min(MAX_PREALLOCATION_BYTES / core::mem::size_of::<T>()));
+    let cap = MAX_PREALLOCATION_BYTES
+        .checked_div(core::mem::size_of::<T>())
+        .map_or(0, |max_elems| len.min(max_elems));
+    let mut vec = Vec::with_capacity(cap);
     for _ in 0..len {
         decoder.unclaim_bytes_read(core::mem::size_of::<T>());
         vec.push(element(decoder)?);
