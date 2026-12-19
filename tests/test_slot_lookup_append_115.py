@@ -279,5 +279,77 @@ class TestLazyAndExactFields(unittest.TestCase):
         self.assertEqual(group["items"], [])
 
 
+class TestInexactShapesRefuse(unittest.TestCase):
+    def test_inexact_shapes_refuse(self):
+        # Slot/element/accumulator/group/record values are the
+        # documented plain dicts and the slot array, chains,
+        # tables, record/group/item lists the documented plain
+        # lists/dicts: subclasses spell their reads and can
+        # swallow stores, dicts alias lists by key, tuples alias
+        # the list shape, and list records crash raw. All refuse
+        # with SlotLookupError on the arm that reads them.
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return {"mode1": 0, "chain1": [9]}[key]
+
+        class NoStoreDict(dict):
+            def __setitem__(self, key, value):
+                pass
+
+        slot = make_slot(mode1=0, chain1=[9])
+        element = make_element(key=9, flag=1)
+        acc = make_accumulator([make_group(cap=2)])
+        cases = [
+            lambda: slot_lookup({0: slot}, acc, element, 0),
+            lambda: slot_lookup((slot,), acc, element, 0),
+            lambda: slot_lookup([LyingDict()], acc, element, 0),
+            lambda: slot_lookup([slot], acc, ["key"], 0),
+            lambda: slot_lookup([{**make_slot(mode1=0), "chain1": {9: 1}}],
+                                acc, element, 0),
+            lambda: slot_lookup([{**make_slot(mode1=0), "chain1": (9,)}],
+                                acc, element, 0),
+            lambda: slot_lookup([{**make_slot(mode1=1, count1=4),
+                                  "table1": []}], acc, element, 0),
+            lambda: slot_lookup([make_slot(mode1=1, count1=4,
+                                           table1={1: (9,)})],
+                                acc, element, 0),
+            lambda: slot_lookup([{**make_slot(mode1=0, chain1=[], mode2=0),
+                                  "list2": ({"key": 9, "owner": object()},)}],
+                                acc, element, 0),
+            lambda: slot_lookup([make_slot(mode1=0, chain1=[], mode2=0,
+                                           list2=[["key"]])],
+                                acc, element, 0),
+        ]
+        for thunk in cases:
+            with self.assertRaises(SlotLookupError):
+                thunk()
+        append_slot = make_slot(mode1=0, chain1=[], mode2=0, list2=[])
+        for bad_acc in (
+                {"fb0": 0, "fb8": 0, "fc0": 0,
+                 "groups": (make_group(cap=2),)},
+                {"fb0": 0, "fb8": 0, "fc0": 0,
+                 "groups": {0: make_group(cap=2)}},
+                make_accumulator([{"items": (), "cap": 2}]),
+        ):
+            with self.assertRaises(SlotLookupError):
+                slot_lookup([append_slot], bad_acc, element, 0)
+        nostore = NoStoreDict(make_accumulator([make_group(cap=2)]))
+        dict.__setitem__(nostore, "fb0", 1000)
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot], nostore,
+                        make_element(key=9, lo=30, hi=100, flag=1), 0)
+        self.assertEqual(nostore["fb0"], 1000)
+        # Unread arms stay unread: the flag-clear leaf never
+        # reads the groups shape, and the append arm never reads
+        # the leaf totals.
+        outcome = slot_lookup([slot], {"groups": (make_group(),)},
+                              make_element(key=9, flag=0), 0)
+        self.assertEqual(outcome, "leaf")
+        group = make_group(cap=2)
+        outcome = slot_lookup([append_slot], {"groups": [group]},
+                              {"key": 9, "ref": 0}, 0)
+        self.assertEqual(outcome, "append")
+
+
 if __name__ == "__main__":
     unittest.main()
