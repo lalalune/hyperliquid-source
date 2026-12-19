@@ -471,6 +471,13 @@ def main():
     check(m.TYPE_RANGE_DELETION == 0x0F, "kTypeRangeDeletion is 0x0f")
     check(m.pack_sequence_and_type(0x1234, 0x0F) == bytes.fromhex("0f34120000000000"),
           "PackSequenceAndType is (seq<<8|type) little-endian")
+    check(m.pack_sequence_and_type((1 << 56) + 0x1234, 0x0F)
+          == bytes.fromhex("0f34120000000000"),
+          "sequence bits above the packed 56-bit field wrap away")
+    check(m.pack_sequence_and_type(0, 0x10F) == bytes.fromhex("0f00000000000000"),
+          "type bits above the packed 8-bit field do not spill into seq")
+    check(m.pack_sequence_and_type(-1, 0x0F) == bytes.fromhex("0fffffffffffffff"),
+          "all-ones sequence fills the 56-bit field")
 
     print("%d tests passed" % CHECKS[0])
     return 0
