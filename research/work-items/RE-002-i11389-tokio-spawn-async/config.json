@@ -1,0 +1,34 @@
+{
+ "bin": "hl_tsasync_bin",
+ "target_dir": "work/i11389-tsasync-target",
+ "codegen_units": 8,
+ "pattern": "tokio",
+ "min_len": 48,
+ "roles": {
+  "bind_new_task": "multi_thread6handle6Handle13bind_new_task",
+  "task_spawn": "tokio4task5spawn5spawn",
+  "core_poll": "4core17Core\\$LT\\$T\\$C\\$S\\$GT\\$4poll",
+  "other": "."
+ },
+ "prefix": "node115-i11389-tokio-async-",
+ "shard": "research/byte-windows/vendored-crates-i11389-tokio-spawn-async.json",
+ "standin_callees": "hl_tsasync_bin",
+ "labels": {
+  "bind_new_task": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::runtime::scheduler::multi_thread::handle::Handle::bind_new_task::<F, Arc<Handle>> with Cell::new inlined and the future copied inline [future F: 0x50-byte coroutine layout-equivalent representative, no niche]"
+  },
+  "task_spawn": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::task::spawn::spawn::<F> with scheduler::Handle::spawn inlined and the spawn_inner closure drop out of line [future F: async-block layout-equivalent representative of the memcpy size, no niche]"
+  },
+  "core_poll": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) tokio::runtime::task::core::Core<T, S>::poll with Stage<T> tagged separately (Running = 0) and the future poll out of line [future T: coroutine layout-equivalent representative of the Stage size, no niche, Output = ()]"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1, features full) compiled body"
+  }
+ }
+}
