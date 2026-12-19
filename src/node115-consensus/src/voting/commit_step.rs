@@ -38,10 +38,21 @@
 //! more than 20 s before the clock and that no pending block carries ("dropping txs", gauge 3 = the
 //! count).
 //!
+//! `0x2e210f0` runs at the end of `0x2e1f9b0` (called at `0x2e17b6f` once the commit's loop over
+//! one or more committed hashes ends; `0x2e173f4` skips both for none) and again after the
+//! pending-map pruning (both paths that prune, `0x2e18ce0` and `0x2e18e69`). It returns at once when the second batch map (`state+0x2a0`) is empty; otherwise it
+//! collects the transaction hashes of the pending blocks (`0x22bc9a0`), keeps only the second-map
+//! batches among them (`0x24c1880`, dropping each other batch's value with `0x24b45f0`) and drops
+//! the collected set (trace I of the packet, step I28; before, trace H saw only its set drops).
+//!
 //! Not modeled: the validator-set change handling (the traces' jailed and stake sets are equal and
-//! empty), the event-log records, the bodies of `0x2e1f9b0` and `0x2e210f0` (no observable effect
-//! in trace H besides set drops), FIFO eviction at the 100,000 limits, and the body of the
-//! proposal attempt `0x2e13ea0`.
+//! empty), the event-log records, the rest of `0x2e1f9b0` (its rdi is `state+0xb8`: the collector
+//! `0x23669d0` walks the first map with the nonce FIFO `state+0x108` and the broadcaster set
+//! `state+0x300`; each row it returns is removed from the first map by `0x2dcc970`, as the
+//! commit's batch removal, and passed with the second map to `0x2db2090`; the traces' collector
+//! returns none), the second map's representation change
+//! in `0x2e210f0` (tree form below 32 entries), FIFO eviction at the 100,000 limits, and the body of
+//! the proposal attempt `0x2e13ea0`.
 
 use super::{HotStuffVoteState, TryVoteOutcome, VoteMembership};
 use crate::block_rules::BlockProposerProvider;
@@ -99,6 +110,12 @@ pub struct CommitReport<PE> {
     pub tx_ages: Vec<f64>,
     /// First-map batches dropped as expired (key order).
     pub expired: Vec<[u8; 32]>,
+    /// `0x2e210f0` from `0x2e1f9b0` after the committed-hash loop (outer `None` when the commit
+    /// had no hash and the call did not happen), in the form of `second_map_dropped`.
+    pub tx_loop_second_map_dropped: Option<Option<Vec<[u8; 32]>>>,
+    /// `0x2e210f0` after the pruning: `None` when it returned at once (empty second map),
+    /// otherwise the second-map batches no pending block carries, dropped in key order.
+    pub second_map_dropped: Option<Vec<[u8; 32]>>,
 }
 
 /// Seconds of a signed nanosecond duration as `0x2e169f2..0x2e16a3b` converts it: whole seconds
@@ -135,6 +152,8 @@ impl HotStuffVoteState {
             tx_bytes: 0,
             tx_ages: Vec::new(),
             expired: Vec::new(),
+            tx_loop_second_map_dropped: None,
+            second_map_dropped: None,
         };
         report.outcome = self.commit_step(round_state, now, &mut report);
         report.vote = self.try_vote(round_state, active_validators, proposers);
@@ -172,6 +191,7 @@ impl HotStuffVoteState {
             let equal = parent_round == self.committed_round;
             if equal {
                 Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
+                report.second_map_dropped = self.retain_carried_second_map();
             }
             return CommitOutcome::NotAboveCommitted { pruned: equal };
         }
@@ -237,6 +257,9 @@ impl HotStuffVoteState {
                 self.batch_meta.remove(tx);
             }
         }
+        if !committed_txs.is_empty() {
+            report.tx_loop_second_map_dropped = Some(self.retain_carried_second_map());
+        }
         // 0x24c3050: expired first-map batches that no pending block carries.
         let carried: std::collections::BTreeSet<[u8; 32]> = self
             .pending_blocks
@@ -260,6 +283,7 @@ impl HotStuffVoteState {
         report.expired = expired;
         let pruned = &mut report.pruned;
         Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
+        report.second_map_dropped = self.retain_carried_second_map();
         let intervals = &mut report.intervals;
         chain.reverse();
         for &(_, time, _) in &chain {
@@ -279,6 +303,31 @@ impl HotStuffVoteState {
                 .map(|hash| OutboundMessageKind::CommittedBlock(*hash)),
         );
         CommitOutcome::Committed(committed)
+    }
+
+    /// `0x2e210f0`: keep the second-map batches a pending block carries.
+    fn retain_carried_second_map(&mut self) -> Option<Vec<[u8; 32]>> {
+        if self.fallback_tx_sizes.is_empty() {
+            return None;
+        }
+        let carried: std::collections::BTreeSet<[u8; 32]> = self
+            .pending_blocks
+            .values()
+            .flat_map(|block| block.tx_hashes.iter().copied())
+            .collect();
+        let dropped: Vec<[u8; 32]> = self
+            .fallback_tx_sizes
+            .keys()
+            .filter(|tx| !carried.contains(*tx))
+            .copied()
+            .collect();
+        for tx in &dropped {
+            self.fallback_tx_sizes.remove(tx);
+            if !self.local_tx_sizes.contains_key(tx) {
+                self.batch_meta.remove(tx);
+            }
+        }
+        Some(dropped)
     }
 
     /// `0x239ad30` with the predicate `block_round < committed_round`, removing in key order.

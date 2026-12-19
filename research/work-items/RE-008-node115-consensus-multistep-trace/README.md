@@ -1,19 +1,21 @@
-# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, TC-justified blocks, transactions, timeouts, reordering, equivocation, eviction and restart on one persistent state
+# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, TC-justified blocks, transactions, transaction admission, timeouts, reordering, equivocation, eviction and restart on one persistent state
 
 - Component ID: `consensus` (acceptance issue #3926), task RE-008.
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: base `origin/main` `422622deac` (traces A..C); trace D (votes) on `16a103c42a`;
   trace E (block registration) on `9f99720ab7`; trace F (commits) on `5de5e7f0fb`; trace G
-  (TC-justified blocks) on `24cd545fdc`; trace H (transactions) on `66a9542745`; no reference source
-  copied.
+  (TC-justified blocks) on `24cd545fdc`; trace H (transactions) on `66a9542745`; trace I
+  (transaction admission) on `9b90ede7ff`; no reference source copied.
 - Claim status: observations from interpreting the target bytes with stubbed callees;
   the restart reading (item 6) and the meaning of the seed tag are inferences, and what a
   real node restart loads besides the constructor state is unresolved. Trace H's field names
   (nonce, broadcaster, size word, arrival time) are inferences from how the code uses the
-  fields and from the ConsensusError variants 38 and 39 it builds.
+  fields and from the ConsensusError variants 38 and 39 it builds. Trace I's names (actions,
+  action kind, weight) are inferences in the same way; the decoder's input format is not
+  established (its result is a stub).
 - Scope: the multi-step trace item of #3926 for the QC, timeout and certified-hash path.
-  Eight traces (292 steps) run on one interpreter memory per trace, so each step starts
+  Nine traces (321 steps) run on one interpreter memory per trace, so each step starts
   from the state bytes the previous step left. Executed as target code: QC consumption
   `0x2e08750`, the certified-hash check `0x2e1fe30`, the ring search `0x24c5f50`, the FIFO
   upsert `0x2cacdb0` and the 24 map helpers of `RE-008-node115-certified-fifo-emulation`
@@ -47,9 +49,18 @@
   `0x64e8688`), the ancestor walk's set insertion `0x1c89780`, and the commit's batch removal
   (`0x2dcc970`, `0x24dbcf0`), FIFO upserts `0x2cad330` and `0x2cad030` with their map and
   VecDeque helpers (`TX_SLOTS`), the expiry removal `0x24b45f0`, `0x2e1f9b0` with `0x23669d0`
-  and `0x2dd4310`, and `0x24c1880` (from `0x2e210f0` once the second map is not empty). Trace E still sets
-  the committed round `+0x380` by a harness step. Excluded: the node's own batch insertion (the
-  harness writes the maps), QC, TC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
+  and `0x2dd4310`, and `0x24c1880` (from `0x2e210f0` once the second map is not empty), and
+  (trace I) the transaction admission `0x2e1a120` (5,247 B, node/src/consensus/mempool.rs; callers
+  `0x2e0a49d` and `0x2e0a72f` in `0x2e098e0`) with its Keccak-256 (update `0x5cda910`, finalize
+  `0x5cdad40`, permutation `0x5cda380`, slots `0x64e0148`, `0x64e0150`, `0x64ecb70`), the size and
+  weight pass `0x2e215f0` with the action weight `0x36c5a80` (slot `0x64e4f20`), the action drop
+  `0x2309b80`, the first map's insertion `0x2424d90`, `0x2425560` with VecDeque growth `0x24be210`,
+  `0x57ff100`, `0x59632d0` (`ADD_TX_HELPERS`; the representation changes `0x234cae0`, `0x247d530`,
+  `0x23b39d0`, `0x24fb270`, `0x24252e0` are listed and not reached), then the commit and vote it
+  runs on every exit. Trace E still sets
+  the committed round `+0x380` by a harness step. Excluded: the second map's insertion (a `batch` or
+  `txbatch` step writes it; trace I's first-map batches enter through `0x2e1a120`), the
+  transaction decoder `0x36abb10` (stubbed), QC, TC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
   calls `0x2e19920` directly with a TC, which is the call `0x2e112f0` makes); the constructor
   body; persistence.
 
@@ -99,12 +110,13 @@ locally as in `RE-008-node115-advance-round-emulation`, and the 32-bit `cvtsi2sd
 `0x1567bcd` is executed locally as in the vote-time packet (`facts.tsv`, `local_decode`). Any
 state byte written outside the named fields (`FIELDS` in `verify.py`; the pending-ring header
 `+0x2c0..+0x2e0` only by a `block` step), a held lock, an unexpected panic/slow path/growth
-call, or an instruction outside the 117 listed FDEs stops the run; 108 of the 117 are reached.
+call, or an instruction outside the 134 listed FDEs stops the run; 120 of the 134 are reached.
 Registration may write only the pending-map header `+0x2c0..+0x2e0`; the commit may write the
 named fields, that header, the committed round `+0x380` and `+0xba8..+0xbc0` (last committed
-block time and last commit clock reading), and in trace H the two batch-map headers
-`+0x280..+0x2c0` and the two FIFOs `+0xb8..+0x158`; a `batch` step may write only the map headers
-and an `allow` step only `+0x300..+0x318`.
+block time and last commit clock reading), and in traces H and I the two batch-map headers
+`+0x280..+0x2c0` and the two FIFOs `+0xb8..+0x158`; an `addtx` step may write what the commit may;
+a `batch` or `txbatch` step may write only the map headers and an `allow` step only
+`+0x300..+0x318`.
 
 Commit stubs (trace F; the harness supplies the inputs at construction): the gauge lock at
 `+0x378` and the histogram lock at `+0xad0` (fresh heap cells), the three gauges `0x57e7100`
@@ -129,6 +141,22 @@ first address set of `state+0x300` as one B-tree leaf (keys at +0x8, 20 bytes ea
 +0xe6). `Arc::drop_slow` of a batch's backing (slot `0x64e4cb8`, `0x5a8e7c0`) is a stub recording the
 batch; the histogram lock at `state+0x370` is a harness cell; the 32-bit `cvtsi2sd` at `0x2e17a95`
 is executed locally like `0x1567bcd`.
+
+Admission stubs and inputs (trace I): an `addtx` row is label/size/nonce/broadcaster/actions or
+label/size/`undecodable`. The harness builds the transaction as an `Arc<Vec<u8>>` (strong, weak,
+capacity, pointer, length) holding the label, `/` and `/` padding to `size` bytes, and passes the
+20-byte source. The decoder `0x36abb10` (slot `0x64e87f0`) is a stub: it requires the transaction
+bytes and writes the Ok form (u16 `0x1a2`, action Vec capacity/pointer/length at +8/+0x10/+0x18,
+nonce +0x20, broadcaster +0x28) or a failure (recorded `decode:<label>:ok|err`); actions are 0x168-byte
+records with the kind dword at +0, and kind `0x88` carries a Vec of 0x50-byte elements at
++0x18..+0x30 whose length is its weight; only kinds `0x86`, `0x88` and `0xdc` are built. The error
+drop `0x2df6730` is recorded. The send `0x2cedf60` is accepted at `state+0x340` with message tag 1
+(hash at +1, the transaction Arc at +0x28) and Location `0x6451c00` (node/src/consensus/mempool.rs:338:32;
+the registration's send passes Location `0x6451be8`, mempool.rs:809:14, which the verifier
+called a vtable before; both are `location` facts). The event-log path query records `add_tx`
+with `ok` (`0x2e1a58d`) or `err` (`0x2e1a7f5`) and the record's label, error tag and payload. The
+Keccak-256 runs as target code and the harness keys the maps with Python's Keccak-256 of the same
+bytes (the `h` column labels resolve through it). A `txbatch` row writes the second map keyed that way.
 
 State start (`construct` steps): the certified FIFO, its limit `100000` and both clocks
 (`1970-01-01 00:00:00`, `0xf6401a`) as the constructor `0x2e1b6b0` stores them
@@ -241,7 +269,7 @@ the pending map (form, then label/round in key order) after every step of every 
     meets a block below the committed round (E29) drops its set without the Once. A walk that
     ends at the committed round (E28) is complete.
 
-`controls.tsv`: thirty-nine single-instruction mutations of the target each change 1 to 251
+`controls.tsv`: forty-eight single-instruction mutations of the target each change 1 to 251
 trace rows: equal-round replacement, hash comparison sense, FIFO trim bound, ring-to-tree
 threshold, equal-round staleness, flag clear, local-timeout flag store, last-TC test, and for
 the vote the equal-clock pacing pass (K09), the last-voted bound (K10: double votes from
@@ -257,7 +285,11 @@ selection (K29) and the vote data's round selection (K30) and certificate choice
 transactions the inclusive size bound (K32: H38 refused), the nonce-map search result (K33),
 the broadcaster check's result (K34), the ancestor-set result (K35), the committed-hash index
 bound (K36), the commit's batch lookup result (K37), the expiry decision (K38) and the
-unknown-hash record test (K39).
+unknown-hash record test (K39), and for admission the first-map lookup result (K40: 24 rows), the
+committed-hash test (K41), the nonce-map result (K42), the broadcaster check's result (K43), the
+commit call on the exit (K44), the 5,000,000-byte bound (K45), the weight sum replaced by the last
+action's weight (K46: I09 only), `0x2e210f0`'s empty-map test inverted (K47: 16 rows) and the call
+of `0x2e1f9b0` after the committed-hash loop removed (K48: H43 only).
 `facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 117 functions
 allowed to run as target code (9 are not reached), the 42 `R_X86_64_RELATIVE` slots the stubs
 replace or the executed code reads plus the growth slot and the 8 transaction-path growth slots
@@ -346,9 +378,43 @@ its set at `+0xd8`, and `nonces:` the map at `state+0x128`, checked equal to its
     is dropped ("dropping txs", gauge 3 = 1, its Arc released), `x3` (arrival 50, carried by `b3`)
     and `x2` (arrival 85) stay (H16).
 
+Trace I (29 steps) admits transactions through `0x2e1a120` (`addtx` rows; the vote, commit and
+proposal attempt it runs on every exit are compared as in a `commit` row; `inserted` lists the new
+first-map row: arrival, nonce, broadcaster and weight):
+
+34. Order of checks: the transaction hash (Keccak-256 of the bytes) in the first map refuses with
+    ConsensusError 35 `AddTxDuplicate` (I04); in the committed-hash set `state+0xd8` with 36
+    `AddTxCommitted` and the lazy static (I20); the second map `state+0x2a0` is not consulted
+    (I28: `w1`, already in the second map, is admitted). Then `0x2e215f0` refuses more than
+    5,000,000 bytes (`cmp $0x4c4b40` at `0x2e21610`, 43 `TxTooLarge`; not traced), and a decode
+    failure is 37 `AddTxNotSignedAction` with the decode error dropped (I06). A decoded
+    (broadcaster, nonce) in `state+0x128` refuses with 39 carrying the committed hash (I21 `t1`,
+    I22 `v2`), and `0x57bbfd0` refuses a broadcaster outside `state+0x300` with 38 carrying the
+    broadcaster (I07). Every refusal releases the transaction's Arc (`drop_batch`).
+35. Acceptance inserts the hash into the first map with the arrival time = the state clock
+    `+0xb9c` (I03 inserts `t1` at `0xfd55ea:100:0`, the packed date-time step I01 set; I26 inserts
+    `t7` at the I23 clock `0xfd55ea:125:0`) and sends message tag 1 with the hash and the Arc on the channel at `state+0x340`, so
+    the Arc's strong count is 2 and a later expiry (I26, `t4`) releases one reference without
+    `Arc::drop_slow`.
+36. The batch value is the decoded 0x38 bytes plus the Arc (+0x38) and a weight (+0x40, the word
+    trace H called auxiliary): the saturating sum over the actions of `0x36c5a80`, which is
+    `max(list length, 1)` for kinds 2, 3, 4 and 14 (offset from `0x86`), a size-derived value for
+    kind 24, delegated for 52 and 68, else 1 (I05: 7; I09: `[0x88 of 0, 0x86]` = 1 + 1; I08: 1).
+37. Fast path in `0x57bbfd0`: with the config byte `state+0x338` clear, a batch whose actions are
+    all kind `0xdc` with `+0x38` equal to `state+0x330` is admitted without either set (I08 `v2`
+    from `q`, outside the set), also in the vote's second batch loop (I15).
+38. Every exit, accept or refuse, runs the commit `0x2e157c0` (`0x2e1ab9e`); I19 commits `b1`,
+    `b2` with four admitted transactions (sizes 200 + 300 + 110 + 120 = 730 = gauge 2, so the size
+    word is the byte length) and I26 commits `b3`.
+39. `0x2e210f0` (`rdi = state+0xb8`) runs at the end of `0x2e1f9b0`, which `0x2e17b6f` calls after
+    the commit's loop over one or more committed hashes (`0x2e173f4` skips both for none), and again
+    after the pruning (`0x2e18ce0`, `0x2e18e69`). With a non-empty second map it keeps only the
+    batches some pending block carries and drops its own collected set (H43: twice; I28: `w1`
+    dropped, its harness Arc released). The trace H set drops the model left out before are these.
+
 ## Implementation and comparison
 
-`src/node115-consensus/tests/multistep_trace.rs` replays all 292 steps through one
+`src/node115-consensus/tests/multistep_trace.rs` replays all 321 steps through one
 `HotStuffVoteState` and one `RoundState` per trace (`process_qc`, `advance_round` with a
 `BuiltTimeoutCertificate`, `RoundState::broadcast_local_timeout`, `try_vote` with blocks
 built by `PendingBlockHeader::from_block`, `commit_and_vote`, and the clock input) and compares, after every
@@ -363,9 +429,9 @@ the gauges, records, pruning drops, jailed and stake queries, both histogram val
 committed block (Debug formatting of the f64, equal to Python's repr here), the dropped
 committed blocks, then the vote's effects and the proposal attempt's proposer query; and
 after every step the
-pending map, the committed round and the `batches` column). Only allocator frees are left out,
-and in trace H's commit rows the set drops (`drop_set`), which the transaction path's own sets
-(`0x2e210f0`, the expiry's carried set) add and the model does not reconstruct. Result: 1 passed.
+pending map, the committed round and the `batches` column; for an `addtx` row the decode, the
+error drop, the send, the record and its error payload, then the commit's effects, and the
+inserted row). Only allocator frees are left out. Result: 1 passed.
 
 Model addition: `src/node115-consensus/src/voting/register.rs`,
 `HotStuffVoteState::register_block`, reconstructs `0x2e1da10` for QC-justified blocks without
@@ -412,10 +478,20 @@ expired batches, removes committed batches, records hashes and nonces, and expir
 batches (`BATCH_EXPIRY_NANOS`). Not modeled: the broadcaster check's second set and action fast
 path, FIFO eviction at 100,000, and the set drops named above.
 
+Model addition (trace I): `src/node115-consensus/src/voting/add_tx.rs`, `HotStuffVoteState::add_tx`,
+reconstructs `0x2e1a120` on a decoded transaction (`DecodedTx`; the decoder is not reconstructed):
+the Keccak-256 (`node115-sponge-permutation`, new path dependency; checked against the empty-string
+and `abc` vectors), the check order of item 34, the weight `action_weight` (kinds 24, 52 and 68 and
+kinds above 91 panic rather than guess), the fast path (`broadcaster_fast_path`, also used by
+`try_vote`'s second loop now), the first-map insertion with the clock as arrival and then
+`commit_and_vote`. `BatchMeta` gains `weight` and `fast_path`. `commit_and_vote` now reports the
+two `0x2e210f0` passes (`tx_loop_second_map_dropped`, `second_map_dropped`) and removes uncarried
+second-map batches; the trace H filter that hid its set drops is removed.
+
 `RoundState::broadcast_local_timeout` was private; it is now public so that a caller can
 drive `0x2e154e0` itself, as `0x2e112f0` does. Its body is unchanged.
 
-`rust_controls.py` applies forty corruptions, and each fails the test at the first step
+`rust_controls.py` applies fifty corruptions, and each fails the test at the first step
 that exposes it (`rust-controls.log`): a guarded local timeout (A07), keeping the previous TC
 on a QC advance (A11), leaving the timed-out flag set (A09), evicting the newest round (B04),
 trimming at length equal to the limit (B03), replacing the highest QC on an equal round
@@ -435,12 +511,15 @@ an ignored extra QC (G23) and the TC round in the vote's certificate-round field
 trace H no nonce check (H29), no broadcaster check (H27), an inclusive size bound (H38), no
 committed-hash record (H16), expiry of carried batches (H16), a 60 s expiry (H16), oldest-first
 processing of committed hashes (H16), no unknown-hash record (H06) and no batch lookup in the
-commit (H19).
+commit (H19), and for trace I no first-map check (I04), no committed-hash check (I20), a
+second-map check (I28), no nonce check (I21), no fast path (I08), a weight of 1 per action (I05),
+no floor of 1 for an empty list (I09), an arrival without nanoseconds (I19), no second-map
+retention (I28) and no `0x2e1f9b0` pass (H43).
 
 ## Results and limitations
 
-- 292/292 steps agree with the model on every compared field; 39/39 target mutations and
-  40/40 model mutations are detected. No byte-window registration or progress gate change is
+- 321/321 steps agree with the model on every compared field; 48/48 target mutations and
+  50/50 model mutations are detected. No byte-window registration or progress gate change is
   requested; #3926's behavior gate text also asks for malformed certificates and
   authenticated signatures in multi-step traces, which these traces do not cover, and the
   commits here carry no validator-set change. Proposal
@@ -462,11 +541,18 @@ commit (H19).
   highest QC, so the proposal attempt's adoption of a TC's newer high QC (`0x2e13eed`, the
   signature-map clone `0x24ed2b0`) is not reached; block-rule validation of TC-justified blocks
   (`0x59d6b80`, extra-QC round bounds) is not executed here.
-- Transaction stubs: batches enter the maps by the harness, not by the node's insertion; the
-  maps, the FIFOs and the nonce map stay in their ring forms (at most 6 entries); batch actions
-  are empty, so the broadcaster check's action fast path and second set are not reached; the
+- Transaction stubs: in traces H the batches enter the maps by the harness; in trace I the first
+  map is filled by `0x2e1a120` and the second map still by the harness (its own insertion,
+  `0x2db2090` from `0x2e1f9b0` among others, is not traced); the maps, the FIFOs and the nonce map
+  stay in their ring forms (at most 6 entries), so `0x243cac0` and the representation changes
+  are not reached; the decoder is a stub and only action kinds `0x86`, `0x88` and `0xdc` are
+  built; `TxTooLarge` (over 5,000,000 bytes) is static only, as the emulation heap is 4 MiB; the
+  broadcaster check's second set is not reached; `0x2e1f9b0`'s collector `0x23669d0` returns no
+  row; the
   expiry's carried set is exercised only by a block that stays pending (`x3`), so whether blocks
   pruned in the same commit count is not established.
-- Next question: the node's own batch insertion (which fills the two maps and their arrival
-  times), the broadcaster check's second set and action kinds, or a TC whose high QC is newer than
-  the highest QC through `0x2e13ea0`.
+- Next question: a trace with more than 32 admitted transactions so the ring-to-tree change and
+  the tree search `0x243cac0` run; what `0x23669d0` selects (a first-map batch whose
+  (broadcaster, nonce) is committed, or whose broadcaster leaves `state+0x300`) and where
+  `0x2db2090` puts it; the decoder `0x36abb10`; or a TC whose high QC is newer than the highest
+  QC through `0x2e13ea0`.

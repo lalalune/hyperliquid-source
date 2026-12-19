@@ -9,10 +9,11 @@
 //! even when later steps would hide it.
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
+use node115_consensus::voting::add_tx::{AddTxOutcome, DecodedTx, TxAction, keccak256};
 use node115_consensus::voting::commit_step::{CommitOutcome, CommitReport};
 use node115_consensus::voting::register::RegisterBlockResult;
 use node115_consensus::voting::{AncestorChainOutcome, BatchMeta, StoredQc, VoteMembership, vote_data};
@@ -310,6 +311,8 @@ fn num(text: &str) -> u64 {
 fn construct(limit: u64) -> (HotStuffVoteState, RoundState) {
     let mut vote = HotStuffVoteState::default();
     vote.certified_fifo.limit = limit;
+    // verify.py's state: byte +0x338 and qword +0x330 are zero, so the fast path compares with 0.
+    vote.broadcaster_fast_path = Some(0);
     vote.highest_qc = Some(StoredQc::Summary(QcSummary {
         round: 0,
         block_hash: h("g0"),
@@ -340,7 +343,20 @@ fn commit_effects(
     report: &CommitReport<()>,
     committed_after: u64,
     labels: &BTreeMap<[u8; 32], String>,
+    sent: &BTreeSet<[u8; 32]>,
 ) -> Vec<String> {
+    // 0x2e210f0: the uncarried second-map batches, then the drop of its carried set; nothing
+    // when the second map is empty. The second map holds the only reference to its batch Arcs
+    // (add_tx inserts into the first map only), so each drop releases its Arc even when add_tx
+    // sent a batch of the same hash (I28).
+    let retain_second = |out: &mut Vec<String>, dropped: &Option<Vec<[u8; 32]>>| {
+        if let Some(dropped) = dropped {
+            for hash in dropped {
+                out.push(format!("drop_batch:{}", labels[hash]));
+            }
+            out.push("drop_set".to_string());
+        }
+    };
     let prune = |out: &mut Vec<String>| {
         out.push("drop_set".to_string());
         out.extend(
@@ -352,6 +368,7 @@ fn commit_effects(
         if !report.pruned.is_empty() {
             out.push("liner:dropping_blocks".to_string());
         }
+        retain_second(out, &report.second_map_dropped);
     };
     let mut out = Vec::new();
     match &report.outcome {
@@ -394,8 +411,13 @@ fn commit_effects(
             for age in &report.tx_ages {
                 out.push(format!("hist:21:{age:?}"));
             }
+            if let Some(dropped) = &report.tx_loop_second_map_dropped {
+                retain_second(&mut out, dropped);
+            }
             if !report.expired.is_empty() {
-                for hash in &report.expired {
+                // A batch add_tx admitted (trace I) keeps the reference its channel message holds,
+                // so expiry releases one reference and no Arc::drop_slow runs.
+                for hash in report.expired.iter().filter(|hash| !sent.contains(*hash)) {
                     out.push(format!("drop_batch:{}", labels[hash]));
                 }
                 out.push("liner:dropping_txs".to_string());
@@ -527,9 +549,12 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 292);
+    assert_eq!(rows.len(), 321);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
+    // Trace I: the Keccak-256 key of each transaction add_tx saw, and those it sent on its channel.
+    let mut tx_keys: BTreeMap<String, [u8; 32]> = BTreeMap::new();
+    let mut sent: BTreeSet<[u8; 32]> = BTreeSet::new();
     let mut blocks: BTreeMap<[u8; 32], ConsensusBlock> = BTreeMap::new();
     let mut checked = 0;
     for row in &rows {
@@ -542,9 +567,6 @@ fn multistep_traces_match_node115() {
             text => text
                 .split(';')
                 .filter(|e| !e.starts_with("free:"))
-                // Set drops on the commit's transaction path (trace H: 0x2e210f0 and the
-                // transaction pruning drop sets of their own) are not modeled.
-                .filter(|e| !(step == "commit" && id.starts_with('H') && *e == "drop_set"))
                 .collect(),
         };
         let mut expected_effects: Vec<String> = Vec::new();
@@ -668,8 +690,9 @@ fn multistep_traces_match_node115() {
                     Some(list) => list
                         .split(',')
                         .map(|tx| {
-                            labels.insert(h(tx), tx.to_string());
-                            h(tx)
+                            let key = tx_keys.get(tx).copied().unwrap_or_else(|| h(tx));
+                            labels.insert(key, tx.to_string());
+                            key
                         })
                         .collect(),
                 };
@@ -704,13 +727,20 @@ fn multistep_traces_match_node115() {
                     vote.allowed_broadcasters.insert(broadcaster(name));
                 }
             }
-            "batch" => {
+            "batch" | "txbatch" => {
                 // `first|second:label/size/aux/nonce/broadcaster[/arrival date:secs:nanos],...`;
-                // a repeated label replaces the batch.
+                // a repeated label replaces the batch. A `txbatch` (trace I) is keyed by the
+                // Keccak-256 of the transaction bytes, as add_tx keys.
                 let (which, list) = row["input"].split_once(':').unwrap();
                 for cell in list.split(',') {
                     let f: Vec<&str> = cell.split('/').collect();
-                    let hash = h(f[0]);
+                    let hash = if step == "txbatch" {
+                        let key = keccak256(&tx_bytes(f[0], num(f[1]) as usize));
+                        tx_keys.insert(f[0].to_string(), key);
+                        key
+                    } else {
+                        h(f[0])
+                    };
                     labels.insert(hash, f[0].to_string());
                     vote.local_tx_sizes.remove(&hash);
                     vote.fallback_tx_sizes.remove(&hash);
@@ -726,12 +756,14 @@ fn multistep_traces_match_node115() {
                             nonce: num(f[3]),
                             broadcaster: broadcaster(f[4]),
                             arrival,
+                            // The aux word +0x40 is the weight 0x2e215f0 stores (trace I).
+                            weight: num(f[2]),
+                            fast_path: None,
                         },
                     );
                 }
             }
             "commit" => {
-                let h_trace = id.starts_with('H');
                 // 0x2e157c0, then the vote it calls, then the proposal attempt 0x2e13ea0, which
                 // in these rounds (this node does not lead them) only asks for the proposer.
                 assert_ne!(
@@ -745,10 +777,7 @@ fn multistep_traces_match_node115() {
                 let before = rounds.clone();
                 let report = vote.commit_and_vote(rounds, &stubs, &stubs, NOW);
                 assert_eq!(row["al"], exit_of(&report.vote), "{id}: vote exit");
-                expected_effects = commit_effects(&report, vote.committed_round, &labels);
-                if h_trace {
-                    expected_effects.retain(|e| e != "drop_set");
-                }
+                expected_effects = commit_effects(&report, vote.committed_round, &labels, &sent);
                 let voted = vote_effects(
                     vote,
                     &before,
@@ -768,6 +797,104 @@ fn multistep_traces_match_node115() {
                     1000 + highest(vote).round
                 ));
                 expected_effects.extend(voted[tail..].iter().cloned());
+            }
+            "addtx" => {
+                let f: Vec<&str> = row["input"].split('/').collect();
+                let label = f[0];
+                let bytes = tx_bytes(label, num(f[1]) as usize);
+                let key = keccak256(&bytes);
+                labels.insert(key, label.to_string());
+                tx_keys.insert(label.to_string(), key);
+                let decoded = (f[2] != "undecodable").then(|| DecodedTx {
+                    nonce: num(f[2]),
+                    broadcaster: broadcaster(f[3]),
+                    actions: actions(f[4]),
+                });
+                assert_ne!(rounds.round % 3, 0, "{id}: add_tx in a round this node leads");
+                let stubs = VoteStubs {
+                    calls: RefCell::new(vec![]),
+                };
+                let before = rounds.clone();
+                let report = vote.add_tx(
+                    rounds,
+                    &bytes,
+                    |input| {
+                        assert_eq!(input, &bytes[..]);
+                        decoded
+                    },
+                    &stubs,
+                    &stubs,
+                    NOW,
+                );
+                assert_eq!(report.outcome.tx_hash(), key, "{id}: hash");
+                assert_eq!(row["al"], exit_of(&report.commit.vote), "{id}: vote exit");
+                // add_tx's own effects: the decoder, the Arc it releases (refused) or sends
+                // (accepted), the event-log record and, for error 36, the Once at 0x64f01c0.
+                let outcome = &report.outcome;
+                if outcome.decoded() {
+                    let ok = !matches!(outcome, AddTxOutcome::NotSignedAction { .. });
+                    expected_effects.push(format!("decode:{label}:{}", if ok { "ok" } else { "err" }));
+                    if !ok {
+                        expected_effects.push("drop_decode_error".to_string());
+                    }
+                }
+                match outcome.error_tag() {
+                    None => {
+                        sent.insert(key);
+                        expected_effects.push(format!("send_tx:{label}"));
+                        expected_effects.push("liner:add_tx_ok".to_string());
+                        expected_effects.push(format!("add_tx:ok:{label}"));
+                    }
+                    Some(tag) => {
+                        expected_effects.push(format!("drop_batch:{label}"));
+                        expected_effects.push("liner:add_tx_err".to_string());
+                        let extra = match outcome {
+                            AddTxOutcome::UnexpectedBroadcaster { broadcaster: who, .. } => {
+                                format!(":{}", if *who == broadcaster("p") { "p" } else { "q" })
+                            }
+                            AddTxOutcome::DuplicateBroadcasterNonce { existing, .. } => {
+                                format!(":{}", labels[existing])
+                            }
+                            _ => String::new(),
+                        };
+                        expected_effects.push(format!("add_tx:err:{tag}:{label}{extra}"));
+                        if tag == 36 {
+                            expected_effects.push("lazy_once".to_string());
+                        }
+                    }
+                }
+                // Then the commit 0x2e157c0 with its vote and proposal attempt, as a commit step.
+                expected_effects.extend(commit_effects(&report.commit, vote.committed_round, &labels, &sent));
+                let voted = vote_effects(
+                    vote,
+                    &before,
+                    &report.commit.vote,
+                    &stubs.calls.borrow(),
+                    &labels,
+                    &blocks,
+                );
+                let tail = voted
+                    .iter()
+                    .position(|e| e.starts_with("drift:"))
+                    .unwrap_or(voted.len());
+                expected_effects.extend(voted[..tail].iter().cloned());
+                expected_effects.push(format!(
+                    "proposer:{}:{}",
+                    rounds.round,
+                    1000 + highest(vote).round
+                ));
+                expected_effects.extend(voted[tail..].iter().cloned());
+                if matches!(outcome, AddTxOutcome::Accepted { .. }) {
+                    // The harness's view of the stored element: arrival, nonce, broadcaster, weight.
+                    let meta = vote.batch_meta[&key];
+                    let (date, secs, nanos) = meta.arrival.unwrap();
+                    expected_effects.push(format!(
+                        "inserted:{label}:{date:#x}:{secs}:{nanos}:{}:{}:{}",
+                        meta.nonce,
+                        if meta.broadcaster == broadcaster("p") { "p" } else { "q" },
+                        meta.weight
+                    ));
+                }
             }
             "vote" => {
                 let stubs = VoteStubs {
@@ -903,10 +1030,37 @@ fn multistep_traces_match_node115() {
             vote.committed_round,
             "{id}: committed round"
         );
-        assert_eq!(row["batches"], batch_view(vote, &labels), "{id}: batch state");
+        assert_eq!(row["batches"], batch_view(vote, &labels, &sent), "{id}: batch state");
         checked += 1;
     }
-    assert_eq!(checked, 292);
+    assert_eq!(checked, 321);
+}
+
+/// verify.py `tx_bytes`: the label, then '/' up to the size.
+fn tx_bytes(label: &str, size: usize) -> Vec<u8> {
+    let mut bytes = label.as_bytes().to_vec();
+    assert!(size >= bytes.len());
+    bytes.resize(size, b'/');
+    bytes
+}
+
+/// The actions of an `addtx` row: `-`, or `kind[xN]` items (kind 0x88 carries a list of N
+/// elements; the other kinds no fields; every +0x38 word is zero).
+fn actions(text: &str) -> Vec<TxAction> {
+    if text == "-" {
+        return vec![];
+    }
+    text.split(',')
+        .map(|item| {
+            let item = item.strip_prefix("0x").unwrap();
+            let (kind, count) = item.split_once('x').unwrap_or((item, "0"));
+            TxAction {
+                kind: u64::from_str_radix(kind, 16).unwrap(),
+                list_len: num(count),
+                word_38: 0,
+            }
+        })
+        .collect()
 }
 
 /// verify.py `BROADCASTERS`.
@@ -919,13 +1073,20 @@ fn broadcaster(name: &str) -> Address {
 }
 
 /// The `batches` column of verify.py from the model: both maps in key order (every backing
-/// Arc's strong count is 1 in the trace), the committed hashes in insertion order and the
-/// (broadcaster, nonce) map in key order.
-fn batch_view(vote: &HotStuffVoteState, labels: &BTreeMap<[u8; 32], String>) -> String {
+/// Arc's strong count is 1, or 2 for a batch add_tx sent on its undrained channel), the committed
+/// hashes in insertion order and the (broadcaster, nonce) map in key order.
+fn batch_view(
+    vote: &HotStuffVoteState,
+    labels: &BTreeMap<[u8; 32], String>,
+    sent: &BTreeSet<[u8; 32]>,
+) -> String {
     let mut parts = Vec::new();
     for (which, map) in [("first", &vote.local_tx_sizes), ("second", &vote.fallback_tx_sizes)] {
         if !map.is_empty() {
-            let cells: Vec<String> = map.keys().map(|k| format!("{}/1", labels[k])).collect();
+            let cells: Vec<String> = map
+                .keys()
+                .map(|k| format!("{}/{}", labels[k], 1 + sent.contains(k) as u8))
+                .collect();
             parts.push(format!("{which}:{}", cells.join(",")));
         }
     }
