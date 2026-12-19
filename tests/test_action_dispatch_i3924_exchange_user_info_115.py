@@ -55,7 +55,7 @@ class ExchangeUserInfoTest(unittest.TestCase):
         ids = {w["id"]: w for w in shard}
         for rec in self.recs:
             w = ids[rec["id"]]
-            self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], "action-dispatch", None))
+            self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], "exchange", None))
             self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
 
 
