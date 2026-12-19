@@ -50,9 +50,13 @@ impl MarkAverage {
     // 0x38b7814 and 0x452602b share the same elapsed weight and reset rule.
     fn sample(&mut self, now: Moment, value: f64) {
         let weight = self.last.map_or(1., |last| elapsed(now, last));
-        if weight > self.window {
+        if !self.window.is_finite() || self.window <= 0. || weight > self.window {
             *self = Self {
-                window: self.window.max(10.),
+                window: if self.window.is_finite() {
+                    self.window.max(10.)
+                } else {
+                    10.
+                },
                 ..Self::default()
             };
             return;
@@ -65,7 +69,9 @@ impl MarkAverage {
     }
 
     fn value(self) -> Option<f64> {
-        if self.window > self.samples as f64
+        if !self.window.is_finite()
+            || self.window <= 0.
+            || (self.samples as f64) < self.window
             || !self.numerator.is_finite()
             || !self.denominator.is_finite()
             || self.denominator.abs() < 1e-15
