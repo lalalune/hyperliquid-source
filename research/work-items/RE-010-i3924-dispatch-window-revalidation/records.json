@@ -1,0 +1,3552 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "base": "62701879d07a6c743cd0538ec0da4eb49dbec58e",
+ "component": "action-dispatch",
+ "windows": [
+  {
+   "id": "node115-evm-action-product-15511c0",
+   "start": "0x15511c0",
+   "end": "0x1551627",
+   "packet": "RE-010-node115-evm-action-product",
+   "failures": [],
+   "bytes": 1127,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 2
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "data:.rodata": 1,
+    "got->fde": 1
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 1115,
+   "claims": {},
+   "symbols": 3,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-cancel-oid-conversion-231c580",
+   "start": "0x231c580",
+   "end": "0x231c6ac",
+   "packet": "RE-010-node115-cancel-oid-conversion",
+   "failures": [],
+   "bytes": 300,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 5,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 5
+   },
+   "destinations": {
+    "got->fde": 5,
+    "plt": 1
+   },
+   "differing_bytes": 24,
+   "equal_outside_fields": 276,
+   "claims": {},
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-token-spec-25d5bb0",
+   "start": "0x25d5bb0",
+   "end": "0x25d5d24",
+   "packet": "RE-010-node115-spot-token-spec",
+   "failures": [],
+   "bytes": 372,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PC32": 1,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 4
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "got->fde": 3,
+    "plt": 1
+   },
+   "differing_bytes": 20,
+   "equal_outside_fields": 352,
+   "claims": {},
+   "symbols": 4,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x4308890"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-liquidation-drop-25fa400",
+   "start": "0x25fa400",
+   "end": "0x25fa482",
+   "packet": "RE-010-node115-liquidation-drop",
+   "failures": [],
+   "bytes": 130,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 3,
+    "plt": 1
+   },
+   "differing_bytes": 20,
+   "equal_outside_fields": 110,
+   "claims": {},
+   "symbols": 3,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-xcopy-282de90",
+   "start": "0x282de90",
+   "end": "0x282df50",
+   "packet": "RE-001-node115-exact-copy-registration",
+   "failures": [],
+   "bytes": 192,
+   "fields": 3,
+   "kinds": {
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3
+   },
+   "destinations": {
+    "fde": 3
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 180,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x22ebeb0"
+    ]
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-outcome-core-283c2d0",
+   "start": "0x283c2d0",
+   "end": "0x283c628",
+   "packet": "RE-010-node115-outcome-deploy-processors",
+   "failures": [],
+   "bytes": 856,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 4
+   },
+   "destinations": {
+    "data:.rodata": 3,
+    "fde": 2,
+    "got->fde": 1
+   },
+   "differing_bytes": 22,
+   "equal_outside_fields": 832,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 1,
+    "unregistered": [
+     "0x2c59960",
+     "0x3c09c90"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-deposit-vote-283cc50",
+   "start": "0x283cc50",
+   "end": "0x283cf7c",
+   "packet": "RE-010-node115-deposit-vote-entry",
+   "failures": [],
+   "bytes": 812,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 2
+   },
+   "differing_bytes": 11,
+   "equal_outside_fields": 800,
+   "claims": {},
+   "symbols": 3,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 1,
+    "unregistered": [
+     "0x2c00e90",
+     "0x44d6400"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-evm-action-product-29b07e0",
+   "start": "0x29b07e0",
+   "end": "0x29b0873",
+   "packet": "RE-010-node115-evm-action-product",
+   "failures": [],
+   "bytes": 147,
+   "fields": 2,
+   "kinds": {
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2
+   },
+   "destinations": {
+    "fde": 2
+   },
+   "differing_bytes": 8,
+   "equal_outside_fields": 139,
+   "claims": {},
+   "symbols": 1,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-sub-spot-2c032c0",
+   "start": "0x2c032c0",
+   "end": "0x2c03528",
+   "packet": "RE-010-node115-sub-spot-processors",
+   "failures": [],
+   "bytes": 616,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 2
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 19,
+   "equal_outside_fields": 596,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 3,
+    "unregistered": [
+     "0x2c00460"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-2c2c470",
+   "start": "0x2c2c470",
+   "end": "0x2c2c5bb",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 331,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 19,
+   "equal_outside_fields": 311,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 4,
+    "unregistered": [
+     "0x231d1c0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-2c2f7d0",
+   "start": "0x2c2f7d0",
+   "end": "0x2c2f927",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 343,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 20,
+   "equal_outside_fields": 323,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x231aec0",
+     "0x231d1c0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-deploy-admission-2c4e2c0",
+   "start": "0x2c4e2c0",
+   "end": "0x2c4e548",
+   "packet": "RE-010-node115-deploy-admission",
+   "failures": [],
+   "bytes": 648,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 3
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "got->fde": 3
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 636,
+   "claims": {},
+   "symbols": 2,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x3be5790"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-dispatch-spot-pair-2c56940",
+   "start": "0x2c56940",
+   "end": "0x2c56a74",
+   "packet": "RE-010-node115-dispatch-spot-pairs",
+   "failures": [],
+   "bytes": 308,
+   "fields": 4,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 3
+   },
+   "differing_bytes": 16,
+   "equal_outside_fields": 292,
+   "claims": {},
+   "symbols": 4,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x2c53850"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-spot-optional-2c56db0",
+   "start": "0x2c56db0",
+   "end": "0x2c57083",
+   "packet": "RE-010-node115-spot-deploy-optional",
+   "failures": [],
+   "bytes": 723,
+   "fields": 10,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 1,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 8
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 1,
+    "got->fde": 6,
+    "got-import": 1,
+    "plt": 1
+   },
+   "differing_bytes": 40,
+   "equal_outside_fields": 683,
+   "claims": {},
+   "symbols": 8,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x2c51f20",
+     "0x4308890"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "imports",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-hip3-processors-2c675a0",
+   "start": "0x2c675a0",
+   "end": "0x2c677c6",
+   "packet": "RE-010-node115-hip3-transfer-processors",
+   "failures": [],
+   "bytes": 550,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 4
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 4,
+    "plt": 1
+   },
+   "differing_bytes": 24,
+   "equal_outside_fields": 526,
+   "claims": {},
+   "symbols": 4,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x2c3adf0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-stake-member-2c78640",
+   "start": "0x2c78640",
+   "end": "0x2c787e9",
+   "packet": "RE-010-node115-link-membership",
+   "failures": [],
+   "bytes": 425,
+   "fields": 8,
+   "kinds": {
+    "GOTPCREL": 5,
+    "PC32": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 7
+   },
+   "destinations": {
+    "data:.rodata": 2,
+    "fde": 1,
+    "got->fde": 4,
+    "got-import": 1
+   },
+   "differing_bytes": 32,
+   "equal_outside_fields": 393,
+   "claims": {},
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-residual-spot-product-2ccddc0",
+   "start": "0x2ccddc0",
+   "end": "0x2cce227",
+   "packet": "RE-001-node115-residual-spot-product",
+   "failures": [],
+   "bytes": 1127,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 2
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "data:.rodata": 1,
+    "got->fde": 1
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 1115,
+   "claims": {},
+   "symbols": 3,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-approve-agent-2cf0c40",
+   "start": "0x2cf0c40",
+   "end": "0x2cf1096",
+   "packet": "RE-010-node115-approve-agent-entry",
+   "failures": [],
+   "bytes": 1110,
+   "fields": 14,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 6,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 13
+   },
+   "destinations": {
+    "data:.rodata": 6,
+    "fde": 1,
+    "got->fde": 7
+   },
+   "differing_bytes": 54,
+   "equal_outside_fields": 1054,
+   "claims": {
+    "data": 6,
+    "destination": 14,
+    "got_function": 7,
+    "target_data": 6
+   },
+   "symbols": 7,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x2c75620",
+     "0x44b7020"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "recorded GOT value moved": "claims",
+    "recorded data changed": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-l1-direct-link-2cfe960",
+   "start": "0x2cfe960",
+   "end": "0x2cfec20",
+   "packet": "RE-001-node115-l1-direct-link",
+   "failures": [],
+   "bytes": 704,
+   "fields": 8,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PC32": 2,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 5
+   },
+   "destinations": {
+    "data:.rodata": 2,
+    "fde": 3,
+    "got->fde": 2,
+    "got-import": 1
+   },
+   "differing_bytes": 31,
+   "equal_outside_fields": 672,
+   "claims": {},
+   "symbols": 7,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-reassess-central-2d55bf0",
+   "start": "0x2d55bf0",
+   "end": "0x2d55d2a",
+   "packet": "RE-010-node115-reassess-central",
+   "failures": [],
+   "bytes": 314,
+   "fields": 10,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 9
+   },
+   "roles": {
+    "branch": 9,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 7,
+    "got->fde": 1,
+    "plt": 2
+   },
+   "differing_bytes": 38,
+   "equal_outside_fields": 274,
+   "claims": {},
+   "symbols": 9,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 8,
+    "registered": 7,
+    "unregistered": [
+     "0x231f240"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-dcopy-2d55d30",
+   "start": "0x2d55d30",
+   "end": "0x2d55e6a",
+   "packet": "RE-001-node115-exact-copy-registration",
+   "failures": [],
+   "bytes": 314,
+   "fields": 10,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 9
+   },
+   "roles": {
+    "branch": 9,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 7,
+    "got->fde": 1,
+    "plt": 2
+   },
+   "differing_bytes": 38,
+   "equal_outside_fields": 274,
+   "claims": {},
+   "symbols": 0,
+   "imports": {
+    "unnamed": 2
+   },
+   "callees": {
+    "total": 8,
+    "registered": 7,
+    "unregistered": [
+     "0x231eb90"
+    ]
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-xcopy-43be790",
+   "start": "0x43be790",
+   "end": "0x43bebf7",
+   "packet": "RE-001-node115-exact-copy-registration",
+   "failures": [],
+   "bytes": 1127,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 2
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "data:.rodata": 1,
+    "got->fde": 1
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 1115,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-link-request-469fa60",
+   "start": "0x469fa60",
+   "end": "0x469fe8d",
+   "packet": "RE-010-node115-link-request",
+   "failures": [],
+   "bytes": 1069,
+   "fields": 18,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 8,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 15
+   },
+   "destinations": {
+    "data:.rodata": 8,
+    "fde": 3,
+    "got->fde": 5,
+    "got-import": 2
+   },
+   "differing_bytes": 71,
+   "equal_outside_fields": 997,
+   "claims": {},
+   "symbols": 8,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-4d90ba0",
+   "start": "0x4d90ba0",
+   "end": "0x4d90d37",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 407,
+   "fields": 12,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 11
+   },
+   "roles": {
+    "branch": 11,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 11
+   },
+   "differing_bytes": 37,
+   "equal_outside_fields": 359,
+   "claims": {
+    "target_va": 12
+   },
+   "symbols": 12,
+   "imports": {},
+   "callees": {
+    "total": 10,
+    "registered": 9,
+    "unregistered": [
+     "0x523f7f0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-4d90d40",
+   "start": "0x4d90d40",
+   "end": "0x4d90ed7",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 407,
+   "fields": 12,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 11
+   },
+   "roles": {
+    "branch": 11,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 11
+   },
+   "differing_bytes": 37,
+   "equal_outside_fields": 359,
+   "claims": {
+    "target_va": 12
+   },
+   "symbols": 12,
+   "imports": {},
+   "callees": {
+    "total": 10,
+    "registered": 9,
+    "unregistered": [
+     "0x523ff20"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-reassess-rows-4dbfd70",
+   "start": "0x4dbfd70",
+   "end": "0x4dbfe83",
+   "packet": "RE-010-node115-reassess-rows",
+   "failures": [],
+   "bytes": 275,
+   "fields": 9,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 8
+   },
+   "roles": {
+    "branch": 8,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 6,
+    "got->fde": 1,
+    "plt": 2
+   },
+   "differing_bytes": 30,
+   "equal_outside_fields": 239,
+   "claims": {},
+   "symbols": 8,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 7,
+    "registered": 7,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-state-reply-fields-4e0bee0",
+   "start": "0x4e0bee0",
+   "end": "0x4e0bfee",
+   "packet": "RE-001-node115-state-reply-fields",
+   "failures": [],
+   "bytes": 270,
+   "fields": 4,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 13,
+   "equal_outside_fields": 254,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 3,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-state-reply-fields-4e0c110",
+   "start": "0x4e0c110",
+   "end": "0x4e0c23f",
+   "packet": "RE-001-node115-state-reply-fields",
+   "failures": [],
+   "bytes": 303,
+   "fields": 8,
+   "kinds": {
+    "PC32": 2,
+    "PLT32": 6
+   },
+   "roles": {
+    "branch": 6,
+    "rip": 2
+   },
+   "destinations": {
+    "data:.rodata": 2,
+    "fde": 6
+   },
+   "differing_bytes": 25,
+   "equal_outside_fields": 271,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-state-reply-fields-4e0c9c0",
+   "start": "0x4e0c9c0",
+   "end": "0x4e0caa8",
+   "packet": "RE-001-node115-state-reply-fields",
+   "failures": [],
+   "bytes": 232,
+   "fields": 3,
+   "kinds": {
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3
+   },
+   "destinations": {
+    "fde": 3
+   },
+   "differing_bytes": 9,
+   "equal_outside_fields": 220,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-state-reply-fields-4e0d7a0",
+   "start": "0x4e0d7a0",
+   "end": "0x4e0d8d0",
+   "packet": "RE-001-node115-state-reply-fields",
+   "failures": [],
+   "bytes": 304,
+   "fields": 10,
+   "kinds": {
+    "PC32": 3,
+    "PLT32": 7
+   },
+   "roles": {
+    "branch": 7,
+    "rip": 3
+   },
+   "destinations": {
+    "data:.rodata": 3,
+    "fde": 7
+   },
+   "differing_bytes": 33,
+   "equal_outside_fields": 264,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-state-reply-fields-4e0db30",
+   "start": "0x4e0db30",
+   "end": "0x4e0dbf0",
+   "packet": "RE-001-node115-state-reply-fields",
+   "failures": [],
+   "bytes": 192,
+   "fields": 3,
+   "kinds": {
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3
+   },
+   "destinations": {
+    "fde": 3
+   },
+   "differing_bytes": 9,
+   "equal_outside_fields": 180,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x5482ec0"
+    ]
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-success-data-fields-4e0e2d0",
+   "start": "0x4e0e2d0",
+   "end": "0x4e0e38e",
+   "packet": "RE-001-node115-success-data-fields",
+   "failures": [],
+   "bytes": 190,
+   "fields": 4,
+   "kinds": {
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4
+   },
+   "destinations": {
+    "fde": 4
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 174,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-success-data-fields-4e0eeb0",
+   "start": "0x4e0eeb0",
+   "end": "0x4e0ef6e",
+   "packet": "RE-001-node115-success-data-fields",
+   "failures": [],
+   "bytes": 190,
+   "fields": 4,
+   "kinds": {
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4
+   },
+   "destinations": {
+    "fde": 4
+   },
+   "differing_bytes": 12,
+   "equal_outside_fields": 174,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-i3924-delayed-action-rmp-4e0f640",
+   "start": "0x4e0f640",
+   "end": "0x4e0f90d",
+   "packet": "RE-010-i3924-delayed-action-rmp-serialize",
+   "failures": [],
+   "bytes": 717,
+   "fields": 10,
+   "kinds": {
+    "PLT32": 10
+   },
+   "roles": {
+    "branch": 10
+   },
+   "destinations": {
+    "fde": 10
+   },
+   "differing_bytes": 30,
+   "equal_outside_fields": 677,
+   "claims": {},
+   "symbols": 2,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-success-data-fields-4e0f970",
+   "start": "0x4e0f970",
+   "end": "0x4e0fa72",
+   "packet": "RE-001-node115-success-data-fields",
+   "failures": [],
+   "bytes": 258,
+   "fields": 4,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 13,
+   "equal_outside_fields": 242,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 3,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-success-data-fields-4e0fa80",
+   "start": "0x4e0fa80",
+   "end": "0x4e0fb82",
+   "packet": "RE-001-node115-success-data-fields",
+   "failures": [],
+   "bytes": 258,
+   "fields": 4,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 13,
+   "equal_outside_fields": 242,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 3,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-recording-keys-4e0fd10",
+   "start": "0x4e0fd10",
+   "end": "0x4e10079",
+   "packet": "RE-010-node115-recording-key-pair",
+   "failures": [],
+   "bytes": 873,
+   "fields": 30,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 29
+   },
+   "roles": {
+    "branch": 29,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 29
+   },
+   "differing_bytes": 91,
+   "equal_outside_fields": 753,
+   "claims": {
+    "target_va": 30
+   },
+   "symbols": 30,
+   "imports": {},
+   "callees": {
+    "total": 27,
+    "registered": 26,
+    "unregistered": [
+     "0x52564e0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-recording-keys-4e10080",
+   "start": "0x4e10080",
+   "end": "0x4e103e9",
+   "packet": "RE-010-node115-recording-key-pair",
+   "failures": [],
+   "bytes": 873,
+   "fields": 30,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 29
+   },
+   "roles": {
+    "branch": 29,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 29
+   },
+   "differing_bytes": 92,
+   "equal_outside_fields": 753,
+   "claims": {
+    "target_va": 30
+   },
+   "symbols": 30,
+   "imports": {},
+   "callees": {
+    "total": 27,
+    "registered": 26,
+    "unregistered": [
+     "0x5256bd0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-evm-action-product-4f0dfb0",
+   "start": "0x4f0dfb0",
+   "end": "0x4f0e043",
+   "packet": "RE-010-node115-evm-action-product",
+   "failures": [],
+   "bytes": 147,
+   "fields": 2,
+   "kinds": {
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2
+   },
+   "destinations": {
+    "fde": 2
+   },
+   "differing_bytes": 8,
+   "equal_outside_fields": 139,
+   "claims": {},
+   "symbols": 1,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-outcome-core-4fe9d90",
+   "start": "0x4fe9d90",
+   "end": "0x4fea16f",
+   "packet": "RE-010-node115-outcome-deploy-processors",
+   "failures": [],
+   "bytes": 991,
+   "fields": 11,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PC32": 5,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 9
+   },
+   "destinations": {
+    "data:.data.rel.ro": 2,
+    "data:.rodata": 3,
+    "fde": 2,
+    "got->data:.data": 2,
+    "got->fde": 2
+   },
+   "differing_bytes": 43,
+   "equal_outside_fields": 947,
+   "claims": {},
+   "symbols": 9,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 2,
+    "unregistered": [
+     "0x3c09c90",
+     "0x55cfe90"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-outcome-core-4fea170",
+   "start": "0x4fea170",
+   "end": "0x4fea54f",
+   "packet": "RE-010-node115-outcome-deploy-processors",
+   "failures": [],
+   "bytes": 991,
+   "fields": 11,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PC32": 5,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 9
+   },
+   "destinations": {
+    "data:.data.rel.ro": 2,
+    "data:.rodata": 3,
+    "fde": 2,
+    "got->data:.data": 2,
+    "got->fde": 2
+   },
+   "differing_bytes": 43,
+   "equal_outside_fields": 947,
+   "claims": {},
+   "symbols": 9,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 2,
+    "unregistered": [
+     "0x3c09c90",
+     "0x55d1ff0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-token-spec-50bb890",
+   "start": "0x50bb890",
+   "end": "0x50bba04",
+   "packet": "RE-010-node115-spot-token-spec",
+   "failures": [],
+   "bytes": 372,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PC32": 1,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 4
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "got->fde": 3,
+    "plt": 1
+   },
+   "differing_bytes": 20,
+   "equal_outside_fields": 352,
+   "claims": {},
+   "symbols": 4,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x4308890"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d6980",
+   "start": "0x50d6980",
+   "end": "0x50d6aa7",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 295,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 271,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d6ab0",
+   "start": "0x50d6ab0",
+   "end": "0x50d6bd7",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 295,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 271,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d6be0",
+   "start": "0x50d6be0",
+   "end": "0x50d6d5b",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 379,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 355,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d6d60",
+   "start": "0x50d6d60",
+   "end": "0x50d6edb",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 379,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 355,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d6ee0",
+   "start": "0x50d6ee0",
+   "end": "0x50d704b",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 363,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 339,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d7050",
+   "start": "0x50d7050",
+   "end": "0x50d71cb",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 379,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 355,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d71d0",
+   "start": "0x50d71d0",
+   "end": "0x50d739c",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 460,
+   "fields": 7,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 5
+   },
+   "roles": {
+    "branch": 5,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 4,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 24,
+   "equal_outside_fields": 432,
+   "claims": {
+    "target_va": 7
+   },
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d73a0",
+   "start": "0x50d73a0",
+   "end": "0x50d750b",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 363,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 339,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d7510",
+   "start": "0x50d7510",
+   "end": "0x50d76dc",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 460,
+   "fields": 7,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 5
+   },
+   "roles": {
+    "branch": 5,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 4,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 24,
+   "equal_outside_fields": 432,
+   "claims": {
+    "target_va": 7
+   },
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d76e0",
+   "start": "0x50d76e0",
+   "end": "0x50d785b",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 379,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 355,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d7860",
+   "start": "0x50d7860",
+   "end": "0x50d79cb",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 363,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 339,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-group-pair-50d79d0",
+   "start": "0x50d79d0",
+   "end": "0x50d7b3b",
+   "packet": "RE-010-node115-nested-group-selection",
+   "failures": [],
+   "bytes": 363,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 4
+   },
+   "roles": {
+    "branch": 4,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 3,
+    "got->fde": 2,
+    "plt": 1
+   },
+   "differing_bytes": 21,
+   "equal_outside_fields": 339,
+   "claims": {
+    "target_va": 6
+   },
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-event-unwind-51b6c20",
+   "start": "0x51b6c20",
+   "end": "0x51b6c50",
+   "packet": "RE-010-i3924-event-unwind",
+   "failures": [],
+   "bytes": 48,
+   "fields": 2,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 1
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 1
+   },
+   "differing_bytes": 6,
+   "equal_outside_fields": 40,
+   "claims": {},
+   "symbols": 2,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-liquidation-drop-51c5e50",
+   "start": "0x51c5e50",
+   "end": "0x51c5ed2",
+   "packet": "RE-010-node115-liquidation-drop",
+   "failures": [],
+   "bytes": 130,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 3,
+    "plt": 1
+   },
+   "differing_bytes": 19,
+   "equal_outside_fields": 110,
+   "claims": {},
+   "symbols": 3,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 2,
+    "registered": 2,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-approve-agent-532ef40",
+   "start": "0x532ef40",
+   "end": "0x532f396",
+   "packet": "RE-010-node115-approve-agent-entry",
+   "failures": [],
+   "bytes": 1110,
+   "fields": 14,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 6,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 13
+   },
+   "destinations": {
+    "data:.rodata": 6,
+    "fde": 1,
+    "got->fde": 7
+   },
+   "differing_bytes": 55,
+   "equal_outside_fields": 1054,
+   "claims": {
+    "data": 6,
+    "destination": 14,
+    "got_function": 7,
+    "target_data": 6
+   },
+   "symbols": 7,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x44b7020",
+     "0x560b9f0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "recorded GOT value moved": "claims",
+    "recorded data changed": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-approve-agent-532f3a0",
+   "start": "0x532f3a0",
+   "end": "0x532f7f6",
+   "packet": "RE-010-node115-approve-agent-entry",
+   "failures": [],
+   "bytes": 1110,
+   "fields": 14,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 6,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 13
+   },
+   "destinations": {
+    "data:.rodata": 6,
+    "fde": 1,
+    "got->fde": 7
+   },
+   "differing_bytes": 55,
+   "equal_outside_fields": 1054,
+   "claims": {
+    "data": 6,
+    "destination": 14,
+    "got_function": 7,
+    "target_data": 6
+   },
+   "symbols": 7,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x44b7020",
+     "0x560c770"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "recorded GOT value moved": "claims",
+    "recorded data changed": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-sub-spot-54f3230",
+   "start": "0x54f3230",
+   "end": "0x54f3498",
+   "packet": "RE-010-node115-sub-spot-processors",
+   "failures": [],
+   "bytes": 616,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 2
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 18,
+   "equal_outside_fields": 596,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 3,
+    "unregistered": [
+     "0x54eca90"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-sub-spot-54f34a0",
+   "start": "0x54f34a0",
+   "end": "0x54f3708",
+   "packet": "RE-010-node115-sub-spot-processors",
+   "failures": [],
+   "bytes": 616,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 2
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 3,
+    "got->fde": 1
+   },
+   "differing_bytes": 18,
+   "equal_outside_fields": 596,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 4,
+    "registered": 3,
+    "unregistered": [
+     "0x54ec710"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-link-admission-54f56c0",
+   "start": "0x54f56c0",
+   "end": "0x54f5f5e",
+   "packet": "RE-010-node115-link-admission-pair",
+   "failures": [],
+   "bytes": 2206,
+   "fields": 17,
+   "kinds": {
+    "GOTPCREL": 6,
+    "PC32": 1,
+    "PLT32": 10
+   },
+   "roles": {
+    "branch": 10,
+    "rip": 7
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 9,
+    "got->fde": 3,
+    "got-import": 3,
+    "plt": 1
+   },
+   "differing_bytes": 55,
+   "equal_outside_fields": 2138,
+   "claims": {
+    "got_target_va": 4,
+    "target_va": 17
+   },
+   "symbols": 14,
+   "imports": {
+    "named": 4
+   },
+   "callees": {
+    "total": 11,
+    "registered": 10,
+    "unregistered": [
+     "0x469fe90"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "recorded GOT value moved": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-link-admission-552bfd0",
+   "start": "0x552bfd0",
+   "end": "0x552c86e",
+   "packet": "RE-010-node115-link-admission-pair",
+   "failures": [],
+   "bytes": 2206,
+   "fields": 17,
+   "kinds": {
+    "GOTPCREL": 6,
+    "PC32": 1,
+    "PLT32": 10
+   },
+   "roles": {
+    "branch": 10,
+    "rip": 7
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 9,
+    "got->fde": 3,
+    "got-import": 3,
+    "plt": 1
+   },
+   "differing_bytes": 54,
+   "equal_outside_fields": 2138,
+   "claims": {
+    "got_target_va": 4,
+    "target_va": 17
+   },
+   "symbols": 14,
+   "imports": {
+    "named": 4
+   },
+   "callees": {
+    "total": 11,
+    "registered": 10,
+    "unregistered": [
+     "0x469fe90"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "recorded GOT value moved": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "position",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-reference-pair-552f980",
+   "start": "0x552f980",
+   "end": "0x553019c",
+   "packet": "RE-010-node115-reference-admission-pair",
+   "failures": [],
+   "bytes": 2076,
+   "fields": 15,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PC32": 1,
+    "PLT32": 10
+   },
+   "roles": {
+    "branch": 10,
+    "rip": 5
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 9,
+    "got->fde": 2,
+    "got-import": 2,
+    "plt": 1
+   },
+   "differing_bytes": 50,
+   "equal_outside_fields": 2016,
+   "claims": {
+    "got_target_va": 3,
+    "target_va": 15
+   },
+   "symbols": 13,
+   "imports": {
+    "named": 3
+   },
+   "callees": {
+    "total": 10,
+    "registered": 9,
+    "unregistered": [
+     "0x54cd990"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "recorded GOT value moved": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-reference-pair-55412f0",
+   "start": "0x55412f0",
+   "end": "0x5541b0c",
+   "packet": "RE-010-node115-reference-admission-pair",
+   "failures": [],
+   "bytes": 2076,
+   "fields": 15,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PC32": 1,
+    "PLT32": 10
+   },
+   "roles": {
+    "branch": 10,
+    "rip": 5
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "fde": 9,
+    "got->fde": 2,
+    "got-import": 2,
+    "plt": 1
+   },
+   "differing_bytes": 48,
+   "equal_outside_fields": 2016,
+   "claims": {
+    "got_target_va": 3,
+    "target_va": 15
+   },
+   "symbols": 13,
+   "imports": {
+    "named": 3
+   },
+   "callees": {
+    "total": 10,
+    "registered": 9,
+    "unregistered": [
+     "0x54ce5a0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "recorded GOT value moved": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-55687e0",
+   "start": "0x55687e0",
+   "end": "0x556892b",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 331,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 15,
+   "equal_outside_fields": 311,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-5568930",
+   "start": "0x5568930",
+   "end": "0x5568a7b",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 331,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 15,
+   "equal_outside_fields": 311,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-556f2c0",
+   "start": "0x556f2c0",
+   "end": "0x556f417",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 343,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 15,
+   "equal_outside_fields": 323,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-cancel-batches-556f420",
+   "start": "0x556f420",
+   "end": "0x556f577",
+   "packet": "RE-010-node115-cancel-batches",
+   "failures": [],
+   "bytes": 343,
+   "fields": 5,
+   "kinds": {
+    "GOTPCREL": 3,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 3
+   },
+   "destinations": {
+    "fde": 2,
+    "got->fde": 3
+   },
+   "differing_bytes": 14,
+   "equal_outside_fields": 323,
+   "claims": {},
+   "symbols": 5,
+   "imports": {},
+   "callees": {
+    "total": 5,
+    "registered": 5,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-recording-endpoints-557dbc0",
+   "start": "0x557dbc0",
+   "end": "0x557dd6f",
+   "packet": "RE-010-node115-recording-endpoints",
+   "failures": [],
+   "bytes": 431,
+   "fields": 8,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 7
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 6,
+    "got-import": 1
+   },
+   "differing_bytes": 25,
+   "equal_outside_fields": 399,
+   "claims": {
+    "callee extent": 7,
+    "target_callee": 7,
+    "target_destination": 8
+   },
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x446ad60",
+     "0x46dbba0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "recorded GOT value moved": "claims",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "recorded destination moved": "claims",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-deploy-admission-55ba3c0",
+   "start": "0x55ba3c0",
+   "end": "0x55ba64c",
+   "packet": "RE-010-node115-deploy-admission",
+   "failures": [],
+   "bytes": 652,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 3
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "got->fde": 3
+   },
+   "differing_bytes": 9,
+   "equal_outside_fields": 640,
+   "claims": {},
+   "symbols": 2,
+   "imports": {},
+   "callees": {
+    "total": 2,
+    "registered": 1,
+    "unregistered": [
+     "0x3be5790"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-dispatch-spot-pair-55cae20",
+   "start": "0x55cae20",
+   "end": "0x55caf54",
+   "packet": "RE-010-node115-dispatch-spot-pairs",
+   "failures": [],
+   "bytes": 308,
+   "fields": 4,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 3
+   },
+   "differing_bytes": 15,
+   "equal_outside_fields": 292,
+   "claims": {},
+   "symbols": 4,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x55c4cc0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-dispatch-spot-pair-55caf60",
+   "start": "0x55caf60",
+   "end": "0x55cb094",
+   "packet": "RE-010-node115-dispatch-spot-pairs",
+   "failures": [],
+   "bytes": 308,
+   "fields": 4,
+   "kinds": {
+    "PC32": 1,
+    "PLT32": 3
+   },
+   "roles": {
+    "branch": 3,
+    "rip": 1
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 3
+   },
+   "differing_bytes": 15,
+   "equal_outside_fields": 292,
+   "claims": {},
+   "symbols": 4,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x55c5530"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-spot-optional-55cb700",
+   "start": "0x55cb700",
+   "end": "0x55cb9d3",
+   "packet": "RE-010-node115-spot-deploy-optional",
+   "failures": [],
+   "bytes": 723,
+   "fields": 10,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 1,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 8
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 1,
+    "got->fde": 6,
+    "got-import": 1,
+    "plt": 1
+   },
+   "differing_bytes": 31,
+   "equal_outside_fields": 683,
+   "claims": {},
+   "symbols": 8,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x4308890",
+     "0x55c1f80"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "imports",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-spot-optional-55cb9e0",
+   "start": "0x55cb9e0",
+   "end": "0x55cbcb3",
+   "packet": "RE-010-node115-spot-deploy-optional",
+   "failures": [],
+   "bytes": 723,
+   "fields": 10,
+   "kinds": {
+    "GOTPCREL": 7,
+    "PC32": 1,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 8
+   },
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 1,
+    "got->fde": 6,
+    "got-import": 1,
+    "plt": 1
+   },
+   "differing_bytes": 32,
+   "equal_outside_fields": 683,
+   "claims": {},
+   "symbols": 8,
+   "imports": {
+    "named": 2
+   },
+   "callees": {
+    "total": 5,
+    "registered": 3,
+    "unregistered": [
+     "0x4308890",
+     "0x55c19f0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "imports",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-hip3-processors-55e7850",
+   "start": "0x55e7850",
+   "end": "0x55e7a76",
+   "packet": "RE-010-node115-hip3-transfer-processors",
+   "failures": [],
+   "bytes": 550,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 4
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 4,
+    "plt": 1
+   },
+   "differing_bytes": 19,
+   "equal_outside_fields": 526,
+   "claims": {},
+   "symbols": 4,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x558c4f0"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-hip3-processors-55e7a80",
+   "start": "0x55e7a80",
+   "end": "0x55e7ca6",
+   "packet": "RE-010-node115-hip3-transfer-processors",
+   "failures": [],
+   "bytes": 550,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 4,
+    "PLT32": 2
+   },
+   "roles": {
+    "branch": 2,
+    "rip": 4
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 4,
+    "plt": 1
+   },
+   "differing_bytes": 18,
+   "equal_outside_fields": 526,
+   "claims": {},
+   "symbols": 4,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 3,
+    "registered": 2,
+    "unregistered": [
+     "0x558e680"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-stake-member-5611a20",
+   "start": "0x5611a20",
+   "end": "0x5611bc9",
+   "packet": "RE-010-node115-link-membership",
+   "failures": [],
+   "bytes": 425,
+   "fields": 8,
+   "kinds": {
+    "GOTPCREL": 5,
+    "PC32": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 7
+   },
+   "destinations": {
+    "data:.rodata": 2,
+    "fde": 1,
+    "got->fde": 4,
+    "got-import": 1
+   },
+   "differing_bytes": 27,
+   "equal_outside_fields": 393,
+   "claims": {},
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-stake-member-5611bd0",
+   "start": "0x5611bd0",
+   "end": "0x5611d79",
+   "packet": "RE-010-node115-link-membership",
+   "failures": [],
+   "bytes": 425,
+   "fields": 8,
+   "kinds": {
+    "GOTPCREL": 5,
+    "PC32": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 7
+   },
+   "destinations": {
+    "data:.rodata": 2,
+    "fde": 1,
+    "got->fde": 4,
+    "got-import": 1
+   },
+   "differing_bytes": 27,
+   "equal_outside_fields": 393,
+   "claims": {},
+   "symbols": 6,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-xcopy-564c870",
+   "start": "0x564c870",
+   "end": "0x564ccd7",
+   "packet": "RE-001-node115-exact-copy-registration",
+   "failures": [],
+   "bytes": 1127,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 1,
+    "PC32": 2
+   },
+   "roles": {
+    "rip": 3
+   },
+   "destinations": {
+    "data:.data.rel.ro": 1,
+    "data:.rodata": 1,
+    "got->fde": 1
+   },
+   "differing_bytes": 10,
+   "equal_outside_fields": 1115,
+   "claims": {},
+   "symbols": 0,
+   "imports": {},
+   "callees": {
+    "total": 1,
+    "registered": 1,
+    "unregistered": []
+   },
+   "controls": {
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-deposit-vote-5869820",
+   "start": "0x5869820",
+   "end": "0x5869b4c",
+   "packet": "RE-010-node115-deposit-vote-entry",
+   "failures": [],
+   "bytes": 812,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 2
+   },
+   "differing_bytes": 10,
+   "equal_outside_fields": 800,
+   "claims": {},
+   "symbols": 3,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 1,
+    "unregistered": [
+     "0x44d6400",
+     "0x54ee070"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-fp-ad-deposit-vote-5869b50",
+   "start": "0x5869b50",
+   "end": "0x5869e7c",
+   "packet": "RE-010-node115-deposit-vote-entry",
+   "failures": [],
+   "bytes": 812,
+   "fields": 3,
+   "kinds": {
+    "GOTPCREL": 2,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 2
+   },
+   "destinations": {
+    "fde": 1,
+    "got->fde": 2
+   },
+   "differing_bytes": 10,
+   "equal_outside_fields": 800,
+   "claims": {},
+   "symbols": 3,
+   "imports": {},
+   "callees": {
+    "total": 3,
+    "registered": 1,
+    "unregistered": [
+     "0x44d6400",
+     "0x54ee690"
+    ]
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  },
+  {
+   "id": "node115-cancel-oid-conversion-5b2fa90",
+   "start": "0x5b2fa90",
+   "end": "0x5b2fbcf",
+   "packet": "RE-010-node115-cancel-oid-conversion",
+   "failures": [],
+   "bytes": 319,
+   "fields": 6,
+   "kinds": {
+    "GOTPCREL": 5,
+    "PLT32": 1
+   },
+   "roles": {
+    "branch": 1,
+    "rip": 5
+   },
+   "destinations": {
+    "got->fde": 5,
+    "plt": 1
+   },
+   "differing_bytes": 18,
+   "equal_outside_fields": 295,
+   "claims": {},
+   "symbols": 5,
+   "imports": {
+    "named": 1
+   },
+   "callees": {
+    "total": 4,
+    "registered": 4,
+    "unregistered": []
+   },
+   "controls": {
+    "symbol of another field": "symbols",
+    "import symbol renamed": "imports",
+    "probe byte outside fields": "mask",
+    "first field moved by one byte": "mask",
+    "first field kind swapped": "kind",
+    "field over an opcode": "position",
+    "window one byte short": "fde"
+   }
+  }
+ ]
+}
