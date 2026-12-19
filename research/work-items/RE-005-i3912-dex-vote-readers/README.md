@@ -124,3 +124,52 @@ cmp work/replay80.log "$p/offline.log"
 Use new output directories for both builds. Add --write to the first
 comparison to regenerate the two JSON files. The last three commands
 replay the stored records without rebuilding.
+
+## Follow-up · paired integer helpers
+
+The 610/595 gap at 0x396fb20 closes in a separate build. Using one
+codegen unit for the model and harness preserves both Expected vtables
+and emits 595 bytes for each MessagePack integer visitor. This also
+distinguishes the two 354-byte JSON visitors. These are previously
+registered generic helpers. No new windows. The one-unit build changes
+inlining and worsens reader lengths, so it does not replace range.json.
+
+| Numeric VA | Visitor | Raw | Fixed | Five PC32 operands to vtable |
+|---|---|---|---|---|
+| 0x396fb20 | u64 | 494/595 | 487/487 | 0x6472be8 |
+| 0x396f0f0 | usize | 495/595 | 487/487 | 0x6472c08 |
+| 0x396ef80 | u64 | 297/354 | 294/294 | 0x6472be8 |
+| 0x396f9b0 | usize | 297/354 | 294/294 | 0x6472c08 |
+
+The named source functions in each pair have identical text. Swapping
+the visitors breaks all five vtable operands and the formatter literal.
+paired.py follows both named and section-symbol relocations to the
+formatter. Its 32-byte object vtable check compares the unrelocated
+storage before resolving slot +24. The two 25-byte formatters agree on
+21 fixed bytes each. CIE, CFI and LSDA comparisons pass for these six
+FDEs including absent LSDAs on the formatters. Personality addresses
+and final placement are open.
+
+Seven of eight supporting symbols agree outside their own fields.
+The one-unit Content destructor at 0x3b62630 has 20 fixed differences.
+Five local recursive calls in that object reach a different 445-byte
+body at 0x3d91100 in #115. The 16-unit build has relocations on those
+calls and agrees on 385/385 fixed bytes at both destinations. This
+explains the mismatch without adding masks. The unwind import, nested
+relocations and indirect targets remain separate gaps.
+
+From the repository root, after the dependency build above, use fresh
+directories. The second extraction and offline replay must agree with
+the first. Add --write after the first directory to regenerate paired.json.
+
+```sh
+p=research/work-items/RE-005-i3912-dex-vote-readers
+sed 's/-Ccodegen-units=16/-Ccodegen-units=1/' "$p/build.sh" >work/cgu80.sh
+for d in work/unit80 work/unit80b; do
+  bash work/cgu80.sh "$d" work/deps79 range
+  python3 -B "$p/paired.py" "$d" >"$d.log"
+  cmp "$d.log" "$p/paired.log"
+done
+python3 -B "$p/paired.py" >work/replay-paired80.log
+cmp work/replay-paired80.log "$p/paired.log"
+```
