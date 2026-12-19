@@ -25,6 +25,19 @@
     "l/src/lib.rs": "keep.rs"
    },
    "main_call": "alt_evm_decode::keep_error_vtable(std::io::Error::last_os_error());"
+  },
+  {
+   "name": "extra",
+   "harness": "research/work-items/RE-008-alt-oracle-hip3-template/harness",
+   "units": 16,
+   "objects": [
+    "alt_state_decode"
+   ],
+   "append": {
+    "l/src/lib.rs": "keep.rs",
+    "l/src/votes.rs": "extra.rs"
+   },
+   "main_call": "alt_state_decode::keep_error_vtable(std::io::Error::last_os_error()); alt_state_decode::votes::run_hip3_star(a[1].as_bytes()); alt_state_decode::votes::run_quorum_vote(a[1].as_bytes());"
   }
  ],
  "ownership": [
@@ -98,7 +111,9 @@
   "0x2f3d8d0",
   "0x2f3db20",
   "0x2f3dd80",
-  "0x2f3e1b0"
+  "0x2f3e1b0",
+  "0x2f3df30",
+  "0x2f367f0"
  ],
  "report": {
   "deserialize_enum": "Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as.*16deserialize_enum",
