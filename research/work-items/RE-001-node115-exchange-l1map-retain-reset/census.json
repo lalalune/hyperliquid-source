@@ -1,0 +1,342 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_count": 3,
+ "total_bytes": 4002,
+ "total_raw_equal_bytes": 3928,
+ "bodies_sha256": "e5bcb0f6c99c4d0c4016162c8ac270322622d595f77e6d597267a4928310f8f9",
+ "windows": [
+  {
+   "start": 48032496,
+   "end": 48033830,
+   "caller_site": 46015662,
+   "symbol": "reset_amounts",
+   "offset": 0,
+   "length": 1334,
+   "body_sha256": "e5bcb0f6c99c4d0c4016162c8ac270322622d595f77e6d597267a4928310f8f9",
+   "target_body_sha256": "f37208d86b9358b6eda4e6a96be1b87a7f87d6f6ce7122cc0de1b1e056c6d649",
+   "raw_equal_bytes": 1306,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 144,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10retain_mut17h908d0f5c9fed060eE",
+     "destination": 38538976,
+     "callee_length": 444,
+     "target_fde_length": 444,
+     "callee_equal": true
+    },
+    {
+     "offset": 292,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 37001520,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 391,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 38023904,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 888,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17hb91e040878633d3fE",
+     "destination": 30798160,
+     "callee_length": 758,
+     "target_fde_length": 758,
+     "callee_equal": true
+    },
+    {
+     "offset": 1091,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 37001520,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 1255,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 38023904,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 1330,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81660176,
+   "end": 81661510,
+   "caller_site": 88838839,
+   "symbol": "reset_amounts",
+   "offset": 0,
+   "length": 1334,
+   "body_sha256": "e5bcb0f6c99c4d0c4016162c8ac270322622d595f77e6d597267a4928310f8f9",
+   "target_body_sha256": "b8c29eac6f5507d4192a7c04ef8b04aedb6dd6cdee6264a0fef7e29b7bd77f6c",
+   "raw_equal_bytes": 1311,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 144,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10retain_mut17h908d0f5c9fed060eE",
+     "destination": 92209440,
+     "callee_length": 444,
+     "target_fde_length": 444,
+     "callee_equal": true
+    },
+    {
+     "offset": 292,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 95959888,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 391,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 85839744,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 888,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17hb91e040878633d3fE",
+     "destination": 80946928,
+     "callee_length": 758,
+     "target_fde_length": 758,
+     "callee_equal": true
+    },
+    {
+     "offset": 1091,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 95959888,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 1255,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 85839744,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 1330,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81669632,
+   "end": 81670966,
+   "caller_site": 88787779,
+   "symbol": "reset_amounts",
+   "offset": 0,
+   "length": 1334,
+   "body_sha256": "e5bcb0f6c99c4d0c4016162c8ac270322622d595f77e6d597267a4928310f8f9",
+   "target_body_sha256": "1e66cbac5ffe97ac23247ca2457eac28f4e0436c11b39ed03a56680af0272e5c",
+   "raw_equal_bytes": 1311,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 144,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10retain_mut17h908d0f5c9fed060eE",
+     "destination": 92209440,
+     "callee_length": 444,
+     "target_fde_length": 444,
+     "callee_equal": true
+    },
+    {
+     "offset": 292,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 95959888,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 391,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 85839744,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 888,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17hb91e040878633d3fE",
+     "destination": 80946928,
+     "callee_length": 758,
+     "target_fde_length": 758,
+     "callee_equal": true
+    },
+    {
+     "offset": 1091,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h62b4ce569fe6d931E",
+     "destination": 95959888,
+     "callee_length": 705,
+     "target_fde_length": 705,
+     "callee_equal": true
+    },
+    {
+     "offset": 1255,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ccacf8b7bfb3453E.llvm.3547390532874975218",
+     "destination": 85839744,
+     "callee_length": 938,
+     "target_fde_length": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 1330,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
