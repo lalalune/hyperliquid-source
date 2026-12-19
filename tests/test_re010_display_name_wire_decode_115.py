@@ -70,5 +70,39 @@ class DisplayNameWireDecodeTests(unittest.TestCase):
                 profile.extract(bytes(mutated))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _secs = [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}]
+        self.assertEqual(profile.va_to_offset(b'0123456789', _secs, 2, 3), 2)
+        self.assertEqual(profile.read_va(b'0123456789', _secs, 2, 3), b'234')
+        for fn, args in ((profile.va_to_offset, (Blob(b'0123456789'), [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], 2, 3)),
+                         (profile.va_to_offset, (b'0123456789', Keys([{'type': 1, 'address': 0, 'size': 10, 'offset': 0}]), 2, 3)),
+                         (profile.va_to_offset, (b'0123456789', [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], True, 3)),
+                         (profile.va_to_offset, (b'0123456789', [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], 2, Va(3))),
+                         (profile.read_va, (Blob(b'0123456789'), [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], 2, 3)),
+                         (profile.read_va, (b'0123456789', [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], Va(2), 3)),
+                         (profile.read_va, (b'0123456789', [{'type': 1, 'address': 0, 'size': 10, 'offset': 0}], 2, True)),
+                         (profile.write_tsv, (None, Keys(['a']), [('1',)])),
+                         (profile.write_tsv, (None, ['a'], Keys([('1',)])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
