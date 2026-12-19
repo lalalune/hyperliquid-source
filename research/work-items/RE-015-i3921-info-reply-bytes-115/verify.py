@@ -81,6 +81,9 @@ ARMS = {
     42: ('userAbstraction', 0x2EF6BD0),  # -> 0x2ede720
     44: ('perpCategories', 0x2EF9940),
     50: ('approvedBuilders', 0x2EF6F80),  # -> 0x2eb1d90
+    40: ('borrowLendReserveState', 0x2EF85D0),
+    43: ('perpAnnotation', 0x2EF81E0),  # -> 0x2f052a0
+    46: ('tokenAnnotation', 0x2EF81E0),
 }
 
 
@@ -485,6 +488,42 @@ def fill(kind, args, b: Builder):
             b.string(row + 0x18, category)
         mem.put_bytes(p, struct.pack('<4Q', cap, buf, head, len(pairs)))
         return 44
+    if kind == 'borrowLendReserveState':
+        # Option<Reserve> (0x68 B). Some: four Option<f64> {tag u64, value} at +0x00 utilization,
+        # +0x10 oraclePx, +0x20 totalSupplied, +0x30 totalBorrowed (tag 1 = Some), then f64
+        # borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58. Outer None is
+        # tag 2 in the first word.
+        if args is None:
+            mem.write(p, 8, 2)
+            return 40
+        util, oracle, supplied, borrowed, borrow_rate, supply_rate, balance, ltv = args
+        for k, v in enumerate((util, oracle, supplied, borrowed)):
+            mem.put_bytes(p + 0x10 * k, struct.pack('<Qd', 0, 0.0) if v is None else struct.pack('<Qd', 1, v))
+        mem.put_bytes(p + 0x40, struct.pack('<4d', borrow_rate, supply_rate, balance, ltv))
+        return 40
+    if kind in ('perpAnnotation', 'tokenAnnotation'):
+        # Option<Annotation> (0x60 B), writer 0x2f052a0: category String +0x00, description String
+        # +0x18, keywords Vec<String> +0x30 (left out when empty), displayName Option<String>
+        # +0x48 (None = i64::MIN). Outer None is i64::MIN in the first word (0x2ef822e).
+        index = 43 if kind == 'perpAnnotation' else 46
+        if args is None:
+            mem.write(p, 8, 1 << 63)
+            return index
+        category, description, keywords, display = args
+        b.string(p, category)
+        b.string(p + 0x18, description)
+        if keywords:
+            buf = b.heap.take(24 * len(keywords))
+            for i, k in enumerate(keywords):
+                b.string(buf + 24 * i, k)
+            mem.put_bytes(p + 0x30, struct.pack('<3Q', len(keywords), buf, len(keywords)))
+        else:
+            mem.put_bytes(p + 0x30, struct.pack('<3Q', 0, 8, 0))
+        if display is None:
+            mem.put_bytes(p + 0x48, struct.pack('<3Q', 1 << 63, 0, 0))
+        else:
+            b.string(p + 0x48, display)
+        return index
     raise Fail('unknown kind ' + kind)
 
 
@@ -559,6 +598,14 @@ CASES = (
         (TREE, [(b'AAPL', b''), (b'ETH', ESC), (b'xyz:GOLD', b'commodities')]),
         (TREE, [(b'C%02d' % i, b'cat%d' % (i % 3)) for i in range(13)]),
         (RING(3, 2), [(b'zz', b'b'), (b'AA', b'a'), (b'mm', b'')]))]
+    + [('borrowLendReserveState', v) for v in (
+        None, (None, None, None, None, 0.0, 0.0, 0.0, 0.0),
+        (0.5, 1.23456789016, 1e21, -0.0, 0.05, 0.0123456789, 2.0 ** 70, 0.8),
+        (None, float('nan'), None, float('inf'), -6e-11, 5e-11, 999.99999999999, 1.0))]
+    + [(kind, v) for kind in ('perpAnnotation', 'tokenAnnotation') for v in (
+        None, (b'', b'', [], None), (b'Layer 1', b'desc', [], b''),
+        (ESC, b'Bitcoin "digital gold"', [b'k1', ESC], b'BTC'),
+        (b'x', b'y', [b'kw%02d' % i for i in range(12)], None))]
 )
 
 
@@ -658,12 +705,14 @@ CONTROLS = [
     ('role "data" key d -> x (0x45a158)', 'data', 0x45A158, ord('x')),
     ('abstraction text portfolioMargin p -> q', 'data', 0x6420CB, ord('q')),
     ('ntl row f64 slot +8 -> +0 (0x2eb1a17)', 'code', 0x2EB1A1A, 0x00),
+    ('annotation key keywords k -> x (0x459368)', 'data', 0x459368, ord('x')),
+    ('reserve key totalBorrowed t -> x (0x643e37)', 'data', 0x643E37, ord('x')),
 ]
 
 
 CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
                     0x2ED64FB: 0x0D, 0x6423E2: ord('Q'), 0x45A158: ord('d'), 0x6420CB: ord('p'),
-                    0x2EB1A1A: 0x08}
+                    0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t')}
 
 
 def mutated_image(img, kind, at, value):
