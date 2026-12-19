@@ -27,6 +27,8 @@ credited: From::from 0x2a02640, 31 B, and object_downcast 0x2a01d00, 33 B.
 - object_drop 0x2a018e0 and object_drop_rest 0x2a01f70, 141 B each, stay partial rows from the hse2 census. In
   #115 they inline part of the Option<Backtrace> drop; this harness builds 66-byte bodies that call the whole
   drop. The hse2 candidate, built in a log4rs harness for another E, has the #115 shape but a 0x48-byte box.
+- Later: RE-002-node115-anyhow-tryfromint-drops matches both 141-B bodies with four codegen units and replaces the
+  two hse2 rows.
 - 0x29f19b0 is not the harness Option<Backtrace> drop, which is 360 B; it is 100 B in #115.
 
 ## Reproduce
