@@ -70,6 +70,28 @@ def main():
     eq(dispatch(compare=lambda a, b: -1).run(), 1)
     eq(dispatch(flag=0x100, count=0).run(), 0)   # flag low byte 0, count 0
     eq(dispatch(flag=1, smallest=None, largest=None).run(), 1)
+    # Exact shapes: a lying entries/entry/key/slice spelling or a
+    # non-callable oracle must refuse, not spell the overlap answer
+    # or crash raw with TypeError.
+    class LyingList(list):
+        def __getitem__(self, index):
+            return ((b"z", 9), (b"z", 9))
+
+    raises(lambda: dispatch(entries=LyingList(
+        [((b"a", 9), (b"b", 9))])).run())
+    raises(lambda: dispatch(entries=(((b"a", 9), (b"b", 9)),)).run())
+    raises(lambda: dispatch(entries=[[(b"a", 9), (b"b", 9)]]).run())
+    raises(lambda: dispatch(entries=[((bytearray(b"a"), 9),
+                                      (b"b", 9))],
+                            largest=(b"a", 1),
+                            compare=lambda a, b: -1).run())
+    raises(lambda: dispatch(smallest=[b"a", 1]).run())
+    raises(lambda: dispatch(smallest=("a", 1)).run())
+    raises(lambda: dispatch(compare=42).run())
+    raises(lambda: dispatch(flag=1, find=42).run())
+    # Oracles stay unread on the arms that never call them.
+    eq(dispatch(count=0, compare=42, entries="junk").run(), 0)
+    eq(dispatch(find=42).run(), 0)
     print("%d checks pass" % CHECKS)
 
 
