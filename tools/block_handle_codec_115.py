@@ -52,6 +52,19 @@ def encode_varint64(value):
     return bytes(out)
 
 
+def _exact_data(data):
+    """Snapshot the exact bytes-like shapes the codec reads.
+
+    A bytes/bytearray subclass can lie through __len__ about
+    the slice the decoder walks; a list/str/None died raw on
+    len() or inside the leaf instead of refusing cleanly.
+    A memoryview still reads as its underlying bytes.
+    """
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("data must be exact bytes-like")
+    return bytes(data)
+
+
 def block_handle_encode(offset, size):
     """Bytes written by EncodeTo (either overload)."""
     return encode_varint64(offset) + encode_varint64(size)
@@ -68,11 +81,9 @@ def get_varint64(data, pos=0, limit=None):
     A modelled slice outside ``data`` is also a failure, rather
     than a Python negative-index read or an IndexError.
     """
-    if not isinstance(data, (bytes, bytearray, memoryview)):
-        raise TypeError("data must be bytes-like")
     # Normalize first: a memoryview over multi-byte elements must
     # read as its underlying bytes, not as oversized elements.
-    data = bytes(data)
+    data = _exact_data(data)
     _exact(pos, "pos")
     if limit is not None:
         _exact(limit, "limit")
@@ -107,8 +118,7 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
-    if isinstance(data, (bytes, bytearray, memoryview)):
-        data = bytes(data)
+    data = _exact_data(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
         return {"ok": False, "offset": 0, "size": 0, "consumed": 0,
