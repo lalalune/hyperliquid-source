@@ -279,14 +279,24 @@ def check_identity(data):
 
 
 def file_mapping(sec_rows, va, size, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or length')
+    if type(executable) is not bool or type(sec_rows) not in (list, tuple):
+        raise ValueError('invalid address or length')
+    for s in sec_rows:
+        if type(s) is not dict or any(
+                type(s.get(key)) is not int or s[key] < 0
+                for key in ('type', 'flags', 'address', 'size')):
+            raise ValueError('invalid address or length')
     matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('address does not have one file-backed section')
     section = matches[0]
+    if type(section.get('offset')) is not int or section['offset'] < 0 \
+            or type(section.get('name')) is not str:
+        raise ValueError('invalid address or length')
     return section['offset'] + va - section['address'], section['name']
 
 
