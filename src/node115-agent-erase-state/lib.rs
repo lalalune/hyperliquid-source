@@ -98,7 +98,7 @@ pub mod approval;
 #[cfg(feature = "tracker")]
 mod cleanup;
 #[cfg(feature = "tracker")]
-pub use cleanup::{advance_sweep, consume_pending};
+pub use cleanup::{advance_sweep, consume_pending, reassess_due};
 
 #[cfg(feature = "tracker")]
 pub mod nonce;
