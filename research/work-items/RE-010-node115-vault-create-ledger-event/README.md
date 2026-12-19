@@ -34,6 +34,7 @@
 ```sh
 d=research/work-items/RE-010-node115-vault-create-ledger-event
 python3 $d/verify.py          # about 7 s; recomputes everything and must equal records.json byte for byte
+python3 $d/mutants.py         # about 70 s; eleven weakened copies of verify.py must each fail check mode
 (cd $d && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -251,7 +252,8 @@ Assumptions, as for any static reaching-definition argument:
   checked slot;
 - pointers a function received from its caller (state, output, action) do not point into its frame.
 
-Ten byte-level controls must each fail the check they target (10/10 detected, `flag_domain_controls`):
+Ten byte-level controls must each fail the check they target (10/10 detected, `flag_domain_controls`; "Review
+correction 5" adds four and makes each control name the condition it fails):
 
 - the outer stores 1 instead of 0 (`0x54a4941`, `0x54a5051`, `0x2bdd751`);
 - `0x54a4ab9 mov qword [rsp+0x20],0` writes `[rsp+4]` instead (`0x54a4abd`), a second write over the flag byte;
@@ -293,7 +295,7 @@ at two (`users[0]`); all are listed in the records. For every such read, and eve
 - the store dominates the read;
 - on every intra-FDE path from the store to the read, cycles through the read included, no instruction writes
   those bytes through `rsp`. An indexed `rsp` store counts as a write to any byte, and so does a write through a
-  register just loaded by `lea r,[rsp+d]` that lands on them;
+  register that may hold a frame address (`frame_writes`, "Review correction 4") that lands on them;
 - `rsp` moves only by `Vault::new`'s `push rbx; push rax` … `add rsp,0x10`;
 - no address inside the slot leaves `rsp`.
 
@@ -349,7 +351,8 @@ Assumptions, in addition to those in "Review correction 3":
 
 None of these assumptions is checked.
 
-Fourteen byte-level controls must each fail the check they target (14/14 detected, `slot_controls`):
+Fourteen byte-level controls must each fail the check they target (14/14 detected, `slot_controls`; three more
+are listed under "Review correction 4"):
 
 - `0x559b7e4 movaps [rsp+0x100],xmm0` is retargeted to `[rsp+0xb0]`, then `[rsp+0x90]`, then `[rsp+0x210]`. Each
   is a store over the amount, vault or first-user slot on its path;
@@ -366,6 +369,113 @@ Fourteen byte-level controls must each fail the check they target (14/14 detecte
 
 The Rust model is unchanged, because `from_frame` takes the word itself. The `create_events` documentation now
 cites these records.
+
+## Review correction 4: stores Capstone does not flag, and frame addresses across branches
+
+An evidence review found that the no-store checks missed two kinds of write. Both are confirmed on #115:
+
+- Capstone 5.0.7 leaves `CS_AC_WRITE` unset on the memory destination of `movups` and `movupd` and reports it as
+  READ. Examples are `0x44ae75f movups [rsp+0x270],xmm3` and `0x559af60 movupd [rdx],xmm0`. The old `mem_writes`
+  missed 26 stores in inner A, 26 in inner B, 20 in the arm, 27 in `Vault::new` and 4 in each outer. Of those,
+  11, 11, 8 and 20 go through `rsp`. By mnemonic they are 42 `movupd` and 69 `movups`. A probe of single
+  encodings found the same gap for `movq`, `movlps`/`movhps`/`movlpd`/`movhpd`, `movnt*`, `pextr*`/`extractps`,
+  `fstp`, `fnstcw`, `stmxcsr` and `lock cmpxchg` stores.
+- `lea_writes` followed a register loaded by `lea r,[rsp+d]` only up to the first branch or call. In inner A,
+  `0x559bc85 lea rcx,[rsp+0x258]` reaches `0x559bcad` and `0x559bcb9` past a `je`, and `0x559bdd8` and
+  `0x559bde4` repeat that pattern. None of these writes lands on a slot.
+
+The fix:
+
+- `mem_writes` now counts the first operand as written when it is memory and the mnemonic is not one that only
+  reads it (`READ_ONLY_FIRST`: `cmp`, `test`, `bt`, `push`, `call`, jumps and similar). This over-approximates
+  writes, which can only make the no-store checks stricter. A rep string store gets an open size, covering every
+  byte from its start up. The arm's flag-byte check in `fee_branch` and the `[rsp+0xc8]` check in `mode_word`
+  read `op.access` directly; both now use `frame_store`.
+- `frame_writes` replaces `lea_writes`. It is a forward dataflow over each FDE's CFG from its start. It tracks
+  which registers, and which frame qwords, may hold a frame address, as a set of offsets from `rsp` or "any".
+  The tracking runs through `lea`, `mov`, `add`/`sub` with an immediate, `xchg`, `cmov`, reloads of a frame qword,
+  and calls (callee-saved registers survive). Any other register write that reads a frame address makes the
+  result "any". A store through such a register counts as a frame write at each possible offset; a store at an
+  unknown offset counts as any byte. The analysis fails if a frame address is stored anywhere except a known
+  frame qword, or moves into a vector register. Neither happens in the ten FDEs.
+- Every no-store check now goes through `frame_store`: the slot paths, the closure spills (`reg_kept`), the outer's
+  words, the outer's flag byte and closure +0x88, the wrapper's closure slot and frame end, the body's
+  `[rsp+0xb0]` spill, the arm's `[rsp+0x18]` and `Vault::new`'s `[rsp+0xc8]`.
+
+`static.frame_flow` records, for the three bodies, wrappers and outers and for `Vault::new`, the register stores
+into the frame and the frame qwords that hold frame addresses. Inner A has 7 register stores and inner B 7 (all at
+`rsp+0x108` or above), and the arm has 1 (`0x2c3da00`, `rsp+0xb8`, 16 bytes). None overlaps a slot. The outers have
+none: their frame addresses sit in the closure qwords `rsp+0x80`, `+0xf0`, `+0xf8`, `+0x100` and `+0x108`. Every
+check and record from the earlier reviews is unchanged under the fix. The only additions are `static.frame_flow`
+and the new controls, so the conclusions hold.
+
+New assumption, not checked: a callee does not return an address into its caller's frame. A call handed a frame
+address could in principle return one in `rax`. `writes_if_callees_returned_frame_addresses` lists the writes
+whose verdict depends on this, with `failures_if_callees_returned_frame_addresses`:
+
+- the wrappers' `[rbp+0x30]` counter (`0x5591320`, `0x558fb00`), through the pointer `0x582c0a0` returns for
+  `rdi = rsp+0x40`;
+- five stores in each inner body, all `[reg+0x10]`/`[reg+0x18]` updates with an overflow check (inner A
+  `0x559b8ef`, `0x559b903`, `0x559bd21`, `0x559bd35`, `0x559be4e`; inner B `0x559f5df`, `0x559f5f3`, `0x559fa33`,
+  `0x559fa47`, `0x559fb61`). In inner A, `0x559b8ef` and `0x559b903` write through `r14` = the result of
+  `0x582c250(rdi = rsp+0x140)`, an entry built after the `0x4eff000` lookup. They fall through to the flag-0 fee
+  load `0x559b907`, so they lie on the slot paths.
+
+Under the opposite assumption, these become writes at an unknown frame offset, and the slot checks would fail on
+them. The returned pointers are probably table entries outside the frame, but that is not shown here.
+
+Controls the committed checks missed, which now fail (the original bytes are asserted first):
+
+- P1: `0x559b81d movupd [rsp+0x248],xmm0` → `[rsp+0xb0]` (`0x559b822` `48`→`b0`, `0x559b823` `02`→`00`) writes
+  over the amount slot. `slot_provenance` reports clobber `0x559b81d`. The `movapd` form of the same store was
+  already detected;
+- T4: `0x559af53 lea rdx,[rsp+0x148]` → `[rsp+0x208]` (`0x559af57` `48`→`08`, `0x559af58` `01`→`02`). The real
+  `movupd [rdx],xmm0` at `0x559af60` then writes `[rsp+0x208,0x218)` over the first-user slot, on the
+  `0x559acbb`→`0x559ba32` path;
+- T4 with a branch: as T4, with `movupd xmm0,[rdx+0x10]` at `0x559af5b` replaced by `jmp 0x559af60` and a
+  three-byte `nop`. The old straight-line scan stops at the `jmp`, while the frame flow follows it. Detected;
+- P2 (flag domain): the outer's `0x54a4b76 movdqa [rsp+0x150],xmm0` → `movupd [rsp+0x100]` (`0x54a4b78` `7f`→`11`,
+  `0x54a4b7b` `50`→`00`) writes over closure +0x88. `outer_constant` reports a second write to `[rsp+0x108]`.
+
+Counts were then 11/11 flag-domain controls and 17/17 frame-slot controls ("Review correction 5" adds more).
+
+## Review correction 5: controls name the condition they fail
+
+An evidence review found that 8 of 10 small mutants of the slot, deposit, wrapper, body-flag and outer checks still
+passed check mode, because no control exercised their conditions. It also found that the control
+`0x559b1ba add rsp,0x10` → `0x18` fails the push/call/add pattern check, not the rsp-move condition its label
+claimed. Both are confirmed, and the reviewer's T controls behave as described on #115.
+
+The fix has three parts:
+
+- `slot_paths` had one `require` for four conditions. It now has one each: the entry store dominates the read; no
+  store over the slot on the paths; rsp moves only by `Vault::new`'s pushes; no address inside the slot leaves
+  rsp. `wrapper_pass` separates "not overwritten" from "not read". `vault_new_deposit` separates "the bounds lie
+  on every path" from "the move-core block `0x44ae3bc` is entered only from the `ja`".
+- Every flag-domain and frame-slot control names the condition it targets (`expect`). `run_controls` requires that
+  text in the full failure message, so a control that fails some other check is a verify failure. The records
+  now keep `[label, condition, message]`. The `add rsp,0x18` control is relabelled to the pattern check it fails.
+- New controls (original bytes asserted first):
+
+| control | patch | condition it fails | mutant it kills |
+|---|---|---|---|
+| T1a | `0x559b501` `e8`→`ec`: `sub rax,1` → `sub rsp,1` at `0x559b4ff` | rsp moves only by `Vault::new`'s pushes | VM5 |
+| T2 | `0x54a47fb` `3e`→`43`: `je 0x54a493d` → `je 0x54a4942`, skipping `mov byte [rsp+7],0` | store, pointer and closure `lea` lie on every path to the call | VM10 |
+| T3 | `0x559b0ff`/`0x559b100` → `ac 00`: `je 0x559c038` → `je 0x559b1af` | every reuse of `rbp` reaches `0x559b1af` only through the reload | VM1 |
+| T5 | `0x44ae3f7..fa` → `c1 ff ff ff`: `jmp 0x44ae480` → `jmp 0x44ae3bc` | `0x44ae3bc` is entered only from the `ja` past both bounds | VM3 |
+| T6 | `0x55913de` `30`→`20`: `mov rax,[rsp+0x30]` → `[rsp+0x20]` in the wrapper | the closure is not read before the reload | VM8 |
+| byte | `0x559aeb2` `89`→`88` with `0x559aeb5`/`6` → `b0 00`: `mov byte [rsp+0xb0],r9b` | `[rsp+0xb0]` is not written between spill and reload | VM9 |
+| rbx | `0x54a45c9` `f5`→`f3`: `mov rbp,rsi` → `mov rbx,rsi` at outer+0x27 | `rbx` keeps its value from outer+0x11 to +0x119 | VM7 |
+
+T4, from "Review correction 4", is the visible store through a frame register over a slot. It kills VM2 (frame
+writes through registers ignored).
+
+`mutants.py` applies each mutant in memory and runs check mode. The mutants are the reviewer's VM1 to VM10,
+restated on the current code, and VM11, which reverts `mem_writes` to Capstone's write flag. Result: 11/11 killed.
+Each is killed by the control in the table, or by the existing controls for VM4 (`lea rsi,[rsp+0x140]` →
+`[rsp+0xb8]`) and VM6 (the `movaps` retargets). VM11 is killed by P2. VM7 is killed because the `rbx` control then fails "`rbx`
+holds its value until the spill" instead of the condition it names. Counts are now 14/14 flag-domain controls and
+21/21 frame-slot controls.
 
 ## Implementation and comparison
 
@@ -423,11 +533,15 @@ The original byte at each site is asserted before patching.
     and +0x68, unchanged on every path to both tails (no frame store, no `rsp` move besides `Vault::new`'s
     argument pushes, no escape of the slot). `Vault::new`'s deposit is closure +0x40, passed to the move core
     only when 99,999,999 < deposit < `0x0ccccccccccccccc`. The outer loads both words from action +0x40;
-  - 9/9 controls, 10/10 flag-domain controls and 14/14 frame-slot controls.
+  - 9/9 controls, 14/14 flag-domain controls and 21/21 frame-slot controls, each failing the condition it names
+    ("Review correction 4" added P1, P2, T4 and T4 with a branch; "Review correction 5" added T1a, T2, T3, T5, T6,
+    the one-byte flag store and the `rbx` rewrite). `mutants.py` kills 11/11 weakened checks.
 - Not established:
   - writes by callees through the frame addresses below the slots (`escapes_below`: one below the amount and
     vault slots in each body, 24/24/19 below the first-user slot), and writes to the outer's words between the
     outer's stores and the body's entry reads;
+  - that no callee returns an address into its caller's frame (the writes this decides are listed in
+    `static.frame_flow`);
   - a run from the flag test to the tails: the test and its `je` run for every byte value, but the code between
     the `je`'s successors and the tails (the charges, the lookups on the non-zero side) is linked by the static
     CFG only and is not interpreted;

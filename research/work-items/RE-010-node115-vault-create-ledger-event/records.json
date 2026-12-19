@@ -849,42 +849,72 @@
  "flag_domain_controls": [
   [
    "inner_a outer stores 1, not 0, at [rsp+7] (0x54a4941 0 -> 1)",
+   "stores the constant 0 at [rsp+7]",
    "FAIL: inner_a: 0x54a493d stores the constant 0 at [rsp+7]"
   ],
   [
    "inner_b outer stores 1, not 0, at [rsp+7] (0x54a5051 0 -> 1)",
+   "stores the constant 0 at [rsp+7]",
    "FAIL: inner_b: 0x54a504d stores the constant 0 at [rsp+7]"
   ],
   [
    "arm outer stores 1, not 0, at [rsp+7] (0x2bdd751 0 -> 1)",
+   "stores the constant 0 at [rsp+7]",
    "FAIL: arm: 0x2bdd74d stores the constant 0 at [rsp+7]"
   ],
   [
    "inner_a outer: mov qword [rsp+0x20],0 -> [rsp+4], a second write over the flag byte (0x54a4abd)",
+   "the only writes to [rsp+7] and to [rsp+0x108]",
    "FAIL: inner_a: the only writes to [rsp+7] and to [rsp+0x108] in the FDE are the store and the pointer"
   ],
   [
+   "inner_a outer: je 0x54a493d (0x54a47f9) -> je 0x54a4942, a path to the call that skips mov byte [rsp+7],0 (review finding 2, T2)",
+   "lie on every path to the call",
+   "FAIL: inner_a: the store, the pointer and the closure lea lie on every path to the call"
+  ],
+  [
    "inner_a wrapper: mov [rsp+0x30],rcx -> [rsp+0x20], overwriting the kept closure (0x559121a)",
-   "FAIL: inner_a: the closure is neither overwritten nor used before 0x5591392"
+   "the closure is not overwritten before",
+   "FAIL: inner_a: the closure is not overwritten before 0x5591392 (['0x5591216'])"
   ],
   [
    "arm wrapper: mov r13,rcx -> mov r14,rcx, overwriting the kept closure (0x2c3c816)",
-   "FAIL: arm: the closure is neither overwritten nor used before 0x2c3c8f4"
+   "the closure is not overwritten before",
+   "FAIL: arm: the closure is not overwritten before 0x2c3c8f4 (['0x2c3c814'])"
+  ],
+  [
+   "inner_a wrapper: mov rax,[rsp+0x30] (0x55913da) -> [rsp+0x20], a read of the kept closure before its reload (review finding 2, T6)",
+   "the closure is not read before",
+   "FAIL: inner_a: the closure is not read before 0x55913f4 (['0x55913da'])"
   ],
   [
    "inner_a body: mov [rsp+0x228],r9 -> [rsp+0xb0] between the spill and the reload (0x559aeb5)",
+   "[rsp+0xb0] is not written",
+   "FAIL: inner_a: [rsp+0xb0] is not written and rsp does not move between the spill and the reload"
+  ],
+  [
+   "inner_a body: the same store as the one byte mov byte [rsp+0xb0],r9b (0x559aeb2 89 -> 88; review finding 2)",
+   "[rsp+0xb0] is not written",
    "FAIL: inner_a: [rsp+0xb0] is not written and rsp does not move between the spill and the reload"
   ],
   [
    "inner_a body: mov r9,[rsp+8] -> mov r15,[rsp+8] between the read and the spill (0x559ad18)",
+   "r15 (callee-saved) is not written",
    "FAIL: inner_a: r15 (callee-saved) is not written between the read and the spill"
   ],
   [
    "inner_b body reads closure +0x80, not +0x88 (0x559e948)",
+   "mov rbp,rsi; mov rdi,[rbp+0x88]",
    "FAIL: inner_b: mov rbp,rsi; mov rdi,[rbp+0x88]; movzx r15d,byte [rdi]"
   ],
   [
+   "inner_a outer: movdqa [rsp+0x150],xmm0 (0x54a4b76) -> movupd [rsp+0x100], over closure +0x88 (review finding 1: Capstone marks the movupd destination READ only)",
+   "the only writes to [rsp+7] and to [rsp+0x108]",
+   "FAIL: inner_a: the only writes to [rsp+7] and to [rsp+0x108] in the FDE are the store and the pointer"
+  ],
+  [
    "a RELATIVE relocation naming inner_a 0x559ac10 (address-taken body)",
+   "the body's only references",
    "FAIL: inner_a: the body's only references are the two calls in its wrapper 0x5591200"
   ]
  ],
@@ -926,59 +956,108 @@
  "slot_controls": [
   [
    "inner_a: movaps [rsp+0x100],xmm0 (0x559b7e4) -> [rsp+0xb0], a store over the amount slot on its path",
-   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 reaches 0x559b98d unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no store over the slot on the paths (clobber ['0x559b7e4'])"
   ],
   [
    "inner_a: the same store -> [rsp+0x90], over the vault slot",
-   "FAIL: inner_a: [rsp+0x90,0xa0) from 0x559acd1 reaches 0x559b9d1 unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0x90,0xa0) from 0x559acd1 to 0x559b9d1: no store over the slot on the paths (clobber ['0x559b7e4'])"
   ],
   [
    "inner_a: the same store -> [rsp+0x210], over the first-user slot",
-   "FAIL: inner_a: [rsp+0x210,0x220) from 0x559acbb reaches 0x559ba32 unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0x210,0x220) from 0x559acbb to 0x559ba32: no store over the slot on the paths (clobber ['0x559b7e4'])"
   ],
   [
    "inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path",
-   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 reaches 0x559b98d unchanged (clobber [], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside ['0x559ad86'])"
+   "no address inside the slot leaves rsp",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no address inside the slot leaves rsp (inside ['0x559ad86'])"
   ],
   [
    "inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy",
+   "only the A copy leaves rsp",
    "FAIL: inner_a: below the amount slot only the A copy leaves rsp"
   ],
   [
    "inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer",
-   "FAIL: inner_b: entry copies {'0x60': (104, 16, 4), '0x50': (104, 0, 16), '0x70': (112, 0, 16), '0x80': (112, 16, 4), '0xb8': (112, 0, 8), '0x220': (104, 16, 4),"
+   "entry copies",
+   "FAIL: inner_b: entry copies {'0x60': (104, 16, 4), '0x50': (104, 0, 16), '0x70': (112, 0, 16), '0x80': (112, 16, 4), '0xb8': (112, 0, 8), '0x220': (104, 16, 4), '0x210': (104, 0, 16), '0xa0': (112, 16"
   ],
   [
    "arm: entry mov [rsp+0x88],rdx (0x2c3d714) -> [rsp+0x80]",
-   "FAIL: arm: entry copies {'0x80': (120, 0, 8), '0x70': (104, 0, 16), '0x40': (112, 0, 16), '0x50': (112, 16, 4), '0x18': (136, 0, 1), '0x1f0': (104, 16, 4), '0x1"
+   "entry copies",
+   "FAIL: arm: entry copies {'0x80': (120, 0, 8), '0x70': (104, 0, 16), '0x40': (112, 0, 16), '0x50': (112, 16, 4), '0x18': (136, 0, 1), '0x1f0': (104, 16, 4), '0x1e0': (104, 0, 16), '0xa0': (112, 16, 4),"
   ],
   [
-   "inner_a: add rsp,0x10 after Vault::new (0x559b1ba) -> add rsp,0x18",
+   "inner_a: add rsp,0x10 after Vault::new (0x559b1ba) -> add rsp,0x18: fails the push/call/add pattern, not the rsp-move condition (review finding 2)",
+   "Vault::new is called between push rbx; push rax and add rsp,0x10",
    "FAIL: inner_a: Vault::new is called between push rbx; push rax and add rsp,0x10"
   ],
   [
+   "inner_a: sub rax,1 (0x559b4ff) -> sub rsp,1 on the tail path (0x559b501 e8 -> ec; review finding 2, T1a)",
+   "rsp moves only by Vault::new's pushes",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: rsp moves only by Vault::new's pushes (moves ['0x559b1b2', '0x559b1b3', '0x559b1ba', '0x559b4ff'])"
+  ],
+  [
    "inner_a: mov [rsp+0x228],r9 (0x559aeb1) -> [rsp+0x10], over the closure spill before its reload",
+   "holds it until the reload",
    "FAIL: inner_a: rbp holds its value until the spill, and [rsp+0x10] holds it until the reload"
   ],
   [
    "arm: mov [rsp+0x30],rbp (0x2c3d94c) -> [rsp+8], over the closure spill before its reload",
+   "holds it until the reload",
    "FAIL: arm: r13 holds its value until the spill, and [rsp+0x8] holds it until the reload"
   ],
   [
+   "inner_a: je 0x559c038 (0x559b0fd) -> je 0x559b1af, a path from a reuse of rbp to mov r9,rbp that skips the reload (0x559b0ff 35 -> ac, 0x559b100 0f -> 00; review finding 2, T3)",
+   "reaches 0x559b1af only through the reload",
+   "FAIL: inner_a: every reuse of rbp reaches 0x559b1af only through the reload"
+  ],
+  [
    "Vault::new: xor ebp,ebp (0x44ae4a8) -> xor eax,eax between the deposit load and mov rcx,rax",
+   "rax keeps the loaded word",
    "FAIL: Vault::new: rax keeps the loaded word to rcx and the move-core call"
   ],
   [
    "Vault::new reads [r9+0x38], not [r9+0x40] (0x44ae347)",
+   "straight line to mov rax,[r9+0x40]",
    "FAIL: Vault::new: straight line to mov rax,[r9+0x40] with r9 as received"
   ],
   [
+   "Vault::new: jmp 0x44ae480 (0x44ae3f6) -> jmp 0x44ae3bc, a second way into the move-core block that skips both bounds (0x44ae3f7..fa -> c1 ff ff ff; review finding 2, T5)",
+   "is entered only from the ja past both bounds",
+   "FAIL: Vault::new: 0x44ae3bc is entered only from the ja past both bounds (predecessors ['0x44ae360', '0x44ae3f6'])"
+  ],
+  [
    "inner_a outer: mov [rsp+0x128],rcx (0x54a47b3) -> [rsp+0x120], over the amount word before the call",
+   "[rsp+0x120] is not rewritten",
    "FAIL: inner_a: [rsp+0x120] is not rewritten before the wrapper call, and only the closure's pointer to it leaves ([('0x54a4b3b', '0x120')])"
   ],
   [
    "arm outer: movups xmm0,[rbx+0x40] (0x2bdd8d2) reads [rbx+0x48]",
-   "FAIL: arm: outer word copies [('mov', 'rcx, qword ptr [rbx + 0x40]'), ('mov', 'qword ptr [rsp + 0x120], rcx'), ('movups', 'xmm0, xmmword ptr [rbx + 0x48]'), ('m"
+   "outer word copies",
+   "FAIL: arm: outer word copies [('mov', 'rcx, qword ptr [rbx + 0x40]'), ('mov', 'qword ptr [rsp + 0x120], rcx'), ('movups', 'xmm0, xmmword ptr [rbx + 0x48]'), ('movaps', 'xmmword ptr [rsp + 0xc0], xmm0'"
+  ],
+  [
+   "inner_a outer: mov rbp,rsi (0x54a45c7) -> mov rbx,rsi, an rbx rewrite between outer+0x11 and the first [rbx+0x40] load at +0x119 (0x54a45c9 f5 -> f3; review finding 2)",
+   "rbx keeps its value from",
+   "FAIL: inner_a: rbx keeps its value from 0x54a45b1 to 0x54a46b9"
+  ],
+  [
+   "inner_a: movupd [rsp+0x248],xmm0 (0x559b81d) -> [rsp+0xb0], over the amount slot (review finding 1: a movupd store)",
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no store over the slot on the paths (clobber ['0x559b81d'])"
+  ],
+  [
+   "inner_a: lea rdx,[rsp+0x148] (0x559af53) -> [rsp+0x208], so movupd [rdx],xmm0 (0x559af60) writes [rsp+0x208,0x218) over the first-user slot through a frame register (review findings 1 and 2)",
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0x210,0x220) from 0x559acbb to 0x559ba32: no store over the slot on the paths (clobber ['0x559af60'])"
+  ],
+  [
+   "the same, with movupd xmm0,[rdx+0x10] (0x559af5b) replaced by jmp 0x559af60 and a nop: a branch between the lea and the store (review finding 1: the frame flow follows the CFG)",
+   "no store over the slot on the paths",
+   "FAIL: inner_a: [rsp+0x210,0x220) from 0x559acbb to 0x559ba32: no store over the slot on the paths (clobber ['0x559af60'])"
   ]
  ],
  "static": {
@@ -1759,6 +1838,328 @@
     "arm": "0x2c3e2fb",
     "inner_a": "0x559b989",
     "inner_b": "0x559f679"
+   }
+  },
+  "frame_flow": {
+   "arm/body": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [],
+    "register_stores": [
+     [
+      "0x2c3da00",
+      [
+       [
+        "0xb8",
+        16
+       ]
+      ]
+     ]
+    ],
+    "writes_if_callees_returned_frame_addresses": []
+   },
+   "arm/outer": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [
+     "0x80",
+     "0xf0",
+     "0xf8",
+     "0x100",
+     "0x108"
+    ],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": []
+   },
+   "arm/wrapper": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": []
+   },
+   "inner_a/body": {
+    "failures_if_callees_returned_frame_addresses": [
+     [
+      "0x559b8ef",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559b903",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559bd21",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559bd35",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559be4e",
+      "frame address stored outside a known frame qword"
+     ]
+    ],
+    "frame_qwords_holding_frame_addresses": [
+     "0x100",
+     "0x240"
+    ],
+    "register_stores": [
+     [
+      "0x559af60",
+      [
+       [
+        "0x148",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559b87d",
+      [
+       [
+        "0x168",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559b889",
+      [
+       [
+        "0x158",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559bcad",
+      [
+       [
+        "0x268",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559bcb9",
+      [
+       [
+        "0x258",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559bdd8",
+      [
+       [
+        "0x268",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559bde4",
+      [
+       [
+        "0x258",
+        16
+       ]
+      ]
+     ]
+    ],
+    "writes_if_callees_returned_frame_addresses": [
+     [
+      "0x559b8ef",
+      "qword ptr [r14 + 0x10], rbx"
+     ],
+     [
+      "0x559b903",
+      "qword ptr [r14 + 0x18], rbx"
+     ],
+     [
+      "0x559bd21",
+      "qword ptr [rbx + 0x10], r12"
+     ],
+     [
+      "0x559bd35",
+      "qword ptr [rbx + 0x18], r12"
+     ],
+     [
+      "0x559be4e",
+      "qword ptr [rbx + 0x18], r15"
+     ]
+    ]
+   },
+   "inner_a/outer": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [
+     "0x80",
+     "0xf0",
+     "0xf8",
+     "0x100",
+     "0x108"
+    ],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": []
+   },
+   "inner_a/wrapper": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [
+     "0xb0"
+    ],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": [
+     [
+      "0x5591320",
+      "qword ptr [rbp + 0x30], rax"
+     ]
+    ]
+   },
+   "inner_b/body": {
+    "failures_if_callees_returned_frame_addresses": [
+     [
+      "0x559f5df",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559f5f3",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559fa33",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559fa47",
+      "frame address stored outside a known frame qword"
+     ],
+     [
+      "0x559fb61",
+      "frame address stored outside a known frame qword"
+     ]
+    ],
+    "frame_qwords_holding_frame_addresses": [
+     "0x1d0",
+     "0x268"
+    ],
+    "register_stores": [
+     [
+      "0x559ec50",
+      [
+       [
+        "0x108",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559f56d",
+      [
+       [
+        "0x128",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559f579",
+      [
+       [
+        "0x118",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559f9be",
+      [
+       [
+        "0x128",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559f9ca",
+      [
+       [
+        "0x118",
+        16
+       ]
+      ]
+     ],
+     [
+      "0x559faea",
+      [
+       [
+        "0x128",
+        4
+       ]
+      ]
+     ],
+     [
+      "0x559faf6",
+      [
+       [
+        "0x118",
+        16
+       ]
+      ]
+     ]
+    ],
+    "writes_if_callees_returned_frame_addresses": [
+     [
+      "0x559f5df",
+      "qword ptr [r14 + 0x10], rbx"
+     ],
+     [
+      "0x559f5f3",
+      "qword ptr [r14 + 0x18], rbx"
+     ],
+     [
+      "0x559fa33",
+      "qword ptr [rbx + 0x10], r12"
+     ],
+     [
+      "0x559fa47",
+      "qword ptr [rbx + 0x18], r12"
+     ],
+     [
+      "0x559fb61",
+      "qword ptr [rbx + 0x18], r15"
+     ]
+    ]
+   },
+   "inner_b/outer": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [
+     "0x80",
+     "0xf0",
+     "0xf8",
+     "0x100",
+     "0x108"
+    ],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": []
+   },
+   "inner_b/wrapper": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [
+     "0xb0"
+    ],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": [
+     [
+      "0x558fb00",
+      "qword ptr [rbp + 0x30], rax"
+     ]
+    ]
+   },
+   "vault_new": {
+    "failures_if_callees_returned_frame_addresses": [],
+    "frame_qwords_holding_frame_addresses": [],
+    "register_stores": [],
+    "writes_if_callees_returned_frame_addresses": []
    }
   },
   "mode_word": {
