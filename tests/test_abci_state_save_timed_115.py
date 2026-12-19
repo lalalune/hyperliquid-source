@@ -406,5 +406,81 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fn(*args)
 
+
+import signal
+
+
+class _FakeInsn:
+    def __init__(self, key, size, modrm=None, va=0, off=0, target=0):
+        self.key, self.size, self.modrm, self.va, self.off, self.target = key, size, modrm, va, off, target
+
+
+class _FakeImage:
+    def __init__(self, insns, data=b'', slots=None):
+        self._insns = insns
+        self.data = data
+        self.slots = slots or {}
+        self.cache = {}
+
+    def fde_of(self, start):
+        return (start, start + 0x10)
+
+    def fetch(self, va):
+        return self._insns.get(va, _FakeInsn(0xCC, 1, va=va))
+
+    def file_offset(self, va):
+        return va
+
+
+class CaseDomainRegressionTests(unittest.TestCase):
+    def test_duration_seconds_validates_native_widths(self):
+        self.assertAlmostEqual(tool.duration_seconds((5, 999_999_999)), 5.999999999)
+        self.assertEqual(tool.duration_seconds(None), 0.0)
+        self.assertEqual(tool.duration_seconds((-1, 0)), float(tool.U64))
+        self.assertAlmostEqual(tool.duration_seconds((5, -1)), 4.999999999)
+        for bad in (5, (1.5, 0), (True, 0), (5, 1.0)):
+            with self.assertRaises(tool.Fail):
+                tool.duration_seconds(bad)
+        with self.assertRaises(tool.Fail):
+            tool.duration_seconds((5, 0), 'bogus')
+
+    def test_tail_rows_validates_timestamp_and_once(self):
+        consts = {'target': 1, 'msg': 2, 'fmt': 3}
+        good = {'once': 1, 'ts': (0x7E6, 0x15180, 0x3B9AC9FF), 'dur': (1, 0)}
+        self.assertEqual(tool.tail_rows(good, consts, -0x118)[-1][0], 'log')
+        for bad in ({'once': 0, 'ts': (1, 2), 'dur': (1, 0)},
+                    {'once': 0, 'ts': (1.5, 2, 3), 'dur': (1, 0)},
+                    {'once': 'false', 'ts': (1, 2, 3), 'dur': (1, 0)}):
+            with self.assertRaises(tool.Fail):
+                tool.tail_rows(bad, consts, -0x118)
+
+    def test_models_refuse_unknown_bodies_and_aliased_fields(self):
+        with self.assertRaises(ValueError):
+            tool.model_eq('RMP', b'rmp')
+        case = {'path': b'p', 'ser_err': 0, 'once': 0, 'ts': (1, 2, 3), 'dur': (1, 0)}
+        with self.assertRaises(tool.Fail):
+            tool.reconstruct(_FakeImage({0x1000: _FakeInsn(0xCC, 1, va=0x1000)}), 0x1234, case)
+        consts = {'ser_vt': 1, 'fmt': 2, 'msg': 3, 'target': 4, 'uw_msg': 5, 'uw_vt': 6, 'uw_loc': 7}
+        with self.assertRaises(tool.Fail):
+            tool.model_plain(dict(case, ser_err=1.5), consts)
+
+    def test_static_helpers_refuse_truncated_facts(self):
+        img = _FakeImage({0x1000: _FakeInsn(0xCC, 1, va=0x1000)}, data=b'\x00' * 16)
+        with self.assertRaises(tool.Fail):
+            tool.full_consts(img)
+        stuck = _FakeImage({0x1000: _FakeInsn(0x90, 0, va=0x1000)})
+
+        def alarm(signum, frame):
+            raise TimeoutError('hang')
+
+        old = signal.signal(signal.SIGALRM, alarm)
+        signal.alarm(2)
+        try:
+            with self.assertRaises(tool.Fail):
+                tool.body_insns(stuck, 0x1000)
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+
 if __name__ == "__main__":
     unittest.main()
