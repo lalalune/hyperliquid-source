@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 39 of 102 | **38%** |
-| Node code matched | 19.8 of 24.6 MB | **81%** |
+| Node code matched | 19.9 of 24.6 MB | **81%** |
 | All code matched, including libraries | 68.7 of 83.7 MB | 82% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -75,8 +75,8 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 260 of 287 | 371 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 537 of 574 | 876 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **81%** | 551 of 607 | 1,138 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **79%** | 340 of 376 | 380 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **79%** | 247 of 265 | 174 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 338 of 374 | 372 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **72%** | 2,223 of 2,404 | 1,180 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 644 of 757 | 973 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 876 of 983 | 728 KB |
