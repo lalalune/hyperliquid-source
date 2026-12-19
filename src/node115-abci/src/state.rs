@@ -372,12 +372,17 @@ impl AbciCheckpointBundle {
 
 fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = path.with_extension("tmp");
-    {
-        let mut f = File::create(&tmp)?;
+    let mut f = File::create(&tmp)?;
+    let res = (|| -> io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
+        drop(f);
+        fs::rename(&tmp, path)
+    })();
+    if res.is_err() {
+        let _ = fs::remove_file(&tmp);
     }
-    fs::rename(&tmp, path)
+    res
 }
 
 fn encode_lt_hash_json(h: &LtHash) -> String {
