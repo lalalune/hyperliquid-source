@@ -65,7 +65,11 @@ impl From<FeeRateMapSerde> for FeeRateMap { fn from(x: FeeRateMapSerde) -> Self 
 /// Dynamic exchange limits keyed by a time bucket.
 #[derive(Ser, PartialEq)] pub struct BucketLimits { #[serde(skip_serializing_if = "is_default")] pub n: usize, pub m: NonZeroU64 }
 #[derive(Ser, Default, PartialEq)]  pub struct BucketCounter { pub n: u64, pub t: Time }
-#[derive(Ser, Default, PartialEq)]  pub struct LiquidationCounters { pub t: u64, pub s: u64, pub c: u64, pub u: u64, pub l: u64 }
+#[cfg(feature = "counters-module")]
+pub use crate::counters::{AbstractionCounters, LiquidationCounters};
+#[cfg(not(feature = "counters-module"))]
+#[derive(Ser, Default, PartialEq)]  pub struct LiquidationCounters { #[serde(skip_serializing_if = "is_default")] pub t: u64, #[serde(skip_serializing_if = "is_default")] pub s: u64, #[serde(skip_serializing_if = "is_default")] pub c: u64, #[serde(skip_serializing_if = "is_default")] pub u: u64, #[serde(skip_serializing_if = "is_default")] pub l: u64 }
+#[cfg(not(feature = "counters-module"))]
 #[derive(Ser, Default, PartialEq)] pub struct AbstractionCounters {
     #[serde(skip_serializing_if = "is_default")] pub p: u64, #[serde(skip_serializing_if = "is_default")] pub m: u64, #[serde(skip_serializing_if = "is_default")] pub l: u64, #[serde(skip_serializing_if = "is_default")] pub L: u64, #[serde(skip_serializing_if = "is_default")] pub M: LiquidationCounters, #[serde(skip_serializing_if = "is_default")] pub b: LiquidationCounters, #[serde(skip_serializing_if = "is_default")] pub c: LiquidationCounters, #[serde(skip_serializing_if = "is_default")] pub s: BucketCounter, #[serde(skip_serializing_if = "is_default")] pub t: BucketCounter,
 }
@@ -126,7 +130,7 @@ pub fn run() {
     all::<Reserve>();
     all::<BucketLimits>();
     all::<BucketCounter>();
-    all::<LiquidationCounters>();
+    // LiquidationCounters is serialized only as a field of AbstractionCounters (one caller: its encoder is inlined into serialize_field).
     all::<AbstractionCounters>();
     all::<ExchangeCounters>();
     all::<CumFunding>();

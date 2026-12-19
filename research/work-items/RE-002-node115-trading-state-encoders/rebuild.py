@@ -29,7 +29,7 @@ from byte_progress import compare, digest, load_registry, require
 CRATE = 'trading_state_encoders'
 SHARD = 'research/byte-windows/trading-state-encoders.json'
 FIXED = Path('/tmp/node115-re002-trading-state-encoders')
-BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16), ('probes', 16), ('bin', 16), ('bin', 8), ('bin', 24))
+BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16), ('probes', 16), ('counters-module', 16), ('bin', 16), ('bin', 8), ('bin', 24))
 CODE_BYTES = 64
 SLUG = 'trading-state-encode'
 LABEL = 'trading state'

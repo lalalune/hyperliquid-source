@@ -7,16 +7,16 @@ addresses. The captured node was only read, never executed.
 ## Result
 
 `harness/l` is a Rust type library of the trading state with `Serialize` implementations. Compiled with rustc 1.95.0
-it gives bodies equal to 160 whole `.text` functions (95,144 bytes) outside their relocation fields. All are in
+it gives bodies equal to 169 whole `.text` functions (106,616 bytes) outside their relocation fields. All are in
 `scope.txt`, the 709 functions (444,524 bytes) assigned to this packet, and
 no other packet holds them. Functions of `scope.txt` that another packet registered first are left out, also where this source matches them.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a type written in `harness/l` | 35 | 32,584 |
-| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 125 | 62,560 |
+| `Serialize` of a type written in `harness/l` | 41 | 40,474 |
+| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 128 | 66,142 |
 
-Raw equality is 89,006 of 95,144 bytes; the rest are relocation fields. The functions use 39 distinct compiled
+Raw equality is 99,823 of 106,616 bytes; the rest are relocation fields. The functions use 42 distinct compiled
 bodies. A body used for more than one address is marked as reused in `source_kind`.
 
 ## Origin of the source
@@ -28,12 +28,12 @@ Type names, field order and keys therefore come from the target, through that pa
 ## What counts as a match
 
 - Every byte outside the relocation fields is equal and the extent is a complete FDE.
-- Every string literal and jump table at a relocation equals the compiled one (183 operands checked).
-- The function is identified by its literals (34), by an accepted caller (2), or, for a library generic only, by
-  64 or more bytes of code (124). Such a generic makes no claim about its type arguments: its label says so,
+- Every string literal and jump table at a relocation equals the compiled one (210 operands checked).
+- The function is identified by its literals (40), by an accepted caller (2), or, for a library generic only, by
+  64 or more bytes of code (127). Such a generic makes no claim about its type arguments: its label says so,
   and it is registered under `foundation` with its dependency.
 
-The other 1,554 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
+The other 1,722 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
 same encoder; the label then names each of them. The component of a first-party type comes from `components.json`,
 which follows the neighbouring types of the same module where no earlier packet assigns one.
 
@@ -48,7 +48,7 @@ follows the encoders.
 ## Build configurations
 
 The bodies depend on how rustc divides the crate. `rebuild.py` builds the library with 16, 10 and 24 codegen units and 16 units with the
-`inline-maps` or the `probes` feature (below), and the same source as a binary crate (`l/src/one.rs`) with 16, 8 and 24 units. Some functions
+`inline-maps`, `probes` or `counters-module` feature (below), and the same source as a binary crate (`l/src/one.rs`) with 16, 8 and 24 units. Some functions
 match in only one of them, which says nothing about the layout of the original build.
 
 The binary build matters for the encoders of `Level`, `PositionMap` and the pairs that hold them. They call
@@ -62,6 +62,18 @@ names that one target writer stores. Their own encoders match nothing. With the 
 differently, and one `collect_seq` instance of the JSON `TwapTracker` writer (`user_to_id_to_waiting`) then equals
 six target functions of 2,126 bytes. Without the module, with 10, 12, 16, 20 or 24 units, it does not. These six
 are matched by their code alone, as a library generic.
+
+`LiquidationCounters` skips each of its five fields when it is zero: the target JSON writer (0x4d96a20 and two
+copies) counts the non-zero fields before it writes the map. The harness serializes it only as a field of
+`AbstractionCounters`, as the target does: with a single caller its MessagePack encoder is inlined into
+`serialize_field::<LiquidationCounters>` (0x4e0cf10 and two copies), which stays a function of its own. A standalone
+`all::<LiquidationCounters>()` gives it more callers and reverses that.
+
+With the `counters-module` feature `AbstractionCounters` and `LiquidationCounters` have a module of their own
+(`l/src/counters.rs`). The MessagePack encoder of `AbstractionCounters` (0x4d95d10 and two copies) then returns the
+result pointer in rax, as the ABI requires of a function that other codegen units call; next to its caller in
+`exch.rs` it is internal to that unit and LLVM keeps the pointer in another register. In the target its caller
+(0x52d4c90) is a larger state encoder.
 
 ## Reproduce
 
