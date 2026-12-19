@@ -1447,21 +1447,24 @@ pub fn receipt_rpc_logs(r: &RpcReceipt, block_timestamp: u64, first_log_index: u
 
 impl InMemoryEvmRpcBackend {
     /// One `eth_getTransactionReceipt` / `eth_getBlockReceipts` element as #115 assembles it
-    /// (RE-011-i3922-receipt-logs): with the receipt's block stored, `gasUsed` is the
-    /// cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at `0x171f9b2`),
-    /// and the logs come from [`receipt_rpc_logs`] with the block timestamp and the first log
-    /// index of [`receipt_prefix`]. Without the block the stored logs and `gasUsed` are written.
+    /// (RE-011-i3922-receipt-logs): the block is read by the transaction's height, and a height
+    /// without a readable block replies [`invalid_block_height`] (RE-011-i3922-receipt-block-read);
+    /// `gasUsed` is the cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at
+    /// `0x171f9b2`), and the logs come from [`receipt_rpc_logs`] with the block timestamp and the
+    /// first log index of [`receipt_prefix`].
     /// `from`, `to` and `contractAddress` come from the stored transaction, `blobGasUsed` from its
     /// blob count ([`receipt_blob_gas_used`]; #115 reads no stored value, RE-011-i3922-receipt-blob-gas)
     /// and `effectiveGasPrice` from [`receipt_price`] with the block's base fee; without the transaction the receipt is
     /// absent (`None`), as #115 assembles a receipt only from its transaction (assumption for this
     /// store: the archive keeps both). Assumptions: the log-count overflow (a panic in #115)
     /// replies `Internal error`, and so does a blob count of `2^47` or more (the multiply
-    /// overflow panic at `0x16c1963`); without the stored block the price takes no base fee (#115
-    /// reads the base fee from the block record it also takes the timestamp from).
+    /// overflow panic at `0x16c1963`); the block read comes first, as in #115.
     pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<Option<String>, RpcError> {
         let Some(tx) = self.transactions.get(&r.tx_hash) else {
             return Ok(None);
+        };
+        let Some(block) = self.blocks_by_number.get(&r.block_number) else {
+            return Err(invalid_block_height(r.block_number));
         };
         let blob_used = match tx.blob_count {
             None => None,
@@ -1469,10 +1472,6 @@ impl InMemoryEvmRpcBackend {
                 receipt_blob_gas_used(count)
                     .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?,
             ),
-        };
-        let Some(block) = self.blocks_by_number.get(&r.block_number).filter(|b| b.hash == r.block_hash)
-        else {
-            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, receipt_price(tx, None), blob_used, tx)));
         };
         let rows: Vec<(u64, u64)> = block
             .tx_hashes
@@ -1487,6 +1486,16 @@ impl InMemoryEvmRpcBackend {
         let price = receipt_price(tx, Some(block.base_fee_per_gas));
         Ok(Some(format_receipt_json(r, &logs, gas_used, price, blob_used, tx)))
     }
+}
+
+/// The error of a #115 receipt read whose block cannot be read at `height`
+/// (RE-011-i3922-receipt-block-read). The block reader `0x2698f40` folds a missing key, a read
+/// error and a decoder rejection into `None` (tag 2); the blocking task `0x2b2be60` turns `None`
+/// into reader error 0 with the height (`0x2b2c08b`), `eth_getTransactionReceipt` (`0x2a26d40`)
+/// wraps it as store error `0x27` (`0x2a273aa`) and the converter `0x1705060` writes -32603 with
+/// the reader error's Display (`0x16940b0`: `invalid block height: {}`).
+pub fn invalid_block_height(height: u64) -> RpcError {
+    RpcError::new(JSONRPC_INTERNAL_ERROR, format!("invalid block height: {height}"))
 }
 
 /// The 2048-bit logs bloom the #115 builder accrues over a receipt's logs (`0x16c2f64`, the

@@ -1,0 +1,18 @@
+static checks: 86 passed
+converter vectors: 5 equal
+mutation limit-arm-compares-tag-2           changes the vectors
+mutation height-arm-code-32005              changes the vectors
+mutation height-template-plus-1             changes the vectors
+   Compiling evm-rpc v0.1.0 (src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+     Running tests/receipt_block_read_115.rs (work/target/debug/deps/receipt_block_read_115-bf2bf29fed80e9d6)
+running 2 tests
+test the_block_is_read_by_height_alone ... ok
+test missing_block_replies_the_interpreted_error ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutation missing-block-is-null    replay fails: missing_block_replies_the_interpreted_error
+mutation height-from-tx-index     replay fails: missing_block_replies_the_interpreted_error
+mutation message-block-not-found  replay fails: missing_block_replies_the_interpreted_error
+mutation code-32001               replay fails: missing_block_replies_the_interpreted_error
+mutation hash-filter              replay fails: the_block_is_read_by_height_alone
+unmutated replay: ok
