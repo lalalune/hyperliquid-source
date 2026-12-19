@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-005-i3907-container-decode-emulation/verify.py
+OK: 155 rows from #115 container decoders; 6 mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-container-decode-emulation/rust_mutants.py
+slice check before charge -> thread 'vec_u8_matches_both_node115_copies' panicked at tests/container_decode_emulation_115.rs:137:5: | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+container charge stored only when within limit -> thread 'vec_of_400_byte_records_matches_node115' panicked at tests/container_decode_emulation_115.rs:137:5: | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+no per-element refund -> thread 'vec_of_400_byte_records_matches_node115' panicked at tests/container_decode_emulation_115.rs:137:5: | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+preallocation 2 MiB -> thread 'vec_of_400_byte_records_matches_node115' panicked at tests/container_decode_emulation_115.rs:204:17: | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test container_decode_emulation_115)
+test refused_allocations_are_target_only_rows ... ok
+test vec_u8_matches_both_node115_copies ... ok
+test vec_of_400_byte_records_matches_node115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
