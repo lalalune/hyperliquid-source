@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-015-i3921-user-fees-writer-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replies.tsv sha256 94e398ffae3b63a2ccbf9552792da0874a4d0d55e736e072dca2958bda3f65be
+RE-012-i11361-user-fees-reply/verify.py --check equals its observations.txt
+test empty_fields_are_written_as_null ... ok
+test node115_user_fees_bodies_match_the_writer ... ok
+test node115_user_fees_served_by_the_handler ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-user-fees-writer-115/controls.sh
+control trial-not-null: rejected
+control link-not-null: rejected
+control tier-key: rejected
+control referral-source: rejected
+control end-timestamp-quoted: rejected
+ src/info-api/src/response/extended.rs | 246 +++++++++++++++++++++++++---------
+ 1 file changed, 185 insertions(+), 61 deletions(-)
+controls done
