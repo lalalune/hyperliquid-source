@@ -81,3 +81,13 @@ $ registered sibling decoders of the same types already under l1-shared (fp-l1-s
 0x1834120 node115-seqnames-1834120
 0x2fba3c0 node115-seqnames-2fba3c0
 0x480c410 node115-seqnames-480c410
+
+$ python3 typerefs.py (string loads) for the AgentTracker serializers, l1-shared-lead 2026-12-18
+0x2897360 787 node115-fp-ser4-exchange-2897360 type-string loads: 3
+    0x28973b2 lea 0x5ff66a b'user_to_main_agentuser_to_extra_agents'
+    0x289741a lea 0x5ff67c b'user_to_extra_agentsagent_to_useraddress'
+    0x2897483 lea 0x5ff690 b'agent_to_useraddress_to_nonce_set'
+0x4d6f9c0 787 node115-fp-ser4-exchange-4d6f9c0 type-string loads: 3
+    0x4d6fa12 lea 0x916970 b'user_to_main_agentuser_to_extra_agents'
+    0x4d6fa7a lea 0x916982 b'user_to_extra_agentsagent_to_useraddress'
+    0x4d6fae3 lea 0x916996 b'agent_to_useraddress_to_nonce_set'

@@ -427,6 +427,10 @@ SHARD_DISPLAY_ID = "node115-fp-w5-exchange-1696db0"
 def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
     """Partition this batch's original inputs before building any witnesses."""
     raw_exchange_windows: list[dict] = []
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "RE-001-node115-function-owners"))
+    from moved import restore  # owners as when the packet was built
+
+    wins = restore(wins)
     held_out: list[dict] = []
     for w in wins:
         if w["id"] == SHARD_DISPLAY_ID:

@@ -290,8 +290,10 @@ begin with the new one.
   "struct Context with 13 elements", "struct ExtraAgent with 3 elements"); the other ten hold the type through their field decoders (owners.tsv.gz
   rule own-type). l1-shared already holds the expecting, visit_str, visit_seq and any_inner decoders of the same five types, so each type now sits
   in one component. Kept as leads: MultiSigVecData (split), ValidatorHardPolicy (layer; consensus holds its expecting functions), and the
-  AgentTracker serializers 0x2897360 and 0x4d6f9c0 and 0x3692f30, whose only evidence is their label. String loads and owner rows are in
+  BoleUserState::leg_shares 0x3692f30 (risk), whose only evidence is its label. String loads and owner rows are in
   l1-shared-lead-moves.log; the moves are rows of moved-windows.tsv.
+  Two more the same day: the AgentTracker serializers 0x2897360 and 0x4d6f9c0 go from exchange to l1-shared. Each loads the AgentTracker
+  field names user_to_main_agent, user_to_extra_agents and agent_to_user (agent_tracker.rs, l1-shared scope); see l1-shared-lead-moves.log.
 
 - transport-lead review (issue #3911, 2026-12-17) moved 6 windows.
   The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
