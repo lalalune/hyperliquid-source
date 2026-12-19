@@ -240,6 +240,22 @@ class TestNativeWidths(unittest.TestCase):
         self.assertEqual(dispatcher_factory_tail(0, 256),
                          "null-configure")
 
+    def test_status_code_read_as_byte(self):
+        # Wide spellings of the byte-sized Status code wrap to
+        # kNotSupported (3) / kOk (0) instead of propagating.
+        self.assertEqual(dispatcher_factory_tail(0x103, 1),
+                         "swallow-to-ok")
+        self.assertEqual(dispatcher_factory_tail(0x100, 0),
+                         "null-configure")
+        self.assertEqual(dispatcher_factory_tail(-253, 1),
+                         "swallow-to-ok")
+        # Bool/float/int-subclass spellings are not exact codes.
+        class Code(int):
+            pass
+        for bad in (True, 3.0, Code(3)):
+            with self.assertRaises(ValueError):
+                dispatcher_factory_tail(bad, 1)
+
     def test_wrapper_guard_reads_qwords(self):
         self.assertEqual(wrapper_id_guard((1 << 64) + 2, True, 1 << 64),
                          "clear")
