@@ -1,0 +1,309 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "set_mode",
+      "component": "dex-registry",
+      "start": 71880848,
+      "end": 71881199,
+      "symbol": "<asset_settings::PerpDex>::set_mode",
+      "source_sha256": "3c86e2d89dd35bfb4b95b55d27233aab7e369fbf4159eda8027384d6f2ecf61d",
+      "target_body_sha256": "3fe6a3f4d302c861afe749a5a7013ac560b4da811686bc3ae0c5389329162585",
+      "raw_equal": 321,
+      "non_relocation_equal": 319,
+      "differing_offsets": [
+        60,
+        61,
+        62,
+        79,
+        80,
+        81,
+        82,
+        149,
+        150,
+        151,
+        152,
+        251,
+        252,
+        253,
+        254,
+        291,
+        292,
+        293,
+        294,
+        316,
+        317,
+        318,
+        341,
+        342,
+        343,
+        344,
+        347,
+        348,
+        349,
+        350
+      ],
+      "got_slot": 105802792,
+      "callers": [
+        43073418,
+        84753754,
+        84756330
+      ],
+      "caller_fdes": [
+        [
+          43071312,
+          43073897
+        ],
+        [
+          84751664,
+          84754233
+        ],
+        [
+          84754240,
+          84756809
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 60,
+          "source": "<indexmap::map::IndexMap<u64, asset_settings::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 79,
+          "source": "<indexmap::map::core::IndexMapCore<u64, asset_settings::AssetSetting>>::entry",
+          "target": "direct call to FDE 0x3ed6200..0x3ed6348"
+        },
+        {
+          "offset": 149,
+          "source": "<indexmap::map::core::RefMut<u64, asset_settings::AssetSetting>>::insert_unique",
+          "target": "direct call to FDE 0x3ec87b0..0x3ec8b6b"
+        },
+        {
+          "offset": 251,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x459608 = 3.0"
+        },
+        {
+          "offset": 291,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x4592b0 = 1.0"
+        },
+        {
+          "offset": 316,
+          "source": "<indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry",
+          "target": "direct call to FDE 0x4718320..0x471840b"
+        },
+        {
+          "offset": 341,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x648bdb8: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:195:26"
+        },
+        {
+          "offset": 347,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "251": "0000000000000840",
+        "291": "000000000000f03f",
+        "341": "00000000000000006400000000000000c30000001a000000"
+      }
+    },
+    {
+      "key": "set",
+      "component": "dex-registry",
+      "start": 71878960,
+      "end": 71879364,
+      "symbol": "<asset_settings::PerpDex>::set",
+      "source_sha256": "fe33bdad368e93b95e4f173f30bd6e4aff19c09b64430daab1466a27f501359e",
+      "target_body_sha256": "bf2535d13cb6e6911909b672a0209dedfb084bf0be2c917b223ac11d53e70a50",
+      "raw_equal": 378,
+      "non_relocation_equal": 376,
+      "differing_offsets": [
+        71,
+        72,
+        73,
+        88,
+        89,
+        90,
+        91,
+        157,
+        158,
+        159,
+        160,
+        344,
+        345,
+        346,
+        347,
+        367,
+        368,
+        369,
+        394,
+        395,
+        396,
+        397,
+        400,
+        401,
+        402,
+        403
+      ],
+      "got_slot": 105806872,
+      "callers": [
+        46412142,
+        89797982,
+        89801774
+      ],
+      "caller_fdes": [
+        [
+          46409168,
+          46413102
+        ],
+        [
+          89795152,
+          89798942
+        ],
+        [
+          89798944,
+          89802734
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 71,
+          "source": "<indexmap::map::IndexMap<u64, asset_settings::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 88,
+          "source": "<indexmap::map::core::IndexMapCore<u64, asset_settings::AssetSetting>>::entry",
+          "target": "direct call to FDE 0x3ed6200..0x3ed6348"
+        },
+        {
+          "offset": 157,
+          "source": "<indexmap::map::core::RefMut<u64, asset_settings::AssetSetting>>::insert_unique",
+          "target": "direct call to FDE 0x3ec87b0..0x3ec8b6b"
+        },
+        {
+          "offset": 344,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x4592b0 = 1.0"
+        },
+        {
+          "offset": 367,
+          "source": "<indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry",
+          "target": "direct call to FDE 0x4718320..0x471840b"
+        },
+        {
+          "offset": 394,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x648bdb8: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:195:26"
+        },
+        {
+          "offset": 400,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "344": "000000000000f03f",
+        "394": "00000000000000006400000000000000c30000001a000000"
+      }
+    }
+  ]
+}

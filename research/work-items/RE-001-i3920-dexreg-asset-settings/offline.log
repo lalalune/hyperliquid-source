@@ -1,0 +1,414 @@
+$ python3 research/work-items/RE-001-i3920-dexreg-asset-settings/verify.py
+RE-001-i3920-dexreg-asset-settings a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+48 |     target_arch = "mipsel",
+warning: unexpected `cfg` condition value: `powerpc64le`
+57 |     target_arch = "powerpc64le",
+   Compiling node115-dexreg-asset-settings v0.1.0 (research/work-items/RE-001-i3920-dexreg-asset-settings)
+    Finished `release` profile [optimized] target(s) in 1m 13s
+clean cargo +1.95.0 build --release --offline --locked
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+48 |     target_arch = "mipsel",
+warning: unexpected `cfg` condition value: `powerpc64le`
+57 |     target_arch = "powerpc64le",
+   Compiling node115-dexreg-asset-settings v0.1.0 (research/work-items/RE-001-i3920-dexreg-asset-settings)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+rejected set_mode opcode +0 - difference outside relocation fields
+rejected set_mode target +100 - difference outside relocation fields
+rejected set_mode target end - difference outside relocation fields
+rejected set_mode short - extent
+rejected set_mode placed - unplaced field
+rejected set_mode missing relocation - relocation layout
+rejected set_mode other callee - source symbol at +60: <indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry
+rejected set_mode other constant - constant bytes at +251
+rejected set_mode other line - Location line and column at +341
+set_mode object 5541574156534883ec784889fb6641bef30031c0483b86780300000f801f01000089cd4c8db6c0030000488bbef8030000488bb6000400004989d7e800000000488d7c24084c89f64889c24c89f9e800000000837c2408017541488b742410488b542418488b4c24204c8b44242848b8000000000000f03f4889442458c644246001c744246800000000488d7c24304c8d4c2458e800000000eb16488d4424100f10000f1048100f294c24400f29442430488b442430488b4c2438488b79f8488b70104839f70f8386000000488b4808488d147f48c1e204488d041140386c1108742d40886808c74010000000004084ed741df20f1000f20f5d0500000000f20f11006641bea2014080fd017411eb30f20f10006641bea2014080fd017521660f2e050000000075177a1583781000750f488d7c2408488d742430e800000000664489334889d84883c4785b415e415f5dc3488d1500000000ff1500000000
+set_mode target 5541574156534883ec784889fb6641bef30031c0483b86780300000f801f01000089cd4c8db6c0030000488bbef8030000488bb6000400004989d7e8f0a12800488d7c24084c89f64889c24c89f9e81d91a4ff837c2408017541488b742410488b542418488b4c24204c8b44242848b8000000000000f03f4889442458c644246001c744246800000000488d7c24304c8d4c2458e887b6a3ffeb16488d4424100f10000f1048100f294c24400f29442430488b442430488b4c2438488b79f8488b70104839f70f8386000000488b4808488d147f48c1e204488d041140386c1108742d40886808c74010000000004084ed741df20f1000f20f5d0579c4fcfbf20f11006641bea2014080fd017411eb30f20f10006641bea2014080fd017521660f2e05f9c0fcfb75177a1583781000750f488d7c2408488d742430e850b12800664489334889d84883c4785b415e415f5dc3488d15cfebff01ff1531240502
+rejected set opcode +0 - difference outside relocation fields
+rejected set target +100 - difference outside relocation fields
+rejected set target end - difference outside relocation fields
+rejected set short - extent
+rejected set placed - unplaced field
+rejected set missing relocation - relocation layout
+rejected set other callee - source symbol at +71: <indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry
+rejected set other constant - constant bytes at +344
+rejected set other line - Location line and column at +394
+set object 55415741564154534883ec704889fb6641bff30031c0483b86780300000f80500100004d89c689cdf20f114424284c8dbec0030000488bbef8030000488bb6000400004989d4e8000000004889e74c89fe4889c24c89e1e800000000833c24017541488b742408488b542410488b4c24184c8b44242048b8000000000000f03f4889442450c644245801c744246000000000488d7c24304c8d4c2450e800000000eb16488d4424080f10000f1048100f294c24400f29442430488b442430488b4c2438488b79f8488b70104839f7f20f104c24280f83ad000000488b4808488d147f48c1e204488d0411f20f100411660f2ec175097a0740386c1108744b418b4e08894c240f498b0e48894c2407f20f1108408868088b0c248948090fb74c24046689480d0fb64c240688480f488b4c2407488948100fb64c240f8848188b4c240f894818660f28c16641bfa2014080fd01751f660f2e050000000075157a1383781000750d4889e7488d742430e8000000006644893b4889d84883c4705b415c415e415f5dc3488d1500000000ff1500000000
+set target 55415741564154534883ec704889fb6641bff30031c0483b86780300000f80500100004d89c689cdf20f114424284c8dbec0030000488bbef8030000488bb6000400004989d4e845a928004889e74c89fe4889c24c89e1e87498a4ff833c24017541488b742408488b542410488b4c24184c8b44242048b8000000000000f03f4889442450c644245801c744246000000000488d7c24304c8d4c2450e8dfbda3ffeb16488d4424080f10000f1048100f294c24400f29442430488b442430488b4c2438488b79f8488b70104839f7f20f104c24280f83ad000000488b4808488d147f48c1e204488d0411f20f100411660f2ec175097a0740386c1108744b418b4e08894c240f498b0e48894c2407f20f1108408868088b0c248948090fb74c24046689480d0fb64c240688480f488b4c2407488948100fb64c240f8848188b4c240f894818660f28c16641bfa2014080fd01751f660f2e0524c8fcfb75157a1383781000750d4889e7488d742430e87db828006644893b4889d84883c4705b415c415e415f5dc3488d15faf2ff01ff155c2b0502
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "set_mode",
+      "component": "dex-registry",
+      "start": 71880848,
+      "end": 71881199,
+      "symbol": "<asset_settings::PerpDex>::set_mode",
+      "source_sha256": "3c86e2d89dd35bfb4b95b55d27233aab7e369fbf4159eda8027384d6f2ecf61d",
+      "target_body_sha256": "3fe6a3f4d302c861afe749a5a7013ac560b4da811686bc3ae0c5389329162585",
+      "raw_equal": 321,
+      "non_relocation_equal": 319,
+      "differing_offsets": [
+        60,
+        61,
+        62,
+        79,
+        80,
+        81,
+        82,
+        149,
+        150,
+        151,
+        152,
+        251,
+        252,
+        253,
+        254,
+        291,
+        292,
+        293,
+        294,
+        316,
+        317,
+        318,
+        341,
+        342,
+        343,
+        344,
+        347,
+        348,
+        349,
+        350
+      ],
+      "got_slot": 105802792,
+      "callers": [
+        43073418,
+        84753754,
+        84756330
+      ],
+      "caller_fdes": [
+        [
+          43071312,
+          43073897
+        ],
+        [
+          84751664,
+          84754233
+        ],
+        [
+          84754240,
+          84756809
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 60,
+          "source": "<indexmap::map::IndexMap<u64, asset_settings::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 79,
+          "source": "<indexmap::map::core::IndexMapCore<u64, asset_settings::AssetSetting>>::entry",
+          "target": "direct call to FDE 0x3ed6200..0x3ed6348"
+        },
+        {
+          "offset": 149,
+          "source": "<indexmap::map::core::RefMut<u64, asset_settings::AssetSetting>>::insert_unique",
+          "target": "direct call to FDE 0x3ec87b0..0x3ec8b6b"
+        },
+        {
+          "offset": 251,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x459608 = 3.0"
+        },
+        {
+          "offset": 291,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x4592b0 = 1.0"
+        },
+        {
+          "offset": 316,
+          "source": "<indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry",
+          "target": "direct call to FDE 0x4718320..0x471840b"
+        },
+        {
+          "offset": 341,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x648bdb8: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:195:26"
+        },
+        {
+          "offset": 347,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "251": "0000000000000840",
+        "291": "000000000000f03f",
+        "341": "00000000000000006400000000000000c30000001a000000"
+      }
+    },
+    {
+      "key": "set",
+      "component": "dex-registry",
+      "start": 71878960,
+      "end": 71879364,
+      "symbol": "<asset_settings::PerpDex>::set",
+      "source_sha256": "fe33bdad368e93b95e4f173f30bd6e4aff19c09b64430daab1466a27f501359e",
+      "target_body_sha256": "bf2535d13cb6e6911909b672a0209dedfb084bf0be2c917b223ac11d53e70a50",
+      "raw_equal": 378,
+      "non_relocation_equal": 376,
+      "differing_offsets": [
+        71,
+        72,
+        73,
+        88,
+        89,
+        90,
+        91,
+        157,
+        158,
+        159,
+        160,
+        344,
+        345,
+        346,
+        347,
+        367,
+        368,
+        369,
+        394,
+        395,
+        396,
+        397,
+        400,
+        401,
+        402,
+        403
+      ],
+      "got_slot": 105806872,
+      "callers": [
+        46412142,
+        89797982,
+        89801774
+      ],
+      "caller_fdes": [
+        [
+          46409168,
+          46413102
+        ],
+        [
+          89795152,
+          89798942
+        ],
+        [
+          89798944,
+          89802734
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 71,
+          "source": "<indexmap::map::IndexMap<u64, asset_settings::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 88,
+          "source": "<indexmap::map::core::IndexMapCore<u64, asset_settings::AssetSetting>>::entry",
+          "target": "direct call to FDE 0x3ed6200..0x3ed6348"
+        },
+        {
+          "offset": 157,
+          "source": "<indexmap::map::core::RefMut<u64, asset_settings::AssetSetting>>::insert_unique",
+          "target": "direct call to FDE 0x3ec87b0..0x3ec8b6b"
+        },
+        {
+          "offset": 344,
+          "source": "compiler data, 8 bytes",
+          "target": "constant 0x4592b0 = 1.0"
+        },
+        {
+          "offset": 367,
+          "source": "<indexmap::map::core::entry::OccupiedEntry<u64, asset_settings::AssetSetting>>::swap_remove_entry",
+          "target": "direct call to FDE 0x4718320..0x471840b"
+        },
+        {
+          "offset": 394,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x648bdb8: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:195:26"
+        },
+        {
+          "offset": 400,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "344": "000000000000f03f",
+        "394": "00000000000000006400000000000000c30000001a000000"
+      }
+    }
+  ]
+}
+set_mode: 321/351 raw equal, 319/319 outside relocation fields
+set: 378/404 raw equal, 376/376 outside relocation fields
+$ python3 tests/test_dexreg_asset_settings_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.195s
+
+OK
+$ CARGO_TARGET_DIR=work/as cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-001-i3920-dexreg-asset-settings/Cargo.toml
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling node115-dexreg-asset-settings v0.1.0 (research/work-items/RE-001-i3920-dexreg-asset-settings)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+     Running unittests main.rs (work/as/release/deps/asset_settings-501a1b1d792601c3)
+running 4 tests
+test tests::layout_matches_node ... ok
+test tests::undeployed_dex_is_rejected ... ok
+test tests::unchanged_limit_keeps_timestamp ... ok
+test tests::mode_change_caps_and_default_is_dropped ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
