@@ -59,8 +59,13 @@ def readable(s):
         s = s.replace(a, b)
     return re.sub(r"17h[0-9a-f]{16}E$", "", s)
 
-def decide(sym, label, owner, rule):
+SETTLED = set(int(r["start"], 16) for r in csv.DictReader(open(PKT.parent / "RE-008-i3928-staking-type-owner-chains-115/settled.tsv"), delimiter=chr(9)))
+
+
+def decide(sym, label, owner, rule, start=None):
     s = readable(sym)
+    if start in SETTLED:
+        return "keep", "caller graph closes at staking own-type roots (RE-008-i3928-staking-type-owner-chains-115)"
     if "Owner from this copy\x27s own callers" in label:
         return "keep", "copy rule: registered under the owner of its own callers; owners-table owner is the source window claim"
     if owner.startswith("component:") and rule in ("type-unsettled", "registered-claim"):
@@ -81,7 +86,7 @@ for row in csv.DictReader(open(inv), delimiter="\t"):
     if w is None:
         rows.append([row["start_va"], row["size"], row["owners_owner"], row["owners_rule"], "", "", "", "missing", "window not in registry"]); continue
     o, sym = resolve(w)
-    dec, why = decide(sym, w.get("label", ""), row["owners_owner"], row["owners_rule"])
+    dec, why = decide(sym, w.get("label", ""), row["owners_owner"], row["owners_rule"], s)
     rows.append([row["start_va"], row["size"], row["owners_owner"], row["owners_rule"], w.get("component", ""), w.get("dependency") or "",
                  "" if o == s else hex(o), readable(sym) or w.get("label", "")[:120], dec + ": " + why])
 hdr = ["start_va", "size", "owners_owner", "owners_rule", "registry_component", "registry_dependency", "body_origin", "compiled_symbol_or_label", "decision"]

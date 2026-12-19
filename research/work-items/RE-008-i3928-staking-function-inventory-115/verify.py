@@ -2,16 +2,17 @@
 
 1. Every row is a complete .text FDE extent.
 2. Every M row is a closure or code-region row of the staking mapped inventory. Every B row holds a first-party Location of staking, and its rule fits the Location counts.
-3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row.
+3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row. Every T row
+   loads all field and struct tokens (at least 8) of the A row it names, and every caller is a counted row.
 4. summary.json totals equal a recount of inventory.tsv.
-5. Negative controls: dropping one B seed or shifting a C row must fail checks 1 or 3.
+5. Negative controls: dropping one B seed, shifting a C row or naming a wrong twin for a T row must fail.
 """
 import collections, csv, json, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
-from inventory import F_and_callers, ME, LOWER, mapped_seeds  # noqa: E402
+from inventory import COUNTED, F_and_callers, ME, LOWER, TWIN_MIN, field_tokens, mapped_seeds  # noqa: E402
 
 
 def load():
@@ -19,11 +20,12 @@ def load():
 
 
 SEEDS = {va for va, _ in mapped_seeds()}
+TOK = field_tokens()
 
 
 def check(rows, F, callers):
     bad = []
-    counted = {int(r['start_va'], 16) for r in rows if r['set'] in ('A', 'B', 'M', 'C')}
+    counted = {int(r['start_va'], 16) for r in rows if r['set'] in COUNTED}
     for r in rows:
         va, end = int(r['start_va'], 16), int(r['end_va'], 16)
         if va not in F.by or F.by[va][1] != end:
@@ -40,6 +42,11 @@ def check(rows, F, callers):
                 bad.append(('B rule does not hold', r['start_va']))
         if r['set'] == 'M' and va not in SEEDS:
             bad.append(('M row outside the mapped inventory', r['start_va']))
+        if r['set'] == 'T':
+            twin = int(r['note'], 16)
+            if (not any(int(x['start_va'], 16) == twin and x['set'] == 'A' for x in rows) or len(TOK(twin)) < TWIN_MIN
+                    or not TOK(twin) <= TOK(va) or not callers[va] or not callers[va] <= counted):
+                bad.append(('T twin rule does not hold', r['start_va']))
         if r['set'] == 'C':
             if F.locations[va] or not callers[va] or not callers[va] <= counted:
                 bad.append(('C caller rule does not hold', r['start_va']))
@@ -50,7 +57,7 @@ def main():
     F, callers = F_and_callers()
     rows = load()
     bad = check(rows, F, callers)
-    counted = [r for r in rows if r['set'] in ('A', 'B', 'M', 'C')]
+    counted = [r for r in rows if r['set'] in COUNTED]
     summary = json.loads((PACKET / 'summary.json').read_text())['total_function_windows']
     recount = {'functions': len(counted), 'bytes': sum(int(r['size']) for r in counted)}
     if {k: summary[k] for k in recount} != recount:
@@ -62,6 +69,11 @@ def main():
     c = next(r for r in rows if r['set'] == 'C')
     shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
+    t = next(r for r in rows if r['set'] == 'T')
+    other = next(r['start_va'] for r in rows if r['set'] == 'A' and len(TOK(int(r['start_va'], 16))) >= TWIN_MIN
+                 and not TOK(int(r['start_va'], 16)) <= TOK(int(t['start_va'], 16)))
+    retwinned = [dict(r, note=other) if r is t else r for r in rows]
+    controls['wrong_T_twin_rejected'] = any(k[0].startswith('T') for k in check(retwinned, F, callers))
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))
     return 0 if not bad and all(controls.values()) else 1

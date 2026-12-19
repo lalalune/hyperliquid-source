@@ -16,9 +16,25 @@ from features import Features  # noqa: E402
 ME = 'staking'
 SYSROOT = ('/rustc/',)
 LOWER = {'foundation', 'transport'}
+COUNTED = ('A', 'B', 'M', 'C', 'T')
 
 
 FOREIGN_PATHS = ("l1/src/action/", "l1/src/exchange/")
+TWIN_MIN = 8
+
+
+def field_tokens():
+    """Field names and struct texts that a function loads (RE-008-i3928-staking-residual-ownership-115 image115)."""
+    sys.path.insert(0, str(PACKET.parent / 'RE-008-i3928-staking-residual-ownership-115'))
+    from image115 import Image
+    img = Image((ROOT / 'artifacts/node/115/hl-node').read_bytes())
+    return lambda va: frozenset(t for t in img.tokens(va) if t.startswith(('field:', 'text:struct ')))
+
+
+def twin_of(va, tok, a_tokens):
+    """An A window whose field and struct tokens (at least TWIN_MIN) all appear in this function."""
+    mine = tok(va)
+    return next((a for a in sorted(a_tokens) if a_tokens[a] <= mine), None)
 
 
 def mapped_seeds():
@@ -96,6 +112,9 @@ def build():
         if va in F.by and va not in rows and va not in reg and not elsewhere(va):
             rows[va] = ["M", "mapped-closure", label]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B', 'M') and not elsewhere(va)}
+    tok = field_tokens()
+    a_tokens = {va: tok(va) for va, r in rows.items() if r[0] == 'A'}
+    a_tokens = {va: t for va, t in a_tokens.items() if len(t) >= TWIN_MIN}
     changed = True
     while changed:
         changed = False
@@ -106,7 +125,12 @@ def build():
             if not callers or not callers <= spread or set(comp(va)) - {ME}:
                 continue
             how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
-            if crate(va):
+            twin = twin_of(va, tok, a_tokens) if crate(va) else None
+            if twin is not None:
+                rows[va] = ['T', 'derive-twin;' + how, '%x' % twin]
+                spread.add(va)
+                changed = True
+            elif crate(va):
                 rows[va] = ['library', 'only-' + ME + '-callers;' + how, ','.join(crate(va))]
             elif F.locations[va]:
                 rows[va] = ['open', 'only-' + ME + '-callers;' + how, 'sysroot Locations only: generic library code or inlined; ' + own.get(va, {}).get('owner', '')]
@@ -134,7 +158,7 @@ def summarize(out):
         w = cmp.get(va)
         if w and w['end'] == end:
             k[2] += 1; k[3] += bool(w['raw_equal']); k[4] += end - va
-    counted = [r for r in out if r[2] in ('A', 'B', 'M', 'C')]
+    counted = [r for r in out if r[2] in COUNTED]
     total = {'functions': len(counted), 'bytes': sum(e - v for v, e, *_ in counted)}
     compared = [r for r in counted if r[0] in cmp and cmp[r[0]]['end'] == r[1]]
     total['compared'] = len(compared)

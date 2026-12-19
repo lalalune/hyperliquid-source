@@ -123,3 +123,34 @@ rows 92 bytes 161149
 7 keep drop glue of a first-party type
 25 keep first-party function rebuild per label
 9 open owners table names another component by type or claim
+$ python3 inventory.py --write   (rerun 2026-12-19 on main f986bb5b1a with the RE-008-i3928-staking-type-owner-chains-115 moves applied and the T rule added)
+{"functions": 760, "bytes": 1111376, "compared": 733, "raw_equal": 333, "normalized_only": 400, "compared_bytes": 943621}
+A registered {"functions": 739, "bytes": 1027606, "compared": 733, "raw_equal": 333, "compared_bytes": 943621}
+B own-location {"functions": 1, "bytes": 3409, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+C private-callee {"functions": 11, "bytes": 13515, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+M mapped-closure {"functions": 7, "bytes": 21698, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+T derive-twin {"functions": 2, "bytes": 45148, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+library only-staking-callers {"functions": 4, "bytes": 4231, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+open only-staking-callers {"functions": 2, "bytes": 2483, "compared": 0, "raw_equal": 0, "compared_bytes": 0}
+$ python3 verify.py
+{
+ "rows": 766,
+ "counted": {
+  "functions": 760,
+  "bytes": 1111376
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": true
+ }
+}
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 97 bytes 178801
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+45 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+26 keep first-party function rebuild per label
