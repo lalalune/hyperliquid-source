@@ -123,6 +123,8 @@ HOLDERS = {0x332dd91: STRUCT, 0x332d134: STRUCT, 0x332ca20: STRUCT,
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -132,12 +134,16 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(data) is not bytes or type(va) is not int or type(length) is not int:
+        raise ValueError('rel target requires exact bytes data and int va/length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
 
 
 def table_entry(data, table, index):
+    if type(data) is not bytes or type(table) is not int or type(index) is not int:
+        raise ValueError('table entry requires exact bytes data and int table/index')
     return table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]
 
 
@@ -207,6 +213,8 @@ def leas(data):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(secs) != 1 or secs[0]['size'] % 24:
         raise ValueError('unsupported dynamic relocation section')
@@ -250,6 +258,8 @@ def holders(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     keys = names(data)
     return {
@@ -274,6 +284,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
