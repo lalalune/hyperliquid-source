@@ -34,15 +34,17 @@ SDALLOCX_TARGET_VA = 0x635DE30
 PANIC_IN_CLEANUP_VA = 0x1680CAB
 
 TARGETS = [
-    (0x4DFA750, 52, "pair_str_vec16", "l1-shared", "drop_in_place<PairStrVec16> CGU 1"),
-    (0x51C6BC0, 52, "pair_str_vec16", "l1-shared", "drop_in_place<PairStrVec16> CGU 2"),
+    (0x4DFA750, 52, "pair_str_vec16", "l1-shared", "core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 1"),
+    (0x51C6BC0, 52, "pair_str_vec16", "l1-shared", "core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 2"),
     (0x5B16D00, 66, "pair_drop240", "l1-shared", "drop_in_place<PairDrop240>"),
-    (0x38F7430, 70, "err70", "l1-shared", "drop_in_place<Err70> l1-shared"),
-    (0x3D0AA30, 70, "err70", "action-wire", "drop_in_place<Err70> action-wire twin"),
-    (0x532FE30, 74, "eq_str_sub", "l1-shared", "<StrSub as PartialEq>::eq"),
+    (0x38F7430, 70, "err70", "l1-shared", "core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable"),
+    (0x3D0AA30, 70, "err70", "action-wire", "core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable, twin"),
+    (0x532FE30, 74, "eq_str_sub", "action-wire", "<OutcomeDeployAction as PartialEq>::eq (same code and callee as 0x262f480)"),
     (0x532EE30, 94, "cmp_str_sub", "l1-shared", "<StrSub as Ord>::cmp"),
     (0x5429C60, 105, "eq_opt_str_u64_u8", "l1-shared", "<OptStrU64U8 as PartialEq>::eq"),
 ]
+
+DEPENDENCY = {0x4DFA750: "rust-core", 0x51C6BC0: "rust-core", 0x38F7430: "rust-core", 0x3D0AA30: "rust-core"}
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
@@ -364,6 +366,7 @@ def build_packet(root: Path, double_build: bool = False, run_rust_tests: bool = 
             "label": label,
             "component": comp,
             "target": "node115",
+            **({"dependency": DEPENDENCY[va]} if va in DEPENDENCY else {}),
             "start": va,
             "end": end,
             "target_body_sha256": sha256_bytes(target_body),
