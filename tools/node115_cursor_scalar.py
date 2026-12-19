@@ -136,11 +136,36 @@ def call_sites(data):
     return found
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, name):
+    # Cursor and end are the qwords at [rdi] and [rdi+8]: exact
+    # integers read at native width, so bool/float/str spellings
+    # refuse instead of aliasing a pointer (True == 1 read the
+    # second byte) and bits above bit 63 never participate
+    # (a raw cursor of 2**64 is cursor 0).
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value & MASK64
+
+
 def model(data, cursor, end):
     """Return (status, value-or-None, cursor). Only accessed bytes must exist."""
+    cursor = _qword(cursor, 'cursor')
+    end = _qword(end, 'end')
     if cursor == end:
         return 0, None, cursor
-    if cursor < 0 or cursor >= len(data):
+    # The routine dereferences the cursor only on this arm, so
+    # the byte spelling is checked here, not on the empty arm
+    # above: a list/dict/str was walked as bytes (a list element
+    # 0x100 decoded as a four-byte scalar instead of byte 0x00).
+    if type(data) is memoryview:
+        if data.format not in (None, 'B') or data.ndim != 1:
+            raise ValueError('data must be a byte string')
+    elif type(data) not in (bytes, bytearray):
+        raise ValueError('data must be a byte string')
+    if cursor >= len(data):
         raise ValueError('first byte inaccessible')
     b = data[cursor]
     n = 1 if b < 0x80 else 2 if b <= 0xdf else 3 if b < 0xf0 else 4
