@@ -1,0 +1,24 @@
+graph: 135313 FDEs, 28242 cut points, 804832 edges
+l1/src/evm functions: 10, 83860 B
+  0x29a6b90 12999 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+  0x2c71eb0 11193 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+  0x38c2580 271 l1/src/evm/hash.rs also RE-001 proved evm
+  0x38c2690 942 l1/src/evm/evm_db.rs also RE-001 proved evm
+  0x3915d30 751 l1/src/evm/evm_db.rs also RE-001 proved evm
+  0x4493250 26 l1/src/evm/evm_state.rs also RE-001 proved evm
+  0x5486720 12480 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+  0x54897e0 12544 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+  0x5601e50 16518 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+  0x5605ee0 16136 l1/src/evm/hyper_evm.rs not proved evm by RE-001
+RE-001 proved component:evm (roots.tsv): 314, 820926 B
+  rules: [('own-location', 3), ('own-type', 229), ('registered-component', 82)]
+roots: 320, 902796 B
+reachable only through roots (roots included): 4529 functions, 2745070 B
+  class                   fns      bytes
+  evm-referrers-only      703     174446
+  evm-source               10      83860
+  names-other-source      521     794352
+  proved-owner            310     818936
+  unattributed           2985     873476
+control: the l1/src/evm roots alone dominate 1098 functions (fewer than 4529)
+inventory.tsv sha256 0736335784add02a1878ea6a54dc4c349b94aaf9a29cc0c91a3016a222072065

@@ -1,0 +1,108 @@
+registry: origin/main c42fcaccaf plus the RE-011-node115-evm-rescue-replacements change
+$ python3 research/work-items/RE-011-i3918-evm-owned-inventory/inventory.py --registry
+registry cross-check (changes with the registry; not replayed by the test)
+  class                registered as             fns      bytes
+  evm-referrers-only   abci                        5       2414
+  evm-referrers-only   abci/dep                    5        993
+  evm-referrers-only   action-wire                 6        753
+  evm-referrers-only   assets                      2        832
+  evm-referrers-only   consensus                   1         90
+  evm-referrers-only   evm                         9       2000
+  evm-referrers-only   evm-rpc/dep                 1        140
+  evm-referrers-only   evm/dep                     3       1002
+  evm-referrers-only   exchange                    1       3157
+  evm-referrers-only   exchange/dep                1        123
+  evm-referrers-only   foundation                 20      12516
+  evm-referrers-only   foundation/dep            609     114813
+  evm-referrers-only   node-runtime                1         86
+  evm-referrers-only   not registered             34      33040
+  evm-referrers-only   storage                     2        844
+  evm-referrers-only   storage/dep                 3       1643
+  evm-source           evm                         4       1990
+  evm-source           not registered              6      81870
+  names-other-source   abci                        1        745
+  names-other-source   action-dispatch/dep         1       1127
+  names-other-source   evm                        28      88403
+  names-other-source   evm/dep                     6       9210
+  names-other-source   foundation                 31      26635
+  names-other-source   foundation/dep            365     510114
+  names-other-source   not registered             73     142480
+  names-other-source   storage                    11      12752
+  names-other-source   storage/dep                 5       2886
+  proved-owner         action-wire/dep             1       1686
+  proved-owner         bridge                      1       5115
+  proved-owner         evm                       288     682917
+  proved-owner         foundation/dep              9      23013
+  proved-owner         not registered             11     106205
+  unattributed         abci                       15      12913
+  unattributed         abci/dep                    2        760
+  unattributed         action-wire                 1         87
+  unattributed         assets                      3       1068
+  unattributed         bridge                      3         75
+  unattributed         consensus                   6        150
+  unattributed         evm                        42      11591
+  unattributed         evm-rpc/dep                 4       1181
+  unattributed         evm/dep                    33       7449
+  unattributed         exchange                    1         90
+  unattributed         foundation                 64      31137
+  unattributed         foundation/dep           2580     622058
+  unattributed         l1-shared                  22      24129
+  unattributed         node-runtime               10       3051
+  unattributed         not registered            139     128479
+  unattributed         orderbook                   1        296
+  unattributed         serialization/dep           4        100
+  unattributed         staking                     1        582
+  unattributed         storage                    17       7030
+  unattributed         storage/dep                37      21250
+roots registered under another component:
+  0x1837730 287 own-type foundation/vendored-crates serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serd
+  0x1ef9810 1686 own-type action-wire/vendored-crates Decoder of EvmEscrowLimits (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$L
+  0x1f33910 5115 own-type bridge <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:
+  0x207d920 3612 own-type foundation/vendored-crates serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$G
+  0x20e47a0 3080 own-type foundation/vendored-crates serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$G
+  0x2fbd6c0 287 own-type foundation/vendored-crates serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serd
+  0x399f7c0 3612 own-type foundation/vendored-crates serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$G
+  0x39dbe20 3080 own-type foundation/vendored-crates serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$G
+  0x403d680 5156 own-type foundation/vendored-crates serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of ha
+  0x480fb40 287 own-type foundation/vendored-crates serde_core (1.0.229) derive __Visitor::visit_seq layout shape <<S2<_, _> as serd
+  0x5715f90 3612 own-type foundation/vendored-crates serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$G
+first-party windows of other components whose referrers are all roots:
+  0x17b3720 541 foundation MessagePack action reader family (0x17b3720)
+  0x262e340 608 foundation L1Map::IterMut::next (K=8B, V=160B, CGU 1)
+  0x275fe30 503 abci ABCI live tracker timer scan and ready row drain (0x275fe30)
+  0x2760030 503 abci exact copy of node115-fp-abci-ready-drain-275fe30 (0x275fe30); every callee and 
+  0x2878330 187 action-wire action-wire action-wire enum visit_bytes [n, m] (0x2878330) visit_bytes (0x28783
+  0x28783f0 64 action-wire action-wire action-wire enum visit_str [n, m] (0x28783f0) visit_str (0x28783f0)
+  0x298ebf0 95 foundation <alt_evm_decode::Signature as serde_core::de::Deserialize>::deserialize, type na
+  0x2c71250 3157 exchange exchange block-end action caller, end_block.rs:194 (0x2c71250)
+  0x2db27d0 1103 foundation foundation L1Map entry (0x2db27d0)
+  0x2db3010 1192 foundation foundation L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry [global entry;
+  0x2db4d10 986 foundation foundation L1Map entry wide (0x2db4d10, layout witnesses)
+  0x2dbbe70 962 foundation foundation L1Map<NonZeroI32, u64>::entry [global entry; src/node115-base/src/l1_
+  0x2dcfda0 719 foundation Foundation L1Map pop_first with NaiveDate and u64 in the ABCI round producer (0x
+  0x3030ef0 39 foundation foundation node115-foundation-l1map-drop-w1-3030ef0 (0x3030ef0)
+  0x3c4ae30 338 assets Spot token address index, stable last entry wins (0x3c4ae30)
+  0x3ce81a0 983 foundation foundation remove (0x3ce81a0)
+  0x3d432f0 95 foundation <alt_evm_decode::Signature as serde_core::de::Deserialize>::deserialize, type na
+  0x3f27850 169 foundation foundation node115-foundation-l1map-drop-w2-3f27850 (0x3f27850)
+  0x3f2ac80 39 foundation same-destination duplicate of node115-foundation-l1map-drop-w1-3011190: foundati
+  0x3f438c0 39 foundation same-destination duplicate of node115-foundation-l1map-drop-w1-3011190: foundati
+  0x4210800 516 abci same compiled body as node115-fp-i3923-abci-struct-w4-275d6d0 (0x275d6d0), but 4
+  0x422f030 740 storage Write checkpoint LtHashes by extension (0x422f030)
+  0x468d030 187 action-wire action-wire action-wire enum visit_bytes [n, m] (0x468d030) visit_bytes (0x468d0
+  0x468d0f0 64 action-wire action-wire action-wire enum visit_str [n, m] (0x468d0f0) visit_str (0x468d0f0)
+  0x4dc7560 962 foundation foundation L1Map<NonZeroI32, u64>::entry [global entry; src/node115-base/src/l1_
+  0x4dc9ba0 986 foundation same compiled body as node115-foundation-entry-layout3-2db4d10 (0x2db4d10), but 
+  0x4dcb460 1103 foundation foundation L1Map entry (0x4dcb460)
+  0x4dcd720 1192 foundation foundation L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>::entry [global entry;
+  0x4e192f0 608 foundation L1Map::IterMut::next (K=8B, V=160B, CGU 4)
+  0x4e342b0 104 storage storage missing_field error formatter wrapper (0x4e342b0)
+  0x4f016e0 95 foundation <alt_evm_decode::Signature as serde_core::de::Deserialize>::deserialize, type na
+  0x51fc3e0 494 assets Route an owned event or send a timestamped borrow with optional 100 ms delay (0x
+  0x5355840 187 action-wire action-wire action-wire enum visit_bytes [n, m] (0x5355840) visit_bytes (0x53558
+  0x5355900 64 action-wire action-wire action-wire enum visit_str [n, m] (0x5355900) visit_str (0x5355900)
+  0x563fda0 90 consensus masked twin of FDE 0x5b1a6c0 (0x563fda0)
+  0x56569c0 86 node-runtime <Overflow as core::fmt::Debug>::fmt (3-field tuple struct, #3927 wave5)
+  0x5afa030 446 abci Replay ready queue scan, take and retain
+  0x5afa1f0 446 abci same compiled body as node115-abci-replay-pending-5afa030 (0x5afa030), but 1 of 
+evm windows outside the dominated set: 1024 (246444 B), of them first-party 160 (117425 B)
