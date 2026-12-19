@@ -24,8 +24,60 @@ def _exact_dict(value, name):
     return value
 
 
+def _token(value, name="node id"):
+    # Node ids are opaque tokens: an exact integer reads at qword
+    # width, an exact str/bytes token compares by value, and any
+    # other token compares by identity only. A bool/float or
+    # int-subclass spelling hashes and compares equal to the
+    # integer id it aliases (True and 1.0 both find node 1), and
+    # a str subclass can spell return-to-root through __eq__, so
+    # those spellings never name a node.
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError("%s is not a node id: %r" % (name, value))
+    if isinstance(value, int) and type(value) is not int:
+        raise ValueError("%s is not a node id: %r" % (name, value))
+    if type(value) is int:
+        return value & MASK64
+    return value
+
+
+def _canon(token):
+    token = _token(token)
+    if type(token) is int:
+        return ("int", token)
+    if type(token) is str:
+        return ("str", token)
+    if type(token) is bytes:
+        return ("bytes", token)
+    return ("id", id(token))
+
+
+def _token_eq(a, b):
+    return _canon(a) == _canon(b)
+
+
 def _node(nodes, node_id):
-    return _exact_dict(nodes[node_id], "node")
+    # Resolve only the reached id: exact int/str/bytes keys match
+    # by value at qword width, opaque keys by identity, and two
+    # spellings of the reached id collide. A missing node is a
+    # refused model input, not a raw KeyError, and an unhashable
+    # or aliasing id never reaches the map read.
+    token = _token(node_id)
+    found = None
+    for key, value in nodes.items():
+        if _canon(key) == _canon(token):
+            if found is not None:
+                raise ValueError("node ids collide at %r" % (token,))
+            found = value
+    if found is None:
+        raise ValueError("missing node %r" % (token,))
+    return _exact_dict(found, "node")
+
+
+def _field(node, name):
+    if name not in node:
+        raise ValueError("node is missing field %r" % name)
+    return node[name]
 
 
 class OutOfRange(Exception):
@@ -41,25 +93,33 @@ def scan_list(nodes, root):
     qualifies (empty list, all flagged, or all zero values).
     """
     _exact_dict(nodes, "nodes")
-    start = _node(nodes, root)["next"]
-    if start == root:
+    root = _token(root, "root")
+    start = _field(_node(nodes, root), "next")
+    if _token_eq(start, root):
         return None
     mn = None
     mx = None
     cur = start
+    seen = set()
     while True:
+        # A chain that cycles without returning to the root never
+        # terminates natively; refuse it instead of looping.
+        canon = _canon(cur)
+        if canon in seen:
+            raise ValueError("scan chain does not return to the root")
+        seen.add(canon)
         node = _node(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
         # +0x658/+0x660 are qwords (unsigned minimum).
-        if _exact(node["flag"], "flag") & 0xFF == 0:
-            a = _exact(node["a"], "a") & MASK64
-            b = _exact(node["b"], "b") & MASK64
+        if _exact(_field(node, "flag"), "flag") & 0xFF == 0:
+            a = _exact(_field(node, "a"), "a") & MASK64
+            b = _exact(_field(node, "b"), "b") & MASK64
             v = a if a < b else b
             if v != 0:
                 mn = v if mn is None or v < mn else mn
                 mx = v if mx is None or v > mx else mx
-        cur = node["next"]
-        if cur == root:
+        cur = _field(node, "next")
+        if _token_eq(cur, root):
             break
     if mn is None:
         return None
@@ -79,9 +139,9 @@ def quotient(min_value):
 
 
 def _check(node, nodes, sentinel):
-    if node == sentinel:
+    if _token_eq(node, sentinel):
         raise OutOfRange("walk backed up to the sentinel")
-    if _exact(_node(nodes, node)["kind"], "kind") & 0xFF > 3:
+    if _exact(_field(_node(nodes, node), "kind"), "kind") & 0xFF > 3:
         raise OutOfRange("end node kind above 3")
     return ("found", node)
 
@@ -97,40 +157,50 @@ def walk_chain(nodes, head, sentinel):
     if head is None:
         raise OutOfRange("null walk head")
     _exact_dict(nodes, "nodes")
-    rcx = head
-    rdx = sentinel
+    rcx = _token(head, "head")
+    rdx = _token(sentinel, "sentinel")
+    seen = set()
     while True:
-        # Outer loop head (0x5d524a8).
+        # Outer loop head (0x5d524a8). A repeated (node, backup)
+        # state cycles forever natively; refuse it instead.
+        state = (_canon(rcx), _canon(rdx))
+        if state in seen:
+            raise ValueError("walk chain does not terminate")
+        seen.add(state)
         walk_node = _node(nodes, rcx)
-        kind = _exact(walk_node["kind"], "kind") & 0xFF
-        rsi = walk_node["nxt"]
-        rax = walk_node["down"]
+        kind = _exact(_field(walk_node, "kind"), "kind") & 0xFF
+        rsi = _field(walk_node, "nxt")
+        rax = _field(walk_node, "down")
         if kind > 2:
             # Step via +0x10 (0x5d524d0).
             if rsi is None:
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
-            rcx = rsi
+            rcx = _token(rsi, "nxt")
             continue
         if rax is None:
             return _check(rdx, nodes, sentinel)
-        rcx = rax
+        rcx = _token(rax, "down")
         # Inner loop (0x5d524b6).
         while True:
+            state = (_canon(rcx), _canon(rdx))
+            if state in seen:
+                raise ValueError("walk chain does not terminate")
+            seen.add(state)
             walk_node = _node(nodes, rcx)
-            kind = _exact(walk_node["kind"], "kind") & 0xFF
-            rsi = walk_node["nxt"]
-            rax = walk_node["down"]
+            kind = _exact(_field(walk_node, "kind"), "kind") & 0xFF
+            rsi = _field(walk_node, "nxt")
+            rax = _field(walk_node, "down")
             if kind <= 2:
                 if rax is None:
                     return _check(rdx, nodes, sentinel)
-                rcx = rax
+                rcx = _token(rax, "down")
                 continue
             # Kind > 2: step via +0x10 (0x5d524d0).
             if rsi is None:
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
-            rcx = rsi
+            rcx = _token(rsi, "nxt")
             break
 
 
