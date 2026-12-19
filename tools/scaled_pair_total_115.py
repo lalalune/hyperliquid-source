@@ -64,6 +64,17 @@ class Subobject:
 
 def pair_total(first, second, arg1, arg2):
     """The running total of the two gated calls (0x5f09a50 core)."""
+    # The two inputs are the modelled + 0xa50 / + 0xa58
+    # subobjects: any other object either crashes on the
+    # is_default read with a raw AttributeError or, when it
+    # spells is_default/call, feeds its own return value into
+    # the total unchecked, so a float or bool "contribution"
+    # leaks into the (scaled, clamped) pair. Subobject.call
+    # already reads its contribution exactly; refuse inputs
+    # that are not the modelled subobjects.
+    for sub in (first, second):
+        if type(sub) is not Subobject:
+            raise ValueError("subobject is not an exact modelled subobject")
     total = 0
     if not first.is_default:
         total = first.call(arg1, arg2)
