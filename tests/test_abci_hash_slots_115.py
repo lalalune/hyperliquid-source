@@ -81,5 +81,44 @@ class AbciHashSlotsTests(unittest.TestCase):
         self._rejects(self._patch(0x141a3c5 + 2, b'\x02'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_builder_entry_and_bind_require_exact_bytes(self):
+        import struct
+        from unittest import mock
+        builder = b''.join(b'\x49\x8d\x87' + struct.pack('<i', k * 8)
+                           + b'\x48\x89\x84\x24' + struct.pack('<i', packet.POINTER_BASE + k * 8)
+                           for k in range(74))
+        entry = b'\x48\x89\x7c\x24\x10'
+        for k in range(packet.SLOTS):
+            entry += b'\x48\x8d\x05' + struct.pack('<i', 0)
+            entry += b'\x48\x89\x84\x24' + struct.pack('<i', 0x18 + 0x10 * k)
+            if k:
+                entry += b'\x48\x8b\x87' + struct.pack('<i', (k + 15) * 8)
+                entry += b'\x48\x89\x84\x24' + struct.pack('<i', 0x10 + 0x10 * k)
+        codes = {packet.BUILDER_TABLE[0]: builder, packet.ENTRY_TABLE[0]: entry}
+        with mock.patch.object(packet, 'read_va', lambda data, va, n: codes[va]):
+            self.assertEqual(packet.builder_pointers(b'xx'), [k * 8 for k in range(74)])
+            entries = packet.entry_table(b'xx')
+            self.assertEqual(len(entries), 59)
+            self.assertEqual(entries[1][0], 16)
+            for fn in (packet.builder_pointers, packet.entry_table):
+                with self.assertRaises(ValueError):
+                    fn(bytearray(b'xx'))
+        rel = dict(packet.RELOCATIONS)
+        rel[0x1018] = 0x2000
+        rel[0x1020] = 0x3000
+        pointers = packet.GROUP + packet.ENTRY_FIELDS
+        entries = [(None, 0x1000)] + [(k + 15, 0x1000) for k in range(1, packet.SLOTS)]
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'relative_relocations', lambda data: rel), \
+                mock.patch.object(packet, 'builder_pointers', lambda data: pointers), \
+                mock.patch.object(packet, 'entry_table', lambda data: entries), \
+                mock.patch.object(packet, 'read_va',
+                                  lambda data, va, n: bytes(n) if n == 8 else struct.pack('<QQ', 8, 8)):
+            self.assertEqual(len(packet.bind(b'xx')['slots']), 59)
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'xx'))
+
 if __name__ == '__main__':
     unittest.main()
