@@ -128,6 +128,29 @@ class JsonU64Reader115(unittest.TestCase):
         with self.assertRaises(tool.ToolError):
             self.image.code(self.image.text["address"] + self.image.text["size"], 4)
 
+    def test_inexact_case_fields_refuse(self):
+        # Float/bool case fields alias exact integers under ==:
+        # a float pn value made expect() return rdx 42.0, which
+        # compare() silently matches against the machine's int,
+        # a bool idx read as 1, and a negative idx read data
+        # from the end while the harness packs it as a huge u64
+        # offset; float idx/positive and str data crashed raw.
+        # Inexact spellings refuse with ToolError instead.
+        self.assertEqual(tool.expect(case("reader", b"42,"))["rdx"], 42)
+        for bad in (case("reader", b"42,", idx=True),
+                    case("reader", b"42,", idx=1.0),
+                    case("reader", b"42", idx=-1),
+                    case("number", b"42", positive=True),
+                    case("number", b"42", positive=1.0),
+                    case("reader", b"42,", pn=(1.0, 42)),
+                    case("reader", b"42,", pn=(1, 42.0)),
+                    case("reader", b"42,", pn=(1, True)),
+                    case("number", b"18446744073709551616", long=(0.0, 5)),
+                    case("reader", "42,"),
+                    case("reader", [52, 50, 44])):
+            with self.assertRaises(tool.ToolError):
+                tool.expect(bad)
+
     def test_changed_expected_byte_rejected(self):
         va, old, _ = tool.BYTE_MUTANTS[0]
         self.assertNotEqual(self.image.code(va, 1)[0], old ^ 0xff)
