@@ -1,0 +1,60 @@
+{
+ "scan": {
+  "fde": [
+   "0x36879a0",
+   "0x368851f"
+  ],
+  "bytes": 2943,
+  "instructions": 634,
+  "instructions_reached": 584,
+  "direct_calls": [
+   "0x4506100",
+   "0x37ccf90",
+   "0x451d640",
+   "0x36c7f70",
+   "0x392ffe0",
+   "0x451f3b0",
+   "0x37c5980",
+   "0x39094e0",
+   "0x391e790",
+   "0x4586260",
+   "0x391c6a0",
+   "0x4587ab0",
+   "0x36d69c0",
+   "0x392ffe0",
+   "0x36cd770",
+   "0x3935f50",
+   "0x36d9b60",
+   "0x63f0a50"
+  ],
+  "sha256": "d718aea2ee09c70a0e02b6b3396d4ef52a683e8fa6a2e99a11c77358e03d0aa9"
+ },
+ "cases": 460,
+ "mismatches_vs_model": 0,
+ "halts": 0,
+ "totals": {
+  "rounds": 1146,
+  "open_rounds": 941,
+  "candidates": 2083,
+  "stake_calls": 1540,
+  "decisions": 215,
+  "btree_clones": 75,
+  "zero_fraction_decisions": 83
+ },
+ "negative_controls_caught_cases": {
+  "rounds_not_marked": 164,
+  "closed_rounds_scanned": 128,
+  "count_all_voters": 89,
+  "total_from_voters": 38,
+  "zero_not_bypassed": 32,
+  "count_ge": 55,
+  "all_supported": 117,
+  "last_supported": 117
+ },
+ "mutants": {
+  "sites": 48,
+  "killed": 48,
+  "survived_reached": [],
+  "unreached": []
+ }
+}

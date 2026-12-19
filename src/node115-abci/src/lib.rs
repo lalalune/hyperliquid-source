@@ -10,6 +10,7 @@ pub mod lt_hash;
 mod lt_hash_sidecar;
 pub mod shared_presence;
 pub mod state;
+pub mod vote_rounds;
 
 pub use node115_abci_blake3 as blake3;
 pub use node115_abci_checkpoint_replay_fixture as checkpoint_replay_fixture;
