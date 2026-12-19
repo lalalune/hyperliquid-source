@@ -1,10 +1,10 @@
 //! Signed notional quantities (node 115 file l1/src/qtys/impl_ntl.rs).
 
 use super::{quantity_alert, SignedNtl};
-use std::ops::AddAssign;
+use std::ops::{AddAssign, Sub};
 use std::panic::Location;
 
-// Lines up to 682 of the node 115 file are not recovered.
+// Lines up to 69 and 71 to 682 of the node 115 file are not recovered.
 
 
 
@@ -67,7 +67,7 @@ use std::panic::Location;
 
 
 
-
+checked_sub!(SignedNtl);
 
 
 

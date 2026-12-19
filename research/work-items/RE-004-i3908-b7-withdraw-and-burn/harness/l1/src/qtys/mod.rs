@@ -3,7 +3,7 @@
 //!
 //! Node 115 reports these overflows at l1/src/qtys/mod.rs:835:1 (amount add),
 //! l1/src/qtys/mod.rs:847:1 (unsigned to signed conversion) and
-//! l1/src/qtys/impl_ntl.rs:683:1 (signed notional add). Column 1 is a macro
+//! l1/src/qtys/impl_ntl.rs:70:1 and :683:1 (signed notional sub and add). Column 1 is a macro
 //! invocation, so the impls are macro-generated and not track_caller. The
 //! invocations sit on those lines; the lines between are not recovered.
 
@@ -49,26 +49,26 @@ macro_rules! signed_from_unsigned {
     };
 }
 
+macro_rules! checked_sub {
+    ($t:ident) => {
+        impl Sub for $t {
+            type Output = Self;
+            fn sub(self, rhs: Self) -> Self {
+                match self.0.checked_sub(rhs.0) {
+                    Some(value) => Self(value),
+                    None => {
+                        quantity_alert(0, Location::caller());
+                        Self(self.0.saturating_sub(rhs.0))
+                    }
+                }
+            }
+        }
+    };
+}
+
 mod impl_ntl;
 
 // Lines up to 834 of the node 115 file are not recovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
