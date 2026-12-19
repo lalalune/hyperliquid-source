@@ -40,6 +40,8 @@ class ToolError(Exception):
 
 
 def fail(message):
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 
@@ -122,6 +124,8 @@ class Image:
 
 
 def modrm_length(data, p):
+    if type(p) is not int:
+        raise ValueError('modrm_length requires exact int offset')
     modrm = data[p]
     mod, rm = modrm >> 6, modrm & 7
     length = 1
@@ -276,6 +280,8 @@ class V:
 
 
 def const(value):
+    if type(value) is not int:
+        raise ValueError('const requires exact int value')
     return V(0, value & U64, 0, value & U64)
 
 
@@ -1270,6 +1276,8 @@ class Trace:
 
 
 def is_conditional(key):
+    if type(key) not in (int, tuple):
+        raise ValueError('is_conditional requires exact int/tuple key')
     return (isinstance(key, int) and 0x70 <= key <= 0x7f) or (isinstance(key, tuple) and 0x80 <= key[1] <= 0x8f)
 
 
@@ -1313,6 +1321,8 @@ def run_case_traced(image, case, start, trace):
 
 
 def outcome_text(outcome):
+    if type(outcome) is not tuple:
+        raise ValueError('outcome_text requires exact tuple outcome')
     return " ".join(str(part) if not isinstance(part, int) else hex(part) for part in outcome)
 
 
@@ -1574,6 +1584,8 @@ TABLE = {
 
 
 def tsv(header, rows):
+    if type(header) is not list or type(rows) is not list:
+        raise ValueError('tsv requires exact list header/rows')
     return "\n".join("\t".join(str(cell) for cell in row) for row in [header] + rows) + "\n"
 
 
