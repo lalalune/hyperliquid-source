@@ -1,0 +1,40 @@
+RE-010 node #115 success-reply dispatcher boundary packet checks
+
+manifest:
+- MANIFEST.sha256 lists exactly 7 packet files (README.md, cases.json, census.json, checks.txt, plan.json, records.json, verify_packet.py)
+- sha256sum -c MANIFEST.sha256: OK
+- manifest byte mutation: rejected
+- manifest missing/extra entry: rejected
+
+schema and pinned-state checks:
+- target digest and size pinned in plan/cases/records/census/README
+- FDE 0x36aec00..0x36aef61, 865 bytes, 199 instructions, file offset 57334784 and body hash 774a96...55a1 pinned in plan/census/records/README
+- 15-word table at 0x799db0, word-15 landing 0x36aef5b, tag store 0x36aef1f (+0x31f), 12 direct callers and first-level owners 0x27048a0/0x2705280/0x2c70fe0 pinned
+- unresolved success tags 3/4/6/12/13 and caller ABI conflict pinned as unresolved
+- 12 frozen fixture IDs match across plan/cases/records
+- all 12 fixtures and records remain not_run with zero outputs/observations
+- plan target_execution remains not_authorized; approval required; hydration not_done
+- GitHub issues/comments/reviews/PRs: none; gate effect: none
+- census counts: 7510 RE-010 progress rows, 143983 total rows, 0 naming 0x36aec00, 892 RE-010 work items, 10/25 dirs and 21/52 files referencing 0x36aec00, 0 dedicated packets, 0 overlapping open PRs (#12249/#12250)
+- registered byte windows: 0 overlaps with 0x36aec00..0x36aef61 across main registry and 362 shards
+- repository evidence files: 14/14 SHA-256 and byte sizes match
+- residual.tsv, action-wire-mapped-inventory, action-wire-owned-inventory, seven-component-closure, router-callers records and success-arms.tsv reconcile FDE size, hash, arms and caller count
+- artifact: pinned 134-byte Git LFS pointer; hydrated=false; target_execution_performed=false
+- target execution: not_run (execution_authorized=false)
+
+offline mutation/negative controls (unittest):
+- manifest byte mutation: rejected
+- manifest missing entry: rejected
+- progress census mutation with refreshed manifest: rejected
+- work-item census dedicated-packet mutation with refreshed manifest: rejected
+- registered-window mutation with refreshed manifest: rejected
+- overlap mutation with refreshed manifest: rejected
+- case claim mutation with refreshed manifest: rejected
+- record output injection with refreshed manifest: rejected
+- authorization mutation with refreshed manifest: rejected
+- function boundary mutation with refreshed manifest: rejected
+- arm-table evidence mutation with refreshed manifest: rejected
+- target digest mutation with refreshed manifest: rejected
+- fake ELF and wrong LFS pointer: rejected
+- standalone packet verification outside repository: OK
+- current-repository evidence and artifact verification: OK

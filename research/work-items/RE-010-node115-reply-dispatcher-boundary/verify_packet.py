@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""Offline verifier for the RE-010 node #115 reply dispatcher boundary packet.
+
+Never executes target code and never fetches missing artifacts. Authenticates
+packet files, enforces frozen not-run/authorization state, and checks pinned
+repository evidence, arm evidence, and registry non-overlap.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+TARGET_SIZE = 105896032
+TARGET_REL = "artifacts/node/115/hl-node"
+FDE_START = 0x36AEC00
+FDE_END = 0x36AEF61
+FDE_SIZE = 865
+FDE_FILE_OFFSET = 57334784
+FDE_BODY_SHA256 = "774a96fabe511fc9c1abca5ae3fa893e1e96d6628f5be8116c37c610d32d55a1"
+FDE_INSTRUCTIONS = 199
+PACKET_FILES = ("README.md", "cases.json", "census.json", "checks.txt", "plan.json", "records.json", "verify_packet.py")
+EXPECTED_FIXTURES = 12
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+MANIFEST_RE = re.compile(r"^([0-9a-f]{64})  ([A-Za-z0-9._/-]+)$")
+FIXTURE_IDS = (
+    "reply-dispatch-01-fde-switch-boundary",
+    "reply-dispatch-02-word15-out-of-range-tag",
+    "reply-dispatch-03-caller-census-and-split-clearance",
+    "reply-dispatch-04-success-converter-abi-signature",
+    "reply-dispatch-05-tag2-and-tag7-fixed20",
+    "reply-dispatch-06-tag3-and-tag12-fixed24",
+    "reply-dispatch-07-tag4-nested-result-word",
+    "reply-dispatch-08-tag5-nested-unit-and-tag11-copy32",
+    "reply-dispatch-09-tag6-tag8-tag9-copy8",
+    "reply-dispatch-10-tag10-tag13-tag14-scalars",
+    "reply-dispatch-11-nested-error-propagation",
+    "reply-dispatch-12-downstream-writer-handoff",
+)
+SUCCESS_ARMS = (
+    (0, "0x36aed8e", "vec_0x70_via_0x3d72170"),
+    (1, "0x36aed20", "vec_0x70_via_0x3d72990"),
+    (2, "0x36aec40", "copy_20_at_1"),
+    (3, "0x36aec2f", "copy_24_at_8"),
+    (4, "0x36aed6e", "nested_result_word_at_0x18"),
+    (5, "0x36aedf1", "nested_result_unit"),
+    (6, "0x36aec22", "copy_8_at_8"),
+    (7, "0x36aec40", "copy_20_at_1"),
+    (8, "0x36aec22", "copy_8_at_8"),
+    (9, "0x36aec22", "copy_8_at_8"),
+    (10, "0x36aed14", "copy_1_at_1"),
+    (11, "0x36aeddc", "copy_32_at_1"),
+    (12, "0x36aec2f", "copy_24_at_8"),
+    (13, "0x36aec53", "datetime_millis_and_copy_16_at_8"),
+    (14, "0x36aef1f", "tag_only"),
+)
+EXPECTED_RE010_REFS = (
+    "RE-010-node115-action-error-replies", "RE-010-node115-action-wire-mapped-inventory",
+    "RE-010-node115-action-wire-owned-inventory", "RE-010-node115-end-block-caller",
+    "RE-010-node115-exchange-transitions", "RE-010-node115-order-cancel-replies",
+    "RE-010-node115-part-action-dispatch-11-proof", "RE-010-node115-router-callers",
+    "RE-010-node115-stream-action-caller", "RE-010-node115-stream-router-caller",
+)
+EXPECTED_OTHER_REFS = (
+    "RE-001-node115-evm-broadcaster", "RE-001-node115-evm-pool-insert", "RE-001-node115-evm-pool-prune",
+    "RE-001-node115-evm-pool-queue", "RE-001-node115-evm-pool-replace", "RE-001-node115-fde-residual-ledger",
+    "RE-001-node115-fde-residual-ledger-s3", "RE-001-node115-l1-margin-closure", "RE-001-node115-l1-ownership",
+    "RE-001-node115-l1-size-readers", "RE-001-node115-l1-tracker-drop", "RE-001-node115-seven-component-closure",
+    "RE-001-node115-staking-validator-set-json", "RE-001-node115-vault-weight-update", "RE-001-owner-tail-phases-115",
+    "RE-001-skiplist-holder-115", "RE-001-skiplist-rep-factory-115", "RE-002-node115-alloc-call-closure",
+    "RE-002-node115-alloc-reference-inventory", "RE-009-node115-abci-batch-fold", "RE-009-node115-abci-checkpoint-execution",
+    "RE-009-node115-abci-hash-batch-identity", "RE-009-node115-abci-pending-receipts", "RE-017-abci-item-prep-115",
+    "RE-017-abci-postblock-keys-115",
+)
+EXPECTED_EVIDENCE_PATHS = (
+    "docs/TASKS.md", "docs/PROGRESS.md", "research/byte-windows.json",
+    "research/work-items/RE-010-node115-action-error-replies/README.md",
+    "research/work-items/RE-010-node115-action-error-replies/success-arms.tsv",
+    "research/work-items/RE-010-node115-order-cancel-replies/README.md",
+    "research/work-items/RE-010-node115-router-callers/records.json",
+    "research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv",
+    "research/work-items/RE-010-node115-action-wire-mapped-inventory/inventory.tsv",
+    "research/work-items/RE-001-node115-seven-component-closure/members.tsv",
+    "research/work-items/RE-010-node115-action-wire-owned-inventory/candidates.tsv",
+    "research/work-items/RE-010-node115-router-callers/README.md",
+    "research/work-items/RE-010-node115-end-block-caller/README.md",
+    "research/work-items/RE-010-node115-stream-action-caller/README.md",
+)
+
+
+class VerificationError(Exception):
+    pass
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise VerificationError(message)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_json(path: Path) -> dict:
+    require(path.is_file(), f"missing required file: {path.name}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise VerificationError(f"invalid JSON in {path.name}: {exc}") from exc
+    require(isinstance(data, dict), f"{path.name} must contain a JSON object")
+    return data
+
+
+def verify_manifest(packet_dir: Path) -> dict[str, str]:
+    manifest_path = packet_dir / "MANIFEST.sha256"
+    require(manifest_path.is_file(), "missing MANIFEST.sha256")
+    try:
+        lines = manifest_path.read_text(encoding="utf-8").splitlines()
+    except UnicodeDecodeError as exc:
+        raise VerificationError(f"MANIFEST.sha256 is not UTF-8: {exc}") from exc
+    entries = []
+    for number, line in enumerate(lines, 1):
+        match = MANIFEST_RE.fullmatch(line)
+        require(match is not None, f"MANIFEST.sha256 line {number} is malformed")
+        digest, rel = match.group(1), match.group(2)
+        require(not rel.startswith("/"), f"absolute path in manifest: {rel}")
+        require(".." not in Path(rel).parts, f"path traversal in manifest: {rel}")
+        entries.append((rel, digest))
+    rels = [rel for rel, _ in entries]
+    require(len(rels) == len(set(rels)), "duplicate entries in MANIFEST.sha256")
+    require(rels == sorted(rels), "MANIFEST.sha256 entries must be sorted")
+    require(tuple(rels) == PACKET_FILES, "MANIFEST.sha256 must list exactly the 7 packet files")
+    for rel, expected in entries:
+        path = packet_dir / rel
+        require(path.is_file(), f"manifest file missing: {rel}")
+        actual = sha256_file(path)
+        require(actual == expected, f"manifest digest mismatch for {rel}: expected {expected}, got {actual}")
+    return dict(entries)
+
+
+def inspect_artifact(path: Path) -> dict:
+    if not path.exists():
+        return {"available": False, "kind": "absent"}
+    require(path.is_file(), f"artifact path is not a regular file: {path}")
+    size = path.stat().st_size
+    with path.open("rb") as handle:
+        head = handle.read(256)
+    if head.startswith(b"\x7fELF"):
+        digest = sha256_file(path)
+        require(size == TARGET_SIZE and digest == TARGET_SHA256,
+                "ELF artifact rejected: digest/size does not match the pinned node #115 target")
+        return {"available": True, "kind": "elf", "sha256": digest, "size_bytes": size}
+    try:
+        text = path.read_text(encoding="ascii")
+    except UnicodeDecodeError as exc:
+        raise VerificationError("artifact rejected: neither pinned ELF nor Git LFS pointer") from exc
+    lines = text.splitlines()
+    require(len(lines) == 3 and lines[0] == "version https://git-lfs.github.com/spec/v1"
+            and lines[1].startswith("oid sha256:") and lines[2].startswith("size "),
+            "artifact rejected: bytes are neither a pinned Git LFS pointer nor the pinned target ELF")
+    oid = lines[1].split(":", 1)[1]
+    try:
+        declared_size = int(lines[2].split(" ", 1)[1])
+    except ValueError as exc:
+        raise VerificationError("artifact rejected: malformed LFS pointer size") from exc
+    require(oid == TARGET_SHA256 and declared_size == TARGET_SIZE,
+            "Git LFS pointer rejected: oid/size does not match the pinned node #115 target")
+    return {"available": False, "kind": "git_lfs_pointer", "sha256": sha256_file(path),
+            "size_bytes": size, "lfs_oid_sha256": oid, "lfs_declared_size_bytes": declared_size}
+
+
+def verify_progress(repo_root: Path, census: dict) -> None:
+    path = repo_root / "docs/PROGRESS.md"
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    rows = [line for line in lines if line.startswith("| [")]
+    re010 = [line for line in rows if "RE-010" in line]
+    actual = {
+        "all_rows_total": len(rows), "re010_rows_total": len(re010),
+        "re010_rows_0x36aec00": sum("36aec00" in line.lower() for line in re010),
+        "all_rows_0x36aec00": sum("36aec00" in line.lower() for line in rows),
+        "re010_rows_reply": sum("reply" in line.lower() for line in re010),
+        "re010_rows_dispatcher": sum("dispatcher" in line.lower() for line in re010),
+        "re010_rows_success_converter": sum("success converter" in line.lower() for line in re010),
+        "re010_rows_reply_dispatcher": sum("reply dispatcher" in line.lower() for line in re010),
+    }
+    progress = census["progress_census"]
+    for key, value in actual.items():
+        require(progress.get(key) == value, f"progress census mismatch for {key}: {progress.get(key)} != {value}")
+    require(actual["re010_rows_0x36aec00"] == 0 and actual["all_rows_0x36aec00"] == 0,
+            "progress census must record zero rows naming 0x36aec00")
+
+
+def verify_evidence_rows(repo_root: Path) -> None:
+    residual = repo_root / "research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv"
+    row = next((line.split("\t") for line in residual.read_text(encoding="utf-8").splitlines()
+                if line.lower().startswith("0x36aec00\t")), None)
+    require(row is not None and int(row[1], 16) == FDE_END and int(row[2]) == FDE_SIZE,
+            "residual.tsv row does not reconcile 0x36aec00 size/end")
+    mapped = repo_root / "research/work-items/RE-010-node115-action-wire-mapped-inventory/inventory.tsv"
+    row = next((line.split("\t") for line in mapped.read_text(encoding="utf-8").splitlines()[1:]
+                if line.lower().startswith("0x36aec00\t")), None)
+    require(row is not None and int(row[1], 16) == FDE_END and int(row[2]) == FDE_SIZE
+            and row[8] == "action_wire_bracketed_uncompared_fde",
+            "action-wire mapped inventory row does not reconcile 0x36aec00")
+    candidates = repo_root / "research/work-items/RE-010-node115-action-wire-owned-inventory/candidates.tsv"
+    row = next((line.split("\t") for line in candidates.read_text(encoding="utf-8").splitlines()[1:]
+                if line.lower().startswith("0x36aec00\t")), None)
+    require(row is not None and int(row[1], 16) == FDE_END and int(row[2]) == FDE_SIZE
+            and row[6] == "12", "action-wire owned inventory caller count mismatch")
+    members = repo_root / "research/work-items/RE-001-node115-seven-component-closure/members.tsv"
+    lines = members.read_text(encoding="utf-8").splitlines()
+    header = lines[0].split("\t")
+    row = next((dict(zip(header, line.split("\t"))) for line in lines[1:]
+                if line.lower().startswith("0x36aec00\t")), None)
+    require(row is not None and int(row["end"], 16) == FDE_END and row["referrers"] == "12"
+            and row["caller_owners"] == "action-dispatch,dep/rust-alloc,exchange"
+            and row["sample"] == "0x27048a0,0x2705280,0x2c70fe0",
+            "seven-component closure row does not reconcile 0x36aec00 callers")
+    records = load_json(repo_root / "research/work-items/RE-010-node115-router-callers/records.json")
+    fde = next((item for item in records["fdes"] if item["start"] == "0x36aec00"), None)
+    require(fde is not None and fde["end"] == "0x36aef61" and fde["offset"] == FDE_FILE_OFFSET
+            and fde["size"] == FDE_SIZE and fde["sha256"] == FDE_BODY_SHA256
+            and fde["instructions"] == FDE_INSTRUCTIONS,
+            "router-callers records FDE row mismatch for 0x36aec00")
+    arms = repo_root / "research/work-items/RE-010-node115-action-error-replies/success-arms.tsv"
+    expected = "tag\tarm_va\tshape\n" + "".join(
+        f"{tag}\t{arm}\t{shape}\n" for tag, arm, shape in SUCCESS_ARMS)
+    require(arms.read_text(encoding="utf-8") == expected, "success-arms.tsv differs from pinned arm map")
+    readme = (repo_root / "research/work-items/RE-010-node115-action-error-replies/README.md").read_text(encoding="utf-8")
+    for token in ("0x799db0", "0x36aef5b", "tag 15 has no arm", "0x31f", "0x3d57b80", "movzx edx, dl"):
+        require(token in readme, f"action-error README lacks anchor {token}")
+    end_block = (repo_root / "research/work-items/RE-010-node115-end-block-caller/README.md").read_text(encoding="utf-8")
+    stream = (repo_root / "research/work-items/RE-010-node115-stream-action-caller/README.md").read_text(encoding="utf-8")
+    require("takes the success value by reference" in end_block, "end-block ABI observation missing")
+    require("takes the whole result by value" in stream, "stream-action ABI observation missing")
+    tasks = (repo_root / "docs/TASKS.md").read_text(encoding="utf-8")
+    require("| RE-010 | P2 | Exchange handlers |" in tasks, "docs/TASKS.md lacks RE-010 row")
+
+
+def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
+    evidence_files = census["evidence_files"]
+    require(tuple(item["path"] for item in evidence_files) == EXPECTED_EVIDENCE_PATHS,
+            "census evidence path list/order mismatch")
+    for item in evidence_files:
+        path = repo_root / item["path"]
+        require(path.is_file(), f"repo evidence file missing: {item['path']}")
+        actual = sha256_file(path)
+        require(actual == item["sha256"],
+                f"repo evidence hash mismatch for {item['path']}: expected {item['sha256']}, got {actual}")
+        require(path.stat().st_size == item["bytes"],
+                f"repo evidence byte size mismatch for {item['path']}")
+    verify_progress(repo_root, census)
+    verify_evidence_rows(repo_root)
+    registry_files = [repo_root / "research/byte-windows.json"]
+    shard_dir = repo_root / "research/byte-windows"
+    if shard_dir.is_dir():
+        registry_files.extend(sorted(shard_dir.glob("*.json")))
+    main_windows = 0
+    shard_windows = 0
+    overlaps = 0
+    for index, path in enumerate(registry_files):
+        require(path.is_file(), f"registered byte-window file missing: {path}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        windows = data.get("windows", []) if isinstance(data, dict) else data
+        if index == 0:
+            main_windows = len(windows)
+        else:
+            shard_windows += len(windows)
+        for window in windows:
+            if window.get("start", -1) < FDE_END and FDE_START < window.get("end", -1):
+                overlaps += 1
+    require(main_windows == 5089, f"main registry window count mismatch: {main_windows}")
+    require(len(registry_files) == 363, f"registry file count mismatch: {len(registry_files)}")
+    require(shard_windows == 122284, f"shard window count mismatch: {shard_windows}")
+    require(overlaps == 0, f"overlap detected: {overlaps} registered byte windows overlap 0x36aec00..0x36aef61")
+    return {"evidence_files_checked": len(evidence_files),
+            "byte_window_files_checked": len(registry_files), "registry_overlaps": overlaps}
+
+
+def verify_packet(packet_dir: Path, repo_root: Path | None = None) -> dict:
+    packet_dir = packet_dir.resolve()
+    require(packet_dir.is_dir(), f"packet directory missing: {packet_dir}")
+    manifest = verify_manifest(packet_dir)
+    plan = load_json(packet_dir / "plan.json")
+    census = load_json(packet_dir / "census.json")
+    cases = load_json(packet_dir / "cases.json")
+    records = load_json(packet_dir / "records.json")
+    readme = (packet_dir / "README.md").read_text(encoding="utf-8")
+    checks = (packet_dir / "checks.txt").read_text(encoding="utf-8")
+    require("RE-010" in readme and TARGET_SHA256 in readme, "README must pin RE-010 and target digest")
+    require("0x36aec00" in readme and "0x36aef61" in readme, "README must pin the FDE range")
+    require("not_run" in readme and "not_authorized" in readme,
+            "README must state not-run/authorization boundaries")
+    require("MANIFEST.sha256" in checks and "mutation" in checks.lower(),
+            "checks.txt must record manifest/mutation controls")
+    require(plan.get("schema") == "re010-reply-dispatcher-plan-v1", "wrong plan schema")
+    require(plan.get("task_id") == "RE-010" and plan.get("component_id") == "action-dispatch", "plan task/component mismatch")
+    require(plan["target"].get("sha256") == TARGET_SHA256, "plan target digest mismatch")
+    require(plan["target"].get("size_bytes") == TARGET_SIZE, "plan target size mismatch")
+    require(plan["claim_status"].get("target_behavior") == "unresolved_not_run",
+            "plan target behavior must be unresolved_not_run")
+    boundary = plan["function_boundary"]
+    require(boundary.get("fde_start") == "0x36aec00" and boundary.get("fde_end_exclusive") == "0x36aef61",
+            "plan FDE boundary mismatch")
+    require(boundary.get("size_bytes") == FDE_SIZE and boundary.get("fde_body_sha256") == FDE_BODY_SHA256,
+            "plan FDE size/hash mismatch")
+    require(boundary.get("file_offset") == str(FDE_FILE_OFFSET) and boundary.get("instruction_count") == FDE_INSTRUCTIONS,
+            "plan FDE offset/instruction count mismatch")
+    require(boundary.get("jump_table") == "0x799db0" and boundary.get("jump_table_words") == 15
+            and boundary.get("word_15_landing_va") == "0x36aef5b" and boundary.get("tag_store_va") == "0x36aef1f",
+            "plan switch boundary mismatch")
+    require(boundary.get("direct_caller_count") == 12
+            and tuple(boundary.get("first_level_caller_samples", [])) == ("0x27048a0", "0x2705280", "0x2c70fe0")
+            and boundary.get("nested_error_copy") == "0x46de430" and boundary.get("nested_error_drop") == "0x3d57b80",
+            "plan caller/nested-error boundary mismatch")
+    require(boundary.get("success_arm_count") == 15
+            and tuple(boundary.get("unresolved_success_tags", [])) == (3, 4, 6, 12, 13)
+            and boundary.get("caller_abi_status") == "unresolved_by_value_vs_by_reference",
+            "plan arm/ABI status mismatch")
+    auth = plan["authorization"]
+    require(auth.get("target_execution") == "not_authorized", "target execution must remain not_authorized")
+    require(auth.get("execution_approval_required") is True, "execution approval must be required")
+    require(auth.get("target_artifact_hydration") == "not_done", "artifact hydration must remain not_done")
+    require(auth.get("github_issues_comments_or_prs") == "none", "GitHub actions must remain none")
+    require(auth.get("gate_effect") == "none", "gate effect must remain none")
+    require(tuple(plan.get("fixture_ids", [])) == FIXTURE_IDS, "plan fixture_ids mismatch")
+    require(cases.get("schema") == "re010-reply-dispatcher-cases-v1", "wrong cases schema")
+    require(cases.get("target_sha256") == TARGET_SHA256, "cases target digest mismatch")
+    require(cases.get("status") == "frozen_not_run", "cases status must remain frozen_not_run")
+    require(cases.get("executed_count") == 0, "cases executed_count must be 0")
+    require(cases.get("not_run_count") == EXPECTED_FIXTURES, "cases not_run_count mismatch")
+    case_list = cases.get("cases", [])
+    require(len(case_list) == EXPECTED_FIXTURES, "cases must contain exactly 12 fixtures")
+    require(tuple(case.get("id") for case in case_list) == FIXTURE_IDS, "case IDs/order mismatch")
+    for case in case_list:
+        require(case.get("status") == "not_run", f"case not frozen not_run: {case.get('id')}")
+        require(isinstance(case.get("question"), str) and case["question"].strip(), f"missing question: {case.get('id')}")
+        require(case.get("inputs_to_construct"), f"missing constructed inputs: {case.get('id')}")
+        require(case.get("observation_fields"), f"missing observation fields: {case.get('id')}")
+    require(records.get("schema") == "re010-reply-dispatcher-records-v1", "wrong records schema")
+    require(records.get("claim_status") == "unresolved_not_run", "records claim_status must remain unresolved_not_run")
+    target = records["target"]
+    require(target.get("expected_sha256") == TARGET_SHA256, "records target digest mismatch")
+    require(target.get("expected_size_bytes") == TARGET_SIZE, "records target size mismatch")
+    require(target.get("available") is False, "records target availability must remain false")
+    artifact_obs = records["artifact_observation"]
+    require(artifact_obs.get("kind") == "git_lfs_pointer" and artifact_obs.get("hydrated") is False,
+            "records artifact must remain pinned LFS pointer observation")
+    require(artifact_obs.get("target_execution_performed") is False, "records must state no target execution")
+    require(artifact_obs.get("lfs_oid_sha256") == TARGET_SHA256, "records LFS oid mismatch")
+    obs = records["static_observations"]
+    fde = obs["fde"]
+    require(fde.get("start") == "0x36aec00" and fde.get("end") == "0x36aef61"
+            and fde.get("size_bytes") == FDE_SIZE and fde.get("file_offset") == FDE_FILE_OFFSET
+            and fde.get("body_sha256") == FDE_BODY_SHA256 and fde.get("instructions") == FDE_INSTRUCTIONS,
+            "records static FDE observation mismatch")
+    require(fde.get("jump_table") == "0x799db0" and fde.get("jump_table_words") == 15
+            and fde.get("word_15_landing") == "0x36aef5b" and fde.get("tag_store_va") == "0x36aef1f"
+            and fde.get("tag_store_offset") == "0x31f" and fde.get("direct_caller_count") == 12,
+            "records static dispatch/caller observation mismatch")
+    arms = tuple((item.get("tag"), item.get("arm_va"), item.get("shape")) for item in obs.get("success_arms", []))
+    require(arms == SUCCESS_ARMS, "records success arm table mismatch")
+    require(tuple(obs.get("unresolved_success_tags", [])) == (3, 4, 6, 12, 13),
+            "records unresolved success tags mismatch")
+    abi = obs.get("caller_abi_conflict", {})
+    require(abi.get("resolved") is False and abi.get("end_block_caller_0x2c71250_observation") == "by_reference"
+            and abi.get("stream_action_caller_0x27048a0_observation") == "by_value",
+            "records caller ABI conflict mismatch")
+    summary = records["summary"]
+    require(summary.get("total") == EXPECTED_FIXTURES and summary.get("not_run") == EXPECTED_FIXTURES
+            and summary.get("passed") == 0 and summary.get("failed") == 0
+            and summary.get("blocked") == EXPECTED_FIXTURES and summary.get("gate_effect") == "none",
+            "records summary mismatch")
+    record_list = records.get("records", [])
+    require(len(record_list) == EXPECTED_FIXTURES, "records must contain exactly 12 entries")
+    require(tuple(item.get("id") for item in record_list) == FIXTURE_IDS, "record IDs/order mismatch")
+    for item in record_list:
+        require(item.get("status") == "not_run", f"record not not_run: {item.get('id')}")
+        require(item.get("outputs") == [], f"record has prohibited outputs: {item.get('id')}")
+        require(item.get("observations") == [], f"record has prohibited observations: {item.get('id')}")
+        require(bool(item.get("blocker")), f"record missing blocker: {item.get('id')}")
+    require(census.get("schema") == "re010-reply-dispatcher-census-v1", "wrong census schema")
+    require(census.get("target_sha256") == TARGET_SHA256, "census target digest mismatch")
+    task_queue = census["task_queue"]
+    require(task_queue.get("id") == "RE-010" and task_queue.get("priority") == "P2", "census task queue mismatch")
+    progress = census["progress_census"]
+    require(progress.get("re010_rows_total") == 7510 and progress.get("all_rows_total") == 143983,
+            "census row totals mismatch")
+    require(progress.get("re010_rows_0x36aec00") == 0 and progress.get("all_rows_0x36aec00") == 0,
+            "census must record zero rows naming 0x36aec00")
+    require(progress.get("re010_rows_reply") == 2 and progress.get("re010_rows_dispatcher") == 6
+            and progress.get("re010_rows_success_converter") == 0 and progress.get("re010_rows_reply_dispatcher") == 0,
+            "census reply/dispatcher row counts mismatch")
+    require(SHA_RE.fullmatch(str(progress.get("source_sha256", ""))) is not None, "census bad progress hash")
+    work = census["work_item_census"]
+    require(work.get("re010_work_item_dirs_total") == 892, "census work-item total mismatch")
+    require(tuple(work.get("re010_dirs_referencing_0x36aec00", [])) == EXPECTED_RE010_REFS,
+            "census RE-010 0x36aec00 dir list mismatch")
+    require(tuple(work.get("other_queue_dirs_referencing_0x36aec00", [])) == EXPECTED_OTHER_REFS,
+            "census other-queue 0x36aec00 dir list mismatch")
+    require(work.get("re010_files_referencing_0x36aec00") == 21
+            and work.get("all_queue_files_referencing_0x36aec00") == 52,
+            "census 0x36aec00 file counts mismatch")
+    require(work.get("dirs_with_dedicated_36aec00_packet") == 0, "census dedicated-packet count must be zero")
+    require(len(work.get("nearest_items", {})) == 7, "census nearest_items count mismatch")
+    registered = census["registered_window_census"]
+    require(registered.get("main_windows") == 5089 and registered.get("shard_files") == 362
+            and registered.get("shard_windows") == 122284
+            and registered.get("registry_overlaps_for_36aec00") == 0
+            and registered.get("registered_window_for_36aec00") is False,
+            "census registered-window data mismatch")
+    overlaps = census["overlap_checks"]
+    require(overlaps.get("new_packet_path_preexisted") is False, "census must record new packet path")
+    require(overlaps.get("open_prs_overlapping_this_packet") == 0, "census records overlap with open PRs")
+    require(overlaps.get("open_prs_at_census") == 2 and tuple(overlaps.get("open_prs_checked", [])) == (12249, 12250),
+            "census open PR count mismatch")
+    require(overlaps.get("local_branch_overlap") == 0, "census local branch overlap mismatch")
+    require(overlaps.get("github_actions_performed") == [], "census records GitHub actions")
+    evidence = census.get("evidence_files", [])
+    require(len(evidence) == len(EXPECTED_EVIDENCE_PATHS), "census must pin 14 evidence files")
+    for item in evidence:
+        require(isinstance(item.get("path"), str) and item["path"], "evidence path missing")
+        require(SHA_RE.fullmatch(str(item.get("sha256", ""))) is not None, f"bad evidence hash: {item['path']}")
+        require(isinstance(item.get("bytes"), int) and item["bytes"] > 0, f"bad evidence size: {item['path']}")
+    result = {"ok": True, "packet": str(packet_dir), "manifest_entries": len(manifest),
+              "fixtures": EXPECTED_FIXTURES, "not_run": EXPECTED_FIXTURES,
+              "target_sha256": TARGET_SHA256, "target_state": "not_run", "execution_authorized": False}
+    if repo_root is not None:
+        repo_root = repo_root.resolve()
+        result.update(verify_repo_evidence(repo_root, census))
+        artifact = inspect_artifact(repo_root / TARGET_REL)
+        require(artifact.get("kind") == "git_lfs_pointer" and artifact.get("available") is False,
+                "artifact state does not match frozen not-run records")
+        require(artifact.get("sha256") == artifact_obs.get("pointer_sha256")
+                and artifact.get("size_bytes") == artifact_obs.get("size_bytes"),
+                "artifact pointer observation does not match records")
+        result["artifact_kind"] = artifact["kind"]
+        result["artifact_available"] = False
+    else:
+        result["repo_evidence_verified"] = False
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packet", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--repo-root", type=Path, default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    packet_dir = args.packet.resolve()
+    repo_root = args.repo_root
+    if repo_root is None:
+        candidate = packet_dir.parents[2] if len(packet_dir.parents) > 2 else None
+        if candidate is not None and (candidate / "docs/TASKS.md").is_file():
+            repo_root = candidate
+    try:
+        result = verify_packet(packet_dir, repo_root)
+    except VerificationError as exc:
+        print(f"verify_packet error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result, sort_keys=True))
+    else:
+        print("verify_packet ok=true "
+              f"manifest_entries={result['manifest_entries']} fixtures={result['fixtures']} "
+              f"not_run={result['not_run']} target_state={result['target_state']} "
+              f"execution_authorized={str(result['execution_authorized']).lower()}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

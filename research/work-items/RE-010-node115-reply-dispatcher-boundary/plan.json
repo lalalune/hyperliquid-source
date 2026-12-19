@@ -1,0 +1,86 @@
+{
+  "schema": "re010-reply-dispatcher-plan-v1",
+  "task_id": "RE-010",
+  "component_id": "action-dispatch",
+  "priority": "P2",
+  "task_source": "docs/TASKS.md RE-010 Exchange handlers; map dispatch tags to #115 real boundaries and distinguish agent splits from original functions",
+  "bounded_question": "What is the exact boundary contract of the unregistered 865-byte node #115 success-reply dispatcher FDE 0x36aec00..0x36aef61: its 199 instructions, 15-word relative jump table at 0x799db0, tag-15 word landing inside the call at 0x36aef5b, single-letter tag load/store at +0x0c and +0x31f, 12 direct callers with first-level owners 0x27048a0/0x2705280/0x2c70fe0, the unresolved by-value versus by-reference caller ABI conflict, the five unresolved success tags 3/4/6/12/13, and the handoff boundary to the downstream JSON/MessagePack writers?",
+  "target": {
+    "release": "Linux x86-64 hl-node #115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "source_commit": "52be661f01429ed9abcec858b6b9b93e38f666ac",
+  "claim_status": {
+    "repository_recorded_static_observations": "observation",
+    "case_questions": "inference",
+    "target_behavior": "unresolved_not_run"
+  },
+  "function_boundary": {
+    "fde_start": "0x36aec00",
+    "fde_end_exclusive": "0x36aef61",
+    "size_bytes": 865,
+    "file_offset": "57334784",
+    "fde_body_sha256": "774a96fabe511fc9c1abca5ae3fa893e1e96d6628f5be8116c37c610d32d55a1",
+    "instruction_count": 199,
+    "jump_table": "0x799db0",
+    "jump_table_words": 15,
+    "tag_store_va": "0x36aef1f",
+    "word_15_landing_va": "0x36aef5b",
+    "direct_caller_count": 12,
+    "first_level_caller_samples": ["0x27048a0", "0x2705280", "0x2c70fe0"],
+    "nested_error_copy": "0x46de430",
+    "nested_error_drop": "0x3d57b80",
+    "success_arm_count": 15,
+    "unresolved_success_tags": [3, 4, 6, 12, 13],
+    "caller_abi_status": "unresolved_by_value_vs_by_reference"
+  },
+  "authorization": {
+    "target_execution": "not_authorized",
+    "execution_approval_required": true,
+    "target_artifact_hydration": "not_done",
+    "network_access_required": false,
+    "github_issues_comments_or_prs": "none",
+    "gate_effect": "none"
+  },
+  "scope": {
+    "included": [
+      "Static justification from docs/TASKS.md RE-010 and docs/PROGRESS.md census rows",
+      "Overlap review against existing RE-010/other work items, registered byte windows, local branch refs, and read-only open PR file lists",
+      "Digest-pinned 12-case offline fixture plan for success-reply dispatcher FDE 0x36aec00..0x36aef61",
+      "FDE-level 15-arm relative jump table, word-15 non-arm landing, tag load/store anchors, 12-caller census, and caller ABI conflict",
+      "Boundary clearance distinguishing the one original compiled FDE and its in-FDE arm blocks from child FDEs and downstream writers",
+      "Offline manifest, schema, target digest, not-run boundary, evidence digest, registry-overlap, and mutation controls"
+    ],
+    "excluded": [
+      "Executing the captured node or any target machine code",
+      "Hydrating or downloading the Git LFS node artifact",
+      "Disassembling or reconstructing bytes beyond cited repository observations",
+      "Re-deriving error reply converters 0x25f77a0/0x46de430/0x4e4c690, order/cancel arm semantics, or downstream JSON/MessagePack writers",
+      "Claiming the complete 12-caller edge map, caller ABI signature, semantics of tags 3/4/6/12/13, tag-15 behavior, or any component gate",
+      "Opening or editing GitHub issues, comments, reviews, or pull requests"
+    ]
+  },
+  "preconditions_before_any_run": [
+    "Separate explicit execution approval under the RE-003 offline differential protocol",
+    "Hydrated artifacts/node/115/hl-node matching the pinned SHA-256 and byte size",
+    "Verified immutable manifest for every constructed fixture input and expected observation",
+    "No network, signing keys, chain traffic, or live validator side effects"
+  ],
+  "fixture_ids": [
+    "reply-dispatch-01-fde-switch-boundary",
+    "reply-dispatch-02-word15-out-of-range-tag",
+    "reply-dispatch-03-caller-census-and-split-clearance",
+    "reply-dispatch-04-success-converter-abi-signature",
+    "reply-dispatch-05-tag2-and-tag7-fixed20",
+    "reply-dispatch-06-tag3-and-tag12-fixed24",
+    "reply-dispatch-07-tag4-nested-result-word",
+    "reply-dispatch-08-tag5-nested-unit-and-tag11-copy32",
+    "reply-dispatch-09-tag6-tag8-tag9-copy8",
+    "reply-dispatch-10-tag10-tag13-tag14-scalars",
+    "reply-dispatch-11-nested-error-propagation",
+    "reply-dispatch-12-downstream-writer-handoff"
+  ],
+  "next_concrete_question": "When the pinned node #115 artifact and separate execution approval are available, what exact caller ABI, tag-15/out-of-range behavior, arm semantics for tags 3/4/6/12/13, caller edge map, and output-handoff contract govern 0x36aec00..0x36aef61?"
+}
