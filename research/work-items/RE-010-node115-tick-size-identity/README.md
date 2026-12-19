@@ -85,3 +85,8 @@ the exact field deltas and report digest for the second layout. It repeats
 the comparison and all 15 original controls on the archived candidate.
 The registered `body.bin`, `records.json`, target and masks are unchanged.
 No captured execution or new coverage.
+
+## Owner (2026-12-18)
+
+The window was registered under l1-shared. Its own Locations are in l1/src/spot_meta.rs, which research/components.json
+gives to assets, so the registry entry is now component assets (id unchanged). See RE-001-node115-function-owners/moved-windows.tsv.
