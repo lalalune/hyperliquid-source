@@ -141,3 +141,15 @@ def test_exact_shapes_refused():
         record = [field] + [SHORT] * 10
         _expect_value_error(lambda record=record: record_loop_teardown(
             {"records": [record], "buffer_size": 0x1D8}))
+
+
+def test_exact_holder_key_set():
+    # A missing field refuses with ValueError, not a raw KeyError,
+    # and extra or non-string keys beside the shape refuse too.
+    for bad in ({}, {"records": []}, {"buffer_size": None},
+                {"records": [], "buffer_size": None, "extra": 1},
+                {"records": [], "buffer_size": None, 1: 0}):
+        _expect_value_error(
+            lambda bad=bad: record_loop_teardown(bad))
+    assert record_loop_teardown(
+        {"records": [], "buffer_size": None}) == []
