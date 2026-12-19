@@ -605,5 +605,65 @@ class AncestorRepairTests(unittest.TestCase):
             self.assertTrue(tool.EQUIVALENT[va])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.sse_arith('add', tool.to_bits(1.5), tool.to_bits(2.5)), tool.to_bits(4.0))
+        self.assertEqual(tool.to_float(tool.to_bits(2.5)), 2.5)
+        self.assertEqual(tool.phys(4, 3, 2), 1)
+        self.assertEqual(tool.phys(4, 1, 2), 3)
+        self.assertEqual(tool.bsearch([10, 20, 30], 0, 3, 20), (0, 1))
+        self.assertEqual(tool.bsearch([10, 20, 30], 0, 3, 25), (1, 2))
+        self.assertEqual(tool.search_model(4, [10, 20, 30, 40], 2, 4, 10), (0, 2))
+        self.assertEqual(tool.search_model(4, [1, 2, 3, 4], 2, 0, 9), (1, 0))
+        self.assertEqual(tool.row_bytes((1, 2)), (1).to_bytes(8, 'little') + (2).to_bytes(8, 'little'))
+        self.assertTrue(tool.in_scope(0x4DDBFDE))
+        self.assertFalse(tool.in_scope(0x4DDBFB7))
+        self.assertEqual(tool.total_keys([2, [[1, []], [3, []]]]), 6)
+        for fn, args in ((tool.fdiv, (Real(1.0), 2.0)),
+                         (tool.fdiv, (1, 2.0)),
+                         (tool.sse_arith, (Text('add'), tool.to_bits(1.5), tool.to_bits(2.5))),
+                         (tool.sse_arith, ('add', Va(tool.to_bits(1.5)), tool.to_bits(2.5))),
+                         (tool.to_float, (Va(0),)),
+                         (tool.to_bits, (Real(2.5),)),
+                         (tool.to_bits, (2,)),
+                         (tool.phys, (Va(4), 3, 2)),
+                         (tool.phys, (4, Va(3), 2)),
+                         (tool.phys, (4, 3, True)),
+                         (tool.bsearch, (Keys([10, 20, 30]), 0, 3, 20)),
+                         (tool.bsearch, ([10, 20, 30], Va(0), 3, 20)),
+                         (tool.bsearch, ([10, 20, 30], 0, Va(3), 20)),
+                         (tool.bsearch, ([10, 20, 30], 0, 3, Va(20))),
+                         (tool.search_model, (Va(4), [10, 20, 30, 40], 2, 4, 10)),
+                         (tool.search_model, (4, Keys([10, 20, 30, 40]), 2, 4, 10)),
+                         (tool.search_model, (4, [10, 20, 30, 40], Va(2), 4, 10)),
+                         (tool.search_model, (4, [10, 20, 30, 40], 2, Va(4), 10)),
+                         (tool.search_model, (4, [10, 20, 30, 40], 2, 4, Va(10))),
+                         (tool.row_bytes, (Got((1, 2)),)),
+                         (tool.row_bytes, (Keys([1, 2]),)),
+                         (tool.in_scope, (Va(0x4DDBFDE),)),
+                         (tool.in_scope, (True,)),
+                         (tool.total_keys, (Got((2, [])),)),
+                         (tool.total_keys, ((2, []),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
