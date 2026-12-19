@@ -110,13 +110,16 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Frozen(frozenset):
             pass
-        self.assertEqual(packet.call_target(b'\xe8\x00\x00\x00\x00', 0), 5)
-        self.assertEqual(packet.slot_target(b'\xff\x15\x00\x00\x00\x00', 0), 6)
+        data = packet.TARGET.read_bytes()
+        for idx, site in packet.CASE_CALLS.items():
+            self.assertEqual(packet.call_target(data, site), packet.FIELDS[idx][2])
+        site, slot = packet.MTPT_SLOT_CALL
+        self.assertEqual(packet.slot_target(data, site), slot)
         self.assertTrue(packet.arm('byte & 1 != 0', 3))
         self.assertTrue(packet.arm('byte == 0', 0))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         from pathlib import Path as _P
-        class _SubPath(_P):
+        class _SubPath(type(_P())):
             pass
         for fn, args, kw in ((packet.call_target, (Blob(b'\xe8\x00\x00\x00\x00'), 0), {}),
                          (packet.call_target, (b'\xe8\x00\x00\x00\x00', Va(0)), {}),
