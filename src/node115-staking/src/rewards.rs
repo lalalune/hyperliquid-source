@@ -245,6 +245,11 @@ pub struct ValidatorDistributionOutcome {
 ///   `share = (stake_wei as f64) / (total_stake_wei as f64)`.
 ///   Guarded at `0x422b754..0x422b76b` by `0.0 <= share <= 1.01` (else `0`).
 ///   `payout = clamp_f64_to_u64(share * (delegator_pool as f64))`.
+///
+/// This is the split alone. The body also selects each stake by epoch, caps each balance
+/// credit at the pool still left, adds the long-term lockup bonus and returns the remainder to
+/// the reserve; see [`StagedRewardState::distribute_staged_rewards`], which is checked against
+/// target-byte vectors (RE-008-i3928-reward-distribution-emulation).
 #[must_use]
 pub fn distribute_validator_staged_reward(
     staged_reward_wei: u64,
@@ -326,6 +331,222 @@ impl crate::DelegationState {
             );
         }
         totals
+    }
+}
+
+/// Value of the `+0x228` balance map as `0x422abf0` reads and writes it: the amount at
+/// value `+0x0` and the long-term lockup end at `+0x8` (packed date `0` = `None`).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct StakingBalance {
+    pub amount: u64,
+    pub long_term_lockup_until: Option<crate::JailingTime>,
+}
+
+/// A wei over- or underflow that `0x422abf0` reports through slot `0x64e4ea8`
+/// (`0x4524e40`, kind byte `0`) and then saturates.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum QtyNote {
+    /// `l1/src/qtys/mod.rs:835` (`0x6487460`): checked add, result `u64::MAX`.
+    AddOverflow,
+    /// `l1/src/qtys/impl_wei.rs:6` (`0x6487478`): checked sub, result `0`.
+    SubUnderflow,
+}
+
+/// The state `0x422abf0` touches.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct StagedRewardState {
+    /// `+0x208`: staged validator rewards, taken (reset to an empty ring) on every enabled
+    /// call that resolves a history round.
+    pub staged_rewards: BTreeMap<crate::Address, u64>,
+    /// `+0x88`/`+0x90`: the reward reserve.
+    pub reserve: Option<u64>,
+    /// `+0xd0` profile `+0x30`: commission in basis points, per validator.
+    pub commission_bps: BTreeMap<crate::Address, u64>,
+    /// `+0x110`: validator -> delegator -> stake record.
+    pub delegators: BTreeMap<crate::Address, BTreeMap<crate::Address, crate::EpochMinStake>>,
+    /// `+0x228`: user balances and long-term lockups.
+    pub balances: BTreeMap<crate::Address, StakingBalance>,
+}
+
+/// Result of `0x422abf0`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StagedDistribution {
+    /// Context byte `+0x20` clear: result word `0x8000000000000002`, nothing read.
+    Disabled,
+    /// No history round, or no reserve: result word `0x8000000000000001`.
+    Skipped,
+    /// The rows handed to `0x3c37ae0` (`0x422bd14`), whose map becomes the result.
+    Delegated { rows: Vec<RewardDelegation> },
+}
+
+/// Outcome of one `0x422abf0` call: the result and the side effects outside the state.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StagedDistributionOutcome {
+    pub result: StagedDistribution,
+    /// Saturations reported through `0x4524e40`, in call order.
+    pub notes: Vec<QtyNote>,
+    /// `0x422bca9`: the reserve could not absorb the undistributed remainder; error
+    /// `0xc3` goes to `0x42320d0` and the reserve keeps its value.
+    pub reserve_overflow: bool,
+}
+
+fn noted_add(notes: &mut Vec<QtyNote>, left: u64, right: u64) -> u64 {
+    left.checked_add(right).unwrap_or_else(|| {
+        notes.push(QtyNote::AddOverflow);
+        u64::MAX
+    })
+}
+
+fn noted_sub(notes: &mut Vec<QtyNote>, left: u64, right: u64) -> u64 {
+    left.checked_sub(right).unwrap_or_else(|| {
+        notes.push(QtyNote::SubUnderflow);
+        0
+    })
+}
+
+impl StagedRewardState {
+    /// Node #115 staged-reward distribution body `0x422abf0..0x422c320`.
+    ///
+    /// `epoch` is the key of the history row `0x3be6f50` resolves from `+0x48` with the clock
+    /// at `+0x80` ([`StakeHistory::resolve`]). Per staged validator, in key order:
+    /// - no profile: the whole amount returns to the reserve (`0x422b0f0`);
+    /// - commission `c = bps * 1e-4`, zero unless `c <= 1.01` (`0x422b0e0`), raw
+    ///   `clamp(c * amount)`; the validator's balance gains `amount - sat(amount - raw)` and,
+    ///   when the raw commission is non-zero, a `(raw, validator, validator, false)` row is
+    ///   pushed (`0x422b256`), so a 1.01 commission row can exceed the staged amount;
+    /// - the pool `sat(amount - raw)` returns to the reserve when the validator has no
+    ///   delegator map or the checked sum (`0x434f290`) of the selected stakes overflows or is
+    ///   zero; a stake is `epoch_min` when `last_epoch == epoch`, else `current`;
+    /// - each delegator's payout is `clamp(share * pool)` with `share = stake / sum` in
+    ///   `0.0..=1.01`; the balance gains at most what is left of the pool. If the user's
+    ///   lockup is still running (`now < until`, `0x422b9b7`), half the payout more comes out
+    ///   of the reserve (saturating) and into the balance, and the row carries
+    ///   `payout + payout / 2` whatever the reserve held; an expired lockup is cleared. A
+    ///   non-zero row amount pushes `(amount, user, validator, true)` (`0x422b648`);
+    /// - what is left of the pool returns to the reserve (`0x422bbb0`).
+    ///
+    /// The remainder is added to the reserve after the loop (`0x422bca0`).
+    pub fn distribute_staged_rewards(
+        &mut self,
+        enabled: bool,
+        epoch: Option<u64>,
+        now: crate::JailingTime,
+    ) -> StagedDistributionOutcome {
+        let mut notes = Vec::new();
+        let mut reserve_overflow = false;
+        let result = if !enabled {
+            StagedDistribution::Disabled
+        } else if let Some(epoch) = epoch {
+            if self.reserve.is_none() {
+                StagedDistribution::Skipped
+            } else {
+                let rows = self.distribute(epoch, now, &mut notes, &mut reserve_overflow);
+                StagedDistribution::Delegated { rows }
+            }
+        } else {
+            // 0x422ad46: the staged map is drained and dropped without paying anything.
+            self.staged_rewards.clear();
+            StagedDistribution::Skipped
+        };
+        StagedDistributionOutcome {
+            result,
+            notes,
+            reserve_overflow,
+        }
+    }
+
+    fn distribute(
+        &mut self,
+        epoch: u64,
+        now: crate::JailingTime,
+        notes: &mut Vec<QtyNote>,
+        reserve_overflow: &mut bool,
+    ) -> Vec<RewardDelegation> {
+        let mut rows = Vec::new();
+        let mut returned = 0_u64;
+        for (validator, amount) in std::mem::take(&mut self.staged_rewards) {
+            let Some(&bps) = self.commission_bps.get(&validator) else {
+                returned = noted_add(notes, returned, amount);
+                continue;
+            };
+            let fraction = (bps as f64) * COMMISSION_BPS_SCALE;
+            let raw = if fraction <= REWARD_FRACTION_CEILING {
+                clamp_f64_to_u64(fraction * (amount as f64))
+            } else {
+                0
+            };
+            let pool = noted_sub(notes, amount, raw);
+            let entry = self.balances.entry(validator).or_default();
+            entry.amount = noted_add(notes, entry.amount, amount - pool);
+            if raw != 0 {
+                rows.push(RewardDelegation {
+                    amount: raw,
+                    user: validator,
+                    validator,
+                    flag: false,
+                });
+            }
+            let selected = |stake: &crate::EpochMinStake| {
+                if stake.last_epoch == epoch {
+                    stake.epoch_min
+                } else {
+                    stake.current
+                }
+            };
+            let sum = self.delegators.get(&validator).and_then(|map| {
+                map.values()
+                    .try_fold(0_u64, |acc, stake| acc.checked_add(selected(stake)))
+            });
+            let Some(sum) = sum.filter(|&sum| sum != 0) else {
+                returned = noted_add(notes, returned, pool);
+                continue;
+            };
+            let (sum_f, pool_f) = (sum as f64, pool as f64);
+            let mut left = pool;
+            for (&user, stake) in &self.delegators[&validator] {
+                let share = (selected(stake) as f64) / sum_f;
+                let payout = if (0.0..=REWARD_FRACTION_CEILING).contains(&share) {
+                    clamp_f64_to_u64(share * pool_f)
+                } else {
+                    0
+                };
+                let entry = self.balances.entry(user).or_default();
+                let next = noted_sub(notes, left, payout);
+                entry.amount = noted_add(notes, entry.amount, left - next);
+                left = next;
+                let mut row_amount = payout;
+                match entry.long_term_lockup_until {
+                    Some(until) if now < until => {
+                        let bonus = payout >> 1;
+                        let reserve = self.reserve.get_or_insert(0);
+                        let after = noted_sub(notes, *reserve, bonus);
+                        let taken = *reserve - after;
+                        *reserve = after;
+                        entry.amount = noted_add(notes, entry.amount, taken);
+                        row_amount = noted_add(notes, bonus, payout);
+                    }
+                    Some(_) => entry.long_term_lockup_until = None,
+                    None => {}
+                }
+                if row_amount != 0 {
+                    rows.push(RewardDelegation {
+                        amount: row_amount,
+                        user,
+                        validator,
+                        flag: true,
+                    });
+                }
+            }
+            returned = noted_add(notes, returned, left);
+        }
+        match &mut self.reserve {
+            Some(reserve) => match reserve.checked_add(returned) {
+                Some(total) => *reserve = total,
+                None => *reserve_overflow = true,
+            },
+            None => self.reserve = Some(returned),
+        }
+        rows
     }
 }
 
