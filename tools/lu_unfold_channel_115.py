@@ -111,6 +111,8 @@ PREFIX = {'lea7': (7, 3), 'ff15': (6, 2), 'e8': (5, 1)}
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -120,6 +122,8 @@ def read_va(data, va, size):
 
 
 def target(data, va, kind):
+    if type(data) is not bytes or type(va) is not int or type(kind) is not str:
+        raise ValueError('target requires exact bytes data, int va and str kind')
     length, disp_at = PREFIX[kind]
     raw = read_va(data, va, length)
     ok = {'lea7': raw[0] in (0x48, 0x4c) and raw[1] == 0x8d and raw[2] & 0xc7 == 0x05,
@@ -130,6 +134,8 @@ def target(data, va, kind):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -143,11 +149,15 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def census(data, goal, kind):
+    if type(data) is not bytes or type(goal) is not int or type(kind) is not str:
+        raise ValueError('census requires exact bytes data, int goal and str kind')
     """Every e8 call or 7-byte RIP lea in .text that reaches goal."""
     base, code = text(data)
     pattern = rb'\xe8' if kind == 'e8' else rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]'
@@ -161,12 +171,16 @@ def census(data, goal, kind):
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location requires exact bytes data and int va')
     ptr_word = read_va(data, va, 24)
     length, line, col = struct.unpack_from('<QII', ptr_word, 8)
     return length, line, col
 
 
 def frames(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frames requires exact list fdes')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -179,11 +193,15 @@ def frames(fdes):
 
 
 def vtable(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('vtable requires exact bytes data, dict rel and int va')
     size, align = struct.unpack('<QQ', read_va(data, va + 8, 16))
     return rel.get(va), size, align, rel.get(va + 24)
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -265,6 +283,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

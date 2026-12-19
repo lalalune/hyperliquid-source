@@ -85,5 +85,51 @@ class LuUnfoldChannelTests(unittest.TestCase):
         self._rejects(self._patch(packet.LOC_20 + 16, b'\x15'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'b': 1, 'a': 2}), b'{\n  "a": 2,\n  "b": 1\n}\n')
+        _frame = packet.frames([{'start': 0x1000, 'end': 0x1010}])
+        self.assertEqual(_frame(0x1008), 0x1000)
+        for fn, args in ((packet.read_va, (Blob(b''), 0, 0)),
+                         (packet.read_va, (b'', Va(0), 0)),
+                         (packet.read_va, (b'', 0, Va(0))),
+                         (packet.target, (Blob(b''), 0, 'e8')),
+                         (packet.target, (b'', Va(0), 'e8')),
+                         (packet.target, (b'', 0, Text('e8'))),
+                         (packet.relative_relocations, (Blob(b''),)),
+                         (packet.relative_relocations, (bytearray(b''),)),
+                         (packet.text, (Blob(b''),)),
+                         (packet.census, (Blob(b''), 0, 'e8')),
+                         (packet.census, (b'', Va(0), 'e8')),
+                         (packet.census, (b'', 0, Text('e8'))),
+                         (packet.location, (Blob(b''), 0)),
+                         (packet.location, (b'', Va(0))),
+                         (packet.frames, (Keys([]),)),
+                         (packet.vtable, (Blob(b''), {}, 0)),
+                         (packet.vtable, (b'', Map(), 0)),
+                         (packet.vtable, (b'', {}, Va(0))),
+                         (packet.bind, (Blob(b''), [])),
+                         (packet.bind, (b'', Keys([]))),
+                         (packet.render, (Map(),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
