@@ -113,6 +113,27 @@ def test_malformed_buffer_is_rejected_not_aliased():
         raise AssertionError(f"accepted malformed record: {record!r}")
 
 
+
+def test_exact_range_and_record_shapes():
+    # A dict range is searched by integer key, a tuple range and
+    # a list record unpack like the documented shapes; none is
+    # the list of (buffer, length) pairs the routine walks.
+    class LyingBytes(bytes):
+        pass
+    for fn in (lambda: present({0: _rec(b"a")}, _rec(b"a")),
+               lambda: present((_rec(b"a"),), _rec(b"a")),
+               lambda: present([[b"a", 1]], _rec(b"a")),
+               lambda: present([(LyingBytes(b"a"), 1)], _rec(b"a")),
+               lambda: lower_bound({0: _rec(b"a")}, _rec(b"a"))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("range/record shape not refused")
+    assert present([], None) is False
+    assert present([_rec(b"a")], _rec(b"a")) is True
+
 def test_bytes_like_buffers_and_exact_length():
     class WideInt(int):
         pass
