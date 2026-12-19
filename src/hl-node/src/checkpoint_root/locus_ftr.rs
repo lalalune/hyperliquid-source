@@ -29,11 +29,11 @@ const BYTE: (u64, usize) = (9, 0x188); // 0x1419d40
 /// A ring-or-tree map: ring stride, key width, ring value offset and the
 /// tree node slots (parent, keys, values, value width, length, edges) read
 /// by its iterator.
-struct Map {
-    stride: usize,
-    key: usize,
-    offset: usize,
-    slots: (usize, usize, usize, usize, usize, usize),
+pub(super) struct Map {
+    pub(super) stride: usize,
+    pub(super) key: usize,
+    pub(super) offset: usize,
+    pub(super) slots: (usize, usize, usize, usize, usize, usize),
 }
 
 /// 0x3c62ef0 (book +0x48): Address -> binary64, iterator 0x37c7260.
@@ -69,13 +69,13 @@ const LEVEL_ROW: usize = 0x30;
 const PAIR_ROW: usize = 0x10;
 
 /// Borrowed allocations: vector, row, map and string buffers, tree nodes.
-type Allocs<'a> = &'a BTreeMap<u64, &'a [u8]>;
+pub(super) type Allocs<'a> = &'a BTreeMap<u64, &'a [u8]>;
 
-fn word(b: &[u8], at: usize) -> u64 {
+pub(super) fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(b[at..at + 8].try_into().unwrap())
 }
 
-fn at(path: &[u64], index: u64) -> Vec<u64> {
+pub(super) fn at(path: &[u64], index: u64) -> Vec<u64> {
     let mut p = path.to_vec();
     p.push(index);
     p
@@ -99,10 +99,10 @@ pub(super) fn days_from_ce(packed: u32) -> i32 {
 
 /// Leaf streams by raw path below `ftr`, as in the `blp` reader.
 #[derive(Default)]
-struct Sink(BTreeMap<Vec<u64>, Stream>);
+pub(super) struct Sink(BTreeMap<Vec<u64>, Stream>);
 
 impl Sink {
-    fn put(&mut self, path: &[u64], bytes: &[u8]) {
+    pub(super) fn put(&mut self, path: &[u64], bytes: &[u8]) {
         self.0
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
@@ -111,26 +111,26 @@ impl Sink {
 
     /// Qword writer 0x14199b0 and binary64 writer 0x1419900 append the
     /// eight stored bytes.
-    fn qword(&mut self, path: &[u64], b: &[u8], off: usize) {
+    pub(super) fn qword(&mut self, path: &[u64], b: &[u8], off: usize) {
         self.put(path, &b[off..off + 8]);
     }
 
     /// 0x3d5e950.
-    fn clock(&mut self, path: &[u64], b: &[u8], off: usize) {
+    pub(super) fn clock(&mut self, path: &[u64], b: &[u8], off: usize) {
         self.0
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
             .time(&b[off..off + 12]);
     }
 
-    fn date(&mut self, path: &[u64], b: &[u8], off: usize) {
+    pub(super) fn date(&mut self, path: &[u64], b: &[u8], off: usize) {
         let packed = u32::from_le_bytes(b[off..off + 4].try_into().unwrap());
         self.put(path, &days_from_ce(packed).to_le_bytes());
     }
 
     /// Qword in child 0, zero-sized field in child 1 (0x47126a0, 0x46f5490,
     /// 0x43c6a50).
-    fn unit(&mut self, path: &[u64], b: &[u8], off: usize) {
+    pub(super) fn unit(&mut self, path: &[u64], b: &[u8], off: usize) {
         self.qword(&at(path, 0), b, off);
         self.put(&at(path, 1), &[]);
     }
@@ -144,7 +144,7 @@ impl Sink {
 
     /// 0x141b610 -> 0x141a8c0: LE64 byte length, then the bytes. Local
     /// admission: the buffer is present and UTF-8.
-    fn string<'a>(&mut self, path: &[u64], s: &[u8], allocations: Allocs<'a>) -> Option<&'a [u8]> {
+    pub(super) fn string<'a>(&mut self, path: &[u64], s: &[u8], allocations: Allocs<'a>) -> Option<&'a [u8]> {
         let len = usize::try_from(word(s, 0x10)).ok()?;
         let bytes: &'a [u8] = if len == 0 {
             &[]
@@ -163,7 +163,7 @@ impl Sink {
 
     /// Payload in child 0 when `some`, the tag (static tuples 0x648e5d8 = 1,
     /// 0x648e5e8 = 0) in child 1 on both arms.
-    fn tagged(&mut self, path: &[u64], some: bool, payload: impl FnOnce(&mut Self, &[u64])) {
+    pub(super) fn tagged(&mut self, path: &[u64], some: bool, payload: impl FnOnce(&mut Self, &[u64])) {
         if some {
             payload(self, &at(path, 0));
         }
@@ -186,7 +186,7 @@ impl Sink {
         Some(())
     }
 
-    fn finish(self) -> Vec<(Vec<u64>, ReductionNode)> {
+    pub(super) fn finish(self) -> Vec<(Vec<u64>, ReductionNode)> {
         self.0
             .into_iter()
             .filter_map(|(path, stream)| Some((path, stream.finish()?)))
@@ -196,7 +196,7 @@ impl Sink {
 
 /// Rows whose paths share a prefix of length `depth`, grouped by the next
 /// index; a path that ends there is a leaf.
-fn branch(leaves: &[(Vec<u64>, ReductionNode)], depth: usize) -> Vec<ReductionRow> {
+pub(super) fn branch(leaves: &[(Vec<u64>, ReductionNode)], depth: usize) -> Vec<ReductionRow> {
     let mut rows = Vec::new();
     let mut start = 0;
     while start < leaves.len() {
@@ -217,7 +217,7 @@ fn branch(leaves: &[(Vec<u64>, ReductionNode)], depth: usize) -> Vec<ReductionRo
 /// One map visit (0x41adc70 lanes): the caller writes each key into
 /// child 0 and each value into child 1; the count word +0x18 goes to
 /// child 2.
-fn map<'a>(
+pub(super) fn map<'a>(
     sink: &mut Sink,
     path: &[u64],
     field: &[u8],
