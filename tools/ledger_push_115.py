@@ -55,6 +55,8 @@ class Panic(Exception):
 
 
 def check_digest(data, expected=SHA256):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('check_digest requires exact bytes data and str expected')
     got = hashlib.sha256(data).hexdigest()
     if got != expected:
         raise EvidenceError(f'sha256 mismatch: {got} != {expected}')
@@ -62,6 +64,8 @@ def check_digest(data, expected=SHA256):
 
 
 def sections(data):
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b'\x7fELF\x02\x01':
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
@@ -125,6 +129,8 @@ class Image:
 
 
 def uleb(buf, i):
+    if type(buf) is not bytes or type(i) is not int:
+        raise ValueError('uleb requires exact bytes buf and int index')
     val = shift = 0
     while True:
         if i >= len(buf):
@@ -225,6 +231,8 @@ class Insn:
 
 
 def signed(val, bits):
+    if type(val) is not int or type(bits) is not int:
+        raise ValueError('signed requires exact int val and bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -523,10 +531,14 @@ def show(ins):
 
 
 def f2b(x):
+    if type(x) is not float:
+        raise ValueError('f2b requires exact float operand')
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
 def b2f(x):
+    if type(x) is not int:
+        raise ValueError('b2f requires exact int operand')
     return struct.unpack('<d', struct.pack('<Q', x))[0]
 
 
@@ -1010,10 +1022,14 @@ class RawTable:
 
 
 def full_cap(n):
+    if type(n) is not int:
+        raise ValueError('full_cap requires exact int operand')
     return n - 1 if n < 9 else n // 8 * 7
 
 
 def buckets_for(cap):
+    if type(cap) is not int:
+        raise ValueError('buckets_for requires exact int operand')
     if cap < 8:
         return 4 if cap < 4 else 8
     return 1 << (cap * 8 // 7 - 1).bit_length()
