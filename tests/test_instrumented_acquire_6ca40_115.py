@@ -176,5 +176,51 @@ class NativeWidthExactnessTests(unittest.TestCase):
         self.assertIn("observe", out["events"])
         self.assertEqual(out["counter"], 15)
 
+class ExactShapeTests(unittest.TestCase):
+    def test_non_callable_hook_refused_not_silently_skipped(self):
+        hooks, calls = make_hooks(tls_byte=0)
+        hooks["lock"] = 42
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(calls, ["prologue"])
+
+    def test_truthy_gate_spellings_refused(self):
+        for mutate in (
+                lambda h, o: o.update(flag_nonzero=1),
+                lambda h, o: h.update(global_nonzero="yes")):
+            hooks, calls = make_hooks(tls_byte=0)
+            o = obj(ctx_byte=9)
+            mutate(hooks, o)
+            with self.assertRaises(ValueError):
+                mod.acquire(o, hooks)
+            self.assertNotIn("lock", calls)
+
+    def test_counter_shape_and_value_exact(self):
+        for bad in ([True], [1.5], (0,), [0, 0], None):
+            hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+            hooks["counter"] = bad
+            with self.assertRaises(ValueError):
+                mod.acquire(obj(ctx_byte=9), hooks)
+            self.assertEqual(calls, ["prologue"])
+
+    def test_dict_subclasses_refused(self):
+        class Lying(dict):
+            def get(self, name, default=None):
+                return default
+
+        hooks, calls = make_hooks()
+        with self.assertRaises(ValueError):
+            mod.acquire(Lying(obj(ctx_byte=9)), hooks)
+        hooks, calls = make_hooks()
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=9), Lying(hooks))
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+        o = obj(ctx_byte=9)
+        o["ctx"] = Lying(byte=9)
+        with self.assertRaises(ValueError):
+            mod.acquire(o, hooks)
+        self.assertNotIn("lock", calls)
+
+
 if __name__ == "__main__":
     unittest.main()
