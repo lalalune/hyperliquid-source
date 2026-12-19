@@ -122,6 +122,8 @@ class Image:
 
 
 def uleb(buf, i):
+    if type(buf) is not bytes or type(i) is not int:
+        raise ValueError('uleb requires exact bytes buf and int index')
     val = shift = 0
     while True:
         if i >= len(buf):
@@ -222,6 +224,8 @@ class Insn:
 
 
 def signed(val, bits):
+    if type(val) is not int or type(bits) is not int:
+        raise ValueError('signed requires exact int val and bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -472,10 +476,14 @@ def show(ins):
 
 
 def f2b(x):
+    if type(x) is not float:
+        raise ValueError('f2b requires exact float operand')
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
 def b2f(x):
+    if type(x) is not int:
+        raise ValueError('b2f requires exact int operand')
     return struct.unpack('<d', struct.pack('<Q', x))[0]
 
 
@@ -822,6 +830,8 @@ ENTRY_BUCKET = 0x6000_0000_0000
 
 
 def sat(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat requires exact int operands')
     return min(a + b, U64)
 
 
@@ -1150,6 +1160,8 @@ LEDGERS = ((0, 0, 0, 0, 0, 1), (1, 100, 30, 10, 77, 1), (1, 10, 30, 0, 5, 1), (1
 
 
 def elems_for(numers, base=3):
+    if type(numers) not in (list, tuple) or type(base) is not int:
+        raise ValueError('elems_for requires exact list/tuple numers and int base')
     return tuple((n, base + i) for i, n in enumerate(numers))
 
 
@@ -1257,6 +1269,8 @@ def all_vectors():
 # Static facts
 # ---------------------------------------------------------------------------------------------------------
 def path_tail(raw):
+    if type(raw) is not bytes:
+        raise ValueError('path_tail requires exact bytes raw')
     k = raw.find(b'l1/src/')
     if k == -1:
         raise EvidenceError(f'unexpected path {raw[-24:]!r}')
@@ -1367,14 +1381,20 @@ def run_subset(img, insns, vectors):
 # Reconstruction: the same behaviour as plain Python objects, written from the decoded instructions
 # ---------------------------------------------------------------------------------------------------------
 def bits_to_double(bits):
+    if type(bits) is not int:
+        raise ValueError('bits_to_double requires exact int bits')
     return struct.unpack('<d', struct.pack('<Q', bits))[0]
 
 
 def double_to_bits(x):
+    if type(x) is not float:
+        raise ValueError('double_to_bits requires exact float operand')
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
 def u64_to_double(x):
+    if type(x) is not int:
+        raise ValueError('u64_to_double requires exact int operand')
     """`(double)u64` as the code computes it: punpckldq with 0x4330000045300000, subpd with (2^52, 2^84), addsd."""
     lo = bits_to_double(0x4330000000000000 | (x & 0xffffffff))
     hi = bits_to_double(0x4530000000000000 | (x >> 32))
@@ -1382,6 +1402,8 @@ def u64_to_double(x):
 
 
 def truncate_to_i64(x):
+    if type(x) is not float:
+        raise ValueError('truncate_to_i64 requires exact float operand')
     """cvttsd2si r64, xmm: the indefinite value 0x8000000000000000 for NaN and out-of-range input."""
     if math.isnan(x) or math.isinf(x) or not -(2.0 ** 63) <= x < 2.0 ** 63:
         return 1 << 63
@@ -1389,6 +1411,8 @@ def truncate_to_i64(x):
 
 
 def double_to_u64(p):
+    if type(p) is not float:
+        raise ValueError('double_to_u64 requires exact float operand')
     """The conversion of the distribution loop, step by step as the instructions do it."""
     if p == math.inf or math.isnan(p):
         p = 0.0
@@ -1570,6 +1594,8 @@ WRONG_SPECS = (
 
 
 def sample(vectors, step, offset=0):
+    if type(vectors) not in (list, tuple) or type(step) is not int or type(offset) is not int:
+        raise ValueError('sample requires exact list/tuple vectors and int step/offset')
     return [v for i, v in enumerate(vectors) if i % step == offset]
 
 
