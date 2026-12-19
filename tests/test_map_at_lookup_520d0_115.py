@@ -461,3 +461,31 @@ def test_delete_pointer_exact_and_zero_path_validation():
     hs = Harness({2: Temp(0, 7, 8, 0xC2)})
     out, _ = map_at_lookup(0, 0, Node(kind=2), hs.builder, "assign", "delete")
     assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
+
+
+def test_missing_record_slots_refuse():
+    # A Node/Temp whose slot was deleted after construction
+    # refuses with ValueError instead of crashing the walks
+    # with a raw AttributeError.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for missing slot")
+
+    node = Node(kind=0)
+    del node.kind
+    refuses(lambda: map_at_lookup(
+        0, 0, node, lambda tag, field: Temp(0),
+        lambda out, temp: None, lambda ptr: None))
+    node = Node(kind=2)
+    del node.next
+    refuses(lambda: map_at_lookup(
+        0, 0, node, lambda tag, field: Temp(0),
+        lambda out, temp: None, lambda ptr: None))
+    temp = Temp(0)
+    del temp.dword
+    refuses(lambda: map_at_lookup(
+        0, 0, Node(kind=2), lambda tag, field: temp,
+        lambda out, t: None, lambda ptr: None))

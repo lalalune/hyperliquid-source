@@ -53,9 +53,24 @@ def _node(value):
     return value
 
 
+_MISSING = object()
+
+
+def _attr(record, name, owner):
+    # A modelled record whose slot was deleted after
+    # construction crashes the walks and temp reads with a raw
+    # AttributeError mid-walk; refuse it like the foreign
+    # spellings above.
+    value = getattr(record, name, _MISSING)
+    if value is _MISSING:
+        raise ValueError("%s is missing slot %r" % (owner, name))
+    return value
+
+
 def _kind(node):
     """The node kind byte at +0x20."""
-    return _exact(_node(node).kind, "kind") & 0xFF
+    return _exact(_attr(_node(node), "kind", "graph node"),
+                  "kind") & 0xFF
 
 
 def _field(node):
@@ -63,7 +78,8 @@ def _field(node):
     # the builder runs: capture the masked value so the build
     # event records the field that was built, even if the
     # builder rewrites the node.
-    return _exact(_node(node).field, "field") & MASK64
+    return _exact(_attr(_node(node), "field", "graph node"),
+                  "field") & MASK64
 
 
 def _temp(value):
@@ -118,7 +134,7 @@ def _checked_qword(temp):
     # a bool/float spelling instead of deleting it as pointer 1,
     # and mask a wide spelling to its low 64 bits. A null
     # spelling (None, 0, 2**64) returns None.
-    qword = temp.qword
+    qword = _attr(temp, "qword", "builder temp")
     if _is_null_qword(qword):
         return None
     return _exact(qword, "temp qword") & MASK64
@@ -172,7 +188,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         cur = _node(head_now)
         while True:
             last = cur
-            nxt = cur.next
+            nxt = _attr(cur, "next", "graph node")
             if _is_null_qword(nxt):
                 break
             cur = _node(nxt)
@@ -184,7 +200,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         _callable(builder, "builder")
         temp = _temp(builder(0, field))
         events.append(("build", 0, field))
-        if _exact(temp.flag, "temp flag") & 0xFF != 0:
+        if _exact(_attr(temp, "flag", "builder temp"), "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
         _delete_temp(temp, delete, events)
@@ -200,13 +216,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             if cur is SENTINEL:
                 break
             if _kind(cur) == 0:
-                nxt = cur.alt
+                nxt = _attr(cur, "alt", "graph node")
                 if _is_null_qword(nxt):
                     break
                 cur = _node(nxt)
             else:
                 cand = cur
-                nxt = cur.next
+                nxt = _attr(cur, "next", "graph node")
                 if _is_null_qword(nxt):
                     break
                 cur = _node(nxt)
@@ -218,7 +234,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         _callable(builder, "builder")
         temp = _temp(builder(1, field))
         events.append(("build", 1, field))
-        if _exact(temp.flag, "temp flag") & 0xFF != 0:
+        if _exact(_attr(temp, "flag", "builder temp"), "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
         _delete_temp(temp, delete, events)
@@ -233,13 +249,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         if cur is SENTINEL:
             break
         if _kind(cur) <= 1:
-            nxt = cur.alt
+            nxt = _attr(cur, "alt", "graph node")
             if _is_null_qword(nxt):
                 break
             cur = _node(nxt)
         else:
             cand = cur
-            nxt = cur.next
+            nxt = _attr(cur, "next", "graph node")
             if _is_null_qword(nxt):
                 break
             cur = _node(nxt)
@@ -251,12 +267,13 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     _callable(builder, "builder")
     temp = _temp(builder(2, field))
     events.append(("build", 2, field))
-    dword = _exact(temp.dword, "temp dword") & 0xFFFFFFFF
-    word = _exact(temp.word, "temp word") & 65535
+    dword = _exact(_attr(temp, "dword", "builder temp"), "temp dword") & 0xFFFFFFFF
+    word = _exact(_attr(temp, "word", "builder temp"), "temp word") & 65535
     # The copied qword is a native 64-bit field too: a bool/float
     # spelling must not alias 1 (None stays the null pointer).
-    qword = None if temp.qword is None else \
-        _exact(temp.qword, "temp qword") & 0xFFFFFFFFFFFFFFFF
+    temp_qword = _attr(temp, "qword", "builder temp")
+    qword = None if temp_qword is None else \
+        _exact(temp_qword, "temp qword") & 0xFFFFFFFFFFFFFFFF
     out.dword = dword
     out.word = word
     out.qword = qword
