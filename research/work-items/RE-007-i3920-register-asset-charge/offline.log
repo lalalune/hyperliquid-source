@@ -1,0 +1,26 @@
+# 2026-12-19T15:11Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-i3920-register-asset-charge/verify.py --check --self-test
+46 handler runs: 4 returned 0x1a2, 16 0x18f, 20 stopped at a boundary; 37 reached the charge check
+mutant charge: hold+price <= total -> < (setbe -> setb) at 0x3bf50bc    changes deque-eq -> status 0x18f boundary - row448 0
+mutant charge: wrap test jb -> jmp-never (72 -> 73) at 0x3bf50c2        changes deque-wrap -> status - boundary transfer price=10 token=0 rese row448 0
+mutant charge: value word +0x08 -> +0x10 at 0x3bf50ac                   changes deque-hold-over -> status - boundary transfer price=61 token=0 rese row448 0
+mutant charge: btree value base +0x48 -> +0x50 at 0x3bf50a5             changes btree-7-over -> status - boundary transfer price=31 token=7 rese row448 0
+mutant fee: token +0x30 -> +0x38 at 0x2c4e38f                           changes deque-hit-5 -> status 0x18f boundary - row448 0
+mutant price: 0x18c first-byte test -> never at 0x3be57a8               changes plain-ctx1 -> status - boundary price reserve=0 row448 0
+mutant tail: counter only for reserve byte 1 -> 2 at 0x2c47156          changes ok-used0 -> status 0x1a2 boundary - row448 0
+mutant tail: +0x448 -> +0x440 at 0x2c47183                              changes ok-used6 -> status 0x1a2 boundary - row448 1
+oracle corruption control: detected
+exit 0
+$ (cd src/dex-registry && cargo test --offline --locked --test register_asset_charge_emulated -- --nocapture)
+46 handler runs (37 reached the charge check, 22 passed it, 2 counted a reserve deployment; {"0x11a": 1, "0x18c": 3, "0x18f": 16, "0x1a2": 4, "0xf0": 1, "0xf4": 1})
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ sh research/work-items/RE-007-i3920-register-asset-charge/mutants.sh
+killed: registry.rs s/        Some(needed) => needed <= total,/        Some(needed) => needed < total,/ -> panicked at tests/register_asset_charge_emulated.rs:503:17:
+killed: registry.rs s/    match hold.checked_add(price) {/    match Some(hold.wrapping_add(price)) {/ -> panicked at tests/register_asset_charge_emulated.rs:495:17:
+killed: registry.rs s/        None => (0, 0),/        None => (u64::MAX, 0),/ -> panicked at tests/register_asset_charge_emulated.rs:495:17:
+killed: registry.rs s/                Ok(Some((context.price, context.token)))/                Ok(Some((context.price, 0)))/ -> panicked at tests/register_asset_charge_emulated.rs:481:17:
+killed: registry.rs s/            RegistrationFee::Charge { priced: true, .. } if context.tag as u8 != 0 => {/            RegistrationFee::Charge { priced: true, .. } if context.tag == 1 => {/ -> panicked at tests/register_asset_charge_emulated.rs:495:17:
+killed: registry.rs s/            RegistrationFee::Charge { priced: true, .. } if context.tag as u8 != 0 => {/            RegistrationFee::Charge { priced: true, .. } if false => {/ -> panicked at tests/register_asset_charge_emulated.rs:495:17:
+killed: registry.rs s/        state.n_reserve_deployments_used = state.n_reserve_deployments_used.saturating_add(1);/        state.n_reserve_deployments_used = state.n_reserve_deployments_used.saturating_add(2);/ -> panicked at tests/register_asset_charge_emulated.rs:528:13:
+exit 0
