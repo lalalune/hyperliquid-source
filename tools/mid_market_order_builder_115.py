@@ -169,10 +169,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float operand')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -834,6 +838,8 @@ class Machine:
 # ---- cases and specification ----
 
 def lcg(variant):
+    if type(variant) is not int:
+        raise ValueError('lcg requires exact int variant')
     state = variant & MASK[8]
     while True:
         state = (state * 0x5851F42D4C957F2D + 0x14057B7EF767814F) & MASK[8]
@@ -853,6 +859,8 @@ class BuilderCase:
 # ---- reconstruction (written from the claim, independent of the evaluator) ----
 
 def spec_round(value):
+    if type(value) is not float:
+        raise ValueError('spec_round requires exact float operand')
     """Half away from zero, written over exact integer parts."""
     size = abs(value)
     if value != value or size >= 2.0 ** 52:
@@ -862,6 +870,8 @@ def spec_round(value):
 
 
 def spec_tick(price, decimals, variant=None):
+    if type(price) is not int or type(decimals) is not int or (variant is not None and type(variant) is not str):
+        raise ValueError('spec_tick requires exact int price/decimals and str variant')
     digits = len(str(price))
     shift = 4 if variant == "tick digits minus four" else 5
     base = 10 ** max(digits - shift, 0)
@@ -870,6 +880,8 @@ def spec_tick(price, decimals, variant=None):
 
 
 def spec_millis(date, variant=None):
+    if type(date) is not tuple or (variant is not None and type(variant) is not str):
+        raise ValueError('spec_millis requires exact tuple date and str variant')
     word, seconds, nanos = date
     signed = word - (1 << 32) if word & SIGN[4] else word
     year = (signed >> 13) - 1
@@ -887,6 +899,8 @@ def spec_millis(date, variant=None):
 
 
 def spec_price(mid, factor, variant=None):
+    if type(mid) is not int or type(factor) is not float or (variant is not None and type(variant) is not str):
+        raise ValueError('spec_price requires exact int mid, float factor and str variant')
     """f64 product, rounded, clamped at 0, +inf to 0, saturating u64 cast, then raised to 1."""
     if variant == "round half even":
         scaled = float(round(float(mid) * factor))
@@ -906,6 +920,8 @@ def spec_price(mid, factor, variant=None):
 
 
 def spec_limit(mid, side, decimals, factors, variant=None):
+    if type(mid) is not int or type(side) is not int or type(decimals) is not int or type(factors) is not tuple or (variant is not None and type(variant) is not str):
+        raise ValueError('spec_limit requires exact int mid/side/decimals, tuple factors and str variant')
     """The limit: the factor pair is (zero side byte, nonzero side byte)."""
     selling = (side & (MASK[8] if variant == "whole side word" else 0xFF)) != 0
     if variant == "factors swapped":
@@ -926,6 +942,8 @@ def spec_limit(mid, side, decimals, factors, variant=None):
 
 
 def spec_mid(bid, ask, variant=None):
+    if type(bid) is not int or type(ask) is not int or (variant is not None and type(variant) is not str):
+        raise ValueError('spec_mid requires exact int bid/ask and str variant')
     if variant == "wrapping mean":
         return ((bid + ask) & MASK[8]) >> 1
     return (bid & ask) + ((bid ^ ask) >> 1)
@@ -1104,6 +1122,8 @@ def tick_cases():
 
 
 def spec_tick_run(asset, price, decimals, assets, market_dex):
+    if type(asset) is not int or type(price) is not int or type(decimals) is not int or type(assets) is not int or type(market_dex) is not int:
+        raise ValueError('spec_tick_run requires exact int asset/price/decimals/assets/market_dex')
     dex, local = asset // 10000, asset % 10000
     if dex != market_dex or local >= assets:
         return {"stop": ("panic", LOCATION_TICK_MARKET)}
@@ -1543,6 +1563,8 @@ def worked_examples():
 
 
 def outcome_name(result):
+    if type(result) is not dict:
+        raise ValueError('outcome_name requires exact dict result')
     if "insert" in result:
         return "insert"
     if "out" in result:
@@ -1633,6 +1655,8 @@ def analyse(image, full=True):
 
 
 def date_text(date):
+    if type(date) is not tuple:
+        raise ValueError('date_text requires exact tuple date')
     return "%#x/%d/%d" % date
 
 
