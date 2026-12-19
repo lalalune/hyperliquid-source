@@ -412,9 +412,65 @@ def authenticate(data, expected=SHA256):
     return actual
 
 
+def _exact_section_rows(secs):
+    if type(secs) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for sec in secs:
+        if type(sec) is not dict or type(sec.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(sec.get(key)) is not int or sec[key] < 0:
+                raise ValueError('invalid section rows')
+    return secs
+
+
+def _table_rows(rows, minimum):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid table rows')
+    out = {}
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) < minimum or type(row[0]) is not str:
+            raise ValueError('invalid table rows')
+        if row[0] in out:
+            raise ValueError('duplicate table row')
+        out[row[0]] = row
+    return out
+
+
+def _hex_field(value):
+    if type(value) is not str:
+        raise ValueError('invalid hex field')
+    try:
+        number = int(value, 16)
+    except ValueError:
+        raise ValueError('invalid hex field')
+    if number < 0 or value != hex(number):
+        raise ValueError('invalid hex field')
+    return number
+
+
+def _decimal_field(value):
+    if type(value) is not str:
+        raise ValueError('invalid decimal field')
+    try:
+        number = int(value)
+    except ValueError:
+        raise ValueError('invalid decimal field')
+    if number < 0 or value != str(number):
+        raise ValueError('invalid decimal field')
+    return number
+
+
+def _row_field(rows, label):
+    if label not in rows:
+        raise ValueError('missing table row: ' + label)
+    return rows[label]
+
+
 def mapping(secs, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid VA range')
+    _exact_section_rows(secs)
     if va + size > 1 << 64:
         raise ValueError('VA range overflow')
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
@@ -426,6 +482,8 @@ def mapping(secs, va, size):
 
 
 def read_va(data, secs, va, size):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input bytes')
     _, off = mapping(secs, va, size)
     out = data[off:off + size]
     if len(out) != size:
@@ -436,6 +494,7 @@ def read_va(data, secs, va, size):
 def unique_section(secs, name):
     if type(name) is not str:
         raise ValueError('section name must be exact str')
+    _exact_section_rows(secs)
     found = [s for s in secs if s['name'] == name]
     if len(found) != 1 or found[0]['type'] == 8:
         raise ValueError('missing, duplicate or NOBITS section: ' + name)
@@ -469,6 +528,8 @@ def selected_fdes(data, secs):
 
 
 def verify_window(data, secs, window):
+    if type(window) not in (list, tuple) or len(window) != 3:
+        raise ValueError('window must be a label, address and expected bytes')
     label, address, expected = window
     if type(label) is not str or type(expected) is not str:
         raise ValueError('window label and expected bytes must be exact str')
@@ -492,7 +553,8 @@ def fields_table(data, secs):
     out = []
     for label, va, expected, offset, width in FIELDS:
         raw = verify_window(data, secs, (label, va, expected))
-        if width not in (1, 4) or offset < 0 or offset + width > len(raw):
+        if type(width) is not int or type(offset) is not int or width not in (1, 4) \
+                or offset < 0 or offset + width > len(raw):
             raise ValueError('invalid field operand')
         disp = int.from_bytes(raw[offset:offset + width], 'little', signed=False)
         _, off = mapping(secs, va, len(raw))
@@ -524,7 +586,10 @@ def decode_edge(data, secs, va):
         disp = struct.unpack_from('<i', raw, 2)[0]
     else:
         raise ValueError('unsupported selected transfer opcode')
-    return kind, raw, va + len(raw) + disp
+    target = va + len(raw) + disp
+    if not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target outside address space')
+    return kind, raw, target
 
 
 def edges_table(data, secs):
@@ -539,8 +604,10 @@ def edges_table(data, secs):
 
 
 def selected_relocations(data, secs):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input bytes')
     sec = unique_section(secs, '.rela.dyn')
-    if sec['size'] % 24:
+    if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('truncated relocation table')
     wanted = {x[1] for x in RELOCATIONS} | {x[1] for x in LOCATIONS}
     found = {}
@@ -560,6 +627,9 @@ def selected_relocations(data, secs):
         rows.append([label, hex(slot), hex(off), str(actual_type), str(actual_sym), hex(actual_addend)])
     dynsym = unique_section(secs, '.dynsym')
     dynstr = unique_section(secs, '.dynstr')
+    if dynsym['offset'] + dynsym['size'] > len(data) \
+            or dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('truncated relocation table')
     entry = dynsym['offset'] + 7 * 24
     if entry + 24 > dynsym['offset'] + dynsym['size']:
         raise ValueError('symbol index outside dynsym')
@@ -575,10 +645,16 @@ def selected_relocations(data, secs):
 
 
 def locations_table(data, secs, relocations):
+    if type(relocations) is not dict:
+        raise ValueError('invalid Location relocations')
     rows = []
     for label, va, path, expected_line, expected_col in LOCATIONS:
-        reloc_off, typ, sym, string_va = relocations[va]
-        if typ != 8 or sym != 0:
+        entry = relocations.get(va)
+        if type(entry) not in (list, tuple) or len(entry) != 4:
+            raise ValueError('invalid Location relocation: ' + label)
+        reloc_off, typ, sym, string_va = entry
+        if type(reloc_off) is not int or reloc_off < 0 or type(typ) is not int or typ != 8 \
+                or type(sym) is not int or sym != 0 or type(string_va) is not int:
             raise ValueError('invalid Location relocation: ' + label)
         _, file_off = mapping(secs, va, 24)
         length, line, col = struct.unpack('<QII', read_va(data, secs, va + 8, 16))
@@ -673,14 +749,17 @@ def copies_table(data, secs):
 
 
 def projection_table(fields, copies):
-    fields = {row[0]: row for row in fields}
-    copies = {row[0]: row for row in copies}
-    base = int(fields['context_record_source'][4], 16)
-    copied = int(copies['a_context_forward'][4])
+    fields = _table_rows(fields, 5)
+    copies = _table_rows(copies, 5)
+    base = _hex_field(_row_field(fields, 'context_record_source')[4])
+    copied = _decimal_field(_row_field(copies, 'a_context_forward')[4])
     rows = []
     for label, source, destination in PROJECTION:
-        src, dst = fields[source], fields[destination]
-        source_offset, destination_offset = int(src[4], 16), int(dst[4], 16)
+        src = _row_field(fields, source)
+        dst = _row_field(fields, destination)
+        if type(src[1]) is not str or type(dst[1]) is not str or type(dst[3]) is not str:
+            raise ValueError('invalid projection row')
+        source_offset, destination_offset = _hex_field(src[4]), _hex_field(dst[4])
         insn = bytes.fromhex(dst[3])
         if insn.startswith(b'\x48\x89'):
             width = 8
@@ -697,7 +776,7 @@ def projection_table(fields, copies):
 
 
 def stitch_table(data, secs, copies):
-    sizes = {r[0]: int(r[4]) for r in copies}
+    sizes = {label: _decimal_field(row[4]) for label, row in _table_rows(copies, 5).items()}
     rows = []
     for label, base_va, base_op, slot_va, slot_op, copy_name in STITCH:
         base_raw = read_va(data, secs, base_va, 8)
@@ -709,6 +788,8 @@ def stitch_table(data, secs, copies):
         relative = slot - base
         if relative != 0x380:
             raise ValueError('result pointer offset changed: ' + label)
+        if copy_name not in sizes:
+            raise ValueError('missing copy row: ' + copy_name)
         length = sizes[copy_name]
         if length != (0x380 if label.endswith('outer') else 0x3b8):
             raise ValueError('result copy length changed: ' + label)
@@ -718,9 +799,12 @@ def stitch_table(data, secs, copies):
 
 
 def expanded_projection_table(fields, copies):
-    fields = {row[0]: row for row in fields}
-    lengths = {row[0]: int(row[4]) for row in copies}
-    base = int(fields['expanded_output_base'][4], 16)
+    fields = _table_rows(fields, 5)
+    lengths = {label: _decimal_field(row[4]) for label, row in _table_rows(copies, 5).items()}
+    base = _hex_field(_row_field(fields, 'expanded_output_base')[4])
+    for key in ('expanded_first_region', 'expanded_last_region', 'expanded_final_object'):
+        if key not in lengths:
+            raise ValueError('missing copy row: ' + key)
     specs = [
         ('first', 'expanded_input_first', 'expanded_stack_first', lengths['expanded_first_region']),
         ('middle_one', 'expanded_input_mid_one', 'expanded_stack_mid_one', 16),
@@ -730,7 +814,8 @@ def expanded_projection_table(fields, copies):
     total = lengths['expanded_final_object']
     rows = []
     for label, src, dst, length in specs:
-        source, destination = int(fields[src][4], 16), int(fields[dst][4], 16)
+        source = _hex_field(_row_field(fields, src)[4])
+        destination = _hex_field(_row_field(fields, dst)[4])
         relative = destination - base
         if relative < 0 or relative + length > total:
             raise ValueError('expanded projection outside output')
@@ -745,17 +830,22 @@ def expanded_projection_table(fields, copies):
 
 
 def forwarding_table(fields, expanded):
-    fields = {row[0]: row for row in fields}
-    expanded = {row[0]: row for row in expanded}
+    fields = _table_rows(fields, 5)
+    expanded = _table_rows(expanded, 6)
     rows = []
     for suffix, projection in [('one', 'middle_one'), ('two', 'middle_two')]:
-        src, dst = fields['clone_source_' + suffix], fields['clone_destination_' + suffix]
-        projection_row = expanded[projection]
+        src = _row_field(fields, 'clone_source_' + suffix)
+        dst = _row_field(fields, 'clone_destination_' + suffix)
+        projection_row = _row_field(expanded, projection)
+        if type(src[1]) is not str or type(dst[1]) is not str or type(src[3]) is not str \
+                or type(dst[3]) is not str or type(projection_row[1]) is not str \
+                or type(projection_row[3]) is not str or type(projection_row[5]) is not str:
+            raise ValueError('invalid forwarding row')
         if (bytes.fromhex(src[3])[:4] != b'\x41\x0f\x10\x87' or
                 bytes.fromhex(dst[3])[:4] != b'\x41\x0f\x11\x86'):
             raise ValueError('clone forwarding opcode changed')
-        source, destination = int(src[4], 16), int(dst[4], 16)
-        if source != destination or destination != int(projection_row[2], 16):
+        source, destination = _hex_field(src[4]), _hex_field(dst[4])
+        if source != destination or destination != _hex_field(projection_row[2]):
             raise ValueError('clone forwarding offset changed')
         rows.append([suffix, src[1], hex(source), dst[1], hex(destination),
                      projection_row[1], projection_row[3], projection_row[5], '16'])
