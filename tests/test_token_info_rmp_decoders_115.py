@@ -16,8 +16,8 @@ class TokenInfoRmpDecoderTests(unittest.TestCase):
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
         rec = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(rec["total"], dict(windows=2, bytes=17860, relocations=304))
-        self.assertEqual([r["start"] for r in rec["records"]], [0x1805380, 0x1A83670])
+        self.assertEqual(rec["total"], dict(windows=3, bytes=21177, relocations=370))
+        self.assertEqual([r["start"] for r in rec["records"]], [0x1805380, 0x1A83670, 0x2F89C10])
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_check(self):

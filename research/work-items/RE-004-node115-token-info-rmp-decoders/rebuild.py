@@ -65,7 +65,7 @@ def functions(obj):
 COMMON = dict(lib="Cargo.toml", prog="b/src/main.rs", units=16, callees={})
 VISIT_SEQ = dict(COMMON, va=0x1805380, symbol=r"8trackers.*9TokenInfo.*9visit_seq.*5value15SeqDeserializer")
 ANY_INNER = dict(COMMON, va=0x1a83670, symbol=r"9any_inner.*8trackers.*9TokenInfo.*9___Visitor")
-WINDOWS = [VISIT_SEQ, ANY_INNER]
+WINDOWS = [VISIT_SEQ, ANY_INNER, dict(VISIT_SEQ, va=0x2f89c10)]
 NEGATIVES = [
     ("visit_seq body against the 0x47dc830 TokenInfo visit_seq (3,494 B)", dict(VISIT_SEQ, va=0x47dc830)),
     ("visit_seq body against the neighbouring 0x18039c0 decoder", dict(VISIT_SEQ, va=0x18039c0)),

@@ -9,14 +9,16 @@ The captured binary is read as data, never executed.
 |---|---|---:|---|---:|---:|
 | 0x1805380 | 0x1806075 | 3,317 | TokenInfo __Visitor::visit_seq over serde value::SeqDeserializer (bytes, rmp_serde::decode::Error) | 3,053 / 3,053 | 66 |
 | 0x1a83670 | 0x1a86f3f | 14,543 | rmp_serde Deserializer::any_inner for the TokenInfo __Visitor | 13,591 / 13,591 | 238 |
+| 0x2f89c10 | 0x2f8a905 | 3,317 | second image of the visit_seq (called from any_inner 0x3176ce0), same compiled body | 3,053 / 3,053 | 66 |
 
-Both functions are compiled from source (harness/, Cargo, rustc 1.95.0, release, ThinLTO, 16 codegen units),
+The functions are compiled from source (harness/, Cargo, rustc 1.95.0, release, ThinLTO, 16 codegen units),
 unlinked, and compared with the complete #115 .eh_frame FDEs: every byte outside the relocation fields is equal
 (offline.log). Calls resolve to one #115 destination per compiled callee; GOT slots resolve to the named
 import; 4 jump tables in any_inner match entry by entry and 40 read-only operands are byte-equal. 90 data
 operands (string and vtable references) are recorded as unchecked in records.json.
 
-Registry: only 0x1805380 is newly registered here (node115-re004-token-info-rmp-1805380). 0x1a83670 was
+Registry: 0x1805380 and 0x2f89c10 are newly registered here (node115-re004-token-info-rmp-1805380,
+node115-re004-token-info-rmp-2f89c10; the second resolves every call to its own #115 callee copies). 0x1a83670 was
 already registered from source by another session (node115-alt-decode19-1a83670, RE-008-alt-token-info-decoders,
 same rebuilt body SHA-256); this packet re-confirms it and does not register it again.
 
