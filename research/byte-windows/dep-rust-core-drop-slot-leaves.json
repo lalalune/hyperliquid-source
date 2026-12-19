@@ -1,0 +1,145 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-core-drop-slot-leaf-2aa96a0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a 16-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x644ae98, size 16, align 8): empty drop glue (0x2aa96a0)",
+   "start": 44734112,
+   "end": 44734113,
+   "target_body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1,
+    "body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-drop-slot-leaf-2df19b0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a 16-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x644f6c0, size 16, align 8): empty drop glue (0x2df19b0)",
+   "start": 48175536,
+   "end": 48175537,
+   "target_body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1,
+    "body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-drop-slot-leaf-2df6930",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a 2-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x6452588, size 2, align 1): empty drop glue (0x2df6930)",
+   "start": 48195888,
+   "end": 48195889,
+   "target_body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1,
+    "body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-drop-slot-leaf-4750a00",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a fmt::Write adapter (drop slot of the vtable at 0x6495478, size 16, align 8): loads its io::Result<()> / Option<io::Error> word at +8 and tail-jumps to the drop glue at 0x4750a10 (0x4750a00)",
+   "start": 74779136,
+   "end": 74779145,
+   "target_body_sha256": "125fad11fbe8b95f1cc360d6963e4c9a9b85d24aaa6ae530518510cee5687b87",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "encoding": "binary",
+    "offset": 1,
+    "length": 9,
+    "body_sha256": "d5ddc04016bc0421925f8802a6bfaf930699b645eef4dfe512955e4635550bb0"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-drop-slot-leaf-2ecaee0",
+   "component": "transport",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place of a fmt::Write adapter (drop slot of the vtable at 0x6460ba8, size 24, align 8): loads its io::Result<()> / Option<io::Error> word at +16 and tail-jumps to the drop glue at 0x2ecaef0 (0x2ecaee0)",
+   "start": 49065696,
+   "end": 49065705,
+   "target_body_sha256": "e065f74b8ccd051a4d18f0899770bfc4d27ed07a2dc24f61e478e96b5c140db8",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/bodies.bin",
+    "encoding": "binary",
+    "offset": 10,
+    "length": 9,
+    "body_sha256": "3d7d3d17a7cce79952c2200ff70466c4aaed1690a7ef544219cd8237df5df6f1"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of an io::Write fmt adapter, packet leaves.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-slot-leaves/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
