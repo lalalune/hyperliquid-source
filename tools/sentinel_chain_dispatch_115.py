@@ -35,7 +35,12 @@ the native code would dereference a null vtable pointer there, so the
 model refuses rather than inventing a result.
 """
 
-SENTINELS = {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}
+from types import MappingProxyType
+
+# Read-only: these pin each sentinel's own address; rewriting one
+# would change which slot counts as "still the default".
+SENTINELS = MappingProxyType({0x70: 0x5D2EFC0, 0x78: 0x5D2EF10,
+                              0x98: 0x5D2F070})
 
 MAX_NODES = 9
 
@@ -61,14 +66,24 @@ def run_sentinel(receiver, slot_offset):
         raise ValueError("slot_offset must be an exact integer: %r"
                          % (slot_offset,))
     sentinel = SENTINELS[slot_offset]
+    # Nodes are the documented plain dicts: a dict subclass can
+    # answer "next"/"slot_id"/"handler" differently from what it
+    # holds, fabricating a chain the walk never linked.
+    if type(receiver) is not dict:
+        raise ValueError("receiver must be an exact node dict")
     node = receiver
     prev = sentinel
     for i in range(1, MAX_NODES + 1):
         node = node["next"]
+        if node is not None and type(node) is not dict:
+            raise ValueError("chain node must be an exact node dict")
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
         slot_id = _qword("slot_id", node["slot_id"])
         if i == MAX_NODES or slot_id != prev:
-            return node["handler"](node)
+            handler = node["handler"]
+            if not callable(handler):
+                raise ValueError("handler must be callable")
+            return handler(node)
         prev = slot_id
     raise AssertionError("unreachable")
