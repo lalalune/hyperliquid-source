@@ -1,0 +1,62 @@
+# RE-012-i11358-state-file-guards offline log (static interpretation and reconstruction tests only; hl-node #115 not executed)
+## git base: a0165e0944c3dcbb7be169e8230433229478f18c
+## python3 -B research/work-items/RE-012-i11358-state-file-guards/verify.py
+field  4 funding_distribute_guard                             bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+field  5 funding_update_guard                                 bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+field 11 funding_err_dur_guard                                custom=15 duplicate_field=2 edg=27 eof_data=23 eof_marker=14 invalid_length=14 invalid_type=160 length_mismatch=1 marker=24 missing_field=105 parse=13 utf8=2
+field 14 cancel_aggressive_orders_at_open_interest_cap_guard  bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+field 20 book_empty_user_states_pruning_guard                 bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+field 33 begin_block_logic_guard                              bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+field 43 hip3_stale_mark_px_guard                             bg=87 duplicate_field=7 eof_data=22 eof_marker=13 invalid_length=12 invalid_type=120 invalid_value=45 length_mismatch=5 marker=60 missing_field=29
+control 1 (0x2fd8338 arm Ok tag 9->8, field 4): caught
+control 2 (key funding_update_guarD): caught
+control 3 (0x2fac1cf name byte 'l'->'m': last_bucket unmatched, field 33): caught
+control 4 (0x46f3d97 setns->sets in the Duration helper, field 11): caught
+control 5 (records row bg:5:1000 -> 5:1001): caught
+rows=2800 fields=7 values=400 controls=5/5 OK
+## cargo +1.95.0 test --offline --locked (node115-abci: state_guards state_scalars state_times)
+     Running tests/state_guards.rs (work/abci-target/debug/deps/state_guards-039c9c911450f1cd)
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_scalars.rs (work/abci-target/debug/deps/state_scalars-686dbf736f23c64c)
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_times.rs (work/abci-target/debug/deps/state_times-fea6b12bdb17793e)
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## cargo +1.95.0 test --offline --locked (hl-node: abci_state_file)
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-8bbcfa541106017b)
+test writer_fixture_is_framed_and_then_refused ... ok
+test chain_is_read_from_locus ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+## source mutations of src/node115-abci/src/state/state_guards.rs (each must fail the record test)
+M1 extra bin bytes refused as length mismatch
+1
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+M2 no duplicate-field check
+1
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+M3 bucket_millis 0 accepted as 1
+1
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+restored:
+same
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+## earlier packets still re-derive
+rows=780 fields=12 values=65 controls=4/4 OK
+rows=573 fields=3 values=191 texts=83 controls=4/4 OK

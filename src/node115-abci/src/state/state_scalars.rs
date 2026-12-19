@@ -245,7 +245,7 @@ impl<'a> Cursor<'a> {
         Ok((marker, token))
     }
 
-    fn array_len(&mut self, marker: u8) -> Result<u64, ScalarError> {
+    pub(super) fn array_len(&mut self, marker: u8) -> Result<u64, ScalarError> {
         match marker {
             0xdc => self.be(2),
             0xdd => self.be(4),
@@ -253,8 +253,28 @@ impl<'a> Cursor<'a> {
         }
     }
 
-    /// Skips one whole value (the ignored second element of an `Ntl` array).
-    fn skip(&mut self) -> Result<(), ScalarError> {
+    /// A map marker's entry count (`de`/`df` read their length field).
+    pub(super) fn map_len(&mut self, marker: u8) -> Result<u64, ScalarError> {
+        match marker {
+            0xde => self.be(2),
+            0xdf => self.be(4),
+            _ => Ok(u64::from(marker & 15)),
+        }
+    }
+
+    /// An ext marker's length field (`c7`/`c8`/`c9`; fixext has none).
+    pub(super) fn ext_len(&mut self, marker: u8) -> Result<u64, ScalarError> {
+        match marker {
+            0xc7 => self.be(1),
+            0xc8 => self.be(2),
+            0xc9 => self.be(4),
+            _ => Ok(0),
+        }
+    }
+
+    /// Skips one whole value (the ignored second element of an `Ntl` array,
+    /// the value of an ignored guard key).
+    pub(super) fn skip(&mut self) -> Result<(), ScalarError> {
         let (marker, token) = self.token()?;
         match token {
             Token::Reserved => Err(ScalarError::Marker(marker)),
@@ -324,7 +344,7 @@ fn refuse(marker: u8, token: Token) -> ScalarError {
     unexpected(token).map_or(ScalarError::Marker(marker), ScalarError::InvalidType)
 }
 
-fn unsigned(marker: u8, token: Token) -> Result<u64, ScalarError> {
+pub(super) fn unsigned(marker: u8, token: Token) -> Result<u64, ScalarError> {
     match token {
         Token::Unsigned(v) => Ok(v),
         Token::Signed(v) if v >= 0 => Ok(v as u64),
@@ -333,7 +353,7 @@ fn unsigned(marker: u8, token: Token) -> Result<u64, ScalarError> {
     }
 }
 
-fn number(marker: u8, token: Token) -> Result<u64, ScalarError> {
+pub(super) fn number(marker: u8, token: Token) -> Result<u64, ScalarError> {
     match token {
         Token::Unsigned(v) => Ok((v as f64).to_bits()),
         Token::Signed(v) => Ok((v as f64).to_bits()),
@@ -344,7 +364,7 @@ fn number(marker: u8, token: Token) -> Result<u64, ScalarError> {
 }
 
 /// 0x46f3cb0: ±0, a positive subnormal, or a finite normal with the sign clear.
-fn duration_ok(bits: u64) -> bool {
+pub(super) fn duration_ok(bits: u64) -> bool {
     let magnitude = bits & 0x7fff_ffff_ffff_ffff;
     let subnormal = bits.wrapping_sub(1) < 0x000f_ffff_ffff_ffff;
     let normal = (magnitude.wrapping_add(0xfff0_0000_0000_0000) >> 53) < 0x3ff;
