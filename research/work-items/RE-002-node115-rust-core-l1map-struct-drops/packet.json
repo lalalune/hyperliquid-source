@@ -1,0 +1,14 @@
+{
+ "id_prefix": "node115-rust-core-l1map-struct-drop-",
+ "shard": "research/byte-windows/dep-rust-core-l1map-struct-drops.json",
+ "component": "node-runtime",
+ "dependency": "rust-core",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe struct of L1Map-shaped fields",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "types": {
+  "S29f4540": "a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)"
+ },
+ "flip_step": 17
+}

@@ -1,0 +1,17 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ research/work-items/RE-002-node115-rust-core-l1map-struct-drops/build.sh $TMPDIR/ls
+objects: 11
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/relmatch.py --all --part rust-core-p04.tsv --show 5 $TMPDIR/ls/objects --lib $(rustc +1.95.0 --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/lib   (--all: registered extents included)
+objects 11 functions 78; free FDEs 340; hits 2 / 1816 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+0x29f4540   908 eq=11 diff=5 consistent_names=0 core::ptr::drop_in_place<app::S29f4540>
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958
+0x2ca98e0   908 eq=11 diff=5 consistent_names=0 core::ptr::drop_in_place<app::S29f4540>
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
+      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 958
+$ python3 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-l1map-struct-drops --rebuild --check --objects $TMPDIR/ls/objects
+rebuild: all 1 distinct compiled bodies reproduced
+    2 functions   1816 bytes  a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)
+check: 2 functions, 1816 bytes, 1696 raw-equal, 0 differences outside 32 relocation fields
+operands: {'equal': 22, 'registered': 10} ; controls: 102 one-bit changes and 2 one-byte shifts rejected
