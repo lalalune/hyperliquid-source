@@ -1,0 +1,52 @@
+# Derived Clone of the Action enum (#3912)
+
+Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static
+analysis only; the captured node was never executed.
+
+### Result
+
+`0x5b3ea20..0x5b3fd42` (4,898 B, action-wire part 5 list) is `<Action as Clone>::clone`: one jump table over the
+92 variants (niche tags 0x86.., dataful variant at index 20), each arm cloning its payload and writing the tag. The
+harness here compiles it to a body of the same length whose bytes equal #115 outside the relocation fields: 4,730 B
+raw-equal, 55 relocation fields masked (34 calls, 12 GOT function and 8 GOT data loads, 1 jump table). The jump table
+operand is checked. 1 window, first party, component action-wire. The extent was unregistered.
+
+### What changed against the earlier harness
+
+`harness/` is the harness of [RE-010-i3912-action-traits-clone-debug](../RE-010-i3912-action-traits-clone-debug/README.md)
+with one type changed. That harness compiled `Action::clone` to 4,885 B; the only difference was the `EvmRawTx` arm
+(index 8). There #115 loads four words of the payload and calls the first through a pointer
+(`call qword ptr [r8]`, r8 = word 0, arguments word 3 by address, words 1 and 2): the inlined
+`bytes::Bytes::clone`, which calls `vtable.clone(&data, ptr, len)`. The earlier harness had a `Vec<u8>` stand-in
+with an out-of-line clone. `EvmBytes` is now a newtype of `bytes::Bytes` 1.11.1 (the version in
+RE-002-node115-data-objects/versions.tsv), vendored from `src/node115-l1-block-number-precompile/vendor`. rustc puts
+the vtable reference (the niche field) first, which gives the word order #115 uses.
+Inference: alloy-primitives `Bytes`, a newtype of `bytes::Bytes`, is the real type of `EvmRawTxAction.data`.
+
+### Checks
+
+`clones.py` (after RE-005-i3912-indexmap-clones/clones.py) finds post-ThinLTO functions of equal length whose bytes
+equal the target outside relocation fields, then requires every string, jump table and data operand to agree
+(RE-008-alt-state-decoders/census.py). A scan of all unregistered matches of this build found only this function.
+Two clean builds, at the checkout path and through the symlink `/tmp/node115-re005-i3912-action-clone`, give the
+same body (offline.log).
+
+### Not matched
+
+`0x5b58140` (6,219 B), `Hip3DeployAction::clone`, the callee of arm 68 (`Hip3Deploy`). The harness body is 4,561 B
+with a smaller frame (0x118 against 0x218). #115 calls five different BTreeMap clones, three different VecDeque
+clones and more Vec clones, so the #115 payload types of that enum differ from the harness (its jump table has 25
+entries, 23 distinct arms). Not attempted further here.
+
+### Replay
+
+```sh
+P=research/work-items/RE-005-i3912-action-clone
+export CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/work/target-aclone RUSTFLAGS="-C save-temps"
+(cd $P/harness && cargo +1.95.0 build --release --offline --locked)
+python3 $P/clones.py --verify --rebuild $CARGO_TARGET_DIR/release/deps --build cgu16
+python3 -m unittest tests.test_action_clone_115
+```
+
+Build: rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, 16 codegen units (the harness profile; `cgu16` is the
+build name), legacy symbol mangling. `offline.log` holds the commands and outputs. No gate changes.
