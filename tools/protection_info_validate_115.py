@@ -76,6 +76,21 @@ def _qword(value, label):
     return value & MASK64
 
 
+def _exact_buffer(value, name="buffer"):
+    """Exact bytes/bytearray snapshot.
+
+    A list of ints otherwise parses as the record until the
+    trailer unpack dies raw, a str dies on the first compare,
+    and a subclass can lie through __len__/__getitem__ about
+    the bytes whose lengths and fold are being validated. The
+    snapshot also keeps a hash callee mutating a bytearray
+    mid-fold from changing the record under validation.
+    """
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes" % name)
+    return bytes(value)
+
+
 def parse_length_prefix(buf, pos):
     """Parse one length prefix at pos.
 
@@ -84,7 +99,10 @@ def parse_length_prefix(buf, pos):
     multi-byte path delegates to the unsigned-LEB128 decoding the
     neighbouring packets establish for callee 0x61bd4f0.
     """
-    if type(pos) is not int or pos < 0 or pos >= len(buf):
+    if type(pos) is not int or pos < 0:
+        return None
+    buf = _exact_buffer(buf)
+    if pos >= len(buf):
         return None
     first = buf[pos]
     if first < 0x80:
@@ -112,6 +130,7 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     0x61c3530 callee supplied by the caller (its body is not part of
     this model).
     """
+    buffer = _exact_buffer(buffer)
     parsed = parse_length_prefix(buffer, 0)
     if parsed is None:
         return (False, MSG_KEY_PARSE)
@@ -135,6 +154,12 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
         return (False, MSG_VALUE_SHORT)
     if value_len > remaining:
         return (False, MSG_VALUE_LONG)
+    # The hash callee is read only at the fold: it stays
+    # unread on every earlier failure arm, as pinned, and
+    # refuses here instead of crashing raw after the bounds
+    # checks have passed.
+    if not callable(hash_fn):
+        raise ValueError("hash_fn is not callable")
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
     shifted = struct.pack("<Q", trailer >> 8)
@@ -156,8 +181,11 @@ def clear_status(status):
     Zeroes bytes 0..5 and 8..15; bytes 6..7 are never written by the
     window and are left exactly as they were.
     """
-    if len(status) != 16:
-        raise ValueError("status record must be 16 bytes")
+    # Exact bytearray only: a 16-element list otherwise takes
+    # the slice stores and comes back as a list of ints, and a
+    # subclass can lie about __len__ past the size gate.
+    if type(status) is not bytearray or len(status) != 16:
+        raise ValueError("status record must be an exact 16-byte bytearray")
     status[0:6] = b"\x00" * 6
     status[8:16] = b"\x00" * 8
     return status
