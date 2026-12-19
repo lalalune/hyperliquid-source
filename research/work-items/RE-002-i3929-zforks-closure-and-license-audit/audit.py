@@ -8,8 +8,8 @@ RE-002-node115-private-forks-patch-analysis, live research/byte-windows/*.json, 
 from __future__ import annotations
 
 import argparse
+import bisect
 import copy
-import glob
 import hashlib
 import json
 import pathlib
@@ -124,6 +124,40 @@ def _check_local_crate(repo_root: pathlib.Path, rel_path: str) -> dict:
     }
 
 
+def load_registry_windows(repo_root: pathlib.Path) -> list[dict]:
+    sys.path.insert(0, str(repo_root / "tools"))
+    try:
+        import byte_progress
+    finally:
+        sys.path.pop(0)
+    reg = byte_progress.load_registry(repo_root)
+    windows = [w for w in reg["windows"] if w.get("target") == "node115"]
+    if len(windows) != len(reg["windows"]):
+        raise ValueError("registry holds non-node115 windows; audit is bound to #115 only")
+    return windows
+
+
+def covered_bytes(intervals: list[tuple[int, int]], start: int, end: int) -> int:
+    """Bytes of [start, end) covered by the union of sorted (start, end) intervals."""
+    i = bisect.bisect_left(intervals, (start, -1))
+    while i > 0 and intervals[i - 1][1] > start:
+        i -= 1
+    got, cur = 0, start
+    for a, b in intervals[i:]:
+        if a >= end:
+            break
+        lo, hi = max(a, cur), min(b, end)
+        if hi > lo:
+            got += hi - lo
+            cur = hi
+    return got
+
+
+def require_full_cover(intervals: list[tuple[int, int]], start: int, end: int) -> None:
+    if covered_bytes(sorted(intervals), start, end) != end - start:
+        raise ValueError(f"FDE {start:#x}..{end:#x} not fully covered")
+
+
 def build_audit(repo_root: pathlib.Path) -> dict:
     artifacts = load_json(repo_root / "provenance/artifacts.json")
     node115_sha = None
@@ -142,16 +176,17 @@ def build_audit(repo_root: pathlib.Path) -> dict:
     patch_ana = load_json(repo_root / "research/work-items/RE-002-node115-private-forks-patch-analysis/records.json")
     patch_by_fork = {row["fork"]: row for row in patch_ana["fork_patch_matrix"]}
 
+    # The registry is the index research/byte-windows.json plus the shards it lists;
+    # the index also carries inline windows.  Read it with the canonical loader so
+    # that inline windows count (a shard-only glob missed 104 matched fork FDEs).
+    registry = load_registry_windows(repo_root)
     matched_windows = {}
-    for shard_str in sorted(glob.glob(str(repo_root / "research/byte-windows/*.json"))):
-        shard = load_json(pathlib.Path(shard_str))
-        for w in shard.get("windows", []):
-            start = w.get("start")
-            if start is not None:
-                matched_windows[start] = w
+    for w in registry:
+        matched_windows.setdefault(w["start"], []).append(w)
+    intervals = sorted((w["start"], w["end"]) for w in registry)
 
     forks_out = []
-    tot_fdes = tot_matched = tot_raw = tot_bytes = tot_matched_bytes = 0
+    tot_fdes = tot_matched = tot_raw = tot_reloc = tot_bytes = tot_matched_bytes = 0
     reconstructed_count = 0
 
     for name in provenance_forks:
@@ -171,12 +206,22 @@ def build_audit(repo_root: pathlib.Path) -> dict:
                 rec = fdes.setdefault(s, {"end": e, "locations": set()})
                 rec["locations"].add(tag)
 
-        matched_starts = sorted(s for s in fdes if s in matched_windows)
-        unmatched_starts = sorted(s for s in fdes if s not in matched_windows)
+        # An FDE counts as compared only when registry windows cover all of its bytes.
+        cov = {s: covered_bytes(intervals, s, fdes[s]["end"]) for s in fdes}
+        matched_starts = sorted(s for s in fdes if cov[s] == fdes[s]["end"] - s)
+        unmatched_starts = sorted(s for s in fdes if cov[s] != fdes[s]["end"] - s)
         raw_starts = [
             s for s in matched_starts
-            if matched_windows[s].get("target_body_sha256")
-            == matched_windows[s].get("source", {}).get("body_sha256")
+            if any(
+                w["end"] == fdes[s]["end"]
+                and w.get("target_body_sha256") == w.get("source", {}).get("body_sha256")
+                for w in matched_windows.get(s, [])
+            )
+        ]
+        reloc_starts = [
+            s for s in matched_starts
+            if s not in raw_starts
+            and any(w["end"] == fdes[s]["end"] and "relocations" in w for w in matched_windows.get(s, []))
         ]
         f_bytes = sum(fdes[s]["end"] - s for s in fdes)
         m_bytes = sum(fdes[s]["end"] - s for s in matched_starts)
@@ -184,6 +229,7 @@ def build_audit(repo_root: pathlib.Path) -> dict:
         tot_fdes += len(fdes)
         tot_matched += len(matched_starts)
         tot_raw += len(raw_starts)
+        tot_reloc += len(reloc_starts)
         tot_bytes += f_bytes
         tot_matched_bytes += m_bytes
 
@@ -192,14 +238,15 @@ def build_audit(repo_root: pathlib.Path) -> dict:
             local_crate = _check_local_crate(repo_root, spec["local_crate_path"])
             reconstructed_count += 1
 
-        unmatched_sample = [
+        unmatched_list = [
             {
                 "fde_start": f"{s:#x}",
                 "fde_end": f"{fdes[s]['end']:#x}",
                 "size": fdes[s]["end"] - s,
+                "covered_bytes": cov[s],
                 "locations": sorted(fdes[s]["locations"])[:4],
             }
-            for s in unmatched_starts[:10]
+            for s in unmatched_starts
         ]
 
         forks_out.append({
@@ -217,12 +264,14 @@ def build_audit(repo_root: pathlib.Path) -> dict:
             "location_fdes_total": len(fdes),
             "location_fdes_matched": len(matched_starts),
             "location_fdes_raw_equal": len(raw_starts),
+            "location_fdes_relocation_qualified": len(reloc_starts),
             "location_fdes_bytes_total": f_bytes,
             "location_fdes_bytes_matched": m_bytes,
             "line_shift_summary": painfo["line_shift_summary"],
             "recovered_patch_summary": painfo["recovered_patch_summary"],
+            "location_fdes_bytes_unmatched": f_bytes - m_bytes,
             "unmatched_location_fdes_count": len(unmatched_starts),
-            "unmatched_location_fdes_sample": unmatched_sample,
+            "unmatched_location_fdes": unmatched_list,
         })
 
     open_forks = [f["fork"] for f in forks_out if not f["source_reconstructed"]]
@@ -232,6 +281,11 @@ def build_audit(repo_root: pathlib.Path) -> dict:
         "target": {
             "path": "artifacts/node/115/hl-node",
             "sha256": TARGET_SHA256,
+        },
+        "registry_basis": {
+            "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
+            "windows_loaded": len(registry),
+            "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows",
         },
         "provenance_zforks": provenance_forks,
         "summary": {
@@ -244,6 +298,7 @@ def build_audit(repo_root: pathlib.Path) -> dict:
             "location_fdes_total": tot_fdes,
             "location_fdes_matched": tot_matched,
             "location_fdes_raw_equal": tot_raw,
+            "location_fdes_relocation_qualified": tot_reloc,
             "location_fdes_bytes_total": tot_bytes,
             "location_fdes_bytes_matched": tot_matched_bytes,
             "rr02_status": "open" if open_forks else "closed",
@@ -267,10 +322,16 @@ def assert_invariants(doc: dict, repo_root: pathlib.Path | None = None) -> None:
             raise ValueError(f"matched > total FDEs for {f['fork']}")
         if f["location_fdes_total"] - f["location_fdes_matched"] != f["unmatched_location_fdes_count"]:
             raise ValueError(f"unmatched FDE count mismatch for {f['fork']}")
-        for u in f["unmatched_location_fdes_sample"]:
+        if len(f["unmatched_location_fdes"]) != f["unmatched_location_fdes_count"]:
+            raise ValueError(f"unmatched FDE list length mismatch for {f['fork']}")
+        for u in f["unmatched_location_fdes"]:
             s, e = int(u["fde_start"], 16), int(u["fde_end"], 16)
-            if e <= s or e - s != u["size"]:
+            if e <= s or e - s != u["size"] or not 0 <= u["covered_bytes"] < u["size"]:
                 raise ValueError(f"invalid unmatched FDE span in {f['fork']}: {u}")
+        if sum(u["size"] for u in f["unmatched_location_fdes"]) != f["location_fdes_bytes_unmatched"]:
+            raise ValueError(f"unmatched FDE byte sum mismatch for {f['fork']}")
+        if f["location_fdes_bytes_matched"] + f["location_fdes_bytes_unmatched"] != f["location_fdes_bytes_total"]:
+            raise ValueError(f"matched + unmatched bytes != total for {f['fork']}")
         if f["source_reconstructed"]:
             lc = f.get("local_crate")
             if not lc or lc.get("license") not in PERMISSIVE_LICENSES or lc.get("external_lock_sources"):
@@ -337,8 +398,19 @@ def run_negative_controls(doc: dict, repo_root: pathlib.Path) -> list[str]:
     expect_fail("regressed_matched_fde_count", lambda: assert_monotonic(d6, doc))
 
     d7 = copy.deepcopy(doc)
-    d7["forks"][1]["unmatched_location_fdes_sample"][0]["size"] = 0
+    d7["forks"][1]["unmatched_location_fdes"][0]["size"] = 0
     expect_fail("invalid_unmatched_fde_span", lambda: assert_invariants(d7))
+
+    # Coverage rule on the bincode-fork FDE 0x24e8860..0x24e8a78 (536 B): a window one
+    # byte short must leave it uncompared; exact and split windows must cover it.
+    fs, fe = 0x24E8860, 0x24E8A78
+    require_full_cover([(fs, fe)], fs, fe)
+    require_full_cover([(fs, fs + 0x100), (fs + 0x100, fe)], fs, fe)
+    expect_fail("truncated_window_not_full_match", lambda: require_full_cover([(fs, fe - 1)], fs, fe))
+
+    d9 = copy.deepcopy(doc)
+    d9["forks"][1]["unmatched_location_fdes"] = d9["forks"][1]["unmatched_location_fdes"][1:]
+    expect_fail("dropped_unmatched_fde", lambda: assert_invariants(d9))
 
     return sorted(caught)
 
@@ -367,11 +439,12 @@ def main() -> int:
         f"{s['open_forks_count']}/8 bounded open (rr02_status={s['rr02_status']}), "
         f"{s['location_fdes_matched']}/{s['location_fdes_total']} Location-FDEs matched "
         f"({s['location_fdes_bytes_matched']}/{s['location_fdes_bytes_total']} B, "
-        f"{s['location_fdes_raw_equal']} raw-equal)."
+        f"{s['location_fdes_raw_equal']} raw-equal, "
+        f"{s['location_fdes_relocation_qualified']} relocation-qualified)."
     )
     if args.self_test:
         caught = run_negative_controls(live, ROOT)
-        print(f"Negative controls rejected ({len(caught)}/7): {', '.join(caught)}")
+        print(f"Negative controls rejected ({len(caught)}/9): {', '.join(caught)}")
     return 0
 
 
