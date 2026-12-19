@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p19-bytesseqelem-4e15500",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "serde_core 1.0.229 <SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> as SeqAccess>::next_element_seed::<PhantomData<SettledOutcomeHistory>> (rmp-serde 1.3.0 bin read as a u8 sequence; SettledOutcomeHistory rejects the integer, visitor vtable 0x649ac18) (0x4e15500)",
+   "start": 81876224,
+   "end": 81876465,
+   "target_body_sha256": "efded1612472415c1d4983fc54d90b51432e1505a1d3d4b92b35c699368191bd",
+   "source": {
+    "path": "research/work-items/RE-002-node115-p19-bytes-seq-elements/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 241,
+    "body_sha256": "6312729a6b230985fa940ccf22446573eb7baf3a647b5d0889cdd93342599709"
+   },
+   "source_kind": "published-crate rebuild (serde_core 1.0.229, rmp-serde 1.3.0) in the RE-001-node115-foundation-bytes-visit-seq-cgu harness, 2 codegen units",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
+   "evidence": "research/work-items/RE-002-node115-p19-bytes-seq-elements/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p19-bytes-seq-elements/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p19-bytesseqelem-4e16260",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "serde_core 1.0.229 <SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> as SeqAccess>::next_element_seed::<PhantomData<OutcomeTracker>> (rmp-serde 1.3.0 bin read as a u8 sequence; OutcomeTracker rejects the integer, visitor vtable 0x649ab58) (0x4e16260)",
+   "start": 81879648,
+   "end": 81879889,
+   "target_body_sha256": "29d76a4ca96cf58a6b9b82ecb2b5385e47fffb357ec2ff8ad6ce33bb2051efda",
+   "source": {
+    "path": "research/work-items/RE-002-node115-p19-bytes-seq-elements/bodies.bin",
+    "encoding": "binary",
+    "offset": 241,
+    "length": 241,
+    "body_sha256": "d7211ce98c016dabe623a3e094fc1abb297d351f58b8a7448a441613433e3d67"
+   },
+   "source_kind": "published-crate rebuild (serde_core 1.0.229, rmp-serde 1.3.0) in the RE-001-node115-foundation-bytes-visit-seq-cgu harness, 2 codegen units",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
+   "evidence": "research/work-items/RE-002-node115-p19-bytes-seq-elements/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p19-bytes-seq-elements/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ sha256sum research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/MANIFEST.sha256 research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/build.sh
+575ee30b7f7fa056467ce4752f40b690a87bbc0fca182680fa301b3e8798b362  research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/MANIFEST.sha256
+36cc95ace6db3ab31335c1e269b200ac98c5bac47dfd2ba2f5fc6facc5ff0de0  research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/build.sh
+$ bash research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/build.sh $TMPDIR/bsq/u2 2   (compiler warnings dropped)
+build exit 0, 43 post-LTO objects
+$ python3 research/work-items/RE-002-node115-p19-bytes-seq-elements/census.py --generate $TMPDIR/bsq/u2/objects
+2 windows, 482 bytes, 428 raw-equal, 56 relocation-field bytes, 2 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 2}
+refused: []
+$ python3 research/work-items/RE-002-node115-p19-bytes-seq-elements/census.py --register
+2 windows, 482 bytes, 428 raw-equal, 56 relocation-field bytes, 2 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 2}
+registered 2
+$ python3 research/work-items/RE-002-node115-p19-bytes-seq-elements/census.py --rebuild $TMPDIR/bsq/u2/objects
+rebuild reproduces all 2 bodies
+$ python3 research/work-items/RE-002-node115-p19-bytes-seq-elements/census.py --verify
+2 windows, 482 bytes, 428 raw-equal, 56 relocation-field bytes, 2 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 2}
