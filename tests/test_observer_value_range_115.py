@@ -89,5 +89,55 @@ class ObserverValueRangeTests(unittest.TestCase):
         self._rejects(self._patch(0x1547898 + 4, b'\x90'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_text_slot_frame_disp_clamp_bind_render_exact(self):
+        import math
+        import struct
+        from unittest import mock
+        class Disp(int):
+            pass
+        class Value(float):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xff\x15' + struct.pack('<i', 0x200 - 6) + b'\x90' * 10
+                + b'\x48\x8b\x90' + struct.pack('<i', 0x208) + b'\x90' * 10)
+        data = code + b'\x00' * 100
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 6, 2), b'\x90\x90')
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.slot_calls(data, 0x200), [0])
+            frame = packet.framer([{'start': 0, 'end': 16}])
+            self.assertEqual(frame(5), 0)
+            self.assertEqual(packet.disp32_operands(data, 0x208), [18])
+            for fn, args in ((packet.read_va, (bytearray(data), 6, 2)),
+                             (packet.read_va, (data, True, 2)),
+                             (packet.read_va, (data, 6, True)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.framer, (({'start': 0, 'end': 16},),)),
+                             (frame, (5.0,)),
+                             (packet.disp32_operands, (bytearray(data), 0x208)),
+                             (packet.disp32_operands, (data, Disp(0x208)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.bits(1.5), 0x3ff8000000000000)
+        self.assertEqual(packet.keep_product(1.5), 1.5)
+        self.assertEqual(packet.keep_product(-2.0), 0.0)
+        self.assertEqual(packet.clamp_sum(math.inf), 1.8446744073709552e+19)
+        for fn in (packet.bits, packet.keep_product, packet.clamp_sum):
+            for bad in (1, True, Value(1.5)):
+                with self.assertRaises(ValueError):
+                    fn(bad)
+        for args in ((bytearray(data), []), (data, ())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
