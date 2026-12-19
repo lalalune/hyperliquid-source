@@ -2,6 +2,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -99,7 +100,9 @@ class ExactTypeControls(unittest.TestCase):
         data[8:24] = _s.pack('<QII', 3, 6, 1)
         data[100:103] = b'abc'
         data = bytes(data)
-        self.assertEqual(packet.location(data, {0: 100}, 0), (b'abc', 6, 1))
+        # These synthetic addresses index a flat buffer. The packet tests cover ELF mapping.
+        with patch.object(packet, 'read_va', lambda buf, va, n: buf[va:va+n]):
+            self.assertEqual(packet.location(data, {0: 100}, 0), (b'abc', 6, 1))
         self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
         for fn, args in ((packet.location, (Blob(data), {0: 100}, 0)),
                          (packet.location, (data, Map({0: 100}), 0)),
