@@ -11,6 +11,34 @@ from unittest import mock
 from tools import abci_block_root115 as study
 
 
+class ExactBlockRootTest(unittest.TestCase):
+    def test_exact_transfer_and_lea_operands(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        class StubImage:
+            def read(self, va, size, executable=False):
+                if size == 7:
+                    return bytes.fromhex('488d1501000000')
+                return bytes.fromhex('e801000000000000')
+            def offset(self, va, size, executable=False):
+                return va - 0x1000
+            def containing_fde(self, va):
+                return {'start': 0x1000}
+        image = StubImage()
+        row = study.decode_transfer(image, 0x1000, 'call')
+        self.assertEqual(row['target'], '0x1006')
+        self.assertEqual(study.decode_rip_lea(image, 0x1000), 0x1008)
+        for va, kind in ((FakeInt(0x1000), 'call'), (True, 'call'),
+                         (0x1000, FakeStr('call'))):
+            with self.assertRaises(ValueError):
+                study.decode_transfer(image, va, kind)
+        for va in (FakeInt(0x1000), True):
+            with self.assertRaises(ValueError):
+                study.decode_rip_lea(image, va)
+
+
 class StaticPathTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
