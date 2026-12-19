@@ -51,7 +51,12 @@ fn token_index(
                 return Ok(None);
             };
             match ids.get(&id) {
-                Some(&index) if spot.tokens.get(index).is_some_and(|t| t.name == name) => index,
+                // #115 unwraps the row before it compares the name (`0x46dbcd3`,
+                // `l1/src/spot_meta.rs:119:33`). RE-004-i3908-spot-send-token-row.
+                Some(&index) if index >= spot.tokens.len() => {
+                    return Err(format!("no token {index}"));
+                }
+                Some(&index) if spot.tokens[index].name == name => index,
                 // #115 knows the identifier of each token.
                 None if ids.len() < spot.tokens.len() => {
                     return Err("a token without an identifier".into());
@@ -357,5 +362,140 @@ mod tests {
         assert!(index(&s, "ABC:0x000102030405060708090a0b0c0d0e0e").is_err());
         s.spot.tokens.pop();
         assert!(index(&s, "PURR").is_err());
+    }
+
+    /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-token-row.
+    const PACKET_FIXTURES: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-token-row/fixtures.tsv");
+    const PACKET_LOOKUP: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-token-row/lookup.tsv");
+    const PACKET_HELPER: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-token-row/helper.tsv");
+
+    fn unhex(text: &str) -> Vec<u8> {
+        (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap()).collect()
+    }
+
+    fn utf8(text: &str) -> String {
+        String::from_utf8(unhex(text)).unwrap()
+    }
+
+    /// The token rows and identifiers of one emulated configuration. hl-node stores
+    /// neither the excluded indices nor the outcome entries, so only configurations
+    /// without them are compared row by row.
+    fn packet_state(config: &str) -> State {
+        let mut s = State::new();
+        s.spot.tokens.clear();
+        s.ids.clear();
+        for line in PACKET_FIXTURES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            if f[1] != config {
+                continue;
+            }
+            match f[0] {
+                "row" => s.spot.tokens.push(SpotTokenSpec {
+                    name: utf8(f[2]),
+                    sz_decimals: 0,
+                    wei_decimals: f[3].parse().unwrap(),
+                }),
+                "id" => {
+                    s.ids.insert(unhex(f[2]).try_into().unwrap(), f[3].parse().unwrap());
+                }
+                _ => panic!("{config} has state hl-node does not store: {line}"),
+            }
+        }
+        s
+    }
+
+    #[test]
+    fn token_names_resolve_as_0x46dbba0_and_0x2c00460() {
+        let (mut compared, mut differing) = (0, Vec::new());
+        for line in PACKET_LOOKUP.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let config = if f[0] == "full" { "plain" } else { f[0] };
+            let s = packet_state(config);
+            let name = utf8(f[1]);
+            let got = token_index(&name, &s.spot, &s.ids);
+            // A hit beyond the rows panics in 0x2c00460 at 0x2c00513 (spot_meta.rs:119:33).
+            let want = match f[2].split_once(':') {
+                Some(("hit", i)) if i.parse::<usize>().unwrap() < s.spot.tokens.len() => {
+                    Ok(Some(i.parse().unwrap()))
+                }
+                Some(("hit", _)) | Some(("panic", _)) => Err(()),
+                None if f[2] == "miss" => Ok(None),
+                _ => panic!("{line}"),
+            };
+            if got.map_err(|_| ()) == want {
+                compared += 1;
+            } else if f[0] == "full" {
+                differing.push(name);
+            } else {
+                panic!("{config} {name:?}: #115 {}, hl-node {:?}", f[2], token_index(&name, &s.spot, &s.ids));
+            }
+        }
+        assert_eq!(compared, 261);
+        // `full` adds the excluded index 9 (0x3c07600) and outcome 7 (sides 3 and 4),
+        // which hl-node does not store. These three names are the whole difference.
+        differing.sort();
+        let excluded = format!("EXCL:0x{}", "09191a1b1c1d1e1f2021222324252627");
+        assert_eq!(differing, [excluded.as_str(), "outcomeToken70", "outcomeToken71"]);
+    }
+
+    /// 0x2c00460 parses the amount before its row bound (0x2c00513), but in spotSend the
+    /// dispatcher has already taken the same row: after the lookup at 0x2c09c78, the token
+    /// key of the first admission pass reaches `cmp rdx, [r14+0xb8]` at 0x2c20572 and the
+    /// same unwrap (0x2c2068d, spot_meta.rs:119:33). A hit beyond the rows therefore
+    /// panics whatever the amount.
+    fn dispatcher_panics(config: &str, name_hex: &str, rows: usize) -> bool {
+        PACKET_LOOKUP.lines().any(|line| {
+            let f: Vec<&str> = line.split('\t').collect();
+            f[0] == config
+                && f[1] == name_hex
+                && f[2].strip_prefix("hit:").is_some_and(|i| i.parse::<usize>().unwrap() >= rows)
+        })
+    }
+
+    #[test]
+    fn spot_send_amounts_reach_the_body_as_in_0x2c00460() {
+        let (mut compared, mut earlier) = (0, 0);
+        for line in PACKET_HELPER.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            // hl-node stores no spot-send switch (+0x42ac), and the body is a stand-in.
+            if f[0] == "full" || f[1] != "0" || f[4] != "ok0" {
+                continue;
+            }
+            let mut s = packet_state(f[0]);
+            let full = SpotBalance { total: u64::MAX, hold: 0, entry_ntl: 0 };
+            let rows = s.spot.user_states.entry(USER).or_default();
+            rows.clear();
+            for token in 0..s.spot.tokens.len() {
+                rows.insert(token, full);
+            }
+            let (name, amount) = (utf8(f[2]), utf8(f[3]));
+            let got = s.send(KNOWN, &name, &amount);
+            let context = format!("{} {name:?} {amount:?}: #115 {}", f[0], f[5]);
+            compared += 1;
+            if dispatcher_panics(f[0], f[2], s.spot.tokens.len()) {
+                assert!(got.is_err(), "{context}: the dispatcher panics first, hl-node {got:?}");
+                earlier += usize::from(!f[5].starts_with("panic"));
+                continue;
+            }
+            match f[5].split(':').collect::<Vec<_>>()[..] {
+                ["ok", token, units] => {
+                    assert_eq!(got, Ok(Ok(())), "{context}");
+                    let units: u64 = units.parse().unwrap();
+                    assert_eq!(s.row(KNOWN, token.parse().unwrap()), Some((units, 0)), "{context}");
+                }
+                ["err", tag] => {
+                    let tag = u16::from_str_radix(tag.trim_start_matches("0x"), 16).unwrap();
+                    assert_eq!(got, Ok(Err(tag)), "{context}");
+                }
+                ["panic", ..] => assert!(got.is_err(), "{context}: hl-node {got:?}"),
+                _ => panic!("{line}"),
+            }
+        }
+        // 741 rows; in 9 of them (`PURR` in `one`, `USDC`/`PURR` in `none`, with an amount
+        // 0x43099f0 refuses) the helper alone would answer 0xb0.
+        assert_eq!((compared, earlier), (741, 9));
     }
 }
