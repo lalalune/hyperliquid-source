@@ -25,6 +25,7 @@ slot is nonzero, then resumes unwinding.
 
 PERF_BYTE_LIMIT = 4
 TIMER_TYPE = 0x34
+MASK64 = (1 << 64) - 1
 
 
 def _exact(value, mask, name):
@@ -100,13 +101,18 @@ def acquire(obj, hooks):
         emit("begin", record)
     guard_dispose = False
     if begin_called and type_code == TIMER_TYPE:
-        first = emit("now")
+        # Timer results and the TLS counter are qwords: read each at
+        # native width (exact int only), so 2**64 is the qword 0 and
+        # skips the arm, elapsed wraps mod 2**64, and the counter
+        # add wraps instead of growing past the qword.
+        first = _exact(emit("now"), MASK64, "timer result")
         emit("lock")
         if first:
-            second = emit("now")
-            elapsed = second - first
+            second = _exact(emit("now"), MASK64, "timer result")
+            elapsed = (second - first) & MASK64
             if tls_flag:
-                hooks["counter"][0] += elapsed
+                hooks["counter"][0] = (
+                    hooks["counter"][0] + elapsed) & MASK64
             if observe_allowed:
                 emit("observe", ctx, type_code, elapsed)
             guard_dispose = True
