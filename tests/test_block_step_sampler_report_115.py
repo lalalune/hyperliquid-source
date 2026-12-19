@@ -85,5 +85,36 @@ class BlockStepSamplerReportTests(unittest.TestCase):
         self._rejects(self._patch(0x1547559 + 2, disp.to_bytes(4, 'little', signed=True)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with self.assertRaises(ValueError):
+            packet.read_va(bytearray(64), 0, 1)
+        with self.assertRaises(ValueError):
+            packet.read_va(bytes(64), True, 1)
+        with self.assertRaises(ValueError):
+            packet.fixed(bytes(64), 0, b'00')
+        with self.assertRaises(ValueError):
+            packet.call_target(bytearray(64), 0)
+        with self.assertRaises(ValueError):
+            packet.relative_relocations(bytearray(64))
+        with self.assertRaises(ValueError):
+            packet.frame_of(FdesList([{'start': 0, 'end': 10}]), 5)
+        with self.assertRaises(ValueError):
+            packet.call_census(bytearray(64), [], 0, 1)
+        with self.assertRaises(ValueError):
+            packet.call_census(bytes(64), FdesList(), 0, 1)
+        with self.assertRaises(ValueError):
+            packet.direct_calls(bytes(64), True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(64), [])
+        with self.assertRaises(ValueError):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
