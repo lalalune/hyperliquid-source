@@ -1,0 +1,10 @@
+[package]
+name = "referral_types"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+referral_amount = { path = "../amount" }
+serde = { version = "=1.0.229", features = ["derive"] }
