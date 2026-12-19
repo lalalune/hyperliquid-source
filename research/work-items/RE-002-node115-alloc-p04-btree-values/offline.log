@@ -1,7 +1,7 @@
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build DIR/probe
-{"functions": 9, "windows": 11, "bytes": 22447, "relocation_fields": 437, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}}
-    Finished `release` profile [optimized] target(s) in 27.06s
-    Finished `release` profile [optimized] target(s) in 23.81s
+{"functions": 10, "windows": 12, "bytes": 25624, "relocation_fields": 474, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 1, "bytes": 3177}}
+    Finished `release` profile [optimized] target(s) in 21.74s
+    Finished `release` profile [optimized] target(s) in 21.93s
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds DIR/probe
@@ -11,6 +11,7 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 0x4c741e0  3711  insert_recursing  default equal  limit70 equal
 0x4c82320  3758  insert_recursing  default equal  limit70 equal
 0x4cc44d0  1482  bulk_push  default equal  limit70 equal
+0x4d2ca30  3177  remove_leaf_kv  default equal  limit70 equal
 0x51ef6f0  395  insert_entry  default equal  limit70 equal
 0x51f16c0  395  insert_entry  default equal  limit70 equal
 0x51f1d30  395  insert_entry  default equal  limit70 equal
@@ -19,18 +20,17 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
-{"functions": 9, "windows": 11, "bytes": 22447, "relocation_fields": 437, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}}
+{"functions": 10, "windows": 12, "bytes": 25624, "relocation_fields": 474, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 1, "bytes": 3177}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 6.524s
+Ran 4 tests in 2.940s
 OK
 exit 0
 
 == discovery: every free FDE that a function of both builds equals (records.json keeps the ones on this part list)
-0x26d7800 513 insert_entry
 0x2826430 426 drop
 0x2826870 426 drop
 0x3d63250 426 drop
@@ -41,6 +41,7 @@ exit 0
 0x4c741e0 3711 insert_recursing
 0x4c82320 3758 insert_recursing
 0x4cc44d0 1482 bulk_push
+0x4d2ca30 3177 remove_leaf_kv
 0x51ef6f0 395 insert_entry
 0x51f16c0 395 insert_entry
 0x51f1d30 395 insert_entry

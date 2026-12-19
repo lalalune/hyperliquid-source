@@ -1,11 +1,11 @@
-# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, and two Vec drops
+# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, one removal, and two Vec drops
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 **Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with four
-more insertion layouts, compiled with Rust 1.95.0, emits 9 functions that equal 11 complete `.eh_frame` FDEs (22,447 bytes).
+more insertion layouts, compiled with Rust 1.95.0, emits 10 functions that equal 12 complete `.eh_frame` FDEs (25,624 bytes).
 Every byte outside a relocation field and every exception table is equal, referenced constants are equal, and each of the
-437 relocation fields resolves consistently (one source symbol, one destination). All eleven are code of Rust `alloc` library
+474 relocation fields resolves consistently (one source symbol, one destination). All twelve are code of Rust `alloc` library
 (`dependency: rust-alloc`). No first-party credit and no gate.
 
 | Window | Bytes | Function |
@@ -17,11 +17,12 @@ Every byte outside a relocation field and every exception table is equal, refere
 | `0x4c552b0` | 4,157 | `Handle::insert_recursing`, 20-byte key, 0xb0-byte value |
 | `0x4c3d600` | 3,569 | `Handle::insert_recursing`, 20-byte key, 16-byte value holding a tokio `Sender` |
 | `0x4cc44d0` | 1,482 | `NodeRef::bulk_push` for the same row |
+| `0x4d2ca30` | 3,177 | `Handle::remove_leaf_kv` (the `ExtractIf` closure of `retain`) for the same row |
 | `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
 | `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 
 The two Vec drops come from layouts that the owned-values packet already compiles; that packet only scans insertion and
-bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all eleven; the
+bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all twelve; the
 default release profile alone is enough (`--compare-builds` output in `offline.log`).
 
 ## Observations
@@ -60,12 +61,12 @@ drop of a tokio bounded `Sender`. The probe uses the vendored tokio 1.53.1 (`src
 `Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>`. Three things were needed (the scalar-pair control is in `offline.log`):
 - a value that is not a scalar pair, so it is passed by reference as in the node (`Two<Sender<u64>, u64>` gives 3,593 B and a
   405-byte `insert_entry`);
-- extra callers through the entry API and `BTreeMap::remove` (`entries()` in `src/lib.rs`); without them the insertion is
+- extra callers through the entry API and `BTreeMap::retain` (`entries()` in `src/lib.rs`); without them the insertion is
   inlined into `L1Map::insert`;
 - plain stand-ins (`Two<Ptr, Ptr>`) reach only 78% of mnemonics.
-The build also equals the callers `0x51f0490` (`insert_entry`) and `0x4d37710` (`remove_kv_tracking`); both are already registered
-by other packets and are not claimed. The removal body `0x4d2ca30` (`remove_leaf_kv`, 3,177 B) is still 3,065 B here (98% of
-mnemonics): the node keeps `bulk_steal_left/right` out of line.
+The removal body `0x4d2ca30` (`remove_leaf_kv`, 3,177 B) pops an emptied root inside its closure, as `BTreeMap::retain`
+(through `ExtractIf`) does; with a `BTreeMap::remove` caller instead it is 3,065 B (`OccupiedEntry::remove_kv` only sets a
+flag). The insertion caller `0x51f0490` and `remove_kv_tracking` `0x4d37710` are already registered by other packets.
 
 ## Unknowns
 
