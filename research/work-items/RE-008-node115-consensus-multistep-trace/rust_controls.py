@@ -88,6 +88,18 @@ CONTROLS = [
      "                    return CommitOutcome::MissingAncestor {"),
     ("R27 the interval histograms keep the first block time", "voting/commit_step.rs",
      "            self.last_committed_block_time = Some(time);\n", ""),
+    # TC-justified blocks (trace G).
+    ("R28 the two-chain rule removed", "voting/commit_step.rs",
+     "        if block.block_round != parent.parent_round.saturating_add(2) {\n"
+     "            return CommitOutcome::NotConsecutive;\n        }\n", ""),
+    ("R29 a TC block's round is its high QC's round + 1", "voting.rs",
+     "            (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))",
+     "            (tc.high_qc.f30, extra_qc.as_ref().unwrap_or(&tc.high_qc))"),
+    ("R30 a TC block's extra QC is ignored", "voting.rs",
+     "            (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))",
+     "            (tc.round, extra_qc.as_ref().map(|_| &tc.high_qc).unwrap_or(&tc.high_qc))"),
+    ("R31 the vote's certificate round is the TC round", "voting.rs",
+     "        certificate_round: certificate.f30,", "        certificate_round: parent_round,"),
 ]
 
 

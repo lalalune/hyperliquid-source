@@ -32,7 +32,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R8 a vote is not queued: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D04: outbound queue
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R9 a round equal to the last voted round votes again: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D07: vote exit
@@ -40,7 +40,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R10 a clock equal to the earliest vote time is refused: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D07: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R11 the last candidate of the round is taken: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D32: vote exit
@@ -56,7 +56,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R14 a block in the committed round is stale: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E26: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R15 a duplicate hash is stored again: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E03: register result
@@ -72,11 +72,11 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R18 the committed-round test is dropped from the same-round rule: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E32: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R19 a displacement also removes the displaced block's descendants: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E12: pending map
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R20 a missing ancestor refuses the block: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E22: register result
@@ -108,5 +108,21 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R27 the interval histograms keep the first block time: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: F20: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R28 the two-chain rule removed: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: G12: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R29 a TC block's round is its high QC's round + 1: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: G07: pending map
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R30 a TC block's extra QC is ignored: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: G23: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R31 the vote's certificate round is the TC round: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: G10: effects
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 OK
