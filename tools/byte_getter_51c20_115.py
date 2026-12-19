@@ -79,7 +79,11 @@ class ByteSource:
 
 def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
-    if not isinstance(source, ByteSource):
+    # Exact ByteSource only: a subclass can spell the flag,
+    # selector, vector and default through properties, so the
+    # byte returned would not be a byte of the modelled object
+    # (the same reason the fields and vector are exact above).
+    if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
