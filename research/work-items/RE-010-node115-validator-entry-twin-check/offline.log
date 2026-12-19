@@ -1,0 +1,17 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+validator entry 0x560fa10: registered source equal outside 10 fields (40 B); 1351/1381 B raw-equal
+validator entry 0x2c77640: registered source equal outside 10 fields (40 B); 1344/1381 B raw-equal
+validator entry: RE-010-node115-callers-and-handler-twins-wave3 record 4 (twin): 10 relocations at the derived offsets and widths; 10 bound targets and 0 referent pairs equal to the derived destinations
+validator entry: RE-008-node115-staking-identity-batch-8 record 0 (original): 10 relocations at the derived offsets and widths; 10 bound targets and 0 referent pairs equal to the derived destinations
+self-delegation wrapper 0x55fbb50: registered source equal outside 2 fields (8 B); 279/285 B raw-equal
+self-delegation wrapper 0x2c6bad0: registered source equal outside 2 fields (8 B); 278/285 B raw-equal
+self-delegation wrapper: RE-001-node115-exact-copy-registration record 706 (twin): 2 relocations at the derived offsets and widths; 0 bound targets and 2 referent pairs equal to the derived destinations
+self-delegation wrapper: RE-010-i3919-exchange-ok-or-forward record 0 (original): 2 relocations at the derived offsets and widths; 0 bound targets and 0 referent pairs equal to the derived destinations
+control twin byte outside the fields: rejected (0x2c77640 and 0x560fa10 differ outside fields at offsets [64])
+control twin calls the drop copy for the wrapper: rejected (FDE sizes differ: 0x2c6bad0 (285) and 0x5630000 (842))
+control wrapper twin reads the registration slot: rejected (FDE sizes differ: 0x3c34fd0 (2622) and 0x3c3d480 (8082))
+control clone twin reads the memcpy slot for alloc: rejected (no equivalence for 0x64df480 and 0x64df508)
+control drop twin jump-table entry moved by one: rejected (jump tables 0x60b06c/0x927efc reach different function offsets)
+control twin Location line 196: rejected (Locations differ: 0x644d9d8 ('l1/src/exchange/impl_user.rs', 195, 40), 0x64aa680 ('l1/src/exchange/impl_user.rs', 196, 40))
+fields compared 51 (36 same destination, 15 equivalent); function pairs compared 5: 0x2c6bad0/0x55fbb50, 0x2c94f00/0x5630000, 0x2c96c90/0x5631740, 0x2ca2460/0x563cec0, 0x2cd8480/0x5659f70
+pairs.tsv matches
