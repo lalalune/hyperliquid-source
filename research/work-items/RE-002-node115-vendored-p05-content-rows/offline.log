@@ -1,29 +1,52 @@
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-$ bash build.sh DIR1 ; bash build.sh DIR2   (rustc -Vv and cargo lines from DIR1)
+$ bash build.sh DIR1 ; bash build.sh DIR2   (rustc -Vv, cargo and test lines from both builds)
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
 host: x86_64-unknown-linux-gnu
 LLVM version: 22.1.2
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.92s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.05s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-    Finished `release` profile [optimized] target(s) in 1m 03s
-$ census.py --write DIR1 DIR2 (selection against origin/main 9ab5edd5f3)
+    Finished `release` profile [optimized] target(s) in 48.94s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.56s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 59.71s
+$ sha256sum serde_path_to_error-0.1.17.crate (static.crates.io; vendored unpacked under vendor/)
+59fab13f937fa393d08645bf3a84bdfe86e296747b506ada67bb15f10f218b2a
+$ census.py --write DIR1 DIR2 (selection against origin/main cc5c7fb130)
 2 identical builds; excluded {}
-verified {"fdes": 9, "bytes": 13794, "raw_equal_bytes": 12611, "shapes": 6}
+verified {"fdes": 12, "bytes": 16554, "raw_equal_bytes": 14944, "shapes": 9}
 $ census.py
-verified {"fdes": 9, "bytes": 13794, "raw_equal_bytes": 12611, "shapes": 6}
-$ records: start bytes raw-equal symbol
-0x1fb3ab0 1526 1416 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17he5d30bc1a5baf7e7E
-0x1fb6f30 1533 1387 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
-0x1fbdc20 1506 1397 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2acd444759138c1bE
-0x1fc14d0 1539 1393 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hf57a300f70dd20ddE
-0x1fc6bb0 1553 1407 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hfbf41d22b74a55bbE
-0x1fc85d0 1512 1403 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h28e793e75c3cc19cE
-0x5688e50 1539 1400 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hf57a300f70dd20ddE
-0x5689bb0 1553 1414 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hfbf41d22b74a55bbE
-0x568b0a0 1533 1394 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
-$ overlaps.py | grep content-rows
-no overlap with these windows
+verified {"fdes": 12, "bytes": 16554, "raw_equal_bytes": 14944, "shapes": 9}
+$ records: start bytes raw-equal crate symbol
+0x1dd6880 181 162 serde_json _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h9aa8cdeed8c43f3cE
+0x1fb3ab0 1526 1416 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h441d8274eacd7b3cE
+0x1fb6f30 1533 1387 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h0de697f9feb51459E
+0x1fbdc20 1506 1397 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h3a41067bfae905f5E
+0x1fc14d0 1539 1393 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17haa4d7903f22e6713E
+0x1fc6bb0 1553 1407 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17he8ab36532ec96c9fE
+0x1fc85d0 1512 1403 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h8f533aa6cbcd0f51E
+0x26f8a10 550 490 serde_path_to_error _ZN93_$LT$serde_path_to_error..de..CaptureKey$LT$X$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h655bcbfc5f4dbda0E
+0x273ebc0 2029 1681 first-party _ZN13deps_requests4info1_94_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$deps_requests..info..NodeInfoRequest$GT$11deserialize17hd8f5b8ebef368549E
+0x5688e50 1539 1400 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17haa4d7903f22e6713E
+0x5689bb0 1553 1414 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17he8ab36532ec96c9fE
+0x568b0a0 1533 1394 serde _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h0de697f9feb51459E
+$ overlaps.py (prints overlapping node115 windows; empty = none)
+$ objdump -d --start-address=0x273efe0 --stop-address=0x273f00f artifacts/node/115/hl-node | tail -5   (variant-name string for unit variant 0x14 = 20 bytes)
+ 273efed:	mov    %rax,(%rsp)
+ 273eff1:	movq   $0xf,0x8(%rsp)
+ 273effa:	lea    -0x2148acc(%rip),%rax        # 5f6535 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751efb>
+ 273f001:	mov    %rax,0x10(%rsp)
+ 273f006:	movq   $0x14,0x18(%rsp)
+$ python3: hl-node[0x5f6535:0x5f6535+20]
+b'AllBoleReserveStates'
+(an earlier probe that named the variant AllBorrowLendReserveStates differed from 0x273ebc0 in exactly this immediate, 0x1a; not kept)

@@ -22,13 +22,24 @@ REL = HERE.relative_to(ROOT).as_posix()
 PREFIX = "node115-vendored-p05-content-rows-"
 MIN_LITERAL = 36
 helper = runpy.run_path(str(HERE.parent / "RE-002-i3929-serde-content-visitor-census/census.py"))
-OWNERS = {"serde": "1.0.229", "serde_core": "1.0.229", "rmp-serde": "1.3.0", "serde_json": "1.0.157", "alloc": "1.95.0"}
+OWNERS = {"serde": "1.0.229", "serde_core": "1.0.229", "rmp-serde": "1.3.0", "serde_json": "1.0.157", "alloc": "1.95.0",
+          "serde_path_to_error": "0.1.17"}
+# First-party derived code reproduced by the probe: symbol fragment -> (component, label).
+FIRST_PARTY = {
+    "Deserialize$u20$for$u20$deps_requests..info..NodeInfoRequest$GT$11deserialize17h":
+        ("info-api", "info_server NodeInfoRequest Deserialize::deserialize (internally tagged derive, tag \"type\")"),
+}
 # Codegen units of the probe and every crate in it.
 BUILDS = ("u32",)
 
 
 def digest(data):
     return sha256(data).hexdigest()
+
+
+def first_party(symbol):
+    """Probe function that reproduces a first-party derive of #115, or None."""
+    return next((key for key in FIRST_PARTY if key in symbol), None)
 
 
 def owner(symbol):
@@ -86,7 +97,7 @@ def select(build, registry):
             free[b - a].append(a)
     hits, stats = {}, Counter()
     for (body, rels), names in sorted(functions(build).items(), key=lambda kv: (kv[0][0], kv[0][1])):
-        owned = sorted((n, u) for n, u in names if owner(n))
+        owned = sorted((n, u) for n, u in names if owner(n) or first_party(n))
         if not allowed(rels, body):
             continue
         first = min((o for o, _, _ in rels), default=len(body))
@@ -100,7 +111,8 @@ def select(build, registry):
             if not owned:
                 stats["probe or sysroot symbol"] += 1
                 continue
-            if helper["check_location_proof"](data, text, locations, a, fields(rels)) is None:
+            if not first_party(owned[0][0]) and \
+                    helper["check_location_proof"](data, text, locations, a, fields(rels)) is None:
                 stats["first-party location"] += 1
                 continue
             old = hits.get(a)
@@ -115,7 +127,7 @@ def select(build, registry):
         if offset == len(blob):
             blob += body
         records.append(dict(
-            id=f"{PREFIX}{a:x}", start=a, end=a + len(body), symbol=symbol, crate=owner(symbol),
+            id=f"{PREFIX}{a:x}", start=a, end=a + len(body), symbol=symbol, crate=owner(symbol) or "first-party",
             build=name, source_offset=offset, source_body_sha256=digest(body),
             target_body_sha256=digest(data[a + shift:a + shift + len(body)]),
             raw_equal_bytes=res["raw_equal_bytes"], relocations=fields(rels)))
@@ -139,9 +151,12 @@ def verify(doc, blob):
         body, target = blob[r["source_offset"]:r["source_offset"] + b - a], data[a + shift:b + shift]
         rels = tuple((f["offset"], f["kind"], f["addend"]) for f in r["relocations"])
         require(digest(body) == r["source_body_sha256"] and digest(target) == r["target_body_sha256"], "body digest")
-        require(owner(r["symbol"]) == r["crate"] and r["crate"] in OWNERS, "dependency symbol")
         require(allowed(rels, body), "relocation fields")
-        require(helper["check_location_proof"](data, text, locations, a, r["relocations"]) is not None, "location")
+        if r["crate"] == "first-party":
+            require(first_party(r["symbol"]) and not owner(r["symbol"]), "first-party symbol")
+        else:
+            require(owner(r["symbol"]) == r["crate"] and r["crate"] in OWNERS, "dependency symbol")
+            require(helper["check_location_proof"](data, text, locations, a, r["relocations"]) is not None, "location")
         res = compare(body, target, r["relocations"])
         require(res["relocation_qualified"] and res["raw_equal_bytes"] == r["raw_equal_bytes"], "comparison")
     t = doc["totals"]
@@ -151,14 +166,25 @@ def verify(doc, blob):
     return t
 
 
+def tags(r):
+    if r["crate"] == "first-party":
+        component, label = FIRST_PARTY[first_party(r["symbol"])]
+        return dict(label=label, component=component,
+                    source_kind="rustc 1.95.0 ThinLTO build of a first-party serde derive (probe enum, #115 names)")
+    return dict(label=f"{r["crate"]} {OWNERS[r["crate"]]} {r["symbol"]}", component="foundation",
+                dependency="rust-alloc" if r["crate"] == "alloc" else "vendored-crates",
+                source_kind="rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde, serde_json and serde_path_to_error")
+
+
 def windows(doc):
     return [dict(
-        id=r["id"], label=f"{r['crate']} {OWNERS[r['crate']]} {r['symbol']}", component="foundation",
-        dependency="rust-alloc" if r["crate"] == "alloc" else "vendored-crates", target="node115", start=r["start"], end=r["end"],
+        id=r["id"], label=tags(r)["label"], component=tags(r)["component"],
+        **({"dependency": tags(r)["dependency"]} if "dependency" in tags(r) else {}),
+        target="node115", start=r["start"], end=r["end"],
         target_body_sha256=r["target_body_sha256"],
         source=dict(path=f"{REL}/bodies.bin", encoding="binary", offset=r["source_offset"],
                     length=r["end"] - r["start"], body_sha256=r["source_body_sha256"]),
-        source_kind="rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        source_kind=tags(r)["source_kind"],
         boundary_basis="Complete .eh_frame .text FDE and complete compiler function",
         evidence=f"{REL}/census.json",
         relocations=dict(path=f"{REL}/census.json", pointer=["records", i, "relocations"])

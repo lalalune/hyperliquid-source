@@ -55,6 +55,7 @@ dependencies = [
  "rmp-serde",
  "serde",
  "serde_json",
+ "serde_path_to_error",
 ]
 
 [[package]]
@@ -145,6 +146,14 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "serde_path_to_error"
+version = "0.1.17"
+dependencies = [
+ "itoa",
+ "serde",
 ]
 
 [[package]]
