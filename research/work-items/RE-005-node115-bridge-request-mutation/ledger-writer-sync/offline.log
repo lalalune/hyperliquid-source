@@ -1,8 +1,8 @@
 # offline.log: ledger-writer-sync (RE-005, #3917)
-date (UTC): 2026-12-19T01:10:01Z
-repository base: c42fcaccaf2c977e212abd366864abc1339062e6
+date (UTC): 2026-12-19T05:42:29Z
+repository base: 2aea4c24657b68962d41e8e2883eb5f13527d831
 host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
-tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tools/x86_115.py sha256: f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92
 target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Static interpretation and offline tests only. The node binary was read as bytes and never executed.
 
@@ -23,10 +23,12 @@ control flush_remaining_at_0x18      {'0x1533f78': '0x10->0x18'}: 2 flush rows c
 control drop_tag_mask_1              {'0x14c4d0f': '0x03->0x01'}: 7 drop rows changed
 control drop_align_threshold_0x21    {'0x14c4d62': '0x11->0x21'}: 1 drop rows changed
 control drop_box_size_0x10           {'0x14c4d70': '0x18->0x10'}: 4 drop rows changed
-control drain_flag_jne               {'0x51fe0eb': '0x74->0x75'}: 11 drain rows changed
-control drain_stream_word_0x7e8      {'0x51fe0f0': '0xe0->0xe8'}: 11 drain rows changed
-control drain_receiver_0x7e8         {'0x51fe0f9': '0xe0->0xe8'}: 11 drain rows changed
-control drain_error_test_jne         {'0x51fe10d': '0x74->0x75'}: 6 drain rows changed
+control drain_flag_jne               {'0x51fe0eb': '0x74->0x75'}: 15 drain rows changed
+control drain_stream_word_0x7e8      {'0x51fe0f0': '0xe0->0xe8'}: 15 drain rows changed
+control drain_receiver_0x7e8         {'0x51fe0f9': '0xe0->0xe8'}: 15 drain rows changed
+control drain_error_test_jne         {'0x51fe10d': '0x74->0x75'}: 8 drain rows changed
+control drain_block_time_je_to_jne   {'0x51fd0e9': '0x84->0x85'}: 15 drain rows changed
+control drain_mode_js_to_jns         {'0x51fdeb6': '0x88->0x89'}: 15 drain rows changed
 control writer_stream_jno_to_jo      {'0x4e3d4f1': '0x71->0x70'}: 14 writer rows changed
 control writer_rotation_none_jne     {'0x4e3d51f': '0x84->0x85'}: 14 writer rows changed
 control writer_date_at_0x94          {'0x4e3d5a0': '0x98->0x94'}: 3 writer rows changed
@@ -69,6 +71,10 @@ drain  flag1_event_line_mode    ret      lazy(self+0x7e0);flush(self+0x7f8);writ
 drain  flag1_block_line_mode    ret      lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
 drain  flag1_recorder_none      ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
 drain  flag1_no_block_time      ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_event_line_no_block_time ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_block_line_no_block_time ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_buffer_shift       ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+drain  flag1_event_line_shift   ret      lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
 drain  flag1_eio                ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->-1/errno5;error_drop(stack) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
 drain  flag1_short_then_zero    ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->10;write(fd=42,buf+0xa,13,panicked=1)->0;me | path=path/cap0x40/len23;writer=cap0x4000/buf/len13/head10/panicked0/fd0x2a
 drain  flag1_open_err           diverged clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0 | path=path/cap0x40/len23;writer=none
@@ -86,26 +92,42 @@ writer both_flags_local_2       ret      rotation(R,time=B);line(R+0x48,time=B,l
 writer both_flags_unopened      ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0 | path=path/cap0x40/len23;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/
 writer both_flags_eio           ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);flush(R+0x60);write(fd=42,buf,23,panicked=1)->-1/errno5;error_drop(stack) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0
 writer rotation_both_flags      ret      rotation(R,time=B);prepare(new_path/cap0x30/len32);release(R+0x48,0x40);line(R+0x48,time=B,line);lazy(R+0x48);alloc(0x20)->heap0;memcpy(heap0,new_path | path=new_path/cap0x30/len32;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2b;gate=prepared;date=B;last_time=
-rows {'lazy': 9, 'flush': 10, 'drop': 7, 'drain': 11, 'writer': 14}; twin 0x1538380 agrees on 7 drop rows; controls detected 27/27
+rows {'lazy': 9, 'flush': 10, 'drop': 7, 'drain': 15, 'writer': 14}; twin 0x1538380 agrees on 7 drop rows; controls detected 29/29
 oracle.tsv matches
 PASS
+exit 0
 
-## cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml (excerpt: the new test, then the crate total)
-     Running tests/ledger_writer_sync_emulated.rs 
-
-running 3 tests
+## cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --test ledger_writer_sync_emulated
+     Running tests/ledger_writer_sync_emulated.rs (src/bridge/target/debug/deps/ledger_writer_sync_emulated-a2952cd19e85be58)
 test std_buffered_flush_matches_the_interpreted_0x1533e80 ... ok
-test end_block_matches_the_interpreted_drain_flush ... ok
 test the_comparison_rejects_divergent_models ... ok
-
+test end_block_matches_the_interpreted_drain_flush ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-crate: 42 test targets ok, 141 tests passed, 0 FAILED lines
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      8 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+     12 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      8 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      3 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      2 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      4 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+exit 0
 
 ## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-writer-sync/rust_mutants.py
 mutant flush without the freeze flag (0x51fe0eb): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
 mutant flush without a block time (0x51fd0e1): killed by end_block_matches_the_interpreted_drain_flush
+mutant no block time blocks only the buffer-mode flush (0x51fd0e1 skips every mode): killed by end_block_matches_the_interpreted_drain_flush
+mutant the shift byte suppresses the flush (self+0xb68 is read only for the line's local time): killed by end_block_matches_the_interpreted_drain_flush
 mutant flush only in buffer mode (js 0x51fe0e8 at 0x51fdeb5): killed by end_block_matches_the_interpreted_drain_flush
 mutant no flush (0x51fe0fd): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
 mutant flush twice (0x51fe105): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
 mutant flush before the drained line (0x51fe045): killed by end_block_matches_the_interpreted_drain_flush
-6/6 mutants killed
+8/8 mutants killed
+exit 0
+
+## rustfmt --edition 2021 --check src/bridge/tests/ledger_writer_sync_emulated.rs
+exit 0

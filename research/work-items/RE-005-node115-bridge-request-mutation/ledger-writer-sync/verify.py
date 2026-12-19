@@ -69,6 +69,9 @@ PINNED = (
     (0x14C3A05, "bf00400000", "allocate 0x4000"),
     (0x14C3A20, "48c74318004000004c897b2048c7432800000000c6433000896b34",
      "store cap 0x4000, buffer, len 0, panicked 0, fd"),
+    (0x51FD0E1, "83bf580b000000" "0f84d7150000", "date word 0 at self+0xb58 (no block time) skips the whole drain"),
+    (0x51FDEA0, "4c39bb98070000" "0f8471020000" "4883bb4808000000" "0f882d020000" "440fb6b3680b0000",
+     "None recorder +0x798 skips its step; a negative mode word goes to the flag test; buffer mode reads the shift"),
     (0x51FE0E8, "4084ed74314c39bbe0070000742848" "8dbbe0070000", "flag test, then W = self+0x7e0 unless None"),
     (0x51FE10A, "4885c0740f", "an Err result goes to the drop 0x14c4d00"),
     (0x4E3D4E6, "31c0493b4648", "cmp rax(0), [r14+0x48] (the stream word)"),
@@ -129,18 +132,22 @@ DROP_ROWS = (  # name, error word or None, custom payload (drop fn present, size
     ("custom_32_32", None, (True, 32, 32)),
     ("custom_4_8", None, (True, 4, 8)),
 )
-DRAIN_ROWS = (  # name, flag, block time, recorder word, mode, stream, write results, open result
-    ("flag0_pending", 0, rv.BLOCK_TIME, 0x30, "empty", "pending", (), None),
-    ("flag1_pending", 1, rv.BLOCK_TIME, 0x30, "empty", "pending", (PENDING,), None),
-    ("flag1_unopened", 1, rv.BLOCK_TIME, 0x30, "empty", "unopened", (), ("ok", FD)),
-    ("flag1_no_stream", 1, rv.BLOCK_TIME, 0x30, "empty", "none", (), None),
-    ("flag1_event_line_mode", 1, rv.BLOCK_TIME, 0x30, "event_line", "pending", (PENDING,), None),
-    ("flag1_block_line_mode", 1, rv.BLOCK_TIME, 0x30, "block_line", "pending", (PENDING,), None),
-    ("flag1_recorder_none", 1, rv.BLOCK_TIME, MIN, "empty", "pending", (), None),
-    ("flag1_no_block_time", 1, rv.NO_BLOCK_TIME, 0x30, "empty", "pending", (), None),
-    ("flag1_eio", 1, rv.BLOCK_TIME, 0x30, "empty", "pending", (EIO,), None),
-    ("flag1_short_then_zero", 1, rv.BLOCK_TIME, 0x30, "empty", "pending", (10, 0), None),
-    ("flag1_open_err", 1, rv.BLOCK_TIME, 0x30, "empty", "unopened", (), EACCES),
+DRAIN_ROWS = (  # name, flag, block time, shift byte (self +0xb68), recorder word, mode, stream, write results, open
+    ("flag0_pending", 0, rv.BLOCK_TIME, 0, 0x30, "empty", "pending", (), None),
+    ("flag1_pending", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "pending", (PENDING,), None),
+    ("flag1_unopened", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "unopened", (), ("ok", FD)),
+    ("flag1_no_stream", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "none", (), None),
+    ("flag1_event_line_mode", 1, rv.BLOCK_TIME, 0, 0x30, "event_line", "pending", (PENDING,), None),
+    ("flag1_block_line_mode", 1, rv.BLOCK_TIME, 0, 0x30, "block_line", "pending", (PENDING,), None),
+    ("flag1_recorder_none", 1, rv.BLOCK_TIME, 0, MIN, "empty", "pending", (), None),
+    ("flag1_no_block_time", 1, rv.NO_BLOCK_TIME, 0, 0x30, "empty", "pending", (), None),
+    ("flag1_event_line_no_block_time", 1, rv.NO_BLOCK_TIME, 0, 0x30, "event_line", "pending", (), None),
+    ("flag1_block_line_no_block_time", 1, rv.NO_BLOCK_TIME, 0, 0x30, "block_line", "pending", (), None),
+    ("flag1_buffer_shift", 1, rv.BLOCK_TIME, 1, 0x30, "empty", "pending", (PENDING,), None),
+    ("flag1_event_line_shift", 1, rv.BLOCK_TIME, 1, 0x30, "event_line", "pending", (PENDING,), None),
+    ("flag1_eio", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "pending", (EIO,), None),
+    ("flag1_short_then_zero", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "pending", (10, 0), None),
+    ("flag1_open_err", 1, rv.BLOCK_TIME, 0, 0x30, "empty", "unopened", (), EACCES),
 )
 WRITER_ROWS = (  # name, stream, rotation (date, hour or None, path capacity), byte +0xaa, global byte, writes, open
     ("no_stream", "none", None, 0, 0, (), None),
@@ -182,6 +189,8 @@ CONTROLS = (
     ("drain_stream_word_0x7e8", "drain", {0x51FE0F0: 0xE8}),
     ("drain_receiver_0x7e8", "drain", {0x51FE0F9: 0xE8}),
     ("drain_error_test_jne", "drain", {0x51FE10D: 0x75}),
+    ("drain_block_time_je_to_jne", "drain", {0x51FD0E9: 0x85}),
+    ("drain_mode_js_to_jns", "drain", {0x51FDEB6: 0x89}),
     ("writer_stream_jno_to_jo", "writer", {0x4E3D4F1: 0x70}),
     ("writer_rotation_none_jne", "writer", {0x4E3D51F: 0x85}),
     ("writer_date_at_0x94", "writer", {0x4E3D5A0: 0x94}),
@@ -442,7 +451,7 @@ def drop_row(image_, relative, row, entry, patches=None):
 
 
 def drain_row(image_, relative, row, patches=None):
-    name, flag, since, word0, mode, stream, script, opened = row
+    name, flag, since, shift, word0, mode, stream, script, opened = row
     world = World(image_, relative, patches, script=script, opened=opened, bufwriter=OURS + 0x48 + 0x18)
     mem, m = world.mem, world.m
     for slot, value in rv.RELATIVE_SLOTS.items():
@@ -455,7 +464,7 @@ def drain_row(image_, relative, row, patches=None):
     mem.write(SELF, 8, 3)
     mem.write(SELF + 0xB50, 8, rv.BLOCK_NUMBER)
     mem.put_bytes(SELF + 0xB58, since)
-    mem.write(SELF + 0xB68, 1, 0)
+    mem.write(SELF + 0xB68, 1, shift)
     mem.write(OURS, 8, word0)
     lanes = {"empty": (0, rv.DANGLING, 0), "event_line": (MIN,), "block_line": (MIN + 2,)}[mode]
     for index, value in enumerate(lanes):
@@ -469,12 +478,14 @@ def drain_row(image_, relative, row, patches=None):
         mem.put_bytes(mm.regs[RDI], rv.CLOCK_B)
         world.log.append("clock")
 
-    m.real = frozenset(TRACED) | {DRAIN}
+    # A set shift byte sends a buffer-mode drain through the chrono helpers (0x51fdf29, 0x51fdf86, 0x51fdff4),
+    # which run as target bytes, as in ../ledger-recorder-drain/.
+    m.real = frozenset(TRACED) | {DRAIN, rv.SECONDS, rv.TIME_ADD, rv.DATE_ADD}
     m.calls.update({address: line_writer(address) for _, address in WRITERS})
     m.slots[rv.NOW] = now
     result = world.run(DRAIN, {RDI: SELF, RSI: 0x10, RDX: flag})
-    return dict(unit="drain", scenario=name, setup="flag=%d;block_time=%s;recorder=%#x;mode=%s;stream=%s;writes=%s;open=%s" % (
-        flag, "some" if since[:4] != b"\0\0\0\0" else "none", word0, mode, stream, script_text(script),
+    return dict(unit="drain", scenario=name, setup="flag=%d;block_time=%s;shift=%d;recorder=%#x;mode=%s;stream=%s;writes=%s;open=%s" % (
+        flag, "some" if since[:4] != b"\0\0\0\0" else "none", shift, word0, mode, stream, script_text(script),
         opened_text(opened)),
         returned="diverged" if result is None else "ret", calls=";".join(world.log),
         after=show_stream(world, OURS + 0x48))

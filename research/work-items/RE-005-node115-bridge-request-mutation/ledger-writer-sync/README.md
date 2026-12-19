@@ -20,7 +20,7 @@
   `0x64ffe50`) and `RE-008-line-writer-consumer-115` (the same two-byte
   sync gate in another writer).
 - New here: the drain's sync of recorder `+0x798` interpreted with the
-  three helpers as target code (11 rows), the ten sync sites of the drain,
+  three helpers as target code (15 rows), the ten sync sites of the drain,
   the 14 rows of `0x4e3d4a0` itself, and `RecordingLedger::end_block`, which
   adds the freeze-block flush to the bridge model. The lazy, flush and drop
   units re-derive the prior readings on this path. They agree with them
@@ -80,7 +80,10 @@
   formatters and the Location, and ends the row.
 - Drain rows: the drain harness of `../ledger-recorder-drain/` with the
   eight line writers stubbed, every recorder but ours None, and our stream
-  at `self+0x7e0` (recorder `+0x48`).
+  at `self+0x7e0` (recorder `+0x48`). The shift byte `self+0xb68` is set
+  per row. With it set, a buffer-mode drain runs the chrono helpers
+  `0x15ed960`, `0x162a9a0` and `0x16290d0` as target bytes, as that
+  packet does.
 - Writer rows: recorder R (0xb0 bytes) with the stream at `+0x48`, date A
   at `+0x98`, last time A at `+0x9c`, hour flag and hour 0 at `+0xa8`, and
   the sync byte at `+0xaa`. The `.bss` byte `0x64ffe50` (GOT `0x64e0f88`)
@@ -151,7 +154,7 @@ the payload when the vtable size is not 0, then frees the 0x18-byte box.
 The payload's third dealloc argument is `tzcnt(align)` when the alignment
 exceeds the size or is at least 0x11, and 0 otherwise.
 
-The drain's sync of recorder `+0x798` (11 rows). The block `0x51fe0e8`
+The drain's sync of recorder `+0x798` (15 rows). The block `0x51fe0e8`
 tests the flag byte, skips a `None` stream (`[rbx+0x7e0]` = r15), and calls
 `0x14c3950(rbx+0x7e0)`, `0x1533e80` on the result and, for an error,
 `0x14c4d00`. In the rows:
@@ -161,6 +164,14 @@ tests the flag byte, skips a `None` stream (`[rbx+0x7e0]` = r15), and calls
   block time (`0x51fd0e1`) skips the clock, the line and the sync. A
   recorder that is not in buffer mode (`js 0x51fe0e8` at `0x51fdeb5`) goes
   straight to the flag test.
+- No block time skips the sync in all three modes (`flag1_no_block_time`,
+  `flag1_event_line_no_block_time`, `flag1_block_line_no_block_time`): the
+  test at `0x51fd0e1` comes before any recorder.
+- The shift byte does not gate the sync. With `self+0xb68` = 1, a
+  buffer-mode recorder reads it (`0x51fdebb`), shifts the line's local
+  time and still syncs (`flag1_buffer_shift`, the same calls as
+  `flag1_pending`). An event-line recorder never reads it and syncs
+  (`flag1_event_line_shift`).
 - An unopened stream opens during the sync. The stubbed line writer adds
   no bytes, so the new buffer is empty and the flush makes no write. An
   open error panics inside the drain.
@@ -213,10 +224,12 @@ Byte controls: every patch changes at least one row of its unit
 | drop tag mask 1 | `0x14c4d0f` 0x03 to 0x01 | 7/7 |
 | alignment threshold 0x21 | `0x14c4d62` 0x11 to 0x21 | 1/7 |
 | box size 0x10 | `0x14c4d70` 0x18 to 0x10 | 4/7 |
-| drain flag `je` to `jne` | `0x51fe0eb` 0x74 to 0x75 | 11/11 |
-| drain stream word `+0x7e8` | `0x51fe0f0` 0xe0 to 0xe8 | 11/11 |
-| drain receiver `+0x7e8` | `0x51fe0f9` 0xe0 to 0xe8 | 11/11 |
-| drain error test `je` to `jne` | `0x51fe10d` 0x74 to 0x75 | 6/11 |
+| drain flag `je` to `jne` | `0x51fe0eb` 0x74 to 0x75 | 15/15 |
+| drain stream word `+0x7e8` | `0x51fe0f0` 0xe0 to 0xe8 | 15/15 |
+| drain receiver `+0x7e8` | `0x51fe0f9` 0xe0 to 0xe8 | 15/15 |
+| drain error test `je` to `jne` | `0x51fe10d` 0x74 to 0x75 | 8/15 |
+| drain block-time test `je` to `jne` | `0x51fd0e9` 0x84 to 0x85 | 15/15 |
+| drain mode test `js` to `jns` | `0x51fdeb6` 0x88 to 0x89 | 15/15 |
 | writer `jno` to `jo` | `0x4e3d4f1` 0x71 to 0x70 | 14/14 |
 | rotation `None` test `je` to `jne` | `0x4e3d51f` 0x84 to 0x85 | 14/14 |
 | date at `+0x94` | `0x4e3d5a0` 0x98 to 0x94 | 3/14 |
@@ -243,11 +256,11 @@ Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
 ## Evidence
 
 - Change types: non-ui
-- Test results: `verify.py` PASS: 51 rows, 27/27 byte controls detected,
+- Test results: `verify.py` PASS: 55 rows, 29/29 byte controls detected,
   the twin `0x1538380` equal on all 7 drop rows. The new test passes (3
-  tests), and so does the whole bridge crate (141 tests in 42 targets, 0
-  failed), including the two existing writers that gained `flush`.
-  `rust_mutants.py` kills 6/6 mutants. The outputs are in `offline.log`.
+  tests), and so does the whole bridge crate, including the two existing
+  writers that gained `flush`. `rust_mutants.py` kills 8/8 mutants. The
+  outputs are in `offline.log`.
 - Proof of change: this packet, `RecordingLedger::end_block` and
   `LineWriter::flush` in `src/bridge/src/finalized_withdrawal.rs`, and
   `src/bridge/tests/ledger_writer_sync_emulated.rs`.
@@ -282,15 +295,23 @@ every recorded write.
 
 - `std_buffered_flush_matches_the_interpreted_0x1533e80`: the 10 flush
   rows.
-- `end_block_matches_the_interpreted_drain_flush`: the 11 drain rows.
+- `end_block_matches_the_interpreted_drain_flush`: the 15 drain rows. The
+  model takes the flag, the block time, the shift byte, the recorder and
+  the mode from each row's setup. The test also requires flagged rows with
+  no block time in all three modes and with the shift byte set in buffer
+  and event-line mode.
 - `the_comparison_rejects_divergent_models`: a flush that trusts one write
   call and always empties the buffer differs on 5 named rows. Other open
   options (append off, create off, mode 0o644) are absent from the open
   row. A model that ignores the freeze flag, in either direction, fails
   the flag rows. A tampered remainder after a short then zero write fails.
-- `rust_mutants.py`: six mutants of `end_block` (flush without the flag,
-  flush without a block time, flush only in buffer mode, no flush, two
-  flushes, and the flush before the line).
+- `rust_mutants.py`: eight mutants of `end_block` (flush without the flag,
+  flush without a block time, a missing block time that blocks only the
+  buffer-mode flush, a shift byte that suppresses the flush, flush only in
+  buffer mode, no flush, two flushes, and the flush before the line). The
+  third is killed by `flag1_event_line_no_block_time` and the fourth by
+  `flag1_buffer_shift`. An earlier version of this packet had no such rows,
+  and both mutants survived it (review of `0d3bec25ac`).
 
 The lazy and writer units have no library model. The writer's rotation and
 line serializer are stubbed, and the test only models the stream that its
@@ -299,10 +320,10 @@ sync tail reaches.
 ## Results and limitations
 
 The metrics:
-- 51 rows interpreted: lazy 9, flush 10, drop 7 (and 7 identical twin
-  rows), drain 11, writer 14. No halts and no unused scripted writes.
-- 27/27 byte controls detected.
-- 10 pinned instruction runs, 15 FDE extents, 14 slot relocations (9
+- 55 rows interpreted: lazy 9, flush 10, drop 7 (and 7 identical twin
+  rows), drain 15, writer 14. No halts and no unused scripted writes.
+- 29/29 byte controls detected.
+- 12 pinned instruction runs, 15 FDE extents, 14 slot relocations (9
   RELATIVE, 5 GLOB_DAT), 12 direct calls, 10 drain sync sites.
 
 This is interpretation of target bytes under stubbed callees. It is not

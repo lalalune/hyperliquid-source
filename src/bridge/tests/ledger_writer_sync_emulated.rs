@@ -372,7 +372,7 @@ fn drain_model(setup: &HashMap<&str, &str>, freeze: bool) -> (String, Vec<String
         recorder,
         block_number: 0x0123_4567_89ab_cdef,
         block_time: (setup["block_time"] == "some").then_some(BLOCK_TIME),
-        shift: 0,
+        shift: setup["shift"].parse().unwrap(),
         clock: move || {
             reads.borrow_mut().push("clock".into());
             CLOCK
@@ -434,7 +434,24 @@ fn end_block_matches_the_interpreted_drain_flush() {
         let model = drain_model(&setup, setup["flag"] == "1");
         assert_eq!(model, expected(row), "{}", row["scenario"]);
     }
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 15);
+    // The rows cover the flag with the shift byte set and with no block
+    // time in every mode, so neither input can be confused with the mode.
+    for (block_time, shift, mode) in [
+        ("none", "0", "empty"),
+        ("none", "0", "event_line"),
+        ("none", "0", "block_line"),
+        ("some", "1", "empty"),
+        ("some", "1", "event_line"),
+    ] {
+        assert!(
+            rows.iter().map(setup).any(|setup| setup["flag"] == "1"
+                && setup["block_time"] == block_time
+                && setup["shift"] == shift
+                && setup["mode"] == mode),
+            "no flagged row with block_time={block_time}, shift={shift}, mode={mode}"
+        );
+    }
 }
 
 #[test]
