@@ -1,0 +1,21 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/s1 --write   (clean build)
+{"functions": 7, "bytes": 119, "raw_equal": 63, "checked_literals": 7, "callee_extent_equal": 0, "callee_extent_differs": 7, "negative_controls_failed_as_expected": 14, "distinct_bodies": 1}
+replaced copy entries in research/byte-windows/exact-copies.json 1
+replaced copy entries in research/byte-windows/exact-copies-differing-callees.json 6
+registered functions, bytes: 7 119
+$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/s2   (second clean build, must reproduce the stored result)
+compiled functions 775 matched FDEs 7
+build reproduces the stored result
+{"functions": 7, "bytes": 119, "raw_equal": 63, "checked_literals": 7, "callee_extent_equal": 0, "callee_extent_differs": 7, "negative_controls_failed_as_expected": 14, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py   (replay from committed files)
+{"functions": 7, "bytes": 119, "raw_equal": 63, "checked_literals": 7, "callee_extent_equal": 0, "callee_extent_differs": 7, "negative_controls_failed_as_expected": 14, "distinct_bodies": 1}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ negative results from scratch probe builds of the same harness (not rerun by rebuild.py)
+default flags, harness calling only <Unvalidated<u64> as Deserialize>::deserialize::<ContentDeserializer>: forwarder 0x6b bytes (reader inlined), no 17-byte body
+default flags, internally tagged enum harness (this harness): forwarders 0x7a bytes, reader 0x6b bytes out of line; no 17-byte body
+-C codegen-units=1: forwarders inlined into the enum visitors; no 17-byte body
+-C llvm-args=-import-instr-limit=38 (as RE-001-node115-set-bole-content): forwarders 0x11 = 17 bytes (used here)
