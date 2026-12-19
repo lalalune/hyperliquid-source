@@ -24,7 +24,7 @@ spec.loader.exec_module(ops)
 rows = ops.rows
 # The library, and the probe binary that names functions whose types all come from the standard library.
 CRATE = re.compile(r'(?:17btree_search_keys|23btree_search_keys_probe)')
-FAMILY = re.compile(r'(?<!\d)(?:11(?=search_tree)|16(?=binary_search_by)|9(?=remove_kv)|14(?=remove_leaf_kv))(search_tree|binary_search_by|remove_kv|remove_leaf_kv)')
+FAMILY = re.compile(r'(?<!\d)(?:11(?=search_tree)|16(?=binary_search_by)|9(?=remove_kv)|14(?=remove_leaf_kv)|9(?=bulk_push))(search_tree|binary_search_by|remove_kv|remove_leaf_kv|bulk_push)')
 BUILDS = {'default': ''}
 
 
@@ -68,7 +68,7 @@ def scan(directory):
 
 
 def functions(directory):
-    """The search and removal functions for this crate's types."""
+    """The search, removal and bulk-build functions for this crate's types."""
     return {f'{build}/{name}': entry for build in BUILDS for name, entry in scan(Path(directory)/build).items()}
 
 

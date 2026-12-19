@@ -126,7 +126,19 @@ black_box(call::tree_remove::<K1, Words<3>> as *const ());
 pub fn r1() {
 black_box(call::tree_remove::<(Bytes<32>, u64, u64), Words<8>> as *const ());
 }
+/// A 16-byte key whose equality and order go through byte slices, as fixed-hash types do.
+#[derive(Clone, Copy)]
+pub struct SK(pub [u8; 16]);
+impl PartialEq for SK { fn eq(&self, o: &Self) -> bool { self.0[..] == o.0[..] } }
+impl Eq for SK {}
+impl PartialOrd for SK { fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) } }
+impl Ord for SK { fn cmp(&self, o: &Self) -> std::cmp::Ordering { self.0[..].cmp(&o.0[..]) } }
+pub fn b0() {
+black_box(from_unique_rows::<SK, u64> as *const ()); black_box(call::tree_from_rows::<SK, u64> as *const ());
+black_box(call::insert::<SK, u64> as *const ()); black_box(call::tree_insert::<SK, u64> as *const ());
+}
 pub fn keep() {
+black_box(b0 as *const ());
 black_box(i0 as *const ());
 black_box(i1 as *const ());
 black_box(r0 as *const ());
