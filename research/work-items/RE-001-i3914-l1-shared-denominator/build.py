@@ -98,11 +98,11 @@ def build():
             ev = "copy of %#x: " % by_id[src]["start"] + evidence[by_id[src]["start"]]
         if w is not None and w["end"] - w["start"] != size:
             state = "extent-mismatch"
+        elif dep:
+            state = "registered-with-dependency-tag"
         elif owner != "component:" + COMP and not (ev and (o or {}).get("class") != "proved" and w is not None
                                                      and w["component"] == COMP):
             state = "registered-here-owned-elsewhere"
-        elif dep:
-            state = "registered-with-dependency-tag"
         elif o["class"] != "proved" and va in elsewhere and (w is None or w["component"] != COMP):
             state, ev = "reviewed-owned-elsewhere", elsewhere[va]
         elif w is not None and w["component"] != COMP and o["rule"] == "registered-claim":

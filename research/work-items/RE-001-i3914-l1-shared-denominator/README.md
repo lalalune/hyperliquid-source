@@ -48,8 +48,8 @@ registered-claim-moved-out and leaves the first-party bounds.
 | owned-here-registered-elsewhere | 9 | 16,059 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 10 | 7,820 |
-| registered-here-owned-elsewhere (not counted) | 39 | 19,258 |
-| registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
+| registered-here-owned-elsewhere (not counted) | 20 | 11,119 |
+| registered-with-dependency-tag (not first-party credit) | 64 | 36,951 |
 
 First-party bounds: lower 460 functions (861,369 B: owner proved, or packet-proved);
 upper 598 functions (958,371 B: plus open leads); open leads 138 functions (97,002 B).
@@ -64,6 +64,10 @@ l1-shared own-type) had been put back under exchange by a family-b shard rewrite
 decoders 0x180fd00 and 0x1a59020 were registered by another session (node115-agent-seq84-*).
 
 The 2026-12-18 numbers (257 proved, 629 upper, 372 open leads) are in offline.log.
+
+A window with a dependency tag (rust-core, rust-alloc, vendored-crates and so on) now gets state
+registered-with-dependency-tag before the owner comparison runs; earlier 19 such rows (8,139 B) were listed as
+registered-here-owned-elsewhere. Neither state is counted, so the bounds did not change.
 
 ## What this does not show
 
