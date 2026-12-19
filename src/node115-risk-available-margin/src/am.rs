@@ -107,7 +107,7 @@ fn add_u(a: u64, b: u64) -> u64 {
 pub fn cross_summary(s: &UserState, all: bool, req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Cross {
     let mut c = Cross { account_value: s.balance, margin_used: 0, ntl: 0, other: s.balance };
     for (asset, pos) in s.positions.iter() {
-        if !all && pos.mode != 0 {
+        if !all && pos.mode == 1 {
             continue;
         }
         let pos = *pos;
@@ -176,7 +176,7 @@ impl UserState {
             out.push(Deficit { asset: None, value, user: *user });
         }
         for (asset, pos) in self.positions.iter() {
-            if pos.mode == 0 {
+            if pos.mode != 1 {
                 continue;
             }
             let value = self.available_margin(Some(*asset), req, cap, o, st);
