@@ -382,6 +382,8 @@ def read_va(data, secs, va, size, executable=False):
 
 
 def exact(data, secs, va, expected, executable=True):
+    if type(expected) is not bytes:
+        raise ValueError('expected bytes must be exact')
     if read_va(data, secs, va, len(expected), executable) != expected:
         raise ValueError(f'selected instruction or data bytes changed at {va:#x}')
 
@@ -503,6 +505,8 @@ def selected_windows(data, secs, fdes):
 
 
 def decode_transfer(data, secs, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('transfer input and address must be exact')
     raw = read_va(data, secs, va, 2, executable=True)
     if raw[0] in (0xe8, 0xe9):
         length, kind, disp_off = 5, 'call' if raw[0] == 0xe8 else 'jump', 1
@@ -520,6 +524,8 @@ def decode_transfer(data, secs, va):
 
 
 def validate_transfer(data, secs, va, expected_target):
+    if type(expected_target) is not int:
+        raise ValueError('expected transfer target must be exact int')
     kind, target, raw = decode_transfer(data, secs, va)
     if target != expected_target:
         raise ValueError('selected transfer target mismatch')

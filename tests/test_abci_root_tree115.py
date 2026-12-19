@@ -12,6 +12,27 @@ from unittest import mock
 from tools import abci_root_tree115 as tree
 
 
+class ExactRootTreeTest(unittest.TestCase):
+    def test_exact_transfer_and_expected_operands(self):
+        class FakeInt(int):
+            pass
+        raw = bytes.fromhex('e801000000')
+        data = raw + bytes(0x100)
+        secs = [{'name': '.text', 'type': 1, 'address': 0x1000,
+                 'size': 0x100, 'offset': 0, 'flags': 6}]
+        tree.exact(data, secs, 0x1000, raw)
+        self.assertEqual(tree.validate_transfer(data, secs, 0x1000, 0x1006),
+                         ('call', 0x1006, raw))
+        with self.assertRaises(ValueError):
+            tree.exact(data, secs, 0x1000, bytearray(raw))
+        with self.assertRaises(ValueError):
+            tree.exact(data, secs, 0x1000, memoryview(raw))
+        with self.assertRaises(ValueError):
+            tree.decode_transfer(bytearray(data), secs, 0x1000)
+        with self.assertRaises(ValueError):
+            tree.validate_transfer(data, secs, 0x1000, FakeInt(0x1006))
+
+
 class RootTreeEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
