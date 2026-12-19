@@ -236,6 +236,10 @@ def dispatcher_factory_tail(code, opts_byte_01):
     and "propagate" otherwise.
     """
     opts_byte_01 = _byte(opts_byte_01, "opts_byte_01")
+    # The Status code is a byte field, like opts_byte_01: read it at
+    # native width (exact int only, so bool/float/subclass spellings
+    # of 0/3 do not alias the kOk/kNotSupported branches).
+    code = _byte(code, "code")
     if opts_byte_01 != 0 and code == 3:
         return "swallow-to-ok"
     if opts_byte_01 == 0 and code == 0:
