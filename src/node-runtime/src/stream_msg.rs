@@ -203,6 +203,9 @@ impl AbciLatencySampler {
     }
 
     pub fn record_ms(&mut self, latency_ms: f64) {
+        if !latency_ms.is_finite() || latency_ms < 0.0 {
+            return;
+        }
         if self.samples_ms.len() < self.capacity {
             self.samples_ms.push(latency_ms);
         } else {
