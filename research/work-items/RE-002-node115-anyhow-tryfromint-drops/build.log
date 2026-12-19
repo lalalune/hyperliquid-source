@@ -1,0 +1,16 @@
+$ cargo +1.95.0 build --locked --release (no --target), RUSTFLAGS=-C save-temps -C codegen-units=4
+$ control: same build with 16 codegen units
+$ relocation symbols of object_drop in the four-unit build
+R_X86_64_PLT32 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8125af9df07480e2E-0x4
+R_X86_64_GOTPCREL _rjem_sdallocx-0x4
+R_X86_64_GOTPCREL _rjem_sdallocx-0x4
+R_X86_64_PC32 anon.b13bda039058c935ea5b57e12b909eeb.1-0x4
+R_X86_64_PC32 anon.b13bda039058c935ea5b57e12b909eeb.3-0x4
+R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4
+R_X86_64_GOTPCREL _rjem_sdallocx-0x4
+R_X86_64_PLT32 _Unwind_Resume-0x4
+$ python3 research/work-items/RE-002-node115-anyhow-tryfromint-drops/census.py --generate /home/user/tmp/vendored-crates-lead/ahd
+0x2a018e0 141 B relocation-qualified, raw-equal False, 8 relocation fields; direct calls 0x2325e00 0x63f0a50; control build 72 B
+0x2a01f70 141 B relocation-qualified, raw-equal False, 8 relocation fields; direct calls 0x2325e00 0x63f0a50; control build 72 B
+object_drop and object_drop_front bodies are identical (zero-sized E)
+2 windows, 282 bytes, all relocation-qualified

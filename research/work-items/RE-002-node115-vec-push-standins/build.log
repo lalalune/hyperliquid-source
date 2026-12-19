@@ -1,0 +1,9 @@
+$ cargo +1.95.0 build --locked --release, RUSTFLAGS=-C save-temps
+00000000000626b0 000000000000005c t _ZN3vps2p117h6161cf24f27d97d7E
+0000000000062710 000000000000005c t _ZN3vps2q117hdc398ed38454404fE
+$ python3 research/work-items/RE-002-node115-vec-push-standins/census.py --generate /home/user/tmp/vendored-crates-lead/vpb
+0x2e223f0 92 B relocation-qualified, raw-equal False, 5 relocation fields; T 376 B; direct calls +74->0x2df9a70 +82->0x63f0a50
+0x3913e20 92 B relocation-qualified, raw-equal False, 5 relocation fields; T 296 B; direct calls +74->0x38f74f0 +82->0x63f0a50
+control: body built for 0x3913e20 rejected at 0x2e223f0 (element size differs)
+control: body built for 0x2e223f0 rejected at 0x3913e20 (element size differs)
+2 windows, 184 bytes, all relocation-qualified
