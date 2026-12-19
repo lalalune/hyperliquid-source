@@ -63,16 +63,16 @@ pub fn has_expanded_window(addr: &Address) -> bool {
 /// Converts a Chrono-style `(year, ordinal_1based, seconds, nanos)` clock into
 /// Unix milliseconds clamped at `0`, matching `0x4228080` rule 2.
 pub fn clock_to_unix_millis(year: i32, ordinal: u32, seconds: u32, nanos: u32) -> u64 {
-    let mut y = i64::from(year) - 1;
-    let mut cycle_days = 0i64;
+    let mut y = i128::from(year) - 1;
+    let mut cycle_days = 0i128;
     if y < 0 {
         let cycles = (-y + 399) / 400;
         y += cycles * 400;
         cycle_days -= cycles * 146_097;
     }
-    let days = i64::from(ordinal) + cycle_days + (y * 1461) / 4 - y / 100 + y / 400 - 719_163;
-    let ms = (days * 86_400 + i64::from(seconds)) * 1_000 + i64::from(nanos / 1_000_000);
-    ms.max(0) as u64
+    let days = i128::from(ordinal) + cycle_days + (y * 1461) / 4 - y / 100 + y / 400 - 719_163;
+    let ms = (days * 86_400 + i128::from(seconds)) * 1_000 + i128::from(nanos / 1_000_000);
+    ms.clamp(0, i128::from(u64::MAX)) as u64
 }
 
 /// Nonce rejection reasons returned in exact `0x4228080` precedence order.
