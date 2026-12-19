@@ -1,0 +1,11 @@
+cases 40 resets 20 twin runs 40
+forms after empty:r.0.0 one-live:r.0.1 one-dead:r.0.1 alive5:r.0.5 dead5:r.2.6 odd8wrap:r.5.9 third12:r.0.16 maxcount:r.3.4 odd40:r.30.64 tempty:r.0.0 tone:r.0.1 tdead6:r.0.0 todd11:r.0.5 talive40:t todd40:r.0.20 tthird48:t tdrop31:r.0.31 tdrop32:t tdead60:r.0.0
+control jge 0x54acb38 inverted, case odd8wrap: differs
+control jge 0x54acb38 inverted, case odd8wrap-same: differs
+control small-form keep test je->jmp at 0x57f017b, case alive5: differs
+control tree keep test je inverted at 0x4de30b7, case todd40: differs
+control tree small limit 0x20->0x21 at 0x4de31c9, case tdrop32: differs
+control tree small limit 0x20->0x1f at 0x4de31c9, case tdrop31: differs
+control tree small limit 0x20 unchanged, case tdrop31: same
+functions executed 40
+vectors sha256 fc328c5dc5f9dcefaa7279f1fffb974be71b653bde3482870155267bb4aa7385
