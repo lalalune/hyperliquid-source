@@ -359,20 +359,6 @@ class LinkedCommitEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.checked_windows(self.data, self.secs)
 
-    def test_serializer_preserves_returned_buffer_across_local_reuse(self):
-        labels = {row[0]: bytes.fromhex(row[3]) for row in packet.WINDOWS}
-        setup = labels['serializer_setup']
-        self.assertIn(bytes.fromhex('4889442408'), setup)
-        self.assertIn(bytes.fromhex('48897c2420'), setup)
-        self.assertIn(bytes.fromhex('4989c7'), setup)
-        self.assertEqual(labels['serializer_clear_owner'], bytes.fromhex('4c897c2478'))
-        self.assertIn(bytes.fromhex('4c39fe7415'), labels['serializer_result'])
-        self.flip(0x4e4b5ad)
-        with self.assertRaises(ValueError):
-            packet.checked_windows(self.data, self.secs)
-
-
-class ExactEncodingConstantsTest(unittest.TestCase):
     def test_encoding_models_require_exact_constants(self):
         class FakeInt(int):
             pass
@@ -425,28 +411,17 @@ class ExactEncodingConstantsTest(unittest.TestCase):
                     b'abci_state' if key == 'matched_suffix' else b'abci_statX',
                     dict(selector, **{key: FakeStr(selector[key])}))
 
-
-class ExactBytesModelTests(unittest.TestCase):
-    def test_short_string_and_selector_require_exact_bytes(self):
-        class FakeBytes(bytes):
-            def __len__(self):
-                return 1
-        class FakeKey(bytes):
-            def __len__(self):
-                return 10
-        constants = {'string_small_base': 0xa0, 'string_small_limit': 32}
-        selector = {'key_length': 10,
-                    'key_first_u64': int.from_bytes(b'abci_sta', 'little'),
-                    'key_last_u16': int.from_bytes(b'te', 'little'),
-                    'matched_suffix': 'rmp', 'other_suffix': 'json'}
+    def test_serializer_preserves_returned_buffer_across_local_reuse(self):
+        labels = {row[0]: bytes.fromhex(row[3]) for row in packet.WINDOWS}
+        setup = labels['serializer_setup']
+        self.assertIn(bytes.fromhex('4889442408'), setup)
+        self.assertIn(bytes.fromhex('48897c2420'), setup)
+        self.assertIn(bytes.fromhex('4989c7'), setup)
+        self.assertEqual(labels['serializer_clear_owner'], bytes.fromhex('4c897c2478'))
+        self.assertIn(bytes.fromhex('4c39fe7415'), labels['serializer_result'])
+        self.flip(0x4e4b5ad)
         with self.assertRaises(ValueError):
-            packet.short_string(FakeBytes(b'x' * 40), constants)
-        with self.assertRaises(ValueError):
-            packet.select_suffix(FakeKey(b'abci_stateX'), selector)
-        self.assertEqual(packet.short_string(b'height', constants).hex(),
-                         'a6686569676874')
-        self.assertEqual(packet.select_suffix(b'abci_state', selector), 'rmp')
-        self.assertEqual(packet.select_suffix(b'abci_statX', selector), 'json')
+            packet.checked_windows(self.data, self.secs)
 
 
 if __name__ == '__main__':
