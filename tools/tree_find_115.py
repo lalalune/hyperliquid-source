@@ -151,6 +151,24 @@ class Tree:
 def tree_find(tree, key):
     """Return the node id whose key equals key, else the sentinel."""
     key = _bytes_like(key, "search key")
+    # The walk reads the header and every reached node through
+    # their attributes: a foreign tree/node spelling, a Node
+    # subclass carrying a substituted key, or
+    # a mutated sentinel/root/header spelling would fabricate
+    # a hit or a miss the registered tree never had. Require
+    # the exact Tree with the exact qword header, sentinel and
+    # root its constructor derived, and exact Nodes below.
+    if type(tree) is not Tree:
+        raise ValueError("tree must be an exact Tree")
+    if type(tree.header) is not int \
+            or not 0 <= tree.header <= (1 << 64) - 1 \
+            or type(tree.sentinel) is not int \
+            or tree.sentinel != (tree.header + 0x08) & ((1 << 64) - 1):
+        raise ValueError("tree header/sentinel must be exact qwords")
+    if tree.root is not None and (type(tree.root) is not int
+                                  or not 0 <= tree.root
+                                  <= (1 << 64) - 1):
+        raise ValueError("tree root must be an exact qword")
     if type(tree.nodes) is not dict:
         raise ValueError("tree nodes must be an exact dict")
     sentinel = tree.sentinel
@@ -169,6 +187,8 @@ def tree_find(tree, key):
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)
+        if type(node) is not Node:
+            raise ValueError("node must be an exact Node")
         cmp = string_compare(node.key, len(node.key), key, len(key))
         if cmp < 0:
             node_id = node.right

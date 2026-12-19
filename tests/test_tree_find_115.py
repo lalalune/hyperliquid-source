@@ -255,6 +255,36 @@ def main():
     else:
         raise AssertionError("mutated sentinel root accepted")
 
+    # A foreign node spelling, a Node subclass substituting
+    # its key, a foreign tree, and mutated header/sentinel/
+    # root spellings must not fabricate a hit or a miss.
+    class ForeignNode:
+        key = b"banana"
+        left = None
+        right = None
+    class SubstituteNode(Node):
+        pass
+    forged = build([b"apple"])
+    forged.nodes[forged.root] = ForeignNode()
+    substituted = build([b"apple"])
+    substitute = SubstituteNode(b"apple")
+    substitute.key = b"banana"
+    substituted.nodes[substituted.root] = substitute
+    wide_root = build([b"banana"])
+    wide_root.root = (1 << 64) + wide_root.root
+    float_sentinel = build([b"banana"])
+    float_sentinel.sentinel = float(float_sentinel.sentinel)
+    for bad_tree in (forged, substituted, wide_root, float_sentinel,
+                     {"nodes": {}}):
+        try:
+            tree_find(bad_tree, b"banana")
+        except ValueError:
+            count += 1
+        else:
+            raise AssertionError("inexact tree/node spelling accepted")
+    assert tree_find(build([b"banana"]), b"banana") != 0x1008
+    count += 1
+
     print("%d checks pass" % count)
 
 
