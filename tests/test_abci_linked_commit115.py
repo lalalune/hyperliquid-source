@@ -359,6 +359,58 @@ class LinkedCommitEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.checked_windows(self.data, self.secs)
 
+    def test_encoding_models_require_exact_constants(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        base = dict(uint_positive_limit=128, uint_u8_limit=256,
+                    uint_u16_limit=65536, uint_u32_limit=1 << 32,
+                    uint_markers=[0xcc, 0xcd, 0xce, 0xcf],
+                    map_small_limit=16, map_small_base=0x80,
+                    map16_marker=0xde, map32_marker=0xdf,
+                    string_small_base=0xa0, string_small_limit=32)
+        selector = dict(key_length=10,
+                        key_first_u64=int.from_bytes(b'abci_sta', 'little'),
+                        key_last_u16=int.from_bytes(b'te', 'little'),
+                        matched_suffix='rmp', other_suffix='json')
+        self.assertEqual(packet.encode_uint(200, base), bytes((0xcc, 200)))
+        self.assertEqual(packet.map_header(3, base), bytes((0x83,)))
+        self.assertEqual(packet.short_string(b'height', base).hex(),
+                         'a6686569676874')
+        self.assertEqual(packet.select_suffix(b'abci_state', selector), 'rmp')
+        for key in ('uint_positive_limit', 'uint_u8_limit', 'uint_u16_limit',
+                    'uint_u32_limit'):
+            for bad in (FakeInt(base[key]), float(base[key])):
+                with self.assertRaises(ValueError):
+                    packet.encode_uint(200, dict(base, **{key: bad}))
+        markers = list(base['uint_markers']); markers[0] = FakeInt(0xcc)
+        with self.assertRaises(ValueError):
+            packet.encode_uint(200, dict(base, uint_markers=markers))
+        for bad in (FakeInt(16), 16.0):
+            with self.assertRaises(ValueError):
+                packet.map_header(3, dict(base, map_small_limit=bad))
+        for key, count in (('map_small_base', 3), ('map16_marker', 16),
+                           ('map32_marker', 65536)):
+            with self.assertRaises(ValueError):
+                packet.map_header(count, dict(base, **{key: FakeInt(base[key])}))
+        for bad in (FakeInt(32), 32.0):
+            with self.assertRaises(ValueError):
+                packet.short_string(b'height', dict(base, string_small_limit=bad))
+        with self.assertRaises(ValueError):
+            packet.short_string(b'height',
+                                dict(base, string_small_base=FakeInt(0xa0)))
+        for key in ('key_length', 'key_first_u64', 'key_last_u16'):
+            for bad in (FakeInt(selector[key]), float(selector[key])):
+                with self.assertRaises(ValueError):
+                    packet.select_suffix(b'abci_state',
+                                         dict(selector, **{key: bad}))
+        for key in ('matched_suffix', 'other_suffix'):
+            with self.assertRaises(ValueError):
+                packet.select_suffix(
+                    b'abci_state' if key == 'matched_suffix' else b'abci_statX',
+                    dict(selector, **{key: FakeStr(selector[key])}))
+
     def test_serializer_preserves_returned_buffer_across_local_reuse(self):
         labels = {row[0]: bytes.fromhex(row[3]) for row in packet.WINDOWS}
         setup = labels['serializer_setup']
