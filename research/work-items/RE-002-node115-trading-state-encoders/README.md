@@ -70,3 +70,10 @@ are matched by their code alone, as a library generic.
     python3 -B tests/test_node115_trading_state_encoders.py
 
 The first command needs rustc 1.95.0 and compares a clean build with the record. The others only replay it.
+
+## Owner correction (2026-12-19, risk lead, #3916)
+
+`components.json` now maps `RateCurve` to `exchange` instead of `risk`, following the reviewed RE-001 type table
+(`type-owners.tsv`: `RateCurve`, `component:exchange`). The three `Serialize for RateCurve` windows 0x23cc000, 0x4493920 and
+0x537de20 (939 B each) change component; the code writes the keys `i`, `a`, `k` and `u` of the reserve rate curve.
+Bytes and window ids are unchanged; the shard was regenerated with `register()` from the stored records.
