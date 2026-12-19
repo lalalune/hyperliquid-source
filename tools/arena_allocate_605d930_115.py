@@ -67,6 +67,11 @@ def arena_allocate(arena, size, slow):
     end field is returned.
     """
     size = _exact_qword(size, "size")
+    # Exact Arena only: a subclass can spell remaining/end through
+    # properties and swallow both field stores, so the carve would
+    # report the new end while the arena fields never moved.
+    if type(arena) is not Arena:
+        raise ValueError("arena must be an exact Arena")
     # Both fields are qword storage (mov 0x8d0(%rdi),%rax at
     # 0x605d934, cmp %rsi,%rax / jb at 0x605d93b; mov
     # 0x8c0(%rdi),%rdx at 0x605d940), so mask on read: a value
@@ -82,4 +87,8 @@ def arena_allocate(arena, size, slow):
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end
+    # The slow window is read only on this arm; on the fast arm it
+    # stays unread, callable or not.
+    if not callable(slow):
+        raise ValueError("slow window must be callable")
     return slow(size, 0)
