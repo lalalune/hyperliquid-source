@@ -153,6 +153,8 @@ def decode_field5(data):
     Only the encodings in the pinned window are accepted; any other byte stops
     the decode. Register values are ('const', va), ('item', off), ('ref', off)
     or ('imm', n)."""
+    if type(data) is not bytes:
+        raise ValueError('decode_field5 requires exact bytes data')
     start, end = POSITION_WINDOW
     code = read_va(data, start, end - start + 6)
     regs, stack, spill, i = {}, [], None, 0
@@ -212,6 +214,8 @@ def decode_field5(data):
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot_calls requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -222,6 +226,8 @@ def slot_calls(data, slot):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -291,6 +297,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
