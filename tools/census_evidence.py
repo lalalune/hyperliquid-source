@@ -25,6 +25,57 @@ def _unique_object(pairs):
     return result
 
 
+def _canonical_path(relative, what):
+    """The one canonical spelling of a registry-recorded path.
+
+    Shard paths, placement evidence paths and ``evidence_sha256`` keys
+    all identify a file by this spelling (the identity
+    ``artifacts.canonical_manifest_path`` enforces for manifest
+    entries). A respelling -- ``./research/x``, ``research//x``,
+    ``research/./x``, a trailing slash, a backslash or drive/ADS colon
+    that only separates on Windows, a segment Windows strips trailing
+    dots/spaces from -- used to pass containment, find the file, then
+    miss the exact ``evidence_sha256`` lookup, so an authenticated
+    placement silently dropped out of the census instead of failing.
+    Refuse respellings rather than normalize them.
+    """
+    if (not isinstance(relative, str) or not relative
+            or '\\' in relative or ':' in relative
+            or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
+        raise ValueError(f'invalid census {what} path: {relative!r}')
+    parts = relative.split('/')
+    if any(part in ('', '.', '..') or part != part.strip()
+           or part != part.rstrip('.') for part in parts):
+        raise ValueError(f'invalid census {what} path: {relative!r}')
+    return relative
+
+
+def _path_key(relative, what):
+    """Identity key for duplicate detection across path spellings.
+
+    Case-folded spellings are one file on a case-insensitive host, and
+    NFC/NFD spellings are one file on a normalization-insensitive
+    host, so both are duplicates there even though POSIX keeps them
+    distinct (``artifacts.manifest_path_key``).
+    """
+    from unicodedata import normalize
+
+    return normalize('NFC', _canonical_path(relative, what).casefold())
+
+
+def _check_prefix(prefix):
+    """One window-prefix identity for both census helpers.
+
+    ``owned_repeat_extents`` refused an empty prefix while
+    ``own_placements`` accepted it and claimed every prior-candidate
+    window in the registry; a non-string prefix crashed with a bare
+    TypeError (or, with no windows to scan, silently answered {}).
+    """
+    if not isinstance(prefix, str) or not prefix:
+        raise ValueError(f'invalid census window prefix: {prefix!r}')
+    return prefix
+
+
 def _contained(root, relative, what):
     """Join a registry-recorded path to root, refusing escapes.
 
@@ -34,23 +85,21 @@ def _contained(root, relative, what):
     otherwise read -- and, for evidence, authenticate -- files the
     repository does not hold. Links that stay inside root remain usable.
     """
-    from pathlib import Path, PureWindowsPath
+    from pathlib import Path
 
-    if (not isinstance(relative, str) or not relative
-            or '\\' in relative
-            or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
-        raise ValueError(f'invalid census {what} path: {relative!r}')
-    path = Path(relative)
-    windows = PureWindowsPath(relative)
-    if (path.is_absolute() or windows.is_absolute() or windows.drive
-            or '..' in path.parts or not path.parts):
-        raise ValueError(f'census {what} path escapes repository root: {relative}')
+    path = Path(_canonical_path(relative, what))
     root = Path(root).resolve()
     candidate = root / path
     resolved = candidate.resolve()
     if resolved == root or not resolved.is_relative_to(root):
         raise ValueError(f'census {what} path escapes repository root: {relative}')
     return candidate
+
+
+def _reject_constant(name):
+    # NaN/Infinity are not JSON; a shard carrying one is not the
+    # registry document its schema claims, wherever the token sits.
+    raise ValueError(f'{name} is not JSON')
 
 
 def _is_digest(value):
@@ -94,9 +143,11 @@ def _windows(root, registry):
     shards = registry.get('shards', [])
     if not isinstance(shards, list):
         raise ValueError('invalid census registry: shards must be a list')
-    # Case-folded spellings are one file on a case-insensitive host, so a
-    # repeat under either spelling would double-count its windows there.
-    folded = [shard.casefold() if isinstance(shard, str) else None for shard in shards]
+    # Case-folded/NFC spellings are one file on a case-insensitive or
+    # normalization-insensitive host, and a respelled shard
+    # ('./research/x.json' beside 'research/x.json') is the same file
+    # everywhere, so either repeat would double-count its windows.
+    folded = [_path_key(shard, 'shard') for shard in shards]
     if len(set(folded)) != len(folded):
         raise ValueError('duplicate shard in census registry')
     windows = list(registry['windows'])
@@ -107,7 +158,8 @@ def _windows(root, registry):
         if not path.is_file():
             raise ValueError(f'missing census registry shard: {shard}')
         try:
-            data = loads(path.read_bytes(), object_pairs_hook=_unique_object)
+            data = loads(path.read_bytes(), object_pairs_hook=_unique_object,
+                         parse_constant=_reject_constant)
         except ValueError as error:
             raise ValueError(f'invalid census registry shard {shard}: {error}') from None
         if not isinstance(data, dict) or not isinstance(data.get('windows'), list):
@@ -136,8 +188,8 @@ def _placement_sources(window):
     while True:
         evidence = current.get('evidence')
         source = current.get('source')
-        if evidence is not None and not isinstance(evidence, str):
-            raise ValueError(f'census placement evidence is not a path: {window["id"]}')
+        if evidence is not None:
+            _canonical_path(evidence, 'evidence')
         if not isinstance(source, dict) or not _is_digest(source.get('body_sha256')):
             raise ValueError(f'census placement without a source digest: {window["id"]}')
         sources.append((evidence, source['body_sha256']))
@@ -160,8 +212,8 @@ def _placement_sources(window):
     else:  # pragma: no cover - the loop always breaks or raises
         prior = current
     path = prior.get('path')
-    if path is not None and not isinstance(path, str):
-        raise ValueError(f'census placement path is not a path: {window["id"]}')
+    if path is not None:
+        _canonical_path(path, 'evidence')
     sources.append((path, window['target_body_sha256']))
     return sources
 
@@ -171,12 +223,20 @@ def own_placements(root, registry, prefix):
     from hashlib import sha256
     from pathlib import Path
 
+    _check_prefix(prefix)
     evidence_sha256 = registry.get('evidence_sha256') if isinstance(registry, dict) else None
-    if evidence_sha256 is not None and (
-            not isinstance(evidence_sha256, dict)
-            or not all(isinstance(k, str) and _is_digest(v)
-                       for k, v in evidence_sha256.items())):
-        raise ValueError('invalid census registry: evidence_sha256 must map paths to digests')
+    if evidence_sha256 is not None:
+        if not isinstance(evidence_sha256, dict) or not all(
+                _is_digest(v) for v in evidence_sha256.values()):
+            raise ValueError('invalid census registry: evidence_sha256 must map paths to digests')
+        # Keys identify the authenticated file exactly: a respelled or
+        # escaping key can never match a placement path, and two keys
+        # naming one file under case-folded/NFC spellings would pin
+        # two digests for it. Refuse both instead of silently
+        # dropping every placement the map was meant to authenticate.
+        keys = [_path_key(k, 'evidence') for k in evidence_sha256]
+        if len(set(keys)) != len(keys):
+            raise ValueError('invalid census registry: duplicate evidence_sha256 path')
     result = set()
     checked = {}
     for w in _windows(root, registry):
@@ -211,8 +271,7 @@ def owned_repeat_extents(root, registry, prefix):
     repeats_owned_window(); a different owner id, a second registry owner or a
     partial overlap stays a conflict.
     """
-    if not prefix:
-        raise ValueError('empty census window prefix')
+    _check_prefix(prefix)
     windows = _windows(root, registry)
     code = sorted((w['start'], w['end'], w['id'], w['target_body_sha256']) for w in windows
                   if w.get('target', 'node115') == 'node115')
