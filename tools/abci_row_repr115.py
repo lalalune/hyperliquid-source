@@ -433,7 +433,8 @@ def section_named(sections, name):
 
 
 def mapping(sections, va, size, executable=False):
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    require(type(va) is int and type(size) is int and type(executable) is bool
+            and va >= 0 and size > 0,
             'invalid address or length')
     matches = [s for s in sections if s['type'] != 8 and s['size'] and
                (not executable or s['flags'] & 4) and s['address'] <= va and
@@ -455,7 +456,8 @@ def checked_body(raw, expected):
 
 def project_span(source, destination, length, position, width):
     """Project one complete field through a bounded copy, in offset coordinates."""
-    require(min(source, destination, length, position) >= 0 and width > 0,
+    require(all(type(v) is int for v in (source, destination, length, position, width))
+            and min(source, destination, length, position) >= 0 and width > 0,
             'invalid copy projection')
     require(source <= position and position + width <= source + length,
             'field not fully contained in copy')
@@ -514,6 +516,9 @@ def check_context(data, sections, specs=CONTEXT):
 
 def branch_bytes(raw, va, form, expected=None):
     """Decode only an explicitly selected x86-64 branch/call form."""
+    require(type(raw) is bytes and type(va) is int and type(form) is str
+            and (expected is None or type(expected) is int),
+            'invalid branch operands')
     require(len(raw) >= 2, 'truncated branch')
     op = raw[0]
     if form == 'call':
