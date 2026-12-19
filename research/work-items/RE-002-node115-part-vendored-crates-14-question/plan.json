@@ -1,0 +1,40 @@
+{
+ "id": "node115-p14-question",
+ "shard": "research/byte-windows/fp-exchange-p14-question.json",
+ "builds": [
+  {
+   "name": "question",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-question/harness",
+   "units": 16,
+   "objects": [
+    "alt_state_decode_bin"
+   ],
+   "rustflags": [
+    "-C symbol-mangling-version=v0",
+    "-C llvm-args=-import-instr-limit=70"
+   ]
+  }
+ ],
+ "control_edit": [
+  [
+   "l/src/exch.rs",
+   "    { type Live = std::collections::btree_set::IntoIter<Outcome>; std::hint::black_box(Live::next as *const ()); std::hint::black_box(Live::next_back as *const ()); }\n",
+   ""
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": "any_inner",
+   "component": "exchange",
+   "label": "rmp-serde 1.3.0 Deserializer<ReadRefReader<[u8]>>::any_inner for the exchange QuestionSpec visitor (struct QuestionSpec with 5 elements: N, D, u, o, so)",
+   "source_kind": "first-party clean-room rebuild"
+  }
+ ],
+ "targets": [
+  "0x30b07c0"
+ ],
+ "report": {
+  "QuestionSpec visitor": "QuestionSpec.*__Visitor.*visit_seq|12QuestionSpec.*visit_seq"
+ },
+ "already_registered": []
+}

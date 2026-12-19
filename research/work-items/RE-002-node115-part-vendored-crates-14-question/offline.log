@@ -1,0 +1,14 @@
+$ python3 packet.py --rebuild DIR --write
+35876 functions compiled, 1 of 1 targets matched, missing: []
+1 functions, 10396 bytes, 9829 raw-equal, from 1 compiled bodies
+operands: 31 constants and jump tables equal, 117 recorded only
+callee sizes: 47 equal, 0 different
+negative controls rejected: 4/4
+$ python3 packet.py --rebuild DIR --plain   (control: without the btree_set::IntoIter<Outcome> next/next_back uses in l/src/exch.rs)
+35867 functions compiled, 0 of 1 targets matched, missing: ['0x30b07c0']
+compiled sizes, QuestionSpec visitor: [105, 418, 932, 1149, 1338, 1404]
+$ python3 packet.py
+1 functions, 10396 bytes, 9829 raw-equal, from 1 compiled bodies
+operands: 31 constants and jump tables equal, 117 recorded only
+callee sizes: 47 equal, 0 different
+negative controls rejected: 4/4
