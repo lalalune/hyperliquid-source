@@ -1,0 +1,158 @@
+{
+ "work_item": "RE-012-i3921-margin-table-query-297c430",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/err.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "--extern",
+   "err",
+   "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "800bd575826f95b3eb139ea43668302fdae26097cf0c05cada043bd6939b4f35",
+ "sources": {
+  "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/err.rs": "0e5e5d98f3710de045353c8c9014477db1ff2511b3cb6915a9376489574f0008",
+  "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/state.rs": "e8a5f454fb5332c40ed8b2f7731ece5444e04ef5bfbad81d26c4b87140a84d97",
+  "research/work-items/RE-012-i3921-margin-table-query-297c430/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 43500592,
+   "end": 43501148,
+   "symbol": "_ZN5state12margin_table17h5d2000b50a5bbca3E",
+   "source_offset": 0,
+   "target_sha256": "0e5eef0f83a7bdeded0e80049331f723f8acba585ffe029f7db068085eaf6613",
+   "source_body_sha256": "800bd575826f95b3eb139ea43668302fdae26097cf0c05cada043bd6939b4f35",
+   "relocations": [
+    {
+     "offset": 49,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "lookup",
+     "constant": null
+    },
+    {
+     "offset": 91,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "resolve",
+     "constant": null
+    },
+    {
+     "offset": 114,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "view",
+     "constant": null
+    },
+    {
+     "offset": 241,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 381,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN5state6search17h887c00d1183a4117E",
+     "constant": null
+    },
+    {
+     "offset": 544,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 552,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105802344,
+    105803200,
+    105803208,
+    105772192,
+    72707152,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 556,
+    "raw_equal_bytes": 528,
+    "relocation_bytes": 28,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
