@@ -21,26 +21,46 @@ impl<'a> Cursor<'a> {
     fn new(set: ProfileSet<'a>) -> Option<Self> {
         let address = word(set.fields, 0)?;
         let level = word(set.fields, 8)?;
-        if address == 0 || level >= (set.arena.len() / 544) as u64 {
+        if address == 0 || level > 63 || level >= (set.arena.len() / 544) as u64 {
             return None;
         }
-        Some(Self {
+        let cursor = Self {
             set,
             address,
             level,
             index: 0,
-        })
+        };
+        if word(cursor.node()?, 0x210)? != 0 {
+            return None;
+        }
+        Some(cursor)
+    }
+
+    fn node_at(&self, address: u64) -> Option<&'a [u8]> {
+        let offset = usize::try_from(address.checked_sub(self.set.base)?).ok()?;
+        self.set.arena.get(offset..)
     }
 
     fn node(&self) -> Option<&'a [u8]> {
-        self.set
-            .arena
-            .get(self.address.checked_sub(self.set.base)? as usize..)
+        self.node_at(self.address)
     }
 
     fn next(&mut self) -> Option<&'a [u8]> {
         while self.level != 0 {
-            self.address = word(self.node()?, 0x220 + self.index * 8)?;
+            let cur = self.node()?;
+            let n = short(cur, 0x21a)?;
+            if n > 11 || self.index > n {
+                return None;
+            }
+            let child = word(cur, 0x220 + self.index * 8)?;
+            if child == 0 {
+                return None;
+            }
+            let child_node = self.node_at(child)?;
+            if word(child_node, 0x210)? != self.address || short(child_node, 0x218)? != self.index {
+                return None;
+            }
+            self.address = child;
             self.level -= 1;
             self.index = 0;
         }
