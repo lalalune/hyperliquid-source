@@ -1,0 +1,13 @@
+[package]
+name = "info_reply"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["rc"] }
+serde_json = "=1.0.154"
+http = "=0.2.12"
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+base-types = { path = "../../../RE-001-node115-alt-vote-ordering/base-types" }
