@@ -9,7 +9,7 @@
    "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
    "offset": 0,
    "length": 360,
-   "body_sha256": "84ff1d1317f68948b3cb67e000bb0eb86f14b1bbddec88a677d735bcc45aba91",
+   "body_sha256": "9860e06d21032ebb6ecb9d20d55a2564749e688c1efdd388ebe96edf95593974",
    "target_body_sha256": "aef2d0b01b62ce0052be4c3eb689ac3907f54d28cf1675b02f789fd295326ee2",
    "raw_equal_bytes": 352,
    "outside_relocation_bytes": 352,
@@ -49,7 +49,7 @@
    "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
    "offset": 360,
    "length": 360,
-   "body_sha256": "84ff1d1317f68948b3cb67e000bb0eb86f14b1bbddec88a677d735bcc45aba91",
+   "body_sha256": "9860e06d21032ebb6ecb9d20d55a2564749e688c1efdd388ebe96edf95593974",
    "target_body_sha256": "a2ce4ac90f19d7f6131e232b4d2da0291379a25df6df13b987c3a2cfd1ac8379",
    "raw_equal_bytes": 352,
    "outside_relocation_bytes": 352,
@@ -89,9 +89,9 @@
    "symbol": "<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>",
    "offset": 720,
    "length": 1740,
-   "body_sha256": "043137afff97b962edbe2744e76f13f21d7d962ba5a26e14d136158ba84ce38c",
+   "body_sha256": "f9ac331c515893a531f98418f95c855aec4158d8a8b4b10b8514bde58c29fff2",
    "target_body_sha256": "76d3c604ea4cefeb02b05cc942a4fe7a1df3ba9ead1bbbae97ae2263cc009d9a",
-   "raw_equal_bytes": 1688,
+   "raw_equal_bytes": 1690,
    "outside_relocation_bytes": 1688,
    "outside_relocation_equal": 1688,
    "differing_offsets": [
@@ -107,11 +107,9 @@
     447,
     448,
     449,
-    611,
     612,
     613,
     614,
-    694,
     695,
     696,
     697,
@@ -178,7 +176,7 @@
      "type": 2,
      "addend": -4,
      "width": 4,
-     "source": ".LCPI4_0",
+     "source": ".LCPI2_0",
      "target": "0x454f80 (.rodata)"
     },
     {
@@ -186,7 +184,7 @@
      "type": 2,
      "addend": -4,
      "width": 4,
-     "source": ".LCPI4_0",
+     "source": ".LCPI2_0",
      "target": "0x454f80 (.rodata)"
     },
     {
@@ -247,6 +245,182 @@
     },
     {
      "offset": 1726,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_fmt",
+     "target": "GOT 0x64df6b8 -> 0x1680e80"
+    }
+   ]
+  },
+  {
+   "start": 65891712,
+   "end": 65892060,
+   "symbol": "<hashbrown::map::HashMap<ruint::Uint<256, 4>, revm_state::EvmStorageSlot, alloy_primitives::map::fixed::FbBuildHasher<32>>>::rustc_entry",
+   "offset": 2460,
+   "length": 348,
+   "body_sha256": "6039ed86031d55cfef178f081f499dae66c75833e34ce9b097c097e7df7059a4",
+   "target_body_sha256": "6e349ebaf581b0964a3fcd6cbb700318a5b89fd4d19908b3ade0a9872a04f52b",
+   "raw_equal_bytes": 340,
+   "outside_relocation_bytes": 340,
+   "outside_relocation_equal": 340,
+   "differing_offsets": [
+    17,
+    18,
+    19,
+    20,
+    336,
+    337,
+    338,
+    339
+   ],
+   "relocations": [
+    {
+     "offset": 17,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 336,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "<hashbrown::raw::RawTable<(ruint::Uint<256, 4>, revm_state::EvmStorageSlot)>>::reserve_rehash::<hashbrown::map::make_hasher<ruint::Uint<256, 4>, revm_state::EvmStorageSlot, alloy_primitives::map::fixed::FbBuildHasher<32>>::{closure#0}>",
+     "target": "GOT 0x64e7028 -> 0x3ee1680"
+    }
+   ]
+  },
+  {
+   "start": 65934976,
+   "end": 65936566,
+   "symbol": "<hashbrown::raw::RawTable<(ruint::Uint<256, 4>, revm_state::EvmStorageSlot)>>::reserve_rehash::<hashbrown::map::make_hasher<ruint::Uint<256, 4>, revm_state::EvmStorageSlot, alloy_primitives::map::fixed::FbBuildHasher<32>>::{closure#0}>",
+   "offset": 2808,
+   "length": 1590,
+   "body_sha256": "802b20662228b6d00cc4d83d31a2ba212a431bfcba608ecf3fbd535244a3c0db",
+   "target_body_sha256": "9eaa27ac3e01d5e409c970d935989fd24c334898d10fa297a0f53d235415c7d0",
+   "raw_equal_bytes": 1550,
+   "outside_relocation_bytes": 1550,
+   "outside_relocation_equal": 1550,
+   "differing_offsets": [
+    108,
+    109,
+    110,
+    111,
+    257,
+    258,
+    259,
+    260,
+    627,
+    628,
+    629,
+    630,
+    710,
+    711,
+    712,
+    713,
+    746,
+    747,
+    748,
+    749,
+    761,
+    762,
+    763,
+    764,
+    1538,
+    1539,
+    1540,
+    1541,
+    1558,
+    1559,
+    1560,
+    1561,
+    1565,
+    1566,
+    1567,
+    1568,
+    1576,
+    1577,
+    1578,
+    1579
+   ],
+   "relocations": [
+    {
+     "offset": 108,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<hashbrown::raw::RawTableInner>::fallible_with_capacity::<alloc::alloc::Global>",
+     "target": "0x3ed8040"
+    },
+    {
+     "offset": 257,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 627,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": ".LCPI0_0",
+     "target": "0x454f80 (.rodata)"
+    },
+    {
+     "offset": 710,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": ".LCPI0_0",
+     "target": "0x454f80 (.rodata)"
+    },
+    {
+     "offset": 746,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memmove",
+     "target": "GOT 0x64df568 -> import memmove"
+    },
+    {
+     "offset": 761,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 1538,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "_rjem_sdallocx",
+     "target": "GOT 0x64df4a0 -> 0x635de30"
+    },
+    {
+     "offset": 1558,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.fc0f47fa9653821f57d5a55292b6eb36.0.llvm.11340752617015147710",
+     "target": "0x49bd80 (.rodata)"
+    },
+    {
+     "offset": 1565,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.fc0f47fa9653821f57d5a55292b6eb36.2.llvm.11340752617015147710",
+     "target": "0x641cc98 (.data.rel.ro)"
+    },
+    {
+     "offset": 1576,
      "type": 9,
      "addend": -4,
      "width": 4,
