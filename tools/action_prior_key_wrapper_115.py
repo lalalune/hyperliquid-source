@@ -523,6 +523,8 @@ def set_state(m, st):
 
 
 def norm(v):
+    if type(v) is not int:
+        raise ValueError('norm requires exact int operand')
     if FRAME <= v < FRAME + 0x130:
         return 'sp+%d' % (v - FRAME)
     if v == OUT:
@@ -531,6 +533,8 @@ def norm(v):
 
 
 def fail_bytes(st, name):
+    if type(st) is not dict or type(name) is not str:
+        raise ValueError('fail_bytes requires exact dict state and str name')
     salt = 3 if name == 'second' else 1
     raw = bytearray(((st['noise'] >> ((i % 8) * 8)) ^ (i * 7) ^ salt) & 255 for i in range(0x70))
     raw[0:2] = b'\x77\x00'
@@ -586,6 +590,8 @@ def make_stubs(st, log, tail_target):
 
 # --------------------------------------------------------------------------- the model
 def cmp3(a, b):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise ValueError('cmp3 requires exact bytes operands')
     return (a > b) - (a < b)
 
 
@@ -694,6 +700,8 @@ class PatchedCode(Code):
 
 
 def kind_of(panicked, out, log):
+    if type(panicked) is not bool or type(out) is not bytes or type(log) is not list:
+        raise ValueError('kind_of requires exact bool panicked, bytes out and list log')
     if panicked:
         return 'panic'
     if out[0] == REJECT_TAG and out[0x10:0x12] == REJECT_CODE.to_bytes(2, 'little') and not any(
@@ -705,6 +713,8 @@ def kind_of(panicked, out, log):
 
 
 def digest(panicked, out, log):
+    if type(panicked) is not bool or type(out) is not bytes or type(log) is not list:
+        raise ValueError('digest requires exact bool panicked, bytes out and list log')
     return hashlib.sha256(repr((panicked, out, log)).encode()).hexdigest()[:16]
 
 
@@ -756,6 +766,8 @@ BYTE_PATCHES = [
 
 
 def find(body, pattern):
+    if type(body) is not bytes or type(pattern) is not bytes:
+        raise ValueError('find requires exact bytes body and pattern')
     return [i for i in range(len(body) - len(pattern) + 1) if body[i:i + len(pattern)] == pattern]
 
 
@@ -891,6 +903,8 @@ def controls(code, sinks, jcc, reference, data):
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('check_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise Fail('input binary digest differs from node #115')
 
