@@ -167,13 +167,22 @@ SLOTS = {
 
 def map_range(secs, va, size, executable=False):
     """Resolve exactly one file-backed section; refuse NOBITS and ambiguity."""
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual range')
+    if type(executable) is not bool or type(secs) not in (list, tuple):
+        raise ValueError('invalid virtual range')
+    for s in secs:
+        if type(s) is not dict or any(
+                type(s.get(key)) is not int or s[key] < 0
+                for key in ('type', 'flags', 'address', 'size')):
+            raise ValueError('invalid virtual range')
     found = [s for s in secs if s['type'] != 8 and (not executable or s['flags'] & 4)
              and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(found) != 1:
         raise ValueError('unmapped, fileless or ambiguous virtual range')
     s = found[0]
+    if type(s.get('offset')) is not int or s['offset'] < 0:
+        raise ValueError('invalid virtual range')
     return s['offset'] + va - s['address']
 
 
@@ -482,11 +491,27 @@ def is_periodic(value, multiplier, limit):
         raise ValueError('expected exact int height, multiplier and limit')
     if not 0 <= value < 1 << 64:
         raise ValueError('height outside unsigned 64-bit range')
+    if not 0 <= multiplier < 1 << 64 or not 0 <= limit < 1 << 64:
+        raise ValueError('height outside unsigned 64-bit range')
     return ((value * multiplier) & ((1 << 64) - 1)) <= limit
 
 
 def header_bytes(value, schema):
     if type(value) is not int or not 0 <= value < 1 << 32:
+        raise ValueError('selected header domain is unsigned 32-bit')
+    if type(schema) is not dict or any(
+            type(schema.get(key)) is not int for key in (
+                'array_small_limit_exclusive', 'array16_limit_exclusive',
+                'array_small_base', 'array16_marker', 'array32_marker')):
+        raise ValueError('selected header domain is unsigned 32-bit')
+    if not (0 <= schema['array_small_limit_exclusive']
+            <= schema['array16_limit_exclusive'] <= 1 << 32) \
+            or not 0 <= schema['array_small_base'] <= 255 \
+            or not 0 <= schema['array16_marker'] <= 255 \
+            or not 0 <= schema['array32_marker'] <= 255 \
+            or (schema['array_small_limit_exclusive'] > 0 and
+                schema['array_small_base']
+                | (schema['array_small_limit_exclusive'] - 1) > 255):
         raise ValueError('selected header domain is unsigned 32-bit')
     if value < schema['array_small_limit_exclusive']:
         return bytes([schema['array_small_base'] | value])
