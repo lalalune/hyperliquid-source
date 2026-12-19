@@ -114,6 +114,36 @@ def main():
     check(dispose_record_strings(make_record([True] * 10)) == [],
           "genuine inline still frees nothing")
 
+    # Exact record/field shapes: a foreign field object spelling
+    # inline/capacity/pointer, a dict-subclass fields mapping, or
+    # an int-subclass capacity must not drive the frees.
+    class Foreign:
+        inline = False
+        capacity = 7
+        pointer = "foreign"
+
+    class LyingFields(dict):
+        def __getitem__(self, offset):
+            return StringField("lying", 7, False)
+
+    class LyingCapacity(int):
+        def __and__(self, other):
+            return 7
+
+    fields = {off: StringField("p", 0, True) for off in FIELD_OFFSETS}
+    fields[FIELD_OFFSETS[0]] = Foreign()
+    record = Record(fields)
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "foreign field object rejected")
+    expect_raises(ValueError, lambda: Record(LyingFields(
+        {off: StringField("p", 0, True) for off in FIELD_OFFSETS})),
+        "dict-subclass fields rejected")
+    expect_raises(TypeError, lambda: dispose_record_strings(
+        make_record([False] * 10, [LyingCapacity(0)] * 10)),
+        "int-subclass capacity rejected")
+    check(dispose_record_strings(make_record([True] * 10)) == [],
+          "genuine record still frees nothing")
+
     print("%d checks pass" % CHECKS[0])
 
 

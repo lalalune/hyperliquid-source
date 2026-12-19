@@ -38,7 +38,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x10 capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can lie through __and__
+    # about the capacity qword the sized delete is sized by.
+    if type(value) is not int:
         raise TypeError("%s must be an integer" % name)
     return value & MASK64
 
@@ -70,6 +72,11 @@ class Record:
     """
 
     def __init__(self, fields):
+        # fields is the documented offset->StringField mapping:
+        # a dict subclass can lie through __contains__/__getitem__
+        # about which field a disposal frees.
+        if type(fields) is not dict:
+            raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
             if offset not in fields:
                 raise ValueError("missing string field %#x" % offset)
@@ -89,8 +96,15 @@ def dispose_record_strings(record):
     # all ten buffers) and a falsy [] freed an inline SSO
     # buffer. Validate all ten before recording any free, so a
     # malformed later field cannot leave a partial disposal.
+    if type(record) is not Record:
+        raise ValueError("record must be an exact Record")
+    if type(record.fields) is not dict:
+        raise ValueError("fields must be an exact dict")
     for offset in FIELD_OFFSETS:
         field = record.fields[offset]
+        if type(field) is not StringField:
+            raise ValueError(
+                "field at %#x must be an exact StringField" % offset)
         if type(field.inline) is not bool:
             raise ValueError(
                 "inline flag at %#x must be an exact bool: %r"
