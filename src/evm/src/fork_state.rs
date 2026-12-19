@@ -420,7 +420,8 @@ impl EvmStateAdapter {
     pub fn record_block_hash(&mut self, number: u64, hash: [u8; 32]) {
         self.block_hashes.insert(number, hash);
         let newest = *self.block_hashes.keys().next_back().unwrap_or(&number);
-        self.block_hashes.retain(|n, _| n + crate::db_adapter::BLOCK_HASH_WINDOW > newest);
+        self.block_hashes
+            .retain(|&n, _| newest.saturating_sub(n) < crate::db_adapter::BLOCK_HASH_WINDOW);
     }
 
     /// Recorded hash of block `number`, or zero when unknown or pruned.
@@ -511,5 +512,22 @@ fn hex_nibble(b: u8) -> Option<u8> {
         b'a'..=b'f' => Some(b - b'a' + 10),
         b'A'..=b'F' => Some(b - b'A' + 10),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn record_block_hash_near_u64_max_retains_window_without_overflow() {
+        let mut st = EvmStateAdapter::default();
+        st.record_block_hash(u64::MAX - 256, [0x11; 32]);
+        st.record_block_hash(u64::MAX - 255, [0x22; 32]);
+        st.record_block_hash(u64::MAX, [0x33; 32]);
+
+        assert_eq!(st.recorded_block_hash(u64::MAX - 256), [0u8; 32]);
+        assert_eq!(st.recorded_block_hash(u64::MAX - 255), [0x22; 32]);
+        assert_eq!(st.recorded_block_hash(u64::MAX), [0x33; 32]);
     }
 }
