@@ -82,5 +82,43 @@ class HardforkHashesReceiverTests(unittest.TestCase):
         self._rejects(self._patch(0x2ccf506 + 1, b'\x00'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(packet.rip_target(b'\x48\x8d\x05\x01\x00\x00\x00', 0, b'\x48\x8d\x05', 7), 8)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        from pathlib import Path as _P
+        class _SubPath(_P):
+            pass
+        for fn, args, kw in ((packet.rip_target, (Blob(b'\x48\x8d\x05\x01\x00\x00\x00'), 0, b'\x48\x8d\x05', 7), {}),
+                         (packet.rip_target, (b'\x48\x8d\x05\x01\x00\x00\x00', Va(0), b'\x48\x8d\x05', 7), {}),
+                         (packet.rip_target, (b'\x48\x8d\x05\x01\x00\x00\x00', 0, Blob(b'\x48\x8d\x05'), 7), {}),
+                         (packet.rip_target, (b'\x48\x8d\x05\x01\x00\x00\x00', 0, b'\x48\x8d\x05', True), {}),
+                         (packet.block_frees, (Blob(b'x'), []), {}),
+                         (packet.block_frees, (b'x', Keys([])), {}),
+                         (packet.bind, (Blob(b'x'), []), {}),
+                         (packet.bind, (b'x', Keys([])), {}),
+                         (packet.render, (Map({'a': 1}),), {}),
+                         (packet.generate, (_SubPath('x'),), {}),
+                         (packet.generate, (), {'output': _SubPath('y')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
