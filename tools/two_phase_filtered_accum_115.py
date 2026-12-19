@@ -98,6 +98,17 @@ def new_acc():
 
 def accumulate(acc, elt):
     """The leaf 0x5f6b590, exactly as the native code applies it."""
+    # The element and the accumulator block are plain dicts keyed
+    # by native offset. A string element passes the field-name
+    # membership test by substring and then crashes raw on the
+    # field read, a non-dict accumulator crashes raw on its first
+    # counter read, and dict subclasses spell their reads and
+    # writes. Require the exact dicts; a missing field keeps its
+    # documented refusal below and a missing counter its KeyError.
+    if type(elt) is not dict:
+        raise ValueError("element must be an exact dict")
+    if type(acc) is not dict:
+        raise ValueError("accumulator must be an exact dict")
     for field in LEAF_FIELDS:
         if field not in elt:
             raise ValueError("element is missing field %s" % field)
@@ -132,6 +143,16 @@ def scan(groups, predicate, virtual_chain, acc=None):
     if acc is None:
         acc = new_acc()
     log = {"predicate": [], "virtual": [], "accumulate": []}
+    # The group table is the documented list of element lists and
+    # len(groups) is its signed count: a dict or string table
+    # walks keys or characters into the predicate oracle and a
+    # generator crashes raw on len() (and again on the phase-2
+    # reversed() after phase 1 consumed it). Require the exact
+    # list; each group is checked where the scan walks it, and the
+    # oracles are checked where the scan calls them, so an empty
+    # table still returns without touching any of them.
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list")
     count = len(groups)
     if count <= 0:
         return {"acc": acc, "special": 0, "phase2": "not-run",
@@ -139,13 +160,19 @@ def scan(groups, predicate, virtual_chain, acc=None):
     special = 0
     capped = False
     for group in groups:
+        if type(group) is not list:
+            raise ValueError("group must be an exact list")
         for elt in group:
+            if not callable(predicate):
+                raise ValueError("predicate must be callable")
             matched = bool(predicate(elt))
             log["predicate"].append(matched)
             if not matched:
                 continue
             accumulate(acc, elt)
             log["accumulate"].append(elt)
+            if not callable(virtual_chain):
+                raise ValueError("virtual_chain must be callable")
             value = u64(virtual_chain())
             log["virtual"].append(value)
             if value == SENTINEL:
@@ -156,11 +183,17 @@ def scan(groups, predicate, virtual_chain, acc=None):
                 break
         if capped:
             break
+    if type(acc) is not dict:
+        raise ValueError("accumulator must be an exact dict")
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
     for group in reversed(groups):
+        if type(group) is not list:
+            raise ValueError("group must be an exact list")
         for elt in reversed(group):
+            if not callable(predicate):
+                raise ValueError("predicate must be callable")
             matched = bool(predicate(elt))
             log["predicate"].append(matched)
             if matched:

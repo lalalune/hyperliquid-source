@@ -173,6 +173,31 @@ class TestNativeWidthExactness(unittest.TestCase):
                      virtual=lambda: (1 << 64) + subject.SENTINEL)
         self.assertEqual(result["special"], 0)
 
+    def test_inexact_shapes_and_oracles_refuse(self):
+        # A dict or string group table walked keys or characters
+        # into the predicate oracle and a generator crashed raw on
+        # len(); a dict group iterated its keys as elements; a
+        # string element passed the field-name membership test by
+        # substring and crashed raw on the field read; a non-dict
+        # accumulator crashed raw; non-callable oracles crashed raw
+        # where the scan calls them. Inexact spellings refuse with
+        # ValueError instead, while an empty table still runs
+        # nothing and never touches the oracles.
+        self.assertEqual(subject.scan([], 5, 5)["phase2"], "not-run")
+        for bad in (
+            lambda: run({0: [elt()]}),
+            lambda: run("x"),
+            lambda: run(g for g in [[elt()]]),
+            lambda: run([{0: elt()}]),
+            lambda: run(["x"]),
+            lambda: run([["f10f80f88f90f98"]]),
+            lambda: subject.accumulate([], elt()),
+            lambda: subject.scan([[elt()]], 5, lambda: subject.SENTINEL),
+            lambda: subject.scan([[elt()]], lambda e: True, 5),
+        ):
+            with self.assertRaises(ValueError):
+                bad()
+
 
 if __name__ == "__main__":
     unittest.main()
