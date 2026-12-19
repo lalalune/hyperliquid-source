@@ -43,6 +43,7 @@ KeyError, mirroring that fault.
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 DEFAULT_SLOT = "default-0x5f04d50"
+DEFAULT_SLOT_ADDR = 0x5F04D50
 
 def _exact(value, name):
     if type(value) is not int:
@@ -137,7 +138,14 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
     dispatch_object = collection["dispatch_object"]
-    if dispatch_object["slot"] != DEFAULT_SLOT:
+    slot = dispatch_object["slot"]
+    # The slot is the qword at [dispatch_object + 0x50], compared
+    # against the .got default 0x5f04d50: an integer spelling of
+    # that address (wide bits included) is the default, exactly
+    # like the DEFAULT_SLOT token, and skips the indirect call.
+    is_default = slot == DEFAULT_SLOT or (
+        type(slot) is int and slot & MASK64 == DEFAULT_SLOT_ADDR)
+    if not is_default:
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
     outer["counter"] = ((_exact(outer["counter"], "outer counter")

@@ -108,6 +108,20 @@ def test_dispatch_skipped_for_default_fires_for_override():
     assert not any(c[0] == "dispatch" for c in calls2)
 
 
+def test_dispatch_skipped_for_default_slot_qword_spellings():
+    # The slot qword at [dispatch_object + 0x50] is compared
+    # against the .got default 0x5f04d50, so integer spellings
+    # of that address -- including wide ones -- skip dispatch,
+    # while the neighbouring address still dispatches.
+    for slot, dispatched in ((0x5F04D50, False),
+                             ((1 << 64) + 0x5F04D50, False),
+                             ((1 << 64) + 0x5F04D51, True)):
+        outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+            make_world(slot=slot)
+        drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
+        assert any(c[0] == "dispatch" for c in calls) == dispatched, slot
+
+
 def test_counter_second_run_leaves_first_flag():
     outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
         make_world(counter=1, first_flag=0)
