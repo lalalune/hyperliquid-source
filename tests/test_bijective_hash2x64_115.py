@@ -140,5 +140,49 @@ class BijectiveHash2x64Tests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        secs = {'s': {'address': 0x1000, 'size': 0x100, 'type': 1, 'offset': 0x200}}
+        flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        self.assertEqual(m.file_offset(secs, 0x1010, 8), 0x210)
+        self.assertEqual(m._bswap64(0x0123456789abcdef), 0xefcdab8967452301)
+        self.assertEqual(m.bijective_hash2x64(0, 0, 0), (0xE5189A9599E3F862, 0x5EA23EF06E28B2D))
+        self.assertEqual(m.bijective_hash2x64_structured(1, 1, 1), m.bijective_hash2x64(1, 1, 1))
+        self.assertEqual(m.seed0_adapter(3, 4), m.bijective_hash2x64(3, 4, 0))
+        import hashlib
+        self.assertEqual(m.body_hash(b'abcdef', flat, 1, 4), hashlib.sha256(b'bcd').hexdigest())
+        self.assertEqual(m._imm64(b'\x01\x00\x00\x00\x00\x00\x00\x00', flat, 0, 0), 1)
+        self.assertEqual(m._transfer_target(b'\xe8\x00\x00\x00\x00', flat, 0), 5)
+        self.assertEqual(len(m.generate_cases(3, 7)), 3)
+        self.assertEqual(m.run_cases([(0, 0, 0)])[0][:3], (0, 0, 0))
+        self.assertEqual(len(m.case_aggregate([(0, 0, 0, 1, 2)])), 64)
+        for fn, args in ((m.file_offset, (secs, True, 8)),
+                         (m.file_offset, (secs, 0x1010, Va(8))),
+                         (m._bswap64, (True,)),
+                         (m._avalanche, (Va(1),)),
+                         (m.bijective_hash2x64, (True, 0, 0)),
+                         (m.bijective_hash2x64, (0, Va(0), 0)),
+                         (m.bijective_hash2x64, (0, 0, True)),
+                         (m.bijective_hash2x64_structured, (Va(0), 0, 0)),
+                         (m.seed0_adapter, (True, 0)),
+                         (m.seed0_adapter, (0, Va(0))),
+                         (m.body_hash, (b'abcdef', flat, True, 4)),
+                         (m.body_hash, (b'abcdef', flat, 1, Va(4))),
+                         (m.fde_extent, (b'x', True)),
+                         (m._imm64, (b'\x01' + b'\x00' * 7, flat, Va(0), 0)),
+                         (m._imm64, (b'\x01' + b'\x00' * 7, flat, 0, True)),
+                         (m._transfer_target, (b'\xe8\x00\x00\x00\x00', flat, Va(0))),
+                         (m.generate_cases, (True, 7)),
+                         (m.generate_cases, (3, Va(7))),
+                         (m.run_cases, (Keys([(0, 0, 0)]),)),
+                         (m.case_aggregate, (Keys([(0, 0, 0, 1, 2)]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
