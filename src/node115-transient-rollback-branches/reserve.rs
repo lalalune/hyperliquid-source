@@ -21,7 +21,14 @@ pub fn plan(mask: usize, items: usize, growth_left: usize, additional: usize) ->
     let Some(required) = items.checked_add(additional) else {
         return Plan::Overflow;
     };
-    let capacity = if mask < 8 { mask } else { (mask + 1) / 8 * 7 };
+    let capacity = if mask < 8 {
+        mask
+    } else {
+        let Some(buckets) = mask.checked_add(1) else {
+            return Plan::Overflow;
+        };
+        buckets / 8 * 7
+    };
     if required <= capacity / 2 {
         return Plan::Compact;
     }
