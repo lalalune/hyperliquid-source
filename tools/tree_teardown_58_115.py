@@ -59,8 +59,10 @@ def _snapshot(node):
     if type(node) is not Node58:
         raise ValueError("node must be an exact Node58: %r" % (node,))
     slots = node.__dict__
-    if type(slots) is not dict:
-        raise ValueError("node slots must be a plain dict")
+    if type(slots) is not dict or set(slots) != {
+            "name", "child", "next", "nested"} or any(
+            type(key) is not str for key in slots):
+        raise ValueError("node slots are not an exact plain dict")
     try:
         return (slots["name"], slots["child"], slots["next"],
                 slots["nested"])
