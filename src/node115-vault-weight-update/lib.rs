@@ -1068,8 +1068,24 @@ impl Movement {
             return Some(MembershipSite::Empty);
         }
         let mut height = word(ledger, 0x130)?;
+        // A valid B-tree (B = 6) with u64 length cannot reach 64 levels.
+        if height >= 64 {
+            return None;
+        }
+        let mut expected_parent = 0u64;
+        let mut expected_slot = 0usize;
         loop {
             let node = resolve(ptr)?;
+            if word(node, 0)? != expected_parent {
+                return None;
+            }
+            if expected_parent != 0 {
+                let parent_idx =
+                    u16::from_le_bytes(node.get(0xe4..0xe6)?.try_into().ok()?) as usize;
+                if parent_idx != expected_slot {
+                    return None;
+                }
+            }
             let count = u16::from_le_bytes(node.get(0xe6..0xe8)?.try_into().ok()?) as usize;
             // Eleven keys fit between the parent pointer and parent index.
             if count > 11 {
@@ -1086,6 +1102,8 @@ impl Movement {
             if height == 0 {
                 return Some(MembershipSite::Vacant { leaf: ptr, slot });
             }
+            expected_parent = ptr;
+            expected_slot = slot;
             ptr = word(node, 0xe8 + slot * 8)?;
             if ptr == 0 {
                 return None;
