@@ -95,18 +95,16 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Blob(bytes):
             pass
-        import struct as _s
-        data = bytearray(200)
-        data[8:24] = _s.pack('<QII', 3, 6, 1)
-        data[100:103] = b'abc'
-        data = bytes(data)
-        self.assertEqual(packet.location(data, {0: 100}, 0), ('abc', 6, 1))
+        data = packet.TARGET.read_bytes()
+        rel = packet.relative_relocations(data)
+        self.assertEqual(packet.location(data, rel, 0x648b990),
+                         ('l1/src/dex_registry/clearinghouses.rs', 11, 29))
         self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
-        for fn, args in ((packet.location, (Blob(data), {0: 100}, 0)),
+        for fn, args in ((packet.location, (Blob(b''), {0: 100}, 0)),
                          (packet.location, (data, Map({0: 100}), 0)),
                          (packet.location, (data, {0: 100}, True)),
                          (packet.location, (data, {0: 100}, Va(0))),
-                         (packet.bind, (Blob(data), [])),
+                         (packet.bind, (Blob(b''), [])),
                          (packet.bind, (data, ())),
                          (packet.bind, (data, Keys([]))),
                          (packet.render, (Map({'b': 1}),)),
