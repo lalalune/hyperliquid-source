@@ -97,8 +97,46 @@ def native_width_exactness():
                                    sequential_alloc()[0]))
 
 
+def dict_subclass_records_refused():
+    # A dict subclass overriding __getitem__ can make repeated
+    # reads of one field disagree: site_tails checks next != 0
+    # and re-reads next to advance, so a flipping entry walks to
+    # an address that was never the checked link. Node maps,
+    # node entries and copy maps are exact dicts only.
+    class Flip(dict):
+        def __init__(self):
+            super().__init__(next=0x2000, child=0)
+            self.reads = 0
+
+        def __getitem__(self, key):
+            if key == "next":
+                self.reads += 1
+                return 0x2000 if self.reads % 2 else 0x3000
+            return super().__getitem__(key)
+
+    class Record(dict):
+        pass
+
+    copies = {0x1000: Flip(),
+              0x2000: {"next": 0, "child": 0},
+              0x3000: {"next": 0, "child": 0}}
+    expect_raise("flipping copy entry refused", ValueError,
+                 lambda: site_tails(copies, 0x1000))
+    expect_raise("dict-subclass copies map refused", ValueError,
+                 lambda: site_tails(Record(copies), 0x1000))
+    nodes = worked_tree()
+    expect_raise("dict-subclass nodes map refused", ValueError,
+                 lambda: copy_list(0x1000, Record(nodes), 0,
+                                   sequential_alloc()[0]))
+    nodes[0x1000] = Record(nodes[0x1000])
+    expect_raise("dict-subclass node entry refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0,
+                                   sequential_alloc()[0]))
+
+
 def main():
     native_width_exactness()
+    dict_subclass_records_refused()
     expect_raise("null head raises",
                  ValueError, lambda: copy_list(0, {}, 0, lambda: 0x1000))
     # Single node: fields copied, links set, gap bytes absent.

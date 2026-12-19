@@ -63,7 +63,12 @@ class _AllocFailed(Exception):
 
 
 def _require(mapping, key):
-    if not isinstance(mapping, dict) or key not in mapping:
+    # Exact dict only: a dict subclass can override __getitem__ so
+    # repeated reads of one field disagree -- site_tails checks
+    # entry["next"] for non-zero and then re-reads it to advance,
+    # so a flipping subclass walks to an address that was never
+    # the checked link. The node/copy maps are plain records.
+    if type(mapping) is not dict or key not in mapping:
         raise ValueError("missing field %r" % (key,))
     return mapping[key]
 
@@ -179,15 +184,23 @@ def site_tails(copies, head_copy):
     head_copy = _exact(head_copy, "head copy address") & MASK64
     if head_copy == 0:
         raise ValueError("null head copy")
+    # Read each link once through _require: indexing the entry
+    # directly would bypass the exact-dict record check, and
+    # checking then re-reading lets a flipping dict subclass
+    # advance to an address that was never the checked link.
     node = head_copy
-    while _exact(_require(copies, node)["next"],
-                 "next address") & MASK64 != 0:
-        node = _exact(_require(copies, node)["next"],
-                      "next address") & MASK64
+    while True:
+        nxt = _exact(_require(_require(copies, node), "next"),
+                     "next address") & MASK64
+        if nxt == 0:
+            break
+        node = nxt
     last_next = node
     node = head_copy
-    while _exact(_require(copies, node)["child"],
-                 "child address") & MASK64 != 0:
-        node = _exact(_require(copies, node)["child"],
-                      "child address") & MASK64
+    while True:
+        child = _exact(_require(_require(copies, node), "child"),
+                       "child address") & MASK64
+        if child == 0:
+            break
+        node = child
     return last_next, node
