@@ -18,7 +18,7 @@ def load():
 class VendoredP02Decoders(unittest.TestCase):
     def test_windows_and_texts(self):
         doc = load().verify()
-        self.assertEqual((doc["windows_total"], doc["bytes_total"]), (299, 253551))
+        self.assertEqual((doc["windows_total"], doc["bytes_total"]), (302, 254646))
         self.assertEqual(sum(bool(w["texts"]) for w in doc["windows"]), 53)
         names = [w for w in doc["windows"] if "struct UniqueKeyState with 2 elements" in {t for _, t in w["texts"]}]
         self.assertEqual(len(names), 6)

@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-005-node115-serialization-data-references/refs.py
+192 windows, 205 distinct RIP-relative destinations
+  .data.rel.ro   not covered  27
+  .got           not covered  44
+  .rodata        not covered  113
+  .text          not covered  21
+$ awk: .data.rel.ro destinations, vtable-shaped = slot 0 not relocated and slot 3 relocated
+      1 other
+     13 pointer to .rodata in slot 0 (Location-shaped)
+     13 vtable-shaped
+$ awk: .rodata destinations by contents
+     55 raw
+     58 text
+$ awk: .got destinations by instruction
+     38 call
+      1 call jmp mov
+      3 call mov
+      2 mov
