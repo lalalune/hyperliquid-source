@@ -45,11 +45,12 @@ jobs:
           submodules: recursive
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - run: sudo apt-get update && sudo apt-get install -y ripgrep gnupg git-lfs llvm bubblewrap apparmor-profiles
+      # Every shard may run the harness test, so every shard loads the profile.
+      - name: Load Ubuntu's Bubblewrap profile
+        run: sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
       - name: Check the offline harness under Ubuntu's Bubblewrap profile
         if: matrix.shard == 1
-        run: |
-          sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
-          python3 -B -m unittest discover -s tests -p test_offline_differential_harness_115.py -v
+        run: python3 -B -m unittest discover -s tests -p test_offline_differential_harness_115.py -v
       - run: python3 -m pip install --user --break-system-packages capstone==5.0.7 pyelftools==0.33 pytest==8.4.1 numpy==2.3.5
       - uses: actions/setup-node@v6
         with:
