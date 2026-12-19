@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,449,989/83,719,936 | 80.56622% |
-| Target .text bytes raw-equal | 64,662,832/83,719,936 | 77.23708% |
-| Target .text bytes relocation-qualified | 67,377,015/83,719,936 | 80.47906% |
+| Target .text bytes compared | 67,456,676/83,719,936 | 80.57421% |
+| Target .text bytes raw-equal | 64,669,195/83,719,936 | 77.24468% |
+| Target .text bytes relocation-qualified | 67,383,702/83,719,936 | 80.48704% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 73,990,058/105,896,032 | 69.87047% |
-| Whole-ELF bytes raw-equal | 71,202,901/105,896,032 | 67.23850% |
+| Whole-ELF bytes compared | 73,996,745/105,896,032 | 69.87679% |
+| Whole-ELF bytes raw-equal | 71,209,264/105,896,032 | 67.24451% |
 | First-party .text bytes compared | 18,993,203/83,719,936 | 22.68660% |
-| Indexed unwind starts with a comparison window at the same address | 125,863/135,313 | 93.01619% |
+| Indexed unwind starts with a comparison window at the same address | 125,866/135,313 | 93.01841% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,981/12,110 | 98.93% |
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,473,718/6,617,826 (97.82%) | 5,584/10,312 (54.15%) | 10,306/10,312 (99.94%) |
+| node115 | rust-alloc | 6,480,081/6,624,513 (97.82%) | 5,584/10,315 (54.13%) | 10,309/10,315 (99.94%) |
 | node115 | rust-core | 6,956,589/7,156,513 (97.21%) | 9,820/19,675 (49.91%) | 19,663/19,675 (99.94%) |
 | node115 | rust-std | 508,312/528,384 (96.20%) | 610/1,279 (47.69%) | 1,276/1,279 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,449,989/83,719,936 bytes (80.56622%). Raw-equal positions: 64,662,832/83,719,936 (77.23708%). Whole ELF reproduced: no.
+Compared .text: 67,456,676/83,719,936 bytes (80.57421%). Raw-equal positions: 64,669,195/83,719,936 (77.24468%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 125,863 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,866 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22954,21 +22954,6 @@ Of 135,313 node #115 unwind-index entries, 125,863 start at the address of a com
 | [<alloc::vec::into_iter::IntoIter<(alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult)> as core::ops::drop::Drop>::drop (0x59cfab0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59cfab0..0x59cfbc2` | sysroot and published-crate rebuild | 255/274 (93.07%) |
 | [<alloc::vec::into_iter::IntoIter<(alt_state_decode::votes::VoteGlobalAction, alt_state_decode::ValueState<alt_state_decode::User, alt_state_decode::User, alt_state_decode::Signatur (0x59d1e30)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59d1e30..0x59d1f22` | sysroot and published-crate rebuild | 211/242 (87.19%) |
 | [<alloc::vec::Vec<(alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult)> as core::ops::drop::Drop>::drop (0x5b4b7f0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b4b7f0..0x5b4b8aa` | sysroot and published-crate rebuild | 173/186 (93.01%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d655e0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d655e0..0x1d6571d` | sysroot-crate rebuild | 313/317 (98.74%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d659b0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d659b0..0x1d65b20` | sysroot-crate rebuild | 360/368 (97.83%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65bc0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65bc0..0x1d65d12` | sysroot-crate rebuild | 338/338 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65ea0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65ea0..0x1d65fb5` | sysroot-crate rebuild | 277/277 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d665c0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d665c0..0x1d66712` | sysroot-crate rebuild | 338/338 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24c9470)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24c9470..0x24c9757` | sysroot-crate rebuild | 743/743 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cc730)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cc730..0x24cc976` | sysroot-crate rebuild | 582/582 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cce40)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cce40..0x24cd147` | sysroot-crate rebuild | 755/775 (97.42%) |
-| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cd150)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cd150..0x24cd449` | sysroot-crate rebuild | 761/761 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bde50)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bde50..0x35bdfa2` | sysroot-crate rebuild | 338/338 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bf5a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bf5a0..0x35bf6b5` | sysroot-crate rebuild | 277/277 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38430)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38430..0x4d38582` | sysroot-crate rebuild | 338/338 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38690)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38690..0x4d387a5` | sysroot-crate rebuild | 277/277 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d389a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d389a0..0x4d38af2` | sysroot-crate rebuild | 338/338 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x57fa110)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x57fa110..0x57fa409` | sysroot-crate rebuild | 761/761 (100.00%) |
 | [<<alloc::collections::vec_deque::VecDeque<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<(alt_state_decode::Time, alt_state_decode::pairs::OracleSnapshot)> as serde_co (0x1845520)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x1845520..0x184582c` | sysroot and published-crate rebuild | 727/780 (93.21%) |
 | [<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<(alt_state_decode::Address, alt_state_decode::Time)> as serde_core::de::Visit (0x1848a10)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x1848a10..0x1848b61` | sysroot and published-crate rebuild | 309/337 (91.69%) |
 | [<alloc::collections::btree::map::BTreeMap<(alt_state_decode::Address, alt_state_decode::Time), alloc::collections::btree::set_val::SetValZST>>::insert (0x243d6e0)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x243d6e0..0x243d865` | sysroot and published-crate rebuild | 382/389 (98.20%) |
@@ -22978,8 +22963,6 @@ Of 135,313 node #115 unwind-index entries, 125,863 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<(alt_state_decode::Address, alt_state_decode::Time), alloc::collections::btree::set_val::SetValZST>>::insert (0x3900d60)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x3900d60..0x3900ee5` | sysroot and published-crate rebuild | 381/389 (97.94%) |
 | [<<alloc::collections::vec_deque::VecDeque<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<(alt_state_decode::Time, alt_state_decode::pairs::OracleSnapshot)> as serde_co (0x481e050)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x481e050..0x481e35c` | sysroot and published-crate rebuild | 726/780 (93.08%) |
 | [<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<(alt_state_decode::Address, alt_state_decode::Time)> as serde_core::de::Visit (0x481fc70)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x481fc70..0x481fdc1` | sysroot and published-crate rebuild | 308/337 (91.39%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap remove_leaf_kv [layout-equivalent stand-in types] (0x149ca30)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x149ca30..0x149d54e` | sysroot-crate rebuild | 2,710/2,846 (95.22%) |
-| [alloc (rustc-1.95.0-sysroot) BTreeMap OccupiedEntry::remove_kv [layout-equivalent stand-in types] (0x156edc0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x156edc0..0x156eea9` | sysroot-crate rebuild | 193/233 (82.83%) |
 | [alloc IntoIter<Address>::fold extending agent removal set (0x3d3a760)](../research/work-items/RE-001-named-prune-3da7d60/census.json) | `0x3d3a760..0x3d3a92b` | Rust 1.95.0 alloc Vec into iterator fold over 20-byte addresses | 439/459 (95.64%) |
 | [alloc B-tree lower_bound for pending address/deadline traversal (0x35c0cf0)](../research/work-items/RE-001-pending-tree-35c0cf0/census.json) | `0x35c0cf0..0x35c0f14` | Rust 1.95.0 alloc BTreeSet over address and chrono deadline | 532/548 (97.08%) |
 | [BTreeMap<u32, SetValZST>::cmp in vote ordering (0x4d3dcd0)](../research/work-items/RE-005-wire-objects-4d63870/comparison.json) | `0x4d3dcd0..0x4d3ddd9` | Rust 1.95.0 ThinLTO object before placement | 256/265 (96.60%) |
@@ -23145,6 +23128,26 @@ Of 135,313 node #115 unwind-index entries, 125,863 start at the address of a com
 | [BTreeSet::from_iter, live slab OIDs chained with secondary keys (0x22ba390)](../research/work-items/RE-001-node115-slab-oid-sets/census.json) | `0x22ba390..0x22bad85` | Rust 1.95.0 ThinLTO, layout representatives | 2,473/2,549 (97.02%) |
 | [BTreeSet::from_iter, live slab OIDs chained with secondary keys, second placement (0x22bf3b0)](../research/work-items/RE-001-node115-slab-oid-sets/census.json) | `0x22bf3b0..0x22bfda5` | Rust 1.95.0 ThinLTO, layout representatives | 2,469/2,549 (96.86%) |
 | [Vec<u32>::IntoIter::try_fold, perpetual asset group check (0x2706300)](../research/work-items/RE-001-node115-perp-asset-fold/census.json) | `0x2706300..0x27064f2` | Rust 1.95.0 ThinLTO, layout representatives | 487/498 (97.79%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap remove_leaf_kv [layout-equivalent stand-in types] (0x149ca30)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x149ca30..0x149d54e` | sysroot-crate rebuild | 2,710/2,846 (95.22%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap OccupiedEntry::remove_kv [layout-equivalent stand-in types] (0x156edc0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x156edc0..0x156eea9` | sysroot-crate rebuild | 193/233 (82.83%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap bulk_push from a sorted deduplicated Vec [layout-equivalent stand-in types] (0x1d19000)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d19000..0x1d198b5` | sysroot-crate rebuild | 2,121/2,229 (95.15%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d655e0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d655e0..0x1d6571d` | sysroot-crate rebuild | 313/317 (98.74%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d659b0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d659b0..0x1d65b20` | sysroot-crate rebuild | 360/368 (97.83%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65bc0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65bc0..0x1d65d12` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65ea0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65ea0..0x1d65fb5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d665c0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d665c0..0x1d66712` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24c9470)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24c9470..0x24c9757` | sysroot-crate rebuild | 743/743 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cc730)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cc730..0x24cc976` | sysroot-crate rebuild | 582/582 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cce40)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cce40..0x24cd147` | sysroot-crate rebuild | 755/775 (97.42%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cd150)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cd150..0x24cd449` | sysroot-crate rebuild | 761/761 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap bulk_push from a sorted deduplicated Vec [layout-equivalent stand-in types] (0x35981f0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35981f0..0x3598aa5` | sysroot-crate rebuild | 2,121/2,229 (95.15%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bde50)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bde50..0x35bdfa2` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bf5a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bf5a0..0x35bf6b5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap bulk_push from a sorted deduplicated Vec [layout-equivalent stand-in types] (0x4cea620)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4cea620..0x4ceaed5` | sysroot-crate rebuild | 2,121/2,229 (95.15%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38430)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38430..0x4d38582` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38690)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38690..0x4d387a5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d389a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d389a0..0x4d38af2` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x57fa110)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x57fa110..0x57fa409` | sysroot-crate rebuild | 761/761 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
