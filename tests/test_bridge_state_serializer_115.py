@@ -259,5 +259,46 @@ class Evidence(unittest.TestCase):
         self.assertEqual(names, {p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'})
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(len(ser.ring_words(0, 0, 0, 0)), 9)
+        self.assertEqual(ser.norm(ser.SER_ADDR), 'ser')
+        self.assertEqual(ser.norm(ser.STATE_ADDR + 0x10), 's+0x10')
+        self.assertEqual(ser.norm(7), 7)
+        self.assertEqual(ser.hexs([1, 255]), '1,ff')
+        self.assertEqual(ser.hexs((1, 255)), '1,ff')
+        self.assertEqual(ser.tsv(['a'], [['b']]), 'a\nb\n')
+        for fn, args in ((ser.ring_words, (True, 0, 0, 0)),
+                         (ser.ring_words, (0, Va(0), 0, 0)),
+                         (ser.ring_words, (0, 0, True, 0)),
+                         (ser.ring_words, (0, 0, 0, Va(0))),
+                         (ser.norm, (True,)),
+                         (ser.norm, (Va(7),)),
+                         (ser.check_sha, (Blob(b'x'),)),
+                         (ser.check_sha, (bytearray(b'x'),)),
+                         (ser.hexs, (Keys([1]),)),
+                         (ser.build, (Blob(b'x'),)),
+                         (ser.build, (bytearray(b'x'),)),
+                         (ser.tsv, (Keys(['a']), [['b']])),
+                         (ser.tsv, (['a'], Keys([['b']]))),
+                         (ser.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
