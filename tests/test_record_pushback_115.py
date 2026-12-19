@@ -210,6 +210,25 @@ def main():
     check(key_from_chunks(b"SkipListFactoryO", b"yOptions", 14, 22)
           == "SkipListFactoryOptions", "plain chunks still build key")
 
+    # Chunk geometry: the stores are 16 + 8 bytes into a 32-byte
+    # buffer, and a size past MAX_SIZE takes the same length_error
+    # arm as MAX_SIZE itself instead of wrapping back to a capacity.
+    for args in ((b"short", b"yOptions", 14, 22),
+                 (b"SkipListFactoryO!", b"yOptions", 14, 22),
+                 (b"SkipListFactoryO", b"yOption", 14, 22),
+                 (b"SkipListFactoryO", b"yOptions", 25, 22),
+                 (b"SkipListFactoryO", b"yOptions", 14, 33)):
+        try:
+            key_from_chunks(*args)
+            check(False, "bad chunk geometry accepted: %r" % (args,))
+        except ValueError:
+            check(True, "bad chunk geometry refused")
+    try:
+        new_capacity(MAX_SIZE + 1)
+        check(False, "size past MAX_SIZE accepted")
+    except LengthError:
+        check(True, "size past MAX_SIZE refused")
+
     print("all %d checks passed" % CHECKS[0])
 
 
