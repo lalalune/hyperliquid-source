@@ -27,7 +27,7 @@ python3 -B research/work-items/RE-001-node115-thread-rng-site-census/verify.py
 It takes about one minute (58 s on the swarm box). It re-derives every fact
 and fails on any difference from [verification.json](verification.json) or
 [rows.tsv](rows.tsv). It also asserts the census statements in `check()` and
-the seven control results. `--write` regenerates both files after review.
+the eight control results. `--write` regenerates both files after review.
 Output is the same under different `PYTHONHASHSEED` values. The captured
 node is never executed.
 
@@ -171,10 +171,11 @@ secp256k1 secret key or nonce). `0x2933eb0` / `0x5a8a350` are a `u64`
 ## Controls
 
 Each control is re-derived by `verify.py` on a patched copy of the bytes.
-Controls 1, 2, 6 and 7 list the base writers that `base_writes()` finds in
-the patched FDE. `census()` builds `base_writers` with the same function.
+Controls 1, 2, 6, 7 and 8 list the base writers that `base_writes()` finds
+in the patched FDE. `census()` builds `base_writers` with the same function.
 Control 6 runs `0x5bb9850` from its census entry state (RDI = box + 0x120,
-RSI = box + 0x10).
+RSI = box + 0x10). Control 8 runs `0x5bbb030` from its census entry state
+(RDI = box + 0x120, RDX = box + 0x10).
 
 | Patch | Measured | Result |
 | --- | --- | ---: |
@@ -185,10 +186,20 @@ RSI = box + 0x10).
 | none, `0x5bb950b movups [rax + 0x118], xmm0` | Capstone write flag / packet rule | 0/1 |
 | `0x5bb998f` `20->21` (reseed 16-byte store `+0x140 -> +0x141`) | base writers in `0x5bb9850` | `0x5bb998b` |
 | `0x15013db` `58->57` (window store `+0x158 -> +0x157`) | base writers in `0x1501360` | `0x15013d8` |
+| `0x5bbb576` `20->21` (RW-classified 16-byte store `0x5bbb572` `+0x140 -> +0x141`) | base writers in `0x5bbb030` | `0x5bbb572` |
 
 Control 6 starts below `+0x150` and covers only the base's first byte (bytes
 `+0x141` to `+0x150`). Control 7 starts at its last byte (bytes `+0x157` to
-`+0x15e`).
+`+0x15e`). Control 8 covers the same bytes as control 6, with a write that
+the packet classifies `RW`. The patched writes of controls 1, 2, 6 and 7 are
+all `W`. Capstone 5.0.7 marks the memory operand of
+`0x5bbb572 vmovdqa xmmword ptr [rdi + 0x20], xmm1` (`c5 f9 7f 4f 20`) as
+read, and `access()` adds the write for an operand-0 destination. `verify.py`
+asserts that the patched record is `box +0x141`, 16 bytes, `RW`. In
+[rows.tsv](rows.tsv), 39 of the 306 box rows are `RW`: 32 `inc`/`dec` of the
+Rc counts at `+0x0` and `+0x8`, and 7 stores (4 `movups`, 2 `vmovdqa`,
+1 `vmovups`). Two of the six
+16-byte stores that end at `+0x150` are `RW`: `0x5bbb572` and `0x5bbb8a9`.
 The unpatched stores next to the base, 16 bytes ending at `+0x150` and 8
 bytes starting at `+0x158`, must not count: `check()` fails if
 `base_writers` lists any of them. The patched copies are only analysed,
@@ -201,18 +212,28 @@ recorded write straddles `+0x150`. Replacing the census rule with
 (reproduced on the pre-fix script). The results of controls 1 and 2 are
 unchanged; writer lists replace the counts 1 and 0. Controls 6 and 7 first
 moved the stores to `+0x148` and `+0x154` (`4273eeb67a`). The edge offsets
-above also reject the two off-by-one rules at the end of this table. Each
-rule below replaced the overlap test in `base_writes()` in a plain run
+above also reject the two off-by-one rules at the end of this table.
+
+**Correction** (review of `d619277610`). Controls 1, 2, 6 and 7 patch only
+pure writes, so a rule that counted only `acc == 'W'` and dropped the `RW`
+rows passed a plain run with the same outputs (reproduced on `d619277610`).
+Control 8 rejects it. The census itself was right: no `RW` row in
+[rows.tsv](rows.tsv) overlaps `+0x150..+0x157`, so `rows.tsv` and every
+census fact are unchanged; `verification.json` gains only the control 8
+record.
+
+Each rule below replaced the test in `base_writes()` in a plain run
 against the committed outputs:
 
 | Rule | Result |
 | --- | --- |
-| `off == BASE` | fails: controls 6 and 7 give none |
+| `acc == 'W'` instead of `'W' in acc` | fails: control 8 gives none |
+| `off == BASE` | fails: controls 6, 7 and 8 give none |
 | `off <= BASE and off + size > BASE` | fails: control 7 gives none |
 | `off < BASE + 8 and off + size >= BASE` | fails in `check()`: `0x5bb9525` (`+0x148`, 8 bytes) and the six 16-byte `+0x140` stores are listed |
 | `off <= BASE + 8 and off + size > BASE` | fails in `check()`: the `+0x158` stores are listed |
 | `off < BASE + 7 and off + size > BASE` | fails: control 7 gives none |
-| `off < BASE + 8 and off + size > BASE + 1` | fails: control 6 gives none |
+| `off < BASE + 8 and off + size > BASE + 1` | fails: controls 6 and 8 give none |
 
 ## Implementation and comparison
 
@@ -235,7 +256,7 @@ The census statements hold on the pinned bytes:
 - 2 getter calls;
 - 26 box-user FDEs;
 - 1 writer of `+0x150` and 1 writer of the fork counter;
-- 7/7 controls give their declared results.
+- 8/8 controls give their declared results.
 
 [rows.tsv](rows.tsv) has 343 access rows: 306 box, 8 handle-cell and 29
 slot. No byte window, gate or generated file changes.
