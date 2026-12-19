@@ -1,3 +1,127 @@
+# RE-015-i3921-info-reply-bytes-115  outcomeTemplates, selector arm 52
+# 2026-12-19 UTC  macOS 26.6.2 arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
+# Static interpretation only. The two executable probes below contain reconstructed Rust.
+$ sha256sum artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+$ python3 -B research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 115 replies over 26 selector arms interpreted from #115 (0 failed); replies.tsv sha256 5c1fd674a5e70aca101ae5d3b126cb3a1ac90d1cda1b6cd1cfa7e4c77bd83e26
+  control selector discriminant bias subq $2 -> $3   changes 110/115 replies
+  control margin table key length 0xb -> 0xa         changes  5/115 replies
+  control f64 text trims "1" instead of "0"          changes 36/115 replies
+  control serde_json ESCAPE[0x08] b -> u             changes  9/115 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/115 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/115 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/115 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/115 replies
+  control role "data" key d -> x (0x45a158)          changes  2/115 replies
+  control abstraction text portfolioMargin p -> q    changes  1/115 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/115 replies
+  control shared key keywords k -> x (0x459368)      changes  9/115 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  3/115 replies
+  control template id key length 2 -> 1              changes  5/115 replies
+  control questionOutcome parent key p -> x          changes  2/115 replies
+  control template shortString length 11 -> 10       changes  2/115 replies
+OK: 16/16 mutation controls rejected
+
+# Same request and logical row in the base and changed info-api crates.
+# work/check-base is a clean checkout of 08bd5da5dd3d3affc8a5327d39ba2d09901c1b4d.
+# Compiler chatter omitted. The base build uses the previous public field types.
+$ cat >work/compare_template.rs <<'RS'
+use info_api::{
+    global_constants::ChainName,
+    handler::{InfoApiServer, InfoStateSnapshot},
+    response::extended::OutcomeTemplateEntry,
+};
+use std::net::Ipv4Addr;
+fn main() {
+    let mut snapshot = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snapshot.outcome_templates.push(OutcomeTemplateEntry {
+        #[cfg(base)]
+        id: 1,
+        #[cfg(not(base))]
+        id: "1".into(),
+        #[cfg(base)]
+        role: "question".into(),
+        #[cfg(not(base))]
+        role: info_api::response::extended::OutcomeTemplateRole::Question,
+        name: "Price Above".into(),
+        description: "Binary price threshold".into(),
+        keywords: vec![],
+    });
+    let response = InfoApiServer::new(snapshot).handle_post(
+        Ipv4Addr::LOCALHOST.into(), br#"{"type":"outcomeTemplates"}"#, 0.001);
+    println!("{} {}", response.status, response.body);
+}
+RS
+$ bash <<'SH'
+set -eu
+for variant in base head; do
+    tree=.
+    cfg=
+    if [ "$variant" = base ]; then
+        tree=work/check-base
+        cfg='--cfg base'
+    fi
+    dir=work/compare-$variant
+    cargo +1.95.0 build --offline --locked --manifest-path "$tree/src/info-api/Cargo.toml" --target-dir "$dir"
+    rustc +1.95.0 --edition=2021 $cfg --extern info_api="$dir/debug/libinfo_api.rlib" -L dependency="$dir/debug/deps" work/compare_template.rs -o "$dir/compare"
+    "$dir/compare" > "$dir/actual"
+    printf '%s ' "$variant"
+    cat "$dir/actual"
+done
+awk -F '\t' 'NR == 112 {print $4 " " $7}' research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv >work/expected
+printf 'target '
+cat work/expected
+! cmp -s work/compare-base/actual work/expected
+cmp work/compare-head/actual work/expected
+SH
+base 200 [{"id":1,"role":"question","name":"Price Above","description":"Binary price threshold"}]
+head 200 [{"id":"1","role":"question","name":"Price Above","description":"Binary price threshold","keywords":[]}]
+target 200 [{"id":"1","role":"question","name":"Price Above","description":"Binary price threshold","keywords":[]}]
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
+running 3 tests
+test user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation ... ok
+test all_32_extended_variants_emit_node115_wire_schemas ... ok
+test zero_placeholder_type_chain_height_responses_across_all_55_variants ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test node115_escapes_backspace_and_form_feed_by_name ... ok
+test node115_reply_bodies_match_the_writers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# Each change was made alone in a scratch copy of src/info-api/src/response/extended.rs.
+# Test output filtered to the outcomeTemplates mismatch and final status.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+# unchanged (exit 0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# append the ID without quoting (exit 101)
+  left: "[{\"id\":1,\"role\":\"question\",\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[]}]"
+ right: "[{\"id\":\"1\",\"role\":\"question\",\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[]}]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# close the row before keywords if the map is empty (exit 101)
+  left: "[{\"id\":\"1\",\"role\":\"question\",\"name\":\"Price Above\",\"description\":\"Binary price threshold\"}]"
+ right: "[{\"id\":\"1\",\"role\":\"question\",\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[]}]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# write side_names[1] before side_names[0] (exit 101)
+  left: "[{\"id\":\"price\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"No\",\"Yes\"]}},\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[[\"price\",\"uDecimal\"]]}]"
+ right: "[{\"id\":\"price\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"Yes\",\"No\"]}},\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[[\"price\",\"uDecimal\"]]}]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# spell uDecimal as udecimal (exit 101)
+  left: "[{\"id\":\"price\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"Yes\",\"No\"]}},\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[[\"price\",\"udecimal\"]]}]"
+ right: "[{\"id\":\"price\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"Yes\",\"No\"]}},\"name\":\"Price Above\",\"description\":\"Binary price threshold\",\"keywords\":[[\"price\",\"uDecimal\"]]}]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# sort keywords by key before writing (exit 101)
+  left: "[{\"id\":\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"\"]}},\"name\":\"Market\",\"description\":\"\",\"keywords\":[[\"a\",\"date\"],[\"b\",\"shortString\"],[\"coin\",\"hlPerp\"],[\"n\",\"uInt\"],[\"px\",\"uDecimal\"],[\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"string\"],[\"z\",\"dateTime\"]]}]"
+ right: "[{\"id\":\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"role\":{\"standaloneOutcome\":{\"sideNames\":[\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"\"]}},\"name\":\"Market\",\"description\":\"\",\"keywords\":[[\"z\",\"dateTime\"],[\"a\",\"date\"],[\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"string\"],[\"b\",\"shortString\"],[\"coin\",\"hlPerp\"],[\"n\",\"uInt\"],[\"px\",\"uDecimal\"]]}]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+# restored (exit 0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+# ---- previous 109-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115 offline log
 # 2026-12-19T05:55Z Linux x86_64 Python 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
 # binary sha256:

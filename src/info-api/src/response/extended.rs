@@ -1750,13 +1750,66 @@ impl GossipPriorityAuctionStatusSnapshot {
 // 30. OutcomeTemplates (`jt[52]`, `0x2eb5000` -> `0x2ee2640`)
 // ============================================================================
 
+/// The role writer at 0x2ee21c0 emits a string only for the unit variant.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OutcomeTemplateRole {
+    StandaloneOutcome { side_names: [String; 2] },
+    Question,
+    QuestionOutcome { parent: String },
+}
+
+impl OutcomeTemplateRole {
+    fn write_json(&self, out: &mut String) {
+        match self {
+            Self::StandaloneOutcome { side_names } => {
+                out.push_str(r#"{"standaloneOutcome":{"sideNames":"#);
+                write_str_slice(out, side_names);
+                out.push_str("}}");
+            }
+            Self::Question => out.push_str(r#""question""#),
+            Self::QuestionOutcome { parent } => {
+                out.push_str(r#"{"questionOutcome":{"parent":"#);
+                write_json_str(out, parent);
+                out.push_str("}}");
+            }
+        }
+    }
+}
+
+/// One-byte keyword hints in the order of the jump table at 0x642320.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutcomeTemplateHint {
+    DateTime,
+    Date,
+    String,
+    ShortString,
+    HlPerp,
+    UInt,
+    UDecimal,
+}
+
+impl OutcomeTemplateHint {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::DateTime => "dateTime",
+            Self::Date => "date",
+            Self::String => "string",
+            Self::ShortString => "shortString",
+            Self::HlPerp => "hlPerp",
+            Self::UInt => "uInt",
+            Self::UDecimal => "uDecimal",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutcomeTemplateEntry {
-    pub id: u32,
-    pub role: String,
+    pub id: String,
+    pub role: OutcomeTemplateRole,
     pub name: String,
     pub description: String,
-    pub keywords: Vec<String>,
+    /// Pairs in the source map's iteration order (ring or tree, 0x2eb6a40).
+    pub keywords: Vec<(String, OutcomeTemplateHint)>,
 }
 
 pub fn outcome_templates_json(rows: &[OutcomeTemplateEntry]) -> String {
@@ -1765,17 +1818,27 @@ pub fn outcome_templates_json(rows: &[OutcomeTemplateEntry]) -> String {
         if i != 0 {
             out.push(',');
         }
-        let _ = write!(out, r#"{{"id":{},"role":"#, r.id);
-        write_json_str(&mut out, &r.role);
+        out.push_str(r#"{"id":"#);
+        write_json_str(&mut out, &r.id);
+        out.push_str(r#","role":"#);
+        r.role.write_json(&mut out);
         out.push_str(r#","name":"#);
         write_json_str(&mut out, &r.name);
         out.push_str(r#","description":"#);
         write_json_str(&mut out, &r.description);
-        if !r.keywords.is_empty() {
-            out.push_str(r#","keywords":"#);
-            write_str_slice(&mut out, &r.keywords);
+        // 0x2ee2727 writes the field even for an empty map.
+        out.push_str(r#","keywords":["#);
+        for (j, (key, hint)) in r.keywords.iter().enumerate() {
+            if j != 0 {
+                out.push(',');
+            }
+            out.push('[');
+            write_json_str(&mut out, key);
+            out.push(',');
+            write_json_str(&mut out, hint.as_str());
+            out.push(']');
         }
-        out.push('}');
+        out.push_str("]}");
     }
     out.push(']');
     out

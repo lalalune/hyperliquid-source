@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 109 replies over 25 arms, interpreted from
+//! selector `0x2f00c30` produces for 115 replies over 26 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -16,7 +16,7 @@ use info_api::response::extended::{
     validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
     annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
-    BorrowLendReserveStateSnapshot,
+    BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -157,6 +157,51 @@ fn vote_action(v: &V) -> ValidatorL1VoteAction {
             evm_rebalance_contract: addr20(&f[5]),
         },
         other => panic!("action entry {other}"),
+    }
+}
+
+fn outcome_template(row: &V) -> OutcomeTemplateEntry {
+    use OutcomeTemplateHint as Hint;
+    let [id, role, name, description, _map_shape, pairs] = row.list() else {
+        panic!("template {row:?}")
+    };
+    let role = match role.list() {
+        [V::U(0), a, b] => OutcomeTemplateRole::StandaloneOutcome {
+            side_names: [text(a), text(b)],
+        },
+        [V::U(1)] => OutcomeTemplateRole::Question,
+        [V::U(2), parent] => OutcomeTemplateRole::QuestionOutcome {
+            parent: text(parent),
+        },
+        other => panic!("template role {other:?}"),
+    };
+    // The input lists the pairs in iteration order for both map shapes.
+    let keywords = pairs
+        .list()
+        .iter()
+        .map(|pair| {
+            let [key, hint] = pair.list() else {
+                panic!("keyword {pair:?}")
+            };
+            let hint = match hint.u() {
+                0 => Hint::DateTime,
+                1 => Hint::Date,
+                2 => Hint::String,
+                3 => Hint::ShortString,
+                4 => Hint::HlPerp,
+                5 => Hint::UInt,
+                6 => Hint::UDecimal,
+                other => panic!("keyword hint {other}"),
+            };
+            (text(key), hint)
+        })
+        .collect();
+    OutcomeTemplateEntry {
+        id: text(id),
+        role,
+        name: text(name),
+        description: text(description),
+        keywords,
     }
 }
 
@@ -388,6 +433,17 @@ fn rust_body(kind: &str, input: &V) -> String {
             })),
             other => panic!("annotation {other:?}"),
         },
+        "outcomeTemplates" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.outcome_templates = a().iter().map(outcome_template).collect();
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"outcomeTemplates"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -419,7 +475,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 109);
+    assert_eq!(rows, 115);
 }
 
 #[test]
