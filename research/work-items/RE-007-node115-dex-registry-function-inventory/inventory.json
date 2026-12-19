@@ -3,12 +3,12 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    314,
-    835660
+    308,
+    833970
    ],
    "dependency": [
-    23,
-    23548
+    22,
+    23426
    ],
    "registered:abci": [
     2,
@@ -23,8 +23,8 @@
     260
    ],
    "registered:action-wire": [
-    6,
-    17649
+    9,
+    19206
    ],
    "registered:action-wire/dependency": [
     1,
@@ -35,12 +35,12 @@
     5624
    ],
    "registered:dex-registry": [
-    638,
-    688866
+    641,
+    698775
    ],
    "registered:dex-registry/dependency": [
-    118,
-    67837
+    120,
+    68669
    ],
    "registered:exchange": [
     5,
@@ -59,12 +59,12 @@
     37263
    ],
    "registered:info-api": [
-    5,
-    3568
+    7,
+    5066
    ],
    "registered:info-api/dependency": [
-    1,
-    206
+    3,
+    1309
    ],
    "registered:orderbook": [
     17,
@@ -83,20 +83,16 @@
     2253
    ],
    "registry": [
-    5,
-    43366
-   ],
-   "undecided": [
-    1,
-    2468
+    4,
+    34671
    ]
   },
-  "registered_first_party": 638,
-  "open_registry": 5,
-  "undecided": 1,
+  "registered_first_party": 641,
+  "open_registry": 4,
+  "undecided": 0,
   "total_function_windows": [
-   643,
-   644
+   645,
+   645
   ]
  },
  "rows": [
@@ -398,7 +394,7 @@
    "start": 32304128,
    "end": 32309973,
    "decision": "registered:exchange",
-   "why": "exchange outcome-deployer DeployerState serde_json StrRead first decoder (0x1ece",
+   "why": "exchange DeployerState serde_json StrRead first decoder (0x1ecec00)",
    "owners": "lead:type-unsettled"
   },
   {
@@ -880,8 +876,8 @@
   {
    "start": 36749904,
    "end": 36749997,
-   "decision": "callers:info-api",
-   "why": "callers 0x2351960",
+   "decision": "registered:info-api/dependency",
+   "why": "Drop Take over perpetual market FlatMap on unwind",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1006,8 +1002,8 @@
   {
    "start": 37034336,
    "end": 37035346,
-   "decision": "callers:info-api",
-   "why": "callers 0x2c6f300",
+   "decision": "registered:info-api/dependency",
+   "why": "Vec collect limited open orders for nonzero DEX",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1090,15 +1086,15 @@
   {
    "start": 37565712,
    "end": 37566461,
-   "decision": "callers:info-api",
-   "why": "callers 0x22b5310",
+   "decision": "registered:info-api",
+   "why": "openOrders user lookup and cursor setup for perp market",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 37566464,
    "end": 37567213,
-   "decision": "callers:info-api",
-   "why": "callers 0x229ac90",
+   "decision": "registered:info-api",
+   "why": "openOrders user lookup and cursor setup for spot market",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1389,6 +1385,13 @@
    "owners": "lead:callers-dependency"
   },
   {
+   "start": 41226256,
+   "end": 41226863,
+   "decision": "registered:dex-registry",
+   "why": "exact copy of node115-hip3-deposit-pretty-5360b00 (0x5360b00); every callee and ",
+   "owners": "lead:library-location"
+  },
+  {
    "start": 41226864,
    "end": 41227086,
    "decision": "registered:dex-registry",
@@ -1539,7 +1542,7 @@
    "start": 41367376,
    "end": 41367401,
    "decision": "registered:exchange",
-   "why": "exchange Visitor::expecting(struct DeployerState), outcome-deployer state (0x277",
+   "why": "exchange Visitor::expecting(struct DeployerState) (0x2773750)",
    "owners": "lead:type-unsettled"
   },
   {
@@ -1811,8 +1814,8 @@
   {
    "start": 42831888,
    "end": 42832407,
-   "decision": "callers:exchange",
-   "why": "callers 0x28cd7a0",
+   "decision": "registered:action-wire",
+   "why": "exact copy of node115-aw-vote-limit-pair-53a3370 (0x53a3370); every callee and d",
    "owners": "lead:callers-first-party"
   },
   {
@@ -3982,7 +3985,7 @@
    "start": 63231632,
    "end": 63231657,
    "decision": "registered:exchange",
-   "why": "exchange Visitor::expecting(struct DeployerState), outcome-deployer state (0x3c4",
+   "why": "exchange Visitor::expecting(struct DeployerState) (0x3c4d690)",
    "owners": "lead:type-unsettled"
   },
   {
@@ -4002,8 +4005,8 @@
   {
    "start": 64136880,
    "end": 64137002,
-   "decision": "dependency",
-   "why": "scope-split body: no Location, no registry name: generic instance",
+   "decision": "registered:dex-registry/dependency",
+   "why": "core slice::Iter::any name comparison over 344-byte rows (layout projection)",
    "owners": "lead:inventory"
   },
   {
@@ -4112,6 +4115,13 @@
    "owners": "proved:own-type"
   },
   {
+   "start": 66876176,
+   "end": 66876886,
+   "decision": "registered:dex-registry/dependency",
+   "why": "serde_json deserialize_seq for Vec<PerpDex> over StrRead (0x3fc7310)",
+   "owners": "lead:library-location"
+  },
+  {
    "start": 66878944,
    "end": 66879992,
    "decision": "registered:foundation/dependency",
@@ -4142,8 +4152,8 @@
   {
    "start": 67381984,
    "end": 67390679,
-   "decision": "registry",
-   "why": "RE-001 owners proved own-type PerpDex (file)",
+   "decision": "registered:dex-registry",
+   "why": "PerpDex JSON deserialize_struct over StrRead (0x4042ae0)",
    "owners": "proved:own-type"
   },
   {
@@ -5059,8 +5069,8 @@
   {
    "start": 72011824,
    "end": 72014292,
-   "decision": "undecided",
-   "why": "scope-split reviewed: only std once.rs Location; callers are the parked tag-52 vault lookup ",
+   "decision": "callers:vaults",
+   "why": "Vault::modify: RE-001-node115-vaults-behavior-gates binds 0x44ad030..0x44ad9d4 to src/vaults/src/modify.rs (indirect slot 0x64e7998); RE-001-i3925-vaults-modify-unwind",
    "owners": "lead:inventory"
   },
   {
@@ -5844,7 +5854,7 @@
    "start": 81380144,
    "end": 81380169,
    "decision": "registered:exchange",
-   "why": "exchange Visitor::expecting(struct DeployerState), outcome-deployer state (0x4d9",
+   "why": "exchange Visitor::expecting(struct DeployerState) (0x4d9c330)",
    "owners": "lead:type-unsettled"
   },
   {
@@ -6366,6 +6376,13 @@
    "owners": "lead:callers-dependency"
   },
   {
+   "start": 87427840,
+   "end": 87428447,
+   "decision": "registered:dex-registry",
+   "why": "Hip3BackstopLiquidatorState pretty JSON Serialize (0x5360b00)",
+   "owners": "lead:library-location"
+  },
+  {
    "start": 87428448,
    "end": 87428798,
    "decision": "registered:dex-registry",
@@ -6431,15 +6448,15 @@
   {
    "start": 87700336,
    "end": 87700855,
-   "decision": "callers:exchange",
-   "why": "callers 0x538cd30",
+   "decision": "registered:action-wire",
+   "why": "vote_global PerpDex paired limit setter",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 87704512,
    "end": 87705031,
-   "decision": "callers:exchange",
-   "why": "callers 0x5397b50",
+   "decision": "registered:action-wire",
+   "why": "vote_global PerpDex paired limit setter",
    "owners": "lead:callers-first-party"
   },
   {

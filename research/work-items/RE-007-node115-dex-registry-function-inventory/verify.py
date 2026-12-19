@@ -4,8 +4,8 @@ Candidates: RE-001 owners rows owned by dex-registry, the scope-closure callee r
 dex-registry windows and open copies of those windows (same bytes with rip-relative and rel32
 call/jump fields zeroed, same registry names and the same bytes at every rip-relative lea target, as many as the str length loaded next).
 Rules, in order: registered window keeps its registered component; RE-001 proved own-type row is
-registry; reviewed scope-split row keeps its class; open copy of a first-party registry window is
-registry; a row in this packet's REVIEWED table takes its cited owner; otherwise a scope-split row with another component's Location or a generic body keeps that class;
+registry; a row in this packet's REVIEWED table takes its cited owner; reviewed scope-split row keeps
+its class; open copy of a first-party registry window is registry; otherwise a scope-split row with another component's Location or a generic body keeps that class;
 otherwise the owner follows the direct callers (fixpoint over open candidates): registry only when
 every caller is registry and the body holds a registry or foundation Location or a registry name
 (no Location and no name: dependency; another component's Location: that component); any caller in
@@ -30,6 +30,8 @@ REVIEWED = {
     0x38e2e10: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x080f (state-index ledger)"),
     0x4102fb0: ("callers:exchange", "JSON decoder of struct DeployerState, the outcome-deployer state: its map key enum "
                 "lists the five outcome sub-deployer actions (RE-007-node115-dex-registry-deployerstate-owner)"),
+    0x44ad030: ("callers:vaults", "Vault::modify: RE-001-node115-vaults-behavior-gates binds 0x44ad030..0x44ad9d4 to "
+                "src/vaults/src/modify.rs (indirect slot 0x64e7998); RE-001-i3925-vaults-modify-unwind"),
 }
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 
@@ -99,12 +101,12 @@ def derive():
             dec[s], why[s] = "registered:" + comp(reg[s]), reg[s].get("label", "")[:80]
         elif own.get(s, {}).get("class") == "proved" and own[s]["owner"] == "component:" + ME:
             dec[s], why[s] = "registry", "RE-001 owners proved %s %s" % (own[s]["rule"], own[s]["evidence"][:60])
+        elif s in REVIEWED:
+            dec[s], why[s] = REVIEWED[s]
         elif s in split and split[s]["cls"] in ("registry", "undecided") and s in SP.REVIEWED:
             dec[s], why[s] = split[s]["cls"], "scope-split reviewed: " + split[s]["why"][:70]
         elif s in copy_of:
             dec[s], why[s] = "registry", "copy of registered window %#x (masked bytes, registry names and lea str bytes equal)" % copy_of[s]
-        elif s in REVIEWED:
-            dec[s], why[s] = REVIEWED[s]
         elif s in split and split[s]["cls"] == "other":
             dec[s], why[s] = "callers:" + (split[s]["owner"] or "other"), "scope-split body: " + split[s]["why"][:70]
         elif s in split and split[s]["cls"] == "dependency":

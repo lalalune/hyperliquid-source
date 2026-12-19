@@ -1,34 +1,31 @@
-callers (other components)           314    835660
-dependency                            23     23548
+callers (other components)           308    833970
+dependency                            22     23426
 registered:abci                        2       654
 registered:action-dispatch             1       314
 registered:action-dispatch/dependency     2       260
-registered:action-wire                 6     17649
+registered:action-wire                 9     19206
 registered:action-wire/dependency      1      4234
 registered:assets                      6      5624
-registered:dex-registry              638    688866
-registered:dex-registry/dependency   118     67837
+registered:dex-registry              641    698775
+registered:dex-registry/dependency   120     68669
 registered:exchange                    5     14503
 registered:exchange/dependency        10      8237
 registered:foundation                 10     30785
 registered:foundation/dependency      48     37263
-registered:info-api                    5      3568
-registered:info-api/dependency         1       206
+registered:info-api                    7      5066
+registered:info-api/dependency         3      1309
 registered:orderbook                  17     13723
 registered:orderbook/dependency        3      3131
 registered:risk                        1       481
 registered:risk/dependency             4      2253
-registry                               5     43366
-undecided                              1      2468
-registered_first_party 638
-open_registry 5
-undecided 1
-total_function_windows [643, 644]
+registry                               4     34671
+registered_first_party 641
+open_registry 4
+undecided 0
+total_function_windows [645, 645]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
-0x4042ae0   8695 registry   RE-001 owners proved own-type PerpDex (file)
-0x44ad030   2468 undecided  scope-split reviewed: only std once.rs Location; callers are the parked tag-52 vault looku
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-pinned rows 1221, live rows 1221, decisions changed since pinning 0
+pinned rows 1224, live rows 1224, decisions changed since pinning 0
 PASS: inventory.json reproduces
