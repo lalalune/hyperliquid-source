@@ -1,0 +1,199 @@
+# RE-004-i3908-quote-token-status offline log (no execution of hl-node; static bytes emulated by tools/x86_115.py)
+# binary sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 emulate.py --verify
+verify: ok
+$ python3 emulate.py --self-test
+cases.tsv: 1426 rows re-derived
+patch 0x3c497f6=0x07 (wei decimals compared with 7): changes 460 rows
+patch 0x3c4984f=0x01 (linked pair quote compared with 1, not USDC): changes 368 rows
+patch 0x3c4985a=0x01 (deployer fee share compared with 1): changes 368 rows
+patch 0x3c4996b=0x74 (override ignored (jne -> je)): changes 48 rows
+patch 0x3c49970=0x75 (status test inverted (je -> jne)): changes 49 rows
+patch 0x3c499a8=0xb2, 0x3c499a9=0x01 (enable writes status 1 (xor edx,edx -> mov dl,1)): changes 252 rows
+patch 0x2c5356d=0x85 (disable token 0 test inverted (je -> jne)): changes 368 rows
+patch 0x2c53661=0x00 (disable compares status with 0): changes 61 rows
+patch 0x2c5367b=0x02 (disable writes status 2): changes 29 rows
+$ cat summary.json
+{
+ "cases": 1426,
+ "forms_after": [
+  "-",
+  "deque",
+  "tree0",
+  "tree1"
+ ],
+ "outcomes": {
+  "disable 0x101": 46,
+  "disable 0x1a2": 20,
+  "disable 0xee:quote token is not currently enabled": 293,
+  "disable stop": 9,
+  "enable 0x101": 460,
+  "enable 0x1a2": 252,
+  "enable 0xee:quote token deployer trading fee is not zero": 92,
+  "enable 0xee:quote token not allowed": 24,
+  "enable panic": 230
+ }
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --tests
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-e1a3eb555114368a)
+test result: ok. 192 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-64d7a86c19de60aa)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/account_settings.rs (work/target/debug/deps/account_settings-091a39bd6f9d8b1e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/action_json.rs (work/target/debug/deps/action_json-28c4a12e36fc33d3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/action_signing.rs (work/target/debug/deps/action_signing-8b4461832749c10b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests/activation_fee.rs (work/target/debug/deps/activation_fee-9c600b4af8f59164)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/address_options.rs (work/target/debug/deps/address_options-d49b7944f07c58c1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agents.rs (work/target/debug/deps/agents-565dccd300f2fcc0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/block_actions.rs (work/target/debug/deps/block_actions-79db4592927dae2e)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/bridge_restart.rs (work/target/debug/deps/bridge_restart-86d78fd81547abb0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/checkpoint_commit_watermark.rs (work/target/debug/deps/checkpoint_commit_watermark-326f32984aae46c8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_kill.rs (work/target/debug/deps/checkpoint_kill-d5616cc7516ef0c7)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+     Running tests/checkpoint_locus.rs (work/target/debug/deps/checkpoint_locus-dd27f263a3160f15)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_locus_msc.rs (work/target/debug/deps/checkpoint_locus_msc-8cde3837626330c9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_locus_uar.rs (work/target/debug/deps/checkpoint_locus_uar-599f41edc04f2968)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_locus_vlt.rs (work/target/debug/deps/checkpoint_locus_vlt-2cfb35efb57b1220)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checkpoint_payload_decode.rs (work/target/debug/deps/checkpoint_payload_decode-f3af01a71ddb29e2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_payload_type.rs (work/target/debug/deps/checkpoint_payload_type-8d280e908ae0b165)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/checkpoint_root.rs (work/target/debug/deps/checkpoint_root-282504254e687744)
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests/checkpoint_write_bound.rs (work/target/debug/deps/checkpoint_write_bound-5dbbb1e7a10ffabe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+     Running tests/child_switches.rs (work/target/debug/deps/child_switches-13c9ac6dc2848a42)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/class_transfer.rs (work/target/debug/deps/class_transfer-6d7d5c2397b63f12)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/cli_and_workspace.rs (work/target/debug/deps/cli_and_workspace-a8362a1d1822853b)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/command_help.rs (work/target/debug/deps/command_help-e489214455de43be)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/command_version.rs (work/target/debug/deps/command_version-76b44e62f2f04c07)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/consensus_batch_height_overflow.rs (work/target/debug/deps/consensus_batch_height_overflow-331a238f29e3ac41)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delegations.rs (work/target/debug/deps/delegations-0d3add30723c233f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/deposit_votes.rs (work/target/debug/deps/deposit_votes-02521a8a92542e2e)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/e2e_node_runtime.rs (work/target/debug/deps/e2e_node_runtime-2e64b655dc295a80)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/epochs.rs (work/target/debug/deps/epochs-a04cbf2dc6df7a8c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/evm_executor.rs (work/target/debug/deps/evm_executor-0b469b5e2db64db8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/evm_restart.rs (work/target/debug/deps/evm_restart-485d3bc710df08e9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/evm_rpc_earliest_tag.rs (work/target/debug/deps/evm_rpc_earliest_tag-7031cf939c8756c5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/evm_rpc_malformed_json.rs (work/target/debug/deps/evm_rpc_malformed_json-415232d7b07707f4)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/force_epoch.rs (work/target/debug/deps/force_epoch-8b1dece36cc0fcab)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/gossip_batch.rs (work/target/debug/deps/gossip_batch-8d043959f6220cec)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/gossip_checkpoint.rs (work/target/debug/deps/gossip_checkpoint-a15fdcc96c1b49ff)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/gossip_execution.rs (work/target/debug/deps/gossip_execution-cb4ebe8a1fffff9b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/gossip_override.rs (work/target/debug/deps/gossip_override-4fb15f861ca1d484)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/gossip_ring_validation.rs (work/target/debug/deps/gossip_ring_validation-ab4e49225baa7933)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/http_load.rs (work/target/debug/deps/http_load-1bbf204635c9c52e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/info_request.rs (work/target/debug/deps/info_request-9dbebe1db7038aa4)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/info_state.rs (work/target/debug/deps/info_state-0792c03a9e954634)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/ledger_restart.rs (work/target/debug/deps/ledger_restart-5b4c65c0bf42cf05)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/leverage.rs (work/target/debug/deps/leverage-775897c29cf36785)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/loopback_processes.rs (work/target/debug/deps/loopback_processes-fc52f0d084da935a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s
+     Running tests/margin_table.rs (work/target/debug/deps/margin_table-c378342b6706dd55)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/market_restart.rs (work/target/debug/deps/market_restart-7107e1394b6114b1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/meta.rs (work/target/debug/deps/meta-c68f9f2ebce97d57)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/modify.rs (work/target/debug/deps/modify-dcbc80ff1495c734)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/native_rocksdb_store.rs (work/target/debug/deps/native_rocksdb_store-383b645ab4c1ea88)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/net_utils_async.rs (work/target/debug/deps/net_utils_async-526f9b7021c189e5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonvalidator_output.rs (work/target/debug/deps/nonvalidator_output-32727e9f7b49e95a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonvalidator_startup.rs (work/target/debug/deps/nonvalidator_startup-a3ae802c2f89a09f)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/offline_run.rs (work/target/debug/deps/offline_run-a0ae64bd4ede6a7a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.02s
+     Running tests/offline_server_and_state_api.rs (work/target/debug/deps/offline_server_and_state_api-92eb58f29fabb961)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/orderbook_and_spot_api.rs (work/target/debug/deps/orderbook_and_spot_api-b6ef4a30f6569345)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/pending_child.rs (work/target/debug/deps/pending_child-cc99cdc6a30b2fdf)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_run_values.rs (work/target/debug/deps/pending_run_values-39e709792a2eb9f5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_orders.rs (work/target/debug/deps/perp_orders-d32f48784c68db3c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/print_address.rs (work/target/debug/deps/print_address-cd7684efc6fd3bc4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/root_chain.rs (work/target/debug/deps/root_chain-6334ceeab636b9ad)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_chain_scope.rs (work/target/debug/deps/root_chain_scope-6a110cff6427fd01)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/s7_bridge_evm_rpc_integration.rs (work/target/debug/deps/s7_bridge_evm_rpc_integration-5694164c3e4e3515)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/send_signed_action.rs (work/target/debug/deps/send_signed_action-44adb7b2236b1b4b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/short_display.rs (work/target/debug/deps/short_display-b61557e1d576aa89)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/signer_actions.rs (work/target/debug/deps/signer_actions-d4a02cbdf9cbc3df)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/staking_actions.rs (work/target/debug/deps/staking_actions-25a978fd5ad6217d)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/top_level_key.rs (work/target/debug/deps/top_level_key-3d92d35f6f6fa672)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trades.rs (work/target/debug/deps/trades-6439f8ae45f6f49b)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/validator_actions.rs (work/target/debug/deps/validator_actions-f7f4da837d8b89e0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/wired_node115_modules.rs (work/target/debug/deps/wired_node115_modules-2b76c2ed23cff33a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/writer_switch_suffix.rs (work/target/debug/deps/writer_switch_suffix-7b194ea0acbfe9a7)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# 74 test binaries, 517 passed, 0 failed
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test spot_send::tests::spot_send_fee_is_paid_as_0x2bfc4e0_and_0x2bfbe20 ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test a_spot_send_to_a_new_account_pays_its_fee_from_a_known_quote_token ... ok
+# an earlier full run had checkpoint_kill::killed_writer_always_reopens_and_never_loses_a_height fail once ("the writer made too little progress: 0", a timed kill of a child writer on a shared box); it passed on the rerun above
+$ bash research/work-items/RE-004-i3908-quote-token-status/mutations.sh  (hl-node mutations of src/hl-node/src/quote_tokens.rs, each run against the lib test quote_tokens)
+mutation: wei decimals 6 accepted instead of 8: detected (test fails)
+mutation: any listed pair is enough: detected (test fails)
+mutation: override ignored: detected (test fails)
+mutation: first value overwritten: detected (test fails)
+mutation: fee share not checked: detected (test fails)
+mutation: disable refuses only an absent token: detected (test fails)
+mutation: disable names the pairs not quoted in the token: detected (test fails)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 191 filtered out; finished in 0.02s

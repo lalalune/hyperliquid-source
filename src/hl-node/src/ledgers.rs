@@ -50,6 +50,7 @@ use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
 use crate::multi_sig_users::MultiSigUsers;
+use crate::quote_tokens::QuoteTokenState;
 use crate::validators;
 
 type Address = [u8; 20];
@@ -126,6 +127,10 @@ pub(crate) struct Ledgers {
     pub vaults: Vaults,
     /// `multi_sig_tracker`.
     pub multi_sig: MultiSigUsers,
+    /// `quote_token_to_status` and the first-enabled values (SpotMeta `+0x2e8`, `+0x2c8`).
+    /// `None` until a state gives them: hl-node does not know them otherwise, and a
+    /// `spotSend` whose fee they decide refuses the block.
+    pub quote_tokens: Option<QuoteTokenState>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -409,6 +414,7 @@ impl Ledgers {
             sub_accounts: SubAccounts::default(),
             vaults: Vaults::default(),
             multi_sig: MultiSigUsers::default(),
+            quote_tokens: None,
         }
     }
 
@@ -503,6 +509,8 @@ impl Ledgers {
         put(&mut withdraw_fee, self.withdraw_fee);
         let mut cloids = Vec::new();
         put(&mut cloids, cloid_rows(&self.books));
+        let mut quote_tokens = Vec::new();
+        put(&mut quote_tokens, self.quote_tokens.as_ref().map(|q| (rows(&q.status), rows(&q.first_enabled))));
         let mut sections = vec![
             out,
             markets,
@@ -529,6 +537,7 @@ impl Ledgers {
             self.vaults.encode(),
             cloids,
             self.multi_sig.encode(),
+            quote_tokens,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -692,6 +701,13 @@ impl Ledgers {
         if !input.is_empty() {
             out.multi_sig = MultiSigUsers::decode(input)?;
         }
+        if !input.is_empty() {
+            type Rows = (Vec<(usize, u8)>, Vec<(usize, [u8; 12])>);
+            out.quote_tokens = take::<Option<Rows>>(input)?.map(|(status, first)| QuoteTokenState {
+                status: status.into_iter().collect(),
+                first_enabled: first.into_iter().collect(),
+            });
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -835,6 +851,10 @@ mod tests {
         l.sub_accounts = SubAccounts::sample();
         l.vaults = Vaults::sample();
         l.multi_sig = MultiSigUsers::sample();
+        l.quote_tokens = Some(QuoteTokenState {
+            status: [(0, 0), (2, 1), (3, 0)].into(),
+            first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
+        });
         l
     }
 
@@ -950,7 +970,12 @@ mod tests {
 
     /// The state before multi-sig users were stored.
     fn without_multi_sig() -> Ledgers {
-        Ledgers { multi_sig: MultiSigUsers::default(), ..full() }
+        Ledgers { multi_sig: MultiSigUsers::default(), ..without_quote_tokens() }
+    }
+
+    /// The state before quote_token_to_status was stored.
+    fn without_quote_tokens() -> Ledgers {
+        Ledgers { quote_tokens: None, ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -1116,6 +1141,7 @@ mod tests {
         assert_eq!(after.sub_accounts, before.sub_accounts);
         assert_eq!(after.vaults, before.vaults);
         assert_eq!(after.multi_sig, before.multi_sig);
+        assert_eq!(after.quote_tokens, before.quote_tokens);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -1163,6 +1189,7 @@ mod tests {
             without_sub_accounts(),
             without_vaults(),
             without_multi_sig(),
+            without_quote_tokens(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

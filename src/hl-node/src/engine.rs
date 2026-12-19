@@ -87,6 +87,7 @@ use node115_staking::stake_requirement::{
 };
 use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 
+use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
 use crate::epochs::EpochTracker;
@@ -1264,6 +1265,52 @@ impl NodeEngine {
         self.ledgers.token_ids.retain(|_, other| *other != token);
         self.ledgers.token_ids.insert(id, token);
         self.refresh_state_root();
+    }
+
+    /// `quote_token_to_status` and the first-enabled values, when a state gives them. With
+    /// `None` a `spotSend` that owes the fee for a new account refuses the block.
+    pub fn set_quote_tokens(&mut self, quote_tokens: Option<QuoteTokenState>) {
+        self.ledgers.quote_tokens = quote_tokens;
+        self.refresh_state_root();
+    }
+
+    pub fn quote_tokens(&self) -> Option<&QuoteTokenState> {
+        self.ledgers.quote_tokens.as_ref()
+    }
+
+    /// `0x3c497c0` on the known quote tokens, with the wei decimals of the registered token.
+    /// hl-node keeps no spot pairs or deployer fee shares, so the caller gives the pairs listed
+    /// for the token, its deployer trading fee share and the quote token of every pair.
+    pub fn enable_quote_token(
+        &mut self,
+        token: usize,
+        listing: (&[usize], u64),
+        spot_quotes: &[usize],
+        sample: [u8; 12],
+        allow_disabled: bool,
+    ) -> Result<Result<(), QuoteRefusal>, String> {
+        let (linked_spots, deployer_trading_fee_share) = listing;
+        let row = self.ledgers.spot.tokens.get(token).map(|spec| QuoteCandidate {
+            wei_decimals: spec.wei_decimals,
+            linked_spots,
+            deployer_trading_fee_share,
+        });
+        let state = self.ledgers.quote_tokens.as_mut().ok_or("quote_token_to_status is not known")?;
+        let result = state.enable(token, row, spot_quotes, sample, allow_disabled)?;
+        self.refresh_state_root();
+        Ok(result)
+    }
+
+    /// `0x2c53550` up to its cancel loop; the pairs quoted in `token` are returned.
+    pub fn disable_quote_token(
+        &mut self,
+        token: usize,
+        spot_quotes: &[usize],
+    ) -> Result<Result<Vec<usize>, QuoteRefusal>, String> {
+        let state = self.ledgers.quote_tokens.as_mut().ok_or("quote_token_to_status is not known")?;
+        let result = state.disable(token, spot_quotes);
+        self.refresh_state_root();
+        Ok(result)
     }
 
     /// The stake of a user counts as a share of this for the native token.

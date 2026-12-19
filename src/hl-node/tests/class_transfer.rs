@@ -293,3 +293,53 @@ fn a_token_moves_between_spot_balances_and_survives_a_restart() {
         assert_eq!((engine.latest_height(), engine.abci_state_root()), (1, root));
     }
 }
+
+/// RE-004-i3908-quote-token-status: once the engine knows `quote_token_to_status`, a
+/// `spotSend` to a new account pays its fee as #115's `0x2bfc4e0`/`0x2bfbe20` do (one whole
+/// USDC from the sender), an empty map answers `0x105`, and the map survives a restart.
+#[test]
+fn a_spot_send_to_a_new_account_pays_its_fee_from_a_known_quote_token() {
+    use hl_node::quote_tokens::{QuoteRefusal, QuoteTokenState};
+    const TO: Address = [8; 20];
+    let dir = Dir::new("quote-fee");
+    let mut engine = dir.start();
+    let body = spot_send(&TO, "USDC", "1");
+    let later = encode(UserAction::SpotSend { destination: &format_hex_20(&TO), token: "USDC", amount: "1", time: NOW + 1 });
+    // Each body and nonce signs for another user.
+    let (user, other) = (signer(&signed(&body, NOW)), signer(&signed(&later, NOW + 1)));
+    engine.credit_spot_user_balance(user, 0, 500_000_000).unwrap();
+    engine.credit_spot_user_balance(other, 0, 500_000_000).unwrap();
+    let total = |engine: &NodeEngine, user: &Address| engine.spot_user_balances(user).first().map(|(_, b)| b.total);
+
+    let error = run(&mut engine, &body, NOW).unwrap_err().to_string();
+    assert_eq!(error, "block refused: action 0: the fee for a new account is not implemented");
+    let root = engine.abci_state_root();
+    // Known and empty: no token can pay (`0x2bfc8b8`).
+    engine.set_quote_tokens(Some(QuoteTokenState::default()));
+    assert_ne!(engine.abci_state_root(), root);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), rejected(0x105));
+    assert_eq!((total(&engine, &user), total(&engine, &TO)), (Some(500_000_000), None));
+
+    // USDC cannot be enabled (no pair quoted in USDC lists it) or disabled (token 0).
+    assert_eq!(engine.enable_quote_token(0, (&[], 0), &[], [1; 12], false), Ok(Err(QuoteRefusal::NotEligible)));
+    assert_eq!(engine.disable_quote_token(0, &[]), Ok(Err(QuoteRefusal::NotEligible)));
+    engine.set_quote_tokens(Some(QuoteTokenState { status: [(0, 0)].into(), ..Default::default() }));
+    assert_eq!(run(&mut engine, &later, NOW + 1).unwrap(), APPLIED);
+    // 1 USDC sent and 1 USDC paid for the new account.
+    assert_eq!((total(&engine, &other), total(&engine, &TO)), (Some(300_000_000), Some(100_000_000)));
+
+    // A token of wei decimals 8 with a USDC pair becomes a quote token; disabling it names its pairs.
+    engine.register_spot_token(SpotTokenSpec { name: "AQ".into(), sz_decimals: 2, wei_decimals: 8 });
+    assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [2; 12], false), Ok(Ok(())));
+    assert_eq!(engine.quote_tokens().unwrap().status, [(0, 0), (1, 0)].into());
+    let root = engine.abci_state_root();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(engine.quote_tokens().unwrap().first_enabled, [(1, [2; 12])].into());
+    assert_eq!(engine.disable_quote_token(1, &[0, 1]), Ok(Ok(vec![1])));
+    assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], false), Ok(Err(QuoteRefusal::Text("quote token not allowed"))));
+    assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], true), Ok(Ok(())));
+    assert_eq!(engine.quote_tokens().unwrap().first_enabled, [(1, [2; 12])].into());
+}
