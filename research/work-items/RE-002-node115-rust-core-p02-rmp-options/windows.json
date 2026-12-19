@@ -1,0 +1,235 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "binaries": [
+  "star"
+ ],
+ "summary": {
+  "windows": 3,
+  "bytes": 726,
+  "raw_equal_bytes": 678,
+  "every_reference_equal": {
+   "windows": 2,
+   "bytes": 484
+  },
+  "some_callee_not_reproduced": {
+   "windows": 1,
+   "bytes": 242
+  },
+  "rejected_addresses": {
+   "every_candidate_contradicted": 0,
+   "callee_not_reproduced_outside_allocation": 0
+  }
+ },
+ "records": [
+  {
+   "id": "node115-p02-rmp-option-22a8bf0",
+   "start": 36342768,
+   "end": 36343010,
+   "source_offset": 0,
+   "source_body_sha256": "83807b318a7452c88ad2fe48df5fedd10299972710bddd6bd4a15925324c3d82",
+   "target_body_sha256": "eac16f869e28fa85971106f483cc7cfe01ebc4a79f6a22c343b81f9348071313",
+   "raw_equal_bytes": 226,
+   "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize",
+   "dependency": "vendored-crates",
+   "binary": "star",
+   "relocations": [
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 70,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.09713269f8d88239e2614390940e1bae.3",
+     "field_target": 104975536
+    },
+    {
+     "offset": 161,
+     "outcome": "equal",
+     "detail": "data b'StarRestriction'",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.46",
+     "field_target": 6217993
+    },
+    {
+     "offset": 168,
+     "outcome": "equal",
+     "detail": "data 32 bytes with 2 pointers",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.25",
+     "field_target": 105050464
+    },
+    {
+     "offset": 187,
+     "outcome": "equal",
+     "detail": "callee <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_e",
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17hd03ebc53f7e73345E",
+     "field_target": 24877360
+    }
+   ],
+   "references": "equal"
+  },
+  {
+   "id": "node115-p02-rmp-option-4519760",
+   "start": 72456032,
+   "end": 72456274,
+   "source_offset": 0,
+   "source_body_sha256": "83807b318a7452c88ad2fe48df5fedd10299972710bddd6bd4a15925324c3d82",
+   "target_body_sha256": "1db238be621ed53eed89ccf4ee9297873b8c57edf266ddfe4e815b2f25633f2f",
+   "raw_equal_bytes": 226,
+   "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize",
+   "dependency": "vendored-crates",
+   "binary": "star",
+   "relocations": [
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 70,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.09713269f8d88239e2614390940e1bae.3",
+     "field_target": 105259760
+    },
+    {
+     "offset": 161,
+     "outcome": "equal",
+     "detail": "data b'StarRestriction'",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.46",
+     "field_target": 8164495
+    },
+    {
+     "offset": 168,
+     "outcome": "equal",
+     "detail": "data 32 bytes with 2 pointers",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.25",
+     "field_target": 105397416
+    },
+    {
+     "offset": 187,
+     "outcome": "differs",
+     "detail": "callee <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_e: length 549 vs 509",
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17hd03ebc53f7e73345E",
+     "field_target": 49516144
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p02-rmp-option-4d42960",
+   "start": 81013088,
+   "end": 81013330,
+   "source_offset": 0,
+   "source_body_sha256": "83807b318a7452c88ad2fe48df5fedd10299972710bddd6bd4a15925324c3d82",
+   "target_body_sha256": "d6e02e6d66f4609ee4c4fd0f22b078f09d5085a486e1516db5611e27a7462b87",
+   "raw_equal_bytes": 226,
+   "label": "serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize",
+   "dependency": "vendored-crates",
+   "binary": "star",
+   "relocations": [
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 70,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.09713269f8d88239e2614390940e1bae.3",
+     "field_target": 105477912
+    },
+    {
+     "offset": 161,
+     "outcome": "equal",
+     "detail": "data b'StarRestriction'",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.46",
+     "field_target": 9608606
+    },
+    {
+     "offset": 168,
+     "outcome": "equal",
+     "detail": "data 32 bytes with 2 pointers",
+     "symbol": "anon.e91962be016f4f265bab0108947fc5ec.25",
+     "field_target": 105554016
+    },
+    {
+     "offset": 187,
+     "outcome": "equal",
+     "detail": "callee <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_e",
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17hd03ebc53f7e73345E",
+     "field_target": 75006960
+    }
+   ],
+   "references": "equal"
+  }
+ ]
+}

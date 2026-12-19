@@ -113,6 +113,7 @@ def match(paths):
             for va in by[len(body)]:
                 rows, why = lk.fields(body, rels, va)
                 if rows is None: continue
+                lk.ctx = {(id(ob), ob.sym[k][2]): va - ob.sym[k][3]}
                 res = []
                 for r, s, t, slot in rows:
                     oc, dt = lk.resolve(ob, s, t, slot, 0, r["addend"])
@@ -141,7 +142,7 @@ def register():
     doc = json.loads((HERE / "windows.json").read_text()); ws = []
     for i, r in enumerate(doc["records"]):
         note = "every reference resolves to an equal body, import or data" if r["references"] == "equal" else "callee bodies not reproduced: " + ", ".join(sorted({hex(x["field_target"]) for x in r["resolution"] if x["outcome"] != "equal"}))
-        ws.append({"id": r["id"], "label": "%s (rustc 1.95.0) %s [layout-equivalent representative types; %s]" % (r["dependency"][5:], r["label"][:300], note),
+        ws.append({"id": r["id"], "label": "%s (rustc 1.95.0) %s [layout-equivalent representative types; %s]" % ({"rust-core": "core", "rust-alloc": "alloc"}.get(r["dependency"], r["dependency"]), r["label"][:300], note),
             "component": "foundation", "dependency": r["dependency"], "target": "node115", "start": r["start"], "end": r["end"],
             "target_body_sha256": r["target_body_sha256"],
             "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},

@@ -44,6 +44,7 @@ class Node:
 class Linker:
     def __init__(self, node, objs, canon=lambda d: d):
         self.canon = canon; self.builds = {}  # every compiled body of one function, over all builds of the harness
+        self.ctx = {}  # (object, code section) of the function under comparison: its section start in node memory
         self.n = node; self.glob = {}; self.memo = {}; self.fn = {}; self.bysec = collections.defaultdict(list)
         for ob in objs:
             for k, (nm, t, sx, v, sz) in enumerate(ob.sym):
@@ -143,6 +144,11 @@ class Linker:
             return "differs", "data " + repr(src[:40]) + " vs " + repr(tgt[:40])
         for o, t, s, a in rs:
             p = o - val
+            if t == 2 and (id(ob), ob.sym[s][2]) in self.ctx:
+                # Jump table entry: PC32 to a label of the function under comparison, S + A - P after linking.
+                want = (self.ctx[(id(ob), ob.sym[s][2])] + ob.sym[s][3] + a - (dest + p)) & 0xffffffff
+                if struct.unpack_from("<I", self.n.at(dest + p, 4))[0] != want: return "differs", "jump table entry"
+                continue
             if t != 1: return "unverified", "relative table"
             if dest + p not in self.n.ptr: return "unverified", "data pointer without relocation"
             if depth >= 4: return "unverified", "depth"
