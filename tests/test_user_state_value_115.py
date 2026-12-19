@@ -34,6 +34,41 @@ class UserStateValueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 make()
 
+    def test_buffer_subclass_spellings_refused(self):
+        # A bytes/bytearray subclass whose __getitem__ forges slices
+        # must not spell the binary image or an instruction prefix:
+        # read_va/bind would check forged bytes, not the image.
+        class EvilBytes(bytes):
+            def __getitem__(self, key):
+                if isinstance(key, slice):
+                    return b"\xde\xad\xbe\xef"[:key.stop - key.start]
+                return super().__getitem__(key)
+
+        class EvilBytearray(bytearray):
+            def __getitem__(self, key):
+                if isinstance(key, slice):
+                    return bytearray(
+                        b"\xde\xad\xbe\xef")[:key.stop - key.start]
+                return super().__getitem__(key)
+
+        for make in (lambda: packet.read_va(
+                         EvilBytes(bytes(16)), 0x1000, 4),
+                     lambda: packet.read_va(
+                         EvilBytearray(bytes(16)), 0x1000, 4),
+                     lambda: packet.bind(EvilBytes(bytes(16))),
+                     lambda: packet.rip_target(
+                         self.data, 0x1000, EvilBytes(b"\xe8"), 5)):
+            with self.assertRaises(ValueError):
+                make()
+        # Exact buffers still read as before.
+        expect = packet.read_va(self.data, 0x3beac14, 4)
+        self.assertEqual(
+            bytes(packet.read_va(bytearray(self.data), 0x3beac14, 4)),
+            expect)
+        self.assertEqual(
+            bytes(packet.read_va(memoryview(self.data), 0x3beac14, 4)),
+            expect)
+
     def test_fields(self):
         f = self.result['fields']
         self.assertEqual(list(f), ['u', 'p', 'D', 'l', 'S', 'r'])

@@ -102,12 +102,14 @@ FIXED = {
 }
 
 def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias. No
+    # A native byte buffer: str/list spellings never alias, and
+    # neither do bytes/bytearray subclasses, whose __getitem__
+    # could forge the image bytes read_va/bind then check. No
     # copy: the image is ~106 MB, so return the buffer itself
     # (a multi-byte memoryview is viewed as underlying bytes).
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return value
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         return value.cast("B")
     raise ValueError("%s must be a bytes-like buffer" % name)
 
