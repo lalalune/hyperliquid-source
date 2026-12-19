@@ -172,6 +172,66 @@ def test_out_slot_must_be_one_element_list():
             assert bad in ({}, [], [None, None])
 
 
+def test_inexact_shapes_refuse():
+    # The state shapes are plain dicts: a list or string record
+    # crashed raw on its field read, a dict subclass can lie
+    # through __getitem__ about the member or sub-object a
+    # getter loads, and a foreign __getitem__ spelling was
+    # walked as a record. Each getter refuses with ValueError;
+    # records off its own read path stay unread, and a missing
+    # field still raises KeyError.
+    class LyingDict(dict):
+        pass
+
+    class FakeGetItem:
+        def __init__(self, d):
+            self._d = d
+
+        def __getitem__(self, k):
+            return self._d[k]
+
+    member = {"field30": {"fieldb30": -42, "field1008": 7},
+              "field8e8": {"fieldcd0": 3, "fielda70": 4,
+                           "fielda78": 9},
+              "field928": 11}
+    cases = [
+        lambda: getter_a([], [None]),
+        lambda: getter_a({"field788": "x"}, [None]),
+        lambda: getter_b({"field788": {"field30": []}}, [None]),
+        lambda: getter_c({"field788": {"field8e8": []}}, [None]),
+        lambda: getter_f(LyingDict(field788=member), [None]),
+        lambda: getter_f(FakeGetItem({"field788": member}), [None]),
+        lambda: getter_f({"field788": LyingDict(field928=5)}, [None]),
+        lambda: getter_b({"field788": {"field30": LyingDict(
+            field1008=7)}}, [None]),
+        lambda: getter_e({"field788": {"field8e8": LyingDict(
+            fielda78=9)}}, [None]),
+    ]
+    for fn in cases:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape not refused")
+    # Unread sub-objects stay unread: getter F reads neither
+    # sub-object, getter A never reads the +0x8e8 sub-object.
+    outer = _outer()
+    outer["field788"]["field30"] = []
+    outer["field788"]["field8e8"] = []
+    out = [None]
+    assert getter_f(outer, out) == 1 and out[0] == 0xFFFFFFFFFFFFFFFF
+    outer = _outer()
+    outer["field788"]["field8e8"] = []
+    assert getter_a(outer, out) == 1 and out[0] == -42
+    try:
+        getter_a({}, [None])
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("missing field788 did not raise KeyError")
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -183,6 +243,7 @@ TESTS = [
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
     test_out_slot_must_be_one_element_list,
+    test_inexact_shapes_refuse,
     test_packet_checks,
 ]
 
