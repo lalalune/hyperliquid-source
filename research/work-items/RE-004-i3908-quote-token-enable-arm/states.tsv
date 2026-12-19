@@ -1,0 +1,60 @@
+token	name	sz_decimals	wei_decimals	listed_pairs	fee_share	deployer
+0	USDC	8	8	-	0	-
+1	PURR	0	5	0	0	-
+2	AQ	2	8	1	0	U
+3	BQ	0	8	2,3	0	U
+4	CQ	2	8	4	0	U
+5	DQ	2	8	5	0	V
+6	EQ	2	8	-	0	-
+7	FQ	2	8	99,6	0	-
+8	GQ	9	8	7	0	-
+9	HQ	2	8	8	0	-
+10	JQ	2	6	9	0	-
+11	KQ	2	8	10	1	U
+12	NQ	0	8	11	0	-
+13	LQ	8	8	12	0	V
+
+pair	base	quote
+0	1	0
+1	2	0
+2	3	5
+3	3	0
+4	4	5
+5	5	0
+6	7	0
+7	8	0
+8	9	0
+9	10	0
+10	11	0
+11	12	0
+12	13	0
+
+extra	base	quote
+aq	6	2
+bq	6	3
+nq	6	12
+lq	6	13
+
+user	address
+U	1111111111111111111111111111111111111111
+V	2222222222222222222222222222222222222222
+Z	0000000000000000000000000000000000000000
+
+state	user	extra	books	chain	rename	spot_flag	status	validator
+base_U	U	-	both	3	-	1	-	0
+base_V	V	-	both	3	-	1	-	0
+aq_U	U	aq	both	3	-	1	-	0
+aqbq_U	U	aq,bq	both	3	-	1	-	0
+nq_U	U	nq	both	3	-	1	-	0
+nq_U_validator	U	nq	both	3	-	1	-	1
+nq_Z	Z	nq	both	3	-	1	-	0
+lq_V	V	lq	both	3	-	1	-	0
+chain2_V	V	-	both	2	-	1	-	0
+usdt0_V	V	-	both	3	USDT0	1	-	0
+a_empty_U	U	-	a_empty	3	-	1	-	0
+b_empty_U	U	-	b_empty	3	-	1	-	0
+a_zero_U	U	-	a_zero	3	-	1	-	0
+neg_keys_U	U	-	neg	3	-	1	-	0
+short_U	U	-	short	3	-	1	-	0
+off_U	U	-	both	3	-	0	-	0
+aq_disabled_U	U	aq	both	3	-	1	2=1	0

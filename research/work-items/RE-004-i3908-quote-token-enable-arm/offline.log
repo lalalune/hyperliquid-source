@@ -1,0 +1,70 @@
+# RE-004-i3908-quote-token-enable-arm offline log (no execution of hl-node; static bytes emulated by tools/x86_115.py)
+# binary sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 emulate.py --verify
+verify: ok
+$ python3 emulate.py --self-test
+cases.tsv: 2040 rows re-derived
+patch 0x2c52d61=0x85 (exchange +0x80 test inverted (je -> jne)): changes 2040 rows
+patch 0x2c52df6=0x01 (USDC pair quote compared with 1): changes 1280 rows
+patch 0x2c52ef6=0x75 (deployer set test inverted (je -> jne)): changes 1280 rows
+patch 0x2c52f43=0xc9 (additional stake 3*removed-1 (inc -> dec)): changes 760 rows
+patch 0x2c52faa=0x85 (side A test inverted (je -> jne)): changes 630 rows
+patch 0x2c5304a=0x72 (upper bound compare reversed (jae -> jb)): changes 441 rows
+patch 0x2c53072=0x85 (side B test inverted (je -> jne)): changes 309 rows
+patch 0x2c530ff=0x72 (lower bound compare reversed (jae -> jb)): changes 265 rows
+patch 0x2c52f69=0x86 (books bound jae -> jbe): halts (read outside every mapping: 0xa5a5a5a5a5a5a5a5)
+$ cat summary.json
+{
+ "cases": 2040,
+ "outcomes": {
+  "0x101": 33,
+  "0x10a": 120,
+  "0x11a": 95,
+  "0xee:can deploy at most one quote token": 520,
+  "0xee:quote token deployer trading fee is not zero": 15,
+  "0xee:quote token has empty book side": 184,
+  "0xee:quote token must have USDC pair": 384,
+  "0xee:quote token not allowed": 3,
+  "0xee:quote token price too far from 1": 240,
+  "enabled": 106,
+  "panic:bounds l1/src/books.rs:14:16": 35,
+  "panic:bounds l1/src/spot_meta.rs:590:25": 128,
+  "panic:panic l1/src/spot_meta.rs:1055:9": 49,
+  "panic:panic l1/src/spot_meta.rs:119:33": 128
+ },
+ "stake_calls": {
+  "U/1": 560,
+  "U/4": 24,
+  "V/1": 160,
+  "V/4": 8,
+  "Z/4": 8
+ }
+}
+$ python3 -m unittest (all but test_manifest, which pins this log)
+test_committed_rows_rederive (tests.test_assets_quote_token_enable_arm_115.QuoteTokenEnableArm115.test_committed_rows_rederive) ... ok
+test_enabled_with_the_block_time (tests.test_assets_quote_token_enable_arm_115.QuoteTokenEnableArm115.test_enabled_with_the_block_time) ... ok
+test_one_quote_token_per_sender (tests.test_assets_quote_token_enable_arm_115.QuoteTokenEnableArm115.test_one_quote_token_per_sender) ... ok
+test_price_band (tests.test_assets_quote_token_enable_arm_115.QuoteTokenEnableArm115.test_price_band) ... ok
+test_refusals_in_order (tests.test_assets_quote_token_enable_arm_115.QuoteTokenEnableArm115.test_refusals_in_order) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.688s
+
+OK
+verify: ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib quote_tokens
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.04s
+$ bash mutations.sh
+mutation: flag ignored: detected (test fails)
+mutation: the sender's set kept with the token: detected (test fails)
+mutation: additional always SpotQuoteToken: detected (test fails)
+mutation: stake refusal ignored: detected (test fails)
+mutation: side B checked first: detected (test fails)
+mutation: band 0.25: detected (test fails)
+mutation: lower band 0.3: detected (test fails)
+mutation: scale from the token's wei decimals: detected (test fails)
+mutation: second price test dropped: detected (test fails)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.02s
