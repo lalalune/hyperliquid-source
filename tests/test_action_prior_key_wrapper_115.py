@@ -128,5 +128,47 @@ class BinaryTest(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(T.cmp3(b'a', b'b'), -1)
+        self.assertEqual(T.cmp3(b'b', b'b'), 0)
+        self.assertEqual(T.find(b'ababa', b'ba'), [1, 3])
+        self.assertEqual(T.norm(123), 123)
+        self.assertEqual(len(T.fail_bytes({'noise': 0}, 'first')), 0x70)
+        self.assertEqual(T.fail_bytes({'noise': 0}, 'first')[:2], b'\x77\x00')
+        self.assertEqual(T.kind_of(False, bytes(0x20), []), 'dispatched')
+        self.assertEqual(len(T.digest(False, b'x', [])), 16)
+        for fn, args in ((T.cmp3, (Blob(b'a'), b'b')),
+                         (T.cmp3, (b'a', bytearray(b'b'))),
+                         (T.find, (Blob(b'ababa'), b'ba')),
+                         (T.find, (b'ababa', Blob(b'ba'))),
+                         (T.norm, (True,)),
+                         (T.norm, (Va(123),)),
+                         (T.fail_bytes, (Map({'noise': 0}), 'first')),
+                         (T.fail_bytes, ({'noise': 0}, Text('first'))),
+                         (T.kind_of, (0, bytes(0x20), [])),
+                         (T.kind_of, (False, Blob(bytes(0x20)), [])),
+                         (T.kind_of, (False, bytes(0x20), ())),
+                         (T.digest, (0, b'x', [])),
+                         (T.digest, (False, Blob(b'x'), [])),
+                         (T.digest, (False, b'x', Keys([]))),
+                         (T.check_digest, (Blob(b'x'),)),
+                         (T.check_digest, (bytearray(b'x'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
