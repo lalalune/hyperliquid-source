@@ -97,6 +97,10 @@ class Status:
         self.message = message
 
     def is_ok(self):
+        # A Status subclass spells the code through a property,
+        # and a bool/float code aliases kOk/kNotFound.
+        if type(self) is not Status or type(self.code) is not int:
+            raise ValueError("status code must be an exact integer")
         return self.code == K_OK
 
 
@@ -110,6 +114,8 @@ class ControlBlock:
         self.vtable = None
 
     def release(self):
+        if type(self) is not ControlBlock:
+            raise ValueError("control must be an exact ControlBlock")
         self.use_count -= 1
         if self.use_count == 0:
             self.destroyed = True
@@ -134,6 +140,9 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
+        # A SharedPtr subclass spells the ptr it reports null.
+        if type(self) is not SharedPtr:
+            raise ValueError("cipher must be an exact SharedPtr")
         return _is_null_pointer(self.ptr)
 
 
@@ -155,13 +164,27 @@ class Holder:
     """The holder whose cipher shared_ptr lives at +0x20/+0x28."""
 
     def __init__(self, cipher=None):
+        if cipher is not None and type(cipher) is not SharedPtr:
+            raise ValueError("cipher must be an exact SharedPtr")
         self.cipher = cipher if cipher is not None else SharedPtr()
 
     def store_cipher(self, new):
+        # Exact holder/cipher shapes, validated before the swap:
+        # a subclass spells the slot, a non-SharedPtr crashes on
+        # the control read, and a string/nonzero-int control
+        # crashed raw on release instead of refusing.
+        if type(self) is not Holder or type(new) is not SharedPtr:
+            raise ValueError("holder/cipher must be exact shapes")
         old = self.cipher
+        if type(old) is not SharedPtr:
+            raise ValueError("cipher must be an exact SharedPtr")
+        control = old.control
+        if not _is_null_pointer(control) \
+                and type(control) is not ControlBlock:
+            raise ValueError("control must be an exact ControlBlock")
         self.cipher = new
-        if not _is_null_pointer(old.control):
-            old.control.release()
+        if not _is_null_pointer(control):
+            control.release()
         return old
 
 
@@ -172,8 +195,14 @@ def dispatch(name, block_size, holder):
     "delegate". On the ROT13 path the holder receives the new cipher and
     the outcome carries the cipher and its control block.
     """
+    if type(holder) is not Holder or type(holder.cipher) is not SharedPtr:
+        raise ValueError("holder must be an exact Holder")
     if not holder.cipher.is_null():
         return (Status(K_NOT_SUPPORTED, GATE_MESSAGE), "gate-error")
+    # The name is read only past the gate: a str subclass spells
+    # "ROT13" through __eq__, and bytes/list never equal it.
+    if type(name) is not str:
+        raise ValueError("name must be an exact string")
     block_size = _qword(block_size, "block_size")
     if name == "ROT13":
         cipher = ROT13BlockCipher(block_size)
@@ -204,6 +233,10 @@ class ConfigOptions:
 
 def string_from_cstr(text):
     """The 0x5ff0300 string ctor: SSO for <= 15 bytes, heap above."""
+    # A str subclass spells its length, and bytes/list measure
+    # elements that are not the cstr's characters.
+    if type(text) is not str:
+        raise ValueError("text must be an exact string")
     return {"text": text, "heap": len(text) > 15}
 
 
@@ -215,11 +248,28 @@ def registry_dispatcher(name, opts, holder, configure):
     (status, outcome) where outcome is one of "configure-error",
     "factory-dispatch", "reset-error", "reset-ok".
     """
+    # configure is the documented plain dict: a subclass spells
+    # status/out_name/map_nonempty, a list/string crashes raw,
+    # and truthiness let "false"/[0] spell the map state. Each
+    # field is required only on the arm that reads it.
+    if type(configure) is not dict or not any(
+            type(k) is str and k == "status" for k in configure):
+        raise ValueError("configure must be an exact dict with status")
     status = configure["status"]
+    if type(status) is not Status:
+        raise ValueError("status must be an exact Status")
     if not status.is_ok():
         return (status, "configure-error")
+    if not any(type(k) is str and k == "out_name" for k in configure):
+        raise ValueError("configure is missing out_name")
+    if type(configure["out_name"]) is not str:
+        raise ValueError("out_name must be an exact string")
     if configure["out_name"]:
         return (Status(K_OK), ("factory-dispatch", configure["out_name"]))
+    if not any(type(k) is str and k == "map_nonempty" for k in configure):
+        raise ValueError("configure is missing map_nonempty")
+    if type(configure["map_nonempty"]) is not bool:
+        raise ValueError("map_nonempty must be an exact bool")
     if configure["map_nonempty"]:
         return (Status(K_NOT_SUPPORTED, RESET_MESSAGE), "reset-error")
     # Resetting the shared_ptr slot releases the old cipher's
@@ -255,6 +305,10 @@ def wrapper_id_guard(rcx_count, rcx_name_starts_with_id, r8_plus_0x08):
     """
     if _qword(rcx_count, "rcx_count") != 2:
         return "forward"
+    # Read only on this arm: "false"/[0]/2 spelled the id prefix
+    # through truthiness.
+    if type(rcx_name_starts_with_id) is not bool:
+        raise ValueError("rcx_name_starts_with_id must be an exact bool")
     if not rcx_name_starts_with_id:
         return "forward"
     if _qword(r8_plus_0x08, "r8_plus_0x08") == 0:

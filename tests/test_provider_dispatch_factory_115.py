@@ -302,5 +302,58 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(MAP_REGISTRY, 0x6505278)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_name_and_text_must_be_exact_strings(self):
+        class LyingName(str):
+            def __eq__(self, other):
+                return True
+
+        for bad in (LyingName("CTR"), b"ROT13", ["ROT13"], None):
+            with self.assertRaises(ValueError):
+                dispatch(bad, 32, Holder())
+            with self.assertRaises(ValueError):
+                string_from_cstr(bad)
+        # The gate arm never reads the name.
+        holder = Holder(SharedPtr("old", ControlBlock()))
+        self.assertEqual(dispatch(None, True, holder)[1], "gate-error")
+
+    def test_holder_and_control_must_be_exact(self):
+        class LyingHolder(Holder):
+            pass
+
+        with self.assertRaises(ValueError):
+            dispatch("CTR", 32, LyingHolder())
+        with self.assertRaises(ValueError):
+            Holder("cipher")
+        holder = Holder(SharedPtr("old", "control"))
+        with self.assertRaises(ValueError):
+            holder.store_cipher(SharedPtr())
+        self.assertEqual(holder.cipher.ptr, "old")
+
+    def test_configure_must_be_exact_dict(self):
+        class Lying(dict):
+            pass
+
+        good = {"status": Status(K_OK), "out_name": "",
+                "map_nonempty": False}
+        for bad in (Lying(good), [good], "configure", {},
+                    dict(good, status="ok"),
+                    dict(good, out_name=["CTR"]),
+                    dict(good, map_nonempty="false")):
+            with self.assertRaises(ValueError):
+                registry_dispatcher("CTR", ConfigOptions(), Holder(), bad)
+        # Unread arms stay unread.
+        err = {"status": Status(K_NOT_SUPPORTED, "x")}
+        self.assertEqual(
+            registry_dispatcher("CTR", ConfigOptions(), Holder(),
+                                err)[1], "configure-error")
+
+    def test_wrapper_guard_flag_must_be_exact_bool(self):
+        for bad in ("false", [0], 2, None):
+            with self.assertRaises(ValueError):
+                wrapper_id_guard(2, bad, 0)
+        self.assertEqual(wrapper_id_guard(1, "false", True), "forward")
+
+
 if __name__ == "__main__":
     unittest.main()
