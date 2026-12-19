@@ -64,11 +64,15 @@ class ToolError(Exception):
 
 
 def fail(message):
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 
 class Lcg:
     def __init__(self, seed):
+        if type(seed) is not int:
+            raise ValueError('Lcg requires exact int seed')
         self.s = seed & U64
 
     def next(self):
@@ -76,9 +80,13 @@ class Lcg:
         return self.s >> 24
 
     def below(self, n):
+        if type(n) is not int:
+            raise ValueError('below requires exact int bound')
         return self.next() % n
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError('pick requires exact tuple/list items')
         return items[self.below(len(items))]
 
     def word(self):
@@ -320,6 +328,8 @@ LEAF_CAP = 11
 
 
 def gen_keys(rng, n):
+    if type(n) is not int:
+        raise ValueError('gen_keys requires exact int n')
     prefix = bytes(rng.below(256) for _ in range(rng.pick((0, 4, 16, 19))))
     seen, keys = set(), []
     while len(keys) < n:
@@ -774,6 +784,8 @@ FLAWS = {"resolve": ("kind9", "unscaled", "floor"), "market_check": ("no_set", "
 
 
 def seed_of(body):
+    if type(body) is not str:
+        raise ValueError('seed_of requires exact str body')
     return int.from_bytes(hashlib.sha256(body.encode()).digest()[:8], "little")
 
 
@@ -794,6 +806,8 @@ def attempt(image, body, case, flaw=None):
 
 
 def region(addr):
+    if type(addr) is not int:
+        raise ValueError('region requires exact int addr')
     for name, base, size in (("state", STATE, 0x10000), ("ctx", CTX, 0x1000), ("out", OUT, 0x100), ("key", KEYP, 0x40),
                              ("table", TBL, 0x100), ("index", REC1, 0x1000), ("records", REC2, 0x1000),
                              ("ring", RING, 0x2000), ("node", NODES, 0x100000), ("value", VALS, 0x10)):
@@ -982,6 +996,8 @@ def slot_rows(image):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 
