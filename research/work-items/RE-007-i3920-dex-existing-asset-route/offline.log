@@ -1,0 +1,34 @@
+# 2026-12-19T10:24Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-i3920-dex-existing-asset-route/verify.py --check --self-test
+14 scenarios, 397 Existing steps: 372 accepted (only row k and state k changed, commit returned k), 25 rejected (registry unchanged, no allocation left)
+bounds index = rows len: 'called `Result::unwrap()` on an `Err` value' on Err(0x156) at l1/src/dex_registry/clearinghouses.rs:11 (Location 0x648b990), 0x38b4417 row index before admission
+bounds index = rows len + 5: 'called `Result::unwrap()` on an `Err` value' on Err(0x156) at l1/src/dex_registry/clearinghouses.rs:11 (Location 0x648b990), 0x38b4417 row index before admission
+bounds states one shorter: 'called `Result::unwrap()` on an `Err` value' on Err(0x156) at l1/src/dex_registry/perp_dex.rs:34 (Location 0x6483e20), 0x38b4473 state index
+mutant asset limit jae -> ja at 0x447d7a4               changes limit-kind-0 step 15 -> row 15 asset 0x1a2
+mutant row stride imm 0x510 -> 0x500 at 0x38b40ac       changes second step 1 -> halt: the Existing step changed a byte outside row 2 / state 2
+mutant state index shl 9 -> shl 8 at 0x38b40f6          changes pdi-3 step 1 -> halt: read outside every mapping: 0x6500090
+mutant selector test je -> jne at 0x38b4083             changes second step 1 -> halt: 'called `Result::unwrap()` on an `Err` value' on Err(0x156) at l1/src/
+oracle corruption control: detected
+exit 0
+$ (cd src/dex-registry && cargo test --offline --locked --test dex_existing_asset_route_emulated -- --nocapture)
+
+running 1 test
+397 Existing steps, 372 accepted, 8 at the per-DEX asset limit
+test existing_route_matches_node115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+$ sh research/work-items/RE-007-i3920-dex-existing-asset-route/mutants.sh
+killed: registry/admission.rs s/let limit = \[15, 100, 100, 150\]/let limit = [16, 100, 100, 150]/ -> panicked at tests/dex_existing_asset_route_emulated.rs:330:21:
+assertion `left == right` failed: limit-kind-0 step 15
+killed: registry/admission.rs s/let limit = \[15, 100, 100, 150\]/let limit = [15, 100, 100, 149]/ -> panicked at tests/dex_existing_asset_route_emulated.rs:377:21:
+assertion `left == right` failed: limit-kind-3 step 149
+killed: registry/admission.rs s/if count >= \*limit {/if count > *limit {/ -> panicked at tests/dex_existing_asset_route_emulated.rs:330:21:
+assertion `left == right` failed: limit-kind-0 step 15
+killed: registry/asset.rs s/if self.records.iter().any(|r| r.name == record.name) {/if false {/ -> panicked at tests/dex_existing_asset_route_emulated.rs:330:21:
+assertion `left == right` failed: dup-created step 1
+killed: registry/asset.rs s/^        self.records.pop();/        \/\/ rollback removed/ -> panicked at tests/dex_existing_asset_route_emulated.rs:384:21:
+assertion `left == right` failed: run step 2: rejected step changed the row
+killed: registry.rs s/apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;/apply(asset, self.get_mut(Pdi(pdi.0 - 1)).map_err(Registry)?, checked)?;/ -> panicked at tests/dex_existing_asset_route_emulated.rs:325:17:
+assertion `left == right` failed: second step 1: another slot changed
+exit 0
