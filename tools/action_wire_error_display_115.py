@@ -459,6 +459,8 @@ def model_expect(row, payload):
 
 
 def payload_for(tag, variant):
+    if type(tag) is not int or type(variant) is not int:
+        raise ValueError('payload_for requires exact int tag and variant')
     out = b''
     i = 0
     while len(out) < PSIZE:
@@ -648,6 +650,8 @@ def run_controls(img, rows, targets):
 # ---- output ----------------------------------------------------------------------------------
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes operand')
     return ''.join(chr(c) if 32 <= c < 127 and c != 92 else '\\x%02x' % c for c in b)
 
 
@@ -708,6 +712,8 @@ def entry_references(img, data):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise SystemExit('input is not node #115')
     img = Image(data)
