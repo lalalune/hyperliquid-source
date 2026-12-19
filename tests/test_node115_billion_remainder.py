@@ -68,29 +68,58 @@ class BillionRemainderTests(unittest.TestCase):
         body = bytearray.fromhex(self.record['function']['body_hex'])
         body[20] ^= 1
         with self.assertRaises(ValueError):
-            bind.decode(body)
+            bind.decode(bytes(body))
 
     def test_shifted_fde_rejected(self):
         f = self.record['function']['frame']
         raw = bytearray.fromhex(f['fde_bytes'])
         raw[8] ^= 1
         with self.assertRaisesRegex(ValueError, 'FDE'):
-            bind.frame(raw, bytes.fromhex(f['cie_bytes']))
+            bind.frame(bytes(raw), bytes.fromhex(f['cie_bytes']))
 
     def test_redirected_call_rejected(self):
         call = self.record['direct_references'][0]
         raw = bytearray.fromhex(call['bytes'])
-        self.assertEqual(bind.direct_target(call['site'], raw), bind.START)
+        self.assertEqual(bind.direct_target(call['site'], bytes(raw)), bind.START)
         raw[1] ^= 1
-        self.assertNotEqual(bind.direct_target(call['site'], raw), bind.START)
+        self.assertNotEqual(bind.direct_target(call['site'], bytes(raw)), bind.START)
         with self.assertRaisesRegex(ValueError, 'target'):
-            bind.check_reference(call['site'], raw)
+            bind.check_reference(call['site'], bytes(raw))
         with bind.TARGET.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_COPY) as data:
             data[call['site'] - 0x1000 + 1] ^= 1
             with self.assertRaisesRegex(ValueError, 'census'):
                 bind.scan(data)
         with self.assertRaises(ValueError):
             bind.direct_target(call['site'], b'\x90' + raw[1:])
+
+    def test_exact_native_width_inputs(self):
+        class IntSubclass(int):
+            pass
+
+        class BytesSubclass(bytes):
+            pass
+
+        call = self.record['direct_references'][0]
+        raw = bytes.fromhex(call['bytes'])
+        self.assertEqual(bind.direct_target(call['site'], raw), bind.START)
+        for site in (True, float(call['site']), -1, 1 << 64, (1 << 64) - 1, IntSubclass(call['site'])):
+            with self.assertRaisesRegex(ValueError, 'exact 64-bit'):
+                bind.direct_target(site, raw)
+        for data in (bytearray(raw), BytesSubclass(raw)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                bind.direct_target(call['site'], data)
+        body = bytes.fromhex(self.record['function']['body_hex'])
+        for bad in (bytearray(body), BytesSubclass(body)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                bind.decode(bad)
+        frame = self.record['function']['frame']
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            bind.frame(bytearray.fromhex(frame['fde_bytes']),
+                       bytes.fromhex(frame['cie_bytes']))
+        with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+            bind.scan(bytearray(16))
+        with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+            bind.checked_records(BytesSubclass(b''))
 
 
 if __name__ == '__main__':
