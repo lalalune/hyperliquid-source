@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-012-i3927-thread-forever-census/verify.py
+launcher sites 8, distinct names 6, vtables 6, watcher callers 2
+control name byte (in_msg forwarder -> in_msg forwardex)     rejected (1 findings)
+control name length (node artifact updater 0x15 -> 0x14)     rejected (1 findings)
+control slot reader retargeted (0x4ec76c3)                   rejected (1 findings)
+control visor kind byte (publisher-visor -> publisher-visox) rejected (1 findings)
+control loop seed (mov al, 1 -> mov al, 0)                   rejected (1 findings)
+OK
+exit 0
+Python 3.12.3
+capstone 5.0.7 numpy 2.3.5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
