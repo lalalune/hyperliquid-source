@@ -1,0 +1,21 @@
+{
+ "id_prefix": "node115-p08-rayon-job-drop-",
+ "shard": "research/byte-windows/rust-core-p08-rayon-job-drop.json",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x5623bb0": {
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: Option of a closure owning a drained slice producer of Copy bytes, and a JobResult whose Ok value is a CollectResult of 0x88-byte items, each owning a Vec of 0x90-byte rows with a byte buffer at +0x20 (layout stand-in SJ5623bb0)",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  },
+  "0x5a3eb50": {
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: Option of a closure owning a drained slice producer of Copy bytes, and a JobResult whose Ok value is a CollectResult of 0x88-byte items, each owning a Vec of 0x90-byte rows with a byte buffer at +0x20 (layout stand-in SJ5623bb0)",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  }
+ }
+}

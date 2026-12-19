@@ -1,0 +1,144 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p08-rayon-job-drop-5623bb0",
+   "start": 90323888,
+   "end": 90324257,
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: Option of a closure owning a drained slice producer of Copy bytes, and a JobResult whose Ok value is a CollectResult of 0x88-byte items, each owning a Vec of 0x90-byte rows with a byte buffer at +0x20 (layout stand-in SJ5623bb0)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_",
+   "source_offset": 0,
+   "source_body_sha256": "28178efc8578b799bfebfa839ef9295157c38e0775806a5e87c87780a6e42eb3",
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 86,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 297,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 357,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 365,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-p08-rayon-job-drop-5a3eb50",
+   "start": 94628688,
+   "end": 94629057,
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: Option of a closure owning a drained slice producer of Copy bytes, and a JobResult whose Ok value is a CollectResult of 0x88-byte items, each owning a Vec of 0x90-byte rows with a byte buffer at +0x20 (layout stand-in SJ5623bb0)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app9SJ5623bb0EBI_",
+   "source_offset": 0,
+   "source_body_sha256": "28178efc8578b799bfebfa839ef9295157c38e0775806a5e87c87780a6e42eb3",
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 86,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 297,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 357,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 365,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ]
+}

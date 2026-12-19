@@ -1,0 +1,13 @@
+$ bash build.sh SCRATCH
+8
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SCRATCH/lib
+objects 8 functions 24; free FDEs 2; hits 2 / 738 B ; no contradicted reference 2 / 738 B ; every reference equal 2 / 738 B
+wrote 2 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    2 functions    738 bytes  core::ptr::drop_in_place::<rayon_core StackJob>: Option of a closure owning a drained slice producer of Copy bytes, and a JobResult whose Ok value is a CollectResult of 0x88-byte items, each owning a Vec of 0x90-byte rows with a byte buffer at +0x20 (layout stand-in SJ5623bb0)
+check: 2 functions, 738 bytes, 714 raw-equal, 0 differences outside 8 relocation fields
+operands: {'equal': 8} ; controls: 42 one-bit changes and 2 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ overlaps.py (node115 overlapping windows, empty = none)
