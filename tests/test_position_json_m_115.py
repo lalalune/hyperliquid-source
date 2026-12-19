@@ -112,5 +112,33 @@ class PositionJsonMTests(unittest.TestCase):
         self._rejects(self._patch(self.data, 0x44559b6, b'\x08'), why='ok tag')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.read_va, (b'', Va(0), 1)),
+                         (packet.read_va, (b'', 0, True)),
+                         (packet.rel_target, (b'', Va(0), 5)),
+                         (packet.rel_target, (b'', 0, True)),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
