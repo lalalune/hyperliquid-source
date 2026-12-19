@@ -409,7 +409,11 @@ impl Cadence {
     pub(crate) fn tick(&mut self, now: Sample) -> bool {
         let due = match self.last {
             None => true,
-            Some(_) => passed(now, self.interval, self.last.unwrap()),
+            // A clock step backwards leaves `last` in the future, so the
+            // deadline comparison stays false until wall time catches up
+            // and the periodic check stalls for the whole step. Treat a
+            // sample earlier than the stored one as due and re-anchor.
+            Some(last) => now < last || passed(now, self.interval, last),
         };
         if due {
             self.last = Some(now);
