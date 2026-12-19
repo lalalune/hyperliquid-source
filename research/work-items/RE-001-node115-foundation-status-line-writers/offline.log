@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-status-line-writers/rebuild.py --check
+rebuilt bodies and records are identical to the committed ones
+2 functions, 1144 bytes: 1040 raw-equal, the other 104 are inside 28 relocation fields
+fields: 12 GOT to a complete function, 2 call, 14 call to a complete function
+negative controls rejected: 2 bit flips, 2 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-status-line-writers/rebuild.py --recorded
+2 functions, 1144 bytes: 1040 raw-equal, the other 104 are inside 28 relocation fields
+fields: 12 GOT to a complete function, 2 call, 14 call to a complete function
+negative controls rejected: 2 bit flips, 2 one-byte shifts
+exit 0

@@ -12,6 +12,7 @@ PACKETS = {
     'RE-001-node115-foundation-l1map-iter-eq': (40, 72045),
     'RE-001-node115-foundation-l1map-iter-cmp': (59, 106083),
     'RE-001-node115-foundation-drop-layouts': (88, 12421),
+    'RE-001-node115-foundation-status-line-writers': (2, 1144),
 }
 
 
