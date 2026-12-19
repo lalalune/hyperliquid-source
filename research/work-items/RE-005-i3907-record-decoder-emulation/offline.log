@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-record-decoder-emulation/verify.py
+OK: 1295 rows from 5 #115 record decoders; addr_sig twins identical; 11 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-record-decoder-emulation/rust_mutants.py
+signature reserves all eight limbs at once -> thread 'record_decoders_match_node115_result_cursor_and_budget' panicked at tests/record_decoder_emulation_115.rs:118:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_decoder_emulation_115`
+limbs are not refunded before each u64 read -> thread 'record_decoders_match_node115_result_cursor_and_budget' panicked at tests/record_decoder_emulation_115.rs:113:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_decoder_emulation_115`
+recovery byte read without a budget charge -> thread 'record_decoders_match_node115_result_cursor_and_budget' panicked at tests/record_decoder_emulation_115.rs:109:22: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_decoder_emulation_115`
+four-word group charged after its limbs -> thread 'record_decoders_match_node115_result_cursor_and_budget' panicked at tests/record_decoder_emulation_115.rs:118:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_decoder_emulation_115`
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test record_decoder_emulation_115)
+test record_decoders_match_node115_result_cursor_and_budget ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
