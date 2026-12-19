@@ -1260,19 +1260,37 @@ mod tests {
     #[test]
     fn x_cluster_client_ip_names_the_client_when_earlier_headers_are_absent() {
         let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        // First valid value wins.
         assert_eq!(
-            UserIp::from_headers(peer, [("x-cluster-client-ip", "not-an-ip"), ("x-cluster-client-ip", "203.0.113.8")]).ip(),
+            UserIp::from_headers(
+                peer,
+                [("x-cluster-client-ip", "not-an-ip"), ("x-cluster-client-ip", "203.0.113.8")],
+            )
+            .ip(),
             "203.0.113.8".parse::<IpAddr>().unwrap()
         );
+        // IPv6 client.
         assert_eq!(
             UserIp::from_headers(peer, [("x-cluster-client-ip", "2001:db8::8")]).ip(),
             "2001:db8::8".parse::<IpAddr>().unwrap()
         );
+        // ali-cdn-real-ip still outranks it.
         assert_eq!(
-            UserIp::from_headers(peer, [("x-cluster-client-ip", "203.0.113.8"), ("ali-cdn-real-ip", "198.51.100.9")]).ip(),
+            UserIp::from_headers(
+                peer,
+                [
+                    ("x-cluster-client-ip", "203.0.113.8"),
+                    ("ali-cdn-real-ip", "198.51.100.9"),
+                ],
+            )
+            .ip(),
             "198.51.100.9".parse::<IpAddr>().unwrap()
         );
-        assert_eq!(UserIp::from_headers(peer, [("x-cluster-client-ip", "unknown")]).ip(), peer);
+        // No valid value still falls back to the socket peer.
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-cluster-client-ip", "unknown")]).ip(),
+            peer
+        );
     }
 
     #[test]
