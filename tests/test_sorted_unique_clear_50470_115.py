@@ -313,5 +313,45 @@ class OrderedExactValidationTest(unittest.TestCase):
         self.assertEqual(tracker["chain_deleted"], [32, 32])
 
 
+class ExactKeySetsTest(unittest.TestCase):
+    def test_missing_and_extra_object_keys_refused(self):
+        # A missing read field refuses with ValueError, not a raw
+        # KeyError; extra or non-string keys refuse beside the shape.
+        for mutate in (lambda o: o.pop("flag"),
+                       lambda o: o.pop("buffer_present"),
+                       lambda o: o.pop("capacity_bytes"),
+                       lambda o: o.pop("pairs"),
+                       lambda o: o.__setitem__("extra", 1),
+                       lambda o: o.__setitem__(1, 0),
+                       lambda o: o.__setitem__("buffer_present", 1)):
+            tracker = new_tracker()
+            o = obj(pairs=[(1, 10)])
+            mutate(o)
+            with self.assertRaises(ValueError):
+                clear_container(o, tracker)
+            self.assertEqual(tracker["disposed"], [])
+
+    def test_extra_tracker_and_chain_node_keys_refused(self):
+        tracker = new_tracker()
+        tracker["extra"] = []
+        with self.assertRaises(ValueError):
+            clear_container(obj(pairs=[(1, 10)]), tracker)
+        tracker = new_tracker()
+        o = obj(pairs=[], head="h",
+                chain=[{"func": "c1", "args": (3, 4), "extra": 1}])
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["head_calls"], [("h", 0, 0)])
+        self.assertEqual(tracker["chain_calls"], [])
+
+    def test_unread_fields_may_be_absent(self):
+        # Flag-zero free-only path: pairs/head/head_args/chain and
+        # an absent buffer's capacity stay unread, present or absent.
+        tracker = new_tracker()
+        o = {"flag": False, "buffer_present": False}
+        out = clear_container(o, tracker)
+        self.assertEqual(out, {"freed_bytes": None, "tail": True})
+
+
 if __name__ == "__main__":
     unittest.main()

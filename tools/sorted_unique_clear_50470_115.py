@@ -74,12 +74,34 @@ def _args_pair(value, name):
     return value
 
 
+_OBJECT_KEYS = {"flag", "pairs", "capacity_bytes", "buffer_present",
+                "head", "head_args", "chain"}
+_TRACKER_KEYS = {"disposed", "head_calls", "chain_calls",
+                 "chain_deleted"}
+
+
+def _exact_keys(name, mapping, allowed):
+    if not isinstance(mapping, dict) or any(
+            type(key) is not str for key in mapping) or not (
+            set(mapping) <= allowed):
+        raise ValueError("%s is not an exact map: %r" % (name, mapping))
+
+
+def _field(mapping, key):
+    try:
+        return mapping[key]
+    except KeyError:
+        raise ValueError("missing field %r" % (key,)) from None
+
+
 def _validate_disposal_tracker(tracker):
-    if type(tracker) is not dict or type(tracker.get("disposed")) is not list:
+    _exact_keys("tracker", tracker, _TRACKER_KEYS)
+    if type(tracker.get("disposed")) is not list:
         raise ValueError("tracker must be a dict with a 'disposed' list")
 
 
 def _validate_virtual_tracker(tracker):
+    _exact_keys("tracker", tracker, _TRACKER_KEYS)
     if type(tracker.get("head_calls")) is not list or \
             type(tracker.get("chain_calls")) is not list or \
             type(tracker.get("chain_deleted")) is not list:
@@ -89,21 +111,25 @@ def _validate_virtual_tracker(tracker):
 def clear_container(obj, tracker):
     if obj is None:
         raise NullObjectError("null object")
+    _exact_keys("object", obj, _OBJECT_KEYS)
     # Flag is the byte at +0x20; pair elements are qwords.
-    flag = obj["flag"]
+    flag = _field(obj, "flag")
     if type(flag) is int:
         flag &= 0xFF
     elif type(flag) is not bool:
         raise ValueError("flag must be a bool or exact integer byte")
     # The capacity qword is read only when the buffer is present,
     # but validate it before any disposal either way it is read.
-    freed = _qword(obj["capacity_bytes"], "capacity_bytes") \
-        if obj["buffer_present"] else None
+    buffer_present = _field(obj, "buffer_present")
+    if type(buffer_present) is not bool:
+        raise ValueError("buffer_present must be a bool")
+    freed = _qword(_field(obj, "capacity_bytes"), "capacity_bytes") \
+        if buffer_present else None
     if flag:
         # Validate every pair qword before clearing/disposing, so
         # a refused spelling leaves the container untouched. The
         # pairs stay unread on the flag-zero free-only path.
-        raw_pairs = obj["pairs"]
+        raw_pairs = _field(obj, "pairs")
         if type(raw_pairs) not in (list, tuple):
             raise ValueError("pairs must be a list of (first, second) tuples")
         validated = []
@@ -123,22 +149,24 @@ def clear_container(obj, tracker):
         for first, second in kept:
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
-        head = obj["head"]  # 0x5d5059d loads RAX once for both the test and call.
+        head = _field(obj, "head")  # 0x5d5059d loads RAX once for both the test and call.
         if not _is_null_pointer(head):
             # Do not preflight or snapshot virtual state. Its shapes are
             # checked at the same ordered reads as the values themselves.
             _validate_virtual_tracker(tracker)
-            a, b = _args_pair(obj["head_args"], "head_args")
+            a, b = _args_pair(_field(obj, "head_args"), "head_args")
             tracker["head_calls"].append((head, a, b))
             # The chain pointer and each node are read only after the
             # non-null head call and any preceding chain callbacks.
-            chain = obj["chain"]
+            chain = _field(obj, "chain")
             if type(chain) not in (list, tuple):
                 raise ValueError("chain must be a list of node dicts")
             for node in chain:
-                if type(node) is not dict or "func" not in node:
-                    raise ValueError("chain node must be a dict with 'func'/'args'")
-                a, b = _args_pair(node.get("args"), "chain node args")
+                if type(node) is not dict or set(node) != {
+                        "func", "args"} or any(
+                        type(key) is not str for key in node):
+                    raise ValueError("chain node must be an exact dict with 'func'/'args'")
+                a, b = _args_pair(node["args"], "chain node args")
                 tracker["chain_calls"].append((node["func"], a, b))
                 tracker["chain_deleted"].append(32)  # 0x20 per node
         # +0x00 and +0x18 are zeroed on both paths; on the null-head
