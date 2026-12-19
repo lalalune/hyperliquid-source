@@ -1,4 +1,4 @@
-"""RE-010 #3924: Exchange state struct serializer (59 fields, PrettyFormatter JSON) of node #115.
+"""RE-010 #3924: two Exchange state struct serializers (59 fields, PrettyFormatter JSON) of node #115.
 
     verify.py            replay: compare rebuilt.hex with the target at every record (relocation fields masked)
     verify.py --build    rebuild harness/ (cargo, offline, locked) and check that the compiled bodies equal rebuilt.hex
@@ -21,9 +21,11 @@ import x86_115 as X  # noqa: E402
 
 TARGETS = [
     (0x55fc350, 2719, "SerStructFam50", "SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB2a_15PrettyFormatterEEB6_"),
+    (0x55fcdf0, 2719, "SerStructFam51", "SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB2a_15PrettyFormatterEEB6_"),
 ]
+LOCUS = {"SerStructFam50": "locus span 5,904 B", "SerStructFam51": "locus span 2,976 B"}
 LABEL = ("exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, "
-         "default_hip3_limits, user_to_evm_to_l1_wei_remaining) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x{:x})")
+         "default_hip3_limits, user_to_evm_to_l1_wei_remaining; {}) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x{:x})")
 
 
 def sha(b):
@@ -90,7 +92,7 @@ def records_from_build(img, log):
         log.append("0x%x %d B  %s  non-relocation diffs %d  raw-equal %d/%d  relocations %d" % (start, size, name[-72:], len(diff), raw, size, len(rel)))
         if diff:
             raise SystemExit("code differs at 0x%x" % start)
-        recs.append({"id": "node115-i3924-exchange-state-pretty-%x" % start, "label": LABEL.format(start), "component": "exchange",
+        recs.append({"id": "node115-i3924-exchange-state-pretty-%x" % start, "label": LABEL.format(LOCUS[kind], start), "component": "exchange",
                      "source_kind": "first-party rebuild", "start": start, "end": start + size,
                      "target_body_sha256": sha(t), "source_body_sha256": sha(body), "source_offset": len(blob), "source_length": size,
                      "raw_equal_bytes": raw, "non_relocation_diffs": 0, "harness_symbol": name, "relocations": rel})

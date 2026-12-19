@@ -1,9 +1,11 @@
 $ cd harness; CARGO_INCREMENTAL=0 RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked -q --target x86_64-unknown-linux-gnu
 0x55fc350 2719 B  rializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB2a_15PrettyFormatterEEB6_  non-relocation diffs 0  raw-equal 2334/2719  relocations 106
-functions 1, bytes 2719, raw-equal 2334, non-relocation diffs 0
+0x55fcdf0 2719 B  rializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB2a_15PrettyFormatterEEB6_  non-relocation diffs 0  raw-equal 2334/2719  relocations 106
+functions 2, bytes 5438, raw-equal 4668, non-relocation diffs 0
 
 $ python3 verify.py   (replay)
 0x55fc350 ok raw-equal 2334/2719
+0x55fcdf0 ok raw-equal 2334/2719
 
 field table read from 0x55fc350 (kind, key, offset, callee); 59 fields, last offset 0x4478 from add rbx,0x4478:
 K2 locus 0 0x55e98c0
@@ -64,6 +66,67 @@ K1 pmi 20000 0x506ecf0
 K1 pmn 19936 0x507d670
 K3 None 18696 0x5672a50
 K3 None 18880 0x5671a70
+K3 None None 0x5671b40
+
+field table read from 0x55fcdf0; every offset after locus is 2,928 lower, last offset 0x3908 from add rbx,0x3908:
+K2 locus 0 0x55e9430
+K2S perp_dexs 15040 0x5008870
+K2S spot_books 15064 0x501bb80
+K2 agent_tracker 15088 0x4d6f9c0
+K1 funding_distribute_guard 16728 0x50753e0
+K1 funding_update_guard 16744 0x50753e0
+K3 None 15448 0x56706c0
+K1 allowed_liquidators 16872 0x5086890
+K3 None 2976 0x5671ce0
+K3 None 16136 0x5671850
+K3 None 3464 0x5670d80
+K3 None 16896 0x56727a0
+K3 None 16928 0x5671030
+K1 scheduled_freeze_height 4328 0x509b5b0
+K1 cancel_aggressive_orders_at_open_interest_cap_guard 16760 0x50753e0
+K1 last_hlp_cancel_time 17032 0x508f390
+K1 post_only_until_time 17044 0x508f390
+K1 post_only_until_height 16936 0x507d670
+K3 None 15592 0x5670f20
+K3 None 16264 0x5672210
+K1 book_empty_user_states_pruning_guard 16776 0x50753e0
+K3 None 16296 0x5671ec0
+K3 None 16328 0x5671960
+K1 spot_disabled 17068 0x5072220
+K1 prune_agent_idx 16944 0x507d670
+K1 max_hlp_withdraw_fraction_per_day 16952 0x509f0d0
+K3 None 4344 0x56714a0
+K3 None 16960 0x5670e50
+K1 register_token_gas_auction 14848 0x5095910
+K1 perp_deploy_gas_auction 14912 0x5095910
+K1 spot_pair_deploy_gas_auction 14976 0x5095910
+K3 None 4360 0x56725c0
+K3 None 15680 0x5670860
+K1 begin_block_logic_guard 16792 0x50753e0
+K3 None 16376 0x5671680
+K3 None 16408 0x5672690
+K3 None 16440 0x56716c0
+K1 partial_liquidation_cooldown 14304 0x50920f0
+K1 evm_enabled 17069 0x5072220
+K3 None 16472 0x5672360
+K3 None 16544 0x5672b60
+K3 None 16576 0x56715b0
+K1 default_hip3_limits 16808 0x5085a80
+K1 hip3_stale_mark_px_guard 16856 0x50753e0
+K3 None 16976 0x5672c30
+K1 lvt 17056 0x508f390
+K1 hip3_no_cross 17070 0x5072220
+K1 initial_usdc_evm_system_balance 17000 0x507d0f0
+K3 None 14320 0x5671390
+K1 user_to_evm_to_l1_wei_remaining 16696 0x5088440
+K1 dex_abstraction_enabled 17071 0x5072220
+K3 None 14384 0x5672250
+K3 None 15736 0x5672430
+K3 None 14424 0x5671130
+K1 pmi 17072 0x506ecf0
+K1 pmn 17008 0x507d670
+K3 None 15768 0x5672a50
+K3 None 15952 0x5671a70
 K3 None None 0x5671b40
 
 older layout 0x3c2f460 (registered) for comparison:

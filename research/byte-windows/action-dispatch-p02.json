@@ -1872,7 +1872,7 @@
   },
   {
    "id": "node115-i3924-exchange-state-pretty-55fc350",
-   "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+   "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
    "component": "exchange",
    "target": "node115",
    "start": 90162000,
@@ -1893,6 +1893,33 @@
     "pointer": [
      "records",
      0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+   "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90164720,
+   "end": 90167439,
+   "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 2719,
+    "length": 2719,
+    "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+    "pointer": [
+     "records",
+     1,
      "relocations"
     ]
    }
