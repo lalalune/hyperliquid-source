@@ -247,5 +247,51 @@ class TestSizeOnlyAllocator(unittest.TestCase):
         self.assertEqual(result["concats"], [b"ABCDE"])
 
 
+
+class ExactContainersAndCaptureTests(unittest.TestCase):
+    def test_containers_buffers_and_capture_read_exactly(self):
+        from array import array
+
+        def elt(**kw):
+            base = {"f00": 1, "f08": 2, "f10": 3, "f18": 4,
+                    "f20": 5, "seg1": b"AB", "seg2": b"C"}
+            base.update(kw)
+            return base
+
+        def alloc(size, rdx, rcx):
+            return ("buf", size)
+
+        # A bytes-subclass segment copies its underlying
+        # bytes, not its __bytes__ substitution; a dict range
+        # of elements refuses instead of faulting raw.
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"ZZ"
+
+        result = subject.materialize(
+            {}, {"byte_span": 8,
+                 "elements": [elt(seg1=LyingBytes(b"AB"))]}, alloc)
+        self.assertEqual(result["concats"], [b"ABC"])
+        with self.assertRaises(ValueError):
+            subject.materialize(
+                {}, {"byte_span": 8, "elements": {0: elt()}}, alloc)
+        with self.assertRaises(ValueError):
+            subject.materialize({}, {"elements": []}, alloc)
+        with self.assertRaises(ValueError):
+            subject.materialize(
+                {}, {"byte_span": 8, "elements": [elt()]}, 42)
+        # The fill copies the elements captured before the
+        # allocator ran: an allocator rewriting an element
+        # cannot change the concatenated segment.
+        target = elt()
+
+        def mutating(size, rdx, rcx):
+            target["seg1"] = b"ZZ"
+            return ("buf", size)
+
+        result = subject.materialize(
+            {}, {"byte_span": 8, "elements": [target]}, mutating)
+        self.assertEqual(result["concats"], [b"ABC"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
