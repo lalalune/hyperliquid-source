@@ -49,7 +49,11 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass is not a qword spelling --
+    # its __and__ can return anything, so the masked element /
+    # base count / guard target stored or traced would not be
+    # the qword the routine reads. Bool/float likewise refused.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
