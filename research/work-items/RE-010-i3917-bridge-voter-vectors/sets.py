@@ -69,6 +69,7 @@ BULK = [ALLOC, ALLOC, ALLOC, FREE, MOVE, COPY, MOVE, COPY, OOM, OOM, 0x4585c0, 0
         PANIC, 0x797cfc, 0x6465038, PANIC, OOM, 0x64650c8, UNWRAP, 0x797ed4, 0x64651a0,
         PANIC, FREE, FREE, RESUME]
 CLEANUP = 0x64df4c0
+FUNCTIONS[0x64df520] = (0x1681da0, 'panic_const_add_overflow')
 FUNCTIONS[CLEANUP] = (0x1680cab, 'panic_in_cleanup')
 HELPERS = {0x36c7f70: 'has_quorum', 0x392ffe0: '4drop', 0x3935fe0: '4drop',
            0x3935f50: '4drop', 0x41f7c40: 'share', 0x39094e0: 'dying_next'}
@@ -127,14 +128,18 @@ def bind(n, p, text, syms, links, pc, t, a):
                    probe_slot=resume(ELFFile(io.BytesIO(p.data)), p.read, a))
     elif kind == 2:
         pc_rela(text, syms, pc, a-pc-4, 2)
-        if t in ASSERTIONS:
+        if t in (0x451210, 0x450170):
+            require(n.read(t, 16) == p.read(a, 16), 'u64 conversion constant')
+            row.update(constant=n.read(t, 16).hex())
+        elif t in ASSERTIONS:
             msg = ASSERTIONS[t]
             require(n.read(t, len(msg)) == p.read(a, len(msg)) == msg, 'assertion')
             row.update(message=msg.decode())
         else:
             x, y = [v.meaning(im.data, im.sections, im.dynamic, im.symbols, 2, addr)
                     for im, addr in [(n, t), (p, a)]]
-            suffix = {0x64840d0: '/slice/sort/stable/quicksort.rs:77:31',
+            suffix = {0x64841f0: '/iter/traits/accum.rs:204:1',
+                      0x64840d0: '/slice/sort/stable/quicksort.rs:77:31',
                       0x64840e8: '/slice/sort/stable/quicksort.rs:71:23'}.get(t)
             require(x == y and (x.endswith(suffix) if suffix else '/collections/btree/' in x), 'Location')
             row.update(location=x)
@@ -146,8 +151,8 @@ def bind(n, p, text, syms, links, pc, t, a):
     return row
 
 
-def compare(n, p, text, syms, links, t, a):
-    role, refs = EDGES[t]
+def compare(n, p, text, syms, links, t, a, spec=None):
+    role, refs = EDGES[t] if spec is None else spec
     length = size(n, t)
     name, count = p.symbols[a]
     require(role in name and count == length == size(p, a), f'{t:#x} extent')
@@ -168,7 +173,9 @@ def compare(n, p, text, syms, links, t, a):
     left, right = n.extract(t, length, fields), p.extract(a, length, fields)
     for key in ['frame', 'common'] + (['table'] if left['lsda'] else []):
         u, w = [checked(r, key, bytes.fromhex(r[key])) for r in (left, right)]
-        if t == 0x36e3320 and key == 'frame':
+        if t == 0x41f7c40 and key == 'frame':
+            require(len(u) == 84 and len(w) == 88 and u[4:]+bytes(4) == w[4:], 'member CFI padding')
+        elif t == 0x36e3320 and key == 'frame':
             require(len(u) == 76 and len(w) == 80 and u[4:]+bytes(4) == w[4:], 'CFI padding')
         else:
             require(u == w, 'unwind '+key)
