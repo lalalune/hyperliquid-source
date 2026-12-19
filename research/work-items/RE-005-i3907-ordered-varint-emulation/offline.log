@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-ordered-varint-emulation/verify.py
+OK: 1372 rows from #115 0x2935e30 0x2935c50 in both byte orders; 7 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-ordered-varint-emulation/rust_mutants.py
+big-endian u16 payload written little-endian -> thread 'ordered_varint_writers_match_node115_in_both_byte_orders' panicked at tests/ordered_varint_emulation_115.rs:98:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test ordered_varint_emulation_115`
+big-endian u32 payload written little-endian -> thread 'ordered_varint_writers_match_node115_in_both_byte_orders' panicked at tests/ordered_varint_emulation_115.rs:98:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test ordered_varint_emulation_115`
+big-endian u64 payload written little-endian -> thread 'ordered_varint_writers_match_node115_in_both_byte_orders' panicked at tests/ordered_varint_emulation_115.rs:98:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test ordered_varint_emulation_115`
+exact reserve instead of amortized growth -> thread 'ordered_varint_writers_match_node115_in_both_byte_orders' panicked at tests/ordered_varint_emulation_115.rs:100:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test ordered_varint_emulation_115`
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test ordered_varint_emulation_115)
+test ordered_varint_writers_match_node115_in_both_byte_orders ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
