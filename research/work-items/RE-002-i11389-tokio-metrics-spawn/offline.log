@@ -1,0 +1,45 @@
+# RE-002-i11389-tokio-metrics-spawn offline log (static; hl-node never executed)
+# host: Linux x86_64; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21); python 3.12.3
+$ make fde-index
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+$ rm -rf work/i11389-tsmeas-target; python3 research/work-items/RE-002-i11389-tokio-metrics-spawn/build.py --build --register
+    Finished `release` profile [optimized] target(s) in 27.12s
+objects 12 bodies 207 bytes 64174 roles {('other', 66): 1, ('other', 210): 6, ('other', 149): 5, ('other', 169): 6, ('other', 164): 2, ('closure_drop', 211): 1, ('other', 253): 4, ('other', 249): 1, ('other', 390): 5, ('closure_drop', 210): 1, ('closure_drop', 94): 1, ('other', 342): 4, ('other', 370): 8, ('other', 204): 4, ('other', 230): 9, ('other', 123): 8, ('other', 482): 2, ('other', 150): 1, ('other', 127): 2, ('other', 111): 6, ('other', 106): 1, ('other', 268): 1, ('other', 190): 2, ('other', 187): 1, ('other', 205): 1, ('other', 49): 2, ('task_spawn', 710): 1, ('task_spawn', 590): 1, ('task_spawn', 552): 1, ('task_spawn', 831): 1, ('other', 102): 2, ('other', 290): 6, ('other', 117): 2, ('other', 58): 16, ('other', 67): 2, ('other', 335): 4, ('other', 377): 4, ('other', 315): 4, ('other', 410): 8, ('other', 580): 2, ('other', 340): 2, ('other', 443): 1, ('other', 401): 1, ('other', 365): 4, ('other', 406): 4, ('other', 415): 4, ('other', 1001): 2, ('other', 988): 2, ('other', 1016): 2, ('other', 1013): 2, ('other', 710): 4, ('other', 675): 4, ('other', 247): 4, ('other', 256): 4, ('other', 399): 4, ('other', 357): 4, ('other', 227): 2, ('other', 665): 1, ('other', 623): 1, ('other', 621): 1, ('other', 579): 1, ('other', 652): 1, ('other', 610): 1, ('other', 213): 2, ('other', 64): 4, ('other', 305): 2, ('other', 156): 2, ('other', 200): 2}
+replaced 0 new 3
+{
+ "windows": 3,
+ "replaced": 0,
+ "new": 3,
+ "bytes": 399,
+ "raw_equal_bytes": 335,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "closure_drop/94": 2,
+  "closure_drop/211": 1
+ },
+ "compiled_bodies": 207,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 16
+}
+$ sha256sum bodies.bin (first clean build)
+99ead1fe94e0df54ac84ed0f7462fc0f094e0c7d25c215fed84d9a7fb7cc05e3  research/work-items/RE-002-i11389-tokio-metrics-spawn/bodies.bin
+$ rm -rf work/i11389-tsmeas-target; python3 research/work-items/RE-002-i11389-tokio-metrics-spawn/build.py --build   # second clean build
+    Finished `release` profile [optimized] target(s) in 25.99s
+objects 12 bodies 207 bytes 64174 roles {('other', 66): 1, ('other', 210): 6, ('other', 149): 5, ('other', 169): 6, ('other', 164): 2, ('closure_drop', 211): 1, ('other', 253): 4, ('other', 249): 1, (
+99ead1fe94e0df54ac84ed0f7462fc0f094e0c7d25c215fed84d9a7fb7cc05e3  research/work-items/RE-002-i11389-tokio-metrics-spawn/bodies.bin
+bodies.json identical
+$ python3 research/work-items/RE-002-i11389-tokio-metrics-spawn/verify.py
+{"records_verified": 3, "raw_equal_bytes": 335, "relocation_fields": 16, "other_body_rejections": 0, "mutation_rejections": 9, "replaced_candidates_still_partial": 0, "data_checks": 0, "confirmed_other_packet_windows": 0, "caller_checks": 3, "bytes": 399}
+# negative control (development copy in work/, not committed): wrapper without PhantomPinned (Unpin), 8 codegen units
+    Finished `release` profile [optimized] target(s) in 28.04s
+hl_tsmeas_bin:
+  closure drop 201 B: Measured<core::pin::Pin<alloc::boxed::Bo
+  closure drop 210 B: Measured<tracing::instrument::Instrument
+hl_tsmeas4_bin:
+  closure drop 94 B: Measured<tracing::instrument::Instrument
+# spawn rows (not matched; recorded in README): compiled tokio::task::spawn::spawn bodies of this harness
+  710 B 8 units traced
+  590 B 8 units plain?
+  552 B 4 units plain?
+  831 B 4 units traced

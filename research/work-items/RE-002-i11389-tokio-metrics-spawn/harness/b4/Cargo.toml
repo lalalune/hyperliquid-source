@@ -1,0 +1,15 @@
+[package]
+name = "hl_tsmeas4_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "hl_tsmeas4_bin"
+path = "../src/main.rs"
+
+[dependencies]
+hl_mstub = { path = "../mstub" }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+tracing = { path = "../../../../../src/node115-base/vendor/tracing-0.1.41", default-features = false, features = ["std"] }

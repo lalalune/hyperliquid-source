@@ -1,0 +1,386 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "target_dir": "work/i11389-tsmeas-target",
+  "pattern": "tokio|hl_mstub|tracing",
+  "min_len": 48,
+  "roles": {
+   "task_spawn": "tokio4task5spawn5spawn",
+   "closure_drop": "drop_in_place\\$LT\\$tokio\\.\\.task\\.\\.spawn\\.\\.spawn_inner",
+   "other": "."
+  },
+  "prefix": "node115-i11389-tokio-meas-",
+  "shard": "research/byte-windows/vendored-crates-i11389-tokio-metrics-spawn.json",
+  "standin_callees": "hl_tsmeas_bin|hl_tsmeas4_bin|hl_mstub",
+  "labels": {
+   "closure_drop": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) core::ptr::drop_in_place::<tokio::task::spawn::spawn_inner<F>::{closure}> for the metrics-instrumented worker future F that node #115 spawns from 0x15c8d30 (plain) and 0x15c9d40 (traced): the wrapper Drop (dropped counter +1 at Metrics+0x40) inlined, the task drop and the state Arc release [F: layout stand-in, !Unpin wrapper around Pin<Box<dyn Future>> or tracing 0.1.41 Instrumented of it]"
+   },
+   "task_spawn": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1, features full) tokio::task::spawn::spawn::<F>"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "compiled body"
+   }
+  },
+  "callers": {
+   "0x15bd620": [
+    "0x15c8d30"
+   ],
+   "0x15bd8f0": [
+    "0x15c9d40"
+   ],
+   "0x15be640": [
+    "0x15c9d40"
+   ]
+  },
+  "bins": [
+   [
+    "hl_tsmeas_bin",
+    8
+   ],
+   [
+    "hl_tsmeas4_bin",
+    4
+   ]
+  ]
+ },
+ "summary": {
+  "windows": 3,
+  "replaced": 0,
+  "new": 3,
+  "bytes": 399,
+  "raw_equal_bytes": 335,
+  "replaced_non_relocation_differences": 0,
+  "by_role_length": {
+   "closure_drop/94": 2,
+   "closure_drop/211": 1
+  },
+  "compiled_bodies": 207,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 16
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i11389-tokio-meas-15bd620",
+   "start": 22795808,
+   "end": 22796019,
+   "role": "closure_drop",
+   "body": "_ZN4core3ptr255drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_mstub..Measured$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17ha2ee5d72646bb3f5E.llvm.11927404295770077456@hl_tsmeas_bin",
+   "codegen_units": 8,
+   "source_offset": 3413,
+   "source_body_sha256": "89eeb51ecf8b4ab042238fcd31d8cae83c2f6fabfa764870f6f8f7e2bb23afca",
+   "target_body_sha256": "c2e8eed9e0413a66f9b14851dab4da5bf2634141ea12be83145cf7f27d509c43",
+   "comparison": {
+    "bytes": 211,
+    "raw_equal_bytes": 187,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 187,
+    "equal_non_relocation_bytes": 187,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 87,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 116,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 193,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 201,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 87,
+     "kind": 9,
+     "callee": "_rjem_sdallocx",
+     "node": "0x635de30",
+     "got_slot": "0x64df4a0",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+     "offset": 116,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 175,
+     "kind": 9,
+     "callee": "_rjem_sdallocx",
+     "node": "0x635de30",
+     "got_slot": "0x64df4a0",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+     "offset": 193,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 201,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 207,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i11389-tokio-meas-15bd8f0",
+   "start": 22796528,
+   "end": 22796622,
+   "role": "closure_drop",
+   "body": "_ZN4core3ptr296drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_mstub..Measured$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h58b226590c0a7763E@hl_tsmeas4_bin",
+   "codegen_units": 4,
+   "source_offset": 5485,
+   "source_body_sha256": "1fd2fe5b9f2e024ac305f58ccb147a1252444c3ab44c23c68a4ed03c5419c182",
+   "target_body_sha256": "f467b8da2d9eb8d8004d7e68f59e95b8aee4b9a7a3976c45da4ffbd05af94909",
+   "comparison": {
+    "bytes": 94,
+    "raw_equal_bytes": 74,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 74,
+    "equal_non_relocation_bytes": 74,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 22,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 84,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 22,
+     "kind": 4,
+     "callee": "_ZN4core3ptr202drop_in_place$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$17hd9d15b810e36027fE",
+     "node": "0x15bc3f0",
+     "section": ".text",
+     "registered_label": "tracing relocation-qualified match: _ZN4core3ptr167drop_in_place$LT$tracing..instrument..Instrumented$LT$h2..client..Connection$LT$t"
+    },
+    {
+     "offset": 47,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 76,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 84,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "id": "node115-i11389-tokio-meas-15be640",
+   "start": 22799936,
+   "end": 22800030,
+   "role": "closure_drop",
+   "body": "_ZN4core3ptr296drop_in_place$LT$tokio..task..spawn..spawn_inner$LT$hl_mstub..Measured$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h58b226590c0a7763E@hl_tsmeas4_bin",
+   "codegen_units": 4,
+   "source_offset": 5485,
+   "source_body_sha256": "1fd2fe5b9f2e024ac305f58ccb147a1252444c3ab44c23c68a4ed03c5419c182",
+   "target_body_sha256": "7fb9d6f6c0e2a011a8d4d668bc461ecadeb790b1f0d57d06ef71e16e38e100e5",
+   "comparison": {
+    "bytes": 94,
+    "raw_equal_bytes": 74,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 74,
+    "equal_non_relocation_bytes": 74,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 22,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 84,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 22,
+     "kind": 4,
+     "callee": "_ZN4core3ptr202drop_in_place$LT$tracing..instrument..Instrumented$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$$GT$17hd9d15b810e36027fE",
+     "node": "0x15bc3f0",
+     "section": ".text",
+     "registered_label": "tracing relocation-qualified match: _ZN4core3ptr167drop_in_place$LT$tracing..instrument..Instrumented$LT$h2..client..Connection$LT$t"
+    },
+    {
+     "offset": 47,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 76,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h659c3472bc029b6fE",
+     "node": "0x15c33c0",
+     "got_slot": "0x64dfe10",
+     "section": ".text",
+     "registered_label": "foundation release wake state (0x15c33c0)"
+    },
+    {
+     "offset": 84,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 90,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}
