@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-apply-flag-key-150bff0",
+   "component": "abci",
+   "dependency": "rust-std",
+   "target": "node115",
+   "label": "abci: LocalKey accessor (FnOnce::call_once of the thread_local inner closure) for a const one-byte flag at TP-0x638; set and cleared by the wrappers around the ABCI apply functions 0x2d23610, 0x5a04e40, 0x5a06600 (0x150bff0)",
+   "start": 22069232,
+   "end": 22069249,
+   "target_body_sha256": "56692c10e1c2414f359c960eac77992387225f06ca4129b88247e6f329cc8b8f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-abci-apply-flag-key/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 17,
+    "body_sha256": "487be51730a4708ed5f9e28f7f16ca48f2ae7642a44f0b98b80408d184e94548"
+   },
+   "source_kind": "rustc 1.95.0 PIE object rebuild (std thread_local const accessor, packet key.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-abci-apply-flag-key/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-abci-apply-flag-key/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
