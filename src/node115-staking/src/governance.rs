@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::delegation::{StakingChain, add_secs_saturating};
+use crate::delegation::StakingChain;
 use crate::jailing::{Address, JailingTime};
 
 /// Exact native error tags emitted by `0x3c348b0` (`gov_propose`) and
@@ -157,7 +157,7 @@ pub fn validate_proposal_creation(
     let duration = proposal_voting_duration_secs(chain, long_window);
     // chrono's checked add (0x15ed960, 0x162a9a0, 0x16290d0) fails past its last date, and the
     // creator then stores the fallback at 0x4679d0 (RE-010-node115-gov-propose-creator).
-    Ok(add_secs_saturating(now, duration).min(PROPOSAL_END_FALLBACK))
+    Ok(now.cooldown_deadline(duration, 0))
 }
 
 /// Rejection reasons emitted by `CStaking::gov_vote` (`0x3c33f10..0x3c348ae`) in

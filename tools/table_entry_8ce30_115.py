@@ -53,8 +53,15 @@ def table_entry(owner, index):
     if isinstance(owner, bool):
         raise ValueError("owner pointer must not be a bool")
     if owner is None or (isinstance(owner, int)
-                         and owner & ((1 << 64) - 1) == 0):
+                         and int.__and__(owner, (1 << 64) - 1) == 0):
         raise ValueError("null owner pointer")
+    # The owner slots are plain dict fields. A dict subclass whose
+    # __getitem__ disagrees with its stored slots feeds the empty
+    # test and the entry load pointers that were never stored, and
+    # any other shape (list, str, a nonzero integer spelling) is
+    # not the owner object at all.
+    if type(owner) is not dict:
+        raise ValueError("owner must be the exact dict of table slots")
     begin = owner["table_begin_0x988"]
     end = owner["table_end_0x990"]
     if begin is end:
@@ -67,8 +74,10 @@ def table_entry(owner, index):
     # none of which is an entry load.
     if type(begin) is not list:
         raise ValueError("table base must be a list of entry qwords")
-    if isinstance(index, bool) or not isinstance(index, int):
-        raise ValueError("index must be an integer")
+    # Exact integer only: an int subclass with a lying __and__
+    # would alias the rsi qword to a different entry below.
+    if type(index) is not int:
+        raise ValueError("index must be an exact integer")
     # The index arrives in rsi: read at qword width (-1 is the
     # maximum qword, still out of range for any real table).
     index &= (1 << 64) - 1
@@ -79,8 +88,11 @@ def table_entry(owner, index):
     # The entry load is one qword: an integer entry reads at
     # 64-bit width (wide spellings wrap, a bool must not alias
     # 1); opaque non-integer entry tokens pass through unchanged.
-    if isinstance(entry, bool):
-        raise ValueError("entry qword must not be a bool")
-    if isinstance(entry, int):
+    if type(entry) is int:
         return entry & ((1 << 64) - 1)
+    # A bool or int/str subclass entry is not the loaded qword or
+    # an opaque token: its __and__/__eq__ can invent the value the
+    # consumer then trusts. Other opaque tokens pass through.
+    if isinstance(entry, (int, str)) and type(entry) is not str:
+        raise ValueError("entry must be an exact qword or opaque token")
     return entry

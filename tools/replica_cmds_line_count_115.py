@@ -107,6 +107,8 @@ RELOCATIONS = {SHELL_SLOT: SHELL, LAZY_CELL: LAZY_INIT, LINE_COUNT_SLOT: LINE_CO
 
 def call_census(data, targets):
     """One pass over .text: direct E8 calls to each target."""
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
+        raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
     import re
     import struct
     from freeze_snapshot_115 import text
@@ -122,6 +124,8 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -169,6 +173,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

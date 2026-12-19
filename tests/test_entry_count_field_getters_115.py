@@ -143,6 +143,64 @@ def test_bool_and_float_fields_refuse():
         {"ptr": 0x2000, "sentinel": 0x2000,
          "field30": True}) == (1, 0)
 
+def test_inexact_shapes_refuse():
+    # The model takes plain dicts: a list or string record
+    # crashed raw on its field read, a dict subclass can lie
+    # through __getitem__ about the member, sub-object or
+    # field a getter loads, and a foreign __getitem__
+    # spelling was walked as a record. Each getter refuses
+    # with ValueError; the guarded getter's sentinel arm
+    # still never reads field30, and missing fields still
+    # raise KeyError.
+    class LyingDict(dict):
+        pass
+
+    class FakeGetItem:
+        def __init__(self, d):
+            self._d = d
+
+        def __getitem__(self, k):
+            return self._d[k]
+
+    cases = [
+        lambda: count_getter([]),
+        lambda: count_getter({"sub30": []}),
+        lambda: signed_field_getter("x"),
+        lambda: field_770_getter([]),
+        lambda: field_1228_getter(LyingDict(f1228=5)),
+        lambda: field_770_getter(LyingDict(f770=5)),
+        lambda: count_getter(FakeGetItem(
+            {"sub30": {"begin": 0, "end": 32}})),
+        lambda: count_getter({"sub30": LyingDict(begin=0, end=32)}),
+        lambda: guarded_field_getter([]),
+        lambda: guarded_field_getter(LyingDict(
+            ptr=9, sentinel=8, field30=7)),
+    ]
+    for fn in cases:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape not refused")
+    # Sentinel arm: field30 absent or malformed stays unread.
+    assert guarded_field_getter({"ptr": 8, "sentinel": 8}) == (1, 0)
+    assert guarded_field_getter(
+        {"ptr": 8, "sentinel": 8, "field30": []}) == (1, 0)
+    try:
+        guarded_field_getter({"ptr": 9, "sentinel": 8})
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("missing field30 did not raise KeyError")
+    try:
+        count_getter({})
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("missing sub30 did not raise KeyError")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

@@ -711,15 +711,16 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x3e => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
                 let end = src
                     .to_u64()
-                    .and_then(|s| s.checked_add(l as u64))
+                    .and_then(|s| len.to_u64().and_then(|l| s.checked_add(l)))
                     .ok_or(Halt::OutOfOffset)?;
                 if end > f.return_data.len() as u64 {
                     return Err(Halt::OutOfOffset.into());
                 }
+                let (d, l) = f.range(dst, len)?;
+                f.charge(3 * words(l))?;
                 if l > 0 {
                     let s = src.to_u64().expect("checked above") as usize;
                     f.memory[d..d + l].copy_from_slice(&f.return_data[s..s + l]);

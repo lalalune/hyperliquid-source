@@ -16,13 +16,18 @@ binary itself checks nothing before the pthread call, so that
 guard is model-side and stated openly.
 """
 
+from types import MappingProxyType
+
 ACCEPTED_RESULTS = frozenset((0, 16, 110))
 MASK32 = (1 << 32) - 1
 ERROR_FORMAT = "pthread %s: %s\n"
-OPS = {
+# The pinned wrapper table is read-only: a mutable dict let any
+# importer rewrite which ops exist (or their addresses) before a
+# later wrapper call read it.
+OPS = MappingProxyType({
     "lock": "0x60d5230",
     "unlock": "0x60d52f0",
-}
+})
 LOCK_STUB = "0x606ca00"
 
 
@@ -33,8 +38,18 @@ def run_wrapper(op, mutex, result, error_text):
     events lists the observable steps in order; on the fatal
     path the final event is "abort", after which nothing runs.
     """
-    if op not in OPS:
+    # Exact op word only: an unhashable op crashed with TypeError
+    # instead of the model's ValueError, and a str subclass whose
+    # __eq__/__hash__ match "lock" while __str__ prints something
+    # else would report a fatal path for an op that never ran.
+    if type(op) is not str or op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
+    # The error text is the strerror slice the fatal path prints:
+    # a non-string (or lying str subclass) must refuse before any
+    # event is built, not format into a report the binary's
+    # fprintf never produced.
+    if type(error_text) is not str:
+        raise ValueError("error_text must be an exact string")
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):

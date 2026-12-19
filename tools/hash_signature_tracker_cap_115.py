@@ -136,6 +136,8 @@ LOCATIONS = {LOC_COUNT: (0x1f, 231, 9), LOC_107: (0x25, 107, 28), LOC_123: (0x25
 
 def call_census(data, targets):
     """One pass over .text: e8 rel32 sites per target."""
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
+        raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
@@ -149,6 +151,8 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -207,6 +211,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

@@ -419,7 +419,13 @@ impl<'s> BlockExecutor<'s> {
         let mut gas_input = Mode13GasInput::from_calldata(&tx.data, is_create);
         gas_input.access_addresses = tx.access_list.len() as u64;
         gas_input.access_slots = tx.access_list.iter().map(|i| i.slots.len() as u64).sum();
-        let breakdown = compute_mode13_gas(gas_input).ok_or(TxRejection::IntrinsicGasOverflow)?;
+        let mut breakdown =
+            compute_mode13_gas(gas_input).ok_or(TxRejection::IntrinsicGasOverflow)?;
+        if is_create && !spec.has_cancun_features() {
+            // EIP-3860 initcode word gas (2 gas/word) activates with Shanghai/Cancun, not Paris.
+            let initcode_words = (tx.data.len() as u64).div_ceil(32);
+            breakdown.initial -= initcode_words * 2;
+        }
         match admit_mode13_gas(breakdown, tx.gas_limit, spec < HyperEvmSpecId::Prague) {
             Mode13GasAdmission::Admitted => {}
             other => return Err(TxRejection::IntrinsicGas(other).into()),
