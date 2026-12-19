@@ -1,0 +1,15 @@
+$ bash research/work-items/RE-002-node115-abci-apply-flag-key/build.sh work/abci-apply-flag-key
+rustc 1.95.0 (59807616e 2026-04-14)
+166f972ad4789613175a64a884cf81fe6571da9a3b73efa97a8eaea96eede667  work/abci-apply-flag-key/key.o
+$ python3 research/work-items/RE-002-node115-abci-apply-flag-key/key_check.py build work/abci-apply-flag-key/key.o
+$ python3 research/work-items/RE-002-node115-abci-apply-flag-key/key_check.py verify
+0x150bff0 17 B raw-equal 13/17, non-relocation 13/13, one-bit controls rejected 13; TPOFF32 value -1592 (ABCI DEPTH key 0x150bfd0: -1600)
+wrapper 0x2774590-0x2774670: mov r15,-1592 once, calls 0x150bff0 at ['0x27745ea', '0x2774660'], calls apply 0x2d23610 at 0x27745e0
+wrapper 0x56185e0-0x56186c0: mov r15,-1592 once, calls 0x150bff0 at ['0x561863a', '0x56186b0'], calls apply 0x5a04e40 at 0x5618630
+wrapper 0x56186c0-0x56187a0: mov r15,-1592 once, calls 0x150bff0 at ['0x561871a', '0x5618790'], calls apply 0x5a06600 at 0x5618710
+6 direct calls, all inside the three wrappers
+$ python3 research/work-items/RE-002-node115-abci-apply-flag-key/tls_scan.py
+0x150b3b4 mov rax, 0xfffffffffffff9c8
+0x277459c mov r15, 0xfffffffffffff9c8
+0x56185ec mov r15, 0xfffffffffffff9c8
+0x56186cc mov r15, 0xfffffffffffff9c8
