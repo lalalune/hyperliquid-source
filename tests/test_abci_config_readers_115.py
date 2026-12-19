@@ -19,7 +19,8 @@ PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-orderbook-user-order-filter": (8, 5928),
            "RE-009-node115-abci-owned-vec-fields": (12, 1980),
            "RE-009-node115-abci-owned-vec-l1map": (6, 2037),
-           "RE-009-node115-abci-frozen-users-field": (3, 957)}
+           "RE-009-node115-abci-frozen-users-field": (3, 957),
+           "RE-009-node115-abci-l1map16-field": (6, 1626)}
 
 
 class AbciObjectPackets115(unittest.TestCase):
