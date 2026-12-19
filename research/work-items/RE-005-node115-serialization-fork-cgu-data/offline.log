@@ -1,0 +1,10 @@
++ python3 -B research/work-items/RE-005-node115-serialization-fork-cgu-data/data.py
+PASS {"sections": 58, "windows": 5, "bytes": 1105, "relocations": 28, "rodata_bytes": 553, "relro_bytes": 552}
+controls rejected {"shift1": 10, "shift8": 10, "bit_flips": 1105}
+0x46a86c 0x46aa2d 449 .rodata serialization 42 sections 0 relative slots
+0x46aa30 0x46aa98 104 .rodata serialization 1 sections 0 relative slots
+0x6403148 0x64032c8 384 .data.rel.ro serialization 12 sections 12 relative slots
+0x64032c8 0x64032e8 32 .data.rel.ro rust-std 1 sections 2 relative slots
+0x64032e8 0x6403370 136 .data.rel.ro serialization 2 sections 14 relative slots
++ python3 -B tools/byte_window_overlaps.py   (prints overlapping windows; no output = none)
+overlaps exit=0
