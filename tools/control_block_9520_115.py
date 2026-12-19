@@ -90,10 +90,15 @@ def make_control_block(out, target):
     and return out. out is a one-element list standing in for
     the caller's stack slot; the binary writes the block pointer
     there and returns the slot address (rdi)."""
-    if out is None or target is None:
-        raise ValueError("null out slot or target")
-    if not isinstance(out, list) or len(out) != 1:
-        raise ValueError("out slot must be a one-element list")
+    # Exact shapes only, validated before the count moves: a list
+    # subclass can swallow the out-slot store (count incremented,
+    # "out_write" reported, slot still empty), and a duck-typed
+    # target or Target subclass with a lying use_count property
+    # is not the modelled 32-bit count field at target +0x00.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out slot must be an exact one-element list")
+    if type(target) is not Target:
+        raise ValueError("target must be an exact Target")
     events = []
     target.use_count = (_count(target.use_count) + 1) & COUNT_MASK
     events.append("count_inc")
@@ -113,9 +118,17 @@ def reset_control_block(block):
     """The vtable reset routine (0x5fc9460): rewrite the vptr,
     then decrement the target's use count. Returns the count
     after the decrement."""
-    if block is None or block.target is None:
-        raise ValueError("null block or target")
-    if getattr(block, "freed", False):
+    # Exact shapes only, validated before any write: a fake block,
+    # a swapped-in non-Target, or a non-bool freed spelling (0, a
+    # falsy object) must not decrement a count. Only the exact
+    # Block this module constructs carries the modelled layout.
+    if type(block) is not Block:
+        raise ValueError("block must be an exact Block")
+    if type(block.target) is not Target:
+        raise ValueError("block target must be an exact Target")
+    if type(block.freed) is not bool:
+        raise ValueError("block freed flag must be an exact bool")
+    if block.freed:
         # The deleting destructor already returned this block to
         # operator delete; resetting it again would decrement the
         # target's use count a second time for one construction.
@@ -131,8 +144,8 @@ def delete_control_block(block):
     """The deleting destructor (0x5fc9480): reset, then delete
     the block with size 0x10. The model marks the block freed;
     a freed block cannot be reset again."""
-    if block is None:
-        raise ValueError("null block")
+    # reset_control_block validates the exact Block shape before
+    # decrementing, so a refused delete changes nothing.
     reset_control_block(block)
     block.freed = True
     return BLOCK_SIZE
