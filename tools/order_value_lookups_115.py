@@ -65,11 +65,15 @@ class ToolError(Exception):
 
 
 def fail(message):
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 
 class Lcg:
     def __init__(self, seed):
+        if type(seed) is not int:
+            raise ValueError('Lcg requires exact int seed')
         self.s = seed & U64
 
     def next(self):
@@ -77,9 +81,13 @@ class Lcg:
         return self.s >> 24
 
     def below(self, n):
+        if type(n) is not int:
+            raise ValueError('below requires exact int bound')
         return self.next() % n
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError('pick requires exact tuple/list items')
         return items[self.below(len(items))]
 
     def word(self):
@@ -245,6 +253,8 @@ def initial_once_byte(image):
 # ---------------------------------------------------------------- lookup world
 
 def hash_of(key, k0, k1):
+    if type(key) is not bytes or type(k0) is not int or type(k1) is not int:
+        raise ValueError('hash_of requires exact bytes key and int k0/k1')
     return ((int.from_bytes(key, "little") * 0x9e3779b97f4a7c15) ^ (k0 * 3) ^ k1) & U64
 
 
@@ -256,6 +266,8 @@ class Lookup:
 
 
 def gen_keys(rng, n):
+    if type(n) is not int:
+        raise ValueError('gen_keys requires exact int n')
     prefix = bytes(rng.below(256) for _ in range(rng.pick((0, 4, 16, 19))))
     seen, keys = set(), []
     while len(keys) < n:
@@ -556,6 +568,8 @@ def sorted_ok(box):
 
 
 def container_value(box, key):
+    if type(key) is not bytes:
+        raise ValueError('container_value requires exact bytes key')
     return dict(box.pairs).get(key, 0)
 
 
@@ -629,6 +643,8 @@ def body_consts(image, body):
 
 
 def seed_of(body):
+    if type(body) is not str:
+        raise ValueError('seed_of requires exact str body')
     return int.from_bytes(hashlib.sha256(body.encode()).digest()[:8], "little")
 
 
@@ -868,6 +884,8 @@ def slot_rows(image):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 

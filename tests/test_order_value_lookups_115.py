@@ -376,5 +376,52 @@ class Evidence(unittest.TestCase):
         self.assertTrue(all(r.endswith("detected") for r in flaws + damage))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        with self.assertRaises(T.ToolError):
+            T.fail('x')
+        self.assertEqual(T.Lcg(7).below(10), T.Lcg(7).below(10))
+        self.assertEqual(T.Lcg(7).pick((5,)), 5)
+        self.assertIsInstance(T.seed_of('body'), int)
+        self.assertEqual(T.tsv(('a', 'b'), ['1\t2']), 'a\tb\n1\t2\n')
+        self.assertEqual(T.hash_of(b'\x01' * 20, 1, 2), T.hash_of(b'\x01' * 20, 1, 2))
+        _box = type('Box', (), {'pairs': [(b'k', 7)]})()
+        self.assertEqual(T.container_value(_box, b'k'), 7)
+        self.assertEqual(len(T.gen_keys(T.Lcg(3), 2)), 2)
+        for fn, args in ((T.fail, (Text('x'),)),
+                         (T.Lcg, (Va(7),)),
+                         (T.Lcg, (True,)),
+                         (T.Lcg(7).below, (Va(10),)),
+                         (T.Lcg(7).pick, (Got((5,)),)),
+                         (T.seed_of, (Text('body'),)),
+                         (T.tsv, (Got(('a',)), ['1'])),
+                         (T.tsv, (('a',), Keys(['1']))),
+                         (T.hash_of, (Blob(b'\x01' * 20), 1, 2)),
+                         (T.hash_of, (bytearray(b'\x01' * 20), 1, 2)),
+                         (T.hash_of, (b'\x01' * 20, Va(1), 2)),
+                         (T.hash_of, (b'\x01' * 20, 1, True)),
+                         (T.container_value, (_box, Blob(b'k'))),
+                         (T.gen_keys, (T.Lcg(3), Va(2))),
+                         (T.gen_keys, (T.Lcg(3), True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
