@@ -578,6 +578,11 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
     cursor += 1;
     skip_ws(json_body, &mut cursor);
     if json_body.get(cursor) == Some(&b'}') {
+        cursor += 1;
+        skip_ws(json_body, &mut cursor);
+        if cursor != json_body.len() {
+            return Err(syntax_err(json_body, cursor, None));
+        }
         return Err(RequestParseError::MissingTypeField);
     }
 
@@ -890,5 +895,33 @@ mod tests {
             parse_info_request_kind(deep_object.as_bytes()),
             Err(RequestParseError::Syntax { .. })
         ));
+    }
+
+    #[test]
+    fn empty_object_rejects_trailing_tokens_as_syntax_error() {
+        for empty in [b"{}".as_slice(), b" { } ".as_slice()] {
+            assert_eq!(
+                parse_info_request_kind(empty),
+                Err(RequestParseError::MissingTypeField),
+                "{empty:?}"
+            );
+        }
+        assert_eq!(
+            parse_info_request_kind(b"{} trailing"),
+            Err(RequestParseError::Syntax {
+                scanner_code: None,
+                line: 1,
+                column: 3,
+            })
+        );
+        for trailing in [b"{}{}".as_slice(), b"{},".as_slice()] {
+            assert!(
+                matches!(
+                    parse_info_request_kind(trailing),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "{trailing:?}"
+            );
+        }
     }
 }
