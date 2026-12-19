@@ -1,7 +1,10 @@
-# offline.log: RE-007-i3916-risk-oracle-price-write, 2026-12-19T15:19Z, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# offline.log: RE-007-i3916-risk-oracle-price-write, 2026-12-19T15:23Z, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 ## python3 verify.py (Python 3.12.3, capstone 5.0.7)
 fde 0x2d193f0..0x2d1a310 3872 B ok
 fde 0x5180e40..0x5181d9f 3935 B ok
+fde 0x57f47c0..0x57f48e1 289 B ok
+fde 0x57fb910..0x57fba31 289 B ok
+fde 0x51b50f0..0x51b5441 849 B ok
 fde 0x38bb330..0x38bb86f 1343 B ok
 fde 0x63efe40..0x63efeb1 113 B ok
 fde 0x24c5280..0x24c53a1 289 B ok
@@ -34,6 +37,7 @@ location 0x64768a8 l1/src/perp_meta.rs:163:38 ok
 location 0x6478258 l1/src/perp_meta.rs:287:28 ok
 round 0x63efe40: 18 cases, 0 differ from round-half-away-from-zero
 vectors: 99 equal to vectors.tsv
+twin 0x5180e40: 99 vectors equal to 0x2d193f0
 outcomes: msg 45, ok 47, panic 7
 mutation clamp-min-to-max     changes 19 of 99 vectors
 mutation clamp-kind           changes 20 of 99 vectors
@@ -43,9 +47,13 @@ mutation override-kind        changes 3 of 99 vectors
 mutation rows-bound           changes 97 of 99 vectors
 mutation min-one              changes 1 of 99 vectors
 mutation far-stores-new       changes 18 of 99 vectors
+mutation twin-rows-bound      changes 97 of 99 vectors
+mutation twin-clamp-kind      changes 20 of 99 vectors
 verify: ok
 ## cargo test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --test oracle_write_115 (rustc 1.95.0 (59807616e 2026-04-14))
-     Running tests/oracle_write_115.rs (work/target-ch/debug/deps/oracle_write_115-b5be3e4798db8760)
+test band_edges_are_inclusive_and_nan_passes ... ok
+test mark_clamp_limits_and_floor_of_one ... ok
+test every_vector_matches_115 ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ## same, --release
 test band_edges_are_inclusive_and_nan_passes ... ok

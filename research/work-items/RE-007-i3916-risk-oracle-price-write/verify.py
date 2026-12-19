@@ -7,7 +7,8 @@
 4. The f64 constants of the band and clamp, decoded at their rip-relative targets.
 5. The two formatter templates and the two panic Locations.
 6. emulate.py: round 0x63efe40 on its edge cases, all vectors re-emulated equal to
-   vectors.tsv, and every instruction mutation changes at least one result.
+   vectors.tsv on 0x2d193f0 and on its twin 0x5180e40, and every instruction mutation
+   (8 in the loop, 2 in the twin) changes at least one result.
 
     python3 verify.py
 """
@@ -24,7 +25,10 @@ from x86_115 import load_image  # noqa: E402
 
 EXTENTS = {
     0x2D193F0: 0x2D1A310,  # write loop (caller 0x274f9d0)
-    0x5180E40: 0x5181D9F,  # twin (callers 0x5aeb8e0, 0x5aebac0); not emulated
+    0x5180E40: 0x5181D9F,  # twin (callers 0x5aeb8e0, 0x5aebac0; live in the twin run)
+    0x57F47C0: 0x57F48E1,  # twin's ring search copy (live)
+    0x57FB910: 0x57FBA31,  # twin's ring search copy (live)
+    0x51B50F0: 0x51B5441,  # twin's set drop copy (live)
     0x38BB330: 0x38BB86F,  # mark-override pass (live)
     0x63EFE40: 0x63EFEB1,  # f64 round (live)
     0x24C5280: 0x24C53A1,  # ring search (live)
