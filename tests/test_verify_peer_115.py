@@ -112,6 +112,15 @@ class ExactTypeControls(unittest.TestCase):
                              (packet.direct_calls, (data, float(0x200)))):
                 with self.assertRaises(ValueError):
                     fn(*args)
+        for table in (packet.STRINGS, packet.SLOTS, packet.FIXED):
+            with self.assertRaises(TypeError):
+                table[0] = b'x'
+        for fn, args in ((packet.read_va, (data, 0, -1)),
+                         (packet.read_va, (data, -1, 2)),
+                         (packet.direct_calls, (data, -1)),
+                         (packet.direct_calls, (data, 1 << 64))):
+            with self.assertRaises(ValueError):
+                fn(*args)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(data))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
