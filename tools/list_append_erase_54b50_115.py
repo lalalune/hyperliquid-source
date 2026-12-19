@@ -96,9 +96,17 @@ class Slot:
 
 def append(holder):
     """Append the source value; return the new node."""
+    # The holder, sentinel and tail are the exact model objects:
+    # a subclass can spell the size/source reads or drop the link
+    # stores through property overrides, hooking a node nobody
+    # stored. Refuse before any link is touched.
+    if type(holder) is not Holder or type(holder.sentinel) is not Node:
+        raise ValueError("holder must be an exact Holder")
     size = _qword("size", holder.size)
     node = Node(holder.source_value)
     tail = holder.sentinel.prev
+    if type(tail) is not Node:
+        raise ValueError("sentinel prev must be an exact Node")
     node.next = holder.sentinel
     node.prev = tail
     tail.next = node
@@ -115,14 +123,17 @@ def install_handle(slot, node):
     return into a fresh cell and the cell into the slot, freeing the
     slot's previous cell with the sized delete size 8. Returns the
     list of frees for the replaced cell."""
+    if type(slot) is not Slot:
+        raise ValueError("slot must be an exact Slot")
     old = slot.cell
     # Validate before replacing: a non-Cell old value would take
     # the freed flag after the slot already points at the new
-    # cell, leaving a half-installed handle.
-    if old is not None and not isinstance(old, Cell):
-        raise ValueError("slot must hold None or a Cell")
-    if not isinstance(node, Node):
-        raise ValueError("handle must hold a Node")
+    # cell, leaving a half-installed handle. Subclasses spell
+    # the cell/node reads and can drop the freed-flag store.
+    if old is not None and type(old) is not Cell:
+        raise ValueError("slot must hold None or an exact Cell")
+    if type(node) is not Node:
+        raise ValueError("handle must hold an exact Node")
     slot.cell = Cell(node)
     if old is None:
         return []
@@ -132,6 +143,8 @@ def install_handle(slot, node):
 
 def erase(holder, slot):
     """Erase through a handle slot; return the frees in binary order."""
+    if type(slot) is not Slot:
+        raise ValueError("slot must be an exact Slot")
     cell = slot.cell
     if cell is None:
         return []
@@ -139,11 +152,19 @@ def erase(holder, slot):
     # holding None, an unlinked node, or the sentinel itself
     # would otherwise shrink the size and then crash on the
     # unhook (or unhook the sentinel), corrupting the list.
-    if not isinstance(cell, Cell) or not isinstance(cell.node, Node):
-        raise ValueError("slot must hold a Cell holding a Node")
+    # The holder is only read past the null-slot arm, so that
+    # no-op still never touches it. Exact shapes throughout:
+    # subclasses spell the node/link reads (cell.node was read
+    # twice, so a property could validate one node and unhook
+    # another) and can drop the freed-flag stores.
+    if type(cell) is not Cell:
+        raise ValueError("slot must hold an exact Cell holding a Node")
     node = cell.node
-    if node is holder.sentinel or node.prev is None or \
-            node.next is None or node.prev.next is not node or \
+    if type(node) is not Node or type(holder) is not Holder \
+            or type(holder.sentinel) is not Node:
+        raise ValueError("slot must hold an exact Cell holding a Node")
+    if node is holder.sentinel or type(node.prev) is not Node or \
+            type(node.next) is not Node or node.prev.next is not node or \
             node.next.prev is not node:
         raise ValueError("handle node is not linked into the list")
     holder.size = (_qword("size", holder.size) - 1) & MASK64
