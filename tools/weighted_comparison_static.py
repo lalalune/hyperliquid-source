@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+from types import MappingProxyType
 import subprocess
 import tempfile
 from artifacts import ROOT
@@ -15,17 +16,19 @@ from foundation_millis import decode_export
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-weighted-comparison'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-OWNERS={
+OWNERS=MappingProxyType({
  'context':(0x3bcad50,0x3bcae80,'86c352563c86053a02323db67fb1eb785292b37da7292f2af9b0361ff64244bb',78),
  'comparison':(0x422e280,0x422e403,'c7ab574649057fbb00d19e8c935ccaa2cff819f9a238eeb90547dc721d3acb90',107),
  'first_fold':(0x43516d0,0x4351882,'76cae3d3dab57b30583a31a68963a594443c8425665077c3860cdb509adff6f1',111),
- 'next':(0x37c4430,0x37c4644,'451e2db21f3ff90c6238cf77f667b6ba8093f1ab6e2873c53991c7b3be743ca5',126)}
-CALLS={0x3bcae73:0x422e280,0x422e290:0x43516d0,0x422e363:0x37c4430,
-       0x43516e7:0x37c5980,0x4351727:0x37c5980,0x4351816:0x4553fd0}
+ 'next':(0x37c4430,0x37c4644,'451e2db21f3ff90c6238cf77f667b6ba8093f1ab6e2873c53991c7b3be743ca5',126)})
+CALLS=MappingProxyType({0x3bcae73:0x422e280,0x422e290:0x43516d0,0x422e363:0x37c4430,
+       0x43516e7:0x37c5980,0x4351727:0x37c5980,0x4351816:0x4553fd0})
 U64=(1<<64)-1
 
 
 def read(data,va,n):
+    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
+        raise ValueError('read requires an exact image and non-negative int va/length')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -50,7 +53,18 @@ def parameters(data):
 
 def wide_relation(p,s,b):
     """Two-limb arithmetic/borrow relation, not an instruction interpreter."""
-    if not 0<=s<=U64 or not 0<=b<=U64 or not 0<=p['left_carry_shift']<64:
+    # The parameter record is the exact seven-field dict parameters()
+    # decodes from the instruction bytes: a dict subclass, an extra or
+    # missing field, a bool word, or a factor wider than the imm32 the
+    # binary loads would silently change the relation being modelled.
+    if type(p) is not dict or set(p)!={'left_carry_shift','right_factor','condition_opcode',
+            'required_first_status','fast_weight_offset','fast_stride','generic_weight_offset'}:
+        raise ValueError('parameter record must be the exact decoded dict')
+    if any(type(v) is not int for v in p.values()):
+        raise ValueError('parameter fields must be exact integers')
+    if type(s) is not int or type(b) is not int or not 0<=s<=U64 or not 0<=b<=U64 \
+            or not 0<=p['left_carry_shift']<64 or not 0<=p['right_factor']<=0xffffffff \
+            or not 0<=p['condition_opcode']<=0xff:
         raise ValueError('outside static unsigned-word domain')
     left_low=(s*2)&U64;left_high=s>>p['left_carry_shift']
     product=b*p['right_factor'];right_low=product&U64;right_high=product>>64
@@ -65,9 +79,11 @@ def wide_relation(p,s,b):
 
 def checked_sum(values):
     """Independent unsigned sum specification for checked-add boundary controls."""
+    if type(values) not in (list,tuple):
+        raise ValueError('checked sum requires an exact list/tuple of words')
     total=0
     for value in values:
-        if not 0<=value<=U64:
+        if type(value) is not int or not 0<=value<=U64:
             raise ValueError('outside unsigned weight domain')
         if total+value>U64:
             return None
@@ -76,6 +92,8 @@ def checked_sum(values):
 
 
 def analyze(data):
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('analyze requires an exact image')
     p=parameters(data)
     if p!={'left_carry_shift':63,'right_factor':3,'condition_opcode':0x92,'required_first_status':1,
            'fast_weight_offset':24,'fast_stride':32,'generic_weight_offset':24}:
