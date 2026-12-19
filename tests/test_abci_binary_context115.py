@@ -468,5 +468,27 @@ class BinaryContextTests(unittest.TestCase):
         self.assertIn(b'hardfork_height\t15\t0', result['keys.tsv'])
 
 
+class FlowProjectionExactValuesTest(unittest.TestCase):
+    """Flow projections refuse missing or non-exact-int values with ValueError."""
+
+    def test_missing_and_aliased_values_refused(self):
+        import re as _re
+        from pathlib import Path as _P
+        src = _P(subject.__file__).read_text()
+        keys = sorted(set(_re.findall(r"v\['([a-z_]+)'\]",
+                        src.split('def derive_flow')[1].split('def scalar_model')[0])))
+        base = {k: 0 for k in keys}
+        for bad in ({}, dict(base, locus_height_copy_length='x'),
+                    dict(base, context_height_output=True),
+                    dict(base, context_initial_output=16.0),
+                    dict(base, outer_source=None)):
+            with self.assertRaises(ValueError):
+                subject.derive_flow(bad)
+        with self.assertRaises(ValueError):
+            subject.verify_wrapper_initial({})
+        with self.assertRaises(ValueError):
+            subject.verify_sequence_flow({'sequence_initial_save': 'a'})
+
+
 if __name__ == '__main__':
     unittest.main()

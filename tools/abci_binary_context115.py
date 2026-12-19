@@ -729,8 +729,17 @@ def operand_rows(data, secs):
     return rows, values
 
 
+def _flow_values(v, keys):
+    if type(v) is not dict:
+        raise ValueError('flow projection input must be a dict')
+    for key in keys:
+        if type(v.get(key)) is not int:
+            raise ValueError('flow projection value must be an exact int: ' + key)
+
+
 def derive_flow(v):
     """Check byte-range arithmetic, not dynamic identity or helper purity."""
+    _flow_values(v, ('context_height_output', 'context_initial_output', 'exchange_child_base', 'exchange_full_dest_a', 'exchange_full_dest_b', 'exchange_full_length_a', 'exchange_full_length_b', 'exchange_full_source_a', 'exchange_full_source_b', 'exchange_height_dest_a', 'exchange_height_dest_b', 'exchange_height_length_a', 'exchange_height_length_b', 'exchange_height_source_a', 'exchange_height_source_b', 'exchange_initial_dest', 'exchange_initial_local', 'exchange_initial_reload', 'exchange_initial_source', 'exchange_return_length', 'exchange_return_source', 'locus_child_base', 'locus_height_copy_length', 'locus_height_load', 'locus_height_load_a', 'locus_height_load_b', 'locus_height_load_c', 'locus_height_local_a', 'locus_height_local_b', 'locus_height_local_c', 'locus_height_local_d', 'locus_initial_load', 'locus_initial_local', 'locus_initial_reload', 'locus_initial_store', 'locus_return_length', 'locus_return_source', 'outer_allocation_copy_length', 'outer_child_base', 'outer_source', 'outer_stage_length', 'wrapper_child_base', 'wrapper_full_dest', 'wrapper_full_length', 'wrapper_full_source', 'wrapper_height_dest', 'wrapper_height_length', 'wrapper_height_source', 'wrapper_record_base', 'wrapper_return_length', 'wrapper_return_source'))
     h, i = v['context_height_output'], v['context_initial_output']
     require = [
         v['locus_height_load'] == v['locus_child_base'] + h,
@@ -889,6 +898,7 @@ OPERANDS.extend([
 
 
 def verify_wrapper_initial(v):
+    _flow_values(v, ('context_initial_output', 'wrapper_child_base', 'wrapper_full_dest', 'wrapper_full_source', 'wrapper_initial_dest', 'wrapper_initial_local', 'wrapper_initial_reload', 'wrapper_initial_source', 'wrapper_record_base', 'wrapper_return_length', 'wrapper_return_source'))
     i = v['context_initial_output']
     checks = [v['wrapper_initial_source'] + 8 == v['wrapper_child_base'] + i,
               v['wrapper_initial_local'] == v['wrapper_initial_reload'],
@@ -903,6 +913,7 @@ def verify_wrapper_initial(v):
 
 def verify_sequence_flow(v):
     """Check selected two qword projections across aligned SIMD copies."""
+    _flow_values(v, ('context_height_output', 'context_initial_output', 'sequence_height_load', 'sequence_height_output', 'sequence_height_save', 'sequence_initial_load', 'sequence_initial_output', 'sequence_initial_save', 'sequence_stage_base'))
     checks = [v['sequence_initial_save'] == v['sequence_stage_base'] + v['context_initial_output'],
               v['sequence_height_save'] == v['sequence_stage_base'] + v['context_height_output'],
               v['sequence_initial_load'] == v['sequence_initial_save'],
