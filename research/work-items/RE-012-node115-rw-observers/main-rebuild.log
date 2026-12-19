@@ -1,0 +1,33 @@
+# RE-012-node115-rw-observers rebuild on 3a2420c5ba (main 8be0a58a10 + this lane), rustc 1.95.0, 2026-12-19T15:26:50Z
+# dependency build: cargo build --locked --offline --release (lz4-timing manifest): exit 0 in both passes
+## pass a: python3 -B research/work-items/RE-012-node115-rw-observers/main-check.py work/rwo a
+counter variant: 664 True
+callers equal
+records equal
+summary equal
+supporting equal
+target_sha256 equal
+unwind equal
+variant 0 equal 824 824
+variant 1 equal 834 834
+variant 2 DIFFERENT 664 671
+rebuilt.hex DIFFERENT
+hex lines 20 20 [19]
+## pass b: python3 -B research/work-items/RE-012-node115-rw-observers/main-check.py work/rwo b
+counter variant: 664 True
+callers equal
+records equal
+summary equal
+supporting equal
+target_sha256 equal
+unwind equal
+variant 0 equal 824 824
+variant 1 equal 834 834
+variant 2 DIFFERENT 664 671
+rebuilt.hex DIFFERENT
+hex lines 20 20 [19]
+## lock-profiles replay.py on the 12-unit build (pass a)
+ValueError: not enough values to unpack (expected 1, got 0)
+## order.py (pass a)
+error[E0433]: cannot find `rate_limiter` in `crate`
+error[E0433]: cannot find `rate_limiter` in `crate`

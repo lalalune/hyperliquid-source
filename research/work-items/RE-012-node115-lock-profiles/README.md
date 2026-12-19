@@ -186,3 +186,9 @@ records and code. The log includes debug and release tests for the
 updated lock. The replay selects the three observed pairs of compute and
 reset extents explicitly, so a new layout cannot overwrite an earlier
 capture when saving a report.
+
+The lock was refreshed offline on 2026-12-19 (#3911) because
+`profiled-lock` now enables rand 0.8.5; see the
+[rw-observers rebuild](../RE-012-node115-rw-observers/README.md#rebuild-on-main-2026-12-19-3911-blocker-fix).
+With it the build succeeds, but `replay.py` stops at the reset operand
+because `MinuteCounter::increment` compiles to 664 bytes on main.

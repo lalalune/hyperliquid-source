@@ -15,6 +15,7 @@ tikv-jemallocator = "=0.6.0"
 [patch.crates-io]
 autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
 num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+serde_json = { path = "../../../src/global-constants/vendor/serde_json-1.0.152" }
 
 [profile.release]
 lto = "thin"
@@ -31,7 +32,7 @@ tcp-client = []
 [dev-dependencies]
 anyhow = "=1.0.86"
 serde = "=1.0.228"
-serde_json = "=1.0.154"
+serde_json = "=1.0.152"
 rand = "=0.8.5"
 chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now", "serde"] }
 node115-base = { path = "../../../src/node115-base" }

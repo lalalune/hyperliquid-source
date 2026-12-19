@@ -161,3 +161,31 @@ for opts in '' '--features profiled-lock' '--features tokio-permits' '--features
 done
 (cd "$p" && sha256sum --quiet -c MANIFEST.sha256)
 ```
+
+## Rebuild on main (2026-12-19, #3911 blocker fix)
+
+Task: RE-012 #3911 (lane i3911) needed this rebuild after changing
+`src/net-utils`. Blocker: since `f7273efdcd` net-utils requires
+serde_json `=1.0.152`, while the lz4-timing probe dev-depended on
+`=1.0.154`, so `cargo build --locked` of its manifest failed in
+dependency resolution and no step of the replay above could run. The
+lock-profiles lock also lacked rand 0.8.5, which `profiled-lock` now
+enables, so its `--locked` build stopped too. Neither could be fixed with
+existing tools: cargo cannot unify two exact pins, and `--locked` refuses
+a stale lock. Fix: the lz4-timing dev-dependency moves to the in-repo
+copy `src/global-constants/vendor/serde_json-1.0.152` (patch entry, as in
+RE-012-i3911-b-write-sampling), and `cargo update --workspace --offline`
+refreshed the lock-profiles lock (rand, rand_chacha, rand_core, ppv-lite86,
+getrandom, zerocopy from the local registry cache). No download.
+
+Result ([main-rebuild.log](main-rebuild.log), two clean passes,
+[main-check.py](main-check.py) runs `proof.py` without its two 12-unit
+counter lines): the callers, all seven records with their bindings and
+controls, the ten supporting helpers, the unwind comparison, the summary
+and the layout (824 B) and read (834 B) controls equal `records.json`.
+Still failing, from source drift and not from this fix: the 12-unit
+`MinuteCounter::increment` is now 664 B, not 671 B, and the lock-profiles
+replay no longer finds its reset operand (675 B expected; already
+recorded in `11455fe2b4`); `order.py` no longer compiles its copy of
+`ip_semaphore.rs` (`crate::rate_limiter`). `records.json`, `rebuilt.hex`
+and the verifier are unchanged.

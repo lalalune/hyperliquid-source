@@ -161,3 +161,14 @@ python3 -B "$prefix-ip-prune/registry.py" "$out"
 - Test results: [Offline output](validation.txt) includes 45 default, 88 async, 96 reporting and 134 all-feature transport tests. All features passed in debug and release. Six Foundation observer tests and ten configuration tests also passed. The [earlier broad run](../RE-012-node115-admission-diagnostics/validation.txt) had failures in 79 of 1,793 files and predates this work.
 - Proof of change: The [exercise](examples/elapsed.rs) uses the real stream source with a deterministic decision at the RNG boundary. Raw frames and malformed compressed input make no draw. A compressed write to a closed peer does. Seven draws produce five selections, seven IP rows and two timing keys. The replay checks the resulting factors against all 79 native entries. A changed factor is rejected.
 - Runtime logs: [Validation](validation.txt) includes the two builds, Rust suites, earlier failures, helper controls and in-memory runs. No captured executable, public network, private key, chain action, hosted CI or container execution.
+
+## Dependency pin (2026-12-19, #3911)
+
+net-utils requires serde_json `=1.0.152` since `f7273efdcd`, so the
+`=1.0.154` dev-dependency stopped `cargo build --locked`. It now uses the
+in-repo 1.0.152 copy through `[patch.crates-io]`; see the
+[rw-observers rebuild](../RE-012-node115-rw-observers/README.md#rebuild-on-main-2026-12-19-3911-blocker-fix).
+The release build succeeds again. On current main `proof.py` stops at the
+`Compression::record` relocation (offset 4395) and the `elapsed` example
+no longer compiles against `src/net-utils` (`listener`, `Observer`
+imports); both are source drift and remain open. Records are unchanged.
