@@ -37,6 +37,10 @@ nodes or box). It then runs either:
 - `two-pass`: the wrapper, which runs the size pass, allocates exactly the reported size and runs the writer;
 - `grow`: the writer alone on an empty `Vec` (capacity 0, dangling pointer 1), so every growth step runs.
 
+The decoders always build a ring map with head 0. `rotated(l,r)` rows therefore move the live rows of a
+decoded ring so that its head is `l` (left map) or `r` (right map), in the same logical order, before
+encoding. The rows then wrap around the buffer, and the ring writers take their wrapped-span branch.
+
 123 functions run as target code: the six entry points and every call target found with `DISCOVER=1`. 54 of
 them are reached in the encode phase (5,698 instructions, 4,710 interpreted there); the others are the
 decoder chain of the earlier packets. `verify.py` checks that each one is an FDE start and records its
@@ -50,7 +54,7 @@ memcpy (GLOB_DAT `0x64df508`; memmove and memcmp are bound), the allocation-erro
 ```sh
 p=research/work-items/RE-005-i3907-greeting-encode-emulation
 (cd $p && sha256sum -c MANIFEST.sha256)
-python3 -B $p/verify.py          # rows, coverage and 9 target mutants must match (about 45 seconds)
+python3 -B $p/verify.py          # rows, coverage and 11 target mutants must match (about a minute)
 python3 -B $p/rust_mutants.py    # 5 wrong Rust models must fail
 (cd src/bincode-fork && cargo test --offline --test greeting_encode_emulation_115)
 (cd src/bincode-fork && cargo test --offline --features node115-writers --test greeting_encode_emulation_115)
@@ -61,8 +65,8 @@ This needs Python 3 with capstone and rustc 1.95.0. It was checked with Python 3
 
 ## Evidence
 
-[vectors.tsv](vectors.tsv) has 142 rows: 33 inputs, each encoded in both modes, plus 5 refused allocations,
-run through both copies (71 per copy). Each row records the input, the status, the final capacity and length,
+[vectors.tsv](vectors.tsv) has 174 rows. Each copy runs 87: the 33 inputs in both modes, 5 refused
+allocations, and 8 rotated ring values in both modes. Each row records the input, the status, the final capacity and length,
 the written bytes (`=input` when they equal the wire input), the allocator calls of the decode phase and
 every allocator call of the encode phase.
 
@@ -79,10 +83,13 @@ The 33 inputs:
 5. Kind0 with `Fixed`: record fields over the widths.
 6. Non-minimal varints on the wire: the outer tag (`fb 01 00`, `fc 03 00 00 00`, `fb 00 00`), the
    byte-vector length (`fd ...`), a u64 field, and the `GreetingHash` tag of each variant.
+7. Rotated rings (8): a 3-row left ring with heads 1 and 2; a 64-row left ring with heads 1 and 63 (the
+   right map is a tree); a 64-row right ring with head 32; two 12-row rings with heads (5, 11) and (11, 1);
+   a 2-row ring with head 1.
 
 ### Observed behaviour
 
-1. **The two copies agree on all 71 rows.** `verify.py` fails if any row differs. Copy B's size pass calls
+1. **The two copies agree on all 87 rows.** `verify.py` fails if any row differs. Copy B's size pass calls
    out-of-line size helpers (`0x58220e0` and others) where copy A's adds inline; the results are the same.
 2. **Two-pass.** For every runnable input the size pass reports exactly the number of bytes the writer then
    writes. The wrapper makes one call, `malloc(size)`, and returns a vector with capacity equal to length.
@@ -97,6 +104,9 @@ The 33 inputs:
 5. **Maps.** Ring and B-tree maps encode the same way: the length, then the entries in key order. Because
    the decoders sort and deduplicate (the last repeated key wins), the 7 map inputs that are unsorted or
    repeat keys re-encode differently from the input; the other 4 round-trip exactly.
+   A ring whose rows wrap around its buffer gives the same bytes and allocator calls as the unrotated ring:
+   the writers (`0x24e84c0` and `0x24e8690`; `0x5827760` for the left map and `0x5827110` for the right)
+   reduce the head modulo the capacity, write from the head to the end of the buffer, then from slot 0.
 6. **Non-minimal input** is re-encoded with minimal varints (5 rows).
 7. **Allocation failure.** A refused allocation reaches `0x141e264` with `(1, size)` and does not return:
    the wrapper's exact buffer (`two-pass`) and the first or a later growth step (`grow`). No error word and
@@ -109,19 +119,25 @@ byte order 0) and unwind landing pads.
 
 ### Target mutation controls
 
-Nine one-byte edits each change rows:
+Eleven one-byte edits each change rows:
 
 | Edit | Rows changed |
 | --- | ---: |
 | `0x2cd6aed` enc_a size pass `0x2cd6aa0`: unit-kind counter `incq -> decq` | 5 |
 | `0x2cd6f67` enc_a writer `0x2cd6de0`: Kind4 marker byte 4 -> 5 | 2 |
 | `0x5820587` enc_b writer `0x5820410`: Kind4 marker byte 4 -> 5 | 2 |
-| `0x231e093` enc_a growth `0x231e050`: minimum non-zero capacity 8 -> 4 | 36 |
-| `0x5963a53` enc_b growth `0x5963a10`: minimum non-zero capacity 8 -> 4 | 36 |
-| `0x27026a2` enc_a maps `0x2702610`: the right map's ring/tree test reads the left map's word | 6 |
+| `0x231e093` enc_a growth `0x231e050`: minimum non-zero capacity 8 -> 4 | 44 |
+| `0x5963a53` enc_b growth `0x5963a10`: minimum non-zero capacity 8 -> 4 | 44 |
+| `0x27026a2` enc_a maps `0x2702610`: the right map's ring/tree test reads the left map's word | 12 |
 | `0x2a0131e` enc_a `Fixed` `0x2a01300`: first record field read from +0x808 instead of +0x800 | 4 |
 | `0x5b3e0ce` enc_b `Fixed` `0x5b3e0b0`: first record field read from +0x808 instead of +0x800 | 4 |
-| `0x2cd812b` enc_a signature `0x2cd80f0`: second limb read from +0x10 instead of +0x8 | 36 |
+| `0x2cd812b` enc_a signature `0x2cd80f0`: second limb read from +0x10 instead of +0x8 | 52 |
+| `0x24e856a` enc_a left ring writer `0x24e84c0`: end of the wrapped span, 96 -> 48 bytes per row | 14 |
+| `0x58271b8` enc_b right ring writer `0x5827110`: end of the wrapped span, 96 -> 48 bytes per row | 6 |
+
+The last two edits change only rotated rows: 14 with a rotated left ring and 6 with a rotated right ring.
+Without wrapping, the second span is empty and its end is the buffer start whatever the scale. This also
+shows that `0x5827110` (called at `0x5ab7c48`, after `0x5827760` at `0x5ab7beb`) writes the right map.
 
 ## Implementation and comparison
 
@@ -147,16 +163,15 @@ change was needed.
 
 ## Results and limitations
 
-- **Rows:** 142 (71 per copy; 66 runnable and 5 refused). The copies agree on all 71. Rust agrees on every row:
+- **Rows:** 174 (87 per copy; 82 runnable and 5 refused). The copies agree on all 87. Rust agrees on every row:
   bytes, capacity, length and allocator calls.
-- **Mutants:** 9 of 9 target mutants and 5 of 5 Rust mutants are detected.
+- **Mutants:** 11 of 11 target mutants and 5 of 5 Rust mutants are detected.
 - **Not covered:**
   - The refused rows on the Rust side: Rust would abort, so only the calls before the refusal are compared.
     The default `VecWriter` uses `try_reserve` and would return `EncodeError::Other` instead of diverging;
     `node115-writers` diverges as #115 does. This was already recorded in `enc.rs`.
   - Size-counter overflow (`0x5822850`-style panics) and the error arms of the writers.
-  - Values the decoders do not build: every map here comes from a decoder, so a ring whose live span wraps
-    around its buffer is not tested.
-- **Next question:** a ring map with a wrapped head (built by insertion after decoding) to reach the second
-  span of `0x24e84c0` / `0x5827110`, or the `Option<Heartbeat...>` decoder `0x2702800` and its callee
-  `0x2cf04a0` from the issue's list, through the same harness.
+  - Rings with spare capacity (`cap > len`) and heads at or past the capacity: the decoders shrink rings
+    to their length, and this packet only rotates within that buffer.
+- **Next question:** run the `Option<Heartbeat...>` decoder `0x2702800` and its callee `0x2cf04a0` from the
+  issue's list through the same harness, cutting the input at every field, and compare with the crate.

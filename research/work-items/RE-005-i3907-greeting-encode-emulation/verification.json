@@ -1,5 +1,5 @@
 {
- "copies_agree_rows": 71,
+ "copies_agree_rows": 87,
  "coverage": {
   "0x1ce3230": {
    "instructions": 607,
@@ -763,21 +763,21 @@
    "va": "0x5820587"
   },
   {
-   "changed_rows": 36,
+   "changed_rows": 44,
    "from": "0x08",
    "label": "enc_a growth 0x231e050: minimum non-zero capacity 8 -> 4",
    "to": "0x04",
    "va": "0x231e093"
   },
   {
-   "changed_rows": 36,
+   "changed_rows": 44,
    "from": "0x08",
    "label": "enc_b growth 0x5963a10: minimum non-zero capacity 8 -> 4",
    "to": "0x04",
    "va": "0x5963a53"
   },
   {
-   "changed_rows": 6,
+   "changed_rows": 12,
    "from": "0x20",
    "label": "enc_a maps 0x2702610: the right map's ring/tree test reads the left map's word",
    "to": "0x00",
@@ -798,11 +798,25 @@
    "va": "0x5b3e0ce"
   },
   {
-   "changed_rows": 36,
+   "changed_rows": 52,
    "from": "0x08",
    "label": "enc_a signature 0x2cd80f0: second limb read from +0x10 instead of +0x8",
    "to": "0x10",
    "va": "0x2cd812b"
+  },
+  {
+   "changed_rows": 14,
+   "from": "0x05",
+   "label": "enc_a left ring writer 0x24e84c0: end of the wrapped span 96 -> 48 bytes per row",
+   "to": "0x04",
+   "va": "0x24e856a"
+  },
+  {
+   "changed_rows": 6,
+   "from": "0x05",
+   "label": "enc_b right ring writer 0x5827110: end of the wrapped span 96 -> 48 bytes per row",
+   "to": "0x04",
+   "va": "0x58271b8"
   }
  ],
  "outcomes": {
@@ -812,6 +826,12 @@
    "grow:maps:noreturn": 1,
    "grow:maps:ok": 11,
    "grow:noncanonical:ok": 5,
+   "grow:rotated(-,32):ok": 1,
+   "grow:rotated(1,-):ok": 3,
+   "grow:rotated(11,1):ok": 1,
+   "grow:rotated(2,-):ok": 1,
+   "grow:rotated(5,11):ok": 1,
+   "grow:rotated(63,-):ok": 1,
    "grow:signatures:noreturn": 2,
    "grow:signatures:ok": 7,
    "grow:unit:ok": 4,
@@ -820,6 +840,12 @@
    "two-pass:kind1:ok": 4,
    "two-pass:maps:ok": 11,
    "two-pass:noncanonical:ok": 5,
+   "two-pass:rotated(-,32):ok": 1,
+   "two-pass:rotated(1,-):ok": 3,
+   "two-pass:rotated(11,1):ok": 1,
+   "two-pass:rotated(2,-):ok": 1,
+   "two-pass:rotated(5,11):ok": 1,
+   "two-pass:rotated(63,-):ok": 1,
    "two-pass:signatures:noreturn": 1,
    "two-pass:signatures:ok": 7,
    "two-pass:unit:ok": 4
@@ -830,6 +856,12 @@
    "grow:maps:noreturn": 1,
    "grow:maps:ok": 11,
    "grow:noncanonical:ok": 5,
+   "grow:rotated(-,32):ok": 1,
+   "grow:rotated(1,-):ok": 3,
+   "grow:rotated(11,1):ok": 1,
+   "grow:rotated(2,-):ok": 1,
+   "grow:rotated(5,11):ok": 1,
+   "grow:rotated(63,-):ok": 1,
    "grow:signatures:noreturn": 2,
    "grow:signatures:ok": 7,
    "grow:unit:ok": 4,
@@ -838,12 +870,18 @@
    "two-pass:kind1:ok": 4,
    "two-pass:maps:ok": 11,
    "two-pass:noncanonical:ok": 5,
+   "two-pass:rotated(-,32):ok": 1,
+   "two-pass:rotated(1,-):ok": 3,
+   "two-pass:rotated(11,1):ok": 1,
+   "two-pass:rotated(2,-):ok": 1,
+   "two-pass:rotated(5,11):ok": 1,
+   "two-pass:rotated(63,-):ok": 1,
    "two-pass:signatures:noreturn": 1,
    "two-pass:signatures:ok": 7,
    "two-pass:unit:ok": 4
   }
  },
- "rows": 142,
+ "rows": 174,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "vectors_sha256": "30ed3745893f61981aad39638312f5d708e9cf57b02e08f0c41e3b7a602d7fba"
+ "vectors_sha256": "e1a6910944723be9676ddf9dd2daccfa47661f7c59b5367eb7c9111d533bc627"
 }
