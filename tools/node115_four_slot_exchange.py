@@ -43,8 +43,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _exact_bytes(value, name):
+    # Evidence is the documented plain buffer: a bytes/bytearray
+    # subclass spells the body/frame/relocation it yields through
+    # slicing and equality, and a list/string crashed or compared
+    # as a shape it is not.
+    if type(value) not in (bytes, bytearray):
+        raise ValueError(name + ' must be exact bytes')
+    return value
+
+
 def decode(body):
     """Decode this exact instruction vocabulary; assert control-flow and extent."""
+    body = _exact_bytes(body, 'body')
     rows, pos = [], 0
     for encoded, meaning in ROWS:
         instruction = bytes.fromhex(encoded)
@@ -62,6 +73,7 @@ def decode(body):
 
 
 def check_frame(raw):
+    raw = _exact_bytes(raw, 'FDE')
     if raw != FDE_BYTES:
         raise ValueError('FDE changed')
     length, delta, relative, size = struct.unpack_from('<IIiI', raw)
@@ -70,6 +82,9 @@ def check_frame(raw):
 
 
 def check_relocation(raw, slot):
+    raw = _exact_bytes(raw, 'relocation')
+    if type(slot) is not int:
+        raise ValueError('relocation slot must be an exact integer')
     if len(raw) != 24 or struct.unpack('<QQq', raw) != (slot, 8, START):
         raise ValueError('relative relocation changed')
 
@@ -77,7 +92,21 @@ def check_relocation(raw, slot):
 def scan_rel32(image, text_section):
     """Every byte offset, including possible non-instruction candidates."""
     hits = []
-    base, offset, size = (text_section[k] for k in ('address', 'offset', 'size'))
+    # Exact image/section shapes: a dict subclass spells the
+    # address/offset/size the scan trusts, a missing field crashed
+    # with KeyError, and a bool/float field spelled a bound.
+    if type(image) not in (bytes, bytearray, mmap.mmap):
+        raise ValueError('image must be exact bytes')
+    if type(text_section) is not dict:
+        raise ValueError('text section must be an exact dict')
+    fields = []
+    for k in ('address', 'offset', 'size'):
+        value = text_section.get(k)
+        if type(value) is not int or value < 0:
+            raise ValueError('text section ' + k + ' must be an exact '
+                             'non-negative integer')
+        fields.append(value)
+    base, offset, size = fields
     for opcode in (0xe8, 0xe9):
         pos = offset
         while True:
@@ -93,6 +122,12 @@ def scan_rel32(image, text_section):
 
 
 def inspect(image, authenticate=True):
+    # The authenticate switch is a bool: "false"/0/1 spelled it
+    # through truthiness and could skip the digest binding.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
+    if type(image) not in (bytes, bytearray, mmap.mmap):
+        raise ValueError('image must be exact bytes')
     if authenticate and digest(image) != SHA:
         raise ValueError('node #115 digest mismatch')
     ss = sections(image)
@@ -134,6 +169,11 @@ def inspect(image, authenticate=True):
 
 def model(items):
     """Independent sequence model: copies inputs and returns low status byte."""
+    # The slot sequence is the documented list: a string/dict/
+    # generator was swapped as characters/keys/consumed items, and
+    # a list subclass spells the slots it yields.
+    if type(items) is not list:
+        raise ValueError('items must be an exact list')
     result = list(items)
     if len(result) < 4:
         return result, 0x2c
