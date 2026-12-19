@@ -135,8 +135,8 @@ the visor capture or to any other release.
 ## Results and limitations
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
-marked `exact` carries the key that `verify.py` re-derives. The plan has 33 rows:
-17 `exact`, 11 `inferred` and 5 `unresolved`.
+marked `exact` carries the key that `verify.py` re-derives. The plan has 34 rows:
+17 `exact`, 12 `inferred` and 5 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -146,7 +146,7 @@ What remains unknown, and why the bytes cannot settle it:
 | Field | What would resolve it |
 | --- | --- |
 | `codegen_units` | duplicate copies inside a large first-party crate, or a dependency rebuilt with #115 features (1 is excluded, 4 to 256 are not distinguished) |
-| `RUSTFLAGS` | the original build configuration; it is not embedded |
+| `RUSTFLAGS` | the original build configuration; it is not embedded. Pairs exclude only candidates: target-cpu, frame pointers, debug assertions, panic=abort and five LLVM inliner options are excluded (globally, final crate, instantiating crate); other options and knobs on generic-only crates are untested |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
 | `Cargo.lock` | not embedded; only the original build record or a matched rebuild |
@@ -221,6 +221,26 @@ the 16-unit bodies at 4 units. So these shapes do not identify a unit count. The
 packet adds only `-C llvm-args=-inline-threshold=180`, the candidate from lane i11388.
 The requests probe then reproduces 15 of 250 records against 229, and the dealloc
 bodies match no #115 FDE. `profile.rustflags` records this as a constraint.
+
+The [LLVM knob pairs](../RE-002-i11391-llvm-knob-pairs/README.md) widen that test.
+They cover the five inliner and ThinLTO-import options that harness packets set:
+`-inline-threshold`, `-import-instr-limit`, `-inline-cold-callsite-threshold`,
+`-inlinehint-threshold` and `-inlinecold-threshold`. The packet builds 18 one-knob
+variants twice. The two restated defaults give code byte-identical to base, and
+base reproduces 229 records. Every other variant reproduces fewer records (13 to
+227) and fewer whole-image FDEs.
+
+An explicit `-inline-threshold=250` loses 190 records, although 250 is the O3
+value. Passing a knob to the final crate alone acts like the global flag, because
+the ThinLTO import and backend run in that process.
+
+Passed through a rustc wrapper to the crate that instantiates the serde code
+alone, `-inline-threshold=225` leaves 50 records. Passed to one dependency that
+only supplies generic code, it changes at most 4 FDEs, so per-crate knobs on such
+crates stay open.
+
+This adds `profile.llvm_inliner_options` as inferred LLVM defaults. The
+thresholds in harness packets compensate for missing harness context.
 
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
