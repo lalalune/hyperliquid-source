@@ -249,5 +249,52 @@ class Guards(unittest.TestCase):
                 self.assertNotIn(marker, text, "%s in %s" % (marker, path.name))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(q.u64_cast(7.0), 7)
+        self.assertEqual(q.round_away(2.5), 3.0)
+        self.assertEqual(q.mark_count(5, 0.5, ())[1], 3)
+        self.assertEqual(q.pack_double(1.0), 0x3FF0000000000000)
+        self.assertEqual(q.gen_case(1).seed, 1)
+        self.assertEqual(len(q.sig([], ('ok',))), 16)
+        self.assertEqual(q.outcome_name(('ok',)), 'ok')
+        self.assertEqual(q.corpus(1)[0].seed, 1)
+        for fn, args in ((q.u64_cast, (True,)),
+                         (q.u64_cast, (Real(7.0),)),
+                         (q.round_away, (True,)),
+                         (q.round_away, (Real(2.5),)),
+                         (q.mark_count, (True, 1.0, ())),
+                         (q.mark_count, (1, True, ())),
+                         (q.mark_count, (1, 1.0, Got(()))),
+                         (q.pack_double, (True,)),
+                         (q.pack_double, (Real(1.0),)),
+                         (q.gen_case, (True,)),
+                         (q.gen_case, (Va(1),)),
+                         (q.sig, (Keys([]), ('ok',))),
+                         (q.sig, ([], Got(('ok',)))),
+                         (q.sig, ([], ('ok',), 1)),
+                         (q.outcome_name, (Got(('ok',)),)),
+                         (q.corpus, (True,)),
+                         (q.corpus, (Va(1),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
