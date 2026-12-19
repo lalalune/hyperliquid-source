@@ -67,6 +67,27 @@ def _exact_int(value, name):
     return value
 
 
+def _elements(value, name):
+    # A range is an exact list/tuple of element pairs: list()
+    # alone would alias a dict to its keys, a str to its
+    # characters and a generator to a one-shot stream whose
+    # length the threshold then cannot read.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list/tuple" % name)
+    return value
+
+
+def _second_field(element):
+    # An element is a (first, second) qword pair. Unpacking
+    # alone is shape-blind: a two-byte bytes element reads as
+    # its byte values, a two-key dict as its keys, and a list
+    # aliases the tuple. The first qword is never read, so it
+    # stays unvalidated; the second is the summed qword.
+    if type(element) is not tuple or len(element) != 2:
+        raise ValueError("element is not an exact (first, second) tuple")
+    return _exact_int(element[1], "second field") & MASK64
+
+
 class Holder:
     """The holder object the routine reads through rsi.
 
@@ -77,13 +98,14 @@ class Holder:
     """
 
     def __init__(self, range_pair, flag=0):
-        self.range_pair = None if range_pair is None else list(range_pair)
+        self.range_pair = None if range_pair is None else list(
+            _elements(range_pair, "range_pair"))
         self.flag = _exact_int(flag, "flag") & 0xFF
 
 
 def reverse_in_place(elements):
     """Swap 16-byte elements front-to-back until cursors cross."""
-    elements = list(elements)
+    elements = list(_elements(elements, "elements"))
     lo, hi = 0, len(elements) - 1
     while lo < hi:
         elements[lo], elements[hi] = elements[hi], elements[lo]
@@ -101,16 +123,14 @@ def sum_second_fields(elements):
     contributes 2**64 - 1.
     """
     total = 0
-    for _first, second in elements:
-        # The first qword is never read, so it stays unvalidated;
-        # the second is the summed qword and must be exact.
-        second = _exact_int(second, "second field")
-        total = (total + (second & MASK64)) & MASK64
+    for element in _elements(elements, "elements"):
+        total = (total + _second_field(element)) & MASK64
     return total
 
 
 def evaluate_range(elements):
     """The sum/threshold decision over an already-ordered range."""
+    elements = _elements(elements, "elements")
     total = sum_second_fields(elements)
     if total <= THRESHOLD:
         return False
@@ -126,11 +146,21 @@ def check(holder, global_pair=()):
     not on a holder-owned list) and flag_after is the holder's flag
     byte afterwards (untouched on the null-pair path).
     """
-    flag = holder.flag & 0xFF
+    # The holder is the modelled record: a subclass can spell
+    # the flag/range through its own attributes, and a holder
+    # rewritten after construction must be re-read exactly.
+    if type(holder) is not Holder:
+        raise ValueError("holder is not an exact Holder")
+    flag = _exact_int(holder.flag, "flag") & 0xFF
     if holder.range_pair is None:
         # Globals path: the flag byte is never read or written.
-        return None, flag, evaluate_range(list(global_pair))
-    elements = list(holder.range_pair)
+        return None, flag, evaluate_range(
+            _elements(global_pair, "global_pair"))
+    elements = list(_elements(holder.range_pair, "range_pair"))
+    # Decide before mutating the holder: the sum is order-
+    # independent, so a refused element cannot leave the range
+    # reversed and the flag cleared behind it.
+    result = evaluate_range(elements)
     flag_after = flag
     if flag:
         elements = reverse_in_place(elements)
@@ -141,7 +171,7 @@ def check(holder, global_pair=()):
         # range with the flag already clear, not reverse again.
         holder.range_pair = elements
         holder.flag = 0
-    return elements, flag_after, evaluate_range(elements)
+    return elements, flag_after, result
 
 
 def consumer_branch(result):

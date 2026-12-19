@@ -196,5 +196,70 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(consumer_branch(257), "allocate")
 
 
+
+class TestExactShapes(unittest.TestCase):
+    def test_element_must_be_exact_pair_tuple(self):
+        # A dict element unpacks as its keys (second field 1),
+        # a bytes element as its byte values, a list as the
+        # pair itself: all refuse instead of summing a value
+        # that was never an element's second qword.
+        for bad in ({0: 5, 1: 0x8000}, b"\x00\xff", [0, 0x8000],
+                    (0, 0x8000, 0), (0x8000,)):
+            with self.assertRaises(ValueError):
+                sum_second_fields([bad])
+        self.assertEqual(sum_second_fields([el(0, 0x8000)]), 0x8000)
+        # The first qword stays unread even in an exact pair.
+        self.assertEqual(sum_second_fields([el("unread", 5)]), 5)
+
+    def test_range_container_is_exact_list_or_tuple(self):
+        for bad in ({0: el(0, 5)}, "ab", b"ab", None,
+                    (el(0, 0x8000) for _ in range(1))):
+            with self.assertRaises(ValueError):
+                sum_second_fields(bad)
+            with self.assertRaises(ValueError):
+                reverse_in_place(bad)
+        self.assertEqual(sum_second_fields((el(0, 5),)), 5)
+        self.assertEqual(reverse_in_place((el(1, 2), el(2, 3))),
+                         [el(2, 3), el(1, 2)])
+        with self.assertRaises(ValueError):
+            Holder({0: el(0, 5)}, flag=0)
+        with self.assertRaises(ValueError):
+            check(Holder(None, flag=1), global_pair={0: el(0, 5)})
+
+    def test_holder_re_read_exactly_and_refusal_does_not_mutate(self):
+        # A holder rewritten after construction is re-read
+        # exactly: a bool/float flag refuses instead of
+        # aliasing/crashing, and a subclass spelling the flag
+        # through a property is not the modelled holder.
+        holder = Holder([el(0, 0x8000)], flag=0)
+        holder.flag = True
+        with self.assertRaises(ValueError):
+            check(holder)
+        holder = Holder([el(0, 0x8000)], flag=0)
+        holder.flag = 1.0
+        with self.assertRaises(ValueError):
+            check(holder)
+
+        class SpellingHolder(Holder):
+            @property
+            def flag(self):
+                return 1
+
+            @flag.setter
+            def flag(self, value):
+                pass
+
+        with self.assertRaises(ValueError):
+            check(SpellingHolder([el(1, 5), el(2, 5)], flag=0))
+
+        # A refused element leaves the holder untouched: no
+        # reversal applied and the flag byte not cleared.
+        holder = Holder([el(1, 0x8000), el(2, "bad")], flag=1)
+        with self.assertRaises(ValueError):
+            check(holder)
+        self.assertEqual(holder.range_pair,
+                         [el(1, 0x8000), el(2, "bad")])
+        self.assertEqual(holder.flag, 1)
+
 if __name__ == "__main__":
     unittest.main()
