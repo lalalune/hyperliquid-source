@@ -85,7 +85,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 554 of 650 | 480 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 887 of 1,202 | 2,603 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 699 of 788 | 623 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,022 | 1,330 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,021 | 1,329 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
