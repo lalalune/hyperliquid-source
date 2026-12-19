@@ -1,0 +1,23 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50a3240 0x50a333a 250 212 raw 210 fixed 10 fields
+12 equal CFI rows
+LSDA at 0x389fb4: 5 call sites equal; whole LSDA 40 bytes raw-equal (ff9b21011daa0110e10100bc0110ce0100d10108db0101e40108f40101ec010e00007f0000000000)
+0x50a9b20 0x50a9bec 204 185 raw 184 fixed 5 fields
+0x53affb0 0x53b20ed [(87761156, '0x5117c60'), (87761235, '0x50a9710'), (87761261, '0x50a9b20')]
+0x53bf840 0x53c197d [(87824788, '0x5117a00'), (87824867, '0x50a9710'), (87824893, '0x50a9b20')]
+12 equal CFI rows
+LSDA at 0x38a6b4: 4 call sites equal; whole LSDA 32 bytes raw-equal (ff9b190114006500006509b30100b60108c60101be010e00007f000000000000)
+0x50a9a30 0x50a9b12 226 207 raw 206 fixed 5 fields
+0x53b7790 0x53b9af5 [(87792401, '0x51176c0'), (87792521, '0x50a9890'), (87792551, '0x50a9a30')]
+0x53ba900 0x53bcc65 [(87805057, '0x5117420'), (87805177, '0x50a9890'), (87805207, '0x50a9a30')]
+10 equal CFI rows
+LSDA at 0x38a694: 4 call sites equal; whole LSDA 32 bytes raw-equal (ff9b190114006b00006b09c90100cc0108dc0101d4010e00007f000000000000)
+Two builds agree. Per-byte and both extent mutations rejected for each function.
+Unvalidated<u32> control 30 23350b8ae47dcc275ada8c28b69f426c1c49a34c536383ea62d81fc42150a5ed Some 231 94137ae68bfb9c919eae5740a8188bc15cb26a3c993d81d173a7cf9c05565a1f
+0x4d45240 0x4d45326 230 218 raw 218 fixed 3 fields
+0x48a7d7a caller 3207 newtype 0x479b490 768 qualified
+11 equal CFI rows
+LSDA: none in target or candidate
+Reader control 230 f5cfbd6cf0e6c8e58221f2e5843deb0250ca660823551d8f6778bbd7de0160b8 b'Unvalidated' fixed differences [(164, 11, 9)]
+bodies.bin 2d04d5bd1e9534b8a1ce90ea06d9f2133db40a39f7b0664a724562871587551c
+census.json e78e787b639dfdd95e02361b52a9e16d33785d73b3ba7d48c842c1fb6b0378ff
