@@ -122,7 +122,7 @@ def build(directory, reuse):
 
 
 def relevant(name):
-    return 'serde_json' in clean(name) and 'collect_seq' in clean(name) and 'vm::VecMap' in clean(name)
+    return 'serde_json' in clean(name) and 'collect_seq' in clean(name) and re.search(r'vm::VecMap|json_pretty_vecmap::RowsC', clean(name))
 
 
 def search(image, objects, taken):
@@ -232,13 +232,20 @@ def pair(r):
     return next(o['address'] for o in r['operands'] if 'serialize_element' in o.get('symbol', ''))
 
 
+def shape(r):
+    '''Row layout of a record, as the README describes it.'''
+    if 'RowsC' in r['symbol']:
+        return '96-byte rows (word, 64-byte value at +8, H160 key at +0x48), pair writer inlined'
+    return f'56-byte rows (32-byte value first, H160 key at +0x20), pair writer {pair(r)}'
+
+
 def windows(report):
     out = []
     for index, r in enumerate(report['records']):
         start = r['start']
         out.append(dict(
             id=f'{PREFIX}{start:x}', component='foundation', dependency='vendored-crates', target='node115', start=start, end=r['end'],
-            label=f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of 56-byte rows, value (32 B) first and H160 key at +0x20 ({start:#x}); pair writer {pair(r)}',
+            label=f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of {shape(r)} ({start:#x})',
             target_body_sha256=r['target_body_sha256'], source_kind='published-crate rebuild',
             source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=r['source_offset'], length=r['end'] - start, body_sha256=r['source_body_sha256']),
             boundary_basis='Complete #115 .text FDE; whole STT_FUNC of a rustc 1.95.0 ThinLTO build',

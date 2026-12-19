@@ -3,7 +3,7 @@
 //! other user, the ActionError destructor is inlined (779 B instead of 532 B).
 use myinner::error::ActionError;
 use std::hint::black_box;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, VecDeque};
 use std::ptr::drop_in_place;
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
@@ -25,14 +25,15 @@ pub struct Position([u64; 4], String, [u64; 11]);
 pub struct State(Vec<Position>, [u64; 14]);
 // Result of the perpDexLimits query (0x297b8c0). The node writes
 // i64::MIN + 1 at +8 for the Main DEX (None here). Otherwise the capacity
-// word selects a ring buffer of 32-byte rows that own a String at +0, and
-// i64::MIN selects a set of strings. Names and the u64 are stand-ins.
-pub enum Limits {
-    Rows(VecDeque<(String, u64)>),
-    Names(BTreeSet<String>),
+// word selects the ring of 32-byte (String, u64) rows, and i64::MIN the
+// B-tree: the L1Map shape of src/node115-info-margin-table-view. The key and
+// value types are stand-ins with the observed layout (String key, plain u64).
+pub enum L1Map<K, V> {
+    Ring(VecDeque<(K, V)>),
+    Tree(BTreeMap<K, V>),
 }
 fn main() {
-    retain::<Option<Limits>>();
+    retain::<Option<L1Map<String, u64>>>();
     retain::<Vec<Open>>();
     retain::<State>();
     retain::<Vec<Nested<13>>>();

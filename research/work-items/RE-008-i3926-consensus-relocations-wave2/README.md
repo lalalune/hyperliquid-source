@@ -36,3 +36,14 @@ All destination predictions are frozen in Phase 2 before reading any target `con
   PYTHONDONTWRITEBYTECODE=1 python3 -O -m unittest -v tests/test_consensus_i3926_relocations_wave2_115.py
   (cd research/work-items/RE-008-i3926-consensus-relocations-wave2 && sha256sum -c MANIFEST.sha256)
   ```
+
+## Pinned eligible set (2026-12-17)
+
+`eligible-ids.json` lists the 66 windows this packet was built on. `rebuild.py` reads
+eligibility and the held-out witness exclusion from that list instead of the live
+`component == "consensus"` field. Reason: `node115-fp-w4-2c7d470` (ValidatorL1StatusAction
+expecting) and `node115-fp-dbg-w1-consensus-29b06b0` (SignValidatorSetUpdateAction expecting)
+were later re-owned to `action-wire`, which dropped them from the eligible set and shifted
+every later offset in `placed.bin`. With the pinned list the rebuild reproduces the committed
+`placed.bin`, `rejected.bin` and `comparison.json` byte for byte (66 eligible, 30 upgraded,
+0 prediction mismatches). Generated registry entries now keep each window's live owner.

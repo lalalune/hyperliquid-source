@@ -410,6 +410,7 @@ pub mod missing {
 
 pub mod small;
 pub mod seqel;
+pub mod vecseq;
 pub mod access;
 #[allow(non_snake_case)] pub mod spot_evm;
 pub mod bridge;
@@ -574,6 +575,7 @@ fn each(b: &[u8]) {
     use_it::<CStaking>(b);
     small::run(b);
     seqel::run(b);
+    vecseq::run(b);
     spot_evm::run(b);
     bridge::run(b);
     agents::run(b);

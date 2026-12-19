@@ -30,7 +30,7 @@ class BTreeSearchKeys(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=11, windows=17, bytes=9907, relocation_fields=52))
+        self.assertEqual(report['totals'], dict(functions=12, windows=20, bytes=16594, relocation_fields=133))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:

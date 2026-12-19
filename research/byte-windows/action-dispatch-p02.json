@@ -1846,7 +1846,7 @@
   {
    "id": "node115-i3924-user-info-55e8cb0",
    "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55e8cb0)",
-   "component": "action-dispatch",
+   "component": "exchange",
    "target": "node115",
    "start": 90082480,
    "end": 90082597,
@@ -1871,9 +1871,63 @@
    }
   },
   {
+   "id": "node115-i3924-exchange-state-pretty-55fc350",
+   "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 5,904 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fc350)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90162000,
+   "end": 90164719,
+   "target_body_sha256": "1362a504b3d7b26b96b8e887530c33f7081cc10f39bd43422f48c7780b632b3c",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 2719,
+    "body_sha256": "e939197ed44eed3d45c14eb4b3246dbdfd2053b35ff34243bd79afb158c14044"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-exchange-state-pretty-55fcdf0",
+   "label": "exchange Exchange state Serialize (59 fields, current layout with scheduled_freeze_height, default_hip3_limits, user_to_evm_to_l1_wei_remaining; locus span 2,976 B) for serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x55fcdf0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90164720,
+   "end": 90167439,
+   "target_body_sha256": "2d4ce65f19f67c284ae2d7d95c037e9a9c025fb9f17a00a797afa3b8dc9e2cc6",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 2719,
+    "length": 2719,
+    "body_sha256": "80fd61e0c22d3e801e6b5e31105a1a380c302c361dd7b4dfebc8a6d7a1cef83c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-state-pretty-serialize/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-i3924-user-info-55feb10",
    "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
-   "component": "action-dispatch",
+   "component": "exchange",
    "target": "node115",
    "start": 90172176,
    "end": 90172293,

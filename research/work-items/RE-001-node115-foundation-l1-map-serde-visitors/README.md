@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 187 (145,516 bytes) |
-| Bytes also equal without masking | 134,901 |
-| Distinct compiled bodies | 95 |
+| Complete functions equal outside relocation fields | 190 (146,027 bytes) |
+| Bytes also equal without masking | 135,364 |
+| Distinct compiled bodies | 97 |
 | Functions where several K, V pairs compile to the same code | 46 |
-| Callees whose own compiled body was compared / is equal | 1,091 / 840 |
+| Callees whose own compiled body was compared / is equal | 1,097 / 846 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
@@ -32,6 +32,12 @@ saved bodies and checks that one flipped byte per function is rejected; the oper
   these map readers call.
 - The `Hint` value enum has the variants of `KeywordHint`; the target reads it under the serde name `Hint`.
 - `Hip3SubDeployerActionVariant` in the harness has placeholder variant names.
+- Maps keyed by the uninhabited `NoVoter` never decode a value, so only the value's size and alignment reach the code.
+  `Unobserved12` (`[u32; 3]`) is a layout stand-in for the 12-byte value, not an identification of the value type.
+  Rows readers of a zero-sized row need serde's `cautious` rule (no preallocation for zero-sized elements), now in
+  `harness/m/src/read.rs`; `RE-001-node115-foundation-json-no-voter`, which builds this crate, replays unchanged.
+- Three extents that main held only as automatic copy entries (`node115-dcopy-27c5680`, `node115-xcopy-2814490`,
+  `node115-xcopy-59c69e0`) are registered here from compiled source instead.
 - The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.
 
 ## Reproduce

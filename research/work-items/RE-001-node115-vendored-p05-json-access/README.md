@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**81 functions, 50,883 bytes match** (46,199 bytes raw-equal), from 43 compiled bodies. The rest of the list is open.
+**84 functions, 52,824 bytes match** (47,840 bytes raw-equal), from 46 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -41,6 +41,12 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
 * 0x1d777b0 and 0x3ef2f50 are `Deserializer::deserialize_number` with serde's `NonZeroI64` visitor: a negative or positive
   integer is accepted, zero and integers above `i64::MAX` are rejected as `Unsigned`, floats as `Float`. The harness reads
   `NonZeroI64` as a list element, a map key and a pair element ([seqel.rs](harness/l/src/seqel.rs)); which #115 record holds it is not established.
+* Three `deserialize_seq::<VecVisitor<T>>` functions, 0x1e2a580, 0x1e37e00 and 0x1e3d700 (647 bytes each), match with the
+  stand-in elements of [vecseq.rs](harness/l/src/vecseq.rs): 0x148- and 0x160-byte records that start with sixteen plain bytes
+  and an enum owning heap data, and a 0x510-byte record with two such enums. A stand-in fixes only the element size and
+  which part needs drop glue; the real element types are not identified. Each reader has a second caller in the harness
+  (tuple element and map value, or two holders), since a lone caller inlines it. Not reproduced: 0x1e37200 (652 bytes),
+  0x1e2ebc0 (822), 0x1e2d9a0 and 0x1e36c10 (914).
 
 ## Observed, inferred, unknown
 

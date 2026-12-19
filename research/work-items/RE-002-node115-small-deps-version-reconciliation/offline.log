@@ -1,0 +1,63 @@
+$ git rev-parse HEAD
+1466f9bad355f21decdcacc8eb7d4f79f5d747b8
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ objdump -d --start-address=0x620dd50 --stop-address=0x620dd5a artifacts/node/115/hl-node
+ 620dd50:	f3 0f 1e fa          	endbr64
+ 620dd54:	b8 0a 29 00 00       	mov    $0x290a,%eax
+ 620dd59:	c3                   	ret
+$ python3 reconcile.py --crates CRATES --write   (CRATES = .crate archives from static.crates.io)
+binary sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ZSTD_versionNumber {'va': '0x620dd50', 'bytes': 'f30f1efab80a290000c3', 'number': 10506, 'version': '1.5.6'}
+zstd-sys           node115=1.5.6 integrated=2.2.0+zstd.1.6.0 status=differs missing=1.5.6 
+librocksdb-sys     node115=8.1.1 integrated=0.11.0+8.1.1 status=equal missing=- 
+tikv-jemalloc-sys  node115=5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 integrated=0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 status=equal missing=- 
+rocksdb            node115=0.21.0 integrated=0.21.0 status=equal missing=- 
+blst               node115=0.3.17 integrated=- status=absent missing=0.3.17 
+socket2            node115=0.4.10,0.5.7 integrated=0.6.5 status=differs missing=0.4.10,0.5.7 unversioned directory fits 0.5.10 0.6.5 0.6.7
+secp256k1          node115=0.29.0,0.30.0,0.31.1 integrated=0.29.0 status=differs missing=0.30.0,0.31.1 
+secp256k1-sys      node115=0.10.0,0.11.0 integrated=0.10.0 status=differs missing=0.11.0 
+zstd-sys-2.0.13+zstd.1.5.6 license=MIT/Apache-2.0 files=LICENSE,LICENSE.Apache-2.0,LICENSE.BSD-3-Clause,LICENSE.Mit,zstd/COPYING,zstd/LICENSE
+librocksdb-sys-0.11.0+8.1.1 license=MIT/Apache-2.0/BSD-3-Clause files=rocksdb/COPYING,rocksdb/LICENSE.Apache,rocksdb/LICENSE.leveldb,snappy/COPYING
+rocksdb-0.21.0 license=Apache-2.0 files=LICENSE
+tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 license=MIT/Apache-2.0 files=LICENSE-APACHE,LICENSE-MIT,jemalloc/COPYING
+socket2-0.4.10 license=MIT OR Apache-2.0 files=LICENSE-APACHE,LICENSE-MIT
+socket2-0.5.7 license=MIT OR Apache-2.0 files=LICENSE-APACHE,LICENSE-MIT
+secp256k1-0.29.0 license=CC0-1.0 files=LICENSE
+secp256k1-0.30.0 license=CC0-1.0 files=LICENSE
+secp256k1-0.31.1 license=CC0-1.0 files=LICENSE
+secp256k1-sys-0.10.0 license=CC0-1.0 files=LICENSE,depend/secp256k1/COPYING
+secp256k1-sys-0.11.0 license=CC0-1.0 files=LICENSE,depend/secp256k1/COPYING
+blst-0.3.17 license=Apache-2.0 files=-
+$ crates.io sparse index: cksum of each pinned release, compared with sha256 of the downloaded archive
+blst 0.3.17 index c20659f9bbee16cbbd2f7393e40ab6309f5a98f76a2eb57a995ec508b72387fe match
+librocksdb-sys 0.11.0+8.1.1 index d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e match
+lz4-sys 1.9.4 index 57d27b317e207b10f69f5e75494119e391a96f48861ae870d1da6edac98ca900 match
+rocksdb 0.21.0 index bb6f170a4041d50a0ce04b0d2e14916d6ca863ea2e422689a5b694395d299ffe match
+secp256k1 0.29.0 index 0e0cc0f1cf93f4969faf3ea1c7d8a9faed25918d96affa959720823dfe86d4f3 match
+secp256k1 0.30.0 index b50c5943d326858130af85e049f2661ba3c78b26589b8ab98e65e80ae44a1252 match
+secp256k1 0.31.1 index 2c3c81b43dc2d8877c216a3fccf76677ee1ebccd429566d3e67447290d0c42b2 match
+secp256k1-sys 0.10.0 index 1433bd67156263443f14d603720b082dd3121779323fce20cba2aa07b874bc1b match
+secp256k1-sys 0.11.0 index dcb913707158fadaf0d8702c2db0e857de66eb003ccfdda5924b5f5ac98efb38 match
+socket2 0.4.10 index 9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d match
+socket2 0.5.7 index ce305eb0b4296696835b71df73eb912e0f1ffd2556a501fcede6e0c50349191c match
+tikv-jemalloc-sys 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 index cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b match
+zstd-sys 2.0.13+zstd.1.5.6 index 38ff0f21cfee8f97d94cef41359e0c89aa6113028ab0291aa8ca0038995a95aa match
+zstd-sys releases bundling zstd 1.5.6: ['2.0.10+zstd.1.5.6', '2.0.11+zstd.1.5.6', '2.0.12+zstd.1.5.6', '2.0.13+zstd.1.5.6']
+$ tar tzf blst-0.3.17.crate | grep -i -c -E "licen|copying"
+0
+$ grep -l name = blst in every src Cargo.lock
+src/node115-db/vendor/alloy-consensus-2.1.1/Cargo.lock
+src/node115-db/vendor/alloy-eips-2.1.1/Cargo.lock
+$ grep -o -h ZSTDv0[1-7]_ research/byte-windows/dep-native-libraries-0*.json | sort | uniq -c
+      3 ZSTDv01_
+      2 ZSTDv02_
+      2 ZSTDv03_
+      3 ZSTDv04_
+     15 ZSTDv05_
+     17 ZSTDv06_
+     26 ZSTDv07_
+$ cd src/node115-db/rocksdb-checkpoint; cargo tree --offline -e features -i zstd-sys | grep zstd-sys feature
+├── zstd-sys feature "default"
+├── zstd-sys feature "legacy"
+└── zstd-sys feature "zdict_builder"

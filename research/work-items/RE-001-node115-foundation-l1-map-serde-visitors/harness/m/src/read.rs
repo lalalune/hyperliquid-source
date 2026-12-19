@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 
 /// serde's preallocation bound: at most 1 MiB of rows.
 fn cautious<T>(hint: Option<usize>) -> usize {
-    std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())
+    if std::mem::size_of::<T>() == 0 { 0 } else { std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>()) }
 }
 
 impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L1Map<K, V> {

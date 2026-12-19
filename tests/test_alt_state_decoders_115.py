@@ -226,6 +226,30 @@ class OrderTupleDecoders(Packet, unittest.TestCase):
             self.assertIn('TupleVisitor<alt_state_decode::Oid, alt_state_decode::book::' + named[w['start']], w['symbol'])
 
 
+class BookUserStateDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-book-user-state-decoders'
+    unsafe_crates = {'b'}
+
+    def test_components(self):
+        """UserStateSerde readers name their record (orderbook); the (User, BookUserState) rows are serde tuple code."""
+        got = {}
+        for w in self.doc['windows']:
+            got.setdefault((w['component'], w['dependency']), set()).add(w['start'])
+        self.assertEqual(set(got), {('orderbook', None), ('foundation', 'vendored-crates')})
+        self.assertEqual(len(got[('orderbook', None)]), 6)
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16): name for name, rows in select.items() for a in rows}
+        self.assertEqual(set(named), {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            if named[w['start']] == 'UserStateSerde':
+                self.assertIn('alt_state_decode::book::UserStateSerde', w['symbol'])
+                self.assertEqual(w['component'], 'orderbook')
+            else:
+                self.assertIn('TupleVisitor<alt_state_decode::User, alt_state_decode::book::BookUserState', w['symbol'])
+
+
 class PairContexts(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-pair-contexts'
     unsafe_crates = {'b'}  # the _rjem_* GlobalAlloc shim of RE-008-alt-spot-evm-outcome

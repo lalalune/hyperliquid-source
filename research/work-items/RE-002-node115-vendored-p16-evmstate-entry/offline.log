@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-node115-vendored-p16-evmstate-entry/verify.py
+RE-002-node115-vendored-p16-evmstate-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the caller prefix - difference outside relocation fields at [0, 1, 2, 3]
+rejected missing relocations - difference outside relocation fields at [20, 21, 22, 23]
+rejected wrong addend - relocation kind at +20
+0x3ed7040 360 B: 352 raw equal, 352/352 outside 2 relocation fields equal
+   +20 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +348 type 9 <hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown: -> GOT 0x64e6d48 -> 0x3ee52a0
+0x4ef78b0 360 B: 352 raw equal, 352/352 outside 2 relocation fields equal
+   +20 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +348 type 9 <hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown: -> GOT 0x64e6d48 -> 0x3ee52a0
+ok 2 windows 720 bytes
+exit 0

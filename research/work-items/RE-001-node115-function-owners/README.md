@@ -284,12 +284,28 @@ begin with the new one.
 - 6 kept: three `DelayedActionId` decoders (not an `Action` variant, see above) and three `GossipPriorityGasAuctionChange` decoders, whose owner rests on
   reviews only and which sits inside a gossip-priority action.
 
-- transport-lead review (issue #3911, 2026-12-17) moved 3 windows.
+- l1-shared-lead review (issue 3914, 2026-12-18) applied the dependency-tag rule to 16 rows of proposed-moves.tsv (64,020 B):
+  the decoders of ExtraAgent (5), Context (2), MultiSigSigners (3), MultiSigTracker (3) and RawSignatureTracker (3) go from foundation with the
+  vendored-crates tag to l1-shared without a tag. Six bodies load their own derive strings ("struct MultiSigSigners with 2 elements",
+  "struct Context with 13 elements", "struct ExtraAgent with 3 elements"); the other ten hold the type through their field decoders (owners.tsv.gz
+  rule own-type). l1-shared already holds the expecting, visit_str, visit_seq and any_inner decoders of the same five types, so each type now sits
+  in one component. Kept as leads: MultiSigVecData (split), ValidatorHardPolicy (layer; consensus holds its expecting functions), and the
+  AgentTracker serializers 0x2897360 and 0x4d6f9c0 and 0x3692f30, whose only evidence is their label. String loads and owner rows are in
+  l1-shared-lead-moves.log; the moves are rows of moved-windows.tsv.
+
+- transport-lead review (issue #3911, 2026-12-17) moved 6 windows.
   The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
   `InvalidRange`, `RangeTooLarge`, ...) and `0x5aaa0c0` (Display; "rate limited", "no client blocks to serve") go from transport to node-runtime:
   the binary spells the type `node::nv_stream::ClientBlocksError` (in the `Result<Vec<Unverified<ClientBlock>>, ...>` type name), and
   `net_utils` has no gossip source file. Their labels drop the `transport transport gossip` prefix; the RE-012 wave3 count test uses `restore()`.
-  `GossipRpcRequest`/`GossipRpcResponse` code (`0x5aac6a0`, `0x5a2e730`) is likely node code too (node/src/gossip_rpc.rs) but no string proves it; it stays.
+  A fourth move: `0x5a2e730`, the Debug of `&GossipRpcResponse` (variant names `ClientBlocks`, `Peers`, `GossipStatus`), goes from transport to node-runtime.
+  The response decoders `0x2e466b0` and `0x5aac7c0` load its field type names `node::gossip_rpc::GossipStatus` and
+  `Result<Vec<Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>`; `net_utils` is below `node` and cannot hold
+  those types, so the enum is node code (node/src/gossip_rpc.rs). `GossipRpcRequest` (`0x5aac6a0`) holds no node type and stays a lead.
+  The string loads behind both moves are logged in transport-lead-moves.log (refs output for 0x2e466b0, 0x5aac7c0 and 0x5a2e730).
+  Moves five and six (2026-12-18): the result destructors 0x26a9c30 and 0x57d7990 go from transport to node-runtime. The limited decode 0x26ff210
+  calls the response decoder 0x2e466b0 and then 0x26a9c30 on its result; 0x58606f0 calls 0x4e465a0 (which calls the decoder 0x5aac7c0) and then 0x57d7990.
+  They drop Result<GossipRpcResponse, DecodeError>, a node type; the call edges are in transport-lead-moves.log. The limited decode itself is net_utils code and stays.
   The other transport rows of `proposed-moves.tsv` stay: `0x4770c90` (tokio Location only) is the net_utils lock-profile counter rebuilt in
   RE-012-node115-lock-profiles and reached through slot `0x64eb1a8`; the gossip-priority rows wait for the type decisions.
 

@@ -30,8 +30,8 @@ class L1MapEqAndCmpWave2Tests(unittest.TestCase):
         self.assertEqual((PACKET / "records.json").read_bytes(), self.rec_bytes)
         s = self.rec["summary"]
         self.assertEqual(s["fdes_matched"], 124)
-        self.assertEqual(s["l1_shared_fdes"], 15)
-        self.assertEqual(s["foundation_fdes"], 109)
+        self.assertEqual(s["l1_shared_fdes"], 0)
+        self.assertEqual(s["foundation_fdes"], 124)
         self.assertEqual(s["eq_fdes"], 77)
         self.assertEqual(s["cmp_fdes"], 47)
         self.assertEqual(s["total_bytes"], 51355)

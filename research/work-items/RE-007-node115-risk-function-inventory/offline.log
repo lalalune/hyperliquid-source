@@ -39,3 +39,21 @@ not covered by any node115 window: 99 functions, 76951 B
   component:dex-registry: 2 functions, 2774 B
   crate:indexmap: 2 functions, 1400 B
 $ cross-check: every start_va of calltargets.tsv appears in a swarm part list (/home/user/parts/*.tsv, outside the repo): 99 of 99
+
+$ python3 research/work-items/RE-007-node115-risk-function-inventory/recount.py --write   (registry at commit a24933b007)
+status	functions	bytes	covered_risk	covered_other	open	open_bytes
+confirmed-type	233	615771	175	40	18	249140
+confirmed-location	42	100509	26	0	16	78015
+confirmed-registered	548	215145	527	21	0	0
+lead-called-only-by-risk	87	105438	36	27	24	57013
+lead-risk-among-callers	13	15410	4	3	6	9940
+no-risk-evidence	313	551224	31	88	194	484061
+other-registered	82	170194	15	67	0	0
+other-proved	6	11745	0	3	3	10224
+  confirmed-type covered under other components: action-wire 9, assets 1, foundation 23, orderbook 7
+  confirmed-registered covered under other components: action-wire 12, assets 1, dex-registry 2, exchange 3, foundation 3
+  lead-called-only-by-risk covered under other components: exchange 4, foundation 23
+  lead-risk-among-callers covered under other components: assets 1, foundation 2
+risk windows registered at starts outside the inventory: 184 (124898 B)
+risk windows in the registry: 998 (678095 B)
+open confirmed and lead functions written to recount.tsv: 64 (394108 B)

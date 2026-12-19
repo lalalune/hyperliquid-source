@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-u8-newtype/rebuild.py --build $TMPDIR/ub1 --write   (clean build)
+compiled functions 473 matched FDEs 4
+{"functions": 4, "bytes": 1810, "raw_equal": 1654, "checked_literals": 4, "callee_extent_equal": 4, "callee_extent_differs": 14, "negative_controls_failed_as_expected": 8, "distinct_bodies": 2}
+registered functions, bytes: 4 1810
+$ python3 research/work-items/RE-002-node115-p11-json-u8-newtype/rebuild.py --build $TMPDIR/ub2   (second clean build, must reproduce the stored result)
+compiled functions 473 matched FDEs 4
+build reproduces the stored result
+{"functions": 4, "bytes": 1810, "raw_equal": 1654, "checked_literals": 4, "callee_extent_equal": 4, "callee_extent_differs": 14, "negative_controls_failed_as_expected": 8, "distinct_bodies": 2}
+$ python3 research/work-items/RE-002-node115-p11-json-u8-newtype/rebuild.py   (replay from committed files)
+{"functions": 4, "bytes": 1810, "raw_equal": 1654, "checked_literals": 4, "callee_extent_equal": 4, "callee_extent_differs": 14, "negative_controls_failed_as_expected": 8, "distinct_bodies": 2}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ direct call sites per callee in two target windows (objdump -d, call rel32)
+0x25a9df0: 2 x 0x231e050 (RawVecInner::reserve::do_reserve_and_handle), 1 x 0x26077c0 (serialize_key)
+0x25b1e40: 5 x 0x231e050 (RawVecInner::reserve::do_reserve_and_handle), 1 x 0x25bf330 (format_escaped_str_contents)
+$ excluded: 0x508c300 (561) and 0x509b450 (344) also match this build, but main already registers them from a compiled source
+(node115-aw-json-entry-508c300 / node115-aw-json-entry-509b450, RE-005-json-entry-508c300); rebuild.py skips FDEs other packets register.

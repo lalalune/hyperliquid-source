@@ -558,6 +558,8 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(rows, address, size):
+    if type(address) is not int or type(size) is not int:
+        raise ValueError('call site address and size must be exact int')
     if size <= 0:
         raise ValueError('invalid call size')
     touching = [r for r in rows if address < r['end'] and r['start'] < address + size]
@@ -568,6 +570,8 @@ def callsite_witness(rows, address, size):
 
 
 def project_copy(position, source, destination, size, width):
+    if any(type(v) is not int for v in (position, source, destination, size, width)):
+        raise ValueError('copy geometry must be exact int')
     if min(position, source, destination) < 0 or size < 0 or width <= 0:
         raise ValueError('invalid copy geometry')
     if not source <= position or position + width > source + size:

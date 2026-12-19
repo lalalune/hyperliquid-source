@@ -7,7 +7,7 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 
-build (bld-release-full), jemalloc symbols stay undefined at link:
+build (bld-v1), jemalloc symbols stay undefined at link:
 error: linking with `cc` failed: exit status: 1
   = note: rust-lld: error: undefined symbol: _rjem_malloc
           rust-lld: error: undefined symbol: _rjem_sdallocx
@@ -18,27 +18,27 @@ error: linking with `cc` failed: exit status: 1
 error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
 
 object digests:
-29b7511b01928cc0094e0be397a034c3a3f402d1a31b2fe2107e9102c2867361  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.00.rcgu.o.rcgu.o
-6fc0fa2bd57a10cca6dea530ca05fa55a23f7c91c8d1556bf9586048240c5396  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.01.rcgu.o.rcgu.o
+afc81bb54beba53c09ffddcdc1aa47565face1936bc0f646acdb3162a4f0034e  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.00.rcgu.o.rcgu.o
+1fa35b265404315c92632c14dff89e0d26ec9a83f82b1042965badf742f49f00  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.01.rcgu.o.rcgu.o
 a584c2bedf4b48132380051f3d99b2d1cf6b891b4f3d2917d00ccc413a73c924  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.02.rcgu.o.rcgu.o
-5da7ffb9b762a7c9a508c1c6d25e9595cbfb8476fb581493b526aeeae2ed31bb  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.03.rcgu.o.rcgu.o
+e40967a437c935b19dab14813f76803a5fce127f392d9937e782b446a6604497  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.03.rcgu.o.rcgu.o
 fc3d5752daa8836ece5535e4b50fe03135641a2b589c7dea034e45d3b2e19d3c  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.04.rcgu.o.rcgu.o
-a5baa80a4de187914170e2492fb49233cd7ca0a9f363ae26581ce5245725c8c9  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.05.rcgu.o.rcgu.o
-1de9a91cc227111f3c2cb0b42ab04b69ce0379e2327fec9bf731e056a4155e88  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.06.rcgu.o.rcgu.o
-ac8885c1bbeefe993bdd5ad3d06d3e7f740afe4eb8c30a7bbacbbfec4c64253c  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.07.rcgu.o.rcgu.o
+c662966fe7349a2de4a6a7a1975bc28e882541cdd6ec8a737e95edfacb101e7b  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.05.rcgu.o.rcgu.o
+d0ed4c6d249163feb192879ad549f2ac34c42ac6b27c26a53e948fa095127861  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.06.rcgu.o.rcgu.o
+770d2d30adaeee367915f510229a10eaa185ce30a37cac67d3414bb7a3e44d4e  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.07.rcgu.o.rcgu.o
 6dfe7fa9d291fb8af10b8ab398d40f3e726e80e0e136684abade3e1d5d1d18f3  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.08.rcgu.o.rcgu.o
 26343dca70141c4e45722fa5d253e5e3a1c4db67095ceb292cfc85708d7ddfdf  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.09.rcgu.o.rcgu.o
-66bf16edbddb2777fab085722a9113405ad94798f4f5927b287e2b2a13d6c47e  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.10.rcgu.o.rcgu.o
-2fe37713df25771f979b2f5b7bc73d59ae3381d513b71d9fc26e3d864c381f91  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.11.rcgu.o.rcgu.o
-502f543a3f921a391d053e970ac917461e2685f6cc9af338256108f7c530ae96  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.12.rcgu.o.rcgu.o
-b40bf4c1ed44fe9896c2451db1837737bce1019252da9f596a0531b0136d0e56  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.13.rcgu.o.rcgu.o
-7066bb136b4e784c1035300a72664cd8720f0ca1941fad68aaae9525418854f3  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.14.rcgu.o.rcgu.o
-c8a65f878e452bacbe9b05a315edb1963bf5707bb7757ab1560cc8d92c7c9600  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.15.rcgu.o.rcgu.o
+2f71d00c28877bf588c0259f464b51c65ed4ba92a87533ed9b9600636ff7d246  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.10.rcgu.o.rcgu.o
+2f6e9c7db1704b7a24e9dd465942184cfd084b61f243b2ec4e3825562c0863d4  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.11.rcgu.o.rcgu.o
+5c5ec5d82d253d766815c82009ca9b07c481f99c67016ad86dffdc57d23f27a9  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.12.rcgu.o.rcgu.o
+386e92c21b7385e67cbcdaa5d40ad562237ed53727c6fab7af269ad1e7b50e20  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.13.rcgu.o.rcgu.o
+1b1581c1b3d4d138b0fed54aeb96083add99066d3ddd9415a2c799727fd628fb  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.14.rcgu.o.rcgu.o
+d9f44be29db0c179c3ed893f3d5b7f5a5933bc5ac69b6b69d210cc259e784bd9  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.15.rcgu.o.rcgu.o
 
 $ census.py --packet research/work-items/RE-008-alt-pair-contexts --verify --rebuild OBJDIR
 verified 55 windows 178204 bytes 169857 raw-equal
 
-$ operands.py 0x1b03a10 0x1a9dc10 0x1b66020 0x1afa960 0x1b75380 0x1be8310 0x1c099d0 0x1aea270 0x17b7f20 0x23c41f0 0x1be9010 0x180c420 0x1bb56c0 0x184dec0 0x19bc3a0 0x1885bd0 0x1a90990 0x1bca8a0 0x1814250 0x1bfd160 0x1ab02f0 0x17e3120
+$ operands.py 0x1b03a10 0x1a9dc10 0x1b66020 0x1afa960 0x1b75380 0x1be8310 0x1c099d0 0x1aea270 0x17b7f20 0x23c41f0 0x1be9010 0x180c420 0x1bb56c0 0x184dec0 0x19bc3a0 0x1885bd0 0x1a90990 0x1bca8a0 0x1814250 0x1bfd160 0x1ab02f0 0x17e3120 0x1b486b0
 0x1b03a10 3029 bytes
   +0x13e call 0x265a6d0 123
   +0x1b9 text 0x5ee141 b'CValidator'
@@ -384,3 +384,72 @@ $ operands.py 0x1b03a10 0x1a9dc10 0x1b66020 0x1afa960 0x1b75380 0x1be8310 0x1c09
   +0x904 call 0x189f500 56
   +0x917 call 0x189f500 56
   +0x92d call 0x189f500 56
+0x1b486b0 11857 bytes
+  +0x38b text 0x5ea8db b'SideMapbook_ordersuntriggered_ordersunexpected t'
+  +0x392 call 0x17cc4d0 3688
+  +0x496 call 0x1b8ddb0 1860
+  +0x50d call 0x19119f0 2481
+  +0x5e5 call 0x1b8ddb0 1860
+  +0x63f call 0x19ccaf0 1553
+  +0x66b call 0x1c53790 263
+  +0x6cd call 0x28492f0 105
+  +0x750 call 0x28500c0 105
+  +0x940 call 0x1844870 530
+  +0xa1c call 0x189f500 56
+  +0xa9d call 0x1844870 530
+  +0xb0e call 0x2857680 105
+  +0xe87 text 0x5ca801 b'outcomesettleFractiondetailsnameAndDescriptionsi'
+  +0xed8 call 0x18be120 154
+  +0x1062 call 0x183f9a0 847
+  +0x1172 text 0x5ca808 b'settleFractiondetailsnameAndDescriptionsideNames'
+  +0x11c8 call 0x18be120 154
+  +0x123b text 0x5ca816 b'detailsnameAndDescriptionsideNamesstruct SettleO'
+  +0x128c call 0x18be120 154
+  +0x130f call 0x284da00 122
+  +0x138e text 0x5ca81d b'nameAndDescriptionsideNamesstruct SettleOutcomeA'
+  +0x13d7 call 0x18be120 154
+  +0x147b text 0x5ca82f b'sideNamesstruct SettleOutcomeArgs with 5 element'
+  +0x14c4 call 0x18be120 154
+  +0x1517 call 0x187d0a0 48
+  +0x164d call 0x283f6e0 132
+  +0x16a8 call 0x189f500 56
+  +0x1740 text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
+  +0x1750 call 0x17fbb40 93
+  +0x18d0 call 0x187d0a0 48
+  +0x196d call 0x2859de0 132
+  +0x1c3a call 0x25d56d0 17
+  +0x1c6e text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
+  +0x1c86 call 0x17fbb40 93
+  +0x1d5d call 0x24a3d40 17
+  +0x1d95 text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
+  +0x1dad call 0x17fbb40 93
+  +0x1f31 call 0x283f6e0 132
+  +0x1fe0 call 0x19119f0 2481
+  +0x204a text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
+  +0x205d call 0x17fbb40 93
+  +0x21bf text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
+  +0x21d7 call 0x17fbb40 93
+  +0x2341 text 0x5ea8db b'SideMap'
+  +0x2355 call 0x17cc4d0 3688
+  +0x23ba call 0x187d0a0 48
+  +0x263a call 0x18a5100 135
+  +0x269d text 0x5ca81d b'nameAndDescriptionsideNamesstruct SettleOutcomeA'
+  +0x26f3 call 0x18be120 154
+  +0x273d text 0x5ca801 b'outcomesettleFractiondetailsnameAndDescriptionsi'
+  +0x2793 call 0x18be120 154
+  +0x27dd text 0x5ca82f b'sideNamesstruct SettleOutcomeArgs with 5 element'
+  +0x282e call 0x18be120 154
+  +0x28eb text 0x5ca808 b'settleFractiondetailsnameAndDescriptionsideNames'
+  +0x2941 call 0x18be120 154
+  +0x298b text 0x5ca816 b'detailsnameAndDescriptionsideNamesstruct SettleO'
+  +0x29e1 call 0x18be120 154
+  +0x2ba4 call 0x187f960 68
+  +0x2bb9 call 0x187d0a0 48
+  +0x2bcb call 0x187f960 68
+  +0x2c05 call 0x187d0a0 48
+  +0x2c9e call 0x187f960 68
+  +0x2ccb call 0x189f500 56
+  +0x2cfe call 0x189f500 56
+  +0x2d33 call 0x189f500 56
+  +0x2dc0 call 0x187d0a0 48
+  +0x2de8 call 0x187d0a0 48

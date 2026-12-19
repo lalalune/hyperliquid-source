@@ -80,7 +80,7 @@ def records_from_build(img, log):
         log.append("0x%x %d B  %s  non-relocation diffs %d  raw-equal %d/%d  relocations %d" % (start, SIZE, name, len(diff), raw, SIZE, len(rel)))
         if diff:
             raise SystemExit("code differs at 0x%x" % start)
-        recs.append({"id": "node115-i3924-user-info-%x" % start, "label": LABEL.format(start), "component": "action-dispatch",
+        recs.append({"id": "node115-i3924-user-info-%x" % start, "label": LABEL.format(start), "component": "exchange",
                      "source_kind": "first-party clean-room rebuild", "start": start, "end": start + SIZE,
                      "target_body_sha256": sha(t), "source_body_sha256": sha(body), "source_offset": 0, "source_length": SIZE,
                      "raw_equal_bytes": raw, "non_relocation_diffs": 0, "harness_symbol": name, "relocations": rel})

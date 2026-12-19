@@ -219,3 +219,53 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 $ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked   (src/hl-node)
 240 passed, 0 failed
+
+== 2026-12-18 refresh after f7273efdcd (RE-002 JSON dependency pins changed src/global-constants/Cargo.toml) ==
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ verify.py --rebuild   (before refresh: only difference in portable records)
+/sources/Cargo.toml 01d970c8cd080e72e8fee08195903fbcdbe11c0dd9f73a0fd10e4f1d341e757f -> 2463c41685ad25727a0250b16369da946c43b06e71fa9cbe381497958d7ce7e6
+all rows, positional, summary and siblings equal: rebuilt CGU unchanged
+$ verify.py --app <rebuilt app>   (after sources digest update, exit 0)
+{
+ "identity": {
+  "cgu_fdes_relocation_qualified": "40/40",
+  "code_one_to_one": true,
+  "data_bytes": 3984,
+  "data_mismatches": 0,
+  "location_records_node_path_differs": 0
+ },
+ "cgu_fdes": 40,
+ "cgu_fdes_paired": 40,
+ "segments": [
+  {
+   "start": "0x1772f80",
+   "end": "0x1775dd0",
+   "functions": 13,
+   "descents": 0
+  },
+  {
+   "start": "0x1775dd0",
+   "end": "0x1777fb0",
+   "functions": 14,
+   "descents": 0
+  },
+  {
+   "start": "0x1777fb0",
+   "end": "0x1778ad7",
+   "functions": 13,
+   "descents": 0
+  }
+ ],
+$ verify.py   (offline, exit 0)
+ "intra_cgu_refs_consistent": "85/85",
+ "relative_offsets_equal": "40/40",
+ "padding_gaps_equal": "39/39",
+ "padding_bytes": 333,
+ "identity": {
+  "cgu_fdes_relocation_qualified": "40/40",
+  "code_one_to_one": true,
+  "data_bytes": 3984,
+  "data_mismatches": 0,
+  "location_records_node_path_differs": 0
+ }
+}

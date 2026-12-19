@@ -1,0 +1,11 @@
+[package]
+name = "referral_app"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+referral_types = { path = "../types" }
+referral_rmp_user = { path = "../rmp_user" }
+tikv-jemallocator = "=0.6.0"

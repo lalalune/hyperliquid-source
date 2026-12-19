@@ -1,0 +1,87 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "rustflags": "-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs",
+ "windows": [
+  {
+   "start": 65892416,
+   "end": 65892776,
+   "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
+   "offset": 0,
+   "length": 360,
+   "body_sha256": "7c22aa0a5da0d721af8335f6cd4b18f1c16029193c4ceee50ec0a904ccad2740",
+   "target_body_sha256": "aef2d0b01b62ce0052be4c3eb689ac3907f54d28cf1675b02f789fd295326ee2",
+   "raw_equal_bytes": 352,
+   "outside_relocation_bytes": 352,
+   "outside_relocation_equal": 352,
+   "differing_offsets": [
+    20,
+    21,
+    22,
+    23,
+    348,
+    349,
+    350,
+    351
+   ],
+   "relocations": [
+    {
+     "offset": 20,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 348,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>",
+     "target": "GOT 0x64e6d48 -> 0x3ee52a0"
+    }
+   ]
+  },
+  {
+   "start": 82802864,
+   "end": 82803224,
+   "symbol": "<hashbrown::map::HashMap<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>>::rustc_entry",
+   "offset": 360,
+   "length": 360,
+   "body_sha256": "7c22aa0a5da0d721af8335f6cd4b18f1c16029193c4ceee50ec0a904ccad2740",
+   "target_body_sha256": "a2ce4ac90f19d7f6131e232b4d2da0291379a25df6df13b987c3a2cfd1ac8379",
+   "raw_equal_bytes": 352,
+   "outside_relocation_bytes": 352,
+   "outside_relocation_equal": 352,
+   "differing_offsets": [
+    20,
+    21,
+    22,
+    23,
+    348,
+    349,
+    350,
+    351
+   ],
+   "relocations": [
+    {
+     "offset": 20,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "foldhash::seed::global::GLOBAL_SEED_STORAGE",
+     "target": "GOT 0x64dfa78 -> 0x64ffe90"
+    },
+    {
+     "offset": 348,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, revm_state::Account)>>::reserve_rehash::<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, revm_state::Account, alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>",
+     "target": "GOT 0x64e6d48 -> 0x3ee52a0"
+    }
+   ]
+  }
+ ]
+}

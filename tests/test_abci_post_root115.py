@@ -174,12 +174,35 @@ class ParserTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             re115.parse_lsda(valid, secs, dict(fde, lsda=0x999))
 
+    def test_callsite_witness_requires_exact_int_address_and_size(self):
+        class FakeInt(int):
+            pass
+        rows = [{'start': 0x102, 'end': 0x105, 'landing': 0x108, 'action': 0}]
+        self.assertEqual(re115.callsite_witness(rows, 0x102, 3), rows[0])
+        self.assertIsNone(re115.callsite_witness(rows, 0x105, 1))
+        for address, size in ((FakeInt(0x102), 3), (258.0, 3), (0x102, FakeInt(3)),
+                              (0x102, 3.0), (0x102, True)):
+            with self.assertRaises(ValueError):
+                re115.callsite_witness(rows, address, size)
+
     def test_copy_projection_requires_containment(self):
         self.assertEqual(re115.project_copy(0x28, 0x20, 0x40, 16, 8), 0x48)
         for params in [(0x27, 0x28, 0, 16, 8), (0x2f, 0x20, 0, 16, 2),
                        (0, 0, 0, 4, 0), (-1, 0, 0, 4, 1)]:
             with self.subTest(params=params), self.assertRaises(ValueError):
                 re115.project_copy(*params)
+
+    def test_project_copy_requires_exact_int_geometry(self):
+        class FakeInt(int):
+            pass
+        self.assertEqual(re115.project_copy(0x28, 0x20, 0x40, 16, 8), 0x48)
+        args = (0x28, 0x20, 0x40, 16, 8)
+        for i, value in enumerate(args):
+            for bad in (FakeInt(value), float(value), True):
+                mutated = list(args)
+                mutated[i] = bad
+                with self.assertRaises(ValueError):
+                    re115.project_copy(*mutated)
 
     def test_bad_digest_aborts_before_creating_output(self):
         with tempfile.TemporaryDirectory() as directory:

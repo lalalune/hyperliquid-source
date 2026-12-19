@@ -8,8 +8,8 @@ release: 1.95.0
 LLVM version: 22.1.2
 
 $ census.py --write OBJDIR
-{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'crate': 'alt_state_decode', 'windows_total': 187, 'bytes_total': 145516, 'raw_equal_bytes': 134901, 'unique_bodies': 95, 'several_types_fit': 46, 'callee_bodies_compared': 1091, 'callee_bodies_equal': 840, 'not_selected': {'already registered': 1010}}
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'crate': 'alt_state_decode', 'windows_total': 190, 'bytes_total': 146027, 'raw_equal_bytes': 135364, 'unique_bodies': 97, 'several_types_fit': 46, 'callee_bodies_compared': 1097, 'callee_bodies_equal': 846, 'not_selected': {'already registered': 1012}}
 $ census.py --verify --rebuild OBJDIR
-verified 187 windows 145516 bytes 134901 raw-equal against fresh objects
+verified 190 windows 146027 bytes 135364 raw-equal against fresh objects
 $ census.py --verify
-verified 187 windows 145516 bytes 134901 raw-equal from the saved bodies
+verified 190 windows 146027 bytes 135364 raw-equal from the saved bodies

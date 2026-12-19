@@ -64,6 +64,37 @@ impl<const N: usize> Serialize for P<N> {
     }
 }
 
+pub struct U<const N: usize>(pub [u64; N]);
+impl<const N: usize> Serialize for U<N> {
+    #[inline(never)]
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        bb(&self.0);
+        s.serialize_u32(1)
+    }
+}
+#[repr(C)]
+pub struct RowC<K, X>(pub u64, pub X, pub K);
+pub struct RowsC<K, X>(pub Vec<RowC<K, X>>);
+pub struct ItC<'a, K, X>(std::slice::Iter<'a, RowC<K, X>>);
+impl<'a, K, X> Iterator for ItC<'a, K, X> {
+    type Item = (&'a K, &'a X); #[inline]
+    fn next(&mut self) -> Option<Self::Item> { self.0.next().map(|r| (&r.2, &r.1)) }
+    fn size_hint(&self) -> (usize, Option<usize>) { self.0.size_hint() }
+}
+impl<'a, K, X> IntoIterator for &'a RowsC<K, X> {
+    type Item = (&'a K, &'a X);
+    type IntoIter = ItC<'a, K, X>;
+    fn into_iter(self) -> Self::IntoIter { ItC(self.0.iter()) }
+}
+impl<K: Serialize, X: Serialize> Serialize for RowsC<K, X> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_seq(self) }
+}
+#[inline(never)]
+fn write_c<K: Serialize + 'static, X: Serialize + 'static>(s: &mut Ser<'_>) {
+    let m: &RowsC<K, X> = bb(unsafe { &*(std::ptr::without_provenance::<RowsC<K, X>>(bb(16))) });
+    bb(m.serialize(&mut *s)).ok();
+}
+
 type Ser<'a> = serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'a>>;
 
 #[inline]
@@ -184,11 +215,32 @@ mod vm {
         let m: &VecMap<K, X> = bb(unsafe { &*(std::ptr::without_provenance::<VecMap<K, X>>(bb(16))) });
         bb(m.serialize(&mut *s)).ok();
     }
+
+    pub struct Rows3<K, X>(pub Vec<(u64, X, K)>);
+    pub struct It3<'a, K, X>(std::slice::Iter<'a, (u64, X, K)>);
+    impl<'a, K, X> Iterator for It3<'a, K, X> {
+        type Item = (&'a K, &'a X); #[inline]
+        fn next(&mut self) -> Option<Self::Item> { self.0.next().map(|r| (&r.2, &r.1)) }
+        fn size_hint(&self) -> (usize, Option<usize>) { self.0.size_hint() }
+    }
+    impl<'a, K, X> IntoIterator for &'a Rows3<K, X> {
+        type Item = (&'a K, &'a X);
+        type IntoIter = It3<'a, K, X>;
+        fn into_iter(self) -> Self::IntoIter { It3(self.0.iter()) }
+    }
+    impl<K: Serialize, X: Serialize> Serialize for Rows3<K, X> {
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_seq(self) }
+    }
+    #[inline(never)]
+    fn write3<K: Serialize + 'static, X: Serialize + 'static>(s: &mut Ser<'_>) {
+        let m: &Rows3<K, X> = bb(unsafe { &*(std::ptr::without_provenance::<Rows3<K, X>>(bb(16))) });
+        bb(m.serialize(&mut *s)).ok();
+    }
     #[inline(never)]
     pub fn all(s: &mut Ser<'_>) {
         write::<H160, V<1>>(s); write::<H160, V<2>>(s); write::<H160, V<3>>(s); write::<H160, V<4>>(s);
         write::<H160, V<5>>(s); write::<H160, V<6>>(s); write::<H160, V<8>>(s);
-        write::<H256, V<4>>(s); write::<H160, P<1>>(s); write::<H160, P<2>>(s); write::<H160, P<3>>(s); write::<H160, P<4>>(s); write::<H160, P<5>>(s); write::<u64, V<4>>(s); write::<H160, u64>(s); write::<H160, String>(s);
+        write::<H256, V<4>>(s); write::<H160, P<1>>(s); write::<H160, P<2>>(s); write::<H160, P<3>>(s); write::<H160, P<4>>(s); write::<H160, P<5>>(s); write3::<H160, P<7>>(s); write3::<H160, U<7>>(s); write3::<H160, V<8>>(s); write3::<H160, P<6>>(s); write::<H160, P<8>>(s); write::<H160, P<10>>(s); write::<u64, V<4>>(s); write::<H160, u64>(s); write::<H160, String>(s);
     }
 }
 
@@ -202,5 +254,8 @@ fn main() {
     collect_map::all(&mut s);
     collect_mapped::all(&mut s);
     vm::all(&mut s);
+    write_c::<H160, U<6>>(&mut s);
+    write_c::<H160, U<9>>(&mut s);
+    write_c::<H160, U<8>>(&mut s);
     bb(&v);
 }

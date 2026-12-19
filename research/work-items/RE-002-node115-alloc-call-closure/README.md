@@ -7,7 +7,7 @@
 - Inputs: the registry at ee5c059493 and RE-001 `owners.tsv.gz`, pinned in [projection.tsv](projection.tsv);
   `.eh_frame` through `tools/fde_extents.py`; Capstone 5.0.7.
 
-## `uestion
+## Question
 
 Which direct `call rel32` and `jmp rel32` destinations of the registered rust-alloc windows are themselves registered,
 and who owns the ones that are not?
@@ -59,7 +59,7 @@ Unregistered destinations by the RE-001 owner table:
 
 ## Data references ([data.py](data.py), [data-summary.json](data-summary.json), [data-refs.tsv](data-refs.tsv))
 
-`uestion: which data objects do the registered rust-alloc windows reference RIP-relatively, and how many of their bytes
+Question: which data objects do the registered rust-alloc windows reference RIP-relatively, and how many of their bytes
 does the [data-object partition](../RE-002-node115-data-objects/README.md) already mark equal to a build?
 
 Method: decode the same pinned alloc extents with Capstone detail and keep every RIP-relative memory operand whose
@@ -91,9 +91,48 @@ raise the equal bytes; this packet does not do it.
 Unknowns: data reached only through other data (vtable slots, pointer tables) and objects referenced only by
 unregistered alloc functions are not counted here.
 
+## Indirect calls through the GOT ([got.py](got.py), [got-summary.json](got-summary.json), [got-targets.tsv](got-targets.tsv))
+
+Method: keep every `call/jmp [rip+X]` of the pinned alloc extents whose slot lies in `.got` and resolve the slot through
+`.rela.dyn`. RELATIVE slots hold an address in the binary and are classified like the direct targets (rows pinned in
+[got-projection.tsv](got-projection.tsv)). GLOB_DAT slots are imports.
+
+Observations: 37,552 sites use RELATIVE slots and 12,729 use GLOB_DAT slots (imports). 8,327 register-indirect and 251
+other memory-indirect calls are counted but not followed. The RELATIVE slots hold 812 distinct functions: 802 are
+registered window starts (rust-core 438, rust-alloc 326, vendored-crates 14, native-libraries 10, rust-std 9, first-party 5),
+and 10 are unregistered FDE starts (9,406 bytes: unknown 6, chrono 1, std 1, alloc 1, action-wire 1).
+
+## Unwind records ([unwind.py](unwind.py), [unwind-summary.json](unwind-summary.json), [unwind-open.tsv](unwind-open.tsv))
+
+Method: join the rust-alloc windows of the live registry (pinned in [unwind-projection.tsv](unwind-projection.tsv), one row
+per start) with the bulk unwind comparison
+[RE-002-node115-unwind-comparison](../RE-002-node115-unwind-comparison/README.md): its results.tsv gives equal, padding
+or call-site-ranges per rebuilt start, its open.tsv names registered windows it did not rebuild and why. Windows in
+neither are checked against the FDE table of the node. No build is run here.
+
+Observations: 10,372 alloc windows (6,662,708 B).
+
+| Status | Windows and bytes |
+| --- | --- |
+| unwind record equal | 8,510 windows, 5,256,981 B |
+| equal except end-of-object padding | 30 windows, 30,593 B |
+| call-site ranges differ (0x1542210) | 1 windows, 275 B |
+| survey did not build the packet (open:not-built) | 913 windows, 895,768 B |
+| survey build failed (open:build-failed) | 130 windows, 76,585 B |
+| survey bound another build (open:other-build) | 57 windows, 41,128 B |
+| registered after the survey, one complete FDE | 731 windows, 361,378 B |
+
+unwind-open.tsv lists every window that is not equal, with the survey packet that holds it. The largest not-built
+groups are RE-002-node115-btree-owned-values (23 windows, 76,435 B), the two hashbrown residual split links
+(32 windows, 123,605 B) and RE-002-node115-alloc-ring-row-units (73 windows, 57,535 B).
+
+Inference: no alloc window has a known unwind difference other than the one call-site-range case the survey already
+explains (codegen-unit split). The remaining 1,831 windows are not compared, not shown different. Closing them is a
+rerun of the survey tool over those packets, not new reverse engineering.
+
 ## Unknowns
 
-- Indirect calls (GOT slots, vtables, `call reg`) are not followed. Data references are counted in the section above.
+- Register-indirect calls (vtables, closures through `call reg`) are not followed.
 - The 178 unknown destinations have no owner in the RE-001 table. Their owner is not established here.
 - Owner labels of unregistered destinations come from `owners.tsv.gz` as pinned; they are leads, not proof.
 
@@ -103,5 +142,7 @@ unregistered alloc functions are not counted here.
 python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py
 python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
 python3 research/work-items/RE-002-node115-alloc-call-closure/data.py
+python3 research/work-items/RE-002-node115-alloc-call-closure/got.py
+python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py
 python3 tools/run_tests.py --only tests/test_alloc_call_closure_115.py
 ```

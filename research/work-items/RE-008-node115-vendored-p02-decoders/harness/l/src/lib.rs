@@ -567,4 +567,6 @@ pub fn exercise_all(b: &[u8]) {
     use_it::<L1Map<H160, Wei>>(b);
     use_it::<(User, Wei)>(b);
     use_it::<Option<User>>(b);
+    use_it::<L1Map<UserNonce, UniqueKeyState<UserUsd, Validator, CValidator, ()>>>(b);
+    use_it::<Vec<(UserNonce, UniqueKeyState<UserUsd, Validator, CValidator, ()>)>>(b);
 }

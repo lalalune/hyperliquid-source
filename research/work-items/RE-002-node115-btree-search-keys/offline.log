@@ -57,3 +57,27 @@ hits 15 6828 mine 3206
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+## 5. 2026-12-18: bulk_push for a 16-byte slice-compared key (rustc 1.95.0)
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 22.02s
+{"functions": 12, "windows": 20, "bytes": 16594, "relocation_fields": 133, "binary_search_by": {"windows": 5, "bytes": 3622}, "bulk_push": {"windows": 3, "bytes": 6687}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py
+{"functions": 12, "windows": 20, "bytes": 16594, "relocation_fields": 133, "binary_search_by": {"windows": 5, "bytes": 3622}, "bulk_push": {"windows": 3, "bytes": 6687}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 tools/run_tests.py --only tests/test_node115_btree_search_keys.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+# h32 scratch sweep (sweep_lib, derived PartialEq/Ord): no HIT; best similarity to 0x1d19000 (node 2,229 B):
+h32_100.out:hits 0 0 mine 0
+h32_70.out:hits 0 0 mine 0
+0x1d19000 2229 0.661 2132 bulk_push Bytes<16>, u64
+0x1d19000 2229 0.628 2143 bulk_push Bytes<16>, f64
+# h33 scratch sweep: SK = [u8; 16] with slice PartialEq/Ord, plus Q4, A4, H2, (u64, u64) keys, value u64; default and -import-instr-limit=70:
+default HIT 0x1d19000 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+default HIT 0x35981f0 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+default HIT 0x4cea620 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+default hits 3 6687 mine 6687
+limit70 HIT 0x1d19000 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+limit70 HIT 0x35981f0 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+limit70 HIT 0x4cea620 2229 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, sweep_lib::SK, u64, alloc::collections::btree:
+limit70 hits 3 6687 mine 6687
