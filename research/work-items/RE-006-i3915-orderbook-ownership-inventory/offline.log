@@ -6,12 +6,14 @@ caller-file:elsewhere                            27    108745
 calls-core:orderbook                             22    104610
 core-file:orderbook                              20    177045
 dispatch-callee:elsewhere                        19     68045
-no-file:unresolved                               98    139817
+no-file:unresolved                               95    122055
 other-file:action-wire                            3    135006
 other-file:dex-registry/exchange/foundation/risk     1     46769
 other-file:exchange                              39    304039
 other-file:foundation                             6     14271
 other-file:risk                                  18     34304
+read-text:consensus                               1     10646
+read-text:exchange                                2      7116
 reviewed-first-party:abci                         2      2656
 reviewed-first-party:action-dispatch             12      4410
 reviewed-first-party:action-wire                 17      5416
@@ -42,5 +44,5 @@ all callers reviewed action-dispatch, reviewed owner: {'action-wire': 9, 'bridge
 all callers reviewed first-party of one other component, reviewed owner: {'caller component': 5951, 'library': 17958, 'orderbook': 38, 'third component': 1035}
 all callers name files of one other component, reviewed owner: {'caller file component': 270, 'library': 617, 'orderbook': 7, 'third component': 309}
 old inventory: 749 functions, 48 now reviewed as another owner or library, 793 owned windows missing from it
-inventory.tsv dd452e08ad27c2e2cf26b75fd4f0cfb5cba5f04de6abc3870a9b64909b4c73a1
-6 corruptions rejected; total_function_windows stays null
+inventory.tsv 017ae9bb0be33b6202af5e5b705bbb6acb2f550f8527283f8b5f319e562ddf7f
+9 corruptions rejected; total_function_windows stays null

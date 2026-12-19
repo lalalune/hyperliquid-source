@@ -19,6 +19,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-fde-component-ownership"))
 import ownership  # noqa: E402
 
+READ = HERE / "read.tsv"
 OLD = HERE.parent / "RE-006-node115-orderbook-mapped-inventory/inventory.tsv"
 CORE = ("l1/src/book/", "l1/src/slab/")
 EXCHANGE = "l1/src/exchange/impl_"
@@ -32,8 +33,27 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def read_rows():
+    """Rows settled by reading the function: start -> (lead owner, texts it must load, reason)."""
+    out = {}
+    with READ.open() as stream:
+        for r in csv.DictReader(stream, delimiter="	"):
+            out[int(r["start"], 16)] = (r["lead"], r["texts"].split("|"), r["reason"])
+    return out
+
+
+LOADED = {}
+
+
+def loads(start, text):
+    """True when the function at start references a .rodata address whose bytes begin with text."""
+    return any(blob.startswith(text.encode()) for blob in LOADED.get(start, []))
+
+
 def load():
     image, fdes, rows = ownership.graph(4)
+    wanted = read_rows()
+    loaded = {}
     extent = dict(fdes)
     starts = [s for s, _ in fdes]
     locations = image.locations()
@@ -46,6 +66,9 @@ def load():
     files, callers, callees = {}, collections.defaultdict(set), collections.defaultdict(set)
     for start, branches, taken, refs, _ in rows:
         named = sorted({locations[r] for r in refs if r in locations and part[locations[r]]})
+        if start in wanted:
+            loaded[start] = [bytes(image.data[image.offset(r):image.offset(r) + 96]) for r in refs
+                             if image.within(r, ".rodata")]
         if named:
             files[start] = named
         for target in branches | taken:
@@ -60,7 +83,12 @@ def load():
         if (w["target"] == "node115" and w.get("comparison_mode") != "extent-mismatch"
                 and extent.get(w["start"]) == w["end"]):
             reviewed[w["start"]] = ("library" if w.get("dependency") else "first-party", w["component"])
-    return extent, files, callers, callees, pointed, reviewed
+    LOADED.update(loaded)
+    for start, (_, texts, _) in wanted.items():
+        for text in texts:
+            if not loads(start, text):
+                raise ValueError(f"read.tsv: {start:#x} does not load {text!r}")
+    return extent, files, callers, callees, pointed, reviewed, wanted
 
 
 def classify(files, calls_core, dispatch_only=False, caller_component=None, caller_file=None):
@@ -84,7 +112,7 @@ def classify(files, calls_core, dispatch_only=False, caller_component=None, call
 
 
 def build(work, recorded=()):
-    extent, files, callers, callees, pointed, reviewed = load()
+    extent, files, callers, callees, pointed, reviewed, read = load()
     size = {s: e - s for s, e in extent.items()}
     mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
     core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
@@ -132,6 +160,8 @@ def build(work, recorded=()):
         if s in reviewed:
             kind, name = reviewed[s]
             kind = "reviewed-" + kind
+        elif s in read:
+            kind, name = "read-text", read[s][0]
         else:
             kind, name = classify(files.get(s, []), bool(callees[s] & core), only_dispatch(s),
                                   one_caller_component(s), one_caller_file(s))
@@ -244,6 +274,9 @@ def controls(table, live):
             check(bad, live)
         except ValueError:
             rejected += 1
+    for start in sorted(read_rows()):
+        rejected += not loads(start, "orderbook ") and not loads(start, read_rows()[start][1][0] + "\x00\x01")
+        cases.append(start)
     if rejected != len(cases):
         raise ValueError(f"only {rejected} of {len(cases)} corruptions rejected")
     return rejected
