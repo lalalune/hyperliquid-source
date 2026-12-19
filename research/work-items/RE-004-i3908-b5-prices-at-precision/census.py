@@ -71,12 +71,12 @@ CANONICAL_WINDOWS = {
     0x5a00b00: {
         'id': 'node115-dcopy-5a00b00',
         'path': 'research/work-items/RE-001-node115-exact-copy-registration/differing.json',
-        'pointer': ['records', 721],
+        'pointer': ['records', 2],
     },
     0x5a00cc0: {
         'id': 'node115-dcopy-5a00cc0',
         'path': 'research/work-items/RE-001-node115-exact-copy-registration/differing.json',
-        'pointer': ['records', 741],
+        'pointer': ['records', 3],
     },
 }
 
