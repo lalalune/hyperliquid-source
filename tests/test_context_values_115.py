@@ -92,5 +92,53 @@ class ContextValuesTests(unittest.TestCase):
         self.fail('no relocation for the Time slot')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_jump_slot_lea_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Op(str):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\xff\x15' + struct.pack('<i', 0x300 - 11) + b'\x48\x8d\x05' + struct.pack('<i', 0x400 - 18) + b'ab' + b'\x00' * 32
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 1), b'\xe8')
+            self.assertEqual(packet.rel_target(data, 0, 5), 0x200)
+            packet.jump(data, 0, 'e8', 5, 0x200)
+            packet.slot_call(data, 5, 0x300)
+            self.assertEqual(packet.slot_calls_in(data, 0, 11, 0x300), [5])
+            packet.lea(data, 11, 0x400)
+            packet.text(data, 18, b'ab')
+            packet.pin(data, 0, 'e8', 'call')
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 1)),
+                             (packet.read_va, (data, True, 1)),
+                             (packet.read_va, (data, 0, Va(1))),
+                             (packet.rel_target, (data, 0.0, 5)),
+                             (packet.relocation, (bytearray(data), 0x300)),
+                             (packet.pin, (data, 0, Op('e8'), 'call')),
+                             (packet.jump, (data, 0, Op('e8'), 5, 0x200)),
+                             (packet.short_jump, (data, 0, True, 0x200)),
+                             (packet.slot_call, (data, 5, Va(0x300))),
+                             (packet.slot_calls_in, (data, 0, 11.0, 0x300)),
+                             (packet.lea, (bytearray(data), 11, 0x400)),
+                             (packet.text, (data, 18, bytearray(b'ab'))),
+                             (packet.ext_check, (bytearray(data), 0)),
+                             (packet.extents, (bytearray(data),)),
+                             (packet.context_calls, (bytearray(data),)),
+                             (packet.stubs, (bytearray(data),)),
+                             (packet.readers, (bytearray(data),)),
+                             (packet.tx_index, (bytearray(data),)),
+                             (packet.lea_names, (data, 0.0, 11)),
+                             (packet.bind, (bytearray(data),))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
