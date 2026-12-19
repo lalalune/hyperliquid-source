@@ -263,6 +263,13 @@ fn commit_walk(
             request(parent_hash, 2);
             return TwoChainCommitOutcome::NoCommit;
         };
+        // Ancestor rounds must strictly decrease toward the boundary:
+        // a parent at or above its child's round would otherwise commit
+        // a chain that is not in ascending round order (and can commit
+        // two blocks at the new committed round).
+        if parent.round() >= node.round() {
+            return TwoChainCommitOutcome::NoCommit;
+        }
         if parent.round() <= *committed_round {
             break parent.round();
         }
