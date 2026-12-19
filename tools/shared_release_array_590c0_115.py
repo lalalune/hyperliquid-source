@@ -50,6 +50,11 @@ class Control:
 
 def release_control(ctrl, single_threaded=True):
     """Release one control block; returns the path taken as op names."""
+    # Exact Control only: a subclass lying through properties
+    # could spell the use/weak counts or swallow the decrement
+    # and disposed/destroyed stores the release reports.
+    if type(ctrl) is not Control:
+        raise ValueError("control must be an exact Control")
     ops = []
     # Normalise the halves before any mutation: a malformed
     # (bool) half refuses with the block untouched.
@@ -87,8 +92,18 @@ def release_control(ctrl, single_threaded=True):
 
 def dispose_string(string):
     """string is ("short",) or ("heap", capacity). Returns the op."""
+    # Exact tuple only: a subclass (or list/dict alias) lying
+    # through __getitem__ could spell a short string over a heap
+    # one, skipping its sized delete, or invent the capacity.
+    if type(string) is not tuple or not string \
+            or type(string[0]) is not str:
+        raise ValueError("string field is not a pair: %r" % (string,))
     if string[0] == "short":
+        if len(string) != 1:
+            raise ValueError("string field is not a pair: %r" % (string,))
         return "skip_short_string"
+    if string[0] != "heap" or len(string) != 2:
+        raise ValueError("unknown string field kind %r" % (string[0],))
     # Heap capacity is a qword; the sized delete is capacity + 1
     # in wrapping 64-bit arithmetic.
     capacity = _exact(string[1], "capacity", MASK64)
@@ -99,7 +114,15 @@ def release_array(holder, single_threaded=True):
     """holder: {"elements": [{"control": Control|None,
     "string": ("short",)|("heap", cap)}], "buffer": None|size}.
     Returns the ordered op list; mutates the control blocks."""
+    # Exact holder/elements only: a dict subclass lying through
+    # __getitem__ could spell the elements/buffer the holder
+    # does not hold (or flip the buffer on reload), and a list
+    # subclass could spell elements that are not in the range.
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict")
     elements = holder["elements"]
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
     if holder["buffer"] is None:
         if elements:
             raise ValueError("null buffer with a non-empty range")
@@ -109,12 +132,26 @@ def release_array(holder, single_threaded=True):
     # so a malformed element leaves earlier controls untouched.
     buffer_size = _exact(holder["buffer"], "buffer size", MASK64)
     for element in elements:
+        # Exact element/Control/string shapes, all checked in
+        # this pre-validation pass so a lying later element
+        # cannot leave earlier controls already released.
+        if type(element) is not dict:
+            raise ValueError("element must be an exact dict")
         ctrl = element["control"]
         if ctrl is not None:
+            if type(ctrl) is not Control:
+                raise ValueError("control must be an exact Control")
             _exact(ctrl.use, "use count", MASK32)
             _exact(ctrl.weak, "weak count", MASK32)
-        if element["string"][0] != "short":
-            _exact(element["string"][1], "capacity", MASK64)
+        string = element["string"]
+        if type(string) is not tuple or not string \
+                or type(string[0]) is not str \
+                or (string[0] == "short" and len(string) != 1) \
+                or (string[0] == "heap" and len(string) != 2) \
+                or string[0] not in ("short", "heap"):
+            raise ValueError("string field is not a pair: %r" % (string,))
+        if string[0] != "short":
+            _exact(string[1], "capacity", MASK64)
     ops = []
     for index, element in enumerate(elements):
         ctrl = element["control"]
