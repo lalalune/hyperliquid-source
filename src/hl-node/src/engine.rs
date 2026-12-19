@@ -2119,7 +2119,11 @@ impl ConsensusHook for StrictConsensusHook {
         blocks: &[ByteVec],
     ) -> Result<(), NodeError> {
         for (offset, raw) in blocks.iter().enumerate() {
-            let expected_h = start_height + offset as u64;
+            let expected_h = start_height.checked_add(offset as u64).ok_or_else(|| {
+                NodeError::QueryClientBlocks(format!(
+                    "batch block height overflow at offset {offset} starting from {start_height}"
+                ))
+            })?;
             let (blk, consumed): (NodeBlock, usize) = decode_from_slice(&raw.0, standard())
                 .map_err(|e| NodeError::QueryClientBlocks(format!("invalid block encoding: {e:?}")))?;
             if consumed != raw.0.len() || blk.height != expected_h {
