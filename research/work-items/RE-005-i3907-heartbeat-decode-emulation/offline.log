@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-005-i3907-heartbeat-decode-emulation/verify.py
+OK: 748 rows from the #115 Option<HeartbeatSnapshot> decoder run end to end; 6 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-heartbeat-decode-emulation/rust_mutants.py
+snapshot fields decoded one by one (the set is freed before the stakes) -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:212:9: |   left: ["malloc(32)", "malloc(232)", "malloc(232)", "malloc(64)", "dealloc(64)", "dealloc(232)", "dealloc(32)", "dealloc(232)"] |  right: ["malloc(3
+prefix holds the set before the stakes (dropped in that order) -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:212:9: |   left: ["malloc(32)", "malloc(232)", "malloc(232)", "malloc(64)", "dealloc(64)", "dealloc(232)", "dealloc(32)", "dealloc(232)"] |  right: ["malloc(3
+set option decoded before the stakes option -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:211:9: |   left: ("err", "UnexpectedEnd(1)") |  right: ("some", "set={} stakes=- trailing=ring cap=0 len=0 {} live=-") | test result: FAILED. 0 passed; 1 fail
+validator stakes: set before map -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:211:9: |   left: ("err", "UnexpectedEnd(18)") |  right: ("some", "set=- stakes=ring cap=2 len=2 {01:11,03:12}/{04,05} trailing=ring cap=0 len=0 {} live=64,232
+set: no per-key unclaim -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:212:9: |   left: ["malloc(96)", "realloc(96->64)", "dealloc(64)"] |  right: ["malloc(96)", "realloc(96->64)", "malloc(232)", "dealloc(64)", "dealloc(232)"] | 
+set: keys collected into a vector, then inserted -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:212:9: |   left: ["malloc(80)", "malloc(232)", "dealloc(80)"] |  right: ["malloc(232)"] | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 fi
+stakes option diagnostic names another type -> thread 'heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations' panicked at tests/heartbeat_decode_emulation_115.rs:211:9: |   left: ("err", "UnexpectedVariant(core::option::Option<node::consensus::validator_stakes::Stakes>,2)") |  right: ("err", "UnexpectedVariant(core::op
+killed 7 of 7 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo +1.95.0 test --offline --test heartbeat_decode_emulation_115)
+test heartbeat_snapshot_matches_node115_result_cursor_budget_and_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
