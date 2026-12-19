@@ -1,0 +1,21 @@
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+release: 1.95.0
+LLVM version: 22.1.2
+deps: cargo +1.95.0 build --release --locked --offline -j4 --manifest-path research/work-items/RE-001-node115-thread-rng-nonzero-scalar/Cargo.toml
+build a (signing.rs, probe codegen-units 4, relocation-model pie): SigningKey::random 1744 bytes; NonZeroScalar::random 558 bytes; PublicKey::from_secret_scalar  bytes
+0x2e22690 SigningKey::random: 1744 bytes, 1636 raw equal, 108 relocation bytes in 27 fields (21 data fields over 3 equal constants), relocation-qualified True; 8/8 controls rejected
+build b (signing.rs, probe codegen-units 4, relocation-model pie): SigningKey::random 1744 bytes; NonZeroScalar::random 558 bytes; PublicKey::from_secret_scalar  bytes
+0x2e22690 SigningKey::random: 1744 bytes, 1636 raw equal, 108 relocation bytes in 27 fields (21 data fields over 3 equal constants), relocation-qualified True; 8/8 controls rejected
+build a, draw packet check: variant _ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+variant signing.rs, probe codegen-units 4, relocation-model pic: SigningKey::random 1744 bytes; NonZeroScalar::random 558 bytes; PublicKey::from_secret_scalar  bytes
+variant _ZN5ecdsa7signing19SigningKey$LT$C$GT$6random17h383cab24be37a58cE: 1744 bytes, 1636 raw equal, 108 relocation bytes in 27 fields (21 data fields over 3 equal constants), relocation-qualified True; 8/8 controls rejected
+variant signing.rs, probe codegen-units 1, relocation-model pie: SigningKey::random 2321 bytes; NonZeroScalar::random  bytes; PublicKey::from_secret_scalar  bytes
+ValueError: the draw is called out of line
+variant signing.rs, probe codegen-units 2, relocation-model pie: SigningKey::random 2321 bytes; NonZeroScalar::random  bytes; PublicKey::from_secret_scalar  bytes
+ValueError: the draw is called out of line
+variant signing.rs, probe codegen-units 3, relocation-model pie: SigningKey::random 591 bytes; NonZeroScalar::random  bytes; PublicKey::from_secret_scalar 1683 bytes
+ValueError: the draw is called out of line
+variant signing.rs, probe codegen-units 8, relocation-model pie: SigningKey::random 63 bytes; NonZeroScalar::random 558 bytes; PublicKey::from_secret_scalar 1683 bytes
+ValueError: rebuilt extent 63 bytes, target 1744
+variant signing.rs, probe codegen-units 16, relocation-model pie: SigningKey::random 63 bytes; NonZeroScalar::random 558 bytes; PublicKey::from_secret_scalar 1683 bytes
+ValueError: rebuilt extent 63 bytes, target 1744

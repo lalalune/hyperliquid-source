@@ -101,3 +101,11 @@ script compares [the new link](../RE-012-i3911-b-raw-timeout/after-rpc-alert.jso
 Its original records remain at the base revision and in the packet.
 The three writer extents are unchanged. Existing packet manifests track
 the active source pins. No hosted CI or whole-component identity claim.
+
+Re-check after later client changes: PR #12110 and
+[RE-012-i3911-rpc-exchange-teardown](../RE-012-i3911-rpc-exchange-teardown/README.md#earlier-probes-after-the-clientrs-changes)
+re-pinned `client.rs` and `tests.rs` here. `rebuild.sh` no longer builds
+`--locked` on main, because net-utils now pins `serde_json =1.0.152`. With
+a temporary 1.0.152 patch the client changes left all three outputs
+unchanged. Main's other net-utils changes move link addresses away from
+`after-recv.sha256`; body lengths are unchanged. That packet records the hashes.

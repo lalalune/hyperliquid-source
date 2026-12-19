@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 64 replies over 14 arms, interpreted from
+//! selector `0x2f00c30` produces for 109 replies over 25 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -14,8 +14,16 @@ use info_api::response::extended::{
     perp_dex_limits_json, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot,
     OutcomeDeployerLimitsSnapshot, PerpDexLimitsSnapshot, PerpDexStatusSnapshot,
     validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
+    perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
+    annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
+    BorrowLendReserveStateSnapshot,
 };
-use info_api::response::{wire_amount, DelegatorSummary};
+use info_api::handler::{
+    approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
+};
+use info_api::response::{max_market_order_ntls_rows_json, wire_amount, DelegatorSummary};
+use global_constants::ChainName;
+use std::net::{IpAddr, Ipv4Addr};
 
 const REPLIES: &str =
     include_str!("../../../research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv");
@@ -298,8 +306,103 @@ fn rust_body(kind: &str, input: &V) -> String {
                 })
                 .collect::<Vec<_>>(),
         ),
+        // The unit reply: the arm's constructor 0x2efb430 stores the four bytes `null`
+        // (movl $0x6c6c756e at 0x2efb454). The crate has no writer for it to compare.
+        "fileSnapshot" => "null".to_string(),
+        "userRole" => {
+            let who = || addr20(&a()[1]);
+            match a()[0].u() {
+                0 => UserRoleReply::Missing,
+                1 => UserRoleReply::User,
+                2 => UserRoleReply::Agent { user: who() },
+                3 => UserRoleReply::Vault,
+                4 => UserRoleReply::SubAccount { master: who() },
+                other => panic!("role tag {other}"),
+            }
+            .to_json()
+        }
+        // Option<bool> and the five-tag enum are written by the handler from the stored
+        // state; map each reply value to a stored state the handler answers with it.
+        "userDexAbstraction" => abstraction_reply(
+            "userDexAbstraction",
+            [UserAbstraction::Disabled, UserAbstraction::Dex, UserAbstraction::Default]
+                [a()[0].u() as usize],
+        ),
+        // Reply tags 3 and 4 are portfolioMargin and unifiedAccount (writer 0x2ede720).
+        "userAbstraction" => abstraction_reply(
+            "userAbstraction",
+            [
+                UserAbstraction::Default,
+                UserAbstraction::Disabled,
+                UserAbstraction::Dex,
+                UserAbstraction::Portfolio,
+                UserAbstraction::Unified,
+            ][a()[0].u() as usize],
+        ),
+        "approvedBuilders" => {
+            let rows: Vec<[u8; 20]> = input.list().iter().map(addr20).collect();
+            let request = format!(r#"{{"type":"approvedBuilders","user":"0x{}"}}"#, "11".repeat(20));
+            approved_builders_response(request.as_bytes(), |_| rows).body
+        }
+        "maxMarketOrderNtls" => max_market_order_ntls_rows_json(input.list().iter().map(|row| {
+            let r = row.list();
+            (u8::try_from(r[0].u()).unwrap(), r[1].f())
+        })),
+        "perpsAtOpenInterestCap" => {
+            perps_at_open_interest_cap_json(&input.list().iter().map(text).collect())
+        }
+        // r[0] is the node container (tree or ring); r[1] lists the pairs in the order #115
+        // iterates it (key order for the tree, head first for the ring).
+        "perpCategories" => {
+            let pairs: Vec<(String, String)> = a()[1]
+                .list()
+                .iter()
+                .map(|p| (text(&p.list()[0]), text(&p.list()[1])))
+                .collect();
+            perp_categories_json(pairs.iter().map(|(c, k)| (c.as_str(), k.as_str())))
+        }
+        "borrowLendReserveState" => match input {
+            V::None => borrow_lend_reserve_state_json(None),
+            V::List(r) => borrow_lend_reserve_state_json(Some(&BorrowLendReserveStateSnapshot {
+                utilization: r[0].opt_f().map(wire_amount),
+                oracle_px: r[1].opt_f().map(wire_amount),
+                total_supplied: r[2].opt_f().map(wire_amount),
+                total_borrowed: r[3].opt_f().map(wire_amount),
+                borrow_yearly_rate: wire_amount(r[4].f()),
+                supply_yearly_rate: wire_amount(r[5].f()),
+                balance: wire_amount(r[6].f()),
+                ltv: wire_amount(r[7].f()),
+            })),
+            other => panic!("reserve {other:?}"),
+        },
+        "perpAnnotation" | "tokenAnnotation" => match input {
+            V::None => annotation_opt_json(None),
+            V::List(r) => annotation_opt_json(Some(&AssetAnnotationSnapshot {
+                category: text(&r[0]),
+                description: text(&r[1]),
+                keywords: r[2].list().iter().map(text).collect(),
+                display_name: match &r[3] {
+                    V::None => None,
+                    v => Some(text(v)),
+                },
+            })),
+            other => panic!("annotation {other:?}"),
+        },
         other => panic!("unknown reply kind {other}"),
     }
+}
+
+/// Answer one abstraction request through the handler for a user stored with `mode`.
+fn abstraction_reply(kind: &str, mode: UserAbstraction) -> String {
+    let user = [0x11; 20];
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snap.abstraction = AbstractionState::default();
+    snap.abstraction.users.insert(user, mode);
+    let mut server = InfoApiServer::new(snap);
+    let request = format!(r#"{{"type":"{kind}","user":"0x{}"}}"#, "11".repeat(20));
+    let reply = server.handle_post(IpAddr::V4(Ipv4Addr::LOCALHOST), request.as_bytes(), 0.001);
+    assert_eq!(reply.status, 200, "{kind}: {}", reply.body);
+    reply.body
 }
 
 #[test]
@@ -316,7 +419,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 64);
+    assert_eq!(rows, 109);
 }
 
 #[test]

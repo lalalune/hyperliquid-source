@@ -13,8 +13,11 @@
 //! read as an ignored field (`RE-012-i11358-state-file-framing`).
 //!
 //! Only the framing is read: each field is returned as its encoded bytes.
-//! The child codecs, which fields have defaults, and how integer keys are
-//! matched are not recovered from #115; see the packet for what is inferred.
+//! An absent field follows the #115 readers' `missing field` and
+//! `invalid length` sites ([`EXCHANGE_ABSENT`], [`LOCUS_ABSENT`],
+//! `RE-012-i11358-state-file-absent-fields`). The child codecs and how
+//! integer keys are matched are not recovered from #115; see the packets for
+//! what is inferred.
 
 use super::restore::{
     CheckpointPrefix, CheckpointScalar, DecoderError, DecoderInput, RootDispatch, RootKey,
@@ -95,6 +98,39 @@ pub const LOCUS_FIELDS: [&str; 16] = [
     "hcm", "pmu", "msc",
 ];
 
+/// How the #115 readers treat a field that is absent from its record.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Absent {
+    /// The map reader has a `missing field` site for it and the array reader
+    /// an `invalid length` site.
+    Rejected,
+    /// No `missing field` site, but an `invalid length` site: accepted only
+    /// when absent from a map (inferred: an `Option` read as `None`).
+    MapOnly,
+    /// Neither site: accepted in both layouts (inferred: `#[serde(default)]`).
+    Defaulted,
+}
+
+use Absent::{Defaulted as D, MapOnly as O, Rejected as R};
+
+/// Absent-field rule per Exchange field, the same in all five map readers
+/// (0x1850600, 0x1d7f620, 0x2fd7260, 0x3efb050, 0x4827e70: 37 `missing
+/// field` and 59 `duplicate field` sites each) and in the seven sequence
+/// readers that call `invalid_length` 42 times (0x2fe66b0 among them).
+pub const EXCHANGE_ABSENT: [Absent; 59] = [
+    R, R, R, R, R, R, R, R, R, R, // 0..9
+    R, R, R, O, R, R, R, R, R, R, // 10..19: 13 scheduled_freeze_height
+    R, R, R, R, R, R, O, R, O, D, // 20..29: 26 hlp_start_of_day_*, 28, 29
+    O, R, D, R, R, R, D, O, R, R, // 30..39: 30 auction, 32 vtg, 36, 37
+    R, R, R, D, D, D, D, D, D, D, // 40..49
+    D, D, D, D, D, D, R, D, R, // 50..58: 56 lhvt, 57 advt, 58 msc
+];
+
+/// Absent-field rule per Locus field, the same in its five map readers and six
+/// sequence readers (0x332c430 is both: 14 `missing field` and 14
+/// `invalid length` sites, none for `uaR` or `msc`).
+pub const LOCUS_ABSENT: [Absent; 16] = [R, R, R, R, R, R, R, D, R, R, R, R, R, R, R, D];
+
 /// Depth budget of the #115 MessagePack checkpoint decoder (`word_22`).
 const DEPTH: u16 = 0x20;
 
@@ -122,7 +158,13 @@ pub enum StateFileError {
         record: &'static str,
         field: &'static str,
     },
-    /// An array record shorter than its field count.
+    /// The first [`Absent::Rejected`] field, in field order, absent from a map.
+    Missing {
+        record: &'static str,
+        field: &'static str,
+    },
+    /// An array record that ends before a field that is not
+    /// [`Absent::Defaulted`]; `found` is that field's index.
     InvalidLength {
         record: &'static str,
         found: u32,
@@ -145,6 +187,7 @@ impl std::fmt::Display for StateFileError {
             Self::NotAState => f.write_str("invalid type, expected struct AbciStateDe"),
             Self::NotARecord { record } => write!(f, "invalid type, expected struct {record}"),
             Self::Duplicate { field, .. } => write!(f, "duplicate field `{field}`"),
+            Self::Missing { field, .. } => write!(f, "missing field `{field}`"),
             Self::InvalidLength {
                 record,
                 found,
@@ -182,9 +225,9 @@ pub struct StateFile<'a> {
 }
 
 impl<'a> StateFile<'a> {
-    /// Field names absent from a map record. Which of them #115 would
-    /// default instead of rejecting is not recovered.
-    pub fn missing(&self) -> Vec<&'static str> {
+    /// Absent field names. A file that reads has none that is
+    /// [`Absent::Rejected`], or [`Absent::MapOnly`] in an array record.
+    pub fn defaulted(&self) -> Vec<&'static str> {
         let exchange = self.exchange.fields.iter().zip(EXCHANGE_FIELDS);
         let locus = self.locus.fields.iter().zip(LOCUS_FIELDS);
         exchange
@@ -271,6 +314,7 @@ impl<'a> Reader<'a> {
         &mut self,
         record: &'static str,
         names: &[&'static str; N],
+        absent: &[Absent; N],
         aliases: &[(&str, usize)],
         mut field: impl FnMut(&mut Self, usize) -> Result<&'a [u8], StateFileError>,
     ) -> Result<Record<'a, N>, StateFileError> {
@@ -287,20 +331,23 @@ impl<'a> Reader<'a> {
         };
         match layout {
             Layout::Array => {
-                if (count as usize) < N {
-                    return Err(StateFileError::InvalidLength {
-                        record,
-                        found: count,
-                        expected: N,
-                    });
-                }
                 if count as usize > N {
                     return Err(StateFileError::Unrecovered(
                         "array record longer than its field count",
                     ));
                 }
+                // Elements are read in field order; past the end, a field
+                // without a default is `invalid length` with its own index.
                 for index in 0..N {
-                    out.fields[index] = Some(field(self, index)?);
+                    if index < count as usize {
+                        out.fields[index] = Some(field(self, index)?);
+                    } else if absent[index] != Absent::Defaulted {
+                        return Err(StateFileError::InvalidLength {
+                            record,
+                            found: index as u32,
+                            expected: N,
+                        });
+                    }
                 }
             }
             Layout::Map => {
@@ -330,6 +377,15 @@ impl<'a> Reader<'a> {
                         });
                     }
                     out.fields[index] = Some(field(self, index)?);
+                }
+                // The first rejected absent field in field order is reported.
+                if let Some(index) =
+                    (0..N).find(|&i| out.fields[i].is_none() && absent[i] == Absent::Rejected)
+                {
+                    return Err(StateFileError::Missing {
+                        record,
+                        field: names[index],
+                    });
                 }
             }
         }
@@ -379,13 +435,17 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
     let exchange = reader.record(
         "Exchange",
         &EXCHANGE_FIELDS,
+        &EXCHANGE_ABSENT,
         &EXCHANGE_ALIASES,
         |reader, index| {
             if index != 0 {
                 return reader.value();
             }
             let start = reader.span();
-            locus = Some(reader.record("Locus", &LOCUS_FIELDS, &[], |reader, _| reader.value())?);
+            let read = reader.record("Locus", &LOCUS_FIELDS, &LOCUS_ABSENT, &[], |reader, _| {
+                reader.value()
+            })?;
+            locus = Some(read);
             Ok(&start[..start.len() - reader.span().len()])
         },
     )?;
@@ -403,18 +463,11 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
             RootKey::Deferred => return Err(StateFileError::Unrecovered("root key form")),
         }
     }
-    let Some(locus) = locus else {
-        // Map layout without a `locus` key.
-        return Ok(StateFile {
-            exchange,
-            locus: Record {
-                layout: Layout::Map,
-                fields: [None; 16],
-                ignored: Vec::new(),
-            },
-            trailing: reader.span().len(),
-        });
-    };
+    // `locus` is rejected when absent, so a record that read has one.
+    let locus = locus.ok_or(StateFileError::Missing {
+        record: "Exchange",
+        field: "locus",
+    })?;
     Ok(StateFile {
         exchange,
         locus,

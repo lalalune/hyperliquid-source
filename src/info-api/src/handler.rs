@@ -31,6 +31,7 @@ use crate::response::extended::{
     asset_positions_json,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
     multisig_signers_json, outcome_templates_json, perp_categories_json,
+    perps_at_open_interest_cap_json, UserRoleReply,
     perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
     settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
@@ -259,9 +260,9 @@ pub struct InfoStateSnapshot {
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
     pub extra_agents: BTreeMap<[u8; 20], Vec<ExtraAgentSnapshot>>,
     pub abstraction: AbstractionState,
-    pub user_roles: BTreeMap<[u8; 20], String>,
+    pub user_roles: BTreeMap<[u8; 20], UserRoleReply>,
     pub perp_dexs: Vec<String>,
-    pub perps_at_oi_cap: Vec<String>,
+    pub perps_at_oi_cap: std::collections::BTreeSet<String>,
     /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
     // === Extended #115 ABCI state tables backing the 32 remaining InfoRequestKind variants ===
@@ -319,7 +320,7 @@ impl InfoStateSnapshot {
             abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
-            perps_at_oi_cap: Vec::new(),
+            perps_at_oi_cap: std::collections::BTreeSet::new(),
             approved_builders: Vec::new(),
             outcome_meta: OutcomeMetaSnapshot::default(),
             outcome_deployer_limits: BTreeMap::new(),
@@ -738,14 +739,10 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let role = self
-                    .snapshot
-                    .user_roles
-                    .get(&user)
-                    .map_or("missing", String::as_str);
+                let role = self.snapshot.user_roles.get(&user).copied().unwrap_or_default();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: format!(r#"{{"role":{}}}"#, json_quote(role)),
+                    body: role.to_json(),
                 }
             }
             InfoRequestKind::PerpDexs => {
@@ -770,17 +767,9 @@ impl InfoApiServer {
                 if let Err(resp) = extract_optional_string_field(body, "dex") {
                     return resp;
                 }
-                let mut arr = String::from("[");
-                for (i, coin) in self.snapshot.perps_at_oi_cap.iter().enumerate() {
-                    if i != 0 {
-                        arr.push(',');
-                    }
-                    arr.push_str(&json_quote(coin));
-                }
-                arr.push(']');
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: arr,
+                    body: perps_at_open_interest_cap_json(&self.snapshot.perps_at_oi_cap),
                 }
             }
             InfoRequestKind::ApprovedBuilders => approved_builders_response(body, |user| {

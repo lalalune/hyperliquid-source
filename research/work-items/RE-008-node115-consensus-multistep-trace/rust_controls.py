@@ -48,6 +48,26 @@ CONTROLS = [
     ("R13 the timed-out flag does not stop the vote", "voting.rs",
      "        if round_state.timed_out_this_round {\n            return TryVoteOutcome::AlreadyTimedOutInRound;",
      "        if false {\n            return TryVoteOutcome::AlreadyTimedOutInRound;"),
+    # Block registration (trace E).
+    ("R14 a block in the committed round is stale", "voting/register.rs",
+     "if round < self.committed_round {", "if round <= self.committed_round {"),
+    ("R15 a duplicate hash is stored again", "voting/register.rs",
+     "if self.pending_blocks.contains_key(&block.block_hash) {", "if false {"),
+    ("R16 a certified hash does not displace the pending block", "voting/register.rs",
+     "if round <= self.committed_round || !certified {", "if true {"),
+    ("R17 an uncertified block displaces the pending one", "voting/register.rs",
+     "if round <= self.committed_round || !certified {", "if round <= self.committed_round {"),
+    ("R18 the committed-round test is dropped from the same-round rule", "voting/register.rs",
+     "if round <= self.committed_round || !certified {", "if !certified {"),
+    ("R19 a displacement also removes the displaced block's descendants", "voting/register.rs",
+     "            self.pending_blocks.remove(&existing);\n",
+     "            self.pending_blocks.remove(&existing);\n"
+     "            self.pending_blocks.retain(|_, b| b.parent_hash != existing);\n"),
+    ("R20 a missing ancestor refuses the block", "voting/register.rs",
+     "        self.pending_blocks.insert(block.block_hash, block);\n        RegisterBlockReport {",
+     "        if matches!(ancestors, AncestorChainOutcome::MissingBlock(_)) {\n"
+     "            return refused(RegisterBlockResult::NotNew);\n        }\n"
+     "        self.pending_blocks.insert(block.block_hash, block);\n        RegisterBlockReport {"),
 ]
 
 

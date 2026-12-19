@@ -238,19 +238,24 @@ socket_impl! { read:
 }
 
 impl Client {
-    /// The exchange at 0x59f7c13..0x59f903f. The caller supplies its own
-    /// codecs and remains responsible for any surrounding task deadline.
-    pub async fn rpc<T>(
-        &mut self,
+    /// The exchange at 0x59f7c13..0x59f903f owns one client per request
+    /// (RE-012-i3911-rpc-exchange-teardown). The future stores the None tag
+    /// at +0x1d10 (0x59f7bac) and the description at +0x1da8, and every
+    /// completed exchange, including a connect error, passes the teardown at
+    /// 0x59f8836..0x59f8861: the stream is dropped through 0x5a50650 unless
+    /// the tag is still 2, then the description is freed. `alert` receives
+    /// the frame reader's over-limit line, which #115 sends to 0x150b310.
+    /// The caller supplies the codecs and any surrounding deadline.
+    pub async fn exchange<T>(
+        address: SocketAddr,
+        description: String,
         encode: impl FnOnce() -> Result<Vec<u8>>,
-        decode: impl FnOnce(&[u8]) -> Result<T>,
+        alert: impl FnMut(std::fmt::Arguments<'_>),
+        decode: impl FnMut(&[u8], u64, bool, &str) -> Result<T>,
     ) -> Result<T> {
-        self.connect(2.0).await?;
-        let mut decode = Some(decode);
-        self.request(encode, super::asynchronous::ignore_alert, |bytes, _, _, _| {
-            decode.take().expect("one response per request")(bytes)
-        })
-        .await
+        let mut client = Self::new(address, description);
+        client.connect(2.0).await?;
+        client.request(encode, alert, decode).await
     }
 }
 

@@ -1,0 +1,24 @@
+target 0x3bf4cb0 0x3bf4f9f 1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779 instructions 198
+slot 0x64e7b60 call sites 0x2c32dee(0x2c32960) 0x2c76e8a(0x2c767d0) 0x5575b0e(0x5575680) 0x55763ee(0x5575f60) 0x560e4b8(0x560dd90) 0x560f238(0x560eb10)
+vectors 903 model agreement all
+  btree default ok         29
+  btree default panic      14
+  btree hit ok             174
+  btree hit panic          87
+  ring default ok          53
+  ring default panic       29
+  ring hit ok              325
+  ring hit panic           192
+wrapped rings 200 diagnostics 25
+executed 192 of 198 instructions; not executed ['0x3bf4e07', '0x3bf4e0c', '0x3bf4ebd', '0x3bf4efa', '0x3bf4f26', '0x3bf4f29']
+mutants caught 10 of 10
+  token==1 test -> token==2 (0x3bf4e69)            54
+  bounds jae -> jb (0x3bf4e71)                     414
+  row kind 4 -> 5 (0x3bf4e87)                      16
+  cap jb -> jae (0x3bf4ea7)                        135
+  token 0 branch je -> jne (0x3bf4e2c)             769
+  zero rate je -> jne (0x3bf4e41)                  490
+  scale flag jne -> je (0x3bf4e61)                 247
+  ring element stride 0x20 -> 0x28 (0x3bf4df8)     429
+  carry jb -> jae (0x3bf4ee1)                      12
+  ring wrap ja -> jbe (0x3bf4d3e)                  252

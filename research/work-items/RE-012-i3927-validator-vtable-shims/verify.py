@@ -1,8 +1,12 @@
 """RE-012 #3927: node #115 clap validator `FnOnce::call_once{{vtable.shim}}` thunks.
 
   python3 -B verify.py                         re-derive the target facts and compare the committed bodies
-  python3 -B verify.py --build OUT [OUT ...]   require each build.sh OUT to reproduce compiled.bin/records.json
-  python3 -B verify.py --build OUT --write     regenerate compiled.bin and records.json from one build
+  python3 -B verify.py --build OUT [OUT ...] --default-build DOUT [DOUT ...]
+                                               require the builds to reproduce the committed bodies and records
+  python3 -B verify.py --build OUT --default-build DOUT --write
+                                               regenerate compiled.bin, vtables.bin and records.json
+--build takes `build.sh OUT` (node1 layout, OUT/hl-node1); --default-build takes `build.sh DOUT default`
+(DOUT/hl-default), which supplies the probe vtables of the String validator.
 The node binary is read as data only; nothing is executed.
 """
 import argparse
@@ -35,6 +39,10 @@ ROWS = [
     (0x5620110, 0x5659830, 'node115-fp-node-runtime-w13-5659830', 'ReplicaCmdsStyle', ('owner', 'node..hl_node..RunOpts$u20$as')),
     (0x56202e0, 0x5654920, 'node115-fp-i3927-hl-node-validator-user-5654920', 'User', ('callee', 'base..Error$u20$as$u20$core..fmt..Debug')),
 ]
+# The String validator: its closure is inlined into its own shim, which the probe's default layout reproduces
+# (both registered by other packets); fourteen vtables name the pair.
+STRING = dict(shim=0x561fb30, closure=0x564e0f0, shim_window='node115-cli-structopt-561fb30',
+              closure_window='node115-fp-i3927-hl-node-validator-string-564e0f0', vtables=14)
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
@@ -106,8 +114,32 @@ def target_facts(image, fdes):
     return facts
 
 
+def dynamic_relocations(image):
+    """{slot: (type, addend)} for every .rela.dyn entry."""
+    out = {}
+    for r in image.elf.get_section_by_name('.rela.dyn').iter_relocations():
+        out[r['r_offset']] = (r['r_info_type'], r['r_addend'])
+    return out
+
+
+def probe_vtables(image, shim_va, closure_va):
+    """Every 48-byte probe vtable whose slot 3 names `shim_va`; slots 4 and 5 must name the closure."""
+    dyn = dynamic_relocations(image)
+    ro = image.elf.get_section_by_name('.data.rel.ro')
+    lo, hi = ro['sh_addr'], ro['sh_addr'] + ro['sh_size']
+    tables = []
+    for slot, (kind, addend) in sorted(dyn.items()):
+        if kind == 8 and addend == shim_va and lo <= slot - 0x18 and slot + 0x18 <= hi:
+            vt = slot - 0x18
+            require(dyn.get(vt + 0x20) == (8, closure_va) and dyn.get(vt + 0x28) == (8, closure_va),
+                    f'probe vtable {vt:#x}: call_mut/call slots do not name {closure_va:#x}')
+            require(not any(vt + o in dyn for o in (0, 8, 0x10)), f'probe vtable {vt:#x}: relocated header')
+            tables.append(dict(compiled_va=f'{vt:#x}', body=image.read(vt, 48).hex()))
+    return tables
+
+
 def compiled_facts(path, node):
-    """The seven 5-byte vtable shims of the probe and the closure each one reaches."""
+    """The seven 5-byte vtable shims of the probe, the closure each one reaches and their vtables."""
     image = Image(path)
     syms = {}
     for s in image.elf.get_section_by_name('.symtab').iter_symbols():
@@ -146,7 +178,8 @@ def compiled_facts(path, node):
         out[matched[0]] = dict(compiled_va=f'{a:#x}', body=body.hex(), closure=cname, closure_va=f'{dest:#x}',
                                closure_size=csize,
                                relocation=dict(offset=1, width=4, kind=PLT32, addend=r['r_addend'],
-                                               symbol=text.name, resolves_to=cname))
+                                               symbol=text.name, resolves_to=cname),
+                               vtables=probe_vtables(image, a, dest))
     return out
 
 
@@ -164,6 +197,119 @@ def compare(facts, compiled):
                          compiled=c, identified_by=how[0], comparison=result, relocations=rel))
         blob += source
     return blob, rows
+
+
+def string_target(image, fdes):
+    """The fourteen [0, 0, 1, shim, closure, closure] vtables of the String validator."""
+    dyn = dynamic_relocations(image)
+    shim, closure = STRING['shim'], STRING['closure']
+    tables = []
+    for slot, (kind, addend) in sorted(dyn.items()):
+        if kind == 8 and addend == shim:
+            vt = slot - 0x18
+            require(image.read(vt, 0x18) == bytes(16) + struct.pack('<Q', 1)
+                    and not any(vt + o in dyn for o in (0, 8, 0x10))
+                    and dyn.get(vt + 0x20) == (8, closure) and dyn.get(vt + 0x28) == (8, closure),
+                    f'String vtable {vt:#x} is not [0, 0, 1, shim, closure, closure]')
+            tables.append(f'{vt:#x}')
+    require(len(tables) == STRING['vtables'], f'expected {STRING["vtables"]} String vtables, found {len(tables)}')
+    require(shim in fdes and closure in fdes, 'String shim/closure without FDE')
+    return dict(shim=f'{shim:#x}', validator=f'{closure:#x}', argument='String', vtables=tables,
+                shim_window=STRING['shim_window'], validator_window=STRING['closure_window'],
+                shim_size=fdes[shim], validator_size=fdes[closure])
+
+
+def string_compiled(path, node, fdes):
+    """The probe shim and closure whose normalized bodies equal the target String pair, and their vtables."""
+    image = Image(path)
+    syms = {}
+    for s in image.elf.get_section_by_name('.symtab').iter_symbols():
+        if s['st_info']['type'] == 'STT_FUNC' and s['st_size']:
+            syms.setdefault(s['st_value'], (s.name, s['st_size']))
+    want_shim = norm(node.read(STRING['shim'], fdes[STRING['shim']]))
+    want_closure = norm(node.read(STRING['closure'], fdes[STRING['closure']]))
+    shims = [a for a, (n, size) in syms.items() if 'call_once$u7b$$u7b$vtable.shim' in n
+             and size == fdes[STRING['shim']] and norm(image.read(a, size)) == want_shim]
+    require(len(shims) == 1, f'expected one probe String shim, found {len(shims)}')
+    shim = shims[0]
+    dyn = dynamic_relocations(image)
+    closures = {dyn[slot + 8][1] for slot, (kind, addend) in dyn.items()
+                if kind == 8 and addend == shim and slot + 8 in dyn}
+    require(len(closures) == 1, 'probe String vtables name more than one closure')
+    closure = closures.pop()
+    cname, csize = syms[closure]
+    require(csize == fdes[STRING['closure']] and norm(image.read(closure, csize)) == want_closure,
+            f'probe closure {cname} is not the String validator body')
+    return dict(compiled_va=f'{shim:#x}', shim=syms[shim][0], closure=cname, closure_va=f'{closure:#x}',
+                closure_size=csize, vtables=probe_vtables(image, shim, closure))
+
+
+def compare_vtables(rows, node):
+    """Each target vtable against a probe vtable of the same shim, as a data window."""
+    dyn = dynamic_relocations(node)
+    blob = b''
+    out = []
+    for row in rows:
+        probe = row['compiled']['vtables']
+        require(len(probe) == len(row['vtables']),
+                f"{row['shim']}: {len(row['vtables'])} target vtables, {len(probe)} probe vtables")
+        for vt_hex, p in zip(row['vtables'], probe):
+            vt = int(vt_hex, 16)
+            source = bytes.fromhex(p['body'])
+            target = node.read(vt, 48)
+            rel = [dict(offset=o, width=8, kind=8, addend=dyn[vt + o][1]) for o in (0x18, 0x20, 0x28)]
+            result = bp.compare_data(source, target, rel, dyn, vt)
+            require(result['relocation_qualified'], f'{vt:#x}: vtable differs outside relocation fields')
+            out.append(dict(address=vt, vtable=vt_hex, shim=row['shim'], validator=row['validator'],
+                            argument=row['argument'], size=48,
+                            target_body_sha256=hashlib.sha256(target).hexdigest(),
+                            source_offset=len(blob), source_body_sha256=hashlib.sha256(source).hexdigest(),
+                            compiled_va=p['compiled_va'],
+                            slots=dict(call_once_shim=row['shim'], call_mut=row['validator'], call=row['validator']),
+                            compiled_slots=dict(call_once_shim=row['compiled']['compiled_va'],
+                                                call_mut=row['compiled']['closure_va'],
+                                                call=row['compiled']['closure_va']),
+                            comparison=result, relocations=rel))
+            blob += source
+    return blob, out
+
+
+def vtable_controls(vtables, node):
+    """Header bit flips, a wrong slot addend and wrong extents are rejected for every vtable."""
+    dyn = dynamic_relocations(node)
+    shims = sorted({int(v['shim'], 16) for v in vtables})
+    flips = addends = extents = 0
+    for v in vtables:
+        vt = v['address']
+        source = node.read(vt, 48)
+        for i in range(0x18):
+            for bit in range(8):
+                mutated = bytearray(source)
+                mutated[i] ^= 1 << bit
+                require(not bp.compare_data(source, bytes(mutated), v['relocations'], dyn, vt)['relocation_qualified'],
+                        'vtable header bit flip accepted')
+                flips += 1
+        for other in shims:
+            if other == int(v['shim'], 16):
+                continue
+            bad = [dict(r) for r in v['relocations']]
+            bad[0]['addend'] = other
+            try:
+                bp.compare_data(source, source, bad, dyn, vt)
+            except ValueError:
+                addends += 1
+                continue
+            raise ValueError('wrong call_once slot accepted')
+        for start, size in ((vt, 40), (vt - 8, 48), (vt + 8, 48)):
+            moved = node.read(start, size)
+            try:
+                bp.compare_data(moved, moved, v['relocations'], dyn, start)
+            except ValueError:
+                extents += 1
+                continue
+            raise ValueError('wrong vtable extent accepted')
+    return dict(vtable_header_bit_flips_rejected=flips, vtable_wrong_shim_slots_rejected=addends,
+                vtable_wrong_extents_rejected=extents)
 
 
 def controls(rows, node, fdes):
@@ -201,6 +347,7 @@ def controls(rows, node, fdes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', nargs='*', default=[])
+    ap.add_argument('--default-build', nargs='*', default=[])
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     require(hashlib.sha256(NODE.read_bytes()).hexdigest() == NODE_SHA256, 'node #115 digest mismatch')
@@ -216,22 +363,40 @@ def main():
     else:
         committed = json.loads(records_path.read_text())
         compiled = {int(r['shim'], 16): r['compiled'] for r in committed['records']}
+    if args.default_build:
+        built = [string_compiled(Path(b) / 'hl-default', node, fdes) for b in args.default_build]
+        for other in built[1:]:
+            require(other == built[0], 'default builds disagree')
+        string_compiled_facts = built[0]
+    else:
+        string_compiled_facts = json.loads(records_path.read_text())['string']['compiled']
     blob, rows = compare(facts, compiled)
-    doc = dict(target_sha256=NODE_SHA256, records=rows, controls=controls(rows, node, fdes))
+    string = dict(string_target(node, fdes), compiled=string_compiled_facts)
+    vblob, vtables = compare_vtables(rows + [string], node)
+    doc = dict(target_sha256=NODE_SHA256, records=rows, string=string, vtables=vtables,
+               controls={**controls(rows, node, fdes), **vtable_controls(vtables, node)})
     text = json.dumps(doc, indent=1) + '\n'
     if args.write:
-        require(len(args.build) >= 1, '--write needs --build')
+        require(len(args.build) >= 1 and len(args.default_build) >= 1, '--write needs --build and --default-build')
         (HERE / 'compiled.bin').write_bytes(blob)
+        (HERE / 'vtables.bin').write_bytes(vblob)
         records_path.write_text(text)
     require((HERE / 'compiled.bin').read_bytes() == blob, 'compiled.bin differs')
+    require((HERE / 'vtables.bin').read_bytes() == vblob, 'vtables.bin differs')
     require(records_path.read_text() == text, 'records.json differs')
     for r in rows:
         c = r['comparison']
         print(f"{r['shim']} -> {r['validator']} ({r['argument']}) vtables {','.join(r['vtables'])}: "
               f"{c['equal_non_relocation_bytes']}/{c['non_relocation_bytes']} outside 1 PLT32 field, "
               f"raw {c['raw_equal_bytes']}/{c['bytes']}, compiled {r['compiled']['compiled_va']} by {r['identified_by']}")
+    for v in vtables:
+        c = v['comparison']
+        print(f"vtable {v['vtable']} [0,0,1,{v['shim']},{v['validator']},{v['validator']}] ({v['argument']}): "
+              f"{c['equal_non_relocation_bytes']}/{c['non_relocation_bytes']} outside 3 RELATIVE slots, "
+              f"compiled {v['compiled_va']}")
     print('controls', json.dumps(doc['controls'], sort_keys=True))
-    print('OK', len(rows), 'shims', sum(5 for _ in rows), 'bytes')
+    print('OK', len(rows), 'shims', sum(5 for _ in rows), 'bytes;', len(vtables), 'vtables',
+          sum(v['size'] for v in vtables), 'bytes')
 
 
 if __name__ == '__main__':

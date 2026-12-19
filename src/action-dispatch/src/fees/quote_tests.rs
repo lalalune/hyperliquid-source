@@ -324,3 +324,128 @@ fn quote_residual_paths_match_the_interpreted_target() {
     assert_eq!((returns, stops), (34, 7));
     assert_eq!(reports, 6);
 }
+
+/// RE-004-i3913-quote-volume-trees: the same quote with the user volume window
+/// laid out as a wrapped deque, a B-tree of height 0 or 1, or empty.
+#[test]
+fn quote_volume_window_layouts_match_the_interpreted_target() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../research/work-items/RE-004-i3913-quote-volume-trees/trees.tsv"
+    );
+    let input = std::fs::read_to_string(path).unwrap();
+    let (mut returns, mut panics, mut reported) = (0, 0, 0);
+    for (case, text) in input.lines().enumerate() {
+        let row = text.split('\t').collect::<Vec<_>>();
+        if row[24] == "panic" {
+            // A stored tree length above the row count runs the step past the
+            // last leaf (navigate.rs:534). Rust maps have no such state.
+            assert_eq!((row.len(), row[20], row[25]), (26, "tree+1", "646ebd8"));
+            panics += 1;
+            continue;
+        }
+        assert_eq!(row.len(), 34, "case {case}");
+        let n = |i: usize| row[i].parse::<u64>().unwrap();
+        let f = |i: usize| row[i].parse::<f64>().unwrap();
+        let user = [n(0) as u8; 20];
+        let other = [n(1) as u8; 20];
+        let builder_address = [8; 20];
+        let mut overrides = crate::sub_accounts::SubAccounts::default();
+        overrides.default_rates = [f(6), f(7), 0., 0.];
+        if n(5) != 0 {
+            let data = [0., 0., 0., 0., f(8), f(9), 0., 0.];
+            overrides.settings.insert(
+                user,
+                AccountSettings {
+                    rates: [f(6), f(7), 0., 0., f(10)],
+                    factor: f(12),
+                    extra: (n(5) == 2).then_some((NonZeroU32::new(1).unwrap(), data)),
+                },
+            );
+        }
+        let mut known = vec![(other, f(11))];
+        if n(22) == 1 {
+            known.push((builder_address, f(19)));
+        }
+        for (address, level) in known {
+            if address != user {
+                overrides.settings.insert(
+                    address,
+                    AccountSettings {
+                        rates: [0., 0., 0., 0., level],
+                        ..Default::default()
+                    },
+                );
+            }
+        }
+        // The layout (row[20]) is not an input of the model: one map of days.
+        let volumes = if row[21] == "-" {
+            BTreeMap::new()
+        } else {
+            row[21]
+                .split(',')
+                .enumerate()
+                .map(|(i, amount)| (20_000 + i as u64, amount.parse::<u64>().unwrap()))
+                .collect()
+        };
+        let overflows = volumes
+            .values()
+            .try_fold(0u64, |sum, amount| sum.checked_add(*amount))
+            .is_none();
+        let first = if n(23) == 1 { 0. } else { 0.125 };
+        let quotes = Quotes {
+            parameters: &Parameters {
+                discounts: vec![[0.5, first], [1., 0.25], [2., 0.375]],
+                referral_discount: f(13),
+                referrer_keep: f(14),
+                ..Default::default()
+            },
+            accounts: &overrides,
+            mode: n(4) as u8,
+            volumes: &BTreeMap::from([(user, volumes)]),
+            referred: &BTreeMap::from([(
+                user,
+                crate::set_referrer::User {
+                    referrer: (n(1) != 0).then_some(other),
+                },
+            )]),
+        };
+        let builder = action_wire::user::orders::Builder {
+            builder: builder_address,
+            fee: n(18),
+            shares: vec![],
+        };
+        let (actual, builder_amount) = quotes.quote_with_builder(
+            user,
+            n(2),
+            n(3) == 1,
+            Market::Perp(Scale {
+                multiplier: f(15),
+                reduced: n(16) == 1,
+            }),
+            (n(17) != 0).then_some(&builder),
+        );
+        let expected = Fees {
+            debit: n(24),
+            rebate: n(25),
+            trial: n(26),
+            distribution: [row[27].parse().unwrap(), row[28].parse().unwrap()],
+            referral: (n(29) != 0).then_some((other, n(30))),
+        };
+        assert_eq!(actual, expected, "case {case}, {text}");
+        assert_eq!(
+            builder_amount,
+            (n(31) != 0).then(|| n(32)),
+            "builder case {case}, {text}"
+        );
+        // Each helper reports (qtys/impl_ntl.rs:682) when its sum of the window
+        // saturates; Rust saturates the same sum without a report.
+        assert_eq!(row[33] != "-", overflows, "reports case {case}, {text}");
+        if overflows {
+            assert!(row[33].split(',').all(|location| location == "646e990"));
+            reported += 1;
+        }
+        returns += 1;
+    }
+    assert_eq!((returns, panics, reported), (71, 2, 12));
+}

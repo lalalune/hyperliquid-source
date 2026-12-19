@@ -1,0 +1,44 @@
+$ python3 -B research/work-items/RE-012-i11361-sub-accounts2/replay.py | diff -u research/work-items/RE-012-i11361-sub-accounts2/observations.txt -   (no difference)
+arm 20 0x2f01154 calls 0x2efac90 at 0x2f0115e
+arm 8 0x2f0129e calls 0x2efa180 at 0x2f012ed
+arm 9 0x2f00fc9 calls 0x2efe550 at 0x2f00fe7
+# interpreted: 6 subAccounts2 replies (arm 20); each equals
+# [{name, subAccountUser, master, dexToClearinghouseState: [[dex, arm 8 body], ...],
+#   spotState: arm 9 body, abstraction unless 0}], 15 nested arm 8/9 replies
+main	1	[{"name":"trading desk","subAccountUser":"0x808182838485868788898a8b8c8d8e8f90919293","master":"0x5ac99df645f3414876c816caa18b2d234024b487","dexToClearinghouseState":[["",{"marginSummary":{"accountValue":"1000.5","totalNtlPos":"250.25","totalRawUsd":"1000.5","totalMarginUsed":"12.0"},"crossMarginSummary":{"accountValue":"750.0","totalNtlPos":"0.0","totalRawUsd":"750.0","totalMarginUsed":"0.
+mutant 0x2f13773 0x7b->0x7c rejected
+mutant 0x2f137ec 0xf4->0xe0 rejected
+mutant 0x2f1382a 0x17->0x16 rejected
+mutant 0x2f13819 0xc0->0xc8 rejected
+mutant 0x2f1384d 0x08->0x09 rejected
+mutant 0x2f15ed0 0x0b->0x0a rejected
+mutant 0x2eaf085 0x18->0x20 rejected
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib sub_accounts
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test block_actions::tests::sub_accounts_info_nests_the_replies_of_each_sub_account ... ok
+test block_actions::tests::sub_accounts2_lists_the_dexes_that_each_sub_account_uses ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 0.15s
+
+$ ... --test block_actions
+test the_sub_accounts2_row_writer_matches_node_115 ... ok
+test the_sub_accounts_row_writer_matches_node_115 ... ok
+test sub_accounts2_has_no_dex_to_refuse ... ok
+test sub_accounts_select_the_dex_before_the_rows ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+$ bash research/work-items/RE-012-i11361-sub-accounts2/controls.sh
+control write-default-abstraction: rejected
+control pairs-as-object: rejected
+control every-dex-kept: rejected
+control class3-portfolio: rejected
+controls done
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml (all targets)
+test binaries ok: 68
+test binaries with failures: 0

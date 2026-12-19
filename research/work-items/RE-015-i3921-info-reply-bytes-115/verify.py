@@ -73,6 +73,17 @@ ARMS = {
     38: ('perpDexStatus', 0x2EFC6F0),
     36: ('perpDexLimits', 0x2EF6430),
     33: ('validatorL1Votes', 0x2EF9DD0),  # -> 0x2eb6900 -> row writer 0x2ed6430
+    0: ('fileSnapshot', 0x2EFB430),
+    14: ('maxMarketOrderNtls', 0x2EF6820),  # -> 0x2eb1920
+    31: ('userRole', 0x2EFDDF0),  # -> 0x2ee27b0
+    32: ('perpsAtOpenInterestCap', 0x2EF4640),
+    37: ('userDexAbstraction', 0x2EF7AC0),
+    42: ('userAbstraction', 0x2EF6BD0),  # -> 0x2ede720
+    44: ('perpCategories', 0x2EF9940),
+    50: ('approvedBuilders', 0x2EF6F80),  # -> 0x2eb1d90
+    40: ('borrowLendReserveState', 0x2EF85D0),
+    43: ('perpAnnotation', 0x2EF81E0),  # -> 0x2f052a0
+    46: ('tokenAnnotation', 0x2EF81E0),
 }
 
 
@@ -205,6 +216,8 @@ def RING(cap, head):  # noqa: N802
 
 SET20 = dict(leaf=0xE8, key=20, val_at=None, val=0, pidx=0xE4, len=0xE6)
 MAP_STR_F64 = dict(leaf=0x170, key=24, val_at=0x110, val=8, pidx=0x168, len=0x16A)
+SET_STR = dict(leaf=0x118, key=24, val_at=None, val=0, pidx=0x110, len=0x112)
+MAP_STR_STR = dict(leaf=0x220, key=24, val_at=0x110, val=24, pidx=0x218, len=0x21A)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -423,6 +436,94 @@ def fill(kind, args, b: Builder):
         coin_pairs(b, p, shape, pairs)
         mem.put_bytes(p + 0x20, struct.pack('<3d', total, per_perp, max_ntl))
         return 36
+    if kind == 'fileSnapshot':
+        return 0  # unit payload
+    if kind == 'userRole':
+        # Role (21 B): tag byte +0 (writer 0x2ee27b0, table 0x64230c), address +1 for tags 2 and 4.
+        # Other tags leave the address bytes 0xa5.
+        tag, who = args
+        mem.put_bytes(p, bytes([tag]) + (addr(who) if who else b'\xa5' * 20))
+        return 31
+    if kind == 'userDexAbstraction':
+        mem.write(p, 1, args[0])  # Option<bool>: 0 false, 1 true, 2 None (passed in %sil)
+        return 37
+    if kind == 'userAbstraction':
+        mem.write(p, 1, args[0])  # unit enum, writer 0x2ede720
+        return 42
+    if kind == 'approvedBuilders':
+        b.vec(p, [addr(x) for x in args], 20, align=1)  # Vec<[u8; 20]>, writer 0x2eb1d90
+        return 50
+    if kind == 'maxMarketOrderNtls':
+        # Vec of 16-B rows: u8 +0 (movzbl at 0x2eb1981), f64 +8 (0x2edf980); 7 padding bytes 0xa5.
+        b.vec(p, [bytes([lev]) + b'\xa5' * 7 + struct.pack('<d', ntl) for lev, ntl in args], 16)
+        return 14
+    if kind == 'perpsAtOpenInterestCap':
+        need(args == sorted(set(args)), 'sorted unique coins')
+        root, height, n = btree(b, SET_STR, args, lambda k, _v, e: b.string(k, e))
+        mem.put_bytes(p, struct.pack('<3Q', root, height, n))
+        return 32
+    if kind == 'perpCategories':
+        # Same two shapes as coinToOiCap: i64::MIN then a BTreeMap<String, String>, or a
+        # VecDeque<(String, String)> of 48-byte rows (String +0x00, String +0x18).
+        shape, pairs = args
+        if shape == TREE:
+            need([k for k, _ in pairs] == sorted(set(k for k, _ in pairs)), 'sorted unique coins')
+
+            def put(k, v, e):
+                b.string(k, e[0])
+                b.string(v, e[1])
+            root, height, n = btree(b, MAP_STR_STR, pairs, put)
+            mem.put_bytes(p, struct.pack('<4Q', 1 << 63, root, height, n))
+            return 44
+        _, cap, head = shape
+        need(len(pairs) <= cap and (cap == 0 or head < cap), 'ring shape')
+        if cap == 0:
+            mem.put_bytes(p, struct.pack('<4Q', 0, 8, 0, 0))
+            return 44
+        buf = b.heap.take(48 * cap)
+        mem.put_bytes(buf, b'\xa5' * 48 * cap)
+        for i, (coin, category) in enumerate(pairs):
+            row = buf + 48 * ((head + i) % cap)
+            b.string(row, coin)
+            b.string(row + 0x18, category)
+        mem.put_bytes(p, struct.pack('<4Q', cap, buf, head, len(pairs)))
+        return 44
+    if kind == 'borrowLendReserveState':
+        # Option<Reserve> (0x68 B). Some: four Option<f64> {tag u64, value} at +0x00 utilization,
+        # +0x10 oraclePx, +0x20 totalSupplied, +0x30 totalBorrowed (tag 1 = Some), then f64
+        # borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58. Outer None is
+        # tag 2 in the first word.
+        if args is None:
+            mem.write(p, 8, 2)
+            return 40
+        util, oracle, supplied, borrowed, borrow_rate, supply_rate, balance, ltv = args
+        for k, v in enumerate((util, oracle, supplied, borrowed)):
+            mem.put_bytes(p + 0x10 * k, struct.pack('<Qd', 0, 0.0) if v is None else struct.pack('<Qd', 1, v))
+        mem.put_bytes(p + 0x40, struct.pack('<4d', borrow_rate, supply_rate, balance, ltv))
+        return 40
+    if kind in ('perpAnnotation', 'tokenAnnotation'):
+        # Option<Annotation> (0x60 B), writer 0x2f052a0: category String +0x00, description String
+        # +0x18, keywords Vec<String> +0x30 (left out when empty), displayName Option<String>
+        # +0x48 (None = i64::MIN). Outer None is i64::MIN in the first word (0x2ef822e).
+        index = 43 if kind == 'perpAnnotation' else 46
+        if args is None:
+            mem.write(p, 8, 1 << 63)
+            return index
+        category, description, keywords, display = args
+        b.string(p, category)
+        b.string(p + 0x18, description)
+        if keywords:
+            buf = b.heap.take(24 * len(keywords))
+            for i, k in enumerate(keywords):
+                b.string(buf + 24 * i, k)
+            mem.put_bytes(p + 0x30, struct.pack('<3Q', len(keywords), buf, len(keywords)))
+        else:
+            mem.put_bytes(p + 0x30, struct.pack('<3Q', 0, 8, 0))
+        if display is None:
+            mem.put_bytes(p + 0x48, struct.pack('<3Q', 1 << 63, 0, 0))
+        else:
+            b.string(p + 0x48, display)
+        return index
     raise Fail('unknown kind ' + kind)
 
 
@@ -481,6 +582,30 @@ CASES = (
         [([C], (6, 150, A, B, C, A), 2 ** 64 - 1, 1), ([], (0, b''), 1, 1)],
         [(['%02x' % i * 20 for i in range(1, 15)], (6, 2 ** 64 - 1, C, C, B, B), 1710500000000, 1)],
     )]
+    + [('fileSnapshot', [])]
+    + [('userRole', v) for v in ((0, None), (1, None), (2, A), (3, None), (4, C))]
+    + [('userDexAbstraction', [v]) for v in (0, 1, 2)]
+    + [('userAbstraction', [v]) for v in (0, 1, 2, 3, 4)]
+    + [('approvedBuilders', v) for v in ([], [A], [C, A, B])]
+    + [('maxMarketOrderNtls', v) for v in (
+        [], [(25, 3e7), (20, 5e6), (10, 2e6), (1, 5e5)],
+        [(255, -0.0), (0, 1.23456789016), (7, float('nan')), (50, 2.0 ** 70)])]
+    + [('perpsAtOpenInterestCap', v) for v in (
+        [], [b'HYPE'], [b'BTC', b'ETH', ESC, b'xyz:BTC'], [b'C%02d' % i for i in range(13)],
+        [b'K%02d' % i for i in range(24)])]
+    + [('perpCategories', v) for v in (
+        (TREE, []), (RING(0, 0), []), (TREE, [(b'BTC', b'crypto')]),
+        (TREE, [(b'AAPL', b''), (b'ETH', ESC), (b'xyz:GOLD', b'commodities')]),
+        (TREE, [(b'C%02d' % i, b'cat%d' % (i % 3)) for i in range(13)]),
+        (RING(3, 2), [(b'zz', b'b'), (b'AA', b'a'), (b'mm', b'')]))]
+    + [('borrowLendReserveState', v) for v in (
+        None, (None, None, None, None, 0.0, 0.0, 0.0, 0.0),
+        (0.5, 1.23456789016, 1e21, -0.0, 0.05, 0.0123456789, 2.0 ** 70, 0.8),
+        (None, float('nan'), None, float('inf'), -6e-11, 5e-11, 999.99999999999, 1.0))]
+    + [(kind, v) for kind in ('perpAnnotation', 'tokenAnnotation') for v in (
+        None, (b'', b'', [], None), (b'Layer 1', b'desc', [], b''),
+        (ESC, b'Bitcoin "digital gold"', [b'k1', ESC], b'BTC'),
+        (b'x', b'y', [b'kw%02d' % i for i in range(12)], None))]
 )
 
 
@@ -577,11 +702,17 @@ CONTROLS = [
     ('coin tree value slot 0x110 -> 0x118', 'code', 0x2EB3C60, 0x18),
     ('quorumReached key length 0xd -> 0xc', 'code', 0x2ED64FB, 0x0C),
     ('action key letter Q -> X (0x6423e2)', 'data', 0x6423E2, ord('X')),
+    ('role "data" key d -> x (0x45a158)', 'data', 0x45A158, ord('x')),
+    ('abstraction text portfolioMargin p -> q', 'data', 0x6420CB, ord('q')),
+    ('ntl row f64 slot +8 -> +0 (0x2eb1a17)', 'code', 0x2EB1A1A, 0x00),
+    ('annotation key keywords k -> x (0x459368)', 'data', 0x459368, ord('x')),
+    ('reserve key totalBorrowed t -> x (0x643e37)', 'data', 0x643E37, ord('x')),
 ]
 
 
 CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
-                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q')}
+                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q'), 0x45A158: ord('d'), 0x6420CB: ord('p'),
+                    0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t')}
 
 
 def mutated_image(img, kind, at, value):

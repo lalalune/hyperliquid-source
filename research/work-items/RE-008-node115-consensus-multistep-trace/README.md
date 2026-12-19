@@ -1,15 +1,15 @@
-# RE-008: #115 consensus multi-step traces: certificates, votes, timeouts, reordering, equivocation, eviction and restart on one persistent state
+# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, timeouts, reordering, equivocation, eviction and restart on one persistent state
 
 - Component ID: `consensus` (acceptance issue #3926), task RE-008.
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: base `origin/main` `422622deac` (traces A..C); trace D (votes) on `16a103c42a`;
-  no reference source copied.
+  trace E (block registration) on `9f99720ab7`; no reference source copied.
 - Claim status: observations from interpreting the target bytes with stubbed callees;
   the restart reading (item 6) and the meaning of the seed tag are inferences, and what a
   real node restart loads besides the constructor state is unresolved.
 - Scope: the multi-step trace item of #3926 for the QC, timeout and certified-hash path.
-  Three traces (105 steps) run on one interpreter memory per trace, so each step starts
+  Five traces (189 steps) run on one interpreter memory per trace, so each step starts
   from the state bytes the previous step left. Executed as target code: QC consumption
   `0x2e08750`, the certified-hash check `0x2e1fe30`, the ring search `0x24c5f50`, the FIFO
   upsert `0x2cacdb0` and the 24 map helpers of `RE-008-node115-certified-fifo-emulation`
@@ -19,8 +19,14 @@
   ring-form helpers of `RE-008-node115-vote-time-emulation`: drift `0x1567ba0` with
   `0x162a290`, time addition `0x1570f30`, vote data `0x59608b0`, ancestor walk `0x2e20b00`,
   block clone `0x2e32e60`, signed vote `0x2786530`, queue push `0x2e223f0` and the pending
-  ring search `0x24c5ba0`. Excluded: block insertion and pruning (the harness `block` step
-  writes the pending ring directly), commits, blocks with transactions or TC justification,
+  ring search `0x24c5ba0`, and (trace E) block registration `0x2e1da10` (7,468 B,
+  node/src/consensus/mempool.rs) with the 13 helpers it and the vote reach on the tree form:
+  `0x2383660` (transaction-hash filter, empty here), `0x23b6fe0` with `0x235c5b0` and
+  `0x2500990` (sorted ring to BTreeMap), `0x26d97e0` with `0x1cb0890` (tree insertion),
+  `0x238f9a0` (tree iteration), `0x243cbb0` (tree search, from the vote), `0x243dd70` with
+  `0x26e0f10`, `0x1d64900` and `0x1d4a750` (tree removal) and `0x2e210f0`. Excluded: commits
+  and pruning (`0x2e157c0` is not executed; trace E sets the committed round `+0x380` by a
+  harness step), blocks with transactions or TC justification,
   QC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
   calls `0x2e19920` directly with a TC, which is the call `0x2e112f0` makes); the constructor
   body; persistence.
@@ -56,20 +62,30 @@ hashing `0x57e8d40` (a constant digest per input tag: 0 block, 1 vote data), the
 `0x1588750`, the lazy read `0x1560a40`, the request helper `0x2e20050` (records reason and
 hash, returns no message), the set, justification and error drops, and `memcmp` (GLOB_DAT
 slot `0x64dfb50`) as a byte comparison; the per-transaction check `0x2e1f740` must not be
-reached. The shift `shld` at `0x15eda7e` and the byte `lock cmpxchg` sites are decoded
+reached. For registration: the unbounded channel send `0x2cedf60` at `state+0x340` (records
+the block it carries, which must be the registered one), `Utc::now` `0x1629690`, the event-log
+path query `0x1546570` (returns the path-reuse sentinel; the writer at `state+0x218` is set
+absent by the harness, so no record is written; the stub records which of the three labels
+`register_block`, `store_block unknown tx hashes`, `evicting displaced block` the call site
+uses), the block hash `to_string` `0x57e8870` (returns an empty String, records the block) and
+the `Once::call` slow path `0x5c87d50` for the lazy static at `0x64f01c0` (Once word
+`0x64f01d8`, 3 = incomplete in the image). That Once is never completed in the emulation, so
+every step whose walk reaches that exit records `lazy_once`; at runtime only the first would. The shift `shld` at `0x15eda7e` and the byte `lock cmpxchg` sites are decoded
 locally as in `RE-008-node115-advance-round-emulation`, and the 32-bit `cvtsi2sd` at
 `0x1567bcd` is executed locally as in the vote-time packet (`facts.tsv`, `local_decode`). Any
 state byte written outside the named fields (`FIELDS` in `verify.py`; the pending-ring header
 `+0x2c0..+0x2e0` only by a `block` step), a held lock, an unexpected panic/slow path/growth
-call, or an instruction outside the 43 listed FDEs stops the run; 36 of the 43 are reached.
+call, or an instruction outside the 57 listed FDEs stops the run; 50 of the 57 are reached.
+Registration may write only the pending-map header `+0x2c0..+0x2e0`.
 
 State start (`construct` steps): the certified FIFO, its limit `100000` and both clocks
 (`1970-01-01 00:00:00`, `0xf6401a`) as the constructor `0x2e1b6b0` stores them
 (`RE-008-node115-certified-fifo-emulation`, `ctor_*` facts); round 1, last voted round 0,
 pacing byte set, a highest QC of round 0 (`g0`), no TC, a tag-0 seed at `+0x78` and an
 unset shared cell; an empty pending ring (capacity 16 and buffer are harness inputs),
-committed and zero-hash rounds 0. Trace B lowers the limit to 3; the node never does, so
-trace B shows only the order in which the code evicts.
+committed and zero-hash rounds 0, and (harness) no open event-log writer (`+0x218` = niche).
+Trace B lowers the limit to 3; the node never does, so trace B shows only the order in which
+the code evicts.
 
 ## Evidence
 
@@ -133,20 +149,48 @@ the `al` column holds the exit of `0x2e07a00` (its `EXITS` labels):
 12. Drift: 3.500000001 s in the past (D42) and in the future (D50) are refused after
     stake and membership; exactly 3.5 s votes (D46).
 
-`controls.tsv`: sixteen single-instruction mutations of the target each change 2 to 137
+Trace E (33 steps) registers every block through `0x2e1da10(out, state+0xb8, &hash, &block)`;
+the `al` column holds its result (`ok:<out+1>`, `stale:<round>:<committed>` for tag 1 kind 3,
+`not_new` for tag 1 kind 4, `conflict` for tag 2 kind `0x10`), and the new `pending` column
+the pending map (form, then label/round in key order) after every step of every trace:
+
+13. The first registration (E02) turns the sorted ring into a B-tree (`0x23b6fe0`; the
+    16-element ring buffer, 6,528 bytes, is freed) before inserting, so after any node-made
+    insertion the pending map is a tree; the vote reads it there (E04, E09, E21). Trace D's
+    harness ring is a form the node's own insertion leaves at once. The block is sent, boxed,
+    on the channel at `state+0x340` before it is stored.
+14. Refusals in order: round below the committed round (E25, `stale:1:2`), then a pending hash
+    (E03), then a pending block of the same round, found by scanning in key order: refused
+    unless the round is above the committed round and its certified hash is the incoming one
+    (E10 uncertified, E13 certified for another hash, E14, E26 and E32 in or below the
+    committed round even though c9x is certified). A refused block's QC is dropped.
+15. Displacement: once the QC for round 2 certifies `b2y` (E11), registering it removes `b2`
+    (E12, `ok:1`, "evicting displaced block") but keeps `b2`'s child `b3c`; the vote for round
+    3 then picks `b3c` and stops at its missing parent with request reason 4 (E16), and only the
+    certificate for `b3` lets `b3` displace it (E17, E18). `0x2e210f0` runs after a displacement
+    and returns at once because the collection at `state+0x2a0` is empty.
+16. The ancestor walk `0x2e20b00` does not gate registration: a block whose parent was never
+    seen (E22) or whose ancestor is missing (E23, E27) is stored and sent; the walk's error exit
+    for a missing block forces the lazy static (`lazy_once`) and drops its set, and a walk that
+    meets a block below the committed round (E29) drops its set without the Once. A walk that
+    ends at the committed round (E28) is complete.
+
+`controls.tsv`: twenty-two single-instruction mutations of the target each change 2 to 137
 trace rows: equal-round replacement, hash comparison sense, FIFO trim bound, ring-to-tree
 threshold, equal-round staleness, flag clear, local-timeout flag store, last-TC test, and for
 the vote the equal-clock pacing pass (K09), the last-voted bound (K10: double votes from
 D07), the inclusive 3.5 s bound (K11), the timed-out byte (K12), the strict parent time
-order (K13), the ring search result (K14), the recipient round (K15) and the advance's
-last-voted test at `0x2e19c52` (K16).
-`facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 43 functions
-allowed to run as target code (7 of the FIFO helpers are not reached), the 23
+order (K13), the ring search result (K14), the recipient round (K15), the advance's
+last-voted test at `0x2e19c52` (K16), and for registration the stale bound (K17), the
+same-round scan (K18), the certified-hash test (K19), the displacement byte (K20), the
+duplicate search result (K21) and the committed-round test of the same-round rule (K22).
+`facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 57 functions
+allowed to run as target code (7 of the FIFO helpers are not reached), the 29
 `R_X86_64_RELATIVE` slots the stubs replace plus the growth slot, and the local decodes.
 
 ## Implementation and comparison
 
-`src/node115-consensus/tests/multistep_trace.rs` replays all 156 steps through one
+`src/node115-consensus/tests/multistep_trace.rs` replays all 189 steps through one
 `HotStuffVoteState` and one `RoundState` per trace (`process_qc`, `advance_round` with a
 `BuiltTimeoutCertificate`, `RoundState::broadcast_local_timeout`, `try_vote` with blocks
 built by `PendingBlockHeader::from_block`, and the clock input) and compares, after every
@@ -155,8 +199,17 @@ step, every column above, plus the effect sequence rebuilt from the model's repo
 code, timer resets, the signed timeout's round and high QC, the TC clone; for a vote the
 exit, the stake, membership and next-leader calls, one block hash per block the walk
 visits, the request for a missing parent, the drift f64 by its bits and the vote's block,
-QC and set rounds and recipient). Only allocator frees from the representation change are
+QC and set rounds and recipient; for a registration the result, the hash strings, the
+eviction record, the walk's exit, the send and the record label; and after every step the
+pending map and the committed round). Only allocator frees from the representation change are
 left out. Result: 1 passed.
+
+Model addition: `src/node115-consensus/src/voting/register.rs`,
+`HotStuffVoteState::register_block`, reconstructs `0x2e1da10` for QC-justified blocks without
+transactions (it panics on transaction hashes rather than guess that path) and returns the
+result and the `0x2e20b00` outcome. The older `TwoChainCommitStore::register_block` in
+`commit.rs` checks only the stale and duplicate guards; it calls kinds 3 and 4 "tags", which
+the trace shows are error kinds at out+8 under result tag 1, and it has no same-round rule.
 
 Model change: `try_vote` now queues `OutboundMessageKind::Vote` (new variant, tag
 `0x8000000000000001`) in `RoundState::outbound`, as `0x2e086c7` calls the queue push
@@ -175,19 +228,25 @@ trimming at length equal to the limit (B03), replacing the highest QC on an equa
 (A03), overwriting a certified hash on conflict (A04), an unqueued vote (D04), a vote
 again at the last voted round (D07), refusing a clock equal to the earliest vote time (D07),
 taking the last candidate of the round (D32), moving the earliest vote time on every QC
-advance (D10) and ignoring the timed-out flag (D20).
+advance (D10), ignoring the timed-out flag (D20), and for registration a stale committed round
+(E26), storing a duplicate (E03), no displacement by the certified hash (E12), displacement by
+an uncertified hash (E10), dropping the committed-round test (E32), removing the displaced
+block's descendants (E12) and refusing a block with a missing ancestor (E22).
 
 ## Results and limitations
 
-- 156/156 steps agree with the model on every compared field; 16/16 target mutations and
-  13/13 model mutations are detected. No byte-window registration or progress gate change is
-  requested; #3926's behavior gate text also asks for proposal handling, commits, malformed
-  certificates and authenticated signatures in multi-step traces, which these traces do not
-  cover (blocks reach the pending ring through the harness, not `0x2e1da10`).
+- 189/189 steps agree with the model on every compared field; 22/22 target mutations and
+  20/20 model mutations are detected. No byte-window registration or progress gate change is
+  requested; #3926's behavior gate text also asks for commits, malformed certificates and
+  authenticated signatures in multi-step traces, which these traces do not cover. Proposal
+  storage is covered for blocks without transactions; proposal admission (`0x2e098e0`, which
+  calls `0x2e1da10`) is not executed.
 - Stub boundaries: signature maps are empty, so signature-map clone and drop bodies do not
   run; proposer selection, timers, events and the counter are recorded, not executed.
 - Vote stubs: stake set and membership always succeed and the hashing stub returns one
   digest per tag, so the vote message's block hash byte is `b0` for every block; the candidate
   is identified by its rounds and the model's chosen header. Blocks carry no transactions.
-- Next question: drive block insertion (`0x2e1da10` register_block) and pruning on the same
-  state, so proposals and commits enter the trace as target code rather than harness writes.
+- Registration stubs: the event log is only recorded by label, the new-block channel is not
+  drained, and the trace E committed round is a harness write.
+- Next question: execute the commit `0x2e157c0` (16,437 B) on the trace E state, so commits
+  and the pruning they drive replace the harness `committed` step.

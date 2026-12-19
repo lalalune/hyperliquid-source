@@ -139,4 +139,5 @@ for 19 corruption controls. Each control must be rejected by the check it names.
 - Model controls: 5 of 5 mutations fail exactly their named tests, and the sources are restored.
 - No progress gate is requested. This settles a type question; it adds no matched bytes.
 
-Next question: model the two WARN lines by formatting `GossipConfigInner.root_node_ips`.
+Next question: the two WARN lines are modelled in
+[startup IP warnings](../RE-012-node115-startup-ip-warnings/README.md); `prepare` does not emit them yet.

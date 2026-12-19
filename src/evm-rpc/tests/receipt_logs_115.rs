@@ -1,0 +1,249 @@
+//! Replays the interpreted #115 receipt vectors
+//! (`research/work-items/RE-011-i3922-receipt-logs/receipt_vectors.jsonl`: receipt assembler
+//! `0x171f7e0`, builder `0x16c1830`, receipt log map `0x17177d0`, receipt writer `0x299db20`).
+//! Each receipt's `logs` member and `gasUsed` must equal the #115 output byte for byte, first
+//! through `receipt_prefix` / `receipt_rpc_logs` and then, where the block is small enough to
+//! store, through `eth_getTransactionReceipt` and `eth_getBlockReceipts`.
+
+use evm_rpc::{
+    format_log_json, parse_json, receipt_prefix, receipt_rpc_logs, EvmRpcServer, ExpensiveCallLimiter,
+    InMemoryEvmRpcBackend, JsonVal, RpcBlock, RpcLog, RpcReceipt, RpcTransaction,
+};
+use global_constants::ChainName;
+
+const VECTORS: &str =
+    include_str!("../../../research/work-items/RE-011-i3922-receipt-logs/receipt_vectors.jsonl");
+
+fn unhex(text: &str) -> Vec<u8> {
+    (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap()).collect()
+}
+
+fn fixed<const N: usize>(text: &str) -> [u8; N] {
+    unhex(text).try_into().unwrap()
+}
+
+fn u64_field(v: &JsonVal, key: &str) -> u64 {
+    v.get_field(key).and_then(JsonVal::as_u64_strict).unwrap()
+}
+
+/// The text of one member value (`"logs":[...]` or `"gasUsed":"0x.."`) in a writer output.
+fn member<'a>(json: &'a str, key: &str) -> &'a str {
+    let start = json.find(&format!("\"{key}\":")).unwrap_or_else(|| panic!("{key} in {json}")) + key.len() + 3;
+    let rest = &json[start..];
+    let end = if rest.starts_with('[') {
+        let mut depth = 0;
+        rest.char_indices()
+            .find(|&(_, c)| {
+                depth += (c == '[') as i32 - (c == ']') as i32;
+                depth == 0
+            })
+            .unwrap()
+            .0
+            + 1
+    } else {
+        rest[1..].find('"').unwrap() + 2
+    };
+    &rest[..end]
+}
+
+/// Stored logs carry deliberately wrong locator fields: the reply must rebuild them.
+fn stored_log(log: &JsonVal) -> RpcLog {
+    let text = |key| log.get_field(key).and_then(JsonVal::as_str).unwrap().to_owned();
+    RpcLog {
+        block_number: 0xdead,
+        block_hash: [0xee; 32],
+        tx_hash: None,
+        tx_index: 0xdead,
+        log_index: 0xdead,
+        address: fixed(&text("address")),
+        topics: log
+            .get_field("topics")
+            .and_then(JsonVal::as_array)
+            .unwrap()
+            .iter()
+            .map(|t| fixed(t.as_str().unwrap()))
+            .collect(),
+        data: unhex(&text("data")),
+        block_timestamp: None,
+        removed: true,
+    }
+}
+
+struct Vector {
+    name: String,
+    block_hash: [u8; 32],
+    number: u64,
+    timestamp: u64,
+    rows: Vec<(u64, u64, bool, Vec<RpcLog>)>,
+    receipts: Vec<(u64, JsonVal)>,
+}
+
+fn vectors() -> Vec<Vector> {
+    VECTORS
+        .lines()
+        .map(|line| {
+            let row = parse_json(line).expect("vector JSON");
+            let input = row.get_field("input").unwrap();
+            let block = input.get_field("block").unwrap();
+            let rows = input
+                .get_field("rows")
+                .and_then(JsonVal::as_array)
+                .unwrap()
+                .iter()
+                .map(|r| {
+                    let logs: Vec<RpcLog> = r
+                        .get_field("logs")
+                        .and_then(JsonVal::as_array)
+                        .map(|l| l.iter().map(stored_log).collect())
+                        .unwrap_or_default();
+                    let count = r.get_field("log_count").and_then(JsonVal::as_u64_strict).unwrap_or(logs.len() as u64);
+                    let success = !matches!(r.get_field("success"), Some(JsonVal::Bool(false)));
+                    (u64_field(r, "cumulative"), count, success, logs)
+                })
+                .collect();
+            let indexes: Vec<u64> = match input.get_field("indexes").and_then(JsonVal::as_array) {
+                Some(list) => list.iter().map(|i| i.as_u64_strict().unwrap()).collect(),
+                None => vec![u64_field(input, "index")],
+            };
+            let receipts = row.get_field("receipts").and_then(JsonVal::as_array).unwrap().to_vec();
+            Vector {
+                name: row.get_field("name").and_then(JsonVal::as_str).unwrap().to_owned(),
+                block_hash: fixed(block.get_field("hash").and_then(JsonVal::as_str).unwrap()),
+                number: u64_field(block, "number"),
+                timestamp: u64_field(block, "timestamp"),
+                rows,
+                receipts: indexes.into_iter().zip(receipts).collect(),
+            }
+        })
+        .collect()
+}
+
+fn tx_hash(index: u64) -> [u8; 32] {
+    [0x10 + index as u8; 32]
+}
+
+fn receipt(v: &Vector, index: u64) -> RpcReceipt {
+    let (cumulative, _, success, logs) = &v.rows[index as usize];
+    RpcReceipt {
+        tx_hash: tx_hash(index),
+        block_hash: v.block_hash,
+        block_number: v.number,
+        tx_index: index,
+        status: *success as u8,
+        gas_used: 0xdead,
+        blob_gas_price: None,
+        cumulative_gas_used: *cumulative,
+        logs: logs.clone(),
+    }
+}
+
+fn outcome(r: &JsonVal) -> &str {
+    r.get_field("outcome").and_then(JsonVal::as_str).unwrap()
+}
+
+fn want(r: &JsonVal) -> &str {
+    r.get_field("json").and_then(JsonVal::as_str).unwrap()
+}
+
+#[test]
+fn receipt_logs_and_gas_match_the_interpreted_builder() {
+    let mut replayed = 0;
+    let mut overflows = 0;
+    let mut differences = Vec::new();
+    for v in vectors() {
+        let rows: Vec<(u64, u64)> = v.rows.iter().map(|r| (r.0, r.1)).collect();
+        for (index, out) in &v.receipts {
+            let Some((prior, first)) = receipt_prefix(*index, &rows) else {
+                assert_eq!(outcome(out), "halt: add-overflow", "{}", v.name);
+                overflows += 1;
+                continue;
+            };
+            assert_eq!(outcome(out), "ok", "{}", v.name);
+            let r = receipt(&v, *index);
+            let logs = receipt_rpc_logs(&r, v.timestamp, first);
+            let got = format!("[{}]", logs.iter().map(format_log_json).collect::<Vec<_>>().join(","));
+            let gas = format!("\"{:#x}\"", r.cumulative_gas_used.saturating_sub(prior));
+            if got != member(want(out), "logs") || gas != member(want(out), "gasUsed") {
+                differences.push(format!("{} #{index}:\n  got  {got} {gas}\n  want {}", v.name, want(out)));
+            }
+            replayed += 1;
+        }
+    }
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+    assert_eq!((replayed, overflows), (11, 1));
+}
+
+#[test]
+fn receipt_replies_follow_the_interpreted_builder() {
+    let mut replies = 0;
+    for v in vectors().into_iter().filter(|v| v.rows.iter().all(|r| r.1 <= 8)) {
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let hashes: Vec<[u8; 32]> = (0..v.rows.len() as u64).map(tx_hash).collect();
+        backend.insert_block(RpcBlock {
+            number: v.number,
+            hash: v.block_hash,
+            parent_hash: [0; 32],
+            timestamp: v.timestamp,
+            is_big_block: false,
+            gas_limit: 30_000_000,
+            gas_used: 0,
+            base_fee_per_gas: 1,
+            blob_gas_used: None,
+            excess_blob_gas: None,
+            tx_hashes: hashes.clone(),
+            system_transactions: Vec::new(),
+        });
+        for index in 0..v.rows.len() as u64 {
+            let mut r = receipt(&v, index);
+            if r.logs.is_empty() {
+                // rows whose logs the vector gives only as a count
+                r.logs = (0..v.rows[index as usize].1)
+                    .map(|_| stored_log(&parse_json(r#"{"address":"00000000000000000000000000000000000000ff","topics":[],"data":""}"#).unwrap()))
+                    .collect();
+            }
+            let tx = RpcTransaction {
+                hash: r.tx_hash,
+                block_hash: v.block_hash,
+                block_number: v.number,
+                tx_index: index,
+                from: [0x5a; 20],
+                to: Some([0x33; 20]),
+                value: 0,
+                gas: 21_000,
+                gas_price: 1_000_000_000,
+                nonce: index,
+                input: Vec::new(),
+            };
+            backend.insert_tx_and_receipt(tx, r);
+        }
+        let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
+        for (index, out) in &v.receipts {
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x{}"]}}"#,
+                format!("{:02x}", 0x10 + *index as u8).repeat(32)
+            );
+            let (_, reply) = srv.handle_http_body(body.as_bytes());
+            assert_eq!(member(&reply, "logs"), member(want(out), "logs"), "{} #{index}", v.name);
+            assert_eq!(member(&reply, "gasUsed"), member(want(out), "gasUsed"), "{} #{index}", v.name);
+            replies += 1;
+        }
+        if v.receipts.len() > 1 {
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBlockReceipts","params":["{:#x}"]}}"#,
+                v.number
+            );
+            let (_, reply) = srv.handle_http_body(body.as_bytes());
+            let result = parse_json(&reply).unwrap();
+            let list = result.get_field("result").and_then(JsonVal::as_array).unwrap();
+            assert_eq!(list.len(), v.receipts.len(), "{}", v.name);
+            let mut rest = reply.as_str();
+            for (index, out) in &v.receipts {
+                let logs = member(rest, "logs");
+                assert_eq!(logs, member(want(out), "logs"), "{} block #{index}", v.name);
+                rest = &rest[rest.find(logs).unwrap() + logs.len()..];
+            }
+            replies += 1;
+        }
+    }
+    assert_eq!(replies, 11);
+}

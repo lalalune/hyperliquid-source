@@ -246,26 +246,121 @@ fn read_deadline_precedes_decode_and_decode_or_limit_failure_clears_stream() {
     });
 }
 
+const TEARDOWN: &str = "../../research/work-items/RE-012-i3911-rpc-exchange-teardown/vectors.tsv";
+/// Description of the replayed client: the caller's `{own} -> {validator}: rpc`
+/// with the harness's address placeholder.
+const REPLAY_DESC: &str = "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc";
+
+/// RE-012-i3911-rpc-exchange-teardown: every completed #115 exchange passes
+/// its client teardown 0x59f8836..0x59f8861 (stream drop 0x5a50650 unless
+/// the tag is already 2, then the description free), so no connection
+/// outlives the request. Rows with a loopback counterpart run through
+/// `Client::exchange`: the result and log line must equal the vector, and
+/// the peer must read end of stream once the exchange returns. The other
+/// completed rows (scripted I/O errors and deadlines) are replayed through
+/// `Client::request` by read_replay_115.
 #[test]
-fn rpc_writes_before_reading_and_passes_only_the_body_to_decode() {
-    run(async {
-        let (server, address) = listener().await;
-        let responder = tokio::spawn(async move {
-            let (mut peer, _) = server.accept().await.unwrap();
-            let mut frame = [0; 7];
-            peer.read_exact(&mut frame).await.unwrap();
-            assert_eq!(frame, [0, 0, 0, 2, 0, 7, 8]);
-            peer.write_all(&[0, 0, 0, 1, 0, 42]).await.unwrap();
+fn exchange_matches_the_115_teardown_replay() {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(TEARDOWN);
+    let tsv = std::fs::read_to_string(path).expect("vectors.tsv");
+    let mut lines = tsv.lines();
+    assert_eq!(
+        lines.next().unwrap(),
+        "case\tresult\tdisplayed\talerts_hex\tstream_drop_tag\tdescription_freed\tteardown_executed"
+    );
+    let mut replayed = vec![];
+    for line in lines {
+        let col: Vec<&str> = line.split('\t').collect();
+        let (case, result, displayed, alerts) = (col[0], col[1], col[2], col[3]);
+        // Completed exchanges always free the description. A stream is
+        // still present only after a success, which the teardown closes.
+        if col[6] == "1" {
+            assert_eq!(col[5], "1", "{case}");
+            assert_eq!(col[4], if result.starts_with("ok") { "0" } else { "-" }, "{case}");
+        } else {
+            assert!(matches!(case, "unknown_validator" | "exchange_deadline_in_read"));
+            continue;
+        }
+        let response: Option<&[u8]> = match case {
+            "ok" => Some(b"\0\0\0\x0d\0response body"),
+            "read_over_limit" => Some(&[0x02, 0x62, 0x5a, 0x01, 0]),
+            "decode_error" => Some(b"\0\0\0\x0d\0response body"),
+            "read_eof" => Some(&[0, 0]),
+            "connect_error" => None,
+            _ => continue,
+        };
+        replayed.push(case);
+        let alerts = String::from_utf8(
+            (0..alerts.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&alerts[i..i + 2], 16).unwrap())
+                .collect(),
+        )
+        .unwrap();
+        run(async {
+            let (_occupied, refused) = refused();
+            let (server, address) = listener().await;
+            let peer = tokio::spawn(async move {
+                let response = response?;
+                let (mut peer, _) = server.accept().await.unwrap();
+                let mut frame = [0; 9];
+                peer.read_exact(&mut frame).await.unwrap();
+                assert_eq!(frame, *b"\0\0\0\x04\0req!");
+                peer.write_all(response).await.unwrap();
+                if response.len() == 2 {
+                    peer.shutdown().await.unwrap();
+                }
+                Some(peer.read(&mut [0]).await.unwrap())
+            });
+            let mut lines = vec![];
+            let outcome = Client::exchange(
+                if response.is_some() { address } else { refused },
+                REPLAY_DESC.into(),
+                || {
+                    // 0x59f7e11 encodes only once the connection exists.
+                    assert!(response.is_some(), "{case}: encoded without a connection");
+                    Ok(b"req!".to_vec())
+                },
+                |msg| lines.push(msg.to_string()),
+                |bytes, limit, mode, description| {
+                    assert_eq!((limit, mode, description), (40_000_000, true, REPLAY_DESC));
+                    if case == "decode_error" {
+                        bail!("scripted decode");
+                    }
+                    Ok(bytes.to_vec())
+                },
+            )
+            .await;
+            match outcome {
+                Ok(body) => {
+                    assert!(result.starts_with("ok"), "{case}");
+                    assert_eq!(body, b"response body");
+                }
+                Err(error) => {
+                    assert_eq!(result, "exchange_err\x1f0x20", "{case}");
+                    let fields: Vec<&str> = displayed.split('\x1f').collect();
+                    match fields[0] {
+                        "message" => assert_eq!(error.to_string(), fields[1], "{case}"),
+                        "io" => assert_eq!(error.to_string(), fields[2], "{case}"),
+                        "decode" => assert_eq!(error.to_string(), "scripted decode"),
+                        "connect" => assert_eq!(
+                            error.downcast_ref::<std::io::Error>().unwrap().kind(),
+                            std::io::ErrorKind::ConnectionRefused
+                        ),
+                        other => panic!("{case}: {other}"),
+                    }
+                }
+            }
+            let expected: Vec<&str> = alerts.split('\x1e').filter(|s| !s.is_empty()).collect();
+            assert_eq!(lines, expected, "{case}");
+            // The connection is closed by the time the exchange returns.
+            assert!(matches!(peer.await.unwrap(), None | Some(0)), "{case}");
         });
-        let mut client = Client::new(address, "exchange".into());
-        let body = client
-            .rpc(|| Ok(vec![7, 8]), |bytes| Ok(bytes.to_vec()))
-            .await
-            .unwrap();
-        assert_eq!(body, [42]);
-        assert!(client.is_connected());
-        responder.await.unwrap();
-    });
+    }
+    assert_eq!(
+        replayed,
+        ["connect_error", "ok", "read_eof", "read_over_limit", "decode_error"]
+    );
 }
 
 #[test]

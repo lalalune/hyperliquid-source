@@ -16,11 +16,20 @@ SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The 
 | `node115-i3914-l1-shared-nonce-ring-search-4551530` | `0x4551530..0x4551640` `VecDeque<u64>::binary_search_by` (`rust-alloc`) | 272 | 272/272, raw equal | none |
 | `node115-i3914-l1-shared-nonce-evict-fold-450c430` | `0x450c430..0x450c75c` `vec_deque::Iter<u64>::try_fold` with the eviction closure (`rust-alloc`) | 812 | 796/796 | 4 PLT32 (`0x35bd8a0` twice, `0x4555f40` twice) |
 
-Total 1,733 bytes. Every call destination is checked on both sides: in the probe build the masked calls go to the
-function of the same kind (`binary_search_by`, `try_fold`, `search_tree`, the 24-byte `binary_search_by`), and the
-two fold callees `0x35bd8a0` and `0x4555f40` are already registered by other packets
-(`node115-rust-vendor-w8-rust-alloc-35bd8a0`, `node115-foundation-map-search-4555f40`); an objdump instruction diff during development found no difference
-from the probe build (not rechecked by `verify.py`, not registered again here).
+Total 1,733 bytes. Every call destination is checked on both sides. In the target, `verify.py` decodes each call and
+requires the recorded destination. In the probe build, each masked call must reach a function whose symbol has the
+same kind (`binary_search_by`, `try_fold`, `search_tree`) and whose symbol size equals the target destination's FDE
+size: 272 (`0x4551530`), 812 (`0x450c430`), 146 (`0x35bd8a0`) and 284 (`0x4555f40`). All five probe functions
+must be distinct. Each relocation row records this size as `callee_size`. The two fold callees `0x35bd8a0` and
+`0x4555f40` are already registered by other packets (`node115-rust-vendor-w8-rust-alloc-35bd8a0`,
+`node115-foundation-map-search-4555f40`). They are not registered again here, but `verify.py` requires the probe
+callee bodies to equal their 146 B and 284 B target bodies byte for byte. Both are leaf functions with no
+PC-relative field, in either link layout.
+
+Correction after review of 40621471e8: the symbol name alone could not tell the two `binary_search_by` callees apart.
+Both names read `..VecDeque$LT$T$C$A$GT$16binary_search_byE` once the hash is stripped, so a resolver that sent
+the fold's calls to the 272 B `u64` search still passed with unchanged `records.json` and `body.bin`. The size, byte
+and distinctness checks above reject that substitution ("callee size").
 
 ## Probe link layout (correction after review of d1eb4132aa)
 
@@ -86,7 +95,8 @@ python3 research/work-items/RE-010-node115-nonce-check-identity/verify.py
 ```
 
 It checks the target digest, the three FDEs and every target call destination, builds the probe twice offline,
-resolves the probe callees through the probe call graph, compares each window with `tools/byte_progress.compare`
+resolves the probe callees through the probe call graph (kind, target FDE size, distinctness, and leaf bytes for
+`0x35bd8a0` and `0x4555f40`), compares each window with `tools/byte_progress.compare`
 and rejects single-byte instruction mutations and every dropped mask. `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift.
 `offline.log` is the output of one run (layout A). `tests/test_l1_shared_nonce_check_identity_115.py` also replays the
 packet from two fixed roots, `/tmp/hl-node115-i3914-nonce-layout/a` and `.../b`. With cargo +1.95.0 these link

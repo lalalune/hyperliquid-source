@@ -1,0 +1,180 @@
+{
+ "schema_version": 1,
+ "issue": 11389,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-rpcb-1451e90",
+   "start": 21307024,
+   "end": 21307154,
+   "bytes": 130,
+   "label": "hashbrown RawTable<(Address, alloy_rpc_types_eth::state::AccountOverride)>::reserve_rehash hasher closure (make_hasher with alloy_primitives FbBuildHasher<20>, key hash call 0x1452020); taken by reserve_rehash 0x14514a0",
+   "check": {
+    "lea_from": 21305119
+   },
+   "source_symbol": "_RNCINvMs6_NtCsgvbsrvnw3yD_9hashbrown3rawINtB8_8RawTableTNtNtNtCs9lXXVBuyirf_16alloy_primitives4bits7address7AddressNtNtCs7wr3IkeM6Ow_19alloy_rpc_types_eth5state15AccountOverrideEE14reserve_rehashNCINvNtBa_3map11make_hasherBS_B1P_INtNtNtBY_3map5fixed13FbBuildHasherKj14_EE0E0B1T_",
+   "source_offset": 0,
+   "source_body_sha256": "37ad1006f5e6953e1f5ff925eb255ff66883c2ff4c95f3a643b580ba5e672906",
+   "target_body_sha256": "2c34d3dfcb9956a3aa7724a97e441c81ac8af4ce35e6bd26fd68d3db8abf6ae7",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-rpcb-29e8140",
+   "start": 43942208,
+   "end": 43942432,
+   "bytes": 224,
+   "label": "<hashbrown RawTable<(Address, alloy_rpc_types_eth::state::AccountOverride)> as Drop>::drop; element drop 0x29ef890 = drop_in_place<AccountOverride> (copy with 2 callers)",
+   "check": {
+    "calls": 43972752
+   },
+   "source_symbol": "_RNvXsg_NtCsgvbsrvnw3yD_9hashbrown3rawINtB5_8RawTableTNtNtNtCs9lXXVBuyirf_16alloy_primitives4bits7address7AddressNtNtCs7wr3IkeM6Ow_19alloy_rpc_types_eth5state15AccountOverrideEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsgjmU5LcKlkk_11evm_rpc_api",
+   "source_offset": 130,
+   "source_body_sha256": "5839d73f909055dd196ca7b2795f83f1af412f19a1a5ec9ea4215a4ef4bb0e3d",
+   "target_body_sha256": "7f2ed4bb25dcef8f4f721bd56e0e08c4f079f6f2bd62628118e6fecaa86ea45a",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-rpcb-2a03780",
+   "start": 44054400,
+   "end": 44054624,
+   "bytes": 224,
+   "label": "<hashbrown RawTable<(Address, alloy_rpc_types_eth::state::AccountOverride)> as Drop>::drop; element drop 0x29ef890 = drop_in_place<AccountOverride> (copy with 21 callers)",
+   "check": {
+    "calls": 43972752
+   },
+   "source_symbol": "_RNvXsg_NtCsgvbsrvnw3yD_9hashbrown3rawINtB5_8RawTableTNtNtNtCs9lXXVBuyirf_16alloy_primitives4bits7address7AddressNtNtCs7wr3IkeM6Ow_19alloy_rpc_types_eth5state15AccountOverrideEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsgjmU5LcKlkk_11evm_rpc_api",
+   "source_offset": 130,
+   "source_body_sha256": "5839d73f909055dd196ca7b2795f83f1af412f19a1a5ec9ea4215a4ef4bb0e3d",
+   "target_body_sha256": "4fed31017492c7fb2e71219d8fce1f406eb4a7d08e8018cecc3c635c4146ba2e",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-rpcb-2f1ea20",
+   "start": 49408544,
+   "end": 49408797,
+   "bytes": 253,
+   "label": "<&jsonrpsee_types::error::ErrorObject as core::fmt::Debug>::fmt (derived Debug inlined: debug_struct ErrorObject with code, message, data)",
+   "check": {
+    "strings": [
+     "ErrorObject",
+     "code",
+     "message",
+     "data"
+    ]
+   },
+   "source_symbol": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtNtCs9mngiTmydfs_15jsonrpsee_types5error11ErrorObjectNtB6_5Debug3fmtBA_.llvm.3471248840957887471",
+   "source_offset": 354,
+   "source_body_sha256": "117820ceecf2a6e1a29350b72c96a0396e147543ce670e95122f52c7bcb1fe48",
+   "target_body_sha256": "144845fc6fb1fe2105f15a77701069f9d43bba048f0393e381c6a137e6b0a110",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 40,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 75,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 106,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 113,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

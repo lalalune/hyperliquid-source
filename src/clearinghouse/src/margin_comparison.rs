@@ -1,6 +1,7 @@
 //! Comparison of leverage limits at the union of both tables' lower bounds.
 //! Linux x86-64 node #115, 0x38b5600..0x38b5969.
 use crate::margin_resolver::Resolved;
+use crate::margin_tiers::{Entries, TierRow, TierStorage};
 use crate::position_summary::tier;
 
 /// Equal schedules take the first return at 0x38b592d.
@@ -12,18 +13,36 @@ pub enum LeverageRelation {
     Crossing = 2,
 }
 
+/// One table's rows. Built inside this one-field wrapper, the parent keeps
+/// each tree flag in dl or al across the conditional length load and copies
+/// it afterwards, as #115 does at 0x38b563b..0x38b5647 and 0x38b575e..0x38b5769.
+/// Returning `Entries` directly sets r12b and bl in place instead.
+#[derive(Clone)]
+struct Rows<'a>(Entries<'a>);
+
+impl<'a> Iterator for Rows<'a> {
+    type Item = (&'a u64, &'a TierRow);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+}
+
+fn rows(tiers: &TierStorage) -> Rows<'_> {
+    Rows(match tiers {
+        TierStorage::Flat(deque) => Entries::Flat(deque.iter()),
+        TierStorage::Tree(tree) => Entries::Tree(tree.iter()),
+    })
+}
+
 /// Each table must have increasing, unique lower bounds and cover every
 /// visited key of its peer. An uncovered lookup panics at the equivalent
 /// of margin_table.rs:145:105. Two empty tables compare as NeverHigher.
 pub fn compare_leverage(left: &Resolved<'_>, right: &Resolved<'_>) -> LeverageRelation {
-    let limits = left
-        .tiers
-        .entries()
+    let limits = rows(left.tiers)
         .map(|(key, row)| (row.leverage.get(), tier(right, *key).leverage.get()))
         .chain(
-            right
-                .tiers
-                .entries()
+            rows(right.tiers)
                 .map(|(key, row)| (tier(left, *key).leverage.get(), row.leverage.get())),
         );
 

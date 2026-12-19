@@ -1,0 +1,94 @@
+{
+ "bodies": "probes.bin",
+ "functions": [
+  {
+   "name": "finish_grow",
+   "compared_with": "0x144dd50",
+   "object": "app.liblib64.lib64.54a4e34694352e11",
+   "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h56b66cea9b7eb7caE",
+   "offset": 0,
+   "length": 134,
+   "sha256": "8dc0301792d6eb763ae83566382899f5eaaae18770c108ed26c2569bd76b0af0",
+   "relocations": [
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_realloc"
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    }
+   ]
+  },
+  {
+   "name": "grow_one",
+   "compared_with": "0x144dcf0",
+   "object": "app.liblib64.lib64.54a4e34694352e11",
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he4c21cd963077fd7E",
+   "offset": 134,
+   "length": 88,
+   "sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ""
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    }
+   ]
+  },
+  {
+   "name": "chan_vec_u8_drop",
+   "compared_with": "0x2c8dca0",
+   "object": "queueprobe.queueprobe.5a5bf92a42020410",
+   "symbol": "_ZN4core3ptr152drop_in_place$LT$alloc..sync..ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$alloc..vec..Vec$LT$u8$GT$$C$tokio..sync..mpsc..bounded..Semaphore$GT$$GT$$GT$17h900ab378fbc80e2cE",
+   "offset": 222,
+   "length": 227,
+   "sha256": "8355ac0c7d20d6f79d93d19721fb4214f5be08ccdee2785444de1e9a56a8df13",
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h3c303ae8903a91bfE"
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

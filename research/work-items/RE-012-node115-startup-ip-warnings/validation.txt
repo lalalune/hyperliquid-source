@@ -1,0 +1,92 @@
+RE-012 startup IP warnings: validation on aefe718388 (origin/main) with this packet, Linux x86-64
+p = research/work-items/RE-012-node115-startup-ip-warnings; CARGO_TARGET_DIR=work/target for every cargo run
+HEAD aefe718388 (origin/main aefe718388) with this packet
+Python 3.12.3 capstone 5.0.7
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cases.jsonl sha256 2e945546f4bcb602671746f58c93aedc3229677e483f1e635311e3ea68c3edf0 (11 lines)
+$ python3 -B $p/verify.py
+{
+ "root arm": {
+  "template": "0x43099f",
+  "message": "using root node ips",
+  "calls": 3
+ },
+ "validator arm": {
+  "template": "0x43460d",
+  "message": "using validator node ips",
+  "calls": 2
+ },
+ "local restore": {
+  "template": "0x43460d",
+  "message": "using validator node ips",
+  "calls": 2
+ },
+ "templates": {
+  "0x43099f": "{} WARN >>> {} @@ {} @@ [root_node_ips: {}]\n\n",
+  "0x43460d": "{} WARN >>> {} @@ {}\n\n",
+  "0x43b857": "{}"
+ },
+ "cases": 11,
+ "line lengths": {
+  "empty": 66,
+  "one": 79,
+  "repeat": 109,
+  "order": 112,
+  "list-9999": 10063,
+  "list-10000": 10069,
+  "list-10001": 10069,
+  "list-1000-entries": 10069,
+  "cut-inside-a-piece": 10069,
+  "validator arm": 48,
+  "local restore": 48
+ }
+}
+control rejected: root list formatted as the message: root arm: formatters ['0x2e41fb0', '0x24a7c50', '0x2600610', '0x2600610']
+control rejected: root message length 18: root arm: message length word 0x25
+control rejected: validator arm prints the root template: validator arm: print call ['lea rdi, [0x43099f]', 'lea rsi, [rsp + 0x80]', 'call qword ptr [0x64e0ae8]']
+control rejected: local restore message one byte later: local restore: message pointer 0x60ee88
+control rejected: template separator " @@ " changed: template: 0x43099f decodes to '{} WARN >>> {}#@@ {} @@ [root_node_ips: {}]\n\n' with 4 arguments
+control rejected: template argument with flags: template: 0x43460d has argument flags 0xc1 at 0x43461f
+control rejected: budget 0x2700 in the list adapter: adapter: 0x2600019 is 'mov qword ptr [rsp + 0x10], 0x2700', expected 'mov qword ptr [rsp + 0x10], 0x2710'
+control rejected: entry Debug writes "Iq": replay: lines differ from cases.jsonl: repeat, list-10000, list-10001, cut-inside-a-piece
+control rejected: writer never cuts a piece: replay: lines differ from cases.jsonl: cut-inside-a-piece
+VERIFIED: startup IP warnings, 11 cases, 9 corruption controls rejected
+exit 0
+cases.jsonl sha256 after: 2e945546f4bcb602671746f58c93aedc3229677e483f1e635311e3ea68c3edf0
+
+$ cargo +1.95.0 test --locked --offline [--release] --manifest-path src/node-runtime/Cargo.toml --test <name> | --lib
+== debug startup_ip_warnings
+test lines_match_the_interpreted_templates ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== debug startup_root_entries
+test root_arm_and_stale_handoff_make_exact_length_copies ... ok
+test explicit_roots_move_into_the_configuration_unchanged ... ok
+test stale_validator_plan_is_copied_at_exact_length ... ok
+test validator_lists_move_without_a_copy ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== debug validator_node_ips
+test local_chain_has_no_validator_set - should panic ... ok
+test model_matches_the_interpreted_collector ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== release startup_ip_warnings
+test lines_match_the_interpreted_templates ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== lib unit tests
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== every node-runtime target (--no-fail-fast)
+67 targets: 277 passed, 0 failed
+exit 0
+
+$ python3 -B $p/model_controls.py
+baseline: 1 passed
+control rejected: root list without the byte budget: lines_match_the_interpreted_templates failed
+control rejected: root list sorted before printing: lines_match_the_interpreted_templates failed
+control rejected: root line ends with one newline: lines_match_the_interpreted_templates failed
+control rejected: validator message without its last letter: lines_match_the_interpreted_templates failed
+VERIFIED: 4 model mutations each fail the replay; source restored
+exit 0

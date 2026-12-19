@@ -114,9 +114,41 @@ success byte each change the table (4/4 killed).
   - after a restart the same request is `0x9c`;
   - without a selected snapshot, a request with an unrecoverable signature and
     `u64::MAX` words publishes and selects the next epoch and opens its round.
-- Rust mutation controls (`mutants.sh`, output in `offline.log`): weight by count, weight by the
+- Rust mutation controls (`mutants.sh`, output in `offline.log`; run from the repository root): weight by count, weight by the
   first delegation only, no round after success, and the mainnet mode byte
   each fail the block test or the oracle replay.
+
+## Block clock (second commit)
+
+Observed: `0x5a04e40` reads the block time at `[[rdx+0x18]+0x38]` (8 bytes)
+and `+0x40` (4 bytes) into `rsp+0x1f8` (`0x5a04e7d..0x5a04e8c`) and passes it
+to `0x5483850` (`0x5a04fe9`, its only direct caller), which compares it with
+the state clock at `+0x60/+0x64/+0x68` (signed date, then seconds, then
+nanos) and, when it is later, moves the old clock to `+0x6c` and copies the
+three words as they are (`0x54838b2..0x54838ce`). The validator store keeps
+the moment it is given (`0x36cab90`), and arm 9 derives the next one with the
+calendar code `0x36c9417..0x36c9527`, which yields the packed date with its
+flags (`following_moment`, interpreted in `RE-010-node115-force-epoch`).
+
+Inference: the date word is a chrono packed date, `year << 13 | ordinal << 4 |
+flags` (vendored `chrono-0.4.38/src/naive/date/mod.rs:142`), whose flag nibble
+is the year's `YearFlags` (common-year bit 8 plus the weekday ending the
+previous year, `naive/internals.rs`), never zero. `node115_date_from_ce_days`
+(qualified at `0x1628f50` in `RE-014-daycount-date-115`, and used by the
+millisecond conversion `0x3d4f490`) gives the same nibble. Not traced: how the
+block's time at `+0x38` is built from the consensus block.
+
+Change: `block_actions::clock` now packs the date with
+`node115_date_from_ce_days(num_days_from_ce)` (`src/hl-node` gains the
+in-repo path dependency `node115-daycount-date`, already in its lock graph).
+Buckets and comparisons are unchanged (they ignore the nibble or compare within
+a year); the encoded bridge times and validator-store moments now carry it.
+Tests: `the_block_clock_packs_the_calendar_flags` (2025-01-01 E `0o11`,
+2024-12-31 ordinal 366 GF `0o06`, 2026-03-01 ordinal 60 D `0o12`, values from
+the chrono table, not from the function under test), and the force-epoch block
+test now compares the store moments exactly (`0o11` for 2025).
+`clock-mutant.sh` restores the flagless clock: both tests fail. The full
+hl-node suite passes with the change (69 binaries, 0 failed).
 
 ## Results and limitations
 
@@ -128,11 +160,11 @@ success byte each change the table (4/4 killed).
   beyond the words forwarded; the bodies excluded above; that the hl-node mode
   byte equals Exchange `+0xb9a` for every chain (taken from the begin-block
   publication, which uses the same `chain as u8`).
-- Found, not fixed here: the store moment that arm 9 writes carries the four
-  low flag bits of the #115 packed date (`node115_date_from_ce_days`, 9 for
-  2025), while the hl-node block clock (`block_actions::clock`) packs only
-  year and ordinal, so the moments that begin blocks publish have those bits
-  zero. Buckets ignore them, but the encoded store differs from #115.
+- Found and fixed in a second commit: the store moment that arm 9 writes
+  carries the four low flag bits of the #115 packed date
+  (`node115_date_from_ce_days`, 9 for 2025), while the hl-node block clock
+  (`block_actions::clock`) packed only year and ordinal, so begin blocks
+  published moments with a zero flag nibble. See "Block clock" below.
 - No progress gate requested. Next question: run the full joint sequence
   (deposit, withdrawal request, signatures, finalization, pruning) through
   signed `src/hl-node` blocks across both epoch changes (begin block and

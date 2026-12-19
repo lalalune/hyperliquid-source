@@ -1,0 +1,52 @@
+$ python3 -B research/work-items/RE-004-i3913-quote-volume-trees/verify.py
+0x3c15ba0 0x3c16675 2773 b0275edf64f53abdc324ad8c4fba79154245c891fa45fe3e9ea09b06ec48dab7
+0x3c154d0 0x3c15802 818 c9cc27b677740202b19fab5902b0547ce9870cd467ab9f7fc2c6d4eb32bc5037
+0x3c17390 0x3c17590 512 8be743ee86ee3da2fbad319bdb8bdf8c6a13a6243b528887528a0b8d195bd016
+0x3c15810 0x3c15b93 899 789eef1b6f86c1a111bd7604f9e2e307831c45813b772c66ea75c7120ebe91d7
+0x4561f70 0x4561fd6 102 8eee1c8e0290bb58ad98d136ddf7838edc84ba0a8ee6f9ea5d0f34d2f8a5466e
+0x37c6220 0x37c6448 552 b777de9d2c80bd0c00c63eabd948f713e2e626b4cdceeb3457a8dd0a5f68ccc1
+12 byte facts
+panic 0x37c642a: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+panic 0x37c6439: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+window sum report: l1/src/qtys/impl_ntl.rs:682:1
+35 tree or empty-tree cases equal their deque twins
+0x3c154d0: 182/205 by the earlier corpora, 204/205 with this corpus; unvisited 0x3c1571e
+0x3c17390: 112/133 by the earlier corpora, 131/133 with this corpus; unvisited 0x3c17502 0x3c17504
+0x3c15810: 207/231 by the earlier corpora, 226/231 with this corpus; unvisited 0x3c15885 0x3c1588d 0x3c15891 0x3c1597f 0x3c15981
+0x37c6220: 0/127 by the earlier corpora, 91/127 with this corpus; unvisited 0x37c62ab 0x37c62b0 0x37c62b7 0x37c62be 0x37c62c5 0x37c62cc 0x37c62d3 0x37c62da 0x37c62e1 0x37c62e8 0x37c62ec 0x37c6313 0x37c639c 0x37c639f 0x37c63a2 0x37c63a6 0x37c63a8 0x37c63b0 0x37c63b3 0x37c63ba 0x37c63c1 0x37c63c8 0x37c63cf 0x37c63d6 0x37c63dd 0x37c63e4 0x37c63eb 0x37c63ef 0x37c6418 0x37c641b 0x37c641f 0x37c6425 0x37c6437 0x37c6439 0x37c6440 0x37c6446
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 73 cases 147153 steps 12 cases with reports
+138a8d63da75577f6c02770f43b6764d2c89ec203a37c89ac7e32fd8a5a505f0 trees.tsv
+detected 0x3c173d9 on case 3
+detected 0x3c15852 on case 3
+detected 0x3c1560f on case 7
+detected 0x37c624e on case 15
+detected 0x37c6323 on case 15
+detected 0x37c6336 on case 15
+detected 0x37c6402 on case 9
+detected 0x3c17567 on case 24
+detected 0x3c15a18 on case 36
+9 of 9 instruction mutations detected
+
+$ cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib quote_
+running 4 tests
+test fees::quote_tests::quote_residual_paths_match_the_interpreted_target ... ok
+test fees::quote_tests::quote_volume_window_layouts_match_the_interpreted_target ... ok
+test fees::quote_tests::netting_fee_records_match_the_interpreted_builder_path ... ok
+test fees::quote_tests::netting_fee_records_match_the_interpreted_no_builder_path ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+$ Rust mutants (each applied alone to src/action-dispatch/src/fees.rs, then restored)
+== mutant window sum wraps
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+== mutant only the last 14 rows are summed
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+== mutant discount cutoff exclusive
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+== mutant reward cutoff inclusive
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+== unmodified
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7

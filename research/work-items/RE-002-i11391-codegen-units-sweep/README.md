@@ -121,6 +121,28 @@ crate the #115 copy belongs to.
   the issue) are not examined here: #115 carries no symbols, so copies cannot yet be
   attributed to crates.
 
+## Cross-check: one generic function in three shapes (round 3)
+
+Lane i11389 (open PR #12101, `research/work-items/RE-002-i11389-tokio-dealloc-cgu4`)
+rebuilt tokio 1.53.1 `runtime::task::raw::dealloc` in one harness at 1, 2, 4, 5, 8, 12
+and 32 units. It reported a 68-byte out-of-line body at 1 and 2 units, a 346-byte body
+that calls `<Box<dyn Any> as Drop>::drop` (0x15e7650) out of line at 4 units, and a
+379-byte body that inlines that release at 5 to 32 units. `tokio_dealloc_check.py`
+confirms from the pinned binary that #115 holds all three shapes at once: 30 complete
+68-byte FDEs (0x2b2ca40..0x2b2d5d0, 0x3d175d0, 0x5a977e0..0x5a97bf0), 14 of 346 bytes
+and 2 of 355 bytes that each call 0x15e7650 (0x15e36b0..0x15e5750), and 38 of 379 bytes
+without that call (0x146c650..0x1473ff0, 0x16a3db0..0x16bf470). The address lists are
+the windows registered with `raw::dealloc` labels; the check also rejects a 346-byte
+body with its call byte replaced.
+
+Inference: `raw::dealloc` is generic, so each copy is emitted in the crate that spawns the
+future, and its shape follows that crate's partitioning. Read through the i11389 harness,
+the three shapes would need 1 or 2, exactly 4, and 5 or more units at the same time. So
+this function, like chrono, bytes and serde_json above, does not give one global value;
+it is one more per-function conflict. The 4-unit result applies to that harness, not to
+the #115 crates. (i11389's own README reaches the same conclusion.) `profile.codegen_units`
+stays unresolved.
+
 Next question: find a first-party #115 crate large enough to split into more than 16
 units, register several private helpers it duplicates, and count distinct copies.
 Alternatively, rebuild one dependency with #115's own feature set and repeat this sweep.

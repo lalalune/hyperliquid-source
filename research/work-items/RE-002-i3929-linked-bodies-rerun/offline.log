@@ -133,3 +133,60 @@ thin-lto first-party hits equal: True dependency windows consistent 10086 -> 108
    library/small consistent 1162 -> 1196 bytes 21545 -> 22275
    native/large consistent 2720 -> 2900 bytes 1225040 -> 1405534
    native/small consistent 918 -> 940 bytes 12506 -> 12748
+
+# round 3b: full-extent .rodata constants (resolve.py constants=full); same builds; registry at 400efa4399
+## controls
+## controls work/rel/release/hl-node
+control original resolution: 2183 lost (expected > 0 on a build that links C++)
+control patched self-match: 20615 bodies, 0 lost
+control flip fdeless symbol 0x10481c0: 15 lost, 15 expected, ok
+control flip inside host 0xb7a5e0: 3 lost, 3 expected, ok
+control flip byte 4 of .rodata 0xff383 b'basic_st' (297 direct referrers), full constants: 1344 lost, 1344 expected, ok
+control flip byte 4 of .rodata 0xff383 b'basic_st' (297 direct referrers), prefix constants: 0 lost, 0 expected, ok
+exit=0
+## controls work/thin/release/hl-node
+control original resolution: 2179 lost (expected > 0 on a build that links C++)
+control patched self-match: 19752 bodies, 0 lost
+control flip fdeless symbol 0x102ea50: 15 lost, 15 expected, ok
+control flip inside host 0xd97300: 3 lost, 3 expected, ok
+control flip byte 4 of .rodata 0xd839b b'basic_st' (297 direct referrers), full constants: 1344 lost, 1344 expected, ok
+control flip byte 4 of .rodata 0xd839b b'basic_st' (297 direct referrers), prefix constants: 0 lost, 0 expected, ok
+exit=0
+[job exit 0]
+## run, resolve.py with full constants (registry at 400efa4399)
+344 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2639, 'bytes': 2058920, 'masked': 174, 'masked_bytes': 62944, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 552, 'consistent': 31} of 23379
+thin-lto first-party now {'functions': 2305, 'bytes': 2133113, 'masked': 153, 'masked_bytes': 63649, 'consistent': 17, 'consistent_bytes': 4486}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2250, 'consistent': 413} of 23379
+exit=0
+## same builds and registry, --prefix-constants (not written)
+347 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2639, 'bytes': 2058920, 'masked': 174, 'masked_bytes': 62944, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 552, 'consistent': 31} of 23379
+thin-lto first-party now {'functions': 2305, 'bytes': 2133113, 'masked': 153, 'masked_bytes': 63649, 'consistent': 18, 'consistent_bytes': 4530}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2250, 'consistent': 1104} of 23379
+restored
+[job exit 0]
+## prefix vs full (work/records-prefix.json vs work/records-full.json)
+release dependency windows consistent 10091 -> 10081 first-party windows consistent 31 -> 31
+   library/large consistent 4058 -> 4055 bytes 1314180 -> 1313434
+   library/small consistent 838 -> 836 bytes 13557 -> 13511
+   native/large consistent 2888 -> 2887 bytes 1396258 -> 1396100
+   native/small consistent 939 -> 938 bytes 12724 -> 12712
+thin-lto dependency windows consistent 10846 -> 10803 first-party windows consistent 1104 -> 413
+   library/large consistent 4229 -> 4223 bytes 1401247 -> 1400476
+   library/small consistent 1196 -> 1141 bytes 22275 -> 20924
+   native/large consistent 2900 -> 2898 bytes 1405534 -> 1404960
+   native/small consistent 940 -> 939 bytes 12748 -> 12736
+   own/large consistent 18 -> 17 bytes 4530 -> 4486
+## Chain Display string extents (release)
+bounds 13342; 0x270950 5, 0x270955 7, 0x27095c 7, 0x270963 9

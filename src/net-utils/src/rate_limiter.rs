@@ -382,23 +382,25 @@ impl RateLimiter {
         // same way; plain IPv6 clients keep their own bucket.
         let ip = canonical_rate_limit_ip(ip);
         self.maybe_reset(now);
-        let next_global = self.global_bytes.saturating_add(bytes);
-        let (excess, alert_newly_raised) = if next_global > self.global_bytes_limit {
-            (false, false)
-        } else {
-            self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit)
+        let next_global = self
+            .global_bytes
+            .checked_add(bytes)
+            .filter(|&total| total <= self.global_bytes_limit);
+        let (excess, alert_newly_raised) = match next_global {
+            None => (false, false),
+            Some(_) => self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit),
         };
-        let rejection = if next_global > self.global_bytes_limit {
-            RateLimitDecision::RejectedGlobal
-        } else if excess {
-            RateLimitDecision::RejectedPerIp
-        } else {
-            self.global_bytes = next_global;
-            return if alert_newly_raised {
-                RateLimitDecision::AllowedWithAlert
-            } else {
-                RateLimitDecision::Allowed
-            };
+        let rejection = match next_global {
+            None => RateLimitDecision::RejectedGlobal,
+            Some(_) if excess => RateLimitDecision::RejectedPerIp,
+            Some(total) => {
+                self.global_bytes = total;
+                return if alert_newly_raised {
+                    RateLimitDecision::AllowedWithAlert
+                } else {
+                    RateLimitDecision::Allowed
+                };
+            }
         };
         let rejected = self.ip_rejected_bytes.entry(ip).or_default();
         *rejected = rejected.saturating_add(bytes);
@@ -470,6 +472,27 @@ mod tests {
             RateLimitDecision::Allowed
         );
         assert_eq!(limiter.buckets.alert_limit(&ip), Some(10));
+    }
+
+    #[test]
+    fn global_byte_overflow_rejects_rather_than_saturating_under_limit() {
+        let now = Instant::now();
+        let ip1: IpAddr = "203.0.113.7".parse().unwrap();
+        let ip2: IpAddr = "203.0.113.8".parse().unwrap();
+        let mut limiter = RateLimiter::new(Duration::from_secs(60), u64::MAX, u64::MAX, None);
+        assert_eq!(
+            limiter.check_and_charge(ip1, u64::MAX, now),
+            RateLimitDecision::Allowed
+        );
+        // Any additional byte exceeds `u64::MAX`: must reject globally without
+        // saturating back to `u64::MAX <= global_bytes_limit` or charging `ip2`.
+        assert_eq!(
+            limiter.check_and_charge(ip2, 1, now),
+            RateLimitDecision::RejectedGlobal
+        );
+        assert_eq!(limiter.global_bytes(), u64::MAX);
+        assert_eq!(limiter.ip_bytes(ip2), 0);
+        assert_eq!(limiter.ip_rejected_bytes(ip2), 1);
     }
 }
 

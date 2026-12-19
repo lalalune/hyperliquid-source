@@ -1,0 +1,579 @@
+{
+ "binary": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "build": {
+  "constants": {
+   ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0": "9817f8165b8102009f958de2dcb20d00fc9b02070b870e005c29065ac5ba0b00dcf97e66be790000b8d410fb8fd00700c4994155688a0400b417fda808110e00c0bf4fda55460c00a32677da3a48000001000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884": "000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000"
+  },
+  "object": "park.nonzero.nonzero.a5395a3fd52525c7-cgu.3.rcgu.o.rcgu.o",
+  "symbol": "_ZN5ecdsa7signing19SigningKey$LT$C$GT$6random17h383cab24be37a58cE",
+  "toolchain": [
+   "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+   "release: 1.95.0",
+   "LLVM version: 22.1.2"
+  ]
+ },
+ "controls": [
+  [
+   "target 0x2e22762 mov edx, 0x98 -> 0x90 (length of the (point, scalar) pair)",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "target data: low bit of the first generator byte flipped",
+   "rejected: constant .rodata..Lanon.91e118d054259d3ad168c8811212df25.0 at 0x617dd8 differs"
+  ],
+  [
+   "target draw call +0x28 -> 0x273fe90",
+   "rejected: NonZeroScalar$LT$C$GT$6random resolves to 0x273fe90"
+  ],
+  [
+   "target lincomb call +0x5a7 -> slot 0x64e1558",
+   "rejected: 3mul7lincomb resolves to 0x64e1558"
+  ],
+  [
+   "target conditional_select call +0x6a7 -> the to_affine_internal slot 0x64e10e0",
+   "rejected: 18conditional_select resolves to 0x64e10e0"
+  ],
+  [
+   "target first generator load +0x2f moved by 0x10",
+   "rejected: fields of .rodata..Lanon.91e118d054259d3ad168c8811212df25.0 resolve to one constant"
+  ],
+  [
+   "rebuilt mov edx, 0x3c0 -> 0x3c8",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "relocation list without the lincomb field +0x5a7",
+   "rejected: every expected binding used: {'NonZeroScalar$LT$C$GT$6random': 1, 'data': 21, 'memcpy': 1, '12FieldElement6invert': 1, '18to_affine_internal': 1, '18conditional_select': 1}"
+  ]
+ ],
+ "reach": {
+  "raw_pointers": [],
+  "references": {
+   "0x2e22690": [
+    {
+     "fde": "0x2ae41e0",
+     "insn": "0x2ae55c1",
+     "text": "call 0x2e22690"
+    },
+    {
+     "fde": "0x2cde430",
+     "insn": "0x2cdf6c7",
+     "text": "call 0x2e22690"
+    }
+   ]
+  },
+  "slots": []
+ },
+ "records": [
+  {
+   "bindings": [
+    {
+     "destination": "0x273fe80",
+     "marker": "NonZeroScalar$LT$C$GT$6random",
+     "offset": 40,
+     "window": [
+      "node115-rand-thread-rng-nonzero-scalar-273fe80",
+      "elliptic-curve 0.13.8 NonZeroScalar::<k256::Secp256k1>::random::<rand 0.8.5 ThreadRng>, called from 0x2e226b7 (0x273fe80)"
+     ]
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 47
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 62
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 77
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 92
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 107
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 122
+    },
+    {
+     "constant": "0x617dd8",
+     "marker": "data",
+     "offset": 137
+    },
+    {
+     "destination": "0x64df508",
+     "import": "memcpy",
+     "marker": "memcpy",
+     "offset": 206
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 224
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 239
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 254
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 269
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 284
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 299
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 314
+    },
+    {
+     "constant": "0x644d60",
+     "marker": "data",
+     "offset": 329
+    },
+    {
+     "destination": "0x64e1550",
+     "function": "0x2f27c80",
+     "marker": "3mul7lincomb",
+     "offset": 1447,
+     "window": [
+      "node115-thinlto-2f27c80",
+      "k256 (0.13.3) _ZN4k25610arithmetic3mul7lincomb17h58d5e40e694c6083E"
+     ]
+    },
+    {
+     "destination": "0x64e10d8",
+     "function": "0x2f1f670",
+     "marker": "12FieldElement6invert",
+     "offset": 1473,
+     "window": [
+      "node115-ovf-vendor-2f1f670",
+      "k256 0.13.3/0.13.4 (overflow-checks): one of 3 identical bodies, e.g. _ZN4k25610arithmetic5field12FieldElement6invert17h897b7a8101c8c123E"
+     ]
+    },
+    {
+     "destination": "0x64e10e0",
+     "function": "0x2f2c880",
+     "marker": "18to_affine_internal",
+     "offset": 1582,
+     "window": [
+      "node115-ovf-vendor-2f2c880",
+      "k256 0.13.3/0.13.4 (overflow-checks): one of 3 identical bodies, e.g. _ZN4k25610arithmetic10projective15ProjectivePoint18to_affine_internal17ha520291a660c68cdE"
+     ]
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1597
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1612
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1627
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1642
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1657
+    },
+    {
+     "constant": "0x644dd8",
+     "marker": "data",
+     "offset": 1672
+    },
+    {
+     "destination": "0x64e10e8",
+     "function": "0x2f340b0",
+     "marker": "18conditional_select",
+     "offset": 1703,
+     "window": [
+      "node115-ovf-vendor-2f340b0",
+      "k256 0.13.3/0.13.4 (overflow-checks): one of 3 identical bodies, e.g. _ZN89_$LT$k256..arithmetic..affine..AffinePoint$u20$as$u20$subtle..ConditionallySelectable$GT$18conditional_select17ha1b03fe1a4194638E"
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 1744,
+    "equal_non_relocation_bytes": 1636,
+    "non_relocation_bytes": 1636,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     40,
+     41,
+     42,
+     43,
+     47,
+     48,
+     49,
+     50,
+     62,
+     63,
+     64,
+     65,
+     77,
+     78,
+     79,
+     80,
+     92,
+     93,
+     94,
+     95,
+     107,
+     108,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     137,
+     138,
+     139,
+     140,
+     206,
+     207,
+     208,
+     209,
+     224,
+     225,
+     226,
+     227,
+     239,
+     240,
+     241,
+     242,
+     254,
+     255,
+     256,
+     257,
+     269,
+     270,
+     271,
+     272,
+     284,
+     285,
+     286,
+     287,
+     299,
+     300,
+     301,
+     302,
+     314,
+     315,
+     316,
+     317,
+     329,
+     330,
+     331,
+     332,
+     1447,
+     1448,
+     1449,
+     1450,
+     1473,
+     1474,
+     1475,
+     1476,
+     1582,
+     1583,
+     1584,
+     1585,
+     1597,
+     1598,
+     1599,
+     1600,
+     1612,
+     1613,
+     1614,
+     1615,
+     1627,
+     1628,
+     1629,
+     1630,
+     1642,
+     1643,
+     1644,
+     1645,
+     1657,
+     1658,
+     1659,
+     1660,
+     1672,
+     1673,
+     1674,
+     1675,
+     1703,
+     1704,
+     1705,
+     1706
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 1636,
+    "relocation_bytes": 108,
+    "relocation_qualified": true
+   },
+   "constants": [
+    {
+     "address": "0x617dd8",
+     "bytes": 120,
+     "meaning": "secp256k1 generator G as ProjectivePoint (x, y, z = 1)",
+     "sha256": "75219a940bfc668283f919e529b31c7c5186c28549de8e7b3a238d431ebfcca3",
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0"
+    },
+    {
+     "address": "0x644d60",
+     "bytes": 120,
+     "meaning": "ProjectivePoint identity (x = 0, y = 1, z = 0)",
+     "sha256": "3be10672c762ea56d15f890a8304b496514cdb7d5fc39759554ad22b2d82d953",
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884"
+    },
+    {
+     "address": "0x644dd8",
+     "bytes": 88,
+     "meaning": "AffinePoint identity (x = 0, y = 0, infinity = 1)",
+     "sha256": "347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884"
+    }
+   ],
+   "end": 48377184,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 40,
+     "symbol": "_ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE",
+     "width": 4
+    },
+    {
+     "addend": 92,
+     "kind": 2,
+     "offset": 47,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": 76,
+     "kind": 2,
+     "offset": 62,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": 60,
+     "kind": 2,
+     "offset": 77,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": 44,
+     "kind": 2,
+     "offset": 92,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": 28,
+     "kind": 2,
+     "offset": 107,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": 12,
+     "kind": 2,
+     "offset": 122,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 137,
+     "symbol": ".rodata..Lanon.91e118d054259d3ad168c8811212df25.0",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 206,
+     "symbol": "memcpy",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 224,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 12,
+     "kind": 2,
+     "offset": 239,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 28,
+     "kind": 2,
+     "offset": 254,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 44,
+     "kind": 2,
+     "offset": 269,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 60,
+     "kind": 2,
+     "offset": 284,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 76,
+     "kind": 2,
+     "offset": 299,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 92,
+     "kind": 2,
+     "offset": 314,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 108,
+     "kind": 2,
+     "offset": 329,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.0.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1447,
+     "symbol": "_ZN4k25610arithmetic3mul7lincomb17h07ee57b71d00449eE",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1473,
+     "symbol": "_ZN4k25610arithmetic5field12FieldElement6invert17h289bc03c6efe6107E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1582,
+     "symbol": "_ZN4k25610arithmetic10projective15ProjectivePoint18to_affine_internal17h376480628a6d66a2E",
+     "width": 4
+    },
+    {
+     "addend": 76,
+     "kind": 2,
+     "offset": 1597,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 60,
+     "kind": 2,
+     "offset": 1612,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 44,
+     "kind": 2,
+     "offset": 1627,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 28,
+     "kind": 2,
+     "offset": 1642,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": 12,
+     "kind": 2,
+     "offset": 1657,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1672,
+     "symbol": "anon.3cfd5e21afd55e1d579976cf11fbfa96.1.llvm.11165352891296131884",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1703,
+     "symbol": "_ZN89_$LT$k256..arithmetic..affine..AffinePoint$u20$as$u20$subtle..ConditionallySelectable$GT$18conditional_select17h7670ff9d431aaefdE",
+     "width": 4
+    }
+   ],
+   "source_body_sha256": "bcf4c4dbbd9c669ac7406de3057302aaac5c19bd6b4d57fe2b7a5598e9ac231f",
+   "source_offset": 0,
+   "start": 48375440,
+   "symbol": "_ZN5ecdsa7signing19SigningKey$LT$C$GT$6random17h383cab24be37a58cE",
+   "target_body_sha256": "9bb9981440a8bacc2bf9ec8d8b8efce4582667629580f70367cb6660222bb319",
+   "target_hex": "4157415641554154534881ec0010000048c70424000000004881eca00700004889fb488d7c2410e8c4d791ff0f100575577ffd0f298424600800000f100556577ffd0f298424500800000f100537577ffd0f298424400800000f100518577ffd0f298424300800000f1005f9567ffd0f298424200800000f1005da567ffd0f298424100800000f1005bb567ffd0f2984240008000048c7842470080000000000000f104424100f104c24200f118424780800000f118c24880800004c8db424880f0000488db424000800004c8b25a6cd6b03ba980000004c89f741ffd40f1005ec2582fd0f298424400400000f100ded2582fd0f298c24500400000f1015ee2582fd0f299424600400000f101def2582fd0f299c24700400000f1025f02582fd0f29a424800400000f102df12582fd0f29ac24900400000f1035f22582fd0f29b424a0040000488b05f32582fd48898424b00400000f118424b80400000f118c24c80400000f119424d80400000f119c24e80400000f11a424f80400000f11ac24080500000f11b42418050000488984242805000048898424a00500000f29b424900500000f29ac24800500000f29a424700500000f299c24600500000f299424500500000f298c24400500000f2984243005000048898424180600000f11b424080600000f11ac24f80500000f11a424e80500000f119c24d80500000f119424c80500000f118c24b80500000f118424a805000048898424900600000f29b424800600000f29ac24700600000f29a424600600000f299c24500600000f299424400600000f298c24300600000f2984242006000048898424080700000f11b424f80600000f11ac24e80600000f11a424d80600000f119c24c80600000f119424b80600000f118c24a80600000f1184249806000048898424800700000f29b424700700000f29ac24600700000f29a424500700000f299c24400700000f299424300700000f298c24200700000f2984241007000048898424f80700000f11b424e80700000f11ac24d80700000f11a424c80700000f119c24b80700000f119424a80700000f118c24980700000f1184248807000048898424f00000000f29b424e00000000f29ac24d00000000f29a424c00000000f299c24b00000000f299424a00000000f298c24900000000f2984248000000048898424680100000f11b424580100000f11ac24480100000f11a424380100000f119c24280100000f119424180100000f118c24080100000f118424f800000048898424e00100000f29b424d00100000f29ac24c00100000f29a424b00100000f299c24a00100000f299424900100000f298c24800100000f2984247001000048898424580200000f11b424480200000f11ac24380200000f11a424280200000f119c24180200000f119424080200000f118c24f80100000f118424e801000048898424d00200000f29b424c00200000f29ac24b00200000f29a424a00200000f299c24900200000f299424800200000f298c24700200000f2984246002000048898424480300000f11b424380300000f11ac24280300000f11a424180300000f119c24080300000f119424f80200000f118c24e80200000f118424d802000048898424c00300000f29b424b00300000f29ac24a00300000f29a424900300000f299c24800300000f299424700300000f298c24600300000f2984245003000048898424380400000f11b424280400000f11ac24180400000f11a424080400000f119c24f80300000f119424e80300000f118c24d80300000f118424c80300004c8dbc2400080000488db42440040000bac00300004c89ff41ffd4488dbc24c00b0000488db42480000000bac003000041ffd44c8dac2420100000ba800700004c89ef4c89fe41ffd40f57c00f294424600f294424500f294424400f2944243066c7442470000048c70424010000004c8da424000800004c8d4c2430ba0100000041b8010000004c89e74c89f64c89e9ff1515e96b034c8d7320488db42450080000488dbc2480000000ff1583e46b03440fb6bc24a80000004c89f848f7d866480f6ec048238424a0000000660f70c044660f6f8c2480000000660fdbc8660f7f8c2440040000660fdb842490000000660f7f84245004000048898424600400004c8dac2420100000488d9424400400004c89ef4c89e6ff151ee46b034488bc2478100000488b05572182fd48898424d00000000f1005382182fd0f298424c00000000f1005192182fd0f298424b00000000f1005fa2082fd0f298424a00000000f1005db2082fd0f298424900000000f1005bc2082fd0f29842480000000488db424800000004c89f74c89ea4489f9ff15ade36b030f104424100f104c24200f114b100f11034889d84881c4a01700005b415c415d415e415fc3"
+  }
+ ]
+}

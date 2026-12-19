@@ -30,3 +30,42 @@ $ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py -
 ValueError: expected 7 validator shims, found 6
 $ python3 -c "import sys, elftools, capstone; print(...)"
 3.12.3 0.33 5.0.7
+
+## increment 2: the 24 validator vtables as data windows (origin/main cc5c7fb130)
+$ bash research/work-items/RE-012-i3927-validator-vtable-shims/build.sh work/i3927-vd1 default; bash research/work-items/RE-012-i3927-validator-vtable-shims/build.sh work/i3927-vd2 default
+b4f3a5e3d8d1f5cf4a147bc7c42b707791c7d0fdfa57e484b3f10a9d89958fa9  /home/user/cl/i3927/work/i3927-vd1/hl-default
+b4f3a5e3d8d1f5cf4a147bc7c42b707791c7d0fdfa57e484b3f10a9d89958fa9  /home/user/cl/i3927/work/i3927-vd2/hl-default
+ea756cffd66c30e6b36c2e6dd59885024c759aa9e5c4e877f577dfd7a0603bc3  work/i3927-vs1/hl-node1
+ea756cffd66c30e6b36c2e6dd59885024c759aa9e5c4e877f577dfd7a0603bc3  work/i3927-vs2/hl-node1
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py --build work/i3927-vs1 work/i3927-vs2 --default-build work/i3927-vd1 work/i3927-vd2
+0x56202e0 -> 0x5654920 (User) vtables 0x64aacc8: 1/1 outside 1 PLT32 field, raw 2/5, compiled 0xad3d0 by callee
+vtable 0x64aa9c8 [0,0,1,0x561fc30,0x56546c0,0x56546c0] (NodeIp): 24/24 outside 3 RELATIVE slots, compiled 0x143260
+vtable 0x64aac08 [0,0,1,0x561fca0,0x564df90,0x564df90] (Chain): 24/24 outside 3 RELATIVE slots, compiled 0x143170
+vtable 0x64aa8d8 [0,0,1,0x561fcb0,0x56544b0,0x56544b0] (u64): 24/24 outside 3 RELATIVE slots, compiled 0x143080
+vtable 0x64aaab8 [0,0,1,0x561fcb0,0x56544b0,0x56544b0] (u64): 24/24 outside 3 RELATIVE slots, compiled 0x143140
+vtable 0x64aab48 [0,0,1,0x561fcb0,0x56544b0,0x56544b0] (u64): 24/24 outside 3 RELATIVE slots, compiled 0x143230
+vtable 0x64aac68 [0,0,1,0x561fcb0,0x56544b0,0x56544b0] (u64): 24/24 outside 3 RELATIVE slots, compiled 0x143350
+vtable 0x64aab78 [0,0,1,0x56200f0,0x5654a90,0x5654a90] (Address): 24/24 outside 3 RELATIVE slots, compiled 0x142f30
+vtable 0x64aaa58 [0,0,1,0x5620100,0x56547d0,0x56547d0] (bool): 24/24 outside 3 RELATIVE slots, compiled 0x1432c0
+vtable 0x64aa908 [0,0,1,0x5620110,0x5659830,0x5659830] (ReplicaCmdsStyle): 24/24 outside 3 RELATIVE slots, compiled 0x143200
+vtable 0x64aacc8 [0,0,1,0x56202e0,0x5654920,0x5654920] (User): 24/24 outside 3 RELATIVE slots, compiled 0x142fc0
+vtable 0x64aa8a8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145430
+vtable 0x64aa938 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x1454c0
+vtable 0x64aa968 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x1454f0
+vtable 0x64aa998 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145550
+vtable 0x64aa9f8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145580
+vtable 0x64aaa28 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x1455b0
+vtable 0x64aaa88 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145670
+vtable 0x64aaae8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x1456a0
+vtable 0x64aab18 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145760
+vtable 0x64aaba8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145790
+vtable 0x64aabd8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x1457f0
+vtable 0x64aac38 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145820
+vtable 0x64aac98 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145850
+vtable 0x64aacf8 [0,0,1,0x561fb30,0x564e0f0,0x564e0f0] (String): 24/24 outside 3 RELATIVE slots, compiled 0x145880
+controls {"bit_flips_rejected": 56, "vtable_header_bit_flips_rejected": 4608, "vtable_wrong_extents_rejected": 72, "vtable_wrong_shim_slots_rejected": 168, "wrong_destinations_rejected": 42, "wrong_extents_rejected": 14}
+OK 7 shims 35 bytes; 24 vtables 1152 bytes
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py
+OK 7 shims 35 bytes; 24 vtables 1152 bytes
+$ python3 -B research/work-items/RE-012-i3927-validator-vtable-shims/verify.py --default-build work/i3927-neg-n1   # node1 probe as the String source, negative control
+ValueError: expected one probe String shim, found 0

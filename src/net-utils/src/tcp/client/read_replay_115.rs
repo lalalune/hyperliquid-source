@@ -1,6 +1,6 @@
 //! RE-012 #3911: replay the scripted vectors that the #115 validator RPC
 //! exchange 0x59f73d0 produced under tools/x86_115.py against the connected
-//! half of `Client::rpc` (`Client::request`: `write` then
+//! half of `Client::exchange` (`Client::request`: `write` then
 //! `read_response_with_alert`).
 //!
 //! Vectors: research/work-items/RE-012-i3911-client-read-replay/vectors.tsv,

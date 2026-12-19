@@ -20,6 +20,9 @@ def main(argv):
     if subprocess.run([sys.executable, "-B", str(HERE / "cgu_compare.py"), *roots]).returncode:
         print("FAILED: cgu_compare.py")
         return 1
+    if subprocess.run([sys.executable, "-B", str(HERE / "tokio_dealloc_check.py")]).returncode:
+        print("FAILED: tokio_dealloc_check.py")
+        return 1
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:

@@ -1,0 +1,250 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": {
+  "node115-i3929-hse2-144dd50": {
+   "start": "0x144dd50",
+   "bytes": 134,
+   "kind": "finish_grow",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     14,
+     18
+    ],
+    "equal_non_relocation_bytes": 124
+   },
+   "target_element_bytes": 64,
+   "candidate_element_bytes": 16,
+   "direct_callers": [
+    "0x144dd19"
+   ],
+   "probe_grow_one": {
+    "compared_with": "0x144dcf0",
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 8,
+    "relocation_qualified": true
+   },
+   "probe_finish_grow": {
+    "non_relocation_difference_offsets": [
+     38,
+     39,
+     40,
+     41,
+     42,
+     44,
+     45
+    ],
+    "permuted_spans": [
+     [
+      38,
+      46,
+      2
+     ]
+    ],
+    "target_order": [
+     "or cl, al",
+     "mov r15d, 1"
+    ],
+    "probe_order": [
+     "mov r15d, 1",
+     "or cl, al"
+    ]
+   }
+  },
+  "node115-i3929-hse-2c8dca0": {
+   "start": "0x2c8dca0",
+   "bytes": 227,
+   "kind": "chan",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     13,
+     36,
+     85,
+     116,
+     121,
+     159,
+     176
+    ],
+    "equal_non_relocation_bytes": 204
+   },
+   "target_slot_bytes": 24,
+   "candidate_slot_bytes": 40,
+   "target_frame_bytes": 24,
+   "candidate_frame_bytes": 40,
+   "probe_chan": {
+    "target": "movabs rbp, 0x8000000000000001; cmp rsi, rbp; jle",
+    "probe": "movabs rbp, 0x8000000000000002; cmp rsi, rbp; jl",
+    "equivalent": true,
+    "non_relocation_difference_offsets": [
+     36,
+     85
+    ]
+   }
+  },
+  "node115-i3929-hse-15a9c50": {
+   "start": "0x15a9c50",
+   "bytes": 257,
+   "kind": "hyper",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     10,
+     11
+    ],
+    "equal_non_relocation_bytes": 207
+   },
+   "target_state_offset": "0xe98",
+   "candidate_state_offset": "0xd38"
+  },
+  "node115-i3929-hse-174d9c0": {
+   "start": "0x174d9c0",
+   "bytes": 257,
+   "kind": "hyper",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     10,
+     11
+    ],
+    "equal_non_relocation_bytes": 207
+   },
+   "target_state_offset": "0xe98",
+   "candidate_state_offset": "0xd38"
+  },
+  "node115-i3929-hse-2aa31b0": {
+   "start": "0x2aa31b0",
+   "bytes": 257,
+   "kind": "hyper",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     10,
+     11
+    ],
+    "equal_non_relocation_bytes": 207
+   },
+   "target_state_offset": "0xe98",
+   "candidate_state_offset": "0xd38"
+  },
+  "node115-i3929-hse2-22f3160": {
+   "start": "0x22f3160",
+   "bytes": 535,
+   "kind": "order",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     236,
+     237,
+     238,
+     239,
+     240,
+     241,
+     242,
+     243,
+     244,
+     245,
+     246,
+     248,
+     253,
+     254,
+     255,
+     256,
+     257,
+     258,
+     259,
+     260,
+     455,
+     457,
+     458,
+     459,
+     460,
+     461,
+     464,
+     466
+    ],
+    "equal_non_relocation_bytes": 443
+   },
+   "permuted_spans": [
+    [
+     236,
+     261,
+     4
+    ],
+    [
+     453,
+     467,
+     3
+    ]
+   ],
+   "target_order": [
+    [
+     "mov qword ptr [rsp + 0x70], 0",
+     "mov byte ptr [rsp + 0x9c], 0",
+     "xorps xmm0, xmm0",
+     "movups xmmword ptr [rsp + 0x40], xmm0"
+    ],
+    [
+     "mov rax, qword ptr [rsp]",
+     "mov rsi, qword ptr [rsp + 8]",
+     "mov rdx, qword ptr [rsp + 0x10]"
+    ]
+   ],
+   "candidate_order": [
+    [
+     "xorps xmm0, xmm0",
+     "movups xmmword ptr [rsp + 0x40], xmm0",
+     "mov qword ptr [rsp + 0x70], 0",
+     "mov byte ptr [rsp + 0x9c], 0"
+    ],
+    [
+     "mov rdx, qword ptr [rsp + 0x10]",
+     "mov rax, qword ptr [rsp]",
+     "mov rsi, qword ptr [rsp + 8]"
+    ]
+   ]
+  },
+  "node115-i3929-hse2-29aef60": {
+   "start": "0x29aef60",
+   "bytes": 766,
+   "kind": "order",
+   "registered_candidate": {
+    "non_relocation_difference_offsets": [
+     294,
+     295,
+     296,
+     297,
+     298,
+     299,
+     300,
+     301,
+     302,
+     303,
+     306,
+     307,
+     308,
+     309,
+     310
+    ],
+    "equal_non_relocation_bytes": 691
+   },
+   "permuted_spans": [
+    [
+     294,
+     311,
+     4
+    ]
+   ],
+   "target_order": [
+    [
+     "mov eax, dword ptr [rsp + 0x70]",
+     "mov dword ptr [rsp + 0x10], eax",
+     "movaps xmm0, xmmword ptr [rsp + 0x60]",
+     "movaps xmmword ptr [rsp], xmm0"
+    ]
+   ],
+   "candidate_order": [
+    [
+     "movaps xmm0, xmmword ptr [rsp + 0x60]",
+     "movaps xmmword ptr [rsp], xmm0",
+     "mov eax, dword ptr [rsp + 0x70]",
+     "mov dword ptr [rsp + 0x10], eax"
+    ]
+   ]
+  }
+ }
+}

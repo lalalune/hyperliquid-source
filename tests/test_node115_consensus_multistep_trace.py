@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 156)
+        self.assertEqual(len(rows), 189)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -54,10 +54,21 @@ class MultistepTrace(unittest.TestCase):
                          ("time_order", "vote", "parent_missing", "parent_missing"))
         self.assertEqual((rows["D10"][14], rows["D39"][14]), ("0xfd55ea:100:50000000", "0xfd55ea:100:400000000"))
         self.assertEqual((rows["D42"][3], rows["D46"][3], rows["D50"][3]), ("drift", "vote", "drift"))
+        # Registration 0x2e1da10: the first insertion turns the ring into a tree; a duplicate is
+        # refused; a second block for a round is refused until its hash is certified, then
+        # displaces the pending one (whose child stays and loses its parent); a missing ancestor
+        # does not stop the registration; the committed round bounds staleness.
+        self.assertEqual((rows["E02"][3], rows["E02"][18], rows["E03"][3]), ("ok:0", "tree0:b1/1", "not_new"))
+        self.assertEqual([rows[i][3] for i in ("E10", "E12", "E13", "E14", "E16", "E18")],
+                         ["conflict", "ok:1", "conflict", "conflict", "parent_missing", "ok:1"])
+        self.assertIn("liner:evicting_displaced_block", rows["E12"][17])
+        self.assertEqual(rows["E12"][18], "tree0:b1/1,b3c/3,b2y/2")
+        self.assertTrue(rows["E22"][17].startswith("lazy_once;") and rows["E22"][3] == "ok:0")
+        self.assertEqual((rows["E25"][3], rows["E26"][3], rows["E32"][3]), ("stale:1:2", "conflict", "conflict"))
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 16)
+        self.assertEqual(len(controls), 22)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 

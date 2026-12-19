@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-005-i3907-keyed-map-decode-emulation/verify.py
+OK: 160 rows from the 2 #115 keyed-map decoders run end to end; 6 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-keyed-map-decode-emulation/rust_mutants.py
+signature map keeps the first of equal keys -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+validator map keeps the first of equal keys -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+signature map: tree from 64 rows -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+validator map: tree from 66 rows -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+signature map: unstable sort -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:258:9: | test result: FAILED. 0 passed; 1 failed; 0 ignore
+validator map: unstable sort -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:258:9: | test result: FAILED. 0 passed; 1 failed; 0 ignore
+signature map: ring not shrunk -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+validator map: ring not shrunk -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+signature map: tree inserts one row at a time -> thread 'keyed_maps_match_node115_container_order_cursor_budget_and_allocations' panicked at tests/keyed_map_decode_emulation_115.rs:253:17: | test result: FAILED. 0 passed; 1 failed; 0 ignor
+killed 9 of 9 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test keyed_map_decode_emulation_115)
+test keyed_maps_match_node115_container_order_cursor_budget_and_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

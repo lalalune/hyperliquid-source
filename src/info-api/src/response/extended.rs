@@ -876,6 +876,55 @@ pub struct MultiSigSignersSnapshot {
     pub threshold: u64,
 }
 
+/// Reply of `userRole` (arm 31 of `0x2f00c30`, constructor `0x2efddf0`, writer `0x2ee27b0`).
+/// The payload is a tag byte with the address at +1 for `Agent` and `SubAccount`; the writer
+/// branches on the tag through the table at `0x64230c` and writes the address under `data`.
+/// RE-015-i3921-info-reply-bytes-115.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum UserRoleReply {
+    #[default]
+    Missing,
+    User,
+    Agent { user: [u8; 20] },
+    Vault,
+    SubAccount { master: [u8; 20] },
+}
+
+impl UserRoleReply {
+    pub fn to_json(&self) -> String {
+        let (role, data) = match self {
+            Self::Missing => ("missing", None),
+            Self::User => ("user", None),
+            Self::Agent { user } => ("agent", Some(("user", user))),
+            Self::Vault => ("vault", None),
+            Self::SubAccount { master } => ("subAccount", Some(("master", master))),
+        };
+        let mut out = format!(r#"{{"role":"{role}""#);
+        if let Some((key, address)) = data {
+            let _ = write!(out, r#","data":{{"{key}":"#);
+            write_0x_addr(&mut out, address);
+            out.push('}');
+        }
+        out.push('}');
+        out
+    }
+}
+
+/// Reply of `perpsAtOpenInterestCap` (arm 32, constructor `0x2ef4640`): the payload is a
+/// `BTreeSet<String>` (leaf 0x118 B, internal node 0x178 B, both freed by the arm's drop
+/// `0x2f0d2a0`), so the coins come out sorted and unique.
+pub fn perps_at_open_interest_cap_json(coins: &std::collections::BTreeSet<String>) -> String {
+    let mut out = String::from("[");
+    for (i, coin) in coins.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        write_json_str(&mut out, coin);
+    }
+    out.push(']');
+    out
+}
+
 pub fn multisig_signers_json(opt: Option<&MultiSigSignersSnapshot>) -> String {
     let Some(ms) = opt else {
         return "null".to_string();

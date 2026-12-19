@@ -283,8 +283,16 @@ def execute(image, case):
 # ---------------------------------------------------------------------------
 # Independent specification, written from the listing
 # ---------------------------------------------------------------------------
+def _exact_int(value):
+    if type(value) is not int:
+        raise ValueError("exact integer case fields required")
+    return value
+
+
 def scale_of(d48, d49, mut=()):
     """10 ** (d49 - d48) as the bytes build it; None when the body refuses (underflow, > u64)."""
+    _exact_int(d48)
+    _exact_int(d49)
     m = lambda name: name in mut  # noqa: E731
     if d49 < d48 and not m("no_underflow"):
         return None
@@ -374,7 +382,17 @@ def spec_scaler(case, mut=()):
     return ("ok", 0, None, v_after), t
 
 
+def _exact_case(case):
+    for name in ("a", "b", "tok", "up", "exp", "value"):
+        if name in case:
+            _exact_int(case[name])
+    for d48, d49 in case.get("toks", ()):
+        _exact_int(d48)
+        _exact_int(d49)
+
+
 def spec(case, mut=()):
+    _exact_case(case)
     kind = case["kind"]
     if kind == "muldiv":
         return spec_muldiv(case, mut)

@@ -144,3 +144,8 @@ has 411 versus 434. Target source coordinates are recorded separately
 from rebuilt paths. Unwind, helper closure, vtable data and final ELF layout
 remain unresolved. No component gate requested. The next question is how
 the outer timeout and inner poll are composed at `0x5ab2a85`.
+
+Later pins: this manifest tracks `client/tests.rs`, which is `cfg(test)`
+and not part of the release probe. The probe was not re-run after the
+re-pins by PR #12110 and [RE-012-i3911-rpc-exchange-teardown](../RE-012-i3911-rpc-exchange-teardown/README.md#earlier-probes-after-the-clientrs-changes),
+which records why `check.py` and the prior-tree recipe do not reproduce on main.

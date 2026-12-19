@@ -90,6 +90,28 @@ class MulDiv(unittest.TestCase):
         self.assertEqual(muldiv(U64, 2, self.TOKS, 0), ("ok", 0, (U64 * 2) & U64))
         self.assertEqual(muldiv(10 ** 19, 10 ** 19, self.TOKS, 4), ("ok", 1, 10 ** 19))
 
+    def test_exact_integer_case_fields(self):
+        # Float/bool spellings alias exact ints under == and arithmetic:
+        # a float a returned ('ok', 1, 30000.0), which compare() matches
+        # against the machine's int under ==; bool tok/exp read as 1;
+        # float tok, decimals, up, exp and value raised raw TypeErrors.
+        # Inexact case fields fail closed instead.
+        case = dict(kind="muldiv", a=10 ** 6, b=3 * 10 ** 4, toks=self.TOKS, tok=1)
+        self.assertEqual(t.spec(case), (("ok", 1, 3 * 10 ** 4), []))
+        for field, value in (("a", 10.0 ** 6), ("a", True), ("tok", True), ("tok", 1.0)):
+            with self.assertRaises(ValueError):
+                t.spec(dict(case, **{field: value}))
+        with self.assertRaises(ValueError):
+            t.spec(dict(case, toks=[(0, 0), (2.0, 8)]))
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="percent", a=1, b=150, toks=self.TOKS, tok=0, up=1.0))
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="scaler", exp=1.0, value=1000))
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="scaler", exp=True, value=1000))
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="scaler", exp=1, value=1000.0))
+
     def test_specification_agrees_on_edge_scales(self):
         for diff in range(0, 40):
             case = dict(kind="muldiv", toks=[(0, 0), (1, (1 + diff) & 0xff)], tok=1, a=U64 // 3, b=5)

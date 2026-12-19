@@ -8,10 +8,12 @@ instruction bytes. One interpreter memory carries one consensus state through
 every step of a trace, so each step starts from the bytes the previous step
 left. Executed as target code: the QC consumer 0x2e08750, the certified-hash
 check 0x2e1fe30, the ring search 0x24c5f50, the FIFO upsert 0x2cacdb0 with its
-map helpers, round advancement 0x2e19920 with its three date helpers, and the
-local timeout 0x2e154e0. Stubs stand in for the allocator, memcpy, the conflict
-diagnostic, proposer selection, the round event sink, the counter, timers, the
-clock, timeout signing, TC clone/drop and the signature-map drop step.
+map helpers, round advancement 0x2e19920 with its three date helpers, the
+local timeout 0x2e154e0, the vote 0x2e07a00 and (trace E) block registration
+0x2e1da10 with its pending-map helpers. Stubs stand in for the allocator, memcpy,
+the conflict diagnostic, proposer selection, the round event sink, the counter,
+timers, the clock, timeout signing, TC clone/drop, the signature-map drop step,
+the new-block channel send, the event-log liner, hash strings and a lazy Once.
 
 The default mode re-derives facts.tsv, trace.tsv and controls.tsv and fails on
 any difference; --write regenerates them.
@@ -47,9 +49,19 @@ FIFO_HELPERS = (0x2DB9A40, 0x24BD820, 0x2DCB4B0, 0x24DEE50, 0x26D4800, 0x1C80650
 VOTE = 0x2E07A00
 VOTE_HELPERS = (0x1567BA0, 0x162A290, 0x1570F30, 0x59608B0, 0x2E20B00, 0x2E32E60, 0x2786530, 0x2E223F0,
                 0x24C5BA0)
-ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE)
-REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE) + DATE_HELPERS + FIFO_HELPERS
-                 + VOTE_HELPERS)
+# Block registration 0x2e1da10 (node/src/consensus/mempool.rs; RE-008-node115-hotstuff-commit-and-quorum
+# names its stale and duplicate guards) and the helpers it reaches for blocks without
+# transactions: transaction-hash filter 0x2383660, ring -> BTreeMap conversion 0x23b6fe0 with
+# 0x235c5b0 and 0x2500990, tree insertion 0x26d97e0 with 0x1cb0890, tree iteration 0x238f9a0,
+# tree removal 0x243dd70 with 0x26e0f10, 0x1d64900 and 0x1d4a750, and 0x2e210f0 (after a
+# displacement; it returns at once while the collection at state+0x2a0 is empty). The vote reaches
+# the tree search 0x243cbb0 once the pending map is a tree.
+REGISTER = 0x2E1DA10
+REGISTER_HELPERS = (0x2383660, 0x23B6FE0, 0x235C5B0, 0x2500990, 0x26D97E0, 0x1CB0890, 0x238F9A0, 0x243CBB0,
+                    0x243DD70, 0x26E0F10, 0x1D64900, 0x1D4A750, 0x2E210F0)
+ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER)
+REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER) + DATE_HELPERS
+                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -74,7 +86,20 @@ SLOTS = {
     0x64E1390: 0x1588750,  # sign the vote hash
     0x64E0B20: 0x1560A40,  # lazy static read on the membership and timeout exits
     0x64DF848: 0x1681E40,  # panic in 0x162a290
+    # Read by block registration.
+    0x64E0990: 0x1629690,  # Utc::now for the event-log record
+    0x64E0F80: 0x1546570,  # event-log liner: path for the record's date and hour
+    0x64E8768: 0x57E8870,  # to_string of a block's hash (conflict and eviction texts)
+    0x64DF9F0: 0x5C87D50,  # Once::call slow path for the lazy static at 0x64f01c0 (0x2e20b00)
+    0x64DF4C0: 0x1680CAB,  # panic in a cleanup
+    0x64E58E0: 0x4F3E700,  # driftsort for 21 or more pending blocks
 }
+# Direct-call stub of block registration: the unbounded channel send at state+0x340.
+SEND = 0x2CEDF60
+SEND_VTABLE = 0x6451BE8
+LINER_SITES = {0x2E1DD5B: "register_block", 0x2E1E6A4: "store_block_unknown_tx_hashes",
+               0x2E1EE2D: "evicting_displaced_block"}  # labels at 0x6171ad, 0x61715d, 0x617207
+ONCE_STATE = 0x64F01D8  # Once of the lazy static at 0x64f01c0; the image holds 3 (incomplete)
 # Direct-call stubs of the vote path.
 HASH, REQUEST, DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x57E8D40, 0x2E20050, 0x246FA80, 0x2DFC290, 0x2DFA490
 BATCH_CHECK = 0x2E1F740  # per-transaction check; blocks here carry no transactions
@@ -88,7 +113,7 @@ GROW_SLOT = 0x64E86D8  # outbound Vec growth in 0x2e154e0 (never reached: capaci
 MALLOC, REALLOC, FREE, LOG = 0x6355830, 0x635A7A0, 0x635DE30, 0x150B310
 MEMCPY_SLOT, MEMMOVE_SLOT = 0x64DF508, 0x64DF568
 MEMCPY_MARK, MEMMOVE_MARK = x.MARK_BASE + 0x508, x.MARK_BASE + 0x568
-UNEXPECTED = (0x1680C10, 0x5BB59D0, 0x5BB5650, 0x1681E40)
+UNEXPECTED = (0x1680C10, 0x5BB59D0, 0x5BB5650, 0x1681E40, 0x1680CAB, 0x4F3E700)
 
 STATE = x.HEAP_BASE + 0x10000
 STATE_SIZE = 0x1000
@@ -98,6 +123,7 @@ TCBUF = x.HEAP_BASE + 0x2F000
 METRIC_LOCK, CELL_LOCK = x.HEAP_BASE + 0x30000, x.HEAP_BASE + 0x31000
 TIMER_PRIMARY, TIMER_LEADER = x.HEAP_BASE + 0x32000, x.HEAP_BASE + 0x33000
 OUTBUF, OUTCAP = x.HEAP_BASE + 0x40000, 64
+REG_OUT, REG_BLOCK, REG_HASH = x.HEAP_BASE + 0x60000, x.HEAP_BASE + 0x61000, x.HEAP_BASE + 0x62000
 STAKE_SET = x.HEAP_BASE + 0x34000
 PENDING, PENDING_CAP, ELEMENT = x.HEAP_BASE + 0x50000, 16, 0x198  # pending-block ring at +0x2c0
 ARENA, ARENA_END = x.HEAP_BASE + 0x100000, x.HEAP_BASE + x.HEAP_SIZE
@@ -114,7 +140,8 @@ FIELDS = {
     "last_tc": (0x838, 0x90), "counter": (0x8C8, 8), "flags": (0x8D0, 2), "primary": (0xAA0, 1),
     "leader": (0xAC0, 1), "round": (0xAE0, 8), "voted": (0xAE8, 8), "min_vote": (0xB90, 12),
 }
-PENDING_HEADER = (0x2C0, 0x20)  # written only by the harness `block` step
+PENDING_HEADER = (0x2C0, 0x20)  # written only by the harness `block` step and by 0x2e1da10
+COMMITTED = 0x380  # written only by the harness `committed` step (the commit 0x2e157c0 is not executed)
 
 
 class Mismatch(Exception):
@@ -256,6 +283,7 @@ class LocalMachine(x.Machine):
     0x2e0849c."""
 
     def step(self, row):
+        self.last_va = row.va
         if row.va == DRIFT_CMP:
             self.drift_bits = self.xmm[0] & x.MASK[8]
         if row.op == "movmskps":
@@ -325,6 +353,13 @@ class Trace:
         m.slots[0x4D3E310] = self.on_member
         m.slots[0x1588750] = self.on_sign_vote
         m.slots[0x1560A40] = lambda cpu: self.events.append(("lazy",))
+        # Block registration.
+        m.calls[SEND] = self.on_send
+        m.slots[0x1629690] = self.on_utc
+        m.slots[0x1546570] = self.on_liner
+        m.slots[0x57E8870] = self.on_hash_string
+        m.slots[0x5C87D50] = self.on_once
+        self.fingerprints = {}
         m.memory.reset()
         self.m = m
 
@@ -463,6 +498,48 @@ class Trace:
         self.events.append(("request", r[x.R8] & 0xFF, self.name(mem.bytes_at(r[x.RCX], 32))))
         mem.write(r[x.RDI], 1, 0)
 
+    # -------------------------------------------------------------- registration stubs
+    def fingerprint(self, block):
+        """A block value is identified by its QC round, parent hash and time (the key is separate)."""
+        mem = self.m.memory
+        return mem.bytes_at(block + 0x50, 8) + mem.bytes_at(block + 0x68, 32) + mem.bytes_at(block + 0x110, 12)
+
+    def on_send(self, cpu):
+        # 0x2cedf60(sender, message, vtable): message tag 0, the block hash at +1, the boxed
+        # 0x178-byte block at +0x28.
+        r, mem = cpu.regs, cpu.memory
+        msg = r[x.RSI]
+        require(r[x.RDI] == STATE + 0x340 and r[x.RDX] == SEND_VTABLE and mem.read(msg, 1) == 0, "send arguments")
+        key = mem.bytes_at(msg + 1, 32)
+        require(self.fingerprints.get(self.fingerprint(mem.read(msg + 0x28, 8))) == self.name(key), "sent block")
+        self.events.append(("send", self.name(key)))
+
+    def on_utc(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        for i, word in enumerate((DATE_2026_12_16, 777, 0)):
+            mem.write(r[x.RDI] + 4 * i, 4, word)
+
+    def on_liner(self, cpu):
+        # 0x1546570(out, liner at state+0x1d0, time): the path-reuse sentinel (NICHE at out+8)
+        # means no file switch; with the writer at state+0x218 absent nothing is written.
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0x1D0 and mem.read(STATE + 0x218, 8) == NICHE, "liner arguments")
+        self.events.append(("liner", LINER_SITES[self.m.last_va]))
+        mem.write(r[x.RDI] + 8, 8, NICHE)
+
+    def on_hash_string(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        self.events.append(("hash_string", self.fingerprints[self.fingerprint(r[x.RSI])]))
+        for i, word in enumerate((0, 1, 0)):  # an empty String
+            mem.write(r[x.RDI] + 8 * i, 8, word)
+
+    def on_once(self, cpu):
+        # The Once stays incomplete (the init closure 0x1568de0 is not run), so each step that
+        # reaches this exit of 0x2e20b00 records it; at runtime only the first call would.
+        r = cpu.regs
+        require(r[x.RDI] == ONCE_STATE and r[x.RSI] == 1, "once arguments")
+        self.events.append(("lazy_once",))
+
     # -------------------------------------------------------------- state
     def name(self, digest):
         return self.labels.get(bytes(digest), digest.hex()[:16])
@@ -486,6 +563,7 @@ class Trace:
             for i, word in enumerate(EPOCH):
                 w(STATE + off + 4 * i, 4, word)
         w(STATE + 0x78, 8, 0)  # seed tag 0 ("other"), meaning not established
+        w(STATE + 0x218, 8, NICHE)  # event-log writer absent (harness input)
         for i in range(1, 6):
             w(STATE + 0x78 + 8 * i, 8, 0x1000 + i)
         w(STATE + 0xA8, 8, CELL_LOCK)
@@ -535,6 +613,62 @@ class Trace:
             put_block(mem, at + 0x20, (q, max(q, 1) - 1, 0), ph, t)
         mem.write(STATE + 0x2D8, 8, len(self.pending))
 
+    def register(self, label, qc_round, parent, time):
+        """Run 0x2e1da10(out, state+0xb8, &hash, &block) on a 0x178-byte QC-justified block
+        without transactions (the layout of insert_block). Returns the result column."""
+        mem = self.m.memory
+        key = h(label)
+        self.labels[key] = label
+        parent_hash = bytes(32) if parent is None else h(parent)
+        if parent is not None:
+            self.labels[parent_hash] = parent
+        mem.put_bytes(REG_BLOCK, bytes(0x178))
+        put_block(mem, REG_BLOCK, (qc_round, max(qc_round, 1) - 1, 0), parent_hash, time)
+        self.fingerprints[self.fingerprint(REG_BLOCK)] = label
+        mem.put_bytes(REG_HASH, key)
+        mem.put_bytes(REG_OUT, bytes(0x50))
+        self.m.run(REGISTER, {x.RDI: REG_OUT, x.RSI: STATE + 0xB8, x.RDX: REG_HASH, x.RCX: REG_BLOCK})
+        out = mem.bytes_at(REG_OUT, 0x50)
+        if out[0] == 0:
+            require(out[1] in (0, 1), "displaced byte")
+            return f"ok:{out[1]}"
+        if out[0] == 1 and out[8] == 3:
+            return "stale:%d:%d" % struct.unpack_from("<QQ", out, 0x10)
+        if out[0] == 1 and out[8] == 4:
+            require(out[9:41] == key, "not-new hash")
+            return "not_new"
+        require(out[0] == 2 and out[8] == 0x10, f"register result {out[:9].hex()}")
+        return "conflict"
+
+    def pending_view(self):
+        mem = self.m.memory
+        at = STATE + 0x2C0
+        if mem.read(at, 8) != NICHE:
+            cap, buf, head, count = (mem.read(at + 8 * i, 8) for i in range(4))
+            rows = [buf + ELEMENT * ((head + i) % cap) for i in range(count)]
+            pairs = [(mem.bytes_at(e, 32), e + 0x20) for e in rows]
+            form = "ring"
+        else:
+            root, height, length = (mem.read(at + 8 * i, 8) for i in (1, 2, 3))
+            pairs = []
+
+            def walk(node, depth):
+                size = mem.read(node + 0x1192, 2)
+                for i in range(size):
+                    if depth:
+                        walk(mem.read(node + 0x1198 + 8 * i, 8), depth - 1)
+                    pairs.append((mem.bytes_at(node + 32 * i, 32), node + 0x168 + 0x178 * i))
+                if depth:
+                    walk(mem.read(node + 0x1198 + 8 * size, 8), depth - 1)
+
+            if root:
+                walk(root, height)
+            require(len(pairs) == length, "pending tree length")
+            form = f"tree{height}"
+        keys = [k for k, _ in pairs]
+        require(keys == sorted(set(keys)), "pending keys not strictly ascending")
+        return f"{form}:" + (",".join(f"{self.name(k)}/{mem.read(v + 0x50, 8) + 1}" for k, v in pairs) or "-")
+
     def fifo_view(self):
         mem = self.m.memory
         cap, buf, head, count = (mem.read(FIFO + o, 8) for o in (0, 8, 0x10, 0x18))
@@ -569,7 +703,7 @@ class Trace:
     def step(self, ident, action, arg):
         mem = self.m.memory
         self.events = []
-        self.entry = VOTE if action == "vote" else None
+        self.entry = {"vote": VOTE, "register": REGISTER}.get(action)
         al = "-"
         if action == "construct":
             self.construct(arg)
@@ -616,6 +750,10 @@ class Trace:
             elif action == "clock":
                 for i, word in enumerate(arg):
                     mem.write(STATE + 0xB9C + 4 * i, 4, word)
+            elif action == "register":
+                al = self.register(*arg)
+            elif action == "committed":
+                mem.write(STATE + COMMITTED, 8, arg)
             else:
                 raise Mismatch(f"action {action}")
             after = mem.bytes_at(STATE, STATE_SIZE)
@@ -624,8 +762,10 @@ class Trace:
                 covered.update(range(off, off + size))
             if action == "clock":
                 covered.update(range(0xB9C, 0xBA8))
-            if action == "block":
+            if action in ("block", "register"):
                 covered = set(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
+            if action == "committed":
+                covered = set(range(COMMITTED, COMMITTED + 8))
             stray = [i for i in range(STATE_SIZE) if before[i] != after[i] and i not in covered]
             require(not stray, f"{ident}: untracked state writes at {[hex(i) for i in stray[:4]]}")
         require(mem.read(CELL_LOCK + 0x10, 1) == 0 and mem.read(METRIC_LOCK + 0x10, 1) == 0, f"{ident}: lock held")
@@ -652,7 +792,7 @@ class Trace:
             inp = f"{arg[0]}:{arg[1]}:{h(arg[1]).hex()}"
         elif action == "clock":
             inp = fmt_time(arg)
-        elif action == "block":
+        elif action in ("block", "register"):
             inp = f"{arg[0]}:{arg[1]}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
         else:
             inp = str(arg) if arg is not None else "-"
@@ -666,7 +806,8 @@ class Trace:
             f"{mem.read(STATE + 0xAA0, 1)}:{mem.read(STATE + 0xAC0, 1)}",
             ":".join(f"{mem.read(STATE + 0xB90 + 4 * i, 4):#x}" if i == 0 else str(mem.read(STATE + 0xB90 + 4 * i, 4))
                      for i in range(3)),
-            f"{cell_tag}:{cell_round}", out_tags, ";".join(effects) or "-",
+            f"{cell_tag}:{cell_round}", out_tags, ";".join(effects) or "-", self.pending_view(),
+            str(rd(COMMITTED)),
         )
 
 
@@ -799,9 +940,55 @@ def trace_d():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d)
+def trace_e():
+    """Blocks enter the pending map through 0x2e1da10 on the same persistent state as the
+    certificates and votes: the first insertion turns the ring into a B-tree; a duplicate; votes
+    read the tree; a second block for a round is refused until a QC certifies it, which then
+    displaces the pending one (its child stays, and the vote for that child finds its parent
+    missing); a missing parent; and, after a harness-set committed round, a stale block, a
+    block in the committed round, two walks that end at or below it and a certified block in
+    the committed round."""
+    return [
+        ("E00", "construct", LIMIT),
+        ("E01", "clock", t(100)),
+        ("E02", "register", ("b1", 0, None, t(99, 900_000_000))),   # ring -> tree, sent
+        ("E03", "register", ("b1", 0, None, t(99, 900_000_000))),   # not new
+        ("E04", "vote", None),                                      # votes b1 from the tree
+        ("E05", "register", ("b2", 1, "b1", t(100, 50_000_000))),
+        ("E06", "register", ("b3c", 2, "b2", t(100, 55_000_000))),
+        ("E07", "qc", (1, "b1")),                                   # 1 -> 2
+        ("E08", "clock", t(100, 50_000_000)),
+        ("E09", "vote", None),                                      # votes b2
+        ("E10", "register", ("b2y", 1, "b1", t(100, 60_000_000))),  # round 2 held by b2, uncertified
+        ("E11", "qc", (2, "b2y")),                                  # certifies b2y: 2 -> 3
+        ("E12", "register", ("b2y", 1, "b1", t(100, 60_000_000))),  # displaces b2; b3c stays
+        ("E13", "register", ("b2", 1, "b1", t(100, 50_000_000))),   # b2 again: round 2 is b2y's
+        ("E14", "register", ("b3", 2, "b2y", t(100, 70_000_000))),  # round 3 held by b3c
+        ("E15", "clock", t(100, 100_000_000)),
+        ("E16", "vote", None),                                      # b3c's parent b2 is gone
+        ("E17", "qc", (3, "b3")),                                   # certifies b3: 3 -> 4
+        ("E18", "register", ("b3", 2, "b2y", t(100, 70_000_000))),  # displaces b3c
+        ("E19", "register", ("b4", 3, "b3", t(100, 80_000_000))),
+        ("E20", "clock", t(100, 150_000_000)),
+        ("E21", "vote", None),                                      # votes b4 over b3, b2y, b1
+        ("E22", "register", ("b5", 4, "zz", t(100, 90_000_000))),   # parent never seen
+        ("E23", "register", ("b6", 5, "b5", t(100, 95_000_000))),   # its ancestor zz is missing
+        ("E24", "committed", 2),                                    # harness: committed round 2
+        ("E25", "register", ("b1z", 0, None, t(99, 950_000_000))),  # round 1 < 2: stale
+        ("E26", "register", ("b2z", 1, "b1", t(100, 65_000_000))),  # round 2 = committed, b2y holds it
+        ("E27", "register", ("b7", 6, "b6", t(100, 99_000_000))),
+        ("E28", "register", ("b8", 7, "b4", t(100, 99_500_000))),   # walk ends at b2y, the committed round
+        ("E29", "register", ("c9", 8, "b1", t(100, 99_600_000))),   # walk meets b1 below the committed round
+        ("E30", "qc", (9, "c9x")),                                  # certifies c9x for round 9: 4 -> 10
+        ("E31", "committed", 9),                                    # harness: committed round 9
+        ("E32", "register", ("c9x", 8, "b1", t(100, 99_700_000))),  # certified, but not above committed
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
-           "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects")
+           "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
+           "committed")
 
 
 def run_traces(img, patches=None):
@@ -840,6 +1027,13 @@ CONTROLS = [
     ("K14", 0x2E07EAD, "0f85", "0f84", "the pending ring search result read inverted"),
     ("K15", 0x2E084E8, "02", "01", "vote recipient is the proposer of QC round + 1"),
     ("K16", 0x2E19C52, "0f84", "0f85", "je->jne: advance moves the earliest vote time only for the last voted round"),
+    # Block registration (trace E).
+    ("K17", 0x2E1DA7E, "0f82", "0f86", "jb->jbe: a block in the committed round is stale"),
+    ("K18", 0x2E1E043, "0f84", "0f85", "je->jne: the same-round scan takes the first block of another round"),
+    ("K19", 0x2E1EB5A, "0f84", "0f85", "je->jne: a certified hash no longer displaces, any other one does"),
+    ("K20", 0x2E1F47C, "b001", "b000", "a displacement reports 0 at out+1"),
+    ("K21", 0x2E1DB5F, "7469", "7569", "the pending-map duplicate search result read inverted"),
+    ("K22", 0x2E1E1BF, "0f86", "0f82", "jbe->jb: a certified block in the committed round displaces"),
 ]
 
 
