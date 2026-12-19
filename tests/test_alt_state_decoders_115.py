@@ -250,6 +250,23 @@ class BookUserStateDecoders(Packet, unittest.TestCase):
                 self.assertIn('TupleVisitor<alt_state_decode::User, alt_state_decode::book::BookUserState', w['symbol'])
 
 
+class EvmUserStateRows(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-evm-user-state-rows'
+    unsafe_crates = {'b'}
+
+    def test_first_party_rows_name_their_record(self):
+        """Every window is serde tuple code instantiated by rmp_serde: a dependency, not first-party."""
+        self.assertEqual({(w['component'], w['dependency']) for w in self.doc['windows']},
+                         {('foundation', 'vendored-crates')})
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16) for rows in select.values() for a in rows}
+        self.assertEqual(named, {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            self.assertIn('TupleVisitor<alt_state_decode::User, alt_state_decode::book::EvmUserState>', w['symbol'])
+
+
 class PairContexts(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-pair-contexts'
     unsafe_crates = {'b'}  # the _rjem_* GlobalAlloc shim of RE-008-alt-spot-evm-outcome
