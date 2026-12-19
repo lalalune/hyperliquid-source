@@ -1647,6 +1647,447 @@
           ]
         }
       }
+    },
+    {
+      "id": "node115-abci-l1mapfield-5aaeed0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95088336,
+      "end": 95088625,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, L1Map value (40-byte rows), constant key h, &mut FallibleWriter writer (0x5aaeed0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "15bfccc5535ac1604f3ed1d45daa2e96fb0f015f532fa30ca6c973be96672f09",
+      "boundary_basis": "Complete node #115 .text FDE body (289 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-l1map/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-l1map/bodies.bin",
+        "encoding": "binary",
+        "offset": 390,
+        "length": 289,
+        "body_sha256": "554c020b415ba1f9a7759a277134fb3a2101e12f1558ea55c21abfac0765887d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-l1map/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-5aaeed0",
+        "label": "same compiled body as node115-fp-abci-aqav2-map-3d30c60 (0x3d30c60), but 2 of 3 callee/data referents differ: +0x37 0x41c6110->0x57cf860, +0x111 0x418c390->0x527cc70. Concrete type not established",
+        "component": "abci",
+        "target": "node115",
+        "start": 95088336,
+        "end": 95088625,
+        "target_body_sha256": "15bfccc5535ac1604f3ed1d45daa2e96fb0f015f532fa30ca6c973be96672f09",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-aqav2-map-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 289,
+          "body_sha256": "554c020b415ba1f9a7759a277134fb3a2101e12f1558ea55c21abfac0765887d"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            877,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-frozenfield-293d2f0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 43242224,
+      "end": 43242543,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, Option<set> value, constant key frozen_users, &mut FallibleWriter writer (0x293d2f0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "4d97471978e3d405015f606d94b717f51cbf3078a91d733ef82d2b63df577754",
+      "boundary_basis": "Complete node #115 .text FDE body (319 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-frozen-users-field/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-frozen-users-field/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 319,
+        "body_sha256": "9e1bf808cabb63493bca2ac15379c46a76ea6abdf76513d380e16c8f988b0aee"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-frozen-users-field/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-293d2f0",
+        "label": "same compiled body as node115-token-info-writers-dual-5ab08e0 (0x5ab08e0), but 2 of 5 callee/data referents differ: +0x2d 0x57cf860->0x25e8750, +0x58 0x52ca1d0->0x223a820. Concrete type not established",
+        "component": "assets",
+        "target": "node115",
+        "start": 43242224,
+        "end": 43242543,
+        "target_body_sha256": "4d97471978e3d405015f606d94b717f51cbf3078a91d733ef82d2b63df577754",
+        "source": {
+          "path": "research/work-items/RE-001-node115-token-info-writers-dual/objects.bin",
+          "encoding": "binary",
+          "length": 319,
+          "offset": 2263,
+          "body_sha256": "9e1bf808cabb63493bca2ac15379c46a76ea6abdf76513d380e16c8f988b0aee"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            829,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-frozenfield-3d370b0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 64188592,
+      "end": 64188911,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, Option<set> value, constant key frozen_users, &mut FallibleWriter writer (0x3d370b0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "3ebfd108aa548d50abb147aa51ac07a865d1af0c18a6ecc4e8c2cebb70e758a0",
+      "boundary_basis": "Complete node #115 .text FDE body (319 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-frozen-users-field/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-frozen-users-field/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 319,
+        "body_sha256": "9e1bf808cabb63493bca2ac15379c46a76ea6abdf76513d380e16c8f988b0aee"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-frozen-users-field/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-3d370b0",
+        "label": "same compiled body as node115-token-info-writers-dual-5ab08e0 (0x5ab08e0), but 2 of 5 callee/data referents differ: +0x2d 0x57cf860->0x41c6110, +0x58 0x52ca1d0->0x4161f60. Concrete type not established",
+        "component": "assets",
+        "target": "node115",
+        "start": 64188592,
+        "end": 64188911,
+        "target_body_sha256": "3ebfd108aa548d50abb147aa51ac07a865d1af0c18a6ecc4e8c2cebb70e758a0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-token-info-writers-dual/objects.bin",
+          "encoding": "binary",
+          "length": 319,
+          "offset": 2263,
+          "body_sha256": "9e1bf808cabb63493bca2ac15379c46a76ea6abdf76513d380e16c8f988b0aee"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            830,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-l1map16field-2830600",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42141184,
+      "end": 42141455,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, L1Map value (16-byte rows), runtime key, &mut FallibleWriter writer (0x2830600)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "65372eddea0e8f48f3d393cb53b6a6e3a9b1792c7605eebda3e0eabf9dad29a8",
+      "boundary_basis": "Complete node #115 .text FDE body (271 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-l1map16-field/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-l1map16-field/bodies.bin",
+        "encoding": "binary",
+        "offset": 271,
+        "length": 271,
+        "body_sha256": "6305efb3f37f9c5223cf46fee21029108815bf39d3268ef4a2d8aec430acd4fb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-l1map16-field/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-2830600",
+        "label": "same compiled body as node115-volume-neighbours-44f8ce0 (0x44f8ce0), but 2 of 2 callee/data referents differ: +0x2e 0x41c6110->0x25e8750, +0xff 0x416bf00->0x2248530. Concrete type not established",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 42141184,
+        "end": 42141455,
+        "target_body_sha256": "65372eddea0e8f48f3d393cb53b6a6e3a9b1792c7605eebda3e0eabf9dad29a8",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 1008,
+          "length": 271,
+          "body_sha256": "6305efb3f37f9c5223cf46fee21029108815bf39d3268ef4a2d8aec430acd4fb"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            945,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-l1map16field-5b6b7b0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95860656,
+      "end": 95860927,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, L1Map value (16-byte rows), runtime key, &mut FallibleWriter writer (0x5b6b7b0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "b61326117df33cc25acdf2edbb016d2aa3a98ec3cf48fcbd67aec4dc23bb9c15",
+      "boundary_basis": "Complete node #115 .text FDE body (271 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-l1map16-field/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-l1map16-field/bodies.bin",
+        "encoding": "binary",
+        "offset": 271,
+        "length": 271,
+        "body_sha256": "6305efb3f37f9c5223cf46fee21029108815bf39d3268ef4a2d8aec430acd4fb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-l1map16-field/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-5b6b7b0",
+        "label": "same compiled body as node115-volume-neighbours-44f8ce0 (0x44f8ce0), but 2 of 2 callee/data referents differ: +0x2e 0x41c6110->0x57cf860, +0xff 0x416bf00->0x52c6720. Concrete type not established",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 95860656,
+        "end": 95860927,
+        "target_body_sha256": "b61326117df33cc25acdf2edbb016d2aa3a98ec3cf48fcbd67aec4dc23bb9c15",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 1008,
+          "length": 271,
+          "body_sha256": "6305efb3f37f9c5223cf46fee21029108815bf39d3268ef4a2d8aec430acd4fb"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            947,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-constkeyfield-282fe40",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42139200,
+      "end": 42139610,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, L1Map value (32-byte rows), constant key tokenToState, owned Vec<u8> writer (0x282fe40)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "7d7005d0e69ad8b8c54371b665b640727b7ac7e34dccafd415afa1330ec76d53",
+      "boundary_basis": "Complete node #115 .text FDE body (410 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 674,
+        "length": 410,
+        "body_sha256": "69555fa41725064cdca8ee1df6c17605be3b23c0745d671bd881fa3c841cdb6c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-abci-constkeyfield-5aafd00",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95091968,
+      "end": 95092248,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, L1Map value (16-byte rows), constant key wo, &mut FallibleWriter writer (0x5aafd00)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "bd8458cb8e323f931cecd68432f64f6bc95b4ddcff97be0ed0d71e7f9c7780c7",
+      "boundary_basis": "Complete node #115 .text FDE body (280 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 394,
+        "length": 280,
+        "body_sha256": "74a292ce51f98b7f076a4739d943b059a846ca7c563c41650bbf8d14a19bc709"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-const-key-l1map-fields/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-5aafd00",
+        "label": "same compiled body as node115-fp-abci-aqav2-map-3d35250 (0x3d35250), but 2 of 3 callee/data referents differ: +0x37 0x41c6110->0x57cf860, +0x108 0x416c190->0x5288080. Concrete type not established",
+        "component": "abci",
+        "target": "node115",
+        "start": 95091968,
+        "end": 95092248,
+        "target_body_sha256": "bd8458cb8e323f931cecd68432f64f6bc95b4ddcff97be0ed0d71e7f9c7780c7",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-aqav2-map-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 289,
+          "length": 280,
+          "body_sha256": "74a292ce51f98b7f076a4739d943b059a846ca7c563c41650bbf8d14a19bc709"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            899,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-exchange-multisig-json-27576e0",
+      "component": "exchange",
+      "target": "node115",
+      "start": 41252576,
+      "end": 41253094,
+      "label": "exchange: derived Serialize (serde_json PrettyFormatter) of the struct with the field user_to_multi_sig_signers (0x27576e0)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "665faaa67b708b34386c651722f7fd8fc47498d8a2a916f37f88ae5d18a2372e",
+      "boundary_basis": "Complete node #115 .text FDE body (518 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 518,
+        "body_sha256": "d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-exchange-multisig-json-3bf2570",
+      "component": "exchange",
+      "target": "node115",
+      "start": 62858608,
+      "end": 62859126,
+      "label": "exchange: derived Serialize (serde_json PrettyFormatter) of the struct with the field user_to_multi_sig_signers (0x3bf2570)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "e809bc52d6bc0aba6a6e33c9ce1dea830190c3b2c32a8a9295803f82e6fcec08",
+      "boundary_basis": "Complete node #115 .text FDE body (518 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 518,
+        "body_sha256": "d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-exchange-multisig-json-518b110",
+      "component": "exchange",
+      "target": "node115",
+      "start": 85504272,
+      "end": 85504790,
+      "label": "exchange: derived Serialize (serde_json PrettyFormatter) of the struct with the field user_to_multi_sig_signers (0x518b110)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "430a633db06107d3840db596616fab20463268d707305b960336c5d8da7200d7",
+      "boundary_basis": "Complete node #115 .text FDE body (518 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 518,
+        "body_sha256": "d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-multisig-signers-json/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }

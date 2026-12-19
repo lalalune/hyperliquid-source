@@ -17,7 +17,12 @@ PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-abci-user-chain-iterators": (9, 15306),
            "RE-009-node115-abci-quorum-row-seq-element": (4, 5396),
            "RE-009-node115-orderbook-user-order-filter": (8, 5928),
-           "RE-009-node115-abci-owned-vec-fields": (12, 1980)}
+           "RE-009-node115-abci-owned-vec-fields": (12, 1980),
+           "RE-009-node115-abci-owned-vec-l1map": (6, 2037),
+           "RE-009-node115-abci-frozen-users-field": (3, 957),
+           "RE-009-node115-abci-l1map16-field": (6, 1626),
+           "RE-009-node115-abci-const-key-l1map-fields": (7, 2432),
+           "RE-009-node115-abci-multisig-signers-json": (3, 1554)}
 
 
 class AbciObjectPackets115(unittest.TestCase):
