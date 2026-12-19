@@ -337,6 +337,8 @@ def check_window(raw, expected_digest):
 
 
 def check_operand(raw, expected_hex, offset, width, kind):
+    if type(raw) is not bytes or type(offset) is not int or type(width) is not int:
+        raise ValueError('operand bytes, offset, and width must be exact')
     if raw != bytes.fromhex(expected_hex):
         raise ValueError('selected operand instruction changed')
     if offset < 0 or width <= 0 or offset + width > len(raw):
@@ -560,6 +562,8 @@ def transition(tree, count, lookup_nonzero, facts):
 
 
 def lea_target(va, insn):
+    if type(va) is not int or type(insn) is not bytes:
+        raise ValueError('LEA address and instruction must be exact')
     if len(insn) != 7 or insn[:3] not in (b'\x48\x8d\x0d', b'\x48\x8d\x15'):
         raise ValueError('unsupported selected LEA')
     return va + 7 + struct.unpack_from('<i', insn, 3)[0]

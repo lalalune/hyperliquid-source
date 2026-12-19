@@ -15,6 +15,36 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 
 
+class ExactPreflightResultTest(unittest.TestCase):
+    def test_exact_key_and_counter_case_operands(self):
+        class FakeInt(int):
+            pass
+        key = b'\x01' * 20
+        self.assertTrue(subject.same20(key, key))
+        self.assertFalse(subject.same20(key, b'\x02' * 20))
+        self.assertEqual(
+            subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0x1a2, 10, 20),
+            (12, 22, 'both_success_tags'))
+        self.assertEqual(
+            subject.selected_counter_case(False, 0, 0, False, 0, 10, 20),
+            (10, 20, 'precheck_skipped'))
+        for left, right in ((bytearray(key), key), (key, memoryview(key))):
+            with self.assertRaises(ValueError):
+                subject.same20(left, right)
+        bad_cases = [
+            (1, 0x1a2, 0x1a2, True, 0x1a2, 10, 20),
+            (True, FakeInt(0x1a2), 0x1a2, True, 0x1a2, 10, 20),
+            (True, 0x1a2, float(0x1a2), True, 0x1a2, 10, 20),
+            (True, 0x1a2, 0x1a2, 1, 0x1a2, 10, 20),
+            (True, 0x1a2, 0x1a2, True, FakeInt(0x1a2), 10, 20),
+            (True, 0x1a2, 0x1a2, True, 0x1a2, 10.9, 20),
+            (True, 0x1a2, 0x1a2, True, 0x1a2, 10, '20'),
+        ]
+        for args in bad_cases:
+            with self.assertRaises(ValueError):
+                subject.selected_counter_case(*args)
+
+
 class BinaryEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
