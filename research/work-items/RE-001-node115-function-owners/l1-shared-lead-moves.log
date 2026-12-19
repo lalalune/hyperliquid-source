@@ -1,0 +1,83 @@
+$ python3 typerefs.py m16.tsv ExtraAgent,Context,MultiSigSigners,MultiSigTracker,RawSignatureTracker,AgentTracker (rip-relative lea string loads naming the type), l1-shared-lead 2026-12-18
+0x1834330 206 node115-w20-serde-core-1834330 type-string loads: 0
+0x18d8430 6873 node115-alt-decode7-18d8430 type-string loads: 0
+0x1ee08e0 3996 alt-trading-json-1ee08e0 type-string loads: 4
+    0x1ee0f2e lea 0x5d3605 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+    0x1ee134b lea 0x5d3614 b'thresholdstruct MultiSigSigners with 2 elementsuser'
+    0x1ee1577 lea 0x5d3605 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+0x1f53530 3189 alt-trading-json-1f53530 type-string loads: 2
+    0x1f53bb1 lea 0x5d2c91 b'aFstruct SubBuilder with 2 elementsstruct ExtraAgent with 3 '
+    0x1f53fa4 lea 0x5d2c91 b'aFstruct SubBuilder with 2 elementsstruct ExtraAgent with 3 '
+0x1f8e960 5818 alt-trading-json-1f8e960 type-string loads: 6
+    0x1f8fb09 lea 0x5d2256 b'prev_timenext_twap_idsystem_noncemacstruct Context with 13 e'
+    0x1f8fd37 lea 0x5d225f b'next_twap_idsystem_noncemacstruct Context with 13 elementsas'
+    0x1f8fd66 lea 0x5d226b b'system_noncemacstruct Context with 13 elementsasm'
+0x2fba5d0 206 node115-w20-serde-core-2fba5d0 type-string loads: 0
+0x31448a0 6873 node115-alt-decode7-31448a0 type-string loads: 0
+0x4016510 4248 alt-trading-json-4016510 type-string loads: 0
+0x4024250 4248 alt-trading-json-4024250 type-string loads: 0
+0x4084aa0 4055 alt-trading-json-4084aa0 type-string loads: 4
+    0x40850ee lea 0x7c3176 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+    0x4085519 lea 0x7c3185 b'thresholdstruct MultiSigSigners with 2 elementsuser'
+    0x4085775 lea 0x7c3176 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+0x409c990 5890 alt-trading-json-409c990 type-string loads: 6
+    0x409db81 lea 0x7c1dbe b'prev_timenext_twap_idsystem_noncemacstruct Context with 13 e'
+    0x409ddaf lea 0x7c1dc7 b'next_twap_idsystem_noncemacstruct Context with 13 elementsas'
+    0x409ddde lea 0x7c1dd3 b'system_noncemacstruct Context with 13 elementsasm'
+0x40c4210 4106 alt-trading-json-40c4210 type-string loads: 0
+0x4106b30 3237 alt-trading-json-4106b30 type-string loads: 0
+0x480c620 206 node115-w20-serde-core-480c620 type-string loads: 0
+0x4a7f510 6873 node115-alt-decode7-4a7f510 type-string loads: 0
+0x526c4b0 3996 alt-trading-json-526c4b0 type-string loads: 4
+    0x526cafe lea 0x9203d5 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+    0x526cf1b lea 0x9203e4 b'thresholdstruct MultiSigSigners with 2 elementsbuck'
+    0x526d147 lea 0x9203d5 b'authorizedUsersthresholdstruct MultiSigSigners with 2 elemen'
+
+$ zcat owners.tsv.gz rows for the 16 windows (owner, rule, evidence)
+0x1834330	206	proved	component:l1-shared	own-type	MultiSigTracker (reviewed)
+0x18d8430	6873	proved	component:l1-shared	own-type	ExtraAgent (reviewed)
+0x1ee08e0	3996	proved	component:l1-shared	own-type	MultiSigSigners (reviewed)
+0x1f53530	3189	proved	component:l1-shared	own-type	ExtraAgent (reviewed)
+0x1f8e960	5818	proved	component:l1-shared	own-type	Context (reviewed)
+0x2fba5d0	206	proved	component:l1-shared	own-type	MultiSigTracker (reviewed)
+0x31448a0	6873	proved	component:l1-shared	own-type	ExtraAgent (reviewed)
+0x4016510	4248	proved	component:l1-shared	own-type	RawSignatureTracker (file)
+0x4024250	4248	proved	component:l1-shared	own-type	RawSignatureTracker (file)
+0x4084aa0	4055	proved	component:l1-shared	own-type	MultiSigSigners (reviewed)
+0x409c990	5890	proved	component:l1-shared	own-type	Context (reviewed)
+0x40c4210	4106	proved	component:l1-shared	own-type	RawSignatureTracker (file)
+0x4106b30	3237	proved	component:l1-shared	own-type	ExtraAgent (reviewed)
+0x480c620	206	proved	component:l1-shared	own-type	MultiSigTracker (reviewed)
+0x4a7f510	6873	proved	component:l1-shared	own-type	ExtraAgent (reviewed)
+0x526c4b0	3996	proved	component:l1-shared	own-type	MultiSigSigners (reviewed)
+
+$ registered sibling decoders of the same types already under l1-shared (fp-l1-shared.json labels)
+0x27738f0 node115-fp-dbg-w1-l1-shared-27738f0
+0x2773990 node115-fp-dbg-w1-l1-shared-2773990
+0x2773df0 node115-fp-dbg-w1-l1-shared-2773df0
+0x292dcd0 node115-fp-dbg-w1-l1-shared-292dcd0
+0x3c4cf90 node115-fp-dbg-w1-l1-shared-3c4cf90
+0x3c4cfb0 node115-fp-dbg-w1-l1-shared-3c4cfb0
+0x3c4d090 node115-fp-dbg-w1-l1-shared-3c4d090
+0x4229910 node115-fp-dbg-w1-l1-shared-4229910
+0x4d9bfa0 node115-fp-dbg-w1-l1-shared-4d9bfa0
+0x4d9c040 node115-fp-dbg-w1-l1-shared-4d9c040
+0x51ad740 node115-fp-dbg-w1-l1-shared-51ad740
+0x51ada20 node115-fp-dbg-w1-l1-shared-51ada20
+0x3be97d0 node115-i3914-l1-shared-extraagent-serialize-borrowed-3be97d0
+0x1b3e730 node115-alt-decode7-1b3e730
+0x27409a0 node115-alt-decode7-27409a0
+0x30d1c60 node115-alt-decode7-30d1c60
+0x41fc6d0 node115-alt-decode7-41fc6d0
+0x4975380 node115-alt-decode7-4975380
+0x4d62170 node115-alt-decode7-4d62170
+0x53779c0 node115-i3914-l1-shared-get-quorum-53779c0
+0x5377df0 node115-i3914-l1-shared-get-quorum-5377df0
+0x3be94c0 node115-i3914-l1shared-low-extra-agent-map-3be94c0
+0x3be99b0 node115-i3914-agent-pretty-json-3be99b0
+0x292c870 node115-fp-dbg-w1-consensus-292c870
+0x36ccfb0 node115-fp-dbg-w1-consensus-36ccfb0
+0x53d5a90 node115-fp-dbg-w1-consensus-53d5a90
+0x1834120 node115-seqnames-1834120
+0x2fba3c0 node115-seqnames-2fba3c0
+0x480c410 node115-seqnames-480c410
