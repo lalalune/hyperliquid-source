@@ -33,6 +33,7 @@ mod modify;
 pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
+pub mod quote_tokens;
 pub mod perp_ledger;
 mod schedule_cancel;
 pub mod send_signed;

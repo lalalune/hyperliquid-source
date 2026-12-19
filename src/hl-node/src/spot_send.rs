@@ -31,8 +31,9 @@ const TAG_FEE_UNPAID: u16 = 0x105;
 const TAG_FEE_OVERFLOW: u16 = 0x154;
 
 /// `quote_token_to_status` (+0x2e8 of the spot metadata, +0x378 of the exchange): the tokens
-/// that can pay the fee for a new account have status 0. hl-node does not store it yet, so
-/// the block actions pass `None`. RE-004-i3908-spot-send-fee-paid.
+/// that can pay the fee for a new account have status 0. The block actions pass it when the
+/// state gives it (`Ledgers::quote_tokens`), else `None`. RE-004-i3908-spot-send-fee-paid,
+/// RE-004-i3908-quote-token-status.
 pub(crate) type QuoteTokens = BTreeMap<usize, u8>;
 
 /// Index of each token by its identifier, as at +0x268 of the spot metadata.

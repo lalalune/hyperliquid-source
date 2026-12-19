@@ -59,6 +59,7 @@ use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
 use crate::multi_sig_users::{self, MultiSigUsers};
+use crate::quote_tokens::QuoteTokenState;
 use action_dispatch::multisig_signers::MultiSigSigners;
 use crate::leverage;
 use crate::vault_address;
@@ -621,7 +622,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -648,6 +649,7 @@ impl Plan {
                 sub_accounts,
                 vaults,
                 multi_sig,
+                quote_tokens,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -737,6 +739,8 @@ struct State<'a> {
     sub_accounts: &'a mut SubAccounts,
     vaults: &'a mut Vaults,
     multi_sig: &'a mut MultiSigUsers,
+    /// `quote_token_to_status`, when hl-node knows it.
+    quote_tokens: &'a Option<QuoteTokenState>,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -1077,8 +1081,9 @@ impl Planned {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                // hl-node stores no quote_token_to_status: a fee for a new account refuses the block.
-                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, None, (signer, unpaid), &request)?;
+                // Without a known quote_token_to_status a fee for a new account refuses the block.
+                let quote = state.quote_tokens.as_ref().map(|q| &q.status);
+                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, quote, (signer, unpaid), &request)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
@@ -1089,6 +1094,8 @@ impl Planned {
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
                 let tables = (state.token_ids, &*state.vaults, &*state.sub_accounts);
+                // `sub_account_send` does not say whose mark a paid fee clears, so a fee for a
+                // new account still refuses the block here.
                 spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, None), unpaid, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
