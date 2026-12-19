@@ -27,7 +27,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x1270 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can override __and__ so the
+    # qword masking returns a size nobody stored.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -114,6 +116,13 @@ def install_handle(slot, node):
     slot's previous cell with the sized delete size 8. Returns the
     list of frees for the replaced cell."""
     old = slot.cell
+    # Validate before replacing: a non-Cell old value would take
+    # the freed flag after the slot already points at the new
+    # cell, leaving a half-installed handle.
+    if old is not None and not isinstance(old, Cell):
+        raise ValueError("slot must hold None or a Cell")
+    if not isinstance(node, Node):
+        raise ValueError("handle must hold a Node")
     slot.cell = Cell(node)
     if old is None:
         return []
@@ -126,7 +135,34 @@ def erase(holder, slot):
     cell = slot.cell
     if cell is None:
         return []
+    # Validate the handle before the size decrement: a cell
+    # holding None, an unlinked node, or the sentinel itself
+    # would otherwise shrink the size and then crash on the
+    # unhook (or unhook the sentinel), corrupting the list.
+    if not isinstance(cell, Cell) or not isinstance(cell.node, Node):
+        raise ValueError("slot must hold a Cell holding a Node")
     node = cell.node
+    if node is holder.sentinel or node.prev is None or \
+            node.next is None or node.prev.next is not node or \
+            node.next.prev is not node:
+        raise ValueError("handle node is not linked into the list")
+    # Link consistency alone does not say whose list the node is in:
+    # a handle into another holder's list passes every check above,
+    # and erasing it here would decrement this holder's size while
+    # unhooking (and freeing) the other holder's node. Walk this
+    # holder's chain and refuse a node that is not in it, before
+    # any mutation; the seen set keeps a corrupted cycle finite.
+    seen = set()
+    cur = holder.sentinel.next
+    while cur is not holder.sentinel:
+        if id(cur) in seen:
+            raise ValueError("holder list is cyclic")
+        seen.add(id(cur))
+        if cur is node:
+            break
+        cur = cur.next
+    else:
+        raise ValueError("handle node is not in this holder's list")
     holder.size = (_qword("size", holder.size) - 1) & MASK64
     node.prev.next = node.next
     node.next.prev = node.prev
