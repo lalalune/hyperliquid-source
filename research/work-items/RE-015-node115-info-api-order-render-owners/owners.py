@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 BIN = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGETS = [0x23db9b0, 0x23dbe90, 0x23de9f0, 0x23de360, 0x23ddd90, 0x234e5f0, 0x236a2e0, 0x2427800, 0x2427470, 0x58ec4f0]
+CONTEXT = [0x514d080, 0x29ec3c0, 0x29ef330, 0x2aae850, 0x2df6730, 0x2dfd080]
 STOP_THROUGH = set(TARGETS)
 DEPTH = 8
 
@@ -60,7 +61,7 @@ def main():
     assert hashlib.sha256(raw).hexdigest() == SHA, 'pinned node 115 ELF'
     up = call_index(raw); comp = registry()
     out = dict(target_sha256=SHA, depth=DEPTH, targets=[])
-    for a in TARGETS:
+    for a in TARGETS + CONTEXT:
         seen = set([a]); frontier = [a]; anchors = defaultdict(set); depth = 0
         while frontier and depth < DEPTH:
             nxt = []

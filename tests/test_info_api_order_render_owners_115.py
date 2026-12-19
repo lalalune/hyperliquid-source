@@ -35,5 +35,18 @@ class InfoApiOrderRenderOwners115Test(unittest.TestCase):
         self.assertNotIn('info-api', kept['0x58ec4f0']['anchors'])
 
 
+    def test_locations_reproduce(self) -> None:
+        out = subprocess.run([sys.executable, '-B', str(PKT / 'locations.py')], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), json.loads((PKT / 'locations.json').read_text()))
+        by = {f['start']: f for f in json.loads(out)['functions']}
+        for start in ['0x23db9b0', '0x23dbe90', '0x23de9f0', '0x23de360', '0x23ddd90', '0x58ec4f0']:
+            self.assertEqual(set(by[start]['crates']), {'l1'}, start)
+        for start in MOVED + ['0x58ec4f0']:
+            self.assertNotIn('info_server', by[start]['crates'], start)
+        self.assertEqual(by['0x514d080']['location_files'], by['0x2c7fd80']['location_files'])
+        self.assertIn('info_server/src/f_types/position.rs', by['0x514d080']['location_files'])
+
+
 if __name__ == '__main__':
     unittest.main()

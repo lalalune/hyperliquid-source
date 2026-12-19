@@ -31,6 +31,16 @@ Observations
   dex-registry and l1-shared windows and no info-api window. 0x23ddd90 itself has the same caller pattern
   as 0x23db9b0.
 
+- Panic Locations (locations.py, the Location scanner of RE-015-node115-info-api-core-owners, output
+  locations.json). The four renderers and the twin 0x58ec4f0 reference only l1 files (l1/src/perp_meta.rs
+  or l1/src/spot_meta.rs: 2, 4, 4, 6 and 4 Locations, and 4 for 0x23ddd90). None of them references an
+  info_server file. The child lookups reference only indexmap, and the collectors reference none. Controls:
+  0x2e3ed10 has 12 info_server Locations and 0x29738e0 has 4.
+- Contrast, kept as info-api: 0x514d080 (Position row builder, 2,259 B) has no info-api ancestor. Its only
+  caller is 0x54400d0, and the walk reaches abci and foundation windows. But its Location profile equals
+  that of the info position response 0x2c7fd80, including info_server/src/f_types/position.rs, so it is
+  info_server crate code that other lanes call. It stays info-api.
+
 Inference
 ---------
 The renderers turn a book slot into a row that block processing (orderbook, risk and action paths) and
@@ -52,5 +62,11 @@ counted.
 Effect on info-api: 8 windows and 8,818 bytes (1,237 + 1,611 + 1,401 + 1,671 + 523 + 523 + 955 + 897)
 leave the info-api first-party count. No byte status changes.
 
-Files: owners.py, observations.json, offline.log, MANIFEST.sha256. Test:
+Open owner question (not changed here): 0x29ec3c0 and 0x29ef330 (RE-012-info-error-cleanup-115) are the
+destructor of a node-wide error enum (u16 tags up to 352). In the same walk they reach 12 info-api windows
+and many in abci, action-dispatch, exchange and other lanes. Their exact copies 0x2aae850, 0x2df6730 and
+0x2dfd080 reach at most one info-api window. The owner should be the lane that defines the enum. That lane
+is not yet established.
+
+Files: owners.py, observations.json, locations.py, locations.json, offline.log, MANIFEST.sha256. Test:
 tests/test_info_api_order_render_owners_115.py.
