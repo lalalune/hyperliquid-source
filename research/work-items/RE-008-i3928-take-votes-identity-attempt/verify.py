@@ -1,7 +1,8 @@
 """RE-008 #3928: time-boxed byte-identity attempt on the #115 vote drain 0x3676a30 (514 B).
 
-Rebuilds 36 source variants of the take_votes probe of RE-008-staking-take-votes-3676a30 with the
-same rustc 1.95.0 ThinLTO flags and records, for each, the object size, stack frame, the stack slots
+Rebuilds 43 source variants (39 control-flow forms, 4 row types) of the take_votes probe of
+RE-008-staking-take-votes-3676a30 with the same rustc 1.95.0 ThinLTO flags and records, for each,
+the object size, stack frame, the stack slots
 of the row copy, the saved vote map and the dying-iterator handle, and the bytes equal to #115
 outside relocation fields. Also checks the target facts the variants are measured against.
 
@@ -107,6 +108,21 @@ FUNCTIONS = {
           "    let mut bucket = take_target(t, k)?;" + TAIL + "\n}",
 }
 
+ROW_OLD = "type Bucket = (L1Map<(), Info>, u64);"
+SEQ = "pub struct Seq(u64);\ntype Bucket = (L1Map<(), Info>, Seq);"
+SEQ_FIX = [("(L1Map::new(), 5)", "(L1Map::new(), Seq(5))"), ("(rows, 7)", "(rows, Seq(7))")]
+# name -> (row type text, further replacements): a second row field that is not Copy, a tuple struct and
+# a named struct, each with the p0 body.
+ROW_TYPES = {
+    'w1': (SEQ, SEQ_FIX),
+    'w2': ("pub struct Bucket(L1Map<(), Info>, u64);",
+           [("(L1Map::new(), 5)", "Bucket(L1Map::new(), 5)"), ("(rows, 7)", "Bucket(rows, 7)")]),
+    'w3': ("pub struct Bucket { rounds: L1Map<(), Info>, n: u64 }",
+           [("row.0", "row.rounds"), ("(L1Map::new(), 5)", "Bucket { rounds: L1Map::new(), n: 5 }"),
+            ("(rows, 7)", "Bucket { rounds: rows, n: 7 }")]),
+    'w4': (SEQ, SEQ_FIX + [("let mut bucket = row.0;", "let (mut bucket, _seq) = row;")]),
+}
+
 
 def check(ok, msg):
     if not ok:
@@ -129,6 +145,13 @@ def sources():
     check(FN_OLD in probe and BODY_OLD in probe, 'prior probe text')
     out = {n: probe.replace(BODY_OLD, b) for n, b in BODIES.items()}
     out.update({n: probe.replace(FN_OLD, f) for n, f in FUNCTIONS.items()})
+    check(ROW_OLD in probe, 'prior row type')
+    for name, (row, fixes) in ROW_TYPES.items():
+        text = probe.replace(ROW_OLD, row)
+        for old, new in fixes:
+            check(old in text, f'{name} edit')
+            text = text.replace(old, new)
+        out[name] = text
     check(out['p0'] == probe, 'p0 is the prior probe')
     return probe, out
 
