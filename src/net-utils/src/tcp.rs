@@ -865,7 +865,7 @@ mod connect_tests {
         assert!(client.is_connected());
         // Point the client at a port nothing listens on and reconnect:
         // the failure must not leave the old stream reported as live.
-        let dead = StdTcpListener::bind(([127, 0, 0, 1], 0)).unwrap();
+        let dead = StdTcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))).unwrap();
         client.addr = dead.local_addr().unwrap();
         drop(dead);
         assert!(client.connect().is_err());

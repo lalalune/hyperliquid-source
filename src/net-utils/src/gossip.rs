@@ -41,15 +41,10 @@ impl GossipRpcRequest {
             Self::Status => 120,
             Self::ClientBlocks { start_height, end_height } => {
                 const MAX: u64 = 1_000_000_000;
-                // A reversed range is invalid (ClientBlocksError::InvalidRange),
-                // so it must not earn the maximum read budget: saturating the
-                // span at zero leaves the one-block budget a single-height
-                // range gets, enough to read the error response.
-                end_height
-                    .saturating_sub(start_height)
-                    .saturating_add(1)
-                    .saturating_mul(10_000_000)
-                    .min(MAX)
+                match end_height.checked_sub(start_height) {
+                    None => MAX,
+                    Some(span) => span.saturating_add(1).saturating_mul(10_000_000).min(MAX),
+                }
             }
         }
     }
@@ -393,8 +388,11 @@ impl Decode for GossipRpcResponse {
 mod response_limit_tests {
     use super::*;
 
+    // #115 0x2b6a7ee loads 0x3b9aca00 before `sub rcx, [rax + 0x8]` at
+    // 0x2b6a7f4, and the borrow branch at 0x2b6a7f8 keeps it: a reversed
+    // range gets the maximum read budget.
     #[test]
-    fn a_reversed_client_blocks_range_does_not_get_the_maximum_budget() {
+    fn a_reversed_client_blocks_range_gets_the_maximum_budget() {
         let limit = |start_height, end_height| {
             GossipRpcRequest::ClientBlocks {
                 start_height,
@@ -404,8 +402,8 @@ mod response_limit_tests {
         };
         assert_eq!(limit(5, 5), 10_000_000);
         assert_eq!(limit(5, 6), 20_000_000);
-        assert_eq!(limit(10, 9), 10_000_000);
-        assert_eq!(limit(u64::MAX, 0), 10_000_000);
+        assert_eq!(limit(10, 9), 1_000_000_000);
+        assert_eq!(limit(u64::MAX, 0), 1_000_000_000);
         assert_eq!(limit(0, 1_000_000), 1_000_000_000);
     }
 }
