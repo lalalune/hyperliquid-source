@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-005-i3907-greeting-encode-emulation/verify.py
+OK: 142 rows from the 2 #115 AbciStreamGreeting encoders run end to end (copies agree on 71 of 71); 9 target mutants detected
+
+$ python3 -B research/work-items/RE-005-i3907-greeting-encode-emulation/rust_mutants.py
+Kind1 fields written in memory order (+8, +0x10, +0x18) -> thread 'abci_stream_greeting_encoders_match_node115_both_copies' (140052) panicked at tests/greeting_encode_emulation_115.rs:146:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 
+Fixed: an array length before the three records -> thread 'abci_stream_greeting_encoders_match_node115_both_copies' (140296) panicked at tests/greeting_encode_emulation_115.rs:146:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 
+Fixed: the byte array before the two fields -> thread 'abci_stream_greeting_encoders_match_node115_both_copies' (140537) panicked at tests/greeting_encode_emulation_115.rs:146:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 
+maps: the first of repeated keys kept -> thread 'abci_stream_greeting_encoders_match_node115_both_copies' (140778) panicked at tests/greeting_encode_emulation_115.rs:146:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 
+Vec writer reserves exactly what each write needs -> thread 'abci_stream_greeting_encoders_match_node115_both_copies' (141019) panicked at tests/greeting_encode_emulation_115.rs:148:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 
+killed 5 of 5 Rust mutants
+
+$ (cd src/bincode-fork && cargo test --offline --test greeting_encode_emulation_115)
+test abci_stream_greeting_encoders_match_node115_both_copies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ (cd src/bincode-fork && cargo test --offline --features node115-writers --test greeting_encode_emulation_115)
+test abci_stream_greeting_encoders_match_node115_both_copies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ (cd src/bincode-fork && cargo test --offline)  # summary
+56 test targets: ok; 0 FAILED
+
+python3 --version: 3.12.3 ; capstone 5.0.7 ; rustc 1.95.0
