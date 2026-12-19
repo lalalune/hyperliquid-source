@@ -382,6 +382,7 @@ dependencies = [
  "node115-limb-add-family",
  "node115-link-staking-logical-state",
  "node115-liquidity-bucket",
+ "node115-locus-scalar-root",
  "node115-margin-row",
  "node115-mixed-tuple-threshold",
  "node115-msgpack-number-identifier",
@@ -1420,6 +1421,14 @@ version = "0.1.0"
 dependencies = [
  "node115-frame-stream",
  "node115-u32-varint",
+]
+
+[[package]]
+name = "node115-locus-scalar-root"
+version = "0.1.0"
+dependencies = [
+ "node115-abci",
+ "node115-chain-name-codec",
 ]
 
 [[package]]

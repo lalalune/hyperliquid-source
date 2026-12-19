@@ -1,0 +1,113 @@
+# RE-009-i11359-compact-locus-context offline log
+# base origin/main 6016a2eb75d943863edbe57b180734438b194086; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 -B research/work-items/RE-009-i11359-compact-locus-context/verify.py
+PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105,896,032 bytes)
+PASS: upstream RE-009-node115-locus-context-root-captures/verify.py
+PASS: upstream RE-009-node115-context-option-root-leaves/verify.py
+PASS: upstream RE-009-i11359-locus-scalar-root/verify.py
+PASS: 29 Locus/Context descriptors bind their tabled visitors and constructors
+PASS: time visitor 0x3d5e950 -> slot 0x64df5a0 -> 0x141b1e0; qword thunks -> 0x14199b0
+PASS: byte writer 0x1419d40 appends one byte; qword writer 0x14199b0 appends eight
+PASS: Rust Context reads 13 inputs in table order with tabled offsets and widths
+PASS: Rust Locus names follow paths 0.0-0.15; qus descriptor at +0xb78
+PASS: 20/20 mutation controls rejected
+exit=0
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_locus --test checkpoint_root
+     Running tests/checkpoint_locus.rs (work/target/debug/deps/checkpoint_locus-4a7dca30c6ee23f3)
+running 9 tests
+test locus_children_follow_the_pinned_group_order ... ok
+test zero_image_supplies_six_children_and_slot_zero_stays_missing ... ok
+test hardfork_version_precedes_round ... ok
+test locus_scalars_use_their_own_widths ... ok
+test tx_index_tests_only_the_low_tag_dword_and_keeps_zero_distinct_from_absent ... ok
+test invalid_context_values_leave_only_the_context_child_unknown ... ok
+test qus_streams_members_in_tree_order_and_hashes_the_count_separately ... ok
+test local_engine_reports_every_locus_child_missing ... ok
+test context_hashes_each_input_at_its_pinned_offset ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/checkpoint_root.rs (work/target/debug/deps/checkpoint_root-9f9acab4a86b81b5)
+running 53 tests
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+exit=0
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --manifest-path src/hl-node/Cargo.toml --lib checkpoint_root
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-ef85e21face76c81)
+running 4 tests
+test checkpoint_root::locus::tests::slot_zero_needs_every_child_and_keeps_native_order ... ok
+test checkpoint_root::root_completion_tests::present_empty_children_keep_their_original_indices ... ok
+test checkpoint_root::root_completion_tests::explicit_empty_and_omitted_slots_are_not_missing ... ok
+test checkpoint_root::root_completion_tests::every_single_missing_slot_prevents_reduction ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 0.00s
+exit=0
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+
+$ make verify (tail)
+python3 tools/artifacts.py verify
+artifacts: Git LFS pointer, not the artifact: /home/user/cl/i11359/artifacts/visor/captured/hl-visor; run git lfs pull
+make: *** [Makefile:12: verify] Error 1
+verify=2
+# environmental: the visor LFS file is a pointer in this worktree; the #115 artifact checks print OK first
+
+$ make catalogue-check (tail)
+ValueError: Unknown dependency attribution
+make: *** [Makefile:32: catalogue-check] Error 1
+cc=2
+# baseline: identical ValueError on unmodified origin/main $B in a separate worktree
