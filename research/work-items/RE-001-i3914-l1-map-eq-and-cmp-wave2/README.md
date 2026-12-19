@@ -7,7 +7,7 @@ All verification is static and offline; the captured node binary is never execut
 ## Scope
 
 Independently reconstructs **124 previously uncompared, zero-overlap first-party Node #115 FDEs
-(`+51,355 B`: 15 `l1-shared` `#3914` + 109 `foundation` `base/src/l1_map/`)** in clean-room,
+(`+51,355 B`: all 124 `foundation` `base/src/l1_map/`; 15 were first filed as `l1-shared`, see Ownership correction)** in clean-room,
 zero-external-crate (`std`-only) `#![forbid(unsafe_code)]` Rust compiled deterministically with
 `rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=1`.
 
@@ -53,3 +53,13 @@ Change types: non-ui
 Test results: See `offline.log` for ThinLTO double-build determinism, Rust layout & behavioral
 unit tests, negative controls (wrong digest, 124/124 +4B shift, 124/124 1-bit flip), staged
 component-scoped `byte_progress.load_coverage`, `unittest -O -B`, and `MANIFEST.sha256`.
+
+## Ownership correction (2026-12-18)
+
+The 15 FDEs at 0x4e03180 and 0x4e06180..0x4e08540 were first registered under l1-shared with no caller or type evidence.
+RE-001-node115-function-owners (owners.tsv.gz, rule copy) shows each one has the same code and the same call
+destinations as a foundation instance in this packet (for example 0x4e03180 = 0x2e34ca0, 0x4e079e0 = 0x2e39880).
+Same code with the same destinations is the same L1Map instance emitted twice, so these 15 are foundation's.
+The table in verify.py now gives foundation for all 124 rows; bodies.bin is unchanged, records.json changes only in
+component and label, and the registry entries keep their ids with component foundation. Window count and bytes are
+unchanged; this moves 15 windows (6,183 B) from l1-shared to foundation and credits nothing new.

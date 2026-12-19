@@ -19,8 +19,8 @@
   },
   "summary": {
     "fdes_matched": 8,
-    "l1_shared_fdes": 7,
-    "action_wire_fdes": 1,
+    "l1_shared_fdes": 6,
+    "action_wire_fdes": 2,
     "raw_equal_fdes": 3,
     "total_bytes": 583,
     "raw_equal_bytes": 557,
@@ -40,7 +40,7 @@
   "records": [
     {
       "id": "node115-i3914-l1-w1-4dfa750",
-      "label": "l1-shared drop_in_place<PairStrVec16> CGU 1 at 0x4dfa750",
+      "label": "l1-shared core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 1 at 0x4dfa750",
       "family": "pair_str_vec16",
       "component": "l1-shared",
       "start": 81766224,
@@ -74,7 +74,7 @@
     },
     {
       "id": "node115-i3914-l1-w1-51c6bc0",
-      "label": "l1-shared drop_in_place<PairStrVec16> CGU 2 at 0x51c6bc0",
+      "label": "l1-shared core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 2 at 0x51c6bc0",
       "family": "pair_str_vec16",
       "component": "l1-shared",
       "start": 85748672,
@@ -164,7 +164,7 @@
     },
     {
       "id": "node115-i3914-l1-w1-38f7430",
-      "label": "l1-shared drop_in_place<Err70> l1-shared at 0x38f7430",
+      "label": "l1-shared core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable at 0x38f7430",
       "family": "err70",
       "component": "l1-shared",
       "start": 59733040,
@@ -199,7 +199,7 @@
     },
     {
       "id": "node115-i3914-l1-w1-3d0aa30",
-      "label": "action-wire drop_in_place<Err70> action-wire twin at 0x3d0aa30",
+      "label": "action-wire core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable, twin at 0x3d0aa30",
       "family": "err70",
       "component": "action-wire",
       "start": 64006704,
@@ -234,9 +234,9 @@
     },
     {
       "id": "node115-i3914-l1-w1-532fe30",
-      "label": "l1-shared <StrSub as PartialEq>::eq at 0x532fe30",
+      "label": "action-wire <OutcomeDeployAction as PartialEq>::eq (same code and callee as 0x262f480) at 0x532fe30",
       "family": "eq_str_sub",
-      "component": "l1-shared",
+      "component": "action-wire",
       "start": 87227952,
       "end": 87228026,
       "bytes": 74,

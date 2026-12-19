@@ -77,3 +77,14 @@ fn oracle_config_spot_map_defaults() {
     assert!(vote(r#""TT":{"d":{"n":1},"o":{},"s":{}}"#));
     assert!(!vote(r#""TT":{"d":{}}"#));
 }
+
+#[test]
+fn validator_profiles_are_text_converted_in_another_crate() {
+    use deps_requests::types::ValidatorProfile;
+    use std::collections::BTreeSet;
+    let v = "0x0000000000000000000000000000000000000001";
+    let set: BTreeSet<ValidatorProfile> = serde_json::from_str(&format!(r#"["5-{v}-{v}"]"#)).unwrap();
+    assert_eq!(set.iter().next().unwrap().power, 5);
+    assert!(serde_json::from_str::<BTreeSet<ValidatorProfile>>(&format!(r#"["5-{v}"]"#)).is_err());
+    assert!(serde_json::from_str::<BTreeSet<ValidatorProfile>>(&format!(r#"["x-{v}-{v}"]"#)).is_err());
+}
