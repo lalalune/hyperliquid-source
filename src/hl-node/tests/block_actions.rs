@@ -369,6 +369,75 @@ fn a_multi_sig_user_no_longer_signs_with_its_own_key() {
     assert_eq!(run(&mut engine, NOW + 1, &actions[..1]), [ActionResult::Rejected(0xcd)]);
 }
 
+/// `userToMultiSigSigners` reads `multi_sig_tracker` (RE-012-i11361-user-to-multi-sig-signers).
+/// The expected reply is the row of `vectors.tsv` that the interpreted #115 writer gave.
+#[test]
+fn user_to_multi_sig_signers_reads_the_tracker_after_a_restart() {
+    let vectors =
+        include_str!("../../../research/work-items/RE-012-i11361-user-to-multi-sig-signers/vectors.tsv");
+    let members = format!("{},{}", "43".repeat(20), "44".repeat(20));
+    let expected = vectors
+        .lines()
+        .find_map(|line| line.strip_prefix(&format!("{members}\t2\t")))
+        .unwrap();
+    let dir = Dir::new("multi-sig-info");
+    let mut engine = dir.open();
+    // The members out of order: the set and the reply are in address order.
+    let (low, high) = ([0x43; 20], [0x44; 20]);
+    let text = format!(
+        r#"{{"authorizedUsers":["{}","{}"],"threshold":2}}"#,
+        format_hex_20(&high),
+        format_hex_20(&low)
+    );
+    let row = convert(&text, NOW);
+    let action = signed(&row, NOW);
+    open_accounts(&mut engine, &[action]);
+    engine.credit_spot_user_balance(low, 0, 0).unwrap();
+    engine.credit_spot_user_balance(high, 0, 0).unwrap();
+    assert_eq!(run(&mut engine, NOW, &[action]), [ActionResult::Applied]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+    let ask = |user: &Address| {
+        let body = format!(r#"{{"type":"userToMultiSigSigners","user":"{}"}}"#, format_hex_20(user));
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        (reply.status_code, reply.body)
+    };
+    assert_eq!(ask(&signer(&action)), (200, expected.to_owned()));
+    // A member, or any account outside the tracker, is a miss.
+    assert_eq!(ask(&low), (200, "null".to_owned()));
+    assert_eq!(ask(&[9; 20]), (200, "null".to_owned()));
+    server.stop();
+}
+
+/// Every reply of the interpreted #115 writer `0x2f19210`, byte for byte.
+#[test]
+fn the_multi_sig_signers_writer_matches_node_115() {
+    use info_api::response::extended::{MultiSigSignersSnapshot, multisig_signers_json};
+    let vectors =
+        include_str!("../../../research/work-items/RE-012-i11361-user-to-multi-sig-signers/vectors.tsv");
+    let mut cases = 0;
+    for line in vectors.lines().skip(1) {
+        let [members, threshold, expected] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+        let authorized_users = members
+            .split(',')
+            .filter(|m| *m != "-")
+            .map(|m| std::array::from_fn(|i| u8::from_str_radix(&m[2 * i..2 * i + 2], 16).unwrap()))
+            .collect();
+        let snapshot = MultiSigSignersSnapshot { authorized_users, threshold: threshold.parse().unwrap() };
+        assert_eq!(multisig_signers_json(Some(&snapshot)), expected);
+        cases += 1;
+    }
+    assert_eq!(cases, 14);
+    assert_eq!(multisig_signers_json(None), "null");
+}
+
 #[test]
 fn exchange_status_has_the_clock_of_the_blocks() {
     let dir = Dir::new("status");

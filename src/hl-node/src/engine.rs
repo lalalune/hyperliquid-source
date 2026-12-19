@@ -859,6 +859,11 @@ impl NodeEngine {
         self.ledgers.agents.named(owner)
     }
 
+    /// The `multi_sig_tracker` row of `user`, as `userToMultiSigSigners` reads it.
+    pub(crate) fn multi_sig_signers(&self, user: &[u8; 20]) -> Option<&crate::multi_sig_users::Signers> {
+        self.ledgers.multi_sig.get(user)
+    }
+
     pub(crate) fn leading_vaults(&self, leader: &[u8; 20]) -> Vec<crate::user_vaults::LeadingVault<'_>> {
         self.ledgers.vaults.leading(leader)
     }

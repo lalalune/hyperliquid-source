@@ -1,0 +1,20 @@
+# before: base dafff869e1 http_server.rs with the new test (selected lines)
+test user_to_multi_sig_signers_reads_the_tracker_after_a_restart ... FAILED
+  left: (500, "{\"error\":\"userToMultiSigSigners requires state that is not loaded\"}")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out
+# after: cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test block_actions --test info_state --test info_request --test offline_server_and_state_api
+     Running tests/block_actions.rs
+test the_multi_sig_signers_writer_matches_node_115 ... ok
+test a_multi_sig_action_is_rejected ... ok
+test a_multi_sig_user_no_longer_signs_with_its_own_key ... ok
+test user_to_multi_sig_signers_reads_the_tracker_after_a_restart ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/info_request.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/offline_server_and_state_api.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+# replay
+observations.txt identical
+13

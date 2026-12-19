@@ -1,0 +1,72 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x297d240..0x297d419
+FDE 0x2979a80..0x2979b3f
+FDE 0x29d47b0..0x29d5118
+FDE 0x2a4d0e0..0x2a4dc17
+FDE 0x2ef76e0..0x2ef7aba
+FDE 0x2f19210..0x2f1932c
+FDE 0x2ebe440..0x2ebe5c0
+# request arm 29 (userToMultiSigSigners) builds the future
+0x29768c6 8b4318 mov eax, dword ptr [rbx + 0x18] ; user bytes 16..20 of the request
+0x29768d0 f30f6f4308 movdqu xmm0, xmmword ptr [rbx + 8] ; user bytes 0..16
+0x29768e8 e8935f0000 call 0x297c880 ; box the future
+0x29768f7 488d05b2c9ac03 lea rax, [rip + 0x3acc9b2] ; vtable 0x64432b0
+reloc 0x64432c8 -> 0x297d240 (outer poll)
+0x297d2c2 488d051755ac03 lea rax, [rip + 0x3ac5517] ; inner vtable 0x64427e0
+reloc 0x64427f8 -> 0x2979a80 (inner poll)
+0x2979ac4 4881c640010000 add rsi, 0x140 ; lock wrapper object
+0x2979aeb e8c0ac0500 call 0x29d47b0 ; run the read closure
+0x29d482a e8b1880700 call 0x2a4d0e0 ; closure, untracked path
+0x29d4fce e80d810700 call 0x2a4d0e0 ; closure, tracked path
+# closure 0x2a4d0e0: lookup in state +0xb00 -> +0x4b88
+0x2a4d230 4c8bb3000b0000 mov r14, qword ptr [rbx + 0xb00] ; state pointer, then the map discriminant
+0x2a4d237 498b9e884b0000 mov rbx, qword ptr [r14 + 0x4b88] ; state pointer, then the map discriminant
+0x2a4d432 498b9c24000b0000 mov rbx, qword ptr [r12 + 0xb00] ; state pointer, then the map discriminant
+0x2a4d43a 4c8bb3884b0000 mov r14, qword ptr [rbx + 0x4b88] ; state pointer, then the map discriminant
+0x2a4d244 0f81e7020000 jno 0x2a4d531 ; non-sentinel word: two-span ring
+0x2a4d53d e8ce70b001 call 0x4554610 ; ring key search
+0x2a4d576 486bca38 imul rcx, rdx, 0x38 ; 56-byte ring rows
+0x2a4d57e 4983c418 add r12, 0x18 ; value at row +24
+0x2a4d272 488db068010000 lea rsi, [rax + 0x168] ; tree keys
+0x2a4d279 0fb78846020000 movzx ecx, word ptr [rax + 0x246] ; tree key count
+0x2a4d2b9 ba14000000 mov edx, 0x14 ; 20-byte memcmp
+0x2a4d31e 488b84e848020000 mov rax, qword ptr [rax + rbp*8 + 0x248] ; tree child
+0x2a4d636 49837c241000 cmp qword ptr [r12 + 0x10], 0 ; member count of the hit
+0x2a4d65d e8fe10a1ff call 0x245e760 ; clone the member set
+0x2a4d662 498b442418 mov rax, qword ptr [r12 + 0x18] ; threshold
+0x2a4d66c b801000000 mov eax, 1 ; Some
+0x2a4d61e 31c0 xor eax, eax ; miss: None
+# the same +0x4b88 is multi_sig_tracker in the wide state serializer
+0x54822ac 498d97884b0000 lea rdx, [r15 + 0x4b88] ; field address
+0x54822b9 e8724e1f00 call 0x5677130 ; field writer
+0x5677141 488d35d3262bfb lea rsi, [rip - 0x4d4d92d] ; name 0x92981b
+0x5677148 ba11000000 mov edx, 0x11 ; name length
+0x92981b literal 'multi_sig_tracker'
+# reply writer 0x2ef76e0 -> 0x2f19210
+0x2ef772c 41833f01 cmp dword ptr [r15], 1 ; Option tag
+0x2ef773e e8cd1a0200 call 0x2f19210 ; Some: struct writer
+0x2ef776f c7036e756c6c mov dword ptr [rbx], 0x6c6c756e ; None: null
+0x2f19247 488d351bb472fd lea rsi, [rip - 0x28d4be5] ; first key 0x644669
+0x2f19253 ba0f000000 mov edx, 0xf ; first key length
+0x2f1926c 4883c318 add rbx, 0x18 ; threshold at +24
+0x2f19270 488d3501b472fd lea rsi, [rip - 0x28d4bff] ; second key 0x644678
+0x2f1927c ba09000000 mov edx, 9 ; second key length
+0x644669 literal 'authorizedUsers'
+0x644678 literal 'threshold'
+# interpreted 0x2f19210 on 14 values; instructions in REAL: 0x2eabb50 0x2eac1f0 0x2ebe440 0x2ebf720 0x2ecabd0 0x2ede1b0
+-	0	{"authorizedUsers":[],"threshold":0}
+4343434343434343434343434343434343434343,4444444444444444444444444444444444444444	2	{"authorizedUsers":["0x4343434343434343434343434343434343434343","0x4444444444444444444444444444444444444444"],"threshold":2}
+mutant 0x2f19233 0x7b->0x7c rejected
+mutant 0x2f19254 0x0f->0x0e rejected
+mutant 0x2f1926f 0x18->0x10 rejected
+mutant 0x2f1927d 0x09->0x08 rejected
+mutant 0x2f192b6 0x7d->0x7e rejected
+mutant 0x2ebe49b 0x22->0x27 rejected
+mutant 0x2ebe4de 0x3a->0x3d rejected
+mutant 0x2eca48b 0x5b->0x28 rejected
+mutant 0x2eca71e 0x2c->0x3b rejected
+mutant 0x2eca542 0x5d->0x29 rejected
+mutant 0x2eca7b7 0x5d->0x29 rejected
+mutant 0x2ebf758 0x2c->0x3b rejected
+mutant 0x2ebf7c1 0x3a->0x3d rejected
