@@ -13,6 +13,38 @@ from unittest import mock
 from tools import abci_context_result115 as evidence
 
 
+class ExactContextResultTest(unittest.TestCase):
+    def test_exact_scope_operand_and_branch_operands(self):
+        class FakeInt(int):
+            pass
+        pins = {name: (start, bytes.fromhex(hx))
+                for name, _, start, hx in evidence.PINS}
+        start, pin = pins['expanded_return']
+        read = lambda va, size, executable=False: pin[va - start:va - start + size]
+        call_start, call_pin = pins['assemble_call']
+        call_va = call_start + 39
+        call_read = lambda va, size, executable=False: \
+            call_pin[va - call_start:va - call_start + size]
+        self.assertEqual(evidence.instruction_scope(0x14c37f0, 1), 'selected')
+        self.assertEqual(evidence.instruction_scope(0, 1), 'context')
+        self.assertEqual(evidence.operand_value(read, start, '49', 1), 0x89)
+        target, raw = evidence.relative_target(call_read, call_va)
+        self.assertEqual(raw, call_pin[39:44])
+        self.assertEqual(target, call_va + 5 + struct.unpack_from('<i', raw, 1)[0])
+        for va, length in ((FakeInt(0x14c37f0), 1), (0x14c37f0, FakeInt(1)),
+                           (float(0x14c37f0), 1), (0x14c37f0, 1.0)):
+            with self.assertRaises(ValueError):
+                evidence.instruction_scope(va, length)
+        for va, width in ((FakeInt(start), 1), (start, True),
+                          (start, FakeInt(1))):
+            with self.assertRaises(ValueError):
+                evidence.operand_value(read, va, '49', width)
+        with self.assertRaises(ValueError):
+            evidence.relative_target(call_read, call_va, branch=0)
+        with self.assertRaises(ValueError):
+            evidence.relative_target(call_read, FakeInt(call_va))
+
+
 class ContextResultEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
