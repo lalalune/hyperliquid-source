@@ -170,6 +170,30 @@ pub struct HashSignatureTracker {
     pub max_watermark: u64,
     /// `tracker + 0x90`: seal marker set when a transitioning height equals `seal_target`.
     pub seal_marker: bool,
+    /// `tracker + 0x38`: count-gate fraction, written by the threshold setters
+    /// `0x54cf1b0` / `0x54cf3c0` (selectors 2 and 3) and read by the recheck producers.
+    pub count_fraction: f64,
+    /// `tracker + 0x40`: second f64 the same setters write; the recheck does not read it.
+    pub second_fraction: f64,
+}
+
+/// Clamp applied by the #115 callers `0x538cd30` / `0x5397b50` (`0x538d337..0x538d39d`,
+/// `0x5398157..0x53981bd`) before they call the threshold setter. A non-finite count fraction
+/// becomes 1.0; a finite one is `minsd(0.7, maxsd(0.0, x))`, so -0.0 stays -0.0. A non-finite
+/// second value becomes 1.0. Executed in RE-009-i3923-hash-signature-threshold-dispatch-115.
+pub fn clamp_quorum_fractions(count_fraction: f64, second: f64) -> (f64, f64) {
+    let fraction = if count_fraction.is_finite() {
+        // maxsd keeps its first operand only when it is strictly greater, minsd only when less.
+        let floored = if 0.0 > count_fraction {
+            0.0
+        } else {
+            count_fraction
+        };
+        if 0.7 < floored { 0.7 } else { floored }
+    } else {
+        1.0
+    };
+    (fraction, if second.is_finite() { second } else { 1.0 })
 }
 
 impl HashSignatureTracker {
@@ -322,6 +346,26 @@ impl HashSignatureTracker {
             self.schedule_selection(h, seal_target);
         }
         newly_selected
+    }
+
+    /// Threshold setter, selectors 2 and 3 (`0x54cf1b0` -> `0x54cae80`, `0x54cf3c0` -> `0x54ca6b0`):
+    /// store the pair at `tracker + 0x38` / `+0x40` bit for bit, then run the recheck
+    /// (`0x5afa5d0` for selector 2, `0x5afa3b0` for selector 3) with the stored count fraction
+    /// in place of `support.fraction_20`. No clamp happens here; callers clamp first.
+    pub fn set_fractions_and_recheck(
+        &mut self,
+        count_fraction: f64,
+        second: f64,
+        support: &SupportContext,
+        seal_target: Option<u64>,
+    ) -> Vec<u64> {
+        self.count_fraction = count_fraction;
+        self.second_fraction = second;
+        let support = SupportContext {
+            fraction_20: self.count_fraction,
+            ..support.clone()
+        };
+        self.recheck_candidates_with_seal_target(&support, seal_target)
     }
 
     /// Prune tracker height entries strictly below `cutoff`.
