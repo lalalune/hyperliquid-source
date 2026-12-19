@@ -1,0 +1,452 @@
+{
+ "alerter_gate": {
+  "by_mode_chain3_no_override": {
+   "run-non-validator (2)": false,
+   "run-validator (1)": true
+  },
+  "cases": 32,
+  "fragment": "0x5a69ee6 -> launch 0x5a69f30 / skip 0x5a6a4eb",
+  "launches": 10,
+  "rule": "override read Ok(0|1) decides; Err or Ok(2) launches only when chain == 3 and mode != 2"
+ },
+ "corruption_controls": [
+  {
+   "control": "mode-2 edge retargeted to the validator arm",
+   "outcome": "rejected: mode branch at 0x2aeb5dc: je 0x2aeb5e2",
+   "patch_va": "0x2aeb5dc"
+  },
+  {
+   "control": "validator-only node_config call moved to the thread launcher",
+   "outcome": "rejected: 0x2aeaef0 validator-only calls ['0x150b310', '0x1588690', '0x15ae7f0', '0x15d63c0', '0x1680c30', '0x1680c30', '0x1680e60', '0x16a22e0', '0x2387b20', '0x5c87d50', '0x635de30', '0x635de30']",
+   "patch_va": "0x2aeb602"
+  },
+  {
+   "control": "Mainnet test immediate 3 -> 2 (twin)",
+   "outcome": "rejected: 0x2cb6500 chain test in the validator arm: []",
+   "patch_va": "0x2cb6f2d"
+  },
+  {
+   "control": "assertion \"or al, dl\" -> \"and al, dl\"",
+   "outcome": "rejected: 0x2aeaef0 assertion table differs from \"panic iff a flag is set or the option is Some\": [((0, 0, 0, 1, 0), False, False), ((0, 1, 0, 0, 0), False, False), ((0, 1, 0, 1, 0), False, False)]",
+   "patch_va": "0x2aeba80"
+  },
+  {
+   "control": "alerter mode test immediate 2 -> 1",
+   "outcome": "rejected: alerter launch table differs from the model",
+   "patch_va": "0x5a69f04"
+  },
+  {
+   "control": "carry: alerter pointer +0x140 -> +0x148 (twin)",
+   "outcome": "rejected: 0x2cb6500 alerter rsi ('ptr', 'S', 328)",
+   "patch_va": "0x2cb73dc"
+  }
+ ],
+ "pollers": {
+  "0x2aeaef0": {
+   "carry": {
+    "alerter_edi_byte0": "chain (S+0x70)",
+    "alerter_rsi": "S+0x140 (byte 0 = mode)",
+    "mode_bytes": [
+     "+0x100",
+     "+0x140",
+     "+0x28",
+     "+0x38",
+     "+0xb8"
+    ]
+   },
+   "executor_mode_stores": [
+    [
+     "0x2ae4604",
+     2,
+     "0x2ae4627"
+    ],
+    [
+     "0x2ae5469",
+     1,
+     "0x2ae548c"
+    ]
+   ],
+   "fde": [
+    "0x2aeaef0",
+    "0x2af0654"
+   ],
+   "instructions": 3833,
+   "join_closure_instructions": 1775,
+   "launch_calls": [
+    [
+     "0x2aebdc7",
+     "node artifact updater (thread)",
+     "shared"
+    ],
+    [
+     "0x2aebe8a",
+     "time lock alerters (threads)",
+     "shared"
+    ],
+    [
+     "0x2aecf5d",
+     "validator connection listener",
+     "shared"
+    ],
+    [
+     "0x2aed23e",
+     "gossip connection listener",
+     "shared"
+    ],
+    [
+     "0x2aed2f5",
+     "node slow abci_state driver (thread)",
+     "shared"
+    ],
+    [
+     "0x2aed348",
+     "thread launcher",
+     "shared"
+    ],
+    [
+     "0x2aedd45",
+     "struct wrapper",
+     "shared"
+    ],
+    [
+     "0x2aee220",
+     "struct wrapper",
+     "shared"
+    ],
+    [
+     "0x2aee360",
+     "thread launcher",
+     "shared"
+    ]
+   ],
+   "mainnet_assertion": {
+    "cases": 64,
+    "inputs": "bytes poller+0x60..+0x64 (via [rsp+0x50], [rsp+0x20], r12, r13), Option word at poller+0x78 (r15)",
+    "panics": 63,
+    "rule": "panic iff any of the five bytes is 1 or the option is Some"
+   },
+   "mainnet_test": "0x2aeb90a",
+   "mode_test": "0x2aeb5d8 cmp byte ptr [rbx + 0x38], 2; je 0x2aebb0a",
+   "rbx_0x38_operands": [
+    "0x2aeaf69 movups xmmword ptr [rbx + 0x38], xmm0",
+    "0x2aeb5d8 cmp byte ptr [rbx + 0x38], 2",
+    "0x2aebb0a lea rax, [rbx + 0x38]"
+   ],
+   "startup_future_call": "0x2aec151 (shared)",
+   "validator_arm_instructions": 2003,
+   "validator_only_calls": [
+    [
+     "0x2aeb602",
+     "0x2c7ee90",
+     "node_config.json FileModTimeTracker constructor"
+    ],
+    [
+     "0x2aeb762",
+     "0x150b310",
+     ""
+    ],
+    [
+     "0x2aeb79c",
+     "0x15ae7f0",
+     "wallet key parser"
+    ],
+    [
+     "0x2aeb830",
+     "0x16a22e0",
+     "address derivation"
+    ],
+    [
+     "0x2aeb9b3",
+     "0x2387b20",
+     "set iterator next"
+    ],
+    [
+     "0x2aebac5",
+     "0x635de30",
+     ""
+    ],
+    [
+     "0x2aebae6",
+     "0x635de30",
+     ""
+    ],
+    [
+     "0x2aebafc",
+     "indirect",
+     ""
+    ],
+    [
+     "0x2aee5ec",
+     "0x1680e60",
+     ""
+    ],
+    [
+     "0x2aee649",
+     "0x1680c30",
+     ""
+    ],
+    [
+     "0x2aee7ea",
+     "0x5c87d50",
+     ""
+    ],
+    [
+     "0x2aeea16",
+     "0x1588690",
+     ""
+    ],
+    [
+     "0x2aeea45",
+     "0x1680c30",
+     ""
+    ]
+   ],
+   "validator_only_instructions": 228,
+   "validator_only_panics": {
+    "0x2aee5ec": [
+     "assertion failed: !write_trades && !write_fills && !write_raw_book_diffs &&\n            !write_order_statuses && !write_misc_events &&\n    write_user_clearinghouse_states.is_none()",
+     "node/src/hl_node.rs:453:17"
+    ],
+    "0x2aee649": [
+     "failed to load node config",
+     "node/src/hl_node.rs:444:43"
+    ],
+    "0x2aeea45": [
+     "invalid validator wallet key",
+     "node/src/hl_node.rs:446:56"
+    ]
+   },
+   "validator_only_ranges": [
+    [
+     "0x2aeb5e2",
+     "0x2aeb9f4"
+    ],
+    [
+     "0x2aeba5f",
+     "0x2aebb0a"
+    ],
+    [
+     "0x2aee5d9",
+     "0x2aee5f7"
+    ],
+    [
+     "0x2aee617",
+     "0x2aee654"
+    ],
+    [
+     "0x2aee7a9",
+     "0x2aee7fa"
+    ],
+    [
+     "0x2aeea0e",
+     "0x2aeea50"
+    ]
+   ]
+  },
+  "0x2cb6500": {
+   "carry": {
+    "alerter_edi_byte0": "chain (S+0x70)",
+    "alerter_rsi": "S+0x140 (byte 0 = mode)",
+    "mode_bytes": [
+     "+0x100",
+     "+0x140",
+     "+0x28",
+     "+0x38",
+     "+0xb8"
+    ]
+   },
+   "executor_mode_stores": [
+    [
+     "0x2cde6d0",
+     2,
+     "0x2cde6f4"
+    ],
+    [
+     "0x2cdf567",
+     1,
+     "0x2cdf58b"
+    ]
+   ],
+   "fde": [
+    "0x2cb6500",
+    "0x2cbbbdf"
+   ],
+   "instructions": 3815,
+   "join_closure_instructions": 1735,
+   "launch_calls": [
+    [
+     "0x2cb73e7",
+     "node artifact updater (thread)",
+     "shared"
+    ],
+    [
+     "0x2cb74aa",
+     "time lock alerters (threads)",
+     "shared"
+    ],
+    [
+     "0x2cb857d",
+     "validator connection listener",
+     "shared"
+    ],
+    [
+     "0x2cb885e",
+     "gossip connection listener",
+     "shared"
+    ],
+    [
+     "0x2cb8915",
+     "node slow abci_state driver (thread)",
+     "shared"
+    ],
+    [
+     "0x2cb8968",
+     "thread launcher",
+     "shared"
+    ],
+    [
+     "0x2cb92d4",
+     "update outcome meta cache",
+     "shared"
+    ],
+    [
+     "0x2cb9751",
+     "node_evm_request_handler",
+     "shared"
+    ],
+    [
+     "0x2cb9890",
+     "thread launcher",
+     "shared"
+    ]
+   ],
+   "mainnet_assertion": {
+    "cases": 64,
+    "inputs": "bytes poller+0x60..+0x64 (via [rsp+0x50], [rsp+0x18], r12, r13), Option word at poller+0x78 (r15)",
+    "panics": 63,
+    "rule": "panic iff any of the five bytes is 1 or the option is Some"
+   },
+   "mainnet_test": "0x2cb6f2a",
+   "mode_test": "0x2cb6bf8 cmp byte ptr [rbx + 0x38], 2; je 0x2cb712a",
+   "rbx_0x38_operands": [
+    "0x2cb6579 movups xmmword ptr [rbx + 0x38], xmm0",
+    "0x2cb6bf8 cmp byte ptr [rbx + 0x38], 2",
+    "0x2cb712a lea rax, [rbx + 0x38]"
+   ],
+   "startup_future_call": "0x2cb7771 (shared)",
+   "validator_arm_instructions": 1963,
+   "validator_only_calls": [
+    [
+     "0x2cb6c22",
+     "0x2c7ee90",
+     "node_config.json FileModTimeTracker constructor"
+    ],
+    [
+     "0x2cb6d82",
+     "0x150b310",
+     ""
+    ],
+    [
+     "0x2cb6dbc",
+     "0x15ae7f0",
+     "wallet key parser"
+    ],
+    [
+     "0x2cb6e50",
+     "0x16a22e0",
+     "address derivation"
+    ],
+    [
+     "0x2cb6fd3",
+     "0x2387b20",
+     "set iterator next"
+    ],
+    [
+     "0x2cb70e5",
+     "0x635de30",
+     ""
+    ],
+    [
+     "0x2cb7106",
+     "0x635de30",
+     ""
+    ],
+    [
+     "0x2cb711c",
+     "indirect",
+     ""
+    ],
+    [
+     "0x2cb9b51",
+     "0x1680e60",
+     ""
+    ],
+    [
+     "0x2cb9bc3",
+     "0x1680c30",
+     ""
+    ],
+    [
+     "0x2cb9d4f",
+     "0x5c87d50",
+     ""
+    ],
+    [
+     "0x2cb9f52",
+     "0x1588690",
+     ""
+    ],
+    [
+     "0x2cb9f81",
+     "0x1680c30",
+     ""
+    ]
+   ],
+   "validator_only_instructions": 228,
+   "validator_only_panics": {
+    "0x2cb9b51": [
+     "assertion failed: !write_trades && !write_fills && !write_raw_book_diffs &&\n            !write_order_statuses && !write_misc_events &&\n    write_user_clearinghouse_states.is_none()",
+     "node/src/hl_node.rs:453:17"
+    ],
+    "0x2cb9bc3": [
+     "failed to load node config",
+     "node/src/hl_node.rs:444:43"
+    ],
+    "0x2cb9f81": [
+     "invalid validator wallet key",
+     "node/src/hl_node.rs:446:56"
+    ]
+   },
+   "validator_only_ranges": [
+    [
+     "0x2cb6c02",
+     "0x2cb7014"
+    ],
+    [
+     "0x2cb707f",
+     "0x2cb712a"
+    ],
+    [
+     "0x2cb9b3e",
+     "0x2cb9b5c"
+    ],
+    [
+     "0x2cb9b91",
+     "0x2cb9bce"
+    ],
+    [
+     "0x2cb9d0e",
+     "0x2cb9d5f"
+    ],
+    [
+     "0x2cb9f4a",
+     "0x2cb9f8c"
+    ]
+   ]
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ }
+}
