@@ -39,6 +39,11 @@
    "control": "carry: alerter pointer +0x140 -> +0x148 (twin)",
    "outcome": "rejected: 0x2cb6500 alerter rsi ('ptr', 'S', 328)",
    "patch_va": "0x2cb73dc"
+  },
+  {
+   "control": "tracker error word +0x68 -> +0x60 (rsp+0x3278 -> 0x3270)",
+   "outcome": "rejected: tracker use 0x2aeb6a7: cmp qword ptr [rsp + 0x3270], 0",
+   "patch_va": "0x2aeb6ab"
   }
  ],
  "pollers": {
@@ -133,6 +138,12 @@
     "0x2aebb0a lea rax, [rbx + 0x38]"
    ],
    "startup_future_call": "0x2aec151 (shared)",
+   "tracker_use": {
+    "checked_instructions": 19,
+    "copy": "rsp+0x3e0 (0x80 bytes) -> rsp+0x3210",
+    "key_argument": "tracker +0x30 (ValidatorConfig +0x18), 32 bytes",
+    "last_load_error": "tracker +0x68: nonzero -> Display 0x29b0270 in template 0x443c67, dropped via vtable slot 0"
+   },
    "validator_arm_instructions": 2003,
    "validator_only_calls": [
     [

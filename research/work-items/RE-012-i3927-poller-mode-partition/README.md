@@ -19,8 +19,8 @@
 - Scope included: both poller FDEs (normal-flow reachability), their mode test and join, the validator-only code,
   every poller call into a launch entry, the mode and chain bytes carried to the alerter launcher `0x5a69e60`, the
   Mainnet write-flag assertion and the alerter's launch gate. Scope excluded: what the launch callees do after they
-  start, the contents of the address set read through `0x2387b20`, exception edges, and callee writes into the
-  tracked poller bytes. This packet adds no byte window and changes no gate.
+  start, exception edges, and callee writes into the tracked poller bytes. The contents of the address set are
+  cited, not re-derived. This packet adds no byte window and changes no gate.
 
 ## Result
 
@@ -48,8 +48,12 @@ difference is the 228-instruction validator-only block, plus whatever the shared
    [RE-012-node115-wallet-key-loader](../RE-012-node115-wallet-key-loader/README.md)). A bad key panics with
    `invalid validator wallet key` at `node/src/hl_node.rs:446:56`.
 3. `cmp byte [rbx+0x72],3` tests the chain byte. Any chain other than 3 skips straight to the join. On chain 3, a
-   loop over a lazily initialised 20-byte-key set (`0x2387b20`, `Once` slot `0x5c87d50`) skips the check when the
-   address is in the set. Otherwise it evaluates the assertion `!write_trades && !write_fills && !write_raw_book_diffs
+   loop over a lazily initialised 20-byte-key set (static `0x64fdbb0`, once state `0x64fdbc8`, iterator `0x2387b20`)
+   skips the check when the address is in the set.
+   [RE-015-node115-chain-set-selectors](../RE-015-node115-chain-set-selectors/README.md) decodes that static. Its
+   initializer `0x46e8b90` builds five keys, `5795ab6e71ecbefa255fc4728cc34893ba992d44` plus the four tag-3 keys.
+   That packet left the consumer's policy open; this is the consumer, and membership exempts a validator from the
+   assertion. Otherwise it evaluates the assertion `!write_trades && !write_fills && !write_raw_book_diffs
    && !write_order_statuses && !write_misc_events && write_user_clearinghouse_states.is_none()` at
    `node/src/hl_node.rs:453:17`. Its inputs are poller bytes `+0x60..+0x64` and the Option word at `+0x78`, whose
    `None` is `0x8000000000000000`.
@@ -100,13 +104,14 @@ python3 research/work-items/RE-012-i3927-poller-mode-partition/verify.py --write
 Python 3.12.3, capstone 5.0.7, `tools/x86_115.py` (digest in [offline.log](offline.log)). The binary is only read.
 The interpreter runs isolated fragments from given register and stack values; the target is never executed.
 
-The verifier rejects six corrupted copies (reasons in `records.json`):
+The verifier rejects seven corrupted copies (reasons in `records.json`):
 - the mode-2 `je` retargeted into the validator arm (`0x2aeb5dc`);
 - the validator-only `call 0x2c7ee90` retargeted to the thread launcher (`0x2aeb602`);
 - the twin's Mainnet immediate 3 changed to 2;
 - `or al, dl` at `0x2aeba80` changed to `and al, dl` (the assertion table diverges);
 - the alerter's mode immediate at `0x5a69f04` changed from 2 to 1 (the gate table diverges);
-- the twin's `add rax, 0x140` before the alerter call changed to `0x148` (the carry breaks).
+- the twin's `add rax, 0x140` before the alerter call changed to `0x148` (the carry breaks);
+- the tracker error-word displacement `rsp+0x3278` at `0x2aeb6a7` changed to `0x3270`.
 
 ## Limits
 
@@ -118,8 +123,9 @@ The verifier rejects six corrupted copies (reasons in `records.json`):
   alerter call, plus the startup-future input already tracked by the helper packet.
 - The fragments are run from the documented producers. The verifier checks that no other instruction on the validator
   arm writes their registers or stack slots, but it does not model callee writes into those stack slots.
-- The 20-byte address set read through `0x2387b20` and its initialiser are not decoded, so the Mainnet exemption list
-  is unknown. The CLI options behind poller bytes `+0x60..+0x64` and `+0x78` are named only from the assertion text.
+- The exemption set's contents are cited from RE-015-node115-chain-set-selectors. Here the verifier checks only the
+  chain test, the loop's skip edge and the assertion. The CLI options behind poller bytes `+0x60..+0x64` and `+0x78`
+  are named only from the assertion text.
 
 ## Implementation and comparison
 
@@ -131,5 +137,14 @@ No Rust change and no byte comparison. The constraints for the reconstruction ar
 - `run-non-validator` does none of this.
 - Both modes start the nine poller launches. Only the alerter launch depends on the mode.
 
-Next question: decode the lazily initialised address set iterated at `0x2aeb9b3` (its `Once` initialiser and static
-source), then add the validator startup checks to `hl-node run-validator`.
+The tracker value is `ValidatorConfig`. [RE-012-node115-file-mod-time-tracker](../RE-012-node115-file-mod-time-tracker/README.md)
+binds `0x26a3270` to `read_from_file::<ValidatorConfig>`, and its JSON visitor has the keys `key` and `sentry_ips`
+(at most two IPv4 addresses, [RE-008-i3926-sentry-ips-595a600](../RE-008-i3926-sentry-ips-595a600/README.md)). The
+poller copies the 0x80-byte tracker to `rsp+0x3210` and passes the 32 bytes at tracker `+0x30` (`ValidatorConfig`
+`+0x18`, after its three-word IPv4 vector) to the key parser at `0x2aeb79c`. So the wallet comes from
+`ValidatorConfig.key`. The same block reads tracker `+0x68` (`rsp+0x3278`) as an optional `anyhow::Error`: when it
+is nonzero, the block formats it with `<&anyhow::Error as Display>::fmt` (`0x29b0270`) into the
+`Last load of FileModTimeTracker failed: ` warning, then drops it through its vtable (`0x2aebaec..0x2aebafc`). The verifier pins these 17 instructions and 2 `lea` targets in `0x2aeaef0` only.
+[RE-015-node115-node-config-watcher](../RE-015-node115-node-config-watcher/README.md) infers `reloads: u64` for that
+word, which the constructor zeroes. The poller's use shows it is the last load error, `None` at construction. Next step: give `hl-node run-validator` these checks, using the
+`ValidatorConfig` JSON decoder with its missing-field policy pinned first.
