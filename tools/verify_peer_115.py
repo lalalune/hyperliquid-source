@@ -156,6 +156,8 @@ DIRECT_CALLS = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -165,6 +167,8 @@ def read_va(data, va, size):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocation census requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -178,6 +182,8 @@ def relative_relocations(data):
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('call census requires exact bytes data and int target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     code = data[sec['offset']:sec['offset'] + sec['size']]
     out = []
@@ -189,6 +195,8 @@ def direct_calls(data, target):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -263,6 +271,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
