@@ -5,6 +5,8 @@ from tools.re19_json_long_significand_115 import (
     ExponentHandoff,
     FloatResult,
     ParseError,
+    after_dot,
+    digit_end,
     finish_long_fraction,
     finish_long_whole,
 )
@@ -57,6 +59,50 @@ class LongSignificand(unittest.TestCase):
             finish_long_fraction(b"678E0", 0, coefficient, -7, False, ENV),
             ExponentHandoff(coefficient, -7, False, 3),
         )
+
+    def test_inexact_inputs_refuse(self):
+        # A str buffer crashed raw in the digit comparisons and a
+        # list of ints was walked as the buffer (its slices never
+        # equal b"e"/b"E"); a bool cursor leaked into the result, a
+        # float cursor crashed raw, a negative cursor read the
+        # tail, and a past-end cursor was accepted; float, bool,
+        # negative, and wider-than-u64 coefficients rode into the
+        # exponent handoff; a float scale crashed raw in the tail
+        # and a bool scale aliased 1; int and float signs were
+        # stored where a bool belongs; a non-dict env crashed raw
+        # and int table entries aliased the f64 powers of ten.
+        # Inexact spellings refuse with ValueError instead, while
+        # the env stays unread on the exponent arm.
+        coefficient = 1844674407370955161
+        self.assertEqual(
+            finish_long_fraction(b"678E0", 0, coefficient, -7, True, []),
+            ExponentHandoff(coefficient, -7, True, 3),
+        )
+        self.assertEqual(digit_end(b"123x", 0), 3)
+        for bad in (
+            lambda: finish_long_fraction("678E0", 0, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction([54, 55, 56], 0, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(bytearray(b"678E0"), 0, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(b",", True, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(b"678", 0.0, coefficient, -7, True, ENV),
+            lambda: digit_end(b",7", -1),
+            lambda: finish_long_fraction(b"7", 5, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, 1.0, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, True, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, -1, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, 1 << 64, -7, True, ENV),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -7.0, True, ENV),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, True, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, coefficient, -7, 1, ENV),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -7, 1.0, ENV),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -7, True, []),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -7, True, {"table": "x", "scale": 1e308}),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -7, True, {"table": [1] * 309, "scale": 1e308}),
+            lambda: finish_long_fraction(b"7,", 0, coefficient, -500, True, {"table": [1.0] * 309, "scale": "x"}),
+            lambda: after_dot(b"6.", 2, coefficient, 0, True, ENV),
+        ):
+            with self.assertRaises(ValueError):
+                bad()
 
     def test_error_cursor(self):
         coefficient = 1844674407370955161
