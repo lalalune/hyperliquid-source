@@ -14,7 +14,7 @@
 //!   and duplicate (`NotNew`, tag `4`) guards
 //! - `0x2e1f740..0x2e1f9a5` (613 B): two-tier block/tx hash lookup helper
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Exact node #115 `register_block` status tag for a block below `min_stored_round` (`0x2e1da79`).
 pub const REGISTER_TAG_STALE: u8 = 3;
@@ -244,8 +244,12 @@ fn commit_walk(
     }
 
     let mut chain = Vec::new();
+    let mut visited = BTreeSet::from([*certified_hash]);
     let mut node = p;
     let boundary = loop {
+        if !visited.insert(node.block_hash) {
+            return TwoChainCommitOutcome::NoCommit;
+        }
         if !available(&node.block_hash) {
             request(node.block_hash, 1);
             return TwoChainCommitOutcome::NoCommit;
