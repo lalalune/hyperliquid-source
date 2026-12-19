@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+(negative results on the way, same harness source: smallvec 1.16.6 -> unlock_exclusive_slow 1980 B, lock_exclusive_slow 4803 B; smallvec 1.13.2 without union -> 1888 B; a probe that also used upgradable reads and downgrade kept wait_for_readers out of line, lock_exclusive_slow 1604 B. #115: 4525 B and 1700 B)
+$ cargo build in $TMPDIR/pl3 (same harness/, RUSTFLAGS=-C save-temps, CARGO_INCREMENTAL=0)
+$ bash research/work-items/RE-002-node115-vendored-p20-parking-lot/build.sh $TMPDIR/pl4   (tail)
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 1m 41s
+31
+$ python3 research/work-items/RE-002-node115-vendored-p20-parking-lot/census.py --write $TMPDIR/pl3/target/release/deps $TMPDIR/pl4/target/release/deps
+2 agreeing builds
+verified {"fdes": 2, "bytes": 6225, "raw_equal_bytes": 5904, "linked_fields": 81, "shifted_controls_rejected": 76, "thread_local_fields": 3, "static_fields": 6, "import_fields": 16}
+$ python3 research/work-items/RE-002-node115-vendored-p20-parking-lot/census.py --register
+verified {"fdes": 2, "bytes": 6225, "raw_equal_bytes": 5904, "linked_fields": 81, "shifted_controls_rejected": 76, "thread_local_fields": 3, "static_fields": 6, "import_fields": 16}
+registered 2 windows in research/byte-windows/vendored-p20-parking-lot.json replacing []
+$ python3 tools/run_tests.py --only tests/test_vendored_p20_parking_lot_115.py
+----------------------------------------------------------------------
+Ran 3 tests in 140.698s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

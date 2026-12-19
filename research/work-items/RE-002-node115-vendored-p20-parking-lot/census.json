@@ -1,0 +1,1673 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "02167f9c8950158f66ba8636db599c451cc14d7e4662b27e941435be126ffa1f",
+ "harness": "research/work-items/RE-002-node115-vendored-p20-parking-lot/harness",
+ "totals": {
+  "fdes": 2,
+  "bytes": 6225,
+  "raw_equal_bytes": 5904
+ },
+ "records": [
+  {
+   "id": "node115-vendored-p20-parking-lot-5bb2440",
+   "start": 96150592,
+   "end": 96155117,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17he16e6d2907d0bfa9E",
+   "crate": "parking_lot 0.12.3",
+   "equivalent_symbols": [],
+   "source_offset": 0,
+   "source_body_sha256": "8fe3a41a09c859bf9f68c4eccea0b2164cc84a9d27ef82e973ca9f2dc761dd73",
+   "target_body_sha256": "4f25e4444597bae4621a1bbb55307355749ce1e2e970efdb90f4e47ed0de9f19",
+   "raw_equal_bytes": 4291,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "link": "tls",
+     "symbol": "_ZN16parking_lot_core11parking_lot16with_thread_data11THREAD_DATA29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17ha4f5befc9a3ae9daE",
+     "relaxation": "gottpoff-ie-le",
+     "tls_offset": -1240
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905960,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot9HASHTABLE17h05ff67732c4e7c01E"
+    },
+    {
+     "offset": 150,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105780568,
+     "link": "external",
+     "symbol": "sched_yield",
+     "import": "sched_yield"
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96162096,
+     "link": "function",
+     "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h1bbd1c69710a7d0dE",
+     "length": 206,
+     "fields": [
+      89,
+      135,
+      159,
+      168,
+      184,
+      191,
+      202
+     ],
+     "masked_sha256": "ed9e7265f86ac4c535bb8fe600d3961f7c57da0c237ebc3c2162cae50675d3c6",
+     "node_window": "node115-w2-thinlto-5bb5130"
+    },
+    {
+     "offset": 233,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166000,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot10ThreadData3new17h6cc985621c5e0860E",
+     "length": 901,
+     "fields": [
+      17,
+      67,
+      74,
+      86,
+      181,
+      188,
+      195,
+      331,
+      338,
+      345,
+      436,
+      703,
+      772,
+      778,
+      790,
+      796,
+      808,
+      814,
+      823,
+      829,
+      836,
+      851,
+      857,
+      863,
+      870,
+      876,
+      889,
+      897
+     ],
+     "masked_sha256": "e0e5cc94f3f79a83701ed671a14477f1318367f0555f0f818391af0936be8552",
+     "node_window": "node115-ovf-vendor-5bb6070"
+    },
+    {
+     "offset": 298,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010400,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+     "length": 201,
+     "fields": [
+      15,
+      51,
+      62,
+      69,
+      76,
+      91,
+      99,
+      120,
+      127,
+      134,
+      149,
+      163,
+      171,
+      183,
+      191,
+      197
+     ],
+     "masked_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+     "node_window": "node115-std-5c842e0"
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010192,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673",
+     "length": 198,
+     "fields": [
+      142,
+      159,
+      176,
+      183,
+      194
+     ],
+     "masked_sha256": "d26daa1fc3979e5d0e7c5bfecd1be4e44665d57385591c38bab897cccf960198",
+     "node_window": "node115-std-5c84210"
+    },
+    {
+     "offset": 526,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96156832,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot19lock_bucket_checked17h4cfc0109ff3a6a6fE",
+     "length": 417,
+     "fields": [
+      17,
+      24,
+      46,
+      53,
+      240,
+      247,
+      327,
+      360,
+      366,
+      391,
+      397,
+      404,
+      413
+     ],
+     "masked_sha256": "03b13d72118904a4608a040281b475c859d2ffcf0b1f3ff6b884045af0d196cd",
+     "node_window": "node115-ovf-vendor-5bb3ca0"
+    },
+    {
+     "offset": 635,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 750,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 884,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "link": "tls",
+     "symbol": "_ZN16parking_lot_core11parking_lot16with_thread_data11THREAD_DATA29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17ha4f5befc9a3ae9daE",
+     "relaxation": "gottpoff-ie-le",
+     "tls_offset": -1240
+    },
+    {
+     "offset": 1034,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166912,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot16create_hashtable17h43435a6aeb589a0bE",
+     "length": 95,
+     "fields": [
+      12,
+      22,
+      61,
+      77
+     ],
+     "masked_sha256": "d9646ae26b85ab6e13dd0011702746e89b3c17e89b865ab2e5c270f70366079a",
+     "node_window": "node115-thinlto-5bb6400"
+    },
+    {
+     "offset": 1071,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167824,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock9lock_slow17h031208fadaac88dcE",
+     "length": 329,
+     "fields": [
+      33,
+      40
+     ],
+     "masked_sha256": "6df27e312b90725cf194641fef26e0d058ab42ef88565764a210e5c91c35be31",
+     "node_window": "node115-vendor-5bb6790"
+    },
+    {
+     "offset": 1359,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 1434,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905952,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot11NUM_THREADS17h4e99c9b91a2db36dE"
+    },
+    {
+     "offset": 1554,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105780568,
+     "link": "external",
+     "symbol": "sched_yield",
+     "import": "sched_yield"
+    },
+    {
+     "offset": 1722,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "link": "tls",
+     "symbol": "_ZN16parking_lot_core11parking_lot16with_thread_data11THREAD_DATA29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17ha4f5befc9a3ae9daE",
+     "relaxation": "gottpoff-ie-le",
+     "tls_offset": -1240
+    },
+    {
+     "offset": 1878,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 1886,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166912,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot16create_hashtable17h43435a6aeb589a0bE",
+     "length": 95,
+     "fields": [
+      12,
+      22,
+      61,
+      77
+     ],
+     "masked_sha256": "d9646ae26b85ab6e13dd0011702746e89b3c17e89b865ab2e5c270f70366079a",
+     "node_window": "node115-thinlto-5bb6400"
+    },
+    {
+     "offset": 1914,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167824,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock9lock_slow17h031208fadaac88dcE",
+     "length": 329,
+     "fields": [
+      33,
+      40
+     ],
+     "masked_sha256": "6df27e312b90725cf194641fef26e0d058ab42ef88565764a210e5c91c35be31",
+     "node_window": "node115-vendor-5bb6790"
+    },
+    {
+     "offset": 2083,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 2145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96162096,
+     "link": "function",
+     "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h1bbd1c69710a7d0dE",
+     "length": 206,
+     "fields": [
+      89,
+      135,
+      159,
+      168,
+      184,
+      191,
+      202
+     ],
+     "masked_sha256": "ed9e7265f86ac4c535bb8fe600d3961f7c57da0c237ebc3c2162cae50675d3c6",
+     "node_window": "node115-w2-thinlto-5bb5130"
+    },
+    {
+     "offset": 2187,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166000,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot10ThreadData3new17h6cc985621c5e0860E",
+     "length": 901,
+     "fields": [
+      17,
+      67,
+      74,
+      86,
+      181,
+      188,
+      195,
+      331,
+      338,
+      345,
+      436,
+      703,
+      772,
+      778,
+      790,
+      796,
+      808,
+      814,
+      823,
+      829,
+      836,
+      851,
+      857,
+      863,
+      870,
+      876,
+      889,
+      897
+     ],
+     "masked_sha256": "e0e5cc94f3f79a83701ed671a14477f1318367f0555f0f818391af0936be8552",
+     "node_window": "node115-ovf-vendor-5bb6070"
+    },
+    {
+     "offset": 2253,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 2359,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 2380,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010400,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+     "length": 201,
+     "fields": [
+      15,
+      51,
+      62,
+      69,
+      76,
+      91,
+      99,
+      120,
+      127,
+      134,
+      149,
+      163,
+      171,
+      183,
+      191,
+      197
+     ],
+     "masked_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+     "node_window": "node115-std-5c842e0"
+    },
+    {
+     "offset": 2450,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010192,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673",
+     "length": 198,
+     "fields": [
+      142,
+      159,
+      176,
+      183,
+      194
+     ],
+     "masked_sha256": "d26daa1fc3979e5d0e7c5bfecd1be4e44665d57385591c38bab897cccf960198",
+     "node_window": "node115-std-5c84210"
+    },
+    {
+     "offset": 2483,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96156832,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot19lock_bucket_checked17h4cfc0109ff3a6a6fE",
+     "length": 417,
+     "fields": [
+      17,
+      24,
+      46,
+      53,
+      240,
+      247,
+      327,
+      360,
+      366,
+      391,
+      397,
+      404,
+      413
+     ],
+     "masked_sha256": "03b13d72118904a4608a040281b475c859d2ffcf0b1f3ff6b884045af0d196cd",
+     "node_window": "node115-ovf-vendor-5bb3ca0"
+    },
+    {
+     "offset": 2654,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905952,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot11NUM_THREADS17h4e99c9b91a2db36dE"
+    },
+    {
+     "offset": 2745,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 2935,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 2943,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166912,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot16create_hashtable17h43435a6aeb589a0bE",
+     "length": 95,
+     "fields": [
+      12,
+      22,
+      61,
+      77
+     ],
+     "masked_sha256": "d9646ae26b85ab6e13dd0011702746e89b3c17e89b865ab2e5c270f70366079a",
+     "node_window": "node115-thinlto-5bb6400"
+    },
+    {
+     "offset": 2971,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167824,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock9lock_slow17h031208fadaac88dcE",
+     "length": 329,
+     "fields": [
+      33,
+      40
+     ],
+     "masked_sha256": "6df27e312b90725cf194641fef26e0d058ab42ef88565764a210e5c91c35be31",
+     "node_window": "node115-vendor-5bb6790"
+    },
+    {
+     "offset": 3269,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96162896,
+     "link": "function",
+     "symbol": "_ZN8smallvec17SmallVec$LT$A$GT$21reserve_one_unchecked17he8b15b5c027cd19eE",
+     "length": 499,
+     "fields": [
+      144,
+      195,
+      202,
+      209,
+      225,
+      260,
+      267,
+      278,
+      303,
+      333,
+      372,
+      394,
+      438,
+      445,
+      456,
+      463,
+      470,
+      481,
+      495
+     ],
+     "masked_sha256": "e4476dffb0e67e73a87293d79b838255095b6d0c9bf5070252886dd49d63998c",
+     "node_window": "node115-i8595-is-5bb5450"
+    },
+    {
+     "offset": 3355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010400,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+     "length": 201,
+     "fields": [
+      15,
+      51,
+      62,
+      69,
+      76,
+      91,
+      99,
+      120,
+      127,
+      134,
+      149,
+      163,
+      171,
+      183,
+      191,
+      197
+     ],
+     "masked_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+     "node_window": "node115-std-5c842e0"
+    },
+    {
+     "offset": 3438,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 97162464,
+     "link": "function",
+     "symbol": "_RNvXs_NtCsjrHSEGnQ3l9_3std4timeNtB4_7InstantINtNtNtCsgEmfK2I1SDS_4core3ops5arith3AddNtNtBN_4time8DurationE3add",
+     "length": 72,
+     "fields": [
+      50,
+      57,
+      68
+     ],
+     "masked_sha256": "b7ffb51afdd7542a6ff3151f55c0d8327f285067be1628e98eed3f8d58f03fee",
+     "node_window": "node115-std-5ca94e0"
+    },
+    {
+     "offset": 3863,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105772296,
+     "link": "external",
+     "symbol": "memcpy",
+     "import": "memcpy"
+    },
+    {
+     "offset": 4022,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 4141,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 104193584,
+     "link": "external",
+     "symbol": "_rjem_sdallocx",
+     "node_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 4170,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632400,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "03846de88ebec61eb9cea7ccb45235bc1f02f4a23653f016837f9db56e782f86"
+    },
+    {
+     "offset": 4176,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23596223,
+     "link": "function",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "length": 61,
+     "fields": [
+      32,
+      51,
+      57
+     ],
+     "masked_sha256": "038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19",
+     "node_window": "node115-std-1680cbf"
+    },
+    {
+     "offset": 4188,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632352,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "7aa6b52ccc91b7a5532a5084231b567f67ea9016e390ecd37c3012fc01752fd3"
+    },
+    {
+     "offset": 4194,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600704,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+     "node_window": "node115-crypto-overflow-1681e40"
+    },
+    {
+     "offset": 4206,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632376,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "ca55b56ea9c4e56ab84a34d0fc95ab3e5c9298e3d249c30d817dc96f6d5e8b20"
+    },
+    {
+     "offset": 4212,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600672,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "4a36a1a627fbdcdc6033cca938cfcce6435ac04561f098be9de23e0d55a4bebb",
+     "node_window": "node115-std-1681e20"
+    },
+    {
+     "offset": 4226,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 4238,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632376,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "ca55b56ea9c4e56ab84a34d0fc95ab3e5c9298e3d249c30d817dc96f6d5e8b20"
+    },
+    {
+     "offset": 4244,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600672,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "4a36a1a627fbdcdc6033cca938cfcce6435ac04561f098be9de23e0d55a4bebb",
+     "node_window": "node115-std-1681e20"
+    },
+    {
+     "offset": 4253,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632400,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "03846de88ebec61eb9cea7ccb45235bc1f02f4a23653f016837f9db56e782f86"
+    },
+    {
+     "offset": 4259,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23596223,
+     "link": "function",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "length": 61,
+     "fields": [
+      32,
+      51,
+      57
+     ],
+     "masked_sha256": "038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19",
+     "node_window": "node115-std-1680cbf"
+    },
+    {
+     "offset": 4268,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632352,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "7aa6b52ccc91b7a5532a5084231b567f67ea9016e390ecd37c3012fc01752fd3"
+    },
+    {
+     "offset": 4274,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600704,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+     "node_window": "node115-crypto-overflow-1681e40"
+    },
+    {
+     "offset": 4283,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632352,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "7aa6b52ccc91b7a5532a5084231b567f67ea9016e390ecd37c3012fc01752fd3"
+    },
+    {
+     "offset": 4289,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600704,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+     "node_window": "node115-crypto-overflow-1681e40"
+    },
+    {
+     "offset": 4296,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632400,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "03846de88ebec61eb9cea7ccb45235bc1f02f4a23653f016837f9db56e782f86"
+    },
+    {
+     "offset": 4302,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23596223,
+     "link": "function",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "length": 61,
+     "fields": [
+      32,
+      51,
+      57
+     ],
+     "masked_sha256": "038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19",
+     "node_window": "node115-std-1680cbf"
+    },
+    {
+     "offset": 4309,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632376,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "ca55b56ea9c4e56ab84a34d0fc95ab3e5c9298e3d249c30d817dc96f6d5e8b20"
+    },
+    {
+     "offset": 4315,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600672,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "4a36a1a627fbdcdc6033cca938cfcce6435ac04561f098be9de23e0d55a4bebb",
+     "node_window": "node115-std-1681e20"
+    },
+    {
+     "offset": 4322,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632888,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "d83a944352b8b1c52548adb05e8a4bea035f2fd0ab1bc9cb13e1161176a64e23"
+    },
+    {
+     "offset": 4328,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 4337,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632328,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "77ba673cd3e564853a218c0a076e73491f594a38d0a8370ca43a660247bdbb66"
+    },
+    {
+     "offset": 4343,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 4352,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632448,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "3a7819fba15a55a1667dafc73ea2fe27e88a9bf83a555f2781dddcfb5ddd32e8"
+    },
+    {
+     "offset": 4358,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 4408,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 104193584,
+     "link": "external",
+     "symbol": "_rjem_sdallocx",
+     "node_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 4416,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    },
+    {
+     "offset": 4444,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 104193584,
+     "link": "external",
+     "symbol": "_rjem_sdallocx",
+     "node_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 4452,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    },
+    {
+     "offset": 4474,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905952,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot11NUM_THREADS17h4e99c9b91a2db36dE"
+    },
+    {
+     "offset": 4486,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    },
+    {
+     "offset": 4505,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    },
+    {
+     "offset": 4512,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905952,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot11NUM_THREADS17h4e99c9b91a2db36dE"
+    },
+    {
+     "offset": 4521,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "id": "node115-vendored-p20-parking-lot-5bb35f0",
+   "start": 96155120,
+   "end": 96156820,
+   "symbol": "_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h7fefa5fc0ff0820dE",
+   "crate": "parking_lot 0.12.3",
+   "equivalent_symbols": [],
+   "source_offset": 4525,
+   "source_body_sha256": "441fcefc8ec9d042cf8598ae900da3e66d2aa99015ac5f5d080c6394149aec4d",
+   "target_body_sha256": "026fbc7f26d2434e257dc9cbe5f7aa75a7afe89dace5cc3c541961d144d28e75",
+   "raw_equal_bytes": 1613,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105905960,
+     "link": "static",
+     "symbol": "_ZN16parking_lot_core11parking_lot9HASHTABLE17h05ff67732c4e7c01E"
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166912,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot16create_hashtable17h43435a6aeb589a0bE",
+     "length": 95,
+     "fields": [
+      12,
+      22,
+      61,
+      77
+     ],
+     "masked_sha256": "d9646ae26b85ab6e13dd0011702746e89b3c17e89b865ab2e5c270f70366079a",
+     "node_window": "node115-thinlto-5bb6400"
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167824,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock9lock_slow17h031208fadaac88dcE",
+     "length": 329,
+     "fields": [
+      33,
+      40
+     ],
+     "masked_sha256": "6df27e312b90725cf194641fef26e0d058ab42ef88565764a210e5c91c35be31",
+     "node_window": "node115-vendor-5bb6790"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96166912,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core11parking_lot16create_hashtable17h43435a6aeb589a0bE",
+     "length": 95,
+     "fields": [
+      12,
+      22,
+      61,
+      77
+     ],
+     "masked_sha256": "d9646ae26b85ab6e13dd0011702746e89b3c17e89b865ab2e5c270f70366079a",
+     "node_window": "node115-thinlto-5bb6400"
+    },
+    {
+     "offset": 555,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 96162896,
+     "link": "function",
+     "symbol": "_ZN8smallvec17SmallVec$LT$A$GT$21reserve_one_unchecked17he8b15b5c027cd19eE",
+     "length": 499,
+     "fields": [
+      144,
+      195,
+      202,
+      209,
+      225,
+      260,
+      267,
+      278,
+      303,
+      333,
+      372,
+      394,
+      438,
+      445,
+      456,
+      463,
+      470,
+      481,
+      495
+     ],
+     "masked_sha256": "e4476dffb0e67e73a87293d79b838255095b6d0c9bf5070252886dd49d63998c",
+     "node_window": "node115-i8595-is-5bb5450"
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 97010400,
+     "link": "function",
+     "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+     "length": 201,
+     "fields": [
+      15,
+      51,
+      62,
+      69,
+      76,
+      91,
+      99,
+      120,
+      127,
+      134,
+      149,
+      163,
+      171,
+      183,
+      191,
+      197
+     ],
+     "masked_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+     "node_window": "node115-std-5c842e0"
+    },
+    {
+     "offset": 1191,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105772296,
+     "link": "external",
+     "symbol": "memcpy",
+     "import": "memcpy"
+    },
+    {
+     "offset": 1306,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 105776824,
+     "link": "external",
+     "symbol": "syscall",
+     "import": "syscall"
+    },
+    {
+     "offset": 1475,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 104193584,
+     "link": "external",
+     "symbol": "_rjem_sdallocx",
+     "node_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1502,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 96167600,
+     "link": "function",
+     "symbol": "_ZN16parking_lot_core9word_lock8WordLock11unlock_slow17h40af7b5f6fe9f69aE",
+     "length": 219,
+     "fields": [
+      215
+     ],
+     "masked_sha256": "f4b9596caf9eb9bc7ba29279d1bcb17f61260b4951aa55885906e0f5d4598751",
+     "node_window": "node115-vendor-5bb66b0"
+    },
+    {
+     "offset": 1514,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 9740993,
+     "link": "data",
+     "length": 32,
+     "masked": [],
+     "masked_sha256": "2d2931867a6754f04f5b32464ea574a395c38a67a211f19db2eef64f7c9576f9"
+    },
+    {
+     "offset": 1521,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105660560,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "cd0c2141207187c4988c6fde062f0af641fd3fe4f840d5e79a943e6776419bbe"
+    },
+    {
+     "offset": 1532,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23595984,
+     "link": "function",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "length": 52,
+     "fields": [
+      27,
+      38,
+      48
+     ],
+     "masked_sha256": "ddffe7b5f96f4362b22a31d40611b74ee77d73d0a3e619bc4efbab74c40d6cdb",
+     "node_window": "node115-std-1680bd0"
+    },
+    {
+     "offset": 1541,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632352,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "7aa6b52ccc91b7a5532a5084231b567f67ea9016e390ecd37c3012fc01752fd3"
+    },
+    {
+     "offset": 1547,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600704,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+     "node_window": "node115-crypto-overflow-1681e40"
+    },
+    {
+     "offset": 1554,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632400,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "03846de88ebec61eb9cea7ccb45235bc1f02f4a23653f016837f9db56e782f86"
+    },
+    {
+     "offset": 1560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23596223,
+     "link": "function",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "length": 61,
+     "fields": [
+      32,
+      51,
+      57
+     ],
+     "masked_sha256": "038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19",
+     "node_window": "node115-std-1680cbf"
+    },
+    {
+     "offset": 1567,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632376,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "ca55b56ea9c4e56ab84a34d0fc95ab3e5c9298e3d249c30d817dc96f6d5e8b20"
+    },
+    {
+     "offset": 1573,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600672,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shr_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "4a36a1a627fbdcdc6033cca938cfcce6435ac04561f098be9de23e0d55a4bebb",
+     "node_window": "node115-std-1681e20"
+    },
+    {
+     "offset": 1580,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632888,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "d83a944352b8b1c52548adb05e8a4bea035f2fd0ab1bc9cb13e1161176a64e23"
+    },
+    {
+     "offset": 1586,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 1595,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632328,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "77ba673cd3e564853a218c0a076e73491f594a38d0a8370ca43a660247bdbb66"
+    },
+    {
+     "offset": 1601,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 1610,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "referent": 105632448,
+     "link": "data",
+     "length": 24,
+     "masked": [
+      0
+     ],
+     "masked_sha256": "3a7819fba15a55a1667dafc73ea2fe27e88a9bf83a555f2781dddcfb5ddd32e8"
+    },
+    {
+     "offset": 1616,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 23600544,
+     "link": "function",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "length": 25,
+     "fields": [
+      10,
+      21
+     ],
+     "masked_sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+     "node_window": "node115-std-1681da0"
+    },
+    {
+     "offset": 1688,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "referent": 104193584,
+     "link": "external",
+     "symbol": "_rjem_sdallocx",
+     "node_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1696,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "referent": 104794704,
+     "link": "external",
+     "symbol": "_Unwind_Resume",
+     "import": "_Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+[package]
+name = "p20pl3"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+parking_lot = "=0.12.3"
+parking_lot_core = "=0.9.12"
+smallvec = { version = "=1.13.2", features = ["union"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

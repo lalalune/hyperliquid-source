@@ -1,0 +1,18 @@
+[package]
+name = "p20rp"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "p20rp"
+path = "src/main.rs"
+
+[dependencies]
+revm-context-interface = "=41.0.0"
+tikv-jemallocator = "=0.6.0"
+revm-precompile = { version = "=41.0.0", default-features = false, features = ["std", "blst", "secp256k1", "portable", "asm-keccak"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
