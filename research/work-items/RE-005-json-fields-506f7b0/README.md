@@ -78,6 +78,12 @@ length changes and one bit flipped at each position, including masked
 bytes via destination checks. No first-party, helper, twin or gate credit.
 Next compare the compact grouping switch reached at 0x5933da9.
 
+After 84bae5372e the registry uses placed operands for the copies at
+0x506e0a0 and 0x50b46e0. The replay checks those records and separately
+compares the original compiler output from 0x507a4c0 and 0x25ce7e0
+against both FDEs in each pair using the original relocation records.
+The independent witness hashes in the log identify the unplaced bytes.
+
 ## Reproduce
 
 From the repository root on Linux x86-64 using rustc 1.95.0
