@@ -1,0 +1,9 @@
+$ python3 research/work-items/RE-002-node115-anyhow-tryfromint/census.py
+ErrorVTable 0x6444ca8 slots: 0x2a018e0 0x2a01840 0x2a01be0 0x2a01d00 0x2a01f70 0x2a01bb0
+0x2a023e0  150 B relocation-qualified, raw-equal False; rip-relative fields +10->0x6444ca8 +51->0x64df480 +119->0x64df490 +132->0x29f19b0 +140->0x63f0a50 +146->0x64df4c0
+0x2a02640   31 B relocation-qualified, raw-equal False; rip-relative fields +13->0x64e00b8 +21->0x2a023e0
+0x2a01d00   33 B relocation-qualified, raw-equal False; rip-relative fields +8->0x453a90
+object_downcast compares TypeId at 0x453a90 = 8ecefdea75b681bab4be3e59881f47c6 = TypeId::of::<TryFromIntError>() (rustc 1.95.0)
+construct loads ErrorVTable 0x6444ca8; from calls construct: True
+3 windows, 214 bytes, all relocation-qualified
+registered by this packet: 1 window, 150 bytes (0x2a023e0); the others were already registered
