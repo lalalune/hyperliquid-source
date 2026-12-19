@@ -172,7 +172,13 @@ impl PeerTable {
             if entry.ip.is_unspecified() {
                 continue;
             }
-            if self.discovered_peers.contains_key(&entry.ip) {
+            if let Some(existing) = self.discovered_peers.get_mut(&entry.ip) {
+                // Refresh a known peer's row from the latest gossip reply
+                // instead of keeping the first-seen validator flag/value
+                // forever. Root peers keep their configured row.
+                if !self.root_peers.contains(&entry.ip) {
+                    *existing = entry;
+                }
                 continue;
             }
             let privileged =
