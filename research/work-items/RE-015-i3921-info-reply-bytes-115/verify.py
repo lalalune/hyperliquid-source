@@ -73,6 +73,14 @@ ARMS = {
     38: ('perpDexStatus', 0x2EFC6F0),
     36: ('perpDexLimits', 0x2EF6430),
     33: ('validatorL1Votes', 0x2EF9DD0),  # -> 0x2eb6900 -> row writer 0x2ed6430
+    0: ('fileSnapshot', 0x2EFB430),
+    14: ('maxMarketOrderNtls', 0x2EF6820),  # -> 0x2eb1920
+    31: ('userRole', 0x2EFDDF0),  # -> 0x2ee27b0
+    32: ('perpsAtOpenInterestCap', 0x2EF4640),
+    37: ('userDexAbstraction', 0x2EF7AC0),
+    42: ('userAbstraction', 0x2EF6BD0),  # -> 0x2ede720
+    44: ('perpCategories', 0x2EF9940),
+    50: ('approvedBuilders', 0x2EF6F80),  # -> 0x2eb1d90
 }
 
 
@@ -205,6 +213,8 @@ def RING(cap, head):  # noqa: N802
 
 SET20 = dict(leaf=0xE8, key=20, val_at=None, val=0, pidx=0xE4, len=0xE6)
 MAP_STR_F64 = dict(leaf=0x170, key=24, val_at=0x110, val=8, pidx=0x168, len=0x16A)
+SET_STR = dict(leaf=0x118, key=24, val_at=None, val=0, pidx=0x110, len=0x112)
+MAP_STR_STR = dict(leaf=0x220, key=24, val_at=0x110, val=24, pidx=0x218, len=0x21A)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -423,6 +433,58 @@ def fill(kind, args, b: Builder):
         coin_pairs(b, p, shape, pairs)
         mem.put_bytes(p + 0x20, struct.pack('<3d', total, per_perp, max_ntl))
         return 36
+    if kind == 'fileSnapshot':
+        return 0  # unit payload
+    if kind == 'userRole':
+        # Role (21 B): tag byte +0 (writer 0x2ee27b0, table 0x64230c), address +1 for tags 2 and 4.
+        # Other tags leave the address bytes 0xa5.
+        tag, who = args
+        mem.put_bytes(p, bytes([tag]) + (addr(who) if who else b'\xa5' * 20))
+        return 31
+    if kind == 'userDexAbstraction':
+        mem.write(p, 1, args[0])  # Option<bool>: 0 false, 1 true, 2 None (passed in %sil)
+        return 37
+    if kind == 'userAbstraction':
+        mem.write(p, 1, args[0])  # unit enum, writer 0x2ede720
+        return 42
+    if kind == 'approvedBuilders':
+        b.vec(p, [addr(x) for x in args], 20, align=1)  # Vec<[u8; 20]>, writer 0x2eb1d90
+        return 50
+    if kind == 'maxMarketOrderNtls':
+        # Vec of 16-B rows: u8 +0 (movzbl at 0x2eb1981), f64 +8 (0x2edf980); 7 padding bytes 0xa5.
+        b.vec(p, [bytes([lev]) + b'\xa5' * 7 + struct.pack('<d', ntl) for lev, ntl in args], 16)
+        return 14
+    if kind == 'perpsAtOpenInterestCap':
+        need(args == sorted(set(args)), 'sorted unique coins')
+        root, height, n = btree(b, SET_STR, args, lambda k, _v, e: b.string(k, e))
+        mem.put_bytes(p, struct.pack('<3Q', root, height, n))
+        return 32
+    if kind == 'perpCategories':
+        # Same two shapes as coinToOiCap: i64::MIN then a BTreeMap<String, String>, or a
+        # VecDeque<(String, String)> of 48-byte rows (String +0x00, String +0x18).
+        shape, pairs = args
+        if shape == TREE:
+            need([k for k, _ in pairs] == sorted(set(k for k, _ in pairs)), 'sorted unique coins')
+
+            def put(k, v, e):
+                b.string(k, e[0])
+                b.string(v, e[1])
+            root, height, n = btree(b, MAP_STR_STR, pairs, put)
+            mem.put_bytes(p, struct.pack('<4Q', 1 << 63, root, height, n))
+            return 44
+        _, cap, head = shape
+        need(len(pairs) <= cap and (cap == 0 or head < cap), 'ring shape')
+        if cap == 0:
+            mem.put_bytes(p, struct.pack('<4Q', 0, 8, 0, 0))
+            return 44
+        buf = b.heap.take(48 * cap)
+        mem.put_bytes(buf, b'\xa5' * 48 * cap)
+        for i, (coin, category) in enumerate(pairs):
+            row = buf + 48 * ((head + i) % cap)
+            b.string(row, coin)
+            b.string(row + 0x18, category)
+        mem.put_bytes(p, struct.pack('<4Q', cap, buf, head, len(pairs)))
+        return 44
     raise Fail('unknown kind ' + kind)
 
 
@@ -481,6 +543,22 @@ CASES = (
         [([C], (6, 150, A, B, C, A), 2 ** 64 - 1, 1), ([], (0, b''), 1, 1)],
         [(['%02x' % i * 20 for i in range(1, 15)], (6, 2 ** 64 - 1, C, C, B, B), 1710500000000, 1)],
     )]
+    + [('fileSnapshot', [])]
+    + [('userRole', v) for v in ((0, None), (1, None), (2, A), (3, None), (4, C))]
+    + [('userDexAbstraction', [v]) for v in (0, 1, 2)]
+    + [('userAbstraction', [v]) for v in (0, 1, 2, 3, 4)]
+    + [('approvedBuilders', v) for v in ([], [A], [C, A, B])]
+    + [('maxMarketOrderNtls', v) for v in (
+        [], [(25, 3e7), (20, 5e6), (10, 2e6), (1, 5e5)],
+        [(255, -0.0), (0, 1.23456789016), (7, float('nan')), (50, 2.0 ** 70)])]
+    + [('perpsAtOpenInterestCap', v) for v in (
+        [], [b'HYPE'], [b'BTC', b'ETH', ESC, b'xyz:BTC'], [b'C%02d' % i for i in range(13)],
+        [b'K%02d' % i for i in range(24)])]
+    + [('perpCategories', v) for v in (
+        (TREE, []), (RING(0, 0), []), (TREE, [(b'BTC', b'crypto')]),
+        (TREE, [(b'AAPL', b''), (b'ETH', ESC), (b'xyz:GOLD', b'commodities')]),
+        (TREE, [(b'C%02d' % i, b'cat%d' % (i % 3)) for i in range(13)]),
+        (RING(3, 2), [(b'zz', b'b'), (b'AA', b'a'), (b'mm', b'')]))]
 )
 
 
@@ -577,11 +655,15 @@ CONTROLS = [
     ('coin tree value slot 0x110 -> 0x118', 'code', 0x2EB3C60, 0x18),
     ('quorumReached key length 0xd -> 0xc', 'code', 0x2ED64FB, 0x0C),
     ('action key letter Q -> X (0x6423e2)', 'data', 0x6423E2, ord('X')),
+    ('role "data" key d -> x (0x45a158)', 'data', 0x45A158, ord('x')),
+    ('abstraction text portfolioMargin p -> q', 'data', 0x6420CB, ord('q')),
+    ('ntl row f64 slot +8 -> +0 (0x2eb1a17)', 'code', 0x2EB1A1A, 0x00),
 ]
 
 
 CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
-                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q')}
+                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q'), 0x45A158: ord('d'), 0x6420CB: ord('p'),
+                    0x2EB1A1A: 0x08}
 
 
 def mutated_image(img, kind, at, value):

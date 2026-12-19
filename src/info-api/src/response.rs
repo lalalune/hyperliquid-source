@@ -59,20 +59,27 @@ pub fn wire_amount(value: f64) -> String {
 /// three-row slice with one final pair. The collector at 0x2ee6460 divides
 /// the unsigned amount by 1e6 before the tuple serializer at 0x2eb1920.
 pub fn max_market_order_ntls_json() -> String {
-    use std::fmt::Write as _;
-
     const ROWS: [(u8, u64); 4] = [
         (25, 30_000_000_000_000),
         (20, 5_000_000_000_000),
         (10, 2_000_000_000_000),
         (1, 500_000_000_000),
     ];
+    max_market_order_ntls_rows_json(ROWS.map(|(key, amount)| (key, amount as f64 / 1_000_000.0)))
+}
+
+/// The reply writer of `maxMarketOrderNtls` (arm 14 of `0x2f00c30`, constructor `0x2ef6820`,
+/// row writer `0x2eb1920`): a `Vec` of 16-byte rows, the u8 at +0 written as a number and the f64
+/// at +8 as quoted decimal text (`0x2edf980`). RE-015-i3921-info-reply-bytes-115.
+pub fn max_market_order_ntls_rows_json(rows: impl IntoIterator<Item = (u8, f64)>) -> String {
+    use std::fmt::Write as _;
+
     let mut json = String::from("[");
-    for (i, (key, amount)) in ROWS.into_iter().enumerate() {
+    for (i, (key, amount)) in rows.into_iter().enumerate() {
         if i != 0 {
             json.push(',');
         }
-        let text = wire_amount(amount as f64 / 1_000_000.0);
+        let text = wire_amount(amount);
         write!(json, r#"[{key},"{text}"]"#).expect("writing to a String");
     }
     json.push(']');

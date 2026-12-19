@@ -3,13 +3,13 @@
 - Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes). No reference source for the node code.
+- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms). No reference source for the node code.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 14 of its 55 arms, with
-  64 replies; the info-api writers for those replies.
-- Scope excluded: the other 41 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` and everything it reaches for 22 of its 55 arms, with
+  95 replies; the info-api writers for those replies.
+- Scope excluded: the other 33 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -68,11 +68,19 @@ Checks made on every run:
 | 34 | marginTable | `0x2efb720` | String +0, Vec<tier> +0x18; tier 16 B: f64 +0, u8 +8 |
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
 | 33 | validatorL1Votes | `0x2ef9dd0` (-> `0x2eb6900`) | Vec of 0xe0-B rows: voters Option tag u64 +0, BTreeSet<[u8;20]> +8; action +0x20 (below); expireTime u64 +0xd0; quorumReached u8 +0xd8 (row writer `0x2ed6430`) |
+| 0 | fileSnapshot | `0x2efb430` | unit; the constructor stores `null` (`movl $0x6c6c756e` at `0x2efb454`) |
+| 14 | maxMarketOrderNtls | `0x2ef6820` | Vec of 16-B rows: u8 +0 (`movzbl` at `0x2eb1981`), f64 +8 (`0x2edf980`) (row writer `0x2eb1920`) |
+| 31 | userRole | `0x2efddf0` | tag byte +0 (writer `0x2ee27b0`, table `0x64230c`), address +1 for tags 2 and 4 |
+| 32 | perpsAtOpenInterestCap | `0x2ef4640` | BTreeSet<String> {root, height, length}: leaf 0x118 B (keys from +8, parent_idx +0x110, len +0x112), internal 0x178 B |
+| 37 | userDexAbstraction | `0x2ef7ac0` | Option<bool> byte, passed in `%sil`: 0 false, 1 true, 2 None |
+| 42 | userAbstraction | `0x2ef6bd0` | tag byte (writer `0x2ede720`) |
+| 44 | perpCategories | `0x2ef9940` | i64::MIN then BTreeMap<String, String> (leaf 0x220 B: keys from +8, values from +0x110, parent_idx +0x218, len +0x21a; internal 0x280 B), else VecDeque<(String, String)> {cap, ptr, head, len} of 48-B rows |
+| 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
-`replies.tsv` holds the 64 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+`replies.tsv` holds the 95 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
 header key, Content-Type and body. sha256 of `replies.tsv`:
-`fbd230fa7f447a705ee2db3de0af71629639d15dd9731c990df6dae68de3f34c`. Each extension only appended
+`5dc25b2ef461bba5a799e54963e5ec05aab3d0217ec9e3284a6d5b841dd2aba2`. Each extension only appended
 rows; the earlier rows are byte-identical.
 
 ### Findings
@@ -146,19 +154,53 @@ rows; the earlier rows are byte-identical.
    `ValidatorL1VoteAction` (the six variants above; names from
    `node115-alt-trading-action-deserialize`, inferred) and `votes` is
    `Option<BTreeSet<[u8; 20]>>`. The fixture now holds `{"P":["hip3",true]}` and `["0x33.."]`.
+10. **userRole carries the related address.** The reply is a five-tag enum: 0 `missing`,
+    1 `user`, 2 `agent` with `"data":{"user":<address +1>}`, 3 `vault`, 4 `subAccount` with
+    `"data":{"master":<address +1>}` (`role` key `0x459e24`, `data` key `0x45a158`). The info-api
+    handler stored a `String` per user and wrote only `{"role":<string>}`, so it could not produce
+    the agent or sub-account replies. Corrected: `InfoStateSnapshot::user_roles` holds
+    `UserRoleReply` (new, `extended.rs`) and the handler writes `UserRoleReply::to_json`; an
+    unknown user is `Missing`, as before. (hl-node's own `http_server.rs` already wrote the data
+    object; it is not changed.)
+11. **perpsAtOpenInterestCap is a sorted set.** The payload is a `BTreeSet<String>`; the arm frees
+    each leaf (0x118 B), internal node (0x178 B) and key at its size. The handler kept a `Vec` and
+    wrote insertion order. Corrected: the snapshot field is a `BTreeSet<String>` written by the new
+    `perps_at_open_interest_cap_json`, which also takes the `\b`/`\f` escapes of finding 2 (the
+    handler's `json_quote` lacks them; it is no longer on this path). Five replies, including a
+    13-key internal root and 24 keys over three leaves.
+12. **perpCategories has the ring/tree container of coinToOiCap.** With `i64::MIN` first, a
+    `BTreeMap<String, String>`; otherwise a `VecDeque<(String, String)>` written head first in
+    ring order, unsorted (`[["zz","b"],["AA","a"],["mm",""]]` from a wrapped ring of capacity 3).
+    `perp_categories_json` matches when given the node's iteration order; the snapshot's
+    `BTreeMap` covers only the tree shape.
+13. **The abstraction replies.** `userAbstraction` tags 0..4 are `default`, `disabled`,
+    `dexAbstraction`, `portfolioMargin`, `unifiedAccount` (the last two in this order in the
+    reply enum; text at `0x6420b6..0x6420e8`, `disabled` at `0x459bf8`). `userDexAbstraction` is `Option<bool>`: `false`
+    (`0x642683`, 5 B), `true`, `null`; the constructor tests only zero and two, so any other byte
+    also writes `true`. The handler's five strings and three dex answers match (compared through
+    `InfoApiServer::handle_post` with a stored state that the handler maps to each reply value;
+    that mapping, state tag to reply tag, is not tested against #115 here).
+14. `maxMarketOrderNtls` rows are `[u8, f64]` written as `[25,"30000000.0"]`; the crate's fixed
+    four-row reply equals the node bytes for the same rows, and the writer was split out as
+    `max_market_order_ntls_rows_json` so arbitrary rows (255, -0.0, NaN, 2^70) are compared.
+    `approvedBuilders` writes the vector in its stored order (not sorted), as
+    `approved_builders_response` does. `fileSnapshot` replies `null`; the crate has no writer for
+    it (its handler answers 500 because it cannot write files), so that row compares a literal.
 
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 50 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 95 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
-`user_vault_equities_json`; `maxBuilderFee` is the decimal text the server writes) and requires the
+`user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
+`perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
+`approved_builders_response`, and the handler for the two abstraction replies; `maxBuilderFee` is the decimal text the server writes) and requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 64 replies on eight mutated inputs (each patch first checks
+- `verify.py --check` re-runs all 95 replies on eleven mutated inputs (each patch first checks
   the original byte) and requires each to change at least one reply: selector bias
   `subq $2 -> $3` (59/64 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/64), the
   f64 trim byte `'0' -> '1'` at `0x44a6225` (31/64), serde_json `ESCAPE[0x08]` `b -> u` (3/64),
@@ -166,6 +208,14 @@ Controls:
   `0x110 -> 0x118` at `0x2eb3c60` (3/64, exactly the three non-empty trees), quorumReached key
   length `0xd -> 0xc` at `0x2ed64fb` (5/64, every non-empty validatorL1Votes reply) and the action
   key letter `Q -> X` at `0x6423e2` (1/64, the one reply with Q rows). 8/8 rejected.
+  The eleven-control run on 95 replies: the counts above for the first eight (the selector bias now
+  90/95, f64 trim 33/95, `ESCAPE[0x08]` 5/95), the role `data` key `d -> x` at `0x45a158`
+  (2/95, the agent and sub-account rows), the text `portfolioMargin` `p -> q` at `0x6420cb`
+  (1/95) and the row f64 displacement `+8 -> +0` of `lea 0x8(%r14)` at `0x2eb1a17` (1/95: it
+  changes the first row of the four-row reply; the loop body has its own copy, and the other
+  reply's first row prints `0.0` either way). 11/11 rejected.
+- Rust control: `UserRoleReply::Agent` written without its data object fails on the agent row;
+  a `Vec<String>` for perpsAtOpenInterestCap does not compile against the set writer (offline.log).
 - Rust control: `validator_l1_votes_json` writing `[]` for absent voters fails the test on the
   first reply with `votes: null` (offline.log).
 - With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
@@ -173,14 +223,16 @@ Controls:
 
 ## Results and limitations
 
-- 64 replies over 14 of 55 selector arms equal the info-api writers, after the five corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters).
-- Not covered: the other 41 arms (most need nested maps, sets or `Arc` payloads), the request
+- 95 replies over 22 of 55 selector arms equal the info-api writers, after the seven corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters, userRole data, perpsAtOpenInterestCap set).
+- Not covered: the other 33 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
-Next question: the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
+Next question: arm 19 (subAccounts, writer `0x2f135d0`, which nests the clearinghouseState and
+spot writers), once the row layouts of `RE-012-i11361-sub-accounts` land; then arms 13, 40, 43/46
+(flat or optional records that already run) and the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
 `0x64233c`, whose inner niche values up to `0x800000000000000c` select the outcome operations
 (the arm writes `O` and calls `0x2f10d70` at `0x2ee3588`); then the remaining arms whose payloads are Arc or
 nested maps.

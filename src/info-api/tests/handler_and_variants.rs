@@ -61,8 +61,8 @@ fn seeded_info_server() -> InfoApiServer {
         },
     );
     snap.max_builder_fees.insert((user, builder), 15);
-    snap.user_roles.insert(user, "user".to_string());
-    snap.perps_at_oi_cap.push("HYPE".to_string());
+    snap.user_roles.insert(user, info_api::response::extended::UserRoleReply::User);
+    snap.perps_at_oi_cap.insert("HYPE".to_string());
     snap.approved_builders.push(builder);
     InfoApiServer::new(snap)
 }
