@@ -14,11 +14,14 @@
 //! (`spot_status.rs`). [`collect_spot_dust`] models how 0x3bf6950 folds the
 //! selections into the map it returns to begin_block
 //! (`research/work-items/RE-008-node115-begin-block-spot-dust-collect/`);
-//! what begin_block does with that map is not modelled here.
+//! [`dust_conversion`] models begin_block's loop over that map up to the
+//! order it places (`research/work-items/RE-008-node115-begin-block-spot-dust-order/`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
+use node115_assets::meta::native_ticks::spot_relative;
+use node115_assets::meta::tick_rows::SpotTicks;
 use node115_base::l1_map::L1Map;
 
 use crate::clock::ExchangeTime;
@@ -208,4 +211,108 @@ pub fn collect_spot_dust(
         }
     }
     Ok(groups)
+}
+
+/// Chain byte for which begin_block caps the conversion value (`cmpb $0x3`
+/// at 0x54ad460).
+pub const CAPPED_CHAIN: u8 = 3;
+/// The cap for token 1 (`0xe8d4a51000`) and for every other token
+/// (`0x45d964b800`); a value equal to the cap passes.
+pub const TOKEN1_VALUE_CAP: u64 = 1_000_000_000_000;
+pub const VALUE_CAP: u64 = 300_000_000_000;
+/// The fraction of the mid price the order is priced at (`0.5` at 0x459490),
+/// then rounded (0x63efe40) and moved one tick up.
+pub const MID_FRACTION: f64 = 0.5;
+
+/// What begin_block's loop `0x54acf10..0x54ae021` does with one token group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DustConversion {
+    /// No call for this group; the loop goes on with the next token.
+    Skip,
+    /// The sum is below one size unit: the spot clearinghouse calls at
+    /// `0x54ad5e5..0x54ad639` (0x3bf61d0, 0x3bfc7e0, 0x3bfc100) follow.
+    ZeroLots { px: u64 },
+    /// The order handed to 0x54c9200 on the token's first spot with quote
+    /// token 0, after 0x3bf61d0 / 0x3bfc7e0 (the byte argument is 0 and the
+    /// stack argument 7 on every vector).
+    Order { pair: u64, px: u64, size: u64 },
+}
+
+/// The bounds checks of the loop, by panic block.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DustConversionPanic {
+    /// 0x54af604: `Option::unwrap` on the token row (Location 0x64768d8).
+    Token,
+    /// 0x54b58d8: a spot index past the universe (Location 0x6476678).
+    Spot,
+    /// 0x54b58c9: no book for the spot (Location 0x64b6648).
+    Book,
+    /// 0x434f580 with `wei < sz` or an overflowing `10^(wei - sz)`; not
+    /// reached by the vectors.
+    Scale,
+}
+
+/// begin_block 0x54a9c70, `0x54ad0a3..0x54ad7b3`, for the group of `token`
+/// with the selected `amounts` (0x3bf6950's map, in user order).
+///
+/// The sum is checked (0x4e36790; a wrap skips the group). The order price is
+/// `spot_relative(ticks, pair, advance, mid, 0.5)`: `round(mid * 0.5)`,
+/// clamped, at least 1, then one tick of 0x5a01310 above its tick multiple.
+/// The size is the sum in whole size units (0x434f580). A product that wraps
+/// skips the group, and so does a value above the cap on chain byte 3.
+pub fn dust_conversion(
+    markets: &DustMarkets<'_>,
+    ticks: &SpotTicks<'_>,
+    token: u64,
+    amounts: &[u64],
+) -> Result<DustConversion, DustConversionPanic> {
+    let Some(sum) = amounts.iter().try_fold(0u64, |s, &a| s.checked_add(a)) else {
+        return Ok(DustConversion::Skip);
+    };
+    let row = usize::try_from(token)
+        .ok()
+        .and_then(|i| markets.tokens.get(i))
+        .ok_or(DustConversionPanic::Token)?;
+    let mut pair = None;
+    for &s in &row.spots {
+        let quote = usize::try_from(s)
+            .ok()
+            .and_then(|i| markets.spot_quotes.get(i))
+            .ok_or(DustConversionPanic::Spot)?;
+        if *quote == 0 {
+            pair = Some(s);
+            break;
+        }
+    }
+    let Some(pair) = pair else {
+        return Ok(DustConversion::Skip);
+    };
+    let index = usize::try_from(pair).map_err(|_| DustConversionPanic::Book)?;
+    let &(bid, ask) = markets
+        .best_prices
+        .get(index)
+        .ok_or(DustConversionPanic::Book)?;
+    let mid = (bid & ask) + ((bid ^ ask) >> 1);
+    if bid == 0 || ask == 0 || mid == 0 {
+        return Ok(DustConversion::Skip);
+    }
+    let px = spot_relative(ticks, index, true, mid, MID_FRACTION);
+    let unit = scale(row).map_err(|_| DustConversionPanic::Scale)?;
+    let size = sum / unit;
+    let Some(value) = px.checked_mul(size) else {
+        return Ok(DustConversion::Skip);
+    };
+    let cap = if token == 1 {
+        TOKEN1_VALUE_CAP
+    } else {
+        VALUE_CAP
+    };
+    if markets.chain == CAPPED_CHAIN && value > cap {
+        return Ok(DustConversion::Skip);
+    }
+    Ok(if size == 0 {
+        DustConversion::ZeroLots { px }
+    } else {
+        DustConversion::Order { pair, px, size }
+    })
 }
