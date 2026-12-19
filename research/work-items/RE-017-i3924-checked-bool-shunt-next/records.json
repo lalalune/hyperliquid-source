@@ -1,0 +1,67 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 83797440,
+      "end": 83797660,
+      "source_offset": 0,
+      "symbol": "_ZN106_$LT$core..iter..adapters..GenericShunt$LT$I$C$R$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hf593e632ca100c92E",
+      "target_body_sha256": "2e30e281cf67b3a357ff888d26c5f0d6bb2c72cac127b23b10e8bb26ce195d0f",
+      "source_body_sha256": "ba305633421a3c1cef8daa6cc3cf6c2293ee76b3c0ae6d86d6a4f9021e8db4a8",
+      "comparison": {
+        "bytes": 220,
+        "raw_equal_bytes": 210,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 208,
+        "equal_non_relocation_bytes": 208,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          118,
+          119,
+          120,
+          171,
+          172,
+          173,
+          216,
+          217,
+          218,
+          219
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6ffcacbb303169d5E.llvm.9468913084952924873",
+          "destination": 85832288
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr87drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$checked..E$GT$$GT$17h8ed1a3fa0d3b0d45E.llvm.3085712436880802973",
+          "destination": 90374144
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        }
+      ],
+      "lsda_va": 3705584,
+      "lsda": "ffff011000a7010000a70108cb0100af012d0000",
+      "callers": [
+        96068672,
+        96073888
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+$ python3 research/work-items/RE-017-i3924-checked-bool-shunt-next/register.py --record $TMPDIR/cb2
+152 |         seed = mix(seed, func_ptr as usize as u64);
+help: first cast to a pointer `as *const ()`
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+ 7 | struct Account {
+ 8 |     nonce: Option<u64>,
+ 9 |     balance: [u64; 4],
+...
+12 |     words: [u64; 5],
+27 | pub struct Genesis {
+...
+32 |     tail: [u64; 9],
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dying_next local miss 850 vs 834, earlier linked body agrees
+inclusive bound rejected [(105, 115, 119), (158, 114, 118)]
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []} LSDA 20
+0x5b1ba50 {'bytes': 90, 'raw_equal_bytes': 83, 'relocation_bytes': 8, 'non_relocation_bytes': 82, 'equal_non_relocation_bytes': 82, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [43, 44, 45, 71, 72, 73, 74], 'non_relocation_difference_offsets': []} LSDA 0
+0x5963a10 {'bytes': 142, 'raw_equal_bytes': 132, 'relocation_bytes': 12, 'non_relocation_bytes': 130, 'equal_non_relocation_bytes': 130, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [19, 20, 21, 96, 97, 98, 99, 138, 139, 140], 'non_relocation_difference_offsets': []} LSDA 0
+same destinations and LSDA at 0x5b9f8a0, excluded
+0x5b9e440 0x5b9e69f 5a3eaa24c103b491aed6a7bd71511378cb609407d328152fd8dfff228e911ad3 {'bytes': 607, 'raw_equal_bytes': 555, 'relocation_bytes': 60, 'non_relocation_bytes': 547, 'equal_non_relocation_bytes': 547, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 96, 97, 98, 120, 121, 122, 285, 286, 287, 288, 328, 329, 330, 331, 375, 376, 377, 407, 408, 409, 410, 455, 456, 457, 458, 520, 521, 522, 535, 536, 537, 538, 543, 544, 545, 563, 564, 565, 566, 589, 590, 591, 597, 598, 599, 603, 604, 605], 'non_relocation_difference_offsets': []} LSDA 64
+rejected 18 mutations
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []}
+
+$ python3 research/work-items/RE-017-i3924-checked-bool-shunt-next/register.py --register $TMPDIR/cb3
+152 |         seed = mix(seed, func_ptr as usize as u64);
+help: first cast to a pointer `as *const ()`
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+ 7 | struct Account {
+ 8 |     nonce: Option<u64>,
+ 9 |     balance: [u64; 4],
+...
+12 |     words: [u64; 5],
+27 | pub struct Genesis {
+...
+32 |     tail: [u64; 9],
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dying_next local miss 850 vs 834, earlier linked body agrees
+inclusive bound rejected [(105, 115, 119), (158, 114, 118)]
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []} LSDA 20
+0x5b1ba50 {'bytes': 90, 'raw_equal_bytes': 83, 'relocation_bytes': 8, 'non_relocation_bytes': 82, 'equal_non_relocation_bytes': 82, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [43, 44, 45, 71, 72, 73, 74], 'non_relocation_difference_offsets': []} LSDA 0
+0x5963a10 {'bytes': 142, 'raw_equal_bytes': 132, 'relocation_bytes': 12, 'non_relocation_bytes': 130, 'equal_non_relocation_bytes': 130, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [19, 20, 21, 96, 97, 98, 99, 138, 139, 140], 'non_relocation_difference_offsets': []} LSDA 0
+same destinations and LSDA at 0x5b9f8a0, excluded
+0x5b9e440 0x5b9e69f 5a3eaa24c103b491aed6a7bd71511378cb609407d328152fd8dfff228e911ad3 {'bytes': 607, 'raw_equal_bytes': 555, 'relocation_bytes': 60, 'non_relocation_bytes': 547, 'equal_non_relocation_bytes': 547, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 96, 97, 98, 120, 121, 122, 285, 286, 287, 288, 328, 329, 330, 331, 375, 376, 377, 407, 408, 409, 410, 455, 456, 457, 458, 520, 521, 522, 535, 536, 537, 538, 543, 544, 545, 563, 564, 565, 566, 589, 590, 591, 597, 598, 599, 603, 604, 605], 'non_relocation_difference_offsets': []} LSDA 64
+rejected 18 mutations
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []}
+registered ['0x4fea5c0'] in research/byte-windows/dep-rust-core-02.json
+
+$ python3 research/work-items/RE-017-i3924-checked-bool-shunt-next/register.py --check
+0x4fea5c0 {'bytes': 220, 'raw_equal_bytes': 210, 'relocation_bytes': 12, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [118, 119, 120, 171, 172, 173, 216, 217, 218, 219], 'non_relocation_difference_offsets': []}

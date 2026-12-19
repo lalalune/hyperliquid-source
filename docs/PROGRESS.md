@@ -8,12 +8,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,518,672 | 6,033 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,519,197 | 6,034 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,747 | 128 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 134,400 | 240 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 280,201 | 693 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 440,230 | 757 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 440,906 | 759 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 817,861 | 2,174 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,016,972 | 4,105 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 663,925 | 663 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**382 active Rust implementation areas · 381 top-level Cargo manifests · 12168 #115 research work items.**
+**382 active Rust implementation areas · 381 top-level Cargo manifests · 12172 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,303,394/83,719,936 | 81.58558% |
-| Target .text bytes raw-equal | 65,456,281/83,719,936 | 78.18482% |
-| Target .text bytes relocation-qualified | 68,230,539/83,719,936 | 81.49856% |
+| Target .text bytes compared | 68,304,815/83,719,936 | 81.58728% |
+| Target .text bytes raw-equal | 65,457,679/83,719,936 | 78.18649% |
+| Target .text bytes relocation-qualified | 68,231,960/83,719,936 | 81.50025% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 74,843,463/105,896,032 | 70.67636% |
-| Whole-ELF bytes raw-equal | 71,996,350/105,896,032 | 67.98777% |
-| First-party .text bytes compared | 19,380,387/83,719,936 | 23.14907% |
-| Indexed unwind starts with a comparison window at the same address | 126,645/135,313 | 93.59411% |
+| Whole-ELF bytes compared | 74,844,884/105,896,032 | 70.67770% |
+| Whole-ELF bytes raw-equal | 71,997,748/105,896,032 | 67.98909% |
+| First-party .text bytes compared | 19,381,588/83,719,936 | 23.15051% |
+| Indexed unwind starts with a comparison window at the same address | 126,649/135,313 | 93.59707% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 379/382 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,040/12,168 | 98.95% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,044/12,172 | 98.95% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,537,278/6,685,661 (97.78%) | 5,584/10,381 (53.79%) | 10,375/10,381 (99.94%) |
-| node115 | rust-core | 7,023,256/7,230,026 (97.14%) | 9,827/19,809 (49.61%) | 19,797/19,809 (99.94%) |
+| node115 | rust-core | 7,023,466/7,230,246 (97.14%) | 9,827/19,810 (49.61%) | 19,798/19,810 (99.94%) |
 | node115 | rust-std | 508,712/528,864 (96.19%) | 610/1,283 (47.54%) | 1,280/1,283 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,967,450/27,339,693 (94.98%) | 36,551/59,872 (61.05%) | 59,765/59,872 (99.82%) |
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,303,394/83,719,936 bytes (81.58558%). Raw-equal positions: 65,456,281/83,719,936 (78.18482%). Whole ELF reproduced: no.
+Compared .text: 68,304,815/83,719,936 bytes (81.58728%). Raw-equal positions: 65,457,679/83,719,936 (78.18649%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 126,645 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 126,649 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -37278,6 +37278,7 @@ Of 135,313 node #115 unwind-index entries, 126,645 start at the address of a com
 | [core::ptr::drop_in_place::<(alt_state_decode::Address, alt_state_decode::trackers::Vault)> (0x59563c0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59563c0..0x59564ce` | sysroot and published-crate rebuild | 243/270 (90.00%) |
 | [core::ptr::drop_in_place::<alt_state_decode::book::BookOrders<alt_state_decode::book::PerpMarket>> (0x5b0b8c0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b0b8c0..0x5b0b967` | sysroot and published-crate rebuild | 161/167 (96.41%) |
 | [core::ptr::drop_in_place::<(alt_state_decode::Address, alt_state_decode::trackers::Vault)> (0x5b242d0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b242d0..0x5b243de` | sysroot and published-crate rebuild | 243/270 (90.00%) |
+| [core GenericShunt::next over the owning L1Map<u64, bool> iterator with a key-below-limit check, error tag 250 (0x4fea5c0)](../research/work-items/RE-017-i3924-checked-bool-shunt-next/records.json) | `0x4fea5c0..0x4fea69c` | rustc 1.95.0 ThinLTO build of RE-001-node115-checked-bool-collect/checked.rs (layout stand-in types) | 210/220 (95.45%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn with 48 bytes of Copy parameters, a u8 and an owned parameter moved into the awaited future (0x29ea4e0)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x29ea4e0..0x29ea524` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 58/68 (85.29%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn that awaits a future built from its one owned parameter (0x2a9fb70)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x2a9fb70..0x2a9fb91` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 27/33 (81.82%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn that moves a String into a task and awaits its join handle (0x2aaab40)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x2aaab40..0x2aaab7e` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 58/62 (93.55%) |
@@ -114547,6 +114548,7 @@ Of 135,313 node #115 unwind-index entries, 126,645 start at the address of a com
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Oid, alt_state_decode::book::TriggerOrder<alt_state_decode::book::PerpMarket>>  (0x59c98a0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59c98a0..0x59c9c1d` | first-party clean-room rebuild | 835/893 (93.51%) |
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Address, alt_state_decode::L1Map<alt_state_decode::rows::ReadPrecompileInput, a (0x59ccbf0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59ccbf0..0x59ccf0e` | first-party clean-room rebuild | 739/798 (92.61%) |
 | [hardfork_hashes bucket_guard read counter (0x5647720), Option<128-byte> result layout stand-in](../research/work-items/RE-001-node115-foundation-hardfork-read/records.json) | `0x5647720..0x5647d98` | first-party clean-room rebuild | 1,526/1,656 (92.15%) |
+| [L1Map<4-byte nonzero key, u64>::pop_first [layout stand-in types] (0x4de3d10)](../research/work-items/RE-001-node115-l1map-pop-first-k32/records.json) | `0x4de3d10..0x4de3f1d` | first-party clean-room rebuild | 512/525 (97.52%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -115775,6 +115777,8 @@ Of 135,313 node #115 unwind-index entries, 126,645 start at the address of a com
 | [drop_in_place of four nested async fn futures (layout stand-in) (0x2ac8ac0)](../research/work-items/RE-012-node115-node-runtime-p01-probes/records.json) | `0x2ac8ac0..0x2ac8b31` | clean-room-rust-1.95.0 | 113/113 (100.00%) |
 | [drop_in_place of four nested async fn futures (layout stand-in) (0x2cab890)](../research/work-items/RE-012-node115-node-runtime-p01-probes/records.json) | `0x2cab890..0x2cab901` | clean-room-rust-1.95.0 | 113/113 (100.00%) |
 | [drop_in_place of four nested async fn futures (layout stand-in) (0x5a5bd80)](../research/work-items/RE-012-node115-node-runtime-p01-probes/records.json) | `0x5a5bd80..0x5a5bdf1` | clean-room-rust-1.95.0 | 113/113 (100.00%) |
+| [drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)](../research/work-items/RE-012-node115-node-runtime-p01-probes/records.json) | `0x2aa3e30..0x2aa3f82` | clean-room-rust-1.95.0 | 338/338 (100.00%) |
+| [drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2c8f290)](../research/work-items/RE-012-node115-node-runtime-p01-probes/records.json) | `0x2c8f290..0x2c8f3e2` | clean-room-rust-1.95.0 | 338/338 (100.00%) |
 | [Book::cancel order and its child orders, user passed by reference, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0280..0x58e06e0` | first-party rebuild | 1,072/1,120 (95.71%) |
 | [Book::cancel order and its child orders, user passed by value, instance A (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e06e0..0x58e0b38` | first-party rebuild | 1,064/1,112 (95.68%) |
 | [Book::cancel order and its child orders, user passed by value, instance B (RE-006 order lifecycle rebuild)](../research/work-items/RE-006-node115-orderbook-p03-lifecycle/README.md) | `0x58e0b40..0x58e0f98` | first-party rebuild | 1,064/1,112 (95.68%) |
