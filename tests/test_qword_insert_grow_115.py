@@ -151,6 +151,7 @@ def main():
     test_group_append_caller()
     test_native_width_exactness()
     test_group_refcount_is_a_dword()
+    test_container_shapes()
     print("%d checks passed" % len(CHECKS))
 
 
@@ -217,6 +218,33 @@ def test_group_refcount_is_a_dword():
         refs = {7: 0x7FFFFFFF}
         append_group_element([[10]], [capacity], 0, 7, refs)
         check("dword sign boundary", refs == {7: 0x80000000})
+
+
+
+def test_container_shapes():
+    # A bytes/dict ``elements`` is copied as byte values/keys and
+    # a dict ``groups`` read by integer key; none is the element
+    # list / entry array the helper walks. Refused before any
+    # mutation, and the empty-container free arm needs a bool.
+    for fn in (lambda: insert_grow(b"\x0a\x14", 2, 30),
+               lambda: insert_grow({0: 10, 1: 20}, 2, 30),
+               lambda: insert_grow([], 0, 7, old_begin_null=1),
+               lambda: append_group_element(
+                   {0: [10]}, [5], 0, 7, {}),
+               lambda: append_group_element(
+                   [[10]], {0: 5}, 0, 7, {}),
+               lambda: append_group_element(
+                   [b"\x0a"], [5], 0, 7, {}),
+               lambda: append_group_element(
+                   [[10]], [5], 0, 7, [0] * 8)):
+        try:
+            fn()
+        except QwordInsertGrowError:
+            pass
+        else:
+            raise AssertionError("container shape not refused")
+    check("exact shapes still insert",
+          insert_grow([10, 20], 2, 30) == ([10, 20, 30], 4, True))
 
 
 if __name__ == "__main__":
