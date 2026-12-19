@@ -78,23 +78,40 @@ class PipelineGroupPass:
     def _check(self):
         # Re-check the stored vectors before anything mutates, so
         # a vector replaced after construction refuses instead of
-        # walking keys/characters mid-run.
+        # walking keys/characters mid-run. Validate into locals
+        # and store only once every check has passed, so a
+        # refused run leaves count/cursor/slots untouched.
         for name in ("inline", "heap", "groups"):
             if type(getattr(self, name)) is not list:
                 raise ValueError("%s must be a list" % name)
-        self.count = _signed_dword(self.count, "count")
-        if self.count < 0:
+        count = _signed_dword(self.count, "count")
+        if count < 0:
             raise ValueError("count must be a non-negative integer")
         if type(self.f30) is not int or self.f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
         # f30 is the qword at obj+0x30, so it cannot carry bits
         # above bit 63: 2**64 + 5 reads back as cursor 5, which
         # zero-fills from slot 5 instead of clamping down.
-        self.f30 &= MASK64
+        f30 = self.f30 & MASK64
         if len(self.inline) != 8:
             raise ValueError("inline must hold exactly 8 slots")
-        if len(self.groups) < self.count:
+        if len(self.groups) < count:
             raise ValueError("group list shorter than count")
+        # The slots are 16-byte records: a str/int/list slot or
+        # a short bytes slot otherwise rides through the pass
+        # and is handed to the per-group callee as the record.
+        # Heap slots past the surviving prefix are truncated
+        # unread, and grown slots stay None (content unpinned).
+        for slot in self.inline:
+            if type(slot) is not bytes or len(slot) != 16:
+                raise ValueError("inline slot must be exact 16 bytes")
+        surviving = self.heap[:count - 8] if count > 8 else []
+        for slot in surviving:
+            if slot is not None and \
+                    (type(slot) is not bytes or len(slot) != 16):
+                raise ValueError("heap slot must be exact 16 bytes")
+        self.count = count
+        self.f30 = f30
 
     def run(self):
         """Run the step; return the per-group callee call list."""
