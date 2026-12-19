@@ -114,3 +114,30 @@ def test_non_bool_heap_and_non_bytes_data_are_rejected():
             raise AssertionError("expected ValueError for %r" % (bad,))
     dest, frees = refresh_string_field(sso(b"old"), sso(b"new"))
     assert dest == sso(b"new") and frees == []
+
+
+def test_lying_subclasses_refused():
+    # A dest/produced dict subclass could spell the data, heap
+    # form or capacity, and an int-subclass capacity could lie
+    # through __and__ to invent the free/copy size.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"data": b"new", "heap": True,
+                    "capacity": 32}[key]
+
+    class LyingInt(int):
+        def __and__(self, other):
+            return 999
+
+    for dest, produced in ((LyingDict(), heap(b"new", 32)),
+                           (sso(b"old"), LyingDict()),
+                           (heap(b"old", LyingInt(32)),
+                            heap(b"new", 32)),
+                           (sso(b"old"), heap(b"new", LyingInt(32)))):
+        try:
+            refresh_string_field(dest, produced)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "lying dest/produced/capacity accepted")

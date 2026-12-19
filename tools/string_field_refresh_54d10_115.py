@@ -31,12 +31,19 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can override __and__ to
+    # invent the capacity the move/copy/free sizes are read at.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _check(value, name):
+    # Exact dict only: a subclass lying through __getitem__
+    # could spell the data/heap/capacity the refresh moves,
+    # copies or frees by, for either dest or produced.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
     data, heap, capacity = value["data"], value["heap"], value["capacity"]
     # The documented shapes are exact: heap is a bool selecting the
     # form (a truthy string/1 would silently take the move path)
