@@ -38,8 +38,10 @@ python3 -m pytest -q tests/test_vaults_i3925_deposit_output_drop_115.py tests/te
 
 The two main builds and one layout control each compile a linked probe
 and a separate test binary. Two additional clean builds change only the
-base crate's codegen unit count to two. Only the new test binaries run. Tests check
-the in-memory offsets and the stored #115 cases. The repeat check compares
+base crate's codegen unit count to two. Another pair keeps that count and
+passes a separate relationship reference into equity. The last pair
+also imports the public batch 5 finite_clamp helper. Only the new test
+binaries run. Tests check the in-memory offsets and the stored #115 cases. The repeat check compares
 the complete extracted records, including linked bytes, symbols, references
 and unwind records. It makes no whole-executable reproducibility claim.
 
@@ -159,7 +161,94 @@ interval starts at +2600 and its UD2 landing is at +2744.
 This recovers an edge at a cost. The first check becomes a dword
 comparison at [rsi]. It loses the distinction between mode 1 and
 0x100000001 even though Rust source and object layout are unchanged.
-The control therefore fails the binary entry-width check. No one build
-has both the observed qword entry test and the full set of calls.
-Next test the child traversal as a separately imported method while
-keeping the first and second relationship checks in the caller's unit.
+The control therefore fails the binary entry-width check.
+
+## Passing the relationship separately
+
+Keeping two base units and passing &v.relationship as the third reference
+to equity gives a single build with all 24 calls and all three operand
+widths. Both clean builds produce the same relation record. The caller
+still performs both checks against 1. The inlined equity code checks
+for the parent mode. The 0x44af1fe and 0x44af2a7 counterparts retain
+the two navigate.rs locations above. The single protected interval now
+starts at +2617, spans 13 bytes and lands at +2761.
+
+| Predicate | Target offset and operands | Rebuilt offset and operands |
+| --- | --- | --- |
+| Entry | +29 r15, 1 | +32 rbx, 1 |
+| Parent | +257 r15d, 2 | +262 ebx, 2 |
+| Later gate | +1128 dword ptr [rsp + 0x18], 1 | +1158 eax, 1 |
+
+The relationship_tests record decodes the immediate and width at each
+instruction boundary. For inputs 0, 1, 2, 0x100000001 and 0x300000002
+it evaluates each comparison independently. The high word changes the
+entry result for 1, while the later gate still sees 1 and the parent
+test accepts both forms of 2. These are static operand tests. They do
+not imply that all three checks run for any given input. The probe
+reloads the later value from [rbp] into rax. This differs from the
+target's saved stack word.
+
+All seven surrounding comparisons still pass, with 3,036 equal raw
+bytes and 3,033 equal outside relocations. The core measures 2,763
+bytes and 598 instructions, with 452 aligned. This recovers the width
+distinction while losing ten aligned instructions relative to two_units.
+The frame still allocates 0x108 bytes, and the ratio call still precedes
+the cold overflow paths. The source signature is a hypothesis. No
+additional function match or original compiler partition is established.
+
+## Diagnostics and conversion failure
+
+The relation comparison accounts for all 26 data relocations in the
+rebuilt core. Thirteen have matching literal contents, including the
+43-byte unwrap message. Two have matching B-tree locations. The rebuilt
+clamp has one extra 16-byte sign-clearing mask. Nine LEAs point to
+different source locations. These pair by argument register and call
+role, with full strings in remaining_rela. The target uses
+l1/src/qtys/mod.rs lines 833, 834 and 847, l1/src/qtys/impl_ntl.rs
+lines 26 and 70, and l1/src/vault/mod.rs lines 382 and 401. The
+probe uses base/src/vault.rs. The references give evidence for distinct
+quantity operations even when the rebuilt helper shares one location.
+
+The remaining LEA at 0x44af2c1 puts 0x648c598 into rcx before the
+conversion failure at 0x44af2d9. Each linked vtable has zero drop and
+size, alignment one and a relocated method at +24. Following that
+method and both of its direct calls in the same relation build gives
+two full FDE comparisons in conversion_formatters.
+
+| Start | End exclusive | Raw equal | Bytes outside fields, all equal | Fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x43cce10 | 0x43ccf35 | 263 | 261 | 8 |
+| 0x46dc890 | 0x46dc8a5 | 13 | 13 | 2 |
+
+The first has the TryFromIntError Debug symbol in the probe, the
+15-byte name in both images, matching punctuation and two calls to
+the same unit formatter. The second references the two bytes () and
+the Formatter::pad slot at 0x64df720. Its target resolves to 0x167fa70.
+The same unwind and byte corruption checks as the seven surrounding
+rows apply. The two existing foundation windows count once each.
+The nested adapter at 0x64078f8 has a matching 24-byte header. Its
+methods, dynamic writer calls and pad body remain outside this check.
+
+## Strict floating-point bounds
+
+The [batch 5 helper](../RE-007-node115-vaults-identity-batch-5/harness/base/src/lib.rs)
+takes both bounds as parameters. Making that definition public at the
+base crate root and calling it from position recovers the two strict
+comparisons. Both fresh strict builds have 2,757 bytes, 598 instructions
+and 458 aligned. All 24 calls, three relationship widths and seven
+surrounding matches survive. The extra mask is absent. The protected
+interval starts at +2611, spans 13 bytes and lands at +2755.
+
+The target interval [0x44af0a1, 0x44af107) starts at the lower bound
+load and ends immediately after the checked total addition, before its
+overflow branch. The rebuilt counterpart starts at core +0x8a0. Both
+strict comparisons branch above to +30 within the interval. In-range
+values skip the clamp via the jump to +46. Of 102 bytes, 82 agree raw.
+The five PC32 displacements account for all 20 differences. They point
+to matching eight-byte literals at target addresses 0x459808, 0x459360
+(twice), 0x458e50 and 0x4599a0. The checker rejects a bit flip in each
+byte and a one-byte truncation. This interval lies inside the unmatched
+deposit FDE and earns no separate coverage. The two bounds are the
+same in the relation build, whose compiler combines their tests into
+an absolute-value comparison. The strict build still differs in frame
+size, register allocation, diagnostic metadata and block order.

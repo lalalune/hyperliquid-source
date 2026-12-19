@@ -69,9 +69,30 @@ def run(out, split=False):
     subprocess.run([binary], check=True)
 
 
-def two_units(out):
+def two_units(out, separate=False, clamp=False):
     # Vary only the base crate. Leave the constructor crate at 256.
     compose(out, False)
+    if separate:
+        module = out / "src/base/src/vault.rs"
+        s = edit(module.read_text(), "fn equity(v: &Vault, view: &View)",
+                 "fn equity(v: &Vault, view: &View, relation: &Relationship)")
+        s = edit(s, "Parent(children) = &v.relationship", "Parent(children) = relation")
+        module.write_text(edit(s, "let equity = equity(v, &view);",
+                               "let equity = equity(v, &view, &v.relationship);"))
+    if clamp:
+        base = out / "src/base/src"
+        module = base / "vault.rs"
+        s = module.read_text()
+        start, end = s.index("fn position("), s.index("fn equity(")
+        module.write_text(s[:start] + """fn position(product: f64) -> i64 {
+    crate::finite_clamp(product, i64::MIN as f64, i64::MAX as f64) as i64
+}
+
+""" + s[end:])
+        prior = ITEMS / "RE-007-node115-vaults-identity-batch-5/harness/base/src/lib.rs"
+        code = prior.read_text()
+        with (base / "lib.rs").open("a") as f:
+            f.write("\n" + code[code.index("pub fn finite_clamp"):])
     subprocess.run(["cargo", "+1.95.0", "rustc", "-j4", "--offline", "--locked", "--release",
                     "--manifest-path", str(out / "src/bin/Cargo.toml"), "--target-dir", str(out),
                     "--config", "profile.release.package.hl_i3925_b2_base.codegen-units=2",
@@ -85,3 +106,7 @@ if __name__ == "__main__":
     run(first / "split", True)
     two_units(first / "two")
     two_units(second / "two")
+    two_units(first / "relation", True)
+    two_units(second / "relation", True)
+    two_units(first / "strict", True, True)
+    two_units(second / "strict", True, True)
