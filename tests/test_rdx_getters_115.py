@@ -178,6 +178,49 @@ def test_container_shapes():
     assert m.getter_c("x", out, {"slot68": {"field_e0": 7}}) == 1
     assert out == [7]
 
+def test_leaf560_reads_head_after_refresh():
+    # The leaf calls refresh first and loads the head after
+    # it, so a refresh that installs, clears or replaces the
+    # first node decides the result. Reading the head before
+    # refresh returned the stale pre-refresh node instead.
+    def replace(new):
+        def refresh(obj):
+            obj["head_first"] = new
+        return refresh
+
+    assert m.leaf560({"head_first": None},
+                     replace({"payload": 77})) == 77
+    assert m.leaf560({"head_first": {"payload": 99}},
+                     replace(None)) == MASK64
+    assert m.leaf560({"head_first": {"payload": 1}},
+                     replace({"payload": 2})) == 2
+    # In-place payload mutation was already visible and
+    # stays visible.
+    def mutate(obj):
+        obj["head_first"]["payload"] = 100
+
+    assert m.leaf560({"head_first": {"payload": 99}}, mutate) == 100
+    # A refresh installing an inexact head refuses.
+    class LyingDict(dict):
+        pass
+
+    try:
+        m.leaf560({"head_first": None}, replace(LyingDict(payload=3)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact refreshed head not refused")
+    # A missing head still refuses before refresh runs.
+    calls = []
+    try:
+        m.leaf560({}, calls.append)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("missing head_first did not raise KeyError")
+    assert calls == []
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
