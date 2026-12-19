@@ -76,6 +76,17 @@ class ExchangeMiscReadersTests(unittest.TestCase):
 
 
 class ExactTypeControls(unittest.TestCase):
+    def test_naive_date_dword_width(self):
+        # The pmc date field is a dword: spellings differing only
+        # above bit 31 decode identically, and -1 is 0xffffffff.
+        self.assertEqual(packet.naive_date(packet.EPOCH_DATE), (1970, 1))
+        self.assertEqual(packet.naive_date(packet.EPOCH_DATE + (1 << 32)),
+                         (1970, 1))
+        self.assertEqual(packet.naive_date(packet.EPOCH_DATE - (1 << 32)),
+                         (1970, 1))
+        self.assertEqual(packet.naive_date(-1), (524287, 511))
+        self.assertEqual(packet.naive_date(0xffffffff), (524287, 511))
+
     def test_exact_operands(self):
         class Va(int):
             pass

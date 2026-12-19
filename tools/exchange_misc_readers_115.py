@@ -129,6 +129,10 @@ def frame_of(fdes):
 def naive_date(v):
     if type(v) is not int:
         raise ValueError('naive_date requires exact int operand')
+    # The pmc date is a dword (mov ecx, [rcx+0x39f0] at 0x54c018d,
+    # xor eax, 0xf6401a at 0x54c01a1): only the low 32 bits reach
+    # the decode, so wide/negative spellings wrap at dword width.
+    v &= 0xffffffff
     return v >> 13, (v >> 4) & 0x1ff
 
 
