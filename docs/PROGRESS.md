@@ -18,8 +18,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,075,306 | 4,176 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 667,255 | 666 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,286,642 | 913 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,393,851 | 1,283 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 500,958 | 859 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,394,507 | 1,284 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 506,271 | 874 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 715,998 | 829 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 399,339 | 420 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 303,825 | 260 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**384 active Rust implementation areas · 383 top-level Cargo manifests · 12631 #115 research work items.**
+**384 active Rust implementation areas · 383 top-level Cargo manifests · 12634 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,915,207/83,719,936 | 82.31636% |
-| Target .text bytes raw-equal | 66,094,242/83,719,936 | 78.94684% |
-| Target .text bytes relocation-qualified | 68,851,079/83,719,936 | 82.23977% |
+| Target .text bytes compared | 68,921,432/83,719,936 | 82.32380% |
+| Target .text bytes raw-equal | 66,100,217/83,719,936 | 78.95397% |
+| Target .text bytes relocation-qualified | 68,857,304/83,719,936 | 82.24720% |
 | Non-.text file-backed bytes compared | 6,641,183/22,176,096 | 29.94748% |
 | Non-.text file-backed bytes raw-equal | 6,641,183/22,176,096 | 29.94748% |
-| Whole-ELF bytes compared | 75,556,390/105,896,032 | 71.34960% |
-| Whole-ELF bytes raw-equal | 72,735,425/105,896,032 | 68.68569% |
-| First-party .text bytes compared | 19,875,147/83,719,936 | 23.74004% |
-| Indexed unwind starts with a comparison window at the same address | 127,560/135,313 | 94.27032% |
+| Whole-ELF bytes compared | 75,562,615/105,896,032 | 71.35547% |
+| Whole-ELF bytes raw-equal | 72,741,400/105,896,032 | 68.69134% |
+| First-party .text bytes compared | 19,881,116/83,719,936 | 23.74717% |
+| Indexed unwind starts with a comparison window at the same address | 127,577/135,313 | 94.28288% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 384/384 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,503/12,631 | 98.99% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,506/12,634 | 98.99% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,129,072/7,330,736 (97.25%) | 9,949/20,104 (49.49%) | 20,099/20,104 (99.98%) |
 | node115 | rust-std | 494,944/514,578 (96.18%) | 565/1,234 (45.79%) | 1,232/1,234 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,931,941/27,284,442 (95.04%) | 36,587/59,997 (60.98%) | 59,925/59,997 (99.88%) |
+| node115 | vendored-crates | 25,932,185/27,284,698 (95.04%) | 36,587/59,998 (60.98%) | 59,926/59,998 (99.88%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,915,207/83,719,936 bytes (82.31636%). Raw-equal positions: 66,094,242/83,719,936 (78.94684%). Whole ELF reproduced: no.
+Compared .text: 68,921,432/83,719,936 bytes (82.32380%). Raw-equal positions: 66,100,217/83,719,936 (78.95397%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,641,183/22,176,096 bytes (29.94748%). Raw-equal positions: 6,641,183/22,176,096 (29.94748%).
 
-Of 135,313 node #115 unwind-index entries, 127,560 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 127,577 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -78657,6 +78657,7 @@ Of 135,313 node #115 unwind-index entries, 127,560 start at the address of a com
 | [rmp-serde 1.3.0 any_inner over FeeTrial (0x48c18d0)](../research/work-items/RE-001-node115-l1-fee-tracker/census.json) | `0x48c18d0..0x48c2d2c` | rustc 1.95.0 vendored-crates monomorphization | 4,908/5,212 (94.17%) |
 | [rmp-serde 1.3.0 any_inner over UserFeeState with address-based error cleanup (0x30673b0)](../research/work-items/RE-001-node115-l1-trial-cleanup/census.json) | `0x30673b0..0x3068fcf` | rustc 1.95.0 vendored-crates monomorphization | 6,902/7,199 (95.87%) |
 | [rmp-serde 1.3.0 any_inner over FeeTrial with address-based error cleanup (0x31d8560)](../research/work-items/RE-001-node115-l1-trial-cleanup/census.json) | `0x31d8560..0x31d99bc` | rustc 1.95.0 vendored-crates monomorphization | 4,906/5,212 (94.13%) |
+| [<rmp_serde::encode::Compound<Vec<u8>, StructMapConfig> as SerializeStruct>::serialize_field::<u64 newtype>, key pointer as argument; called once, for TwapState E (0x2e47ba0)](../research/work-items/RE-006-node115-twap-state-e-field/README.md) | `0x2e47ba0..0x2e47ca0` | first-party rebuild | 244/256 (95.31%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17h3e7a7d412b1e9020E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfb40..0x41bfd83` | Rust Serde and sysroot peer references | 575/579 (99.31%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hd577a1b6c3b87f40E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfd90..0x41bff4e` | Rust Serde and sysroot peer references | 441/446 (98.88%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hbf100a3ff0157f1aE](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bff50..0x41c0088` | Rust Serde and sysroot peer references | 308/312 (98.72%) |
@@ -117386,6 +117387,7 @@ Of 135,313 node #115 unwind-index entries, 127,560 start at the address of a com
 | [Book cursor journal element drop, 712 bytes, eight dispatch slots](../research/work-items/RE-006-i3915-cursor-events/windows.json) | `0x5b0f5c0..0x5b0f975` | Rust 1.95.0 drop glue, two clean release builds | 882/949 (92.94%) |
 | [TradeAuxEvent trade_dir_override compact JSON Serialize (0x5a25f90)](../research/work-items/RE-001-node115-trade-dir-override/records.json) | `0x5a25f90..0x5a26732` | rustc 1.95.0 ThinLTO orderbook serializer probe | 1,767/1,954 (90.43%) |
 | [Fill compact JSON Serialize (0x514c900)](../research/work-items/RE-001-node115-fill-compact/records.json) | `0x514c900..0x514ce06` | rustc 1.95.0 ThinLTO orderbook serializer probe | 1,111/1,286 (86.39%) |
+| [owned order-kind display name constructor (Limit, Market, Take Profit Market, ..., Trailing Stop Market) -> String, called through a GOT slot by the open-order row writers (0x4497070)](../research/work-items/RE-006-node115-order-kind-name/README.md) | `0x4497070..0x4497300` | first-party rebuild | 560/656 (85.37%) |
 | [risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0220)](../research/work-items/RE-007-node115-risk-outcome-rmp/records.json) | `0x2bb0220..0x2bb03ae` | first-party clean-room rebuild | 356/398 (89.45%) |
 | [risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0660)](../research/work-items/RE-007-node115-risk-outcome-rmp/records.json) | `0x2bb0660..0x2bb095f` | first-party clean-room rebuild | 725/767 (94.52%) |
 | [risk OutcomeSpec with bare H160 deployer rmp-serde serialize (0x2bb1880)](../research/work-items/RE-007-node115-risk-outcome-rmp/records.json) | `0x2bb1880..0x2bb1ac2` | first-party clean-room rebuild | 502/578 (86.85%) |
@@ -118092,6 +118094,21 @@ Of 135,313 node #115 unwind-index entries, 127,560 start at the address of a com
 | [rayon 1.10.0 IterProducer<Bucket<User, Account>>::fold_with into MapFolder<FilterMapFolder<ListVecFolder<(User, Vec<Deficit>)>, F>, Bucket::refs>, with both consume_iter loops and F (UserState::margin_deficits 0x3beb390 on a stack (User, &Account) pair, rows kept when non-empty) inlined (0x3914420)](../research/work-items/RE-007-node115-risk-deficit-scan/records.json) | `0x3914420..0x3914673` | first-party clean-room rebuild | 564/595 (94.79%) |
 | [rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, Account>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for the deficit scan (split via join_context 0x3b90fb0, else fold_with 0x3914420 and ListVecFolder::complete 0x35c3320) (0x3ebf2d0)](../research/work-items/RE-007-node115-risk-deficit-scan/records.json) | `0x3ebf2d0..0x3ebf59a` | first-party clean-room rebuild | 678/714 (94.96%) |
 | [PositionMap p/n record MessagePack Serialize (0x517c850)](../research/work-items/RE-001-node115-position-map-rmp/records.json) | `0x517c850..0x517cb85` | rustc 1.95.0 ThinLTO risk serializer probe | 769/821 (93.67%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, owned Vec<u8> serializer (the key is an immediate store) (0x520a6d0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x520a6d0..0x520a85b` | first-party rebuild | 386/395 (97.72%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, owned Vec<u8> serializer (the key is an immediate store) (0x2e470c0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x2e470c0..0x2e4724b` | first-party rebuild | 383/395 (96.96%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, owned Vec<u8> serializer (the key is an immediate store) (0x3919330)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x3919330..0x39194bb` | first-party rebuild | 386/395 (97.72%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, owned Vec<u8> serializer (the key pointer is an argument) (0x520a530)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x520a530..0x520a6ca` | first-party rebuild | 401/410 (97.80%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, owned Vec<u8> serializer (the key pointer is an argument) (0x2e47800)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x2e47800..0x2e4799a` | first-party rebuild | 398/410 (97.07%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, owned Vec<u8> serializer (the key pointer is an argument) (0x3919be0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x3919be0..0x3919d7a` | first-party rebuild | 401/410 (97.80%) |
+| [Clearinghouse Oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<[u64; 2], ErrDurGuard>, owned Vec<u8> serializer (the key is an immediate store) (0x520bba0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x520bba0..0x520bd3a` | first-party rebuild | 401/410 (97.80%) |
+| [Clearinghouse Oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<[u64; 2], ErrDurGuard>, owned Vec<u8> serializer (the key is an immediate store) (0x2e49310)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x2e49310..0x2e494aa` | first-party rebuild | 398/410 (97.07%) |
+| [Clearinghouse Oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<[u64; 2], ErrDurGuard>, owned Vec<u8> serializer (the key is an immediate store) (0x391a550)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x391a550..0x391a6ea` | first-party rebuild | 401/410 (97.80%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, borrowed &mut Vec<u8> serializer (the key is a rip-relative literal) (0x520cb30)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x520cb30..0x520cc48` | first-party rebuild | 270/280 (96.43%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, borrowed &mut Vec<u8> serializer (the key is a rip-relative literal) (0x2e476e0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x2e476e0..0x2e477f8` | first-party rebuild | 268/280 (95.71%) |
+| [Clearinghouse Oracle field psro: rmp_serde Compound::serialize_field for L1Map<u64, Spot(usize)>, borrowed &mut Vec<u8> serializer (the key is a rip-relative literal) (0x391b660)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x391b660..0x391b778` | first-party rebuild | 270/280 (96.43%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, borrowed &mut Vec<u8> serializer (the key pointer is an argument) (0x520bd40)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x520bd40..0x520be54` | first-party rebuild | 270/276 (97.83%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, borrowed &mut Vec<u8> serializer (the key pointer is an argument) (0x2e479a0)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x2e479a0..0x2e47ab4` | first-party rebuild | 268/276 (97.10%) |
+| [Clearinghouse Oracle field pmpo and pmep: rmp_serde Compound::serialize_field for L1Map<u64, Px(u64)>, borrowed &mut Vec<u8> serializer (the key pointer is an argument) (0x3919d80)](../research/work-items/RE-001-node115-oracle-field-writers/README.md) | `0x3919d80..0x3919e94` | first-party rebuild | 270/276 (97.83%) |
 | [bincode_fork CGU <&DecodeError as Debug>::fmt (all 18 variants incl. fork InvalidBytesLength)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x16087a0..0x16090ed` | first-party clean-room rebuild | 2,381/2,381 (100.00%) |
 | [bincode_fork CGU <&AllowedEnumVariants as Debug>::fmt (vtable 0x6403260)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609100..0x1609301` | first-party clean-room rebuild | 513/513 (100.00%) |
 | [&bincode_fork::error::IntegerType Debug::fmt](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609930..0x160995f` | first-party clean-room rebuild | 47/47 (100.00%) |
