@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `7654decf3e` (plus this commit).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465` (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **645** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **600** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -54,9 +54,9 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 641 | 698,775 |
+| registered `dex-registry` first-party | 596 | 657,940 |
 | registered `dex-registry` dependency | 120 | 68,669 |
-| registered under another component (16 classes in the log) | 129 | 147,043 |
+| registered under another component (16 classes in the log) | 174 | 187,878 |
 | open, registry | 4 | 34,671 |
 | open, other components (callers or body) | 308 | 833,970 |
 | open, dependency | 22 | 23,426 |
@@ -97,7 +97,10 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 641 registered + 4 open registry = **645**. The owned term grows when parts register the open rows; copies
+`total_function_windows` = 596 registered + 4 open registry = **600**. It was 645 before
+[RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 45
+outcome-type windows to `exchange` and `action-wire`; 41 more outcome windows stay registered here unresolved and
+would lower it further if they leave. The owned term grows when parts register the open rows; copies
 (`xcopy`/`dcopy`) move from `open, registry` to `registered` without changing the total.
 
 ## Limits

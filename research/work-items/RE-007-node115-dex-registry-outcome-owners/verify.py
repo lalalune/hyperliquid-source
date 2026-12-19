@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Type-backed owners of the outcome-deployment windows registered under dex-registry (node #115, issue #3920).
+
+Static reads of the ELF only (sections, R_X86_64_RELATIVE relocations, capstone).  No execution.
+For every registered dex-registry window whose label names an outcome or question type it resolves the
+type from the binary, two ways:
+  V. a VARIANTS slice (&[&str] in .data.rel.ro) loaded inside the window: the type name is the string
+     loaded next to another load of the same slice (deserialize_enum(name, VARIANTS, ..));
+  F. the window's own field-key strings (lea + length) equal, as a set, the first n entries of a
+     FIELDS slice that code loads; the type name is the string loaded next to that slice
+     (deserialize_struct(name, FIELDS, ..)).
+Only loads of the slice with the count n as a mov immediate within 64 bytes count (so a longer
+slice that merely starts with the same names does not), and the name is the type-name load nearest
+to each such load.
+A name counts only if it is a type of RE-001 type-owners.tsv; the owner is that table's owner.
+Run: python3 verify.py [--write]   (--write rewrites decisions.json)
+"""
+import collections, json, re, struct, sys
+from pathlib import Path
+import capstone
+from elftools.elf.elffile import ELFFile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+NODE = ROOT / "artifacts/node/115/hl-node"
+TYPES = ROOT / "research/work-items/RE-001-node115-function-owners/type-owners.tsv"
+LABEL = re.compile(r"outcome|question", re.I)
+
+elf = ELFFile(open(NODE, "rb"))
+text, ro, dr = (elf.get_section_by_name(n) for n in (".text", ".rodata", ".data.rel.ro"))
+T0, TB = text["sh_addr"], text.data()
+R0, RB = ro["sh_addr"], ro.data()
+D0, DB = dr["sh_addr"], dr.data()
+REL = {}
+rd = elf.get_section_by_name(".rela.dyn").data()
+for i in range(0, len(rd), 24):
+    off, info, add = struct.unpack_from("<QQq", rd, i)
+    if info & 0xffffffff == 8:
+        REL[off] = add
+CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def pair(a):
+    p = REL.get(a)
+    if p is None or not R0 <= p < R0 + len(RB) or not D0 <= a < D0 + len(DB) - 16:
+        return None
+    n = struct.unpack_from("<Q", DB, a + 8 - D0)[0]
+    s = RB[p - R0:p - R0 + n] if 0 < n < 64 else b""
+    return s.decode() if s and IDENT.fullmatch(s) else None
+
+
+def slice_at(a, n):
+    out = [pair(a + 16 * i) for i in range(n)]
+    return out if all(out) else None
+
+
+def leas(lo, hi):
+    ins = list(CS.disasm(TB[lo - T0:hi - T0], lo))
+    out = []
+    for k, i in enumerate(ins):
+        if i.mnemonic == "lea" and "rip" in i.op_str:
+            m = re.search(r"rip ([+-]) (0x[0-9a-f]+)", i.op_str)
+            x = i.address + i.size + int(m.group(2), 16) * (1 if m.group(1) == "+" else -1)
+            n = None
+            for j in ins[k + 1:k + 5]:
+                mj = re.match(r"[a-z0-9]+, (0x[0-9a-f]+|[0-9]+)$", j.op_str)
+                if j.mnemonic == "mov" and mj:
+                    n = int(mj.group(1), 0)
+                    break
+            out.append((i.address, x, n))
+    return out
+
+
+TY = {}
+for line in TYPES.read_text().splitlines()[1:]:
+    f = line.split("\t")
+    TY[f[0]] = (f[1], f[2])
+BYLEN = sorted(TY, key=len, reverse=True)
+
+
+def type_name(x, n):
+    if not R0 <= x < R0 + len(RB):
+        return None
+    if n and 0 < n < 64:
+        s = RB[x - R0:x - R0 + n].decode("latin1")
+        return (s, "exact") if s in TY else None
+    b = RB[x - R0:x - R0 + 64]
+    for t in BYLEN:
+        if b.startswith(t.encode()):
+            return (t, "prefix")
+    return None
+
+
+refs = collections.defaultdict(list)
+for m in re.finditer(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", TB):
+    i = m.start()
+    x = T0 + i + 7 + struct.unpack_from("<i", TB, i + 3)[0]
+    if D0 <= x < D0 + len(DB) and x in REL:
+        refs[x].append(T0 + i)
+
+
+def names_for(slice_addr, n):
+    found = collections.Counter()
+    for h in refs[slice_addr]:
+        if not any(i.mnemonic == "mov" and re.search(r", (%d|%s)$" % (n, hex(n)), i.op_str)
+                   for i in CS.disasm(TB[h - 64 - T0:h + 64 - T0], h - 64)):
+            continue
+        near = [(abs(a - h), type_name(x, k)) for a, x, k in leas(h - 64, h + 64)]
+        near = sorted((d, r) for d, r in near if r)
+        if near:
+            found[near[0][1]] += 1
+    return found
+
+
+W = []
+for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
+    for w in json.loads(fn.read_text()).get("windows", []):
+        if w.get("target") == "node115" and w.get("component") == "dex-registry" and LABEL.search(w["label"]) \
+                and "Hip3" not in w["label"]:
+            W.append((fn.name, w))
+W.sort(key=lambda t: t[1]["start"])
+
+rows = []
+for shard, w in W:
+    s, e = w["start"], w["end"]
+    L = leas(s, e)
+    how, cand = None, collections.Counter()
+    variants = [(x, n) for a, x, n in L if x in REL and n and slice_at(x, n)]
+    keys = set()
+    for a, x, n in L:
+        if R0 <= x < R0 + len(RB) and n and 0 < n < 64:
+            b = RB[x - R0:x - R0 + n]
+            if re.fullmatch(rb"[a-z][A-Za-z0-9]*", b):
+                keys.add(b.decode())
+    evidence = ""
+    if variants:
+        x, n = variants[0]
+        how = "V"
+        cand = names_for(x, n)
+        evidence = "VARIANTS %#x x%d [%s]" % (x, n, ", ".join(slice_at(x, n)))
+    elif len(keys) >= 2:
+        fits = []
+        for x in refs:
+            first = pair(x)
+            if first is None or first not in keys:
+                continue
+            sl = slice_at(x, len(keys))
+            if sl and set(sl) == keys:
+                fits.append(x)
+        how = "F"
+        for x in fits:
+            cand += names_for(x, len(keys))
+        evidence = "FIELDS %s = {%s}" % (",".join("%#x" % x for x in fits) or "none", ", ".join(sorted(keys)))
+    names = sorted({t for t, _ in cand})
+    kinds = sorted({k for _, k in cand})
+    if len(names) == 1 and TY[names[0]][0].startswith("component:"):
+        owner = TY[names[0]][0].split(":", 1)[1]
+        decision = "move" if owner != "dex-registry" else "keep"
+    else:
+        owner, decision = None, "unresolved"
+    rows.append({"id": w["id"], "shard": shard, "start": s, "end": e, "label": w["label"], "method": how,
+                 "evidence": evidence, "type": names, "name_match": kinds,
+                 "type_basis": [TY[t][1] for t in names], "owner": owner, "decision": decision})
+
+for r in rows:
+    print("%#x %5d %-10s %-6s %-34s %s | %s" % (r["start"], r["end"] - r["start"], r["decision"], r["method"] or "-",
+          ",".join(r["type"]) or "-", r["owner"] or "-", r["evidence"][:150]))
+summ = collections.Counter()
+for r in rows:
+    summ[(r["decision"], r["owner"])] += r["end"] - r["start"]
+cnt = collections.Counter((r["decision"], r["owner"]) for r in rows)
+for k in sorted(summ, key=str):
+    print("SUMMARY %-10s %-12s windows %3d bytes %6d" % (k[0], k[1], cnt[k], summ[k]))
+TOKEN = re.compile(r"\b(?!JSON\b|RMP\b|MessagePack\b)[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*\b")
+
+
+def new_label(r):
+    rest = r["label"]
+    for p in ("l1/dex_registry ", "dex-registry dex-registry ", "dex-registry "):
+        if rest.startswith(p):
+            rest = rest[len(p):]
+            break
+    if TOKEN.search(rest):
+        rest = TOKEN.sub(r["type"][0], rest, count=1)
+    else:
+        rest = r["type"][0] + " " + rest
+    return r["owner"] + " " + rest
+
+
+if "--apply" in sys.argv:
+    todo = {r["id"]: r for r in json.loads((HERE / "decisions.json").read_text())["rows"] if r["decision"] == "move"}
+    for shard in sorted({r["shard"] for r in todo.values()}):
+        fn = ROOT / "research/byte-windows" / shard
+        raw = fn.read_text()
+        d = json.loads(raw)
+        for w in d["windows"]:
+            r = todo.get(w["id"])
+            if r and w["component"] == "dex-registry":
+                w["label"], w["component"] = new_label(r), r["owner"]
+                print("moved %s -> %s: %s" % (w["id"], w["component"], w["label"][:90]))
+        fn.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""))
+    sys.exit(0)
+doc = {"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "rows": rows}
+path = HERE / "decisions.json"
+if "--write" in sys.argv:
+    path.write_text(json.dumps(doc, indent=1) + "\n")
+    print("wrote decisions.json")
+    sys.exit(0)
+old = json.loads(path.read_text())
+pinned = {r["id"]: (r["type"], r["owner"]) for r in old["rows"]}
+live = {r["id"]: (r["type"], r["owner"]) for r in rows}
+moved = {i for i, (t, o) in pinned.items() if o and o != "dex-registry"}
+bad = [i for i in pinned if i in live and live[i] != pinned[i]]
+now = {}
+for fn in (ROOT / "research/byte-windows").glob("*.json"):
+    for w in json.loads(fn.read_text()).get("windows", []):
+        if w["id"] in moved:
+            now[w["id"]] = w["component"]
+for i in sorted(moved):
+    if now.get(i) != pinned[i][1]:
+        bad.append(i)
+        print("NOT MOVED", i, now.get(i), "want", pinned[i][1])
+print("moved windows registered under their type owner: %d of %d" % (sum(now.get(i) == pinned[i][1] for i in moved), len(moved)))
+print("pinned %d, live dex-registry outcome rows %d, changed %d" % (len(pinned), len(live), len(bad)))
+print("RESULT PASS" if not bad else "RESULT FAIL")
+sys.exit(1 if bad else 0)
