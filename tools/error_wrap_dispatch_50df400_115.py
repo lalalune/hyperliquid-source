@@ -176,19 +176,37 @@ def error_wrap(mem, out, value, env):
         # memory shape the routine never had.
         raise ValueError("mem must be an exact bytearray")
     value = _exact_qword(value, "value")
+    # The wrap/cleanup callees are refused before the wrap call:
+    # a non-callable wrap crashed raw and was then masked by the
+    # landing pad's cleanup attempt, and a non-callable cleanup
+    # masked the wrap's own exception. The wrap result is the
+    # routine's rax, an exact integer: a bool/float/string
+    # result spelled it, and is refused before any drop runs.
+    wrap = getattr(env, "wrap", None)
+    cleanup = getattr(env, "cleanup", None)
+    if not callable(wrap) or not callable(cleanup):
+        raise ValueError("env must supply callable wrap/cleanup")
     try:
-        result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+        result = wrap(DESCRIPTOR_ID, build_descriptor(out, value))
     except Exception:
-        env.cleanup(value)
+        cleanup(value)
         raise
+    if type(result) is not int:
+        raise ValueError("wrap result must be an exact integer")
     tag = _rd64(mem, value)
     disc = discriminant(tag)
     if (disc - 1) & MASK64 < 3:
         return result
     if disc == 0:
-        env.drop_b(_rd64(mem, value + 0x10))
+        drop_b = getattr(env, "drop_b", None)
+        if not callable(drop_b):
+            raise ValueError("env must supply a callable drop_b")
+        drop_b(_rd64(mem, value + 0x10))
         return result
     if tag == 0:
         return result
-    env.drop_tagged(_rd64(mem, value + 0x08), tag, 0)
+    drop_tagged = getattr(env, "drop_tagged", None)
+    if not callable(drop_tagged):
+        raise ValueError("env must supply a callable drop_tagged")
+    drop_tagged(_rd64(mem, value + 0x08), tag, 0)
     return result
