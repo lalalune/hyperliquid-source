@@ -89,6 +89,8 @@ SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 
 
 def wire_name(spec, rust):
+    if type(spec) is not dict or type(rust) is not str:
+        raise ValueError('wire name requires exact dict spec and str rust')
     if rust in spec['renames']:
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
@@ -103,6 +105,8 @@ def default_spec():
 
 def spec_serialize(spec, tag, copy=None):
     """Reconstructed behaviour for one tag word in one copy: which arm runs and what it hands on."""
+    if type(spec) is not dict or type(tag) is not int or (copy is not None and type(copy) is not int):
+        raise ValueError('spec serialize requires exact dict spec, int tag and int copy')
     variants = spec['variants']
     index = tag - spec['niche_base'] if tag >= spec['niche_base'] else variants.index(spec['dataful'])
     if index >= len(variants):
@@ -120,23 +124,31 @@ def spec_serialize(spec, tag, copy=None):
 # ---------------------------------------------------------------- byte evaluation
 class Image:
     def __init__(self, data, secs=None, fdes=None):
+        if type(data) is not bytes or (secs is not None and type(secs) is not list) or (fdes is not None and type(fdes) is not dict):
+            raise ValueError('image requires exact bytes data, list secs and dict fdes')
         self.data = data
         self.secs = secs if secs is not None else [s for s in sections(data) if s['type'] != 8 and s['address']]
         self.fdes = fdes if fdes is not None else {r['start']: r for r in fde_extents(data)[1]}
 
     def patched(self, va, new):
+        if type(va) is not int or type(new) is not bytes:
+            raise ValueError('patched image requires exact int va and bytes new')
         data = bytearray(self.data)
         off = self.file_offset(va, len(new))
         data[off:off + len(new)] = new
         return Image(bytes(data), self.secs, self.fdes)
 
     def file_offset(self, va, size):
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('file offset requires exact int va and size')
         for s in self.secs:
             if s['address'] <= va and va + size <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise DecodeError('unmapped va %#x' % va)
 
     def read(self, va, size):
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('image read requires exact int va and size')
         off = self.file_offset(va, size)
         return self.data[off:off + size]
 
@@ -370,6 +382,8 @@ def byte_serialize(img, copy, tag):
 
 def tags_for(spec_len, base):
     """Every tag word that reaches a table entry: all values below the niche base, then each niche value."""
+    if type(spec_len) is not int or type(base) is not int:
+        raise ValueError('tags require exact int spec_len and base')
     return list(range(0, base)) + list(range(base, base + spec_len)) + [base + spec_len]
 
 
@@ -477,6 +491,8 @@ def effect_text(eff):
 
 
 def tsv(rows):
+    if type(rows) is not list:
+        raise ValueError('tsv requires an exact list of rows')
     return ''.join('\t'.join(str(c) for c in row) + '\n' for row in rows)
 
 
