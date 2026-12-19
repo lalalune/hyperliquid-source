@@ -120,5 +120,31 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.builder(b'', [bad])
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_exact_image_fdes_and_result_shapes(self):
+        with self.assertRaises(ValueError):
+            packet.pool(bytearray(b''))
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b''), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b'', {})
+        class FdeDict(dict):
+            pass
+        for fn, extent in ((packet.matcher, packet.MATCHER), (packet.builder, packet.BUILDER)):
+            with self.assertRaises(ValueError):
+                fn(b'', {'start': extent[0], 'end': extent[1]})
+            with self.assertRaises(ValueError):
+                fn(b'', [FdeDict(start=extent[0], end=extent[1])])
+            with self.assertRaises(ValueError):
+                fn(bytearray(b''), [{'start': extent[0], 'end': extent[1]}])
+        with self.assertRaises(ValueError):
+            packet.render([])
+        class ResultDict(dict):
+            pass
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
