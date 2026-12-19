@@ -1,0 +1,37 @@
+$ rustc +1.95.0 -Vv | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_A  (tail)
+    Finished `release` profile [optimized] target(s) in 26.29s
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_B  (tail)
+    Finished `release` profile [optimized] target(s) in 25.61s
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_A OUT_B
+2 identical builds
+verified {"fdes": 1, "bytes": 587, "raw_equal_bytes": 541}
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py
+verified {"fdes": 1, "bytes": 587, "raw_equal_bytes": 541}
+$ negative control: same project without the log4rs gzip feature
+$ bash NEG/build.sh OUT_N  (tail)
+    Finished `release` profile [optimized] target(s) in 27.15s
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_N
+ValueError: no match for 0x4746200
+$ 2026-12-19: add drop_in_place<Vec<Piece>> 0x474e140 (same build.sh, two fresh builds)
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_A  (tail)
+    Finished `release` profile [optimized] target(s) in 24.10s
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_B  (tail)
+    Finished `release` profile [optimized] target(s) in 28.62s
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_A OUT_B
+2 identical builds
+verified {"fdes": 2, "bytes": 887, "raw_equal_bytes": 811}
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py
+verified {"fdes": 2, "bytes": 887, "raw_equal_bytes": 811}
+$ objdump -dr OUT_A (log4rs cgu.13 object): relocation symbols of drop_in_place<Vec<Piece>>, field order 0..7
+R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+R_X86_64_PLT32	_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5b3486a0d4e78a74E-0x4
+R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+R_X86_64_PLT32	_ZN4core3ptr59drop_in_place$LT$log4rs..encode..pattern..parser..Piece$GT$17h441619fd1bf058ccE.llvm.12523378295378410929-0x4
+R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+R_X86_64_PLT32	_Unwind_Resume-0x4
+R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
