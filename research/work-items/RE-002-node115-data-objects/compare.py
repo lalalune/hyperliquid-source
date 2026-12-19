@@ -322,7 +322,10 @@ class Comparer:
                             continue
                         # the field's addend is -4 minus the immediate bytes that follow it,
                         # so the referenced offset comes from the decoded instruction
-                        use = 0 if is_got else t.operand(va + o) - place
+                        target = None if is_got else t.operand(va + o)
+                        if not is_got and target is None:
+                            continue  # field outside the decoded .text instructions
+                        use = 0 if is_got else target - place
                         v = self.symbol(obj, sym, use, place, (obj, sec, va - value))
                         counts[v] += 1
                         if v == DIFFERENT and len(reasons) < 6 and plain >= 64:

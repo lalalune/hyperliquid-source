@@ -1,0 +1,42 @@
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/census/build_compare.py
+{"tag": "fees-builder-vtables-split", "objects": 21, "paired_compiled_functions": 379, "node_functions": 2154, "node_functions_with_data": {"different": 529, "equal": 342, "callee": 61, "open": 6}, "bytes": {"callee .data.rel.ro": 2944, "equal .data": 2440, "equal .data.rel.ro": 4976, "equal .rodata": 16958, "open .rodata": 112}}
+{"tag": "fees-builder-vtables-single", "objects": 20, "paired_compiled_functions": 378, "node_functions": 2152, "node_functions_with_data": {"equal": 339, "callee": 63, "open": 6, "different": 528}, "bytes": {"callee .data.rel.ro": 3008, "equal .data": 2440, "equal .data.rel.ro": 4912, "equal .rodata": 16948, "open .rodata": 112}}
+0x64503a0 equal | single crate: callee
+0x64526c0 equal | single crate: equal
+0x6452ba8 equal | single crate: equal
+0x6452bc8 callee | single crate: callee
+0x2d48450 callee | single crate: callee
+0x2d48b00 equal | single crate: callee
+0x4301aa0 equal | single crate: not paired
+0x2e21fb0 equal | single crate: equal
+0x2c7c7e0 equal | single crate: equal
+0x22f4a30 not paired | single crate: not paired
+{"tag": "fees-locations-exact", "objects": 20, "paired_compiled_functions": 373, "node_functions": 2153, "node_functions_with_data": {"equal": 353, "callee": 59, "open": 6, "different": 519}, "bytes": {"callee .data.rel.ro": 2880, "equal .data": 2440, "equal .data.rel.ro": 4808, "equal .rodata": 16853, "open .rodata": 112}}
+{"tag": "fees-locations-shifted", "objects": 20, "paired_compiled_functions": 373, "node_functions": 2153, "node_functions_with_data": {"equal": 352, "callee": 59, "open": 6, "different": 520}, "bytes": {"callee .data.rel.ro": 2880, "equal .data": 2440, "equal .data.rel.ro": 4784, "equal .rodata": 16853, "open .rodata": 112}}
+{"tag": "fees-locations-cap", "objects": 1, "paired_compiled_functions": 17, "node_functions": 99, "node_functions_with_data": {"equal": 47, "callee": 4, "different": 1}, "bytes": {"callee .data": 328, "equal .data.rel.ro": 760, "equal .rodata": 412}}
+{"tag": "fees-locations-cap-original", "objects": 1, "paired_compiled_functions": 17, "node_functions": 99, "node_functions_with_data": {"equal": 47, "different": 5}, "bytes": {"callee .data": 328, "equal .data.rel.ro": 688, "equal .rodata": 349}}
+{"tag": "fees-locations-slice", "objects": 9, "paired_compiled_functions": 9, "node_functions": 380, "node_functions_with_data": {"equal": 33, "callee": 2}, "bytes": {"callee .data": 216, "equal .data.rel.ro": 632, "equal .rodata": 198}}
+{"tag": "fees-locations-slice-merged", "objects": 8, "paired_compiled_functions": 7, "node_functions": 378, "node_functions_with_data": {"equal": 33}, "bytes": {"equal .data.rel.ro": 408, "equal .rodata": 135}}
+{"tag": "fees-locations-slice-original", "objects": 8, "paired_compiled_functions": 9, "node_functions": 380, "node_functions_with_data": {"equal": 33, "different": 2}, "bytes": {"callee .data": 216, "equal .data.rel.ro": 536, "equal .rodata": 135}}
+cap {'0x6483fe0': 'equal', '0x6492e68': 'equal', '0x6493948': 'equal', '0x648c4c0': 'equal', '0x6476b48': 'equal'} {'0x2a82220': 'callee', '0x5495210': 'callee', '0x5495680': 'callee', '0x2b91990': 'callee'}
+cap-original {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x648c4c0': 'equal', '0x6476b48': 'equal'} {'0x2a82220': 'different', '0x5495210': 'different', '0x5495680': 'different', '0x2b91990': 'different'}
+slice {'0x6483fe0': 'equal', '0x6492e68': 'equal', '0x6493948': 'equal', '0x64aa3c8': 'equal', '0x6493b30': 'equal'} {'0x543dc50': 'callee', '0x543e100': 'callee'}
+slice-merged {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x64aa3c8': 'not reached by a paired function', '0x6493b30': 'equal'} {'0x543dc50': 'not paired', '0x543e100': 'not paired'}
+slice-original {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x64aa3c8': 'not reached by a paired function', '0x6493b30': 'equal'} {'0x543dc50': 'different', '0x543e100': 'different'}
+exact column 57 0x6468b98 equal 0x36e1b10 equal
+shifted column 58 0x6468b98 not reached by a paired function 0x36e1b10 different
+{"tag": "fees-census-ser1", "objects": 193, "paired_compiled_functions": 2499, "node_functions": 4481, "node_functions_with_data": {"equal": 831, "different": 628, "callee": 56, "open": 6}, "bytes": {"callee .data.rel.ro": 12872, "equal .data": 2889, "equal .data.rel.ro": 8936, "equal .rodata": 38627, "open .rodata": 112}}
+{"tag": "fees-census-ser2", "objects": 190, "paired_compiled_functions": 2380, "node_functions": 4317, "node_functions_with_data": {"equal": 774, "different": 741, "callee": 56, "open": 6}, "bytes": {"callee .data.rel.ro": 12872, "equal .data": 2889, "equal .data.rel.ro": 9080, "equal .rodata": 36250, "open .rodata": 112}}
+{"tag": "fees-census-ser3", "objects": 186, "paired_compiled_functions": 2286, "node_functions": 4184, "node_functions_with_data": {"equal": 678, "callee": 62, "open": 6, "different": 929}, "bytes": {"callee .data.rel.ro": 13160, "equal .data": 2865, "equal .data.rel.ro": 7024, "equal .rodata": 29828, "open .rodata": 112}}
+{"tag": "fees-census-ser4", "objects": 186, "paired_compiled_functions": 2248, "node_functions": 4035, "node_functions_with_data": {"equal": 649, "callee": 62, "open": 6, "different": 809}, "bytes": {"callee .data.rel.ro": 13160, "equal .data": 2865, "equal .data.rel.ro": 7024, "equal .rodata": 30179, "open .rodata": 112}}
+{"tag": "fees-census-serde2", "objects": 185, "paired_compiled_functions": 15765, "node_functions": 17965, "node_functions_with_data": {"equal": 9884, "different": 1187, "callee": 4405, "open": 6}, "bytes": {"callee .data.rel.ro": 42712, "equal .data": 2889, "equal .data.rel.ro": 96024, "equal .rodata": 114467, "open .rodata": 112}}
+{"tag": "fees-census-solvency", "objects": 23, "paired_compiled_functions": 401, "node_functions": 2283, "node_functions_with_data": {"equal": 320, "callee": 59, "open": 6, "different": 519}, "bytes": {"callee .data": 32, "callee .data.rel.ro": 2704, "equal .data": 2376, "equal .data.rel.ro": 4776, "equal .rodata": 17062, "open .rodata": 112}}
+{"tag": "fees-census-sweep", "objects": 24, "paired_compiled_functions": 414, "node_functions": 2295, "node_functions_with_data": {"equal": 327, "callee": 55, "open": 6, "different": 519}, "bytes": {"callee .data.rel.ro": 2560, "equal .data": 2376, "equal .data.rel.ro": 4936, "equal .rodata": 17664, "open .rodata": 112}}
+{"tag": "fees-census-rmp-w1", "objects": 1, "paired_compiled_functions": 8, "node_functions": 13, "node_functions_with_data": {"equal": 13}, "bytes": {"equal .rodata": 356}}
+{"tag": "fees-census-stream-e1", "objects": 1, "paired_compiled_functions": 87, "node_functions": 1700, "node_functions_with_data": {"different": 1465, "equal": 235}, "bytes": {"equal .rodata": 4378}}
+{"tag": "fees-census-debug-w1", "objects": 20, "paired_compiled_functions": 456, "node_functions": 4175, "node_functions_with_data": {"equal": 365, "different": 2517, "callee": 60, "open": 6}, "bytes": {"callee .data.rel.ro": 3040, "equal .data": 2440, "equal .data.rel.ro": 5960, "equal .rodata": 19545, "open .rodata": 112}}
+83 of 87 objects equal, 1715 of 1825 bytes
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/census/check.py
+83 of 87 fees-exclusive objects equal a build, 1715 of 1825 bytes
+open: 0x444209 not reached by a paired function, 0x6452bc8 callee, 0x64690b0 callee, 0x6493610 not reached by a paired function
+OK

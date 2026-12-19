@@ -61,6 +61,9 @@ the build, then does the same for the unmodified census source as a control. [re
 - Not compared: 0x6493610 (`l1/src/fees/compute.rs:45:42`) and 0x929d7c (literal
   address constant of the 0xfe..fe account). The four vtables of 0x2d48450 and 0x2d48b00 are in the sub-packet
   [builders](builders/README.md): 0x64503a0, 0x6452ba8 and 0x64526c0 equal a two-crate build, and 0x6452bc8 stays open.
+- All 87 fees-exclusive objects without equal bytes in RE-002 (1,825 B) are checked against the builds of the compared fees
+  windows in the sub-packet [census](census/README.md): 83 (1,715 B) equal a build, including 0x929d7c (daily-fee-sweep crate);
+  open are 0x6493610 and its path text, 0x6452bc8 and 0x64690b0.
 - RE-002's own tables are not regenerated here; its next run picks this up only if this harness is added to its harnesses.txt.
 
 ## Reproduce
