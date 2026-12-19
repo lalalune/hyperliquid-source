@@ -87,5 +87,49 @@ class ClearinghouseListTests(unittest.TestCase):
         self._rejects(self._patch(0x5583118, b'\xc5'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        import struct as _s
+        self.assertIsNone(packet.fixed(b'\x90', 0, '90'))
+        self.assertEqual(packet.rip_target(b'\x48\x8d\x05\x00\x00\x00\x00', 0, b'\x48\x8d\x05', 7), 7)
+        _d = bytearray(128); _s.pack_into('<Q', _d, 8, 3); _s.pack_into('<II', _d, 16, 11, 29); _d[100:103] = b'abc'
+        self.assertEqual(packet.location(bytes(_d), {0: 100}, 0), (b'abc', 11, 29))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.fixed, (Blob(b'\x90'), 0, '90')),
+                         (packet.fixed, (bytearray(b'\x90'), 0, '90')),
+                         (packet.fixed, (b'\x90', True, '90')),
+                         (packet.fixed, (b'\x90', Va(0), '90')),
+                         (packet.fixed, (b'\x90', 0, Text('90'))),
+                         (packet.rip_target, (Blob(b'\x48\x8d\x05\x00\x00\x00\x00'), 0, b'\x48\x8d\x05', 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', Va(0), b'\x48\x8d\x05', 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, Blob(b'\x48\x8d\x05'), 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, b'\x48\x8d\x05', True)),
+                         (packet.location, (Blob(bytes(_d)), {0: 100}, 0)),
+                         (packet.location, (bytes(_d), Map({0: 100}), 0)),
+                         (packet.location, (bytes(_d), {0: 100}, Va(0))),
+                         (packet.lea_census, (Blob(b'x'), 7)),
+                         (packet.lea_census, (b'x', True)),
+                         (packet.bind, (Blob(b'x'), [])),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
