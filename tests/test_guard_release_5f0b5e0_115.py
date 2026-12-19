@@ -194,6 +194,39 @@ def test_mem_unread_on_throw_and_null_device_arms():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_exact_bytearray_slot_and_mem():
+    # A bytearray subclass lying about the owns byte must not
+    # release a guard that is not held, and one dropping stores
+    # must not half-release (lock cleared, owns kept, or the
+    # reverse).
+    class LyingSlot(bytearray):
+        def __getitem__(self, index):
+            if index == OWNS_OFFSET:
+                return 1
+            return super().__getitem__(index)
+
+    class DroppingMem(bytearray):
+        def __setitem__(self, index, value):
+            pass
+
+    mem = _mem(fill=0x77)
+    try:
+        guard_release(LyingSlot(_slot(device=0x40, owns=0)), mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass slot accepted")
+    assert bytes(mem) == bytes(_mem(fill=0x77))
+    slot = _slot(device=0x40, owns=1)
+    try:
+        guard_release(slot, DroppingMem(_mem(fill=0x77)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass mem accepted")
+    assert slot[OWNS_OFFSET] == 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
