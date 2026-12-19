@@ -122,11 +122,11 @@ impl SlackAlertThrottle {
     }
 
     pub fn should_send(&mut self, tag: &str, now_ms: u64) -> bool {
-        if self
-            .last_sent_ms
-            .get(tag)
-            .is_some_and(|&prev| now_ms.saturating_sub(prev) < self.min_interval_ms)
-        {
+        if self.last_sent_ms.get(tag).is_some_and(|&prev| {
+            now_ms
+                .checked_sub(prev)
+                .is_some_and(|elapsed| elapsed < self.min_interval_ms)
+        }) {
             return false;
         }
         self.last_sent_ms.insert(tag.to_owned(), now_ms);
@@ -252,7 +252,7 @@ impl<K: Ord, V> DataCache<K, V> {
     #[must_use]
     pub fn get_fresh(&self, key: &K, now_ms: u64) -> Option<&V> {
         let (ts, val) = self.entries.get(key)?;
-        if now_ms.saturating_sub(*ts) <= self.ttl_ms {
+        if now_ms.checked_sub(*ts).is_some_and(|age| age <= self.ttl_ms) {
             Some(val)
         } else {
             None
