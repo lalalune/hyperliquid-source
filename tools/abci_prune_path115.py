@@ -680,6 +680,8 @@ def collect(data):
 # execute the target or resolve external helpers, scheduling, or aliasing.
 def metadata_flag(tag, mode, error_tag=2, mask=0xf000, directory=0x4000):
     """Model the selected metadata result byte, assuming prior calls return."""
+    require(all(type(v) is int for v in (tag, mode, error_tag, mask, directory)),
+            'metadata operands must be exact int')
     return int(tag != error_tag and (mode & mask) == directory)
 
 
@@ -709,6 +711,7 @@ def parse_numeric_component(name, prefix, suffix, radix=10, checked_cutoff=17):
 
 def deduplicate_adjacent(rows, compare_flag):
     """Model a selected sorted-input run; each row is (name, flag, marker)."""
+    require(type(compare_flag) is bool, 'compare_flag must be exact bool')
     kept = []
     for row in rows:
         if kept and kept[-1][0] == row[0] and (not compare_flag or kept[-1][1] == row[1]):
@@ -719,6 +722,7 @@ def deduplicate_adjacent(rows, compare_flag):
 
 
 def sort_small(values, cutoff=21):
+    require(type(cutoff) is int, 'cutoff must be exact int')
     require(2 <= len(values) < cutoff, 'not the selected small-sort route')
     require(all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
     result = list(values)
