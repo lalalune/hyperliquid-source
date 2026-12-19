@@ -11,6 +11,32 @@ from unittest import mock
 from tools import abci_loader_checkpoint115 as probe
 
 
+class ExactLoaderCheckpointTest(unittest.TestCase):
+    def test_exact_window_transfer_and_mask_operands(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        import hashlib as _hashlib
+        raw = bytes.fromhex('e801000000')
+        digest = _hashlib.sha256(raw).hexdigest()
+        probe.check_window(raw, digest)
+        self.assertEqual(probe.decode_transfer(0x1000, raw), ('call_rel32', 5, 0x1006))
+        self.assertEqual(probe.compare_mask(b'\\x01' * 32, b'\\x01' * 32), 0xffff)
+        with self.assertRaises(ValueError):
+            probe.check_window(bytearray(raw), digest)
+        with self.assertRaises(ValueError):
+            probe.check_window(raw, FakeStr(digest))
+        for va, bad_raw in ((FakeInt(0x1000), raw), (True, raw),
+                            (0x1000, bytearray(raw)), (0x1000, memoryview(raw))):
+            with self.assertRaises(ValueError):
+                probe.decode_transfer(va, bad_raw)
+        with self.assertRaises(ValueError):
+            probe.compare_mask(bytearray(b'\\x01' * 32), b'\\x01' * 32)
+        with self.assertRaises(ValueError):
+            probe.compare_mask(b'\\x01' * 32, memoryview(b'\\x01' * 32))
+
+
 class CheckpointEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
