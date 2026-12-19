@@ -64,6 +64,11 @@ def _entry_list(entries):
     """
     if entries is None or isinstance(entries, (str, bytes, bytearray, dict)):
         raise ValueError("entries must be a sequence of entry dicts")
+    if isinstance(entries, (list, tuple)) \
+            and type(entries) not in (list, tuple):
+        # A list/tuple subclass spells the entry range through
+        # __iter__; a one-shot iterator stays supported.
+        raise ValueError("entries must be a sequence of entry dicts")
     try:
         materialized = list(entries)
     except TypeError:
@@ -123,7 +128,20 @@ def report(entries):
 def run_reporter(outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns
     (1, report_string)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    # The outer/member/sub records are the documented plain
+    # dicts: a dict subclass spells the member reads, and a
+    # list/str outer crashes raw on the first field read. A
+    # missing field keeps its KeyError, mirroring the native
+    # unchecked dereferences.
+    if type(outer) is not dict:
+        raise ValueError("outer must be an exact dict")
+    member = outer["member788"]
+    if type(member) is not dict:
+        raise ValueError("member788 must be an exact dict")
+    sub = member["sub30"]
+    if type(sub) is not dict:
+        raise ValueError("sub30 must be an exact dict")
+    entries = sub["entries"]
     return 1, report(entries)
 
 
