@@ -1,0 +1,91 @@
+$ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu   (16 codegen units, see README)
+error: linking with `cc` failed: exit status: 1
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced 10745 more times
+          rust-lld: error: undefined symbol: _rjem_malloc
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced 1487 more times
+          rust-lld: error: undefined symbol: _rjem_realloc
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alloc-6e6df4ffe0af4d15.alloc.fdfd2bd8633a6659-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.1524389613005862818))
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alloc-6e6df4ffe0af4d15.alloc.fdfd2bd8633a6659-cgu.0.rcgu.o.rcgu.o:(<alloc::ffi::c_str::CString>::_from_vec_unchecked)
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced 106 more times
+          rust-lld: error: undefined symbol: _rjem_mallocx
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.2
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.2.rcgu.o:(__rustc::__rust_alloc)
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced by alloc.rs:95 (library/alloc/src/alloc.rs:95)
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced 1 more times
+          rust-lld: error: undefined symbol: _rjem_rallocx
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.2
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.2.rcgu.o:(__rustc::__rust_realloc)
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced 1 more times
+          rust-lld: error: undefined symbol: _rjem_calloc
+          >>> referenced by alloc.rs:178 (library/alloc/src/alloc.rs:178)
+          >>>               /home/user/tmp/vendored-crates-p03/t18/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<std::backtrace_rs::symbolize::gimli::stash::Stash>::allocate)
+          collect2: error: ld returned 1 exit status
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
+
+$ python3 research/work-items/RE-008-alt-user-state-rows/compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
+0x181fcd0 515 (User, UserState) visit_seq open equal outside 7 fields, 0 fields disagree, {'function': 3, 'got-function': 1, 'plt-or-data': 1, 'relocated-data': 2}, callees equal/different/elsewhere [3, 0, 0]
+0x1838680 162 UserState field visit_bytes open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+0x18b8110 97 UserState next_element open equal outside 1 fields, 0 fields disagree, {'function': 1}, callees equal/different/elsewhere [1, 0, 0]
+0x18f74f0 6600 UserState open equal outside 91 fields, 0 fields disagree, {'constant': 11, 'function': 37, 'got-function': 21, 'jump-table': 4, 'plt-or-data': 1, 'relocated-data': 17}, callees equal/different/elsewhere [36, 0, 1]
+0x1a71f20 3751 (User, UserState) open equal outside 35 fields, 0 fields disagree, {'function': 13, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [12, 1, 1]
+    callee 0x1a03ff0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+0x22a8bf0 242 Option<StarRestriction> open equal outside 4 fields, 0 fields disagree, {'function': 1, 'plt-or-data': 3}, callees equal/different/elsewhere [1, 0, 0]
+0x23c0580 155 UserState field visit_str open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+0x2fa85a0 515 (User, UserState) visit_seq open equal outside 7 fields, 0 fields disagree, {'function': 3, 'got-function': 1, 'plt-or-data': 1, 'relocated-data': 2}, callees equal/different/elsewhere [3, 0, 0]
+0x2fbe8c0 162 UserState field visit_bytes open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+0x3041fc0 97 UserState next_element open equal outside 1 fields, 0 fields disagree, {'function': 1}, callees equal/different/elsewhere [0, 1, 0]
+    callee 0x2f3c620 has 585 bytes in #115 and 541 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::SubDeployerVariant as serde_core::de::Deseri
+0x331d6e0 3751 (User, UserState) open equal outside 35 fields, 0 fields disagree, {'function': 13, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [8, 5, 1]
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+    callee 0x32e36c0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+0x33a2a10 6600 UserState open equal outside 91 fields, 0 fields disagree, {'constant': 11, 'function': 37, 'got-function': 21, 'jump-table': 4, 'plt-or-data': 1, 'relocated-data': 17}, callees equal/different/elsewhere [28, 8, 1]
+    callee 0x2f3c620 has 585 bytes in #115 and 541 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::SubDeployerVariant as serde_core::de::Deseri
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x41fe500 155 UserState field visit_str open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+0x4519760 242 Option<StarRestriction> open equal outside 4 fields, 0 fields disagree, {'function': 1, 'plt-or-data': 3}, callees equal/different/elsewhere [0, 1, 0]
+    callee 0x2f38e70 has 549 bytes in #115 and 509 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::StarRestriction as serde_core::de::Deseriali
+0x47f92f0 515 (User, UserState) visit_seq open equal outside 7 fields, 0 fields disagree, {'function': 3, 'got-function': 1, 'plt-or-data': 1, 'relocated-data': 2}, callees equal/different/elsewhere [3, 0, 0]
+0x4810a90 162 UserState field visit_bytes open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+0x48909e0 97 UserState next_element open equal outside 1 fields, 0 fields disagree, {'function': 1}, callees equal/different/elsewhere [1, 0, 0]
+0x490b410 3751 (User, UserState) open equal outside 35 fields, 0 fields disagree, {'function': 13, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [12, 1, 1]
+    callee 0x4981a70 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+0x499dd30 6600 UserState open equal outside 91 fields, 0 fields disagree, {'constant': 11, 'function': 37, 'got-function': 21, 'jump-table': 4, 'plt-or-data': 1, 'relocated-data': 17}, callees equal/different/elsewhere [35, 1, 1]
+    callee 0x480bee0 has 1313 bytes in #115 and 1135 here: <<alt_state_decode::book::LocusUserState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::c
+0x4d42960 242 Option<StarRestriction> open equal outside 4 fields, 0 fields disagree, {'function': 1, 'plt-or-data': 3}, callees equal/different/elsewhere [1, 0, 0]
+0x5474a70 155 UserState field visit_str open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+('foundation', '') 3 19800
+('foundation', 'rust-core') 3 726
+('foundation', 'vendored-crates') 15 14040
+windows 21 bytes 34566 {}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-user-state-rows --register
+registered {'research/byte-windows/dep-vendored-crates-06.json': 15, 'research/byte-windows/fp-foundation.json': 3, 'research/byte-windows/dep-rust-core-02.json': 3}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-user-state-rows --verify
+verified 21 windows 34566 bytes 32964 raw-equal
+$ overlaps.py   (no output: no overlapping node115 windows)
+
+$ (0x1833cb0 added to plan.json select in a scratch copy of this packet) python3 compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
+0x1833cb0 1135 UserState visit_seq open equal outside 10 fields, 0 fields disagree, {'function': 8, 'got-function': 1, 'plt-or-data': 1}, callees equal/different/elsewhere [8, 0, 0]
+windows 21 bytes 34566 {'operand or attribution check': 1}

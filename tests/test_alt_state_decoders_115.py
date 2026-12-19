@@ -267,6 +267,27 @@ class EvmUserStateRows(Packet, unittest.TestCase):
             self.assertIn('TupleVisitor<alt_state_decode::User, alt_state_decode::book::EvmUserState>', w['symbol'])
 
 
+class UserStateRows(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-user-state-rows'
+    unsafe_crates = {'b'}
+
+    def test_first_party_rows_name_their_record(self):
+        """The UserState readers are foundation code that spells its record; the rest are dependency code."""
+        own = [w for w in self.doc['windows'] if not w['dependency']]
+        self.assertEqual(len(own), 3)
+        for w in own:
+            self.assertEqual(w['component'], 'foundation')
+            self.assertIn('alt_state_decode::book::LocusUserState as serde_core::de::Deserialize', w['symbol'])
+        self.assertEqual({w['dependency'] for w in self.doc['windows']}, {None, 'vendored-crates', 'rust-core'})
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16) for rows in select.values() for a in rows}
+        self.assertEqual(named, {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            self.assertTrue(any(n in w['symbol'] for n in ('LocusUserState', 'StarRestriction', 'SubDeployerVariant')), w['symbol'])
+
+
 class PairContexts(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-pair-contexts'
     unsafe_crates = {'b'}  # the _rjem_* GlobalAlloc shim of RE-008-alt-spot-evm-outcome
