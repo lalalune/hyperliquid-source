@@ -235,6 +235,39 @@ def test_exact_dicts_and_callable_per_element():
     assert list_sum(header, nodes, lambda p: p) == 7
 
 
+def test_missing_fields_refuse_instead_of_key_error():
+    # A missing documented field is a modelling gap: it
+    # refuses with ValueError like a link naming no stored
+    # node, not a raw KeyError. An entry missing "next" must
+    # refuse before the per-element callee is invoked.
+    calls = []
+
+    def per_element(payload):
+        calls.append(payload)
+        return payload
+
+    for fn in (lambda: field_load({}),
+               lambda: getter_field(7, {}),
+               lambda: list_sum({}, {}, per_element),
+               lambda: list_sum({"first": "n0"},
+                                {"n0": {"next": HEADER}},
+                                per_element),
+               lambda: list_sum({"first": "n0"},
+                                {"n0": {"payload": 5}},
+                                per_element)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing field did not refuse")
+    assert calls == []
+    assert field_load({"field_0x18": 3}) == 3
+    header, nodes = make_list([5])
+    assert list_sum(header, nodes, per_element) == 5
+    assert calls == [5]
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -252,6 +285,7 @@ TESTS = [
     test_pointers_and_fields_at_qword_width,
     test_header_token_cannot_be_spoofed,
     test_exact_dicts_and_callable_per_element,
+    test_missing_fields_refuse_instead_of_key_error,
 ]
 
 
