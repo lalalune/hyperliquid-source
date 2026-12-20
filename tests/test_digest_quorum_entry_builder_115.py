@@ -77,6 +77,21 @@ class DigestQuorumEntryBuilderTests(unittest.TestCase):
         # cmp eax, 0x1a2 -> 0x1a3
         self._rejects(self._patch(0x539b067 + 1, b'\xa3'))
 
+    def test_torn_fde_record_rejected(self):
+        # frame() never reads the end of a record starting above both
+        # call sites, so bogus/bool/missing ends were accepted.
+        for torn in ({'start': 0x7fffffff, 'end': 'bogus'},
+                     {'start': 0x7fffffff, 'end': True},
+                     {'start': 0x7fffffff}):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.bind(self.data, self.fdes + [torn])
+
+    def test_fixed_table_is_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x53779e9] = '00'
+        with self.assertRaises(TypeError):
+            del packet.FIXED[0x53779e9]
+
 
 
 class ExactTypeControls(unittest.TestCase):
