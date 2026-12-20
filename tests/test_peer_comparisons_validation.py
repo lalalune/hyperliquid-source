@@ -82,6 +82,21 @@ class PeerComparisonsValidation(unittest.TestCase):
         self.refused_raw(b'{"registry": "x", "registry_node115_windows": 0,'
                          b' "packets": [], "note": "\xff"}')
 
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b'{"registry": "x", "packets": []}'
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return b'{"registry": "x", "packets": []}'
+
+        for bad in (LyingBytes(b"{}"), LyingBytearray(b"{}")):
+            with self.assertRaises(ValueError):
+                pc._loads(bad)
+        self.assertEqual(pc._loads(bytearray(b'{"a": 1}')), {"a": 1})
+        self.assertEqual(pc._loads(b'{"a": 1}'), {"a": 1})
+
     def test_address_spellings_int_would_tolerate_refused(self):
         for spelling in ("0x35_bf3c0", "+0x35bf3c0", " 0x35bf3c0", "35bf3c0"):
             def mutate(data, spelling=spelling):
