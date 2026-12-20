@@ -313,6 +313,49 @@ class TestNullPairFlagUnread(unittest.TestCase):
             reverse_in_place([el("unread", "unread"), el(2, 3)]),
             [el(2, 3), el("unread", "unread")])
 
+    def test_exact_stored_slots_required(self):
+        # getattr spelled a deleted slot through a class
+        # attribute and found a str-subclass instance-dict key
+        # through hash equality, so check ran on a range/flag
+        # nobody stored.
+        class SubStr(str):
+            pass
+
+        holder = Holder([el(0, 0x8000)], flag=1)
+        state = holder.__dict__
+        state[SubStr("range_pair")] = state.pop("range_pair")
+        with self.assertRaises(ValueError):
+            check(holder)
+        self.assertEqual(holder.flag, 1)
+
+        holder = Holder([el(0, 0x8000)], flag=1)
+        del holder.flag
+        Holder.flag = 1
+        try:
+            with self.assertRaises(ValueError):
+                check(holder)
+        finally:
+            del Holder.flag
+
+        # On the globals path a class-attribute flag spelling
+        # is not the stored flag: it stays unread, handed back
+        # as missing (None), exactly like a deleted flag.
+        holder = Holder(None, flag=1)
+        del holder.flag
+        Holder.flag = 1
+        try:
+            elems, flag_after, result = check(
+                holder, global_pair=[el(0, 0x8000)])
+        finally:
+            del Holder.flag
+        self.assertIsNone(elems)
+        self.assertIsNone(flag_after)
+        self.assertTrue(result)
+
+        # Exact stored slots still check as before.
+        holder = Holder([el(0, 0x8000)], flag=0)
+        self.assertEqual(check(holder), ([el(0, 0x8000)], 0, True))
+
 
 if __name__ == "__main__":
     unittest.main()
