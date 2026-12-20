@@ -1201,6 +1201,8 @@ def hash_bytes_state(data):
         if data.ndim != 1 or not data.c_contiguous:
             raise ValueError("data must be a contiguous byte buffer")
         data = data.tobytes()
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('hash_bytes_state requires exact bytes/bytearray data')
     n = len(data)
     if n > 16:
         left, right = HASH_C1, HASH_C2
@@ -1226,6 +1228,8 @@ def hash_bytes_state(data):
 
 def key_hash(key, strings):
     """Hash of a 24-byte registry key. key[0] != 0: (pointer, length, u32 tag); key[0] == 0: (0, pointer, length) with no tag."""
+    if type(key) is not tuple or len(key) != 3 or any(type(v) is not int for v in key):
+        raise ValueError('key_hash requires exact int triple key')
     if key[0]:
         data, tag = strings[key[0]][:key[1]], key[2] & M32
     else:
