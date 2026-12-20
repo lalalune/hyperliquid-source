@@ -294,6 +294,41 @@ class ExactRingGrowthTest(unittest.TestCase):
                 growth.decode_transfer(bad_raw, va, kind)
 
 
+    def test_partition_requires_exact_window_rows(self):
+        # WINDOWS is a tuple of (str, str, int, hex-str) tuples; spellings
+        # that merely compare equal, malformed hex whose length still
+        # partitions, and ignored unknown-scope rows must not certify it.
+        class Text(str):
+            pass
+
+        def spelled(mutate):
+            rows = list(growth.WINDOWS)
+            mutate(rows)
+            return tuple(rows)
+
+        cases = [
+            [list(row) for row in growth.WINDOWS],
+            spelled(lambda r: r.__setitem__(0, list(r[0]))),
+            spelled(lambda r: r.__setitem__(
+                0, (Text(r[0][0]), r[0][1], r[0][2], r[0][3]))),
+            spelled(lambda r: r.__setitem__(
+                0, (r[0][0], Text(r[0][1]), r[0][2], r[0][3]))),
+            spelled(lambda r: r.__setitem__(
+                0, (r[0][0], r[0][1], r[0][2], Text(r[0][3])))),
+            spelled(lambda r: r.__setitem__(
+                0, (r[0][0], r[0][1], r[0][2], r[0][3] + '0'))),
+            spelled(lambda r: r.__setitem__(
+                0, (r[0][0], r[0][1], r[0][2], 'z' * len(r[0][3])))),
+            spelled(lambda r: r.__setitem__(
+                0, ('', r[0][1], r[0][2], r[0][3]))),
+            growth.WINDOWS + (('bogus', 'unknown', 0, '90'),),
+            growth.WINDOWS + ((growth.WINDOWS[0][0], 'prior_context', 0, '90'),),
+        ]
+        for rows in cases:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                growth.check_window_partition(rows)
+
+
 class RingModelTests(unittest.TestCase):
     def test_capacity_boundaries_and_machine_width_wrap(self):
         self.assertEqual([growth.capacity_after_growth(x) for x in (0, 1, 2, 3, 31, 32, 63)],
