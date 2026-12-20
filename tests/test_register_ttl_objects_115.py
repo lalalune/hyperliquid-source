@@ -313,4 +313,11 @@ check(bound.clone().invoke("MergeOperator") == "created:MergeOperator",
 check(StdFunction(0, 1, 2, "typeinfo").clone().target is None,
       "unbound clone stays unbound")
 
+# ASCII digits only: str.isdigit() also accepts non-ASCII digits.
+pe3 = PatternEntry("X"); pe3.elements = [(":", 3)]
+check(not pe3.matches("X:\uff14\uff12"), "mode 3 tail rejects non-ASCII digits")
+check(pe3.matches("X:42"), "mode 3 tail still accepts ASCII digits")
+pe4 = PatternEntry("X"); pe4.elements = [(":", 4)]
+check(not pe4.matches("X:\uff14\uff12.5"), "mode 4 tail rejects non-ASCII digits")
+
 print("%d checks passed" % CHECKS[0])
