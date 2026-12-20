@@ -140,6 +140,25 @@ FOLLOWING_VTABLES = {
 }
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the read path with AttributeError
+    (sometimes after earlier phases had already mutated state)
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 class LengthError(Exception):
     """Raised where the binary throws __throw_length_error."""
 
@@ -240,7 +259,7 @@ class Histogram:
 
     def is_empty(self):
         """0x606b110 (vtable slot 0x18, via thunk 0x606b120)."""
-        return self.count == 0
+        return _field(self, "count", "histogram") == 0
 
     def add(self, value):
         if type(value) is not int:
@@ -248,37 +267,51 @@ class Histogram:
         """0x606b130 (vtable slot 0x20, via thunk 0x606b1c0)."""
         value &= MASK64
         index = bucket_index(value)
-        self.buckets[index] = (self.buckets[index] + 1) & MASK64
-        if value < self.min:
+        # Snapshot every field before mutating: a deleted min
+        # used to crash add() after the bucket was incremented.
+        buckets = _field(self, "buckets", "histogram")
+        if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
+            raise ValueError("histogram buckets must be exact")
+        old_min = _field(self, "min", "histogram")
+        old_max = _field(self, "max", "histogram")
+        old_count = _field(self, "count", "histogram")
+        old_sum = _field(self, "sum", "histogram")
+        old_sum_sq = _field(self, "sum_sq", "histogram")
+        buckets[index] = (buckets[index] + 1) & MASK64
+        if value < old_min:
             self.min = value
-        if value > self.max:
+        if value > old_max:
             self.max = value
-        self.count = (self.count + 1) & MASK64
-        self.sum = (self.sum + value) & MASK64
-        self.sum_sq = (self.sum_sq + value * value) & MASK64
+        self.count = (old_count + 1) & MASK64
+        self.sum = (old_sum + value) & MASK64
+        self.sum_sq = (old_sum_sq + value * value) & MASK64
 
     def percentile(self, pct):
         if type(pct) is not float:
             raise ValueError('percentile requires exact float operand')
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530)."""
-        threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
+        buckets = _field(self, "buckets", "histogram")
+        threshold = u64_to_f64(
+            _field(self, "count", "histogram")) * (pct / PCT_DIVISOR)
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
-            cumulative = (cumulative + self.buckets[index]) & MASK64
+            cumulative = (cumulative + buckets[index]) & MASK64
             if u64_to_f64(cumulative) >= threshold:
                 lower = 0 if index == 0 else BOUNDARIES[index - 1]
                 upper = BOUNDARIES[index]
-                bucket_count = self.buckets[index]
+                bucket_count = buckets[index]
                 if bucket_count == 0:
                     value = float(lower)
                 else:
                     frac = (threshold - u64_to_f64(previous)) / u64_to_f64(bucket_count)
                     value = float(lower) + frac * float(upper - lower)
-                return min(max(value, u64_to_f64(self.min)),
-                           u64_to_f64(self.max))
+                return min(
+                    max(value,
+                        u64_to_f64(_field(self, "min", "histogram"))),
+                    u64_to_f64(_field(self, "max", "histogram")))
             previous = cumulative
-        return u64_to_f64(self.max)
+        return u64_to_f64(_field(self, "max", "histogram"))
 
     def median(self):
         """0x606b500 (vtable slot 0x58, via thunk 0x606b520)."""
@@ -286,17 +319,22 @@ class Histogram:
 
     def average(self):
         """0x606b540 (vtable slot 0x68, via thunk 0x606b5c0)."""
-        if self.count == 0:
+        count = _field(self, "count", "histogram")
+        if count == 0:
             return 0.0
-        return u64_to_f64(self.sum) / u64_to_f64(self.count)
+        return (u64_to_f64(_field(self, "sum", "histogram"))
+                / u64_to_f64(count))
 
     def stddev(self):
         """0x606b5d0 (vtable slot 0x70, via thunk 0x606b6b0)."""
-        if self.count == 0:
+        count = _field(self, "count", "histogram")
+        if count == 0:
             return 0.0
-        count_f = u64_to_f64(self.count)
-        variance = (count_f * u64_to_f64(self.sum_sq)
-                    - u64_to_f64(self.sum) * u64_to_f64(self.sum))
+        count_f = u64_to_f64(count)
+        sum_f = u64_to_f64(_field(self, "sum", "histogram"))
+        variance = (count_f
+                    * u64_to_f64(_field(self, "sum_sq", "histogram"))
+                    - sum_f * sum_f)
         variance /= count_f * count_f
         if variance < 0.0:
             variance = 0.0
@@ -310,26 +348,46 @@ class Histogram:
             "p99": self.percentile(P99_CONST),
             "average": self.average(),
             "stddev": self.stddev(),
-            "p100": u64_to_f64(self.max),
-            "count": self.count,
-            "sum": self.sum,
-            "min": u64_to_f64(self.min),
+            "p100": u64_to_f64(_field(self, "max", "histogram")),
+            "count": _field(self, "count", "histogram"),
+            "sum": _field(self, "sum", "histogram"),
+            "min": u64_to_f64(_field(self, "min", "histogram")),
         }
 
     def merge(self, other):
         """0x606be40 + 0x606bdf0 + 0x606b1d0 (vtable slot 0x28)."""
         if other.name() != self.name():
             return False
-        if other.min < self.min:
-            self.min = other.min
-        if other.max > self.max:
-            self.max = other.max
-        self.count = (self.count + other.count) & MASK64
-        self.sum = (self.sum + other.sum) & MASK64
-        self.sum_sq = (self.sum_sq + other.sum_sq) & MASK64
+        # Snapshot both sides before mutating: a deleted field
+        # or short bucket array used to crash merge() after
+        # min/max/count/sum were already rewritten.
+        fields = {}
+        for label, obj in (("histogram", self), ("other", other)):
+            buckets = _field(obj, "buckets", label)
+            if type(buckets) is not list \
+                    or len(buckets) != BUCKET_COUNT:
+                raise ValueError("%s buckets must be exact" % label)
+            fields[label] = (
+                buckets,
+                _field(obj, "min", label),
+                _field(obj, "max", label),
+                _field(obj, "count", label),
+                _field(obj, "sum", label),
+                _field(obj, "sum_sq", label))
+        (buckets, old_min, old_max, old_count, old_sum,
+         old_sum_sq) = fields["histogram"]
+        (other_buckets, other_min, other_max, other_count,
+         other_sum, other_sum_sq) = fields["other"]
+        if other_min < old_min:
+            self.min = other_min
+        if other_max > old_max:
+            self.max = other_max
+        self.count = (old_count + other_count) & MASK64
+        self.sum = (old_sum + other_sum) & MASK64
+        self.sum_sq = (old_sum_sq + other_sum_sq) & MASK64
         for index in range(BUCKET_COUNT):
-            self.buckets[index] = (
-                self.buckets[index] + other.buckets[index]) & MASK64
+            buckets[index] = (
+                buckets[index] + other_buckets[index]) & MASK64
         return True
 
     def _check_append_room(self, out_len, chunk_len):
@@ -339,12 +397,16 @@ class Histogram:
 
     def render(self):
         """0x606b6f0 (vtable slot 0x30, via entry 0x606bc90)."""
+        count = _field(self, "count", "histogram")
+        buckets = _field(self, "buckets", "histogram")
         out = ""
-        line = COUNT_FORMAT % (self.count, self.average(), self.stddev())
+        line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
         out += line
-        if self.count != 0:
-            line = MIN_MAX_FORMAT % (self.min, self.median(), self.max)
+        if count != 0:
+            line = MIN_MAX_FORMAT % (
+                _field(self, "min", "histogram"), self.median(),
+                _field(self, "max", "histogram"))
         else:
             line = MIN_MAX_FORMAT % (0, self.median(), 0)
         self._check_append_room(len(out), len(line))
@@ -357,12 +419,12 @@ class Histogram:
         out += line
         self._check_append_room(len(out), len(DASHES))
         out += DASHES
-        if self.count == 0:
+        if count == 0:
             return out
-        per_unit = PCT_DIVISOR / u64_to_f64(self.count)
+        per_unit = PCT_DIVISOR / u64_to_f64(count)
         cumulative = 0
         for index in range(BUCKET_COUNT):
-            bucket = self.buckets[index]
+            bucket = buckets[index]
             if bucket == 0:
                 continue
             cumulative = (cumulative + bucket) & MASK64
@@ -407,29 +469,36 @@ class Statistics:
 
     @property
     def shard_count(self):
-        return 1 << self.shard_bits
+        return 1 << _field(self, "shard_bits", "statistics")
 
     def set_ticker(self, shard, index, value):
         if type(shard) is not int or type(index) is not int or type(value) is not int:
             raise ValueError('set_ticker requires exact int shard/index/value')
         """Seed a shard counter (test/setup helper)."""
-        self.shards[shard]["counters"][index & MASK64] = value & MASK64
+        _field(self, "shards", "statistics")[shard]["counters"][
+            index & MASK64] = value & MASK64
 
     def set_histogram(self, shard, hist_id, histogram):
         """Seed a shard histogram record (test/setup helper)."""
-        self.shards[shard]["histograms"][hist_id] = histogram
+        _field(self, "shards", "statistics")[shard]["histograms"][
+            hist_id] = histogram
 
     def _lock(self, routine):
-        if self._locked:
+        # Snapshot the event log first: a deleted lock_events
+        # used to crash after _locked was set, leaving the
+        # mutex held forever.
+        lock_events = _field(self, "lock_events", "statistics")
+        if _field(self, "_locked", "statistics"):
             raise MutexError("double lock (the binary would deadlock)")
         self._locked = True
-        self.lock_events.append(("lock", routine))
+        lock_events.append(("lock", routine))
 
     def _unlock(self, routine):
-        if not self._locked:
+        lock_events = _field(self, "lock_events", "statistics")
+        if not _field(self, "_locked", "statistics"):
             raise MutexError("unlock of an unheld mutex")
         self._locked = False
-        self.lock_events.append(("unlock", routine))
+        lock_events.append(("unlock", routine))
 
     def ticker_getter(self, index):
         if type(index) is not int:
@@ -440,7 +509,7 @@ class Statistics:
         internal callers are the only users."""
         index &= 0xFFFFFFFF
         total = 0
-        for shard in self.shards:
+        for shard in _field(self, "shards", "statistics"):
             total = (total + shard["counters"].get(index, 0)) & MASK64
         return total
 
@@ -468,7 +537,7 @@ class Statistics:
         merge step has no throwing operation in the binary, so a
         build failure means no temp was published."""
         temp = Histogram()
-        for shard in self.shards:
+        for shard in _field(self, "shards", "statistics"):
             record = shard["histograms"].get(hist_id)
             if record is not None:
                 temp.merge(record)
@@ -479,10 +548,12 @@ class Statistics:
         sized delete 0x5d8b3b0): the temp's deleting dtor is the
         standard one, so the binary frees it with _ZdlPvm 0x3c8
         instead of calling the dtor."""
-        if temp.destroyed:
+        if _field(temp, "destroyed", "histogram"):
             raise MutexError("double destroy of a histogram temp")
+        destroyed_temps = _field(self, "destroyed_temps",
+                                 "statistics")
         temp.destroyed = True
-        self.destroyed_temps += 1
+        self.destroyed_temps = destroyed_temps + 1
 
     def locked_percentiles(self, hist_id):
         if type(hist_id) is not int:
