@@ -160,6 +160,11 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     # checks have passed.
     if not callable(hash_fn):
         raise ValueError("hash_fn is not callable")
+    # The protection qword is likewise read at the fold: refuse a
+    # bool/non-integer spelling before any hash callee runs, so a
+    # rejected fold leaves no callee side effects behind. It stays
+    # unread on every earlier failure arm, as pinned.
+    protection = _qword(protection_qword, "protection_qword")
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
     shifted = struct.pack("<Q", trailer >> 8)
@@ -167,7 +172,7 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     fold = (
         _qword(hash_fn(shifted, SEED_SHIFTED_TRAILER), "hash result")
         ^ _qword(hash_fn(key_payload, SEED_KEY), "hash result")
-        ^ _qword(protection_qword, "protection_qword")
+        ^ protection
         ^ _qword(hash_fn(value_payload, SEED_VALUE), "hash result")
     )
     if fold != _qword(hash_fn(tag, SEED_TAG_BYTE), "hash result"):
