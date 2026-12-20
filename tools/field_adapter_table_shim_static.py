@@ -81,6 +81,22 @@ def shim_constants(body):
     return {'inserted_table':TABLE,'tail_slot':TAIL_SLOT}
 
 
+MASK64=(1<<64)-1
+
+
+def _register(value,name):
+    # A forwarded argument register is one qword: an exact int is
+    # read at 64-bit width, while bool/float/int-subclass spellings
+    # are not that qword (True/1.0 would alias 1, a subclass could
+    # spell another value). Opaque symbolic tokens pass unchanged,
+    # as argument_rows relies on.
+    if type(value) is int:
+        return value&MASK64
+    if isinstance(value,(bool,float,int)):
+        raise ValueError(f'{name} is not a qword register value: {value!r}')
+    return value
+
+
 def transform(a1,a2,a3,a4,a5,a6):
     """Pinned argument transformation of 0x168aa10.
 
@@ -91,7 +107,11 @@ def transform(a1,a2,a3,a4,a5,a6):
     rcx takes the entry rdx, and r8/r9 pass through. The entry rcx
     value is overwritten by the shift and reaches no register.
     """
-    return {'rdi':a1,'rsi':TABLE,'rdx':a2,'rcx':a3,'r8':a5,'r9':a6}
+    return {'rdi':_register(a1,'argument 1'),'rsi':TABLE,
+            'rdx':_register(a2,'argument 2'),
+            'rcx':_register(a3,'argument 3'),
+            'r8':_register(a5,'argument 5'),
+            'r9':_register(a6,'argument 6')}
 
 
 def argument_rows():
