@@ -272,6 +272,31 @@ class Memory:
         return bytes(self._bytes.get(addr + i, 0) for i in range(size))
 
 
+def _check_memory(mem):
+    """Refuse a Memory whose modelled fields were deleted.
+
+    The dispose reads/writes mem._bytes, mem.freed and mem.live
+    (alloc also mem._next); a field deleted after construction
+    died with a raw AttributeError part-way through the frees
+    instead of the ValueError every other malformed shape in
+    this model raises. Only an exact Memory spells the model
+    memory, with exact dict/list/int fields.
+    """
+    if type(mem) is not Memory:
+        raise ValueError("mem is not an exact Memory: %r" % (mem,))
+    for name, kind in (("_bytes", dict), ("_next", int),
+                       ("freed", list), ("live", dict)):
+        try:
+            value = object.__getattribute__(mem, name)
+        except AttributeError:
+            raise ValueError(
+                "Memory is missing field %r" % (name,)) from None
+        if type(value) is not kind:
+            raise ValueError("Memory field %r is not exact %s: %r"
+                             % (name, kind.__name__, value))
+    return mem
+
+
 def _check_pair(pair):
     """A pair is two qwords read from the 0x10-byte array slots:
     an exact (arg, disposer) tuple of exact ints in qword range.
@@ -508,6 +533,7 @@ def unique_pairs(pairs):
 def cleanable_init(mem, addr):
     """Cleanable init 0x61bd0c0: zeroes the head fn (+0x00) and
     the chain head (+0x18)."""
+    _check_memory(mem)
     mem.write_qword(addr, 0)
     mem.write_qword(addr + 0x18, 0)
 
@@ -546,6 +572,7 @@ def cleanable_drain(mem, addr, fns, trace):
     size 0x20. The head storage itself is never freed here.
     `fns` maps function addresses to callables; `trace` records
     calls and frees."""
+    _check_memory(mem)
     fn = mem.read_qword(addr)
     if fn == 0:
         trace["cleanable_drain_noop"] += 1
@@ -595,6 +622,7 @@ def tree_destroy(mem, node, trace, _seen=None):
     free the node with size 0x28, and advance to the next
     sibling. A null node destroys nothing."""
     if _seen is None:
+        _check_memory(mem)
         _seen = set()
     while node != 0:
         if node in _seen:
@@ -742,6 +770,7 @@ def big_dispose(mem, control, fns):
              "tree_frees": [], "pairs_sorted": [], "pairs_kept": [],
              "cleanable_drain_noop": 0, "chain_abandoned": False,
              "state_null": False}
+    _check_memory(mem)
     state = mem.read_qword(control + STATE_PTR_OFF)
     if state == 0:
         trace["state_null"] = True
