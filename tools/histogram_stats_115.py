@@ -351,8 +351,19 @@ class Histogram:
         lock cmpxchg / lock add; the model performs the same
         updates plainly.
         """
-        if other.name() != self.name():
-            return False
+        if type(self) is not Histogram:
+            raise ValueError("merge target must be an exact Histogram")
+        if type(other) is not Histogram:
+            # The name-mismatch arm still returns False, but a
+            # duck-typed/subclass spelling that merely answers
+            # "HistogramImpl" must not feed its own min/max/
+            # count/sum/buckets into the merge unchecked.
+            name = getattr(other, "name", None)
+            if not callable(name):
+                raise ValueError("other must be an exact Histogram")
+            if name() != self.name():
+                return False
+            raise ValueError("other must be an exact Histogram")
         # Validate both sides' qwords before any field moves.
         o_min = _qword(other.min, "other min")
         o_max = _qword(other.max, "other max")
