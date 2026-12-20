@@ -537,12 +537,16 @@ def lineage(data, sec):
 
 
 def project_address(value):
+    if type(value) is not int:
+        raise ValueError('project_address requires exact int value')
     if not 0 <= value < 1 << 256:
         raise ValueError('word outside 256 bits')
     return (value & ((1 << 160) - 1)).to_bytes(20, 'big')
 
 
 def copy_result(source, offset, length):
+    if type(source) not in (bytes, bytearray) or type(offset) is not int or type(length) is not int:
+        raise ValueError('copy_result requires exact bytes/bytearray source and exact int offset/length')
     if not 0 <= offset <= MAX_U64 or not 0 <= length <= MAX_U64:
         raise ValueError('copy argument outside 64 bits')
     # This models the success-only prefix and zero fill, not allocations or gas.
@@ -553,12 +557,16 @@ def copy_result(source, offset, length):
 
 
 def words_for_bytes(length):
+    if type(length) is not int:
+        raise ValueError('words_for_bytes requires exact int length')
     if not 0 <= length <= MAX_U64:
         raise ValueError('length outside 64 bits')
     return (length >> 5) + bool(length & 31)
 
 
 def base_charge(gas, cost):
+    if type(gas) is not int or type(cost) is not int:
+        raise ValueError('base_charge requires exact int gas/cost')
     """Model the dispatcher's in-place u64 subtraction and subsequent branch."""
     if not all(0 <= value <= MAX_U64 for value in (gas, cost)):
         raise ValueError('invalid charge')
@@ -566,6 +574,8 @@ def base_charge(gas, cost):
 
 
 def copy_charge(gas, length, per_word):
+    if type(gas) is not int or type(length) is not int or type(per_word) is not int:
+        raise ValueError('copy_charge requires exact int gas/length/per_word')
     """Model the copy handler's saturating word charge and guarded write."""
     if not all(0 <= value <= MAX_U64 for value in (gas, length, per_word)):
         raise ValueError('invalid copy charge')
@@ -574,6 +584,8 @@ def copy_charge(gas, length, per_word):
 
 
 def memory_cost(words, linear, divisor):
+    if type(words) is not int or type(linear) is not int or type(divisor) is not int:
+        raise ValueError('memory_cost requires exact int words/linear/divisor')
     if not all(0 <= value <= MAX_U64 for value in (words, linear)) or not 0 < divisor <= MAX_U64:
         raise ValueError('invalid memory cost arguments')
     product = min(words * linear, MAX_U64)
@@ -593,6 +605,8 @@ def expand_metadata(words, old_cost, gas, linear, divisor):
 
 
 def call_stack_gate(count, value, static_byte):
+    if type(count) is not int or type(value) is not int or type(static_byte) is not int:
+        raise ValueError('call_stack_gate requires exact int count/value/static_byte')
     if not 0 <= count <= MAX_U64 or not 0 <= value < (1 << 256) or not 0 <= static_byte <= 255:
         raise ValueError('invalid synthetic stack state')
     if count < 3:
@@ -606,6 +620,8 @@ def call_stack_gate(count, value, static_byte):
 
 
 def range_check(offset, length):
+    if type(offset) is not int or type(length) is not int:
+        raise ValueError('range_check requires exact int offset/length')
     """Classify a range after assuming any necessary expansion returned normally."""
     if not 0 <= offset < (1 << 256) or not 0 <= length < (1 << 256):
         raise ValueError('range word outside 256 bits')
@@ -621,6 +637,8 @@ def range_check(offset, length):
 
 
 def forwarded_gas(remaining, requested, divisor, stipend=0):
+    if type(remaining) is not int or type(requested) is not int or type(divisor) is not int or type(stipend) is not int:
+        raise ValueError('forwarded_gas requires exact int remaining/requested/divisor/stipend')
     """Model the reached capped branch, assuming its earlier charges succeeded."""
     if not all(0 <= value <= MAX_U64 for value in (remaining, requested, stipend)):
         raise ValueError('invalid gas quantity')
