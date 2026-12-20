@@ -178,6 +178,14 @@ def destroy_provider(provider):
     trace = []
     if provider is None:
         return trace
+    # Exact provider, destroyed once: a duck-typed object could
+    # spell the dtor/cipher/groups the destruction reads, and a
+    # second destroy released the cipher shared_ptr again and
+    # freed the object a second time.
+    if type(provider) is not CTREncryptionProvider:
+        raise ValueError("provider must be an exact CTREncryptionProvider")
+    if type(provider.destroyed) is not bool or provider.destroyed:
+        raise ValueError("provider is already destroyed")
     # The deleting-dtor slot is a qword: a float spelling of
     # 0x5ff30b0 must not alias the base destructor.
     # Read into a local: deciding must not rewrite the slot.
@@ -188,6 +196,18 @@ def destroy_provider(provider):
         provider.destroyed = True
         provider.destroy_trace = trace
         return trace
+    # Validate everything the inline steps read before the
+    # cipher release lands: a group without a name otherwise
+    # crashed with KeyError after the shared_ptr was already
+    # released, leaving a half-destroyed provider.
+    if provider.cipher is not None and \
+            type(provider.cipher) is not SharedPtr:
+        raise ValueError("cipher must be an exact SharedPtr")
+    if type(provider.groups) is not list or any(
+            type(group) is not dict
+            or type(group.get("name")) is not str
+            for group in provider.groups):
+        raise ValueError("groups must be exact named group dicts")
     trace.append(("vtable_reset", VTABLE_CTR))
     if provider.cipher is not None:
         provider.cipher.release()
