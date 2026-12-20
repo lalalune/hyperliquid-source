@@ -24,6 +24,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -31,7 +32,7 @@ from freeze_snapshot_115 import RELATIVE, SHA256, TARGET, fixed, read_va, relati
 
 PACKET = ROOT / 'research/work-items/RE-008-field-i-stop-kind-115'
 
-FIXED = {
+FIXED = MappingProxyType({
     0x47923bf: '3cc0',              # cmp al, 0xc0           (nil)
     0x47923c3: 'c6431002',          # mov byte [rbx+0x10], 2 (None)
     0x47923f2: 'ff15a001d501',      # call [slot 0x64e2598]  (non-fix markers)
@@ -57,8 +58,8 @@ FIXED = {
     0x5488ed4: '80bd2045000000',    # builder B: cmp byte [rbp+0x4520], 0
     0x548bfc9: '4180bc24b039000000',  # builder A: cmp byte [r12+0x39b0], 0
     0x2c7444e: '4180beb039000000',  # 0x2c71eb0: cmp byte [r14+0x39b0], 0
-}
-SLOTS = {0x64e2580: 0x348e980, 0x64e2590: 0x3482410, 0x64e2598: 0x3493900, 0x646be68: 0x38db600}
+})
+SLOTS = MappingProxyType({0x64e2580: 0x348e980, 0x64e2590: 0x3482410, 0x64e2598: 0x3493900, 0x646be68: 0x38db600})
 BOOL_TABLE = 0x78cfd8
 TUPLE_TEXT = (0x7a0390, b'a tuple of size 2')
 SITES = (
@@ -77,6 +78,8 @@ def arms(rule, byte):
     # the Some((h, false)) sites. Bool/non-int spellings refuse
     # instead of aliasing a byte, and an unknown rule refuses
     # instead of falling through to the false arm.
+    if type(rule) is not str:
+        raise ValueError('arm rule must be an exact string')
     if type(byte) is not int:
         raise ValueError('byte must be an exact integer')
     byte &= 0xFF
@@ -126,9 +129,36 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (tuple, int key, float/NaN, bytes, subclass) would
+    # be silently rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
