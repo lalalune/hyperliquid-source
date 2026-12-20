@@ -209,5 +209,91 @@ class EngineUnits(unittest.TestCase):
                         (((1 << 31) * 86400) + tool.CARRY_ADD_2) & tool.MASK[8] < tool.CARRY_LIMIT_2)
 
 
+
+CONST = dict(nanos_divisor=1e9, zero_test=0.0, step=30.0)
+DEFAULT = (tool.pack_date(2000, 1), 0, 0)
+MASK8 = tool.MASK[8]
+
+
+def spec(case, variant=""):
+    case.family = getattr(case, "family", None) or tool.PERP
+    return tool.spec_advance(case, CONST, DEFAULT, variant)
+
+
+class SpecCaseDomains(unittest.TestCase):
+    def refused(self, case, variant=""):
+        with self.assertRaises(ValueError):
+            spec(case, variant)
+
+    def test_oid_out_of_u64_refused(self):
+        self.refused(tool.AdvCase("x", oid=(1 << 64) + 5))
+        self.refused(tool.AdvCase("x", oid=-1))
+        self.refused(tool.AdvCase("x", oid=True))
+
+    def test_order_words_out_of_u64_refused(self):
+        self.refused(tool.AdvCase("x", total=-1))
+        self.refused(tool.AdvCase("x", total=1 << 64))
+        self.refused(tool.AdvCase("x", counter=-1))
+        self.refused(tool.AdvCase("x", counter=1 << 64))
+        self.refused(tool.AdvCase("x", executed=-1))
+        self.refused(tool.AdvCase("x", asset=1 << 64))
+
+    def test_byte_fields_and_raw_duration_refused(self):
+        self.refused(tool.AdvCase("x", side=256))
+        self.refused(tool.AdvCase("x", raw_duration=-1))
+        self.refused(tool.AdvCase("x", raw_duration=1 << 64))
+        self.refused(tool.AdvCase("x", owner=b"x"))
+
+    def test_unknown_lookup_refused(self):
+        self.refused(tool.AdvCase("x", lookup="foundd"))
+
+    def test_ring_positions_refused(self):
+        self.refused(tool.AdvCase("x", lookup="found", orders=(5, 2, 3, 3)))
+        self.refused(tool.AdvCase("x", lookup="found", orders=(5, 2, 1, -1)))
+        self.refused(tool.AdvCase("x", lookup="user_missing", users=(5, 2, 1, 3)))
+        self.refused(tool.AdvCase("x", lookup="user_missing", users=(5, 2, 3, -1)))
+        self.refused(tool.AdvCase("x", lookup="user_missing", users=(0, 0, 0, 0)))
+        self.refused(tool.AdvCase("x", lookup="found", users=(3, 0, 5, 0)))
+        self.refused(tool.AdvCase("x", orders=(5, 2, 1)))
+        self.refused(tool.AdvCase("x", users=(5, 2, 1, 0, 9)))
+
+    def test_carry_behind_moments_refused(self):
+        self.refused(tool.AdvCase("x", carry=-1))
+        self.refused(tool.AdvCase("x", carry=1 << 64))
+        self.refused(tool.AdvCase("x", behind=(1 << 64, 0)))
+        self.refused(tool.AdvCase("x", behind=(1 << 63, 0)))
+        self.refused(tool.AdvCase("x", behind=(0, 1000000000)))
+        self.refused(tool.AdvCase("x", now=(tool.pack_date(2025, 100), 3600 + (1 << 32), 1)))
+        self.refused(tool.AdvCase("x", due=(tool.pack_date(2025, 100), 3570 + (1 << 32), 1)))
+        self.refused(tool.AdvCase("x", now=(tool.pack_date(2025, 100), -1, 0)))
+        self.refused(tool.AdvCase("x", now=(tool.pack_date(2025, 100), 3600)))
+
+    def test_unknown_variant_refused(self):
+        self.refused(tool.AdvCase("x"), variant="step31")
+
+    def test_promotion_path_needs_family(self):
+        case = tool.AdvCase("x", lookup="user_missing", users=(0x50, 3, 0x41, 7))
+        with self.assertRaises(ValueError):
+            tool.spec_advance(case, CONST, DEFAULT)
+
+    def test_honest_cases_unchanged(self):
+        out = spec(tool.AdvCase("base"))
+        self.assertEqual(out["state"]["counter"], 8)
+        out = spec(tool.AdvCase("missing", lookup="user_missing", users=(5, 4, 3, 3)))
+        self.assertTrue(out["inserted"])
+        out = spec(tool.AdvCase("beyond", lookup="beyond", orders=(5, 2, 1, 1)))
+        self.assertNotIn("state", out)
+        out = spec(tool.AdvCase("saturate", counter=MASK8))
+        self.assertEqual(out["state"]["counter"], MASK8)
+        out = spec(tool.AdvCase("wrap", counter=MASK8), variant="counter_wrap")
+        self.assertEqual(out["state"]["counter"], 0)
+        out = spec(tool.AdvCase("mutant"), variant="step_31")
+        self.assertIn("state", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
 if __name__ == "__main__":
     unittest.main()
