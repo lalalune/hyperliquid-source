@@ -156,8 +156,37 @@ def exact_documented_key_sets():
                  lambda: site_tails(copies, head_copy))
 
 
+def exact_address_keys():
+    # A float/bool/int-subclass key hash-equals the qword
+    # address, so subscripting spelled the source/copy node
+    # at address 1 from an entry nobody stored under that
+    # exact address. Unvisited entries stay unread.
+    class Addr(int):
+        pass
+
+    entry = {"w0": 1, "tail": bytes(16), "next": 0, "child": 0}
+    for bad_key in (1.0, True, Addr(1)):
+        alloc, state = sequential_alloc()
+        expect_raise("inexact source address key refused",
+                     ValueError,
+                     lambda bad_key=bad_key: copy_list(
+                         1, {bad_key: entry}, 0, alloc))
+        check("no allocation for inexact address",
+              state["count"], 0)
+        expect_raise("inexact copy address key refused",
+                     ValueError,
+                     lambda bad_key=bad_key: site_tails(
+                         {bad_key: {"next": 0, "child": 0}}, 1))
+    alloc, _state = sequential_alloc()
+    head_copy, copies = copy_list(
+        0x1000, {0x1000: entry, 1.0: {"extra": 1}}, 0, alloc)
+    check("unvisited inexact-key node unread",
+          site_tails(copies, head_copy), (head_copy, head_copy))
+
+
 def main():
     native_width_exactness()
+    exact_address_keys()
     exact_documented_key_sets()
     dict_subclass_records_refused()
     expect_raise("null head raises",
