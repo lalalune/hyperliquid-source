@@ -295,5 +295,17 @@ if __name__ == "__main__":
     unittest.main()
 
 
+
+class ExactIntCaseFieldsTest(unittest.TestCase):
+    def test_exact_int_refuses_int_subclass_fields(self):
+        class Word(int): pass
+        for case in (tool.AdvCase("x", oid=Word(5)),
+                     tool.AdvCase("x", user=Word(1)),
+                     tool.AdvCase("x", counter=Word(7)),
+                     tool.AdvCase("x", users=(Word(5), 2, 1, 0))):
+            with self.subTest(case=case.label), self.assertRaises(ValueError):
+                spec(case)
+        self.assertEqual(spec(tool.AdvCase("base"))["state"]["counter"], 8)
+
 if __name__ == "__main__":
     unittest.main()

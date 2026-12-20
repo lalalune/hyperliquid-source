@@ -1122,7 +1122,7 @@ def _exact_case(case, variant):
     A field spelled outside those domains would make the spec predict a different run than the bytes take.
     """
     def exact_int(value, name):
-        if isinstance(value, bool) or not isinstance(value, int):
+        if type(value) is not int:
             raise ValueError("%s must be an exact int, got %r" % (name, value))
         return value
 
