@@ -578,6 +578,17 @@ def test_hash_strided_view():
                 raise AssertionError("strided view hashed: %r" % (view,))
     check("contiguous view hash", m.hash_bytes(memoryview(b"hello")),
           m.hash_bytes(b"hello"))
+    class Blob(bytes):
+        pass
+    for bad_data, bad_seed in ((list(b"hello world!"), m.HASH_SEED),
+                               (Blob(b"hello"), m.HASH_SEED),
+                               (b"hello", True)):
+        try:
+            m.hash_bytes(bad_data, bad_seed)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased hash input accepted: %r" % (bad_data,))
 
 
 def main():

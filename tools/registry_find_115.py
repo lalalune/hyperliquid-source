@@ -231,6 +231,8 @@ def hash_bytes(data, seed=HASH_SEED):
         if data.ndim != 1 or not data.c_contiguous:
             raise ValueError("data must be a contiguous byte buffer")
         data = data.tobytes()
+    if type(data) not in (bytes, bytearray) or type(seed) is not int:
+        raise ValueError('hash_bytes requires exact bytes/bytearray data and exact int seed')
     m = 0xC6A4A7935BD1E995
     r = 47
     h = (seed ^ ((len(data) * m) & MASK64)) & MASK64
