@@ -173,5 +173,21 @@ class IndexedCallCountShape(unittest.TestCase):
                 ["count"], "a", "b", "c", 0, recorder([]))
 
 
+class IndexedCallCalleeShape(unittest.TestCase):
+    def test_non_callable_callee_refuses_on_call_arm(self):
+        for callee in (None, 42, "x", []):
+            with self.assertRaises(ValueError):
+                subject.indexed_call_loop(
+                    {"count": 2}, "a", "b", "c", 0, callee)
+
+    def test_non_callable_callee_unchecked_on_no_call_arm(self):
+        # count <= 0 returns before any call, so the callee is
+        # never read on that arm.
+        self.assertIsNone(subject.indexed_call_loop(
+            {"count": 0}, "a", "b", "c", 0, None))
+        self.assertIsNone(subject.indexed_call_loop(
+            {"count": -1}, "a", "b", "c", 0, None))
+
+
 if __name__ == "__main__":
     unittest.main()
