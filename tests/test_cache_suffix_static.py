@@ -101,3 +101,13 @@ class CacheSuffixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+    def test_selector_matches_only_exact_spellings(self):
+        c=subject.selector_constants(subject.read(self.data,0x59429e0,350)[1])
+        self.assertTrue(subject.matches_selector(c,b'abci_state'))
+        self.assertFalse(subject.matches_selector(c,bytearray(b'abci_state')))
+        self.assertFalse(subject.matches_selector(dict(c,length=10.0),b'abci_state'))
+        self.assertFalse(subject.matches_selector(
+            dict(c,prefix=bytearray(c['prefix'])),b'abci_state'))
+        self.assertFalse(subject.matches_selector(
+            dict(c,tail_xor=float(c['tail_xor'])),b'abci_state'))
