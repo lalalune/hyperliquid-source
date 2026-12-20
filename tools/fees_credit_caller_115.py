@@ -1183,16 +1183,22 @@ SINK_LO, SINK_HI = 0xC8, 0x140
 
 
 def mask64(x):
+    if type(x) is not int:
+        raise ValueError('mask64 requires exact int x')
     return x & M64
 
 
 def crc_hash(*parts):
-    data = b"".join(p if isinstance(p, bytes) else int(p).to_bytes(8, "little") for p in parts)
+    if any(type(p) not in (bytes, bytearray, int) for p in parts):
+        raise ValueError('crc_hash requires exact bytes/bytearray/int parts')
+    data = b"".join(bytes(p) if type(p) in (bytes, bytearray) else p.to_bytes(8, "little") for p in parts)
     return zlib.crc32(data) | zlib.crc32(data, 0x9E37) << 32
 
 
 def siphash13_u64(k0, k1, word):
     """Rust SipHash-1-3 for one u64; independently byte-checked at node #115 0x47172c0."""
+    if type(k0) is not int or type(k1) is not int or type(word) is not int:
+        raise ValueError('siphash13_u64 requires exact int k0/k1/word')
     def rol(v, n):
         return ((v << n) | (v >> (64 - n))) & M64
 
