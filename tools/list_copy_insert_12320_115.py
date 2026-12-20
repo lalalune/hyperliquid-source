@@ -89,6 +89,20 @@ def _exact_qword(value, label):
     return value & MASK64
 
 
+def _nonnull_qword(value, label):
+    value = _exact_qword(value, label)
+    if value == 0:
+        # A list object, an iterator node and a fresh node are
+        # never the null pointer (the header node is the end
+        # iterator, and operator new throws rather than return
+        # null), so a pointer that reads as null at qword width
+        # -- 0 or a wide zero such as 1 << 64 -- names no node
+        # this routine could copy, hook, splice or size.
+        raise ListCopyInsertError(
+            "%s must not be the null pointer" % label)
+    return value
+
+
 class ListCopyInsertError(Exception):
     """Raised on the model's guard failures."""
 
@@ -168,8 +182,16 @@ class ListCopyInsert:
         last = _exact_qword(last, "last")
         if first == last:
             return
-        dest = _exact_qword(dest, "dest")
-        position = _exact_qword(position, "position")
+        # Non-empty range: every pointer the body dereferences
+        # or hands to a primitive must name a real object/node.
+        # Refuse a null destination, position or range endpoint
+        # before any allocation, hook, transfer or size write,
+        # instead of copying out of the null node, splicing
+        # before it, or growing a size field at 0 + 0x10.
+        first = _nonnull_qword(first, "first")
+        last = _nonnull_qword(last, "last")
+        dest = _nonnull_qword(dest, "dest")
+        position = _nonnull_qword(position, "position")
         temp = []          # temp list nodes, in link order
         copied = 0
         cur = first
@@ -199,7 +221,18 @@ class ListCopyInsert:
                 for built in temp:
                     self.free(built, NODE)
                 raise
-            node = _exact_qword(node, "allocated node")
+            try:
+                node = _nonnull_qword(node, "allocated node")
+            except ListCopyInsertError:
+                # operator new never hands back the null node to
+                # hook and splice into the destination. Refuse
+                # before the payload store, raw-deleting the
+                # temp copies already built, like the
+                # allocation-failure cleanup; no transfer has
+                # run, so the destination is untouched.
+                for built in temp:
+                    self.free(built, NODE)
+                raise
             # The body's only own store to the new node:
             # the payload qword, copied from the source.
             self._store_qword(node + PAYLOAD_OFFSET,
@@ -208,6 +241,18 @@ class ListCopyInsert:
             temp.append(node)
             copied += 1
             cur = self._qword(cur)
+            if cur == 0:
+                # The chain stepped onto the null node before
+                # reaching the (non-null) end node: there is no
+                # payload at 0 + 0x10 to copy and no next node
+                # at 0. Refuse on the step, raw-deleting the
+                # temp copies like the cycle guard; no transfer
+                # has run, so the destination is untouched.
+                for built in temp:
+                    self.free(built, NODE)
+                raise ListCopyInsertError(
+                    "source chain steps onto the null node before "
+                    "reaching the end node")
             if cur == last:
                 break
         # One bulk splice of the whole temp chain before the
