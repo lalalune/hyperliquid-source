@@ -113,5 +113,29 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+
+class ExactEvidenceRenderTests(unittest.TestCase):
+    def test_render_refuses_inexact_evidence(self):
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')},
+                    {'a': 1.5}, {'a': b'x'}, {'a': [{'b': (2,)}]},
+                    {'a': '\ud800'}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null,\n'
+                         b'    "x"\n  ]\n}\n')
+    def test_census_refuses_vacuous_or_duplicate_targets(self):
+        for targets in ((), [], (0x200, 0x200), [0x200, 0x200]):
+            with self.assertRaises(ValueError):
+                packet.call_census(bytes(64), targets)
+
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x1500e71] = '00'
+        with self.assertRaises(TypeError):
+            packet.STRINGS[0x4659f2] = b'xx'
+        with self.assertRaises(TypeError):
+            packet.RELOCATIONS[packet.SHELL_SLOT] = 0
+
 if __name__ == '__main__':
     unittest.main()
