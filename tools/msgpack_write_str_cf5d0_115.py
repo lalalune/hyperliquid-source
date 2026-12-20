@@ -76,7 +76,12 @@ def _bytes_like(value, name):
     # spell its length/contents through overridden dunders, so
     # the header tier and payload would describe bytes the
     # caller never handed over.
-    if type(value) not in (bytes, bytearray, memoryview):
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
+        # A strided/multi-dimensional view would be compacted or
+        # flattened by bytes(), spelling a payload/contents the
+        # caller never handed over.
         raise ValueError("%s must be a bytes-like buffer" % name)
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the payload bytes.
