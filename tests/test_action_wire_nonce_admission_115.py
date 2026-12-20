@@ -355,5 +355,26 @@ class NonceAdmission115(unittest.TestCase):
         self.assertEqual(r['total'], 800 + 180 + r['lookup']['total'] + r['lookup']['hashes'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_hash_operands(self):
+        class Blob(bytes):
+            pass
+        class Va(int):
+            pass
+        class Opts(dict):
+            pass
+        key = bytes(range(20))
+        self.assertEqual(T.rol64(1, 13), 1 << 13)
+        self.assertEqual(T.siphash13(1, 2, key), T.siphash13(1, 2, bytearray(key)))
+        for fn, args in ((T.rol64, (True, 13)), (T.rol64, (1, Va(13))),
+                         (T.siphash13, (True, 2, key)),
+                         (T.siphash13, (1, Va(2), key)),
+                         (T.siphash13, (1, 2, Blob(key))),
+                         (T.siphash13, (1, 2, list(key))),
+                         (T.siphash13, (1, 2, key, Opts(T.LK_DEFAULT)))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

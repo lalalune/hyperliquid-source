@@ -1343,10 +1343,14 @@ LK_MUTANTS = [(name, {name: value}) for name, value in
 
 
 def rol64(v, n):
+    if type(v) is not int or type(n) is not int:
+        raise ValueError('rol64 requires exact int v/n')
     return ((v << n) | (v >> (64 - n))) & M64X
 
 
 def siphash13(k0, k1, data, o=LK_DEFAULT):
+    if type(k0) is not int or type(k1) is not int or type(data) not in (bytes, bytearray) or type(o) is not dict:
+        raise ValueError('siphash13 requires exact int k0/k1, exact bytes/bytearray data and exact dict o')
     v0, v1, v2, v3 = k0 ^ 0x736F6D6570736575, k1 ^ 0x646F72616E646F6D, k0 ^ 0x6C7967656E657261, k1 ^ 0x7465646279746573
 
     def rounds(count):
