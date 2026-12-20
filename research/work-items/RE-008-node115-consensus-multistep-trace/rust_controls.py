@@ -64,10 +64,10 @@ CONTROLS = [
      "            self.pending_blocks.remove(&existing);\n"
      "            self.pending_blocks.retain(|_, b| b.parent_hash != existing);\n"),
     ("R20 a missing ancestor refuses the block", "voting/register.rs",
-     "        self.pending_blocks.insert(block.block_hash, block);\n        RegisterBlockReport {",
+     "        self.pending_blocks.insert(block.block_hash, block);",
      "        if matches!(ancestors, AncestorChainOutcome::MissingBlock(_)) {\n"
      "            return refused(RegisterBlockResult::NotNew);\n        }\n"
-     "        self.pending_blocks.insert(block.block_hash, block);\n        RegisterBlockReport {"),
+     "        self.pending_blocks.insert(block.block_hash, block);"),
     # Commit (trace F).
     ("R21 the two-chain rule inverted (dropping it is not visible: every QC-justified chain is"
      " consecutive)", "voting/commit_step.rs",

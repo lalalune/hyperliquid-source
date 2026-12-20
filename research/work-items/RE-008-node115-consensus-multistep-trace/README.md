@@ -263,6 +263,8 @@ the pending map (form, then label/round in key order) after every step of every 
     3 then picks `b3c` and stops at its missing parent with request reason 4 (E16), and only the
     certificate for `b3` lets `b3` displace it (E17, E18). `0x2e210f0` runs after a displacement
     and returns at once because the collection at `state+0x2a0` is empty.
+    The [post-displacement batch check](displacement.md) follows this call and exercises a
+    populated fallback map in the Rust model.
 16. The ancestor walk `0x2e20b00` does not gate registration: a block whose parent was never
     seen (E22) or whose ancestor is missing (E23, E27) is stored and sent; the walk's error exit
     for a missing block forces the lazy static (`lazy_once`) and drops its set, and a walk that

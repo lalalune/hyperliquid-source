@@ -1,0 +1,82 @@
+[register-before]
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... FAILED
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... ok
+test replacement_filters_against_the_final_pending_blocks ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+assertion `left == right` failed
+  left: []
+ right: [[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]]
+
+[register-after]
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... ok
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... ok
+test replacement_filters_against_the_final_pending_blocks ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[targeted]
+Running tests/commit_batches.rs (src/node115-consensus/target/debug/deps/commit_batches-ed5d5a268d7fad41)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/multistep_trace.rs (src/node115-consensus/target/debug/deps/multistep_trace-cd03341d31a001da)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/register_batches.rs (src/node115-consensus/target/debug/deps/register_batches-81bbc68428c94ccf)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/vote_batches.rs (src/node115-consensus/target/debug/deps/vote_batches-7d18d4328d23398a)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+[release]
+Running tests/commit_batches.rs (src/node115-consensus/target/release/deps/commit_batches-0cb18ab34395fff3)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/multistep_trace.rs (src/node115-consensus/target/release/deps/multistep_trace-3f9450a271dab1ce)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/register_batches.rs (src/node115-consensus/target/release/deps/register_batches-b1111ba841458665)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/vote_batches.rs (src/node115-consensus/target/release/deps/vote_batches-503c9d2c8377e0b1)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[wrong-skipped]
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... FAILED
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... ok
+test replacement_filters_against_the_final_pending_blocks ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[wrong-early]
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... ok
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... ok
+test replacement_filters_against_the_final_pending_blocks ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[wrong-unconditional]
+running 3 tests
+test empty_replacement_changes_the_next_lookup ... ok
+test ordinary_registrations_and_refusals_leave_fallback_batches_alone ... FAILED
+test replacement_filters_against_the_final_pending_blocks ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[controls50]
+== baseline: exit 0
+== R20 a missing ancestor refuses the block: exit 101
+== R49 0x2e210f0 keeps every second-map batch: exit 101
+== R50 0x2e1f9b0 does not run after the committed-hash loop: exit 101
+50 controls rejected
+OK
+
+[output3]
+321 steps 60 reports 6033 96f622c1f2bbb95cd2aca6342e9ba589da2b8168127ed6217efbe6c4d922058a
+identical output recorded 60 9549 37d56634f165351d6b6d611b57f00d3906b31d854802393812f8f683b93e5bc2
+identical output widths 1536 246016 886aa173c78945b84f47485434936a7b8439359a26d43b50927288f5db56a01e
+identical output lists 11 129484 87de073aa1607a3c0321440b948e6c4c86dfe818d5e98fa861c26822c8586001
+test and retained programs agree
+a5c016eaec501e7841e20330d1ba2c7dcc7a90be6581e06c8eb76408e640a3af bodies.bin
+88cbbc4246cc86924cebbfa3e95f1a6f135a0a2867175b4b1c774c1701ccaf57 unequal.bin
+2439f881d9e63f63b4aafb12f519d3b0ffa224457e50ca9a98e96ca635d10f5d records.json
+
+[input SHA-256]
+dcd0289af0af59b1b4b90233bbc737bb86e7fc54dc5257290bf2fd150a1a7597  src/node115-consensus/src/voting/register.rs
+111d785a3963e0b8eec41d7a87f07b52ffc4cb054bad938b6601f9d83149aed7  src/node115-consensus/src/voting/commit_step.rs
+b796e416f1ecca80f09ea7561c0812d49bc070ec1feccad5fd28ee7e60e4570d  src/node115-consensus/tests/register_batches.rs
+cd47df028bfde1384bb5d9e650a329f593817d3a4c8628232800110fab508e6a  src/node115-consensus/Cargo.lock
+773fc57ecd7421d61b5e2af875929d63de27f1daaf7ce326322d710442a0d732  src/node115-consensus/tests/multistep_trace.rs

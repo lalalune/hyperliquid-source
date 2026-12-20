@@ -160,7 +160,10 @@ make catalogue-check
 
 The build verifies the checked-in evidence by default. Add `--write`
 only to regenerate the binary sections and JSON. [inputs.sha256](inputs.sha256)
-records the selected source and tool inputs at the stated revision.
+records the selected source and tool inputs. The two voting sources
+follow the [displacement fix](../RE-008-node115-consensus-multistep-trace/displacement.md).
+Repeating the build with those changes preserved the observer output,
+both section files and the comparison JSON.
 Both builds report the existing chrono configuration warning.
 
 Admission decisions, block storage, two external callee extents
