@@ -63,6 +63,8 @@ ZERO_BLOCK = 0x457d30
 
 
 def dynsym_name(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('dynsym name requires exact bytes data and int slot')
     secs = sections(data)
     rela = [s for s in secs if s['type'] == 4]
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
@@ -83,6 +85,8 @@ def writes_248(data, lo, hi):
     Matches byte-immediate (c6), byte/word/qword register (88/89) and 16-byte
     (0f 11) stores, with an optional REX/0x66 prefix. Loads are not matched.
     """
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int or lo >= hi:
+        raise ValueError('store scan requires exact bytes data and exact int lo < hi')
     base, code = text(data)
     blob = code[lo - base:hi - base]
     out = []
@@ -108,6 +112,9 @@ def writes_248(data, lo, hi):
 
 def call_census(data, targets):
     """One pass over .text: direct E8 calls to each target."""
+    if type(data) is not bytes or type(targets) not in (list, tuple) or \
+            any(type(t) is not int for t in targets) or len(set(targets)) != len(targets):
+        raise ValueError('call census requires exact bytes data and unique exact int targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
@@ -178,6 +185,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

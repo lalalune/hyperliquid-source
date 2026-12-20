@@ -111,5 +111,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class ExactCensusStoreRenderControls(unittest.TestCase):
+    def test_exact_census_store_and_render_operands(self):
+        for args in ((bytearray(), (1,)), (b'', [True]), (b'', [1.0]),
+                     (b'', [1, 1]), (b'', 'x')):
+            with self.assertRaisesRegex(ValueError, 'call census requires'):
+                packet.call_census(*args)
+        for args in ((bytearray(), 0, 1), (b'', True, 2), (b'', 0, 1.0),
+                     (b'', 2, 2), (b'', 3, 2)):
+            with self.assertRaisesRegex(ValueError, 'store scan requires'):
+                packet.writes_248(*args)
+        for args in ((bytearray(), 1), (b'', True), (b'', 1.0)):
+            with self.assertRaisesRegex(ValueError, 'dynsym name requires'):
+                packet.dynsym_name(*args)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, {'a': {1, 2}}):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
