@@ -66,6 +66,41 @@ class RangeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no bootstrap115 helper'):
             m.call(0)
 
+    def test_exact_image_address_size_and_value_spellings_rejected(self):
+        class FakeImage(subject.cpu.Image):
+            pass
+        with self.assertRaisesRegex(ValueError, 'image'):
+            subject.Machine(FakeImage.__new__(FakeImage))
+        with self.assertRaisesRegex(ValueError, 'image'):
+            subject.evaluate(object(), 0, 0)
+        m = subject.Machine(self.image)
+        # Bool/float sizes aliased a 1-byte access, a negative size
+        # qualified past the LOW role end, and a truthy write flag
+        # silently dropped the read-only role.
+        for args in [(subject.LOW, True), (subject.LOW, 1.0),
+                     (subject.LOW + 16, -8), (float(subject.LOW), 8),
+                     (subject.LOW, 8, 1), (subject.LOW, 8, 'yes'),
+                     (subject.STATE + 0x288, 8, 1)]:
+            with self.assertRaisesRegex(ValueError, 'unqualified'):
+                m.bounds(*args)
+        m.bounds(subject.LOW, 8)
+        m.bounds(subject.LOW, 8, False)
+        for bad_reg in [True, 1.0, -1, 16]:
+            with self.assertRaisesRegex(ValueError, 'register'):
+                m.reload(bad_reg, subject.LOW, 8)
+            with self.assertRaisesRegex(ValueError, 'register'):
+                m.spill(subject.STATE + 0x288, bad_reg, 8)
+        with self.assertRaisesRegex(ValueError, 'store value'):
+            m.store(subject.STATE + 0x288, 8, True)
+        m.store(subject.STATE + 0x288, 8, 1)
+        m.store(subject.STATE + 0x288, 8, None)
+        with self.assertRaisesRegex(ValueError, 'qword'):
+            subject.put(m, subject.LOW, True)
+        with self.assertRaisesRegex(ValueError, 'put target'):
+            subject.put(object(), subject.LOW, 1)
+        subject.put(m, subject.LOW, (1 << 64) + 1)
+        self.assertEqual(m.load(subject.LOW, 8), 1)
+
     def test_before_rust_freeze_keeps_historical_logic_disclosure(self):
         freeze = json.loads((PACKET / 'FREEZE.json').read_text())
         self.assertEqual(freeze['target_sha256'], subject.SHA)
