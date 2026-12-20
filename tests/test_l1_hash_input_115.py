@@ -125,5 +125,33 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact dict FDE'):
                 packet.frame_start(fdes, 1)
 
+
+class ExactEvidenceRenderTests(unittest.TestCase):
+    def test_render_refuses_inexact_evidence(self):
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')},
+                    {'a': 1.5}, {'a': b'x'}, {'a': [{'b': (2,)}]},
+                    {'a': '\ud800'}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null,\n'
+                         b'    "x"\n  ]\n}\n')
+    def test_frame_start_refuses_inverted_entries(self):
+        for fdes in ([{'start': 0x2000, 'end': 0x1000}],
+                     [{'start': 0x1000, 'end': 0x1000}],
+                     [{'start': 0x1000, 'end': 0x2000},
+                      {'start': 0x3000, 'end': 0x3000}]):
+            with self.assertRaises(ValueError):
+                packet.frame_start(fdes, 0x1800)
+        self.assertEqual(
+            packet.frame_start([{'start': 0x1000, 'end': 0x2000}], 0x1800),
+            0x1000)
+
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x457cf71] = '00'
+        with self.assertRaises(TypeError):
+            packet.CALL_SITES[0x54847aa] = (0, 'x')
+
 if __name__ == '__main__':
     unittest.main()
