@@ -169,5 +169,49 @@ class AbstractionKindCodec115(unittest.TestCase):
         self.assertIsNone(codec.recon_classify(b'ActivateDexAbstraXXXXX'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        self.assertEqual(codec.sx(0xFF, 8), -1)
+        self.assertEqual(codec.recon_classify(b'Perp'), 0)
+        self.assertEqual(codec.recon_visitor_tagged(b'Spot'), ('ok', 265))
+        self.assertEqual(codec.recon_visitor_result(b'Token'), ('ok', 2))
+        self.assertEqual(codec.wrong_prefix(b'PerpX'), 0)
+        self.assertEqual(codec.wrong_casefold(b'perp'), 0)
+        self.assertEqual(codec.esc(b'\xab'), 'ab')
+        self.assertEqual(codec.tsv(['a'], [['1']]), 'a\n1\n')
+        for fn, args in ((codec.u64, (True,)),
+                         (codec.u64, (Va(5),)),
+                         (codec.sx, (True, 8)),
+                         (codec.sx, (1, Va(8))),
+                         (codec.recon_classify, (Blob(b'Perp'),)),
+                         (codec.recon_visitor_tagged, (Blob(b'Spot'),)),
+                         (codec.recon_visitor_result, (Blob(b'Token'),)),
+                         (codec.wrong_prefix, (Blob(b'PerpX'),)),
+                         (codec.wrong_casefold, (Blob(b'perp'),)),
+                         (codec.esc, (Blob(b'\xab'),)),
+                         (codec.esc, (Buf(b'\xab'),)),
+                         (codec.tsv, (Keys(['a']), [['1']])),
+                         (codec.tsv, (['a'], Got([['1']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
