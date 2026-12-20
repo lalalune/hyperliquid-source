@@ -201,6 +201,27 @@ class TestExactSpellings(unittest.TestCase):
         out = gate.apply_outcome(0, False, 21, LyingName("ttl"))
         self.assertIsNone(out["status_code"])
 
+    def test_surrogate_name_refused_on_message_arms(self):
+        # The native option name is a std::string byte sequence:
+        # a lone surrogate has no UTF-8 spelling, so it must not
+        # be reported in either failure message.
+        for verification in (1, 0):
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(verification, False, 0,
+                                   "ttl\ud800")
+        with self.assertRaises(ValueError):
+            gate.not_supported_message("\udcff")
+        with self.assertRaises(ValueError):
+            gate.parse_error_message("\udcff")
+        # Arms that report no message never read the name.
+        out = gate.apply_outcome(4, False, 0, "ttl\ud800")
+        self.assertEqual(out["status_code"], 0)
+        out = gate.apply_outcome(0, False, 21, "ttl\ud800")
+        self.assertIsNone(out["status_code"])
+        # Plain and multi-byte UTF-8 names are unchanged.
+        out = gate.apply_outcome(0, False, 0, "café")
+        self.assertEqual(out["message"], "Error parsing:café")
+
     def test_lying_part_refused(self):
         class LyingPart(str):
             def __hash__(self):
