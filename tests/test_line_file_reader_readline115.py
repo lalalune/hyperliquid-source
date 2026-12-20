@@ -319,5 +319,35 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(ok)
 
 
+class DeletedFieldTests(unittest.TestCase):
+    def test_deleted_reader_fields_refused_before_out_moves(self):
+        for field in ("io_status", "trace", "buf", "buf_begin",
+                      "buf_end", "at_eof", "seq_file",
+                      "line_number", "iostats_bytes_read"):
+            reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+            delattr(reader, field)
+            out = m.OutStr(b"keep")
+            with self.assertRaises(ValueError, msg=field):
+                reader.read_line(out)
+            self.assertEqual(out.value, b"keep", field)
+    def test_deleted_status_and_out_fields_refused(self):
+        status = m.IOStatus.ok(); del status.code
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        with self.assertRaises(ValueError):
+            status.summary()
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        out = m.OutStr(b"x"); del out.value
+        with self.assertRaises(ValueError):
+            reader.read_line(out)
+        self.assertEqual(reader.trace, [])
+    def test_deleted_fake_file_fields_refused(self):
+        for field in ("data", "offset", "script", "reads", "calls"):
+            fake = m.FakeSequentialFile(b"a\n")
+            delattr(fake, field)
+            with self.assertRaises(ValueError, msg=field):
+                fake.read(8192)
+
+
 if __name__ == "__main__":
     unittest.main()

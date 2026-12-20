@@ -186,6 +186,17 @@ CODE_INVALID_ARGUMENT = 4
 CODE_IO_ERROR = 5
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # (for reader fields, after out/trace had already moved)
+    # instead of refusing before any state moves.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class LengthError(ValueError):
     """std::string::_M_append overflow: __throw_length_error
     ("basic_string::append")."""
@@ -208,11 +219,12 @@ class IOStatus:
         return cls(CODE_IO_ERROR, 0, message)
 
     def is_ok(self):
-        return self.code == CODE_OK
+        return _field(self, "code") == CODE_OK
 
     def summary(self):
-        return {"code": self.code, "subcode": self.subcode,
-                "state": 1 if self.message is not None else 0,
+        return {"code": _field(self, "code"),
+                "subcode": _field(self, "subcode"),
+                "state": 1 if _field(self, "message") is not None else 0,
                 "message": self.message}
 
     def __eq__(self, other):
@@ -246,6 +258,8 @@ class FakeSequentialFile:
     def read(self, n):
         """SequentialFileReader::Read (oracle): returns
         (IOStatus, bytes)."""
+        for field in ("data", "offset", "script", "reads", "calls"):
+            _field(self, field)
         self.calls.append({"op": "read", "n": n})
         idx = self.reads
         self.reads += 1
@@ -308,14 +322,22 @@ class LineFileReader:
     def _append(self, out, chunk):
         """std::string::_M_append with the length guard (steps 4/5):
         throws LengthError when out + chunk would exceed max_size."""
-        if len(chunk) > MAX_SIZE - len(out.value):
+        value = _field(out, "value")
+        if len(chunk) > MAX_SIZE - len(value):
             raise LengthError("basic_string::append")
-        out.value = out.value + chunk
+        out.value = value + chunk
 
     def read_line(self, out, priority=IO_TOTAL):
         """The ReadLine model. Returns True when a line (without its
         '\\n') was stored in out; False at EOF or on a read error
         (distinguish with get_status(), exactly as Parse does)."""
+        # Every field the loop reads must be present before
+        # out is cleared or the trace moves.
+        for field in ("io_status", "trace", "buf", "buf_begin",
+                      "buf_end", "at_eof", "seq_file",
+                      "line_number", "iostats_bytes_read"):
+            _field(self, field)
+        _field(out, "value")
         # 1. Entry gate: sticky error -- out untouched.
         if not self.io_status.is_ok():
             self.trace.append({"op": "entry_gate",
@@ -393,10 +415,10 @@ class LineFileReader:
     def get_status(self):
         """GetStatus(): the reader's io_status_ (Parse reads it
         after the loop to tell EOF from an I/O error)."""
-        return self.io_status
+        return _field(self, "io_status")
 
     def get_line_number(self):
-        return self.line_number
+        return _field(self, "line_number")
 
 
 def make_reader(inputs):
