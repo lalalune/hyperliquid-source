@@ -53,6 +53,14 @@ class StringField:
         # values, neither of which is the modelled string.
         if type(data) not in (bytes, bytearray, memoryview):
             raise ValueError("data must be exact bytes-like")
+        # A strided memoryview compacts under bytes() (every
+        # other byte) and a multi-dimensional one flattens, so
+        # the string would hold bytes at offsets the binary
+        # never reads as the string; only a contiguous 1-D
+        # view spells the string's bytes.
+        if type(data) is memoryview and (data.ndim != 1
+                                         or not data.c_contiguous):
+            raise ValueError("data must be exact bytes-like")
         self.data = bytes(data)
         # Inline is the pointer-equals-slot fact, a boolean:
         # "false"/1 must not select the inline arm (and skip

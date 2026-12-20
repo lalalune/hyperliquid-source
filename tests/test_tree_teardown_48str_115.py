@@ -185,6 +185,21 @@ def main():
     fake_string.string = Fake()
     expect_raises(lambda: destroy_chain(fake_string),
                   "fake string refused")
+    # A strided or multi-dimensional memoryview is not the
+    # string's bytes: bytes() compacts a strided view (every
+    # other byte) and flattens a multi-dimensional one, so the
+    # modelled string would hold bytes at offsets the binary
+    # never reads as the string.
+    expect_raises(
+        lambda: StringField(memoryview(b"aXbXcXdX")[::2]),
+        "strided string data refused")
+    expect_raises(
+        lambda: StringField(memoryview(b"abcd")[::-1]),
+        "reversed string data refused")
+    expect_raises(
+        lambda: StringField(memoryview(b"abcd").cast("B", [2, 2])),
+        "multi-dimensional string data refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
