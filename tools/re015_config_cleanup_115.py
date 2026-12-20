@@ -196,7 +196,9 @@ def verify_digest(blob, expected=DIGEST_115, size=SIZE_115):
 
 
 def file_offset(secs, va, size=1, executable=False):
-    require(isinstance(va, int) and va >= 0 and isinstance(size, int) and size > 0,
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    require(type(va) is int and va >= 0 and type(size) is int and size > 0,
             'invalid address or length')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
                (not executable or s['flags'] & 4) and
