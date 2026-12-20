@@ -149,6 +149,12 @@ def call_target(data, va):
 def table_arm(data, mode):
     if type(data) is not bytes or type(mode) is not int:
         raise ValueError('table_arm requires exact bytes data and int mode')
+    # The switch at 0x57cbe30 is eight-arm over the byte mode
+    # (movzx eax, dil): only modes 0..7 name a jump-table entry.
+    # A mode outside that range read the dword before/after the
+    # table and returned it as an arm the switch cannot take.
+    if not 0 <= mode < 8:
+        raise ValueError('table_arm mode outside the eight-arm switch: %r' % (mode,))
     return MODE_TABLE + struct.unpack_from('<i', read_va(data, MODE_TABLE + 4 * mode, 4))[0]
 
 
