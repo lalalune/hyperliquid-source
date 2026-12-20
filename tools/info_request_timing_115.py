@@ -115,6 +115,8 @@ SPANS = ((0x2e3fb2a, 0x2e3fb82), (0x2e3fbbe, 0x2e3fca7))
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read va requires exact bytes data and int va/size')
+    if not 0 <= va < (1 << 64) or not 0 <= size <= (1 << 64) - va:
+        raise ValueError('read va requires a qword va and a size that does not wrap past it')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -133,6 +135,8 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if not len(prefix) + 4 <= length <= 15:
+        raise ValueError('rip target length must fit one native instruction with a disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -157,6 +161,8 @@ def relocations(data):
 def dynamic_symbol_name(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol name requires exact bytes data and int index')
+    if not 0 <= index < (1 << 32):
+        raise ValueError('dynamic symbol index must fit the native 32-bit r_sym field')
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
@@ -168,7 +174,11 @@ def dynamic_symbol_name(data, index):
 def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
+    if not 0 <= va <= (1 << 64) - 24:
+        raise ValueError('location va must leave room for the 24-byte native Location')
     path_ptr = rel[va]
+    if type(path_ptr) is not int or not 0 <= path_ptr < (1 << 64):
+        raise ValueError('location path pointer must be an exact qword integer')
     length, line, column = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, path_ptr, length).decode(), line, column
 
@@ -183,6 +193,8 @@ def text(data):
 def lea_refs(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('lea refs requires exact bytes data and int target')
+    if not 0 <= target < (1 << 64):
+        raise ValueError('lea refs target must be an exact qword integer')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
