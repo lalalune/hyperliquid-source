@@ -45,9 +45,12 @@ def _bytes_like(value, name):
     # about the string it spells; a multi-byte-format memoryview
     # still measures in underlying bytes, as pinned.
     if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and not value.c_contiguous):
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
         # bytes() compacts a strided view into a string that
-        # exists nowhere contiguously in the caller's buffer.
+        # exists nowhere contiguously in the caller's buffer; a
+        # multi-dimensional (or 0-d) view is C-contiguous yet
+        # flattens through bytes() the same way.
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
