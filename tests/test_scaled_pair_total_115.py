@@ -192,6 +192,36 @@ def test_pass_through_arguments_exact_qwords():
     assert pair_total(live, idle, -1, 1 << 64) == 20
 
 
+def test_deleted_modelled_fields_refuse():
+    live, idle = Subobject(OTHER, 20), Subobject(None)
+    broken = Subobject(OTHER, 20)
+    del broken.slot_fn
+    for fn in (lambda: broken.is_default,
+               lambda: broken.call(1, 2),
+               lambda: pair_total(broken, idle, 1, 2),
+               lambda: pair_total(live, broken, 1, 2)):
+        try:
+            fn()
+            raise AssertionError("deleted slot_fn did not raise")
+        except ValueError:
+            pass
+    broken = Subobject(OTHER, 20)
+    del broken.contribution
+    for fn in (lambda: broken.call(1, 2),
+               lambda: pair_total(live, broken, 1, 2),
+               lambda: scaled_total(broken, idle, 100, 30, 1, 2)):
+        try:
+            fn()
+            raise AssertionError("deleted contribution did not raise")
+        except ValueError:
+            pass
+    # A sentinel slot's contribution stays unread, deleted or not.
+    idle = Subobject(None, 99)
+    del idle.contribution
+    assert pair_total(Subobject(OTHER, 20), idle, 1, 2) == 20
+    assert idle.call(object(), None) == 0
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

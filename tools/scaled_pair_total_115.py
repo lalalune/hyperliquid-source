@@ -37,6 +37,16 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the slot/contribution
+    # reads below.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class Subobject:
     """One of the + 0xa50 / + 0xa58 subobjects.
 
@@ -53,8 +63,9 @@ class Subobject:
 
     @property
     def is_default(self):
-        return self.slot_fn is None or \
-            _exact_qword(self.slot_fn, "slot_fn") == SENTINEL
+        slot_fn = _field(self, "slot_fn", "subobject")
+        return slot_fn is None or \
+            _exact_qword(slot_fn, "slot_fn") == SENTINEL
 
     def call(self, arg1, arg2):
         if self.is_default:
@@ -64,7 +75,8 @@ class Subobject:
         # an argument the virtual call ever receives.
         _exact_qword(arg1, "arg1")
         _exact_qword(arg2, "arg2")
-        return _exact_qword(self.contribution, "contribution")
+        return _exact_qword(
+            _field(self, "contribution", "subobject"), "contribution")
 
 
 def pair_total(first, second, arg1, arg2):
@@ -80,6 +92,12 @@ def pair_total(first, second, arg1, arg2):
     for sub in (first, second):
         if type(sub) is not Subobject:
             raise ValueError("subobject is not an exact modelled subobject")
+        # A deleted slot_fn refuses here, and a deleted
+        # contribution on a live slot refuses before the first
+        # gated call starts the total; a sentinel slot's
+        # contribution stays unread, deleted or not.
+        if not sub.is_default:
+            _field(sub, "contribution", "subobject")
     # Refuse malformed pass-through arguments before the
     # first gated call runs, not after its contribution has
     # already started the total; when both slots are the
