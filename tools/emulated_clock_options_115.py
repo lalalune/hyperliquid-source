@@ -125,7 +125,11 @@ class EmulatedClockOptions:
         elapse = _flag(self.time_elapse_only_sleep,
                        "time_elapse_only_sleep")
         offset = _i64(self.offset_us, "offset")
-        self.sleep_count = _i64(self.sleep_count, "sleep count") + 1
+        # The +0x38 count is a qword field like its +0x30/+0x40
+        # neighbours: the increment wraps at signed 64-bit width
+        # instead of leaving a non-native 2**63 count behind.
+        self.sleep_count = _i64(
+            _i64(self.sleep_count, "sleep count") + 1, "sleep count")
         if mock or elapse:
             self.offset_us = _i64(offset + duration_us, "offset")
         if not mock:
