@@ -83,5 +83,22 @@ class SimulatePanicHeightTests(unittest.TestCase):
         self._rejects(self._patch(0x2addc04 + 6, b'\x03'))
 
 
+
+class ExactDispDataRenderControls(unittest.TestCase):
+    def test_exact_disp_data_and_render_operands(self):
+        for fn, why in ((packet.field_stores, 'field stores require'),
+                        (packet.immediate_compares, 'immediate compares require')):
+            for args in ((bytearray(), 0xb9a), (b'', True), (b'', float(0xb9a)),
+                         (b'', -1), (b'', 1 << 32)):
+                with self.assertRaisesRegex(ValueError, why):
+                    fn(*args)
+        with self.assertRaisesRegex(ValueError, 'location refs require'):
+            packet.location_refs(bytearray())
+        with self.assertRaisesRegex(ValueError, 'bind requires exact bytes'):
+            packet.bind(bytearray(), [])
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
