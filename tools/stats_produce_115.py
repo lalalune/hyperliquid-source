@@ -178,14 +178,32 @@ def shared_ptr_copy(dst, src):
     which matches copy-construction into fresh storage.
     Returns the new use count, or None when there is no
     control."""
-    # The use count is the dword at control+8 (addl): validate it
-    # before overwriting dst so a refused spelling changes nothing.
+    # dst/src/control are the documented plain records: a dict
+    # subclass or a str-subclass/foreign key spells a slot the
+    # copy never modelled, and a non-dict control crashes raw.
+    # The pointer is a qword, read at native width like every
+    # other field here. Validate everything (the use count is
+    # the dword at control+8, addl) before overwriting dst so
+    # a refused spelling changes nothing; a missing documented
+    # field keeps its KeyError.
+    for record, name, allowed in (
+            (dst, "dst", {"ptr", "control"}),
+            (src, "src", {"ptr", "control"})):
+        if type(record) is not dict or any(
+                type(key) is not str for key in record) or not (
+                set(record) <= allowed):
+            raise ValueError("%s must be an exact ptr/control dict" % name)
+    ptr = _exact(src["ptr"], "ptr")
     control = src["control"]
     new_count = None
     if control is not None:
+        if type(control) is not dict or any(
+                type(key) is not str for key in control) or not (
+                set(control) <= {"use_count"}):
+            raise ValueError("control must be an exact use_count dict")
         new_count = (_exact(control["use_count"], "use count",
                             0xFFFFFFFF) + 1) & 0xFFFFFFFF
-    dst["ptr"] = src["ptr"]
+    dst["ptr"] = ptr
     dst["control"] = control
     if control is None:
         return None
