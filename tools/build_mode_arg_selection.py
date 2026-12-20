@@ -280,6 +280,14 @@ VECTORS = [
 
 
 def va_bytes(data, secs, va, size):
+    if (type(data) is not bytes or type(secs) not in (list, tuple)
+            or type(va) is not int or type(size) is not int
+            or any(type(s) is not dict
+                   or type(s.get('type')) is not int
+                   or type(s.get('address')) is not int
+                   or type(s.get('size')) is not int
+                   or type(s.get('offset')) is not int for s in secs)):
+        raise ValueError('exact bytes data, section entries and int va/size required')
     if size < 0:
         raise ValueError(f'va {va:#x} read size {size} is negative')
     for s in secs:
@@ -318,6 +326,11 @@ def fde_extents(data):
 
 
 def extent_of(extents, va):
+    if (type(extents) not in (list, tuple) or type(va) is not int
+            or any(type(e) is not tuple or len(e) != 2
+                   or type(e[0]) is not int or type(e[1]) is not int
+                   for e in extents)):
+        raise ValueError('exact extent entries and int va required')
     import bisect
     starts = [e[0] for e in extents]
     i = bisect.bisect_right(starts, va) - 1
@@ -382,6 +395,9 @@ def decode_packed_format(data, secs, va):
 
 def build_mode_value(argv):
     """The derived initializer semantics over one argv (see docstring)."""
+    if (type(argv) not in (list, tuple)
+            or any(type(arg) is not str for arg in argv)):
+        raise ValueError('exact argv list/tuple of exact str required')
     acc = ''
     for arg in argv:
         if len(arg) >= 2 and arg.startswith('--'):

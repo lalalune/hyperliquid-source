@@ -156,5 +156,34 @@ class BuildModeArgSelectionTest(unittest.TestCase):
         self._mutated_analyze(0x467729, 0x01)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Secs(list):
+            pass
+        class Sec(dict):
+            pass
+        class Arg(str):
+            pass
+        secs = [{'type': 1, 'address': 0x1000, 'size': 10, 'offset': 0}]
+        self.assertEqual(bm.va_bytes(b'0123456789', secs, 0x1002, 3), b'234')
+        self.assertEqual(bm.extent_of([(0, 16)], 5), (0, 16))
+        self.assertEqual(bm.build_mode_value(['prog', 'debug']), 'prog debug')
+        for fn, args in ((bm.va_bytes, (Blob(b'0123456789'), secs, 0x1002, 3)),
+                         (bm.va_bytes, (bytearray(b'0123456789'), secs, 0x1002, 3)),
+                         (bm.va_bytes, (b'0123456789', Secs(secs), 0x1002, 3)),
+                         (bm.va_bytes, (b'0123456789', [Sec(secs[0])], 0x1002, 3)),
+                         (bm.va_bytes, (b'0123456789', secs, True, 3)),
+                         (bm.va_bytes, (b'0123456789', secs, 0x1002, True)),
+                         (bm.extent_of, ([[0, 16]], 5)),
+                         (bm.extent_of, ([(True, 16)], 5)),
+                         (bm.extent_of, ([(0, 16)], True)),
+                         (bm.build_mode_value, (['prog', Arg('debug')],)),
+                         (bm.build_mode_value, ('prog',))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
