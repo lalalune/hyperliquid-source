@@ -225,8 +225,43 @@ def test_exact_obj_and_callees():
     assert calls == []
 
 
+def test_exact_offset_key():
+    # The obj+0x10 field is keyed by the exact integer offset:
+    # 16.0 and an int-subclass 16 hash/compare equal to 0x10, so
+    # they spelled the native offset without being it.
+    class SubInt(int):
+        pass
+
+    for bad_key in (16.0, SubInt(0x10)):
+        calls = []
+        try:
+            dispatch({bad_key: 0x1000}, "A", 1,
+                     lambda o: calls.append("scan"),
+                     lambda *a: calls.append("prologue"))
+            raise AssertionError("non-exact offset key did not raise")
+        except ValueError:
+            pass
+        assert calls == []
+    # A scan replacing the exact key with a float spelling is
+    # refused at the post-scan field read, after the scan ran.
+    calls = []
+
+    def replacing_scan(obj):
+        calls.append("scan")
+        obj[16.0] = obj.pop(0x10)
+
+    try:
+        dispatch({0x10: 0x1000}, "A", 1, replacing_scan,
+                 lambda *a: calls.append("prologue"))
+        raise AssertionError("scan-replaced offset key did not raise")
+    except ValueError:
+        pass
+    assert calls == ["scan"]
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
     test_exact_obj_and_callees()
+    test_exact_offset_key()
