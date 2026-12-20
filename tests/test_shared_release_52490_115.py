@@ -279,6 +279,31 @@ def test_exact_fail_shapes_0745():
         raise AssertionError("malformed release spelling accepted")
     check("exact fail refusal emits nothing", events == [])
 
+    # A modelled field deleted after construction refuses with
+    # ValueError before any event, not a raw AttributeError; the
+    # arms that never read a field stay unread.
+    for field in ("state", "refcount", "callback_table",
+                  "callback_data"):
+        cell = Cell(state=0, refcount=2, callback_table=0x1000,
+                    callback_data=7)
+        delattr(cell, field)
+        events = []
+        try:
+            release(cell, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+        check("deleted %s emits nothing" % field, events == [])
+    cell = Cell(state=2, refcount=2)
+    del cell.refcount
+    check("noop arm leaves refcount unread",
+          release(cell, []) == "noop")
+    cell = Cell(state=0, refcount=2, callback_table=0)
+    del cell.callback_data
+    check("absent table leaves callback_data unread",
+          release(cell, []) == "returned")
+
 
 if __name__ == "__main__":
     main()
