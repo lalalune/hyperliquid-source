@@ -61,6 +61,14 @@ def _read_string(name, string):
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", string.pointer)
+    if pointer == 0:
+        # A heap string owns a heap buffer: a pointer reading
+        # as null at qword width (0 or a wide zero) is the
+        # short/null spelling, not a buffer to sized-delete
+        # with capacity + 1 bytes. (None already refuses as a
+        # non-qword above; the numeric null must not slip past
+        # it into a delete of the null pointer.)
+        raise ValueError("%s heap pointer is null" % name)
     size = (_qword(name + ".capacity", string.capacity) + 1) & MASK64
     return ("delete", pointer, size)
 
@@ -131,6 +139,12 @@ def _read_chain(name, node, ops):
             raise ValueError("%s chain revisits a node: %r" % (name, node))
         seen.add(id(node))
         pointer = _qword(name + ".pointer", node.pointer)
+        if pointer == 0:
+            # The node exists in the chain, so its pointer
+            # token is its address: a token reading as null
+            # would emit a sized delete of the null pointer
+            # for a node the walk just visited.
+            raise ValueError("%s node pointer is null" % name)
         field_18 = node.field_18
         nxt = node.next
         ops.append(("teardown_call", field_18))
