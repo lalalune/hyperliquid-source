@@ -43,6 +43,14 @@ class BytePrefixStepTests(unittest.TestCase):
             for name in ('README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes())
 
+    def test_authenticate_must_be_exact_bool(self):
+        # Genuine data: a non-bool gate must be refused outright, not
+        # treated as falsy (digest skipped) or truthy (digest checked).
+        for invalid in (0, 1, '', 'yes', None, [], [1]):
+            with self.subTest(authenticate=invalid):
+                with self.assertRaises(ValueError):
+                    subject.inspect(self.data, authenticate=invalid)
+
     def test_wrong_digest(self):
         self.corrupt(self.record['window']['file_offset'], authenticated=True)
 
