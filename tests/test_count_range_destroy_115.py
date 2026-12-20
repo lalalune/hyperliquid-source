@@ -277,6 +277,43 @@ def main():
         check(False, "extra string field must raise")
     except ValueError:
         check(True, "extra string field raises")
+    # Aliased slots/allocations must not be destroyed twice: the
+    # same element in both collections, the same heap field at two
+    # offsets, and one heap field as a node's strings A and B.
+    # (Node-free trees: the node census alone would not notice.)
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", 5)
+    shared_elem = element(strings=strings)
+    heap_field = StringField("heap", 5)
+    strings = inline_strings()
+    strings[0x3B8] = heap_field
+    strings[0x00] = heap_field
+    node_field = StringField("heap", 3)
+    for bad, label in [
+            (obj(counted=[shared_elem], ranged=[shared_elem]),
+             "element in both collections refused"),
+            (obj(ranged=[shared_elem, shared_elem]),
+             "element twice in range refused"),
+            (obj(counted=[element(strings=strings)]),
+             "heap field at two offsets refused"),
+            (obj(counted=[element(trees={
+                0x318: Node("N", str_a=node_field, str_b=node_field),
+                0x2E8: None})]),
+             "heap field as node strings A and B refused")]:
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, "alias guard missed: %s" % label)
+    # A shared inline field owns no allocation and stays a no-op,
+    # and distinct elements/fields still destroy normally.
+    inline_field = StringField("inline")
+    strings = inline_strings()
+    strings[0x3B8] = inline_field
+    strings[0x00] = inline_field
+    check(destroy_counted_and_range(obj(counted=[element(strings=strings)]))
+          == [], "shared inline field deletes nothing")
     print("%d checks pass" % CHECKS[0])
 
 
