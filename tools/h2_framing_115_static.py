@@ -27,6 +27,15 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
+def require_exact_int(value, name):
+    # Addresses, slots and range bounds are exact integers in the
+    # native records this tool binds. A bool/float/int-subclass
+    # spelling aliases the same address (a float slot even hashes
+    # equal to the integer relocation key), so it must be refused
+    # rather than silently matching the exact native operand.
+    require(type(value) is int, f'{name} must be an exact integer')
+    return value
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -37,6 +46,12 @@ def unique(pairs):
 
 class Image:
     def __init__(self, data):
+        # The image is the captured bytes (a bytearray copy is the
+        # mutation-test spelling); a list of ints, an int length or
+        # a bytes subclass would spell an image the caller never
+        # handed over as the captured binary.
+        require(type(data) in (bytes, bytearray),
+                'image data must be exact bytes or bytearray')
         self.data = bytes(data)
         self.sections = sections(self.data)
         self.by_name = {s['name']: s for s in self.sections}
@@ -61,6 +76,7 @@ class Image:
         self.md.detail = True
 
     def offset(self, va, length):
+        require_exact_int(va, 'va')
         require(type(length) is int and length > 0, 'nonpositive read')
         hits = [s['offset'] + va - s['address'] for s in self.sections
                 if s['type'] != 8 and s['address'] <= va and va + length <= s['address'] + s['size']]
@@ -72,6 +88,7 @@ class Image:
         return self.data[off:off + length]
 
     def owner(self, va):
+        require_exact_int(va, 'va')
         index = bisect.bisect_right(self.starts, va) - 1
         if index >= 0 and va < self.fdes[index]['end']:
             return self.fdes[index]
@@ -89,6 +106,7 @@ class Image:
         return decoded
 
     def binding(self, slot):
+        require_exact_int(slot, 'slot')
         row = self.relocations.get(slot)
         if row is None:
             return None
@@ -163,6 +181,8 @@ def load_json(path):
     return json.loads(Path(path).read_bytes(), object_pairs_hook=unique)
 
 def selected_writer(image, address, size):
+    require_exact_int(address, 'address')
+    require_exact_int(size, 'size')
     rows=[]
     for destination,row in image.relocations.items():
         # All selected writers in this ELF are 8-byte RELATIVE/GLOB_DAT/JUMP_SLOT.
@@ -192,6 +212,10 @@ def incoming_census(image):
     return result
 
 def analyze(data, *, identity=True):
+    # The identity gate is an exact bool: a truthy string such as
+    # 'false' or a falsy 0/None must not silently choose whether
+    # the pinned target identity is checked at all.
+    require(type(identity) is bool, 'identity must be an exact bool')
     if identity:
         require(len(data)==105896032 and digest(data)==SHA256,'target identity differs')
     image=Image(data);spec=load_json(PACKET/'spec.json');bodies={};bindings={};branches=0
@@ -235,6 +259,9 @@ def analyze(data, *, identity=True):
         selected_branch_instructions=branches,limits='Static ordinary buffer/field relation; no target execution, original ABI, async readiness, allocator, ownership-concurrency or full unwind theorem.')
 
 def native_rows(text,start,end):
+    require(type(text) is str, 'native export text must be exact str')
+    require_exact_int(start, 'start')
+    require_exact_int(end, 'end')
     rows=[]
     for line in text.splitlines():
         match=re.match(r'^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s+)+)(.*)$',line)

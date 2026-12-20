@@ -58,4 +58,45 @@ class H2Framing115(unittest.TestCase):
   data=bytearray(self.data);data[-1]^=1
   with self.assertRaisesRegex(ValueError,'identity'):c.analyze(data)
 
+class ExactOperandControls(unittest.TestCase):
+ def test_exact_address_and_flag_operands(self):
+  class Va(int):pass
+  class Text(str):pass
+  image=c.Image.__new__(c.Image)
+  image.sections=[{'type':1,'address':0x1000,'size':0x10,'offset':0x100,'name':'.text'}]
+  image.by_name={'.text':image.sections[0]}
+  image.starts=[0x1000];image.fdes=[{'start':0x1000,'end':0x1010}]
+  image.relocations={0x1008:{'kind':8,'symbol_index':0,'addend':0x1000}}
+  text='1000: 90 nop\n1001: c3 ret\n'
+  # Genuine exact operands keep working.
+  self.assertEqual(image.offset(0x1000,1),0x100)
+  self.assertEqual(image.owner(0x1000),image.fdes[0])
+  self.assertEqual(image.binding(0x1008)['target'],'0x1000')
+  self.assertEqual(len(c.selected_writer(image,0x1000,0x10)),1)
+  self.assertEqual(c.native_rows(text,0x1000,0x1002),
+                   ([(0x1000,b'\x90'),(0x1001,b'\xc3')],[]))
+  # Bool/float/subclass spellings alias the same native address,
+  # slot or range bound and must be refused, not matched.
+  for fn,args in ((image.offset,(float(0x1000),1)),
+                  (image.offset,(Va(0x1000),1)),
+                  (image.owner,(float(0x1000),)),
+                  (image.owner,(True,)),
+                  (image.binding,(float(0x1008),)),
+                  (image.binding,(Va(0x1008),)),
+                  (c.selected_writer,(image,float(0x1000),0x10)),
+                  (c.selected_writer,(image,0x1000,16.0)),
+                  (c.native_rows,(text,4096.0,0x1002)),
+                  (c.native_rows,(text,0x1000,4098.0)),
+                  (c.native_rows,('1: 90 nop\n',True,2)),
+                  (c.native_rows,(Text(text),0x1000,0x1002)),
+                  (c.Image,([0x7f,0x45,0x4c,0x46],)),
+                  (c.Image,(4,)),
+                  (c.Image,(memoryview(b'\x7fELF'),))):
+   with self.assertRaisesRegex(ValueError,'exact'):
+    fn(*args)
+  # A falsy non-bool must not silently skip the identity gate.
+  for identity in (0,None,'false'):
+   with self.assertRaisesRegex(ValueError,'exact bool'):
+    c.analyze(b'x',identity=identity)
+
 if __name__=='__main__':unittest.main()
