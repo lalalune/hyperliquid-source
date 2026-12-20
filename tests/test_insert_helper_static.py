@@ -123,5 +123,35 @@ class InsertHelperTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ExactReadTests(unittest.TestCase):
+    # Refusals happen before section parsing, so no binary needed.
+    def test_read_rejects_non_exact_operands(self):
+        class SubInt(int):
+            pass
+
+        class SubBytes(bytes):
+            pass
+
+        data = bytes(16)
+        cases = [
+            (bytearray(data), 0x1000, 2),
+            (SubBytes(data), 0x1000, 2),
+            (data, True, 2),
+            (data, SubInt(0x1000), 2),
+            (data, 4096.0, 2),
+            (data, 'x', 1),
+            (data, -1, 2),
+            (data, 1 << 64, 1),
+            (data, 0x1000, True),
+            (data, 0x1000, SubInt(2)),
+            # Negative n used to slice back from the buffer end.
+            (data, 0x1000, -1),
+            (data, (1 << 64) - 1, 2),
+        ]
+        for args in cases:
+            with self.assertRaises(ValueError, msg=repr(args)):
+                subject.read(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
