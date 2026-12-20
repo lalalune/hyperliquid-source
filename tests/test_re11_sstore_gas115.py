@@ -86,5 +86,49 @@ class SstoreGas115(unittest.TestCase):
                 self.assertTrue(self.detected(override={va: byte}))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.s64(5), 5)
+        self.assertEqual(t.s64((1 << 64) - 1), -1)
+        self.assertEqual(t.sat_add_i64(1, 2), 3)
+        self.assertEqual(t.sat_sub_i64(5, 2), 3)
+        self.assertEqual(t.wtag(0), '0')
+        self.assertEqual(t.wtag(5), '0x5')
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', True, 2)),
+                         (t.s64, (True,)),
+                         (t.s64, (Va(5),)),
+                         (t.sat_add_i64, (True, 2)),
+                         (t.sat_add_i64, (1, Va(2))),
+                         (t.sat_sub_i64, (True, 2)),
+                         (t.sat_sub_i64, (5, Va(2))),
+                         (t.wtag, (True,)),
+                         (t.wtag, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
