@@ -165,5 +165,45 @@ class EvidenceTests(Fixture):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
 
 
+class ExactHelperInputs(unittest.TestCase):
+    def test_spec_helpers_refuse_bool_float_and_int_double(self):
+        # A bool is an int subclass: signed(True) returned True itself,
+        # wrapped(True) read the word 1, wire_asset(True) showed asset
+        # True, and text_word(True)/map_words(True) spelled number and
+        # unique count 1. Floats spelled native words too
+        # (wire_asset(10000.0) returned 110000.0) or crashed raw in the
+        # mask (signed(1.0)), and an int spelled the double in
+        # saturating_int(1).
+        for call in (lambda: gate.signed(True),
+                     lambda: gate.signed(1.0),
+                     lambda: gate.wrapped(True),
+                     lambda: gate.wire_asset(True),
+                     lambda: gate.wire_asset(10000.0),
+                     lambda: gate.saturating_int(1),
+                     lambda: gate.saturating_int(True),
+                     lambda: gate.text_word(True),
+                     lambda: gate.text_word(1.0),
+                     lambda: gate.map_words(True),
+                     lambda: gate.map_words(1.0)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_helper_inputs_unchanged(self):
+        self.assertEqual(gate.signed(1), 1)
+        self.assertEqual(gate.signed(1 << 63), -(1 << 63))
+        self.assertEqual(gate.wrapped((1 << 64) + 1), 1)
+        self.assertEqual(gate.wire_asset(9999), 9999)
+        self.assertEqual(gate.wire_asset(10000), 110000)
+        self.assertEqual(gate.wire_asset(99899999), 99999999)
+        self.assertEqual(gate.wire_asset(99900000), gate.MASK[4])
+        self.assertEqual(gate.saturating_int(1.9), 1)
+        self.assertEqual(gate.saturating_int(float("nan")), 0)
+        self.assertEqual(gate.saturating_int(1e30), (1 << 63) - 1)
+        self.assertEqual(gate.text_word(1),
+                         (0x21, gate.TEXT_BASE + 0x10, 0x31))
+        self.assertEqual(gate.map_words(1),
+                         (gate.NONE_WORD, gate.MAP_HEADER, 1, 0xC011EC8))
+
+
 if __name__ == "__main__":
     unittest.main()
