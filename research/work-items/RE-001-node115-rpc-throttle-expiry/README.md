@@ -1,5 +1,9 @@
 # RE-001: node #115 RPC throttle expiry and diagnostic collection
 
+[RE-008 follow-up for #3926](request_clock.md) connects the 60-second
+sweep gate, the two entry timestamps and the diagnostic to the Rust
+request book. The original static analysis follows.
+
 - Component: consensus RPC throttle; preparatory static research under RE-001.
 - Base: `05bc2de303c05525b71e7e257426e741bc66a390`.
 - Target: `artifacts/node/115/hl-node`, 105,896,032 bytes; SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.

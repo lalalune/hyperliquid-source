@@ -60,7 +60,7 @@ def evaluate(data):
                            (0x239c052,0x72,((1,2,3),(1,2,3),1)),
                            (0x239c150,2,((1,2,4),(1,2,3),1))]:
         changed=bytearray(data);changed[verify.Image(data).off(va)]=value
-        before=project(*args,o);after=project(*args,operands(changed));verify.require(before!=after,'counterfactual survived')
+        before=project(*args,o);after=project(*args,operands(bytes(changed)));verify.require(before!=after,'counterfactual survived')
         mutants.append({'va':hex(va),'new_byte':value,'before':list(before),'after':list(after)})
     return {'native_operands':{**o,'fallback':list(o['fallback'])},'comparison_cases':comparison_cases,'decision_cases':decision_cases,'collection_cases':collection_cases,'duration_seconds':whole,'duration_fraction_bits':remainder,'counterfactuals':mutants,
       'limits':'Relations start at helper-derived valid deadline triples and model policy only. They do not execute/emulate captured code, prove calendar helper correctness, tree repair or scheduler cadence. Complete collection reasoning assumes boolean flags; other raw flag bytes only probe the local equality test.'}
