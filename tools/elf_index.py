@@ -48,6 +48,8 @@ def sections(data):
     rows = []
     for index in range(count):
         name, typ, flags, addr, off, size, link, info, align, entry = struct.unpack_from('<IIQQQQIIQQ', data, shoff + index * entsize)
+        if addr + size > (1 << 64):
+            raise ValueError('Section span outside address space')
         if typ != 8 and off + size > len(data):
             raise ValueError('Section outside file')
         rows.append(dict(name_offset=name, type=typ, flags=flags, address=addr, offset=off, size=size))
