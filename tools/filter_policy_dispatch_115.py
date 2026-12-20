@@ -72,8 +72,16 @@ CTRL_VTABLE_SLOTS = [0x60B1DA0, 0x60B1E60, 0x60B1DD0, 0x60B1E70, 0x60B1DF0]
 CTRL_SIZE = 0x18
 
 
+def _exact_text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 def status_message(msg1, msg2):
     """The 0x61cf670 message rule: msg1, or msg1 + ': ' + msg2."""
+    _exact_text(msg1, "msg1")
+    _exact_text(msg2, "msg2")
     if not msg2:
         return msg1
     return msg1 + ": " + msg2
@@ -83,8 +91,12 @@ class Status:
     """A rocksdb Status: code byte + optional message (state_ at +0x08)."""
 
     def __init__(self, code, message=""):
+        # The code is the Status code byte: a bool/int-subclass or
+        # out-of-byte spelling is not a code the 16-byte Status holds.
+        if type(code) is not int or not 0 <= code <= 0xFF:
+            raise ValueError("status code must be an exact byte")
         self.code = code
-        self.message = message
+        self.message = _exact_text(message, "status message")
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -105,7 +117,16 @@ class FactoryRecord:
     SIZE = 0x20
 
     def __init__(self, manager, invoker, functor=b"\x00" * 16):
-        self.functor = bytes(functor)
+        # Manager/invoker are qword function pointers and the functor
+        # storage is exactly 16 bytes: reject bool/int-subclass and
+        # out-of-qword spellings, and non-bytes functor spellings
+        # (bytes(16) would otherwise alias 16 zero bytes).
+        for name, value in (("manager", manager), ("invoker", invoker)):
+            if type(value) is not int or not 0 <= value < 1 << 64:
+                raise ValueError("%s must be an exact qword" % name)
+        if type(functor) is not bytes or len(functor) != 16:
+            raise ValueError("functor must be exact 16-byte storage")
+        self.functor = functor
         self.manager = manager
         self.invoker = invoker
 
@@ -226,6 +247,13 @@ def pattern_matches(pattern, elements, name):
     mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
     an all-digit non-empty tail.
     """
+    _exact_text(pattern, "pattern")
+    _exact_text(name, "name")
+    if type(elements) is not list or any(
+            type(elem) is not tuple or len(elem) != 2
+            or type(elem[0]) is not str or type(elem[1]) is not int
+            for elem in elements):
+        raise ValueError("elements must be exact (text, mode) pairs")
     if not name.startswith(pattern):
         return False
     rest = name[len(pattern):]
