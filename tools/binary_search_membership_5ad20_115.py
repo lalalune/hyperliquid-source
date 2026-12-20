@@ -54,6 +54,11 @@ def _effective(record):
     if type(buffer) not in (bytes, bytearray, memoryview) or (
             type(buffer) is memoryview and buffer.itemsize != 1):
         raise ValueError("record buffer must be bytes-like")
+    # A strided view is not the contiguous data-pointer target:
+    # bytes() would compact every other byte into a record the
+    # routine never held, spelling a false exact match.
+    if type(buffer) is memoryview and not buffer.c_contiguous:
+        raise ValueError("record buffer must be contiguous")
     data = bytes(buffer)
     if type(length) is not int:
         raise ValueError("record length outside buffer")

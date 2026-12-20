@@ -146,3 +146,15 @@ def test_bytes_like_buffers_and_exact_length():
         pass
     else:
         raise AssertionError("int-subclass length was accepted")
+
+def test_strided_memoryview_buffer_refused():
+    strided = memoryview(b"axbx")[::2]  # compacts to b"ab"
+    for fn in (lambda: present([(strided, 2)], _rec(b"ab")),
+               lambda: present([_rec(b"ab")], (strided, 2))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided memoryview accepted")
+    assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True
