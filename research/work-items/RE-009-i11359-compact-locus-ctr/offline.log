@@ -1,0 +1,12 @@
+PASS: authenticated node #115 (105896032 bytes, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+  [upstream] PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+  [upstream] PASS: 16 ordered Locus capture pairs, 13 ordered Context children and both constructors
+  [upstream] PASS: checkpoint keys; Context height, hardfork height and round use distinct paths
+  [upstream] PASS: native qword leaf width, scalar thunk bindings and normal child-loop guard
+PASS: captures.tsv row 0.10 -> key=ctr offset=0xa78 desc=0x64794c0 visit=0x3d2e000 create=0x3d251d0
+PASS: static #115 checks (17 exact FDEs, 7 descriptors with drop==0, 1 clock thunk+GOT slot, 4 group constructors, 2 leaf constructors, 4 lane-runner arity checks)
+PASS: executed 4 lane runners (41 child visits + 4 wrong-arity rejections)
+PASS: executed clock writer 0x3d5e950 -> 0x141b1e0 across 107 calendar/random vectors
+PASS: executed full #115 ctr visitor graph end-to-end (0x3d251d0 + 0x3d2e000): zero (2580 steps), populated (2564 steps), padding/flag-nibble invariance -> 30/30 leaves match
+PASS: Rust implementation constants, child orders, and locus.rs children[10] wiring match #115
+PASS: mutation controls rejected 30/30 (8 relocation, 10 executed ELF, 12 Rust source)

@@ -20,6 +20,7 @@ mod initial_balance;
 mod locus;
 mod locus_blp;
 mod locus_cls;
+mod locus_ctr;
 mod locus_ftr;
 mod locus_msc;
 mod locus_uac;
