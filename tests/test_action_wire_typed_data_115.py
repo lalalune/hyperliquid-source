@@ -170,5 +170,33 @@ class ArtifactTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactEncodeType(unittest.TestCase):
+    def test_aliased_operands_refused(self):
+        # A bytearray name spelled the encoding (and returned a
+        # bytearray), a dict `fields` was walked by its keys,
+        # and True/32.0 payloads rendered uint1/uint32.
+        class I(int):
+            pass
+
+        bad_calls = [
+            lambda: T.encode_type(bytearray(b'T'),
+                                  [(b'x', T.TAG_BASE + 4, 0)]),
+            lambda: T.encode_type(b'T', {(b'x', T.TAG_BASE + 4, 0): 1}),
+            lambda: T.encode_type(b'T', [[b'x', T.TAG_BASE + 4, 0]]),
+            lambda: T.encode_type(b'T', [(bytearray(b'x'),
+                                           T.TAG_BASE + 4, 0)]),
+            lambda: T.solidity_type(T.TAG_BASE + 3, True),
+            lambda: T.solidity_type(T.TAG_BASE + 3, 32.0),
+            lambda: T.solidity_type(I(T.TAG_BASE + 4), 0),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(T.Reject):
+                call()
+        self.assertEqual(
+            T.encode_type(b'T', [(b'x', T.TAG_BASE + 3, 32)]),
+            b'T(uint32 x)')
+
+
 if __name__ == '__main__':
     unittest.main()
