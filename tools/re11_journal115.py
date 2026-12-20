@@ -93,6 +93,8 @@ def write_slots(image, base):
 
 # ---------------------------------------------------------------- reconstruction: revert
 def log_view(c):
+    if type(c) is not dict:
+        raise ValueError('log_view requires exact dict c')
     return [(l["cap"], l["ptr"], l["data"], l["len"]) for l in c["logs"]]
 
 
@@ -294,6 +296,8 @@ def eval_revert(image, base, cases, override=None, mut=frozenset(), machine=None
 
 # ---------------------------------------------------------------- reconstruction: slot journal write
 def layout(nb, entries, tombs, decoys):
+    if type(nb) is not int or type(entries) not in (list, tuple) or type(tombs) not in (list, tuple) or type(decoys) not in (list, tuple):
+        raise ValueError('layout requires exact int nb and exact list/tuple entries/tombs/decoys')
     """hashbrown layout with 0xa8-byte buckets.
 
     entries [(key, hash, raw bucket bytes)], tombs [slot], decoys [(slot, h2, raw bucket bytes)].  Inserts take the first
@@ -336,10 +340,14 @@ def layout(nb, entries, tombs, decoys):
 
 
 def bucket_at(mem, coff, i):
+    if type(mem) not in (bytes, bytearray) or type(coff) is not int or type(i) is not int:
+        raise ValueError('bucket_at requires exact bytes/bytearray mem and exact int coff/i')
     return mem[coff - (i + 1) * BUCKET:coff - i * BUCKET]
 
 
 def probe(mem, coff, nb, h, key, mut=frozenset()):
+    if type(mem) not in (bytes, bytearray) or type(coff) is not int or type(nb) is not int or type(h) is not int or type(key) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('probe requires exact bytes/bytearray mem/key, exact int coff/nb/h and exact frozenset mut')
     """Model of the group probe: slot index holding `key`, or None when a group with an EMPTY byte has no match."""
     mask = nb - 1
     h2 = (h >> 57) if "h2_shift56" not in mut else (h >> 56) & 0xff

@@ -89,5 +89,49 @@ class Journal115(unittest.TestCase):
         self.assertEqual((ev, state["nlogs"]), ([("dealloc", 0x1000, 96, 0), ("drop", 1, 7, 9)], 1))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(j.log_view({'logs': [{'cap': 1, 'ptr': 2, 'data': 3, 'len': 4}]}), [(1, 2, 3, 4)])
+        _mem, _coff, _slots = j.layout(16, [], [], [])
+        self.assertEqual(_coff, 16 * 0xa8)
+        self.assertEqual(_slots, {})
+        self.assertEqual(len(j.bucket_at(_mem, _coff, 0)), 0xa8)
+        self.assertIsNone(j.probe(_mem, _coff, 16, 0, bytes(20)))
+        for fn, args in ((lambda: j.log_view(Map({'logs': []})), ()),
+                         (j.layout, (Va(16), [], [], [])),
+                         (j.layout, (16, Keys([]), [], [])),
+                         (j.layout, (16, [], Keys([]), [])),
+                         (j.layout, (16, [], [], Got([]))),
+                         (lambda: j.bucket_at(Buf(_mem), _coff, 0), ()),
+                         (lambda: j.bucket_at(_mem, Va(_coff), 0), ()),
+                         (lambda: j.bucket_at(_mem, _coff, True), ()),
+                         (lambda: j.probe(Buf(_mem), _coff, 16, 0, bytes(20)), ()),
+                         (lambda: j.probe(_mem, Va(_coff), 16, 0, bytes(20)), ()),
+                         (lambda: j.probe(_mem, _coff, Va(16), 0, bytes(20)), ()),
+                         (lambda: j.probe(_mem, _coff, 16, True, bytes(20)), ()),
+                         (lambda: j.probe(_mem, _coff, 16, 0, Blob(bytes(20))), ()),
+                         (lambda: j.probe(_mem, _coff, 16, 0, bytes(20), Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
