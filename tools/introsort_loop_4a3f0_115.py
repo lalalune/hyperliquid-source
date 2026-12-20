@@ -76,7 +76,33 @@ def _check(pairs):
     return out
 
 
-def median_to_first(pairs, lo, hi):
+def _exact_index(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _check_mutable_range(pairs, lo, hi, min_count=0):
+    # The helpers below mutate the range in place, so it must be
+    # an exact list (a tuple/str/dict range crashed raw on the
+    # first swap or spelled the elements by iteration), and the
+    # bounds are element indices: bool/float spellings and
+    # negative bounds (which Python wraps to the tail, silently
+    # sorting a range nobody named) refuse. Elements in the
+    # range are read at qword width exactly as _check reads
+    # them, so a wide/bool/list element cannot participate at
+    # other than native width through a helper either.
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
+    lo = _exact_index(lo, "lo")
+    hi = _exact_index(hi, "hi")
+    if not 0 <= lo <= hi <= len(pairs) or hi - lo < min_count:
+        raise ValueError("range out of bounds")
+    pairs[lo:hi] = _check(pairs[lo:hi])
+    return lo, hi
+
+
+def _median_to_first(pairs, lo, hi):
     """Move the median of pairs[lo+1], pairs[mid], pairs[hi-1] to lo.
 
     Implements the binary's compare/swap network (blocks at
@@ -141,7 +167,7 @@ def median_to_first(pairs, lo, hi):
                 swap(lo, last)  # 0x5d4a54d
 
 
-def partition(pairs, lo, hi):
+def _partition(pairs, lo, hi):
     """Hoare-partition pairs[lo:hi] around pairs[lo]; return the cut.
 
     The pivot stays at lo. The left scan advances while the element
@@ -169,7 +195,7 @@ def partition(pairs, lo, hi):
         i += 1
 
 
-def adjust_heap(pairs, lo, hole, length, value):
+def _adjust_heap(pairs, lo, hole, length, value):
     """Restore the max-heap over pairs[lo:lo+length] around a hole.
 
     Sift-down: while the hole is above the last parent index
@@ -218,7 +244,7 @@ def adjust_heap(pairs, lo, hole, length, value):
     a[lo + hole] = value
 
 
-def heapsort(pairs, lo, hi):
+def _heapsort(pairs, lo, hi):
     """Sort pairs[lo:hi] with the binary's heapify/pop sequence."""
     a = pairs
     count = hi - lo
@@ -233,7 +259,7 @@ def heapsort(pairs, lo, hi):
         return
     hole = (count - 2) // 2
     while True:
-        adjust_heap(a, lo, hole, count, a[lo + hole])
+        _adjust_heap(a, lo, hole, count, a[lo + hole])
         if hole == 0:
             break
         hole -= 1
@@ -241,8 +267,58 @@ def heapsort(pairs, lo, hi):
     while last - lo >= 1:
         old_last = a[last]
         a[last] = a[lo]
-        adjust_heap(a, lo, 0, last - lo, old_last)
+        _adjust_heap(a, lo, 0, last - lo, old_last)
         last -= 1
+
+
+def median_to_first(pairs, lo, hi):
+    """Validated median_to_first: see _median_to_first.
+
+    The three candidates (lo+1, mid, hi-1) must be distinct
+    slots, so the range needs at least four elements; smaller
+    ranges read a candidate outside the range or duplicate one.
+    """
+    lo, hi = _check_mutable_range(pairs, lo, hi, min_count=4)
+    _median_to_first(pairs, lo, hi)
+
+
+def partition(pairs, lo, hi):
+    """Validated partition: see _partition (pivot at lo)."""
+    lo, hi = _check_mutable_range(pairs, lo, hi, min_count=1)
+    return _partition(pairs, lo, hi)
+
+
+def adjust_heap(pairs, lo, hole, length, value):
+    """Validated adjust_heap: see _adjust_heap.
+
+    ``hole``/``length`` are exact element indices with the hole
+    inside the length (a hole at/past the end stored the value
+    outside the heap), and ``value`` is an exact qword pair read
+    at native width. The old hole slot is never read, so it is
+    the one element not validated; every other element in the
+    heap range is.
+    """
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
+    lo = _exact_index(lo, "lo")
+    hole = _exact_index(hole, "hole")
+    length = _exact_index(length, "length")
+    if not (0 <= lo and 0 <= hole < length
+            and lo + length <= len(pairs)):
+        raise ValueError("heap range out of bounds")
+    checked = _check([value])[0]
+    normalized = [None if i == hole else _check([pairs[lo + i]])[0]
+                  for i in range(length)]
+    for i in range(length):
+        if i != hole:
+            pairs[lo + i] = normalized[i]
+    _adjust_heap(pairs, lo, hole, length, checked)
+
+
+def heapsort(pairs, lo, hi):
+    """Validated heapsort: see _heapsort."""
+    lo, hi = _check_mutable_range(pairs, lo, hi)
+    _heapsort(pairs, lo, hi)
 
 
 def _loop(pairs, lo, hi, depth):
@@ -251,11 +327,11 @@ def _loop(pairs, lo, hi, depth):
         if (hi - lo) * 16 <= SMALL_RANGE_BYTES:
             return
         if depth == 0:
-            heapsort(a, lo, hi)
+            _heapsort(a, lo, hi)
             return
         depth -= 1
-        median_to_first(a, lo, hi)
-        cut = partition(a, lo, hi)
+        _median_to_first(a, lo, hi)
+        cut = _partition(a, lo, hi)
         _loop(a, cut, hi, depth)
         hi = cut
 
