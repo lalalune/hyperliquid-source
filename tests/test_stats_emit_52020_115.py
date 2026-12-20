@@ -235,6 +235,60 @@ def main():
     check("null slot leaves hooks unread",
           result == "returned"
           and events == ["early-return: +0x548 slot null"])
+    # 10. Pointer qwords read exactly: False/0.0 must not alias
+    # a live +0x548 slot (they reached produce before), a wide
+    # integer reaches produce/emit masked to 64 bits, and a
+    # non-exact temp pointer refuses before emit.
+    class IntSub(int):
+        pass
+
+    class StrSub(str):
+        pass
+
+    for bad_field in (False, True, 0.0, 1.0, IntSub(0), IntSub(5),
+                      StrSub("field-obj")):
+        calls.clear()
+        events = []
+        try:
+            stats_emit({"ptr_0x548": bad_field,
+                        "field_0x360": "sink"},
+                       produce, emit, events)
+            check("non-exact +0x548 pointer accepted: %r" % (bad_field,),
+                  False)
+        except ValueError:
+            check("non-exact +0x548 pointer refused: %r" % (bad_field,),
+                  True)
+        check("non-exact +0x548 pointer makes no calls: %r"
+              % (bad_field,), calls == [] and events == [])
+    calls.clear()
+    result, events = run({"ptr_0x548": (1 << 64) + 5,
+                          "field_0x360": "sink"}, produce, emit)
+    check("wide +0x548 pointer masked for produce",
+          calls[0] == ("produce", "temp-slot", 5))
+    for bad_pointer in (False, True, 0.0, 1.0, IntSub(5),
+                        StrSub("heap-ptr")):
+        calls.clear()
+        events = []
+        try:
+            stats_emit(good_obj,
+                       lambda slot, field, p=bad_pointer:
+                       TempString(p, 7, False),
+                       emit, events)
+            check("non-exact temp pointer accepted: %r" % (bad_pointer,),
+                  False)
+        except ValueError:
+            check("non-exact temp pointer refused: %r" % (bad_pointer,),
+                  True)
+        check("non-exact temp pointer refuses before emit: %r"
+              % (bad_pointer,), calls == [] and events == [])
+    calls.clear()
+    result, events = run(
+        good_obj,
+        lambda slot, field: TempString((1 << 64) + 5, 7, False),
+        emit)
+    check("wide temp pointer masked for emit",
+          calls[0][-1] == 5
+          and events[-1] == "delete temp pointer size 8")
     print("%d checks pass" % len(CHECKS))
 
 
