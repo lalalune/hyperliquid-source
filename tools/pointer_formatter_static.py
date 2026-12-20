@@ -162,7 +162,12 @@ def simulate_formatter(flag_byte,descriptor,write_method):
     pointer,length,_=selection(flag_byte)
     if not callable(write_method):
         raise ValueError('write_method is not callable')
-    return write_method(out,pointer,length)
+    result=write_method(out,pointer,length)
+    # The tail jump's result is a byte: True/256/-1/'ok' returned
+    # verbatim spelled a result no byte register holds.
+    if type(result) is not int or not 0<=result<=255:
+        raise ValueError('write_method result must be an exact byte')
+    return result
 
 
 def _pin(body,base,va,hexbytes,what):
