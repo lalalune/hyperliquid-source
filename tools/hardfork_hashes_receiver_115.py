@@ -115,6 +115,12 @@ PUSH_SITES = {0x59ed370: 0x59ec200, 0x5a3459c: DRIVER, 0x5a6cb1d: 0x5a6c8f0, 0x5
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
+    if length != len(prefix) + 4:
+        # The disp32 sits right after the prefix and the target is
+        # va + length + disp32, so any other length silently shifts
+        # the computed target (or truncates the disp32 read into a
+        # struct.error) instead of naming the instruction in #115.
+        raise ValueError('rip_target length must be exact prefix plus disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
