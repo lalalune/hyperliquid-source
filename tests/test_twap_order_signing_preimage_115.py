@@ -1,0 +1,62 @@
+"""Exact vector-row encoding checks for the TWAP signing preimage tool.
+
+The three stored vectors spell quantity/m/nonce/expiry as u64,
+asset as u32, b/r/t as JSON booleans and the vault as 40 hex
+chars. Coerced spellings (bool quantity, float/string flags,
+spaced vault hex) must refuse instead of signing a different
+action than the vector states.
+"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import twap_order_signing_preimage_115 as subject
+
+
+def row(**overrides):
+    base = {"name": "hand", "quantity": 123456789, "asset": 7,
+            "b": True, "r": False, "m": 42, "t": True,
+            "nonce": 42, "expiry": 123456, "vaultAddress": None}
+    base.update(overrides)
+    return base
+
+
+class TwapSigningPreimageRowTests(unittest.TestCase):
+    def test_genuine_row_encodes(self):
+        action, suffix = subject.encode_input(row())
+        self.assertEqual(len(action), 0x200)
+        self.assertEqual(len(suffix), 0x30)
+        self.assertEqual(
+            subject.expected_suffix(row()),
+            (42).to_bytes(8, "big") + b"\x00"
+            + b"\x00" + (123456).to_bytes(8, "big"))
+
+    def test_coerced_spellings_refuse(self):
+        for overrides in ({"quantity": True}, {"quantity": -1},
+                          {"quantity": 1 << 64}, {"m": 1.0},
+                          {"asset": 1 << 32}, {"asset": "7"},
+                          {"b": 1}, {"r": 0}, {"t": "true"},
+                          {"nonce": False}, {"expiry": False},
+                          {"expiry": -1},
+                          {"vaultAddress": "00 " * 13 + "0"},
+                          {"vaultAddress": "0x" + "00" * 19},
+                          {"vaultAddress": 7}):
+            with self.assertRaises(subject.VerificationError, msg=repr(overrides)):
+                subject.encode_input(row(**overrides))
+
+    def test_suffix_spellings_refuse(self):
+        for overrides in ({"nonce": True}, {"expiry": 1.5},
+                          {"vaultAddress": "zz" * 20}):
+            with self.assertRaises(subject.VerificationError, msg=repr(overrides)):
+                subject.expected_suffix(row(**overrides))
+
+    def test_vault_and_absent_expiry_encode(self):
+        vault = "000102030405060708090a0b0c0d0e0f10111213"
+        self.assertEqual(
+            subject.expected_suffix(row(vaultAddress=vault, expiry=None)),
+            (42).to_bytes(8, "big") + b"\x01" + bytes.fromhex(vault))
+
+
+if __name__ == "__main__":
+    unittest.main()
