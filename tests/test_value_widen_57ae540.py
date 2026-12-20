@@ -225,6 +225,25 @@ def main():
         except ValueError:
             check(True, "buffer subclass spelling refused")
 
+    # A strided or multi-dimensional input view is not the slot the
+    # binary reads: bytes() compacts every other byte (or flattens
+    # rows), so the tag/payload offsets land on bytes the caller
+    # never placed there and the conversion silently widens the
+    # wrong value instead of refusing.
+    from array import array as _array
+    strided_raw = bytearray(64)
+    strided_raw[0] = 4
+    struct.pack_into("<Q", strided_raw, 8, 0x1122334455667788)
+    flat = _array("B", bytes(64))
+    for bad_view in (memoryview(strided_raw)[::2],
+                     memoryview(strided_raw)[::-1],
+                     memoryview(flat).cast("B", [4, 16])):
+        try:
+            widen(bad_view, bytearray(24))
+            check(False, "strided/multi-dim input slot accepted")
+        except ValueError:
+            check(True, "strided/multi-dim input slot refused")
+
     print("%d checks pass" % CHECKS)
     return 0
 

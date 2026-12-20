@@ -107,6 +107,14 @@ def widen(inp, out):
     # that never landed.
     if type(inp) not in (bytes, bytearray, memoryview):
         raise ValueError("input slot must be a byte buffer")
+    if type(inp) is memoryview and (inp.ndim != 1
+                                    or not inp.c_contiguous):
+        # bytes() would compact a strided view (every other byte)
+        # or flatten a multi-dimensional one, so the tag and
+        # payload offsets would read bytes that are not the slot
+        # the binary walks; refuse instead of widening the wrong
+        # value.
+        raise ValueError("input slot must be a byte buffer")
     inp = bytes(inp)
     if type(out) not in (bytearray, memoryview):
         raise ValueError("output slot must be a writable byte buffer")
