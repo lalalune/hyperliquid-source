@@ -88,6 +88,15 @@ def _s32(value):
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read the field from a key that is not the
+    # field name. Only an exact str key spells the field; a missing
+    # one keeps KeyError, and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
 
 def distinct_sum(head):
     """Distinct-key sum 0x5f91010: first-occurrence sum over a cycle.
@@ -99,27 +108,27 @@ def distinct_sum(head):
     """
     seen = set()
     total = 0
-    for node in _exact_list(_exact_dict(head, "head")["chain"], "chain"):
+    for node in _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain"):
         _exact_dict(node, "node")
         # The count is the signed 32-bit field at node + 0x50
         # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
         # 0x5f91092, loop bound cmp %r12d,%edx at 0x5f9110b), so
         # it is read at that width: 0x80000000 is negative and
         # skips the node, and 2**32 + 1 counts one group.
-        count = _s32(_exact_int(node["count"], "group count"))
+        count = _s32(_exact_int(_field(node, "count"), "group count"))
         if count <= 0:
             continue
         # The group table is read only on the count > 0 arm: a
         # skipped node's groups stay unread, as do the groups
         # past the count slice below.
-        _exact_list(node["groups"], "groups")
-        if count > len(node["groups"]):
+        groups = _exact_list(_field(node, "groups"), "groups")
+        if count > len(groups):
             # The native loop reads the first count groups; a model
             # that supplies fewer is missing required values, so it
             # must not silently return the prefix sum (the sibling
             # aggregate-sum model guards the same way).
             raise ValueError("fewer groups than count")
-        for group in node["groups"][:count]:
+        for group in groups[:count]:
             _exact_list(group, "group")
             for pair in group:
                 # An element is the documented (key, value)
@@ -149,7 +158,7 @@ def forwarding_stub(member):
     Loads the distinct-sum head object at [member + 0x28] and
     returns the distinct sum's result unchanged.
     """
-    return distinct_sum(_exact_dict(member, "member")["field28"])
+    return distinct_sum(_field(_exact_dict(member, "member"), "field28"))
 
 
 def distinct_sum_getter(outer, out):
@@ -173,6 +182,6 @@ def distinct_sum_getter(outer, out):
         raise ValueError("out must be an exact list")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
-    member = _exact_dict(outer, "outer")["field788"]
+    member = _field(_exact_dict(outer, "outer"), "field788")
     out[0] = forwarding_stub(member)
     return 1
