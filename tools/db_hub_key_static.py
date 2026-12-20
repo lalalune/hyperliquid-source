@@ -51,13 +51,32 @@ def parameters(data):
     return result
 
 
+def _u8(name, value):
+    # Native byte reads: exact integers only. A bool/float spelling
+    # (True, 1.0) or an int subclass must not alias a byte key, the
+    # query byte, or the pinned continue-comparison operand.
+    if type(value) is not int or not 0 <= value <= 255:
+        raise ValueError('u8 keys required: %s' % name)
+    return value
+
+
 def local_scan(p, keys, query):
     """Scalar loop relation only; no target memory, CPU state or helper execution."""
-    if not 0 <= query <= 255 or any(not 0 <= k <= 255 for k in keys):
-        raise ValueError('u8 keys required')
+    query = _u8('query', query)
+    # keys is the documented plain list of byte keys: a str/bytes/
+    # dict/generator spelling iterates as something else (or crashes
+    # raw on the range test) instead of refusing.
+    if type(keys) is not list:
+        raise ValueError('keys must be an exact list')
+    keys = [_u8('key', key) for key in keys]
     for index, key in enumerate(keys):
         comparison = (query > key) - (query < key)
-        if (comparison & 255) == p['continue_comparison']:
+        # The continue operand is read only inside the loop, so an
+        # empty key list never touches p, as before.
+        if type(p) is not dict:
+            raise ValueError('parameters must be an exact dict')
+        if (comparison & 255) == _u8('continue_comparison',
+                                     p['continue_comparison']):
             continue
         return {'index': index, 'equal': comparison == 0}
     return {'index': len(keys), 'equal': False}
