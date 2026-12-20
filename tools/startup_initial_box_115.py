@@ -102,6 +102,9 @@ STRINGS = {0x9383d2: b'replica_cmds', 0x439f33: b'no end heights found',
 
 def call_census(data, targets):
     """One pass over .text for E8 rel32 calls to each target."""
+    if type(data) is not bytes or type(targets) not in (list, tuple) or \
+            any(type(t) is not int for t in targets) or len(set(targets)) != len(targets):
+        raise ValueError('call census requires exact bytes data and unique exact int targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
@@ -114,6 +117,8 @@ def call_census(data, targets):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -168,6 +173,25 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
