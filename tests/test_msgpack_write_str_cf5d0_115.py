@@ -229,6 +229,22 @@ class TestExactBufferShapes(unittest.TestCase):
             write_str(buf, Spelling(b"ab"), pinned_growth(buf))
         self.assertEqual(buf.length, 0)
 
+    def test_strided_or_multidim_payload_refused(self):
+        # bytes() compacts a strided view and flattens a 2-D one:
+        # the header/payload would describe bytes the caller never
+        # handed over (b"aXbX"[::2] written as the string "ab").
+        from array import array
+        for bad in (memoryview(bytearray(b"aXbX"))[::2],
+                    memoryview(bytearray(b"ab"))[::-1],
+                    memoryview(array("B", b"abcd")).cast("B", [2, 2])):
+            buf = Buffer(capacity=8)
+            with self.assertRaises(ValueError):
+                write_str(buf, bad, pinned_growth(buf))
+            self.assertEqual(buf.length, 0)
+        with self.assertRaises(ValueError):
+            Buffer(capacity=8,
+                   contents=memoryview(bytearray(b"aXbX"))[::2])
+
     def test_buffer_bytes_rereads_descriptor_exactly(self):
         buf = Buffer(capacity=8, contents=b"ab")
         buf.length = True
