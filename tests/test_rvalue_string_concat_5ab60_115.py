@@ -229,3 +229,12 @@ def test_strided_memoryview_string_refused():
             continue
         raise AssertionError("strided string view accepted")
     assert make_string(memoryview(b"ab"))["bytes"] == b"ab"
+
+    # A contiguous multi-dimensional cast passes c_contiguous
+    # yet bytes() flattens it into a string nobody stored flat.
+    try:
+        make_string(memoryview(b"ab\x00\x00").cast("B", [2, 2]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("multi-dimensional string view accepted")
