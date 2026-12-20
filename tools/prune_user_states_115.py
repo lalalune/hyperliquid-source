@@ -958,7 +958,53 @@ def held(slab, count):
     return {slot["user"] for slot in slab[:count] if slot["state"] & MASK[4] != VACANT}
 
 
+def _check_book(book):
+    """Refuse worlds the modelled bytes cannot spell: exact u64 words, 20-byte keys, a slab length inside the slab, and one entry per user."""
+    if type(book) is not dict:
+        raise ValueError("book must be an exact dict")
+    for key in ("entries", "slab", "slab_len"):
+        if key not in book:
+            raise ValueError("book is missing %s" % key)
+    entries, slab, slab_len = book["entries"], book["slab"], book["slab_len"]
+    if type(entries) not in (list, tuple) or type(slab) not in (list, tuple):
+        raise ValueError("entries and slab must be exact lists or tuples")
+    if type(slab_len) is not int or not 0 <= slab_len <= len(slab):
+        raise ValueError("slab_len must be an exact integer within the slab")
+    seen = set()
+    for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
+        for key in ("user", "r", "b", "u"):
+            if key not in entry:
+                raise ValueError("entry is missing %s" % key)
+        user = entry["user"]
+        if type(user) is not bytes or len(user) != USER_SIZE:
+            raise ValueError("entry user must be exact 20-byte bytes")
+        if user in seen:
+            raise ValueError("duplicate entry user")
+        seen.add(user)
+        for key in ("r", "b", "u"):
+            if type(entry[key]) is not int or not 0 <= entry[key] <= MASK[8]:
+                raise ValueError("entry %s must be an exact u64 length word" % key)
+        for key in ("r_cap", "b_cap"):
+            if key in entry and (type(entry[key]) is not int or not 0 <= entry[key] <= MASK[8]):
+                raise ValueError("entry %s must be an exact u64 length word" % key)
+        if "b_tree" in entry and type(entry["b_tree"]) is not bool:
+            raise ValueError("entry b_tree must be an exact bool")
+    for slot in slab:
+        if type(slot) is not dict:
+            raise ValueError("slot must be an exact dict")
+        for key in ("user", "state"):
+            if key not in slot:
+                raise ValueError("slot is missing %s" % key)
+        if type(slot["user"]) is not bytes or len(slot["user"]) != USER_SIZE:
+            raise ValueError("slot user must be exact 20-byte bytes")
+        if type(slot["state"]) is not int or not 0 <= slot["state"] <= MASK[8]:
+            raise ValueError("slot state must be an exact u64 word")
+
+
 def removed(book):
+    _check_book(book)
     return candidates(book["entries"]) - held(book["slab"], book["slab_len"])
 
 
