@@ -205,5 +205,28 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(provider.deleting_dtor, wide)
 
 
+class TestExactSpecText(unittest.TestCase):
+    def test_str_subclass_cannot_spell_the_gate(self):
+        class AlwaysTest(str):
+            def endswith(self, suffix):
+                return True
+
+        class NeverTest(str):
+            def endswith(self, suffix):
+                return False
+
+        for spec in (AlwaysTest("CTR"), NeverTest("CTR://test")):
+            with self.assertRaises(ValueError):
+                ends_with_test(spec)
+            out = [None]
+            with self.assertRaises(ValueError):
+                create_provider_ctr(spec, out)
+            # Refused before any provider is built or stored.
+            self.assertEqual(out, [None])
+        # Plain specs keep the binary gate exactly.
+        self.assertTrue(ends_with_test("CTR://test"))
+        self.assertFalse(ends_with_test("CTR"))
+
+
 if __name__ == "__main__":
     unittest.main()
