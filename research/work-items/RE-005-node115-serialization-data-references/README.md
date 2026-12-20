@@ -18,15 +18,17 @@ Observations ([offline.log](offline.log))
 
 | Section | Destinations | Covered by a registered data window |
 | --- | ---: | ---: |
-| `.rodata` | 113 (58 start with printable text, 55 do not) | 30 |
+| `.rodata` | 113 (58 start with printable text, 55 do not) | 80 |
 | `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 14 |
 | `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 |
 | `.text` | 21 (function addresses taken with `lea`) | code windows, not data |
 
-When this inventory was taken none of the destinations was covered. The five bincode-fork CGU data windows that
-RE-005-node115-serialization-fork-cgu-data registered later (59655220ad) now cover 30 `.rodata` and 14
-`.data.rel.ro` destinations; references.tsv was regenerated with
-`refs.py --write`, which changes only its covered_by column.
+The original [offline log](offline.log) predates the data registrations.
+The [fork CGU comparison](../RE-005-node115-serialization-fork-cgu-data/)
+covered 30 read-only and 14 .data.rel.ro destinations. The
+[dispatch comparison](../RE-005-i3907-serialization-dispatch-tables/)
+added 24 tables and 26 other read-only objects. Both updates used
+`refs.py --write` to refresh only the `covered_by` column.
 
 Inferences (not checked byte by byte here)
 ------------------------------------------
