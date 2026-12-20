@@ -228,3 +228,22 @@ def test_deep_child_chain_beyond_recursion_limit():
     assert disposes[ids[-1]] == "manual"
     assert disposes[ids[4995]] == "manual"
     assert disposes[ids[4994]] == "m_dispose"
+
+
+def test_string_text_must_be_exact_text():
+    # The string pair is (text, heap_capacity): every other slot
+    # is exact-checked, but a non-text first slot (bool/int/bytes/
+    # None) or a str subclass was disposed as if it were text.
+    class S(str):
+        pass
+
+    for text in (123, True, None, b"hi", S("hi")):
+        try:
+            run_teardown("a", {"a": _node(string=(text, None))})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact string text %r accepted" % (text,))
+    # Exact text still disposes on both idiom arms.
+    assert run_teardown("a", {"a": _node(string=("hi", None))})[1] == (
+        "dispose_string", "a", "manual", "short")
