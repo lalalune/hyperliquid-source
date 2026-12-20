@@ -23,10 +23,15 @@ terminating NUL and reports the would-be length, and the next call
 starts at min(would-be length, 2000).
 """
 
+from types import MappingProxyType
+
 # Second strings of the global pair map at 0x6503a00, keys 1..21,
 # derived from the static initializer 0x5efbd80 (see
 # research/work-items/RE-001-compaction-stats-header-115/derive_names.py).
-SECOND = {
+# Pinned read-only: these strings are fixed by the binary's static
+# initializer, so a caller rewriting the table must not change what
+# a later default render prints (or resurrect key 2's column).
+SECOND = MappingProxyType({
     1: "Files",
     2: "CompactedFiles",
     3: "Size",
@@ -48,14 +53,17 @@ SECOND = {
     19: "KeyDrop",
     20: "Rblob(GB)",
     21: "Wblob(GB)",
-}
+})
 
 # Header-row column keys after the label, in the order the formatter
 # passes them to the row snprintf (derived from main.txt: the 13
 # map::at calls plus the 7 inlined lookups, then the 20 stack varargs
 # in reverse push order).  Key 2 is absent by construction.
-COLUMN_KEYS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
-               18, 19, 20, 21]
+# Tuple, not list: appending key 2 (never read by the formatter)
+# or dropping a key must not change the 21-column row a later
+# render produces.
+COLUMN_KEYS = (1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+               18, 19, 20, 21)
 
 MAXLEN = 2000
 
@@ -80,7 +88,7 @@ def _second_map(second):
     lie in __contains__/__getitem__ (defeating the map::at missing-key
     check), and bool/float keys (True, 3.0) would alias keys 1 and 3.
     """
-    if second is None:
+    if second is None or second is SECOND:
         return SECOND
     if type(second) is not dict or any(type(key) is not int
                                        for key in second):
@@ -114,6 +122,9 @@ def _snprintf(buf, offset, maxlen, text):
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
     names = _second_map(second)
+    for key in COLUMN_KEYS:
+        if key not in names:
+            raise MissingKeyError(key)
     cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
