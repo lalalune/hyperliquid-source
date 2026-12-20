@@ -154,5 +154,46 @@ class TestBufferAndSourceShapes(unittest.TestCase):
             dest.data
 
 
+    def test_dest_and_source_shapes_exact(self):
+        class Duck:
+            def __init__(self):
+                self.buffer = bytearray(16)
+                self.size = 0
+                self.capacity = 15
+                self.inline = True
+                self.abandoned_heap_buffer = False
+
+        class Sub(StringObject):
+            pass
+
+        class Source(bytes):
+            pass
+
+        for bad_dest in (Duck(), Sub()):
+            with self.assertRaises(ValueError):
+                string_range_fill(bad_dest, b"hi")
+        dest = fresh_string()
+        with self.assertRaises(TypeError):
+            string_range_fill(dest, Source(b"hi"))
+        self.assertEqual(dest.size, 0)
+        # Truthy/falsy inline spellings refuse on the long arm
+        # before any store; on the short arm they stay unread.
+        for spelled in (1, 0, "inline"):
+            dest = fresh_string()
+            dest.inline = spelled
+            with self.assertRaises(ValueError):
+                string_range_fill(dest, b"0123456789abcdef")
+            self.assertEqual(dest.size, 0)
+            self.assertEqual(bytes(dest.buffer), bytes(16))
+            string_range_fill(dest, b"hi")
+            self.assertEqual(dest.data, b"hi")
+            self.assertIs(dest.inline, spelled)
+        dest = fresh_string()
+        dest.abandoned_heap_buffer = "no"
+        with self.assertRaises(ValueError):
+            string_range_fill(dest, b"0123456789abcdef")
+        self.assertEqual(dest.size, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -97,12 +97,20 @@ def string_range_fill(dest, source):
     Returns the destination object. ``source`` may contain NUL
     bytes; the copy is by length, not by terminator.
     """
-    if not isinstance(source, (bytes, bytearray)) and not (
-            isinstance(source, memoryview) and source.itemsize == 1):
+    # Exact source shapes only: a bytes/bytearray/memoryview
+    # subclass can spell its length or contents through the
+    # overridden dunders the snapshot below would trust.
+    if type(source) not in (bytes, bytearray) and not (
+            type(source) is memoryview and source.itemsize == 1):
         raise TypeError("source must be bytes")
     # Snapshot before copying: a bytearray/memoryview source that
     # aliases dest.buffer must not change under the fill.
     source = bytes(source)
+    # The destination is the modelled string object: a duck
+    # object (or subclass) spelling buffer/inline/size ran the
+    # fill and took the stores without being that object.
+    if type(dest) is not StringObject:
+        raise ValueError("dest must be an exact StringObject")
     if type(dest.buffer) is not bytearray:
         raise ValueError("dest buffer must be a bytearray")
     length = len(source)
@@ -119,6 +127,14 @@ def string_range_fill(dest, source):
         # without a free. Only a previous heap buffer is thereby
         # abandoned; a fresh inline buffer simply stops being the
         # data pointer, as in a normal SSO-to-heap transition.
+        # The inline flag and the abandoned marker are exact
+        # bools on this arm (both unread on the short path):
+        # truthiness spellings decided whether the previous
+        # heap buffer was recorded as abandoned.
+        if type(dest.inline) is not bool or \
+                type(dest.abandoned_heap_buffer) is not bool:
+            raise ValueError("dest inline/abandoned flags must "
+                             "be exact bools")
         if not dest.inline:
             dest.abandoned_heap_buffer = True
         dest.buffer = bytearray(source) + bytearray(1)
