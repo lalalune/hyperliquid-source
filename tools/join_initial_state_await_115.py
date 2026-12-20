@@ -119,7 +119,11 @@ def location(data, rel, va):
         raise ValueError('Location address must be an exact qword integer')
     if type(rel) is not dict:
         raise ValueError('relocations must be an exact dict')
-    ptr = rel.get(va)
+    # A bool/float key hash-equals the qword address (True == 1,
+    # 1.0 == 1) without being it: only an exact integer key is
+    # the relocation for this address.
+    ptr = next((value for key, value in rel.items()
+                if type(key) is int and key == va), None)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
     if type(ptr) is not int or not 0 <= ptr < (1 << 64):
