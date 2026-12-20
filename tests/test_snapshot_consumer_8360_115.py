@@ -134,6 +134,28 @@ class TestBuildMap(unittest.TestCase):
             subject.build_map(snapshot(), 2000000000)["di"],
             "test@0x1234#56")
 
+    def test_exact_name_and_slot_arrays(self):
+        # Inside the exact key set, name is an exact str and
+        # counts/values are exactly the 14 slot qwords: a bool/int
+        # name, dict-keyed slot maps, a short array (raw
+        # IndexError before) and a 15th hidden entry all refuse.
+        class Name(str):
+            pass
+
+        for bad in (snapshot(name=True), snapshot(name=123),
+                    snapshot(name=Name("test@0x1234#56")),
+                    snapshot(counts={i: 0 for i in range(14)}),
+                    snapshot(values={i: 0 for i in range(14)}),
+                    snapshot(counts=[0] * 13),
+                    snapshot(values=[0] * 15)):
+            with self.assertRaises(ValueError):
+                subject.build_map(bad, 2000000000)
+        got = subject.build_map(
+            snapshot(counts=tuple([3] + [0] * 13),
+                     values=tuple([2048] + [0] * 13)), 2000000000)
+        self.assertEqual(got["count.data-block"], "3")
+        self.assertEqual(got["bytes.data-block"], "2048")
+
     def test_zero_slots_still_produce_entries(self):
         # Unlike the twin's text dump, the sibling inserts all three
         # entries for every slot, including zero counts.
