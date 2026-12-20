@@ -181,3 +181,49 @@ def test_surrogate_name_refused_before_register_mutates():
     else:
         raise AssertionError("surrogate register accepted")
     assert (vec.size, vec.capacity) == (1, 1)
+
+
+def test_deleted_modelled_fields_refused():
+    # A field deleted after construction is a malformed object:
+    # refuse with ValueError at its read point, not AttributeError.
+    for field in ("name", "base_offset", "map_addr", "map_entries"):
+        group = OptionGroup("MutableDBOptions", 0x20, 0x6506DC0, 19)
+        delattr(group, field)
+        try:
+            repr(group)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+    group = OptionGroup("MutableDBOptions", 0x20, 0x6506DC0, 19)
+    del group.name
+    try:
+        group.heap_backed
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted name accepted by heap_backed")
+    vec = build_dboptions_configurable()
+    del vec.groups
+    for read in (lambda: vec.size, lambda: vec.byte_size,
+                 lambda: vec.register("x", 0x20, 0x1000, 1)):
+        try:
+            read()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted groups accepted")
+    # capacity is unread by size; register refuses it and
+    # mutates nothing.
+    vec = build_dboptions_configurable()
+    del vec.capacity
+    assert vec.size == 2
+    try:
+        vec.register("x", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted capacity accepted")
+    assert vec.size == 2 and not hasattr(vec, "capacity")
+    vec = build_dboptions_configurable()
+    assert (vec.size, vec.capacity) == (2, 2)
