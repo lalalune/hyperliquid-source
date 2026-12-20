@@ -51,6 +51,11 @@ class DigestQuorumVotesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data, self.fdes)
 
+    def test_stake_check_census_rejected(self):
+        # call 0x36c7f70 at 0x28a9c5b: rel32 low byte 0x10 -> 0x11 moves the
+        # target off the stake check, so one of its 13 call sites is gone
+        self._rejects(self._patch(0x28a9c5b + 1, b'\x11'))
+
     def test_multiplier_rejected(self):
         # mov edx, 3 -> 2
         self._rejects(self._patch(0x422e24d + 1, b'\x02'))
@@ -83,6 +88,28 @@ class DigestQuorumVotesTests(unittest.TestCase):
         # call 0x422e0f0 retargeted by one byte
         self._rejects(self._patch(0x36c82e4 + 1, b'\x08'))
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_bind_and_call_sites_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytearray(64), [])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [EntryDict(start=0, end=16)])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [{'start': True, 'end': 16}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [{'start': 0, 'end': True}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytearray(64), {1})
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytes(64), {True})
 
 if __name__ == '__main__':
     unittest.main()
