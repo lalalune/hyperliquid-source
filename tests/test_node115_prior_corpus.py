@@ -101,6 +101,27 @@ class PriorCorpusTests(unittest.TestCase):
                   "exhibits": [{"range": "0x200..0x210"}]}
         self.assertEqual(list(corpus._explicit_ranges(record)), [(0x200, 0x210)])
 
+    def test_range_bounds_are_exact_not_coerced(self):
+        self.assertEqual(corpus.parse_range([0x100, "0x125"]), (0x100, 0x125))
+        self.assertEqual(corpus.parse_range(["256", 293]), (256, 293))
+        for bad in ([True, 2], [1, 2.9], [1.0, 2], ["+0x10", "0x20"],
+                    [" 0x10", "0x20"], ["0x1_0", "0x20"], ["010", "020"],
+                    ["0o10", "0o20"], (0x100, 0x125)):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    corpus.parse_range(bad)
+        with self.assertRaises(ValueError):
+            corpus.parse_range("0x100..0x125 (037 bytes)")
+
+    def test_marker_and_documented_bounds_are_exact(self):
+        self.assertTrue(corpus.report_verified(corpus.MARKER + "\n"))
+        self.assertFalse(corpus.report_verified("not " + corpus.MARKER))
+        self.assertFalse(corpus.report_verified(corpus.MARKER.encode()))
+        for lo, hi in [(True, 2), (0, 2.0), (2, 2), (3, 2), (-1, 2)]:
+            with self.subTest(lo=lo, hi=hi):
+                with self.assertRaises(ValueError):
+                    corpus.is_documented(ROOT, lo, hi)
+
     def test_next_work_requires_an_existing_full_exhibit(self):
         with patch.dict(os.environ, {"NODE115_PRIOR_ROOT": str(ROOT)}):
             self.assertTrue(corpus.is_documented(ROOT, 0x63577f0, 0x635a786))
