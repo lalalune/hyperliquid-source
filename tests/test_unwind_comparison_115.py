@@ -168,6 +168,48 @@ class UnwindComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'personality slot has no relocation'):
             image.frame(start)
 
+    def test_object_refuses_unbounded_tables(self):
+        # The relocatable reader indexes its section, symbol and
+        # string tables directly; an extent or index outside the
+        # file must be refused by name, not read from whatever
+        # bytes follow or crash with a bare IndexError/TypeError.
+        cie = struct.pack('<II', 16, 0) + b'\x01zR\0\x01\x78\x10\x01\x1b\0\0\0'
+        base = relocatable(b'\xc3', b'\0\0\0\0', 1, cie, b'', None, [])
+        self.assertEqual(unwind.Object(base).frame(1, 0)['range'], 1)
+
+        def mutated(mutate):
+            data = bytearray(base)
+            mutate(data)
+            return bytes(data)
+
+        def section(data, i):
+            shoff = struct.unpack_from('<Q', data, 40)[0]
+            return shoff + 64 * i, struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i)
+
+        with self.assertRaisesRegex(ValueError, 'section name string table index'):
+            unwind.Object(mutated(lambda d: struct.pack_into('<H', d, 62, 99)))
+        with self.assertRaisesRegex(ValueError, 'section header table'):
+            unwind.Object(mutated(lambda d: struct.pack_into('<Q', d, 40, len(d) + 64)))
+
+        def symtab_size(data):
+            at, s = section(data, 6)
+            struct.pack_into('<Q', data, at + 32, s[5] + 3)
+        with self.assertRaisesRegex(ValueError, 'multiple of 24'):
+            unwind.Object(mutated(symtab_size))
+
+        def name_past(data):
+            _, s = section(data, 6)
+            _, t = section(data, 7)
+            struct.pack_into('<I', data, s[4] + 48, t[5] + 4)
+        with self.assertRaisesRegex(ValueError, 'name offset outside .strtab'):
+            unwind.Object(mutated(name_past))
+
+        def xindex(data):
+            _, s = section(data, 6)
+            struct.pack_into('<H', data, s[4] + 48 + 6, 0xffff)
+        with self.assertRaisesRegex(ValueError, 'SHT_SYMTAB_SHNDX'):
+            unwind.Object(mutated(xindex))
+
     def test_object_reader_round_trip_and_controls(self):
         for start in (PLAIN, THROWING):
             want = self.target.frame(start)

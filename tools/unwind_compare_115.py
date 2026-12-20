@@ -265,27 +265,67 @@ class Object:
         self.data = data
         shoff = struct.unpack_from('<Q', data, 40)[0]
         count, names = struct.unpack_from('<HH', data, 60)
+        # The section header table is read by index below, so its
+        # extent and the string-table index must be inside the file
+        # before any header is trusted.
+        require(shoff + 64 <= len(data), 'section header table outside the file')
         first = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
         count, names = count or first[5], first[6] if names == 0xffff else names
+        require(shoff + 64 * count <= len(data), 'section header table outside the file')
+        require(names < count, 'section name string table index outside the section table')
         self.sh = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i) for i in range(count)]
-        self._names = self.sh[names][4]
-        self.rela = {s[7]: s for s in self.sh if s[1] == 4}
-        wide = next((s for s in self.sh if s[1] == 18), None)
-        self.syms, table = [], next((s for s in self.sh if s[1] == 2), None)
+        for s in self.sh:
+            # SHT_NOBITS occupies no file bytes; every other section's
+            # bytes must be present, or reads silently truncate.
+            require(s[1] == 8 or s[4] + s[5] <= len(data), 'section bytes outside the file')
+        self._shstrtab = self.section(names)
+        self.rela = {}
+        for s in self.sh:
+            if s[1] == 4:
+                require(s[7] < count, 'relocation section target outside the section table')
+                # One relocation section per target: a second one
+                # would silently replace the first one's fields.
+                require(s[7] not in self.rela, f'duplicate relocation section for section {s[7]}')
+                self.rela[s[7]] = s
+        wide = [s for s in self.sh if s[1] == 18]
+        require(len(wide) <= 1, 'duplicate SHT_SYMTAB_SHNDX section')
+        tables = [s for s in self.sh if s[1] == 2]
+        require(len(tables) <= 1, 'duplicate symbol table')
+        self.syms, table = [], tables[0] if tables else None
+        self._strtab = b''
         if table:
-            text = self.sh[table[6]][4]
+            require(table[6] < count and self.sh[table[6]][1] == 3,
+                    'symbol table string table is not a string table section')
+            require(table[5] % 24 == 0, 'symbol table size is not a multiple of 24')
+            self._strtab = self.section(table[6])
             for i in range(table[5] // 24):
                 name, info, _, shndx, value, size = struct.unpack_from('<IBBHQQ', data, table[4] + 24 * i)
+                # Names live in the linked string table and nowhere
+                # else, as on the linked side (Image._symtab).
+                require(name < len(self._strtab), 'symbol name offset outside .strtab')
                 if shndx == 0xffff:
-                    shndx = struct.unpack_from('<I', data, wide[4] + 4 * i)[0]
-                self.syms.append((text + name, info & 15, shndx, value, size))
+                    require(wide, 'symbol section index needs a SHT_SYMTAB_SHNDX section')
+                    require(4 * i + 4 <= wide[0][5], 'SHT_SYMTAB_SHNDX entry outside its section')
+                    shndx = struct.unpack_from('<I', data, wide[0][4] + 4 * i)[0]
+                self.syms.append((name, info & 15, shndx, value, size))
         self._rel, self._sites = {}, None
 
-    def text(self, pos):
-        return self.data[pos:self.data.index(b'\0', pos)].decode('utf-8', 'replace')
+    @staticmethod
+    def _string(table, offset, what):
+        require(offset < len(table) or (offset == 0 and not table), f'{what} name offset outside its string table')
+        end = table.find(b'\0', offset)
+        require(end >= 0, f'{what} name is unterminated in its string table')
+        try:
+            return table[offset:end].decode()
+        except UnicodeDecodeError:
+            raise ValueError(f'{what} name is not valid UTF-8')
+
+    def text(self, offset):
+        return self._string(self._strtab, offset, 'symbol')
 
     def section_name(self, i):
-        return self.text(self._names + self.sh[i][0])
+        require(i < len(self.sh), 'section index outside the section table')
+        return self._string(self._shstrtab, self.sh[i][0], 'section')
 
     def section(self, i):
         return self.data[self.sh[i][4]:self.sh[i][4] + self.sh[i][5]] if self.sh[i][1] != 8 else b''
