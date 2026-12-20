@@ -55,7 +55,12 @@ def corrected_pair(s,n,correction=-1000000000):
     # of refusing like every other out-of-domain spelling.
     if type(s) is not int or type(n) is not int or type(correction) is not int:
         raise ValueError('outside raw signed return-pair domain')
-    if not -(1<<63)<=s<(1<<63) or not -(1<<31)<=n<(1<<31):
+    # correction is the measured i32 operand (parameters() reads it
+    # as '<i'): a wider spelling is not that operand, and adding it
+    # unchecked lets numeric_projection fabricate a record value
+    # no i32 correction could produce.
+    if not -(1<<63)<=s<(1<<63) or not -(1<<31)<=n<(1<<31) \
+            or not -(1<<31)<=correction<(1<<31):
         raise ValueError('outside raw signed return-pair domain')
     return (s+1,n+correction) if s<0 and n>0 else (s,n)
 

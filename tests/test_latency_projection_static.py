@@ -101,6 +101,18 @@ class LatencyProjectionTests(unittest.TestCase):
         for args in [(True, 0), (0, 1.0), (-1, 1, True), (-1, 1, 0.5)]:
             with self.assertRaises(ValueError):
                 subject.corrected_pair(*args)
+        # correction is the measured i32 operand: the i32 edges
+        # pass, one past either edge (or far wider) refuses.
+        self.assertEqual(subject.corrected_pair(-1, 1, -(1 << 31)),
+                         (0, 1 - (1 << 31)))
+        self.assertEqual(subject.corrected_pair(-1, 1, (1 << 31) - 1),
+                         (0, 1 + (1 << 31) - 1))
+        for bad in [1 << 31, -(1 << 31) - 1, 1 << 40]:
+            with self.assertRaises(ValueError):
+                subject.corrected_pair(-1, 1, bad)
+            with self.assertRaises(ValueError):
+                subject.numeric_projection(
+                    dict(self.params, second_correction=bad), -1, 1)
         for name, bad in [('divisor', True), ('divisor', 0),
                           ('divisor', '1e9'), ('cap', True),
                           ('cap', float('nan')), ('second_correction', 0.5)]:
