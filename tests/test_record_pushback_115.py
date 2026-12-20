@@ -174,6 +174,17 @@ def main():
         check(False, "list chunk accepted")
     except ValueError:
         check(True, "list chunk refused")
+    # A strided chunk compacts to 16 gathered bytes that pass
+    # the length check but were never stored contiguously;
+    # a multi-dimensional chunk flattens the same way.
+    strided = memoryview(b"".join(bytes([b, 0]) for b in b"SkipListFactoryO"))[::2]
+    for bad_chunk in (strided,
+                      memoryview(b"SkipListFactoryO" + b"\x00" * 16).cast("B", [2, 16])):
+        try:
+            key_from_chunks(bad_chunk, b"yOptions", 14, 22)
+            check(False, "strided chunk accepted")
+        except ValueError:
+            check(True, "strided chunk refused")
 
     # Subclass spellings refuse: an evil key must not classify a
     # 20-char heap key as SSO, and evil chunks must not substitute
