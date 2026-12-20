@@ -144,7 +144,15 @@ class Image:
 
     def __init__(self, data, names=None):
         self.data, self.names = data, dict(names or {})
-        self.secs = {s['name']: s for s in sections(data)}
+        secs = sections(data)
+        # The dict below takes one section per name, so a duplicate
+        # would silently decide which bytes every lookup reads -- and
+        # would hide the duplicate from eh_frame_records' own guard.
+        # Refuse the ambiguity for every name this class looks up.
+        for name in ('.eh_frame', '.text', '.gcc_except_table', '.symtab',
+                     '.strtab', '.dynsym', '.dynstr', '.rela.dyn'):
+            require(sum(s['name'] == name for s in secs) <= 1, f'duplicate section: {name}')
+        self.secs = {s['name']: s for s in secs}
         self.cies, fdes = eh_frame_records(data, list(self.secs.values()))
         self.fdes = {f['start']: f for f in fdes}
         require(len(self.fdes) == len(fdes), 'one FDE per start')
