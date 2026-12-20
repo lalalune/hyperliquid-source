@@ -41,6 +41,16 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a missing
+    # field like any other: refuse with ValueError (as the module
+    # docstring promises) instead of crashing raw with
+    # AttributeError on the field read.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
                   0x1B0, 0x190, 0x170, 0x150, 0x130, 0x40, 0x20, 0x00)
 NODE_SIZE = 0x60
@@ -56,11 +66,13 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
-        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
-        if self.kind != "heap":
+        kind = _field(self, "kind", "string field")
+        if type(kind) is not str or kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (kind,))
+        if kind != "heap":
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        capacity = _field(self, "capacity", "string field")
+        return (_qword("capacity", capacity) + 1) & MASK64
 
 
 class Node:
@@ -92,21 +104,22 @@ def _check_list(head, seen):
     while stack:
         kind, node = stack.pop()
         if kind == "after":
-            _check_string(node.str_b)
-            _check_string(node.str_a)
-            stack.append(("list", node.next))
+            _check_string(_field(node, "str_b", "node"))
+            _check_string(_field(node, "str_a", "node"))
+            stack.append(("list", _field(node, "next", "node")))
             continue
         if node is None:
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
+        label = _field(node, "label", "node")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
-        if type(node.label) is not str:
+            raise ValueError("cyclic tree at node %r" % (label,))
+        if type(label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
         stack.append(("after", node))
-        stack.append(("list", node.child))
+        stack.append(("list", _field(node, "child", "node")))
 
 
 def _destroy_list(head, deletes, seen):
@@ -117,24 +130,26 @@ def _destroy_list(head, deletes, seen):
     while stack:
         kind, node = stack.pop()
         if kind == "after":
-            size = node.str_b.delete_size()
+            label = _field(node, "label", "node")
+            size = _field(node, "str_b", "node").delete_size()
             if size is not None:
-                deletes.append(("delete-string-B", node.label, size))
-            size = node.str_a.delete_size()
+                deletes.append(("delete-string-B", label, size))
+            size = _field(node, "str_a", "node").delete_size()
             if size is not None:
-                deletes.append(("delete-string-A", node.label, size))
-            deletes.append(("delete-node", node.label, NODE_SIZE))
-            stack.append(("list", node.next))
+                deletes.append(("delete-string-A", label, size))
+            deletes.append(("delete-node", label, NODE_SIZE))
+            stack.append(("list", _field(node, "next", "node")))
             continue
         if node is None:
             continue
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node %r"
+                             % (_field(node, "label", "node"),))
         seen.add(id(node))
         stack.append(("after", node))
-        stack.append(("list", node.child))
+        stack.append(("list", _field(node, "child", "node")))
 
 
 def destroy_object(obj):
