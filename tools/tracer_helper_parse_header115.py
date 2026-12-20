@@ -120,7 +120,10 @@ def parse_version_str(s):
     concatenation of every digit in the string, e.g. b"1.0.0" -> 100.
     On error the version out-parameter is left untouched (None here).
     """
-    if not isinstance(s, (bytes, bytearray)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute a different version
+    # string than the buffer it was constructed with.
+    if type(s) not in (bytes, bytearray):
         raise TypeError("parse_version_str takes bytes")
     s = bytes(s)
     first = s.find(b".")
@@ -157,7 +160,9 @@ def split_payload(payload):
       pos is a found TAB index + 1, or 0 after the wrap.  The check is
       kept in the model for fidelity.
     """
-    if not isinstance(payload, (bytes, bytearray)):
+    # Exact buffer types only (see parse_version_str): a subclass
+    # __bytes__ could substitute a different payload.
+    if type(payload) not in (bytes, bytearray):
         raise TypeError("split_payload takes bytes")
     payload = bytes(payload)
     fields = []
