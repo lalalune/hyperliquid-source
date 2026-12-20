@@ -66,10 +66,18 @@ def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias. No
     # copy: the image is ~106 MB, so return the buffer itself
     # (a multi-byte memoryview is viewed as underlying bytes).
-    if isinstance(value, (bytes, bytearray)):
+    # Exact spellings only: a bytes/bytearray subclass can answer
+    # through overridden accessors, and a strided memoryview made
+    # cast("B") crash with TypeError instead of refusing.
+    if type(value) in (bytes, bytearray):
         return value
-    if isinstance(value, memoryview):
-        return value.cast("B")
+    if type(value) is memoryview:
+        if not value.c_contiguous:
+            raise ValueError("%s must be a bytes-like buffer" % name)
+        try:
+            return value.cast("B")
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a bytes-like buffer" % name)
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
