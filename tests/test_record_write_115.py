@@ -52,5 +52,16 @@ r=run(tag=True); ck("bool tag refused", r[1]=="ValueError")
 r=run(tag=-1, dispatch=lambda *a:(1,3,b""), direct=9); ck("neg tag completes arm1", r[0]=="ret" and r[2]==False)
 r=run(direct=True); ck("bool direct refused", r[1]=="ValueError")
 r=run(dispatch=lambda *a:[0,3,b""]); ck("list dispatch result refused", r[1]=="ValueError")
+# Wide-format memoryview key/second: len() counts elements,
+# bytes() spells more bytes, so the built key was sized short.
+for _kw in ({"key": memoryview(b"abcd").cast("H")},
+            {"key": b"ab", "second": memoryview(b"abcd").cast("H")}):
+    try:
+        m.build_internal_key(_kw["key"], 5, _kw.get("second", b""))
+        ck("wide-format view refused %r" % (_kw,), False)
+    except ValueError:
+        ck("wide-format view refused %r" % (_kw,), True)
+ck("byte view key still builds",
+   m.build_internal_key(memoryview(b"ab"), 5)["total"] == 11)
 assert ok == n, f"{ok}/{n} checks pass"
 print(f"{ok} checks pass")
