@@ -173,6 +173,17 @@ def test_seed_subclass_and_non_bytes_payload_are_refused():
     assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
 
 
+def test_strided_memoryview_refused():
+    strided = memoryview(b"axbxcx")[::2]  # compacts to b"abc"
+    try:
+        hash_entry(strided, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("strided memoryview accepted")
+    assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

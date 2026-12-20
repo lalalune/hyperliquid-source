@@ -52,6 +52,11 @@ def hash_entry(data, seed):
     if isinstance(data, memoryview):
         if data.itemsize != 1:
             raise ValueError("data must be a bytes-like payload")
+        # A strided view is not the contiguous [data, data+length)
+        # span: tobytes() would compact every other byte, hashing
+        # a payload the caller never supplied.
+        if not data.c_contiguous:
+            raise ValueError("data must be a contiguous buffer")
         data = data.tobytes()
     if type(data) not in (bytes, bytearray):
         raise ValueError("data must be a bytes-like payload")
