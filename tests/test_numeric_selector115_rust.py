@@ -54,4 +54,13 @@ class NumericRustTests(unittest.TestCase):
         self.assertTrue(actual['own_objects_reproducible']);self.assertEqual(len(actual['compiled_source_controls']),7);self.assertEqual(len(actual['native_operand_controls']),6)
         for row in actual['compiled_source_controls']+actual['native_operand_controls']:
             self.assertTrue(row['rejected']);self.assertNotEqual(row['expected'],row['changed'])
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1,0,'false','',None,[1]):
+            with self.assertRaisesRegex(ValueError,'exact bool'):t.require(condition,'checked fact')
+        for message in (123,None,b'x'):
+            with self.assertRaisesRegex(ValueError,'exact str'):t.require(True,message)
+        t.require(True,'checked fact')
+        with self.assertRaisesRegex(ValueError,'checked fact'):t.require(False,'checked fact')
+
 if __name__=='__main__':unittest.main()
