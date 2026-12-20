@@ -181,7 +181,7 @@ def main():
         pass
 
     for bad in (dict(good, extra=1), LyingDict(good),
-                dict(good, **{1: 2})):
+                {**good, 1: 2}):
         try:
             histogram_line("h", bad)
             check("histogram-key-refusal", False, True)
@@ -191,6 +191,41 @@ def main():
                     ("p50", "p95", "p99", "p100", "count", "sum")}
     check("histogram-printed-only",
           histogram_line("h", printed_only), histogram_line("h", good))
+
+    # shared_ptr_copy records/pointer are exact too: bool/float/
+    # str pointers, foreign or str-subclass keys, dict subclasses
+    # and a non-dict control refuse before dst changes; a wide
+    # pointer wraps at qword width.
+    class KeyStr(str):
+        pass
+
+    for bad_src in ({"ptr": True, "control": None},
+                    {"ptr": 1.0, "control": None},
+                    {"ptr": "0x1234", "control": None},
+                    {"ptr": 1, "control": None, "extra": 9},
+                    {KeyStr("ptr"): 1, "control": None},
+                    LyingDict(ptr=1, control=None),
+                    {"ptr": 1, "control": []},
+                    {"ptr": 1, "control": LyingDict(use_count=1)},
+                    {"ptr": 1, "control": {"use_count": 1, "extra": 9}}):
+        dst = {"ptr": "old", "control": "old"}
+        try:
+            shared_ptr_copy(dst, bad_src)
+            check("sp-copy-exact-refusal", False, True)
+        except ValueError:
+            check("sp-copy-exact-refusal", dst,
+                  {"ptr": "old", "control": "old"})
+    for bad_dst in (LyingDict(), {"ptr": 0, "extra": 9}):
+        try:
+            shared_ptr_copy(bad_dst, {"ptr": 1, "control": None})
+            check("sp-copy-dst-refusal", False, True)
+        except ValueError:
+            check("sp-copy-dst-refusal", True, True)
+    dst = {}
+    check("sp-copy-ptr-qword-wrap",
+          shared_ptr_copy(dst, {"ptr": (1 << 64) + 5, "control": None}),
+          None)
+    check("sp-copy-ptr-wrapped", dst["ptr"], 5)
 
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
