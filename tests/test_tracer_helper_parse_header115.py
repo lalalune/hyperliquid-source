@@ -307,5 +307,18 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual((n_split, n_parse, n_header), (600, 600, 1200))
 
 
+class StridedViewTests(unittest.TestCase):
+    def test_status_refuses_strided_message(self):
+        for view in (memoryview(b"eXrXrX")[::2],
+                     memoryview(b"err")[::-1],
+                     memoryview(bytearray(b"errerr")).cast("B", (2, 3))):
+            with self.assertRaises(ValueError):
+                Status(K_CORRUPTION, view)
+
+    def test_status_contiguous_view_still_works(self):
+        self.assertEqual(
+            Status(K_CORRUPTION, memoryview(b"err")).message, b"err")
+
+
 if __name__ == "__main__":
     unittest.main()
