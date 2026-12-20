@@ -320,3 +320,34 @@ def test_exact_bool_and_byte_operands():
     else:
         raise AssertionError("wide memoryview tag accepted")
 
+def test_tag_message_refuse_subclass_spellings():
+    # A bytes subclass spelling its length through __len__ made
+    # the varint/LE32 length prefix name 999 bytes while the join
+    # wrote the 2 buffer bytes; a __buffer__ spelling swapped the
+    # joined contents. Exact buffers keep building unchanged.
+    class LenLie(bytes):
+        def __len__(self):
+            return 999
+
+    class BufferLie(bytes):
+        def __buffer__(self, flags):
+            return memoryview(b"999,")
+
+    class BytearrayLie(bytearray):
+        def __len__(self):
+            return 999
+
+    for build in (lambda: build_message(LenLie(b"AB")),
+                  lambda: build_message(BufferLie(b"AB")),
+                  lambda: build_message(BytearrayLie(b"AB")),
+                  lambda: build_frame(0, 1, LenLie(b"msg")),
+                  lambda: build_frame(0, 1, BufferLie(b"msg"))):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass spelling accepted")
+    assert build_message(bytearray(b"AB")) == build_message(b"AB")
+    assert build_frame(0, 1, bytearray(b"msg")) == \
+        build_frame(0, 1, b"msg")
