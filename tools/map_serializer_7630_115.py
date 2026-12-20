@@ -18,6 +18,8 @@ BLOCK_C = "block_c"
 
 OK = 0
 
+_MISSING = object()
+
 
 def _exact(value, name):
     if type(value) is not int:
@@ -118,8 +120,15 @@ def serialize_map(entries, prefix="", delimiter="; ",
         if type(entry) is not dict or any(
                 type(key) is not str for key in entry):
             raise ValueError("entry must be an exact dict with exact str keys")
+        # A missing field is a sentinel, not a KeyError: the exact
+        # field checks in dispatch_full/emit_entry refuse it with
+        # ValueError only on the arm that actually reads it, so a
+        # skipped entry's absent flags/type/name/value stay unread
+        # exactly as an invalid-typed unread field does.
         outcome, _reason = dispatch_full(
-            entry["verification"], entry["flags"], entry["type"],
+            entry.get("verification", _MISSING),
+            entry.get("flags", _MISSING),
+            entry.get("type", _MISSING),
             opts_plus04, opts_plus28,
             entry.get("rec_d9_bit0", False),
             entry.get("rec_d9_bit7", False))
@@ -130,5 +139,6 @@ def serialize_map(entries, prefix="", delimiter="; ",
                        "serialize status") & 0xFF
         if error != 0:
             return error, out
-        out += emit_entry(prefix, entry["name"], entry["value"], delimiter)
+        out += emit_entry(prefix, entry.get("name", _MISSING),
+                          entry.get("value", _MISSING), delimiter)
     return OK, out
