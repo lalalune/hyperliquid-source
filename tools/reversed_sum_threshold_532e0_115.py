@@ -162,8 +162,24 @@ def check(holder, global_pair=()):
     # AttributeError.
     if type(holder) is not Holder:
         raise ValueError("holder is not an exact Holder")
+    # Only an exact str key in the instance dict is the stored
+    # slot: getattr also spelled a deleted slot through a class
+    # attribute, and found a str-subclass dict key through hash
+    # equality, so check reversed/summed a range (or cleared a
+    # flag) nobody stored.
+    def slot(name):
+        try:
+            state = object.__getattribute__(holder, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is dict:
+            for key in state:
+                if type(key) is str and key == name:
+                    return state[key]
+        return missing
+
     missing = object()
-    range_pair = getattr(holder, "range_pair", missing)
+    range_pair = slot("range_pair")
     if range_pair is missing:
         raise ValueError("holder is missing slot 'range_pair'")
     if range_pair is None:
@@ -173,9 +189,10 @@ def check(holder, global_pair=()):
         # refuse or be masked here -- it is handed back exactly
         # as stored, untouched. Reading it before this branch
         # refused a run the binary completes.
-        return None, getattr(holder, "flag", None), evaluate_range(
+        flag_after = slot("flag")
+        return None, (None if flag_after is missing else flag_after), evaluate_range(
             _elements(global_pair, "global_pair"))
-    flag_value = getattr(holder, "flag", missing)
+    flag_value = slot("flag")
     if flag_value is missing:
         raise ValueError("holder is missing slot 'flag'")
     flag = _exact_int(flag_value, "flag") & 0xFF
