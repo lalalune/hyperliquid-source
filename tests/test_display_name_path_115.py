@@ -227,5 +227,77 @@ class DisplayNameEvidenceTests(unittest.TestCase):
                     self.assertEqual((out / name).read_bytes(), (packet / name).read_bytes())
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        _vals = {'tag_bias': 10, 'tag_default_index': 0, 'success_outer_tag': 1,
+                 'error_outer_tag': 2, 'prior_rejection_word': 3,
+                 'wrapper_length_limit_exclusive': 100, 'wrapper_length_error_word': 4,
+                 'success_word': 5, 'name_max_inclusive': 32, 'name_min_inclusive': 3,
+                 'too_long_error_word': 6, 'too_short_error_word': 7,
+                 'duplicate_error_word': 8}
+        self.assertEqual(evidence.table_index(12, _vals, 5), 2)
+        self.assertEqual(evidence.predict(0, False, False, _vals), ('empty', 1, 5, 'erase'))
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            evidence.verify_digest(b'x')
+        import tempfile as _tf
+        from pathlib import Path as _P
+        with _tf.TemporaryDirectory() as _td:
+            _p = _P(_td) / 'o.tsv'; evidence.write_tsv(_p, ['a'], [['b']])
+            self.assertEqual(_p.read_text(), 'a\nb\n')
+            class _SubPath(_P):
+                pass
+            for fn, args in ((evidence.verify_digest, (Blob(b'x'),)),
+                             (evidence.verify_digest, (bytearray(b'x'),)),
+                             (evidence.table_index, (12, Map(_vals), 5)),
+                             (evidence.table_index, (12, _vals, True)),
+                             (evidence.table_index, (12, _vals, Va(5))),
+                             (evidence.predict, (0, False, False, Map(_vals))),
+                             (evidence.write_tsv, (_SubPath(_p), ['a'], [['b']])),
+                             (evidence.write_tsv, (_p, Keys(['a']), [['b']])),
+                             (evidence.write_tsv, (_p, ['a'], Keys([['b']])))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+
+
+class ExactOffsetControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Text(str):
+            pass
+        image = object.__new__(evidence.Image)
+        image.data = bytes([0x48, 0x8B, 0x05, 1, 0, 0, 0] + [0] * 9)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 4,
+                           'address': 0, 'size': 16, 'offset': 0}]
+        self.assertEqual(image.offset(2, 3), 2)
+        self.assertEqual(image.offset(0, 1, executable=True), 0)
+        self.assertEqual(image.section('.text')['address'], 0)
+        self.assertEqual(evidence.rip_target(image, 0, b'\x48\x8b\x05'), 8)
+        for fn, args, kwargs in (
+                (image.offset, (True, 2), {}), (image.offset, (0, True), {}),
+                (image.offset, (0, 1), {'executable': 1}),
+                (image.section, (Text('.text'),), {}),
+                (evidence.rip_target, (image, 0, bytearray(b'\x48\x8b\x05')), {}),
+                (evidence.rip_target, (image, 0, Blob(b'\x48\x8b\x05')), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kwargs)
+
 if __name__ == '__main__':
     unittest.main()
