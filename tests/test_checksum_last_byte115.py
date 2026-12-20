@@ -118,5 +118,50 @@ class ChecksumLastByteTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+class ExactOperandTests(unittest.TestCase):
+    def test_crc_operands_are_exact_u32(self):
+        table = m.build_table()
+        for bad in (True, 1.5, '0', None):
+            with self.assertRaises(ValueError):
+                m.extend_bitwise(bad, b'x')
+            with self.assertRaises(ValueError):
+                m.extend_table(bad, b'x', table)
+            with self.assertRaises(ValueError):
+                m.mask(bad)
+            with self.assertRaises(ValueError):
+                m.step(bad)
+        # Genuine integers read at native u32 width.
+        self.assertEqual(m.mask(1 << 32), m.mask(0))
+        self.assertEqual(m.extend_bitwise(1 << 32, b''), 0)
+
+    def test_data_must_be_exact_bytes(self):
+        table = m.build_table()
+        for bad in ([256], 'x', bytearray(b'x'), None, 1):
+            with self.assertRaises(ValueError):
+                m.extend_bitwise(0, bad)
+            with self.assertRaises(ValueError):
+                m.extend_table(0, bad, table)
+            with self.assertRaises(ValueError):
+                m.checksum_crc32c_arm(bad, 0)
+
+    def test_table_must_be_256_exact_u32_entries(self):
+        for bad in (m.build_table()[:255], tuple(m.build_table()),
+                    [True] * 256, [1 << 32] * 256, None):
+            with self.assertRaises(ValueError):
+                m.extend_table(0, b'x', bad)
+        self.assertEqual(
+            m.extend_table(0, b'123456789', m.build_table()), 0xE3069283)
+
+    def test_case_generation_and_aggregate_operands_exact(self):
+        for bad in (-1, True, 1.5, '3'):
+            with self.assertRaises(ValueError):
+                m.generate_cases(count=bad)
+        with self.assertRaises(ValueError):
+            m.generate_cases(seed=True)
+        for bad_out in (True, -1, 1 << 32, '0'):
+            with self.assertRaises(ValueError):
+                m.case_aggregate([(b'', 0, bad_out)])
+
+
 if __name__ == '__main__':
     unittest.main()
