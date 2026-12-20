@@ -26,6 +26,12 @@ def require(condition, message):
 
 
 def verify(data, check_identity=True):
+    # Exact shapes only: a truthy non-bool spelling must not
+    # silently enable or disable the identity gate, and a
+    # memoryview/list/str image must not alias the captured bytes
+    # (the self-test's mutated bytearray copy stays readable).
+    require(type(check_identity) is bool, "check_identity must be an exact bool")
+    require(type(data) in (bytes, bytearray), "target must be exact bytes")
     require(len(data) == TARGET_SIZE, "target size")
     digest = hashlib.sha256(data).hexdigest()
     if check_identity:
