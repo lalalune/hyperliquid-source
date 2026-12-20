@@ -299,3 +299,36 @@ def test_cases_tsv_matches():
         case = generated[int(row["index"])]
         assert _row(case) == row, row
         assert _expected(case) == case["out"], row
+
+
+def test_strided_or_multidim_views_refused():
+    # Indexing/bytes() compacted a strided key (b"ab" gathered
+    # from b"aXbX"), flattened a 2-D one and reversed a reversed
+    # one, ordering bytes that are not adjacent in the buffer.
+    for view in (memoryview(b"aXbX")[::2],
+                 memoryview(b"ba")[::-1],
+                 memoryview(b"abcd").cast("B", [2, 2])):
+        for call in (lambda: m.compare(view, b"ab"),
+                     lambda: m.compare(b"ab", view),
+                     lambda: m.reverse_compare(view, b"ab"),
+                     lambda: m.compare_without_timestamp(
+                         view, False, b"ab", False),
+                     lambda: m.reverse_compare_without_timestamp(
+                         view, False, b"ab", False),
+                     lambda: m.equal_without_timestamp(view, b"ab"),
+                     lambda: m.find_short_successor(view),
+                     lambda: m.find_shortest_separator(view, b"c"),
+                     lambda: m.find_shortest_separator(b"a", view),
+                     lambda: m.reverse_find_shortest_separator(
+                         view, b"a"),
+                     lambda: m.is_same_length_immediate_successor(
+                         view, b"ac")):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided view accepted")
+    # Contiguous views keep working.
+    assert m.compare(memoryview(b"ab"), b"ab") == 0
+    assert m.find_short_successor(memoryview(b"ab")) == b"b"

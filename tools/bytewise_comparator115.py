@@ -217,6 +217,16 @@ VTABLE_SLOTS = {
 }
 
 
+def _checked_bytes(value, name):
+    # Indexing/bytes() would compact a strided view, flatten a
+    # multi-dimensional one and reverse a reversed one, ordering
+    # bytes that are not adjacent in the caller's buffer.
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or not value.c_contiguous):
+        raise ValueError(f"{name} must be a contiguous byte buffer")
+    return bytes(value)
+
+
 def compare(a, b):
     """Transliteration of `BytewiseComparatorImpl::Compare` (0x61bdbf0,
     and its second copy 0x61bdd50).
@@ -225,6 +235,8 @@ def compare(a, b):
     (first differing byte's difference, not normalised); equal
     prefixes fall through to the -1/0/+1 length tiebreak.
     """
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -251,6 +263,8 @@ def reverse_compare(a, b):
     (0x61bdcf0, and its second copy 0x61bdda0): exact negation of
     `compare` (negated memcmp value, inverted length tiebreak).
     """
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -297,6 +311,8 @@ def equal_without_timestamp(a, b):
     """Transliteration of `EqualWithoutTimestamp` (0x61bd950):
     false when the lengths differ, else memcmp == 0.
     """
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     if len(a) != len(b):
         return False
     return a == b
@@ -313,7 +329,7 @@ def find_short_successor(key):
     First byte != 0xff is incremented and the string is truncated
     to that position + 1; unchanged when empty or all 0xff.
     """
-    buf = bytearray(key)
+    buf = bytearray(_checked_bytes(key, "key"))
     for i, byte in enumerate(buf):
         if byte != 0xFF:
             buf[i] = byte + 1
@@ -333,6 +349,8 @@ def find_short_successor_model(key):
 
 def find_shortest_separator(start, limit):
     """Transliteration of `FindShortestSeparator` (0x61bd9e0)."""
+    start = _checked_bytes(start, "start")
+    limit = _checked_bytes(limit, "limit")
     buf = bytearray(start)
     n = min(len(buf), len(limit))
     i = 0
@@ -379,6 +397,8 @@ def reverse_find_shortest_separator(start, limit):
     limit[i], truncate to i+1 with no byte change; otherwise
     unchanged.
     """
+    start = _checked_bytes(start, "start")
+    limit = _checked_bytes(limit, "limit")
     buf = bytearray(start)
     n = min(len(buf), len(limit))
     if n == 0:
@@ -413,6 +433,8 @@ def is_same_length_immediate_successor(a, b):
     (0x61bd730): same nonzero length, first differing byte has
     b[i] == a[i]+1, and every later byte is 0xff in a and 0x00 in b.
     """
+    a = _checked_bytes(a, "a")
+    b = _checked_bytes(b, "b")
     if len(a) == 0 or len(a) != len(b):
         return False
     n = len(a)
