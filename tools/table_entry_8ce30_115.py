@@ -36,6 +36,18 @@ CONSUMER_ROUTINE = 0x5D52B60
 CONSUMER_SITE = 0x5D52B76
 
 
+def _field(owner, name):
+    # Only an exact str key is the stored table slot: a
+    # str-subclass key hash-equals the documented name, so
+    # owner[name] spelled the +0x988/+0x990 pointer from a
+    # slot nobody stored under that name (including spelling
+    # an empty table). A missing exact slot keeps KeyError.
+    for key in owner:
+        if type(key) is str and key == name:
+            return owner[key]
+    raise KeyError(name)
+
+
 def table_entry(owner, index):
     """Run the pinned behaviour.
 
@@ -62,8 +74,8 @@ def table_entry(owner, index):
     # not the owner object at all.
     if type(owner) is not dict:
         raise ValueError("owner must be the exact dict of table slots")
-    begin = owner["table_begin_0x988"]
-    end = owner["table_end_0x990"]
+    begin = _field(owner, "table_begin_0x988")
+    end = _field(owner, "table_end_0x990")
     if begin is end:
         return None
     if begin is None:

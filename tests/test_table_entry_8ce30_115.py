@@ -164,6 +164,25 @@ def main():
     check("exact owner/index/entry unchanged",
           table_entry(good, 1) == "e1")
 
+    # A str-subclass key hash-equals the documented slot name,
+    # so subscripting spelled the begin/end pointer (even an
+    # empty table, when both spellings held the same list).
+    class SubStr(str):
+        pass
+
+    for owner in ({SubStr("table_begin_0x988"): shared,
+                   "table_end_0x990": shared},
+                  {"table_begin_0x988": shared,
+                   SubStr("table_end_0x990"): ["x"]},
+                  {SubStr("table_begin_0x988"): shared,
+                   "table_end_0x990": ["x"]}):
+        try:
+            table_entry(owner, 0)
+            check("str-subclass slot key refused", False)
+        except KeyError:
+            check("str-subclass slot key refused", True)
+    check("exact slots still select", table_entry(good, 0) == "e0")
+
     print("%d checks pass" % len(CHECKS))
 
 
