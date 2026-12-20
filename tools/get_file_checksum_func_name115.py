@@ -152,11 +152,38 @@ def get_file_checksum_func_name(writer, gen_name=None,
     leaves no frame of this function, so the throw reaches this
     function's caller directly).
     """
+    # Exact shapes only, as in the sibling #115 models: the writer
+    # state is the documented dict, the generator slot is either
+    # null or the documented {"name": str} dict, and Name()
+    # returns a const char*, modelled as an exact str. Without
+    # these gates a falsy non-null generator (0/False/"") took
+    # the dispatch arm, a missing/non-str gen_name was returned
+    # verbatim as func_name (None/int/bytes -- no const char*
+    # spells those, and the direct callers strlen() the result),
+    # a truthy non-bool gen_throws spelled the throw, and a
+    # malformed writer/generator crashed raw with
+    # TypeError/KeyError instead of being refused. The null arm
+    # still reads neither gen_name nor gen_throws: no generator
+    # means Name() is never called.
+    if type(writer) is not dict or "checksum_generator" not in writer:
+        raise ValueError(
+            "writer must be an exact dict with a "
+            "checksum_generator field: %r" % (writer,))
     gen = writer["checksum_generator"]
     if gen is None:
         return {"func_name": UNKNOWN_LITERAL}
+    if type(gen) is not dict or type(gen.get("name")) is not str:
+        raise ValueError(
+            "checksum_generator must be None or an exact dict "
+            "with an exact str name: %r" % (gen,))
+    if type(gen_throws) is not bool:
+        raise ValueError(
+            "gen_throws must be an exact bool: %r" % (gen_throws,))
     if gen_throws:
         raise GeneratorThrew(gen["name"])
+    if type(gen_name) is not str:
+        raise ValueError(
+            "gen_name must be an exact str: %r" % (gen_name,))
     return {"func_name": gen_name}
 
 

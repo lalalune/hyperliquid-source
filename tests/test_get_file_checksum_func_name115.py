@@ -56,6 +56,52 @@ def test_throw_vacuous_with_no_generator():
         NULL_WRITER, gen_throws=True) == {"func_name": "Unknown"}
 
 
+def test_rejects_non_str_gen_name_and_malformed_shapes():
+    # Name() returns a const char*, modelled as an exact str: a
+    # missing/non-str gen_name must be refused, not returned
+    # verbatim as func_name. A falsy non-null generator is not
+    # the null slot, a truthy non-bool gen_throws does not spell
+    # the throw, and malformed writer/generator shapes are
+    # refused with ValueError instead of crashing raw.
+    bad_calls = [
+        lambda: tool.get_file_checksum_func_name(GEN_WRITER),
+        lambda: tool.get_file_checksum_func_name(
+            GEN_WRITER, gen_name=123),
+        lambda: tool.get_file_checksum_func_name(
+            GEN_WRITER, gen_name=b"Crc32c"),
+        lambda: tool.get_file_checksum_func_name(
+            {"checksum_generator": 0}, gen_name=None),
+        lambda: tool.get_file_checksum_func_name(
+            GEN_WRITER, gen_name="x", gen_throws=1),
+        lambda: tool.get_file_checksum_func_name([]),
+        lambda: tool.get_file_checksum_func_name({}),
+        lambda: tool.get_file_checksum_func_name(
+            {"checksum_generator": {}}, gen_name="x",
+            gen_throws=True),
+        lambda: tool.get_file_checksum_func_name(
+            {"checksum_generator": {"name": 123}}, gen_name="x"),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted malformed call")
+    # The null arm still reads neither gen_name nor gen_throws,
+    # and a throwing Name() returns no string to validate.
+    assert tool.get_file_checksum_func_name(
+        NULL_WRITER, gen_name=123, gen_throws=1) == \
+        {"func_name": "Unknown"}
+    try:
+        tool.get_file_checksum_func_name(
+            GEN_WRITER, gen_name=None, gen_throws=True)
+    except tool.GeneratorThrew:
+        pass
+    else:
+        raise AssertionError("expected GeneratorThrew")
+
+
 def test_body_and_source_hashes_match_census():
     data = open(tool._bin_path(), "rb").read()
     assert hashlib.sha256(data).hexdigest() == tool.ARTIFACT_SHA256
