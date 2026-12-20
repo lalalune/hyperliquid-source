@@ -1,0 +1,65 @@
+# RE-009 #11359: compact Locus child 1 (`cls`, `Clearinghouse` full 19/19 row reader)
+
+- Component ID: `abci`, hl-node #115 root inputs under #11359 (synchronization and validation with the real formats).
+- Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`, 105,896,032 bytes, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source commit: branch `hl-node-compact-locus-cls-full-115` on `origin/main` (`7a686deed763b4fc54a9e1f84ea5f200d49c2d22`).
+- Claim status: observation for the bindings below, re-derived from the ELF and executed offline via `tools/x86_115.py` by `verify.py`. The Rust reader is independently authored. Real `#115` capture parity and every root-level gate remain open.
+- Scope included: completing all four remaining nested `Clearinghouse` row fields in Locus child `[0.1] cls` (`Locus +0x7c0`, `0x18` bytes, descriptor `0x64793a8`, create `0x43cfe60`, visit `0x43cfeb0 -> 0x3d67690`, row descriptor `0x647a010`, `0x510` B, 19-child loop `0x4504270`): `[1] user_states` (`+0x60`, `0xe8` B, `0x44fd0f0`), `[2] oracle` (`+0x148`, `0x1b0` B, `0x3918770`), `[9] halted_assets` (`+0x4c8`, `0x18` B, `0x450f8a0`), and `[17] moh` (`+0x378`, `0x130` B, `0x44e7700`, both Arm 0 `1 << 63` and Arm 1 `< 1 << 63`), advancing populated `Clearinghouse` row coverage from `15/19 -> 19/19` and lifting the nonempty-vector `None` gate.
+- Scope excluded: real `#115` checkpoint/capture parity, replay, uninitialized `OnceLock` fallback hashing in `[31] hyper_evm` (`RE-009-i11359-compact-hyper-evm`), and any progress gate or byte-window registry change.
+
+## What changed
+
+- `src/hl-node/src/checkpoint_root/locus_cls_fields.rs` (new, `#![forbid(unsafe_code)]`) implements the complete readers for `[1] user_states`, `[2] oracle`, `[9] halted_assets`, and `[17] moh` (5 indexed tables, 11 ring-or-tree map layouts, `Box<0xb0 B>`, `Vec<[0x20B; 3]>`, `[unit; 2]` fixed arrays, `BTreeSet<u64>`, `BTreeSet<Address>`, tagged and niche options including `0x4512df0` sentinel `(1 << 63) + 1`, and flattened two-level enum `0x44f3140` + `0x44ec010`), reusing `locus_ftr::{Allocs, Map, Sink, at, map, word}` and `pub(super)` helpers exported from `locus_scl.rs` (`NICHE_NONE`, `Table`, `flag`, `byte_enum`, `tagged_opt`, `vec_visit`, `table`, `u64_set`). No `Cargo.toml` or `Cargo.lock` changes.
+- `src/hl-node/src/checkpoint_root/locus_cls.rs` wires all four nested readers into `row()`, removes the now-unused `UNREAD` constant (eliminating the dead-code compiler warning on `locus_cls.rs:48`) and the `path[0] == 0 => None` nonempty gate in `subtree()`, passes `nodes` alongside `allocations`, and updates `locus_cls::tests` to validate all 19/19 row children on two-row fixtures (plus null-`Box` Arm 1 rejection).
+- `src/hl-node/src/checkpoint_root/locus.rs` passes `nodes` to `locus_cls::subtree(...)`; `src/hl-node/src/checkpoint_root.rs` registers `mod locus_cls_fields;`.
+- `src/hl-node/tests/checkpoint_locus_cls.rs` (new, 4 integration tests) verifies:
+  - **Before (`7a686deed7`)**: `locus_cls.rs` held `UNREAD = [1, 2, 9, 17]` and returned `None` from `subtree()` for any nonempty `Clearinghouse` vector, making populated multi-dex compact images fail with `[0.1] cls` missing.
+  - **After**: both empty and populated multi-row `Clearinghouse` vectors materialize all `19/19` row children (`16/16` Locus children, `59/59` Exchange slots on a sealed-header compact image, returning a live 32-byte `abci_state_root`), match offline `#115` execution byte-for-byte on both empty (`2ee2904bf029cbb4968dde848cb0d03189a1ecee84ff664a6f08b0581bf27f5c`, 1 leaf) and populated 3-row (`2ec283dff326a2459966a892fe27b0b7e320fc739c5579b86c1b4b1e66dfa469`, 261 leaves) fixtures across wrapped rings, B-tree maps (all 13 layouts including height-1 3-node trees), and `gap=0xa5` unread-gap mutations, while 27 local-admission negative controls (including logical duplicate `0x364ca70` keys with distinct unread padding bytes) isolate only `[0.1] cls` and `[0] locus`.
+
+## Evidence
+
+All addresses are ELF VAs, with exact half-open `[start, end)` `.eh_frame` FDE bounds verified against the pinned `#115` binary. `verify.py` uses Python 3 standard library plus repo-local `tools/x86_115.py` (no third-party packages required):
+
+1. Authenticates `artifacts/node/115/hl-node` (`105,896,032` bytes, SHA-256 `a6e2897c...301`), re-runs [RE-009-node115-locus-context-root-captures/verify.py](../RE-009-node115-locus-context-root-captures/verify.py), and binds `captures.tsv` row `0.1` (`cls` at `Locus +0x7c0`, descriptor `0x64793a8`, visit `0x43cfeb0`, create `0x43cfe60`).
+2. Verifies exact `.eh_frame` FDE bounds for all 247 functions in the complete 19-field `cls` graph, all 172 descriptors via `R_X86_64_RELATIVE` relocations (`drop`, `size`, `align`, `visit`, `create`), option tag tuples (`0x648e5d8` / `0x648e5e8`), clock thunk `0x3d5e950 -> 0x64df5a0 -> 0x141b1e0`, top-level constructor `0x43cfe60` (2 children), 19-child row loop `0x4504270`, and all three enum jump tables (`0x7d01a4` 4-arm in `0x44e8940`, `0x7d01e0` 8-arm in `0x44ec010`, `0x7d0268` 16-arm in `0x44f3140`).
+3. Executes `#115` `0x43cfe60` + `0x43cfeb0 -> 0x3d67690 -> 0x4504270` end-to-end via `tools/x86_115.py` across all 19/19 row children (229 native functions enabled for direct execution; only allocator/OOM/free/memcpy/vec-grow, leaf-buffer extend/create, and placeholder drop are hooked):
+   - empty `cls` fixture (`144` steps, 1 leaf, BLAKE3 reduction root `2ee2904bf029cbb4968dde848cb0d03189a1ecee84ff664a6f08b0581bf27f5c`);
+   - populated 3-row ring fixture (`75,085` steps, 261 leaves across all 19/19 row children, BLAKE3 reduction root `2ec283dff326a2459966a892fe27b0b7e320fc739c5579b86c1b4b1e66dfa469`);
+   - populated 3-row tree fixture (`77,012` steps, all 13 map layouts in B-tree mode including height-1 3-node B-trees), byte-identical to the ring fixture;
+   - unread-gap invariance executed natively on `#115` (`75,085` steps, `gap=0xa5` across padding, table hashes, clock flag nibbles, `None` payloads, and `Box<0xb0>` tail bytes `0xae..0xb0`), byte-identical to `gap=0x00`.
+
+| Child under `[0.1.0]` | Offset in row (`0x510` B) | Size | Binary evidence (exact FDEs & descriptors) |
+| --- | --- | --- | --- |
+| (outer & row loop) | `Locus +0x7c0` / row `0x510` B | `0x18` B / `0x510` B | Descriptor `0x64793a8`, create `0x43cfe60` `[0x43cfe60, 0x43cfead)`, visit `0x43cfeb0` `[0x43cfeb0, 0x43cfeb5)` -> `0x3d67690` `[0x3d67690, 0x3d67828)`; row descriptor `0x647a010`, create `0x43d1030` `[0x43d1030, 0x43d10ec)`, loop `0x4504270` `[0x4504270, 0x450479b)` (19 children). |
+| `[1]` `user_states` | `+0x060..+0x148` | `0xe8` B | Descriptor `0x648df10`, visit `0x44fd0f0` `[0x44fd0f0, 0x44fd222)` (6 lanes): `[0]` table `0x46a4e20` `[0x46a4e20, 0x46a50b8)` (stride `0x98`, Address `+0x80`, val `+0x00` `0x3d2ded0` `[0x3d2ded0, 0x3d2dff6)`: `0x430a220` `[0x430a220, 0x430a285)` -> map `0x3c4dd30` `[0x3c4dd30, 0x3c4e0e7)` iter `0x37c5ba0` `[0x37c5ba0, 0x37c5dc4)` -> `0x44ec8f0` `[0x44ec8f0, 0x44ec9e2)` incl. Leverage enum `0x4307a90` `[0x4307a90, 0x4307b66)` + `0x44f3c80` `[0x44f3c80, 0x44f3cff)`, map `0x3c65830` `[0x3c65830, 0x3c65be7)`); `[1]`, `[5]` `BTreeSet<Address>` `0x4511e20` `[0x4511e20, 0x4512200)`; `[2]` bool `+0xe0`; `[3]` map `0x3c53b00` `[0x3c53b00, 0x3c53eb7)`; `[4]` wrapper `0x43d9e00` `[0x43d9e00, 0x43d9e83)` -> table `0x46a43e0` `[0x46a43e0, 0x46a466f)` -> `0x4504950` `[0x4504950, 0x45049b5)` -> table `0x46a1830` `[0x46a1830, 0x46a1abf)` -> `0x4504800` `[0x4504800, 0x45048f2)` incl. `[unit; 2]` `0x46f4770` `[0x46f4770, 0x46f47ea)` & `0x46f48f0` `[0x46f48f0, 0x46f496a)`. |
+| `[2]` `oracle` | `+0x148..+0x2f8` | `0x1b0` B | Descriptor `0x648df38`, visit `0x3918770` `[0x3918770, 0x3918946)` (9 lanes): `[0]` `Vec<[0x20B; 3]>` `0x3d6b420` `[0x3d6b420, 0x3d6b5b2)` -> `0x3d3eaf0` `[0x3d3eaf0, 0x3d3eb78)` -> `0x391baa0` `[0x391baa0, 0x391bb26)`; `[1]` `0x15b4950` `[0x15b4950, 0x15b49d6)` (incl. niche `Option<Time>` `0x15d1540` `[0x15d1540, 0x15d164e)`); `[2]` `0x364c610` `[0x364c610, 0x364c6ce)` (`0x3c54640` `[0x3c54640, 0x3c549f7)` iter `0x37c9260` `[0x37c9260, 0x37c9488)` key `0x364ca70` `[0x364ca70, 0x364cb48)` [`0x41f9590` `[0x41f9590, 0x41f9660)` / `0x3d3a040` `[0x3d3a040, 0x3d3a184)`] val `0x364cfb0` `[0x364cfb0, 0x364d03d)` [`0x3c6cc80` `[0x3c6cc80, 0x3c6d037)`, `0x4513270` `[0x4513270, 0x45132e3)`, `0x46f4560` `[0x46f4560, 0x46f4611)`]; `0x3c68540` `[0x3c68540, 0x3c688f7)` iter `0x37c6000` `[0x37c6000, 0x37c621b)`; `0x41f96b0` `[0x41f96b0, 0x41f9715)` [`0x41f94a0` `[0x41f94a0, 0x41f958b)` + `0x41f92f0` `[0x41f92f0, 0x41f9434)`, `0x3c65bf0` `[0x3c65bf0, 0x3c65fa7)` iter `0x37c6590` `[0x37c6590, 0x37c67b9)` val `0x41f9b80` `[0x41f9b80, 0x41f9c6b)` with `0x45143f0`, `0x45146f0`, `0x4514cf0`, `0x45142f0`]; `0x3c66af0` `[0x3c66af0, 0x3c66ea7)` iter `0x37ce450` `[0x37ce450, 0x37ce67a)`); `[3]` `0x3896d10` `[0x3896d10, 0x3896d75)` (`0x3c520c0` `[0x3c520c0, 0x3c52477)` iter `0x37c6220` `[0x37c6220, 0x37c6448)` val `0x3d2afa0` `[0x3d2afa0, 0x3d2b08b)` + `0x15b4950`); `[4]` `0x3c50e00` `[0x3c50e00, 0x3c511b7)` val `0x4506f60` `[0x4506f60, 0x450704b)` (`0x4513370` `[0x4513370, 0x45133e2)`); `[5]` `0x3c623b0` `[0x3c623b0, 0x3c62767)`; `[6]`, `[7]` `0x3c69800` `[0x3c69800, 0x3c69bb7)`; `[8]` `0x3c66af0`. |
+| `[9]` `halted_assets` | `+0x4c8..+0x4e0` | `0x18` B | Descriptor `0x648cc78`, `BTreeSet<u64>` `0x450f8a0` `[0x450f8a0, 0x450fc2c)`. |
+| `[17]` `moh` | `+0x378..+0x4a8` | `0x130` B | Descriptor `0x648e000`, two-arm niche enum `0x44e7700` `[0x44e7700, 0x44e78db)` (11 children): **Arm 0** (`word(+0) == 1 << 63`, `0x41b0670` `[0x41b0670, 0x41b0957)`): `[0]` `0x3c6b240` `[0x3c6b240, 0x3c6b5f7)`, `[1]` `0x3c610f0` `[0x3c610f0, 0x3c614a7)`, `[2]` `0x46f4560`, `[3]` `0x450f8a0`, `[10]=0`; **Arm 1** (`word(+0) < 1 << 63`, `0x41b0210` `[0x41b0210, 0x41b0666)`): `[4]` `0x44e7560` `[0x44e7560, 0x44e7671)` (6 qwords), `[5]` `Box<0xb0 B>` `0x3b84b90` `[0x3b84b90, 0x3b84ce5)` (`0x4514470` `[0x4514470, 0x45144e5)`, `0x3c610f0`, `0x47192f0` `[0x47192f0, 0x47192f5)` -> `0x3c62b30` `[0x3c62b30, 0x3c62ee7)` with two-level enum `0x44f3140` `[0x44f3140, 0x44f378f)` + `0x44ec010` `[0x44ec010, 0x44ec30a)`), `[6]` `0x44e66c0` `[0x44e66c0, 0x44e67ab)` (4-arm enum `0x44e8940` `[0x44e8940, 0x44e8ade)`), `[7]` wrapper `0x4325560` `[0x4325560, 0x43255e3)` -> table `0x46a50c0` `[0x46a50c0, 0x46a534f)` (stride `0x28`, hash `+0`, val `+8`, Address `+0x10`), `[8]` niche `Option<0x40 B>` `0x4512df0` `[0x4512df0, 0x4512e6c)` (`(1<<63)+1` None; `Some` -> `0x44e80d0` `[0x44e80d0, 0x44e8135)` -> `0x3c4f770` `[0x3c4f770, 0x3c4fb37)` iter `0x37c8340` `[0x37c8340, 0x37c8557)` val `0x4513af0` `[0x4513af0, 0x4513b62)` -> `0x44e9fe0` `[0x44e9fe0, 0x44ea03d)` + `0x3c6aad0` `[0x3c6aad0, 0x3c6ae75)`), `[9]` table `0x46a2f50` `[0x46a2f50, 0x46a31df)` -> `0x44e9dc0` `[0x44e9dc0, 0x44e9e25)` (`0x44e88d0` `[0x44e88d0, 0x44e8935)` + `0x3d1dc20` `[0x3d1dc20, 0x3d1dd64)` + `0x4513370`), `[10]=1`. |
+
+## Reproduce
+
+From the repository root with Python 3 (stdlib only) and the pinned target:
+
+```sh
+python3 -Bu research/work-items/RE-009-i11359-compact-locus-cls-full/verify.py --check
+```
+
+With Rust 1.95.0 offline-locked tests included:
+
+```sh
+python3 -Bu research/work-items/RE-009-i11359-compact-locus-cls-full/verify.py --check --cargo
+```
+
+`verify.py` rejects 47 of 47 mutation controls:
+
+- 12 relocation rebindings across top-level `cls`, the 19-child row loop, and all four newly closed nested field descriptors;
+- 15 executed `#115` ELF byte edits (2 arity checks returning `ret == 3`, and 13 field/table/enum/niche/tree-iterator edits running cleanly with `ret == 4` and diverging from the expected 19-child tree);
+- 20 edits to Rust constants, `Table` geometries, `Map` slot tuples, `locus.rs` child-1 wiring, `checkpoint_root.rs` module wiring, and both head and tail bytes of the pinned 32-byte empty and populated BLAKE3 roots in `tests/checkpoint_locus_cls.rs`.
+
+Output of `verify.py --check` is recorded verbatim in [offline.log](offline.log). All hashes are pinned in [MANIFEST.sha256](MANIFEST.sha256). Static analysis and offline instruction interpretation only: no captured binary was executed natively, and no network, chain data, key, signing, or paid sync was involved.
+
+## Results and limitations
+
+- Populated `[0.1] cls` (`Clearinghouse`) row coverage advances from `15/19 -> 19/19`, lifting the nonempty-vector `None` gate so populated multi-dex compact Exchange images compute a full `16/16` Locus / `59/59` Exchange `abci_state_root`.
+- This packet supersedes the 15/19 partial-reader `UNREAD = [1, 2, 9, 17]` assertion in [RE-009-i11359-compact-locus-cls](../RE-009-i11359-compact-locus-cls/README.md) now that all 19/19 row children are implemented.
+- Remaining honest admission boundaries stay intact: `[31] hyper_evm` returns `None` for uninitialized `OnceLock` caches rather than computing `Header::hash_slow` / `Tx::hash_slow`; real `#115` compact capture parity, replay, and all progress gates remain open; no progress gate or byte-window registry change is requested.

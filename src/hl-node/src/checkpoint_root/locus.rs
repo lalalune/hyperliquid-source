@@ -84,10 +84,10 @@ fn context(image: &[u8]) -> Option<ReductionNode> {
 }
 
 /// Read all sixteen Locus children with established compact readers: ctx (0),
-/// cls (1, complete only for an empty vector), scl (2), ftr (3), ust (4), the
-/// four scalars chn, pdl, hcm and pmu (5, 6, 13, 14), uaR (7), blp (8), qus
-/// (9), ctr (10), uac (11), vlt (12) and msc (15). `nodes` holds Address set
-/// nodes; `allocations` holds map, vector, table, string and set buffers.
+/// cls (1), scl (2), ftr (3), ust (4), the four scalars chn, pdl, hcm and pmu
+/// (5, 6, 13, 14), uaR (7), blp (8), qus (9), ctr (10), uac (11), vlt (12) and
+/// msc (15). `nodes` holds Address set nodes; `allocations` holds map, vector,
+/// table, string and set buffers.
 pub(super) fn children(
     image: &[u8],
     nodes: &BTreeMap<u64, &[u8]>,
@@ -102,6 +102,7 @@ pub(super) fn children(
     }
     children[1] = locus_cls::subtree(
         &image[locus_cls::CLS..locus_cls::CLS + locus_cls::CLS_LEN],
+        nodes,
         allocations,
     );
     children[2] = locus_scl::subtree(
