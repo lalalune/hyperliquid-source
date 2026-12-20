@@ -278,6 +278,33 @@ def test_deleted_flag_byte_refuses():
           and slot[0] is not None)
 
 
+def test_respelled_flag_byte_key_refuses_and_null_slot_stays_unread():
+    class Resp(str):
+        pass
+
+    key = Key(1)
+    key.__dict__[Resp("flag_byte")] = key.__dict__.pop("flag_byte")
+    hooks = RecordingHooks()
+    slot = [None]
+    try:
+        slot_replace("owner", key, 1, 2, slot, hooks)
+        raise AssertionError("respelled flag_byte did not raise")
+    except ValueError:
+        pass
+    check("respelled flag_byte allocates nothing",
+          hooks.events == [] and slot == [None])
+    # The null-slot report path never reads the key, as before.
+    hooks = RecordingHooks()
+    check("null slot still reports without reading key",
+          slot_replace("owner", key, 1, 2, None, hooks) == "owner"
+          and len(hooks.events) == 1)
+    hooks = RecordingHooks()
+    slot = [None]
+    check("exact flag_byte still replaces",
+          slot_replace("owner", Key(0), 1, 2, slot, hooks) == "owner"
+          and slot[0] is not None)
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -290,6 +317,7 @@ def main():
     test_exact_shapes_1945()
     test_exact_key_shape_0815()
     test_deleted_flag_byte_refuses()
+    test_respelled_flag_byte_key_refuses_and_null_slot_stays_unread()
     print("%d checks pass" % len(CHECKS))
 
 
