@@ -34,10 +34,26 @@ def _relative_relocations(data, secs):
     name the first record bound (last-wins dict store).
     Identical duplicates resolve as before.
     """
+    # ELF64 section rows from sections() are an exact list of exact
+    # dicts with exact str names and qword offset/size fields over
+    # exact bytes. Anything else (bool/int-subclass fields, a
+    # negative offset struct would wrap from the end of the buffer,
+    # a negative or out-of-file size, bytearray/subclass data)
+    # cannot spell a native .rela.dyn span and must not be read.
+    if type(data) is not bytes or type(secs) is not list or any(
+            type(s) is not dict or type(s.get('name')) is not str
+            for s in secs):
+        raise ValueError('unsupported .rela.dyn')
     rela = [s for s in secs if s['name'] == '.rela.dyn']
-    if len(rela) != 1 or rela[0]['size'] % 24:
+    if len(rela) != 1:
         raise ValueError('unsupported .rela.dyn')
     rela = rela[0]
+    offset, size = rela.get('offset'), rela.get('size')
+    if (type(offset) is not int or type(size) is not int
+            or not 0 <= offset < (1 << 64)
+            or not 0 <= size < (1 << 64) or size % 24
+            or offset + size > len(data)):
+        raise ValueError('unsupported .rela.dyn')
     relocations = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)

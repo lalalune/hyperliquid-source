@@ -57,6 +57,49 @@ class LinkStakingActionDecode115Tests(unittest.TestCase):
             _relative_relocations(
                 identical, [{'name': '.rela.dyn', 'offset': 0, 'size': 25}])
 
+    def test_non_native_rela_span_and_types_refused(self):
+        slot = 0x6450ED8
+        data = (struct.pack('<QQq', slot, 8, 0x1000)
+                + struct.pack('<QQq', slot, 8, 0x1000))
+
+        class MyInt(int):
+            pass
+
+        class MyBytes(bytes):
+            pass
+
+        class MyStr(str):
+            pass
+
+        class MyDict(dict):
+            pass
+
+        good = {'name': '.rela.dyn', 'offset': 0, 'size': 48}
+        self.assertEqual(_relative_relocations(data, [good]),
+                         {slot: 0x1000})
+        bad = [
+            # A negative offset wraps struct reads from the buffer
+            # end; a negative size silently yields no relocations.
+            (data, [{'name': '.rela.dyn', 'offset': -48, 'size': 48}]),
+            (data, [{'name': '.rela.dyn', 'offset': 0, 'size': -24}]),
+            (data, [{'name': '.rela.dyn', 'offset': False, 'size': 48}]),
+            (data, [{'name': '.rela.dyn', 'offset': 0,
+                     'size': MyInt(48)}]),
+            (data, [{'name': '.rela.dyn', 'offset': 1 << 64, 'size': 0}]),
+            (data, [{'name': '.rela.dyn', 'offset': 0, 'size': 72}]),
+            (bytearray(data), [good]),
+            (MyBytes(data), [good]),
+            (data, [{'name': MyStr('.rela.dyn'), 'offset': 0,
+                     'size': 48}]),
+            (data, [MyDict(name='.rela.dyn', offset=0, size=48)]),
+            (data, (good,)),
+        ]
+        for bad_data, bad_secs in bad:
+            with self.subTest(data=type(bad_data).__name__,
+                              secs=repr(bad_secs)):
+                with self.assertRaisesRegex(ValueError, 'unsupported'):
+                    _relative_relocations(bad_data, bad_secs)
+
 
 if __name__ == '__main__':
     unittest.main()
