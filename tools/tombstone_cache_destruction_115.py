@@ -77,6 +77,25 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the read path with AttributeError
+    (sometimes after earlier phases had already mutated state)
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 def _dword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
@@ -150,18 +169,24 @@ class Cache:
         self.invoked = []
 
     def invoke_entry_dtor(self, entry):
-        self.invoked.append(entry)
+        _field(self, "invoked", "cache").append(entry)
 
 
 def dispose(cache, flag_set):
     """The 0x5f061b0 dispose. Returns the trace of observable steps."""
     trace = []
-    if cache.entries is None:
+    if _field(cache, "entries", "cache") is None:
         return ["return_null_list"]  # flag byte unread on this arm
+    # Snapshot every slot this arm reads before mutating: a
+    # deleted index/cleanable_head/invoked used to crash the
+    # teardown after flag_set was cleared and the index replaced.
+    cleanable_head = _field(cache, "cleanable_head", "cache")
     if _byte_flag("flag_set", flag_set):
+        index = _field(cache, "index", "cache")
+        _field(cache, "invoked", "cache")
         trace.append("sort_dedup_invoke")
         cache.flag_set = False
-        cache.index = dedup_sorted(sort_index(cache.index))
+        cache.index = dedup_sorted(sort_index(index))
         for entry in cache.index:
             cache.invoke_entry_dtor(entry)
         cache.chain = []
@@ -170,7 +195,7 @@ def dispose(cache, flag_set):
         trace.append("free_array")
     trace.append("free_index_array")
     trace.append("do_cleanup")
-    for fn in cache.cleanable_head:
+    for fn in cleanable_head:
         fn()
     trace.append("walk_0x80_list")
     cache.list_head = []
@@ -205,11 +230,12 @@ class WriteBufferManager:
 
     def free_mem(self, amount):
         """WriteBufferManager::FreeMem (0x606a890)."""
-        if _gate(self.has_cache):
+        if _gate(_field(self, "has_cache", "manager")):
             self.cache_freed = True
             self.stall_checked = True
             return "free_mem_with_cache"  # amount unread on this arm
-        first = _qword("first counter", self.first)
+        first = _qword("first counter",
+                       _field(self, "first", "manager"))
         if first != 0:
             # Atomic sub at qword width; amount read only here.
             self.first = (first - _qword("amount", amount)) & MASK64
@@ -218,8 +244,10 @@ class WriteBufferManager:
 
     def done_allocating_amount(self, amount):
         """The 0x606a110 helper: atomic sub of the second counter."""
-        if _qword("first counter", self.first) != 0:
-            second = _qword("second counter", self.second)
+        if _qword("first counter",
+                  _field(self, "first", "manager")) != 0:
+            second = _qword("second counter",
+                            _field(self, "second", "manager"))
             self.second = (second - _qword("amount", amount)) & MASK64
             return "atomic_sub_second"
         return "no_manager"  # amount/second unread on this arm
@@ -236,27 +264,32 @@ class AllocTracker:
 
     def done_allocating(self):
         """AllocTracker::DoneAllocating (0x605e860)."""
-        if self.manager is None:
+        manager = _field(self, "manager", "tracker")
+        if manager is None:
             return "no_manager"
-        if _byte_flag("done", self.done):
+        if _byte_flag("done", _field(self, "done", "tracker")):
             return "already_done"
-        if _qword("first counter", self.manager.first) != 0 \
-                or _gate(self.manager.has_cache):
-            self.manager.done_allocating_amount(self.amount)
+        if _qword("first counter",
+                  _field(manager, "first", "manager")) != 0 \
+                or _gate(_field(manager, "has_cache", "manager")):
+            manager.done_allocating_amount(
+                _field(self, "amount", "tracker"))
         self.done = True
         return "done"
 
     def free_mem(self):
         """AllocTracker::FreeMem (0x605e8a0)."""
-        if not _byte_flag("done", self.done):
+        if not _byte_flag("done", _field(self, "done", "tracker")):
             self.done_allocating()
-        if self.manager is None:
+        manager = _field(self, "manager", "tracker")
+        if manager is None:
             return "no_manager"
-        if _byte_flag("freed", self.freed):
+        if _byte_flag("freed", _field(self, "freed", "tracker")):
             return "already_freed"
-        if _qword("first counter", self.manager.first) != 0 \
-                or _gate(self.manager.has_cache):
-            self.manager.free_mem(self.amount)
+        if _qword("first counter",
+                  _field(manager, "first", "manager")) != 0 \
+                or _gate(_field(manager, "has_cache", "manager")):
+            manager.free_mem(_field(self, "amount", "tracker"))
         self.freed = True
         return "freed"
 
@@ -274,14 +307,21 @@ class SharedPtrChain:
     def inner_dispose(self):
         """The 0x5f0a290 inner control-block dispose."""
         # Packed count halves are dwords (0x100000001 == (1, 1)).
-        use = _dword("use_count", self.use_count)
-        weak = _dword("weak_count", self.weak_count)
+        use = _dword("use_count",
+                     _field(self, "use_count", "chain"))
+        weak = _dword("weak_count",
+                      _field(self, "weak_count", "chain"))
         if use == 0 and weak == 0:
             return "already_released"
         if use == 1 and weak == 1:
+            # Read the cache flag before zeroing the counts: a
+            # deleted flag_set used to crash after both counts
+            # were already cleared.
+            cache = _field(self, "cache", "chain")
+            flag_set = _field(cache, "flag_set", "cache")
             self.use_count = 0
             self.weak_count = 0
-            trace = dispose(self.cache, flag_set=self.cache.flag_set)
+            trace = dispose(cache, flag_set=flag_set)
             self.destroyed = True
             return ["cache_dispose"] + trace + ["cache_destroy"]
         self.use_count = (use - 1) & 0xFFFFFFFF
