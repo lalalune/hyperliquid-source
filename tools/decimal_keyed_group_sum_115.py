@@ -71,7 +71,10 @@ def parse_decimal_u64(text):
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
     if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and not text.c_contiguous):
+            type(text) is memoryview and (text.ndim != 1
+                                          or not text.c_contiguous)):
+        # bytes() flattens a multi-dimensional view into digit
+        # text the caller never supplied as one byte view.
         raise TypeError("text must be bytes-like")
     text = bytes(text)
     if not text:
