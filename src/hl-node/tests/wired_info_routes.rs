@@ -384,7 +384,6 @@ fn ungrounded_info_routes_remain_http_500() {
     let ungrounded = [
         ("webData2", r#"{"type":"webData2"}"#.to_owned()),
         ("webData3", format!(r#"{{"type":"webData3","user":"{user}"}}"#)),
-        ("activeAssetData", format!(r#"{{"type":"activeAssetData","user":"{user}","coin":"BTC"}}"#)),
         ("perpsAtOpenInterestCap", r#"{"type":"perpsAtOpenInterestCap"}"#.to_owned()),
         ("votes", format!(r#"{{"type":"votes","user":"{user}"}}"#)),
         ("validatorL1Votes", r#"{"type":"validatorL1Votes"}"#.to_owned()),
