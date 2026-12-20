@@ -241,9 +241,20 @@ def teardown(obj):
     ptr_1f0 = members["ptr_1f0"]
     flag_148 = _bool("obj.flag_148", members["flag_148"])
     buf_198 = _buffer("obj.buf_198", members["buf_198"], True)
+    raw_records = _vector("obj.records", members["records"])
+    # Each record is a distinct array element torn down once:
+    # the same record dict spelled twice would run its member
+    # call, string disposes and buffer frees twice (a double
+    # teardown of one element), so refuse duplicate identity
+    # before any op is emitted.
+    seen_records = set()
+    for record in raw_records:
+        if id(record) in seen_records:
+            raise ValueError(
+                "obj.records holds the same record twice")
+        seen_records.add(id(record))
     records = [_record("obj.records[%d]" % i, record)
-               for i, record in enumerate(
-                   _vector("obj.records", members["records"]))]
+               for i, record in enumerate(raw_records)]
     record_array = _buffer("obj.record_array",
                            members["record_array"], False)
     flag_c8 = _bool("obj.flag_c8", members["flag_c8"])
