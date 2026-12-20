@@ -1361,8 +1361,122 @@ class Quorum:
 # The separately written rule list.
 # ---------------------------------------------------------------------------------------------
 
+
+def _exact_u64(name, value):
+    if type(value) is not int or not 0 <= value <= M64:
+        raise ValueError("%s must be an exact u64 word" % name)
+    return value
+
+
+def _exact_key(name, key):
+    if type(key) is not bytes or len(key) != SET["ksz"]:
+        raise ValueError("%s must be a %d byte key" % (name, SET["ksz"]))
+    return key
+
+
+def _exact_keys(name, keys):
+    if type(keys) not in (list, tuple):
+        raise ValueError("%s must be a sequence of keys" % name)
+    out = [_exact_key(name, key) for key in keys]
+    if out != sorted(set(out)):
+        raise ValueError("%s must be a sorted set of keys" % name)
+    return out
+
+
+def _exact_shape(name, shape, keys):
+    """A shape the fixture can build: B-tree nodes of at most 11 keys whose in-order keys are `keys`."""
+    if not keys:
+        if shape is not None:
+            raise ValueError("%s must be None for an empty set" % name)
+        return
+
+    def walk(node):
+        if type(node) is not tuple or len(node) != 2:
+            raise ValueError("%s nodes must be (keys, kids) pairs" % name)
+        node_keys, kids = node
+        if type(node_keys) is not tuple or type(kids) is not tuple or not 1 <= len(node_keys) <= 11:
+            raise ValueError("%s nodes must hold 1 to 11 keys" % name)
+        for key in node_keys:
+            _exact_key(name, key)
+        if not kids:
+            return 0, list(node_keys)
+        if len(kids) != len(node_keys) + 1:
+            raise ValueError("%s internal nodes must hold one more kid than keys" % name)
+        heights, out = set(), []
+        for index, kid in enumerate(kids):
+            height, kid_keys = walk(kid)
+            heights.add(height)
+            out += kid_keys
+            if index < len(node_keys):
+                out.append(node_keys[index])
+        if len(heights) != 1:
+            raise ValueError("%s leaves must sit at one depth" % name)
+        return heights.pop() + 1, out
+
+    if walk(shape)[1] != list(keys):
+        raise ValueError("%s in-order keys must be the set it models" % name)
+
+
+def _exact_flaw(flaw):
+    if flaw is not None and flaw not in FLAWS:
+        raise ValueError("unknown flaw %r" % (flaw,))
+
+
+def _exact_stake_map(world):
+    entries = world.get("stake_map")
+    if type(entries) not in (list, tuple):
+        raise ValueError("stake_map must be a sequence of (key, stake) pairs")
+    seen = set()
+    for entry in entries:
+        if type(entry) not in (list, tuple) or len(entry) != 2:
+            raise ValueError("stake_map entries must be (key, stake) pairs")
+        _exact_key("stake_map key", entry[0])
+        _exact_u64("stake", entry[1])
+        if entry[0] in seen:
+            raise ValueError("stake_map keys must be unique")
+        seen.add(entry[0])
+
+
+def _exact_world(world, shape_a, shape_b, flaw):
+    """Refuse case spellings the fixture encodes differently from the rule list.
+
+    The harness writes total/frac as masked u64 words, packs stakes with
+    struct "<Q", builds 20 byte key B-trees, and reads pre/a_null/alen and the
+    ring fields the rule list otherwise ignores or masks, so out-of-domain
+    values make the spec predict a run the bytes never take.
+    """
+    _exact_flaw(flaw)
+    if type(world) is not dict:
+        raise ValueError("world must be a dict")
+    if type(world.get("shape")) is not int or world["shape"] < 0:
+        raise ValueError("shape must be an exact non-negative serial")
+    signers = _exact_keys("A", world.get("A"))
+    stakes = _exact_keys("B", world.get("B"))
+    _exact_shape("shape_a", shape_a, signers)
+    _exact_shape("shape_b", shape_b, stakes)
+    _exact_u64("frac", world.get("frac"))
+    _exact_u64("total", world.get("total"))
+    _exact_u64("pre", world.get("pre"))
+    a_null = world.get("a_null", 0)
+    if type(a_null) is not int or not 0 <= a_null <= 7:
+        raise ValueError("a_null must be an exact 3 bit height")
+    if "alen" in world:
+        _exact_u64("alen", world["alen"])
+        if not a_null and world["alen"] != len(signers):
+            raise ValueError("alen must be the signer count when the signer root is present")
+    if world.get("stake_map") is not None:
+        _exact_stake_map(world)
+        if world.get("stake_form") not in ("tree", "ring"):
+            raise ValueError("stake_form must be 'tree' or 'ring'")
+        if world["stake_form"] == "ring":
+            for name in ("ring_head", "ring_spare"):
+                if type(world.get(name)) is not int or world[name] < 0:
+                    raise ValueError("%s must be an exact non-negative index" % name)
+
+
 def effective_fraction(bits):
     """The configured fraction after the clamp: None when the stored double is zero (the count test is skipped)."""
+    _exact_u64("frac", bits)
     if bits & 0x7FFFFFFFFFFFFFFF > MAX_FINITE_BITS:
         return NONFINITE_FRACTION
     x = to_float(bits)
@@ -1401,8 +1515,10 @@ def in_order(shape):
 
 
 def saturating_sum(values, flaw=None):
+    _exact_flaw(flaw)
     total = 0
     for value in values:
+        _exact_u64("stake", value)
         total = total + value if flaw == "wrapping_sums" else min(M64, total + value)
         total &= M64 if flaw == "wrapping_sums" else M64
     return total
@@ -1410,6 +1526,14 @@ def saturating_sum(values, flaw=None):
 
 def stake_quorum(world, shape_a, flaw=None):
     """The 2/3 stake test behind slot 0x64e6a98: saturating u64 sums, 3 * signed > 2 * total on 128 bits."""
+    _exact_flaw(flaw)
+    if type(world) is not dict:
+        raise ValueError("world must be a dict")
+    _exact_stake_map(world)
+    _exact_shape("shape_a", shape_a, _exact_keys("A", world.get("A")))
+    a_null = world.get("a_null", 0)
+    if type(a_null) is not int or not 0 <= a_null <= 7:
+        raise ValueError("a_null must be an exact 3 bit height")
     stakes = dict(world["stake_map"])
     signers = in_order(shape_a) if shape_a is not None and not world.get("a_null") else []
     signed = saturating_sum((stakes[key] for key in signers if key in stakes), flaw)
@@ -1425,6 +1549,7 @@ def stake_quorum(world, shape_a, flaw=None):
 
 def spec_quorum(world, shape_a, shape_b, flaw=None):
     """Returns (result, ordered call log); `flaw` injects one deliberate mistake for the negative controls."""
+    _exact_world(world, shape_a, shape_b, flaw)
     real = world.get("stake_map") is not None
     log = [] if real else [("pre", STAKES_AT, SIGNERS_AT)]
     if real:

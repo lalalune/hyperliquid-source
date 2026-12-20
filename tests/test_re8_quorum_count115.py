@@ -203,3 +203,93 @@ class StakeQuorum115(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpecCaseDomains(unittest.TestCase):
+    """Spec-only: out-of-domain case spellings must refuse, not alias a different fixture run."""
+
+    def shapes(self, world):
+        signers, stakes = world["A"], world["B"]
+        shape_a = (tuple(signers), ()) if signers else None
+        if not stakes:
+            shape_b = None
+        elif len(stakes) <= 11:
+            shape_b = (tuple(stakes), ())
+        else:
+            mid = len(stakes) // 2
+            shape_b = ((stakes[mid],), ((tuple(stakes[:mid]), ()), (tuple(stakes[mid + 1:]), ())))
+        return shape_a, shape_b
+
+    def spec(self, world, flaw=None, shape_a=None, shape_b=None):
+        a, b = self.shapes(world)
+        return t.spec_quorum(world, a if shape_a is None else shape_a, b if shape_b is None else shape_b, flaw)
+
+    def base(self):
+        return t.make_world(7, 3, 0, 12, 0x3FE0000000000000, 6)
+
+    def stake_world(self, entries, **over):
+        k1, k2 = t.address(101), t.address(202)
+        world = dict(shape=3, A=(k1,), B=(k1, k2), frac=0, total=2, pre=1,
+                     stake_map=tuple(entries), stake_form="tree", ring_head=0, ring_spare=0)
+        world.update(over)
+        return world
+
+    def test_total_must_be_a_u64_word(self):
+        for total in (-1, 1 << 64, True, 1.5):
+            with self.assertRaises(ValueError):
+                self.spec(dict(self.base(), total=total))
+
+    def test_fraction_and_precheck_words_are_exact(self):
+        for over in (dict(frac=0.5), dict(frac=(1 << 64) + 0x3FE0000000000000), dict(pre=-1), dict(pre=True)):
+            with self.assertRaises(ValueError):
+                self.spec(dict(self.base(), **over))
+        with self.assertRaises(ValueError):
+            t.effective_fraction(-1)
+
+    def test_stakes_must_pack_as_u64_words(self):
+        k1, k2 = t.address(101), t.address(202)
+        for entries in ([(k1, -5)], [(k1, 1 << 64)], [(k1, 100), (k1, 100), (k2, 90)], [(k1, True)]):
+            with self.assertRaises(ValueError):
+                self.spec(self.stake_world(entries))
+        with self.assertRaises(ValueError):
+            t.saturating_sum([-5])
+
+    def test_unknown_flaw_refuses_instead_of_aliasing_baseline(self):
+        with self.assertRaises(ValueError):
+            self.spec(self.base(), "at_leastt")
+        self.assertNotEqual(self.spec(self.base(), "at_least"), self.spec(self.base()))
+
+    def test_malformed_shapes_refuse(self):
+        world = self.base()
+        a, b = self.shapes(world)
+        mid = world["B"][5]
+        bad_shapes = [((mid,), (((world["B"][0],), ()),)), (tuple(world["B"]), ()), ((world["B"][0],), ())]
+        for bad in bad_shapes:
+            with self.assertRaises(ValueError):
+                t.spec_quorum(world, a, bad)
+        with self.assertRaises(ValueError):
+            t.spec_quorum(world, b, b)
+
+    def test_keys_must_be_20_bytes(self):
+        world = dict(self.base(), A=(bytes(19),))
+        with self.assertRaises(ValueError):
+            t.spec_quorum(world, ((bytes(19),), ()), self.shapes(self.base())[1])
+
+    def test_fixture_fields_the_spec_ignores_are_checked(self):
+        k1 = t.address(101)
+        for world in (dict(self.base(), a_null="x"), dict(self.base(), a_null=8), dict(self.base(), alen=999),
+                      self.stake_world([(k1, 5)], stake_form="tre"),
+                      self.stake_world([(k1, 5)], stake_form="ring", ring_spare=-2)):
+            with self.assertRaises(ValueError):
+                self.spec(world)
+
+    def test_honest_cases_unchanged(self):
+        self.assertEqual(self.spec(self.base())[0], 0)
+        self.assertEqual(self.spec(dict(self.base(), total=5))[0], 1)
+        k1, k2 = t.address(101), t.address(202)
+        self.assertEqual(self.spec(self.stake_world([(k1, 100), (k2, 90)]))[0], 0)
+        self.assertEqual(self.spec(self.stake_world([(k1, 100), (k2, 40)]))[0], 1)
+
+    def test_null_signer_root_and_precheck_words_still_modelled(self):
+        self.assertEqual(self.spec(dict(self.base(), a_null=3, alen=40))[0], 0)
+        self.assertEqual(self.spec(dict(self.base(), pre=0x100)), (0, (("pre", t.STAKES_AT, t.SIGNERS_AT),)))
