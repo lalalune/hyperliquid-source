@@ -439,6 +439,53 @@ def test_exact_spellings_0745():
           "flag 0x100 reads as byte zero, builds type A")
 
 
+def test_respelled_field_keys_refuse():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    # Respelled slot/source/owner keys refuse in caller_build,
+    # with the slot left holding its old value.
+    slot = respell({"node": None}, "node")
+    expect_error(ValueError,
+                 lambda: caller_build({}, {"flag_4c9": 0}, 0, 9, slot),
+                 "respelled slot node refused")
+    slot = {"node": None}
+    expect_error(ValueError,
+                 lambda: caller_build(
+                     {}, respell({"flag_4c9": 1}, "flag_4c9"), 0, 9,
+                     slot),
+                 "respelled flag_4c9 refused")
+    check(slot == {"node": None}, "refused build leaves slot alone")
+    owner = respell({"header_u32": 9, "header_u16": 9,
+                     "header_ptr": "old"}, "header_u32")
+    expect_error(ValueError,
+                 lambda: caller_build(owner, {"flag_4c9": 0}, 0, 9,
+                                      slot),
+                 "respelled owner header refused")
+    check(slot == {"node": None}, "refused header leaves slot alone")
+    # An absent flag_4c9 still spells the zero flag.
+    status, node = caller_build({}, {}, 0, 9, {"node": None})
+    check(status.ok() and node.node_type == "A",
+          "absent flag_4c9 builds type A")
+    # Slot 7: respelled owner store keys and respelled node
+    # header fields refuse with the owner untouched.
+    node = SnapshotNode("A", None, 0, 9)
+    owner = respell({"header_u32": 9, "header_u16": 9,
+                     "header_ptr": "old"}, "header_ptr")
+    expect_error(ValueError, lambda: node.slot7_copy_header(owner),
+                 "respelled owner store refused")
+    check(owner["header_u32"] == 9, "refused slot 7 leaves owner")
+    respell(node.fields, "header_u16")
+    owner = {"header_u32": 9, "header_u16": 9, "header_ptr": "old"}
+    expect_error(KeyError, lambda: node.slot7_copy_header(owner),
+                 "respelled node header refused")
+    check(owner == {"header_u32": 9, "header_u16": 9,
+                    "header_ptr": "old"},
+          "refused slot 7 leaves owner untouched")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -459,6 +506,7 @@ def main():
     test_native_width_fields()
     test_null_qword_pointers()
     test_exact_spellings_0745()
+    test_respelled_field_keys_refuse()
     print("%d checks passed" % CHECKS[0])
 
 
