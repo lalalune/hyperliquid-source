@@ -120,5 +120,59 @@ class NegativeTests(unittest.TestCase):
             T.PANIC_SITES = saved
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertTrue(T.include_cur_dir(b'.'))
+        self.assertTrue(T.include_cur_dir(b'./x'))
+        self.assertFalse(T.include_cur_dir(b'x'))
+        self.assertEqual(T.len_before_body(b'/x', 0, 1), 1)
+        self.assertEqual(T.len_before_body(b'x', 2, 0), 0)
+        self.assertEqual(T.classify(b''), 0x0a)
+        self.assertEqual(T.classify(b'..'), 8)
+        self.assertEqual(T.classify(b'a'), 9)
+        self.assertEqual(T.parse_back(b'a/b', 2, 0), (2, 9, 2, 1))
+        self.assertEqual(T.trim_left(b'./a'), 2)
+        self.assertEqual(T.as_path(b'./a', 2, 2, 0), (2, 1))
+        self.assertEqual(T.next_back(b'a/b', 2, 2, 0), ((9, 2, 1), 1, 2, 2))
+        for fn, args in ((T.include_cur_dir, (Blob(b'.'),)),
+                         (T.len_before_body, (Blob(b'/x'), 0, 1)),
+                         (T.len_before_body, (b'/x', True, 1)),
+                         (T.len_before_body, (b'/x', 0, Va(1))),
+                         (lambda: T.len_before_body(b'/x', 0, 1, Mut()), ()),
+                         (T.classify, (Blob(b'..'),)),
+                         (lambda: T.classify(b'..', Mut()), ()),
+                         (T.parse_back, (Blob(b'a/b'), 2, 0)),
+                         (T.parse_back, (b'a/b', Va(2), 0)),
+                         (T.parse_back, (b'a/b', 2, True)),
+                         (T.trim_left, (Blob(b'./a'),)),
+                         (lambda: T.trim_left(b'./a', Mut()), ()),
+                         (T.as_path, (Blob(b'./a'), 2, 2, 0)),
+                         (T.as_path, (b'./a', 2, Va(2), 0)),
+                         (T.as_path, (b'./a', 2, 2, True)),
+                         (T.next_back, (Blob(b'a/b'), 2, 2, 0)),
+                         (T.next_back, (b'a/b', True, 2, 0)),
+                         (lambda: T.next_back(b'a/b', 2, 2, 0, Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
