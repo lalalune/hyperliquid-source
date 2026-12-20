@@ -260,13 +260,26 @@ def sort_entry(container, flag, key, tiebreak):
     range (one pass when n <= 16, else a 16-element pass plus a
     linear insert per remaining element). Returns True when the
     sort ran."""
-    count = len(container)
+    # Refuse a malformed container/comparator before any swap
+    # lands: a non-callable tiebreak used to surface as TypeError
+    # only on the first equal-key comparison, after the insertion
+    # pass had already shifted elements, leaving the container
+    # neither sorted nor in its input order. The flag-set and
+    # empty arms still leave both comparators unread.
+    if type(container) is not SsoList:
+        raise ValueError("container must be an exact SsoList")
+    state = object.__getattribute__(container, "__dict__")
+    if type(state) is not dict or type(state.get("data")) is not list:
+        raise ValueError("container data must be an exact list")
+    count = len(state["data"])
     if type(flag) is bool:
         flag = int(flag)
     if _exact(flag, "flag byte", 0xFF):
         return False
     if count == 0:
         return False
+    if not callable(key) or not callable(tiebreak):
+        raise ValueError("key and tiebreak must be callable")
     introsort_loop(container, 0, count, depth_limit(count),
                    key, tiebreak)
     if count <= THRESHOLD:
