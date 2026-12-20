@@ -42,7 +42,10 @@ def validated_banner(name, text):
     caller-chosen objdump path, say) validate identity through the same
     grammar instead of trusting its first line.
     """
-    if _validated_name(name) is None or not isinstance(text, str):
+    # Exact str only, like the tool name: a str subclass can override
+    # splitlines() to spell a canonical GNU banner over non-GNU output,
+    # attesting a tool whose --version text never said so.
+    if _validated_name(name) is None or type(text) is not str:
         return None
     lines = [candidate for candidate in text.splitlines() if candidate.strip()]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
