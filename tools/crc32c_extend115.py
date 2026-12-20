@@ -143,6 +143,44 @@ def generated_tables():
     return tables
 
 
+def _u32(value, name):
+    # crc arrives in edi and each table entry is a dword in .rodata,
+    # so both are read at unsigned 32-bit width: bits above bit 31
+    # (or a sign representation) never participate. Bool/non-integer
+    # inputs are refused, and so is an int subclass: its __xor__
+    # could spell a crc/table word the caller never passed.
+    if type(value) is not int:
+        raise ValueError('%s is not an unsigned 32-bit value: %r'
+                         % (name, value))
+    return value & 0xFFFFFFFF
+
+
+def _exact_data(data):
+    # buf is a byte buffer: a list of ints spells bytes only on the
+    # tail arm (values above 255 silently masked), a str crashes
+    # raw, and a bytes subclass can lie through __len__/__getitem__.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes: %r' % (data,))
+    return data
+
+
+def _exact_tables(tables):
+    # The four slicing tables are plain 256-entry dword lists: a
+    # dict/list subclass spells entries through __getitem__, and a
+    # short table crashes raw on the first index it cannot serve.
+    if type(tables) is not dict:
+        raise ValueError('tables must be an exact dict')
+    checked = {}
+    for name in ('T0', 'T1', 'T2', 'T3'):
+        table = tables.get(name)
+        if type(table) is not list or len(table) != 256:
+            raise ValueError('table %s must be an exact list of 256 '
+                             'dwords' % name)
+        checked[name] = [_u32(entry, 'table %s entry' % name)
+                         for entry in table]
+    return checked
+
+
 def crc32c_extend(crc, data, tables):
     """Slicing-by-4 CRC32C update, as the binary implements it.
 
@@ -152,8 +190,10 @@ def crc32c_extend(crc, data, tables):
     the single-byte T0 step. The complement-in/out convention makes the
     empty input the identity.
     """
+    tables = _exact_tables(tables)
+    data = _exact_data(data)
     t0, t1, t2, t3 = tables['T0'], tables['T1'], tables['T2'], tables['T3']
-    crc ^= 0xFFFFFFFF
+    crc = _u32(crc, 'crc') ^ 0xFFFFFFFF
     n = len(data)
     i = 0
     while n - i >= 4:
@@ -170,7 +210,8 @@ def crc32c_extend(crc, data, tables):
 
 def crc32c_bitwise(crc, data):
     """Independent bit-by-bit reference for the same update."""
-    crc ^= 0xFFFFFFFF
+    data = _exact_data(data)
+    crc = _u32(crc, 'crc') ^ 0xFFFFFFFF
     for byte in data:
         crc ^= byte
         for _ in range(8):
