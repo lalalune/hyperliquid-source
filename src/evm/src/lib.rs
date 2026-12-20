@@ -7,6 +7,7 @@
 pub mod address_reads;
 pub mod blake2f;
 pub mod bn254;
+pub mod bn254_pairing;
 pub mod db_adapter;
 pub mod ecrecover;
 pub mod executor;

@@ -41,13 +41,17 @@ impl Fp {
         Self(mont_mul([v, 0, 0, 0], p.r2, p))
     }
 
-    /// Decode a big-endian 32-byte canonical field element; returns `None` if `>= M`.
-    pub(crate) fn from_be_bytes_strict(bytes: &[u8; 32], p: &FieldParams) -> Option<Self> {
-        let limbs = limbs_from_be(bytes);
+    /// Decode canonical little-endian limbs `< M` into Montgomery form; returns `None` if `>= M`.
+    pub(crate) fn from_limbs_strict(limbs: [u64; 4], p: &FieldParams) -> Option<Self> {
         if ge(&limbs, &p.modulus) {
             return None;
         }
         Some(Self(mont_mul(limbs, p.r2, p)))
+    }
+
+    /// Decode a big-endian 32-byte canonical field element; returns `None` if `>= M`.
+    pub(crate) fn from_be_bytes_strict(bytes: &[u8; 32], p: &FieldParams) -> Option<Self> {
+        Self::from_limbs_strict(limbs_from_be(bytes), p)
     }
 
     /// Decode an arbitrary big-endian 32-byte unsigned integer reduced modulo `M`.

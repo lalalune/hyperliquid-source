@@ -61,14 +61,15 @@ pub const BN254_R_BE: [u8; 32] = [
 ];
 
 /// Decode a 64-byte big-endian BN254 G1 point (`#115` `0x5beaf10`):
-/// rejects `x >= p`, `y >= p`, or non-zero points failing `y^2 == x^3 + 3 (mod p)`.
-fn decode_g1(bytes: &[u8; 64]) -> Option<JacobianPoint> {
+/// returns `None` if `x >= p`, `y >= p`, or non-zero `(x, y)` fails `y^2 == x^3 + 3 (mod p)`;
+/// returns `Some(None)` for the point at infinity `(0, 0)`, or `Some(Some((x, y)))` otherwise.
+pub(crate) fn decode_g1_affine(bytes: &[u8; 64]) -> Option<Option<(Fp, Fp)>> {
     let x_bytes: &[u8; 32] = bytes[0..32].try_into().expect("32-byte slice");
     let y_bytes: &[u8; 32] = bytes[32..64].try_into().expect("32-byte slice");
     let x = Fp::from_be_bytes_strict(x_bytes, &BN254_P)?;
     let y = Fp::from_be_bytes_strict(y_bytes, &BN254_P)?;
     if x.is_zero() && y.is_zero() {
-        return Some(JacobianPoint::INFINITY);
+        return Some(None);
     }
     let three = Fp::from_u64(3, &BN254_P);
     let lhs = y.square(&BN254_P);
@@ -76,7 +77,15 @@ fn decode_g1(bytes: &[u8; 64]) -> Option<JacobianPoint> {
     if lhs != rhs {
         return None;
     }
-    Some(JacobianPoint::from_affine(x, y, &BN254_P))
+    Some(Some((x, y)))
+}
+
+/// Decode a 64-byte big-endian BN254 G1 point into Jacobian coordinates.
+fn decode_g1(bytes: &[u8; 64]) -> Option<JacobianPoint> {
+    match decode_g1_affine(bytes)? {
+        None => Some(JacobianPoint::INFINITY),
+        Some((x, y)) => Some(JacobianPoint::from_affine(x, y, &BN254_P)),
+    }
 }
 
 /// Encode a BN254 G1 point as 64 big-endian bytes (`[0u8; 64]` for infinity `O`).

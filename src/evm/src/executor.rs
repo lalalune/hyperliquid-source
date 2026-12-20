@@ -19,13 +19,14 @@
 //! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
 //! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
 //! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
-//! tips, `prevrandao`, `chain_id`, `ecPairing` (`0x08`)/`kzg` (`0x0a`)/`bls` (`0x0b..=0x11`)
-//! precompile bodies (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]),
-//! and EIP-7702 authorization lists. Standard precompiles `0x01` (`ecrecover`), `0x02`
-//! (SHA-256), `0x03` (RIPEMD-160), `0x04` (Identity), `0x05` (MODEXP — EIP-2565 pre-Osaka,
-//! EIP-7823+EIP-7883 on Osaka+ and when scaled), `0x06` (BN254 `ecAdd`), `0x07` (BN254
-//! `ecMul`), and `0x09` (BLAKE2F, EIP-152) are implemented inline, including node #115's
-//! scaled-precompile dispatch (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
+//! tips, `prevrandao`, `chain_id`, `kzg` (`0x0a`)/`bls` (`0x0b..=0x11`) precompile bodies
+//! (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]), and EIP-7702
+//! authorization lists. All nine classic Ethereum standard precompiles `0x01` (`ecrecover`),
+//! `0x02` (SHA-256), `0x03` (RIPEMD-160), `0x04` (Identity), `0x05` (MODEXP — EIP-2565
+//! pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and when scaled), `0x06` (BN254 `ecAdd`), `0x07`
+//! (BN254 `ecMul`), `0x08` (BN254 `ecPairing`), and `0x09` (BLAKE2F, EIP-152) are
+//! implemented inline, including node #115's scaled-precompile dispatch
+//! (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -35,6 +36,7 @@ use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
 use crate::block_nonces::IncludedNonces;
 use crate::block_receipts::ResultGas;
 use crate::bn254::{run_bn254_add, run_bn254_mul};
+use crate::bn254_pairing::run_bn254_pairing;
 use crate::core_writer_gate::CoreWriterUserState;
 use crate::db_adapter::{CommitError, EvmDatabaseCommit, KECCAK_EMPTY};
 use crate::deposit_filter::{deposit_record, DepositRecord};
@@ -391,6 +393,8 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
             Some(0x06) => Ok(run_bn254_add(input, gas_limit)),
             // BN254 ecMul: 6000 gas Istanbul (`#115` `0x46e7fe0 -> 0x5c16080 -> 0x5beb600`).
             Some(0x07) => Ok(run_bn254_mul(input, gas_limit)),
+            // BN254 ecPairing: 45_000 + 34_000 * k gas Istanbul (`#115` `0x46e87a0 -> 0x5c162b0 -> 0x5bec910`).
+            Some(0x08) => Ok(run_bn254_pairing(input, gas_limit)),
             // BLAKE2F: EIP-152 (`#115` `0x5c16650`, `0x5c38870`).
             Some(0x09) => Ok(run_blake2f(input, gas_limit)),
             _ => Err(Fatal::UnimplementedPrecompile(*a)),
@@ -404,9 +408,9 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
 /// When `scaled_active` is `true`, calls to addresses in [`crate::SCALED_PRECOMPILES`]
 /// divide `gas_limit` by the table divisor before invoking the inner callback (`0x5c3b530`
 /// `ecrecover` div `5`; `0x5c0b080` Osaka MODEXP, `0x46e8790` BN254 `ecAdd`, `0x46e7fe0`
-/// BN254 `ecMul`, `0x5c16650` BLAKE2F all div `10`) and scale the returned `gas_used` back
-/// by saturating multiplication. Unimplemented scaled precompiles (`0x08`, `0x0a`) still
-/// abort with [`Fatal::UnimplementedPrecompile`].
+/// BN254 `ecMul`, `0x46e87a0` BN254 `ecPairing`, `0x5c16650` BLAKE2F all div `10`) and
+/// scale the returned `gas_used` back by saturating multiplication. Unimplemented scaled
+/// precompiles (`0x0a` KZG) still abort with [`Fatal::UnimplementedPrecompile`].
 pub struct ScaledHyperEvmPrecompiles<'p> {
     pub inner: HyperEvmPrecompiles<'p>,
     pub scaled_active: bool,
@@ -442,6 +446,8 @@ impl Precompiles for ScaledHyperEvmPrecompiles<'_> {
                     0x06 => run_bn254_add(input, scaled_limit),
                     // 0x46a0eb0 -> 0x6492fc0 (0x6492fa8 + 0x18) -> 0x46e7fe0 -> 0x5c16080 (BN254 ecMul, div 10).
                     0x07 => run_bn254_mul(input, scaled_limit),
+                    // 0x46a0eb0 -> 0x6492fe8 (0x6492fd0 + 0x18) -> 0x46e87a0 -> 0x5c162b0 (BN254 ecPairing, div 10).
+                    0x08 => run_bn254_pairing(input, scaled_limit),
                     // 0x46a0eb0 -> 0x6493010 (0x6492ff8 + 0x18) -> 0x5c16650 (BLAKE2F, div 10).
                     0x09 => run_blake2f(input, scaled_limit),
                     _ => return Err(Fatal::UnimplementedPrecompile(*a)),
