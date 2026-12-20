@@ -174,6 +174,33 @@ def main():
     del strings[0x00].capacity
     check(destroy_object(obj(strings=strings)) == [],
           "deleted inline capacity stays unread")
+    # A str-subclass key in the instance dict hash-equals the
+    # documented slot name, so subscripting spelled node/string
+    # fields from slots nobody stored under those names.
+    class SubStr(str):
+        pass
+
+    def respell(record, name):
+        state = record.__dict__
+        state[SubStr(name)] = state.pop(name)
+        return record
+
+    for field in ("label", "child", "next", "str_a", "str_b"):
+        expect_raises(
+            lambda field=field: destroy_object(
+                obj(teardown=respell(Node("D"), field))),
+            "respelled node slot " + field)
+    for field in ("kind", "capacity"):
+        strings = inline_strings()
+        strings[0x00] = respell(StringField("heap", 3), field)
+        expect_raises(lambda strings=strings:
+                      destroy_object(obj(strings=strings)),
+                      "respelled heap string slot " + field)
+    strings = inline_strings()
+    respell(strings[0x00], "capacity")
+    check(destroy_object(obj(strings=strings)) == [],
+          "respelled inline capacity stays unread")
+
     # A child chain far deeper than the recursion limit still
     # destroys, deepest child first.
     deep = None
