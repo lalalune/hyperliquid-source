@@ -279,7 +279,63 @@ UNWIND_WITNESSES = [
 ]
 
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
+
+def _exact_json_value(value):
+    if type(value) in (str, int, bool, type(None)):
+        return value
+    if type(value) is list:
+        for item in value:
+            _exact_json_value(item)
+        return value
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('JSON evidence requires exact text keys')
+            _exact_json_value(item)
+        return value
+    raise ValueError('JSON evidence requires exact values')
+
+
+def _exact_target(target):
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target is outside the address space')
+    return target
+
+
+def _exact_ascii(raw):
+    try:
+        return raw.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII')
+
+
 def authenticate(data, expected=SHA256):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('target SHA-256 mismatch')
     digest = hashlib.sha256(data).hexdigest()
     if digest != expected:
         raise ValueError('target SHA-256 mismatch')
@@ -287,6 +343,10 @@ def authenticate(data, expected=SHA256):
 
 
 def unique_section(sec_rows, name, expected_type=None):
+    _exact_section_rows(sec_rows)
+    if type(name) is not str or (expected_type is not None
+                                  and (type(expected_type) is not int or expected_type < 0)):
+        raise ValueError('section name and expected type must be exact')
     matches = [s for s in sec_rows if s['name'] == name]
     if len(matches) != 1 or matches[0]['type'] == 8:
         raise ValueError('missing, duplicate, or fileless section')
@@ -296,7 +356,9 @@ def unique_section(sec_rows, name, expected_type=None):
 
 
 def file_mapping(sec_rows, address, size, executable=False):
-    if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
+    _exact_section_rows(sec_rows)
+    if type(address) is not int or type(size) is not int or type(executable) is not bool \
+            or address < 0 or size <= 0:
         raise ValueError('invalid address or size')
     matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
@@ -308,13 +370,23 @@ def file_mapping(sec_rows, address, size, executable=False):
 
 
 def read_va(data, sec_rows, address, size, executable=False):
+    if type(data) is not bytes:
+        raise ValueError('read requires exact bytes data')
     off, _ = file_mapping(sec_rows, address, size, executable)
-    if off + size > len(data):
+    if off < 0 or off + size > len(data):
         raise ValueError('read outside file')
     return bytes(data[off:off + size])
 
 
 def read_relocations(data, sec_rows, expected):
+    if type(data) is not bytes:
+        raise ValueError('relocation data must be exact bytes')
+    if type(expected) is not dict or any(
+            type(slot) is not int or not 0 <= slot <= (1 << 64) - 1
+            or type(want) not in (list, tuple) or len(want) != 3
+            or any(type(v) is not int for v in want)
+            for slot, want in expected.items()):
+        raise ValueError('expected relocations must be exact slot records')
     section = unique_section(sec_rows, '.rela.dyn', 4)
     if section['size'] % 24 or section['offset'] + section['size'] > len(data):
         raise ValueError('invalid relocation section')
@@ -334,9 +406,13 @@ def read_relocations(data, sec_rows, expected):
 
 
 def symbol_name(data, sec_rows, index):
+    if type(data) is not bytes or type(index) is not int:
+        raise ValueError('symbol lookup requires exact bytes data and int index')
     sym = unique_section(sec_rows, '.dynsym', 11)
     strings = unique_section(sec_rows, '.dynstr', 3)
-    if sym['size'] % 24 or not 0 <= index < sym['size'] // 24:
+    if sym['size'] % 24 or sym['offset'] + sym['size'] > len(data) \
+            or strings['offset'] + strings['size'] > len(data) \
+            or not 0 <= index < sym['size'] // 24:
         raise ValueError('invalid dynamic symbol')
     off = sym['offset'] + index * 24
     name_off, info, other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, off)
@@ -346,7 +422,7 @@ def symbol_name(data, sec_rows, index):
     zero = data.find(b'\0', begin, end)
     if zero < 0:
         raise ValueError('unterminated dynamic symbol')
-    return bytes(data[begin:zero]).decode('ascii')
+    return _exact_ascii(bytes(data[begin:zero]))
 
 
 def checked_windows(data, sec_rows):
@@ -377,20 +453,21 @@ def decode_edge(data, sec_rows, va, form):
         length, displacement_offset = 7, 3
     elif form == 'jcc' and 0x70 <= first[0] <= 0x7f:
         raw = read_va(data, sec_rows, va, 2, True)
-        return va + 2 + struct.unpack_from('<b', raw, 1)[0], raw
+        return _exact_target(va + 2 + struct.unpack_from('<b', raw, 1)[0]), raw
     elif form == 'jcc' and first[0] == 0x0f and 0x80 <= first[1] <= 0x8f:
         length, displacement_offset = 6, 2
     else:
         raise ValueError('unexpected selected transfer opcode')
     raw = read_va(data, sec_rows, va, length, True)
-    return va + length + struct.unpack_from('<i', raw, displacement_offset)[0], raw
+    return _exact_target(va + length
+                         + struct.unpack_from('<i', raw, displacement_offset)[0]), raw
 
 
 def decode_lea(data, sec_rows, va):
     raw = read_va(data, sec_rows, va, 7, True)
     if raw[0] not in (0x48, 0x4c) or raw[1] != 0x8d or raw[2] & 0xc7 != 5:
         raise ValueError('unexpected selected LEA')
-    return va + 7 + struct.unpack_from('<i', raw, 3)[0]
+    return _exact_target(va + 7 + struct.unpack_from('<i', raw, 3)[0])
 
 
 def checked_edges(data, sec_rows):
@@ -407,6 +484,11 @@ def checked_edges(data, sec_rows):
 def checked_operands(data, sec_rows):
     rows = []
     for label, va, pin, offset, size, expected in OPERANDS:
+        if type(pin) is not str or not pin or len(pin) % 2 \
+                or any(c not in '0123456789abcdef' for c in pin) \
+                or type(offset) is not int or type(size) is not int \
+                or offset < 0 or size <= 0 or type(expected) is not int:
+            raise ValueError('changed selected operand: ' + label)
         raw = read_va(data, sec_rows, va, len(bytes.fromhex(pin)), True)
         if raw.hex() != pin or offset + size > len(raw):
             raise ValueError('changed selected operand: ' + label)
@@ -422,9 +504,12 @@ def checked_locations(data, sec_rows, relocations):
     path = read_va(data, sec_rows, path_va, 20)
     if path != b'l1/src/abci/state.rs':
         raise ValueError('changed Location path')
+    if type(relocations) is not dict:
+        raise ValueError('Location relocations must be exact records')
     rows = []
     for va, expected_line, expected_col in LOCATIONS:
-        if relocations[va][:3] != (8, 0, path_va):
+        row = relocations.get(va)
+        if type(row) not in (list, tuple) or len(row) < 3 or row[:3] != (8, 0, path_va):
             raise ValueError('invalid Location relocation')
         size, line, col = struct.unpack('<QII', read_va(data, sec_rows, va + 8, 16))
         if (size, line, col) != (len(path), expected_line, expected_col):
@@ -511,6 +596,9 @@ def checked_fdes(data, sec_rows):
 
 
 def parse_lsda(data, sec_rows, start, end, lsda):
+    if type(data) is not bytes or type(start) is not int or type(end) is not int \
+            or type(lsda) is not int or not 0 <= start < end or lsda < 0:
+        raise ValueError('LSDA range must be an exact non-empty FDE range')
     section = unique_section(sec_rows, '.gcc_except_table')
     off, name = file_mapping(sec_rows, lsda, 1)
     limit = section['offset'] + section['size']
@@ -557,7 +645,19 @@ def parse_lsda(data, sec_rows, start, end, lsda):
     return entries
 
 
+def _exact_fde_map(fdes):
+    if type(fdes) is not dict or any(
+            type(start) is not int or type(fde) is not dict
+            or type(fde.get('end')) is not int or not 0 <= start < fde['end']
+            or (fde.get('lsda') is not None
+                and (type(fde['lsda']) is not int or fde['lsda'] < 0))
+            for start, fde in fdes.items()):
+        raise ValueError('selected FDEs must be exact ranges')
+    return fdes
+
+
 def checked_unwind(data, sec_rows, fdes):
+    _exact_fde_map(fdes)
     tables, rows = {}, []
     for start, fde in fdes.items():
         if fde['lsda'] is not None:
@@ -576,6 +676,7 @@ def checked_unwind(data, sec_rows, fdes):
 
 
 def all_unwind_records(data, sec_rows, fdes):
+    _exact_fde_map(fdes)
     rows = []
     for start, fde in fdes.items():
         lsda = fde['lsda']
@@ -588,6 +689,8 @@ def all_unwind_records(data, sec_rows, fdes):
 
 
 def immediate(data, sec_rows, va, opcode, width):
+    if type(opcode) is not bytes or not opcode or type(width) is not int or width <= 0:
+        raise ValueError('immediate opcode and width must be exact')
     raw = read_va(data, sec_rows, va, len(opcode) + width, True)
     if not raw.startswith(opcode):
         raise ValueError('changed immediate opcode')
@@ -641,11 +744,18 @@ def encoding_constants(data, sec_rows):
 def encode_uint(value, c):
     if type(value) is not int or not 0 <= value <= U64_MAX:
         raise ValueError('value outside unsigned 64-bit range')
-    if (any(type(c[key]) is not int for key in
+    if type(c) is not dict or (any(type(c.get(key)) is not int for key in
             ('uint_positive_limit', 'uint_u8_limit', 'uint_u16_limit',
              'uint_u32_limit'))
-            or any(type(marker) is not int for marker in c['uint_markers'])):
+            or type(c.get('uint_markers')) not in (list, tuple)
+            or len(c['uint_markers']) != 4
+            or any(type(marker) is not int or not 0 <= marker <= 255
+                   for marker in c['uint_markers'])):
         raise ValueError('encoding constants must be exact int')
+    if not (1 <= c['uint_positive_limit'] <= c['uint_u8_limit'] <= 256
+            and c['uint_u8_limit'] <= c['uint_u16_limit'] <= 65536
+            and c['uint_u16_limit'] <= c['uint_u32_limit'] <= 1 << 32):
+        raise ValueError('encoding limits do not fit their widths')
     if value < c['uint_positive_limit']:
         return bytes((value,))
     for limit, marker, width in zip((c['uint_u8_limit'], c['uint_u16_limit'],
@@ -659,10 +769,16 @@ def encode_uint(value, c):
 def map_header(count, c):
     if type(count) is not int or not 0 <= count < (1 << 32):
         raise ValueError('map count outside 32-bit range')
-    if any(type(c[key]) is not int for key in
+    if type(c) is not dict or any(type(c.get(key)) is not int for key in
            ('map_small_limit', 'map_small_base', 'map16_marker',
             'map32_marker')):
         raise ValueError('encoding constants must be exact int')
+    if not (1 <= c['map_small_limit'] <= 256
+            and 0 <= c['map_small_base'] <= 255
+            and c['map_small_base'] & (c['map_small_limit'] - 1) == 0
+            and c['map_small_base'] | (c['map_small_limit'] - 1) <= 255
+            and 0 <= c['map16_marker'] <= 255 and 0 <= c['map32_marker'] <= 255):
+        raise ValueError('map header constants do not fit one byte')
     if count < c['map_small_limit']:
         return bytes((c['map_small_base'] | count,))
     if count < (1 << 16):
@@ -671,9 +787,14 @@ def map_header(count, c):
 
 
 def short_string(value, c):
-    if (type(c['string_small_limit']) is not int
-            or type(c['string_small_base']) is not int):
+    if type(c) is not dict or (type(c.get('string_small_limit')) is not int
+            or type(c.get('string_small_base')) is not int):
         raise ValueError('encoding constants must be exact int')
+    if not (1 <= c['string_small_limit'] <= 256
+            and 0 <= c['string_small_base'] <= 255
+            and c['string_small_base'] & (c['string_small_limit'] - 1) == 0
+            and c['string_small_base'] | (c['string_small_limit'] - 1) <= 255):
+        raise ValueError('string header constants do not fit one byte')
     if type(value) is not bytes or len(value) >= c['string_small_limit']:
         raise ValueError('expected a short byte string')
     return bytes((c['string_small_base'] | len(value),)) + value
@@ -725,7 +846,8 @@ def location_and_name_refs(data, sec_rows):
 
 def checked_selector(data, sec_rows, relocations):
     va = 0x64aa220
-    if relocations[va][:3] != (8, 0, 0x929ae3):
+    if type(relocations) is not dict or type(relocations.get(va)) not in (list, tuple) \
+            or len(relocations[va]) < 3 or relocations[va][:3] != (8, 0, 0x929ae3):
         raise ValueError('invalid snapshot-key relocation')
     length = struct.unpack('<Q', read_va(data, sec_rows, va + 8, 8))[0]
     key = read_va(data, sec_rows, relocations[va][2], length)
@@ -756,11 +878,14 @@ def checked_selector(data, sec_rows, relocations):
 def select_suffix(key, selector):
     if type(key) is not bytes:
         raise ValueError('key must be bytes')
-    if (any(type(selector[field]) is not int for field in
+    if type(selector) is not dict or (any(type(selector.get(field)) is not int for field in
             ('key_length', 'key_first_u64', 'key_last_u16'))
-            or type(selector['matched_suffix']) is not str
-            or type(selector['other_suffix']) is not str):
+            or type(selector.get('matched_suffix')) is not str
+            or type(selector.get('other_suffix')) is not str):
         raise ValueError('selector constants must be exact')
+    if selector['key_length'] != 10 or not 0 <= selector['key_first_u64'] < 1 << 64 \
+            or not 0 <= selector['key_last_u16'] < 1 << 16:
+        raise ValueError('selector constants must pin the ten-byte key')
     if len(key) != selector['key_length']:
         return selector['other_suffix']
     difference = ((int.from_bytes(key[:8], 'little') ^ selector['key_first_u64']) |
@@ -769,6 +894,7 @@ def select_suffix(key, selector):
 
 
 def render_tsv(head, rows):
+    _exact_tsv(head, rows)
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(head)
@@ -777,6 +903,7 @@ def render_tsv(head, rows):
 
 
 def render_json(value):
+    _exact_json_value(value)
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
 
 
