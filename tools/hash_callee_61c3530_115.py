@@ -94,7 +94,14 @@ def _bytes_like(value, name):
     # so the dispatch below would run on a length the native
     # routine never saw.
     if type(value) is memoryview:
-        if value.ndim != 1 or value.format not in (None, "B", "b", "c"):
+        if value.ndim != 1 or value.format not in (None, "B", "b", "c") \
+                or not value.c_contiguous:
+            # A strided view is not the contiguous pointer/length
+            # buffer the window reads: tobytes() compacts it
+            # first, so the hash (and the length dispatch) would
+            # run over bytes the buffer at the pointer never held
+            # adjacently -- e.g. memoryview(b"axbxc")[::2] hashing
+            # as b"abc" instead of the contiguous b"axbxc" prefix.
             raise ValueError(
                 "%s must be a one-dimensional byte buffer" % name)
         return value.tobytes()
