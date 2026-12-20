@@ -1175,6 +1175,8 @@ SHAPE_FIRST = {0: "const_ok", 1: "copy_desc", 5: "noargs_rsp", 9: "plain", 16: "
 
 
 def le(value, size):
+    if type(value) is not int or type(size) is not int:
+        raise ValueError('exact int value/size required')
     return (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
@@ -1280,6 +1282,9 @@ class Case:
 
 
 def fill_bytes(target, seed, callno, count, one_a2):
+    if (type(target) is not int or type(seed) is not int or type(callno) is not int
+            or type(count) is not int or type(one_a2) is not bool):
+        raise ValueError('exact int target/seed/callno/count and bool one_a2 required')
     data = bytearray((target * 7 + seed * 13 + callno * 29 + i * 31) & 0xFF for i in range(count))
     if one_a2:
         data[0], data[1] = 0xA2, 0x01
@@ -1289,6 +1294,8 @@ def fill_bytes(target, seed, callno, count, one_a2):
 
 
 def norm(value, frame):
+    if type(value) is not int or type(frame) is not int:
+        raise ValueError('exact int value/frame required')
     if frame <= value < frame + FRAME:
         return "F+%x" % (value - frame)
     if HEAP_BASE <= value < HEAP_BASE + HEAP_SIZE:
@@ -1695,6 +1702,9 @@ def router_extent(image):
 
 
 def find_all(blob, pattern, lo, hi):
+    if (type(blob) is not bytes or type(pattern) is not bytes
+            or type(lo) is not int or type(hi) is not int):
+        raise ValueError('exact bytes blob/pattern and int lo/hi required')
     out, at = [], blob.find(pattern, lo, hi)
     while at != -1:
         out.append(at)
