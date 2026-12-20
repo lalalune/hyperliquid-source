@@ -253,6 +253,25 @@ def test_native_width_exactness():
     assert m.decode_unique_id_bytes(b"\x01" + b"\x00" * 15, 0x100)[0]
 
 
+def test_decode_refuses_buffer_subclass_spelling():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+
+    class LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+
+    for bad in (LyingBytes(b"\x00" * 16), LyingBytearray(16)):
+        try:
+            m.decode_unique_id_bytes(bad, False)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("buffer subclass spelling accepted")
+    assert m.decode_unique_id_bytes(b"\x00" * 16, False)[0]
+
+
 def test_caller_sites_in_binary():
     binary = BINARY.read_bytes()
     # (call site, target) from callers.tsv; each site must hold E8
