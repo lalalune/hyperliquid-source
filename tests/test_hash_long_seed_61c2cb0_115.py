@@ -11,6 +11,7 @@ them; the secret expectations are read from the .rodata
 constants the body itself loads.
 """
 
+import array
 import sys
 from pathlib import Path
 
@@ -103,6 +104,22 @@ def merge_event(length, seed=1):
     assert len(merges) == 1, "exactly one merge event"
     return merges[0], result, mem
 
+
+def test_multidimensional_memoryview_secret_window_refused():
+    flat = bytes(range(64))
+    for view in (memoryview(flat).cast("B", shape=[8, 8]),
+                 memoryview(flat).cast("B", shape=[64, 1])):
+        try:
+            merge_accs([0] * 8, view, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("multi-dimensional memoryview accepted")
+    # A wide-format contiguous 1-D view still measures in
+    # underlying bytes, and plain spellings still merge.
+    wide = memoryview(array.array("H", [i for i in range(32)]))
+    assert merge_accs([0] * 8, wide, 0) == merge_accs([0] * 8, bytes(wide), 0)
+    assert merge_accs([0] * 8, memoryview(flat), 0) == merge_accs([0] * 8, flat, 0)
 
 def main():
     # -- The default secret and its wiring. --
@@ -289,8 +306,10 @@ def main():
     check(len(secret_bytes(tuple(custom_secret(1)))) == 192,
           "exact tuple secret still serialises")
 
+    test_multidimensional_memoryview_secret_window_refused()
     print("%d checks pass" % CHECKS[0])
 
 
 if __name__ == "__main__":
     main()
+
