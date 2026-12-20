@@ -205,3 +205,34 @@ def test_stored_groups_must_be_a_list():
     vec = GroupVector()
     vec.register("g", 0x20, 0x1000, None)
     assert (vec.size, vec.capacity) == (1, 1)
+
+
+def test_register_refuses_phantom_and_overmax_0845():
+    # A phantom element is not a 0x30-byte OptionGroup record:
+    # counting it would grow/append past a size the vector
+    # never held. Capacity above MAX_SIZE (including a wrapped
+    # negative) is a broken vector triple. Both refuse before
+    # any growth or append.
+    vec = GroupVector()
+    vec.groups = [object()]
+    vec.capacity = 1
+    try:
+        vec.register("x", 0x30, MOCKFS_MAP, 1)
+        raise AssertionError("phantom element counted in size")
+    except ValueError:
+        pass
+    assert vec.capacity == 1 and len(vec.groups) == 1
+    try:
+        vec.size
+        raise AssertionError("size counted phantom element")
+    except ValueError:
+        pass
+    for bad_capacity in (-1, MAX_SIZE + 1):
+        vec = GroupVector()
+        vec.capacity = bad_capacity
+        try:
+            vec.register("x", 0x30, MOCKFS_MAP, 1)
+            raise AssertionError(f"capacity {bad_capacity} accepted")
+        except ValueError:
+            pass
+        assert vec.groups == [] and vec.capacity == bad_capacity
