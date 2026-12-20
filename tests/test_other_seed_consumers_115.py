@@ -124,6 +124,20 @@ class TestMersenneStep(unittest.TestCase):
         self.assertEqual(
             _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer'), b'abcd')
 
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"\x01" + b"\x00" * 7
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return b"\x01" + b"\x00" * 7
+
+        for bad in (LyingBytes(b"\x00" * 8), LyingBytearray(8)):
+            with self.assertRaises(ValueError):
+                seed_init(bad)
+        self.assertEqual(seed_init(bytearray(8)), seed_init(bytes(8)))
+
 class TestSeedInit(unittest.TestCase):
     def test_init_is_nonzero_and_in_range(self):
         for tid in (b"\x01\x00\x00\x00\x00\x00\x00\x00",
