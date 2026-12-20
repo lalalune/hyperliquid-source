@@ -51,6 +51,10 @@ def _sha256(data: bytes) -> str:
 
 
 def evaluate(start: int, end: int, base: int, index: int) -> tuple[str, str]:
+    for name, value in (("start", start), ("end", end),
+                        ("base", base), ("index", index)):
+        if type(value) is not int or not 0 <= value <= MAX:
+            raise ValueError(f"{name} must be an exact u64 integer")
     count = max(end - start, 0)
     if count > MAX_COUNT:
         return "range", ""
