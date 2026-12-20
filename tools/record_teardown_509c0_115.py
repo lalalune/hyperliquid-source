@@ -49,6 +49,20 @@ def _byte(name, value):
     return value & 0xFF
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash with a raw
+    AttributeError instead of the ValueError/TypeError refusal
+    every other malformed spelling gets. Only the field actually
+    read is checked, so the unread name label stays unread.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
+
 class Record:
     """One record as the routine sees it. ``name`` is a test label."""
 
@@ -80,17 +94,19 @@ def teardown_record(record):
     # Re-read the slots at native width/shape: fields stored
     # after construction get the same exactness as at init,
     # all before any event is emitted.
-    flag = _byte("flag", record.flag)
-    for token in (record.buffer_80, record.buffer_70):
+    flag = _byte("flag", _field(record, "flag", "Record"))
+    buffer_80 = _field(record, "buffer_80", "Record")
+    buffer_70 = _field(record, "buffer_70", "Record")
+    for token in (buffer_80, buffer_70):
         if not _is_null_qword(token) and type(token) is not str:
             raise TypeError("buffer token must be a string or None")
     events = []
     if flag != 0:
         events.append(("condition_variable", "destroy"))
-    if not _is_null_qword(record.buffer_80):
+    if not _is_null_qword(buffer_80):
         events.append(("delete_array", FIRST_BUFFER_OFFSET,
-                       record.buffer_80))
-    if not _is_null_qword(record.buffer_70):
+                       buffer_80))
+    if not _is_null_qword(buffer_70):
         events.append(("delete_array", SECOND_BUFFER_OFFSET,
-                       record.buffer_70))
+                       buffer_70))
     return events
