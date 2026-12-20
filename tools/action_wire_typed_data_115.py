@@ -593,23 +593,52 @@ def find_functions(data):
 
 def solidity_type(tag, payload):
     """Observed type words 0/3/4/5/7 read as address/uintN/bool/string/bytesN (inference, see README)."""
+    # The type word and its payload are native words: an int
+    # subclass tag, or a bool/float payload (True -> "uint1",
+    # 32.0 -> "uint32"), must not alias them. The payload is
+    # read only on the uintN/bytesN arms, so it stays unchecked
+    # on the arms that never consult it.
+    if type(tag) is not int:
+        raise Reject('type word is not an exact integer: %r' % (tag,))
     if tag == TAG_BASE + 0:
         return 'address'
     if tag == TAG_BASE + 1:
         return 'bytes'
     if tag == TAG_BASE + 3:
+        if type(payload) is not int:
+            raise Reject('type payload is not an exact integer: %r' % (payload,))
         return 'uint%d' % payload
     if tag == TAG_BASE + 4:
         return 'bool'
     if tag == TAG_BASE + 5:
         return 'string'
     if tag == TAG_BASE + 7:
+        if type(payload) is not int:
+            raise Reject('type payload is not an exact integer: %r' % (payload,))
         return 'bytes%d' % payload
     raise Reject('unmapped type word %#x' % tag)
 
 
 def encode_type(tname, fields):
-    return tname + b'(' + b','.join(solidity_type(tag, payload).encode() + b' ' + n for n, tag, payload in fields) + b')'
+    # The primary type name and field names are exact byte
+    # strings and the field table is the documented list/tuple
+    # of (name, tag, payload) records: a bytearray name spelled
+    # the encoding (and returned a bytearray), and a dict
+    # `fields` was walked by its keys.
+    if type(tname) is not bytes:
+        raise Reject('type name is not exact bytes: %r' % (tname,))
+    if type(fields) not in (list, tuple):
+        raise Reject('fields is not an exact list/tuple: %r' % (fields,))
+    parts = []
+    for field in fields:
+        if type(field) is not tuple or len(field) != 3:
+            raise Reject('field is not an exact (name, tag, payload) '
+                         'record: %r' % (field,))
+        n, tag, payload = field
+        if type(n) is not bytes:
+            raise Reject('field name is not exact bytes: %r' % (n,))
+        parts.append(solidity_type(tag, payload).encode() + b' ' + n)
+    return tname + b'(' + b','.join(parts) + b')'
 
 
 def run_clean(image, start, seed=0, shift=0, fail=None):
