@@ -317,10 +317,28 @@ def slot_call_census(data, slot):
     return [hex(x) for x in hits]
 
 
+def _exact_qword(value, name, limit=(1 << 64) - 1):
+    # Buckets/requested are qword words in the grow body: a bool
+    # or int subclass must not alias a count, a float must not
+    # spell one, and a spelling past the native width (or, for
+    # requested, past the documented overflow bound) has no
+    # native counterpart to model.
+    if type(value) is not int or not 0 <= value <= limit:
+        raise ValueError(
+            f'{name} must be an exact integer in '
+            f'[0, {limit:#x}]')
+    return value
+
+
 def capacity(buckets):
     """cap(B) as computed at 0x4742ac8..0x4742ae1 (and reused
     for the growth-left stores): (B & ~7) - (B >> 3), or the
-    mask B-1 when the mask is below 8."""
+    mask B-1 when the mask is below 8.  The degenerate
+    mask == -1 entry wraps B to 0 and recomputes a zero
+    capacity word, so B == 0 maps to 0, not -1."""
+    buckets = _exact_qword(buckets, 'buckets')
+    if buckets == 0:
+        return 0
     mask = buckets - 1
     if mask < 8:
         return mask
@@ -330,6 +348,10 @@ def capacity(buckets):
 def buckets_for(requested):
     """New bucket count for a requested capacity, following
     0x4742afa..0x4742b91 including the divide-by-7 magic."""
+    # Above 0x1fffffffffffffff the body takes the capacity-
+    # overflow failure path instead of choosing a bucket count.
+    requested = _exact_qword(requested, 'requested',
+                             0x1fffffffffffffff)
     if requested < 15:
         if requested < 4:
             return 4
