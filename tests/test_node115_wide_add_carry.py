@@ -99,6 +99,32 @@ class WideAddCarry(unittest.TestCase):
                                   'rel32_candidates': census['candidate_count'],
                                   'confirmed_direct_calls': census['confirmed_direct_calls']})
 
+    def test_ops_table_and_exact_shapes(self):
+        # OPS is the pinned encoding table; decode/inspect/offset
+        # read exact byte and section shapes only.
+        self.assertIsInstance(subject.OPS, tuple)
+        with self.assertRaises(TypeError):
+            subject.OPS[0] = ('90', 'nop')
+        body = bytes.fromhex(''.join(enc for enc, _ in subject.OPS))
+        self.assertEqual(len(subject.decode(body)), len(subject.OPS))
+        self.assertEqual(len(subject.decode(bytearray(body))),
+                         len(subject.OPS))
+        for bad in (body.hex(), list(body), memoryview(body)):
+            with self.assertRaises(ValueError):
+                subject.decode(bad)
+        section = {'address': 0x1000, 'size': 0x100, 'offset': 0x200}
+        self.assertEqual(subject.offset(section, 0x1010), 0x210)
+        for bad_section, bad_va in ((dict(section), True),
+                                    (dict(section), 4112.0),
+                                    ({**section, 'size': True}, 0x1010),
+                                    ({**section, 'offset': '0x200'}, 0x1010)):
+            with self.assertRaises(ValueError):
+                subject.offset(bad_section, bad_va)
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            subject.inspect(memoryview(self.data))
+        with self.assertRaises(ValueError):
+            subject.rel32_candidates(memoryview(self.data), section)
+
 
 if __name__ == '__main__':
     unittest.main()
