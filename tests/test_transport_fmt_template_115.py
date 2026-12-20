@@ -199,5 +199,29 @@ class Reproduction(unittest.TestCase):
             self.assertGreaterEqual(measure['cases'], 10000)
 
 
+
+class ExactRenderOperands(unittest.TestCase):
+    def test_aliased_operands_refused(self):
+        # A list of ints spelled esc()'s byte run, a dict
+        # `pieces` was walked by its keys, a list piece spelled
+        # a record, and True rendered as flags=0x1.
+        class B(bytes):
+            pass
+
+        for bad in ([65, 92], B(b'A'), 'A'):
+            with self.assertRaises(ValueError):
+                tool.esc(bad)
+        for bad in ({('lit', b'hi'): 1}, [['lit', b'hi']],
+                    [('arg', 0xc1, 0, True, None, None)],
+                    [('lit', bytearray(b'hi'))]):
+            with self.assertRaises(ValueError):
+                tool.render_template(bad)
+            with self.assertRaises(ValueError):
+                tool.spec_signature(bad)
+        pieces = [('lit', b'hi'), ('arg', 0xc1, 0, 1, None, None)]
+        self.assertEqual(tool.render_template(pieces), 'hi{0:flags=0x1}')
+        self.assertEqual(tool.spec_signature(pieces), 'L.c1')
+
+
 if __name__ == '__main__':
     unittest.main()

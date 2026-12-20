@@ -975,6 +975,10 @@ def run_controls(binary):
 # ---------------------------------------------------------------- rendering and evidence files
 
 def esc(raw):
+    # The literal is exact bytes: a list of ints (or a bytes
+    # subclass) spelled the byte run nobody modelled.
+    if type(raw) is not bytes:
+        raise ValueError('raw must be exact bytes')
     out = []
     for c in raw:
         if c == 0x5c:
@@ -990,7 +994,33 @@ def esc(raw):
     return ''.join(out)
 
 
+def _check_pieces(pieces):
+    # parse_template produces a list of exact tuples: ('lit',
+    # bytes) or ('arg', tag, idx, flags, wref, pref) with exact
+    # int fields (flags/wref/pref may be None). A dict `pieces`
+    # was walked by its keys, a list piece spelled a record,
+    # and True rendered as flags=0x1.
+    if type(pieces) is not list:
+        raise ValueError('pieces must be an exact list')
+    for p in pieces:
+        if type(p) is not tuple or not p:
+            raise ValueError('piece must be an exact tuple')
+        if p[0] == 'lit':
+            if len(p) != 2 or type(p[1]) is not bytes:
+                raise ValueError('literal piece must be (lit, exact bytes)')
+        elif p[0] == 'arg':
+            if len(p) != 6 or type(p[1]) is not int \
+                    or type(p[2]) is not int \
+                    or any(v is not None and type(v) is not int
+                           for v in p[3:]):
+                raise ValueError('argument piece fields must be exact ints')
+        else:
+            raise ValueError('unknown piece kind: %r' % (p[0],))
+    return pieces
+
+
 def render_template(pieces):
+    pieces = _check_pieces(pieces)
     out = []
     for p in pieces:
         if p[0] == 'lit':
@@ -1009,6 +1039,7 @@ def render_template(pieces):
 
 
 def spec_signature(pieces):
+    pieces = _check_pieces(pieces)
     sig = []
     for p in pieces:
         sig.append('L' if p[0] == 'lit' else ('D' if p[1] == 0xc0 else '%02x' % p[1]))
