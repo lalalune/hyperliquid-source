@@ -147,7 +147,12 @@ def destroy_object(obj):
     -> StringField, required for all twelve offsets). The input
     is not mutated. Shapes are read exactly and validated before any delete is emitted.
     """
-    if type(obj) is not dict or set(obj) != {"trees", "strings"}:
+    # A str-subclass key hash/eq-matches "trees"/"strings", so
+    # the key-set pin alone would read both members from keys
+    # that are not the documented field names (the offset keys
+    # inside them are already pinned exact int below).
+    if type(obj) is not dict or set(obj) != {"trees", "strings"} or any(
+            type(key) is not str for key in obj):
         raise ValueError("object must carry 'trees' and 'strings'")
     if type(obj["trees"]) is not dict or \
             set(obj["trees"]) != set(TREE_OFFSETS) or \
