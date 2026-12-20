@@ -126,5 +126,24 @@ class FieldAdapterTableShimTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class TransformRegisterWidthTests(unittest.TestCase):
+    # Forwarded registers are qwords: exact ints wrap at 64-bit
+    # width and bool/float/int-subclass spellings are refused,
+    # while the symbolic tokens argument_rows uses pass through.
+    def test_qword_width_and_exact_int_spelling(self):
+        out=subject.transform(1<<64,2,3,4,(1<<64)+5,-1)
+        self.assertEqual((out['rdi'],out['r8'],out['r9']),
+                         (0,5,(1<<64)-1))
+        self.assertEqual(subject.transform('a1','a2','a3','a4','a5','a6'),
+                         {'rdi':'a1','rsi':subject.TABLE,'rdx':'a2',
+                          'rcx':'a3','r8':'a5','r9':'a6'})
+        class Sub(int):
+            pass
+        for values in [(True,2,3,4,5,6),(1,2.0,3,4,5,6),
+                       (1,2,Sub(3),4,5,6),(1,2,3,4,5,False)]:
+            with self.assertRaisesRegex(ValueError,'qword register'):
+                subject.transform(*values)
+
+
 if __name__=='__main__':
     unittest.main()
