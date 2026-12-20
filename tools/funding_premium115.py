@@ -1078,6 +1078,8 @@ class Case:
 
 
 def hash_of(key):
+    if type(key) is not int:
+        raise ValueError('hash_of requires exact int key')
     return (key * 0x9E3779B97F4A7C15 + 0x1234) & MASK[8]
 
 

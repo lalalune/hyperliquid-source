@@ -259,5 +259,16 @@ class TestTables(Fixture):
         self.assertEqual([(slot, addend) for slot, addend, _ in rows], [("0x00000000064e5f70", "0x44d9060"), ("0x00000000064e7898", "0x44d8590")])
 
 
+
+class ExactHashOfInput(unittest.TestCase):
+    def test_exact_key(self):
+        class Key(int):
+            pass
+        self.assertEqual(fp.hash_of(1), fp.hash_of(1))
+        for bad in (True, Key(1)):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fp.hash_of(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
