@@ -114,18 +114,37 @@ def is_verified(root):
 
 
 def report_verified(output):
-    return MARKER in output
+    # The marker attests only as a whole output line: a substring
+    # inside a longer line (a negation, a quoted log) is not the
+    # verification report, and non-text output cannot carry it.
+    if type(output) is not str:
+        return False
+    return any(line.rstrip("\r") == MARKER
+               for line in output.split("\n"))
+
+
+def _range_bound(value):
+    # A bound is an exact integer or its canonical decimal/hex
+    # spelling. int() alone truncated floats (2.9 -> 2), read bool
+    # as 1, and accepted signed, spaced, underscored and
+    # leading-zero spellings, fabricating a range never spelled.
+    if type(value) is int:
+        return value
+    if type(value) is str and re.fullmatch(
+            r"0x[0-9a-fA-F]+|0|[1-9][0-9]*", value):
+        return int(value, 0)
+    raise ValueError("unsupported prior range bound: %r" % (value,))
 
 
 def parse_range(value):
-    if isinstance(value, list) and len(value) == 2:
-        lo, hi = (int(x, 0) if isinstance(x, str) else int(x) for x in value)
-    elif isinstance(value, str):
+    if type(value) is list and len(value) == 2:
+        lo, hi = (_range_bound(x) for x in value)
+    elif type(value) is str:
         match = re.fullmatch(r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)(?:\s*\((\d+) bytes\))?\s*", value)
         if not match:
             raise ValueError("unsupported prior range")
         lo, hi = int(match[1], 16), int(match[2], 16)
-        if match[3] is not None and int(match[3]) != hi - lo:
+        if match[3] is not None and match[3] != str(hi - lo):
             raise ValueError("prior range byte annotation mismatch")
     else:
         raise ValueError("unsupported prior range")
@@ -158,6 +177,11 @@ def _explicit_ranges(record, inside=False):
 
 def is_documented(root, lo, hi):
     """A former next-work hint can now have a complete, pinned exhibit."""
+    # Exact, ordered bounds only: bool/float bounds aliased the
+    # exhibit edges, and an inverted query inside an exhibit
+    # reported an empty range as documented.
+    if type(lo) is not int or type(hi) is not int or not 0 <= lo < hi:
+        raise ValueError("invalid documented-range bounds")
     _, found = _reference(root)
     for path in found:
         record = json.loads(path.read_bytes())
