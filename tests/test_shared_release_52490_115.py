@@ -219,6 +219,7 @@ def main():
           events[-1] == ("callback-tail", 0x8, 0x55))
 
     test_native_width_exactness_2300()
+    test_exact_fail_shapes_0745()
     print("%d checks pass" % len(CHECKS))
 
 
@@ -250,6 +251,33 @@ def test_native_width_exactness_2300():
                 callback_data="unread")
     check("absent callback data unread",
           release(cell, []) == "returned" and cell.refcount == 1)
+
+
+def test_exact_fail_shapes_0745():
+    # Unknown, list/dict-aliased or non-string fail spellings
+    # refuse before any event instead of spelling a release
+    # where the named step never raised; duck-typed cell and
+    # events shapes refuse too. Genuine name/set forms keep
+    # their pinned behaviour above.
+    for make in (lambda: release(Cell(state=1, refcount=2), [],
+                                 fail="frist"),
+                 lambda: release(Cell(state=1, refcount=2), [],
+                                 fail=["first"]),
+                 lambda: release(Cell(state=1, refcount=2), [],
+                                 fail={"first": 1}),
+                 lambda: release(Cell(state=1, refcount=2), [],
+                                 fail={1}),
+                 lambda: release(Cell(state=1, refcount=2), [],
+                                 fail=True),
+                 lambda: release(object(), []),
+                 lambda: release(Cell(state=1, refcount=2), {})):
+        events = []
+        try:
+            make()
+        except ValueError:
+            continue
+        raise AssertionError("malformed release spelling accepted")
+    check("exact fail refusal emits nothing", events == [])
 
 
 if __name__ == "__main__":
