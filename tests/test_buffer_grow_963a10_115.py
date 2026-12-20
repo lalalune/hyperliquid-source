@@ -335,5 +335,22 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
 
 
+class TestDeletedFields(unittest.TestCase):
+    def test_deleted_descriptor_fields_refused(self):
+        # Deleted capacity/data_ptr crashed raw AttributeError;
+        # length is documented unread and stays unread.
+        for field in ("capacity", "data_ptr"):
+            buf = Buffer(4, 0x1000, length=3)
+            delattr(buf, field)
+            calls = []
+            with self.assertRaises(ValueError):
+                grow(buf, 4, 1, 1, 1,
+                     lambda *a: calls.append(a) or (0, 0x5000, 0))
+            self.assertEqual(calls, [])
+        buf = Buffer(4, 0x1000, length=3)
+        del buf.length
+        self.assertEqual(grow(buf, 4, 1, 1, 1, ok_allocator()), 8)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -75,6 +75,16 @@ def _exact(value, name, mask=MASK64):
     return value & mask
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing before the descriptor moves.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class GrowthFailure(Exception):
     """The zero first word at 0x141e264 selects capacity overflow."""
 
@@ -170,8 +180,8 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     # Read every qword up front, before new_capacity can fail on
     # e.g. a zero element size: which refusal fires must not depend
     # on which other argument is also malformed.
-    capacity = _exact(buf.capacity, "capacity")
-    data_ptr = _exact(buf.data_ptr, "data pointer")
+    capacity = _exact(_field(buf, "capacity"), "capacity")
+    data_ptr = _exact(_field(buf, "data_ptr"), "data pointer")
     length = _exact(length, "length")
     additional = _exact(additional, "additional")
     forwarded = _exact(forwarded, "alignment")
