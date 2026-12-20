@@ -285,5 +285,28 @@ class CasesTests(unittest.TestCase):
         self.assertEqual(len(generate_cases()), 2400)
 
 
+
+class StridedViewTests(unittest.TestCase):
+    def test_strided_or_multidim_views_refused(self):
+        # bytes() compacted a strided message/payload
+        # (b"err" gathered from b"eXrXrX"), flattened a 2-D one
+        # and reversed a reversed one; encode_trace's out prefix
+        # and the writer sink were compacted the same way.
+        for view in (memoryview(b"eXrXrX")[::2],
+                     memoryview(b"err")[::-1],
+                     memoryview(b"abcd").cast("B", [2, 2])):
+            with self.assertRaises(ValueError):
+                Status(2, view)
+            with self.assertRaises(ValueError):
+                Trace(1, 1, 0, view)
+            with self.assertRaises(ValueError):
+                encode_trace(Trace(5, 1, 0, b"P"), view)
+            with self.assertRaises(ValueError):
+                FakeWriter().write(view)
+        # Contiguous views keep working.
+        self.assertEqual(Status(2, memoryview(b"err")).message, b"err")
+        self.assertEqual(Trace(1, 1, 0, memoryview(b"pay")).payload,
+                         b"pay")
+
 if __name__ == "__main__":
     unittest.main()
