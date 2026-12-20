@@ -29,9 +29,15 @@ def _flag(value, name):
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias; no
     # copy of the caller's buffer.
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return value
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
+        # A wider-element view would be flattened by cast("B")
+        # into a different byte string than it spells, and a
+        # bytes/bytearray subclass could forge reads through
+        # __getitem__; only exact byte buffers alias the slice.
+        if value.ndim != 1 or value.format not in (None, "B", "b", "c"):
+            raise ValueError("%s must be a byte buffer" % name)
         try:
             return value.cast("B")
         except (TypeError, ValueError):
@@ -47,8 +53,11 @@ def decode_varint(data, limit=5):
     truncated or over-long encoding.
     """
     data = _bytes_like(data, "varint buffer")
-    if type(limit) is not int or limit < 0:
-        raise ValueError("varint limit must be an exact count")
+    if type(limit) is not int or not 0 <= limit <= 5:
+        # The decoder bound is five bytes (buffer + 5): a wider
+        # limit decoded a six-byte spelling the window never reads.
+        raise ValueError("varint limit must be an exact count "
+                         "within the 5-byte bound")
     value = 0
     for i in range(limit):
         if i >= len(data):
@@ -100,7 +109,17 @@ class StepFill:
     perf byte), plus counters for the perf block.
     """
 
+    _CFG_KEYS = frozenset({
+        "known_step", "perf_byte", "perf_helper", "dispatch_slot",
+        "inner_advance", "inner_valid", "predicate_known",
+        "predicate", "width", "reader", "report",
+        "provider_default", "provider", "default_buffer",
+        "initial_valid", "initial_status"})
+
     def __init__(self, **kw):
+        if not set(kw) <= self._CFG_KEYS:
+            raise ValueError("unknown StepFill config keys: %r"
+                             % (sorted(set(kw) - self._CFG_KEYS),))
         self.events = []
         self.counters = {"perf_148": 0}
         self.reported = []
@@ -109,7 +128,7 @@ class StepFill:
         # rather than from the inline inner advance; the caller may
         # seed them via initial_valid / initial_status.
         _status = kw.get("initial_status", (0, 0, None))
-        if not isinstance(_status, (tuple, list)) or len(_status) != 3:
+        if type(_status) is not tuple or len(_status) != 3:
             raise ValueError(
                 "initial_status must be a (code, subcode, detail) triple")
         _code, _sub, _detail = _status
@@ -120,9 +139,15 @@ class StepFill:
         self.cfg = kw
 
     def _call(self, name):
-        self.events.append(name)
+        # A callee the taken arm needs must exist and be callable:
+        # a missing one silently returned None (spelling a dispatch
+        # that never ran) and a non-callable crashed raw after its
+        # event had already been recorded.
         fn = self.cfg.get(name)
-        return fn() if fn is not None else None
+        if not callable(fn):
+            raise ValueError("%s callee is required" % name)
+        self.events.append(name)
+        return fn()
 
     def run(self):
         cfg = self.cfg
@@ -136,6 +161,9 @@ class StepFill:
         else:
             # The TLS perf byte is one byte: 0x101 reads as 1.
             if _exact(cfg.get("perf_byte", 0), "perf byte", 0xFF) > 1:
+                if type(self.counters) is not dict or type(
+                        self.counters.get("perf_148")) is not int:
+                    raise ValueError("perf counter must be an exact int")
                 self._call("perf_helper")
                 self.counters["perf_148"] += 1
             self._call("inner_advance")
@@ -179,7 +207,7 @@ class StepFill:
 
     def _reader(self):
         result = self._call("reader")
-        if not isinstance(result, (tuple, list)) or len(result) != 3:
+        if type(result) is not tuple or len(result) != 3:
             raise ValueError(
                 "reader must return a (code, subcode, detail) triple")
         code, sub, detail = result
@@ -197,12 +225,15 @@ class StepFill:
 
     def _provider(self):
         if _flag(self.cfg.get("provider_default", True), "provider_default"):
-            buf = self.cfg["default_buffer"]()
+            default_buffer = self.cfg.get("default_buffer")
+            if not callable(default_buffer):
+                raise ValueError("default_buffer callee is required")
+            buf = default_buffer()
             offset, length = parse_length_prefix(buf)
             out = (offset, length, 0x100)
         else:
             result = self._call("provider")
-            if not isinstance(result, (tuple, list)) or len(result) != 2:
+            if type(result) is not tuple or len(result) != 2:
                 raise ValueError(
                     "provider must return a (pointer, length) pair")
             pointer, length = result

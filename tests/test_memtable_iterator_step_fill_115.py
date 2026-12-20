@@ -279,3 +279,58 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_exact_callee_config_and_varint_bound():
+    # The decoder bound is five bytes: a wider limit decoded a
+    # six-byte spelling; unknown config keys were silently kept.
+    try:
+        decode_varint(bytes([0x80] * 5 + [0x01]), limit=6)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("over-bound varint limit accepted")
+
+    class Forged(bytes):
+        def __getitem__(self, index):
+            return 1
+
+    for make in (lambda: decode_varint(Forged(b"\x02")),
+                 lambda: StepFill(bogus_key=1),
+                 lambda: StepFill(initial_status=[0, 0, None])):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed config/buffer accepted")
+    # A missing/non-callable callee on the taken arm refuses
+    # before its event is recorded.
+    m = StepFill(known_step=False, width=0, initial_valid=True,
+                 default_buffer=lambda: b"\x01x")
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing dispatch_slot accepted")
+    assert m.events == []
+    m = base(inner_advance=42)
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable inner_advance accepted")
+    assert m.events == []
+    # A list reader result is not the documented status triple,
+    # and the prior status stays unoverwritten.
+    m = base(width=8, reader=lambda: [0, 0, None])
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list reader result accepted")
+    assert m.status == (0, 0, None) and m.reported == []
+
