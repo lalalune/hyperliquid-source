@@ -85,6 +85,7 @@ appending the pinned record shape); the exact object
 identities behind the wrapper/impl argument slots; which
 concrete column-family names occur at runtime.
 """
+from types import MappingProxyType
 
 OK = 0
 NOT_SUPPORTED = 3
@@ -104,12 +105,14 @@ OPS = ("put", "delete", "singledelete", "deleterange", "merge")
 # WriteBatch vtable slots (base 0x64cd498, slot 0 = destructor).
 VTABLE_ADDR = 0x64CD498
 TYPEINFO_NAME = "rocksdb::WriteBatch"
-MIDDLE_SLOTS = {"put": 4, "delete": 15, "singledelete": 20,
-                "deleterange": 25, "merge": 10}
+MIDDLE_SLOTS = MappingProxyType({"put": 4, "delete": 15, "singledelete": 20,
+                "deleterange": 25, "merge": 10})
 # Record types (rocksdb ValueType): (default-CF, with-CF).
-RECORD_TYPES = {"put": (0x01, 0x05), "delete": (0x00, 0x04),
+# Pinned dispatch table: read-only (see RECORD_TYPES use in
+# append_record); a caller must not rewrite it between ops.
+RECORD_TYPES = MappingProxyType({"put": (0x01, 0x05), "delete": (0x00, 0x04),
                 "singledelete": (0x07, 0x08),
-                "deleterange": (0x0F, 0x0E), "merge": (0x02, 0x06)}
+                "deleterange": (0x0F, 0x0E), "merge": (0x02, 0x06)})
 # The always-OK stub the gate compares slot 0xc8 against.
 OK_STUB = 0x5D48400
 
@@ -120,18 +123,18 @@ HEX_HELPER = 0x61C7E30
 NIBBLE = 0x61C7DA0
 STATUS_BUILDER = 0x61CF670
 DEFAULT_GETTER = 0x5D48510
-WRAPPERS = {"put": 0x5E94800, "delete": 0x5E95040,
+WRAPPERS = MappingProxyType({"put": 0x5E94800, "delete": 0x5E95040,
             "singledelete": 0x5E95560, "deleterange": 0x5E95AC0,
-            "merge": 0x5E960A0}
-IMPLS = {"put": 0x5E94690, "delete": 0x5E94EE0,
+            "merge": 0x5E960A0})
+IMPLS = MappingProxyType({"put": 0x5E94690, "delete": 0x5E94EE0,
          "singledelete": 0x5E95400, "deleterange": 0x5E95950,
-         "merge": 0x5E95F30}
-MIDDLES = {"put": 0x5FBF7D0, "delete": 0x5FC04F0,
+         "merge": 0x5E95F30})
+MIDDLES = MappingProxyType({"put": 0x5FBF7D0, "delete": 0x5FC04F0,
            "singledelete": 0x5FC11E0, "deleterange": 0x5FC2080,
-           "merge": 0x5FC4220}
-INNERS = {"put": 0x5FBF0B0, "delete": 0x5FBFF40,
+           "merge": 0x5FC4220})
+INNERS = MappingProxyType({"put": 0x5FBF0B0, "delete": 0x5FBFF40,
           "singledelete": 0x5FC0C30, "deleterange": 0x5FC1980,
-          "merge": 0x5FC3B00}
+          "merge": 0x5FC3B00})
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
@@ -153,9 +156,11 @@ def _text(value, name):
 
 
 def _bytes(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # Exact buffers only: a bytes/bytearray subclass can spell
+    # slice/low-watermark contents its stored bytes never held.
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         try:
             return value.cast("B").tobytes()
         except (TypeError, ValueError):
@@ -278,7 +283,7 @@ class Factory:
 
     def __init__(self, resolved, name="", low=b"",
                  default_ts_size=None):
-        if not isinstance(resolved, Resolved):
+        if type(resolved) is not Resolved:
             raise ValueError("resolved must be a Resolved object")
         self.resolved = resolved
         self.name = _text(name, "column family name")
@@ -288,7 +293,7 @@ class Factory:
             else default_ts_size)
 
     def describe(self):
-        if not isinstance(self.resolved, Resolved):
+        if type(self.resolved) is not Resolved:
             raise ValueError("resolved must be a Resolved object")
         _ts_size(self.resolved.ts_size)
         return self.resolved
@@ -321,7 +326,7 @@ def gate(factory, ts_slice, flag):
     """The gate 0x5e882b0(out, factory, ts_slice, flag)."""
     if factory is None:
         return invalid_argument(NO_CF_HANDLE_MSG)
-    if not isinstance(factory, Factory):
+    if type(factory) is not Factory:
         raise ValueError("gate needs a Factory and a timestamp Slice")
     resolved = factory.describe()
     ts = _ts_size(resolved.ts_size)
@@ -488,7 +493,7 @@ def middle(op, batch, cf_obj, key1, ts_slice, extra=None):
     (status, record|None). extra is the value slice
     (put/merge) or the end-key slice (deleterange)."""
     op = _exact_op(op)
-    if not isinstance(batch, WriteBatch):
+    if type(batch) is not WriteBatch:
         raise ValueError("middle needs a WriteBatch and key Slice")
     batch._live()
     status = resolve(cf_obj, ts_slice)
@@ -530,8 +535,8 @@ class DbStub:
 
     def write(self, out, batch, op):
         op = _exact_op(op)
-        if not isinstance(out, Status) \
-                or not isinstance(batch, WriteBatch):
+        if type(out) is not Status \
+                or type(batch) is not WriteBatch:
             raise ValueError("dispatch needs Status/WriteBatch/op")
         batch._live()
         if type(self.dispatches) is not list:
@@ -548,7 +553,7 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
     op = _exact_op(op)
     if db is None:
         db = DbStub()
-    if not isinstance(db, DbStub):
+    if type(db) is not DbStub:
         raise ValueError("db must be a DbStub")
     out = Status()
     gate_status = gate(factory, ts_slice, flag)
