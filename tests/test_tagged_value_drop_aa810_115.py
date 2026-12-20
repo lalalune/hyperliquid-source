@@ -223,5 +223,21 @@ class TestExactShapes(unittest.TestCase):
              ("dealloc", BUF, 4 << 5)])
 
 
+    def test_deleted_modelled_fields_refuse_before_effects(self):
+        for name in ("tag", "a", "b", "c"):
+            v = Value(12, a=5, b=BUF, c=9)
+            delattr(v, name)
+            seen = []
+            with self.assertRaises(ValueError):
+                drop(v, EMPTY_HEAP, seen.append)
+            self.assertEqual(seen, [])
+        child = Value(0)
+        del child.c
+        seen = []
+        with self.assertRaises(ValueError):
+            drop(Value(17, a=CHILD), heap_of({CHILD: child}),
+                 seen.append)
+        self.assertEqual(seen, [("self", CHILD)])
+
 if __name__ == "__main__":
     unittest.main()
