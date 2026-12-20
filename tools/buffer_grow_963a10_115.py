@@ -157,6 +157,16 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     and r9 element width. The descriptor only changes on success.
     Legacy fixed-width test callbacks may omit the last parameter.
     """
+    # The descriptor is the modelled Buffer object and the
+    # allocator is the callee: a duck/subclass descriptor can
+    # spell capacity/data_ptr through properties that answer
+    # differently on the read and the store, and a non-callable
+    # allocator crashes raw only after the capacity arithmetic.
+    # Refuse both before any field is read or written.
+    if type(buf) is not Buffer:
+        raise ValueError("buf must be an exact Buffer")
+    if not callable(allocator):
+        raise ValueError("allocator must be callable")
     # Read every qword up front, before new_capacity can fail on
     # e.g. a zero element size: which refusal fires must not depend
     # on which other argument is also malformed.
