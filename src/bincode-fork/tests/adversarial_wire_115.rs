@@ -2,6 +2,9 @@
 //! bound to Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
+#[path = "support/size.rs"]
+mod size;
+
 use bincode_fork::enc::encode_to_vec_sized;
 use bincode_fork::{
     ByteVec, Decode, DecodeError, DecoderImpl, EncodeError, EncoderImpl, IntegerType, IoReader,
@@ -263,9 +266,6 @@ fn slice_writer_and_size_writer_overflow_boundaries() {
     let mut enc_sz = EncoderImpl::new(&mut sz, standard());
     enc_sz.write_u64(u64::MAX).unwrap();
     assert_eq!(enc_sz.writer().bytes_written, u64::MAX);
-    assert_eq!(
-        enc_sz.write_u8(0),
-        Err(EncodeError::Other("size overflow"))
-    );
+    size::check("overflow", || enc_sz.write_u8(0));
     assert_eq!(sz.bytes_written, u64::MAX);
 }

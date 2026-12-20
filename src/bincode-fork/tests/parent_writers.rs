@@ -1,3 +1,6 @@
+#[path = "support/size.rs"]
+mod size;
+
 use bincode_fork::{
     de::{BlockParentWire, BlockSignature},
     enc::encode_to_vec_sized,
@@ -72,13 +75,14 @@ fn fixed_hash_and_signer_charge_atomically() {
     let (parent, _) = decode_from_slice::<BlockParentWire>(&data, standard()).unwrap();
     for room in 0..=68 {
         let mut w = SizeWriter::with_initial(u64::MAX - room);
-        let result = parent.encode(&mut EncoderImpl::new(&mut w, standard()));
+        size::check(if room == 68 { "ok" } else { "overflow" }, || {
+            parent.encode(&mut EncoderImpl::new(&mut w, standard()))
+        });
         let used = match room {
             6..=37 => 6,
             39..=58 => 39,
             _ => room,
         };
         assert_eq!(w.bytes_written, u64::MAX - room + used);
-        assert_eq!(result.is_ok(), room == 68);
     }
 }

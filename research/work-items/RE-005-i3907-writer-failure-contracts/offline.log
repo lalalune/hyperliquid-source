@@ -1,0 +1,141 @@
+# Linux x86-64 hl-node #115, RE-005 #3907. Selected output, omitting paths, PIDs and compiler warnings.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+
+# Counter reproduction with probe.rs and the release rlib, as in README.md
+base 3c34c39daeaed4bb4b9d945d476ef89338ac14d0 and candidate enc.rs
+b40166901090bfa4618d1b9b396d5c1c83ae9a1142e62a5e4136079c269b7552  -
+f232913a628d76dc98ea9564467cca878366cf5388f90b7452ea4c96b6c02ee1  src/bincode-fork/src/enc.rs
+base returncode 0
+spare=3 result=Ok(()) count=18446744073709551615
+spare=2 result=Ok(()) count=0
+head returncode -6
+spare=3 result=Ok(()) count=18446744073709551615
+
+thread 'main' panicked at src/enc.rs:1074:49:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+unchanged returncode -6 memory allocation of 16 bytes failed
+wrong capacity returncode -6 refused write returned Ok(()) for ["vec_u64", "4294967296", "0", "0", "2", "refused", "9", "1", "fd", "8,16"]
+wrong prefix returncode -6 refused write returned Ok(()) for ["vec_u64", "4294967296", "0", "0", "2", "refused", "8", "1", "fc", "8,16"]
+wrong first size returncode -6 refused write returned Ok(()) for ["vec_u64", "4294967296", "0", "0", "2", "refused", "8", "1", "fd", "9,16"]
+wrong last size returncode -6 refused write returned Ok(()) for ["vec_u64", "4294967296", "0", "0", "2", "refused", "8", "1", "fd", "8,17"]
+
+# Static replay
+$ python3 -B research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py
+OK: 676 rows from #115 0x5822850 0x5822b90 0x58220e0 0x5822910; 7 target mutants detected
+$ python3 -B research/work-items/RE-005-i3907-array-encoder-emulation/verify.py
+OK: 1261 rows from 13 #115 encoder bodies (10 fully interpreted); 14 target mutants detected
+$ python3 -B research/work-items/RE-005-i3907-ordered-varint-emulation/verify.py
+OK: 1372 rows from #115 0x2935e30 0x2935c50 in both byte orders; 7 target mutants detected
+$ python3 -B research/work-items/RE-005-i3907-deque-encoder-emulation/verify.py
+OK: 1064 rows from #115 0x5826dc0; 3 target mutants detected
+
+$ python3 -B research/work-items/RE-005-i3907-writer-failure-contracts/greeting.py
+enc_a 272 refusals, all result slots untouched
+enc_a minimum 8 -> 4 at 0x231e093 rejected
+enc_b 272 refusals, all result slots untouched
+enc_b minimum 8 -> 4 at 0x5963a53 rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 greeting.tsv verified
+
+# Before, at 619cdf507af3b355122e9b39185f7e88dba567fb, identical src/bincode-fork to the reference.
+$ cargo +1.95.0 test --locked --offline --no-fail-fast --manifest-path src/bincode-fork/Cargo.toml --all-features
+test slice_writer_and_size_writer_overflow_boundaries ... FAILED
+attempt to add with overflow
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations ... FAILED
+attempt to add with overflow
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test containers_primitives_strings_and_corruption_controls ... FAILED
+attempt to add with overflow
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+memory allocation of 8 bytes failed
+memory allocation of 8 bytes failed
+test fixed_hash_and_signer_charge_atomically ... FAILED
+attempt to add with overflow
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test marker_survives_payload_refusal ... FAILED
+attempt to add with overflow
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations ... FAILED
+attempt to add with overflow
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test size_overflow_retains_only_complete_writes ... FAILED
+test short_address_and_long_length_prefix ... FAILED
+attempt to add with overflow
+attempt to add with overflow
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: 9 targets failed:
+    `--test adversarial_wire_115`
+    `--test array_encoder_emulation_115`
+    `--test codec_boundaries`
+    `--test deque_encoder_refusal_115`
+    `--test ordered_varint_emulation_115`
+    `--test parent_writers`
+    `--test request_writers`
+    `--test scalar_encoder_emulation_115`
+    `--test signed_deque`
+
+# After, totals across all test binaries and doctests
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/bincode-fork/Cargo.toml
+passed 141 failed 0 ignored 0
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/bincode-fork/Cargo.toml --all-features
+passed 141 failed 0 ignored 0
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/bincode-fork/Cargo.toml --release
+passed 141 failed 0 ignored 0
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/bincode-fork/Cargo.toml --release --all-features
+passed 141 failed 0 ignored 0
+
+# Opt-in release feature
+test slice_writer_and_size_writer_overflow_boundaries ... ok
+test array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations ... ok
+test containers_primitives_strings_and_corruption_controls ... ok
+test ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations ... ok
+test ring_sequence_encoder_refusals_leave_node115_vector_state ... ok
+test greeting_refusals_match_both_node115_encoder_copies ... ok
+test ordered_varint_writers_match_node115_in_both_byte_orders ... ok
+test fixed_hash_and_signer_charge_atomically ... ok
+test marker_survives_payload_refusal ... ok
+test scalar_varint_encoders_match_node115_counter_bytes_capacity_and_allocations ... ok
+test short_address_and_long_length_prefix ... ok
+test size_overflow_retains_only_complete_writes ... ok
+
+$ GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_bincode_writer_failures_115.py test_bincode_fork_115.py test_bincode_fork_gate_closure_115.py test_tcp_greeting_writer_115.py test_serialization_i3907_size_encoders_wave1_115.py
+[1/5] test_bincode_fork_115.py
+Ran 6 tests in 0.105s
+OK
+[2/5] test_bincode_fork_gate_closure_115.py
+Ran 2 tests in 8.896s
+OK
+[3/5] test_bincode_writer_failures_115.py
+test_abort_consumer_and_negative_controls (test_bincode_writer_failures_115.WriterFailures.test_abort_consumer_and_negative_controls) ...
+test_complete_greeting_refusals (test_bincode_writer_failures_115.WriterFailures.test_complete_greeting_refusals) ...
+test_reference_rows (test_bincode_writer_failures_115.WriterFailures.test_reference_rows) ...
+test_release_replays (test_bincode_writer_failures_115.WriterFailures.test_release_replays) ...
+Ran 4 tests in 49.632s
+OK
+[4/5] test_serialization_i3907_size_encoders_wave1_115.py
+Ran 3 tests in 47.488s
+OK
+[5/5] test_tcp_greeting_writer_115.py
+120 appends and codec checks passed, spare 0..4: [24, 24, 24, 24, 24]
+Ran 5 tests in 7.917s
+OK
+Isolated unittest discovery: 5 files attempted; 0 failed.
+
+$ make verify test catalogue-check
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../tools/arena_grow_115.py
+make: *** [Makefile:14: verify] Error 1

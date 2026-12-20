@@ -1070,7 +1070,8 @@ impl Writer for VecWriter {
 #[cfg(feature = "node115-writers")]
 impl Writer for SizeWriter {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
-        self.bytes_written += bytes.len() as u64;
+        // Keep the #115 carry check even in a caller's unchecked release profile.
+        self.bytes_written = self.bytes_written.strict_add(bytes.len() as u64);
         Ok(())
     }
 }

@@ -1,3 +1,6 @@
+#[path = "support/size.rs"]
+mod size;
+
 use bincode_fork::wire_compat::{
     bulk_record_decoder, signed_scalar, tcp_bincode_error, u32_varint, u64_reader_state,
     varint_buffer_writer,
@@ -415,7 +418,7 @@ fn containers_primitives_strings_and_corruption_controls() {
     let mut sw = SizeWriter::with_initial(u64::MAX - 2);
     let mut enc = bincode_fork::EncoderImpl::new(&mut sw, standard());
     // 251 takes 1 marker + 2 payload bytes = 3 > remaining 2
-    assert_eq!(enc.write_u64(251), Err(EncodeError::Other("size overflow")));
+    size::check("overflow", || enc.write_u64(251));
     assert_eq!(sw.bytes_written, u64::MAX - 1);
 
     // Fixed-width big-endian round-trip

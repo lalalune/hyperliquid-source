@@ -97,7 +97,7 @@ fn ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations() {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
         if f[5] == "refused" {
-            // Rust reports an allocation failure as an error; the target never returns. Target-only row.
+            // Both failure contracts are exercised in deque_encoder_refusal_115.rs.
             assert_ne!(f[4], "0");
             refused += 1;
             continue;

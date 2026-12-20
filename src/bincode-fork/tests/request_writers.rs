@@ -1,3 +1,6 @@
+#[path = "support/size.rs"]
+mod size;
+
 use bincode_fork::{de::GossipRpcRequest as Q, enc::encode_to_vec_sized, *};
 
 #[test]
@@ -31,9 +34,6 @@ fn marker_survives_payload_refusal() {
     assert_eq!(dst, [0, 252, 0, 0, 1, 0, 253, 0xcc, 0xcc, 0xcc]);
     let mut counter = SizeWriter::with_initial(u64::MAX - 3);
     let mut encoder = EncoderImpl::new(&mut counter, standard());
-    assert_eq!(
-        q.encode(&mut encoder),
-        Err(EncodeError::Other("size overflow"))
-    );
+    size::check("overflow", || q.encode(&mut encoder));
     assert_eq!(counter.bytes_written, u64::MAX - 1);
 }
