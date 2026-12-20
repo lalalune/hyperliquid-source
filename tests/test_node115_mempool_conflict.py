@@ -53,5 +53,17 @@ class MempoolConflictTests(unittest.TestCase):
             subject.check_body(self.body[:-1])
 
 
+    def test_body_export_and_capture_inputs_must_be_exact_bytes(self):
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.check_body(bytearray(self.body))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.canonical_export(bytearray(b'x \n'))
+        for bad in (0, '', False):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.produce(bad)
+        self.assertEqual(subject.canonical_export(b'a \r\nb'), b'a\nb\n')
+        self.assertEqual(len(subject.check_body(self.body)), 117)
+
+
 if __name__ == '__main__':
     unittest.main()
