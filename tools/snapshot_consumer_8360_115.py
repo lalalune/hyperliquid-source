@@ -164,6 +164,19 @@ def build_map(snapshot, slot_now):
             "name", "capacity", "prev_value", "last_value",
             "counts", "values"}:
         raise ValueError("snapshot carries undocumented keys")
+    # The fields inside the key set are exact too: name is the
+    # documented str (a bool/int spelling landed verbatim in the
+    # "di" entry), and counts/values are the 14 qwords at
+    # snapshot+0xb0/+0x40 -- a dict keyed 0..13 indexed like the
+    # array, a short list crashed raw with IndexError mid-build,
+    # and entries past slot 13 hid unread beside the array.
+    if type(snapshot["name"]) is not str:
+        raise ValueError("snapshot name must be an exact string")
+    for field in ("counts", "values"):
+        if type(snapshot[field]) not in (list, tuple) or \
+                len(snapshot[field]) != 14:
+            raise ValueError(
+                "snapshot %s must be exactly 14 qwords" % field)
     out = {}
     # Header (main.txt 0x5ef83cd..0x5ef84ea).
     out["di"] = snapshot["name"]
