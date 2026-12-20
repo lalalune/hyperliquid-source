@@ -278,7 +278,26 @@ LOCATION_REF_PINS = [
 ]
 
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+def _exact_target(target):
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target is outside the address space')
+    return target
+
+
 def digest(data):
+    if type(data) is not bytes:
+        raise ValueError('digest input must be exact bytes')
     return hashlib.sha256(data).hexdigest()
 
 
@@ -288,9 +307,10 @@ def authenticate(data):
 
 
 def file_offset(secs, va, length):
+    _exact_section_rows(secs)
     if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
         raise ValueError('invalid address or length')
-    candidates = [s for s in secs if s['type'] != 8 and s['size'] and
+    candidates = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['size'] and
                   s['address'] <= va and va + length <= s['address'] + s['size']]
     if len(candidates) != 1:
         raise ValueError('address is not uniquely file-backed')
@@ -299,7 +319,11 @@ def file_offset(secs, va, length):
 
 
 def read(data, secs, va, length):
+    if type(data) is not bytes:
+        raise ValueError('read requires exact bytes data')
     pos = file_offset(secs, va, length)
+    if pos < 0:
+        raise ValueError('truncated mapped bytes')
     part = data[pos:pos + length]
     if len(part) != length:
         raise ValueError('truncated mapped bytes')
@@ -307,7 +331,9 @@ def read(data, secs, va, length):
 
 
 def unique_sections(data):
-    secs = sections(data)
+    if type(data) is not bytes:
+        raise ValueError('section lookup requires exact bytes data')
+    secs = _exact_section_rows(sections(data))
     for name in ('.text', '.rodata', '.rela.dyn', '.eh_frame', '.eh_frame_hdr', '.dynsym', '.dynstr'):
         matches = [s for s in secs if s['name'] == name]
         if len(matches) != 1 or matches[0]['type'] == 8:
@@ -316,8 +342,17 @@ def unique_sections(data):
 
 
 def selected_relocations(data, secs, wanted):
-    rel = next(s for s in secs if s['name'] == '.rela.dyn')
-    if rel['type'] != 4 or rel['size'] % 24:
+    if type(data) is not bytes:
+        raise ValueError('relocation data must be exact bytes')
+    _exact_section_rows(secs)
+    if type(wanted) not in (list, tuple, set) or any(
+            type(slot) is not int or not 0 <= slot <= (1 << 64) - 1 for slot in wanted):
+        raise ValueError('wanted relocation slots must be exact addresses')
+    rels = [s for s in secs if s['name'] == '.rela.dyn']
+    if len(rels) != 1:
+        raise ValueError('malformed relocation section')
+    rel = rels[0]
+    if rel['type'] != 4 or rel['size'] % 24 or rel['offset'] + rel['size'] > len(data):
         raise ValueError('malformed relocation section')
     found = {}
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
@@ -335,9 +370,22 @@ def selected_relocations(data, secs, wanted):
 
 def selected_imports(data, secs):
     """Resolve the selected dynamic symbol as context for the parent copy."""
-    named = {s['name']: s for s in secs if s['name'] in ('.rela.dyn', '.dynsym', '.dynstr')}
+    if type(data) is not bytes:
+        raise ValueError('import lookup requires exact bytes data')
+    _exact_section_rows(secs)
+    named = {}
+    for sec in secs:
+        if sec['name'] in ('.rela.dyn', '.dynsym', '.dynstr'):
+            if sec['name'] in named:
+                raise ValueError('malformed dynamic symbol sections')
+            named[sec['name']] = sec
+    if set(named) != {'.rela.dyn', '.dynsym', '.dynstr'}:
+        raise ValueError('malformed dynamic symbol sections')
     rel, sym, strings = named['.rela.dyn'], named['.dynsym'], named['.dynstr']
-    if rel['type'] != 4 or rel['size'] % 24 or sym['type'] != 11 or sym['size'] % 24 or strings['type'] != 3:
+    if rel['type'] != 4 or rel['size'] % 24 or sym['type'] != 11 or sym['size'] % 24 or strings['type'] != 3 \
+            or rel['offset'] + rel['size'] > len(data) \
+            or sym['offset'] + sym['size'] > len(data) \
+            or strings['offset'] + strings['size'] > len(data):
         raise ValueError('malformed dynamic symbol sections')
     found = {}
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
@@ -420,10 +468,21 @@ def transfer(data, secs, site):
         displacement = struct.unpack('<b', first[1:2])[0]
     else:
         raise ValueError('unsupported selected transfer')
-    return kind, size, site + size + displacement
+    return kind, size, _exact_target(site + size + displacement)
+
+
+def _exact_relocation_rows(relocations):
+    if type(relocations) is not dict or any(
+            type(slot) is not int or type(row) is not dict
+            or type(row.get('target')) is not int or row['target'] < 0
+            or type(row.get('file_offset')) is not int or row['file_offset'] < 0
+            for slot, row in relocations.items()):
+        raise ValueError('selected relocations must be exact records')
+    return relocations
 
 
 def selected_edges(data, secs, relocations):
+    _exact_relocation_rows(relocations)
     rows = []
     for label, site, expected, opcode in EDGE_PINS:
         if read(data, secs, site, len(bytes.fromhex(opcode))).hex() != opcode:
@@ -464,6 +523,7 @@ def selected_tables(data, secs):
 
 
 def selected_locations(data, secs, relocations):
+    _exact_relocation_rows(relocations)
     out = []
     for label, va, expected_line, expected_col in (
             ('read_location', 0x64767d8, 102, 40),
@@ -499,12 +559,22 @@ def selected_location_refs(data, secs):
 def selected_operands(data, secs):
     rows = []
     for label, site, prefix_hex, fmt, expected, suffix_hex in OPERAND_PINS:
+        if type(fmt) is not str or type(expected) is not int:
+            raise ValueError('operand instruction shape mismatch: ' + label)
         prefix, suffix = bytes.fromhex(prefix_hex), bytes.fromhex(suffix_hex)
-        width = struct.calcsize('<' + fmt)
+        if prefix.hex() != prefix_hex or suffix.hex() != suffix_hex:
+            raise ValueError('operand instruction shape mismatch: ' + label)
+        try:
+            width = struct.calcsize('<' + fmt)
+        except (struct.error, TypeError):
+            raise ValueError('operand instruction shape mismatch: ' + label)
         raw = read(data, secs, site, len(prefix) + width + len(suffix))
         if raw[:len(prefix)] != prefix or (suffix and raw[-len(suffix):] != suffix):
             raise ValueError('operand instruction shape mismatch: ' + label)
-        value = struct.unpack('<' + fmt, raw[len(prefix):len(prefix) + width])[0]
+        values = struct.unpack('<' + fmt, raw[len(prefix):len(prefix) + width])
+        if len(values) != 1:
+            raise ValueError('operand instruction shape mismatch: ' + label)
+        value = values[0]
         if value != expected:
             raise ValueError('operand value mismatch: ' + label)
         rows.append({'label': label, 'site': site, 'file_offset': file_offset(secs, site, len(raw)),
@@ -547,6 +617,11 @@ def selected_names(data, secs):
 
 
 def selected_fields(data, secs, names):
+    if type(names) not in (list, tuple) or any(
+            type(item) is not dict or type(item.get('instruction')) is not int
+            or item['instruction'] < 0 or type(item.get('name')) is not str
+            for item in names) or len({item['instruction'] for item in names}) != len(names):
+        raise ValueError('selected names must be unique exact records')
     names = {item['instruction']: item for item in names}
     rows = []
     for name_site, op_site, kind in FIELD_PINS:
@@ -569,6 +644,8 @@ def selected_fields(data, secs, names):
 
 def fold_ascii(byte):
     # Corresponds to the pinned scalar compare window, including non-ASCII bytes.
+    if type(byte) is not int or not 0 <= byte <= 255:
+        raise ValueError('fold input must be an exact byte')
     return byte | 0x20 if 0x41 <= byte <= 0x5a else byte
 
 
@@ -578,6 +655,8 @@ def route_case(full_path, component_tag, component, sink, suffix):
             or type(sink) is not bytes or type(suffix) is not bytes
             or type(component_tag) is not int):
         raise ValueError('route inputs must be exact bytes and int')
+    if not sink or not suffix:
+        raise ValueError('route sink and suffix must be non-empty')
     if full_path == sink:
         return 'sink'
     if component_tag != 9 or component == b'..':
@@ -606,6 +685,9 @@ def extract_constants(data, secs):
 
 
 def synthetic_cases(sink, suffix):
+    if type(sink) is not bytes or type(suffix) is not bytes or not sink or not suffix \
+            or any(not 0x61 <= ch <= 0x7a for ch in suffix):
+        raise ValueError('synthetic route constants must be exact')
     cases = [('exact_sink', sink, 9, b'anything'),
              ('sink_extra', sink + b'x', 9, b'x.rmp'),
              ('sink_case', sink[:-1] + b'L', 9, b'x.rmp'),
@@ -626,15 +708,33 @@ def synthetic_cases(sink, suffix):
 
 
 def rows_tsv(columns, rows):
+    if type(columns) not in (list, tuple) or not columns \
+            or any(type(col) is not str for col in columns) \
+            or len(set(columns)) != len(columns):
+        raise ValueError('invalid TSV columns')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(columns)
     for row in rows:
-        writer.writerow([row.get(col, '') for col in columns])
+        if type(row) is not dict or any(
+                col not in row or type(row[col]) not in (str, int) for col in columns):
+            raise ValueError('invalid TSV rows')
+        writer.writerow([row[col] for col in columns])
     return stream.getvalue()
 
 
 def hexrows(rows, keys):
+    if type(keys) not in (list, tuple, set) or any(type(k) is not str for k in keys):
+        raise ValueError('hex row keys must be exact text')
+    if type(rows) not in (list, tuple) or any(type(row) is not dict for row in rows):
+        raise ValueError('hex rows must be exact records')
+    for row in rows:
+        for key in keys:
+            if key in row and row[key] is not None \
+                    and (type(row[key]) is not int or row[key] < 0):
+                raise ValueError('hex row values must be exact non-negative int')
     return [{k: (hex(v) if k in keys and v is not None else v) for k, v in row.items()}
             for row in rows]
 

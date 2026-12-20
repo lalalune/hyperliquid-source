@@ -312,5 +312,62 @@ class ExactBytesModelTests(unittest.TestCase):
         self.assertEqual(m.route_case(b'x.txt', 9, b'x.txt', sink, suffix), 'text')
 
 
+
+class ExactReadAndRouteRowsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    def test_reads_and_sections(self):
+        data = bytes(range(256)) * 2
+        self.assertEqual(m.read(data, [self._sec()], 0x1004, 4), data[4:8])
+        with self.assertRaises(ValueError):
+            m.read(data, [self._sec(off=-5)], 0x1000, 3)
+        with self.assertRaises(ValueError):
+            m.read('x' * 512, [self._sec()], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            m.digest(bytearray(b'abc'))
+        with self.assertRaises(ValueError):
+            m.selected_relocations(data, [self._sec()], [0x2000])
+        edge = b'\xe8' + struct.pack('<i', -0x2000) + bytes(0x100)
+        with self.assertRaises(ValueError):
+            m.transfer(edge, [self._sec()], 0x1000)
+
+    def test_imports_and_fields(self):
+        blob = b''.join(struct.pack('<QQq', slot, (i + 1) << 32 | 6, 0)
+                        for i, slot in enumerate((0x64df508, 0x64dffc0, 0x64dffc8, 0x64dfe78)))
+        blob += bytes(24) + b''.join(struct.pack('<IBBHQQ', off, 0, 0, 0, 0, 0)
+                                     for off in (0, 7, 13, 30))
+        blob += b'memcpy\x00write\x00__errno_location\x00close\x00'
+        secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 96),
+                self._sec('.rela.dyn', 4, 2, 0x2000, 0, 96),
+                self._sec('.dynsym', 11, 2, 0x3000, 96, 120),
+                self._sec('.dynstr', 3, 2, 0x4000, 216, 36)]
+        with self.assertRaises(ValueError):
+            m.selected_imports(blob, secs)
+        names = [{'instruction': s, 'name': 'n'} for s, _, _ in m.FIELD_PINS]
+        names.append({'instruction': m.FIELD_PINS[0][0], 'name': 'wrong'})
+        with self.assertRaises(ValueError):
+            m.selected_fields(bytes(512), [self._sec()], names)
+
+    def test_route_and_tables(self):
+        self.assertEqual(m.route_case(b'x.rmp', 9, b'x.rmp', b'/dev/null', b'rmp'), 'binary')
+        with self.assertRaises(ValueError):
+            m.fold_ascii(True)
+        with self.assertRaises(ValueError):
+            m.fold_ascii(300)
+        with self.assertRaises(ValueError):
+            m.route_case(b'x.', 9, b'x.', b'/dev/null', b'')
+        with self.assertRaises(ValueError):
+            m.route_case(b'', 9, b'x', b'', b'rmp')
+        with self.assertRaises(ValueError):
+            m.rows_tsv(['a', 'b'], [{'a': 1}])
+        with self.assertRaises(ValueError):
+            m.rows_tsv(['a'], [{'a': True}])
+        with self.assertRaises(ValueError):
+            m.hexrows([{'a': True}], {'a'})
+        self.assertEqual(m.hexrows([{'a': 16}], {'a'}), [{'a': '0x10'}])
+
 if __name__ == '__main__':
     unittest.main()
