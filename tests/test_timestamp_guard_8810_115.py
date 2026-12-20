@@ -247,6 +247,38 @@ def test_view_and_slot_shapes_refused():
     else:
         raise AssertionError("expected ValueError for stray slot")
     assert events == []
+    # An __eq__-lying or str-subclass slot must not spell the
+    # default getter, and float/int-subclass pointer spellings
+    # must not alias the null qword.
+    class EqDefault:
+        def __eq__(self, other):
+            return True
+    class SubStr(str):
+        pass
+    class SubInt(int):
+        pass
+    for bad_slot in (EqDefault(), SubStr("default")):
+        events = []
+        try:
+            timestamp_guard({"slot_0x3e8": bad_slot,
+                             "field_0x740": "o"},
+                            None, obj_with(None, []),
+                            name_fn("x", []), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for lying slot")
+        assert events == []
+    for bad_obj in (0.0, SubInt(0)):
+        events = []
+        try:
+            timestamp_guard(None, bad_obj, obj_with(None, []),
+                            name_fn("x", []), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for bad obj")
+        assert events == []
     events = []
     try:
         timestamp_guard(None, "obj", "not-callable", name_fn("x", []), events)
