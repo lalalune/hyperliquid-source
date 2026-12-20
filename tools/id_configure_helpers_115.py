@@ -80,19 +80,25 @@ def _exact_entries(value, name="entries"):
     return value
 
 
+def _status_code(value):
+    # The native Status code is a single byte (kOk=0,
+    # kInvalidArgument=4): a wider or negative spelling such
+    # as 256 or -1 has no native code byte and must not be
+    # carried as a distinct non-ok status.
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("status code must be an exact byte")
+    return value
+
+
 class Status:
     """Minimal RocksDB Status: code 0 is kOk."""
 
     def __init__(self, code=0, message=""):
-        if type(code) is not int:
-            raise ValueError("status code must be an exact integer")
-        self.code = code
+        self.code = _status_code(code)
         self.message = _exact_str(message, "status message")
 
     def is_ok(self):
-        if type(self.code) is not int:
-            raise ValueError("status code must be an exact integer")
-        return self.code == 0
+        return _status_code(self.code) == 0
 
 
 def resolve_id_name(input_str, id_str, bss_str, parse_ok, parsed):
