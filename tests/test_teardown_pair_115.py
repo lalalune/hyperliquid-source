@@ -262,9 +262,39 @@ def test_exact_obj_dicts_and_deletes():
         pass
 
 
+def test_field_offset_keys_are_exact_integers():
+    # Float and int-subclass keys hash-equal the field offsets
+    # without being them: they spelled the qword fields for both
+    # leaves, and the clear leaf's stores landed under the float
+    # keys. Both leaves refuse them as missing fields, side-effect
+    # free; exact-offset objects are unchanged.
+    class Off(int):
+        pass
+
+    for obj in ({0.0: 0x1000, 16.0: 0x1400},
+                {Off(0x00): 0x1000, Off(0x10): 0x1400}):
+        try:
+            release_storage(obj)
+            raise AssertionError("non-exact offset key did not raise")
+        except ValueError:
+            pass
+    obj = {0.0: 0x5000, 400.0: 0x2000, 408.0: 0x2800}
+    try:
+        clear_container(obj)
+        raise AssertionError("float offset key did not raise")
+    except ValueError:
+        pass
+    assert obj == {0.0: 0x5000, 400.0: 0x2000, 408.0: 0x2800}
+    assert release_storage({0x00: 0x1000, 0x10: 0x1400}) == (0x1000, 0x400)
+    obj = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    clear_container(obj)
+    assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
     test_qword_fields_are_exact_integers_not_int_subclasses()
     test_exact_obj_dicts_and_deletes()
+    test_field_offset_keys_are_exact_integers()
