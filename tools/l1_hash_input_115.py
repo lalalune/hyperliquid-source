@@ -111,6 +111,17 @@ CALL_SITES = {
 def frame_start(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame_start requires exact list fdes and int va')
+    # Entries are FDE records: bool/float start/end spellings
+    # compare exactly like the integer VAs they alias (a True
+    # start was returned as the enclosing function), a dict
+    # subclass can answer through __getitem__, and a missing
+    # end crashed with KeyError instead of refusing.
+    if any(type(f) is not dict
+           or type(f.get('start')) is not int
+           or type(f.get('end')) is not int
+           or any(type(k) is not str for k in f) for f in fdes):
+        raise ValueError(
+            'frame_start requires exact dict FDE entries with int start/end')
     hits = [f['start'] for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} has no unique FDE')
