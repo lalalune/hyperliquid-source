@@ -35,6 +35,12 @@ _UINT64_MAX = (1 << 64) - 1
 
 
 def _digit_count(value):
+    # The count is over the masked rsi qword format_uint passes in:
+    # a bool/float/str or int subclass, a negative, or a value past
+    # 2**64-1 is not that qword -- before, True counted as 1 digit,
+    # -1 as 1, and 2**64 as 20 digits the routine never sizes.
+    if type(value) is not int or not 0 <= value <= _UINT64_MAX:
+        raise TypeError("value must be an exact unsigned 64-bit int")
     if value <= 9:
         return 1
     if value <= 99:
