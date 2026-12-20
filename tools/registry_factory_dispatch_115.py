@@ -92,6 +92,16 @@ def status_message(msg1, msg2):
         return msg1
     return msg1 + ": " + msg2
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                                  % (type(obj).__name__, name))
+
 
 class Status:
     """A rocksdb Status: code byte + optional message (state_ at +0x08)."""
@@ -102,11 +112,12 @@ class Status:
 
     def __eq__(self, other):
         return (isinstance(other, Status)
-                and self.code == other.code
-                and self.message == other.message)
+                and _field(self, "code") == _field(other, "code")
+                and _field(self, "message")
+                == _field(other, "message"))
 
     def __repr__(self):
-        return f"Status({self.code}, {self.message!r})"
+        return f"Status({_field(self, 'code')}, {_field(self, 'message')!r})"
 
 
 class FactoryRecord:
@@ -126,7 +137,9 @@ class FactoryRecord:
     def clone(self):
         """Manager op 2 (a no-op here) plus the explicit 16-byte copy of
         the {manager, invoker} pair that 0x5ff9c60 performs."""
-        return FactoryRecord(self.manager, self.invoker, self.functor)
+        return FactoryRecord(_field(self, "manager"),
+                             _field(self, "invoker"),
+                             _field(self, "functor"))
 
     def destroy(self):
         """Manager op 3 (a no-op for these stateless lambdas)."""
@@ -134,13 +147,14 @@ class FactoryRecord:
 
     def __eq__(self, other):
         return (isinstance(other, FactoryRecord)
-                and self.functor == other.functor
-                and self.manager == other.manager
-                and self.invoker == other.invoker)
+                and _field(self, "functor") == _field(other, "functor")
+                and _field(self, "manager") == _field(other, "manager")
+                and _field(self, "invoker")
+                == _field(other, "invoker"))
 
     def __repr__(self):
-        return (f"FactoryRecord(manager={self.manager:#x}, "
-                f"invoker={self.invoker:#x})")
+        return (f"FactoryRecord(manager={_field(self, 'manager'):#x}, "
+                f"invoker={_field(self, 'invoker'):#x})")
 
 
 def manager_op(manager, dest, src, op):
@@ -194,21 +208,23 @@ class ControlBlock:
         self.destroyed = False
 
     def __repr__(self):
-        return (f"ControlBlock(vtable={self.vtable:#x}, "
-                f"counts=({self.use_count},{self.weak_count}), "
-                f"object={self.object!r})")
+        return (f"ControlBlock(vtable={_field(self, 'vtable'):#x}, "
+                f"counts=({_field(self, 'use_count')},"
+                f"{_field(self, 'weak_count')}), "
+                f"object={_field(self, 'object')!r})")
 
 
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
-        value = getattr(control, name, None)
+        value = _field(control, name)
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
-    if control.use_count == 0:
+    if _field(control, "use_count") == 0:
         raise ValueError("control block has no use reference to release")
-    if control.use_count == 1 and control.weak_count == 0:
+    if (_field(control, "use_count") == 1
+            and _field(control, "weak_count") == 0):
         raise ValueError("control block has no weak reference to release")
 
 
@@ -220,11 +236,11 @@ def _release_control(control):
     block itself is destroyed when the weak count reaches zero.
     """
     _check_control_counts(control)
-    control.use_count -= 1
-    if control.use_count == 0:
+    control.use_count = _field(control, "use_count") - 1
+    if _field(control, "use_count") == 0:
         control.disposed = True
-        control.weak_count -= 1
-        if control.weak_count == 0:
+        control.weak_count = _field(control, "weak_count") - 1
+        if _field(control, "weak_count") == 0:
             control.destroyed = True
 
 
@@ -243,7 +259,7 @@ class SharedSlot:
         control block again keeps its counts, as self-assignment
         does. The old control block is returned for inspection.
         """
-        old = self.control
+        old = _field(self, "control")
         if old is not None and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous cipher.
@@ -256,7 +272,7 @@ class SharedSlot:
 
     def release(self):
         """Empty the slot, releasing its control block."""
-        old = self.control
+        old = _field(self, "control")
         if old is not None:
             _check_control_counts(old)
         self.object = None
@@ -314,7 +330,8 @@ class FactoryEntry:
         self.record = FactoryRecord(manager, invoker)
 
     def matches(self, name):
-        return pattern_matches(self.pattern, self.elements, name)
+        return pattern_matches(_field(self, "pattern"),
+                               _field(self, "elements"), name)
 
 
 class ObjectLibrary:
@@ -329,7 +346,7 @@ class ObjectLibrary:
         self.entries = {}  # type name -> [FactoryEntry]
 
     def map_get(self, type_name):
-        return self.entries.get(type_name)
+        return _field(self, "entries").get(type_name)
 
 
 class ObjectRegistry:
@@ -345,7 +362,7 @@ class ObjectRegistry:
         self.parent = parent  # +0x60
 
     def add_library(self, library):
-        self.libraries.append(library)
+        _field(self, "libraries").append(library)
 
 
 def encryption_library():
@@ -370,14 +387,14 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
     """
     reg = registry
     while reg is not None:
-        for lib in reversed(reg.libraries):
+        for lib in reversed(_field(reg, "libraries")):
             candidates = lib.map_get(type_name)
             if not candidates:
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return candidate.record.clone()
-        reg = reg.parent
+                    return _field(candidate, "record").clone()
+        reg = _field(reg, "parent")
     return None
 
 
@@ -400,7 +417,7 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    raw = invokers[record.invoker](record, name, raw_slot)
+    raw = invokers[_field(record, "invoker")](record, name, raw_slot)
     if raw is None:
         return (Status(K_INVALID_ARGUMENT,
                        status_message("Could not load " + type_name, name)),
