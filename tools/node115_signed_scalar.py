@@ -33,6 +33,11 @@ def need(condition, message):
 
 
 def image(blob):
+    # The capture is exact bytes, as verify_rows already requires of
+    # its raw operand: hashlib also accepts bytearray/memoryview and
+    # bytes subclasses, and a str crashes raw in the hash instead of
+    # refusing like every other malformed operand in this module.
+    need(type(blob) is bytes, "capture must be exact bytes")
     need(hashlib.sha256(blob).hexdigest() == SHA, "Node115 identity mismatch")
     secs = sections(blob)
     need(len({s["name"] for s in secs}) == len(secs), "duplicate section")
@@ -90,6 +95,10 @@ def verify_rows(raw, start, rows):
 
 
 def capstone_rows(text):
+    # Decoder rows are exact text: a str subclass spells the rows
+    # through overridden splitlines/split, and bytes/None crash raw
+    # with TypeError/AttributeError instead of refusing.
+    need(type(text) is str, "Capstone rows must be exact text")
     rows = []
     for line in text.splitlines():
         fields = line.split("\t")
@@ -99,6 +108,7 @@ def capstone_rows(text):
 
 
 def gnu_rows(text):
+    need(type(text) is str, "GNU rows must be exact text")
     rows = []
     for line in text.splitlines():
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)

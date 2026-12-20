@@ -60,6 +60,27 @@ class SignedScalarEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 native.verify_rows(raw, start, broken)
 
+    def test_capture_and_decoder_rows_must_be_exact(self):
+        class BytesSubclass(bytes):
+            pass
+
+        class StrSubclass(str):
+            pass
+
+        for blob in (bytearray(self.raw), memoryview(self.raw),
+                     BytesSubclass(self.raw), "capture", None):
+            with self.assertRaises(ValueError):
+                native.image(blob)
+        self.assertEqual(
+            native.capstone_rows("1000\t90\tnop\t"), [(0x1000, b"\x90")])
+        self.assertEqual(
+            native.gnu_rows(" 1000:\t90 \tnop"), [(0x1000, b"\x90")])
+        for rows in (native.capstone_rows, native.gnu_rows):
+            for text in (StrSubclass("1000\t90\tnop\t"),
+                         b"1000\t90\tnop\t", None, 0x1000):
+                with self.assertRaises(ValueError):
+                    rows(text)
+
 
 if __name__ == "__main__":
     unittest.main()
