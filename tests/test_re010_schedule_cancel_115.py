@@ -433,5 +433,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactSectionOffsetTest(unittest.TestCase):
+    def test_section_offset_requires_exact_int_va_and_size(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+                 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                evidence.section_offset(secs, va, size)
+        self.assertEqual(evidence.section_offset(secs, 0, 1), 0x100)
+
+
 if __name__ == '__main__':
     unittest.main()

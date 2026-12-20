@@ -234,7 +234,9 @@ def check_digest(data, expected=TARGET_SHA256):
 
 def section_offset(secs, va, size, *, executable=False):
     """Translate a fully file-backed VA range; reject NOBITS and ambiguity."""
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid VA range')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
                (not executable or s['flags'] & 4) and s['address'] <= va and
