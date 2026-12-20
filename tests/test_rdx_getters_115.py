@@ -221,6 +221,53 @@ def test_leaf560_reads_head_after_refresh():
     assert calls == []
 
 
+def test_str_subclass_keys_refuse():
+    # A str-subclass key can lie through __hash__/__eq__ to
+    # spell a field name it is not (here "zzz" answering to
+    # "slot68"); plain state dicts carry exact string keys.
+    # Refusal happens before any refresh callee runs.
+    class EvilKey(str):
+        def __new__(cls, spelling):
+            return str.__new__(cls, "zzz")
+
+        def __hash__(self):
+            return hash(self._spelling)
+
+        def __eq__(self, other):
+            return True
+
+    def evil(spelling):
+        key = EvilKey(spelling)
+        key._spelling = spelling
+        return key
+
+    class PlainSubclass(str):
+        pass
+
+    calls = []
+    for fn in (lambda: m.leaf550(
+                   {evil("slot68"): {"field_e0": 42}}),
+               lambda: m.leaf550(
+                   {"slot68": {evil("field_e0"): 42}}),
+               lambda: m.leaf560(
+                   {evil("head_first"): None}, calls.append),
+               lambda: m.leaf560(
+                   {"head_first": {evil("payload"): 1}},
+                   calls.append),
+               lambda: m.getter_e(
+                   "x", [None],
+                   {PlainSubclass("count"): 1, "ptr": 9})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("str-subclass key not refused")
+    assert calls == []
+    # Exact keys are unchanged.
+    assert m.leaf550({"slot68": {"field_e0": 42}}) == 42
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
