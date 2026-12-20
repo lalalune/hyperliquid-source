@@ -226,5 +226,30 @@ class TestBufferAndSourceShapes(unittest.TestCase):
         string_range_fill(dest, memoryview(b"hi"))
         self.assertEqual(dest.data, b"hi")
 
+    def test_subclass_buffer_refused_instead_of_spelled_area(self):
+        # bytearray() reads a subclass through __buffer__, so a
+        # spelled buffer installed bytes the object never held as
+        # its writable area; the fill source already refuses the
+        # same spellings.
+        class BufferLie(bytes):
+            def __buffer__(self, flags):
+                return memoryview(b"999,")
+
+        class BytearrayLie(bytearray):
+            def __buffer__(self, flags):
+                return memoryview(b"999,")
+
+        class PlainSubclass(bytes):
+            pass
+
+        for bad in (BufferLie(b"hi"), BytearrayLie(b"hi"),
+                    PlainSubclass(b"hi")):
+            with self.assertRaises(TypeError):
+                StringObject(buffer=bad)
+        self.assertEqual(StringObject(buffer=b"hi").buffer,
+                         bytearray(b"hi"))
+        self.assertEqual(StringObject(buffer=bytearray(b"hi")).buffer,
+                         bytearray(b"hi"))
+
 if __name__ == "__main__":
     unittest.main()
