@@ -147,3 +147,18 @@ def test_exact_holder_keys_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_bad_count_refused_before_node_walk():
+    # The count spelling is refused before the per-node op list
+    # is materialised, so a huge chain length cannot turn a
+    # malformed holder into a hang/OOM instead of a refusal.
+    for holder in ({"nodes": (1 << 64) - 1, "count": True,
+                    "buffer_inline": False},
+                   {"nodes": 3, "count": "2",
+                    "buffer_inline": True}):
+        try:
+            list_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (holder,))
