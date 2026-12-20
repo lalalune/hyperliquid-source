@@ -234,6 +234,17 @@ def main():
           == merge_accs(list(range(8)), CUSTOM_WIN, 7),
           "contiguous secret view merges identically")
 
+    # A multi-dimensional cast is C-contiguous, so it slipped
+    # past the strided check and bytes() flattened it into
+    # the 64-byte window nobody supplied flat: refuse it.
+    flat = memoryview(CUSTOM_WIN).cast("B", [8, 8])
+    try:
+        merge_accs(list(range(8)), flat, 7)
+    except ValueError:
+        check(True, "multi-dimensional secret view refused")
+    else:
+        check(False, "multi-dimensional secret view refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
