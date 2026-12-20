@@ -531,6 +531,8 @@ def evidence_scope(va, length):
     """Separate new FDEs from byte witnesses in prior analysis boundaries."""
     if type(va) is not int or type(length) is not int:
         raise ValueError('evidence va and length must be exact int')
+    if va < 0 or length <= 0 or va >= 1 << 64 or length > (1 << 64) - va:
+        raise ValueError('invalid evidence range')
     if any(start <= va and va + length <= end for _, start, end in FUNCTIONS):
         return 'new'
     return 'prior-boundary'
@@ -541,6 +543,8 @@ def marker_kind(marker, map_min, array_min, other_min, mask):
         raise ValueError('marker must be a byte')
     if any(type(v) is not int for v in (map_min, array_min, other_min, mask)):
         raise ValueError('marker thresholds and mask must be exact int')
+    if not 0 <= map_min <= array_min <= other_min <= 256 or not 0 <= mask <= 255:
+        raise ValueError('marker thresholds must order the byte ranges')
     if map_min <= marker < array_min:
         return 'fixed-map', marker & mask
     if array_min <= marker < other_min:
