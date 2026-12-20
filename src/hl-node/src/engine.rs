@@ -42,7 +42,9 @@ use l1_shared::chain_ext::{
     ChainKind as SharedChainKind, chain_addresses, is_chain_privileged_address,
 };
 use node_runtime::error::NodeError;
-use node_runtime::peer_sync::{BlockSink, ConsensusHook};
+use node_runtime::gossip_rpc::CLIENT_BLOCK_CACHE_LIMIT;
+use node_runtime::peer_sync::{BlockSink, ConsensusHook, NvExecution, NvProposers};
+use node115_client_block_success::Client;
 use node115_abci::abci_hash::{
     ReductionNode, ReductionRow, blake3_hash, compute_reduction_tree_root,
 };
@@ -90,6 +92,15 @@ use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
+pub use crate::client_block_sync::{
+    ClientBlockSyncError, QcConsensusHook, VerifiedBatchSummary, VerifiedClientBatch,
+};
+use crate::client_block_sync::{
+    client_block_hash_key, client_block_round, client_parent_cert_round, client_parent_hash,
+    client_parent_round, client_to_node_block, decode_client_blocks_reply_exact,
+    decode_single_client_wire, encode_client_blocks_reply, normalize_clients,
+    verify_client_blocks_wire, verify_client_stream,
+};
 use crate::epochs::EpochTracker;
 use crate::evm_blocks::{EvmBlockStore, StoredEvmBlock, StoredEvmReceipt, StoredEvmTx};
 use crate::l1_validators::L1Validators;
@@ -539,6 +550,8 @@ pub struct NodeEngine {
     evm_kvs: BTreeMap<Vec<u8>, Vec<u8>>,
     lt_hashes: LtHashes,
     applied_blocks: Vec<NodeBlock>,
+    verified_clients: BTreeMap<u64, Client>,
+    last_verified_block_digest: Option<[u8; 32]>,
     commit_store: TwoChainCommitStore,
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
@@ -603,7 +616,18 @@ impl NodeEngine {
     /// A second engine at the last checkpoint of this one, for replaying blocks
     /// that may have to be discarded. It does not write to the live EVM store.
     pub(crate) fn detached(&self) -> Result<Self, EngineError> {
-        Self::load_checkpoint(self.chain, self.db_home.clone())
+        let mut next = Self::load_checkpoint(self.chain, self.db_home.clone())?;
+        if next.latest_height() == self.latest_height() && next.latest_round() == self.latest_round() {
+            next.verified_clients = self.verified_clients.clone();
+            next.last_verified_block_digest = self.last_verified_block_digest;
+            next.commit_store = self.commit_store.clone();
+        } else if self.latest_height() == 0 && self.applied_blocks.is_empty() && self.latest_round() > 0 {
+            next.initialize_hardfork_round(self.latest_round())?;
+            next.verified_clients = self.verified_clients.clone();
+            next.last_verified_block_digest = self.last_verified_block_digest;
+            next.commit_store = self.commit_store.clone();
+        }
+        Ok(next)
     }
 
     /// Continue from a detached engine whose checkpoint is already stored.
@@ -636,6 +660,8 @@ impl NodeEngine {
                     evm_kvs: BTreeMap::new(),
                     lt_hashes: LtHashes::new(),
                     applied_blocks: Vec::new(),
+                    verified_clients: BTreeMap::new(),
+                    last_verified_block_digest: None,
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
@@ -748,6 +774,22 @@ impl NodeEngine {
         }
 
         let evm_kvs: BTreeMap<Vec<u8>, Vec<u8>> = rec.evm_kvs.into_iter().collect();
+        let last_verified_block_digest = evm_kvs
+            .get(&client_block_hash_key(rec.round))
+            .and_then(|bytes| <[u8; 32]>::try_from(bytes.as_slice()).ok());
+        let mut commit_store =
+            TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round);
+        if rec.height == 0 && rec.round > 0 {
+            commit_store.zero_hash_round = rec.round;
+        } else if rec.round > 0
+            && let Some(tip) = last_verified_block_digest
+        {
+            let _ = commit_store.register_block(CertifiedBlockNode {
+                block_hash: tip,
+                parent_hash: [0u8; 32],
+                parent_cert_round: rec.round - 1,
+            });
+        }
         let mut engine = Self {
             chain,
             db_home,
@@ -760,7 +802,9 @@ impl NodeEngine {
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
-            commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
+            verified_clients: BTreeMap::new(),
+            last_verified_block_digest,
+            commit_store,
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             last_action_results: Vec::new(),
@@ -2107,6 +2151,306 @@ impl NodeEngine {
         self.apply_block_guarded(block, parent_round, parent_time, action_count, action_count)
     }
 
+    /// Initialize a genesis engine (`height == 0`, no applied blocks) to start at
+    /// a non-zero `#115` hardfork genesis round (`Context::pair[1]`).
+    pub fn initialize_hardfork_round(&mut self, round: u64) -> Result<(), EngineError> {
+        if self.latest_height() != 0 || !self.applied_blocks.is_empty() {
+            return Err(EngineError::Codec(format!(
+                "cannot initialize hardfork round {round} after genesis (height={})",
+                self.latest_height()
+            )));
+        }
+        let cp_root = self.db_home.checkpoint_subdir();
+        self.abci_state = new_abci_state(cp_root, 0, round);
+        self.commit_store = TwoChainCommitStore::new(round, round);
+        self.commit_store.zero_hash_round = round;
+        Ok(())
+    }
+
+    /// Seed the verified tip block digest at the engine's current round (e.g.
+    /// after checkpoint restore) so subsequent `#115` `ClientBlocks` batches
+    /// enforce parent-digest continuity and HotStuff-2 two-chain commit walks.
+    pub fn seed_verified_tip(
+        &mut self,
+        round: u64,
+        block_hash: [u8; 32],
+    ) -> Result<(), EngineError> {
+        if round == 0 {
+            return Err(EngineError::Codec(
+                "verified tip round must be >= 1; round 0 is genesis".into(),
+            ));
+        }
+        if self.latest_round() != round {
+            return Err(EngineError::Codec(format!(
+                "verified tip round {round} does not match engine round {}",
+                self.latest_round()
+            )));
+        }
+        let parent_cert_round = round - 1;
+        let _ = self.commit_store.register_block(CertifiedBlockNode {
+            block_hash,
+            parent_hash: [0u8; 32],
+            parent_cert_round,
+        });
+        self.last_verified_block_digest = Some(block_hash);
+        Ok(())
+    }
+
+    /// Retained verified `#115` `Client` blocks indexed by consensus round.
+    pub fn verified_clients(&self) -> &BTreeMap<u64, Client> {
+        &self.verified_clients
+    }
+
+    /// `(first_parent_round, max_round)` bounds of retained `#115` `Client`s
+    /// matching `node_runtime::gossip_rpc::GossipRpc::cached_rounds`.
+    pub fn verified_client_bounds(&self) -> Option<(u64, u64)> {
+        let (_, first) = self.verified_clients.first_key_value()?;
+        let (&last, _) = self.verified_clients.last_key_value()?;
+        Some((client_parent_round(&first.block.header.parent), last))
+    }
+
+    /// Collect retained verified `#115` `Client`s in the inclusive round range.
+    pub fn verified_client_range(&self, start_round: u64, end_round: u64) -> Vec<&Client> {
+        if start_round > end_round {
+            return Vec::new();
+        }
+        self.verified_clients
+            .range(start_round..=end_round)
+            .map(|(_, client)| client)
+            .collect()
+    }
+
+    /// Encode retained verified `#115` `Client`s in `start_round..=end_round` as a
+    /// real `#115` `GossipRpcResponse::ClientBlocks(Ok(...))` wire reply (`0x5aaa810`).
+    pub fn encode_verified_client_blocks_reply(
+        &self,
+        start_round: u64,
+        end_round: u64,
+    ) -> Result<Vec<u8>, ClientBlockSyncError> {
+        let clients = self.verified_client_range(start_round, end_round);
+        encode_client_blocks_reply(&clients)
+    }
+
+    /// Digest of the most recently verified and applied `#115` `Client` block, if any.
+    pub fn last_verified_block_digest(&self) -> Option<[u8; 32]> {
+        self.last_verified_block_digest
+    }
+
+    /// Decode a real `#115` `GossipRpcResponse::ClientBlocks` wire reply as a
+    /// single commit-proof-terminated batch (`0x5aac7c0` + `0x4facd10`), verify
+    /// all Quorum Certificates, signatures, proposers, attachments, and
+    /// `CommitProof` BEFORE execution, and then execute the verified blocks.
+    pub fn apply_verified_client_blocks(
+        &mut self,
+        wire_reply: &[u8],
+        limit: u64,
+        consensus: &NvExecution<NvProposers>,
+    ) -> Result<VerifiedBatchSummary, ClientBlockSyncError> {
+        let (clients, batch) = verify_client_blocks_wire(
+            wire_reply,
+            limit,
+            self.latest_round(),
+            self.last_verified_block_digest,
+            consensus,
+        )?;
+        self.execute_verified_clients(clients, &[batch])
+    }
+
+    /// Decode a real `#115` `GossipRpcResponse::ClientBlocks` wire reply that
+    /// may contain one or more `CommitProof` boundaries, verify every batch's
+    /// Quorum Certificates and hash linkage BEFORE execution, and then execute.
+    pub fn apply_verified_client_stream(
+        &mut self,
+        wire_reply: &[u8],
+        limit: u64,
+        consensus: &NvExecution<NvProposers>,
+    ) -> Result<VerifiedBatchSummary, ClientBlockSyncError> {
+        let clients = match decode_client_blocks_reply_exact(wire_reply, limit)? {
+            Ok(clients) => clients,
+            Err(peer_err) => return Err(ClientBlockSyncError::PeerError(peer_err)),
+        };
+        self.apply_verified_clients(clients, consensus)
+    }
+
+    /// Verify a decoded stream of `#115` `Client` blocks (one or more
+    /// commit-proof-terminated batches) BEFORE execution, and then apply them.
+    pub fn apply_verified_clients(
+        &mut self,
+        mut clients: Vec<Client>,
+        consensus: &NvExecution<NvProposers>,
+    ) -> Result<VerifiedBatchSummary, ClientBlockSyncError> {
+        normalize_clients(&mut clients);
+        let verified = verify_client_stream(
+            &clients,
+            self.latest_round(),
+            self.last_verified_block_digest,
+            consensus,
+        )?;
+        self.execute_verified_clients(clients, &verified)
+    }
+
+    fn execute_verified_clients(
+        &mut self,
+        clients: Vec<Client>,
+        verified_batches: &[VerifiedClientBatch],
+    ) -> Result<VerifiedBatchSummary, ClientBlockSyncError> {
+        let base_height = self.latest_height();
+        let mut sim_round = self.latest_round();
+        let mut prepared = Vec::with_capacity(clients.len());
+
+        // Pre-validate every ABCI precondition and block translation BEFORE any state mutation.
+        for (offset, client) in clients.iter().enumerate() {
+            let current_h = base_height
+                .checked_add(offset as u64)
+                .ok_or(ClientBlockSyncError::RoundOverflow)?;
+            let next_h = current_h
+                .checked_add(1)
+                .ok_or(ClientBlockSyncError::RoundOverflow)?;
+            let parent = &client.block.header.parent;
+            let parent_round = client_parent_round(parent);
+            let parent_hash = client_parent_hash(parent);
+            let parent_cert_round = client_parent_cert_round(parent);
+            let round = client_block_round(parent);
+            let header_actions = client.block.header.hashes.len() as u64;
+            let payload_actions = client.attachments.len() as u64;
+
+            if let Some(hf) = self.abci_state.hardfork_height {
+                if hf < current_h {
+                    return Err(EngineError::AbciPrecondition(
+                        ApplyBlockPreconditionError::HardforkHeightBelowCurrent {
+                            hardfork_height: hf,
+                            current_height: current_h,
+                        },
+                    )
+                    .into());
+                }
+                if hf == current_h {
+                    return Err(EngineError::AbciPrecondition(
+                        ApplyBlockPreconditionError::StateFrozen { height: current_h },
+                    )
+                    .into());
+                }
+            }
+            if round <= parent_round {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::NonAdvancingRound {
+                        parent_round,
+                        round,
+                    },
+                )
+                .into());
+            }
+            if sim_round != parent_round {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::ParentRoundMismatch {
+                        state_round: sim_round,
+                        block_parent_round: parent_round,
+                    },
+                )
+                .into());
+            }
+            if header_actions != payload_actions {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::ActionCountMismatch {
+                        header_actions,
+                        payload_actions,
+                    },
+                )
+                .into());
+            }
+            if self.feature_version != REQUIRED_FEATURE_VERSION {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::FeatureVersionMismatch {
+                        expected: REQUIRED_FEATURE_VERSION,
+                        actual: self.feature_version,
+                    },
+                )
+                .into());
+            }
+
+            let (node_block, block_hash) = client_to_node_block(next_h, client)?;
+            sim_round = round;
+            prepared.push((
+                node_block,
+                block_hash,
+                parent_round,
+                parent_hash,
+                parent_cert_round,
+                header_actions,
+                payload_actions,
+            ));
+        }
+
+        let mut iter = clients.into_iter().zip(prepared);
+        let mut applied = 0usize;
+        let mut last_digest = self.last_verified_block_digest.unwrap_or([0u8; 32]);
+        for batch in verified_batches {
+            for _ in 0..batch.count {
+                let (
+                    client,
+                    (
+                        node_block,
+                        block_hash,
+                        parent_round,
+                        parent_hash,
+                        parent_cert_round,
+                        header_actions,
+                        payload_actions,
+                    ),
+                ) = iter.next().expect("verified batch counts match clients len");
+                let round = node_block.round;
+                let parent_time = self.state_time;
+                self.apply_block_guarded(
+                    node_block,
+                    parent_round,
+                    parent_time,
+                    header_actions,
+                    payload_actions,
+                )?;
+                let _ = self.commit_store.register_block(CertifiedBlockNode {
+                    block_hash,
+                    parent_hash,
+                    parent_cert_round,
+                });
+                if let Some((&last_round, _)) = self.verified_clients.last_key_value()
+                    && last_round != parent_round
+                {
+                    self.verified_clients.clear();
+                }
+                self.verified_clients.insert(round, client);
+                if self.verified_clients.len() > CLIENT_BLOCK_CACHE_LIMIT {
+                    self.verified_clients.pop_first();
+                }
+                self.last_verified_block_digest = Some(block_hash);
+                last_digest = block_hash;
+                applied += 1;
+            }
+            let _ = self.commit_store.register_block(CertifiedBlockNode {
+                block_hash: batch.commit_child_digest,
+                parent_hash: batch.last_block_digest,
+                parent_cert_round: batch.commit_child_parent_cert_round,
+            });
+            let _ = self
+                .commit_store
+                .try_two_chain_commit(&batch.commit_child_digest);
+        }
+
+        let first = verified_batches
+            .first()
+            .ok_or(ClientBlockSyncError::EmptyBatch)?;
+        let last = verified_batches
+            .last()
+            .ok_or(ClientBlockSyncError::EmptyBatch)?;
+        Ok(VerifiedBatchSummary {
+            blocks_applied: applied,
+            start_round: first.start_round,
+            end_round: last.end_round,
+            committed_round: self.committed_round(),
+            last_block_digest: last_digest,
+            abci_state_root: self.abci_state_root(),
+        })
+    }
+
     /// Apply a batch of EVM KVS pairs received from an `EvmKvs` stream (port 3998)
     /// and recompute both `LtHashes::storage_hash` and the BLAKE3 ABCI state root.
     pub fn apply_evm_kvs_pairs(
@@ -2310,10 +2654,96 @@ impl BlockSink for NodeEngine {
     }
 }
 
-/// Strict `ConsensusHook` verifying that every synchronized block decodes cleanly
-/// and has strictly consecutive heights starting at `start_height`.
+/// Strict `ConsensusHook` verifying that every synchronized local `NodeBlock`
+/// decodes cleanly and has strictly consecutive heights starting at `start_height`.
+///
+/// For real `#115` `ClientBlocks` wire decode and pre-execution Quorum Certificate
+/// verification, construct a [`QcConsensusHook`] via [`Self::with_quorum_verifier`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct StrictConsensusHook;
+
+impl StrictConsensusHook {
+    /// Construct a real `#115` [`QcConsensusHook`] enforcing `ClientBlocks` wire
+    /// decode (`node115-client-block-success`) and pre-execution Quorum Certificate
+    /// verification (`gossip::verify_execution`) with real secp256k1 recovery.
+    pub fn with_quorum_verifier(
+        consensus: std::sync::Arc<std::sync::Mutex<NvExecution<NvProposers>>>,
+    ) -> QcConsensusHook {
+        QcConsensusHook::new(consensus)
+    }
+}
+
+/// Fail-closed `BlockSink` for real `#115` `Client` wire blocks (`[0, 0, 1, ...]`).
+///
+/// Buffers incoming single-client payloads until a `CommitProof` closes the batch,
+/// then enforces full `#115` pre-execution QC verification via
+/// [`NodeEngine::apply_verified_clients`] before executing any block — even if a
+/// caller paired `sync_client_blocks` with a permissive `ConsensusHook`.
+pub struct VerifiedClientBlockSink<'a> {
+    engine: &'a mut NodeEngine,
+    consensus: &'a NvExecution<NvProposers>,
+    pending: Vec<Client>,
+}
+
+impl<'a> VerifiedClientBlockSink<'a> {
+    pub fn new(engine: &'a mut NodeEngine, consensus: &'a NvExecution<NvProposers>) -> Self {
+        Self {
+            engine,
+            consensus,
+            pending: Vec::new(),
+        }
+    }
+
+    /// Number of unconfirmed `#115` `Client`s still awaiting a closing `CommitProof`.
+    pub fn pending_len(&self) -> usize {
+        self.pending.len()
+    }
+}
+
+impl BlockSink for VerifiedClientBlockSink<'_> {
+    fn latest_height(&self) -> u64 {
+        self.engine.latest_height()
+    }
+
+    fn apply_client_block(&mut self, _height: u64, payload: Vec<u8>) -> Result<(), NodeError> {
+        let client = match decode_single_client_wire(&payload, MAX_CHECKPOINT_BYTES) {
+            Ok(client) => client,
+            Err(e) => {
+                self.pending.clear();
+                return Err(NodeError::AbciStateDeserialize(e.to_string()));
+            }
+        };
+        // `#115` `0x5a895e3` (`NvStream::expected_parent`): allow TC round skips
+        // while enforcing strict parent-round continuity against engine/pending tip.
+        let expected_parent = self.pending.last().map_or(self.engine.latest_round(), |c| {
+            client_block_round(&c.block.header.parent)
+        });
+        let parent_round = client_parent_round(&client.block.header.parent);
+        let block_round = client_block_round(&client.block.header.parent);
+        if parent_round != expected_parent || block_round <= expected_parent {
+            self.pending.clear();
+            return Err(NodeError::AbciStateDeserialize(format!(
+                "#115 Client continuity mismatch: expected parent round {expected_parent}, got parent {parent_round} -> round {block_round}"
+            )));
+        }
+        if client.block.commit_proof.is_none() {
+            if self.pending.len() >= crate::client_block_sync::MAX_UNCONFIRMED_CLIENTS {
+                self.pending.clear();
+                return Err(NodeError::AbciStateDeserialize(
+                    "too many unconfirmed #115 Client blocks before CommitProof".into(),
+                ));
+            }
+            self.pending.push(client);
+            return Ok(());
+        }
+        let mut batch = std::mem::take(&mut self.pending);
+        batch.push(client);
+        self.engine
+            .apply_verified_clients(batch, self.consensus)
+            .map(|_| ())
+            .map_err(|e| NodeError::AbciStateDeserialize(e.to_string()))
+    }
+}
 
 impl ConsensusHook for StrictConsensusHook {
     fn verify_client_block_batch(
