@@ -546,11 +546,15 @@ def copy_group(data, secs, name, start, end, stack_base, record_base, record_cou
 
 
 def fold64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('fold64 requires exact int a/b')
     product = (a & MASK64) * (b & MASK64)
     return ((product & MASK64) ^ (product >> 64)) & MASK64
 
 
 def key_hash(key, map_seed, process_word):
+    if type(key) not in (bytes, bytearray) or type(map_seed) is not int or type(process_word) is not int:
+        raise ValueError('key_hash requires exact bytes/bytearray key and exact int map_seed/process_word')
     if len(key) != 20 or not 0 <= map_seed <= MASK64 or not 0 <= process_word <= MASK64:
         raise ValueError('invalid hash input')
     first = int.from_bytes(key[0:8], 'little') ^ map_seed
@@ -560,6 +564,8 @@ def key_hash(key, map_seed, process_word):
 
 
 def direct_index(key, limit=300):
+    if type(key) not in (bytes, bytearray) or type(limit) is not int:
+        raise ValueError('direct_index requires exact bytes/bytearray key and exact int limit')
     if len(key) != 20:
         raise ValueError('address must have exactly twenty bytes')
     n = int.from_bytes(key[18:20], 'big')
@@ -602,6 +608,8 @@ def model_lookup(key, direct, controls, buckets, map_seed, process_word, *, entr
 
 
 def input_decision(payload, gas):
+    if type(payload) not in (bytes, bytearray) or type(gas) is not int:
+        raise ValueError('input_decision requires exact bytes/bytearray payload and exact int gas')
     if not isinstance(gas, int) or not 0 <= gas <= MASK64:
         raise ValueError('gas must be an unsigned 64-bit integer')
     if len(payload) != 213:
@@ -615,6 +623,8 @@ def input_decision(payload, gas):
 
 
 def frame_status(decision, gas):
+    if type(decision) is not dict or type(gas) is not int:
+        raise ValueError('frame_status requires exact dict decision and exact int gas')
     """Model only the four observed adapter results under normal returns."""
     if not isinstance(gas, int) or not 0 <= gas <= MASK64:
         raise ValueError('invalid synthetic gas')
@@ -629,6 +639,8 @@ def frame_status(decision, gas):
 
 
 def saturating_decrement(value):
+    if type(value) is not int:
+        raise ValueError('saturating_decrement requires exact int value')
     if not isinstance(value, int) or not 0 <= value <= MASK64:
         raise ValueError('counter must be an unsigned 64-bit integer')
     return max(0, value - 1)
