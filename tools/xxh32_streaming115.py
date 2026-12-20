@@ -281,7 +281,21 @@ class XXH32StreamingState:
         """createState: malloc(0x30); no initialisation, returns state."""
         return cls()
 
+    def _require_fields(self, *names):
+        # A field deleted after construction used to crash the
+        # read path with AttributeError -- in update(), after
+        # total_len/large_len had already moved -- instead of
+        # the ValueError every other malformed state gets.
+        state = object.__getattribute__(self, '__dict__')
+        for name in names:
+            if type(state) is not dict or name not in state:
+                raise ValueError(
+                    'streaming state is missing field %r' % name)
+
     def _check_live(self):
+        self._require_fields('freed', 'initialised', 'total_len',
+                             'large_len', 'v1', 'v2', 'v3', 'v4',
+                             'mem', 'memsize')
         if self.freed:
             raise ValueError('use after freeState')
         if not self.initialised:
@@ -290,6 +304,7 @@ class XXH32StreamingState:
 
     def reset(self, seed):
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
+        self._require_fields('freed')
         if self.freed:
             raise ValueError('reset after freeState')
         # 0x61daa9e..0x61daaa9: three movups stores zero the whole
@@ -393,6 +408,7 @@ class XXH32StreamingState:
 
     def free(self):
         """freeState: free(state); returns 0."""
+        self._require_fields('freed')
         if self.freed:
             raise ValueError('double freeState')
         self.freed = True
