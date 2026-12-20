@@ -696,20 +696,30 @@ def model_transition(constants, mode, actor, payload_key, stake_present, records
     """
     if type(mode) is not int or not 0 <= mode <= 255 or type(stake_present) is not bool:
         raise ValueError('invalid mode or stake indicator')
-    if not isinstance(actor, bytes) or not isinstance(payload_key, bytes) or len(actor) != 20 or len(payload_key) != 20:
-        raise ValueError('keys must each contain 20 bytes')
+    # Exact shapes only: a bytes subclass can spell a 20-byte key
+    # it never held through __len__/__eq__/__hash__ (self_link and
+    # the pending match compare and hash these keys), a tuple
+    # subclass can re-spell (tag, peer) between validation and
+    # use, and a dict subclass can validate one view of records
+    # and copy another. Capture the validated records once.
+    if type(actor) is not bytes or type(payload_key) is not bytes or len(actor) != 20 or len(payload_key) != 20:
+        raise ValueError('keys must each contain exact 20 bytes')
+    if type(records) is not dict or type(constants) is not dict:
+        raise ValueError('records and constants must be exact dicts')
+    snapshot = {}
     for key, value in records.items():
-        if not isinstance(key, bytes) or len(key) != 20 or not isinstance(value, tuple) or len(value) != 2:
+        if type(key) is not bytes or len(key) != 20 or type(value) is not tuple or len(value) != 2:
             raise ValueError('invalid relationship record')
         tag, peer = value
-        if type(tag) is not int or not 0 <= tag <= 255 or not isinstance(peer, bytes) or len(peer) != 20:
+        if type(tag) is not int or not 0 <= tag <= 255 or type(peer) is not bytes or len(peer) != 20:
             raise ValueError('invalid relationship value')
-    pending = constants['request_value_tag']
-    first = constants['final_first_value_tag']
-    second = constants['final_second_value_tag']
-    if (pending, first, second) != (0, 1, 2):
+        snapshot[key] = (tag, peer)
+    pending = constants.get('request_value_tag')
+    first = constants.get('final_first_value_tag')
+    second = constants.get('final_second_value_tag')
+    if (pending, first, second) != (0, 1, 2) or type(pending) is not int or type(first) is not int or type(second) is not int:
         raise ValueError('unexpected relationship tag constants')
-    out = records.copy()
+    out = dict(snapshot)
     if mode == 0:
         staking, trading = payload_key, actor
         if not stake_present:
