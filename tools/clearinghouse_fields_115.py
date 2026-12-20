@@ -66,7 +66,18 @@ PERP_META = (
 META_CALL = (0x4482213, META_SERIALIZER)
 
 
+def _exact_va(data, va):
+    # Data is the captured image and va an ELF VA: a bytearray
+    # image or a bool/float va (True aliases VA 1, 17.0 crashes
+    # raw in the slice) must refuse instead of reading a
+    # location the packet never pinned.
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('check requires exact bytes data and int va')
+    return va
+
+
 def fixed(data, va, expect):
+    _exact_va(data, va)
     # Exact str only, as in freeze_snapshot_115.fixed: a str subclass
     # spells the expected bytes through its own value, and a bytes
     # expectation crashes raw in fromhex instead of refusing.
@@ -83,6 +94,7 @@ def fixed(data, va, expect):
 
 
 def rip_lea_target(data, va):
+    _exact_va(data, va)
     raw = read_va(data, va, 7)
     if raw[:3] != b'\x48\x8d\x35':
         raise ValueError(f'name load at {va:#x} changed')
@@ -90,6 +102,7 @@ def rip_lea_target(data, va):
 
 
 def call_target(data, va):
+    _exact_va(data, va)
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -103,6 +116,7 @@ def name_at(data, lea_va, length):
     # wider-than-dword length crashes raw in struct.pack.
     if type(length) is not int or not 1 <= length <= 0xFFFFFFFF:
         raise ValueError('name length must be an exact dword')
+    _exact_va(data, lea_va)
     target = rip_lea_target(data, lea_va)
     length_insn = read_va(data, lea_va + 7, 12)
     if bytes([0xba]) + struct.pack('<I', length) not in length_insn:
