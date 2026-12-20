@@ -116,5 +116,17 @@ class CheckedRead32(unittest.TestCase):
         self.assertEqual(text, subject.render_readme(r))
 
 
+
+class ExactModelOperandsTest(unittest.TestCase):
+    def test_model_requires_exact_int_operands(self):
+        class Word(int):
+            pass
+        p = bytes(range(32))
+        for args in ((Word(1), 4, 36, 32), (1, Word(4), 36, 32),
+                     (1, 4, Word(36), 32), (1, 4, 36, Word(32))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.model(*args, p)
+        self.assertEqual(subject.model(1, 4, 36, 32, p)['tag'], 0)
+
 if __name__ == '__main__':
     unittest.main()
