@@ -284,18 +284,22 @@ def main():
             record_reset(o, r, good_build, lambda *a: None, e),
             "lying obj/record/events accepted")
     record = make_record(1, "old-ptr")
-    events = []
-    expect_raises(
-        lambda: record_reset(make_obj(0), record, None,
-                             lambda *a: None, events),
-        "non-callable build accepted on the proceed path")
-    expect_raises(
-        lambda: record_reset(make_obj(0), record, good_build,
-                             None, events),
-        "non-callable emit accepted on the proceed path")
-    check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"}
-          and events == ["read object flag 0x333"],
-          "non-callable callee refuses before build/emit/reset")
+    # Each refused call reads the object flag once, so each
+    # gets a fresh event list: sharing one list made this
+    # check expect one read after two calls and fail on main.
+    for bad_build, bad_emit, label in (
+            (None, lambda *a: None,
+             "non-callable build accepted on the proceed path"),
+            (good_build, None,
+             "non-callable emit accepted on the proceed path")):
+        events = []
+        expect_raises(
+            lambda b=bad_build, e=bad_emit, ev=events:
+            record_reset(make_obj(0), record, b, e, ev),
+            label)
+        check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"}
+              and events == ["read object flag 0x333"],
+              "non-callable callee refuses before build/emit/reset")
     emit_calls = []
     expect_raises(
         lambda: record_reset(
@@ -311,6 +315,25 @@ def main():
                        None, None, events) == "returned"
           and events == ["early-return: record gate byte zero"],
           "early-return arm leaves build/emit unread")
+    # Missing fields refuse with ValueError before the side
+    # effects that depend on them: a missing ptr_0x08 used to
+    # crash raw with KeyError after build, emit and disposal.
+    for obj, record, label in (
+            (make_obj(0), {"ptr_0x08": "old-ptr"}, "missing gate byte"),
+            ({"field_0x360": None}, make_record(1, "old-ptr"),
+             "missing object flag"),
+            (make_obj(0), {"byte_0x00": 1}, "missing saved pointer")):
+        events = []
+        calls = []
+        expect_raises(
+            lambda: record_reset(
+                obj, record,
+                lambda slot, rec: calls.append("build"),
+                lambda *a: calls.append("emit"), events),
+            label + " accepted")
+        check(calls == [] and events in (
+            [], ["read object flag 0x333"]),
+            label + " refuses before build/emit")
     print("%d checks pass" % CHECKS[0])
 
 
