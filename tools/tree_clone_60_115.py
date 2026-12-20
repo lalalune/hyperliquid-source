@@ -36,6 +36,16 @@ def _dword(name, value):
     return value & MASK32
 
 
+def _field(node, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return node.__dict__[name]
+    except KeyError:
+        raise ValueError("node is missing field %r" % name)
+
+
 class TreeNode:
     """One 0x60-byte two-string tree node."""
 
@@ -76,20 +86,25 @@ def _clone_chain(first_src, first_link, ancestors):
         # a non-string field is not a rebuilt string object.
         if type(src) is not TreeNode:
             raise ValueError("source node must be an exact TreeNode")
-        if type(src.string_a) is not str or type(src.string_b) is not str:
+        string_a = _field(src, "string_a")
+        if type(string_a) is not str:
             raise ValueError("node strings must be exact strings")
-        new = TreeNode(_dword("tag", src.tag), link=link,
-                       string_a=src.string_a, string_b=src.string_b)
+        string_b = _field(src, "string_b")
+        if type(string_b) is not str:
+            raise ValueError("node strings must be exact strings")
+        new = TreeNode(_dword("tag", _field(src, "tag")), link=link,
+                       string_a=string_a, string_b=string_b)
         if prev_new is not None:
             prev_new.next = new
         else:
             head = new
-        if src.child is not None:
-            new.child = _clone_chain(src.child, first_link=new,
+        child = _field(src, "child")
+        if child is not None:
+            new.child = _clone_chain(child, first_link=new,
                                      ancestors=ancestors | {id(src)})
         prev_new = new
         link = new
-        src = src.next
+        src = _field(src, "next")
     return head
 
 
@@ -112,10 +127,12 @@ def node_count(root, _path=frozenset()):
         raise ValueError("cyclic or non-exact tree structure")
     _path = _path | {id(root)}
     total = 1
-    if root.child is not None:
-        total += node_count(root.child, _path)
-    if root.next is not None:
-        total += node_count(root.next, _path)
+    child = _field(root, "child")
+    if child is not None:
+        total += node_count(child, _path)
+    nxt = _field(root, "next")
+    if nxt is not None:
+        total += node_count(nxt, _path)
     return total
 
 
@@ -126,9 +143,11 @@ def preorder_tags(root, _path=frozenset()):
     if type(root) is not TreeNode or id(root) in _path:
         raise ValueError("cyclic or non-exact tree structure")
     _path = _path | {id(root)}
-    tags = [_dword("tag", root.tag)]
-    if root.child is not None:
-        tags.extend(preorder_tags(root.child, _path))
-    if root.next is not None:
-        tags.extend(preorder_tags(root.next, _path))
+    tags = [_dword("tag", _field(root, "tag"))]
+    child = _field(root, "child")
+    if child is not None:
+        tags.extend(preorder_tags(child, _path))
+    nxt = _field(root, "next")
+    if nxt is not None:
+        tags.extend(preorder_tags(nxt, _path))
     return tags
