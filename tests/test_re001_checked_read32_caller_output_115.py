@@ -21,5 +21,20 @@ class TestCheckedRead32CallerOutput(unittest.TestCase):
             module.extract(b'not the pinned artifact')
 
 
+class TestPinnedInstructions(unittest.TestCase):
+    def test_instruction_census_is_read_only(self):
+        # Deleting entries used to skip their byte checks while the
+        # report still claimed the tag/payload wrapping they pin.
+        with self.assertRaises(TypeError):
+            del module.INSTRUCTIONS[0x4e18348]
+        with self.assertRaises(TypeError):
+            module.INSTRUCTIONS[0x4e182ed] = 'e800000000'
+
+    def test_extract_requires_exact_bytes(self):
+        for bad in (bytearray(b'x'), 'x', None, 1):
+            with self.assertRaises(ValueError):
+                module.extract(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

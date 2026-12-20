@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -17,7 +18,7 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 CALL_SITE = 0x4e182ed
 HELPER = 0x5821430
 FDE = (0x4e182e0, 0x4e18353)
-INSTRUCTIONS = {
+INSTRUCTIONS = MappingProxyType({
     0x4e182e0: '53', 0x4e182e1: '4883ec50', 0x4e182e5: '4889fb',
     0x4e182e8: '488d7c2428', 0x4e182ed: 'e83e91a000',
     0x4e182f2: '807c242801', 0x4e182f7: '7522',
@@ -33,10 +34,12 @@ INSTRUCTIONS = {
     0x4e18344: '0f110413', 0x4e18348: '880b',
     0x4e1834a: '4889d8', 0x4e1834d: '4883c450',
     0x4e18351: '5b', 0x4e18352: 'c3',
-}
+})
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
