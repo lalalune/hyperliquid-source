@@ -255,6 +255,40 @@ def main():
     else:
         check(False, "65-byte secret window refused")
 
+    # Exact containers/buffers only: a dict accumulator/secret
+    # iterates its keys as qwords, a bytes accumulator/secret
+    # spells each qword as one byte, and list/bytes subclasses
+    # can spell different words/bytes than they hold.
+    class LyingList(list):
+        def __iter__(self):
+            return iter([999] * 8)
+
+    class SneakyBytes(bytes):
+        def __getitem__(self, index):
+            return b"\x01" * 64
+
+    for make in (
+            lambda: merge_accs({i: 0 for i in range(8)},
+                               bytes(64), 0),
+            lambda: merge_accs(bytes(8), bytes(64), 0),
+            lambda: merge_accs(LyingList([0] * 8), bytes(64), 0),
+            lambda: merge_accs([0] * 8, SneakyBytes(bytes(64)), 0),
+            lambda: secret_bytes({i: 0 for i in range(24)}),
+            lambda: secret_bytes(bytes(24)),
+            lambda: scramble_acc([0] * 8, bytes(24))):
+        try:
+            make()
+        except ValueError:
+            check(True, "inexact container/buffer refused")
+        else:
+            check(False, "inexact container/buffer refused")
+    # Exact list/tuple spellings still work.
+    check(merge_accs(tuple([0] * 8), bytes(64), 0)
+          == merge_accs([0] * 8, bytearray(64), 0),
+          "exact list/tuple accumulator still merges")
+    check(len(secret_bytes(tuple(custom_secret(1)))) == 192,
+          "exact tuple secret still serialises")
+
     print("%d checks pass" % CHECKS[0])
 
 
