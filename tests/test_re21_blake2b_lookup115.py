@@ -433,5 +433,31 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactReadVaAndLookupTest(unittest.TestCase):
+    def test_read_va_requires_exact_int_va_and_size(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+                 'offset': 0, 'size': 0x100}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                re21.read_va(bytes(0x100), secs, va, size)
+        self.assertEqual(re21.read_va(bytes(0x100), secs, 0, 1),
+                         (b'\x00', 0, '.text'))
+
+    def test_model_lookup_requires_exact_int_count_and_controls(self):
+        key = b'\x01' + bytes(19)
+        direct = [None] * 300
+        controls = [0xff] * 32
+        buckets = [None] * 32
+        with self.assertRaises(ValueError):
+            re21.model_lookup(key, direct, controls, buckets, 0, 0,
+                              entry_count=True)
+        with self.assertRaises(ValueError):
+            re21.model_lookup(key, direct, [True] + [0xff] * 31, buckets, 0, 0)
+        self.assertIsNone(re21.model_lookup(key, direct, controls, buckets,
+                                            0, 0, entry_count=1))
+
+
 if __name__ == '__main__':
     unittest.main()
