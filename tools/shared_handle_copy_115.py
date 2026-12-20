@@ -109,6 +109,16 @@ def copy_active_handle(holder, global_byte=0):
     if type(slot) is not tuple or len(slot) != 2:
         raise TypeError("handle slot must be an exact pair")
     pointer, control = slot
+    # The copied pointer is the pair's first qword: a bool,
+    # float/complex or int/str-subclass spelling compares
+    # equal to a pointer value it is not (True == 1,
+    # 1.0 == 1), so the returned pair would carry a pointer
+    # the holder never held. Exact int/str and other opaque
+    # tokens pass through unchanged, and the unselected
+    # slot stays unread.
+    if isinstance(pointer, (int, str, float, complex)) and \
+            type(pointer) not in (int, str):
+        raise TypeError("pointer must be an exact qword or opaque token")
     if _is_null_qword(control):
         return pointer, None, None
     if type(control) is not ControlBlock:
