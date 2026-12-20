@@ -173,6 +173,15 @@ def lookup_52660(key, value1, value2, node, hooks,
             raise ValueError("hooks.%s is not callable" % hook_name)
     root = _field(key, "root", "Key")
     header = _field(key, "header", "Key")
+    # The header is the distinct sentinel object Key builds for
+    # key +0xca8: the walk's not-found test is identity against
+    # it. A forged header (a string, None, a qword spelling, or
+    # worst, a tree node itself) is no sentinel -- aliasing it
+    # to the matched candidate makes a genuine in-range field
+    # report not-found, with no write and no payload call.
+    # Refuse before any callee runs, like the deleted-slot guard.
+    if type(header) is not object:
+        raise ValueError("key header is not the exact sentinel")
     aux_lookup(key, value1, value2, node)
     # The aux callee is the acquire half of the 0x606ca40/0x60d52f0
     # pair, so its release must run on every exit after it -- in
