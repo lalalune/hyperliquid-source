@@ -85,6 +85,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fn(*args)
 
+    def test_direct_call_qword_bounds(self):
+        import struct
+        def raw_for(site, target):
+            return b"\xe8" + struct.pack("<i", target - site - 5)
+        verify_direct_call(raw_for(0x100, 0x200), 0x100, 0x200)
+        for site, target in ((-0x100, 0), (1 << 64, (1 << 64) + 0x100),
+                             (0x100, -1), ((1 << 64) - 0x10, (1 << 64) + 0xF0)):
+            with self.assertRaises(ValueError):
+                verify_direct_call(raw_for(site, target), site, target)
+
+
 class PinnedCensusTests(unittest.TestCase):
     def test_focal_and_expected_census_read_only(self):
         from tools.action_dispatch_callsite_graph_115 import EXPECTED, FOCAL
