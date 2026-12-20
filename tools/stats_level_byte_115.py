@@ -112,6 +112,13 @@ def timed_lock_allowed(stats_present, clock_present, level, code):
     stats_ and clock_ must be non-null, the level must be kAll
     (level > 4) and the stats code must be DB_MUTEX_WAIT_MICROS (52).
     """
+    # Presence models a non-null pointer: it is an exact bool,
+    # so a truthy spelling ("false", 1, a lying __bool__) must
+    # not open the gate for a stats/clock that is not there.
+    # The level/code stay unread when either is absent.
+    if type(stats_present) is not bool \
+            or type(clock_present) is not bool:
+        raise ValueError("stats/clock presence must be exact bools")
     return (stats_present and clock_present
             and _level_byte(level) > GATE_TIMED_LEVEL
             and _dword(code) == GATE_TIMED_CODE)
