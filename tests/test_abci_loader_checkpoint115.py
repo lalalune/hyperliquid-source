@@ -373,5 +373,25 @@ class ExactMapCopyTest(unittest.TestCase):
         self.assertEqual(probe.map_copy(12, 10, 30, 5, 3), 32)
 
 
+
+class RangeMapCopyTransferTest(unittest.TestCase):
+    def test_map_copy_requires_u64_geometry(self):
+        for args in [((1 << 64) - 5, (1 << 64) - 10, (1 << 64) - 1, 10, 3),
+                     ((1 << 64) - 5, (1 << 64) - 5, 100, 10, 5),
+                     (12, 10, 30, 1 << 64, 3), (12, 10, 1 << 64, 5, 3)]:
+            with self.assertRaises(ValueError):
+                probe.map_copy(*args)
+        self.assertEqual(probe.map_copy(12, 10, 30, 5, 3), 32)
+
+    def test_decode_transfer_requires_u64_target(self):
+        for va, raw in [(0x100, bytes.fromhex('e800000080')),
+                        (1 << 64, bytes.fromhex('e8fbffffff')),
+                        (-5, bytes.fromhex('e8fbffffff')),
+                        ((1 << 64) - 2, bytes.fromhex('e8fbffffff'))]:
+            with self.assertRaises(ValueError):
+                probe.decode_transfer(va, raw)
+        self.assertEqual(probe.decode_transfer(0x100, bytes.fromhex('e8fbffffff')),
+                         ('call_rel32', 5, 256))
+
 if __name__ == '__main__':
     unittest.main()

@@ -279,6 +279,8 @@ def check_window(raw, expected_hash):
 
 
 def decode_transfer(va, raw):
+    if type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('transfer address outside u64 address space')
     if len(raw) >= 5 and raw[0] in (0xe8, 0xe9):
         size = 5
         kind = 'call_rel32' if raw[0] == 0xe8 else 'jump_rel32'
@@ -296,7 +298,10 @@ def decode_transfer(va, raw):
         disp = struct.unpack_from('<i', raw, 2)[0]
     else:
         raise ValueError('unsupported or truncated selected transfer')
-    return kind, size, va + size + disp
+    target = va + size + disp
+    if va + size > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return kind, size, target
 
 
 def map_copy(position, source, destination, size, width):
@@ -305,6 +310,9 @@ def map_copy(position, source, destination, size, width):
         raise ValueError('copy geometry must be exact int')
     if min(position, source, destination, size) < 0 or width <= 0:
         raise ValueError('invalid copy geometry')
+    if (max(position, source, destination, size, width) >= (1 << 64)
+            or source + size > (1 << 64) or destination + size > (1 << 64)):
+        raise ValueError('copy geometry outside u64 address space')
     if position < source or position + width > source + size:
         raise ValueError('tracked value outside copy')
     return destination + position - source
