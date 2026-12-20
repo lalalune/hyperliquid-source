@@ -225,3 +225,29 @@ def test_very_deep_down_chain_does_not_recurse():
     else:
         raise AssertionError("deep bool payload did not raise")
     assert bad_events == []
+
+
+def test_exact_slot_keys_required():
+    # A str-subclass key in the instance dict hash-equals the
+    # slot name, so membership and the slot-set comparison both
+    # spelled payload/down/next through a key nobody stored
+    # under its documented name.
+    class SubStr(str):
+        pass
+
+    for slot in ("payload", "down", "next"):
+        node = Node(payload="p")
+        state = node.__dict__
+        state[SubStr(slot)] = state.pop(slot)
+        events = []
+        try:
+            destroy(node, events.append)
+        except ValueError:
+            assert events == [], events
+        else:
+            raise AssertionError(
+                "respelled slot key accepted: %r" % slot)
+    # Exact slot keys still tear down as before.
+    node = Node(payload="p")
+    assert _run(node) == [("release", "p"),
+                          ("free", node, NODE_SIZE)]
