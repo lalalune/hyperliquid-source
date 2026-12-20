@@ -19,6 +19,19 @@ class TestBytePrefixCallerOutput(unittest.TestCase):
         self.assertEqual(report['non_9_output_copy']['effect'],
                          'copy 32 local-output bytes at rsp+0 to rbx+8')
 
+    def test_rejects_non_exact_bytes_binary(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for data in (bytearray(b'not the pinned artifact'),
+                     BytesSubclass(b'not the pinned artifact'),
+                     memoryview(b'not the pinned artifact'),
+                     'not the pinned artifact'):
+            with self.subTest(type=type(data).__name__):
+                with self.assertRaisesRegex(
+                        ValueError, 'extract requires exact bytes binary'):
+                    module.extract(data)
+
     def test_rejects_wrong_target_digest(self):
         with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
             module.extract(b'not the pinned artifact')
