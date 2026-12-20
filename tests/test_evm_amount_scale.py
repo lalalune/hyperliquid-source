@@ -128,5 +128,25 @@ class CmovTests(unittest.TestCase):
             machine.run(0x1000, stop=(0x1001,))
 
 
+class SignedTests(unittest.TestCase):
+    def test_exact_native_width_operands(self):
+        self.assertEqual(engine.signed(0x7f, 8), 127)
+        self.assertEqual(engine.signed(0xff, 8), -1)
+        self.assertEqual(engine.signed(0x8000, 16), -32768)
+        self.assertEqual(engine.signed(0xffffffff, 32), -1)
+        self.assertEqual(engine.signed((1 << 64) - 1, 64), -1)
+        self.assertEqual(engine.signed(0, 64), 0)
+
+    def test_rejects_bool_subclass_and_out_of_width(self):
+        class _Int(int):
+            pass
+
+        for val, bits in [(True, 8), (_Int(0xff), 8), (0xff, True),
+                          (0xff, _Int(8)), (0x1ff, 8), (-1, 8),
+                          (0x80, 7), (0x80, 0), (1.0, 8), ('255', 8)]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                engine.signed(val, bits)
+
+
 if __name__ == '__main__':
     unittest.main()
