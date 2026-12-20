@@ -179,5 +179,28 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render([1])
 
+
+class RipTargetRangeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = packet.TARGET.read_bytes()
+        cls.va, cls.prefix, cls.length, cls.expect = packet.REFERENCES[0]
+
+    def test_reference_target_kept(self):
+        self.assertEqual(
+            packet.rip_target(self.data, self.va, self.prefix, self.length),
+            self.expect)
+
+    def test_negative_target_rejected(self):
+        broken = bytearray(self.data)
+        off, _ = packet.read_va(self.data, self.va + len(self.prefix), 4)
+        broken[off:off + 4] = struct.pack('<i', -(self.va + self.length) - 1)
+        with self.assertRaises(ValueError):
+            packet.rip_target(bytes(broken), self.va, self.prefix, self.length)
+
+    def test_empty_prefix_rejected(self):
+        with self.assertRaises(ValueError):
+            packet.rip_target(self.data, self.va, b'', self.length)
+
 if __name__ == '__main__':
     unittest.main()

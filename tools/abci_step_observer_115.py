@@ -193,12 +193,16 @@ def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
-    if length < len(prefix) + 4:
+    if not prefix or va < 0 or va + length > (1 << 64) \
+            or length < len(prefix) + 4:
         raise ValueError(f'instruction at {va:#x} changed')
     _, raw = read_va(data, va, length)
     if len(raw) < len(prefix) + 4 or raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError(f'rip target at {va:#x} outside u64 address space')
+    return target
 
 
 def fixed(data, va, expect):
