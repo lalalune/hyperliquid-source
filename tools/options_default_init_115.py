@@ -303,6 +303,12 @@ def temp_double(off):
 def table_copy(temp=None):
     """The deterministic prefix of the table-options copy:
     heap offset -> value, from the default temp."""
+    # Only the default temp is modelled (the copy reads the pinned
+    # TEMP_STORES through temp_bytes/temp_u64): a caller-supplied
+    # temp was silently ignored, returning the default heap for a
+    # temp the caller never asked about. Refuse it instead.
+    if temp is not None:
+        raise ValueError("only the default table temp is modelled")
     heap = {0x00: ("ptr", "vtable64d39b8")}
     for heap_off, temp_off, size, kind in TABLE_COPY:
         if kind == "zero":
