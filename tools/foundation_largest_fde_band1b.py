@@ -9,11 +9,18 @@ copied or modified. Every recorded value is re-derived from its bytes and
 compared with the constants below. The leading 160 window bytes match the
 length used by the focused proof, so the packet excerpts and this checker
 agree on one head length.
+
+One validated identity reader covers the whole family: the ELF header and
+section table, the CIE/FDE record stream (LEB128, DW_EH_PE encodings,
+augmentation data) and the derived facts are all read through the exact
+grammars below, never token-scraped, substring-matched or type-aliased.
 '''
 
 from __future__ import annotations
 
 import hashlib
+import re
+import struct
 import sys
 from pathlib import Path
 
@@ -41,6 +48,15 @@ CIE_RECORD_OFFSET = 0x39672C
 CIE_AUGMENTATION = 'zPLR'
 CIE_FDE_ENCODING = 0x1B
 HEAD_BYTES = 160
+HEAD_HEX = (
+    '55 41 57 41 56 41 55 41 54 53 48 81 ec 00 10 00 00 48 c7 04 24 00 00 00 00 '
+    '48 81 ec 00 10 00 00 48 c7 04 24 00 00 00 00 48 81 ec 00 10 00 00 48 c7 04 '
+    '24 00 00 00 00 48 81 ec 00 10 00 00 48 c7 04 24 00 00 00 00 48 81 ec 00 10 '
+    '00 00 48 c7 04 24 00 00 00 00 48 81 ec d8 0d 00 00 48 89 bc 24 88 00 00 00 '
+    '48 b8 00 00 00 00 00 00 00 80 48 89 b4 24 20 05 00 00 c6 84 24 28 05 00 00 '
+    '01 48 c7 84 24 20 43 00 00 02 00 00 00 48 89 84 24 b8 01 00 00 48 89 84 24 '
+    'd0 01 00 00 48 89 84 24 e0 2d'
+)
 FRAMES_LINE = (
     '010aef40 0000006c 0039672c FDE cie=0039672c '
     'pc=0000000001d7f620..0000000001d9243f'
@@ -58,118 +74,265 @@ CANDIDATES = (
     (0x1ED4320, 0x1ED86ED, 17357, 'ddd97f4db968be2e4c7fe76d994086f5c61ef0c9646cbef0d924268d7d705d34'),
 )
 
+_MASK64 = (1 << 64) - 1
+_EM_X86_64 = 62
+_SHT_PROGBITS = 1
+_SHT_STRTAB = 3
+_SHF_WRITE = 0x1
+_SHF_ALLOC = 0x2
+_SHF_EXECINSTR = 0x4
+# name -> (type, exact flags) for the sections this checker attests.
+_SECTION_IDENTITY = {
+    '.text': (_SHT_PROGBITS, _SHF_ALLOC | _SHF_EXECINSTR),
+    '.eh_frame': (_SHT_PROGBITS, _SHF_ALLOC),
+}
+_RAW_SIZES = {0x02: 2, 0x0A: 2, 0x03: 4, 0x0B: 4, 0x00: 8, 0x04: 8, 0x0C: 8}
+_RAW_CODES = {0x02: '<H', 0x0A: '<h', 0x03: '<I', 0x0B: '<i',
+              0x00: '<Q', 0x04: '<Q', 0x0C: '<q'}
+_AUGMENTATION = re.compile(r'^(?:|z[PLRS]+)$')
+
+
+def _exact_bytes(data, what):
+    assert type(data) is bytes, what + ' is not exact bytes'
+    return data
+
+
+def _exact_int(value, what):
+    assert type(value) is int, what + ' is not an exact integer'
+    return value
+
 
 def hexs(data):
+    _exact_bytes(data, 'hex input')
     return ' '.join('{:02x}'.format(byte) for byte in data)
 
 
-def uleb(buf, pos):
+def _encode_uleb(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def _encode_sleb(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if (value == 0 and not byte & 0x40) or (value == -1 and byte & 0x40):
+            out.append(byte)
+            return bytes(out)
+        out.append(byte | 0x80)
+
+
+def _leb(buf, pos, signed, what):
+    _exact_bytes(buf, what + ' input')
+    _exact_int(pos, what + ' offset')
+    assert 0 <= pos < len(buf), 'truncated ' + what
     result = 0
     shift = 0
+    cursor = pos
     while True:
-        byte = buf[pos]
-        pos += 1
+        assert cursor < len(buf), 'truncated ' + what
+        byte = buf[cursor]
+        cursor += 1
+        assert cursor - pos <= 10, what + ' too long'
         result |= (byte & 0x7F) << shift
-        if byte < 0x80:
-            return result, pos
         shift += 7
-        assert shift < 64, 'ULEB128 too long'
+        if byte < 0x80:
+            break
+    if signed and byte & 0x40:
+        result -= 1 << shift
+    assert -_MASK64 - 1 <= result <= _MASK64, what + ' overflows 64 bits'
+    canonical = _encode_sleb(result) if signed else _encode_uleb(result)
+    assert buf[pos:cursor] == canonical, 'non-canonical ' + what
+    return result, cursor
+
+
+def uleb(buf, pos):
+    return _leb(buf, pos, False, 'ULEB128')
 
 
 def sleb(buf, pos):
-    result = 0
-    shift = 0
-    while True:
-        byte = buf[pos]
-        pos += 1
-        result |= (byte & 0x7F) << shift
-        shift += 7
-        if byte < 0x80:
-            if byte & 0x40:
-                result -= 1 << shift
-            return result, pos
-        assert shift < 64, 'SLEB128 too long'
+    return _leb(buf, pos, True, 'SLEB128')
 
 
 def read_raw(buf, pos, fmt):
-    if fmt == 0x00:
-        return int.from_bytes(buf[pos:pos + 8], 'little'), pos + 8
+    _exact_bytes(buf, 'encoded value input')
+    _exact_int(pos, 'encoded value offset')
+    _exact_int(fmt, 'DW_EH_PE format')
     if fmt == 0x01:
         return uleb(buf, pos)
-    if fmt == 0x02:
-        return int.from_bytes(buf[pos:pos + 2], 'little'), pos + 2
-    if fmt == 0x03:
-        return int.from_bytes(buf[pos:pos + 4], 'little'), pos + 4
-    if fmt == 0x04:
-        return int.from_bytes(buf[pos:pos + 8], 'little'), pos + 8
     if fmt == 0x09:
         return sleb(buf, pos)
-    if fmt == 0x0A:
-        return int.from_bytes(buf[pos:pos + 2], 'little', signed=True), pos + 2
-    if fmt == 0x0B:
-        return int.from_bytes(buf[pos:pos + 4], 'little', signed=True), pos + 4
-    if fmt == 0x0C:
-        return int.from_bytes(buf[pos:pos + 8], 'little', signed=True), pos + 8
-    raise AssertionError('unsupported DW_EH_PE format 0x{:02x}'.format(fmt))
+    if fmt not in _RAW_SIZES:
+        raise AssertionError('unsupported DW_EH_PE format 0x{:02x}'.format(fmt & 0xFF))
+    size = _RAW_SIZES[fmt]
+    assert 0 <= pos and pos + size <= len(buf), 'truncated encoded value'
+    return struct.unpack_from(_RAW_CODES[fmt], buf, pos)[0], pos + size
 
 
 def raw_size(fmt):
-    if fmt in (0x02, 0x0A):
-        return 2
-    if fmt in (0x03, 0x0B):
-        return 4
-    if fmt in (0x00, 0x04, 0x0C):
-        return 8
-    raise AssertionError('variable or unsupported encoding 0x{:02x}'.format(fmt))
+    _exact_int(fmt, 'DW_EH_PE format')
+    if fmt not in _RAW_SIZES:
+        raise AssertionError('variable or unsupported encoding 0x{:02x}'.format(fmt & 0xFF))
+    return _RAW_SIZES[fmt]
+
+
+def _check_encoding(enc, what, allow_indirect, applications):
+    _exact_int(enc, what + ' encoding')
+    assert 0 <= enc <= 0xFF, what + ' encoding is not a byte'
+    assert enc != 0xFF, what + ' encoding is DW_EH_PE_omit'
+    assert (enc & 0x0F) in _RAW_SIZES or (enc & 0x0F) in (0x01, 0x09), \
+        'unsupported {} format 0x{:02x}'.format(what, enc & 0x0F)
+    assert (enc & 0x70) in applications, \
+        'unsupported {} application 0x{:02x}'.format(what, enc & 0x70)
+    assert allow_indirect or not enc & 0x80, what + ' encoding is indirect'
+    return enc
 
 
 def decode_pointer(buf, pos, enc, field_va):
+    '''Decode one FDE initial-location pointer: absolute or pc-relative only.'''
+    _exact_int(field_va, 'encoded pointer field address')
+    _check_encoding(enc, 'DW_EH_PE', allow_indirect=False,
+                    applications=(0x00, 0x10))
     value, pos = read_raw(buf, pos, enc & 0x0F)
-    application = enc & 0x70
-    if application == 0x10:
+    if enc & 0x70 == 0x10:
         value += field_va
-    elif application != 0x00:
-        raise AssertionError('unsupported DW_EH_PE application 0x{:02x}'.format(enc))
+    assert 0 <= value <= _MASK64, 'encoded pointer outside the address space'
     return value, pos
 
 
 def read_sections(blob):
-    assert blob[:4] == bytes((0x7F, 0x45, 0x4C, 0x46)), 'target is not an ELF file'
-    assert blob[4] == 2 and blob[5] == 1, 'expected ELF64 little-endian target'
-    shoff = int.from_bytes(blob[0x28:0x30], 'little')
-    shentsize = int.from_bytes(blob[0x3A:0x3C], 'little')
-    shnum = int.from_bytes(blob[0x3C:0x3E], 'little')
-    shstrndx = int.from_bytes(blob[0x3E:0x40], 'little')
-    assert shentsize == 64, 'unexpected section header size {}'.format(shentsize)
-    assert shnum > 0 and shstrndx < shnum, 'invalid section header counts'
+    _exact_bytes(blob, 'target bytes')
+    assert len(blob) >= 64, 'truncated ELF header'
+    assert blob[:16] == b'\x7fELF\x02\x01\x01\x00\x00' + bytes(7), \
+        'not an exact ELFCLASS64 little-endian System V identity'
+    e_type, e_machine, e_version = struct.unpack_from('<HHI', blob, 16)
+    assert e_type in (2, 3), 'not an ET_EXEC/ET_DYN executable'
+    assert e_machine == _EM_X86_64, 'not EM_X86_64'
+    assert e_version == 1, 'not EV_CURRENT'
+    e_flags, = struct.unpack_from('<I', blob, 48)
+    assert e_flags == 0, 'unexpected e_flags'
+    ehsize, phentsize, _phnum, shentsize, shnum, shstrndx = \
+        struct.unpack_from('<HHHHHH', blob, 52)
+    assert ehsize == 64, 'unexpected ELF header size'
+    assert phentsize in (0, 56), 'unexpected program header entry size'
+    assert shentsize == 64, 'unexpected section header size'
+    shoff, = struct.unpack_from('<Q', blob, 0x28)
+    assert shoff > 0 and shoff % 8 == 0, 'unexpected section table offset'
+    assert shoff + 64 <= len(blob), 'section table past end of file'
+
+    def raw_entry(index):
+        offset = shoff + index * 64
+        assert offset + 64 <= len(blob), 'section table past end of file'
+        return struct.unpack_from('<IIQQQQIIQQ', blob, offset)
+
+    first = raw_entry(0)
+    if shnum == 0:
+        shnum = first[5]
+    if shstrndx == 0xFFFF:
+        shstrndx = first[6]
+    assert shnum > 0, 'no sections'
+    assert shoff + shnum * 64 <= len(blob), 'section table past end of file'
+    assert 0 < shstrndx < shnum, 'section name table index out of range'
     headers = []
     for index in range(shnum):
-        raw = blob[shoff + index * shentsize:shoff + (index + 1) * shentsize]
-        assert len(raw) == shentsize, 'truncated section header {}'.format(index)
+        fields = raw_entry(index)
         headers.append({
-            'name': int.from_bytes(raw[0:4], 'little'),
-            'addr': int.from_bytes(raw[16:24], 'little'),
-            'offset': int.from_bytes(raw[24:32], 'little'),
-            'size': int.from_bytes(raw[32:40], 'little'),
+            'index': index, 'name_offset': fields[0], 'type': fields[1],
+            'flags': fields[2], 'addr': fields[3], 'offset': fields[4],
+            'size': fields[5], 'link': fields[6], 'info': fields[7],
+            'addralign': fields[8], 'entsize': fields[9],
         })
+    null = headers[0]
+    assert not (null['name_offset'] or null['type'] or null['flags']
+                or null['addr'] or null['offset'] or null['info']
+                or null['addralign'] or null['entsize']), \
+        'section 0 is not the null section'
     strtab = headers[shstrndx]
+    assert (strtab['type'] == _SHT_STRTAB and not strtab['flags']
+            and not strtab['addr'] and not strtab['link']
+            and not strtab['info'] and strtab['addralign'] == 1
+            and not strtab['entsize']), \
+        'section name table has an unexpected identity'
+    assert 0 < strtab['size'] and strtab['offset'] + strtab['size'] <= len(blob), \
+        'section name table past end of file'
     names = blob[strtab['offset']:strtab['offset'] + strtab['size']]
+    assert names[:1] == b'\x00' and names[-1:] == b'\x00', \
+        'section name table is not NUL-framed'
     out = {}
     for header in headers:
-        end = names.index(0, header['name'])
-        out[names[header['name']:end].decode('ascii')] = header
+        assert header['name_offset'] < len(names), 'section name past name table'
+        stop = names.find(b'\x00', header['name_offset'])
+        assert stop >= 0, 'unterminated section name'
+        raw = names[header['name_offset']:stop]
+        assert all(0x20 <= byte < 0x7F for byte in raw), \
+            'section name is not printable ASCII'
+        name = raw.decode('ascii')
+        if header['index'] > 0:
+            assert name, 'unnamed section past section 0'
+        assert name not in out, 'duplicate section name ' + name
+        header['name'] = name
+        out[name] = header
+    for name in _SECTION_IDENTITY:
+        if name in out:
+            _validate_section(blob, out[name], name)
     return out
 
 
+def _validate_section(blob, section, name):
+    assert type(section) is dict and section.get('name') == name, \
+        'section is not ' + name
+    want_type, want_flags = _SECTION_IDENTITY[name]
+    assert section.get('type') == want_type, name + ' has an unexpected section type'
+    assert section.get('flags') == want_flags, \
+        name + ' has unexpected section flags'
+    assert section.get('entsize') == 0, name + ' carries a stray entry size'
+    assert section.get('link') == 0 and section.get('info') == 0, \
+        name + ' carries a stray link/info'
+    align = section.get('addralign')
+    assert type(align) is int and align > 0 and not align & (align - 1), \
+        name + ' alignment is not a power of two'
+    for field in ('addr', 'offset', 'size'):
+        _exact_int(section.get(field), name + ' ' + field)
+    assert section['size'] > 0, name + ' is empty'
+    assert section['addr'] > 0, name + ' has a null address'
+    assert (section['addr'] - section['offset']) % 4096 == 0, \
+        name + ' address and offset are not page-congruent'
+    assert section['offset'] + section['size'] <= len(blob), \
+        name + ' extent overruns the target file'
+    return section
+
+
 def parse_cie(body):
+    _exact_bytes(body, 'CIE body')
+    assert len(body) >= 6, 'truncated CIE'
     assert body[0:4] == bytes(4), 'CIE id field is not zero'
     version = body[4]
-    end = body.index(0, 5)
-    augmentation = body[5:end].decode('latin-1')
+    assert version in (1, 3), 'unsupported CIE version {}'.format(version)
+    end = body.find(b'\x00', 5)
+    assert end >= 0, 'unterminated CIE augmentation'
+    raw_augmentation = body[5:end]
+    assert all(0x20 <= byte < 0x7F for byte in raw_augmentation), \
+        'CIE augmentation is not printable ASCII'
+    augmentation = raw_augmentation.decode('ascii')
+    assert _AUGMENTATION.match(augmentation), \
+        'unsupported CIE augmentation {!r}'.format(augmentation)
+    assert len(set(augmentation[1:])) == len(augmentation[1:]), \
+        'duplicate CIE augmentation {!r}'.format(augmentation)
     pos = end + 1
     code_align, pos = uleb(body, pos)
+    assert code_align > 0, 'CIE code alignment factor is zero'
     data_align, pos = sleb(body, pos)
+    assert data_align != 0, 'CIE data alignment factor is zero'
     if version == 1:
+        assert pos < len(body), 'truncated CIE return register'
         return_register = body[pos]
         pos += 1
     else:
@@ -191,31 +354,74 @@ def parse_cie(body):
         cursor = 0
         for char in augmentation[1:]:
             if char == 'L':
-                info['lsda_encoding'] = aug_data[cursor]
+                assert cursor < aug_len, 'truncated CIE LSDA encoding'
+                info['lsda_encoding'] = _check_encoding(
+                    aug_data[cursor], 'LSDA', allow_indirect=True,
+                    applications=(0x00, 0x10, 0x20, 0x30))
                 cursor += 1
             elif char == 'R':
-                info['fde_encoding'] = aug_data[cursor]
+                assert cursor < aug_len, 'truncated CIE FDE encoding'
+                info['fde_encoding'] = _check_encoding(
+                    aug_data[cursor], 'FDE', allow_indirect=False,
+                    applications=(0x00, 0x10))
                 cursor += 1
             elif char == 'P':
-                encoding = aug_data[cursor]
+                assert cursor < aug_len, 'truncated CIE personality encoding'
+                encoding = _check_encoding(
+                    aug_data[cursor], 'personality', allow_indirect=True,
+                    applications=(0x00, 0x10, 0x20, 0x30))
                 cursor += 1
                 size = raw_size(encoding & 0x0F)
+                assert cursor + size <= aug_len, 'truncated CIE personality'
                 info['personality'] = (encoding, hexs(aug_data[cursor:cursor + size]))
                 cursor += size
             elif char == 'S':
                 pass
-            else:
-                raise AssertionError('unsupported CIE augmentation {!r}'.format(char))
         assert cursor == aug_len, 'CIE augmentation length mismatch'
     return info
 
 
 def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
-    encoding = cie['fde_encoding']
+    _exact_bytes(body, 'FDE body')
+    for value, what in ((rec_start, 'FDE record offset'),
+                        (body_start, 'FDE body offset'),
+                        (sec_va, '.eh_frame address'),
+                        (cie_off, 'CIE record offset')):
+        _exact_int(value, what)
+    assert type(cie) is dict, 'CIE is not a record'
+    assert len(body) >= 4, 'truncated FDE'
+    assert int.from_bytes(body[0:4], 'little') == body_start - cie_off, \
+        'FDE CIE pointer does not name its CIE'
+    encoding = cie.get('fde_encoding')
     assert encoding is not None, 'CIE without an FDE pointer encoding'
+    _check_encoding(encoding, 'FDE', allow_indirect=False,
+                    applications=(0x00, 0x10))
     field_va = sec_va + rec_start + 8
     start, pos = decode_pointer(body, 4, encoding, field_va)
     span, pos = read_raw(body, pos, encoding & 0x0F)
+    assert span > 0, 'FDE extent is empty or negative'
+    assert start > 0 and start + span <= _MASK64 + 1, \
+        'FDE extent outside the address space'
+    lsda = None
+    augmentation = cie.get('augmentation')
+    assert type(augmentation) is str and _AUGMENTATION.match(augmentation), \
+        'CIE augmentation is not a validated identity'
+    if augmentation.startswith('z'):
+        aug_len, pos = uleb(body, pos)
+        aug_data = body[pos:pos + aug_len]
+        assert len(aug_data) == aug_len, 'truncated FDE augmentation data'
+        lsda_encoding = cie.get('lsda_encoding')
+        if lsda_encoding is None:
+            assert aug_len == 0, 'FDE augmentation data without an LSDA encoding'
+        else:
+            _check_encoding(lsda_encoding, 'LSDA', allow_indirect=True,
+                            applications=(0x00, 0x10, 0x20, 0x30))
+            value, used = read_raw(aug_data, 0, lsda_encoding & 0x0F)
+            assert used == aug_len, 'FDE augmentation data is not exactly the LSDA pointer'
+            if lsda_encoding & 0x70 == 0x10:
+                value += sec_va + body_start + pos
+            assert 0 <= value <= _MASK64, 'LSDA pointer outside the address space'
+            lsda = value
     return {
         'start': start,
         'end': start + span,
@@ -224,10 +430,26 @@ def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
         'body_offset': body_start,
         'cie_record_offset': cie_off,
         'cie': cie,
+        'lsda': lsda,
     }
 
 
+def _record_body(section_bytes, offset, what):
+    assert offset % 4 == 0, what + ' record is not 4-byte aligned'
+    assert 0 <= offset and offset + 4 <= len(section_bytes), \
+        what + ' record header outside .eh_frame'
+    length = int.from_bytes(section_bytes[offset:offset + 4], 'little')
+    assert length != 0xFFFFFFFF, 'DWARF64 ' + what + ' record is unsupported'
+    assert length >= 4 and length % 4 == 0, \
+        'unsupported ' + what + ' record length {}'.format(length)
+    body = section_bytes[offset + 4:offset + 4 + length]
+    assert len(body) == length, 'truncated .eh_frame record at 0x{:x}'.format(offset)
+    return body, length
+
+
 def parse_eh_frame(section_bytes, section_va):
+    _exact_bytes(section_bytes, '.eh_frame bytes')
+    _exact_int(section_va, '.eh_frame address')
     cies = {}
     fdes = []
     pos = 0
@@ -235,50 +457,53 @@ def parse_eh_frame(section_bytes, section_va):
     while pos + 4 <= total:
         rec_start = pos
         length = int.from_bytes(section_bytes[pos:pos + 4], 'little')
-        pos += 4
         if length == 0:
+            assert not any(section_bytes[pos:]), \
+                'non-zero bytes after the .eh_frame terminator'
+            pos = total
             break
-        if length == 0xFFFFFFFF:
-            length = int.from_bytes(section_bytes[pos:pos + 8], 'little')
-            pos += 8
-        body_start = pos
-        body = section_bytes[body_start:body_start + length]
-        assert len(body) == length, 'truncated .eh_frame record at 0x{:x}'.format(rec_start)
+        body, length = _record_body(section_bytes, rec_start, '.eh_frame')
+        body_start = rec_start + 4
         cie_ptr = int.from_bytes(body[0:4], 'little')
         if cie_ptr == 0:
+            assert rec_start not in cies, 'duplicate CIE record'
             cies[rec_start] = parse_cie(body)
         else:
             cie_off = body_start - cie_ptr
-            assert cie_off in cies, 'FDE at 0x{:x} references unknown CIE 0x{:x}'.format(
-                rec_start, cie_off)
-            fdes.append(parse_fde(body, rec_start, body_start, section_va, cies[cie_off], cie_off))
+            assert 0 <= cie_off < rec_start and cie_off in cies, \
+                'FDE at 0x{:x} references unknown CIE 0x{:x}'.format(rec_start, cie_off)
+            fdes.append(parse_fde(body, rec_start, body_start, section_va,
+                                  cies[cie_off], cie_off))
         pos = body_start + length
+    assert not any(section_bytes[pos:]), 'trailing bytes in .eh_frame'
     return cies, fdes
 
 
 def parse_record_at(section_bytes, section_va, cies, offset):
-    length = int.from_bytes(section_bytes[offset:offset + 4], 'little')
-    assert length not in (0, 0xFFFFFFFF), 'record at 0x{:x} has no inline body'.format(offset)
-    body_start = offset + 4
-    body = section_bytes[body_start:body_start + length]
-    assert len(body) == length, 'truncated record at 0x{:x}'.format(offset)
+    _exact_bytes(section_bytes, '.eh_frame bytes')
+    _exact_int(section_va, '.eh_frame address')
+    _exact_int(offset, 'record offset')
+    assert type(cies) is dict, 'CIE table is not a record'
+    body, length = _record_body(section_bytes, offset, 'record')
     cie_ptr = int.from_bytes(body[0:4], 'little')
     assert cie_ptr != 0, 'record at 0x{:x} is a CIE, not an FDE'.format(offset)
-    cie_off = body_start - cie_ptr
-    assert cie_off in cies, 'unknown CIE 0x{:x} for record at 0x{:x}'.format(cie_off, offset)
-    record = parse_fde(body, offset, body_start, section_va, cies[cie_off], cie_off)
+    cie_off = offset + 4 - cie_ptr
+    assert 0 <= cie_off < offset and cie_off in cies, \
+        'unknown CIE 0x{:x} for record at 0x{:x}'.format(cie_off, offset)
+    record = parse_fde(body, offset, offset + 4, section_va, cies[cie_off], cie_off)
     return record, 4 + length
 
 
 def analyze(blob):
     '''Re-derive the recorded facts from the pinned bytes; return (facts, context).'''
+    _exact_bytes(blob, 'target bytes')
     digest = hashlib.sha256(blob).hexdigest()
     assert digest == TARGET_SHA256, 'target digest mismatch: {}'.format(digest)
     assert len(blob) == TARGET_SIZE, 'target size mismatch: {}'.format(len(blob))
     sections = read_sections(blob)
     assert '.text' in sections and '.eh_frame' in sections, 'missing required sections'
-    text = sections['.text']
-    eh = sections['.eh_frame']
+    text = _validate_section(blob, sections['.text'], '.text')
+    eh = _validate_section(blob, sections['.eh_frame'], '.eh_frame')
     assert (text['addr'], text['offset'], text['size']) == (TEXT_VA, TEXT_OFFSET, TEXT_SIZE)
     assert (eh['addr'], eh['offset'], eh['size']) == (EH_VA, EH_OFFSET, EH_SIZE)
     sec = blob[eh['offset']:eh['offset'] + eh['size']]
@@ -287,7 +512,7 @@ def analyze(blob):
     band = [f for f in fdes if BAND_LO <= f['start'] < BAND_HI and f['range'] > 0]
     usable = [f for f in band if f['start'] >= text['addr']
               and f['end'] <= text['addr'] + text['size']]
-    assert usable, 'no complete in-.text FDE inside the recorded band'
+    assert len(usable) >= 10, 'fewer than ten complete in-.text FDEs in the band'
     usable.sort(key=lambda f: (-f['range'], f['start']))
     chosen = usable[0]
     code_off = text['offset'] + (chosen['start'] - text['addr'])
@@ -296,6 +521,10 @@ def analyze(blob):
     record, record_bytes = parse_record_at(sec, eh['addr'], cies, FDE_RECORD_OFFSET)
     assert (record['start'], record['end']) == (chosen['start'], chosen['end']), \
         'record at 0x{:x} is not the chosen FDE'.format(FDE_RECORD_OFFSET)
+    assert chosen['record_offset'] == FDE_RECORD_OFFSET, \
+        'chosen FDE record is not the recorded record'
+    assert chosen['cie_record_offset'] == CIE_RECORD_OFFSET, \
+        'chosen CIE record is not the recorded record'
     frames_line = '{:08x} {:08x} {:08x} FDE cie={:08x} pc={:016x}..{:016x}'.format(
         eh['offset'] + chosen['record_offset'], record_bytes,
         chosen['cie_record_offset'], chosen['cie_record_offset'],
@@ -338,39 +567,84 @@ def analyze(blob):
     return facts, context
 
 
+def _expected_facts():
+    return {
+        'target_sha256': TARGET_SHA256,
+        'target_size': TARGET_SIZE,
+        'text': {'va': TEXT_VA, 'offset': TEXT_OFFSET, 'size': TEXT_SIZE},
+        'eh_frame': {'va': EH_VA, 'offset': EH_OFFSET, 'size': EH_SIZE},
+        'cie_count': CIE_COUNT,
+        'fde_count': FDE_COUNT,
+        'band': [BAND_LO, BAND_HI],
+        'band_fde_count': BAND_FDE_COUNT,
+        'chosen': {
+            'start': CHOSEN_START,
+            'end': CHOSEN_END,
+            'bytes': CHOSEN_BYTES,
+            'file_offset': CHOSEN_FILE_OFFSET,
+            'sha256': CHOSEN_SHA256,
+            'fde_record_offset': FDE_RECORD_OFFSET,
+            'cie_record_offset': CIE_RECORD_OFFSET,
+            'cie_augmentation': CIE_AUGMENTATION,
+            'cie_fde_encoding': CIE_FDE_ENCODING,
+        },
+        'frames_line': FRAMES_LINE,
+        'head_hex': HEAD_HEX,
+        'candidates': [
+            {'start': start, 'end': end, 'bytes': size, 'sha256': digest}
+            for start, end, size, digest in CANDIDATES
+        ],
+    }
+
+
+def _strict_equal(actual, expected, path='facts'):
+    assert type(actual) is type(expected), \
+        '{} type mismatch: {!r} != {!r}'.format(path, actual, expected)
+    if isinstance(expected, dict):
+        assert set(actual) == set(expected), \
+            '{} keys mismatch: {!r} != {!r}'.format(
+                path, sorted(actual), sorted(expected))
+        for key in expected:
+            _strict_equal(actual[key], expected[key], '{}.{}'.format(path, key))
+    elif isinstance(expected, list):
+        assert len(actual) == len(expected), path + ' length mismatch'
+        for index, (saved, derived) in enumerate(zip(actual, expected)):
+            _strict_equal(saved, derived, '{}[{}]'.format(path, index))
+    else:
+        assert actual == expected, \
+            '{} mismatch: {!r} != {!r}'.format(path, actual, expected)
+    return True
+
+
 def window_bytes(blob, facts):
+    _exact_bytes(blob, 'target bytes')
+    _strict_equal(facts, _expected_facts())
     start = facts['text']['offset'] + (facts['chosen']['start'] - facts['text']['va'])
-    return blob[start:start + facts['chosen']['bytes']]
+    assert start == facts['chosen']['file_offset'], 'window offset mismatch'
+    window = blob[start:start + facts['chosen']['bytes']]
+    assert len(window) == facts['chosen']['bytes'], 'window outside the pinned target'
+    assert hashlib.sha256(window).hexdigest() == facts['chosen']['sha256'], \
+        'window digest mismatch'
+    return window
 
 
 def check(facts):
-    assert facts['target_sha256'] == TARGET_SHA256, 'target digest mismatch'
-    assert facts['target_size'] == TARGET_SIZE, 'target size mismatch'
-    assert facts['text'] == {'va': TEXT_VA, 'offset': TEXT_OFFSET, 'size': TEXT_SIZE}
-    assert facts['eh_frame'] == {'va': EH_VA, 'offset': EH_OFFSET, 'size': EH_SIZE}
-    assert facts['cie_count'] == CIE_COUNT, 'CIE count mismatch'
-    assert facts['fde_count'] == FDE_COUNT, 'FDE count mismatch'
-    assert facts['band'] == [BAND_LO, BAND_HI], 'band bounds mismatch'
-    assert facts['band_fde_count'] == BAND_FDE_COUNT, 'band census mismatch'
-    chosen = facts['chosen']
-    assert chosen['start'] == CHOSEN_START, 'chosen start mismatch'
-    assert chosen['end'] == CHOSEN_END, 'chosen end mismatch'
-    assert chosen['bytes'] == CHOSEN_BYTES, 'chosen extent mismatch'
-    assert chosen['file_offset'] == CHOSEN_FILE_OFFSET, 'chosen file offset mismatch'
-    assert chosen['sha256'] == CHOSEN_SHA256, 'chosen body digest mismatch'
-    assert chosen['fde_record_offset'] == FDE_RECORD_OFFSET, 'FDE record offset mismatch'
-    assert chosen['cie_record_offset'] == CIE_RECORD_OFFSET, 'CIE record offset mismatch'
-    assert chosen['cie_augmentation'] == CIE_AUGMENTATION, 'CIE augmentation mismatch'
-    assert chosen['cie_fde_encoding'] == CIE_FDE_ENCODING, 'CIE FDE encoding mismatch'
-    assert facts['frames_line'] == FRAMES_LINE, 'frames row mismatch'
-    assert len(facts['head_hex'].split()) == HEAD_BYTES, 'head hex length mismatch'
-    observed = tuple(
-        (c['start'], c['end'], c['bytes'], c['sha256']) for c in facts['candidates'])
-    assert observed == CANDIDATES, 'candidate census mismatch'
+    return _strict_equal(facts, _expected_facts())
 
 
 def corruption_controls(blob, facts, context):
+    _exact_bytes(blob, 'target bytes')
+    check(facts)
+    assert type(context) is dict and set(context) == {'fdes', 'cies', 'record_bytes'}, \
+        'context is not the recorded record'
     fdes = context['fdes']
+    assert type(fdes) is list and type(context['cies']) is dict, \
+        'context stream is not a validated record'
+    for fde in fdes:
+        assert type(fde) is dict, 'FDE is not a record'
+        for key in ('start', 'end', 'range'):
+            _exact_int(fde.get(key), 'FDE ' + key)
+        assert fde['end'] - fde['start'] == fde['range'] > 0, 'FDE extent mismatch'
     clipped = [f for f in fdes if BAND_LO <= f['start'] < CHOSEN_START and f['range'] > 0]
     assert len(clipped) != BAND_FDE_COUNT, 'band-boundary control failed'
     fake = [dict(f, range=(1 if f['start'] == CHOSEN_START else f['range']))
