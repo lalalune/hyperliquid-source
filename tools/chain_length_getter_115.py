@@ -156,6 +156,16 @@ def chain_length(head, chain):
     return count
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would load the member/head from a field stored
+    # under a key that is not the field name. Only an exact str key
+    # spells the field; a missing one keeps its KeyError.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
 def forwarding_stub(member, chain):
     """Forwarding stub 0x5d8c9a0: tail-jump to the counter.
 
@@ -163,7 +173,7 @@ def forwarding_stub(member, chain):
     counter's result unchanged.
     """
     _exact_shape(member, dict, "member object")
-    return chain_length(member["field28"], chain)
+    return chain_length(_field(member, "field28"), chain)
 
 
 def chain_length_getter(outer, out, chain):
@@ -175,7 +185,7 @@ def chain_length_getter(outer, out, chain):
     behavior; a missing field raises KeyError, mirroring a fault.
     """
     _exact_shape(outer, dict, "outer object")
-    member = outer["field788"]
+    member = _field(outer, "field788")
     result = forwarding_stub(member, chain)
     # Validate the store target before mutating it: ``out`` is the
     # documented one-element list, not any object accepting [0] = x
