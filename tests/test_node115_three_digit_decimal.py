@@ -81,6 +81,32 @@ class ThreeDigitDecimalTests(unittest.TestCase):
                 bind.model(3, data)
         self.assertEqual(bind.model(3, memoryview(b'123')), 123)
 
+    def test_buffer_subclass_data_refused(self):
+        # A bytes/bytearray subclass can spell digits it never
+        # stored through __getitem__/__len__; the leaf reads the
+        # three adjacent stored bytes only.
+        class LyingBytes(bytes):
+            def __getitem__(self, index):
+                return b'123'[index] if isinstance(index, int) else b'123'
+
+            def __len__(self):
+                return 3
+
+        class LyingBytearray(bytearray):
+            def __getitem__(self, index):
+                return b'456'[index] if isinstance(index, int) \
+                    else bytearray(b'456')
+
+            def __len__(self):
+                return 3
+
+        for data in (LyingBytes(b'\x00\x00\x00'),
+                     LyingBytearray(b'\x00\x00\x00')):
+            with self.assertRaises(ValueError):
+                bind.model(3, data)
+        self.assertEqual(bind.model(3, b'123'), 123)
+        self.assertEqual(bind.model(3, bytearray(b'123')), 123)
+
     def test_length_and_boundaries(self):
         for length in (0, 1, 2, 4, 2**64-1):
             self.assertEqual(bind.model(length, b''), 0)
