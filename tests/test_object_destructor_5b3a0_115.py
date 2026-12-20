@@ -213,3 +213,22 @@ def test_mutex_result_is_an_exact_integer():
         except ValueError:
             continue
         raise AssertionError("invalid pthread result accepted")
+
+
+def test_null_buffer_begin_with_nonzero_size_refused():
+    # The buffer phase memsets through buf_begin: a null begin
+    # (None, 0, or a wide zero) with a nonzero byte size cannot
+    # produce a teardown trace. A size wrapping to zero at
+    # qword width still reaches the pinned null arm.
+    for begin in (None, 0, 1 << 64):
+        try:
+            destruct(Holder(buf_begin=begin, buf_count=3,
+                            sub_buf_begin=0x1088))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("null begin %r accepted" % (begin,))
+    trace = destruct(Holder(buf_begin=None, buf_count=1 << 61,
+                            sub_buf_begin=0x1088))
+    assert ("memset", PLT_MEMSET, None, 0) in trace
+    assert ("free_buffer", PLT_DELETE, None, 0) in trace
