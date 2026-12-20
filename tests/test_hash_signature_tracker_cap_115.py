@@ -99,11 +99,15 @@ class ExactTypeControls(unittest.TestCase):
         with mock.patch.object(packet, 'text', lambda data: (0, data)):
             self.assertEqual(packet.call_census(data, [0x200]), {0x200: [0]})
             self.assertEqual(packet.call_census(data, (0x200,)), {0x200: [0]})
+            self.assertEqual(packet.call_census(data, [0, (1 << 64) - 1]), {0: [], (1 << 64) - 1: []})
             for fn, args in ((packet.call_census, (bytearray(data), [0x200])),
                              (packet.call_census, (data, Targets([0x200]))),
                              (packet.call_census, (data, [True])),
                              (packet.call_census, (data, [Target(0x200)])),
-                             (packet.call_census, (data, [512.0]))):
+                             (packet.call_census, (data, [512.0])),
+                             (packet.call_census, (data, [-1])),
+                             (packet.call_census, (data, [1 << 64])),
+                             (packet.call_census, (data, [(1 << 64) + 0x200]))):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
         for fn, args in ((packet.bind, (bytearray(data), [])),
