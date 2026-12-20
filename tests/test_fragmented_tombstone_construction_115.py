@@ -233,6 +233,27 @@ def main():
     except ValueError:
         check("bool seq raises before the holder copy",
               spw.use_count == 2)
+    # -- refused probe/split performs no once-init ---------------------
+    fl_refused = make_list([10, 20])
+    for bad_lower, bad_snapshot in ((True, 5), (0, "5")):
+        try:
+            m.probe(fl_refused, bad_lower, bad_snapshot)
+        except ValueError:
+            check(fl_refused.index is None,
+                  "refused probe builds no index")
+        else:
+            check(False, "malformed probe bounds refused")
+    for bad_snapshots in ([5, True], "5", {5: None}):
+        try:
+            m.split_by_snapshot(fl_refused, ICMP, bad_snapshots, "ub")
+        except ValueError:
+            check(fl_refused.index is None,
+                  "refused split builds no index")
+        else:
+            check(False, "malformed snapshots refused")
+    check(m.probe(fl_refused, 0, 5) is True
+          and fl_refused.index == [10, 20],
+          "valid probe still builds the index once")
     print("%d tests passed" % CHECKS[0])
     return 0
 
