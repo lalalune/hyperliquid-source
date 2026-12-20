@@ -81,13 +81,25 @@ def decode(body):
 
 def direct_refs(data, text, target=START):
     """Scan every byte, including unaligned bytes; candidates are not proven callers."""
-    if isinstance(data, memoryview):
+    if type(data) is memoryview:
         # A strided view would be scanned as gathered bytes:
         # candidate addresses would name offsets in a byte
         # string that exists nowhere in the image.
         if data.ndim != 1 or not data.c_contiguous:
             raise ValueError('data must be a contiguous byte buffer')
         data = bytes(data)
+    elif type(data) not in (bytes, bytearray, mmap.mmap):
+        # Exact buffers only, as in _bytes_like above: a
+        # bytes/bytearray subclass spells the image through its
+        # own find/__len__, so candidate addresses would name
+        # offsets in bytes it never held, and a str/list image
+        # crashed raw in find instead of refusing. The mmap
+        # inspect() hands in stays readable.
+        raise ValueError('data must be a contiguous byte buffer')
+    if type(text) is not dict:
+        # A dict subclass spells the text geometry through its
+        # own __getitem__ instead of the section record.
+        raise ValueError('text must carry offset/size/address')
     try:
         offset = _exact(text['offset'], 64, 'offset')
         size = _exact(text['size'], 64, 'size')
