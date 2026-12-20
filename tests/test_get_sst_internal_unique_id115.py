@@ -389,3 +389,54 @@ def test_cases_tsv_matches():
                 assert row["out1_hex"] == "%016x" % want["out1"]
             if want["out2"] is not None:
                 assert row["out2_hex"] == "%016x" % want["out2"]
+
+
+def test_exact_input_types_rejected():
+    # Native shapes only: std::string& byte spans, an unsigned-long
+    # file number / seed, and bool flags. Before the gate, bool
+    # file_number=True aliased file number 1, truthy non-bool flags
+    # selected their arms, a list of byte values aliased a session
+    # span, and str/float inputs crashed with a raw TypeError.
+    db = b"0192a3f4-5b6c-7d8e-9f01-23456789abcd"
+    sess = b"0123456789abcd"
+
+    class LyingInt(int):
+        def __and__(self, other):
+            return 7
+
+    class LyingBytes(bytes):
+        def __getitem__(self, index):
+            return 0x30
+
+    bad_calls = [
+        lambda: m.decode_session_id("0123456789abcd"),
+        lambda: m.decode_session_id(list(sess)),
+        lambda: m.decode_session_id(bytearray(sess)),
+        lambda: m.decode_session_id(LyingBytes(sess)),
+        lambda: m.decode_session_id_model(list(sess)),
+        lambda: m.hash2x64("db"),
+        lambda: m.hash2x64(b"db", seed=True),
+        lambda: m.hash2x64(b"db", seed=1.0),
+        lambda: m.hash2x64(b"db", seed=LyingInt(9)),
+        lambda: m.hash2x64_model(b"db", seed=False),
+        lambda: m.get_sst_internal_unique_id(db, sess, True),
+        lambda: m.get_sst_internal_unique_id(db, sess, 7.0),
+        lambda: m.get_sst_internal_unique_id(db, sess, LyingInt(9)),
+        lambda: m.get_sst_internal_unique_id(
+            db, sess, 7, write_third_word=1),
+        lambda: m.get_sst_internal_unique_id(db, sess, 7, lenient="yes"),
+        lambda: m.get_sst_internal_unique_id("db", sess, 7),
+        lambda: m.get_sst_internal_unique_id(db, list(sess), 7),
+        lambda: m.get_sst_internal_unique_id_model(db, sess, False),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("non-exact input accepted: %r" % (call,))
+    # Genuine exact inputs are unchanged.
+    assert m.decode_session_id(sess)[0]
+    assert m.hash2x64(db, seed=7) == m.hash2x64_model(db, seed=7)
+    r = m.get_sst_internal_unique_id(db, sess, 7, True, False)
+    assert r["status_code"] == 0 and r["out2"] is not None
