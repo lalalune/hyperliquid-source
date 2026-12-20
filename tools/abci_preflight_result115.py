@@ -362,7 +362,7 @@ def verify_digest(data, expected=SHA256):
 
 
 def file_offset(data, secs, va, size=1, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or size')
     candidates = []
     for sec in secs:
@@ -402,15 +402,21 @@ def contained_in_window(owner, site, size):
 
 
 def decode_transfer(site, raw):
+    if type(site) is not int or not 0 <= site < (1 << 64) or site + len(raw) > (1 << 64):
+        raise ValueError('transfer site outside u64 address space')
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
-        return ('call' if raw[0] == 0xe8 else 'jmp', site + 5 + struct.unpack_from('<i', raw, 1)[0])
-    if len(raw) == 6 and raw[:2] in (b'\xff\x15', b'\xff\x25'):
-        return ('slot_call' if raw[1] == 0x15 else 'slot_jmp', site + 6 + struct.unpack_from('<i', raw, 2)[0])
-    if len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        return 'jcc', site + 6 + struct.unpack_from('<i', raw, 2)[0]
-    if len(raw) == 2 and (0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb):
-        return ('jmp' if raw[0] == 0xeb else 'jcc', site + 2 + struct.unpack_from('<b', raw, 1)[0])
-    raise ValueError('unsupported transfer pattern')
+        kind, target = ('call' if raw[0] == 0xe8 else 'jmp'), site + 5 + struct.unpack_from('<i', raw, 1)[0]
+    elif len(raw) == 6 and raw[:2] in (b'\xff\x15', b'\xff\x25'):
+        kind, target = ('slot_call' if raw[1] == 0x15 else 'slot_jmp'), site + 6 + struct.unpack_from('<i', raw, 2)[0]
+    elif len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
+        kind, target = 'jcc', site + 6 + struct.unpack_from('<i', raw, 2)[0]
+    elif len(raw) == 2 and (0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb):
+        kind, target = ('jmp' if raw[0] == 0xeb else 'jcc'), site + 2 + struct.unpack_from('<b', raw, 1)[0]
+    else:
+        raise ValueError('unsupported transfer pattern')
+    if not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return kind, target
 
 
 def checked_transfer(data, secs, spec):
@@ -513,6 +519,9 @@ def historical_crosscheck(data, historical):
 def parse_lsda(blob, start, fde_start, fde_end):
     """Decode the selected zPLR call-site table; action values remain raw."""
     end = len(blob)
+    if (type(start) is not int or type(fde_start) is not int or type(fde_end) is not int
+            or not 0 <= fde_start <= fde_end <= (1 << 64)):
+        raise ValueError('LSDA FDE range outside u64 address space')
     if start < 0 or start + 3 > end or blob[start:start + 2] != b'\xff\x9b':
         raise ValueError('unsupported or truncated LSDA header')
     pos = start + 2
