@@ -250,14 +250,33 @@ def crc32c_combine(crc1, crc2, n, table):
 
 
 def crc32c_combine_reference(crc1, crc2, n):
-    """Independent bit-by-bit reference: crc2 ^ advance(crc1, n)."""
+    """Independent bit-by-bit reference: crc2 ^ advance(crc1, n).
+
+    The len is read at the same usize width as crc32c_combine:
+    without the wrap, n = -1 advanced by range(-8) -- no steps at
+    all, aliasing n = 0 -- and n = 1 << 64 looped 8 * 2**64 times
+    instead of wrapping to 0 as the combine does.
+    """
     if type(crc1) is not int or type(crc2) is not int or type(n) is not int:
         raise ValueError('crc1/crc2/len must be exact ints')
-    return (crc2 ^ advance(crc1 & 0xFFFFFFFF, n)) & 0xFFFFFFFF
+    return (crc2 ^ advance(crc1 & 0xFFFFFFFF,
+                            n & ((1 << 64) - 1))) & 0xFFFFFFFF
 
 
 def extend_stored_bitwise(crc, data):
-    """Independent stored-form CRC32C extend (complement-in/out), bitwise."""
+    """Independent stored-form CRC32C extend (complement-in/out), bitwise.
+
+    The stored CRC is a u32 and the buffer is bytes/bytearray:
+    True aliased crc 1, a float crashed raw in the complement, a
+    list of ints extended as its bytes (values above 255 polluting
+    the state), and a str crashed raw in the xor.
+    """
+    if type(crc) is not int or not 0 <= crc <= 0xFFFFFFFF:
+        raise ValueError('crc must be an exact u32 int')
+    if type(data) is bytearray:
+        data = bytes(data)
+    elif type(data) is not bytes:
+        raise ValueError('data must be bytes or bytearray')
     crc ^= 0xFFFFFFFF
     for byte in data:
         crc ^= byte
@@ -313,6 +332,14 @@ def verify(data):
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Deterministic (crc1, crc2, len) cases: boundary lengths, then random."""
+    # count=True generated one case, a negative count silently
+    # truncated the boundary set via cases[:count], a float count
+    # crashed raw in the slice, and a bool/str/float seed aliased
+    # or improvised a Random stream no exact seed names.
+    if type(count) is not int or count < 0:
+        raise ValueError('count must be an exact non-negative int')
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact int')
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
