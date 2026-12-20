@@ -654,6 +654,28 @@ def test_big_dispose_refuses_unresolvable_and_cyclic_shapes():
         check("inverted pair range refused", True)
 
 
+
+def test_deleted_memory_fields_refused():
+    for field in ("_bytes", "_next", "freed", "live"):
+        mem = m.Memory()
+        delattr(mem, field)
+        try:
+            m.big_dispose(mem, 0x1000, {})
+            check(False, "deleted Memory.%s refused" % field)
+        except ValueError:
+            check(True, "deleted Memory.%s refused" % field)
+    mem = m.Memory()
+    del mem.freed
+    try:
+        m.cleanable_init(mem, 0x1000)
+        check(False, "deleted Memory.freed refused in cleanable_init")
+    except ValueError:
+        check(True, "deleted Memory.freed refused in cleanable_init")
+    # An intact Memory still disposes a null state plainly.
+    trace = m.big_dispose(m.Memory(), 0x1000, {})
+    check(trace["state_null"] is True, "intact Memory null state")
+
+
 def main():
     test_pair_less_and_depth()
     test_pair_qword_spellings()
@@ -672,6 +694,7 @@ def main():
     test_big_dispose_lists_and_vectors()
     test_big_dispose_refuses_unresolvable_and_cyclic_shapes()
     test_vtables_and_typeinfo()
+    test_deleted_memory_fields_refused()
     print("all %d checks passed" % CHECKS)
     return 0
 
