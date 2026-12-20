@@ -178,7 +178,8 @@ def main():
     def fresh_allocate(kind, args):
         return NEW_PTR
 
-    for bad_initial in (24, [0] * 24, "x" * 24):
+    for bad_initial in (24, [0] * 24, "x" * 24,
+                        memoryview(POISON).cast("B", [1, 24])):
         try:
             alloc_boundary(0, OLD_PTR, 3, 8, 0x40, fresh_allocate,
                            initial=bad_initial)

@@ -123,6 +123,11 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
         # substitution). bytearray(initial) would spell an int
         # or a list of ints as struct bytes and crash raw on a
         # string, none of which is the caller's struct.
+        if type(initial) is memoryview and initial.ndim != 1:
+            # cast("B") flattens a multi-dimensional view into a
+            # 24-byte struct nobody supplied as one flat buffer.
+            raise ValueError("initial is not a 24-byte struct: %r"
+                             % (initial,))
         try:
             raw = memoryview(initial).cast("B").tobytes()
         except (TypeError, ValueError):
