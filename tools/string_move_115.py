@@ -60,13 +60,81 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _exact_bytes(data, name):
+    # String contents are raw bytes: a list of ints or a str
+    # would spell them through slice assignment/len(), and a
+    # bytes subclass through its own dunders.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError("%s is not exact bytes: %r" % (name, data))
+    return bytes(data)
+
+
+def _slot(obj, name):
+    missing = object()
+    value = getattr(obj, name, missing)
+    if value is missing:
+        raise ValueError("string object is missing slot %r" % (name,))
+    return value
+
+
+def _ptr_kind(ptr):
+    # The pointer slot holds exactly one of: the inline marker,
+    # a null spelling, or the modelled heap buffer. Anything
+    # else -- a str subclass or an object whose __eq__ answers
+    # "inline", a nonzero integer address, a duck-typed buffer
+    # -- is a pointer the model never built; reading it through
+    # == would take the inline/heap arm on a spelling.
+    if type(ptr) is str and ptr == "inline":
+        return "inline"
+    if _is_null_pointer(ptr):
+        return "null"
+    if type(ptr) is HeapBuffer:
+        return "heap"
+    raise ValueError("string pointer is not a modelled pointer: %r"
+                     % (ptr,))
+
+
+def _check_heap_buffer(buf):
+    """Validate a heap buffer's shape; return its capacity.
+
+    The allocation is exactly capacity + 1 bytes: a data
+    bytearray swapped for a shorter/longer one (or a capacity
+    rewritten away from the allocation) breaks every later
+    size/copy decision that trusts the pair.
+    """
+    if type(buf) is not HeapBuffer:
+        raise ValueError("heap buffer is not an exact HeapBuffer")
+    data = _slot(buf, "data")
+    if type(data) is not bytearray:
+        raise ValueError("heap buffer data is not an exact bytearray")
+    capacity = _qword("capacity", _slot(buf, "capacity"))
+    if len(data) != capacity + 1:
+        raise ValueError(
+            "heap buffer data is not capacity + 1 bytes")
+    return capacity
+
+
+def _check_inline_buf(obj):
+    buf = _slot(obj, "inline_buf")
+    if type(buf) is not bytearray or len(buf) < INLINE_CAPACITY + 1:
+        raise ValueError(
+            "inline buffer is not an exact 16-byte bytearray")
+    return buf
+
+
 class HeapBuffer:
     """A heap string buffer of capacity + 1 bytes (extra: NUL)."""
 
     def __init__(self, data=b"", capacity=None):
+        data = _exact_bytes(data, "data")
         if capacity is None:
             capacity = max(INLINE_CAPACITY, len(data))
         capacity = _qword("capacity", capacity)
+        # Contents longer than the capacity would extend the
+        # allocation past capacity + 1 through the slice store
+        # below, leaving data/capacity inconsistent.
+        if len(data) > capacity:
+            raise ValueError("heap contents longer than capacity")
         self.capacity = capacity
         self.data = bytearray(capacity + 1)
         self.data[:len(data)] = data
@@ -81,6 +149,11 @@ class StringObj:
 
     def __init__(self, data=b"", heap=False, capacity=None,
                  null_pointer=False):
+        # The arm selectors are plain bools: a truthy spelling
+        # ("false", 1) must not choose the heap/null arm.
+        if type(heap) is not bool or type(null_pointer) is not bool:
+            raise ValueError("heap/null_pointer must be exact bools")
+        data = _exact_bytes(data, "data")
         self.inline_buf = bytearray(16)
         if null_pointer:
             self.ptr = None
@@ -102,14 +175,17 @@ class StringObj:
 
     @property
     def is_inline(self):
-        return self.ptr == "inline"
+        ptr = getattr(self, "ptr", None)
+        return type(ptr) is str and ptr == "inline"
 
     def buffer(self):
         """The bytearray the pointer currently names."""
-        if _is_null_pointer(self.ptr):
+        kind = _ptr_kind(_slot(self, "ptr"))
+        if kind == "null":
             return None
-        if self.ptr == "inline":
-            return self.inline_buf
+        if kind == "inline":
+            return _check_inline_buf(self)
+        _check_heap_buffer(self.ptr)
         return self.ptr.data
 
     def content(self):
@@ -117,15 +193,32 @@ class StringObj:
         buf = self.buffer()
         if buf is None:
             return b""
-        return bytes(buf[:_qword("size", self.size)])
+        size = _qword("size", _slot(self, "size"))
+        if size > len(buf):
+            raise ValueError("string size past its buffer")
+        return bytes(buf[:size])
 
 
 def move_assign(dst, src):
     """Move src into dst, following 0x5d49a10 branch for branch."""
+    # Both operands are the modelled string objects: a duck
+    # type or subclass can spell ptr/size/capacity through
+    # properties, answering differently at the arm decision
+    # and the copy. Every shape the chosen arm reads is
+    # validated before any field is written, so a refused
+    # move leaves both strings untouched.
+    if type(dst) is not StringObj or type(src) is not StringObj:
+        raise ValueError("move operands are not exact StringObjs")
     if dst is src:
-        if _is_null_pointer(dst.ptr):
+        kind = _ptr_kind(_slot(dst, "ptr"))
+        if kind == "null":
+            buf = _check_inline_buf(dst)
             dst.ptr = "inline"
-        buf = dst.buffer()
+        elif kind == "inline":
+            buf = _check_inline_buf(dst)
+        else:
+            _check_heap_buffer(dst.ptr)
+            buf = dst.ptr.data
         dst.size = 0
         buf[0] = 0
         return None
@@ -133,26 +226,54 @@ def move_assign(dst, src):
     # inline buffer; a null pointer is not inline, so it takes
     # the heap (buffer-exchange) arm like any other non-inline
     # pointer.
-    src_heap = src.ptr != "inline"
-    if src_heap:
+    src_kind = _ptr_kind(_slot(src, "ptr"))
+    dst_kind = _ptr_kind(_slot(dst, "ptr"))
+    if src_kind != "inline":
+        # The source is left inline-empty, so its inline buffer
+        # is written on this arm and must be the modelled one.
+        src_inline = _check_inline_buf(src)
+        new_size = _qword("size", _slot(src, "size"))
+        new_cap = _qword("capacity", _slot(src, "capacity"))
+        if src_kind == "heap":
+            # The destination takes the buffer, size and
+            # capacity as one triple: a size past the capacity,
+            # or a capacity field rewritten away from the
+            # allocation, hands over a string whose content
+            # reads past its buffer.
+            if _check_heap_buffer(src.ptr) != new_cap \
+                    or new_size > new_cap:
+                raise ValueError(
+                    "heap source size/capacity past its buffer")
+            if dst_kind == "heap" and dst.ptr is src.ptr:
+                # One allocation cannot be both strings' heap
+                # buffer: emptying the source would NUL the
+                # destination's first byte after the exchange.
+                raise ValueError(
+                    "source and destination share a heap buffer")
         old_ptr = dst.ptr
         # Capacity is read only when the old buffer is heap (it is
         # handed to src); inline/null destinations never read it.
-        old_cap = (_qword("capacity", dst.capacity)
-                   if not _is_null_pointer(old_ptr) and old_ptr != "inline"
-                   else None)
-        old_buf = dst.buffer()
+        if dst_kind == "heap":
+            old_cap = _qword("capacity", _slot(dst, "capacity"))
+            if _check_heap_buffer(old_ptr) != old_cap:
+                raise ValueError(
+                    "heap destination capacity past its buffer")
+            old_buf = old_ptr.data
+            if src_inline is old_buf:
+                raise ValueError(
+                    "source inline buffer aliases destination buffer")
+        else:
+            old_cap = None
+            old_buf = None
         new_buf = src.ptr
-        new_size = _qword("size", src.size)
-        new_cap = _qword("capacity", src.capacity)
         dst.ptr = new_buf
         dst.size = new_size
         dst.capacity = new_cap
-        if _is_null_pointer(old_ptr) or old_ptr == "inline":
+        if dst_kind != "heap":
             src.ptr = "inline"
             src.capacity = None
             src.size = 0
-            src.inline_buf[0] = 0
+            src_inline[0] = 0
         else:
             src.ptr = old_ptr
             src.capacity = old_cap
@@ -160,15 +281,34 @@ def move_assign(dst, src):
             old_buf[0] = 0
         return None
     # Inline source: copy into the destination's own buffer.
-    dst_buf = dst.buffer()
-    if dst_buf is None:
+    src_inline = _check_inline_buf(src)
+    size = _qword("size", _slot(src, "size"))
+    # An inline source holds at most 15 bytes: a larger size
+    # would copy a short slice into the destination, shrinking
+    # its buffer through the slice store, then write the NUL
+    # past the shrunken end.
+    if size > INLINE_CAPACITY:
+        raise ValueError("inline source size past the inline buffer")
+    if dst_kind == "null":
         raise ValueError("null destination pointer on copy path")
-    size = _qword("size", src.size)
+    if dst_kind == "inline":
+        dst_buf = _check_inline_buf(dst)
+        if dst_buf is src_inline:
+            # Each string owns its inline buffer: emptying the
+            # source would NUL the destination's first byte.
+            raise ValueError(
+                "source and destination share an inline buffer")
+    else:
+        _check_heap_buffer(dst.ptr)
+        dst_buf = dst.ptr.data
+        if dst_buf is src_inline:
+            raise ValueError(
+                "source inline buffer aliases destination buffer")
     if size > len(dst_buf) - 1:
         raise ValueError("destination buffer too small for copy")
-    dst_buf[:size] = src.inline_buf[:size]
+    dst_buf[:size] = src_inline[:size]
     dst.size = size
     dst_buf[dst.size] = 0
     src.size = 0
-    src.inline_buf[0] = 0
+    src_inline[0] = 0
     return None
