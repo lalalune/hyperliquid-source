@@ -295,6 +295,40 @@ def test_exact_shapes_and_validate_before_mutate():
           destroy_chain(obj) == [("destructor_call",), ("tail",)])
 
 
+def test_deleted_fields_refused_before_mutation():
+    def refused(build, name):
+        obj = build()
+        keys = ("first_count", "second_end")
+        before = tuple(obj.__dict__.get(key) for key in keys)
+        try:
+            destroy_chain(obj)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+        check(name + " side-effect free",
+              tuple(obj.__dict__.get(key) for key in keys) == before)
+
+    def build():
+        return CompositeObject(
+            first_chunk=["a"], first_count=1,
+            second_begin="buf", second_end="buf",
+            second_cap_size=0x40)
+
+    for field in ("first_chunk", "first_count", "second_chunk",
+                  "second_begin", "second_end", "second_cap_size"):
+        def make(field=field):
+            obj = build()
+            delattr(obj, field)
+            return obj
+        refused(make, "deleted %s refused" % field)
+    obj = CompositeObject(first_count=0)
+    del obj.first_chunk
+    del obj.second_cap_size
+    check("deleted unread slots stay unread",
+          destroy_chain(obj) == [("destructor_call",), ("tail",)])
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -311,6 +345,7 @@ def main():
     test_bool_second_cap_size_refusal_is_side_effect_free()
     test_qword_sum_wraps_before_entry_test()
     test_exact_shapes_and_validate_before_mutate()
+    test_deleted_fields_refused_before_mutation()
     print("%d checks pass" % len(CHECKS))
 
 
