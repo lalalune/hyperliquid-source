@@ -504,5 +504,37 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactOperandTests(unittest.TestCase):
+    def test_va_offset_guard_limbs_and_byte_require_exact_ints(self):
+        secs = [{'type': 1, 'flags': 2, 'address': 0, 'offset': 0x100,
+                 'size': 0x1000, 'name': '.text'}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                subject.va_offset(secs, va, size)
+        self.assertEqual(subject.va_offset(secs, 0, 1), 0x100)
+        constants = (0, 8, 100, 16, 0, 0, 0)
+        for old in (True, Va(0)):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                subject.guard_acquire(old, True, constants)
+            with self.assertRaises(ValueError):
+                subject.guard_release(old, constants)
+        self.assertEqual(subject.guard_acquire(0, True, constants),
+                         ('fast', 16))
+        sizes = {'address_bytes': 20, 'slot_bytes': 32}
+        for limbs in ((True, 2, 3, 4), (Va(1), 2, 3, 4)):
+            with self.subTest(limbs=limbs), self.assertRaises(ValueError):
+                subject.key_suffix(bytes(20), list(limbs), sizes)
+        self.assertEqual(len(subject.key_suffix(bytes(20), [1, 2, 3, 4],
+                                                sizes)), 52)
+        for byte in (True, Va(0x30)):
+            with self.subTest(byte=byte), self.assertRaises(ValueError):
+                subject.hex_invalid_simd(byte, (0xc6, 0xf5, 0xdf, 0xb9, 0xf9))
+        self.assertIsInstance(
+            subject.hex_invalid_simd(0x30, (0xc6, 0xf5, 0xdf, 0xb9, 0xf9)),
+            bool)
+
+
 if __name__ == '__main__':
     unittest.main()
