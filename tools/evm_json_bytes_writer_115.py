@@ -60,22 +60,47 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _exact_section(section):
+    # Section records come from elf_index as plain dicts with exact
+    # int address/size/offset and an exact str name.  Bool/float/
+    # subclass fields alias through the span comparisons below, and
+    # a negative offset/size turns the final slice into a Python
+    # negative-index read instead of the pinned file span.
+    if type(section) is not dict or type(section.get('name')) is not str or any(
+            type(section.get(field)) is not int or section[field] < 0
+            for field in ('address', 'size', 'offset')):
+        raise ValueError(
+            'section requires exact dict with str name and '
+            'non-negative int address/size/offset')
+    return section
+
+
 def read_at(data, section, va, size):
-    if type(data) is not bytes or type(section) is not dict or type(va) is not int or type(size) is not int:
-        raise ValueError('read_at requires exact bytes data, dict section and int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('read_at requires exact bytes data and non-negative int va/size')
+    _exact_section(section)
     require(section['address'] <= va and va + size <= section['address'] + section['size'],
             f'{va:#x}: span is outside {section["name"]}')
     offset = section['offset'] + va - section['address']
-    require(offset + size <= len(data), f'{va:#x}: span is outside file')
+    require(0 <= offset and offset + size <= len(data), f'{va:#x}: span is outside file')
     return data[offset:offset + size]
 
 
 def relocation_targets(data, secs):
     if type(data) is not bytes or type(secs) is not list:
         raise ValueError('relocation_targets requires exact bytes data and list secs')
+    # Inner records are exact dicts too: a float type (4.0) aliased
+    # SHT_RELA through equality, and float/bool/negative size or
+    # offset reached range()/struct as a raw TypeError/struct.error.
+    for s in secs:
+        _exact_section(s)
+        if type(s.get('type')) is not int:
+            raise ValueError('section requires exact int type')
     matches = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     require(len(matches) == 1, 'expected one file-backed .rela.dyn')
     section = matches[0]
+    require(section['offset'] + section['size'] <= len(data),
+            '.rela.dyn span is outside file')
     require(section['size'] % 24 == 0, '.rela.dyn size is not a multiple of Elf64_Rela')
     found = {}
     for pos in range(section['offset'], section['offset'] + section['size'], 24):
