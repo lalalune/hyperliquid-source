@@ -897,11 +897,15 @@ U64 = MASK[8]
 
 
 def signed(value):
+    if type(value) is not int:
+        raise ValueError("signed requires an exact int word")
     value &= U64
     return value - (1 << 64) if value & SIGN[8] else value
 
 
 def fits(value):
+    if type(value) is not int:
+        raise ValueError("fits requires an exact int value")
     return -(1 << 63) <= value < (1 << 63)
 
 
@@ -976,6 +980,10 @@ def owner_spec(case):
 
 def scale_spec(value, factor, constants, clamped):
     """Both scale helpers; `clamped` selects the 0x44811d0 form (early return, floor at zero)."""
+    if (type(value) is not int or type(factor) is not float or type(clamped) is not bool
+            or type(constants) is not tuple or len(constants) != 3
+            or any(type(item) is not float for item in constants)):
+        raise ValueError("scale_spec requires an exact int value, float factor/constants and bool clamped")
     if clamped and value > 0x028F5C28F5C28F5C:
         return value
     product = float(signed(value)) * factor
