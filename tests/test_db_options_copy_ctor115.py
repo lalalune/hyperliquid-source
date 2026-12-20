@@ -367,6 +367,16 @@ class TestBindings(unittest.TestCase):
         b = _copy(db_host_id=b"node-115", env=0x1000)
         self.assertEqual(a["image_sha256"], b["image_sha256"])
 
+    def test_case_id_ascii_digits_only(self):
+        # str.isdigit() also accepts non-ASCII digits; case ids are
+        # spelled "%s-%03d" with ASCII digits only.
+        with self.assertRaises(ValueError):
+            m.run_case({"case_id": "containers-\uff10\uff10\uff11",
+                        "group": "containers", "overrides": {}})
+        ok = m.run_case({"case_id": "containers-001",
+                         "group": "containers", "overrides": {}})
+        self.assertIn("image_sha256", ok)
+
     def test_constants(self):
         self.assertEqual(m.CTOR_START, 0x5D38750)
         self.assertEqual(m.CTOR_END, 0x5D38DA5)

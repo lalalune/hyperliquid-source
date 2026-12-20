@@ -1095,6 +1095,7 @@ def run_case(inputs):
         case_id = inputs["case_id"]
         if type(case_id) is not str or not case_id.startswith(group + "-") \
                 or len(case_id) != len(group) + 4 \
+                or not case_id[len(group) + 1:].isascii() \
                 or not case_id[len(group) + 1:].isdigit():
             raise ValueError('case_id does not name a %s case' % group)
     if group == "fields":
