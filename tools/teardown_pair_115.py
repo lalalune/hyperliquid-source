@@ -43,6 +43,19 @@ def _exact_dict(obj, name="obj"):
     return obj
 
 
+def _require_fields(obj, offsets):
+    # Field offsets are exact integers: float keys (0.0/16.0/
+    # 400.0/408.0) and int-subclass keys hash-equal the offsets
+    # without being them, so a bare `in` test let them spell the
+    # qword fields -- and the clear leaf's stores then landed
+    # under the float keys, leaving no exact-offset field at all.
+    for offset in offsets:
+        if not any(type(key) is int and key == offset for key in obj):
+            raise ValueError(
+                "obj is missing field %s" % " or ".join(
+                    "%#04x" % o for o in offsets))
+
+
 def _exact_deletes(deletes):
     # Exact list only, checked before the first leaf runs: a
     # subclass lying through append could swallow a sized
@@ -62,8 +75,7 @@ def release_storage(obj):
     object mapping itself is never mutated: the leaf writes nothing.
     """
     _exact_dict(obj)
-    if 0x00 not in obj or 0x10 not in obj:
-        raise ValueError("obj is missing field 0x00 or 0x10")
+    _require_fields(obj, (0x00, 0x10))
     begin = _qword("begin", obj[0x00])
     if begin == 0:
         return None
@@ -77,8 +89,7 @@ def clear_container(obj):
     absent. Returns the object mapping, for chaining.
     """
     _exact_dict(obj)
-    if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
-        raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
+    _require_fields(obj, (0x00, 0x190, 0x198))
     field_0 = _qword("field_0x00", obj[0x00])
     begin = _qword("begin", obj[0x190])
     end = _qword("end", obj[0x198])
