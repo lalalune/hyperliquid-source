@@ -618,6 +618,13 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
     (appended bytes, call log, final length, three result words).
     `variant` overrides the decision rules for negative controls.
     """
+    if type(copy) is not dict or type(flag) is not int or type(value) is not dict \
+            or type(cap) is not int or type(length) is not int \
+            or (fail_at is not None and type(fail_at) is not int) \
+            or (variant is not None and type(variant) is not dict) \
+            or any(type(k) is not int or type(word) is not int
+                   for k, word in value.items()):
+        raise ValueError('recon_serialize requires exact dict/int operands')
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
