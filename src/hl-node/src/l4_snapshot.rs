@@ -4,9 +4,12 @@
 //! book is `[bids, asks]`, and each side has its best price first. Evidence is
 //! in `research/work-items/RE-012-i3929-l4-snapshot-file`.
 
+use std::collections::BTreeMap;
+
 use info_api::response::L4SnapshotOptions;
 use info_api::save_l4_snapshots::{
     Asset, Book, BookRows, FileFormat, OrderRow, SortedRows, book_rows, collect_books, file_format,
+    name_is_accepted,
 };
 use node115_assets::Side;
 use node115_orderbook::slab::OrderRecord;
@@ -102,34 +105,63 @@ fn row(row: OrderRow<[u8; 20], Order>) -> Row {
     }
 }
 
-/// Two-space indented JSON. State that the file cannot show is an error.
-fn json(engine: &NodeEngine, options: &L4SnapshotOptions) -> Result<String, String> {
+type BookSides = [Vec<([u8; 20], Order)>; 2];
+
+/// Build the ordered `(coin, book)` rows for all markets or a single named market.
+/// State that the snapshot cannot represent is an error.
+fn build_rows(
+    engine: &NodeEngine,
+    options: &L4SnapshotOptions,
+    coin: Option<&str>,
+) -> Result<Vec<(String, Orders)>, String> {
     let (markets, books) = (&engine.perps().markets, engine.books());
-    let unlisted = |(asset, book): &(&u32, &node115_orderbook::matching::Book)| {
-        **asset as usize >= markets.len() && book.total_open_orders() != 0
-    };
-    if let Some((asset, _)) = books.iter().find(unlisted) {
-        return Err(format!("the book of asset {asset} has no market name"));
+    if coin.is_none() {
+        let unlisted = |(asset, book): &(&u32, &node115_orderbook::matching::Book)| {
+            **asset as usize >= markets.len() && book.total_open_orders() != 0
+        };
+        if let Some((asset, _)) = books.iter().find(unlisted) {
+            return Err(format!("the book of asset {asset} has no market name"));
+        }
     }
     if options.include_trigger_orders && engine.active_trigger_count() != 0 {
         return Err("local trigger orders do not record their market".into());
     }
-    let mut levels = Vec::new();
-    for (asset, market) in (0..).zip(markets) {
+    let selected: Vec<usize> = match coin {
+        Some(name) => {
+            let index = markets
+                .iter()
+                .position(|market| market.name == name)
+                .ok_or_else(|| format!("market {name} is not loaded"))?;
+            vec![index]
+        }
+        None => (0..markets.len()).collect(),
+    };
+    let mut levels: BTreeMap<usize, BookSides> = BTreeMap::new();
+    for &asset in &selected {
+        let market = &markets[asset];
         let mut sides = [Vec::new(), Vec::new()];
-        for resting in books.get(&asset).map(|book| book.open_orders()).unwrap_or_default() {
+        let asset_u32 = u32::try_from(asset).expect("market index fits in u32");
+        for resting in books.get(&asset_u32).map(|book| book.open_orders()).unwrap_or_default() {
             let side = usize::from(resting.side == Side::Ask);
             sides[side].push((resting.user, order(market, resting)?));
         }
-        levels.push(sides);
+        levels.insert(asset, sides);
     }
     let rows = |rows: Vec<_>| rows.into_iter().map(row).collect::<Vec<_>>();
-    let books = collect_books(None, (0..markets.len()).map(Asset::Perp), |_| None, |asset| {
-        let (Asset::Perp(asset) | Asset::Spot(asset)) = asset;
-        let book = Book { levels: std::mem::take(&mut levels[asset]), triggers: Vec::new() };
-        (markets[asset].name.clone(), book_rows(book, options, |order| order))
-    });
-    let file: Vec<(String, Orders)> = match books {
+    let books = collect_books(
+        coin,
+        (0..markets.len()).map(Asset::Perp),
+        |name| markets.iter().position(|market| market.name == name).map(Asset::Perp),
+        |asset| {
+            let (Asset::Perp(asset) | Asset::Spot(asset)) = asset;
+            let book = Book {
+                levels: levels.remove(&asset).unwrap_or_else(|| [Vec::new(), Vec::new()]),
+                triggers: Vec::new(),
+            };
+            (markets[asset].name.clone(), book_rows(book, options, |order| order))
+        },
+    );
+    Ok(match books {
         Some(SortedRows::Small(books)) => books.into_iter().collect(),
         Some(SortedRows::Large(books)) => books.into_iter().collect(),
         None => Vec::new(),
@@ -145,7 +177,12 @@ fn json(engine: &NodeEngine, options: &L4SnapshotOptions) -> Result<String, Stri
             },
         ),
     })
-    .collect();
+    .collect())
+}
+
+/// Two-space indented JSON. State that the file cannot show is an error.
+fn json(engine: &NodeEngine, options: &L4SnapshotOptions) -> Result<String, String> {
+    let file = build_rows(engine, options, None)?;
     serde_json::to_string_pretty(&file).map_err(|e| e.to_string())
 }
 
@@ -156,6 +193,40 @@ pub fn save(engine: &NodeEngine, options: &L4SnapshotOptions, path: &str) -> Res
         FileFormat::Rmp => Err("MessagePack output is not implemented".into()),
         FileFormat::Json => {
             let text = json(engine, options)?;
+            std::fs::write(path, text).map_err(|e| format!("cannot write {path}: {e}"))
+        }
+    }
+}
+
+/// Write an HTTP `/info` `fileSnapshot` (`l4Snapshots`) file to `path`.
+///
+/// Honors node #115's overlong-coin drop (`0x22b7148`: >100 bytes writes nothing
+/// and succeeds with `null`), optional single-market selection, optional height
+/// wrapper (`0x22b711c` -> `0x26a5890`), and `/dev/null` discard (`0x26a58bd`).
+/// Any unrepresented state fails closed before writing.
+pub(crate) fn save_http(
+    engine: &NodeEngine,
+    options: &L4SnapshotOptions,
+    coin: Option<&str>,
+    include_height: bool,
+    path: &str,
+) -> Result<(), String> {
+    // #115 `0x22b7148`: explicit coin > 100 bytes drops error 0x158 via
+    // `0x2308120` and exits worker 1 without looking up a market or writing.
+    if coin.is_some_and(|name| !name_is_accepted(name)) {
+        return Ok(());
+    }
+    let file = build_rows(engine, options, coin)?;
+    match file_format(path) {
+        FileFormat::Discard => Ok(()),
+        FileFormat::Rmp => Err("MessagePack output is not implemented".into()),
+        FileFormat::Json => {
+            let text = if include_height {
+                serde_json::to_string_pretty(&(engine.latest_height(), file))
+            } else {
+                serde_json::to_string_pretty(&file)
+            }
+            .map_err(|e| e.to_string())?;
             std::fs::write(path, text).map_err(|e| format!("cannot write {path}: {e}"))
         }
     }

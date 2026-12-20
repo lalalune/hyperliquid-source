@@ -29,20 +29,25 @@ use global_constants::ChainName;
 use info_api::handler::{PerpMetaEntry, perp_meta_json};
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
+use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
     MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, PerpDexStatusSnapshot, delegations_json,
     multisig_signers_json, perp_dex_limits_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
+use info_api::response::vault_summaries::{
+    creation_cutoff, select_vault_summaries, write_vault_summaries,
+};
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
     INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
 };
+use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
 use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
-use crate::info_request::{self, InfoRequest, Rejection, User};
+use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
@@ -628,6 +633,60 @@ fn handle_info_request(
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
+        // Fresh vault summaries matching #115's record builder, filter, cutoff and
+        // JSON writer (`0x2ed78c0`, `0x294ef80`, `0x29696c8`, `0x2eb9880`).
+        // Unpriceable vaults or missing metadata fail closed rather than using a stale cache.
+        InfoRequest::VaultSummaries { leader } => {
+            let summaries = match eng.vault_summaries() {
+                Ok(rows) => rows,
+                Err(reason) => return unanswered(wire_name, reason),
+            };
+            let now_ms = node115_base::time::unix_millis(&node115_base::time::utc_now());
+            let cutoff = creation_cutoff(now_ms);
+            let selected = select_vault_summaries(
+                &summaries,
+                leader.as_ref().map(|User(address)| address),
+                cutoff,
+            );
+            let mut out = Vec::new();
+            write_vault_summaries(&mut out, &selected).expect("writing to memory");
+            String::from_utf8(out).expect("the writer emits UTF-8")
+        }
+        // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
+        // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
+        // (`0x273bd20` -> `0x22b6cd0`). `referrerStates` stays on the unsupported path.
+        InfoRequest::FileSnapshot {
+            request:
+                FileSnapshot::L4Snapshots {
+                    include_users,
+                    include_trigger_orders,
+                    coin,
+                    include_l4_details,
+                },
+            out_path,
+            include_height_in_output,
+        } => {
+            if !name_is_accepted(out_path) {
+                return unanswered(wire_name, "output path exceeds 100 bytes");
+            }
+            if *include_l4_details {
+                return unanswered(wire_name, "includeL4Details is not implemented");
+            }
+            let options = L4SnapshotOptions {
+                include_users: *include_users,
+                include_trigger_orders: *include_trigger_orders,
+            };
+            match crate::l4_snapshot::save_http(
+                &eng,
+                &options,
+                coin.as_deref(),
+                *include_height_in_output,
+                out_path,
+            ) {
+                Ok(()) => "null".to_owned(),
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
         InfoRequest::UserVaultEquities { user: User(user) } => {
             match eng.user_vault_equities(user) {
                 Ok(rows) => info_api::response::extended::user_vault_equities_json(&rows),
@@ -677,9 +736,9 @@ fn handle_info_request(
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // A local book summary and checkpoint checksums cannot supply webData2 or
-        // fileSnapshot. Keep these requests on the unsupported path until their actual
-        // responses are available. #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
+        // Ungrounded /info variants (including webData2, webData3 and fileSnapshot referrerStates)
+        // stay on the unsupported path until their backing state is loaded.
+        // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
             return (
                 HTTP_STATUS_INTERNAL_ERROR,
@@ -1375,6 +1434,74 @@ mod spot_meta_tests {
         assert_eq!((r4.0, r4.2.as_str()), (200, "null"));
         let r5 = dispatch_request(&req(snapshot), ip("127.0.0.1"), &state).unwrap();
         assert_eq!(r5.0, HTTP_STATUS_INTERNAL_ERROR);
+        drop(state);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn file_snapshot_l4_snapshots_enforces_localhost_before_path_limit() {
+        let dir = std::env::temp_dir().join(format!("hl-info-l4-peer-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let state = ServerState {
+            engine,
+            serve_info: true,
+            serve_evm_rpc: false,
+            evm_router: MethodRouter::new(),
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
+            shutdown: Arc::new(AtomicBool::new(false)),
+        };
+        let req = |body: &str| Request {
+            method: "POST".into(),
+            path: INFO_HTTP_PATH.into(),
+            content_type: Some("application/json".into()),
+            body: body.as_bytes().to_vec(),
+        };
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        // Non-local `fileSnapshot` (`l4Snapshots`) must return 200 "null" without writing
+        // AND bypass the 100-byte outPath check (#115 0x2976aaf -> 0x29739f3).
+        let remote_out = dir.join("remote.json");
+        let l4_valid = serde_json::json!({
+            "type": "fileSnapshot",
+            "request": {
+                "type": "l4Snapshots",
+                "includeUsers": false,
+                "includeTriggerOrders": false,
+            },
+            "outPath": remote_out.to_str().unwrap(),
+            "includeHeightInOutput": false,
+        })
+        .to_string();
+        let l4_overlong_path = serde_json::json!({
+            "type": "fileSnapshot",
+            "request": {
+                "type": "l4Snapshots",
+                "includeUsers": false,
+                "includeTriggerOrders": false,
+            },
+            "outPath": "x".repeat(101),
+            "includeHeightInOutput": false,
+        })
+        .to_string();
+        for peer in ["198.51.100.13", "127.0.0.2", "::ffff:127.0.0.1"] {
+            let resp = dispatch_request(&req(&l4_valid), ip(peer), &state).unwrap();
+            assert_eq!((resp.0, resp.2.as_str()), (200, "null"), "peer {peer}");
+            let over = dispatch_request(&req(&l4_overlong_path), ip(peer), &state).unwrap();
+            assert_eq!((over.0, over.2.as_str()), (200, "null"), "overlong peer {peer}");
+        }
+        assert!(!remote_out.exists(), "non-local peer must never create snapshot file");
+        // Local IPv6 `::1` IS admitted and writes the snapshot file.
+        let local_v6 = dispatch_request(&req(&l4_valid), ip("::1"), &state).unwrap();
+        assert_eq!((local_v6.0, local_v6.2.as_str()), (200, "null"));
+        assert_eq!(std::fs::read_to_string(&remote_out).unwrap(), "[]");
+        // Local IPv6 `::1` enforces the 100-byte outPath limit.
+        let local_v6_over = dispatch_request(&req(&l4_overlong_path), ip("::1"), &state).unwrap();
+        assert_eq!(local_v6_over.0, HTTP_STATUS_INTERNAL_ERROR);
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);
     }
