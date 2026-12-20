@@ -368,10 +368,10 @@ class PatternEntry:
             if tail.startswith("-"):
                 tail = tail[1:]
             if last_mode == 3:
-                return tail.isdigit() and len(tail) > 0
+                return tail.isascii() and tail.isdigit() and len(tail) > 0
             parts = tail.split(".")
             return (len(parts) > 0
-                    and all(p.isdigit() and p for p in parts))
+                    and all(p.isascii() and p.isdigit() and p for p in parts))
         return True
 
 
