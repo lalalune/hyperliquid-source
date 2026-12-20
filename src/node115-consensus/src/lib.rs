@@ -45,6 +45,7 @@ pub mod round_progression;
 pub mod rpc_block;
 pub mod rpc_prefix;
 pub mod rpc_store;
+pub mod rpc_updates;
 pub mod signature_decode;
 pub mod signing;
 pub mod state_queries;

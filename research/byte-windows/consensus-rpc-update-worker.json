@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-store-receive-poll-5aabb20",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 95075104,
+      "end": 95075605,
+      "label": "Tokio 1.53.1 receive poll for 48-byte RPC updates (0x5aabb20)",
+      "target_body_sha256": "c6562c70ecd1989d4110a01721f271f7fc4c12be12ca6e40974f8e174a2a9bf4",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-rpc-update-worker/poll.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "87d76e18350fe3f88c1783bc7617ad2646878b81248b7b4ce800bf319b05ef18"
+      },
+      "source_kind": "Tokio receive closure in PollFn, Rust 1.95.0 unlinked test object",
+      "boundary_basis": "Full #115 FDE from the RPC worker and complete STT_FUNC from the tested metered receiver, CFI and LSDA",
+      "evidence": "research/work-items/RE-008-i3926-rpc-update-worker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-rpc-update-worker/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
