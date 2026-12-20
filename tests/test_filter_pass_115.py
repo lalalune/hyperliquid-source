@@ -302,8 +302,79 @@ def test_int_subclass_qwords_rejected():
     # Exact ints still mask at qword width.
     assert Element((1 << 64) + 5, 1, 2, 3, 4).f28 == 5
 
+def test_exact_obj_containers_and_element():
+    class Swallow(list):
+        def append(self, record):
+            pass
+
+    class LieDict(dict):
+        def get(self, key, default=None):
+            return Element(99, 1, 2, 3, 4)
+
+    class LieList(list):
+        def __getitem__(self, index):
+            return (1, "g")
+
+    class Duck(object):
+        f28, f30, f38, f40, f48 = 7, 1, 2, 3, 4
+
+    class SubObject(PassObject):
+        pass
+
+    def fresh(cls=PassObject):
+        return cls(1, [(1, "g")] + [(0, "x")] * 7, [],
+                   {("g", 0): Element(5, 1, 2, 3, 4)})
+
+    cases = []
+    obj = fresh()
+    obj.scan_inline = Swallow()
+    cases.append(obj)
+    obj = fresh()
+    obj.elements = LieDict()
+    cases.append(obj)
+    obj = fresh()
+    obj.inline_slots = LieList([(0, "x")] * 8)
+    cases.append(obj)
+    obj = fresh()
+    obj.elements = {("g", 0): Duck()}
+    cases.append(obj)
+    cases.append(fresh(SubObject))
+    for obj in cases:
+        seen = []
+        try:
+            filter_pass(obj, lambda *a: seen.append(1) or False)
+            raise AssertionError("alias shape did not raise")
+        except ValueError:
+            pass
+        assert seen == []
+    # Non-callable predicate refuses up front, not raw TypeError.
+    try:
+        filter_pass(fresh(), None)
+        raise AssertionError("non-callable predicate did not raise")
+    except ValueError:
+        pass
+    # Predicate swapping in a swallowing sink mid-pass refuses.
+    obj = _obj(1, [(2, "g")] + [(0, "x")] * 7, [],
+               _elements("g", [5, 6]))
+
+    def swap(o, rsi, rdx, i, r8):
+        o.scan_inline = Swallow()
+        return False
+
+    try:
+        filter_pass(obj, swap)
+        raise AssertionError("swapped scan sink did not raise")
+    except ValueError:
+        pass
+    # Exact shapes still pass normally.
+    obj = fresh()
+    filter_pass(obj, lambda *a: False)
+    assert obj.scan_records == [(0, 5)]
+
+
 if __name__ == "__main__":
     _rc = main()
     test_cursor_base_and_mutated_fields_at_qword_width()
     test_int_subclass_qwords_rejected()
+    test_exact_obj_containers_and_element()
     sys.exit(_rc)
