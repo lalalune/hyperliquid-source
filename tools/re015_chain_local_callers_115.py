@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -14,23 +15,25 @@ from fde_extents import eh_frame_records
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-EXPECTED = {
-    0x2674b80: [0x24062c7, 0x2407423, 0x2407ee4, 0x2408c93, 0x240aef8,
+EXPECTED = MappingProxyType({
+    0x2674b80: (0x24062c7, 0x2407423, 0x2407ee4, 0x2408c93, 0x240aef8,
                 0x240bc38, 0x240d2e7, 0x240e063, 0x240f423, 0x24101b8,
                 0x2411b97, 0x24129d8, 0x24132b8, 0x2d3c353, 0x2d3e0b8,
-                0x2d3ebe7, 0x2d40297],
-    0x467f2d0: [0x44b0817, 0x44b16d3, 0x44b4c14, 0x44b6813, 0x44b7888,
+                0x2d3ebe7, 0x2d40297),
+    0x467f2d0: (0x44b0817, 0x44b16d3, 0x44b4c14, 0x44b6813, 0x44b7888,
                 0x44c3463, 0x44c5b17, 0x44c8178, 0x44c8cf8, 0x44c9897,
                 0x44ca427, 0x44cae03, 0x44cc038, 0x44cf327, 0x44d0597,
-                0x44d0db8, 0x44d15f8],
-    0x57c1de0: [0x5380b77, 0x53c6228, 0x53c6da3, 0x53cbef7, 0x591f333,
+                0x44d0db8, 0x44d15f8),
+    0x57c1de0: (0x5380b77, 0x53c6228, 0x53c6da3, 0x53cbef7, 0x591f333,
                 0x591f7c4, 0x5921063, 0x5926987, 0x5928ad8, 0x5929328,
                 0x592a6f7, 0x592b7f3, 0x592cf48, 0x592eeb7, 0x5935c17,
-                0x5936ab8, 0x5936eb7, 0x5937988],
-}
+                0x5936ab8, 0x5936eb7, 0x5937988),
+})
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
@@ -61,7 +64,7 @@ def extract(data):
     for target, expected_sites in EXPECTED.items():
         rows = sorted(all_hits[target], key=lambda r: r['call_site'])
         sites = [row['call_site'] for row in rows]
-        if sites != expected_sites:
+        if tuple(sites) != expected_sites:
             raise ValueError(f'{target:#x}: caller census changed: {[hex(x) for x in sites]}')
         for row in rows:
             raw = bytes.fromhex(row['call_bytes'])

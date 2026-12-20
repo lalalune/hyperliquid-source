@@ -26,5 +26,19 @@ class TestChainSerializerCallers(unittest.TestCase):
             module.extract(b'not the pinned artifact')
 
 
+class TestPinnedCensus(unittest.TestCase):
+    def test_expected_census_is_read_only(self):
+        with self.assertRaises(TypeError):
+            module.EXPECTED[0x2674b80] = ()
+        with self.assertRaises(TypeError):
+            module.EXPECTED[0x2674b80] += (0x1,)
+        self.assertIsInstance(module.EXPECTED[0x2674b80], tuple)
+
+    def test_extract_requires_exact_bytes(self):
+        for bad in (bytearray(b'x'), 'x', None, 1):
+            with self.assertRaises(ValueError):
+                module.extract(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
