@@ -382,6 +382,57 @@ def test_drain_refusals_leave_the_object_unpopped():
         raise AssertionError("mutated size not refused")
     assert obj["list2"] != [] and obj["size"] == 1.5
 
+
+def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    # Respelled object/payload fields refuse before any pop.
+    for obj in (respell({"list2": [make_payload()], "size": 1}, "list2"),
+                respell({"list2": [make_payload()], "size": 1}, "size"),
+                {"list2": [respell(make_payload(), "refcount")],
+                 "size": 1}):
+        try:
+            drain(obj, make_collection(), [100], 0, lambda o, a: 1,
+                  lambda p: 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+    # Respelled collection fields refuse on the transfer arm, with
+    # the payload still in the object.
+    for coll in (respell(make_collection(), "count"),
+                 respell(make_collection(), "inline")):
+        obj = {"list2": [make_payload(1)], "size": 1}
+        try:
+            drain(obj, coll, [100], 0, lambda o, a: 1, lambda p: 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled collection key accepted")
+        assert len(obj["list2"]) == 1 and obj["size"] == 1
+    # An aggregate respelling the count key refuses before the pop.
+    coll = make_collection()
+    obj = {"list2": [make_payload(1)], "size": 1}
+    def respelling_aggregate(payload):
+        respell(coll, "count")
+        return 0
+    try:
+        drain(obj, coll, [100], 0, lambda o, a: 1, respelling_aggregate)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled count store accepted")
+    assert len(obj["list2"]) == 1 and coll["inline"] == []
+    # Still-positive arm: collection fields stay unread, respelled
+    # or not, and only the exact refcount store lands.
+    payload = make_payload(3)
+    coll = respell(make_collection(), "count")
+    assert transfer([100], coll, payload, lambda p: 0) is False
+    assert payload == {"refcount": 2}
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
