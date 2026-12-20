@@ -906,6 +906,8 @@ def w64(data, at):
 # ---------------------------------------------------------------- reconstruction: hashes
 def bytes_hash(data, seed, g, mut=frozenset()):
     """0x1770830: foldhash byte hasher; only the 32-byte path is reached here."""
+    if type(data) not in (bytes, bytearray) or type(seed) is not int or type(g) not in (list, tuple) or any(type(x) is not int for x in g) or type(mut) is not frozenset:
+        raise ValueError('bytes_hash requires exact bytes/bytearray data, exact int seed/g words and exact frozenset mut')
     n = len(data)
     if n != 32:
         fail("byte hasher model covers 32-byte inputs only")
@@ -920,6 +922,8 @@ def bytes_hash(data, seed, g, mut=frozenset()):
 
 def hash_key(key, seed, g, mut=frozenset()):
     """0x46ef2f0 (seed passed by reference) + 0x46ef360: U256 key hash of the access-list key set."""
+    if type(key) not in (bytes, bytearray) or type(seed) is not int or type(g) not in (list, tuple) or any(type(x) is not int for x in g) or type(mut) is not frozenset:
+        raise ValueError('hash_key requires exact bytes/bytearray key, exact int seed/g words and exact frozenset mut')
     acc0 = (4 if "prefix_one" not in mut else 1)
     s = bytes_hash(key, rol(seed, 32) if "no_rol" not in mut else seed, g, mut)
     return fold(g[0] ^ 0, s ^ acc0)
@@ -927,6 +931,8 @@ def hash_key(key, seed, g, mut=frozenset()):
 
 def hash_addr(addr, seed, g0, mut=frozenset()):
     """0x433bd87..0x433bdb2: two folded multiplies over the 20-byte address."""
+    if type(addr) not in (bytes, bytearray) or type(seed) is not int or type(g0) is not int or type(mut) is not frozenset:
+        raise ValueError('hash_addr requires exact bytes/bytearray addr, exact int seed/g0 and exact frozenset mut')
     k0, k1, k2 = w64(addr, 0), w64(addr, 8), int.from_bytes(addr[16:20], "little")
     if "addr_swap" in mut:
         k0, k1 = k1, k0
@@ -935,6 +941,8 @@ def hash_addr(addr, seed, g0, mut=frozenset()):
 
 def hash_slot_key(key, seed, g0, mut=frozenset()):
     """0x3ed6d88..0x3ed6db7: storage map hash over four U256 limbs."""
+    if type(key) not in (bytes, bytearray) or type(seed) is not int or type(g0) is not int or type(mut) is not frozenset:
+        raise ValueError('hash_slot_key requires exact bytes/bytearray key, exact int seed/g0 and exact frozenset mut')
     k = [w64(key, 8 * i) for i in range(4)]
     if "key_limb_swap" in mut:
         k[2], k[3] = k[3], k[2]
