@@ -72,10 +72,12 @@ Behavior (one function, end to end)
 
 if __package__:
     from .hash_table_rehash_115 import (
-        HEAD, Table as _Table, _NO_SNAPSHOT, rehash as _rehash_exact)
+        HEAD, Node as _RehashNode, Table as _Table, _NO_SNAPSHOT,
+        rehash as _rehash_exact)
 else:
     from hash_table_rehash_115 import (
-        HEAD, Table as _Table, _NO_SNAPSHOT, rehash as _rehash_exact)
+        HEAD, Node as _RehashNode, Table as _Table, _NO_SNAPSHOT,
+        rehash as _rehash_exact)
 
 
 MASK64 = (1 << 64) - 1
@@ -153,8 +155,8 @@ def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     it carrying the element count -- so handing the table over
     directly made every default-rehash insert refuse with
     ``ValueError`` instead of rebuilding. Bridge through an
-    exact-table proxy sharing the modelled fields, then copy
-    the installed state back. On a throw, the two fields the
+    exact-table/exact-node proxies sharing the modelled
+    fields, then copy the installed state back. On a throw, the two fields the
     callee can have touched before raising -- the head it
     detaches before the count-0 division fault and the +0x28
     field its landing pad restores on allocation failure --
@@ -164,18 +166,58 @@ def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     """
     if type(table) is not Table:
         return _rehash_exact(table, new_count, saved_field_0x28)
-    proxy = _Table(table.buckets, table.bucket_count, table.head,
+    # The callee likewise refuses anything but its own exact Node,
+    # and this module's Node is a distinct class carrying the key
+    # record, so handing the chain over directly made every
+    # default-rehash insert on a non-empty table refuse with
+    # ValueError. Bridge the chain through exact-node proxies
+    # (hash/next only, the fields the callee reads) and map the
+    # installed head/buckets/next links back to the original
+    # nodes, preserving node identity for later lookups.
+    originals = []
+    seen = set()
+    cur = table.head
+    while cur is not None:
+        _node(cur)
+        if id(cur) in seen:
+            raise ValueError("node list does not terminate")
+        seen.add(id(cur))
+        originals.append(cur)
+        cur = cur.next
+    proxies = {}
+    for node in originals:
+        proxies[id(node)] = _RehashNode(_qword("node hash_code",
+                                               node.hash_code))
+    for node in originals:
+        proxies[id(node)].next = (proxies[id(node.next)]
+                                  if node.next is not None else None)
+    back = {id(proxy): node for node, proxy in
+            ((node, proxies[id(node)]) for node in originals)}
+
+    def unproxy(value):
+        return back.get(id(value), value)
+
+    proxy = _Table([proxies.get(id(slot), slot)
+                    for slot in table.buckets],
+                   table.bucket_count,
+                   proxies[id(table.head)]
+                   if table.head is not None else None,
                    embedded=table.embedded,
                    field_0x28=table.field_0x28)
     try:
         result = _rehash_exact(proxy, new_count, saved_field_0x28)
     except BaseException:
-        table.head = proxy.head
+        for node in originals:
+            node.next = unproxy(proxies[id(node)].next)
+        table.head = unproxy(proxy.head)
         table.field_0x28 = proxy.field_0x28
         raise
-    table.buckets = proxy.buckets
+    for node in originals:
+        node.hash_code = proxies[id(node)].hash_code
+        node.next = unproxy(proxies[id(node)].next)
+    table.buckets = [unproxy(slot) for slot in proxy.buckets]
     table.bucket_count = proxy.bucket_count
-    table.head = proxy.head
+    table.head = unproxy(proxy.head)
     table.embedded = proxy.embedded
     table.field_0x28 = proxy.field_0x28
     return result
