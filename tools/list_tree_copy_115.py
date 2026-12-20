@@ -97,7 +97,8 @@ def _check_source(nodes, address):
     _exact_keys(entry, {"w0", "tail", "next", "child"}, "node entry")
     word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
-    if not isinstance(tail, (bytes, bytearray, memoryview)):
+    if type(tail) not in (bytes, bytearray, memoryview) or (
+            type(tail) is memoryview and not tail.c_contiguous):
         raise ValueError("tail of %#x must be 16 bytes" % address)
     # Convert before measuring: len() on a multi-byte-format
     # memoryview counts elements, not the raw tail bytes.

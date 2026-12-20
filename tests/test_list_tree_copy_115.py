@@ -224,6 +224,29 @@ def main():
                      0x1000, {0x1000: {"w0": 1, "tail": b"short",
                                       "next": 0, "child": 0}},
                      0, lambda: 0x1000))
+
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"Z" * 16
+
+    expect_raise("bytes subclass tail refused", ValueError,
+                 lambda: copy_list(
+                     0x1000, {0x1000: {"w0": 1, "tail": EvilBytes(b"A" * 16),
+                                      "next": 0, "child": 0}},
+                     0, lambda: 0x1000))
+    expect_raise("strided memoryview tail refused", ValueError,
+                 lambda: copy_list(
+                     0x1000, {0x1000: {"w0": 1,
+                                      "tail": memoryview(bytes(range(32)))[::2],
+                                      "next": 0, "child": 0}},
+                     0, lambda: 0x1000))
+    alloc, _ = sequential_alloc()
+    head_mv, copies_mv = copy_list(
+        0x1000, {0x1000: {"w0": 1, "tail": memoryview(b"0123456789abcdef"),
+                          "next": 0, "child": 0}},
+        0, alloc)
+    check("contiguous memoryview tail copied",
+          copies_mv[head_mv]["tail"], b"0123456789abcdef")
     expect_raise("sibling cycle", ValueError,
                  lambda: copy_list(
                      0x1000,
