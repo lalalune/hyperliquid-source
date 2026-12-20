@@ -143,6 +143,25 @@ def _load_lib():
     return _lib
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the read path with AttributeError
+    (sometimes after earlier phases had already mutated state)
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 class DoubleFree(Exception):
     """Second free of an already-freed engine context (model-detected)."""
 
@@ -164,7 +183,7 @@ class CtxRegistry:
         h = lib.ZSTD_createCCtx()
         if not h:
             raise RuntimeError("ZSTD_createCCtx returned NULL")
-        self._live[h] = "ccctx"
+        _field(self, "_live", "registry")[h] = "ccctx"
         return h
 
     def create_dctx(self):
@@ -172,7 +191,7 @@ class CtxRegistry:
         h = lib.ZSTD_createDCtx()
         if not h:
             raise RuntimeError("ZSTD_createDCtx returned NULL")
-        self._live[h] = "dctx"
+        _field(self, "_live", "registry")[h] = "dctx"
         return h
 
     def free_ccctx(self, handle):
@@ -180,29 +199,33 @@ class CtxRegistry:
         exactly like the binary's callee (test rdi,rdi; je -> ret 0)."""
         if handle is None or handle == 0:
             return 0
-        if handle in self._freed:
+        live = _field(self, "_live", "registry")
+        freed = _field(self, "_freed", "registry")
+        if handle in freed:
             raise DoubleFree(f"CCtx {handle:#x} already freed")
-        if self._live.get(handle) != "ccctx":
+        if live.get(handle) != "ccctx":
             raise DoubleFree(f"CCtx {handle:#x} not a live CCtx")
         ret = _load_lib().ZSTD_freeCCtx(handle)
-        del self._live[handle]
-        self._freed.add(handle)
+        del live[handle]
+        freed.add(handle)
         return ret
 
     def free_dctx(self, handle):
         if handle is None or handle == 0:
             return 0
-        if handle in self._freed:
+        live = _field(self, "_live", "registry")
+        freed = _field(self, "_freed", "registry")
+        if handle in freed:
             raise DoubleFree(f"DCtx {handle:#x} already freed")
-        if self._live.get(handle) != "dctx":
+        if live.get(handle) != "dctx":
             raise DoubleFree(f"DCtx {handle:#x} not a live DCtx")
         ret = _load_lib().ZSTD_freeDCtx(handle)
-        del self._live[handle]
-        self._freed.add(handle)
+        del live[handle]
+        freed.add(handle)
         return ret
 
     def live_count(self):
-        return len(self._live)
+        return len(_field(self, "_live", "registry"))
 
 
 class Holder:
@@ -232,24 +255,30 @@ class Holder:
         self._write_ctx(self.ctx)
 
     def _check_live(self):
-        if not self.live:
+        if not _field(self, "live", "holder"):
             raise UseAfterFree("holder memory already freed by D0")
 
     def _write_vptr(self, value):
-        struct.pack_into("<Q", self.mem, 0, value)
+        struct.pack_into(
+            "<Q", _field(self, "mem", "holder"), 0, value)
 
     def _write_ctx(self, value):
-        struct.pack_into("<Q", self.mem, self.ctx_off, value)
+        struct.pack_into(
+            "<Q", _field(self, "mem", "holder"),
+            _field(self, "ctx_off", "holder"), value)
 
     def read_vptr(self):
         self._check_live()
-        return struct.unpack_from("<Q", self.mem, 0)[0]
+        return struct.unpack_from(
+            "<Q", _field(self, "mem", "holder"), 0)[0]
 
     def read_ctx_slot(self):
         """The ctx slot value. The binary never nulls it after the free,
         so a post-D1 read still returns the (freed) handle."""
         self._check_live()
-        return struct.unpack_from("<Q", self.mem, self.ctx_off)[0]
+        return struct.unpack_from(
+            "<Q", _field(self, "mem", "holder"),
+            _field(self, "ctx_off", "holder"))[0]
 
 
 def destroy_d1(holder):
@@ -260,16 +289,25 @@ def destroy_d1(holder):
     holding the freed handle value (the binary never nulls it).
     Raises DoubleFree on a second D1 of the same holder.
     """
+    # Snapshot every slot read below before the vptr store: a
+    # deleted family/registry used to crash the destructor
+    # after holder memory was already mutated.
+    _field(holder, "live", "holder")
+    vptr = _field(holder, "vptr", "holder")
+    _field(holder, "mem", "holder")
+    _field(holder, "ctx_off", "holder")
+    family = _field(holder, "family", "holder")
+    registry = _field(holder, "registry", "holder")
     holder._check_live()
     events = []
-    holder._write_vptr(holder.vptr)
-    events.append(("store_vptr", hex(holder.vptr)))
+    holder._write_vptr(vptr)
+    events.append(("store_vptr", hex(vptr)))
     ctx = holder.read_ctx_slot()
     if ctx:
-        if holder.family == "compress":
-            holder.registry.free_ccctx(ctx)
+        if family == "compress":
+            registry.free_ccctx(ctx)
         else:
-            holder.registry.free_dctx(ctx)
+            registry.free_dctx(ctx)
         events.append(("free_ctx", hex(ctx)))
     else:
         # free(NULL) is a no-op in the binary's callee; the destructor
@@ -287,20 +325,31 @@ def destroy_d0(holder):
     access raises UseAfterFree. Raises DoubleFree on a second D0/D1 of
     the same holder (via the registry, before the real free).
     """
+    # Snapshot every slot read below (size included) before the
+    # vptr store and engine free: a deleted size used to crash
+    # D0 after the ctx was freed, leaving the holder neither
+    # live nor deleted.
+    _field(holder, "live", "holder")
+    vptr = _field(holder, "vptr", "holder")
+    _field(holder, "mem", "holder")
+    _field(holder, "ctx_off", "holder")
+    family = _field(holder, "family", "holder")
+    registry = _field(holder, "registry", "holder")
+    size = _field(holder, "size", "holder")
     holder._check_live()
     events = []
-    holder._write_vptr(holder.vptr)
-    events.append(("store_vptr", hex(holder.vptr)))
+    holder._write_vptr(vptr)
+    events.append(("store_vptr", hex(vptr)))
     ctx = holder.read_ctx_slot()
     if ctx:
-        if holder.family == "compress":
-            holder.registry.free_ccctx(ctx)
+        if family == "compress":
+            registry.free_ccctx(ctx)
         else:
-            holder.registry.free_dctx(ctx)
+            registry.free_dctx(ctx)
         events.append(("free_ctx", hex(ctx)))
     else:
         events.append(("free_ctx", "null-noop"))
-    events.append(("operator_delete", holder.size))
+    events.append(("operator_delete", size))
     holder.live = False
     holder.mem = None
     return events
