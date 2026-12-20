@@ -384,5 +384,23 @@ class NegativeControls(unittest.TestCase):
         self.assertFalse(any(x["insn"] in t.EQUIVALENT_SITES for x in sites))
 
 
+class ItoaTextExactTests(unittest.TestCase):
+    def test_itoa_text_requires_exact_u64_and_mutant_set(self):
+        self.assertEqual(t.itoa_text(0), b"0")
+        self.assertEqual(t.itoa_text((1 << 64) - 1), b"18446744073709551615")
+        self.assertEqual(t.itoa_text(0x123456789, frozenset({"token-u32"})),
+                         b"591751049")
+        for bad in (True, -1, 1 << 64, 1.0, "5"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    t.itoa_text(bad)
+        class S(str):
+            pass
+        for bad_mut in (["token-u32"], "itoa-hex", {"itoa-hex"},
+                        frozenset({S("itoa-hex")}), None):
+            with self.subTest(bad_mut=bad_mut):
+                with self.assertRaises(ValueError):
+                    t.itoa_text(5, bad_mut)
+
 if __name__ == "__main__":
     unittest.main()
