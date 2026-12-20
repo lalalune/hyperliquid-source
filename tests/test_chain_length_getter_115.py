@@ -230,6 +230,27 @@ def test_lying_text_token_does_not_spell_return_to_head():
     token = object()
     assert chain_length(token, {token: token}) == 0
 
+def test_respelled_outer_and_member_keys_refuse():
+    class Resp(str):
+        pass
+    chain = {"h": "h"}
+    for outer in ({Resp("field788"): {"field28": "h"}},
+                  {"field788": {Resp("field28"): "h"}}):
+        out = [None]
+        try:
+            chain_length_getter(outer, out, chain)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+        assert out == [None]
+    try:
+        forwarding_stub({Resp("field28"): "h"}, chain)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("respelled field28 accepted")
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())
