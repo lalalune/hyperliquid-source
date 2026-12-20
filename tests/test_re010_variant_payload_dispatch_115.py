@@ -125,5 +125,56 @@ class Evidence(unittest.TestCase):
         self.assertEqual(s['model_mutants']['killed'], s['model_mutants']['total'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(t.pattern('s', 0, 'c', 4)), 4)
+        self.assertEqual(t.ident_bytes('s', 1, 2)[:2], b'\x01\x02')
+        self.assertEqual(len(t.ident_bytes('s', 1, 2)), 32)
+        self.assertEqual(t.sx(0xFF, 8), -1)
+        self.assertEqual(t.decompose_marker(0x83), (0x80, 3))
+        self.assertEqual(t.parse_segs(['E', 'D10']), ((0, 'q', 'err'), (8, 's', 1, 0, 32), (0, 'q', 16)))
+        self.assertTrue(t.head_matches(b'\x01\x00', (1, 2)))
+        self.assertEqual(t.hx(b'\xab'), 'ab')
+        self.assertEqual(t.hx(None), '-')
+        self.assertEqual(t.hx(5), '5')
+        for fn, args in ((t.pattern, (Text('s'), 0, 'c', 4)),
+                         (t.pattern, ('s', True, 'c', 4)),
+                         (t.pattern, ('s', 0, Text('c'), 4)),
+                         (t.pattern, ('s', 0, 'c', Va(4))),
+                         (t.ident_bytes, (Text('s'), 1, 2)),
+                         (t.ident_bytes, ('s', Va(1), 2)),
+                         (t.ident_bytes, ('s', 1, True)),
+                         (t.sx, (True, 8)),
+                         (t.sx, (1, Va(8))),
+                         (t.decompose_marker, (Va(0x83),)),
+                         (t.decompose_marker, (True,)),
+                         (t.parse_segs, (Keys(['E']),)),
+                         (t.parse_segs, (Got(['E']),)),
+                         (t.head_matches, (Blob(b'\x01\x00'), (1, 2))),
+                         (t.head_matches, (b'\x01\x00', Got((1, 2)))),
+                         (t.head_matches, (b'', Text('*'))),
+                         (t.hx, (Blob(b'\xab'),)),
+                         (t.hx, (Va(5),)),
+                         (t.hx, (True,))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
