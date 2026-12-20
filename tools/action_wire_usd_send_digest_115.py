@@ -103,8 +103,19 @@ def _permutation(state: list[int]) -> None:
         state[0] ^= rc
 
 
+def _exact(value, kind, name):
+    # Exact types only: bool/int subclasses alias the uint64 time and
+    # uint256 chainId, a str subclass spells a string field through
+    # encode(), and bytearray(int)/bytearray(list) would silently
+    # hash NUL padding / byte lists as if they were the message.
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def keccak256(message: bytes) -> bytes:
     """Keccak-256 (legacy Keccak padding), independently written from FIPS 202."""
+    _exact(message, bytes, "message")
     rate = 136
     padded = bytearray(message)
     padded.append(0x01)
@@ -120,12 +131,14 @@ def keccak256(message: bytes) -> bytes:
 
 
 def word_uint(value: int) -> bytes:
+    _exact(value, int, "uint256 value")
     if not 0 <= value < 1 << 256:
         raise ValueError("uint256 outside range")
     return value.to_bytes(32, "big")
 
 
 def word_address(value: str) -> bytes:
+    _exact(value, str, "address")
     raw = bytes.fromhex(value.removeprefix("0x"))
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
@@ -133,24 +146,41 @@ def word_address(value: str) -> bytes:
 
 
 def hex0(raw: bytes) -> str:
+    _exact(raw, bytes, "raw")
     return "0x" + raw.hex()
 
 
 def make_vector(values: dict | None = None) -> dict:
-    values = values or {
-        "hyperliquidChain": "Testnet",
-        "destination": "0x00000000000000000000000000000000000000a1",
-        "amount": "1.25",
-        "time": 1700000000,
-        "domain": {
-            "name": DOMAIN_NAME.decode(),
-            "version": "1",
-            "chainId": 1337,
-            "verifyingContract": "0x0000000000000000000000000000000000000000",
-            "salt": "0x" + "00" * 32,
-        },
-    }
-    domain = values["domain"]
+    # Only None selects the default vector: an empty/falsy mapping
+    # used to fall through to it silently, digesting values the
+    # caller never supplied.
+    if values is None:
+        values = {
+            "hyperliquidChain": "Testnet",
+            "destination": "0x00000000000000000000000000000000000000a1",
+            "amount": "1.25",
+            "time": 1700000000,
+            "domain": {
+                "name": DOMAIN_NAME.decode(),
+                "version": "1",
+                "chainId": 1337,
+                "verifyingContract": "0x0000000000000000000000000000000000000000",
+                "salt": "0x" + "00" * 32,
+            },
+        }
+    _exact(values, dict, "values")
+    if set(values) != {"hyperliquidChain", "destination", "amount",
+                       "time", "domain"}:
+        raise ValueError("values must have exactly the UsdSend fields")
+    domain = _exact(values["domain"], dict, "domain")
+    if set(domain) != {"name", "version", "chainId",
+                       "verifyingContract", "salt"}:
+        raise ValueError("domain must have exactly the EIP712Domain fields")
+    for field in ("hyperliquidChain", "destination", "amount"):
+        _exact(values[field], str, field)
+    for field in ("name", "version", "verifyingContract", "salt"):
+        _exact(domain[field], str, field)
+    _exact(values["time"], int, "time")
     if not 0 <= values["time"] < 1 << 64:
         raise ValueError("UsdSend time is outside uint64")
     usd_typehash = keccak256(TYPE_USD_SEND.encode())
