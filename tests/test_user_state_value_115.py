@@ -127,5 +127,19 @@ class UserStateValueTests(unittest.TestCase):
         self._rejects(self._patch(0x3beafea, b'\x00'))
 
 
+
+class ExactUserStateValueControls(unittest.TestCase):
+    def test_exact_buffer_rip_and_render_operands(self):
+        with self.assertRaisesRegex(ValueError, 'bytes-like'):
+            packet._bytes_like(memoryview(b'abcd')[::2], 'image')
+        with self.assertRaisesRegex(ValueError, 'positive'):
+            packet.read_va(b'', 0x1000, 0)
+        for length in (1, 2, 3, 4):
+            with self.assertRaisesRegex(ValueError, 'rel32'):
+                packet.rip_target(b'', 0x1000, b'\xe8', length)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()

@@ -110,7 +110,12 @@ def _bytes_like(value, name):
     if type(value) in (bytes, bytearray):
         return value
     if type(value) is memoryview:
-        return value.cast("B")
+        if not value.c_contiguous:
+            raise ValueError("%s must be a bytes-like buffer" % name)
+        try:
+            return value.cast("B")
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a bytes-like buffer" % name)
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
@@ -127,6 +132,8 @@ def read_va(data, va, size):
     data = _bytes_like(data, "binary image")
     va = _bounded(va, "virtual address")
     size = _bounded(size, "read size")
+    if size == 0:
+        raise ValueError("read size must be positive")
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -140,6 +147,8 @@ def rip_target(data, va, prefix, length):
     length = _bounded(length, "instruction length")
     if len(prefix) > length:
         raise ValueError("instruction prefix longer than length")
+    if length < len(prefix) + 4:
+        raise ValueError("instruction length must leave room for the rel32")
     raw = read_va(data, va, length)
     if bytes(raw[:len(prefix)]) != bytes(prefix):
         raise ValueError(f'instruction at {va:#x} changed')
@@ -191,6 +200,25 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
