@@ -152,6 +152,17 @@ def _exact(value, name, mask=(1 << 64) - 1):
     return value & mask
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction crashed raw
+    # with AttributeError instead of the model's ValueError
+    # refusal used for every other malformed spelling.
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
+
 def _signed(value, name, bits=32):
     value = _exact(value, name, (1 << bits) - 1)
     return value - (1 << bits) if value >= (1 << (bits - 1)) else value
@@ -178,8 +189,8 @@ class ControlBlock:
     def _counts(self):
         # Counts are signed dwords; a non-positive count refuses
         # before any dispose/delete side effect.
-        use = _signed(self.use, "use count")
-        weak = _signed(self.weak, "weak count")
+        use = _signed(_field(self, "use"), "use count")
+        weak = _signed(_field(self, "weak"), "weak count")
         if use < 0 or weak < 0:
             raise ValueError("refcounts must not be negative")
         if use > 0 and weak == 0:
@@ -247,24 +258,28 @@ class SharedPtr:
     def copy(self):
         # Validate the pair before addref, so a mutated slot
         # refuses without bumping the count.
-        if (self.ptr is None) != (self.control is None):
+        ptr = _field(self, "ptr")
+        control = _field(self, "control")
+        if (ptr is None) != (control is None):
             raise ValueError("shared_ptr pair must be both set or empty")
-        if self.control is None:
+        if control is None:
             return SharedPtr(None, None)
-        if not isinstance(self.control, ControlBlock):
+        if not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
-        self.control.addref_use()
-        return SharedPtr(self.ptr, self.control)
+        control.addref_use()
+        return SharedPtr(ptr, control)
 
     def release(self):
         # Releasing resets the slot, so a second release is a
         # no-op instead of a second decrement.
-        control, self.ptr, self.control = self.control, None, None
+        _field(self, "ptr")
+        control = _field(self, "control")
+        self.ptr, self.control = None, None
         if control is not None:
             release(control)
 
     def is_null(self):
-        return self.ptr is None
+        return _field(self, "ptr") is None
 
 
 class WeakPtr:
@@ -299,12 +314,12 @@ class RoleMap:
 
     def clone(self):
         """Deep copy (_M_copy): same entries, independent nodes."""
-        return RoleMap(self.entries)
+        return RoleMap(_field(self, "entries"))
 
     def lower_bound(self, key):
         """First key >= key, or None (the header sentinel)."""
         key = _signed(key, "map key")
-        entries = RoleMap(self.entries).entries
+        entries = RoleMap(_field(self, "entries")).entries
         for cand in sorted(entries):
             if cand >= key:
                 return cand
@@ -316,7 +331,7 @@ class RoleMap:
         cand = self.lower_bound(key)
         if cand is None or cand != key:
             raise OutOfRangeError(MAP_AT_MESSAGE)
-        return _signed(self.entries[cand], "map value")
+        return _signed(_field(self, "entries")[cand], "map value")
 
 
 class CacheReservationManagerImpl:
@@ -383,25 +398,27 @@ def _build_holder(factory):
     """
     # Cache and previous holder validate before any addref or
     # install, so a refused build mutates no counts.
-    if not isinstance(factory.cache_shared, SharedPtr) \
-            or factory.cache_shared.is_null():
+    cache_shared = _field(factory, "cache_shared")
+    old = _field(factory, "holder")
+    if not isinstance(cache_shared, SharedPtr) \
+            or cache_shared.is_null():
         raise ValueError("holder build needs a non-null cache shared_ptr")
-    if factory.cache_shared.control._counts()[0] == 0:
+    if _field(cache_shared, "control")._counts()[0] == 0:
         raise ValueError("cache shared_ptr has zero use count")
-    old = factory.holder
     if old is not None:
         if not isinstance(old, SharedPtr):
             raise ValueError("holder must be a SharedPtr or None")
-        if old.control is not None:
-            if old.control._counts()[0] == 0:
+        old_control = _field(old, "control")
+        if old_control is not None:
+            if old_control._counts()[0] == 0:
                 raise ValueError("previous holder has zero use count")
     ctrl_impl = ControlBlock(VTABLE_CTRL_INPLACE_IMPL)
-    impl = CacheReservationManagerImpl(factory.cache_shared.copy())
+    impl = CacheReservationManagerImpl(cache_shared.copy())
     impl.weak_this = WeakPtr(impl, ctrl_impl)
     manager = ConcurrentCacheReservationManager()
     manager.impl_shared = SharedPtr(impl, ctrl_impl)
     manager.weak_this = WeakPtr(manager, ControlBlock(VTABLE_CTRL_MANAGER))
-    ctrl_manager = manager.weak_this.control
+    ctrl_manager = _field(_field(manager, "weak_this"), "control")
     factory.holder = SharedPtr(manager, ctrl_manager)
     if old is not None:
         old.release()
@@ -419,14 +436,16 @@ def copy_factory(src):
     """
     if not isinstance(src, BlockBasedTableFactory):
         raise ValueError("src must be a BlockBasedTableFactory")
-    if not isinstance(src.role_map, RoleMap):
+    role_map = _field(src, "role_map")
+    cache_shared = _field(src, "cache_shared")
+    if not isinstance(role_map, RoleMap):
         raise ValueError("src role_map must be a RoleMap")
-    if src.cache_shared is not None \
-            and not isinstance(src.cache_shared, SharedPtr):
+    if cache_shared is not None \
+            and not isinstance(cache_shared, SharedPtr):
         raise ValueError("src cache_shared must be a SharedPtr or None")
     dst = BlockBasedTableFactory()
-    dst.cache_shared = src.cache_shared
-    dst.role_map = src.role_map.clone()
+    dst.cache_shared = cache_shared
+    dst.role_map = role_map.clone()
     value = dst.role_map.at(ROLE)
     if dst.cache_shared is None or dst.cache_shared.is_null():
         return dst
