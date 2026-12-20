@@ -28,7 +28,7 @@ class VariantMethods115Tests(unittest.TestCase):
 
 def _rows(calls, zero, other=0):
     kinds = ['indirect-call'] * calls + ['zero-byte-local-prefix'] * zero + ['other-prefix'] * other
-    rows = [[i, hex(0x86 + i), '0x36c3180', kind, '', '', '', ''] for i, kind in enumerate(kinds)]
+    rows = [[i, hex(0x86 + i), hex(0x36c3180 + 16 * i), kind, '00' * 12, '', '', ''] for i, kind in enumerate(kinds)]
     for i in range(calls):
         rows[i][6:] = [hex(0x1000 + 8*i), hex(0x2000 + 16*i)]
     return rows
@@ -117,6 +117,29 @@ class ExactRowShapeTests(unittest.TestCase):
             spelled(lambda r: r[30].__setitem__(6, '0x1000')),
             spelled(lambda r: r[30].__setitem__(5, '0x36c4000')),
             _rows(20, 72)[:-1],
+        ]
+        for rows in cases:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                check_arm_classes(rows)
+
+    def test_target_va_and_prefix_are_exact(self):
+        # The 92 table targets are distinct VAs inside the
+        # dispatcher extent in canonical hex, each with its
+        # 12-byte prefix: duplicate, outside, or non-canonical
+        # targets and empty/non-hex prefixes must refuse.
+        def spelled(mutate):
+            rows = _rows(20, 72)
+            mutate(rows)
+            return rows
+
+        cases = [
+            spelled(lambda r: r[1].__setitem__(2, r[0][2])),
+            spelled(lambda r: r[1].__setitem__(2, '0xdead0000')),
+            spelled(lambda r: r[1].__setitem__(2, '0X36C3190')),
+            spelled(lambda r: r[1].__setitem__(2, 'not-a-va')),
+            spelled(lambda r: r[1].__setitem__(4, '')),
+            spelled(lambda r: r[1].__setitem__(4, 'zz' * 12)),
+            spelled(lambda r: r[1].__setitem__(4, 'AB' * 12)),
         ]
         for rows in cases:
             with self.assertRaisesRegex(ValueError, 'exact'):
