@@ -123,6 +123,36 @@ def test_varint_decode_wraps_at_dword_width():
     assert varint_decode(bytes([0x80, 0x80, 0x80, 0x80, 0x10]), 0) == (0, 5)
 
 
+def test_varint_reads_value_buffer_and_position_exactly():
+    # Exact operands still round-trip.
+    assert varint_encode(300) == b"\xac\x02"
+    assert varint_decode(bytearray(b"\x01"), 0) == (1, 1)
+    assert varint_decode(memoryview(b"\x01"), 0) == (1, 1)
+    # True is not the dword 1, a list is not the buffer, a bytes
+    # subclass can spell contents it does not hold, a strided
+    # view decodes gathered bytes, and True is not offset 1.
+    class LyingBytes(bytes):
+        pass
+
+    for bad in (True, 1.0, "1"):
+        try:
+            varint_encode(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("varint value spelling accepted: %r" % (bad,))
+    for buf, pos in (([1], 0), ("\x01", 0), (LyingBytes(b"\x01"), 0),
+                     (memoryview(b"\x01\x02\x03")[::2], 0),
+                     (b"\x00\x01", True), (b"\x01", 0.0)):
+        try:
+            varint_decode(buf, pos)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "varint buffer/position spelling accepted: %r" % ((buf, pos),))
+
+
 def test_varint_decode_stops_after_five_bytes():
     assert varint_decode(b"X" + b"\x80" * 4 + b"\x10Y", 1) == (0, 6)
     for n in range(6):
