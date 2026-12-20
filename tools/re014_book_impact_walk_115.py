@@ -103,7 +103,24 @@ def magnitude(rng, profile, small, mid, big):
     return rng.u64() % (top + 1) >> shift
 
 
+def _exact_qword(value, name):
+    """Read a native qword field: bool/float/str spellings refuse,
+    wide or negative spellings wrap to the qword the binary holds
+    (a head spelled -1 is the huge index past the arena count,
+    never Python's last arena entry)."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact qword" % name)
+    return value & M64
+
+
+def _exact_variant(variant):
+    if type(variant) is not tuple or any(type(v) is not str for v in variant):
+        raise ValueError("variant must be an exact tuple of names")
+    return variant
+
+
 def signed(value):
+    value = _exact_qword(value, "signed value")
     return value - (1 << 64) if value >> 63 else value
 
 
@@ -164,7 +181,17 @@ def chain_size(arena, count, head, variant, events):
         hops += 1
         if hops > 64 or cursor >= len(arena):
             return total  # only a deliberately wrong variant can cycle or run off the arena
-        kind, go, following, size = arena[cursor]
+        entry = arena[cursor]
+        if type(entry) is not tuple or len(entry) != 4:
+            raise ValueError("arena entry must be an exact 4-tuple")
+        kind, go, following, size = entry
+        kind = _exact_qword(kind, "arena kind")
+        if kind & MASK[4] == 2 and "chain-ignore-end-kind" not in variant:
+            return total  # end entry: go/following/size unread
+        size = _exact_qword(size, "arena size")
+        go = _exact_qword(go, "arena continue flag")
+        if go != 0 or "chain-ignore-continue" in variant:
+            following = _exact_qword(following, "arena next index")
         if kind & MASK[4] == 2 and "chain-ignore-end-kind" not in variant:
             return total
         summed = total + size
@@ -192,17 +219,37 @@ def saturating(left, right, location, events, variant):
 
 def spec_walk(case, variant=()):
     """Return the predicted outcome dict of the walk for one case."""
+    _exact_variant(variant)
     events = []
-    rows, arena, count, target, flag = case["rows"], case["arena"], case["count"], case["target"], case["flag"]
+    if type(case) is not dict:
+        raise ValueError("case must be an exact dict")
+    rows, arena = case["rows"], case["arena"]
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list/tuple of levels")
+    # count/target/flag are read only on the arms that reach them
+    # (count at a level's head check, target at the notional
+    # compare, flag on a slow failure), so they are read at native
+    # width there and stay unread on earlier exits.
+    count = target = flag = None
     order = list(reversed(rows)) if "reverse-order" in variant else rows
 
     def failed(slow):
-        if slow and flag and "no-flag" not in variant:
-            events.append(("slow", FLAG_WORD, 1))
+        nonlocal flag
+        if slow and "no-flag" not in variant:
+            if flag is None:
+                flag = _exact_qword(case["flag"], "flag")
+            if flag:
+                events.append(("slow", FLAG_WORD, 1))
         return {"ret": 0, "events": events}
 
     accumulated, fill = 0, 0
-    for key, tag, head in order:
+    for row in order:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("level must be an exact (key, tag, head) tuple")
+        key, tag, head = row
+        key = _exact_qword(key, "level key")
+        tag = _exact_qword(tag, "level tag")
+        head = _exact_qword(head, "level head")
         price = key if key < 1 << 63 else (-signed(key)) & M64
         if "no-abs" in variant:
             price = key
@@ -210,8 +257,12 @@ def spec_walk(case, variant=()):
             price = 0
         if tag & MASK[4] != 1 and "ignore-level-tag" not in variant:
             return failed(True)
+        if count is None:
+            count = _exact_qword(case["count"], "arena count")
         if (head >= count and "count-le" not in variant) or head > count:
             return failed(True)
+        if type(arena) not in (list, tuple):
+            raise ValueError("arena must be an exact list/tuple of entries")
         size = chain_size(arena, count, head, variant, events)
         if size == 0 and "zero-size-continue" not in variant:
             return failed(True)
@@ -221,6 +272,8 @@ def spec_walk(case, variant=()):
         if notional > M64 or (notional > PRICE_LIMIT and "no-price-limit" not in variant):
             return {"ret": 0, "events": events}
         after = saturating(accumulated, notional, LOCATIONS["notional_sum"], events, variant)
+        if target is None:
+            target = _exact_qword(case["target"], "target")
         reached = after > target if "ge-to-gt" in variant else after >= target
         if not reached:
             accumulated = after
@@ -470,13 +523,26 @@ SCALE_GROUP_ONE = (0x10, 0x18, 0x20)
 SCALE_GROUP_TWO = (0x48, 0x50, 0x58)
 
 
+def _record_field(record, offset):
+    """One record qword by exact offset key: a float key 0.0 or a
+    bool key hashes equal to offset 0/1 and would alias the field,
+    and a negative value spelling is its qword, whose x100
+    scaling overflows instead of wrapping a negative product."""
+    if type(record) is not dict:
+        raise ValueError("record must be an exact dict")
+    for key, value in record.items():
+        if type(key) is int and key == offset:
+            return _exact_qword(value, "record field %#x" % offset)
+    raise KeyError(offset)
+
+
 def spec_scale_mask(record):
     """Byte offsets of the output the helper defines for this input."""
     defined = {0x00, 0x28, 0x30, 0x60, 0x68, 0x70}
-    if record[0x00] == 1:
+    if _record_field(record, 0x00) == 1:
         defined.add(0x08)
         defined.update(SCALE_GROUP_ONE)
-    if (-signed(record[0x28])) < -(1 << 63) or signed(record[0x28]) != -(1 << 63):
+    if (-signed(_record_field(record, 0x28))) < -(1 << 63) or signed(_record_field(record, 0x28)) != -(1 << 63):
         defined.update((0x38, 0x40))
         defined.update(SCALE_GROUP_TWO)
     else:
@@ -493,11 +559,12 @@ def mask_bytes(data, defined):
 
 
 def spec_scale(record, variant=()):
+    _exact_variant(variant)
     mul = (lambda value: value * 100) if "mul-99" not in variant else (lambda value: value * 99)
     out = {}
 
     def scaled(offset):
-        product = mul(record[offset])
+        product = mul(_record_field(record, offset))
         if product > M64:
             raise OverflowError(offset)
         return product
@@ -505,19 +572,19 @@ def spec_scale(record, variant=()):
     try:
         out[0x60] = scaled(0x60)
         out[0x68] = scaled(0x68)
-        out[0x00] = 1 if record[0x00] == 1 else 0
-        if record[0x00] == 1:
+        out[0x00] = 1 if _record_field(record, 0x00) == 1 else 0
+        if _record_field(record, 0x00) == 1:
             out[0x08] = scaled(0x08)
             for offset in SCALE_GROUP_ONE:
-                out[offset] = record[offset]
-        out[0x28], out[0x30] = record[0x28], record[0x30]
-        if signed(record[0x28]) != -(1 << 63) or "min-unguarded" in variant:
+                out[offset] = _record_field(record, offset)
+        out[0x28], out[0x30] = _record_field(record, 0x28), _record_field(record, 0x30)
+        if signed(_record_field(record, 0x28)) != -(1 << 63) or "min-unguarded" in variant:
             out[0x40] = scaled(0x40)
-            out[0x38] = record[0x38]
+            out[0x38] = _record_field(record, 0x38)
             for offset in SCALE_GROUP_TWO:
-                out[offset] = record[offset]
+                out[offset] = _record_field(record, offset)
         else:
-            out[0x40] = record[0x40]
+            out[0x40] = _record_field(record, 0x40)
         out[0x70] = scaled(0x70)
     except OverflowError:
         return {"panic": ("panic", LOCATIONS["scale_mul"])}

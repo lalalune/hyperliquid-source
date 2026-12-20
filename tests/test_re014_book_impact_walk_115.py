@@ -41,6 +41,39 @@ class SpecTests(unittest.TestCase):
         self.assertEqual(walk.spec_walk(case)["ret"], 100)  # 502 over fill 5, exact boundary
         self.assertEqual(walk.spec_walk(example(TWO_LEVELS, TWO_ARENA, 503))["ret"], 0)
 
+    def test_native_width_spellings(self):
+        # A head spelled -1 is the huge qword index past the arena
+        # count (slow failure), never Python's last arena entry.
+        case = example([(100, 1, -1)], [(1, 0, 99, 3)], 500, flag=1)
+        self.assertEqual(walk.spec_walk(case),
+                         {"ret": 0, "events": [("slow", walk.FLAG_WORD, 1)]})
+        # A following index spelled -1 ends the chain the same way
+        # a huge next index does, instead of wrapping to the tail.
+        case = example([(100, 1, 0)], [(1, 1, -1, 3), (1, 0, 99, 100)], 500)
+        self.assertEqual(walk.spec_walk(case)["ret"], 0)
+        # Bool/float level and size spellings refuse; a string
+        # variant is not the variant tuple.
+        for bad in (example([(100, 1, True)], [(1, 0, 99, 3)], 500),
+                    example([(100, 1, 0)], [(1, 0, 99, 3.0)], 500)):
+            with self.assertRaises(ValueError):
+                walk.spec_walk(bad)
+        with self.assertRaises(ValueError):
+            walk.spec_walk(example(TWO_LEVELS, TWO_ARENA, 500),
+                           variant="reverse-order")
+        # Scale record: a float offset key cannot alias field 0,
+        # and a negative money field is its qword, whose x100
+        # scaling takes the overflow panic.
+        record = {offset: 0 for offset in walk.SCALE_FIELDS}
+        self.assertIn("out", walk.spec_scale(record))
+        aliased = dict(record)
+        aliased[0.0] = 1
+        del aliased[0x00]
+        with self.assertRaises(KeyError):
+            walk.spec_scale(aliased)
+        negative = dict(record, **{0x60: -1})
+        self.assertEqual(walk.spec_scale(negative),
+                         {"panic": ("panic", walk.LOCATIONS["scale_mul"])})
+
     def test_flag_logs_only_on_bad_level(self):
         case = example([(5, 2, 0)], [(1, 0, 9, 4)], 10, flag=3)
         self.assertEqual(walk.spec_walk(case)["events"], [("slow", walk.FLAG_WORD, 1)])
