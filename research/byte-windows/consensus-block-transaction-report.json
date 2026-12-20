@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-blocks-txs-report-23800b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "start": 37224624,
+      "end": 37225146,
+      "label": "Rust vector collector over block references and inner transaction keys",
+      "target_body_sha256": "99656c238afef6087eb5115c95c5235a4bee4b296554874d5ee84b9836faf904",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-block-transaction-report/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 522,
+        "body_sha256": "457da295c9c5a3aab62535c3e1fc44ba71f7983379c1b4000bee6527616541c3"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the received block report replay",
+      "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with replayed block and transaction groups",
+      "evidence": "research/work-items/RE-008-i3926-block-transaction-report/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-block-transaction-report/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-blocks-txs-report-25ee1d0",
+      "target": "node115",
+      "component": "foundation",
+      "comparison_mode": "extent-mismatch",
+      "start": 39772624,
+      "end": 39774977,
+      "label": "Clocked JSON report for received blocks and transaction key lists",
+      "target_body_sha256": "713eb64e1f251b14d89eb9247e0a34b4ebe7341270c3290609be5d8517077643",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-block-transaction-report/writer.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2363,
+        "body_sha256": "e4b934691aa0133cf7821b3b082313f66e25c15735b06bb60219606df813457d"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the received block report replay",
+      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC, 71 branches including three reload paths, nine exception ranges checked, extents unequal",
+      "evidence": "research/work-items/RE-008-i3926-block-transaction-report/records.json"
+    }
+  ]
+}
