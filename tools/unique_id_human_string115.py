@@ -121,7 +121,10 @@ def to_hex(v):
     `lea 0x30(%rdi)` / `lea 0x37(%rdi)` / `cmovbe`: v <= 9 gives
     '0'+v, otherwise 'A'+v-10.
     """
-    assert 0 <= v <= 15
+    if type(v) is not int:
+        raise TypeError("nibble must be an int")
+    if not 0 <= v <= 15:
+        raise ValueError("nibble must fit in 4 bits")
     return chr(0x30 + v) if v <= 9 else chr(0x37 + v)
 
 
@@ -133,6 +136,10 @@ def slice_to_string(data, hex_flag):
     are copied into the string unchanged (`_M_replace(0, 0, data,
     len)` at 0x61c7f48).
     """
+    if type(data) is not bytes:
+        raise TypeError("data must be bytes")
+    if type(hex_flag) is not bool:
+        raise TypeError("hex_flag must be a bool")
     if not hex_flag:
         return data.decode("latin-1")
     out = []
@@ -144,6 +151,10 @@ def slice_to_string(data, hex_flag):
 
 def slice_to_string_model(data, hex_flag):
     """Independent model of `Slice::ToString(bool)`."""
+    if type(data) is not bytes:
+        raise TypeError("data must be bytes")
+    if type(hex_flag) is not bool:
+        raise TypeError("hex_flag must be a bool")
     if not hex_flag:
         return data.decode("latin-1")
     return data.hex().upper()
@@ -167,6 +178,8 @@ def unique_id_to_human_string(id_bytes):
 
 def unique_id_to_human_string_model(id_bytes):
     """Independent model: uppercase hex in 16-char groups joined '-'."""
+    if type(id_bytes) is not bytes:
+        raise TypeError("id_bytes must be bytes")
     hx = id_bytes.hex().upper()
     if not hx:
         return ""
@@ -215,6 +228,12 @@ def format_u64_decimal(n):
     pre-division value exceeds 9999, and the tail writes the final
     one or two most-significant digits at the buffer start.
     """
+    # The word is one native qword: exact int only (bool/subclass
+    # spellings refuse), and only its low 64 bits participate, so a
+    # negative or wider spelling is its low qword.
+    if type(n) is not int:
+        raise TypeError("word must be an int")
+    n &= M64
     count = _decimal_digit_count(n)
     buf = bytearray(count)
     pos = count
@@ -237,6 +256,19 @@ def format_u64_decimal(n):
     return bytes(buf).decode("ascii")
 
 
+def _check_words(words, extended):
+    if type(extended) is not bool:
+        raise TypeError("extended must be a bool")
+    if type(words) not in (tuple, list):
+        raise TypeError("words must be a tuple or list")
+    needed = 3 if extended else 2
+    if len(words) < needed:
+        raise ValueError("words must hold %d qwords" % needed)
+    for word in words[:needed]:
+        if type(word) is not int:
+            raise TypeError("word must be an int")
+
+
 def internal_unique_id_to_human_string(words, extended):
     """Transliteration of `InternalUniqueIdToHumanString` (0x61b0750).
 
@@ -245,6 +277,7 @@ def internal_unique_id_to_human_string(words, extended):
     UniqueId64x3). The third word is read only when `extended` is
     set (the binary tests `r14b` at 0x61b0c0a before formatting it).
     """
+    _check_words(words, extended)
     out = "{"
     out += format_u64_decimal(words[0])
     out += ","
@@ -258,9 +291,11 @@ def internal_unique_id_to_human_string(words, extended):
 
 def internal_unique_id_to_human_string_model(words, extended):
     """Independent model: plain decimal words, comma-separated."""
+    _check_words(words, extended)
     if extended:
-        return "{%d,%d,%d}" % (words[0], words[1], words[2])
-    return "{%d,%d}" % (words[0], words[1])
+        return "{%d,%d,%d}" % (words[0] & M64, words[1] & M64,
+                               words[2] & M64)
+    return "{%d,%d}" % (words[0] & M64, words[1] & M64)
 
 
 def generate_cases():
