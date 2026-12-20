@@ -73,7 +73,15 @@ def _is_null_pointer(value, name):
         return True
     if isinstance(value, bool):
         raise ValueError("%s must not be a bool" % name)
+    if isinstance(value, float):
+        # 0.0 is not the null qword and 1.0 hashes/compares
+        # equal to pointer 1: a float spelling names no slot.
+        raise ValueError("%s must not be a float" % name)
     if isinstance(value, int):
+        if type(value) is not int:
+            # An int subclass masks through its own __and__, so
+            # its face value is not the pointer being tested.
+            raise ValueError("%s must be an exact integer" % name)
         return value & ((1 << 64) - 1) == 0
     return False
 
@@ -151,7 +159,12 @@ def timestamp_guard(factory, obj, describe, name, events):
         slot = factory["slot_0x3e8"]
         if isinstance(slot, bool):
             raise ValueError("slot_0x3e8 must not be a bool")
-        if slot == "default" or (type(slot) is int and
+        # Only the exact "default" spelling (or the exact
+        # getter address) is the default getter: an object
+        # whose __eq__ answers True to "default", or a str
+        # subclass, otherwise spells the inlined
+        # *(factory+0x740) load without holding that slot.
+        if (type(slot) is str and slot == "default") or (type(slot) is int and
                                  slot & ((1 << 64) - 1)
                                  == DEFAULT_GETTER):
             obj = factory["field_0x740"]
