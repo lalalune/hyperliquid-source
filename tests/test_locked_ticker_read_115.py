@@ -379,6 +379,35 @@ _result = _unittest.TextTestRunner(verbosity=0).run(_suite)
 CHECKS += _result.testsRun
 FAILURES.extend('exact-types: ' + str(f[0]) for f in _result.failures + _result.errors)
 
+
+# Deleted modelled fields refuse with ValueError before mutating.
+_hist = Histogram()
+_hist.add(10)
+_buckets_before = list(_hist.buckets)
+del _hist.min
+check_raises("deleted histogram min refused in add",
+             lambda: _hist.add(20), ValueError)
+check("deleted min leaves buckets unchanged",
+      _hist.buckets, _buckets_before)
+_hist = Histogram()
+_other = Histogram()
+_other.add(5)
+del _other.buckets
+check_raises("deleted other buckets refused in merge",
+             lambda: _hist.merge(_other), ValueError)
+check("deleted other buckets leaves count unchanged",
+      _hist.count, 0)
+_stats = Statistics()
+del _stats.lock_events
+check_raises("deleted lock_events refused in locked read",
+             lambda: _stats.locked_ticker_read(7), ValueError)
+check("deleted lock_events leaves mutex unheld",
+      _stats._locked, False)
+_hist = Histogram()
+del _hist.sum
+check("empty average does not read deleted sum",
+      _hist.average(), 0.0)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
 for failure in FAILURES:
     print("FAIL: " + failure)
