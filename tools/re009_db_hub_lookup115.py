@@ -80,6 +80,13 @@ def _scan(keys: list[int], query: int) -> tuple[str, str]:
 
 
 def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str, int]:
+    # Exact spellings only, as in the sibling evidence verifiers:
+    # a bytearray/memoryview/bytes-subclass binary, a str-subclass
+    # digest, and non-buffer inputs otherwise reach the size/digest
+    # checks (or crash raw with TypeError) instead of refusing.
+    if type(data) is not bytes or type(expected_sha256) is not str:
+        raise ValueError(
+            "verify_binary requires exact bytes data and exact str expected_sha256")
     if len(data) != TARGET_SIZE:
         raise ValueError("wrong node115 size")
     if _sha256(data) != expected_sha256:
@@ -92,6 +99,8 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 
 def verify_windows(data: bytes) -> None:
+    if type(data) is not bytes:
+        raise ValueError("verify_windows requires exact bytes data")
     for label, offset, expected_hex in WINDOWS:
         expected = bytes.fromhex(expected_hex)
         if data[offset : offset + len(expected)] != expected:
@@ -99,6 +108,8 @@ def verify_windows(data: bytes) -> None:
 
 
 def verify_cases(text: str) -> int:
+    if type(text) is not str:
+        raise ValueError("verify_cases requires exact str text")
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != ["case", "height", "query", "result", "value_index"]:
         raise ValueError("wrong case columns")
@@ -137,6 +148,9 @@ def verify_cases(text: str) -> int:
 
 
 def verify(data: bytes | None = None, cases: str | None = None) -> dict[str, int]:
+    if type(data) not in (bytes, type(None)) or type(cases) not in (str, type(None)):
+        raise ValueError(
+            "verify requires exact bytes/None data and exact str/None cases")
     binary = TARGET.read_bytes() if data is None else data
     case_text = CASES.read_text(encoding="ascii") if cases is None else cases
     metrics = verify_binary(binary)
