@@ -156,6 +156,30 @@ class DecimalCursorTests(unittest.TestCase):
         for args in ((b'1', -1, 1), (b'1', 0, 2), (b'1', 1 << 64, 1)):
             with self.assertRaises(ValueError):
                 bind.model(*args)
+        class BytesSubclass(bytes):
+            pass
+
+        class DictSubclass(dict):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        params = self.record['parameters']
+        for bogus in (BytesSubclass(b'123'), bytearray(b'123'), '123'):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                bind.model(bogus)
+        for digits, bad_params in (
+                (BytesSubclass(b'123'), params), ([49, 50, 51], params),
+                ((49, 50, 51), params), (b'12', params), (b'1234', params),
+                (b'123', DictSubclass(params)),
+                (b'123', dict(params, pack_shift=True)),
+                (b'123', dict(params, hundreds=IntSubclass(100))),
+                (b'123', {k: v for k, v in params.items() if k != 'tens_scale'})):
+            with self.assertRaises(ValueError):
+                bind.instruction_value(digits, bad_params)
+        self.assertEqual(bind.model(b'123'), (123 << 16, 3))
+        self.assertEqual(bind.instruction_value(b'123', params), 123 << 16)
 
     def test_real_arithmetic_and_admission_mutants_change_results(self):
         # These alter decoded operand-derived algebra before the whole-body check.
