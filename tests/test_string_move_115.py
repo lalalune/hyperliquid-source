@@ -250,5 +250,78 @@ try:
 except ValueError:
     check("int subclass capacity refused", True)
 
+# Exact shapes: operands, pointers and buffers are the modelled
+# objects, validated before any field is written.
+def _refused(name, fn):
+    try:
+        fn()
+    except ValueError:
+        check(name, True)
+    else:
+        check(name, False)
+
+
+_refused("heap contents past capacity refused",
+         lambda: HeapBuffer(b"abc", capacity=2))
+_refused("list contents refused",
+         lambda: HeapBuffer([97, 98, 99], capacity=10))
+_refused("str contents refused", lambda: inline("abc"))
+_refused("truthy heap spelling refused",
+         lambda: StringObj(b"abc", heap="false"))
+_refused("duck operand refused",
+         lambda: move_assign(inline(b"x"), object()))
+
+
+class _InlineSpelling:
+    def __eq__(self, other):
+        return other == "inline"
+
+
+_src = heap(b"hello world hello", capacity=20)
+_src.ptr = _InlineSpelling()
+_dst = inline(b"tiny")
+_refused("lying inline pointer refused",
+         lambda: move_assign(_dst, _src))
+check("refused move leaves dst untouched",
+      _dst.content() == b"tiny" and _dst.is_inline)
+
+_src = inline(b"abc")
+_src.size = 20  # past the 15-byte inline buffer
+_dst = heap(b"previous heap contents", capacity=32)
+_refused("oversized inline source refused",
+         lambda: move_assign(_dst, _src))
+check("oversized inline refusal keeps dst buffer",
+      len(_dst.ptr.data) == 33
+      and _dst.content() == b"previous heap contents")
+
+_src = heap(b"hello", capacity=20)
+_src.size = 25  # past its capacity
+_refused("heap size past capacity refused",
+         lambda: move_assign(inline(b"x"), _src))
+
+_dst = heap(b"destination data here", capacity=32)
+_src = heap(b"source data here!", capacity=32)
+_src.ptr = _dst.ptr  # one allocation, two owners
+_refused("shared heap buffer refused",
+         lambda: move_assign(_dst, _src))
+
+_dst = inline(b"old")
+_src = inline(b"new")
+_src.inline_buf = _dst.inline_buf
+_refused("shared inline buffer refused",
+         lambda: move_assign(_dst, _src))
+check("shared inline refusal keeps both",
+      _dst.content() == b"old" and _src.size == 3)
+
+_src = inline(b"abc")
+_src.inline_buf = bytearray(4)
+_refused("short inline buffer refused",
+         lambda: move_assign(inline(b"x"), _src))
+
+_src = heap(b"hello world hello", capacity=20)
+_src.ptr = 0x1234  # a bare address is not the modelled buffer
+_refused("bare address pointer refused",
+         lambda: move_assign(inline(b"x"), _src))
+
 if __name__ == "__main__":
     sys.exit(main())
