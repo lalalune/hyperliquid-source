@@ -30,6 +30,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -44,7 +45,9 @@ INSERT = 0x5afa5d0
 PRUNE = 0x5376540
 DELAY_SLOT, DELAY_FN = 0x64e6ae8, 0x421e630
 
-FIXED = {
+# Pinned read-only, as in the sibling digest-quorum packets: a caller
+# rewriting an expectation must not change what bind() accepts.
+FIXED = MappingProxyType({
     # outer map: niche test on store +0x18
     0x53779e9: '488b5e18',                    # mov rbx, [rsi+0x18]
     0x53779f0: '48f7d8',                      # neg rax
@@ -90,7 +93,7 @@ FIXED = {
     0x539b07b: '66410fd68590490000',          # movq [r13+0x4990], xmm0
     0x28d0cd5: 'f30f7e842438010000',
     0x28d0cde: '66410fd68424203e0000',        # movq [r12+0x3e20], xmm0
-}
+})
 SLOT_CALLS = (  # (site, slot): call [rip+disp32]
     (0x5390239, DELAY_SLOT),
     (0x539b059, DELAY_SLOT),
@@ -102,6 +105,16 @@ OK_TAG_CHECKS = (0x5390247, 0x539b067, 0x28d0cca)   # cmp eax, 0x1a2
 def bind(data, fdes):
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
+    # Every FDE record is an exact start/end record, checked up front:
+    # frame() only reads the end of records starting at or below the
+    # call site, so a torn record above both sites (bogus/bool/missing
+    # end) was silently accepted. Exact list only, as frame() requires.
+    if type(fdes) is not list:
+        raise ValueError('bind requires an exact fdes list')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int \
+                or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for site, slot in SLOT_CALLS:
