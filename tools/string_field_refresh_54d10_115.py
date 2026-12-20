@@ -44,6 +44,14 @@ def _check(value, name):
     # copies or frees by, for either dest or produced.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    # Exact modelled field set: a missing field crashed with a
+    # raw KeyError instead of refusing, and an extra field was
+    # silently ignored, so a value carrying a fourth modelled
+    # field refreshed as if it were the documented triple.
+    if set(value) != {"data", "heap", "capacity"} or any(
+            type(key) is not str for key in value):
+        raise ValueError(
+            "%s must hold exactly data/heap/capacity" % name)
     data, heap, capacity = value["data"], value["heap"], value["capacity"]
     # The documented shapes are exact: heap is a bool selecting the
     # form (a truthy string/1 would silently take the move path)
