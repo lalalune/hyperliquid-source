@@ -82,9 +82,12 @@ def _text(value, name):
 
 
 def _bytes(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute different functor
+    # storage than the buffer it was constructed with.
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         if value.ndim != 1 or not value.c_contiguous:
             # cast("B") flattens a multi-dimensional (or 0-d)
             # C-contiguous view into a 1-D byte string nobody
