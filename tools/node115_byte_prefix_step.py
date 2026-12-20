@@ -84,6 +84,11 @@ def direct_refs(data, text):
 
 
 def inspect(data, authenticate=True):
+    # Only an exact bool may gate the #115 digest check: a falsy
+    # non-bool (0, '', None, []) would silently skip authentication,
+    # and a truthy non-bool (1, 'yes') is not the caller's boolean.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
