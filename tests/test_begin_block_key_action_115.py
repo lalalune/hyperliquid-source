@@ -112,5 +112,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_render_nested_exact(self):
+        class Text(str):
+            pass
+        class Va(int):
+            pass
+        class Map(dict):
+            pass
+        self.assertEqual(
+            packet.render({'a': [1, 'x', True, None, {'b': 2}]}),
+            b'{\n  "a": [\n    1,\n    "x",\n    true,\n'
+            b'    null,\n    {\n      "b": 2\n    }\n  ]\n}\n')
+        for result in ({1: 'a'}, {'a': Text('x')}, {'a': [Va(1)]},
+                       {'a': (1, 2)}, {'a': 1.5}, {'a': Map(b=1)},
+                       {'a': b'x'}):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.render(result)
+
 if __name__ == '__main__':
     unittest.main()
