@@ -101,5 +101,36 @@ class FinalizeTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTest(unittest.TestCase):
+    def test_crc_and_prior_read_exactly(self):
+        class Q(int):
+            pass
+
+        class B(bytes):
+            pass
+
+        for fn in (lambda: m.finalize(True, b''),
+                   lambda: m.finalize(Q(1), b''),
+                   lambda: m.finalize(1.5, b''),
+                   lambda: m.finalize(1, 'abc'),
+                   lambda: m.finalize(1, B(b'abc')),
+                   lambda: m.finalize_reference(True, b''),
+                   lambda: m.finalize_reference(1, 'abc'),
+                   lambda: m.be32_pack(True),
+                   lambda: m.be32_bswap(Q(1)),
+                   lambda: m.guard_allows(True),
+                   lambda: m.extend_bitwise(True, b'123456789'),
+                   lambda: m.extend_bitwise(0, '123456789')):
+            with self.assertRaises(ValueError):
+                fn()
+        # Exact spellings unchanged, bytearray prior included.
+        self.assertEqual(m.finalize(0xE3069283, bytearray(b'ab')),
+                         b'ab\xe3\x06\x92\x83')
+        self.assertEqual(m.finalize_reference(0xE3069283, bytearray(b'ab')),
+                         b'ab\xe3\x06\x92\x83')
+        self.assertEqual(m.extend_bitwise(0, b'123456789'), 0xE3069283)
+
+
 if __name__ == '__main__':
     unittest.main()
