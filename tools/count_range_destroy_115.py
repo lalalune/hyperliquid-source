@@ -133,7 +133,12 @@ def _check_list(head, seen, seen_heap):
 
 
 def _check_element(element, seen, seen_elements, seen_heap):
-    if type(element) is not dict or set(element) != {"trees", "strings"}:
+    # A str-subclass key hash/eq-matches "trees"/"strings", so
+    # the key-set pin alone would read both members from keys
+    # that are not the documented field names (the offset keys
+    # inside them are already pinned exact int below).
+    if type(element) is not dict or set(element) != {"trees", "strings"} or any(
+            type(key) is not str for key in element):
         raise ValueError("element must carry 'trees' and 'strings'")
     # One element dict is one 0x3f0 slot: filing the same slot in
     # both collections (or twice in one) destroys it twice, and
@@ -203,7 +208,8 @@ def destroy_counted_and_range(obj):
     """
     if type(obj) is not dict or set(obj) != {
             "count", "counted_base_present", "counted_elements",
-            "range_begin_present", "range_elements"}:
+            "range_begin_present", "range_elements"} or any(
+            type(key) is not str for key in obj):
         raise ValueError("obj must carry 'count', 'counted_base_present', "
                          "'counted_elements', 'range_begin_present' and "
                          "'range_elements'")
