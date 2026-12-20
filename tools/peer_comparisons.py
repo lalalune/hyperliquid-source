@@ -69,11 +69,11 @@ def _loads(raw):
 
 
 def _is_digest(value):
-    return isinstance(value, str) and _DIGEST.fullmatch(value) is not None
+    return type(value) is str and _DIGEST.fullmatch(value) is not None
 
 
 def _address(value, what):
-    if not isinstance(value, str) or _ADDRESS.fullmatch(value) is None:
+    if type(value) is not str or _ADDRESS.fullmatch(value) is None:
         raise ValueError("%s is not a 0x address: %r" % (what, value))
     return int(value, 16)
 
@@ -85,8 +85,8 @@ def _count(value, what):
 
 
 def _names(value, what):
-    if (not isinstance(value, list)
-            or any(not isinstance(name, str) or not name for name in value)
+    if (type(value) is not list
+            or any(type(name) is not str or not name for name in value)
             or len(set(value)) != len(value)):
         raise ValueError("%s is not a list of distinct names: %r" % (what, value))
     return value
