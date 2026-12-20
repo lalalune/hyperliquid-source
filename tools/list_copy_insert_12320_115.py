@@ -192,6 +192,18 @@ class ListCopyInsert:
         last = _nonnull_qword(last, "last")
         dest = _nonnull_qword(dest, "dest")
         position = _nonnull_qword(position, "position")
+        # The abstract memory is the documented plain dict of
+        # byte addresses to byte values: a dict subclass can
+        # spell the source bytes through get() while swallowing
+        # the payload and destination-size stores through
+        # __setitem__, so the run reports success with neither
+        # store landed, and a non-mapping crashes raw on the
+        # first byte read after an allocation. Refuse before
+        # any allocation; the empty range above never touches
+        # the memory and stays a no-op.
+        if type(self.mem) is not dict:
+            raise ListCopyInsertError(
+                "memory is not an exact dict")
         temp = []          # temp list nodes, in link order
         copied = 0
         cur = first

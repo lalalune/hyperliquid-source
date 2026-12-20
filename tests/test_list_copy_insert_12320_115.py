@@ -487,6 +487,49 @@ def main():
     check(qword(h.mem, dest + 0x10) == 1,
           "null allocation: destination size untouched")
 
+    # The abstract memory is a plain dict: a dict subclass that
+    # spells the source bytes through get() while swallowing
+    # every store through __setitem__ used to run to completion
+    # with the payload copy and the destination-size add never
+    # landing, and a non-mapping crashed raw after allocating.
+    # Both refuse before any allocation; the empty range never
+    # touches the memory and stays a no-op.
+    class SwallowingMem(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    plain = {}
+    store_qword(plain, 0x1000, 0x2000)   # source next = last
+    store_qword(plain, 0x1010, 0xAB)     # source payload
+    store_qword(plain, 0x3010, 5)        # destination size
+    for bad_mem, label in [(SwallowingMem(plain), "dict-subclass memory"),
+                           ([], "non-mapping memory")]:
+        alloc_calls = [0]
+
+        def counting_alloc(size, calls=alloc_calls):
+            calls[0] += 1
+            return 0x4000
+
+        machine = ListCopyInsert(
+            bad_mem, counting_alloc, lambda addr, size: None,
+            lambda node, position: None,
+            lambda position, first, last: None)
+        raised = False
+        try:
+            machine.run(0x3000, 0x3000, 0x1000, 0x2000)
+        except Exception:
+            raised = True
+        check(raised, "%s refused" % label)
+        check(alloc_calls[0] == 0,
+              "%s refused before any allocation" % label)
+    machine = ListCopyInsert(
+        SwallowingMem(plain), lambda size: 0x4000,
+        lambda addr, size: None, lambda node, position: None,
+        lambda position, first, last: None)
+    machine.run(0x3000, 0x3000, 0x1000, 0x1000)
+    check(qword(plain, 0x3010) == 5,
+          "empty range with subclass memory: still writes nothing")
+
     print("%d checks pass" % CHECKS[0])
 
 
