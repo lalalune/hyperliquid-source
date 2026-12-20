@@ -98,6 +98,13 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact qword'):
             packet.location(b'', {0x6447158: float(0x442e9e)}, 0x6447158)
 
+    def test_location_relocation_key_exact_int(self):
+        # True/1.0 hash-equal address 1 without being the exact
+        # qword key, so neither spells a relocation for it.
+        for key in (True, 1.0):
+            with self.assertRaisesRegex(ValueError, 'no relocation'):
+                packet.location(b'', {key: 0x1000}, 1)
+
     def test_call_census_exact_targets(self):
         for targets in ((), (packet.AWAIT_FN, packet.AWAIT_FN), (True,), (float(packet.SPAWN),)):
             with self.assertRaisesRegex(ValueError, 'call target'):
