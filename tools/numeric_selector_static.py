@@ -89,7 +89,10 @@ def render_integer(value,p,table):
 
 def numeric_projection(value,p,table):
     """Conditional numeric-state equation; other states are not called errors."""
-    require(isinstance(value,bytes),'byte-slice model requires bytes')
+    # Exact bytes only: a bytes subclass can spell the special-word
+    # equality, prefix bytes and copied hex through overridden
+    # dunders, none of which is the native byte slice modelled here.
+    require(type(value) is bytes,'byte-slice model requires exact bytes')
     fallback={'tag':p['string_tag'],'copied_bytes_hex':value.hex()}
     last=p['special_last'];special=p['special_word'].to_bytes(8,'little')+bytes([last]) if 0<=last<256 else None
     if value==special:return {'tag':p['numeric_tag'],'value':0}
@@ -113,7 +116,10 @@ def numeric_projection(value,p,table):
 
 def early_caller_gate(tag,al,p,which):
     """Only the selected early store branch, not the whole caller result."""
-    require(which in ('a','b') and 0<=tag<65536 and 0<=al<256,'outside selected gate domain')
+    # Tag/al are native-width integer fields and which selects one of
+    # the two pinned caller sites: float/bool spellings (418.0, True)
+    # must not alias the tag/mask compare by face value.
+    require(type(which) is str and which in ('a','b') and type(tag) is int and 0<=tag<65536 and type(al) is int and 0<=al<256,'outside selected gate domain')
     return tag==p['caller_tag_'+which] and bool(al&p['caller_mask_'+which])
 
 
