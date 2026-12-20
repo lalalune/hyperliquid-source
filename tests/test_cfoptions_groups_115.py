@@ -186,3 +186,51 @@ def test_exact_groups_vector_and_capacity_bound():
     else:
         raise AssertionError("capacity above MAX_SIZE accepted")
     assert vec.size == 0 and vec.capacity == MAX_SIZE + 1
+
+
+def test_deleted_modelled_fields_refuse_with_value_error():
+    # A field deleted after construction is malformed, like a
+    # replaced container or a bool capacity: ValueError naming the
+    # field, not a raw AttributeError, and a refused register
+    # mutates nothing.
+    for field in ("name", "base_offset", "map_addr", "map_entries"):
+        group = OptionGroup("MutableCFOptions", 0x20, 0x6506B20, 62)
+        delattr(group, field)
+        try:
+            repr(group)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"deleted {field} accepted in repr")
+    group = OptionGroup("MutableCFOptions", 0x20, 0x6506B20, 62)
+    del group.name
+    try:
+        group.heap_backed
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted name accepted in heap_backed")
+    vec = build_cfoptions_configurable()
+    del vec.groups
+    for read in (lambda: vec.size, lambda: vec.byte_size,
+                 lambda: vec.register("x", 0x20, 0x1000, 1)):
+        try:
+            read()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted groups accepted")
+    assert vec.capacity == 2
+    vec = build_cfoptions_configurable()
+    del vec.capacity
+    assert vec.size == 2  # capacity is unread by size
+    try:
+        vec.register("x", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted capacity accepted in register")
+    assert vec.size == 2
+    intact = build_cfoptions_configurable()
+    assert (intact.size, intact.capacity) == (2, 2)
+    assert intact.groups[0].heap_backed
