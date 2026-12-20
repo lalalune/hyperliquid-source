@@ -131,8 +131,19 @@ VARINT = 0x61BD4F0
 DETAIL_COPY = 0x61CF610
 
 
+def _exact_int(value, name):
+    # Probe scalars are native-width integers (dword count/rounds/
+    # hash32, qword hash/words): genuine ints still mask at the
+    # read site below, but bool/int-subclass spellings must not
+    # alias 1 or invent bits through operator overrides.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def ror12(value):
     """Rotate a 64-bit value right by 12."""
+    value = _exact_int(value, "value") & MASK64
     return ((value >> 12) | ((value << 52) & MASK64)) & MASK64
 
 
@@ -143,11 +154,13 @@ def probe_base(count, hash32):
     and hash32 is zero-extended (mov %eax,%eax at 0x5f09189) before
     the imul/shr at 0x5f091a0/0x5f091a8, so both read at dword width.
     """
-    return ((count & MASK32) * (hash32 & MASK32)) >> 32
+    return ((_exact_int(count, "count") & MASK32)
+            * (_exact_int(hash32, "hash32") & MASK32)) >> 32
 
 
 def mask_bits(h64):
     """Two-bit mask positions of a (possibly rotated) hash value."""
+    h64 = _exact_int(h64, "h64") & MASK64
     return (h64 & 63, (h64 >> 6) & 63)
 
 
@@ -160,13 +173,19 @@ def probe_passes(words, count, rounds, hash32):
     Returns True on a hit, False on a miss. Round 0 is always tested,
     even when rounds is 0.
     """
+    # words is the documented table of u64 words: a str/dict would
+    # be indexed by character/key and a list subclass can lie
+    # through __getitem__ about the word a round tests.
+    if type(words) not in (list, tuple):
+        raise ValueError("words must be an exact list/tuple")
+    _exact_int(rounds, "rounds")
     base = probe_base(count, hash32)
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%rbp),%r10d / jb at 0x5f091f2).
     h = ((hash32 & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds & MASK32, 1)):
         b0, b1 = mask_bits(h)
-        word = words[base ^ k]
+        word = _exact_int(words[base ^ k], "word") & MASK64
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
         h = ror12(h)
