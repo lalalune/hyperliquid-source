@@ -276,17 +276,35 @@ def twin_query(obj, tag, u32, pair_a, pair_b=None, pair_c=None,
     in for the target's virtual slot +0x10 and fills the out
     record. Returns (out record dict, frame bytes or None)."""
     out = zero_out_record()
+    # Snapshot the throttle counter before the gate consumes it:
+    # a query refused on the proceed path (non-callable handler,
+    # malformed pair, bad handler return) used to leave the
+    # counter reset, so the retry was throttled as if the refused
+    # query had been delivered. The gate-skip arm still leaves
+    # handler/deliver/pairs unread.
+    missing = object()
+    state = (object.__getattribute__(obj, "__dict__")
+             if type(obj) is Obj else None)
+    counter_before = (state.get("counter30", missing)
+                      if type(state) is dict else missing)
     if not gate(obj, tag):
         return out, None
-    # Handler/deliver are the chain slot and delivery slot,
-    # read only on the proceed path: refuse a non-callable
-    # before either runs, while the gate-skip arm above
-    # leaves both unread.
-    if not callable(handler) or not callable(deliver):
-        raise ValueError("handler and deliver must be callable")
-    index = pick_handler(obj.chain_head)
-    value = handler(index)
-    message = build_message(u32, pair_a, pair_b, pair_c)
-    framed = frame(value, tag, message)
+    try:
+        # Handler/deliver are the chain slot and delivery slot,
+        # read only on the proceed path: refuse a non-callable
+        # before either runs.
+        if not callable(handler) or not callable(deliver):
+            raise ValueError("handler and deliver must be callable")
+        index = pick_handler(obj.chain_head)
+        # Build (and thereby validate) the message before the
+        # handler slot runs, so a malformed pair cannot strand
+        # the handler's side effects without a delivery.
+        message = build_message(u32, pair_a, pair_b, pair_c)
+        value = handler(index)
+        framed = frame(value, tag, message)
+    except (ValueError, LengthError):
+        if counter_before is not missing:
+            obj.counter30 = counter_before
+        raise
     deliver(out, obj.target, framed)
     return out, framed

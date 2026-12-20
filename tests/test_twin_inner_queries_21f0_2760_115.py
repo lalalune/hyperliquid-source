@@ -404,6 +404,43 @@ def test_strided_or_multi_dim_buffers_refused():
             raise AssertionError("strided/multi-dim buffer accepted")
 
 
+
+def test_refused_query_restores_throttle_counter():
+    # limit10=3 with the counter at 2: the gate increments to 3,
+    # proceeds and resets the counter to 0. A refusal after that
+    # must hand the counter back, or the retry is throttled as if
+    # the refused query had been delivered.
+    obj = _obj(limit10=3)
+    obj.counter30 = 2
+    try:
+        twin_query(obj, 5, 0, (b"A", 1), handler=None,
+                   deliver=lambda *args: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable handler accepted")
+    assert obj.counter30 == 2
+    # A malformed pair refuses before the handler slot runs and
+    # likewise restores the counter.
+    calls = []
+    try:
+        twin_query(obj, 5, 0, (b"A", 2),
+                   handler=lambda index: calls.append(index) or 0,
+                   deliver=lambda *args: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("overlong pair accepted")
+    assert calls == []
+    assert obj.counter30 == 2
+    # The retry with valid inputs proceeds immediately.
+    out, framed = twin_query(obj, 5, 0, (b"A", 1),
+                             handler=lambda index: 0,
+                             deliver=lambda *args: None)
+    assert framed is not None
+    assert obj.counter30 == 0
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
