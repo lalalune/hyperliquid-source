@@ -241,3 +241,23 @@ def test_cases_tsv_matches():
                 int(row["w0_hex"], 16), int(row["w1_hex"], 16), 0, False)
             out = m.encode_unique_id_bytes(m0, m1, 0, False)
             assert out.hex() == row["out_hex"]
+
+
+def test_hash_entries_require_exact_types():
+    class Blob(bytes):
+        pass
+    data = b"hello world hello"
+    assert m.hash2x64(data) == m.hash2x64_model(data)
+    assert m.bijective_hash2x64(1, 2, 3) == m.bijective_hash2x64_model(1, 2, 3)
+    for fn, args in ((m.hash2x64, (Blob(data),)),
+                     (m.hash2x64, (data, True)),
+                     (m.hash2x64_model, (Blob(data),)),
+                     (m.hash2x64_model, (data, True)),
+                     (m.bijective_hash2x64, (True, 2, 3)),
+                     (m.bijective_hash2x64_model, (1, True, 3))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased hash input accepted: %r" % (args,))
