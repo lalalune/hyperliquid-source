@@ -958,10 +958,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1030,10 +1034,14 @@ class PathMachine(TraceMachine):
 
 # ---------------------------------------------------------------- shared reconstruction helpers
 def signed(x):
+    if type(x) is not int:
+        raise ValueError('signed requires exact int x')
     return x - (1 << 256) if x & SIGN else x
 
 
 def stack_bytes(words, slots):
+    if type(words) not in (list, tuple) or type(slots) is not int:
+        raise ValueError('stack_bytes requires exact list/tuple words and exact int slots')
     raw = b"".join(w.to_bytes(32, "little") for w in words)
     return raw + bytes([SLACK_FILL]) * (32 * slots - len(raw))
 
@@ -1080,6 +1088,8 @@ def sweep_padded(image, lo, hi):
 
 
 def wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('wtag requires exact int/None x')
     if x is None:
         return "-"
     if x < 1 << 64:
@@ -1088,6 +1098,8 @@ def wtag(x):
 
 
 def limbs(x):
+    if type(x) is not int:
+        raise ValueError('limbs requires exact int x')
     return (x.bit_length() + 63) // 64
 
 
@@ -1119,6 +1131,8 @@ AR_PANIC_ARG = 0x64437d8   # its rdi (lea) argument
 AR_I_SPEC = 0x1a9  # spec byte offset in the interpreter
 AR_R_NOT_ACTIVATED = 0x2b
 def ar_signextend(k, x, mut=frozenset()):
+    if type(k) is not int or type(x) is not int or type(mut) is not frozenset:
+        raise ValueError('ar_signextend requires exact int k/x and exact frozenset mut')
     """EVM SIGNEXTEND: extend the sign of byte k (0 = least significant) of x; k >= 31 leaves x unchanged."""
     bound = 30 if "signext_bound_30" in mut else 31
     if "signext_low_limb_index" in mut:
@@ -1371,6 +1385,8 @@ DV_I256_DIV, DV_I256_MOD = 0x29956c0, 0x2995880
 DV_MIN_CONST = 0x455a10  # 16 bytes xored into the upper half of |a| to test a == 2^255
 DV_RECIP_SLOT, DV_RECIP_TABLE = 0x64dfa58, 0x944462  # GOT slot -> u16 reciprocal table, indexed by top 9 bits
 def dv_divrem(n, d, mut=frozenset()):
+    if type(n) is not int or type(d) is not int or type(mut) is not frozenset:
+        raise ValueError('dv_divrem requires exact int n/d and exact frozenset mut')
     """In-place unsigned 256-bit div_rem: the numerator slot gets n // d, the divisor slot n % d (d != 0)."""
     q, r = divmod(n, d)
     if "divrem_ceil" in mut and r:
@@ -1707,6 +1723,8 @@ MD_MULMOD_SLOT, MD_MULMOD_CORE = 0x64e6dd8, 0x43bfc80  # (&a, &b, &n) -> n slot 
 MD_REDUCE5_SLOT, MD_REDUCE5 = 0x64e6f50, 0x43c1f50  # (&num[5], &d[4]) in place: num = quotient, d = remainder
 MD_LIMB_CMP = 0x43be000  # limb-slice borrow compare called by the MULMOD core at 0x43c01e2
 def md_divrem(n, d):
+    if type(n) is not int or type(d) is not int:
+        raise ValueError('md_divrem requires exact int n/d')
     """u256 div_rem 0x144dde0 (d != 0): numerator slot gets n // d, divisor slot n % d."""
     return divmod(n, d)
 
@@ -2133,6 +2151,8 @@ EX_HOST_FILL = 0x4e
 
 # ---------------------------------------------------------------- reconstruction: EXP
 def ex_exp_bytes(e, mut=frozenset()):
+    if type(e) is not int or type(mut) is not frozenset:
+        raise ValueError('ex_exp_bytes requires exact int e and exact frozenset mut')
     """Significant bytes of the exponent: (255 - leading zeros) / 8 + 1, i.e. ceil(bits / 8)."""
     if "bytes_floor" in mut:
         return e.bit_length() // 8
