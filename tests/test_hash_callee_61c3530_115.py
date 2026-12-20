@@ -128,6 +128,22 @@ def test_native_width_exactness():
             raise AssertionError("bool/list native field not refused")
 
 
+def test_strided_memoryview_refused():
+    # The window reads a contiguous pointer/length buffer;
+    # compacting a strided view would hash bytes that were never
+    # adjacent (b"axbxc"[::2] as b"abc"). A contiguous slice of
+    # the same buffer still hashes as its bytes.
+    for view in (memoryview(b"axbxc")[::2], memoryview(b"cba")[::-1]):
+        try:
+            hash_callee(view, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided memoryview accepted")
+    assert hash_callee(memoryview(b"xabc")[1:], 7) == \
+        hash_callee(b"abc", 7)
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
