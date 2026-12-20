@@ -293,6 +293,51 @@ def test_count_width_and_array_identity():
                 check(name, False)
 
 
+def test_deleted_fields_refused_before_mutation():
+    def refused(build, name):
+        obj = build()
+        keys = ("first_count", "second_end_reset",
+                "head_count", "ptr_end")
+        before = tuple(obj.__dict__.get(key) for key in keys)
+        try:
+            teardown_composite(obj)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+        check(name + " side-effect free",
+              tuple(obj.__dict__.get(key) for key in keys) == before)
+
+    def build():
+        return CompositeObject(
+            first=[StringField("a", 1)], head_count=5,
+            ptr_begin="p", ptr_end="q", ptr_cap_size=0x10)
+
+    for field in ("member", "first", "first_count", "second",
+                  "second_buffer_size", "head_count",
+                  "ptr_begin", "ptr_end", "ptr_cap_size"):
+        def make(field=field):
+            obj = build()
+            delattr(obj, field)
+            return obj
+        refused(make, "deleted %s refused" % field)
+    for field in ("inline", "pointer", "capacity"):
+        def make(field=field):
+            element = StringField("a", 1)
+            delattr(element, field)
+            return CompositeObject(first=[element], head_count=5)
+        refused(make, "deleted StringField %s refused" % field)
+    element = StringField("a", 1, inline=True)
+    del element.pointer
+    del element.capacity
+    obj = CompositeObject(first=[element], ptr_begin=None,
+                          ptr_end="q")
+    del obj.ptr_cap_size
+    check("deleted unread slots stay unread",
+          teardown_composite(obj) ==
+          [("rewalk_vacuous",), ("reset", "ptr_end")])
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -308,6 +353,7 @@ def main():
     test_bool_second_capacity_refusal_is_side_effect_free()
     test_exact_shapes_refused_before_mutation()
     test_count_width_and_array_identity()
+    test_deleted_fields_refused_before_mutation()
     print("%d checks pass" % len(CHECKS))
 
 
