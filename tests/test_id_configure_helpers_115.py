@@ -295,6 +295,18 @@ class TestExactShapes(unittest.TestCase):
         status.code = 0.0
         with self.assertRaises(ValueError):
             status.is_ok()
+        # The code is a native byte: wider/negative spellings
+        # are refused at construction and after mutation.
+        for bad in (256, -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                Status(bad)
+        status = Status(NULL_OBJECT_CODE)
+        self.assertFalse(status.is_ok())
+        status.code = 256
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        self.assertTrue(Status(0).is_ok())
+        self.assertFalse(Status(0xFF).is_ok())
 
 
 if __name__ == "__main__":
