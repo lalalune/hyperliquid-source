@@ -88,6 +88,8 @@ class Terminal(Exception):
 
 
 def sym(v):
+    if type(v) is not int:
+        raise ValueError('sym requires exact int v')
     for base, size, tag in ((ARG_AT, 0x100, "args"), (NAME_AT, 0x40, "name"), (mat.IN_AT, IN_SIZE, "in"),
                             (HEAP_AT, OUT_SIZE + 0x40, "heap")):
         if base <= v < base + size:
@@ -152,6 +154,8 @@ def all_cases(count=CASES):
 
 # ---------------------------------------------------------------- reconstruction
 def u64(buf, off):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int:
+        raise ValueError('u64 requires exact bytes/bytearray buf and exact int off')
     return int.from_bytes(buf[off:off + 8], "little")
 
 
@@ -574,6 +578,8 @@ def controls(image, cases, drops):
 
 # ---------------------------------------------------------------- output
 def sha16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('sha16 requires exact bytes/bytearray b')
     return hashlib.sha256(b).hexdigest()[:16]
 
 
