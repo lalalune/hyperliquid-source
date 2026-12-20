@@ -38,6 +38,49 @@ class Crc32cExtendTests(unittest.TestCase):
                          0xE3069283)
         self.assertEqual(m.crc32c_bitwise(0, b'123456789'), 0xE3069283)
 
+    def test_crc_data_and_tables_must_be_exact_native_shapes(self):
+        # crc is a u32 in edi and table entries are dwords: wide or
+        # negative spellings read at dword width, but bool, int
+        # subclasses, non-bytes data, and malformed tables refuse.
+        self.assertEqual(
+            m.crc32c_extend(1 << 32, b'\x00', self.tables),
+            m.crc32c_extend(0, b'\x00', self.tables))
+        self.assertEqual(
+            m.crc32c_extend(-1, b'\x00', self.tables),
+            m.crc32c_extend(0xFFFFFFFF, b'\x00', self.tables))
+        wide = dict(self.tables)
+        wide['T0'] = [entry + (1 << 32) for entry in self.tables['T0']]
+        self.assertEqual(m.crc32c_extend(0, b'\x00' * 4, wide),
+                         m.crc32c_extend(0, b'\x00' * 4, self.tables))
+
+        class LyingCrc(int):
+            def __xor__(self, other):
+                return 0x12345678
+
+        class LyingBytes(bytes):
+            pass
+
+        class LyingTables(dict):
+            pass
+
+        short = dict(self.tables)
+        short['T0'] = self.tables['T0'][:255]
+        bool_entry = dict(self.tables)
+        bool_entry['T0'] = [True] + self.tables['T0'][1:]
+        for crc, data, tables in [
+                (True, b'123456789', self.tables),
+                (LyingCrc(0), b'123456789', self.tables),
+                (0, [0x100 + 65], self.tables),
+                (0, 'A', self.tables),
+                (0, LyingBytes(b'123456789'), self.tables),
+                (0, b'123456789', LyingTables(self.tables)),
+                (0, b'123456789', short),
+                (0, b'123456789', bool_entry)]:
+            with self.assertRaises(ValueError):
+                m.crc32c_extend(crc, data, tables)
+        with self.assertRaises(ValueError):
+            m.crc32c_bitwise(True, b'123456789')
+
     def test_empty_input_is_identity(self):
         for crc in (0, 1, 0xFFFFFFFF, 0x12345678):
             self.assertEqual(m.crc32c_extend(crc, b'', self.tables), crc)
