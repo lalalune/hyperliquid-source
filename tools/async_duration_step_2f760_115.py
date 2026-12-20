@@ -78,6 +78,11 @@ class ConversionPanic(Exception):
     Display text is CONVERSION_MESSAGES[kind]."""
 
     def __init__(self, kind):
+        # kind is the error-kind byte: True aliased kind 1 through
+        # hash/equality and an out-of-range kind crashed raw with
+        # KeyError instead of refusing the unmodelled panic.
+        if type(kind) is not int or kind not in CONVERSION_MESSAGES:
+            raise ValueError("conversion panic kind must be an exact modelled kind")
         super().__init__(CONVERSION_MESSAGES[kind])
         self.kind = kind
         self.message = CONVERSION_MESSAGES[kind]
@@ -87,6 +92,8 @@ class GuardPanic(Exception):
     """A resume guard's non-returning panic for tags 1 and 2."""
 
     def __init__(self, tag):
+        if type(tag) is not int or tag not in GUARD_MESSAGES:
+            raise ValueError("guard panic tag must be an exact modelled tag")
         super().__init__(GUARD_MESSAGES[tag])
         self.tag = tag
         self.message = GUARD_MESSAGES[tag]
@@ -200,6 +207,15 @@ class StepObject:
         self.value_flag = _byte(value_flag, "value flag")
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the reads below.
+    if name not in obj.__dict__:
+        raise ValueError("StepObject is missing field %r" % (name,))
+    return obj.__dict__[name]
+
+
 def step(obj, predicate_result, counter_reaches_zero=True,
          constructed_flag=0, *, on_call=None):
     """Run one step, returning the predicate result and ordered effects.
@@ -214,7 +230,7 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     # that never landed.
     if type(obj) is not StepObject:
         raise ValueError("obj must be an exact StepObject")
-    tag = _tag(obj.tag)
+    tag = _tag(_field(obj, "tag"))
     if tag in (1, 2):
         raise GuardPanic(tag)
     # The predicate outcome is a bool: "false"/[0]/2 spelled it
@@ -248,7 +264,7 @@ def step(obj, predicate_result, counter_reaches_zero=True,
 
     if tag == 0:
         try:
-            secs, nanos = convert_f64_seconds(obj.f64_bits)
+            secs, nanos = convert_f64_seconds(_field(obj, "f64_bits"))
         except ConversionPanic:
             unwind_poisons_tag(obj)
             raise
@@ -261,7 +277,7 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     if predicate_result:
         obj.tag = 3
         return (True, effects)
-    selector = _byte(obj.value_flag, "value flag")
+    selector = _byte(_field(obj, "value_flag"), "value flag")
     # Read only on this arm: "false"/[0]/2 spelled the counter
     # reaching zero through truthiness and ran the destructor.
     if type(counter_reaches_zero) is not bool:

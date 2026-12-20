@@ -59,4 +59,22 @@ ok(m.step(m.StepObject(3), True) == (True, [("predicate", m.PREDICATE)]),
    "plain predicate-true step")
 ok(m.step(m.StepObject(3), False, False)[0] is False,
    "plain predicate-false step")
+# Panic kind/tag are exact modelled bytes; deleted fields refuse.
+raises(lambda: m.ConversionPanic(True), ValueError, "bool conversion kind rejected")
+raises(lambda: m.ConversionPanic(2), ValueError, "unmodelled conversion kind rejected")
+raises(lambda: m.GuardPanic(True), ValueError, "bool guard tag rejected")
+raises(lambda: m.GuardPanic(3), ValueError, "unmodelled guard tag rejected")
+ok(m.ConversionPanic(1).kind == 1, "plain conversion kind")
+ok(m.GuardPanic(2).tag == 2, "plain guard tag")
+for field in ("tag", "f64_bits", "value_flag"):
+    _obj = m.StepObject(0 if field == "f64_bits" else 3)
+    delattr(_obj, field)
+    if field == "value_flag":
+        _obj = m.StepObject(3)
+        delattr(_obj, field)
+        raises(lambda _obj=_obj: m.step(_obj, False), ValueError,
+               "deleted value_flag rejected")
+    else:
+        raises(lambda _obj=_obj: m.step(_obj, True), ValueError,
+               "deleted %s rejected" % field)
 print(f"PASS {checks} checks")
