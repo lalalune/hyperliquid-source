@@ -208,5 +208,23 @@ class TestBufferAndSourceShapes(unittest.TestCase):
         self.assertEqual(StringObject(buffer=memoryview(b"hi")).buffer,
                          bytearray(b"hi"))
 
+    def test_multi_dimensional_memoryview_refused(self):
+        # A 2-D cast is C-contiguous, so it slipped past the
+        # strided check and bytes()/bytearray() flattened it
+        # into a range/buffer nobody stored flat.
+        flat = memoryview(b"hi").cast("B", [1, 2])
+        dest = fresh_string()
+        with self.assertRaises(TypeError):
+            string_range_fill(dest, flat)
+        self.assertEqual(dest.size, 0)
+        with self.assertRaises(TypeError):
+            StringObject(buffer=flat)
+        with self.assertRaises(TypeError):
+            string_range_fill(fresh_string(),
+                              memoryview(b"h").cast("B", []))
+        dest = fresh_string()
+        string_range_fill(dest, memoryview(b"hi"))
+        self.assertEqual(dest.data, b"hi")
+
 if __name__ == "__main__":
     unittest.main()
