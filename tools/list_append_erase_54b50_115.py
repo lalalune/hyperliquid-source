@@ -34,6 +34,16 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except KeyError:
+        raise ValueError("%s is missing field %r" % (label, name))
+
+
 class Node:
     """One list node: next/prev links plus one 8-byte value."""
 
@@ -100,21 +110,24 @@ def append(holder):
     # a subclass can spell the size/source reads or drop the link
     # stores through property overrides, hooking a node nobody
     # stored. Refuse before any link is touched.
-    if type(holder) is not Holder or type(holder.sentinel) is not Node:
+    if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    size = _qword("size", holder.size)
-    node = Node(holder.source_value)
-    tail = holder.sentinel.prev
+    sentinel = _field(holder, "sentinel", "holder")
+    if type(sentinel) is not Node:
+        raise ValueError("holder must be an exact Holder")
+    size = _qword("size", _field(holder, "size", "holder"))
+    node = Node(_field(holder, "source_value", "holder"))
+    tail = _field(sentinel, "prev", "sentinel")
     if type(tail) is not Node:
         raise ValueError("sentinel prev must be an exact Node")
-    node.next = holder.sentinel
+    node.next = sentinel
     node.prev = tail
     tail.next = node
-    holder.sentinel.prev = node
+    sentinel.prev = node
     holder.size = (size + 1) & MASK64
     # The routine returns [holder + 0x1268] after the hook, which is
     # the sentinel's prev slot: the new node.
-    assert holder.sentinel.prev is node
+    assert sentinel.prev is node
     return node
 
 
@@ -125,7 +138,7 @@ def install_handle(slot, node):
     list of frees for the replaced cell."""
     if type(slot) is not Slot:
         raise ValueError("slot must be an exact Slot")
-    old = slot.cell
+    old = _field(slot, "cell", "slot")
     # Validate before replacing: a non-Cell old value would take
     # the freed flag after the slot already points at the new
     # cell, leaving a half-installed handle. Subclasses spell
@@ -145,7 +158,7 @@ def erase(holder, slot):
     """Erase through a handle slot; return the frees in binary order."""
     if type(slot) is not Slot:
         raise ValueError("slot must be an exact Slot")
-    cell = slot.cell
+    cell = _field(slot, "cell", "slot")
     if cell is None:
         return []
     # Validate the handle before the size decrement: a cell
@@ -159,17 +172,24 @@ def erase(holder, slot):
     # another) and can drop the freed-flag stores.
     if type(cell) is not Cell:
         raise ValueError("slot must hold an exact Cell holding a Node")
-    node = cell.node
-    if type(node) is not Node or type(holder) is not Holder \
-            or type(holder.sentinel) is not Node:
+    node = _field(cell, "node", "cell")
+    if type(node) is not Node or type(holder) is not Holder:
         raise ValueError("slot must hold an exact Cell holding a Node")
-    if node is holder.sentinel or type(node.prev) is not Node or \
-            type(node.next) is not Node or node.prev.next is not node or \
-            node.next.prev is not node:
+    sentinel = _field(holder, "sentinel", "holder")
+    if type(sentinel) is not Node:
+        raise ValueError("slot must hold an exact Cell holding a Node")
+    prev = _field(node, "prev", "node")
+    if node is sentinel or type(prev) is not Node:
         raise ValueError("handle node is not linked into the list")
-    holder.size = (_qword("size", holder.size) - 1) & MASK64
-    node.prev.next = node.next
-    node.next.prev = node.prev
+    nxt = _field(node, "next", "node")
+    if type(nxt) is not Node or \
+            _field(prev, "next", "node") is not node or \
+            _field(nxt, "prev", "node") is not node:
+        raise ValueError("handle node is not linked into the list")
+    holder.size = (_qword("size", _field(holder, "size", "holder"))
+                   - 1) & MASK64
+    prev.next = nxt
+    nxt.prev = prev
     node.freed = True
     frees = [("node", NODE_SIZE)]
     slot.cell = None

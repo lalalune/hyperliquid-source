@@ -245,3 +245,64 @@ def test_exact_holder_slot_cell_node_shapes_refused():
     # The null-slot no-op still never reads the holder.
     assert erase(object(), Slot()) == []
     holder.check_links()
+
+
+def test_deleted_modelled_fields_refuse():
+    # A field deleted after construction refuses with ValueError
+    # like every other malformed spelling, not a raw AttributeError,
+    # and a refused append/erase leaves the list untouched.
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    for field in ("sentinel", "size", "source_value"):
+        holder = Holder("v")
+        delattr(holder, field)
+        refused(lambda h=holder: append(h),
+                "deleted holder %s accepted" % field)
+    holder = Holder("v")
+    del holder.sentinel.prev
+    refused(lambda: append(holder), "deleted sentinel prev accepted")
+    assert holder.size == 0
+
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    del slot.cell
+    refused(lambda: install_handle(slot, node),
+            "deleted slot cell accepted by install")
+    refused(lambda: erase(holder, slot),
+            "deleted slot cell accepted by erase")
+    slot = Slot()
+    install_handle(slot, node)
+    del slot.cell.node
+    refused(lambda: erase(holder, slot), "deleted cell node accepted")
+    assert holder.size == 1 and holder.values() == ["v"]
+
+    for field in ("prev", "next"):
+        holder = Holder("v")
+        node = append(holder)
+        slot = Slot()
+        install_handle(slot, node)
+        delattr(node, field)
+        refused(lambda h=holder, s=slot: erase(h, s),
+                "deleted node %s accepted" % field)
+        assert holder.size == 1
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    del holder.size
+    refused(lambda: erase(holder, slot), "deleted holder size accepted")
+    # The null-slot no-op still never reads the holder.
+    assert erase(object(), Slot()) == []
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    assert erase(holder, slot) == [("node", NODE_SIZE),
+                                   ("cell", CELL_SIZE)]
+    holder.check_links()
