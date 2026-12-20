@@ -4,6 +4,7 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 
@@ -161,6 +162,52 @@ class KeyConsumersPacketTest(unittest.TestCase):
                     struct.pack_into('<q', data, i + 16, 0x150AD01)
         with self.assertRaises(ValueError):
             kc.analyze(bytes(data))
+
+
+class ReadBoundsTest(unittest.TestCase):
+    """read()/section_name() exact-VA and section bounds.
+
+    Runs without the materialised artifact: the section table
+    is stubbed to one 8-byte section at VA 0x1000, file
+    offset 16.
+    """
+
+    def setUp(self):
+        self.data = bytes(range(64))
+        section = {'type': 1, 'address': 0x1000, 'offset': 16,
+                   'size': 8, 'name': '.rodata'}
+        patcher = mock.patch.object(
+            kc, 'sections', lambda data: [section])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_genuine_reads_unchanged(self):
+        self.assertEqual(kc.read(0x1000, self.data, 8),
+                         (16, self.data[16:24]))
+        self.assertEqual(kc.read(0x1006, self.data),
+                         (22, self.data[22:24]))
+        self.assertEqual(kc.section_name(0x1000, self.data),
+                         '.rodata')
+
+    def test_read_refuses_crossing_section_end(self):
+        with self.assertRaises(ValueError):
+            kc.read(0x1006, self.data, 4)
+        with self.assertRaises(ValueError):
+            kc.read_string(0x1006, self.data, 4)
+
+    def test_read_refuses_inexact_va_and_size(self):
+        class IntSubclass(int):
+            pass
+
+        for va, size in ((0x1000, -1), (0x1000, True),
+                         (IntSubclass(0x1000), 4),
+                         (0x1000, IntSubclass(4)),
+                         (True, 4), (-1, 4), (1 << 64, 4)):
+            with self.assertRaises(ValueError):
+                kc.read(va, self.data, size)
+        for va in (True, IntSubclass(0x1000), -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                kc.section_name(va, self.data)
 
 
 if __name__ == '__main__':

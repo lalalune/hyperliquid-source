@@ -512,15 +512,33 @@ FINDINGS = [
 ]
 
 
+def _exact_va(va):
+    # A native VA is an exact qword int: bool and int-subclass
+    # spellings are not VAs, and neither is a negative or
+    # wider-than-qword value.
+    if type(va) is not int or not 0 <= va < 1 << 64:
+        raise ValueError(f'not an exact qword VA: {va!r}')
+    return va
+
+
 def read(va, data, size=None):
+    _exact_va(va)
+    if size is not None and (type(size) is not int or size < 0):
+        raise ValueError(f'not an exact size: {size!r}')
     for section in sections(data):
         if section['type'] == 8:
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
+            section_end = section['offset'] + section['size']
+            end = section_end if size is None else offset + size
+            if end > section_end:
+                # Never spill past the containing section into
+                # whatever file bytes follow it.
+                raise ValueError(
+                    f'read of {size} bytes at {va:#x} crosses '
+                    f"section end {section['address'] + section['size']:#x}")
             return offset, bytes(data[offset:end])
     raise ValueError(hex(va))
 
@@ -533,6 +551,7 @@ def read_string(va, data, size):
 
 
 def section_name(va, data):
+    _exact_va(va)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
