@@ -101,6 +101,15 @@ def mem_mapping_release(mem, pair, env):
     # the pair's +0x00/+0x08 qwords.
     if type(mem) not in (bytes, bytearray, memoryview):
         raise ValueError("mem must be a bytes-like buffer")
+    # A strided memoryview compacts under bytes() and a
+    # multi-dimensional one flattens, so the pair qwords
+    # would be read from compacted offsets -- a nonzero
+    # pointer word can compact to the null arm and skip the
+    # munmap. Only a contiguous 1-D view spells model memory
+    # (a wide-element one still reads as its storage).
+    if type(mem) is memoryview and (mem.ndim != 1
+                                    or not mem.c_contiguous):
+        raise ValueError("mem must be a bytes-like buffer")
     # Normalize so a multi-byte-format memoryview reads as its
     # underlying bytes; the length word stays unread when the
     # pointer word is null.

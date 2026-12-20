@@ -166,6 +166,22 @@ def main():
                               (1 << 64) + PAIR, None) == 0,
           "wide pair spelling on the null arm still returns 0")
 
+    # A strided or multi-dimensional memoryview is not model
+    # memory: bytes() compacts a strided view, so the pair
+    # qwords would be read from compacted offsets (a nonzero
+    # pointer word can compact to the null arm, skipping the
+    # munmap), and flattens a multi-dimensional one.
+    mem = fresh_mem(0x7F0000001000, 0x1000)
+    for view in (memoryview(bytes(mem))[::2],
+                 memoryview(bytes(mem))[::-1],
+                 memoryview(bytes(mem)).cast("B", [0x100, 0x100])):
+        try:
+            mem_mapping_release(view, PAIR, Env(0))
+        except ValueError:
+            check(True, "strided/multi-dim mem refused")
+        else:
+            check(False, "strided/multi-dim mem refused")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0
