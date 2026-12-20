@@ -106,6 +106,39 @@ class WithSeedTests(unittest.TestCase):
                              m.xxh3_with_secret(data, m.KSECRET))
 
 
+class ExactOperandTests(unittest.TestCase):
+    def test_exact_operand_spellings(self):
+        class BytesSubclass(bytes):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        # Genuine operands unchanged, bytearray included.
+        self.assertEqual(m.xxh3_with_seed(bytearray(b"a"), 0), A)
+        self.assertEqual(m.xxh3_with_secret(b"a", bytearray(m.KSECRET)), A)
+        self.assertEqual(m.xxh3_with_seed(b"a", (1 << 64) - 1),
+                         m.ref_with_seed(b"a", (1 << 64) - 1))
+        # Seed is a native qword: no bool/subclass, no silent masking.
+        for seed in (True, IntSubclass(1), 1 << 64, -1, 1.0, "1", None):
+            with self.assertRaises(ValueError, msg=repr(seed)):
+                m.xxh3_with_seed(b"a", seed)
+        # Data/secret are exact byte buffers, not list/memoryview/subclass.
+        for data in ([97], memoryview(b"a"), BytesSubclass(b"a"), "a"):
+            with self.assertRaises(ValueError, msg=repr(data)):
+                m.xxh3_with_seed(data, 0)
+        for secret in (BytesSubclass(m.KSECRET), memoryview(m.KSECRET),
+                       list(m.KSECRET)):
+            with self.assertRaises(ValueError, msg=type(secret).__name__):
+                m.xxh3_with_secret(b"a", secret)
+        # A secret too short for the active branch is a ValueError,
+        # not a struct.error from the window reads.
+        with self.assertRaises(ValueError):
+            m.xxh3_with_secret(b"", b"\x00" * 10)
+        with self.assertRaises(ValueError):
+            m.xxh3_with_secret(bytes(range(16)), b"\x00" * 55)
+
+
 class BinaryGroundingTests(unittest.TestCase):
     def test_body_hashes_and_secret(self):
         blob = m._read_binary()
