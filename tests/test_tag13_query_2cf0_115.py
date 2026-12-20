@@ -341,6 +341,51 @@ def test_build_and_frame_reject_bool_fields():
             raise AssertionError("bool/negative field accepted")
 
 
+def test_helper_shapes_exact():
+    from tools.tag13_query_2cf0_115 import (
+        check_append_room, join_mismatch_message, set_bit)
+    assert set_bit(0, 8) == (0x100, 1)
+    assert set_bit((1 << 64) + 0x100, 8) == (0x100, 0)
+    assert join_mismatch_message(b"first", b"") == b"first"
+    check_append_room(0, 4)
+    for bad in (lambda: set_bit(True, 8),
+                lambda: set_bit(0, True),
+                lambda: set_bit(0, -1),
+                lambda: set_bit(0, 64),
+                lambda: set_bit(0.0, 8),
+                lambda: check_append_room(True, 4),
+                lambda: check_append_room(0, -1),
+                lambda: check_append_room(-1, 0),
+                lambda: check_append_room(0, 4.0),
+                lambda: join_mismatch_message(b"first", []),
+                lambda: join_mismatch_message(b"first", "second"),
+                lambda: join_mismatch_message("first", b""),
+                lambda: frame(0x99, 13, [77, 83, 71]),
+                lambda: frame(0x99, 13, bytearray(b"MSG")),
+                lambda: build_s2((lambda: 1,)),
+                lambda: build_s2([42]),
+                lambda: build_s3(((b"AB", 2),)),
+                lambda: build_s3([[b"AB", 2]]),
+                lambda: build_s3([(bytearray(b"AB"), 2)])):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("helper spelling accepted")
+    # A float tag must not take tag 13's mask once the limit
+    # passes; on the limit-exceeded arm the tag stays unread.
+    obj = Obj([], 100, 1, 0x10, None, lambda: 10)
+    try:
+        gate(obj, 13.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float gate tag accepted")
+    obj = Obj([], 0, 1, 0x10, None, lambda: 10)
+    assert gate(obj, 13.0) is False
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
