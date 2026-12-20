@@ -379,3 +379,38 @@ def test_exact_shapes_refuse_before_mutation():
     out = Out("o")
     adapter(out, holder, b"", [], 42, [], allocate=42)
     assert out.writes[0x00] == ("dword", 11)
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling. Unread arms stay unread.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("deleted field accepted")
+
+    for name in ("cache", "g540"):
+        holder = _fresh_holder()
+        delattr(holder, name)
+        refuses(lambda h=holder: adapter(
+            Out("o"), h, _x(), [7], None, []))
+    for name in ("record", "key"):
+        holder = _fresh_holder()
+        delattr(holder.cache, name)
+        refuses(lambda h=holder: adapter(
+            Out("o"), h, _x(), [7], None, []))
+    out = Out("o")
+    del out.writes
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    refuses(lambda: adapter(out, holder, _x(), [7], None, []))
+    # The key buffer is unread on the cached arm.
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    del holder.cache.key
+    out = Out("o")
+    adapter(out, holder, b"", [], 42, [], allocate=42)
+    assert out.writes[0x00] == ("dword", 11)
