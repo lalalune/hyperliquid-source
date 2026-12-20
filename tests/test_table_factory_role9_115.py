@@ -321,6 +321,69 @@ def main():
     else:
         check(False, "mutated map collision refused on snapshot")
 
+    # A modelled field deleted after construction refuses with
+    # ValueError, not a raw AttributeError, and moves no counts.
+    for field in ("use", "weak"):
+        ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
+        delattr(ctrl, field)
+        try:
+            release(ctrl)
+        except ValueError:
+            check(True, "deleted ControlBlock.%s refused" % field)
+        else:
+            check(False, "deleted ControlBlock.%s refused" % field)
+    for field in ("ptr", "control"):
+        sp = make_cache()
+        use_before = sp.control.use
+        delattr(sp, field)
+        try:
+            sp.copy()
+        except ValueError:
+            check(True, "deleted SharedPtr.%s refused on copy" % field)
+        else:
+            check(False, "deleted SharedPtr.%s refused on copy" % field)
+        if field == "ptr":
+            check(sp.control.use == use_before,
+                  "deleted ptr copy addrefs nothing")
+    sp = make_cache()
+    del sp.ptr
+    try:
+        sp.release()
+    except ValueError:
+        check(sp.control.use == 1,
+              "deleted ptr release decrements nothing")
+    else:
+        check(False, "deleted ptr release decrements nothing")
+    role_map = RoleMap({9: 0})
+    del role_map.entries
+    for call in (role_map.clone, lambda: role_map.at(9)):
+        try:
+            call()
+        except ValueError:
+            check(True, "deleted RoleMap.entries refused")
+        else:
+            check(False, "deleted RoleMap.entries refused")
+    for field in ("role_map", "cache_shared"):
+        src = make_src({9: 0})
+        delattr(src, field)
+        try:
+            copy_factory(src)
+        except ValueError:
+            check(True, "deleted factory %s refused" % field)
+        else:
+            check(False, "deleted factory %s refused" % field)
+    dst = BlockBasedTableFactory()
+    dst.cache_shared = make_cache()
+    del dst.holder
+    cache_use = dst.cache_shared.control.use
+    try:
+        _build_holder(dst)
+    except ValueError:
+        check(dst.cache_shared.control.use == cache_use,
+              "deleted holder refused before addref")
+    else:
+        check(False, "deleted holder refused before addref")
+
     print("all %d checks passed" % CHECKS[0])
 
 
