@@ -152,8 +152,8 @@ def read_va(data, va, size):
     _exact_bytes(data)
     _exact_int(va, 'va')
     _exact_int(size, 'size')
-    if size < 0:
-        raise ValueError('size must not be negative')
+    if size <= 0:
+        raise ValueError('size must be positive')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -170,7 +170,10 @@ def rip_target(data, va, prefix, length):
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError('rip target outside u64 address space')
+    return target
 
 
 def relative_relocations(data):
@@ -183,6 +186,8 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if addend < 0:
+                    raise ValueError('relative relocation addend is not an address')
                 rel[va] = addend
     return rel
 
@@ -190,6 +195,8 @@ def relative_relocations(data):
 def direct_callers(data, target):
     _exact_bytes(data)
     _exact_int(target, 'target')
+    if not 0 <= target < (1 << 64):
+        raise ValueError('target outside u64 address space')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     code, base = data[sec['offset']:sec['offset'] + sec['size']], sec['address']
     out = []
@@ -204,6 +211,8 @@ def disp_count(data, lo, hi, disp):
     _exact_int(lo, 'lo')
     _exact_int(hi, 'hi')
     _exact_int(disp, 'disp')
+    if not 0 <= disp < (1 << 32):
+        raise ValueError('disp must be a u32')
     return read_va(data, lo, hi - lo).count(struct.pack('<I', disp))
 
 
