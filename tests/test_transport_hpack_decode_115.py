@@ -310,6 +310,20 @@ class HpackDecodeTests(unittest.TestCase):
         for case in list(tool.drop_cases(120)):
             self.assertEqual(drig.run_drop(case), tool.model_drop(case))
 
+    def test_fmt_buffer_subclass_spelling(self):
+        class LyingBytes(bytes):
+            def hex(self, *args):
+                return "deadbeef"
+
+        class LyingBytearray(bytearray):
+            def hex(self, *args):
+                return "deadbeef"
+
+        for bad in (LyingBytes(b"abc"), LyingBytearray(b"abc")):
+            self.assertEqual(tool.fmt(bad), "616263")
+            self.assertEqual(tool.fmt((bad, b"")), "616263,-")
+        self.assertEqual(tool.fmt(b""), "-")
+
     def test_committed_summary_is_consistent(self):
         if not WORK.exists():
             return

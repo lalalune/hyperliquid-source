@@ -1521,7 +1521,10 @@ RFC_VECTORS = (
 
 def fmt(value):
     if isinstance(value, (bytes, bytearray)):
-        return value.hex() or "-"
+        # Read through the buffer protocol: a subclass can
+        # override hex() and spell different evidence bytes
+        # than the buffer it was constructed with.
+        return memoryview(value).tobytes().hex() or "-"
     if isinstance(value, tuple):
         return ",".join(fmt(v) for v in value)
     return str(value)
