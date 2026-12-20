@@ -140,5 +140,48 @@ class AccountLoadTests(unittest.TestCase):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(t.ctor_bytes(b'x')), 0x90)
+        self.assertIsInstance(t.key_hash(bytes(20)), int)
+        _ctrl = [0xff] * 32
+        t.set_ctrl(_ctrl, 15, 0, 7)
+        self.assertEqual((_ctrl[0], _ctrl[16]), (7, 7))
+        self.assertEqual(t.insert_slot([0xff] * 32, 15, 0), 0)
+        self.assertEqual(t.stack_byte(t.STACK_LO), t.STACK_PATTERN[0])
+        self.assertEqual(t.variant_name({'spec': 'prep'}), 'prep')
+        self.assertEqual(t.variant_name({'spec': 0}), 'ord')
+        for fn, args in ((t.key_hash, (Blob(bytes(20)),)),
+                         (t.key_hash, (Buf(bytes(20)),)),
+                         (t.ctor_bytes, (Blob(b'x'),)),
+                         (t.set_ctrl, (Keys([0xff] * 32), 15, 0, 7)),
+                         (t.set_ctrl, ([0xff] * 32, Va(15), 0, 7)),
+                         (t.set_ctrl, ([0xff] * 32, 15, True, 7)),
+                         (t.set_ctrl, ([0xff] * 32, 15, 0, Va(7))),
+                         (t.insert_slot, (Keys([0xff] * 32), 15, 0)),
+                         (t.insert_slot, ([0xff] * 32, Va(15), 0)),
+                         (t.insert_slot, ([0xff] * 32, 15, True)),
+                         (lambda: t.stack_byte(Va(t.STACK_LO)), ()),
+                         (t.variant_name, (Map({'spec': 'prep'}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
