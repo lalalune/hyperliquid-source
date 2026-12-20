@@ -11,12 +11,13 @@
 - The `settledOutcome` and `settledQuestion` extension uses `d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de` as its base.
 - The `borrowLendUserState` and `allBorrowLendReserveStates` extension uses `d94b92e9174b92c7e3ea711156809ea5e48cef6c` as its base.
 - The `openOrders` and `frontendOpenOrders` extension uses `5dd05729a9e4951566fdc9cc300ab252e5f6b417` as its base.
+- The `exchangeStatus` and `perpDexs` extension uses `8f33706892fae5ac857ef2e940b6c8e40304b84a` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 35 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 182 replies.
-- Scope excluded: the other 20 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 37 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 196 replies.
+- Scope excluded: the other 18 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -32,7 +33,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 58 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 68 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants
 ```
@@ -79,6 +80,7 @@ Checks made on every run:
 | 33 | validatorL1Votes | `0x2ef9dd0` (-> `0x2eb6900`) | Vec of 0xe0-B rows: voters Option tag u64 +0, BTreeSet<[u8;20]> +8; action +0x20 (below); expireTime u64 +0xd0; quorumReached u8 +0xd8 (row writer `0x2ed6430`) |
 | 0 | fileSnapshot | `0x2efb430` | unit; the constructor stores `null` (`movl $0x6c6c756e` at `0x2efb454`) |
 | 10 | openOrders | `0x2efe900` | Vec of `0x58`-B rows: coin String +0, f64 limitPx +0x18, f64 sz +0x20, u64 oid +0x28, u64 timestamp +0x30, f64 origSz +0x38, u8 side +0x40 (0 `B`, 1 `A`), bool reduceOnly +0x41 (omitted when false), Option<[u8;16]> cloid +0x42..+0x53 (omitted when None) (vec writer `0x2eaeea0`, row writer `0x2f143b0`, drop `0x2f039b0`) |
+| 11 | exchangeStatus | `0x2eff8a0` | `0x20` B: specialStatuses Option<Vec<String>> +0x00 (niche `i64::MIN` at +0 = `null`, else `0x2eca910`), u64 time +0x18 (writer `0x2f06da0`, drop `0x2f03140`) |
 | 12 | frontendOpenOrders | `0x2efc340` | Vec of `0xa8`-B rows: coin +0x00, triggerCondition +0x18, recursive children Vec<Self> +0x30, orderType +0x48, f64 limitPx/sz +0x60/+0x68, u64 oid/timestamp +0x70/+0x78, f64 triggerPx/origSz +0x80/+0x88, u8 side +0x90, bools isTrigger/isPositionTpsl/reduceOnly +0x91..+0x93, Option<[u8;16]> cloid +0x94..+0xa5 (null when None), Option<Tif> tif +0xa5 (0..=4 or 5=null) (vec writer `0x2ead460`, row writer `0x2f15790`, drop `0x2f02e20` -> `0x2eea880` -> `0x2ee7a10`) |
 | 14 | maxMarketOrderNtls | `0x2ef6820` | Vec of 16-B rows: u8 +0 (`movzbl` at `0x2eb1981`), f64 +8 (`0x2edf980`) (row writer `0x2eb1920`) |
 | 31 | userRole | `0x2efddf0` | tag byte +0 (writer `0x2ee27b0`, table `0x64230c`), address +1 for tags 2 and 4 |
@@ -96,10 +98,13 @@ Checks made on every run:
 | 51 | gossipPriorityAuctionStatus | `0x2f003b0` | Option (None = i64::MIN at +0, `0x2f00404`): `(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)` (5-B slots `0x2eac810`, 56-B auctions `0x2eba7a0`) |
 | 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
 | 53 | aqav2InterestHistory | `0x2efbad0` | Optional map of packed calendar days to 32-byte supply records |
+| 35 | perpDexs | `0x2ef5530` | Vec of `0x110`-B Option<PerpDex> rows (None = `i64::MIN` at +0): name String +0x00, fullName String +0x18, assetToStreamingOiCap L1Map<String, f64> +0x30, subDeployers L1Map<SubDeployerVariant, BTreeSet<[u8;20]>> +0x50, assetToFundingMultiplier/InterestRate/Clamp +0x70/+0x90/+0xb0, deployer [u8;20] +0xd0, oracleUpdater Option<[u8;20]> +0xe4, feeRecipient Option<[u8;20]> +0xf9 (vec writer `0x2eb4e10`, row writer `0x2f151b0`, drop `0x2f02470` -> `0x2ee93d0`) |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 182 replies. Its SHA-256 is
+header key, Content-Type and body for 196 replies. Its SHA-256 is
+`7bfcbf5a9e887dcd059e858bd952237170c2eb230cd06f53c5523f632514c555`.
+The header and first 182 rows retain their original SHA-256 of
 `32c25b807232b28bc334e669c903a83efbe35da40364a5ee73087169645ab491`.
 The header and first 167 rows retain their original SHA-256 of
 `add5e755932f8f983c93b0ba3c8d7cc79dbc16a415f1d06214acbcf56389dd19`.
@@ -636,27 +641,148 @@ which passes `payload+8` to constructor `0x2efc340..0x2efc6eb` and drops the vec
 These are synthetic writer inputs; the live order-book queries that populate `openOrders` and
 `frontendOpenOrders` (including DEX filtering) remain out of scope here.
 
+### Arm 11, exchangeStatus
+
+Jump-table slot `0x6425c4` (discriminant `13 = 11 + 2`, request 10) jumps to arm `0x2f00ec1`,
+which copies the `0x20`-byte struct from `payload+8` onto the stack (`0x2f00ec5..0x2f00ed8`),
+calls constructor `0x2eff8a0..0x2effc4b` at `0x2f00ede`, and drops the payload via
+`0x2f03140..0x2f031b9` at `0x2f00ee6` (testing `neg %rax; jo 0x2f031af` at `0x2f03149..0x2f03154`
+and freeing each element string and the `cap * 0x18` vector buffer on `Some`).
+
+- **Struct layout and niche (`0x2f06da0..0x2f06ebc`).** Emits `"specialStatuses"` (`+0x00..+0x18`,
+  `0x6434d5`, len 15 at `0x2f06de3`, via `0x2ebfeb0..0x2ec008f`) followed by `"time"`
+  (`+0x18..+0x20`, `0x459e8c`, len 4 at `0x2f06e0c`, `u64` via `0x2ebf720`). At
+  `0x2ebff59..0x2ebff60`, `xor %eax, %eax; cmp (%rbx), %rax; jno 0x2ebff89` checks the
+  `Option<Vec<String>>` niche `cap == 0x8000000000000000` (`i64::MIN`): `None` writes literal
+  `null` at `0x2ebff78`, while `Some` calls the shared `Vec<String>` writer `0x2eca910..0x2ecab29`
+  (element pointer load `mov 0x20(%r14,%r13,1), %r15` at `0x2eca9d0`, stride `0x18` at
+  `0x2ecaa25`, string escaper `0x2ecabd0` with `\b`/`\f` names).
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On
+  base `8f33706892`, `InfoRequestKind::ExchangeStatus` hardcoded
+  `{"specialStatuses":null,"time":...}` in `handler.rs`, unable to serialize `Some(Vec<String>)`
+  or escape special status strings. Added `ExchangeStatusSnapshot` and `exchange_status_json`
+  (delegating to `write_exchange_status` and `write_str_slice`), added
+  `InfoStateSnapshot::exchange_special_statuses: Option<Vec<String>>` (default `None`), and routed
+  `InfoRequestKind::ExchangeStatus` through `exchange_status_json`.
+- [Lines 184–188](replies.tsv#L184-L188) cover `None` (`specialStatuses: null`), `Some([])` with
+  `time: 0`, single status `["maintenance"]`, multi-element `["halted","reduceOnly",""]` with
+  `u64::MAX` `time`, and full `#115` escape/UTF-8 coverage (`\b`/`\f`/controls/DEL/non-ASCII).
+
+### Arm 35, perpDexs
+
+Jump-table slot `0x642624` (discriminant `37 = 35 + 2`, request 35) jumps to arm `0x2f00d56`,
+which passes `payload+8` (`Vec<Option<PerpDex>>`) to constructor `0x2ef5530..0x2ef58db` at
+`0x2f00d60` and drops the vector via `0x2f02470..0x2f02532` -> `0x2ee93d0..0x2ee9c26` (skipping
+`None` rows where `+0x00 == i64::MIN` and dropping each `Some` row inline for `name`, `fullName`,
+and the four `assetTo*` `VecDeque` rings, calling `0x2f0a890..0x2f0ac3a` to drop `assetTo*`
+`BTreeMap<String, f64>` trees, `0x2ee16e0..0x2ee17f6` to drop `subDeployers` `VecDeque` ring
+elements via `0x2f0c9d0..0x2f0cd1d`, and `0x2f0cd20..0x2f0cdee` to drop `subDeployers` `BTreeMap`
+trees via iterator `0x2f099c0..0x2f09d6a` and `BTreeSet<[u8; 20]>` drop `0x2f0c9d0..0x2f0cd1d`,
+with unwind-only helper `0x2f08b80..0x2f08be2` at `0x2f0cddb`).
+
+- **Outer `Option<PerpDex>` sequence (`0x2eb4e10..0x2eb4ffa`).** Walks `0x110`-byte rows (`add
+  $0x110, %r14` at `0x2eb4f46`). The outer `Option` uses the `name: String` capacity niche
+  `+0x00 == 0x8000000000000000` (`xor %eax, %eax; cmp (%r14), %rax; jno 0x2eb4e74` at
+  `0x2eb4e48..0x2eb4e4f` for row 0 and `cmp %r13, (%r14); jne 0x2eb4ee0` at `0x2eb4f1b..0x2eb4f20`
+  in the loop): `None` writes literal `null` (`0x2eb4e63` / `0x2eb4f37`), while `Some` calls row
+  writer `0x2f151b0..0x2f1540b`.
+- **All 10 `PerpDex` keys (`0x2f151b0..0x2f1540b`).** Emitted in wire order: `"name"` (`+0x00`,
+  `0x45a108`, len 4, `String`, via `0x2ebc990`), `"fullName"` (`+0x18`, `0x458e40`, len 8, via
+  `0x2ebc990`), `"deployer"` (`+0xd0`, `0x4592b8`, len 8, `[u8; 20]`, via `0x2ec45d0..0x2ec4772`
+  -> `0x2ede1b0`), `"oracleUpdater"` (`+0xe4`, `0x64430e`, len 13 at `0x2f15286`,
+  `Option<[u8; 20]>` 21 B, via `0x2ebbc50..0x2ebbe4e`, tag `0` at `0x2ebbcf9` writes `null` at
+  `0x2ebbd4c`), `"feeRecipient"` (`+0xf9`, `0x64431b`, len 12, `Option<[u8; 20]>` 21 B, via
+  `0x2ebbc50..0x2ebbe4e`; 2 B tail pad completes `0x110`), `"assetToStreamingOiCap"` (`+0x30`,
+  `0x644327`, len 21, `L1Map<String, f64>`, via `0x2ebbe50..0x2ebc087` -> `0x2eb3470`),
+  `"subDeployers"` (`+0x50`, `0x64433c`, len 12 at `0x2f1608f`, via thunk `0x2f16080..0x2f160b7`
+  -> `0x2ebfaf0..0x2ebfd27` -> `0x2eafcb0..0x2eb079d`), `"assetToFundingMultiplier"` (`+0x70`,
+  `0x644348`, len 24, via `0x2ebbe50`), `"assetToFundingInterestRate"` (`+0x90`, `0x644360`, len
+  26, via `0x2ebbe50`), and `"assetToFundingClamp"` (`+0xb0`, `0x64437a`, len 19 at `0x2f15380`,
+  via `0x2ebbe50`).
+- **`subDeployers` (`L1Map<SubDeployerVariant, BTreeSet<[u8; 20]>>`).** `0x2eafcb0..0x2eb079d`
+  writes `[[variant, [addrs...]], ...]`: in `VecDeque` mode (cap != `i64::MIN`), stride `0x20`
+  (`u8` tag `+0x00`, `BTreeSet<[u8; 20]>` `+0x08`); in `BTreeMap` mode (cap == `i64::MIN`), leaf
+  `0x120` B (`parent` `+0x00`, 11 `BTreeSet<[u8; 20]>` values `+0x08..+0x110` stride `0x18`,
+  `parent_idx` `+0x110`, `len` `+0x112`, 11 `u8` keys `+0x114..+0x11f`) and internal `0x180` B
+  (`edges[12]` at `+0x120`, descended at `0x2eafe40`). Key writer `0x2edf260..0x2edf977` reads the
+  tag byte at `(%rdi)`: tags `0..=7` wrap through `"hip3Star"` (`0x458d88`), inner jump table
+  `0x641fcc`, and helper `0x2ecab30..0x2ecabc6` to emit `{"hip3Star":"<variant>"}`
+  (`modifyApproval`, `modifyBackstopLiquidatorApproval`, `setReduceOnly`, `cancel`, `cancelAll`,
+  `order`, `sendAsset`, `setOracle`), while tags `8..=22` dispatch through outer jump table
+  `0x641f8c[0..=14]` (`lea -8(%r14), %eax` at `0x2edf269`) to emit plain JSON strings
+  (`registerAsset`, `setOracle`, `insertMarginTable`, `setFeeRecipient`, `haltTrading`,
+  `setMarginTableIds`, `setOpenInterestCaps`, `setFundingMultipliers`, `setMarginModes`,
+  `setDeployerFees`, `setFundingInterestRates`, `disableDex`, `setPerpAnnotation`,
+  `migrateDexQuoteToken`, `setFundingClamps`). Value writer `0x2eca450..0x2eca90f` walks
+  `BTreeSet<[u8; 20]>` (leaf `0xe8` B, internal `0x148` B) in ascending byte order, formatting
+  each address as lowercase `"0x"` + 40 hex digits via `0x2ede1b0`.
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On
+  base `8f33706892`, `InfoRequestKind::PerpDexs` emitted only `null` or `{"name":...}` via
+  `json_quote` (emitting `\u0008`/`\u000c` instead of `\b`/`\f` and omitting all 9 other fields).
+  Added `Hip3StarSubDeployerVariant`, `SubDeployerVariant`, `PerpDexSnapshot`, and
+  `perp_dexs_json`, added `InfoStateSnapshot::perp_dex_entries: Vec<Option<PerpDexSnapshot>>`
+  (default `vec![None]`, keeping `perp_dexs: Vec<String>` intact for `dex_name_refused`), and
+  routed `InfoRequestKind::PerpDexs` through `perp_dexs_json`.
+- [Lines 189–197](replies.tsv#L189-L197) cover empty `[]`, `[null]`, `[null, xyz]` with empty
+  maps and `null` optional addresses, wrapped `VecDeque` rings + boundary `f64`s (`-0.0`,
+  `1.23456789016`, `2^70`, `NaN`, `±inf`, `2^-11`) + trailing `null`, all 8 `hip3Star` variants
+  `0..=7` (single-leaf B-tree), all 15 plain variants `8..=22` (2-level B-tree `subDeployers` +
+  2-level 12-address `BTreeSet<[u8; 20]>`), 2-level 12-entry `L1Map<String, f64>` B-tree
+  (`assetToStreamingOiCap`) + boundary `f64`s (`-6e-11`, `5e-11`, `999.99999999999`, `1e21`), full
+  escape/UTF-8 coverage across names and coin keys, and multi-entry `[null, d1, null, d2]`
+  contrasting plain `"setOracle"` vs `{"hip3Star":"setOracle"}`.
+
+These are synthetic writer inputs; the live exchange queries that populate `exchangeStatus` and
+`perpDexs` remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 182 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 196 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `all_borrow_lend_reserve_states_json`,
-`annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, and the handler for
+`annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, `exchange_status_json`,
+`perp_dexs_json`, and the handler for
 `spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
 `settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
-cases), `openOrders`, `frontendOpenOrders`, and the two abstraction replies).
+cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, and the two abstraction replies).
 `maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
 pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases,
-`borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases, and
-`openOrders`/`frontendOpenOrders` edge cases.
+`borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases,
+`openOrders`/`frontendOpenOrders` edge cases, and `exchangeStatus`/`perpDexs` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 58 mutations over 182 cases. The ten new arm-10 and arm-12
+- `verify.py --check` rejects 68 mutations over 196 cases. The ten new arm-11 and arm-35
+  controls are:
+  - arm 11 `specialStatuses` key length `15 -> 14` at `0x2f06de4` (5/196, lines 184–188);
+  - arm 11 `specialStatuses` `null` literal `'n' -> 'x'` at `0x2ebff7b` (1/196, line 184);
+  - shared `Vec<String>` element pointer offset `+0x20 -> +0x08` at `0x2eca9d4` (6/196, lines
+    104, 105, 109, 110, 187 and 188);
+  - arm 35 outer `Option<PerpDex>` `null` literal `'n' -> 'x'` at `0x2eb4e66` (3/196, lines 190,
+    191 and 197);
+  - arm 35 `oracleUpdater` key length `13 -> 12` at `0x2f15287` (7/196, lines 191–197);
+  - arm 35 `Option<[u8; 20]>` `null` literal `'n' -> 'x'` at `0x2ebbd4f` (4/196, lines 191, 194,
+    196 and 197);
+  - arm 35 `assetToFundingClamp` key length `19 -> 18` at `0x2f15381` (7/196, lines 191–197);
+  - arm 35 `subDeployers` `"hip3Star"` byte `'h' -> 'x'` at `0x458d88` (4/196, lines 192, 193,
+    195 and 197);
+  - arm 35 `subDeployers` `"setFundingClamps"` byte `'s' -> 'x'` at `0x453c30` (2/196, lines 194
+    and 195);
+  - arm 35 `subDeployers` B-tree internal edge offset `0x120 -> 0x118` at `0x2eafe43` (1/196,
+    line 194).
+  Twelve separate scratch mutations in `src/info-api/src/response/extended.rs` (hardcoding
+  `specialStatuses:null` in `write_exchange_status`, emitting `[]` when `specialStatuses` is
+  `None`, skipping `None` entries in `perp_dexs_json`, omitting `fullName`, omitting
+  `oracleUpdater:null`, omitting `feeRecipient:null`, swapping `oracleUpdater` and `feeRecipient`,
+  emitting a plain string for `Hip3Star` variants, misspelling `setFundingClamps`, reversing
+  address order in `write_addr_set`, `Display` formatting for `assetTo*` floats, and swapping
+  `assetToFundingMultiplier` and `assetToFundingClamp`) all failed `reply_bytes_115`; see
+  [offline.log](offline.log).
+- The previous 182-case run rejected 58 mutations. The ten arm-10 and arm-12
   controls are:
   - arm 10 `origSz` key length `6 -> 5` at `0x2f144e5` (6/182, lines 170–175);
   - arm 10 `reduceOnly` offset `0x41 -> 0x40` at `0x2f144fa` (3/182, lines 172, 174 and 175);
@@ -767,10 +893,10 @@ Controls:
 
 ## Results and limitations
 
-- All 182 reply bodies across 35 of 55 selector arms match the Rust test, including
-  the seven new `openOrders` and eight new `frontendOpenOrders` cases. This comparison uses exact bytes
+- All 196 reply bodies across 37 of 55 selector arms match the Rust test, including
+  the five new `exchangeStatus` and nine new `perpDexs` cases. This comparison uses exact bytes
   without masks.
-- Not covered: the other 20 arms (most need nested maps, sets or `Arc` payloads), the request
+- Not covered: the other 18 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

@@ -1,3 +1,139 @@
+# RE-015-i3921-info-reply-bytes-115  exchangeStatus (arm 11) and perpDexs (arm 35)
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base 8f33706892fae5ac857ef2e940b6c8e40304b84a. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On base 8f33706892, InfoApiServer::handle_post produces these bodies:
+# 1) exchangeStatus hardcodes specialStatuses:null (no snapshot field or Vec<String> writer):
+ex_base 200 {"specialStatuses":null,"time":1700000000000}
+# 2) perpDexs emits only null or {"name":...}, missing all 9 other fields (fullName, deployer, oracleUpdater, feeRecipient, assetToStreamingOiCap, subDeployers, assetToFundingMultiplier, assetToFundingInterestRate, assetToFundingClamp):
+pd_191  200 [null,{"name":"xyz"}]
+# 3) perpDexs uses json_quote, emitting \u0008/\u000c instead of \b/\f:
+pd_esc  200 [{"name":"a\u0008\u000c"}]
+
+# After. Both arms match #115 byte-for-byte across all 196 replies.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 186 and line 191, no newline)
+before  (line 186)  {"specialStatuses":null,"time":1700000000123}
+after   (line 186)  {"specialStatuses":["maintenance"],"time":1700000000123}
+target  (line 186)  {"specialStatuses":["maintenance"],"time":1700000000123}
+before sha256        (line 186)  1ca03a246f5d3390758644a45d496a89551c0b9837123f366cebcf52a67a6d1b
+after/target sha256  (line 186)  5ca0e6243615db2d3936ee29d04b9ae78f5f392760413856446fb96f79fbe315
+before  (line 191)  [null,{"name":"xyz"}]
+after   (line 191)  [null,{"name":"xyz","fullName":"XYZ Exchange","deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+target  (line 191)  [null,{"name":"xyz","fullName":"XYZ Exchange","deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}]
+before sha256        (line 191)  84fe968fa1487728c7ed41b6cdf04aa40d0c62fabc37221734e4caf41cc96c27
+after/target sha256  (line 191)  ec4a705ba80ca4effdd246ec5a7505d6fefcc4a8c86258839005d88b7eb67b78
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 196 replies over 37 selector arms interpreted from #115 (0 failed); replies.tsv sha256 7bfcbf5a9e887dcd059e858bd952237170c2eb230cd06f53c5523f632514c555
+  control selector discriminant bias subq $2 -> $3   changes 190/196 replies
+  control margin table key length 0xb -> 0xa         changes  5/196 replies
+  control f64 text trims "1" instead of "0"          changes 83/196 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 17/196 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/196 replies
+  control coin tree value slot 0x110 -> 0x118        changes  4/196 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/196 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/196 replies
+  control role "data" key d -> x (0x45a158)          changes  2/196 replies
+  control abstraction text portfolioMargin p -> q    changes  1/196 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/196 replies
+  control shared key keywords k -> x (0x459368)      changes  9/196 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/196 replies
+  control template id key length 2 -> 1              changes  5/196 replies
+  control questionOutcome parent key p -> x          changes  2/196 replies
+  control template shortString length 11 -> 10       changes  2/196 replies
+  control spots key length 5 -> 4                    changes  4/196 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/196 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/196 replies
+  control blacklistUsers key length 14 -> 13         changes  4/196 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/196 replies
+  control calendar date separator - -> /             changes  5/196 replies
+  control interest rate offset +8 -> +16             changes  5/196 replies
+  control gossipPriority null len 4 -> 3             changes  1/196 replies
+  control gossipPriority slot null n -> x            changes  2/196 replies
+  control ipv4 dot separator . -> :                  changes  2/196 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/196 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/196 replies
+  control settledOutcome null literal n -> x         changes  1/196 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/196 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/196 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes  7/196 replies
+  control settledOutcome active key a -> x           changes  3/196 replies
+  control settledOutcome settled key s -> x          changes  2/196 replies
+  control settledQuestion null literal n -> x        changes  1/196 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/196 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/196 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  2/196 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/196 replies
+  control borrowLendUserState health null n -> x     changes  2/196 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/196 replies
+  control borrowLendUserState amount null n -> x     changes  4/196 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/196 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/196 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/196 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/196 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/196 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/196 replies
+  control openOrders origSz len 6 -> 5               changes  6/196 replies
+  control openOrders reduceOnly off 0x41 -> 0x40     changes  3/196 replies
+  control openOrders cloid tag off 0x42 -> 0x41      changes  3/196 replies
+  control order side A -> X (0x6422f7)               changes 11/196 replies
+  control order cloid len 16 -> 15                   changes 10/196 replies
+  control frontendOpenOrders trigCond len 16 -> 15   changes  7/196 replies
+  control frontendOpenOrders children step 0xa8->0   changes  1/196 replies
+  control frontendOpenOrders tif null n -> x         changes  4/196 replies
+  control frontendOpenOrders LiqMarket L -> X        changes  2/196 replies
+  control frontendOpenOrders cloid null n -> x       changes  6/196 replies
+  control exchangeStatus specialStatuses len 15->14  changes  5/196 replies
+  control exchangeStatus specialStatuses null n->x   changes  1/196 replies
+  control exchangeStatus vec elem ptr +0x20->+0x08   changes  6/196 replies
+  control perpDexs outer null n -> x                 changes  3/196 replies
+  control perpDexs oracleUpdater len 13 -> 12        changes  7/196 replies
+  control perpDexs opt addr null n -> x              changes  4/196 replies
+  control perpDexs assetToFundingClamp len 19 -> 18  changes  7/196 replies
+  control perpDexs subDeployers hip3Star h -> x      changes  4/196 replies
+  control perpDexs subDeployers setFundingClamps s->x changes  2/196 replies
+  control perpDexs subDeployers btree edge 0x120->118 changes  1/196 replies
+OK: 68/68 mutation controls rejected
+$ head -n 183 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+32c25b807232b28bc334e669c903a83efbe35da40364a5ee73087169645ab491  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+hardcode specialStatuses:null in write_exchange_status  exit 101  line 185
+emit empty array when specialStatuses is None  exit 101  line 184
+skip None entries in perp_dexs_json  exit 101  line 190
+omit fullName in PerpDexSnapshot  exit 101  line 191
+omit oracleUpdater:null in PerpDexSnapshot  exit 101  line 191
+omit feeRecipient:null in PerpDexSnapshot  exit 101  line 191
+swap oracleUpdater and feeRecipient in PerpDexSnapshot  exit 101  line 192
+emit plain string instead of hip3Star object for Hip3Star variants  exit 101  line 192
+misspell setFundingClamps in SubDeployerVariant  exit 101  line 194
+reverse address order in write_addr_set  exit 101  line 192
+format assetTo* values with Display instead of wire_amount  exit 101  line 192
+swap assetToFundingMultiplier and assetToFundingClamp  exit 101  line 192
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  167 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml --tests
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# ---- previous 182-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  openOrders (arm 10) and frontendOpenOrders (arm 12)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base 5dd05729a9e4951566fdc9cc300ab252e5f6b417. Only the independently built Rust code ran natively.

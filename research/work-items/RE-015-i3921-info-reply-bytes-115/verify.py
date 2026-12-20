@@ -96,6 +96,8 @@ ARMS = {
     41: ('allBorrowLendReserveStates', 0x2EF94C0),
     10: ('openOrders', 0x2EFE900),
     12: ('frontendOpenOrders', 0x2EFC340),
+    11: ('exchangeStatus', 0x2EFF8A0),
+    35: ('perpDexs', 0x2EF5530),
 }
 
 
@@ -245,6 +247,11 @@ MAP_U64_TOKEN_STATE = dict(leaf=0x278, parent=0x210, key_at=0x218, key=8, val_at
 # internal 0x4e8.
 MAP_U64_OPT_RESERVE = dict(leaf=0x488, parent=0x420, key_at=0x428, key=8, val_at=0, val=0x60,
                            pidx=0x480, len=0x482)
+# BTreeMap<SubDeployerVariant, BTreeSet<[u8; 20]>> (arm 35 writer 0x2eafcb0, drop 0x2f0cd20 ->
+# 0x2f099c0): leaf 0x120 (parent +0, 11 24-B BTreeSet values from +8, parent_idx +0x110,
+# len +0x112, 11 1-B variant keys from +0x114), internal 0x180 (12 edges from +0x120).
+MAP_SUB_DEPLOYERS = dict(leaf=0x120, parent=0, key_at=0x114, key=1, val_at=0x8, val=24,
+                         pidx=0x110, len=0x112)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -663,6 +670,87 @@ def frontend_open_orders(b: Builder, dst, rows):
         )
 
 
+def _opt_addr_bytes(a) -> bytes:
+    """Option<[u8; 20]> (21 B): u8 tag +0, 20-byte address +1 (0x2ebbc50 -> 0x2ede1b0)."""
+    if a is None:
+        return b'\x00' + b'\xa5' * 20
+    return b'\x01' + addr(a)
+
+
+def exchange_status(b: Builder, dst, args):
+    """ExchangeStatus (arm 11, ctor 0x2eff8a0, writer 0x2f06da0, drop 0x2f03140, 0x20 B):
+    Option<Vec<String>> specialStatuses +0x00 (niche i64::MIN in cap), u64 time +0x18."""
+    mem = b.m.memory
+    statuses, time_ms = args
+    if statuses is None:
+        mem.put_bytes(dst, struct.pack('<Q', 1 << 63) + b'\xa5' * 16)
+    else:
+        b.vec(dst, [b'\xa5' * 24] * len(statuses), 24)
+        buf = mem.read(dst + 8, 8)
+        for i, text in enumerate(statuses):
+            b.string(buf + 24 * i, text)
+    mem.write(dst + 0x18, 8, time_ms)
+
+
+def sub_deployers_map(b: Builder, dst, shape, entries):
+    """L1Map<SubDeployerVariant, BTreeSet<[u8; 20]>> (32 B, writer 0x2ebfaf0 -> 0x2eafcb0,
+    key writer 0x2edf260, value writer 0x2eca450, drops 0x2ee16e0 / 0x2f0cd20 -> 0x2f099c0 / 0x2f0c9d0)."""
+    mem = b.m.memory
+    if shape == TREE:
+        need([k for k, _ in entries] == sorted(set(k for k, _ in entries)), 'sorted unique subDeployers')
+
+        def put(k_at, v_at, entry):
+            tag, addrs = entry
+            need(0 <= tag <= 22, 'subDeployer tag %r' % (tag,))
+            mem.write(k_at, 1, tag)
+            address_set(b, v_at, [addr(x) for x in addrs])
+
+        root, height, n = btree(b, MAP_SUB_DEPLOYERS, entries, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(entries) <= cap and (cap == 0 or head < cap), 'subDeployers ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(32 * cap)
+    mem.put_bytes(buf, b'\xa5' * 32 * cap)
+    for i, (tag, addrs) in enumerate(entries):
+        need(0 <= tag <= 22, 'subDeployer tag %r' % (tag,))
+        row = buf + 32 * ((head + i) % cap)
+        mem.write(row, 1, tag)
+        address_set(b, row + 8, [addr(x) for x in addrs])
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(entries)))
+
+
+def perp_dexs(b: Builder, dst, rows):
+    """Vec<Option<PerpDex>> (arm 35, ctor 0x2ef5530, vec writer 0x2eb4e10, row writer 0x2f151b0,
+    drop 0x2f02470 -> 0x2ee93d0). Each 0x110-B element uses i64::MIN at +0x00 for None; Some holds:
+    name +0x00, fullName +0x18, assetToStreamingOiCap +0x30, subDeployers +0x50,
+    assetToFundingMultiplier +0x70, assetToFundingInterestRate +0x90, assetToFundingClamp +0xb0,
+    deployer +0xd0, oracleUpdater +0xe4, feeRecipient +0xf9 (2 B tail pad)."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x110] * len(rows), 0x110)
+    buf = mem.read(dst + 8, 8)
+    for i, item in enumerate(rows):
+        row = buf + 0x110 * i
+        if item is None:
+            mem.write(row, 8, 1 << 63)
+            continue
+        (name, full_name, deployer, oracle_updater, fee_recipient,
+         oi_cap, sub_dep, fund_mult, fund_rate, fund_clamp) = item
+        b.string(row + 0x00, name)
+        b.string(row + 0x18, full_name)
+        coin_pairs(b, row + 0x30, *oi_cap)
+        sub_deployers_map(b, row + 0x50, *sub_dep)
+        coin_pairs(b, row + 0x70, *fund_mult)
+        coin_pairs(b, row + 0x90, *fund_rate)
+        coin_pairs(b, row + 0xB0, *fund_clamp)
+        mem.put_bytes(row + 0xD0, addr(deployer))
+        mem.put_bytes(row + 0xE4, _opt_addr_bytes(oracle_updater))
+        mem.put_bytes(row + 0xF9, _opt_addr_bytes(fee_recipient))
+
+
 def spot_deploy_state(b: Builder, dst, rows, gas):
     """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
     mem = b.m.memory
@@ -924,6 +1012,12 @@ def fill(kind, args, b: Builder):
     if kind == 'frontendOpenOrders':
         frontend_open_orders(b, p, args)
         return 12
+    if kind == 'exchangeStatus':
+        exchange_status(b, p, args)
+        return 11
+    if kind == 'perpDexs':
+        perp_dexs(b, p, args)
+        return 35
     raise Fail('unknown kind ' + kind)
 
 
@@ -964,6 +1058,9 @@ CLOID_SEQ = bytes(range(16))
 CLOID_HEX = bytes.fromhex('deadbeefcafebabe0123456789abcdef')
 CLOID_ZERO = b'\x00' * 16
 ORDER_ESCAPED = b'q"b\\s/ \x08\x0c\n\r\t\x01\x1f\x7f \xc3\xa9\xe2\x82\xac'
+ADDR_ZERO = '00' * 20
+ADDRS_12 = ['%040x' % (i + 1) for i in range(12)]
+EMPTY_MAP = (RING(0, 0), [])
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -1192,6 +1289,103 @@ CASES = (
             ], 0, 1, b'Stop Limit', 2.0, 2, None),
         ], 0, 0, b'Limit', 2.0, 0, None)],
     )]
+    + [('exchangeStatus', item) for item in (
+        (None, 1700000000000),
+        ([], 0),
+        ([b'maintenance'], 1700000000123),
+        ([b'halted', b'reduceOnly', b''], 2 ** 64 - 1),
+        ([ORDER_ESCAPED, b'ok'], 42),
+    )]
+    + [('perpDexs', item) for item in (
+        [],
+        [None],
+        [
+            None,
+            (b'xyz', b'XYZ Exchange', A, None, None, EMPTY_MAP, EMPTY_MAP, EMPTY_MAP, EMPTY_MAP, EMPTY_MAP),
+        ],
+        [
+            (
+                b'abc', b'ABC Perps', A, B, ADDR_ZERO,
+                (RING(4, 3), [(b'abc:BTC', -0.0), (b'abc:ETH', 1.23456789016), (b'abc:SOL', 2.0 ** 70)]),
+                (RING(4, 2), [(0, [B, A]), (8, [C])]),
+                (RING(3, 1), [(b'abc:BTC', 1.5), (b'abc:ETH', float('nan'))]),
+                (RING(3, 2), [(b'abc:BTC', float('inf')), (b'abc:SOL', float('-inf'))]),
+                (RING(2, 1), [(b'abc:BTC', 0.00048828125)]),
+            ),
+            None,
+        ],
+        [
+            (
+                b'star', b'Star SubDeployers', B, C, A,
+                EMPTY_MAP,
+                (TREE, [
+                    (0, []),
+                    (1, [ADDR_ZERO]),
+                    (2, [B, A]),
+                    (3, [A, C]),
+                    (4, [B]),
+                    (5, [ADDR_ZERO, B, A, C]),
+                    (6, [C]),
+                    (7, [A]),
+                ]),
+                EMPTY_MAP, EMPTY_MAP, EMPTY_MAP,
+            ),
+        ],
+        [
+            (
+                b'full', b'All Plain SubDeployers', C, None, B,
+                EMPTY_MAP,
+                (TREE, [
+                    (8, ADDRS_12),
+                    (9, [B]),
+                    (10, []),
+                    (11, [A]),
+                    (12, [C]),
+                    (13, [ADDR_ZERO, B]),
+                    (14, [A, C]),
+                    (15, [B]),
+                    (16, [A]),
+                    (17, [C]),
+                    (18, [ADDR_ZERO]),
+                    (19, [B, C]),
+                    (20, [A]),
+                    (21, [B]),
+                    (22, [ADDR_ZERO, A, C]),
+                ]),
+                EMPTY_MAP, EMPTY_MAP, EMPTY_MAP,
+            ),
+        ],
+        [
+            (
+                b'trees', b'Tree Maps Dex', A, A, C,
+                (TREE, [(('c%02d' % i).encode(), float(i) + 0.25) for i in range(12)]),
+                (TREE, [(0, [A]), (22, [B, C])]),
+                (TREE, [(b'a', 1.0), (b'b', 2.5)]),
+                (TREE, [(b'a', -6e-11), (b'b', 5e-11)]),
+                (TREE, [(b'a', 999.99999999999), (b'b', 1e21)]),
+            ),
+        ],
+        [
+            (
+                ORDER_ESCAPED, ORDER_ESCAPED, ADDR_ZERO, B, None,
+                (RING(2, 0), [(b'', 0.0), (ORDER_ESCAPED, 1.0)]),
+                EMPTY_MAP,
+                (RING(1, 0), [(ORDER_ESCAPED, 0.5)]),
+                (RING(1, 0), [(ORDER_ESCAPED, 0.01)]),
+                (RING(1, 0), [(ORDER_ESCAPED, 0.02)]),
+            ),
+        ],
+        [
+            None,
+            (b'd1', b'Dex One', A, B, None,
+             (RING(1, 0), [(b'd1:X', 10.0)]), (RING(1, 0), [(9, [A])]),
+             EMPTY_MAP, EMPTY_MAP, EMPTY_MAP),
+            None,
+            (b'd2', b'Dex Two', C, None, A,
+             EMPTY_MAP, (RING(1, 0), [(7, [C])]),
+             EMPTY_MAP, EMPTY_MAP, (RING(1, 0), [(b'd2:Y', 0.1)])),
+        ],
+    )]
 )
 
 
@@ -1306,6 +1500,32 @@ def run_case(img, kind, args, patches=None):
             if any(r[15] is not None for r in all_fe):
                 need({0x2EDE1B0, 0x2EABB50} <= m.seen,
                      'frontendOpenOrders cloid hex encoder not reached')
+    if kind == 'exchangeStatus':
+        need({0x2F06DA0, 0x2F03140, 0x2EBFEB0, 0x2EBF720} <= m.seen,
+             'exchangeStatus writer or drop not reached')
+        if args[0] is not None:
+            need(0x2ECA910 in m.seen, 'exchangeStatus Vec<String> writer not reached')
+    if kind == 'perpDexs':
+        need({0x2EB4E10, 0x2F02470} <= m.seen, 'perpDexs vec writer or drop not reached')
+        if args:
+            need(0x2EE93D0 in m.seen, 'perpDexs elem drop not reached')
+        some_rows = [r for r in args if r is not None]
+        if some_rows:
+            need({0x2F151B0, 0x2EBC990, 0x2EC45D0, 0x2EBBC50, 0x2EBBE50, 0x2F16080,
+                  0x2EBFAF0, 0x2EAFCB0, 0x2EDE1B0, 0x2EABB50} <= m.seen,
+                 'perpDexs row writer chain not reached')
+            if any(r[6][1] for r in some_rows):
+                need({0x2EDF260, 0x2ECA450} <= m.seen, 'perpDexs subDeployers key/val writer not reached')
+                if any(tag < 8 for r in some_rows for tag, _ in r[6][1]):
+                    need(0x2ECAB30 in m.seen, 'perpDexs hip3Star variant writer not reached')
+                if any(r[6][0] == TREE and r[6][1] for r in some_rows):
+                    need({0x2F0CD20, 0x2F099C0, 0x2F0C9D0} <= m.seen,
+                         'perpDexs subDeployers BTreeMap drop not reached')
+                if any(r[6][0] != TREE and r[6][1] for r in some_rows):
+                    need({0x2EE16E0, 0x2F0C9D0} <= m.seen,
+                         'perpDexs subDeployers ring drop not reached')
+            if any(r[k][0] == TREE and r[k][1] for r in some_rows for k in (5, 7, 8, 9)):
+                need(0x2F0A890 in m.seen, 'perpDexs assetTo* BTreeMap drop not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -1403,6 +1623,21 @@ def static_checks(img):
                        (0x2EBDC50, 0x2EBDEDE), (0x2F15F40, 0x2F15F77),
                        (0x2EC7570, 0x2EC774A), (0x2EDF080, 0x2EDF256)):
         need(img.exact_fde(start) == (start, end), 'frontendOpenOrders FDE at %#x' % start)
+    for start, end in ((0x2EFF8A0, 0x2EFFC4B), (0x2F06DA0, 0x2F06EBC),
+                       (0x2F03140, 0x2F031B9), (0x2EBFEB0, 0x2EC008F),
+                       (0x2ECA910, 0x2ECAB29)):
+        need(img.exact_fde(start) == (start, end), 'exchangeStatus FDE at %#x' % start)
+    for start, end in ((0x2EF5530, 0x2EF58DB), (0x2F02470, 0x2F02532),
+                       (0x2EE93D0, 0x2EE9C26), (0x2EB4E10, 0x2EB4FFA),
+                       (0x2F151B0, 0x2F1540B), (0x2EC45D0, 0x2EC4772),
+                       (0x2EBBC50, 0x2EBBE4E), (0x2EBBE50, 0x2EBC087),
+                       (0x2F16080, 0x2F160B7), (0x2EBFAF0, 0x2EBFD27),
+                       (0x2EAFCB0, 0x2EB079D), (0x2EDF260, 0x2EDF977),
+                       (0x2ECAB30, 0x2ECABC6), (0x2ECA450, 0x2ECA90F),
+                       (0x2F0CD20, 0x2F0CDEE), (0x2F0C9D0, 0x2F0CD1D),
+                       (0x2F099C0, 0x2F09D6A), (0x2F08B80, 0x2F08BE2),
+                       (0x2EE16E0, 0x2EE17F6), (0x2F0A890, 0x2F0AC3A)):
+        need(img.exact_fde(start) == (start, end), 'perpDexs FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
     off = img.offset(TABLE)
@@ -1482,6 +1717,16 @@ CONTROLS = [
     ('frontendOpenOrders tif null n -> x', 'code', 0x2EC7639, ord('x')),
     ('frontendOpenOrders LiqMarket L -> X', 'data', 0x6421A7, ord('X')),
     ('frontendOpenOrders cloid null n -> x', 'code', 0x2EC84C1, ord('x')),
+    ('exchangeStatus specialStatuses len 15->14', 'code', 0x2F06DE4, 14),
+    ('exchangeStatus specialStatuses null n->x', 'code', 0x2EBFF7B, ord('x')),
+    ('exchangeStatus vec elem ptr +0x20->+0x08', 'code', 0x2ECA9D4, 0x08),
+    ('perpDexs outer null n -> x', 'code', 0x2EB4E66, ord('x')),
+    ('perpDexs oracleUpdater len 13 -> 12', 'code', 0x2F15287, 12),
+    ('perpDexs opt addr null n -> x', 'code', 0x2EBBD4F, ord('x')),
+    ('perpDexs assetToFundingClamp len 19 -> 18', 'code', 0x2F15381, 18),
+    ('perpDexs subDeployers hip3Star h -> x', 'data', 0x458D88, ord('x')),
+    ('perpDexs subDeployers setFundingClamps s->x', 'data', 0x453C30, ord('x')),
+    ('perpDexs subDeployers btree edge 0x120->118', 'code', 0x2EAFE43, 0x18),
 ]
 
 
@@ -1501,7 +1746,11 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EB259F: ord('n'), 0x2EB263F: 0x68, 0x2EB2738: 0x90,
                     0x2F144E5: 6, 0x2F144FA: 0x41, 0x2F143C0: 0x42, 0x6422F7: ord('A'),
                     0x2EC848D: 16, 0x2F158D7: 16, 0x2EBDD44: 0xA8, 0x2EC7639: ord('n'),
-                    0x6421A7: ord('L'), 0x2EC84C1: ord('n')}
+                    0x6421A7: ord('L'), 0x2EC84C1: ord('n'),
+                    0x2F06DE4: 15, 0x2EBFF7B: ord('n'), 0x2ECA9D4: 0x20,
+                    0x2EB4E66: ord('n'), 0x2F15287: 13, 0x2EBBD4F: ord('n'),
+                    0x2F15381: 19, 0x458D88: ord('h'), 0x453C30: ord('s'),
+                    0x2EAFE43: 0x20}
 
 
 def mutated_image(img, kind, at, value):
