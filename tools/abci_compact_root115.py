@@ -430,7 +430,9 @@ def parse_lsda(data, secs, fde):
     end = pos + length
     if end > limit or end > type_base:
         raise ValueError('call-site table outside section')
-    rows = []
+    if fde['end'] > (1 << 64):
+        raise ValueError('LSDA FDE range outside u64 address space')
+    rows, previous_end = [], 0
     while pos < end:
         before = pos
         start, pos = uleb(data, pos, end)
@@ -438,20 +440,22 @@ def parse_lsda(data, secs, fde):
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
         span = fde['end'] - fde['start']
-        if start + size > span or (landing and landing >= span):
-            raise ValueError('call-site outside FDE')
+        if not size or start < previous_end or start + size > span or (landing and landing >= span):
+            raise ValueError('call-site outside FDE or overlaps')
+        previous_end = start + size
         rows.append((before, fde['start'] + start, fde['start'] + start + size,
                      fde['start'] + landing if landing else None, action, data[before:pos]))
     return rows
 
 
 def callsite_witness(rows, site, length):
-    if type(site) is not int or type(length) is not int or site < 0 or length <= 0:
+    if (type(site) is not int or type(length) is not int or site < 0 or length <= 0
+            or site + length > (1 << 64)):
         raise ValueError('invalid call length')
     if type(rows) not in (list, tuple) or any(
             type(row) not in (list, tuple) or len(row) < 3
             or type(row[1]) is not int or type(row[2]) is not int
-            or not 0 <= row[1] < row[2] for row in rows):
+            or not 0 <= row[1] < row[2] <= (1 << 64) for row in rows):
         raise ValueError('call-site rows must carry exact non-empty ranges')
     partial = [r for r in rows if site < r[2] and r[1] < site + length
                and not (r[1] <= site and site + length <= r[2])]
