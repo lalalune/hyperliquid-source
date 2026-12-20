@@ -37,6 +37,25 @@ def _exact_list(value, name):
     return value
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read the arrays/field/counter from a field
+    # stored under a key that is not the field name. Only an exact
+    # str key spells the field; a missing one keeps KeyError, and
+    # fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the zeroed/counter/ready
+    # store under that spelling (the exact-key store lands in the same
+    # slot), including when prepare respells it while it runs.
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+
 def _to_signed64(value):
     value = _exact(value) & MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
@@ -45,11 +64,11 @@ def _to_signed64(value):
 def count_total(collection):
     """The binary's count formula, exactly as written."""
     _exact_dict(collection, "collection")
-    span = (len(_exact_list(collection["second"], "second array")) * 8) & MASK64
+    span = (len(_exact_list(_field(collection, "second"), "second array")) * 8) & MASK64
     # The binary subtracts end - begin in 64-bit wrapping arithmetic,
     # then arithmetic-shifts right by 3, then adds field + 0x00.
     shifted = _to_signed64(span) >> 3
-    total = (_to_signed64(collection["field_0x00"]) + shifted) & MASK64
+    total = (_to_signed64(_field(collection, "field_0x00")) + shifted) & MASK64
     return _to_signed64(total)
 
 
@@ -65,19 +84,22 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
     """
     _exact_dict(holder, "holder")
     _exact_dict(collection, "collection")
-    _exact_list(collection["first"], "first array")
-    _exact_list(collection["second"], "second array")
     if guard_log is not None:
         _exact_list(guard_log, "guard log")
+    # count_total reads second/field_0x00; the first array is read
+    # only when the walk visits it, so a zero total needs no first
+    # array at all.
     total = count_total(collection)
     if total < 0:
         raise ValueError("negative total exceeds the model's array bounds")
     if total:
-        if len(collection["first"]) < min(total, 8):
+        if len(_exact_list(_field(collection, "first"),
+                           "first array")) < min(total, 8):
             raise IndexError("first array index out of range")
-        if len(collection["second"]) < max(0, total - 8):
+        if len(_field(collection, "second")) < max(0, total - 8):
             raise IndexError("second array index out of range")
-        counter = holder.get("counter")
+        counter = _field(holder, "counter") \
+            if any(key == "counter" for key in holder) else None
         # Exact int only, checked before the guard acquire: an int
         # subclass passes isinstance here but the loop's _exact
         # store refuses it only after the first element is zeroed
@@ -90,8 +112,8 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         # checked before the guard is acquired so a malformed
         # later element leaves no earlier element zeroed/prepared.
         for index in range(total):
-            element = (collection["first"][index] if index < 8
-                       else collection["second"][index - 8])
+            element = (_field(collection, "first")[index] if index < 8
+                       else _field(collection, "second")[index - 8])
             _exact_dict(element, "element")
 
     if guard_log is None:
@@ -103,20 +125,23 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # are loaded afresh after each callback.
             # Bases are loaded afresh after each callback, so
             # re-validate the shape the callback may have swapped.
-            _exact_list(collection["first"], "first array")
-            _exact_list(collection["second"], "second array")
+            _exact_list(_field(collection, "first"), "first array")
+            _exact_list(_field(collection, "second"), "second array")
             if index < 8:
-                element = collection["first"][index]
+                element = _field(collection, "first")[index]
             else:
-                element = collection["second"][index - 8]
+                element = _field(collection, "second")[index - 8]
             _exact_dict(element, "element")
+            _check_store_key(element, "zeroed_0xa88")
             element["zeroed_0xa88"] = True
             prepare(element)
             # The counter is a dword store: re-validate it
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.
-            holder["counter"] = (_exact(holder["counter"],
+            _check_store_key(holder, "counter")
+            holder["counter"] = (_exact(_field(holder, "counter"),
                                          "counter") + 1) & MASK32
+        _check_store_key(holder, "ready")
         holder["ready"] = 1
     finally:
         # Normal call at 0x5f133a7 or cleanup via 0x5f133ce.
