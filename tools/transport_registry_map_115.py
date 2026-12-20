@@ -1193,6 +1193,14 @@ def fold(left, right):
 
 def hash_bytes_state(data):
     """The two 64-bit lanes the hasher builds from the key bytes before the final fold (length handling of the 0x477e2b0 body)."""
+    if isinstance(data, memoryview):
+        # A strided/reversed/multi-dimensional view would be gathered
+        # or flattened by the slicing below, hashing bytes that are
+        # not adjacent in the caller's buffer; only a contiguous
+        # 1-D view spells the buffer.
+        if data.ndim != 1 or not data.c_contiguous:
+            raise ValueError("data must be a contiguous byte buffer")
+        data = data.tobytes()
     n = len(data)
     if n > 16:
         left, right = HASH_C1, HASH_C2

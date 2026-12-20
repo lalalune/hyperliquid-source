@@ -133,5 +133,22 @@ class Determinism(Fixture):
         self.assertEqual(first, second)
 
 
+class StridedView(unittest.TestCase):
+    def test_hash_bytes_state_refuses_strided_view(self):
+        def spaced(raw):
+            out = bytearray()
+            for byte in raw:
+                out += bytes([byte, 0xEE])
+            return memoryview(bytes(out))[::2]
+        for raw in (b"hi", b"hello", b"hello world hello!", b"x" * 40):
+            for view in (spaced(raw), memoryview(raw)[::-1],
+                         memoryview(bytearray(raw * 2)).cast(
+                             "B", (2, len(raw)))):
+                with self.assertRaises(ValueError):
+                    tr.hash_bytes_state(view)
+            self.assertEqual(tr.hash_bytes_state(memoryview(raw)),
+                             tr.hash_bytes_state(raw))
+
+
 if __name__ == "__main__":
     unittest.main()
