@@ -61,6 +61,14 @@ class TempString:
         return "temp+0x10"
 
 
+def _is_null_field(value):
+    # The +0x548 slot is a qword pointer: a plain integer 0 (or
+    # 2**64 wrapping to it) is the null that returns at once,
+    # exactly like None. Opaque tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _delete_size(temp):
     if temp.pointer == temp.slot_address:
         return None
@@ -70,6 +78,11 @@ def _delete_size(temp):
 
 
 def _dispose_temp(temp, events):
+    # Exact TempString only: a subclass can spell the pointer,
+    # capacity or slot address through properties, so disposal
+    # would skip (or invent) the free the events report.
+    if type(temp) is not TempString:
+        raise ValueError("temp must be an exact TempString")
     size = _delete_size(temp)
     if size is not None:
         events.append("delete temp pointer size %d" % size)
@@ -89,13 +102,35 @@ def stats_emit(obj, produce, emit, events):
     Returns "returned" on every normal path; the event list is
     what distinguishes the paths.
     """
-    if obj is None:
+    # The object pointer is the rdi qword: a wide-zero spelling
+    # is the null object, exactly as _is_null_field already
+    # reads the +0x548 slot in this model.
+    if _is_null_field(obj):
         raise ValueError("null object pointer")
+    # Exact obj/events only: a dict subclass lying through
+    # __getitem__ could spell the +0x548 slot, and a list
+    # subclass could swallow the trace this routine reports.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
+    # Documented shape only: an undocumented extra key hides
+    # beside the pinned {ptr_0x548, field_0x360} record.
+    if any(type(key) is not str or key not in
+           {"ptr_0x548", "field_0x360"} for key in obj):
+        raise ValueError("obj carries undocumented keys")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     field = obj["ptr_0x548"]
-    if field is None:
+    if _is_null_field(field):
         events.append("early-return: +0x548 slot null")
         return "returned"
+    # Produce/emit are read only on the proceed path: a
+    # non-callable must refuse before either runs, while the
+    # null-slot arm above leaves both unread.
+    if not callable(produce) or not callable(emit):
+        raise ValueError("produce and emit must be callable")
     temp = produce("temp-slot", field)
+    if type(temp) is not TempString:
+        raise ValueError("produce must return an exact TempString")
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
