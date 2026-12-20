@@ -232,6 +232,17 @@ def hex_encode(data, uppercase=True):
     return data
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except KeyError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class ChainExhausted(Exception):
     """The transform chain ran out of nodes without a terminal
     transform (the binary would dereference past the chain)."""
@@ -294,10 +305,11 @@ class Record(object):
 
     @property
     def encoded(self):
-        return encode_varint32(len(self.key)) + self.key
+        key = _field(self, "key")
+        return encode_varint32(len(key)) + key
 
     def __repr__(self):
-        return "Record(%r)" % (self.key,)
+        return "Record(%r)" % (_field(self, "key"),)
 
 
 class CountNode(object):
@@ -322,11 +334,13 @@ class IndexNode(object):
     def insert(self, record):
         """Insert one record into the sub-index, ordered by the
         comparator (the observable contract of 0x605f340)."""
-        keys = [r.key for r in self.index]
+        index = _field(self, "index")
+        keys = [_field(r, "key") for r in index]
+        record_key = _field(record, "key")
         pos = 0
-        while pos < len(keys) and compare_records(keys[pos], record.key) < 0:
+        while pos < len(keys) and compare_records(keys[pos], record_key) < 0:
             pos += 1
-        self.index.insert(pos, record)
+        index.insert(pos, record)
 
 
 class HashLinkListRep(object):
@@ -366,7 +380,8 @@ class HashLinkListRep(object):
 
     def _bucket_index(self, key):
         """Hash the transformed key, bucket = (count * hash) >> 64."""
-        transformed, tlen = run_transform_chain(self.transform_nodes, key)
+        transformed, tlen = run_transform_chain(
+            _field(self, "transform_nodes"), key)
         transformed = _bytes_like(transformed, "transformed key")
         # tlen is the signed remaining length after canonical
         # hops strip 8 each, so short keys legitimately arrive
@@ -376,7 +391,8 @@ class HashLinkListRep(object):
         if type(tlen) is not int or tlen > len(transformed):
             raise ValueError("transformed length out of range")
         # Stored bucket count is re-read exactly on every use.
-        bucket_count = _exact(self.bucket_count, "bucket count")
+        bucket_count = _exact(_field(self, "bucket_count"),
+                              "bucket count")
         if bucket_count == 0:
             raise ValueError("bucket count must be nonzero")
         prefix = transformed[:tlen] if tlen > 0 else b""
@@ -393,56 +409,61 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
-        key = record.key
+        key = _field(record, "key")
         bucket, _tkey = self._bucket_index(key)
-        head = self.buckets[bucket]
+        buckets = _field(self, "buckets")
+        head = buckets[bucket]
         if head is None:
             record.next = None
-            self.buckets[bucket] = record
+            buckets[bucket] = record
             return ("empty-bucket", bucket)
-        if isinstance(head, Record) and head.next is None:
+        if isinstance(head, Record) and _field(head, "next") is None:
             # Second insert into a bare-head bucket: wrap it in a
             # 0x10-byte count node (count 1), then fall through.
             head = CountNode(head, 1)
-            self.buckets[bucket] = head
+            buckets[bucket] = head
         if isinstance(head, IndexNode):
-            head.count = (_exact(head.count, "index count") + 1) & MASK
+            head.count = (_exact(_field(head, "count"),
+                                 "index count") + 1) & MASK
             head.insert(record)
             return ("sub-index-insert", bucket)
         # Plain chain head: a CountNode. Threshold checks run on the
         # pre-insert count, then the count increments. Stored
         # count/thresholds are re-read exactly before comparing.
-        head_count = _exact(head.count, "chain count")
-        convert_threshold = _exact(self.convert_threshold,
+        head_count = _exact(_field(head, "count"), "chain count")
+        convert_threshold = _exact(_field(self, "convert_threshold"),
                                    "convert threshold")
-        log_wrapped = _exact(self.log_threshold, "log threshold")
+        log_wrapped = _exact(_field(self, "log_threshold"),
+                             "log threshold")
         log_threshold = (log_wrapped - (1 << 64)
                          if log_wrapped >= (1 << 63) else log_wrapped)
         if log_threshold > 0 and head_count == log_threshold:
-            if self.log_sink is not None:
-                self.log_sink(bucket, head.count,
+            log_sink = _field(self, "log_sink")
+            if log_sink is not None:
+                log_sink(bucket, _field(head, "count"),
                               hex_encode(key, uppercase=True))
         if head_count == convert_threshold:
-            index = IndexNode(head.count + 1)
-            node = head.next
+            index = IndexNode(_field(head, "count") + 1)
+            node = _field(head, "next")
             while node is not None:
                 index.insert(node)
-                node = node.next
+                node = _field(node, "next")
             index.insert(record)
-            self.buckets[bucket] = index
+            buckets[bucket] = index
             return ("converted", bucket)
-        head.count = (_exact(head.count, "chain count") + 1) & MASK
+        head.count = (_exact(_field(head, "count"),
+                             "chain count") + 1) & MASK
         # Ordered splice: walk from head.next comparing each node's
         # key against the DECODED key via slot 0x10; splice the
         # record before the first node that compares >= 0, or at
         # the end when the chain runs out.
         prev = None
-        cur = head.next
+        cur = _field(head, "next")
         while cur is not None:
-            if compare_records(cur.key, key) >= 0:
+            if compare_records(_field(cur, "key"), key) >= 0:
                 break
             prev = cur
-            cur = cur.next
+            cur = _field(cur, "next")
         record.next = cur
         if prev is not None:
             prev.next = record
