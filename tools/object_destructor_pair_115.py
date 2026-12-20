@@ -38,6 +38,16 @@ MEMBER_ELEMENT_DESTROY = 0x60D4F70
 MASK64 = (1 << 64) - 1
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing like every other malformed spelling.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
+
 def _is_null_array(value):
     # The +0x48 array slot is a qword pointer: a wide-zero
     # integer spelling is the null that skips delete[].
@@ -83,7 +93,9 @@ def destroy(obj, events, member_destroy):
     # Validate the +0x48 slot before the first side effect: a
     # bool array refuses with the object untouched, not after
     # the member is destroyed and the vptr replaced.
-    null_array = _is_null_array(obj.array)
+    array = _field(obj, "array")
+    member = _field(obj, "member")
+    null_array = _is_null_array(array)
     if type(events) is not list:
         raise ValueError("events is not an exact list: %r" % (events,))
     if not callable(member_destroy):
@@ -91,7 +103,7 @@ def destroy(obj, events, member_destroy):
                          % (member_destroy,))
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
-    member_destroy(obj.member, events)
+    member_destroy(member, events)
     if not null_array:
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
