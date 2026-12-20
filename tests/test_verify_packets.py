@@ -110,6 +110,28 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate manifest entry'):
             self.run_all()
 
+    def test_unicode_line_separator_does_not_spell_an_entry(self):
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        # The entry sits after a U+2028 inside a comment line:
+        # splitlines() attested it as a row; LF-only splitting
+        # leaves a comment-only manifest, which is empty.
+        self.manifest(room, '# note\u2028' + row)
+        with self.assertRaisesRegex(ValueError, 'Empty packet manifest'):
+            self.run_all()
+
+    def test_form_feed_in_entry_path_rejected(self):
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        self.manifest(room, row.replace('a.txt', 'a\x0c.txt'))
+        with self.assertRaisesRegex(ValueError, 'Invalid manifest entry'):
+            self.run_all()
+
+    def test_crlf_manifest_still_passes(self):
+        room = self.packet()
+        self.manifest(room, self.entry(room, 'a.txt').replace('\n', '\r\n'))
+        self.run_all()
+
     def test_empty_manifest_rejected(self):
         room = self.packet()
         self.manifest(room, '# only a comment\n')
