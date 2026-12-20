@@ -289,5 +289,50 @@ class CallFrameStaticTests(unittest.TestCase):
             re21.forwarded_gas(1, -1, 64)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(re21.project_address(1), bytes(19) + b'\x01')
+        self.assertEqual(re21.copy_result(b'ab', 0, 4), b'ab' + bytes(2))
+        self.assertEqual(re21.words_for_bytes(0), 0)
+        self.assertEqual(re21.words_for_bytes(33), 2)
+        self.assertEqual(re21.base_charge(10, 3), (0, 7))
+        self.assertEqual(re21.copy_charge(100, 32, 3), (0, 97))
+        self.assertEqual(re21.memory_cost(2, 3, 2), 8)
+        self.assertEqual(re21.call_stack_gate(7, 0, 0), (0, 0, 'ranges_ready'))
+        self.assertEqual(re21.range_check(0, 0), 'empty')
+        self.assertEqual(re21.range_check(0, 1), 'accepted')
+        self.assertEqual(re21.forwarded_gas(100, 10, 4), (90, 10))
+        for fn, args in ((re21.project_address, (True,)),
+                         (re21.project_address, (Va(1),)),
+                         (re21.copy_result, (Blob(b'ab'), 0, 2)),
+                         (re21.copy_result, (b'ab', Va(0), 2)),
+                         (re21.words_for_bytes, (Va(33),)),
+                         (re21.base_charge, (True, 3)),
+                         (re21.copy_charge, (100, Va(32), 3)),
+                         (re21.memory_cost, (2, 3, Va(2))),
+                         (re21.call_stack_gate, (Va(7), 0, 0)),
+                         (re21.range_check, (0, Va(1))),
+                         (re21.forwarded_gas, (100, 10, Va(4))),
+                         (lambda: re21.forwarded_gas(100, 10, 4, Va(0)), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
