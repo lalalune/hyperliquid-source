@@ -85,5 +85,44 @@ class CallHost115(unittest.TestCase):
         self.assertEqual(t.sat_s64(5, 7), 12)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _acc = {'hash': bytes(32), 'w28': bytes(32), 'nonce': 0, 'f8c': 8}
+        self.assertEqual(t.u64(5), 5)
+        self.assertEqual(t.u64(-1), (1 << 64) - 1)
+        self.assertEqual(t.sat_s64(1, 2), 3)
+        self.assertEqual(t.sat_s64((1 << 63) - 1, 1), (1 << 63) - 1)
+        self.assertTrue(t.empty_account(_acc, 3, bytes(32)))
+        self.assertTrue(t.empty_account(_acc, 0, bytes(32)))
+        self.assertEqual(t.norm_events([(1, 2), [3]]), [(1, 2), (3,)])
+        for fn, args in ((t.u64, (True,)),
+                         (t.u64, (Va(5),)),
+                         (t.sat_s64, (True, 2)),
+                         (t.sat_s64, (1, Va(2))),
+                         (lambda: t.empty_account(Map(_acc), 3, bytes(32)), ()),
+                         (lambda: t.empty_account(_acc, Va(3), bytes(32)), ()),
+                         (lambda: t.empty_account(_acc, 3, Blob(bytes(32))), ()),
+                         (t.norm_events, (Keys([(1, 2)]),)),
+                         (t.norm_events, (Got([(1, 2)]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

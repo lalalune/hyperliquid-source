@@ -148,10 +148,14 @@ HOST_RANGE = (0, 0)
 
 # ---------------------------------------------------------------- case model
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int x')
     return x & M64
 
 
 def sat_s64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat_s64 requires exact int a/b')
     """Signed saturating 64-bit add of two u64 words (the lea/sar/xor/cmovo idiom)."""
     s = (a - (1 << 64) if a >> 63 else a) + (b - (1 << 64) if b >> 63 else b)
     if s > (1 << 63) - 1:
@@ -162,6 +166,8 @@ def sat_s64(a, b):
 
 
 def empty_account(a, v396, keccak_empty):
+    if type(a) is not dict or type(v396) is not int or type(keccak_empty) not in (bytes, bytearray):
+        raise ValueError('empty_account requires exact dict a, exact int v396 and exact bytes/bytearray keccak_empty')
     if v396 > 2:
         if a["hash"] != keccak_empty and a["hash"] != bytes(32):
             return False
@@ -453,6 +459,8 @@ class Run:
 
 
 def norm_events(ev):
+    if type(ev) not in (list, tuple):
+        raise ValueError('norm_events requires exact list/tuple ev')
     return [tuple(e) for e in ev]
 
 
