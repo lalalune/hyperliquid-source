@@ -70,10 +70,41 @@ class BadAlloc(ValueError):
     """__throw_bad_alloc (PLT 0x63f0ed0)."""
 
 
+def _check_source_shape(inline, heap):
+    # The inline table is exactly eight qword slots and the heap
+    # tail is a plain list: a short inline table crashed with a
+    # raw IndexError mid-drain, and a str/dict/set spelling was
+    # walked as its characters/keys instead of the modelled range.
+    if type(inline) is not list or len(inline) != INLINE_CAPACITY:
+        raise ValueError("inline must be a list of eight slots")
+    if type(heap) is not list:
+        raise ValueError("heap must be a list")
+
+
+def _check_deque_shape(slots, start, finish):
+    # Map slots hold one 64-value chunk or None, and the iterators
+    # are (node, slot) pairs with slot in 0..63: a negative node
+    # aliased the last map slot, a slot of 64 spelled a position
+    # no chunk has, and a str pair was read as its characters.
+    if type(slots) is not list or any(
+            chunk is not None
+            and (type(chunk) is not list or len(chunk) != CHUNK_SLOTS)
+            for chunk in slots):
+        raise ValueError("slots must be a list of chunks or None")
+    for name, pos in (("start", start), ("finish", finish)):
+        if type(pos) is not tuple or len(pos) != 2 or any(
+                type(v) is not int for v in pos) or pos[0] < 0 \
+                or not 0 <= pos[1] < CHUNK_SLOTS:
+            raise ValueError("%s must be a (node, slot) pair" % name)
+    if finish < start:
+        raise ValueError("finish iterator is before start iterator")
+
+
 class Source:
     """The drained range: eight inline slots, a heap tail, a base count."""
 
     def __init__(self, inline, heap, base):
+        _check_source_shape(inline, heap)
         self.inline = list(inline)
         self.heap = list(heap)
         self.base = base
@@ -97,6 +128,7 @@ class Deque:
     """
 
     def __init__(self, slots, start, finish):
+        _check_deque_shape(slots, start, finish)
         self.slots = list(slots)
         self.start = tuple(start)
         self.finish = tuple(finish)
@@ -196,12 +228,17 @@ def _append_one(trace, dq, value):
             dq.start = (dq.start[0] + shift, dq.start[1])
             dq.finish = (dq.finish[0] + shift, dq.finish[1])
             f_node, f_slot = dq.finish
+        if f_node >= len(dq.slots) or dq.slots[f_node] is None \
+                or f_node + 1 >= len(dq.slots):
+            raise ValueError("finish node has no chunk to fill")
         chunk = _alloc_chunk(trace)
         dq.slots[f_node + 1] = chunk
         trace.append(("store", f_node, f_slot, value))
         dq.slots[f_node][f_slot] = value
         dq.finish = (f_node + 1, 0)
         return
+    if f_node >= len(dq.slots) or dq.slots[f_node] is None:
+        raise ValueError("finish node has no chunk to fill")
     trace.append(("store", f_node, f_slot, value))
     dq.slots[f_node][f_slot] = value
     dq.finish = (f_node, f_slot + 1)
@@ -216,6 +253,12 @@ def drain(owner_guard_target, dq, source):
     per drained element.
     """
     guard = _qword("owner_guard_target", owner_guard_target)
+    if type(source) is not Source or type(dq) is not Deque:
+        raise ValueError("drain requires an exact Source and Deque")
+    # Fields may have been mutated since construction; refuse a
+    # malformed shape before the entry guard or any store.
+    _check_source_shape(source.inline, source.heap)
+    _check_deque_shape(dq.slots, dq.start, dq.finish)
     count = source.count()
     # Validate (and mask) exactly the elements the drain will store
     # before any guard/store: inline slots past the count and heap

@@ -166,3 +166,49 @@ def test_base_elements_and_map_size_at_qword_width():
     assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
     assert not any(s[0] == "zero_base" for s in trace)
     assert src.base == 1 << 64 and src.heap == []
+
+
+def test_exact_source_and_deque_shapes():
+    # A short inline table crashed with a raw IndexError once the
+    # count reached past it; str spellings were walked as characters.
+    for inline, heap in (([1, 2], []), ("12345678", []),
+                         ([0] * 8, "ab"), ([0] * 9, [])):
+        try:
+            Source(inline, heap, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed source accepted")
+    for slots, start, finish in (
+            ([[None] * 64], (-1, 0), (0, 0)),
+            ([[None] * 64], (0, 0), (0, 64)),
+            ([[None] * 63], (0, 0), (0, 0)),
+            ([[None] * 64], "00", (0, 0)),
+            ([[None] * 64], (1, 0), (0, 0))):
+        try:
+            Deque(slots, start, finish)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed deque accepted")
+    # A finish node with no chunk refuses before any store, and
+    # the source is not reset.
+    dq = Deque([None] * 4, (1, 0), (1, 0))
+    src = Source([7] + [0] * 7, [], 1)
+    try:
+        drain(GUARD, dq, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("chunkless finish node accepted")
+    assert dq.finish == (1, 0) and src.base == 1
+    # Foreign source/deque spellings are not the modelled holders.
+    for dq_arg, src_arg in ((object(), src), (_deque(4, (1, 0), (1, 0)),
+                                               object())):
+        try:
+            drain(GUARD, dq_arg, src_arg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign holder accepted")
+
