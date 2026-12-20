@@ -130,5 +130,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_frame_entries_and_va_exact(self):
+        class Frame(dict):
+            pass
+        frame = packet.frame_of([{'start': 0x1000, 'end': 0x1010}])
+        self.assertEqual(frame(0x1005), 0x1000)
+        self.assertIsNone(frame(0x2000))
+        for fdes in ([Frame(start=0x1000, end=0x1010)],
+                     [{'start': True, 'end': 2}],
+                     [{'start': 0.0, 'end': 2.0}],
+                     [{'start': 0x1000}],
+                     [{'start': 0x1000, 'end': '0x1010'}]):
+            with self.assertRaisesRegex(ValueError, 'exact dict FDE'):
+                packet.frame_of(fdes)
+        for va in (True, 4101.0, '0x1005'):
+            with self.assertRaisesRegex(ValueError, 'exact int va'):
+                frame(va)
+
 if __name__ == '__main__':
     unittest.main()
