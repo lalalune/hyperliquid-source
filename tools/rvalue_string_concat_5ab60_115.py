@@ -64,11 +64,23 @@ def _exact_string(string, name):
     return string
 
 
+def _field(string, name):
+    # Only an exact str key is the stored string field: a
+    # str-subclass key hash-equals the documented name, so
+    # string[name] spelled bytes/capacity/sso from a field
+    # nobody stored under that name. A missing exact field
+    # keeps the KeyError a missing field already raised.
+    for key in string:
+        if type(key) is str and key == name:
+            return string[key]
+    raise KeyError(name)
+
+
 def _sso(string):
     # sso is the short-string flag, an exact bool: a truthy
     # "false" took the SSO arm (capacity 15, inline copy) for a
     # heap string and a falsy [] the heap arm for an SSO one.
-    value = string["sso"]
+    value = _field(string, "sso")
     if type(value) is not bool:
         raise ValueError("sso must be an exact bool")
     return value
@@ -80,7 +92,7 @@ def capacity(string):
     _exact_string(string, "string")
     if _sso(string):
         return SSO_CAPACITY
-    return _exact(string["capacity"], "capacity") & ((1 << 64) - 1)
+    return _exact(_field(string, "capacity"), "capacity") & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
@@ -119,8 +131,8 @@ def concat(lhs, rhs):
     """
     _exact_string(lhs, "lhs")
     _exact_string(rhs, "rhs")
-    lhs_bytes = _bytes_like(lhs["bytes"], "lhs bytes")
-    rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
+    lhs_bytes = _bytes_like(_field(lhs, "bytes"), "lhs bytes")
+    rhs_bytes = _bytes_like(_field(rhs, "bytes"), "rhs bytes")
     total = len(lhs_bytes) + len(rhs_bytes)
     lhs_capacity = capacity(lhs)
     if total > lhs_capacity:
