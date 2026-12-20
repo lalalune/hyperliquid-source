@@ -173,6 +173,39 @@ def main():
     check(byte_getter(ByteSource(1, 0, b"\x41", 0x77)) == 0,
           "exact source still reads the selector arm")
 
+    # Deleted modelled fields refuse with ValueError on the arm
+    # that reads them, instead of crashing raw with
+    # AttributeError; fields on unread arms stay unread.
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    del src.flag
+    expect_raises(lambda: byte_getter(src), "deleted flag raises")
+    src = ByteSource(1, 0, b"\x41", 0x99)
+    del src.selector
+    expect_raises(lambda: byte_getter(src),
+                  "deleted selector raises on flag 1")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    del src.vector
+    expect_raises(lambda: byte_getter(src), "deleted vector raises")
+    src = ByteSource(0, 0, b"", 0x99)
+    del src.default
+    expect_raises(lambda: byte_getter(src),
+                  "deleted default raises on empty vector")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    del src.selector
+    check(byte_getter(src) == 0x41,
+          "deleted selector unread when flag is not 1")
+    src = ByteSource(1, 0, b"\x41", 0x99)
+    del src.vector
+    del src.default
+    check(byte_getter(src) == 0,
+          "deleted vector/default unread on non-negative selector")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    del src.default
+    check(byte_getter(src) == 0x41,
+          "deleted default unread on non-empty vector")
+    check(byte_getter(ByteSource(0, 0, b"\x41", 0x99)) == 0x41,
+          "intact source still returns first vector byte")
+
     print("%d checks pass" % CHECKS[0])
 
 
