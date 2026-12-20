@@ -65,6 +65,15 @@ def _count(value):
     return _exact(value, "use count") & COUNT_MASK
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class Target:
     """A target object carrying a 32-bit use count at +0x00."""
 
@@ -100,7 +109,8 @@ def make_control_block(out, target):
     if type(target) is not Target:
         raise ValueError("target must be an exact Target")
     events = []
-    target.use_count = (_count(target.use_count) + 1) & COUNT_MASK
+    target.use_count = (_count(_field(target, "use_count", "target"))
+                        + 1) & COUNT_MASK
     events.append("count_inc")
     block = Block(target)
     events.append("alloc16")
@@ -124,17 +134,23 @@ def reset_control_block(block):
     # Block this module constructs carries the modelled layout.
     if type(block) is not Block:
         raise ValueError("block must be an exact Block")
-    if type(block.target) is not Target:
+    # Snapshot every modelled field before any write: a field
+    # deleted after construction refuses here instead of crashing
+    # raw (target/freed/use_count) or being silently recreated by
+    # the vptr rewrite below, after the count already moved.
+    target = _field(block, "target", "block")
+    freed = _field(block, "freed", "block")
+    _field(block, "vptr", "block")
+    if type(target) is not Target:
         raise ValueError("block target must be an exact Target")
-    if type(block.freed) is not bool:
+    if type(freed) is not bool:
         raise ValueError("block freed flag must be an exact bool")
-    if block.freed:
+    if freed:
         # The deleting destructor already returned this block to
         # operator delete; resetting it again would decrement the
         # target's use count a second time for one construction.
         raise ValueError("freed block cannot be reset again")
-    target = block.target
-    count = _count(target.use_count)
+    count = _count(_field(target, "use_count", "target"))
     block.vptr = VTABLE_ADDRESS
     target.use_count = (count - 1) & COUNT_MASK
     return target.use_count
