@@ -56,8 +56,12 @@ def _effective(record):
         raise ValueError("record buffer must be bytes-like")
     # A strided view is not the contiguous data-pointer target:
     # bytes() would compact every other byte into a record the
-    # routine never held, spelling a false exact match.
-    if type(buffer) is memoryview and not buffer.c_contiguous:
+    # routine never held, spelling a false exact match. A
+    # multi-dimensional (or 0-d) view is C-contiguous yet
+    # flattens through bytes() the same way, spelling a record
+    # nobody stored flat.
+    if type(buffer) is memoryview and (buffer.ndim != 1
+                                       or not buffer.c_contiguous):
         raise ValueError("record buffer must be contiguous")
     data = bytes(buffer)
     if type(length) is not int:
