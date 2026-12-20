@@ -89,6 +89,8 @@ def _registry_for_type(option_type):
     # alias a registered type through hash/equality.
     if type(option_type) is not int:
         raise ValueError("option_type must be an exact integer")
+    if option_type not in TYPES:
+        raise ValueError("unknown option_type %r" % (option_type,))
     _, address, _ = TYPES[option_type]
     return UNORDERED[address]
 
@@ -136,8 +138,11 @@ def serialize(option_type, value):
     """
     if type(value) is not int:
         raise ValueError("value must be an exact integer")
-    value &= (1 << (8 * FIELD_BYTES[option_type])) - 1
+    # Validate the OptionType before indexing FIELD_BYTES with it:
+    # a bool/str/unknown spelling otherwise leaks a raw KeyError
+    # instead of the ValueError parse raises for the same input.
     registry = _registry_for_type(option_type)
+    value &= (1 << (8 * FIELD_BYTES[option_type])) - 1
     for name in reversed(list(registry)):
         if registry[name] == value:
             return name

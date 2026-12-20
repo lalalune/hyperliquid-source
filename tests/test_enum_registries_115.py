@@ -159,3 +159,21 @@ def test_bool_and_float_spellings_refused():
         else:
             raise AssertionError(f"value {bad_value!r} aliased a byte")
     assert serialize(13, 1) == "kSnappyCompression"
+
+
+def test_unknown_option_type_refused_with_value_error():
+    # serialize indexed FIELD_BYTES before validating the
+    # OptionType, so bool/str/unknown spellings leaked a raw
+    # KeyError; parse leaked one for an unknown exact int. Both
+    # helpers refuse every unregistered spelling with ValueError.
+    for bad_type in (True, "13", 999, -1):
+        for func, arg in ((serialize, 1), (parse, "kZSTD")):
+            try:
+                func(bad_type, arg)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    f"{func.__name__}({bad_type!r}) not refused")
+    assert serialize(13, 1) == "kSnappyCompression"
+    assert parse(13, "kZSTD") == 7
