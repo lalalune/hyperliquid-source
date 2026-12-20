@@ -112,5 +112,29 @@ class XXH64OneshotTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+class StridedInputTests(unittest.TestCase):
+    """Model-only spellings; no captured target is opened."""
+
+    def test_strided_or_multidim_input_refused(self):
+        # The short path read gathered bytes (hashing b'abc' for
+        # the strided view of b'aXbXcX'); longer strided views and
+        # 2-D views crashed raw in struct/indexing. The streaming
+        # update compacted/flattened via bytes(data).
+        for data in (memoryview(b'aXbXcX')[::2],
+                     memoryview(b'abc')[::-1],
+                     memoryview(b'abcd').cast('B', [2, 2])):
+            with self.assertRaises(ValueError):
+                m.xxh64_model(data)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(data)
+            with self.assertRaises(ValueError):
+                m.XXH64Stream(0).update(data)
+        self.assertEqual(m.xxh64_model(memoryview(b'abc')),
+                         0x44BC2CF5AD770999)
+        stream = m.XXH64Stream(0)
+        stream.update(memoryview(b'abc'))
+        self.assertEqual(stream.digest(), 0x44BC2CF5AD770999)
+
+
 if __name__ == '__main__':
     unittest.main()

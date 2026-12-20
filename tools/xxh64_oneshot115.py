@@ -179,6 +179,16 @@ def _tail8(h, data, i):
     return (rol64(h, 27) * P1 + P4) & MASK64
 
 
+def _refuse_strided(data):
+    # Indexing/bytes() would read gathered bytes from a strided
+    # view on the short path (and crash raw in struct on longer
+    # or multi-dimensional ones), hashing bytes that are not
+    # adjacent in the caller's buffer.
+    if isinstance(data, memoryview) and (
+            data.ndim != 1 or not data.c_contiguous):
+        raise ValueError('data must be a contiguous byte buffer')
+
+
 def xxh64_model(data, seed=0):
     """Transliteration of the disassembly at 0x61dae20..0x61db121.
 
@@ -187,6 +197,7 @@ def xxh64_model(data, seed=0):
     1-byte rounds, avalanche. ``data`` must be non-null (see
     ``xxh64_null`` for the null-pointer rule).
     """
+    _refuse_strided(data)
     n = len(data)
     i = 0
     # 0x61dae24..0x61dae48: rax = P5 + seed + n (kept for the short path).
@@ -259,6 +270,7 @@ def _merge(acc, val):
 
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 from the public specification (while loops)."""
+    _refuse_strided(data)
     n = len(data)
     i = 0
     if n >= 32:
@@ -323,6 +335,7 @@ class XXH64Stream:
         self.lanes_started = False
 
     def update(self, data):
+        _refuse_strided(data)
         data = bytes(data)
         self.total += len(data)
         self.buf += data
