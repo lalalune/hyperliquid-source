@@ -249,6 +249,14 @@ CONTEXT_LEGEND = {
 
 
 def va_bytes(data, secs, va, size):
+    if (type(data) is not bytes or type(secs) not in (list, tuple)
+            or type(va) is not int or type(size) is not int
+            or any(type(s) is not dict
+                   or type(s.get('type')) is not int
+                   or type(s.get('address')) is not int
+                   or type(s.get('size')) is not int
+                   or type(s.get('offset')) is not int for s in secs)):
+        raise ValueError('exact bytes data, section entries and int va/size required')
     for s in secs:
         if (s['type'] != 8 and s['address'] <= va
                 < s['address'] + s['size']):
@@ -258,6 +266,14 @@ def va_bytes(data, secs, va, size):
 
 
 def offset_of(data, secs, va):
+    if (type(data) is not bytes or type(secs) not in (list, tuple)
+            or type(va) is not int
+            or any(type(s) is not dict
+                   or type(s.get('type')) is not int
+                   or type(s.get('address')) is not int
+                   or type(s.get('size')) is not int
+                   or type(s.get('offset')) is not int for s in secs)):
+        raise ValueError('exact bytes data, section entries and int va required')
     for s in secs:
         if (s['type'] != 8 and s['address'] <= va
                 < s['address'] + s['size']):
@@ -278,6 +294,11 @@ def fde_extents(data):
 
 
 def extent_of(extents, va):
+    if (type(extents) not in (list, tuple) or type(va) is not int
+            or any(type(e) is not tuple or len(e) != 2
+                   or type(e[0]) is not int or type(e[1]) is not int
+                   for e in extents)):
+        raise ValueError('exact extent entries and int va required')
     import bisect
     starts = [e[0] for e in extents]
     i = bisect.bisect_right(starts, va) - 1

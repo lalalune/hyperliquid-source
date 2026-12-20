@@ -125,5 +125,32 @@ class LuLazyLockConsumersTest(unittest.TestCase):
             analyze(bytes(data))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        import lu_lazylock_consumers as lu
+        class Blob(bytes):
+            pass
+        class Secs(list):
+            pass
+        class Sec(dict):
+            pass
+        secs = [{'type': 1, 'address': 0x1000, 'size': 10, 'offset': 0}]
+        self.assertEqual(lu.va_bytes(b'0123456789', secs, 0x1002, 3), b'234')
+        self.assertEqual(lu.offset_of(b'0123456789', secs, 0x1002), 2)
+        self.assertEqual(lu.extent_of([(0, 16)], 5), (0, 16))
+        for fn, args in ((lu.va_bytes, (Blob(b'0123456789'), secs, 0x1002, 3)),
+                         (lu.va_bytes, (bytearray(b'0123456789'), secs, 0x1002, 3)),
+                         (lu.va_bytes, (b'0123456789', Secs(secs), 0x1002, 3)),
+                         (lu.va_bytes, (b'0123456789', [Sec(secs[0])], 0x1002, 3)),
+                         (lu.va_bytes, (b'0123456789', secs, True, 3)),
+                         (lu.offset_of, (b'0123456789', secs, True)),
+                         (lu.offset_of, (bytearray(b'0123456789'), secs, 0x1002)),
+                         (lu.extent_of, ([[0, 16]], 5)),
+                         (lu.extent_of, ([(0, True)], 5)),
+                         (lu.extent_of, ([(0, 16)], True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
