@@ -106,5 +106,28 @@ class ExactTypeControls(unittest.TestCase):
             packet.render(ResultDict(a=1))
 
 
+
+class ExactEvidenceRenderTests(unittest.TestCase):
+    def test_render_refuses_inexact_evidence(self):
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')},
+                    {'a': 1.5}, {'a': b'x'}, {'a': [{'b': (2,)}]},
+                    {'a': '\ud800'}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null,\n'
+                         b'    "x"\n  ]\n}\n')
+    def test_exact_mask_must_be_exact_int(self):
+        for bad in (True, 1.5, -1, 'ff'):
+            with self.assertRaises(ValueError):
+                packet._exact(0x1234, 'field', bad)
+        self.assertEqual(packet._exact(0x1234, 'field', 0xFF), 0x34)
+
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x54b8b86] = '00'
+        with self.assertRaises(TypeError):
+            packet.SLOTS[0x64e0f70] = 0
+
 if __name__ == '__main__':
     unittest.main()
