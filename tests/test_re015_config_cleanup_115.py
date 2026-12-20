@@ -317,3 +317,15 @@ class ExactTypeControls(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactOffsetTest(unittest.TestCase):
+    def test_file_offset_requires_exact_int_va_and_size(self):
+        sec = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+               'offset': 0, 'size': 16}
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                         (0x1000, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                scan.file_offset([sec], va, size, True)
+        self.assertEqual(scan.file_offset([sec], 0x1000, 1, True), (0, '.text'))
