@@ -150,12 +150,32 @@ def manager_op(manager, dest, src, op):
     and does nothing (returns 0) for ops 2 and 3. `dest`/`src` are
     one-element lists standing in for the functor storage cells.
     """
+    # The op is a native enum word: a bool/float spelling must
+    # not alias clone (True == 1) or typeinfo (0.0 == 0), and an
+    # op outside the pinned 0..3 set is not a silent no-op.
+    if type(op) is not int or op not in (MANAGER_GET_TYPEINFO,
+                                         MANAGER_CLONE,
+                                         MANAGER_NOOP_2,
+                                         MANAGER_NOOP_3):
+        raise ValueError("manager op is not a pinned op: %r" % (op,))
     if op == MANAGER_GET_TYPEINFO:
+        # Validate the manager and the destination cell before
+        # the store: an unknown manager crashed with KeyError
+        # and a tuple/short dest with a raw TypeError/IndexError.
+        if type(manager) is not int or manager not in MANAGER_TYPEINFO:
+            raise ValueError("unknown manager: %r" % (manager,))
+        if type(dest) is not list or len(dest) != 1:
+            raise ValueError("dest must be an exact one-element list")
         dest[0] = MANAGER_TYPEINFO[manager]
         return 0
     if op == MANAGER_CLONE:
+        if type(dest) is not list or len(dest) != 1:
+            raise ValueError("dest must be an exact one-element list")
+        if type(src) is not list or len(src) != 1:
+            raise ValueError("src must be an exact one-element list")
         dest[0] = src[0]
         return 0
+    # Ops 2 and 3 read neither cell and stay no-ops.
     return 0
 
 
