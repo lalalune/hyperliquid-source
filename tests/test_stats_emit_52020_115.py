@@ -95,6 +95,16 @@ def main():
     except ValueError:
         check("null object raises", True)
     check("null object makes no calls", calls == [])
+    # A wide-zero object pointer is the null object too: the
+    # modelled ValueError before any call, not a subscript
+    # TypeError.
+    for null_obj in (0, 1 << 64):
+        try:
+            stats_emit(null_obj, produce, emit, [])
+            check("wide-zero object raises", False)
+        except ValueError:
+            check("wide-zero object raises", True)
+    check("wide-zero object makes no calls", calls == [])
 
     # 6. Throwing emit: the landing pad disposes the temp
     # and unwinding resumes, for heap and inline temps.
@@ -163,6 +173,77 @@ def main():
     except ValueError:
         check("bool capacity raises", True)
     check("capacity is read after emit", len(calls) == 1)
+
+    # 8. The +0x548 slot is a qword pointer, so a plain integer
+    # null spelling (0, or 2**64 wrapping to it) takes the same
+    # early return as None: no produce, no emit, no disposal.
+    for null_field in (0, 2 ** 64):
+        calls.clear()
+        result, events = run({"ptr_0x548": null_field,
+                              "field_0x360": "sink"}, produce, emit)
+        check("null qword slot returns: %r" % null_field,
+              result == "returned")
+        check("null qword slot events: %r" % null_field,
+              events == ["early-return: +0x548 slot null"])
+        check("null qword slot makes no calls: %r" % null_field,
+              calls == [])
+    # 9. Lying subclasses refuse before any event or call: a
+    # dict subclass could spell the +0x548 slot, a list
+    # subclass could swallow the trace, and a TempString
+    # subclass could spell its pointer/capacity/slot address.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return "field-obj"
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    class LyingTemp(TempString):
+        pass
+
+    good_obj = {"ptr_0x548": "field-obj", "field_0x360": "sink"}
+    for bad_obj, bad_events in ((LyingDict(), []),
+                                (good_obj, Swallowing())):
+        calls.clear()
+        try:
+            stats_emit(bad_obj, produce, emit, bad_events)
+            check("lying obj/events accepted", False)
+        except ValueError:
+            check("lying obj/events refused", True)
+        check("lying obj/events makes no calls", calls == [])
+    for bad_produce, bad_emit in ((None, emit), (produce, None)):
+        events = []
+        try:
+            stats_emit(good_obj, bad_produce, bad_emit, events)
+            check("non-callable hook accepted", False)
+        except ValueError:
+            check("non-callable hook refused", True)
+        check("non-callable hook leaves no events", events == [])
+    calls.clear()
+    events = []
+    try:
+        stats_emit(good_obj,
+                   lambda slot, field: LyingTemp("heap-ptr", 7, False),
+                   emit, events)
+        check("lying TempString accepted", False)
+    except ValueError:
+        check("lying TempString refused", True)
+    check("lying temp refuses before emit", calls == [] and events == [])
+    result, events = run({"ptr_0x548": None, "field_0x360": "sink"},
+                         None, None)
+    check("null slot leaves hooks unread",
+          result == "returned"
+          and events == ["early-return: +0x548 slot null"])
+
+    # Undocumented extra key refuses, even on the null-slot arm.
+    try:
+        run({"ptr_0x548": None, "field_0x360": "sink", "extra": 1},
+            None, None)
+    except ValueError:
+        check("undocumented extra key refused", True)
+    else:
+        check("undocumented extra key refused", False)
     print("%d checks pass" % len(CHECKS))
 
 
