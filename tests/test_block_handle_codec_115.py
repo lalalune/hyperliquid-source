@@ -170,6 +170,7 @@ def main():
             return 0
 
     for bad in (LyingBytes(b"\x01\x02"), LyingBytearray(b"\x01\x02"),
+                memoryview(b"\x01\xff\x02\xff")[::2],
                 [1, 2], "\x01\x02", None, 42, {1: 2}):
         for fn in (lambda b=bad: get_varint64(b),
                    lambda b=bad: block_handle_decode(b)):
