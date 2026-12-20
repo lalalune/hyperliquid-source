@@ -926,10 +926,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1036,11 +1040,15 @@ def facts(image, ext):
 
 # ---------------------------------------------------------------- the reconstruction
 def max8(x):
+    if type(x) is not int:
+        raise ValueError('max8 requires exact int x')
     """RawVec minimum non-zero capacity for one-byte elements: cmp $9 / cmovae into a register preset to 8."""
     return x if x >= 9 else 8
 
 
 def tzcnt(x):
+    if type(x) is not int:
+        raise ValueError('tzcnt requires exact int x')
     if x == 0:
         return 64
     return (x & -x).bit_length() - 1
@@ -1773,6 +1781,8 @@ def coverage(image, ext, executed):
 
 # ---------------------------------------------------------------- generation
 def hexs(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('hexs requires exact bytes/bytearray b')
     return b.hex() if b else "-"
 
 
