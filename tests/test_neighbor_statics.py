@@ -13,6 +13,7 @@ from neighbor_statics import (BODIES, MESSAGE_KINDS, PACKET,
                               message_census, raw_section_headers,
                               relocations, run_pins, slot_records)
 from elf_index import sections
+from neighbor_statics import require
 
 
 def payload(path):
@@ -204,6 +205,19 @@ class NeighborStaticsTest(unittest.TestCase):
         data = self.mutated(0x64b0270, 0x10, 36)
         with self.assertRaises(ValueError):
             message_census(data, relocations(data))
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                require(True, message)
+        require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            require(False, 'checked fact')
 
 
 if __name__ == '__main__':
