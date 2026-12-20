@@ -161,7 +161,11 @@ def model(data, cursor, end):
     # above: a list/dict/str was walked as bytes (a list element
     # 0x100 decoded as a four-byte scalar instead of byte 0x00).
     if type(data) is memoryview:
-        if data.format not in (None, 'B') or data.ndim != 1:
+        # A strided/reversed view is 1-D byte format too, but its
+        # elements are not adjacent in the caller's buffer: the
+        # cursor walk gathered every other byte as the scalar.
+        if (data.format not in (None, 'B') or data.ndim != 1
+                or not data.c_contiguous):
             raise ValueError('data must be a byte string')
     elif type(data) not in (bytes, bytearray):
         raise ValueError('data must be a byte string')

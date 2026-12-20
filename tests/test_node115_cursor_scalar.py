@@ -116,6 +116,19 @@ class CursorScalarModelSpellingTests(unittest.TestCase):
         # The empty arm never dereferences, so data stays unread.
         self.assertEqual(bind.model('not bytes', 0, 0), (0, None, 0))
 
+    def test_strided_or_multidim_data_refused(self):
+        # A strided view decoded the gathered bytes c3 a9 as scalar
+        # 233; the contiguous buffer c3 58 a9 58 decodes 216. A
+        # reversed view read the buffer backwards, and a 2-D view
+        # was already refused by the ndim check.
+        for data in (memoryview(b'\xc3X\xa9X')[::2],
+                     memoryview(b'AB')[::-1],
+                     memoryview(b'ABCD').cast('B', [2, 2])):
+            with self.assertRaises(ValueError):
+                bind.model(data, 0, 2)
+        self.assertEqual(bind.model(memoryview(b'AB'), 0, 2),
+                         (1, 0x41, 1))
+
 
 if __name__ == '__main__':
     unittest.main()
