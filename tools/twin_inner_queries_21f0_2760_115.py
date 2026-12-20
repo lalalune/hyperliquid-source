@@ -45,6 +45,14 @@ def _bytes_like(value, name):
     # its underlying bytes.
     if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a byte buffer" % name)
+    # A strided memoryview compacts under bytes() (every
+    # other byte) and a multi-dimensional one flattens, so
+    # the message/frame would carry bytes at offsets the
+    # binary never reads; only a contiguous 1-D view spells
+    # the buffer (measured in its underlying bytes).
+    if type(value) is memoryview and (value.ndim != 1
+                                      or not value.c_contiguous):
+        raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
 

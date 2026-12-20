@@ -384,6 +384,26 @@ def test_exact_shapes_refuse_lying_spellings():
     assert caller_out_copy(zero_out_record()) == (0, 0)
 
 
+def test_strided_or_multi_dim_buffers_refused():
+    # bytes() compacts a strided memoryview (every other byte)
+    # and flattens a multi-dimensional one, so the message or
+    # frame would carry bytes at offsets the binary never
+    # reads as the pair data / message.
+    for make in (
+            lambda: build_message(0, (memoryview(b"aXbXcX")[::2], 3)),
+            lambda: build_message(0, (memoryview(b"abc")[::-1], 3)),
+            lambda: build_message(
+                0, (memoryview(b"abcd").cast("B", [2, 2]), 4)),
+            lambda: frame(0, 5, memoryview(b"aXbX")[::2]),
+            lambda: frame(0, 5, memoryview(b"abcd").cast("B", [2, 2]))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided/multi-dim buffer accepted")
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
