@@ -169,6 +169,28 @@ def test_raise70_always_stores():
         raise_field70(obj, value)
         expect_equal(obj[0x70], 5)
 
+def test_non_exact_offset_keys_refuse():
+    class Offset(int):
+        pass
+    for obj, fn in (({112.0: 5}, get_field70), ({24.0: 7}, get_field18),
+                    ({Offset(0x70): 5}, get_field70),
+                    ({Offset(0x18): 7}, get_field18)):
+        try:
+            fn(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact offset key accepted: %r" % (obj,))
+    obj = {112.0: 5}
+    try:
+        raise_field70(obj, 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float offset key accepted by raiser")
+    assert obj == {112.0: 5}
+
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -191,14 +213,12 @@ def main():
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
         ("raise70 always stores", test_raise70_always_stores),
         ("lying dict subclass refuses", test_lying_dict_subclass_refuses),
+        ("non-exact offset keys refuse", test_non_exact_offset_keys_refuse),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
     return 0 if passed == len(tests) else 1
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 def test_lying_dict_subclass_refuses():
@@ -225,3 +245,6 @@ def test_lying_dict_subclass_refuses():
     obj = {0x70: 1}
     raise_field70(obj, 5)
     expect_equal(obj[0x70], 5)
+
+if __name__ == "__main__":
+    sys.exit(main())
