@@ -293,7 +293,16 @@ def test_exact_bool_and_byte_operands():
             pass
         else:
             raise AssertionError("non-bytes operand accepted")
-    for slots in (bytes([0x90] * 5), {i: OTHER for i in range(5)},
+    class EvilBytes(bytes):
+        pass
+
+    class EvilDict(dict):
+        pass
+
+    for slots in (bytes([0x90] * 5), EvilBytes(b"\x01\x02\x03\x04\x05"),
+                  memoryview(b"\x01\x02\x03\x04\x05"),
+                  {i: OTHER for i in range(5)},
+                  EvilDict({i: OTHER for i in range(5)}),
                   "slots"):
         try:
             walk_chain(slots)

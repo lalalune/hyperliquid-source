@@ -175,7 +175,7 @@ def _select(slots, expected, comparisons):
     # pinned lazy indexable): a bytes/str spelling was read as its
     # byte/character values and a dict as its integer keys, either
     # selecting a link the chain never held.
-    if type(slots) in (str, bytes, bytearray, dict, set, frozenset) \
+    if isinstance(slots, (str, bytes, bytearray, memoryview, dict, set, frozenset)) \
             or not hasattr(slots, "__len__") \
             or not hasattr(slots, "__getitem__"):
         raise ValueError("slots must be an indexable chain of slots")
