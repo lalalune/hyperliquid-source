@@ -127,6 +127,24 @@ class Len129To240Tests(unittest.TestCase):
         self.assertEqual(
             _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer'), b'abcd')
 
+class BufferSubclassTests(unittest.TestCase):
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return bytes([1]) + bytes(199)
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return bytes([1]) + bytes(199)
+
+        data = bytes(200)
+        for bad in (LyingBytes(data), LyingBytearray(data)):
+            with self.assertRaises(ValueError):
+                m.xxh3_len_129to240(bad)
+        self.assertEqual(m.xxh3_len_129to240(bytearray(data)),
+                         m.xxh3_len_129to240(data))
+
+
 class NativeWidthExactnessTests(unittest.TestCase):
     def test_exact_reads(self):
         data = bytes(range(200))
