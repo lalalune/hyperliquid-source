@@ -115,6 +115,18 @@ class Len129To240Tests(unittest.TestCase):
                 m._ref_len_129to240_64b(data, secret, 12345))
 
 
+    def test_multidimensional_memoryview_refused(self):
+        import xxh3_len_129to240_64b115 as _mod
+        flat = bytes(range(64))
+        for view in (memoryview(flat).cast('B', shape=[8, 8]),
+                     memoryview(flat).cast('B', shape=[64, 1]),
+                     memoryview(b'a').cast('B', shape=[])):
+            with self.assertRaisesRegex(ValueError, 'contiguous'):
+                _mod._bytes(view, 'buffer')
+        self.assertEqual(_mod._bytes(memoryview(flat), 'buffer'), flat)
+        self.assertEqual(
+            _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer'), b'abcd')
+
 class NativeWidthExactnessTests(unittest.TestCase):
     def test_exact_reads(self):
         data = bytes(range(200))
