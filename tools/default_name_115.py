@@ -139,9 +139,12 @@ def _read_name(data, count):
     # Exact buffer types only: a list of byte values, a str, or a
     # bytes subclass spelling different bytes through __getitem__
     # is not the buffer memcmp reads (a memoryview over wider
-    # elements likewise reinterprets its storage).
+    # elements likewise reinterprets its storage, and a strided
+    # view is compacted by bytes() into a name that exists
+    # nowhere contiguously in the caller's buffer).
     if type(data) not in (bytes, bytearray, memoryview) or (
-            type(data) is memoryview and data.itemsize != 1):
+            type(data) is memoryview and
+            (data.itemsize != 1 or not data.c_contiguous)):
         raise TypeError("missing name bytes for memcmp")
     count = _exact_len("name length", count)
     data = bytes(data)
