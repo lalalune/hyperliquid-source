@@ -133,6 +133,16 @@ def _ts_size(value):
     return value & ((1 << 64) - 1)
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing before any state moves.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class Status:
     """A 16-byte rocksdb Status: code +0x00, subcode +0x02,
     message pointer +0x08."""
@@ -148,7 +158,7 @@ class Status:
 
     @property
     def ok(self):
-        return _exact(self.code, 0xFFFF, "status code") == OK
+        return _exact(_field(self, "code"), 0xFFFF, "status code") == OK
 
     def to_bytes(self, msg_ptr=0):
         """The 16-byte layout: code u16 at +0x00, subcode u32 at
@@ -156,8 +166,8 @@ class Status:
         at +0x08. msg_ptr is caller-supplied: the model does not
         invent heap addresses."""
         import struct
-        return struct.pack("<H", _exact(self.code, 0xFFFF, "status code")) \
-            + struct.pack("<I", _exact(self.subcode, 0xFFFFFFFF,
+        return struct.pack("<H", _exact(_field(self, "code"), 0xFFFF, "status code")) \
+            + struct.pack("<I", _exact(_field(self, "subcode"), 0xFFFFFFFF,
                                        "status subcode")) \
             + b"\x00\x00" \
             + struct.pack("<Q", _exact(msg_ptr, (1 << 64) - 1,
@@ -165,7 +175,8 @@ class Status:
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
-            self.code, self.subcode, self.message)
+            _field(self, "code"), _field(self, "subcode"),
+            _field(self, "message"))
 
 
 def put_varint32(value):
@@ -187,19 +198,25 @@ class WriteBatch:
         self.rep = bytearray(12)
         self.flags = 0
 
+    def _rep(self):
+        rep = _field(self, "rep")
+        if type(rep) is not bytearray or len(rep) < 12:
+            raise ValueError("batch rep shape is not the modelled one")
+        return rep
+
     @property
     def sequence(self):
         import struct
-        return struct.unpack_from("<Q", self.rep, 0)[0]
+        return struct.unpack_from("<Q", self._rep(), 0)[0]
 
     @property
     def count(self):
         import struct
-        return struct.unpack_from("<I", self.rep, 8)[0]
+        return struct.unpack_from("<I", self._rep(), 8)[0]
 
     def _bump_count(self):
         import struct
-        struct.pack_into("<I", self.rep, 8,
+        struct.pack_into("<I", self._rep(), 8,
                          (self.count + 1) & 0xFFFFFFFF)
 
     def append_record(self, op, cf_id, key, value=None, ts_size=0):
@@ -220,8 +237,8 @@ class WriteBatch:
             raise ValueError("batch must be an exact WriteBatch")
         if type(op) is not str or op not in OPS:
             raise ValueError("unknown WriteBatch operation %r" % (op,))
-        if type(self.rep) is not bytearray or len(self.rep) < 12 \
-                or type(self.flags) is not int or self.flags < 0:
+        if type(_field(self, "rep")) is not bytearray or len(self.rep) < 12 \
+                or type(_field(self, "flags")) is not int or self.flags < 0:
             raise ValueError("batch rep/flags shape is not the modelled one")
         if type(key) is not bytes:
             raise ValueError("record key must be exact bytes")
@@ -299,7 +316,7 @@ class CfResolve:
 
     @property
     def ok(self):
-        return _exact(self.code, 0xFF, "resolve code") == OK
+        return _exact(_field(self, "code"), 0xFF, "resolve code") == OK
 
 
 def run_operation(op, guard_status, resolve, key, value=None,
@@ -327,10 +344,11 @@ def run_operation(op, guard_status, resolve, key, value=None,
     out = Status()
     if not guard_status.ok:
         # Wrapper: copy the guard Status (message deep-copied).
-        out.code = _exact(guard_status.code, 0xFFFF, "status code")
-        out.subcode = _exact(guard_status.subcode, 0xFFFFFFFF,
-                             "status subcode")
-        out.message = guard_status.message
+        out.code = _exact(_field(guard_status, "code"), 0xFFFF,
+                          "status code")
+        out.subcode = _exact(_field(guard_status, "subcode"),
+                             0xFFFFFFFF, "status subcode")
+        out.message = _field(guard_status, "message")
         return out, None, None, None
     if type(op) is not str or op not in OPS:
         raise ValueError("unknown WriteBatch operation %r" % (op,))
@@ -346,9 +364,14 @@ def run_operation(op, guard_status, resolve, key, value=None,
     if resolve is None:
         raise ValueError("resolve must be an exact CfResolve for %s" % op)
     if not resolve.ok:
-        out.code = _exact(resolve.code, 0xFF, "resolve code")
-        out.message = resolve.message
+        out.code = _exact(_field(resolve, "code"), 0xFF,
+                          "resolve code")
+        out.message = _field(resolve, "message")
         return out, None, None, None
+    # ts_size/cf_id are read by the append below; require them
+    # before a batch exists. message stays unread on this arm.
+    _field(resolve, "ts_size")
+    _field(resolve, "cf_id")
     if op == "putentity" and _exact(resolve.ts_size, (1 << 64) - 1,
                                     "timestamp size") != 0:
         out.code = INVALID_ARGUMENT
