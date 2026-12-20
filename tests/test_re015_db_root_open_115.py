@@ -338,3 +338,17 @@ class DbRootEvidenceTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactOffsetTest(unittest.TestCase):
+    def test_offset_requires_exact_int_address_and_size(self):
+        image = object.__new__(packet.Image)
+        image.data = bytes(16)
+        image.sections = [{'type': 1, 'flags': 6, 'address': 0x1000,
+                           'offset': 0, 'size': 16, 'name': '.text'}]
+        class Va(int):
+            pass
+        for address, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                              (0x1000, Va(1))):
+            with self.subTest(address=address, size=size), self.assertRaises(ValueError):
+                image.offset(address, size)
+        self.assertEqual(image.offset(0x1000, 1), (0, '.text'))
