@@ -35,7 +35,9 @@ effect. Otherwise it tail-jumps to operator delete with
 not the element count times 0x3f0.
 
 The model raises ValueError on a missing field, a cyclic tree,
-or a dangling (unknown) node reference, and on a vector whose
+a heap string field aliased into two slots (one buffer, two
+sized deletes), or a dangling (unknown) node reference, and on
+a vector whose
 begin is null while elements are present; the binary would
 dereference or loop on such inputs instead.
 """
@@ -88,13 +90,23 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
-def _check_string(field):
+def _check_string(field, seen_strings):
     if type(field) is not StringField:
         raise ValueError("bad string field %r" % (field,))
     field.delete_size()
+    if field.kind == "heap":
+        # One heap field object is one owned buffer at one
+        # offset: the same object in a second slot (another
+        # offset, element, or node string) would emit a second
+        # sized delete of that buffer. Nodes are already
+        # censused by identity above; heap strings must be too.
+        if id(field) in seen_strings:
+            raise ValueError("heap string field aliased into "
+                             "two slots")
+        seen_strings.add(id(field))
 
 
-def _check_list(head, seen):
+def _check_list(head, seen, seen_strings):
     node = head
     while node is not None:
         if type(node) is not Node:
@@ -104,13 +116,13 @@ def _check_list(head, seen):
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(node.child, seen)
-        _check_string(node.str_b)
-        _check_string(node.str_a)
+        _check_list(node.child, seen, seen_strings)
+        _check_string(node.str_b, seen_strings)
+        _check_string(node.str_a, seen_strings)
         node = node.next
 
 
-def _check_element(element, seen):
+def _check_element(element, seen, seen_strings):
     if (type(element) is not dict or any(type(k) is not str for k in element)
             or set(element) != {"trees", "strings"}):
         raise ValueError("element must carry 'trees' and 'strings'")
@@ -124,9 +136,9 @@ def _check_element(element, seen):
         raise ValueError("strings must carry exactly the eighteen "
                          "string fields")
     for offset in STRING_OFFSETS:
-        _check_string(element["strings"][offset])
+        _check_string(element["strings"][offset], seen_strings)
     for offset in TREE_OFFSETS:
-        _check_list(element["trees"][offset], seen)
+        _check_list(element["trees"][offset], seen, seen_strings)
 
 
 def _destroy_list(head, deletes, seen):
@@ -187,8 +199,9 @@ def destroy_vector(vector):
         raise ValueError("bad capacity_bytes %r"
                          % (vector["capacity_bytes"],))
     seen = set()
+    seen_strings = set()
     for element in elements:
-        _check_element(element, seen)
+        _check_element(element, seen, seen_strings)
     deletes = []
     seen = set()
     for element in elements:
