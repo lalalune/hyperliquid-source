@@ -73,6 +73,15 @@ def _exact(value, name):
     return value
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the field read.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class Node:
     """One chain node: its handler value H (the value the binary
     reads from *(node) + 0x170) and the next node, or None at
@@ -85,7 +94,7 @@ class Node:
         self.link = link
 
     def handler(self):
-        return self.head
+        return _field(self, "head", "node")
 
 
 class Owner:
@@ -117,13 +126,15 @@ def chain_dispatch(owner, events):
         raise ValueError("owner must be an exact Owner")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    counter = _exact(owner.counter, "counter") & MASK32
-    previous = _exact(owner.previous, "previous handler") & MASK64
+    counter = _exact(_field(owner, "counter", "owner"),
+                     "counter") & MASK32
+    previous = _exact(_field(owner, "previous", "owner"),
+                      "previous handler") & MASK64
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
     owner.counter = (counter + 1) & MASK32
     events.append("counter at owner +0x1444 incremented to %d"
                   % owner.counter)
-    node = owner.head_node
+    node = _field(owner, "head_node", "owner")
     if _is_null_pointer(node):
         raise ValueError("null head node at owner +0x318")
     if type(node) is not Node:
@@ -144,7 +155,7 @@ def chain_dispatch(owner, events):
                 "step %d: handler %#x equals previous %#x, walking on"
                 % (step, handler, previous))
             previous = handler
-            node = node.link
+            node = _field(node, "link", "node")
             if _is_null_pointer(node):
                 raise ValueError(
                     "chain ends at step %d before a dispatch" % step)
