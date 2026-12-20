@@ -353,10 +353,10 @@ fn eth_call_env_opcodes_precompiles_deploy_and_whype_state() {
     );
     assert_eq!(deploy_reply["result"], "0x602a", "deploy_reply={deploy_reply}");
 
-    // 6. Negative control: unimplemented precompile 0x01 fails explicitly instead of returning 0x.
+    // 6. Negative control: unimplemented precompile 0x08 (ecPairing) fails explicitly instead of returning 0x.
     let unimpl_reply = post_rpc(
         addr,
-        r#"{"jsonrpc":"2.0","id":7,"method":"eth_call","params":[{"to":"0x0000000000000000000000000000000000000001","data":"0x"}]}"#,
+        r#"{"jsonrpc":"2.0","id":7,"method":"eth_call","params":[{"to":"0x0000000000000000000000000000000000000008","data":"0x"}]}"#,
     );
     assert_eq!(unimpl_reply["error"]["code"], -32000, "unimpl_reply={unimpl_reply}");
 

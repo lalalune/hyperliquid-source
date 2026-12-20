@@ -6,8 +6,11 @@
 
 pub mod address_reads;
 pub mod blake2f;
+pub mod bn254;
 pub mod db_adapter;
+pub mod ecrecover;
 pub mod executor;
+mod field256;
 pub mod interpreter;
 pub mod journal;
 pub mod modexp;
