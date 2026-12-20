@@ -46,9 +46,16 @@ def _field(obj, name, what):
     # field like any other: refuse with ValueError (as the module
     # docstring promises) instead of crashing raw with
     # AttributeError on the field read.
-    if name not in obj.__dict__:
-        raise ValueError("%s is missing field %r" % (what, name))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # slot: a str-subclass key hash-equals the documented name,
+    # so __dict__[name] spelled label/child/next/str_a/str_b/
+    # kind/capacity from a slot nobody stored under that name.
+    state = obj.__dict__
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (what, name))
 
 
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
