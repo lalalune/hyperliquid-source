@@ -41,6 +41,18 @@ class PriorityPrefixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'exact bytes prefix'):
                 subject.numeric_certificate(prefix)
 
+    def test_transfer_certificate_prefix_exact(self):
+        class Prefix(bytes):
+            pass
+        prefix=bytearray(subject.PREFIX_SIZE)
+        for site,(opcode,_) in subject.BRANCHES.items():
+            prefix[site]=0x0f;prefix[site+1]=opcode
+        prefix[0x164]=0xe9
+        self.assertEqual(subject.transfer_certificate(bytes(prefix))[0x164],subject.PREFIX_SIZE)
+        for bad in (prefix,Prefix(bytes(prefix)),bytes(prefix[:0x130])):
+            with self.assertRaisesRegex(ValueError,'exact bytes prefix'):
+                subject.transfer_certificate(bad)
+
     def test_native_regeneration_and_packet(self):
         self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
         self.assertEqual(sum(x['bytes'] for x in self.report['owners']),3513)
