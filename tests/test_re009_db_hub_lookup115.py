@@ -105,5 +105,46 @@ class CaseTableIntegrityTests(unittest.TestCase):
             subject.verify_cases("\n".join(rows) + "\n")
 
 
+class ExactSpellingTests(unittest.TestCase):
+    """Non-exact spellings refuse before size/digest/case checks."""
+
+    def test_verify_binary_requires_exact_bytes_and_str(self):
+        class BytesSubclass(bytes):
+            pass
+
+        class StrSubclass(str):
+            pass
+
+        for data in (bytearray(b"x"), memoryview(b"x"), BytesSubclass(b"x"),
+                     "x", None, [120]):
+            with self.subTest(data=type(data).__name__):
+                with self.assertRaisesRegex(ValueError, "exact bytes"):
+                    subject.verify_binary(data)
+        for digest in (StrSubclass("0" * 64), b"0" * 64, None):
+            with self.subTest(digest=type(digest).__name__):
+                with self.assertRaisesRegex(ValueError, "exact str"):
+                    subject.verify_binary(b"x", digest)
+
+    def test_verify_windows_and_cases_require_exact_types(self):
+        class StrSubclass(str):
+            pass
+
+        for data in (bytearray(b"x"), memoryview(b"x"), "x", None):
+            with self.subTest(data=type(data).__name__):
+                with self.assertRaisesRegex(ValueError, "exact bytes"):
+                    subject.verify_windows(data)
+        for text in (StrSubclass("case"), b"case", None, ["case"]):
+            with self.subTest(text=type(text).__name__):
+                with self.assertRaisesRegex(ValueError, "exact str"):
+                    subject.verify_cases(text)
+
+    def test_verify_requires_exact_or_none(self):
+        for kwargs in ({"data": bytearray(b"x")}, {"data": "x"},
+                       {"cases": b"case"}, {"cases": 1}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaisesRegex(ValueError, "exact bytes/None"):
+                    subject.verify(**kwargs)
+
+
 if __name__ == "__main__":
     unittest.main()
