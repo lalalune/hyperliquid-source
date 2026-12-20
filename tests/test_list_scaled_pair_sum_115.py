@@ -198,6 +198,40 @@ def test_exact_header_and_node_types_refuse():
     assert list_scaled_pair_sum(ListHeader(), None, 0, 0) == (0, 0)
     assert list_scaled_pair_sum(_chain(["a"]), lambda *a: (5, 7), 0, 0) == (5, 7)
 
+def test_long_valid_chain_past_former_guard_cap():
+    # A header-terminated chain longer than the old 1 << 20 guard
+    # cap is valid and must be summed in full, not refused as
+    # non-terminating.
+    count = (1 << 20) + 1
+    header = ListHeader()
+    node = header
+    for _ in range(count):
+        node = ListNode(1, node)
+    header.first = node
+    assert list_scaled_pair_sum(
+        header, lambda *a: (1, 2), 0, 0) == (count, 2 * count)
+
+
+def test_cycle_refuses_without_recalling_callee():
+    header = ListHeader()
+    first = ListNode("a")
+    second = ListNode("b", first)
+    first.next_node = second
+    header.first = first
+    calls = []
+
+    def pair_total(payload, arg1, arg2):
+        calls.append(payload)
+        return (1, 1)
+
+    try:
+        list_scaled_pair_sum(header, pair_total, 0, 0)
+        raise AssertionError("cyclic chain did not raise")
+    except ValueError:
+        pass
+    assert calls == ["a", "b"]
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
