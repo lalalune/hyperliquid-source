@@ -275,6 +275,58 @@ def main():
     check("resolver fast path sentinel",
           resolver_fast_path({"cb8": 0xFFFFFFFFFFFFFFFF}), False)
 
+    # --- exact-type / native-width hardening ---
+    def refuses(name, fn):
+        try:
+            fn()
+        except ValueError:
+            CHECKS.append(name)
+            return
+        raise AssertionError("%s did not refuse" % name)
+
+    class IntSub(int):
+        pass
+
+    refuses("A sum bool element", lambda: site_a_sum([True]))
+    refuses("A sum int-subclass element",
+            lambda: site_a_sum([IntSub(1)]))
+    refuses("A sum float element", lambda: site_a_sum([1.0]))
+    refuses("A sum bytes range", lambda: site_a_sum(b"\x01\x02"))
+    refuses("A sum tuple range", lambda: site_a_sum((1, 2)))
+    check("A sum qword wrap element", site_a_sum([2 ** 64 + 5]), 5)
+
+    gate = {"b270": 0, "b271": 3, "x438": 9,
+            "x1068": 0x100, "x1060": 0xC0, "b10e0": 0}
+    refuses("B gate bool byte",
+            lambda: site_b_gate(dict(gate, b270=False)))
+    refuses("B gate bool x438",
+            lambda: site_b_gate(dict(gate, x438=True)))
+    refuses("B gate float span",
+            lambda: site_b_gate(dict(gate, x1068=256.0)))
+    check("B gate byte-width b270",
+          site_b_gate(dict(gate, b270=0x100)), True)
+    check("B gate qword-width x438",
+          site_b_gate(dict(gate, x438=2 ** 64)), False)
+
+    obj = {}
+    refuses("entry install bool mode",
+            lambda: entry_install(False, obj, 0xBEEF, ENTRY_VTABLES[0]))
+    check("entry install bool mode untouched", obj, {})
+    refuses("entry install float mode",
+            lambda: entry_install(0.0, obj, 0xBEEF, ENTRY_VTABLES[0]))
+    refuses("entry install bool pointer",
+            lambda: entry_install(1, obj, True, ENTRY_VTABLES[0]))
+    check("entry install refused pointer untouched", obj, {})
+
+    refuses("resolver bool cb8",
+            lambda: resolver_fast_path({"cb8": True}))
+    refuses("resolver float cb8",
+            lambda: resolver_fast_path({"cb8": 5.0}))
+    check("resolver -1 is the sentinel",
+          resolver_fast_path({"cb8": -1}), False)
+    check("resolver qword wrap cb8",
+          resolver_fast_path({"cb8": 2 ** 64}), True)
+
     print("%d checks, 0 failed" % len(CHECKS))
 
 
