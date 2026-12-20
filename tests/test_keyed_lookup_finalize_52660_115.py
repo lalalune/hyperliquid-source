@@ -431,6 +431,60 @@ def test_cyclic_tree_walk_refused_and_releases():
     check("cyclic walk writes nothing", node.fields == {})
 
 
+
+def test_deleted_modelled_fields_refused():
+    # A modelled field deleted after construction refuses with
+    # ValueError, not a raw AttributeError; a deleted key slot
+    # refuses before any callee runs.
+    node = Node(Key(TreeNode(10)))
+    del node.key
+    hooks = RecordingHooks()
+    try:
+        finalize_6c680(node, 5, 20, hooks)
+    except ValueError:
+        check("deleted node key refused", True)
+    else:
+        check("deleted node key refused", False)
+    check("deleted node key calls nothing", hooks.events == [])
+
+    for slot in ("root", "header"):
+        node = Node(Key(TreeNode(10)))
+        delattr(node.key, slot)
+        hooks = RecordingHooks()
+        try:
+            lookup_52660(node.key, 5, 20, node, hooks)
+        except ValueError:
+            check("deleted key %s refused" % slot, True)
+        else:
+            check("deleted key %s refused" % slot, False)
+        check("deleted key %s calls nothing" % slot,
+              hooks.events == [])
+
+    for slot in ("key", "left"):
+        node = Node(Key(TreeNode(10)))
+        delattr(node.key.root, slot)
+        hooks = RecordingHooks()
+        try:
+            lookup_52660(node.key, 5, 20, node, hooks)
+        except ValueError:
+            check("deleted tree %s refused" % slot, True)
+        else:
+            check("deleted tree %s refused" % slot, False)
+        check("deleted tree %s releases aux once" % slot,
+              [event[0] for event in hooks.events]
+              == ["aux_lookup", "aux_release"])
+
+    node = Node(Key(TreeNode(10)))
+    del node.fields
+    hooks = RecordingHooks()
+    try:
+        finalize_6c680(node, 5, 20, hooks)
+    except ValueError:
+        check("deleted node fields refused", True)
+    else:
+        check("deleted node fields refused", False)
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -454,6 +508,7 @@ def main():
     test_model_objects_and_out_flags_are_exact()
     test_hooks_are_bound_once()
     test_cyclic_tree_walk_refused_and_releases()
+    test_deleted_modelled_fields_refused()
     print("%d checks pass" % len(CHECKS))
 
 
