@@ -254,7 +254,38 @@ def test_inexact_shapes_refuse():
         pass
 
 
+def test_object_slots_read_from_exact_stored_keys():
+    # A str-subclass key hash-equals the documented slot name,
+    # so subscripting spelled the array/default slot from a
+    # field nobody stored under that name.
+    class SubStr(str):
+        pass
+
+    def miss(q, i):
+        return None
+    for obj in ({SubStr("array_0xd10"): ["x"],
+                 "default_0xd08": "d"},
+                {"array_0xd10": [None],
+                 SubStr("default_0xd08"): "d"}):
+        try:
+            fallback_lookup(obj, "q", 0, miss)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("str-subclass slot key accepted")
+    # Unread arms stay unread: the default slot is not loaded
+    # when the array entry hits, however its key is spelled,
+    # and the object is not read on a callee hit.
+    assert fallback_lookup(
+        {"array_0xd10": ["x"], SubStr("default_0xd08"): "d"},
+        "q", 0, miss) == "x"
+    assert fallback_lookup(
+        {SubStr("array_0xd10"): ["x"]}, "q", 0,
+        lambda q, i: "hit") == "hit"
+
+
 if __name__ == "__main__":
     main()
     test_pointer_slots_read_at_qword_width()
     test_inexact_shapes_refuse()
+    test_object_slots_read_from_exact_stored_keys()
