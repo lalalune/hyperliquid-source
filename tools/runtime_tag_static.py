@@ -52,7 +52,18 @@ def parameters(data):
 
 def stable_tag(p,mask):
     """Stable nonzero cache-word relation, not a processor/feature detector."""
-    if not 0<mask<=U64:raise ValueError('requires stable nonzero raw cache word')
+    # The mask is a raw cache qword and every parameter is a measured
+    # operand byte/dword: True passes the range test and tags like
+    # mask 1, a float mask crashes raw on &, and a bool/float/str
+    # parameter word is returned as the tag or shifts by a float.
+    if type(mask) is not int or not 0<mask<=U64:
+        raise ValueError('requires stable nonzero raw cache word')
+    if type(p) is not dict or any(
+            type(p.get(name)) is not int for name in (
+                'first_mask', 'second_mask', 'word_sign_condition',
+                'fallback_shift', 'fallback_mask', 'high_tag',
+                'word_sign_tag')):
+        raise ValueError('runtime tag parameters must be exact integers')
     if (mask&p['first_mask']) and (mask&p['second_mask']):return p['high_tag']
     sign=bool(mask&(1<<15))
     if p['word_sign_condition']==0x79:sign=not sign
