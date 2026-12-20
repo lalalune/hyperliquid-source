@@ -82,4 +82,4 @@ The original dependency-only manifest was built at `work/nine/sync-manifest/Carg
 
 ## Validation boundary
 
-The focused replay checks target identity, complete CFG decoding, all five candidate relocations, raw/linked body hashes, CFI/LSDA, two consensus caller paths, exact mismatch sets, corruption controls, and the absence of any overlapping registered window. Repository `make verify` and `make catalogue-check` are separate final checks. No hosted CI, node execution, full-node build, or binary equivalence is claimed.
+The focused replay checks target identity, complete CFG decoding, all five candidate relocations, raw/linked body hashes, CFI/LSDA, two consensus caller paths, exact mismatch sets, corruption controls, and the absence of coverage for these three candidates. A separate registration must match the complete target under the five recorded operands. See the later [channel drain comparison](../RE-008-i3926-channel-exit-branches/). Repository `make verify` and `make catalogue-check` are separate final checks. No hosted CI, node execution, full-node build, or binary equivalence is claimed.

@@ -32,7 +32,7 @@ class DuplicateFrameTests(unittest.TestCase):
 
     def test_single_eh_frame_still_passes(self):
         data, _ = build()
-        _, fdes = eh_frame_records(data)
+        _, fdes = eh_frame_records(bytes(data))
         self.assertEqual(len(fdes), 3)
 
 

@@ -28,7 +28,7 @@ class DuplicateExceptTableTests(unittest.TestCase):
 
     def test_single_except_table_still_passes(self):
         data, _ = build()
-        summary, _, _ = fde_extents(data)
+        summary, _, _ = fde_extents(bytes(data))
         self.assertEqual(summary['with_lsda'], 1)
 
 

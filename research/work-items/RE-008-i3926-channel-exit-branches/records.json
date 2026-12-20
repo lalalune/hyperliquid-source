@@ -1,0 +1,751 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 46728064,
+      "end": 46728263,
+      "source_body_sha256": "92d8c8d27445cb08fed90644fd9bbde6d0ffa52dc1bf951682231724f2743d4e",
+      "target_body_sha256": "228779ffb80a1df2f9aa5202487d8977c8d1d453f629dd74b710175f2501c97b",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46983520
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46793632
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "comparison": {
+        "bytes": 199,
+        "raw_equal_bytes": 182,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 179,
+        "equal_non_relocation_bytes": 179,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          72,
+          73,
+          88,
+          89,
+          90,
+          91,
+          189,
+          190,
+          191,
+          192,
+          195,
+          196,
+          197,
+          198
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "sites": [
+        [
+          48,
+          28,
+          160,
+          0
+        ],
+        [
+          76,
+          106,
+          0,
+          0
+        ],
+        [
+          182,
+          3,
+          193,
+          1
+        ],
+        [
+          185,
+          14,
+          0,
+          0
+        ]
+      ],
+      "personality": "rust_eh_personality",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "cfa": "0400000000420e10420e18420e20420e28410e30470ee00183068c058d048e038f0202860e30410e28420e20420e18420e10420e08410ee001000000",
+      "table": "ff9b190114301ca001004c6a0000b60103c10101b9010e00007f000000",
+      "source_offset": 0,
+      "witness": {
+        "receiver": 47028304,
+        "pop": 46983520,
+        "release": 46793632,
+        "constructor": 47113824,
+        "label": "execution state",
+        "width": 176,
+        "callers": [
+          45026286,
+          46907891
+        ],
+        "length": 199,
+        "local_release_bytes": 284,
+        "target_release_bytes": 945
+      },
+      "predicate": [
+        9223372036854775808,
+        9223372036854775810
+      ],
+      "pop": {
+        "start": 46983520,
+        "end": 46983971,
+        "source_body_sha256": "69357f256551e3acefb72c1343c830ac3279912df074eea863f68a151612db19",
+        "target_body_sha256": "308b41313786e97181a480d4c2cb68d47dfa16fbfd7c71e84c19b5cccad50aae",
+        "relocations": [
+          {
+            "offset": 97,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "_rjem_sdallocx",
+            "destination": 105772192
+          },
+          {
+            "offset": 380,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcpy",
+            "destination": 105772296
+          },
+          {
+            "offset": 441,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "role": "list.rs",
+            "destination": 105180800
+          },
+          {
+            "offset": 447,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "unwrap_failed",
+            "destination": 105773104
+          }
+        ],
+        "comparison": {
+          "bytes": 451,
+          "raw_equal_bytes": 435,
+          "relocation_bytes": 16,
+          "non_relocation_bytes": 435,
+          "equal_non_relocation_bytes": 435,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            97,
+            98,
+            99,
+            100,
+            380,
+            381,
+            382,
+            383,
+            441,
+            442,
+            443,
+            444,
+            447,
+            448,
+            449,
+            450
+          ],
+          "non_relocation_difference_offsets": []
+        },
+        "sites": [],
+        "personality": null,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "cfa": "00420e10420e18420e20410e28410e3083058c048e038f0203a6010e28410e20420e18420e10420e08410e30",
+        "table": ""
+      }
+    },
+    {
+      "start": 46720000,
+      "end": 46720196,
+      "source_body_sha256": "5cd5c7105c6009c95fa82dbc21c60c3e524ae5cb7b5c367bcd8ac9ab3ff8bcc6",
+      "target_body_sha256": "e7c052ed006702bb141387101c6b8929322587274689c5140f7a87e7a8a1d75a",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46983984
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46765552
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "comparison": {
+        "bytes": 196,
+        "raw_equal_bytes": 179,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 176,
+        "equal_non_relocation_bytes": 176,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          72,
+          73,
+          88,
+          89,
+          90,
+          91,
+          186,
+          187,
+          188,
+          189,
+          192,
+          193,
+          194,
+          195
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "sites": [
+        [
+          48,
+          28,
+          157,
+          0
+        ],
+        [
+          76,
+          103,
+          0,
+          0
+        ],
+        [
+          179,
+          3,
+          190,
+          1
+        ],
+        [
+          182,
+          14,
+          0,
+          0
+        ]
+      ],
+      "personality": "rust_eh_personality",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "cfa": "0400000000420e10420e18420e20420e28410e30440e7083068c058d048e038f0202860e30410e28420e20420e18420e10420e08410e7000",
+      "table": "ff9b190114301c9d01004c670000b30103be0101b6010e00007f000000",
+      "source_offset": 199,
+      "witness": {
+        "receiver": 47031312,
+        "pop": 46983984,
+        "release": 46765552,
+        "constructor": 47114352,
+        "label": "in msg",
+        "width": 64,
+        "callers": [
+          45029342,
+          46911155
+        ],
+        "length": 196,
+        "local_release_bytes": 560,
+        "target_release_bytes": 622
+      },
+      "predicate": [
+        9223372036854775812,
+        18446744073709551616
+      ],
+      "pop": {
+        "start": 46983984,
+        "end": 46984449,
+        "source_body_sha256": "7d0e94ee9974f33013d3161d80a79ceb3490d3efb12ae9e6e284f30068371e36",
+        "target_body_sha256": "7192954751aa7f5e139c314cc4f6a0a7898bc27b894d24bb1b30f87e0bc08f4d",
+        "relocations": [
+          {
+            "offset": 97,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "_rjem_sdallocx",
+            "destination": 105772192
+          },
+          {
+            "offset": 455,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "role": "list.rs",
+            "destination": 105180800
+          },
+          {
+            "offset": 461,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "unwrap_failed",
+            "destination": 105773104
+          }
+        ],
+        "comparison": {
+          "bytes": 465,
+          "raw_equal_bytes": 453,
+          "relocation_bytes": 12,
+          "non_relocation_bytes": 453,
+          "equal_non_relocation_bytes": 453,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            97,
+            98,
+            99,
+            100,
+            455,
+            456,
+            457,
+            458,
+            461,
+            462,
+            463,
+            464
+          ],
+          "non_relocation_difference_offsets": []
+        },
+        "sites": [],
+        "personality": null,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "cfa": "00420e10420e18420e20410e28410e3083058c048e038f0203b4010e28410e20420e18420e10420e08410e30",
+        "table": ""
+      }
+    },
+    {
+      "start": 46721072,
+      "end": 46721271,
+      "source_body_sha256": "8d902953ec752ac661fa3dffdf8c33508616bae9b2cbe209e60ba2c161ad0a13",
+      "target_body_sha256": "af6480449f47baff6e30d68e57bce713a8f4b47e807c0cfff3f783acfad07a60",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46984864
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46767952
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ],
+      "comparison": {
+        "bytes": 199,
+        "raw_equal_bytes": 182,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 179,
+        "equal_non_relocation_bytes": 179,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          73,
+          74,
+          89,
+          90,
+          91,
+          92,
+          189,
+          190,
+          191,
+          192,
+          195,
+          196,
+          197,
+          198
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "sites": [
+        [
+          48,
+          29,
+          160,
+          0
+        ],
+        [
+          77,
+          105,
+          0,
+          0
+        ],
+        [
+          182,
+          3,
+          193,
+          1
+        ],
+        [
+          185,
+          14,
+          0,
+          0
+        ]
+      ],
+      "personality": "rust_eh_personality",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "cfa": "0400000000420e10420e18420e20420e28410e30470eb00383068c058d048e038f0202860e30410e28420e20420e18420e10420e08410eb003000000",
+      "table": "ff9b190114301da001004d690000b60103c10101b9010e00007f000000",
+      "source_offset": 395,
+      "witness": {
+        "receiver": 47029504,
+        "pop": 46984864,
+        "release": 46767952,
+        "constructor": 47115408,
+        "label": "out msg",
+        "width": 376,
+        "callers": [
+          45034862,
+          46916606
+        ],
+        "length": 199,
+        "local_release_bytes": 318,
+        "target_release_bytes": 451
+      },
+      "predicate": [
+        9223372036854775816,
+        18446744073709551616
+      ],
+      "pop": {
+        "start": 46984864,
+        "end": 46985316,
+        "source_body_sha256": "46e7be9287c3b7e80ce347fee684112f0342304e3cd6825967374f1d6005e98e",
+        "target_body_sha256": "389dc632498f151b1bf8847f5b2e457446f054401b95646db90d740a9ccda583",
+        "relocations": [
+          {
+            "offset": 97,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "_rjem_sdallocx",
+            "destination": 105772192
+          },
+          {
+            "offset": 380,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcpy",
+            "destination": 105772296
+          },
+          {
+            "offset": 442,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "role": "list.rs",
+            "destination": 105180800
+          },
+          {
+            "offset": 448,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "role": "unwrap_failed",
+            "destination": 105773104
+          }
+        ],
+        "comparison": {
+          "bytes": 452,
+          "raw_equal_bytes": 436,
+          "relocation_bytes": 16,
+          "non_relocation_bytes": 436,
+          "equal_non_relocation_bytes": 436,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            97,
+            98,
+            99,
+            100,
+            380,
+            381,
+            382,
+            383,
+            442,
+            443,
+            444,
+            445,
+            448,
+            449,
+            450,
+            451
+          ],
+          "non_relocation_difference_offsets": []
+        },
+        "sites": [],
+        "personality": null,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "cfa": "00420e10420e18420e20410e28410e3083058c048e038f0203a7010e28410e20420e18420e10420e08410e30",
+        "table": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "start": 46728064,
+      "offset": 0,
+      "length": 199,
+      "differences": [
+        38,
+        66
+      ],
+      "source_sha256": "9c6630478c6c19d88af91a6e174ecc97ad9c2eeeddb67f08cc03571937d4b197",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46983520
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46793632
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ]
+    },
+    {
+      "start": 46720000,
+      "offset": 199,
+      "length": 196,
+      "differences": [
+        35,
+        66
+      ],
+      "source_sha256": "7120ddafc4c4c3cc6a664e9a74752f04ae111b8a81c64b1bc208184ec226b4dd",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46983984
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46765552
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ]
+    },
+    {
+      "start": 46721072,
+      "offset": 395,
+      "length": 199,
+      "differences": [
+        40,
+        67
+      ],
+      "source_sha256": "cb115b86a9efc0c885bfd43e102acade1db4aee13ec7b0d9d527351cb51ceafe",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "3pop17h",
+          "destination": 46984864
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop17h",
+          "destination": 46767952
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": 105772224
+        }
+      ]
+    }
+  ]
+}
