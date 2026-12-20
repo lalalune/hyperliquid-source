@@ -27,10 +27,29 @@ def _ptr(value, name="pointer"):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
+    # Opaque tokens are exact text (the HEADER sentinel and node
+    # ids): an object whose __eq__ answers True to everything
+    # compared equal to HEADER and ended the walk before any
+    # node was summed, and a str subclass could do the same.
+    if value is None or type(value) is str:
+        return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
+
+
+def _exact_dict(value, name, allowed=None):
+    # Header/nodes/entry/record are documented plain dicts: a dict
+    # subclass can answer first/payload/next/field differently from
+    # what it holds, fabricating a walk the binary never linked.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    if allowed is not None and (any(type(k) is not str for k in value)
+                                 or not set(value) <= allowed):
+        raise ValueError("%s carries undocumented keys" % name)
     return value
 
 
 def _masked_map(mapping, name):
+    _exact_dict(mapping, name)
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -49,6 +68,7 @@ def _exact_qword(value, name):
 
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
+    _exact_dict(record, "record", {"field_0x18"})
     return _exact_qword(record["field_0x18"], "field_0x18")
 
 
@@ -59,13 +79,21 @@ def list_sum(header, nodes, per_element):
     with the node's payload pointer; its return is added into the sum.
     """
     nodes = _masked_map(nodes, "node address")
+    _exact_dict(header, "header", {"first"})
     total = 0
     node = _ptr(header["first"], "first")
     steps = 0
     while node != HEADER:
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
-        entry = nodes[node]
+        # A link naming no stored node is a walk that never
+        # reaches its header: refuse it like the null and
+        # overlong walks instead of crashing raw with KeyError.
+        if node not in nodes:
+            raise ValueError("list walk never reaches its header")
+        entry = _exact_dict(nodes[node], "node entry", {"payload", "next"})
+        if not callable(per_element):
+            raise ValueError("per_element must be callable")
         payload = _ptr(entry["payload"], "payload")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
