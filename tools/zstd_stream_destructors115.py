@@ -162,6 +162,17 @@ def _field(obj, name, label):
     return state[name]
 
 
+def _check_family(family):
+    """The family selects vptr, holder size, ctx offset and which
+    engine free runs, so it must be exactly one of the two modelled
+    classes. Anything else used to fall through to the uncompress
+    arm (0x38 holder, DCtx free) instead of being refused."""
+    if type(family) is not str or family not in ("compress", "uncompress"):
+        raise ValueError("family must be 'compress' or 'uncompress', "
+                         "got %r" % (family,))
+    return family
+
+
 class DoubleFree(Exception):
     """Second free of an already-freed engine context (model-detected)."""
 
@@ -236,6 +247,9 @@ class Holder:
     """
 
     def __init__(self, family, registry, ctx_live=True):
+        _check_family(family)
+        if type(ctx_live) is not bool:
+            raise ValueError("ctx_live must be a bool, got %r" % (ctx_live,))
         self.family = family  # "compress" | "uncompress"
         self.registry = registry
         self.size = COMPRESS_SIZE if family == "compress" else UNCOMPRESS_SIZE
@@ -296,7 +310,7 @@ def destroy_d1(holder):
     vptr = _field(holder, "vptr", "holder")
     _field(holder, "mem", "holder")
     _field(holder, "ctx_off", "holder")
-    family = _field(holder, "family", "holder")
+    family = _check_family(_field(holder, "family", "holder"))
     registry = _field(holder, "registry", "holder")
     holder._check_live()
     events = []
@@ -333,7 +347,7 @@ def destroy_d0(holder):
     vptr = _field(holder, "vptr", "holder")
     _field(holder, "mem", "holder")
     _field(holder, "ctx_off", "holder")
-    family = _field(holder, "family", "holder")
+    family = _check_family(_field(holder, "family", "holder"))
     registry = _field(holder, "registry", "holder")
     size = _field(holder, "size", "holder")
     holder._check_live()
