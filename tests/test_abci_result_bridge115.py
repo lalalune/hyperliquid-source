@@ -409,5 +409,26 @@ class CallSiteRowRangeTest(unittest.TestCase):
         self.assertEqual([(r[0], r[1], r[2]) for r in rows],
                          [(0x2000, 0x2010, None), (0x2010, 0x2020, 0x2008)])
 
+class MappedOffsetRangeTest(unittest.TestCase):
+    SECS = [{'name': '.text', 'type': 1, 'flags': 6,
+             'address': (1 << 64) - 8, 'offset': 0, 'size': 16}]
+
+    def test_span_crossing_u64_rejected(self):
+        data = bytes(range(256))
+        for va, size in (((1 << 64) - 4, 8), ((1 << 64) + 4, 4)):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                m.mapped_offset(data, self.SECS, va, size)
+
+    def test_bool_address_rejected(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                 'address': 0, 'offset': 0, 'size': 16}]
+        with self.assertRaises(ValueError):
+            m.mapped_offset(bytes(16), secs, True, True)
+
+    def test_in_space_span_kept(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                 'address': 0x1000, 'offset': 0x40, 'size': 0x100}]
+        self.assertEqual(m.mapped_offset(bytes(0x200), secs, 0x1010, 8), 0x50)
+
 if __name__ == '__main__':
     unittest.main()
