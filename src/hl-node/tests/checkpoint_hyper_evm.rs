@@ -6,11 +6,15 @@
 //! - `[0]` state (`0x5209100`): three inline `0x810`-byte LtHash records
 //!   (`+0xf8`, `+0xa00`, `+0x1308`) wrapped under `Some`, plus `B256 -> B256`
 //!   map (`0x4da08e0`) at `+0x1b20`.
-//! - `[1]` cached `SealedHeader` (`0x4305850`): 32 bytes at `+0x309..+0x329`
-//!   when `OnceLock` state word at `+0x300 == 2`; `None` otherwise.
-//! - `[2]`, `[3]` block queues (`0x43ca260`): `Address -> Vec<0x160B>` tx map +
+//! - `[1]` `SealedHeader` (`0x4305850` / `0x43ccd70` / `0x1426dc0` / `0x1427910`):
+//!   32 cached bytes at `+0x309..+0x329` when `once_cell` state word `+0x300 == 2`;
+//!   computes `#115` `Header::hash_slow` (all 15 required + 8 optional fields,
+//!   RLP + Keccak-256) when `+0x300 == 0`; `None` for non-quiescent/corrupt states.
+//! - `[2]`, `[3]` block queues (`0x43ca260`): `Address -> Vec<0x160B>` tx map
+//!   (5-arm `Tx` `0x43087c0`/`0x3ef3bd0`, cached when `OnceLock` state `== 0`,
+//!   lazy 5-arm `Tx::hash_slow` when `state == 3`, `None` otherwise) +
 //!   qword (`0x4305710`), reversed qword pair (`0x46f4560`), niche
-//!   `Option<SealedHeader>` (`0x45141f0`, tag `2` is `None`).
+//!   `Option<SealedHeader>` (`0x45141f0`, tag `2` is `None`, `0`/`1` is `Some`).
 //! - `[4, 7, 10, 14]` bool bytes (`0x1419d40`), `[5]` `Vec<(B256, Address)>`
 //!   (`0x5aba2a0`), `[6]` `Vec<0xc0B>` (`0x5aba4c0`), `[8]` `BTreeSet<(u8, u64)>`
 //!   (`0x53306b0`), `[9]` `Address -> qword-and-unit` map (`0x4da2e60`), `[11]`
@@ -19,11 +23,46 @@
 use hl_node::checkpoint_root::Node115RootReport;
 use node115_abci::abci_hash::{
     Blake3Hasher, CaptureSlot, ReductionNode, ReductionRow, blake3_hash,
+    compute_reduction_node_root,
 };
 use std::collections::BTreeMap;
 
 const HEIGHT: u64 = 41;
 const HYPER_EVM: usize = 0x1108;
+
+/// Exact `#115` `Header::hash_slow` (`0x1426dc0`) digest for an all-zero 15-field `Header`.
+const ZERO_HEADER_HASH: [u8; 32] = [
+    0xc3, 0xbd, 0x2d, 0x00, 0x74, 0x5c, 0x03, 0x04,
+    0x8a, 0x56, 0x16, 0x14, 0x6a, 0x96, 0xf5, 0xff,
+    0x78, 0xe5, 0x4e, 0xfb, 0x9e, 0x5b, 0x04, 0xaf,
+    0x20, 0x8c, 0xda, 0xff, 0x6f, 0x38, 0x30, 0xee,
+];
+
+/// Exact 32-byte BLAKE3 reduction root of slot 31 on a raw all-zero `0x26d8` image,
+/// verified by offline execution of `#115` `0x566fe80 + 0x566ff20` through real `OnceCell` + `Header::hash_slow`.
+const RAW_ZERO_SLOT31_ROOT: [u8; 32] = [
+    0x4d, 0x9c, 0x17, 0x3c, 0x4d, 0x86, 0x76, 0xb4,
+    0xcc, 0x7d, 0x39, 0x76, 0xaf, 0x74, 0xd1, 0xd2,
+    0x8e, 0x6e, 0x67, 0xd4, 0x51, 0xf7, 0x62, 0xc0,
+    0xb8, 0x5c, 0xcc, 0xa0, 0xf3, 0x1a, 0xfa, 0xf2,
+];
+
+/// Exact `#115` `Header::hash_slow` (`0x1426dc0`) digest for the 23-field header fixture.
+const FULL_23_HEADER_HASH: [u8; 32] = [
+    0x7a, 0x83, 0x5d, 0x09, 0x00, 0xf2, 0x73, 0xb8,
+    0x31, 0x36, 0xe1, 0x6d, 0xab, 0x63, 0x15, 0x2b,
+    0x4f, 0x68, 0x8f, 0x44, 0xb8, 0xcf, 0x6c, 0xdb,
+    0x00, 0x1e, 0x83, 0xff, 0x5e, 0x04, 0xc6, 0x0d,
+];
+
+/// Exact 32-byte BLAKE3 reduction root of slot 31 on the full unsealed `Header` + 5-arm `Tx`
+/// fixture, verified by offline execution of `#115` `0x566fe80 + 0x566ff20` (`165,177` steps).
+const UNSEALED_FIXTURE_SLOT31_ROOT: [u8; 32] = [
+    0x6a, 0x0c, 0x71, 0x0e, 0x00, 0x9a, 0x3f, 0x7f,
+    0xce, 0xa8, 0xb8, 0xcf, 0x4d, 0x26, 0x82, 0x1b,
+    0xc1, 0x8d, 0x17, 0x91, 0x78, 0xfa, 0xd9, 0x3d,
+    0x6e, 0x83, 0xc3, 0xd3, 0xfd, 0xc8, 0x19, 0x4a,
+];
 
 fn compact_image() -> Vec<u8> {
     let mut bytes = vec![0; 0x42c8];
@@ -106,7 +145,11 @@ fn expected_lthash_record(arr: &[u8; 0x800], w0: u64, w1: u64) -> ReductionNode 
     ])
 }
 
-fn expected_empty_hyper_evm() -> ReductionNode {
+fn expected_empty_hyper_evm_with_headers(
+    latest_hash: &[u8; 32],
+    q0_hdr: Option<&[u8; 32]>,
+    q1_hdr: Option<&[u8; 32]>,
+) -> ReductionNode {
     let zero_arr = [0u8; 0x800];
     let state = branch([
         (
@@ -125,17 +168,23 @@ fn expected_empty_hyper_evm() -> ReductionNode {
         ),
         (1, branch([(2, word(0))])),
     ]);
-    let empty_queue = branch([
-        (0, branch([(0, branch([(2, word(0))])), (1, word(0))])),
-        (1, branch([(0, word(0)), (1, word(0))])),
-        (2, branch([(1, word(0))])),
-    ]);
+    let make_queue = |hdr: Option<&[u8; 32]>| {
+        let opt = match hdr {
+            None => branch([(1, word(0))]),
+            Some(h) => branch([(0, leaf(h)), (1, word(1))]),
+        };
+        branch([
+            (0, branch([(0, branch([(2, word(0))])), (1, word(0))])),
+            (1, branch([(0, word(0)), (1, word(0))])),
+            (2, opt),
+        ])
+    };
     let empty_vec = branch([(1, word(0))]);
     branch([
         (0, state),
-        (1, leaf(&[0u8; 32])),
-        (2, empty_queue.clone()),
-        (3, empty_queue),
+        (1, leaf(latest_hash)),
+        (2, make_queue(q0_hdr)),
+        (3, make_queue(q1_hdr)),
         (4, leaf(&[0])),
         (5, empty_vec.clone()),
         (6, empty_vec.clone()),
@@ -150,32 +199,59 @@ fn expected_empty_hyper_evm() -> ReductionNode {
     ])
 }
 
-#[test]
-fn zero_image_keeps_slot_31_missing_until_sealed_headers_are_initialized() {
-    let empty = BTreeMap::new();
-    // Raw all-zero compact image has uninitialized OnceLock (+0x300 == 0 != 2),
-    // while slot 0 locus is complete across all 16/16 children.
-    let raw = report(&compact_image(), &empty);
-    assert!(raw.slots().nth(31).unwrap().capture.is_none());
-    let missing_raw: Vec<_> = raw.missing_slots().map(|s| s.field).collect();
-    assert_eq!(missing_raw, ["hyper_evm"]);
+fn expected_empty_hyper_evm() -> ReductionNode {
+    expected_empty_hyper_evm_with_headers(&[0u8; 32], None, None)
+}
 
-    // Initializing [1] +0x300 = 2 and setting [2.2]/[3.2] to None (tag 2)
-    // supplies slot 31 -> all 59/59 Exchange root slots known!
+#[test]
+fn raw_zero_and_sealed_empty_images_complete_all_59_exchange_slots() {
+    let empty = BTreeMap::new();
+    // Raw all-zero compact image has uninitialized OnceCell (+0x300 == 0) in [1]
+    // and Option::Some (tag 0 != 2) uninitialized all-zero headers in [2.2] and [3.2].
+    // Lazy Header::hash_slow computes ZERO_HEADER_HASH for all three -> 59/59 Exchange slots!
+    let raw_img = compact_image();
+    let raw = report(&raw_img, &empty);
+    assert!(raw.missing_slots().next().is_none());
+    assert!(raw.to_string().contains("59/59 slots present"));
+    assert!(raw.compute_state_root().is_ok());
+    let raw_slot31 = slot31(&raw_img, &empty).expect("raw zero slot 31 should materialize");
+    assert_eq!(
+        raw_slot31,
+        expected_empty_hyper_evm_with_headers(
+            &ZERO_HEADER_HASH,
+            Some(&ZERO_HEADER_HASH),
+            Some(&ZERO_HEADER_HASH),
+        )
+    );
+    assert_eq!(
+        compute_reduction_node_root(&raw_slot31).unwrap(),
+        RAW_ZERO_SLOT31_ROOT
+    );
+
+    // Pre-sealed compact image with [1] +0x300 = 2 and [2.2]/[3.2] = None (tag 2)
+    // also completes 59/59 slots using the cached zero hash.
     let sealed = sealed_empty_image();
     let rep = report(&sealed, &empty);
-    let missing: Vec<_> = rep.missing_slots().map(|s| s.field).collect();
-    assert!(missing.is_empty());
+    assert!(rep.missing_slots().next().is_none());
     assert!(rep.to_string().contains("59/59 slots present"));
     assert!(rep.compute_state_root().is_ok());
     assert_eq!(slot31(&sealed, &empty), Some(expected_empty_hyper_evm()));
 
-    // Uninitializing any one of [1], [2.2], or [3.2] leaves slot 31 unknown.
+    // Non-quiescent/corrupt OnceCell states (1=RUNNING, 3=invalid/unreachable, 4=corrupt) or
+    // invalid Option<SealedHeader> tag 3 leave slot 31 unknown.
     for mutate in [
-        (|img: &mut Vec<u8>| put_u64(img, HYPER_EVM + 0x1b40 + 0x300, 0)) as fn(&mut Vec<u8>),
-        |img| put_u64(img, HYPER_EVM + 0x1b40 + 0x300, 1),
-        |img| put_u32(img, HYPER_EVM + 0x1ec8, 0),
-        |img| put_u32(img, HYPER_EVM + 0x2278, 1),
+        (|img: &mut Vec<u8>| put_u64(img, HYPER_EVM + 0x1b40 + 0x300, 1)) as fn(&mut Vec<u8>),
+        |img| put_u64(img, HYPER_EVM + 0x1b40 + 0x300, 3),
+        |img| put_u64(img, HYPER_EVM + 0x1b40 + 0x300, 4),
+        |img| put_u32(img, HYPER_EVM + 0x1ec8, 3),
+        |img| {
+            put_u32(img, HYPER_EVM + 0x1ec8, 0);
+            put_u64(img, HYPER_EVM + 0x1ec8 + 0x300, 1);
+        },
+        |img| {
+            put_u32(img, HYPER_EVM + 0x2278, 1);
+            put_u64(img, HYPER_EVM + 0x2278 + 0x300, 3);
+        },
     ] {
         let mut bad = sealed.clone();
         mutate(&mut bad);
@@ -749,18 +825,22 @@ fn tree_backed_maps_match_equivalent_ring_maps() {
 }
 
 #[test]
-fn local_admission_rejects_uninitialized_caches_and_corrupt_containers() {
+fn local_admission_rejects_corrupt_states_and_containers() {
     let (image, allocs, _) = make_populated_ring_fixture();
     let base = HYPER_EVM;
 
     type MutFn = Box<dyn Fn(&mut Vec<u8>, &mut BTreeMap<u64, Vec<u8>>)>;
     let cases: Vec<(&str, MutFn)> = vec![
         (
-            "uninitialized [1] SealedHeader",
-            Box::new(move |img, _| put_u64(img, base + 0x1b40 + 0x300, 0)),
+            "running [1] SealedHeader OnceCell (state 1)",
+            Box::new(move |img, _| put_u64(img, base + 0x1b40 + 0x300, 1)),
         ),
         (
-            "uninitialized [2.2] Some SealedHeader",
+            "invalid [1] SealedHeader OnceCell (state 3)",
+            Box::new(move |img, _| put_u64(img, base + 0x1b40 + 0x300, 3)),
+        ),
+        (
+            "running [2.2] Some SealedHeader OnceCell (state 1)",
             Box::new(move |img, _| put_u64(img, base + 0x1ec8 + 0x300, 1)),
         ),
         (
@@ -768,12 +848,16 @@ fn local_admission_rejects_uninitialized_caches_and_corrupt_containers() {
             Box::new(|_, a| put_u64(a.get_mut(&201).unwrap(), 0x10, 5)),
         ),
         (
-            "uninitialized Tx OnceLock state on tag 0",
+            "running Tx OnceLock state 1 on tag 0",
             Box::new(|_, a| put_u32(a.get_mut(&201).unwrap(), 0x10 + 0xe8 + 0x20, 1)),
         ),
         (
-            "uninitialized Tx OnceLock state on tag 3",
+            "poisoned Tx OnceLock state 2 on tag 3",
             Box::new(|_, a| put_u32(a.get_mut(&201).unwrap(), 3 * 0x160 + 0x10 + 0x128 + 0x20, 2)),
+        ),
+        (
+            "queued Tx OnceLock state 4 on tag 4",
+            Box::new(|_, a| put_u32(a.get_mut(&201).unwrap(), 4 * 0x160 + 0x10 + 0x118 + 0x20, 4)),
         ),
         (
             "invalid bool byte 2",
@@ -821,5 +905,397 @@ fn local_admission_rejects_uninitialized_caches_and_corrupt_containers() {
         assert!(rep.slots().nth(31).unwrap().capture.is_none(), "{name}");
         let missing: Vec<_> = rep.missing_slots().map(|s| s.field).collect();
         assert_eq!(missing, ["hyper_evm"], "{name}");
+    }
+}
+
+fn put_u256_limbs_le(buf: &mut [u8], at: usize, limbs: [u64; 4]) {
+    for (i, limb) in limbs.iter().enumerate() {
+        put_u64(buf, at + i * 8, *limb);
+    }
+}
+
+fn put_u128_le(buf: &mut [u8], at: usize, val: u128) {
+    buf[at..at + 16].copy_from_slice(&val.to_le_bytes());
+}
+
+/// Exact mirror of `RE-009-i11359-compact-hyper-evm/verify.py::make_unsealed_hash_slow_fixture`:
+/// exercises unsealed 23-field `Header::hash_slow` (all 8 optional fields + 60B `extra_data`),
+/// unsealed `Option::Some(Header)` tags 1 and 0 with 1B `<0x80` and `>=0x80` `extra_data`,
+/// and all 5 unsealed `Tx::hash_slow` arms (8 txs including Legacy `u64::MAX` chain_id,
+/// `Create`/`Call`, `AccessList`, `blob_versioned_hashes`, and EIP-7702 `SignedAuthorization`
+/// with `y_parity = 0x85 >= 0x80`).
+fn make_unsealed_hash_slow_fixture() -> (Vec<u8>, BTreeMap<u64, Vec<u8>>) {
+    let mut image = compact_image();
+    let mut allocs: BTreeMap<u64, Vec<u8>> = BTreeMap::new();
+    let base = HYPER_EVM;
+
+    // [1] Full 23-field unsealed Header at +0x1b40.
+    let extra_full: Vec<u8> = (0u8..60).map(|i| i.wrapping_mul(7).wrapping_add(3)).collect();
+    allocs.insert(7001, extra_full.clone());
+    let h1 = base + 0x1b40;
+    let base_fee = 1_000_000_007u64;
+    put_u32(&mut image, h1, 1);
+    put_u64(&mut image, h1 + 0x08, base_fee);
+    put_u32(&mut image, h1 + 0x10, 1);
+    put_u64(&mut image, h1 + 0x18, 131_072);
+    put_u32(&mut image, h1 + 0x20, 1);
+    put_u64(&mut image, h1 + 0x28, 393_216);
+    put_u32(&mut image, h1 + 0x30, 1);
+    put_u64(&mut image, h1 + 0x38, 42_000_001);
+    put_u64(&mut image, h1 + 0x48, 7001);
+    put_u64(&mut image, h1 + 0x50, extra_full.len() as u64);
+    image[h1 + 0x60..h1 + 0x80].fill(0x11);
+    image[h1 + 0x80..h1 + 0xa0].fill(0x22);
+    image[h1 + 0xa0..h1 + 0xc0].fill(0x44);
+    image[h1 + 0xc0..h1 + 0xe0].fill(0x55);
+    image[h1 + 0xe0..h1 + 0x100].fill(0x66);
+    for i in 0..256usize {
+        image[h1 + 0x100 + i] = ((i * 13) & 0xff) as u8;
+    }
+    put_u256_limbs_le(
+        &mut image,
+        h1 + 0x200,
+        [
+            0x99aa_bbcc_ddee_ff01,
+            0x1122_3344_5566_7788,
+            0xfedc_ba98_7654_3210,
+            0x0123_4567_89ab_cdef,
+        ],
+    );
+    put_u64(&mut image, h1 + 0x220, 12_345_678);
+    put_u64(&mut image, h1 + 0x228, 30_000_000);
+    put_u64(&mut image, h1 + 0x230, 15_000_000);
+    put_u64(&mut image, h1 + 0x238, 1_700_000_000);
+    image[h1 + 0x240..h1 + 0x260].fill(0x77);
+    image[h1 + 0x260..h1 + 0x268].fill(0x88);
+    image[h1 + 0x268..h1 + 0x27c].fill(0x33);
+    image[h1 + 0x27c] = 1;
+    image[h1 + 0x27d..h1 + 0x29d].fill(0x99);
+    image[h1 + 0x29d] = 1;
+    image[h1 + 0x29e..h1 + 0x2be].fill(0xaa);
+    image[h1 + 0x2be] = 1;
+    image[h1 + 0x2bf..h1 + 0x2df].fill(0xbb);
+    image[h1 + 0x2df] = 1;
+    image[h1 + 0x2e0..h1 + 0x300].fill(0xcc);
+    put_u64(&mut image, h1 + 0x300, 0); // uninitialized OnceCell
+    image[h1 + 0x309..h1 + 0x329].fill(0xfe); // stale cache bytes must be ignored
+
+    // [2.2] Option::Some (tag 1, base_fee = Some) with 1B <0x80 extra_data = [0x42].
+    allocs.insert(7002, vec![0x42]);
+    let q0 = base + 0x1ec8;
+    put_u32(&mut image, q0, 1);
+    put_u64(&mut image, q0 + 0x08, base_fee);
+    put_u64(&mut image, q0 + 0x48, 7002);
+    put_u64(&mut image, q0 + 0x50, 1);
+    put_u64(&mut image, q0 + 0x220, 99);
+    put_u64(&mut image, q0 + 0x228, 1_000_000);
+    put_u64(&mut image, q0 + 0x230, 500_000);
+    put_u64(&mut image, q0 + 0x238, 1_700_000_099);
+    put_u64(&mut image, q0 + 0x300, 0);
+    image[q0 + 0x309..q0 + 0x329].fill(0xfe);
+
+    // [3.2] Option::Some (tag 0, base_fee = None) with 1B >=0x80 extra_data = [0x80].
+    allocs.insert(7003, vec![0x80]);
+    let q1 = base + 0x2278;
+    put_u64(&mut image, q1 + 0x48, 7003);
+    put_u64(&mut image, q1 + 0x50, 1);
+    put_u64(&mut image, q1 + 0x300, 0);
+    image[q1 + 0x309..q1 + 0x329].fill(0xfe);
+
+    // Shared Tx payload buffers.
+    let sig_r = [0xdead_beef_cafe_babe, 0, 0, 0xabcd_ef01_2345_6789];
+    let sig_s = [0x1357_9bdf_2468_ace0, 0, 0x1234_5678_90ab_cdef, 0];
+    let val256 = [0x7777, 0, 0, 0x55aa << 8];
+    let inp = vec![0xaa, 0xbb, 0xcc, 0xdd, 0xee];
+    allocs.insert(7100, inp.clone());
+
+    let mut al_keys = vec![0xc1u8; 32];
+    al_keys.extend_from_slice(&[0xc2u8; 32]);
+    allocs.insert(7101, al_keys);
+    let mut al_buf = vec![0u8; 2 * 0x30];
+    put_u64(&mut al_buf, 0, 2);
+    put_u64(&mut al_buf, 8, 7101);
+    put_u64(&mut al_buf, 16, 2);
+    al_buf[0x18..0x2c].fill(0xd0);
+    al_buf[0x30 + 0x18..0x30 + 0x2c].fill(0xd1);
+    allocs.insert(7102, al_buf);
+
+    let mut blobs = vec![0x48u8; 32];
+    blobs[0] = 0x01;
+    let mut b1 = vec![0x44u8; 32];
+    b1[0] = 0x01;
+    blobs.extend_from_slice(&b1);
+    allocs.insert(7103, blobs);
+
+    let mut auths = vec![0u8; 2 * 0x88];
+    // auth[0]: chain_id = (1<<100) + 999, nonce = 42, addr = [0x77; 20], y_parity = 0x85.
+    put_u256_limbs_le(&mut auths, 0x00, [999, 1u64 << 36, 0, 0]);
+    put_u64(&mut auths, 0x20, 42);
+    auths[0x28..0x3c].fill(0x77);
+    put_u256_limbs_le(&mut auths, 0x40, sig_r);
+    put_u256_limbs_le(&mut auths, 0x60, sig_s);
+    put_u64(&mut auths, 0x80, 0x85);
+    // auth[1]: chain_id = 0, nonce = 0, addr = [0x02; 20], r = 1, s = 2, y_parity = 0.
+    auths[0x88 + 0x28..0x88 + 0x3c].fill(0x02);
+    put_u256_limbs_le(&mut auths, 0x88 + 0x40, [1, 0, 0, 0]);
+    put_u256_limbs_le(&mut auths, 0x88 + 0x60, [2, 0, 0, 0]);
+    allocs.insert(7104, auths);
+
+    let cache_offs = [0xe8usize, 0xf8, 0x108, 0x128, 0x118];
+    let mut tx_rows = Vec::new();
+    let mut push_tx = |idx: u32, tag: usize, payload: &[u8]| {
+        let mut row = [0u8; 0x160];
+        put_clock(&mut row, 0, 2000, 60, 0xf, 10 + idx, 100 + idx);
+        row[12..16].copy_from_slice(&[0xde, 0xad, 0xbe, 0xef]);
+        put_u64(&mut row, 0x10, tag as u64);
+        row[0x20..0x20 + payload.len()].copy_from_slice(payload);
+        let coff = cache_offs[tag];
+        row[0x10 + coff..0x10 + coff + 32].fill(0xfe); // stale cache ignored when state == 3
+        put_u32(&mut row, 0x10 + coff + 0x20, 3); // INCOMPLETE
+        tx_rows.extend_from_slice(&row);
+    };
+
+    // 0: Legacy cid=Some(999) Call
+    let mut p = [0u8; 0xd8];
+    put_u32(&mut p, 0x00, 1);
+    put_u64(&mut p, 0x08, 999);
+    put_u64(&mut p, 0x18, 7100);
+    put_u64(&mut p, 0x20, inp.len() as u64);
+    put_u128_le(&mut p, 0x30, 20_000_000_000);
+    put_u256_limbs_le(&mut p, 0x40, val256);
+    put_u64(&mut p, 0x60, 7);
+    put_u64(&mut p, 0x68, 21_000);
+    p[0x70] = 1;
+    p[0x71..0x85].fill(0xee);
+    put_u256_limbs_le(&mut p, 0x90, sig_r);
+    put_u256_limbs_le(&mut p, 0xb0, sig_s);
+    p[0xd0] = 1;
+    push_tx(0, 0, &p);
+
+    // 1: Legacy cid=None Create
+    let mut p = [0u8; 0xd8];
+    put_u64(&mut p, 0x18, 7100);
+    put_u64(&mut p, 0x20, inp.len() as u64);
+    put_u128_le(&mut p, 0x30, 20_000_000_000);
+    put_u256_limbs_le(&mut p, 0x40, val256);
+    put_u64(&mut p, 0x60, 7);
+    put_u64(&mut p, 0x68, 21_000);
+    put_u256_limbs_le(&mut p, 0x90, sig_r);
+    put_u256_limbs_le(&mut p, 0xb0, sig_s);
+    p[0xd0] = 0;
+    push_tx(1, 0, &p);
+
+    // 2: Legacy cid=Some(u64::MAX) Create (128-bit v carry)
+    let mut p = [0u8; 0xd8];
+    put_u32(&mut p, 0x00, 1);
+    put_u64(&mut p, 0x08, u64::MAX);
+    put_u64(&mut p, 0x68, 21_000);
+    put_u256_limbs_le(&mut p, 0x90, [1, 0, 0, 0]);
+    put_u256_limbs_le(&mut p, 0xb0, [2, 0, 0, 0]);
+    p[0xd0] = 1;
+    push_tx(2, 0, &p);
+
+    // 3: EIP-2930
+    let mut p = [0u8; 0xe8];
+    put_u256_limbs_le(&mut p, 0x00, val256);
+    put_u64(&mut p, 0x28, 7100);
+    put_u64(&mut p, 0x30, inp.len() as u64);
+    put_u128_le(&mut p, 0x40, 15_000_000_000);
+    put_u64(&mut p, 0x50, 999);
+    put_u64(&mut p, 0x58, 8);
+    put_u64(&mut p, 0x60, 50_000);
+    put_u64(&mut p, 0x68, 2);
+    put_u64(&mut p, 0x70, 7102);
+    put_u64(&mut p, 0x78, 2);
+    p[0x80] = 1;
+    p[0x81..0x95].fill(0x29);
+    put_u256_limbs_le(&mut p, 0xa0, sig_r);
+    put_u256_limbs_le(&mut p, 0xc0, sig_s);
+    p[0xe0] = 1;
+    push_tx(3, 1, &p);
+
+    // 4: EIP-1559 Call
+    let mut p = [0u8; 0xf8];
+    put_u256_limbs_le(&mut p, 0x00, val256);
+    put_u64(&mut p, 0x28, 7100);
+    put_u64(&mut p, 0x30, inp.len() as u64);
+    put_u128_le(&mut p, 0x40, 30_000_000_000);
+    put_u128_le(&mut p, 0x50, 2_000_000_000);
+    put_u64(&mut p, 0x60, 999);
+    put_u64(&mut p, 0x68, 9);
+    put_u64(&mut p, 0x70, 60_000);
+    put_u64(&mut p, 0x78, 2);
+    put_u64(&mut p, 0x80, 7102);
+    put_u64(&mut p, 0x88, 2);
+    p[0x90] = 1;
+    p[0x91..0xa5].fill(0x59);
+    put_u256_limbs_le(&mut p, 0xb0, sig_r);
+    put_u256_limbs_le(&mut p, 0xd0, sig_s);
+    p[0xf0] = 0;
+    push_tx(4, 2, &p);
+
+    // 5: EIP-1559 Create (empty input & AccessList)
+    let mut p = [0u8; 0xf8];
+    put_u128_le(&mut p, 0x40, 1);
+    put_u64(&mut p, 0x60, 999);
+    put_u64(&mut p, 0x70, 21_000);
+    put_u256_limbs_le(&mut p, 0xb0, [1, 0, 0, 0]);
+    put_u256_limbs_le(&mut p, 0xd0, [2, 0, 0, 0]);
+    p[0xf0] = 0;
+    push_tx(5, 2, &p);
+
+    // 6: EIP-4844
+    let mut p = [0u8; 0x118];
+    put_u256_limbs_le(&mut p, 0x00, val256);
+    put_u64(&mut p, 0x28, 7100);
+    put_u64(&mut p, 0x30, inp.len() as u64);
+    put_u128_le(&mut p, 0x40, 40_000_000_000);
+    put_u128_le(&mut p, 0x50, 3_000_000_000);
+    put_u128_le(&mut p, 0x60, 5_000_000_000);
+    put_u64(&mut p, 0x70, 999);
+    put_u64(&mut p, 0x78, 10);
+    put_u64(&mut p, 0x80, 70_000);
+    put_u64(&mut p, 0x88, 2);
+    put_u64(&mut p, 0x90, 7102);
+    put_u64(&mut p, 0x98, 2);
+    put_u64(&mut p, 0xa0, 2);
+    put_u64(&mut p, 0xa8, 7103);
+    put_u64(&mut p, 0xb0, 2);
+    p[0xb8..0xcc].fill(0x44);
+    put_u256_limbs_le(&mut p, 0xd0, sig_r);
+    put_u256_limbs_le(&mut p, 0xf0, sig_s);
+    p[0x110] = 1;
+    push_tx(6, 3, &p);
+
+    // 7: EIP-7702
+    let mut p = [0u8; 0x108];
+    put_u256_limbs_le(&mut p, 0x00, val256);
+    put_u64(&mut p, 0x28, 7100);
+    put_u64(&mut p, 0x30, inp.len() as u64);
+    put_u128_le(&mut p, 0x40, 50_000_000_000);
+    put_u128_le(&mut p, 0x50, 4_000_000_000);
+    put_u64(&mut p, 0x60, 999);
+    put_u64(&mut p, 0x68, 11);
+    put_u64(&mut p, 0x70, 80_000);
+    put_u64(&mut p, 0x78, 2);
+    put_u64(&mut p, 0x80, 7102);
+    put_u64(&mut p, 0x88, 2);
+    put_u64(&mut p, 0x90, 2);
+    put_u64(&mut p, 0x98, 7104);
+    put_u64(&mut p, 0xa0, 2);
+    p[0xa8..0xbc].fill(0x72);
+    put_u256_limbs_le(&mut p, 0xc0, sig_r);
+    put_u256_limbs_le(&mut p, 0xe0, sig_s);
+    p[0x100] = 0;
+    push_tx(7, 4, &p);
+
+    allocs.insert(7200, tx_rows);
+    let mut tm = vec![0u8; 0x30];
+    tm[..20].fill(0x42);
+    put_u64(&mut tm, 0x18, 8);
+    put_u64(&mut tm, 0x20, 7200);
+    put_u64(&mut tm, 0x28, 8);
+    allocs.insert(7201, tm);
+    put_u64(&mut image, q0 + 0x378, 1);
+    put_u64(&mut image, q0 + 0x380, 7201);
+    put_u64(&mut image, q0 + 0x388, 0);
+    put_u64(&mut image, q0 + 0x390, 1);
+
+    (image, allocs)
+}
+
+#[test]
+fn unsealed_header_and_five_arm_tx_hash_slow_match_node_115_end_to_end() {
+    let (image, allocs) = make_unsealed_hash_slow_fixture();
+    let got = slot31(&image, &allocs).expect("unsealed hash_slow fixture should materialize");
+
+    // Exact 32-byte BLAKE3 reduction root must match offline #115 execution (165,177 steps).
+    assert_eq!(
+        compute_reduction_node_root(&got).unwrap(),
+        UNSEALED_FIXTURE_SLOT31_ROOT
+    );
+
+    // Child [1] matches the exact 23-field Header::hash_slow digest.
+    let ReductionNode::Nested(rows) = &got else {
+        panic!("expected nested slot 31");
+    };
+    assert_eq!(rows[1].index, 1);
+    assert_eq!(rows[1].value, leaf(&FULL_23_HEADER_HASH));
+
+    // Pre-sealed vs unsealed parity on [1]: caching FULL_23_HEADER_HASH with state=2
+    // produces the identical slot 31 tree (and makes header prefix unread!).
+    let mut presealed_hdr = image.clone();
+    let h1 = HYPER_EVM + 0x1b40;
+    put_u64(&mut presealed_hdr, h1 + 0x300, 2);
+    presealed_hdr[h1 + 0x309..h1 + 0x329].copy_from_slice(&FULL_23_HEADER_HASH);
+    presealed_hdr[h1 + 0x60] ^= 0xff; // ignored when cached
+    assert_eq!(slot31(&presealed_hdr, &allocs), Some(got.clone()));
+
+    // Unread-gap invariance on unsealed fixture (state gaps + stale uninitialized cache bytes).
+    let mut gap_mut = image.clone();
+    gap_mut[HYPER_EVM + 0x40] ^= 0xff;
+    gap_mut[HYPER_EVM + 0x950] ^= 0xff;
+    gap_mut[HYPER_EVM + 0x1250] ^= 0xff;
+    gap_mut[h1 + 0x309] ^= 0xff;
+    gap_mut[h1 + 0x328] ^= 0xff;
+    assert_eq!(slot31(&gap_mut, &allocs), Some(got.clone()));
+
+    // Every optional header field (London/Shanghai/Cancun/Prague/Amsterdam) affects [1].
+    for opt_off in [
+        0x000usize, // base_fee_per_gas tag
+        0x008,      // base_fee_per_gas value
+        0x010,      // blob_gas_used tag
+        0x018,      // blob_gas_used value
+        0x020,      // excess_blob_gas tag
+        0x028,      // excess_blob_gas value
+        0x030,      // slot_number tag
+        0x038,      // slot_number value
+        0x27c,      // withdrawals_root tag
+        0x27d,      // withdrawals_root value
+        0x29d,      // parent_beacon_block_root tag
+        0x29e,      // parent_beacon_block_root value
+        0x2be,      // requests_hash tag
+        0x2bf,      // requests_hash value
+        0x2df,      // block_access_list_hash tag
+        0x2e0,      // block_access_list_hash value
+        0x218,      // difficulty top limb
+    ] {
+        let mut m = image.clone();
+        m[h1 + opt_off] ^= 0x01;
+        let mutated = slot31(&m, &allocs).expect("valid mutation should still compute");
+        assert_ne!(mutated, got, "header offset {opt_off:#x} had no effect");
+    }
+}
+
+#[test]
+fn unsealed_hash_slow_rejects_corrupt_discriminants_and_missing_buffers() {
+    let (image, allocs) = make_unsealed_hash_slow_fixture();
+    let h1 = HYPER_EVM + 0x1b40;
+
+    type MutFn = Box<dyn Fn(&mut Vec<u8>, &mut BTreeMap<u64, Vec<u8>>)>;
+    let cases: Vec<(&str, MutFn)> = vec![
+        ("invalid Header base_fee tag 2", Box::new(move |img, _| put_u32(img, h1, 2))),
+        ("invalid Header slot_number tag 2", Box::new(move |img, _| put_u32(img, h1 + 0x30, 2))),
+        ("invalid Header withdrawals_root tag 2", Box::new(move |img, _| img[h1 + 0x27c] = 2)),
+        ("invalid Header bal_hash tag 2", Box::new(move |img, _| img[h1 + 0x2df] = 2)),
+        ("missing Header extra_data buffer", Box::new(|_, a| { a.remove(&7001); })),
+        ("invalid Legacy chain_id tag 2", Box::new(|_, a| put_u32(a.get_mut(&7200).unwrap(), 0x20, 2))),
+        ("invalid Legacy TxKind tag 2", Box::new(|_, a| a.get_mut(&7200).unwrap()[0x20 + 0x70] = 2)),
+        ("invalid Legacy y_parity 2", Box::new(|_, a| a.get_mut(&7200).unwrap()[0x20 + 0xd0] = 2)),
+        ("invalid EIP-2930 TxKind tag 2", Box::new(|_, a| a.get_mut(&7200).unwrap()[3 * 0x160 + 0x20 + 0x80] = 2)),
+        ("invalid EIP-1559 TxKind tag 2", Box::new(|_, a| a.get_mut(&7200).unwrap()[4 * 0x160 + 0x20 + 0x90] = 2)),
+        ("invalid EIP-7702 SignedAuth y_parity 0x100", Box::new(|_, a| put_u64(a.get_mut(&7104).unwrap(), 0x80, 0x100))),
+        ("missing Tx input buffer", Box::new(|_, a| { a.remove(&7100); })),
+        ("missing AccessList keys buffer", Box::new(|_, a| { a.remove(&7101); })),
+        ("missing AccessList items buffer", Box::new(|_, a| { a.remove(&7102); })),
+        ("missing EIP-4844 blobs buffer", Box::new(|_, a| { a.remove(&7103); })),
+        ("missing EIP-7702 authorization buffer", Box::new(|_, a| { a.remove(&7104); })),
+    ];
+
+    for (name, f) in cases {
+        let mut img = image.clone();
+        let mut a = allocs.clone();
+        f(&mut img, &mut a);
+        assert_eq!(slot31(&img, &a), None, "{name}");
     }
 }

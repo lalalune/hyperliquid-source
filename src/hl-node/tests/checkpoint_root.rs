@@ -62,24 +62,20 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 1);
+        assert_eq!(report.missing_slots().count(), 0);
         assert_eq!(
             report
                 .slots()
                 .filter(|s| s.capture.is_some())
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
-            [
-                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-                23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44,
-                45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58
-            ]
+            (0..59).collect::<Vec<_>>()
         );
         let text = report.to_string();
-        assert!(text.contains("missing 1/59 slots"));
+        assert!(text.contains("59/59 slots present"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[35] multi_sig_tracker"));
-        assert!(text.contains("[31] hyper_evm"));
+        assert!(!text.contains("[31] hyper_evm"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
         for line in LEAVES.lines() {
@@ -712,7 +708,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 3);
+    assert_eq!(report.missing_slots().count(), 2);
 }
 
 #[test]

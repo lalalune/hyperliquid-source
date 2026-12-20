@@ -1111,10 +1111,11 @@ fn missing_locus(rep: &Node115RootReport) -> Vec<&'static str> {
 fn zero_and_sealed_images_complete_all_16_locus_children_and_all_59_exchange_slots() {
     assert_eq!(scl_offset(), 0x80);
 
-    // Raw all-zero compact image: 16/16 Locus children present, only [31] hyper_evm missing.
+    // Raw all-zero compact image: all 16/16 Locus children and all 59/59 Exchange slots present!
     let raw = Node115RootReport::from_compact_exchange(&compact_image(), HEIGHT).unwrap();
     assert!(missing_locus(&raw).is_empty());
-    assert_eq!(missing_slots(&raw), vec!["hyper_evm"]);
+    assert!(missing_slots(&raw).is_empty());
+    assert!(raw.compute_state_root().is_ok());
     let zero_scl = raw.locus_children().nth(2).unwrap().capture.unwrap();
     assert_eq!(count_leaves(zero_scl), 52);
     // Exact 32-byte BLAKE3 reduction root verified by offline execution of #115 0x3bca2d0 + 0x3bca370.
