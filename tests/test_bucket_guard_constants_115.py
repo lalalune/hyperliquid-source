@@ -110,5 +110,74 @@ class BucketGuardConstantsTests(unittest.TestCase):
                 packet.generate(binary=path, output=Path(tmp) / 'out')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_pin_frame_calls_operands_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Pin(tuple):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x90' * 27
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 1), (0, b'\xe8'))
+            self.assertEqual(packet.pinned(data, (0, 'e8')), b'\xe8')
+            self.assertEqual(packet.direct_calls(data, {0x200}), {0x200: [0]})
+            self.assertEqual(packet.relocations(data), {})
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.le32(0x238), '38020000')
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 1)),
+                             (packet.read_va, (data, True, 1)),
+                             (packet.read_va, (data, 0, Va(1))),
+                             (packet.pinned, (data, Pin((0, 'e8')))),
+                             (packet.rip, (data, (0, 'e8'), Va(0))),
+                             (packet.rip, (bytearray(data), (0, 'e8'))),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.frame, (Fdes([{'start': 0, 'end': 16}]), 5)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.direct_calls, (bytearray(data), {0x200})),
+                             (packet.base_operands, (bytearray(data), 3, {8})),
+                             (packet.base_operands, (data, Va(3), {8})),
+                             (packet.le32, (True,)),
+                             (packet.le32, (568.0,)),
+                             (packet.bind_getter, (bytearray(data), [], ())),
+                             (packet.bind_getter, (data, Fdes(), ())),
+                             (packet.bind_getter, (data, [], [])),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
+
+class FrameDirectBaseExactTypeControls(unittest.TestCase):
+    def test_frame_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fdes in ([EntryDict(start=0, end=16)],
+                     [{'start': True, 'end': 16}],
+                     [{'start': 0, 'end': True}]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.frame(fdes, 5)
+    def test_direct_and_base_exact(self):
+        class TargetSet(set):
+            pass
+        for targets in (TargetSet({0x200}), {True}, [0x200]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.direct_calls(bytes(64), targets)
+        for disp in (TargetSet({8}), {True}, [8]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.base_operands(bytes(64), 3, disp)
+
 if __name__ == '__main__':
     unittest.main()
