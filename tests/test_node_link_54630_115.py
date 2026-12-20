@@ -382,3 +382,58 @@ def test_exact_shapes_and_bool_outcomes():
     holder, _tail = _holder(_std_chain(), slot480_same=False)
     holder.flag_17b2_zero = "false"
     assert link_node(holder, 0x00, 1).f08 == "slot480-result"
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling. Unread arms stay unread.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("deleted field accepted")
+
+    for name in ("chain_head", "global_slot", "freed", "mutex_calls",
+                 "c98_nonzero", "slot480_value", "slot480_global",
+                 "flag_17b2_zero", "obj68_108", "anchor_tail",
+                 "anchor_addr", "count"):
+        holder, _tail = _holder(_std_chain())
+        delattr(holder, name)
+        refuses(lambda h=holder: link_node(h, 0x00, 1))
+    holder, _tail = _holder(_std_chain(), slot480_same=False)
+    del holder.slot480_fn
+    refuses(lambda: link_node(holder, 0x00, 1))
+    holder, _tail = _holder(_std_chain(), flag_17b2_zero=True)
+    del holder.obj68_120
+    refuses(lambda: link_node(holder, 0x00, 1))
+    holder, _tail = _holder(_std_chain())
+    del holder.destroyed
+    holder.c98_nonzero = False
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _std_chain()
+    del chain.slot_id
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _chain([("G", _handler("A")), ("B", _handler("B"))])
+    del chain.next
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _std_chain()
+    del chain.slot_fn
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    # The fifth node's slot_id is never compared, and the 17b2
+    # fields are unread on the divergent slot480 arm: deleting
+    # those still links.
+    chain = _chain([("G", _handler("A")), ("G", _handler("B")),
+                    ("G", _handler("C")), ("G", _handler("D")),
+                    ("G", _handler("E"))])
+    fifth = chain.next.next.next.next
+    del fifth.slot_id
+    holder, _tail = _holder(chain, slot480_same=False)
+    del holder.flag_17b2_zero
+    del holder.obj68_108
+    del holder.obj68_120
+    assert link_node(holder, 0x00, 1) is not None
