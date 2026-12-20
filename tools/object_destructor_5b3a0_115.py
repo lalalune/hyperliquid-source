@@ -115,6 +115,14 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     # The property map clear consumes the count even for inline buckets.
     # The outer routine also loads it at 0x5d5b492 before testing the pointer.
     sub_count = _qword("sub_buf_count", holder.sub_buf_count)
+    if not buf_begin and buf_size:
+        # The buffer phase memsets through buf_begin before the
+        # sized delete: a null begin (None, 0, or a wide zero
+        # reading as null at qword width) with a nonzero byte
+        # size is a memset through null, not a teardown trace
+        # the routine can produce. The sub-buffer tail delete
+        # is sized-delete only and keeps its pinned null arm.
+        raise ValueError("null buffer begin with nonzero size")
     if type(mutex_result) is not int:
         raise ValueError("mutex_result must be an integer")
     result = mutex_result & 0xFFFFFFFF
