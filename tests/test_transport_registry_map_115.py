@@ -150,5 +150,22 @@ class StridedView(unittest.TestCase):
                              tr.hash_bytes_state(raw))
 
 
+
+class ExactHashInputs(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        raw = b"hello world hello!"
+        self.assertEqual(tr.hash_bytes_state(raw), tr.hash_bytes_state(raw))
+        self.assertEqual(tr.key_hash((1, 5, 1), {1: b"hello"}),
+                         tr.key_hash((1, 5, 1), {1: b"hello"}))
+        for fn, args in ((tr.hash_bytes_state, (list(raw),)),
+                         (tr.hash_bytes_state, (Blob(raw),)),
+                         (tr.key_hash, ([1, 5, 1], {1: b"hello"})),
+                         (tr.key_hash, ((1, 5, True), {1: b"hello"}))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
+
 if __name__ == "__main__":
     unittest.main()
