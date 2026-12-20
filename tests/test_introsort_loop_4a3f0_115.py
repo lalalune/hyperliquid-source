@@ -266,5 +266,46 @@ class HeapsortTest(unittest.TestCase):
         self.assertEqual(arr[22:], [(1, 9)])
 
 
+class ExactHelperInputTest(unittest.TestCase):
+    # The public helpers mutate in place, so they take an exact
+    # list of exact qword pairs with exact in-bounds indices --
+    # the same shapes introsort_loop already required, which the
+    # helpers previously accepted at other than native width
+    # (bool/list/wide elements, bool/negative bounds wrapping to
+    # the tail) or crashed on raw (tuple range, float bound).
+    def test_helper_bounds_and_shapes_refused(self):
+        pairs = [(i, i) for i in range(25)]
+        for call in (
+                lambda: median_to_first(list(pairs), True, 25),
+                lambda: median_to_first(list(pairs), 0, 25.0),
+                lambda: median_to_first(list(pairs), -25, 0),
+                lambda: median_to_first(tuple(pairs), 0, 25),
+                lambda: median_to_first(list(pairs), 0, 3),
+                lambda: partition(list(pairs), 0, True),
+                lambda: partition(list(pairs), 0, 0),
+                lambda: heapsort(list(pairs), -25, 0),
+                lambda: heapsort(list(pairs), 0, 26),
+                lambda: adjust_heap(list(pairs), 0, -1, 25, (0, 0)),
+                lambda: adjust_heap(list(pairs), 0, 25, 25, (0, 0)),
+                lambda: adjust_heap(list(pairs), True, 0, 25, (0, 0)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_helper_elements_read_at_qword_width(self):
+        arr = [(1 << 64, 0), (1, 0)]
+        heapsort(arr, 0, 2)
+        self.assertEqual(arr, [(0, 0), (1, 0)])
+        for bad in ([(True, 0), (1, 1)], [[2, 2], [1, 1]]):
+            with self.assertRaises(ValueError):
+                heapsort(bad, 0, 2)
+        arr = [(3, 0), (1, 0), (2, 0)]
+        with self.assertRaises(ValueError):
+            adjust_heap(arr, 0, 0, 3, (True, 0))
+        # Wide value masks to its low qword, like the elements.
+        adjust_heap(arr, 0, 0, 3, ((1 << 64) + 1, 0))
+        self.assertEqual(sorted(arr), [(1, 0), (1, 0), (2, 0)])
+
+
 if __name__ == "__main__":
     unittest.main()
