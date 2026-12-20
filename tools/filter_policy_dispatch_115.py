@@ -273,7 +273,7 @@ def pattern_matches(pattern, elements, name):
     if last_mode == 2:
         return tail == ""
     if last_mode == 3:
-        return tail != "" and tail.isdigit()
+        return tail != "" and tail.isascii() and tail.isdigit()
     return False
 
 
