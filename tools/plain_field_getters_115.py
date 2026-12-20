@@ -49,17 +49,27 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, keys):
     # The state shapes are plain dicts: a list or string record
     # crashed raw on its field read, a dict subclass can lie
     # through __getitem__ about the member or sub-object a
     # getter loads, and a foreign __getitem__ spelling was
-    # walked as a record. Only the records on a getter's own
-    # read path are checked, so an unread sub-object spelling
-    # stays unread.
+    # walked as a record. The documented shapes are closed, so
+    # an extra key is a field the modelled object does not have.
+    # Only the records on a getter's own read path are checked,
+    # so an unread sub-object spelling stays unread, and a
+    # missing documented field still raises KeyError.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    if set(value) - keys:
+        raise ValueError("%s has undocumented keys" % name)
     return value
+
+
+_OUTER_KEYS = {"field788"}
+_MEMBER_KEYS = {"field30", "field8e8", "field928"}
+_SUB30_KEYS = {"fieldb30", "field1008"}
+_SUB8E8_KEYS = {"fieldcd0", "fielda70", "fielda78"}
 
 
 def _store(out, value):
@@ -74,52 +84,58 @@ def _store(out, value):
 
 def getter_a(outer, out):
     """Getter 0x5eeb250: *out = sign_extend32([sub30 + 0xb30])."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    sub30 = _exact_dict(member["field30"], "sub30")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
+    sub30 = _exact_dict(member["field30"], "sub30", _SUB30_KEYS)
     _store(out, _signed32(sub30["fieldb30"]))
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb270: *out = [sub30 + 0x1008]."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    sub30 = _exact_dict(member["field30"], "sub30")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
+    sub30 = _exact_dict(member["field30"], "sub30", _SUB30_KEYS)
     _store(out, _u64(sub30["field1008"]))
     return 1
 
 
 def getter_c(outer, out):
     """Getter 0x5eeb2f0: *out = [sub8e8 + 0xcd0]."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
+    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
     _store(out, _u64(sub8e8["fieldcd0"]))
     return 1
 
 
 def getter_d(outer, out):
     """Getter 0x5eeb320: *out = [sub8e8 + 0xa70]."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
+    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
     _store(out, _u64(sub8e8["fielda70"]))
     return 1
 
 
 def getter_e(outer, out):
     """Getter 0x5eeb350: *out = [sub8e8 + 0xa78]."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    sub8e8 = _exact_dict(member["field8e8"], "sub8e8")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
+    sub8e8 = _exact_dict(member["field8e8"], "sub8e8", _SUB8E8_KEYS)
     _store(out, _u64(sub8e8["fielda78"]))
     return 1
 
 
 def getter_f(outer, out):
     """Getter 0x5eeb380: *out = [member + 0x928]."""
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
+    member = _exact_dict(
+        _exact_dict(outer, "outer", _OUTER_KEYS)["field788"],
+        "member", _MEMBER_KEYS)
     _store(out, _u64(member["field928"]))
     return 1

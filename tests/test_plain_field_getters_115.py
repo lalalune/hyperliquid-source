@@ -232,6 +232,33 @@ def test_inexact_shapes_refuse():
         raise AssertionError("missing field788 did not raise KeyError")
 
 
+def test_extra_keys_refuse():
+    # The documented shapes are closed: an extra key at any
+    # level on the read path refuses before the store, while a
+    # missing documented field still raises KeyError.
+    def with_bogus(path):
+        outer = _outer()
+        node = outer
+        for key in path:
+            node = node[key]
+        node["bogus"] = 1
+        return outer
+
+    for getter, path in (
+            (getter_a, ()),
+            (getter_f, ("field788",)),
+            (getter_b, ("field788", "field30")),
+            (getter_e, ("field788", "field8e8"))):
+        out = [None]
+        try:
+            getter(with_bogus(path), out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("extra key accepted")
+        assert out == [None]
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -244,6 +271,7 @@ TESTS = [
     test_bool_and_float_fields_refuse,
     test_out_slot_must_be_one_element_list,
     test_inexact_shapes_refuse,
+    test_extra_keys_refuse,
     test_packet_checks,
 ]
 
