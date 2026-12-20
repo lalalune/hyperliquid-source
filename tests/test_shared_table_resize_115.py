@@ -264,3 +264,41 @@ def test_exact_table_obj_and_count_shapes_refused():
     obj = SubObj(array=Table(0, []), log=3)
     refused(lambda: replace(obj, 4), "obj subclass accepted")
     assert obj.log == 3
+
+
+def test_exact_stored_counts_required():
+    # getattr spelled a deleted count through a class attribute
+    # and found a str-subclass instance-dict key through hash
+    # equality, so the release arms ran on a count nobody
+    # stored.
+    class SubStr(str):
+        pass
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    control = Control(1, 1)
+    del control.use
+    Control.use = 1
+    try:
+        refused(lambda: release_entry(control, True),
+                "class-attribute use count accepted")
+    finally:
+        del Control.use
+    assert control.dispose_calls == 0
+
+    control = Control(1, 1)
+    state = control.__dict__
+    state[SubStr("weak")] = state.pop("weak")
+    refused(lambda: release_entry(control, True),
+            "str-subclass weak count accepted")
+    assert control.dispose_calls == 0
+
+    # Exact stored counts still release as before.
+    control = Control(2, 1)
+    release_entry(control, True)
+    assert control.use == 1 and control.dispose_calls == 0
