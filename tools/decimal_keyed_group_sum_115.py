@@ -66,12 +66,15 @@ def parse_decimal_u64(text):
     # bytes-like input at byte width (a memoryview over wider
     # elements spells its bytes, not its element values), and
     # refuse a non-bytes-like spelling instead of iterating it
-    # element-wise into a misleading no-digit result. Exact types
+    # element-wise into a misleading no-digit result. A
+    # multi-dimensional (or 0-d) view is C-contiguous yet
+    # bytes() flattens it into digit text nobody supplied flat. Exact types
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
     if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and not text.c_contiguous):
+            type(text) is memoryview and (text.ndim != 1
+                                          or not text.c_contiguous)):
         raise TypeError("text must be bytes-like")
     text = bytes(text)
     if not text:
