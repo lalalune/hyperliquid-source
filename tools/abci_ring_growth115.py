@@ -134,6 +134,22 @@ def check_window(actual, expected):
 
 def check_window_partition(windows):
     """Require the new byte windows to partition both selected FDE intervals."""
+    # WINDOWS is a tuple of exact (label, scope, va, hex) tuples. Without
+    # this, spelled rows, malformed hex that still partitions by length,
+    # and ignored unknown-scope rows could certify a different inventory.
+    if type(windows) is not tuple or any(
+            type(row) is not tuple or len(row) != 4
+            or type(row[0]) is not str or not row[0]
+            or type(row[1]) is not str
+            or row[1] not in ('new', 'new_boundary', 'prior_context')
+            or type(row[2]) is not int or row[2] < 0
+            or type(row[3]) is not str or not row[3] or len(row[3]) % 2
+            or any(c not in '0123456789abcdef' for c in row[3])
+            for row in windows) \
+            or len({row[0] for row in windows}) != len(windows):
+        raise ValueError('check_window_partition requires exact windows: '
+                         'a tuple of (str, scope, int, hex str) tuples '
+                         'with unique labels')
     for _, scope, va, _ in windows:
         if scope == 'new' and sum(start <= va < end for _, start, end, _ in OWNED) != 1:
             raise ValueError('new window is outside the selected FDEs')
