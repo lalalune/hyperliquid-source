@@ -348,54 +348,148 @@ CONTEXT_HASHES = {
 }
 
 
+
+
+# One validated identity reader fronts every entry point below: addresses,
+# lengths, slots, counts and markers are exact ints in range (never bool,
+# float or str spellings), flags exact bools, image/raw operands exact bytes
+# (the established exact-bytes contract; bytearray callers were already
+# refused), names/digests/hex exact canonical text, containers exact
+# tuple/list/dict shapes with no duplicate identity, and the selected-site
+# tables, model constants, evidence and packet are validated whole before
+# any byte is read, rendered or written.
+_U64 = (1 << 64) - 1
+_HEXDIGITS = set('0123456789abcdef')
+
+
+def _int(value, low, high, what):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(what + ' must be an exact int in range')
+    return value
+
+
+def _name(value, what, empty=False):
+    if type(value) is not str or (not value and not empty) \
+            or any(ord(ch) < 0x21 or ord(ch) > 0x7e for ch in value):
+        raise ValueError(what + ' must be exact printable ASCII text')
+    return value
+
+
+def _digest(value, what='digest'):
+    if type(value) is not str or len(value) != 64 \
+            or any(ch not in _HEXDIGITS for ch in value):
+        raise ValueError(what + ' must be a lowercase SHA-256 hex digest')
+    return value
+
+
+def _hexbytes(value, what, empty=False):
+    if type(value) is not str or len(value) % 2 or (not value and not empty) \
+            or any(ch not in _HEXDIGITS for ch in value):
+        raise ValueError(what + ' must be exact lowercase hex bytes')
+    return bytes.fromhex(value)
+
+
+def _va_text(value, what):
+    # Canonical hex() spelling only: 0x0, or 0x followed by a nonzero digit.
+    if type(value) is not str or not value.startswith('0x') \
+            or len(value) > 18 or value != '0x0' and (
+                len(value) < 3 or value[2] == '0') \
+            or any(ch not in _HEXDIGITS for ch in value[2:]):
+        raise ValueError(what + ' must be a canonical hex address')
+    return int(value, 16)
+
+
+def _data(data):
+    if type(data) is not bytes:
+        raise ValueError('image data must be exact bytes')
+    return data
+
+
+def _path(value, what):
+    if not isinstance(value, Path):
+        raise ValueError(what + ' must be an exact Path')
+    return value
+
+
 def _exact_section_rows(rows):
-    if type(rows) not in (list, tuple):
+    if type(rows) not in (list, tuple) or not rows:
         raise ValueError('invalid section rows')
     for row in rows:
-        if type(row) is not dict or type(row.get('name')) is not str:
+        if type(row) is not dict \
+                or set(row) != {'name', 'type', 'flags', 'address', 'offset', 'size'}:
             raise ValueError('invalid section rows')
-        for key in ('type', 'flags', 'address', 'offset', 'size'):
-            if type(row.get(key)) is not int or row[key] < 0:
-                raise ValueError('invalid section rows')
+        _name(row['name'], 'section name', empty=True)
+        _int(row['type'], 0, 0xffffffff, 'section type')
+        for key in ('flags', 'address', 'offset', 'size'):
+            _int(row[key], 0, _U64, 'section ' + key)
+        if row['address'] + row['size'] > _U64 + 1 \
+                or row['offset'] + row['size'] > _U64 + 1:
+            raise ValueError('section span wraps the address space')
     return rows
+
 
 def _exact_tsv(headers, rows):
     if type(headers) not in (list, tuple) or not headers \
-            or any(type(h) is not str for h in headers):
+            or len(set(headers)) != len(headers):
         raise ValueError('invalid TSV header')
+    for header in headers:
+        _name(header, 'TSV header')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid TSV rows')
     for row in rows:
         if type(row) not in (list, tuple) or len(row) != len(headers):
             raise ValueError('invalid TSV rows')
-        if any(type(cell) not in (str, int) for cell in row):
-            raise ValueError('invalid TSV rows')
+        for cell in row:
+            if type(cell) is str:
+                if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in cell) \
+                        or any(0xd800 <= ord(ch) <= 0xdfff for ch in cell):
+                    raise ValueError('invalid TSV rows')
+            elif type(cell) is int:
+                _int(cell, 0, _U64, 'TSV cell')
+            else:
+                raise ValueError('invalid TSV rows')
     return rows
 
 
-def _exact_json_value(value):
-    if type(value) in (str, int, bool, type(None)):
+def _exact_json_value(value, _seen=None, _depth=0):
+    if _depth > 64:
+        raise ValueError('JSON evidence is nested too deeply')
+    if type(value) is str:
+        if any(0xd800 <= ord(ch) <= 0xdfff for ch in value):
+            raise ValueError('JSON evidence requires exact values')
         return value
-    if type(value) is list:
-        for item in value:
-            _exact_json_value(item)
+    if type(value) is int:
+        return _int(value, -(1 << 63), _U64, 'JSON evidence int')
+    if type(value) in (bool, type(None)):
         return value
-    if type(value) is dict:
-        for key, item in value.items():
-            if type(key) is not str:
-                raise ValueError('JSON evidence requires exact text keys')
-            _exact_json_value(item)
+    if type(value) in (list, dict):
+        _seen = set() if _seen is None else _seen
+        if id(value) in _seen:
+            raise ValueError('JSON evidence must not be cyclic')
+        _seen.add(id(value))
+        try:
+            if type(value) is list:
+                for item in value:
+                    _exact_json_value(item, _seen, _depth + 1)
+            else:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('JSON evidence requires exact text keys')
+                    _exact_json_value(key, _seen, _depth + 1)
+                    _exact_json_value(item, _seen, _depth + 1)
+        finally:
+            _seen.remove(id(value))
         return value
     raise ValueError('JSON evidence requires exact values')
 
 
 def _exact_target(target):
-    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
-        raise ValueError('transfer target is outside the address space')
-    return target
+    return _int(target, 0, _U64, 'transfer target')
 
 
 def _exact_ascii(raw):
+    if type(raw) is not bytes:
+        raise ValueError('dynamic symbol name is not ASCII')
     try:
         return raw.decode('ascii')
     except UnicodeDecodeError:
@@ -405,21 +499,133 @@ def _exact_ascii(raw):
 def _exact_fde_list(fdes, roles=False):
     if type(fdes) not in (list, tuple):
         raise ValueError('selected FDEs must be exact ranges')
-    seen = set()
+    seen_roles, seen_starts = set(), set()
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int \
-                or type(fde.get('end')) is not int or not 0 <= fde['start'] < fde['end']:
+        if type(fde) is not dict:
             raise ValueError('selected FDEs must be exact ranges')
+        _int(fde.get('start'), 0, _U64, 'FDE start')
+        _int(fde.get('end'), 0, _U64, 'FDE end')
+        if not fde['start'] < fde['end'] or fde['start'] in seen_starts:
+            raise ValueError('selected FDEs must be exact ranges')
+        seen_starts.add(fde['start'])
+        for key in ('fde', 'cie', 'file_offset'):
+            if key in fde:
+                _int(fde[key], 0, _U64, 'FDE ' + key)
+        if fde.get('lsda') is not None:
+            _int(fde['lsda'], 0, _U64, 'FDE lsda')
         if roles:
-            if type(fde.get('role')) is not str or fde['role'] in seen:
+            _name(fde.get('role'), 'FDE role')
+            if fde['role'] in seen_roles:
                 raise ValueError('selected FDE roles must be unique text')
-            seen.add(fde['role'])
+            seen_roles.add(fde['role'])
     return fdes
 
 
+def _validate_tables():
+    """The selected-site tables are one identity, validated whole."""
+    if type(FUNCTIONS) is not tuple or type(WINDOWS) is not tuple \
+            or type(TRANSFERS) is not tuple or type(CONTEXT_HASHES) is not dict:
+        raise ValueError('selected-site tables must be exact containers')
+    roles, starts = set(), []
+    for row in FUNCTIONS:
+        if type(row) is not tuple or len(row) != 4:
+            raise ValueError('invalid selected function table')
+        role, start, end, digest = row
+        _name(role, 'function role')
+        _int(start, 0, _U64, 'function start')
+        _int(end, 0, _U64, 'function end')
+        _digest(digest, 'function body digest')
+        if role in roles or not start < end:
+            raise ValueError('invalid selected function table')
+        roles.add(role)
+        starts.append((start, end, role))
+    for (a_start, a_end, _), (b_start, b_end, _) in zip(
+            sorted(starts), sorted(starts)[1:]):
+        if b_start < a_end:
+            raise ValueError('selected functions overlap')
+    labels, context = set(), set()
+    for row in WINDOWS:
+        if type(row) is not tuple or len(row) != 4:
+            raise ValueError('invalid selected window table')
+        label, scope, start, end = row
+        _name(label, 'window label')
+        _name(scope, 'window scope')
+        _int(start, 0, _U64, 'window start')
+        _int(end, 0, _U64, 'window end')
+        if label in labels or not start < end \
+                or scope != 'context' and scope not in roles:
+            raise ValueError('invalid selected window table')
+        labels.add(label)
+        if scope == 'context':
+            context.add(label)
+        else:
+            owner = next(r for r in FUNCTIONS if r[0] == scope)
+            if not owner[1] <= start < end <= owner[2]:
+                raise ValueError('selected window outside its function')
+    if set(CONTEXT_HASHES) != context:
+        raise ValueError('context hashes do not match the context windows')
+    for label, digest in CONTEXT_HASHES.items():
+        _name(label, 'context label')
+        _digest(digest, 'context window digest')
+    labels, sites = set(), set()
+    for row in TRANSFERS:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError('invalid selected transfer table')
+        label, site, target = row
+        _name(label, 'transfer label')
+        _int(site, 0, _U64, 'transfer site')
+        _int(target, 0, _U64, 'transfer target')
+        owners = [r for r in FUNCTIONS if r[1] <= site < r[2]]
+        if label in labels or site in sites or len(owners) != 1:
+            raise ValueError('invalid selected transfer table')
+        labels.add(label)
+        sites.add(site)
+    return True
+
+
+_CONSTANT_KEYS = {
+    'array_fix_base', 'array_fix_limit', 'array16_limit', 'root_capture_slots',
+    'array16_marker', 'array32_marker', 'pair_marker', 'uint8_marker',
+    'uint16_marker', 'uint32_marker', 'uint64_marker', 'string_marker',
+    'hex_prefix', 'hex_alphabet', 'formatted_length', 'leaf_bytes',
+    'row_stride', 'sentinel', 'success_delta', 'uint16_cutoff',
+    'uint32_cutoff', 'uint_wide_shift', 'buffered_nested_tag',
+    'history_nonfull_cutoff', 'history_node_count_offset',
+    'history_node_keys_offset', 'history_value_shift',
+    'history_empty_allocation'}
+
+
+def _validate_constants(c):
+    """Extracted constants are one identity: exact keys, widths, relations."""
+    if type(c) is not dict or set(c) != _CONSTANT_KEYS:
+        raise ValueError('model constants must be the exact extracted set')
+    for key in _CONSTANT_KEYS - {'hex_prefix', 'hex_alphabet'}:
+        _int(c[key], 0, _U64, 'constant ' + key)
+    for key in ('array_fix_base', 'array16_marker', 'array32_marker',
+                'pair_marker', 'uint8_marker', 'uint16_marker',
+                'uint32_marker', 'uint64_marker', 'string_marker',
+                'buffered_nested_tag', 'history_nonfull_cutoff',
+                'history_value_shift', 'success_delta'):
+        _int(c[key], 0, 255, 'constant ' + key)
+    if c['hex_prefix'] != '0x' or c['hex_alphabet'] != '0123456789abcdef':
+        raise ValueError('hex constants changed')
+    if c['pair_marker'] != c['array_fix_base'] + 2 \
+            or c['formatted_length'] != len(c['hex_prefix']) + 2 * c['leaf_bytes'] \
+            or c['row_stride'] != 0x30 or c['success_delta'] != 4 \
+            or not 1 <= c['leaf_bytes'] <= 255 \
+            or not 0 < c['root_capture_slots'] <= 0xffffffff \
+            or c['sentinel'] > _U64 - c['success_delta']:
+        raise ValueError('derived selected-path constants disagree')
+    # The model readers re-check their own widths and marker aliasing.
+    array_header(0, c)
+    unsigned(0, c)
+    child_kind(0, True, c)
+    tree_preimage([], c)
+    return c
+
 def authenticate(data, expected=TARGET_SHA):
-    if type(data) is not bytes or type(expected) is not str:
-        raise ValueError('target SHA-256 mismatch')
+    _data(data)
+    _digest(expected, 'expected target SHA-256')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('target SHA-256 mismatch')
@@ -428,8 +634,7 @@ def authenticate(data, expected=TARGET_SHA):
 
 def one_section(secs, name):
     _exact_section_rows(secs)
-    if type(name) is not str:
-        raise ValueError('section name must be exact text')
+    _name(name, 'section name')
     matches = [s for s in secs if s['name'] == name]
     if len(matches) != 1 or matches[0]['type'] == 8:
         raise ValueError('missing, duplicate, or fileless section: ' + name)
@@ -438,8 +643,9 @@ def one_section(secs, name):
 
 def mapping(secs, va, size, executable=False):
     _exact_section_rows(secs)
-    if type(va) is not int or type(size) is not int or type(executable) is not bool \
-            or va < 0 or size <= 0:
+    _int(va, 0, _U64, 'mapped address')
+    _int(size, 1, _U64, 'mapped size')
+    if type(executable) is not bool or va + size > _U64 + 1:
         raise ValueError('invalid file-backed address range')
     found = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['address'] <= va
              and va + size <= s['address'] + s['size']
@@ -451,8 +657,7 @@ def mapping(secs, va, size, executable=False):
 
 
 def read_va(data, secs, va, size, executable=False):
-    if type(data) is not bytes:
-        raise ValueError('read requires exact bytes data')
+    _data(data)
     off = mapping(secs, va, size, executable)
     if off < 0 or off + size > len(data):
         raise ValueError('mapped range is truncated')
@@ -460,17 +665,18 @@ def read_va(data, secs, va, size, executable=False):
 
 
 def exact(data, secs, va, expected, executable=True):
-    if type(expected) is not bytes:
-        raise ValueError('expected bytes must be exact')
+    if type(expected) is not bytes or not expected:
+        raise ValueError('expected bytes must be exact and nonempty')
     if read_va(data, secs, va, len(expected), executable) != expected:
         raise ValueError(f'selected instruction or data bytes changed at {va:#x}')
 
 
 def find_relocation(data, secs, slot):
-    if type(data) is not bytes or type(slot) is not int \
-            or not 0 <= slot <= (1 << 64) - 1:
-        raise ValueError('relocation slot must be an exact address')
+    _data(data)
+    _int(slot, 0, _U64, 'relocation slot')
     sec = one_section(secs, '.rela.dyn')
+    if sec['type'] != 4:
+        raise ValueError('relocation section is not SHT_RELA')
     if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('invalid relocation section size')
     found = []
@@ -489,12 +695,14 @@ def find_relocation(data, secs, slot):
 
 def dynamic_binding(data, secs, slot, expected_name):
     """Bind one selected GLOB_DAT relocation through the shared ELF sections."""
-    if type(data) is not bytes or type(slot) is not int \
-            or not 0 <= slot <= (1 << 64) - 1 or type(expected_name) is not str:
-        raise ValueError('dynamic binding operands must be exact')
+    _data(data)
+    _int(slot, 0, _U64, 'dynamic binding slot')
+    _name(expected_name, 'dynamic symbol name')
     rela = one_section(secs, '.rela.dyn')
     symbols = one_section(secs, '.dynsym')
     strings = one_section(secs, '.dynstr')
+    if rela['type'] != 4 or symbols['type'] != 11 or strings['type'] != 3:
+        raise ValueError('dynamic sections have the wrong ELF types')
     if rela['size'] % 24 or symbols['size'] % 24 \
             or rela['offset'] + rela['size'] > len(data) \
             or symbols['offset'] + symbols['size'] > len(data) \
@@ -521,6 +729,7 @@ def dynamic_binding(data, secs, slot, expected_name):
     if end < 0:
         raise ValueError('unterminated dynamic symbol')
     name = _exact_ascii(bytes(data[first:end]))
+    _name(name, 'dynamic symbol name')
     if name != expected_name:
         raise ValueError('dynamic symbol name changed')
     return {'slot_va': hex(slot), 'record_file_offset': hex(off),
@@ -529,8 +738,11 @@ def dynamic_binding(data, secs, slot, expected_name):
 
 
 def validate_body(data, secs, start, end, expected_hash):
-    if type(data) is not bytes or type(start) is not int or type(end) is not int \
-            or type(expected_hash) is not str or not 0 <= start < end:
+    _data(data)
+    _int(start, 0, _U64, 'selected FDE start')
+    _int(end, 0, _U64, 'selected FDE end')
+    _digest(expected_hash, 'selected FDE body digest')
+    if not start < end:
         raise ValueError('invalid selected FDE extent')
     off = mapping(secs, start, end - start, executable=True)
     body = read_va(data, secs, start, end - start, executable=True)
@@ -540,10 +752,25 @@ def validate_body(data, secs, start, end, expected_hash):
 
 
 def selected_fdes(data, secs):
-    indexed_secs, index = unwind_index(data)
-    if indexed_secs != secs:
+    _data(data)
+    _exact_section_rows(secs)
+    _validate_tables()
+    try:
+        indexed_secs, index = unwind_index(data)
+        _, all_fdes = eh_frame_records(data, secs)
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError('unwind records are malformed')
+    if type(indexed_secs) is not list or indexed_secs != secs \
+            or type(index) is not list or type(all_fdes) is not list:
         raise ValueError('section results changed')
-    _, all_fdes = eh_frame_records(data, secs)
+    for row in index:
+        if type(row) is not dict:
+            raise ValueError('unwind index rows must be exact records')
+        _int(row.get('start'), 0, _U64, 'unwind index start')
+        _int(row.get('fde'), 0, _U64, 'unwind index FDE')
+    _exact_fde_list(all_fdes)
     indexed = {row['start']: row for row in index}
     if len(indexed) != len(index):
         raise ValueError('duplicate indexed starts')
@@ -572,6 +799,9 @@ def selected_fdes(data, secs):
 
 
 def selected_windows(data, secs, fdes):
+    _data(data)
+    _exact_section_rows(secs)
+    _validate_tables()
     _exact_fde_list(fdes, roles=True)
     by_role = {f['role']: f for f in fdes}
     rows = []
@@ -596,27 +826,25 @@ def selected_windows(data, secs, fdes):
 
 
 def decode_transfer(data, secs, va):
-    if type(data) is not bytes or type(va) is not int:
-        raise ValueError('transfer input and address must be exact')
+    _data(data)
+    _int(va, 0, _U64, 'transfer address')
     raw = read_va(data, secs, va, 2, executable=True)
     if raw[0] in (0xe8, 0xe9):
-        length, kind, disp_off = 5, 'call' if raw[0] == 0xe8 else 'jump', 1
-    elif raw[0] == 0xff and raw[1] in (0x15, 0x25):
-        length, kind, disp_off = 6, 'rip_slot', 2
-    elif raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        length, kind, disp_off = 6, 'conditional', 2
+        length = 5
+    elif raw[0] == 0xff and raw[1] in (0x15, 0x25) \
+            or raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
+        length = 6
     elif 0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb:
-        length, kind, disp_off = 2, 'conditional' if raw[0] != 0xeb else 'jump', 1
+        length = 2
     else:
         raise ValueError('unsupported transfer opcode')
     raw = read_va(data, secs, va, length, executable=True)
-    displacement = struct.unpack_from('<b' if length == 2 else '<i', raw, disp_off)[0]
-    return kind, _exact_target(va + length + displacement), raw
+    kind, target = _decode_transfer_bytes(va, raw)
+    return kind, target, raw
 
 
 def validate_transfer(data, secs, va, expected_target):
-    if type(expected_target) is not int:
-        raise ValueError('expected transfer target must be exact int')
+    _int(expected_target, 0, _U64, 'expected transfer target')
     kind, target, raw = decode_transfer(data, secs, va)
     if target != expected_target:
         raise ValueError('selected transfer target mismatch')
@@ -624,6 +852,9 @@ def validate_transfer(data, secs, va, expected_target):
 
 
 def selected_transfers(data, secs, fdes):
+    _data(data)
+    _exact_section_rows(secs)
+    _validate_tables()
     _exact_fde_list(fdes, roles=True)
     rows = []
     for label, va, expected_target in TRANSFERS:
@@ -640,14 +871,13 @@ def selected_transfers(data, secs, fdes):
 
 
 def lsda_call_sites(data, secs, fde):
-    if type(data) is not bytes:
-        raise ValueError('LSDA data must be exact bytes')
+    _data(data)
     _exact_fde_list([fde], roles=True)
-    if fde.get('lsda') is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
-        raise ValueError('LSDA pointer must be an exact address')
-    if fde['lsda'] is None:
+    if fde.get('lsda') is None:
         return []
     sec = one_section(secs, '.gcc_except_table')
+    if sec['type'] != 1:
+        raise ValueError('exception section is not SHT_PROGBITS')
     va = fde['lsda']
     if not sec['address'] <= va < sec['address'] + sec['size']:
         raise ValueError('LSDA outside exception section')
@@ -669,15 +899,25 @@ def lsda_call_sites(data, secs, fde):
     if end > min(limit, type_base):
         raise ValueError('truncated LSDA call-site table')
     out = []
+    previous_end = 0
     while pos < end:
         first = pos
-        begin, pos = uleb(data, pos, end)
-        length, pos = uleb(data, pos, end)
-        landing, pos = uleb(data, pos, end)
-        action, pos = uleb(data, pos, end)
+        try:
+            begin, pos = uleb(data, pos, end)
+            length, pos = uleb(data, pos, end)
+            landing, pos = uleb(data, pos, end)
+            action, pos = uleb(data, pos, end)
+        except ValueError:
+            raise
+        except Exception:
+            raise ValueError('LSDA call-site table is malformed')
+        for value in (begin, length, landing, action):
+            _int(value, 0, _U64, 'LSDA call-site field')
         extent = fde['end'] - fde['start']
-        if begin + length > extent or landing >= extent and landing != 0:
+        if not length or begin < previous_end or begin + length > extent \
+                or landing >= extent and landing != 0:
             raise ValueError('LSDA call site or landing outside selected FDE')
+        previous_end = begin + length
         out.append({'role': fde['role'], 'lsda_va': va, 'record_offset': first,
                     'start_va': fde['start'] + begin,
                     'end_va_exclusive': fde['start'] + begin + length,
@@ -689,6 +929,8 @@ def lsda_call_sites(data, secs, fde):
 
 
 def location(data, secs):
+    _data(data)
+    _exact_section_rows(secs)
     va = 0x64767a8
     relocation = find_relocation(data, secs, va)
     raw = read_va(data, secs, va, 24)
@@ -737,6 +979,8 @@ def historical_check(data):
 
 
 def extracted_constants(data, secs):
+    _data(data)
+    _exact_section_rows(secs)
     # Validate the specific instruction forms before reading immediates.
     pins = {
         0x3d5027e: '81fa00000100', 0x3d50284: '0f92c034dd',
@@ -794,10 +1038,7 @@ def extracted_constants(data, secs):
         'history_value_shift': read_va(data, secs, 0x4c5f29f, 1, True)[0],
         'history_empty_allocation': struct.unpack('<I', read_va(data, secs, 0x51f3355, 4, True))[0],
     }
-    if (constants['pair_marker'] != base + 2 or constants['formatted_length'] != 2 + 2 * constants['leaf_bytes']
-            or constants['row_stride'] != 0x30 or constants['success_delta'] != 4):
-        raise ValueError('derived selected-path constants disagree')
-    return constants
+    return _validate_constants(constants)
 
 
 def _exact_model_constants(c, keys):
@@ -812,11 +1053,19 @@ def array_header(count, c):
         raise ValueError('count outside model scope')
     _exact_model_constants(c, ('array_fix_limit', 'array_fix_base',
                                'array16_limit', 'array16_marker', 'array32_marker'))
-    if not (1 <= c['array_fix_limit'] <= 256 and 0 <= c['array_fix_base'] <= 255
+    if not (1 <= c['array_fix_limit'] <= 256
+            and c['array_fix_limit'] & (c['array_fix_limit'] - 1) == 0
+            and 0 <= c['array_fix_base'] <= 255
             and c['array_fix_base'] & (c['array_fix_limit'] - 1) == 0
             and c['array_fix_base'] | (c['array_fix_limit'] - 1) <= 255
             and c['array_fix_limit'] <= c['array16_limit'] <= 65536
-            and 0 <= c['array16_marker'] <= 255 and 0 <= c['array32_marker'] <= 255):
+            and 0 <= c['array16_marker'] <= 255
+            and 0 <= c['array32_marker'] <= 255
+            and c['array16_marker'] != c['array32_marker']
+            and not c['array_fix_base'] <= c['array16_marker']
+            < c['array_fix_base'] + c['array_fix_limit']
+            and not c['array_fix_base'] <= c['array32_marker']
+            < c['array_fix_base'] + c['array_fix_limit']):
         raise ValueError('array header constants do not fit their widths')
     if count < c['array_fix_limit']:
         return bytes([c['array_fix_base'] | count])
@@ -832,11 +1081,15 @@ def unsigned(index, c):
     _exact_model_constants(c, ('uint16_cutoff', 'uint32_cutoff', 'uint_wide_shift',
                                'uint8_marker', 'uint16_marker', 'uint32_marker',
                                'uint64_marker'))
-    if not (2 <= c['uint16_cutoff'] <= 65536 and c['uint16_cutoff'] % 2 == 0
-            and c['uint16_cutoff'] <= c['uint32_cutoff'] <= 1 << c['uint_wide_shift']
+    markers = [c[key] for key in ('uint8_marker', 'uint16_marker',
+                                   'uint32_marker', 'uint64_marker')]
+    if not (2 <= c['uint16_cutoff'] <= 256 and c['uint16_cutoff'] % 2 == 0
             and 0 <= c['uint_wide_shift'] <= 32
-            and all(0 <= c[key] <= 255 for key in
-                    ('uint8_marker', 'uint16_marker', 'uint32_marker', 'uint64_marker'))):
+            and c['uint16_cutoff'] <= c['uint32_cutoff'] <= 65536
+            and c['uint32_cutoff'] <= 1 << c['uint_wide_shift']
+            and len(set(markers)) == len(markers)
+            and all(c['uint16_cutoff'] // 2 <= marker <= 255
+                    for marker in markers)):
         raise ValueError('unsigned model constants do not fit their widths')
     if index < c['uint16_cutoff'] // 2:
         return bytes([index])
@@ -865,11 +1118,19 @@ def tree_preimage(rows, c, active=None):
         raise ValueError('tree must be a list')
     _exact_model_constants(c, ('pair_marker', 'string_marker', 'leaf_bytes',
                                'formatted_length'))
-    if type(c.get('hex_prefix')) is not str or not c['hex_prefix'].isascii() \
-            or not (0 <= c['pair_marker'] <= 255 and 0 <= c['string_marker'] <= 255
-                    and c['leaf_bytes'] > 0 and 0 <= c['formatted_length'] <= 255):
+    if type(c.get('hex_prefix')) is not str or not c['hex_prefix'] \
+            or any(ord(ch) < 0x21 or ord(ch) > 0x7e
+                   for ch in c['hex_prefix']) \
+            or not (0 <= c['pair_marker'] <= 255
+                    and 0 <= c['string_marker'] <= 255
+                    and c['pair_marker'] != c['string_marker']
+                    and 1 <= c['leaf_bytes'] <= 255
+                    and c['formatted_length']
+                    == len(c['hex_prefix']) + 2 * c['leaf_bytes'] <= 255):
         raise ValueError('tree model constants must be exact')
-    if active is not None and type(active) is not set:
+    if active is not None and (type(active) is not set
+                               or len(active) > 512
+                               or any(type(item) is not int for item in active)):
         raise ValueError('tree traversal state must be an exact set')
     active = set() if active is None else active
     if id(rows) in active:
@@ -901,6 +1162,8 @@ def tree_preimage(rows, c, active=None):
 
 
 def boundary_relocations(data, secs):
+    _data(data)
+    _exact_section_rows(secs)
     result = {}
     for name, slot, target in (('formatter', 0x64e4d08, 0x2eabb50),
                                ('reducer', 0x64df500, 0x141a250),
@@ -913,10 +1176,17 @@ def boundary_relocations(data, secs):
 
 
 def collect(data):
+    _validate_tables()
     digest = authenticate(data)
     if len(data) < 64 or struct.unpack_from('<H', data, 18)[0] != 62:
         raise ValueError('target is not x86-64 ELF')
-    secs = sections(data)
+    try:
+        secs = sections(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError('target section table is malformed')
+    _exact_section_rows(secs)
     fdes = selected_fdes(data, secs)
     windows = selected_windows(data, secs, fdes)
     transfers = selected_transfers(data, secs, fdes)
@@ -948,28 +1218,280 @@ def collect(data):
         witnesses.append({'label': transfer['label'], 'role': transfer['role'],
                           'site_va': transfer['va'], 'coverage': coverage,
                           'landing_va': landing, 'action': action})
-    return {'sha256': digest, 'fdes': fdes, 'windows': windows,
-            'transfers': transfers, 'exceptions': exception_rows,
-            'witnesses': witnesses, 'location': loc, 'constants': constants,
-            'boundaries': boundaries, 'move_binding': move_binding}
+    return _validate_evidence(
+        {'sha256': digest, 'fdes': fdes, 'windows': windows,
+         'transfers': transfers, 'exceptions': exception_rows,
+         'witnesses': witnesses, 'location': loc, 'constants': constants,
+         'boundaries': boundaries, 'move_binding': move_binding})
+
+
+_PACKET_FILES = ('functions.json', 'constants.json', 'windows.tsv',
+                 'transfers.tsv', 'lsda.tsv', 'unwind-witnesses.tsv',
+                 'summary.json')
+_TSV_HEADERS = {
+    'windows.tsv': ['label', 'scope', 'start_va', 'end_va_exclusive',
+                    'file_offset', 'bytes_hex'],
+    'transfers.tsv': ['label', 'role', 'site_va', 'file_offset',
+                      'bytes_hex', 'kind', 'target_va'],
+    'lsda.tsv': ['role', 'lsda_va', 'record_file_offset', 'start_va',
+                 'end_va_exclusive', 'landing_va', 'action', 'bytes_hex'],
+    'unwind-witnesses.tsv': ['label', 'role', 'site_va', 'coverage',
+                             'landing_va', 'action'],
+}
+_LIMITATIONS = ('Selected static ELF evidence only; unwind extents are not '
+                'source-function boundaries and these counts are not '
+                'coverage denominators.')
+
+
+def _exact_record(row, keys, what):
+    if type(row) is not dict or set(row) != set(keys):
+        raise ValueError(what + ' must be an exact record')
+    return row
+
+
+def _validate_location(loc):
+    _exact_record(loc, ('scope', 'va', 'file_offset', 'raw_hex', 'path_va',
+                        'path', 'length', 'line', 'column', 'relocation',
+                        'reference_va', 'comparison_va'), 'location')
+    raw = _hexbytes(loc['raw_hex'], 'location raw bytes')
+    if len(raw) != 24:
+        raise ValueError('location raw bytes changed')
+    pointer, length, line, column = struct.unpack('<QQII', raw)
+    rel = _exact_record(loc['relocation'],
+                        ('slot_va', 'record_file_offset', 'info', 'addend_va'),
+                        'location relocation')
+    for key in ('va', 'file_offset', 'path_va', 'reference_va', 'comparison_va'):
+        _va_text(loc[key], 'location ' + key)
+    for key in ('slot_va', 'record_file_offset', 'info', 'addend_va'):
+        _va_text(rel[key], 'location relocation ' + key)
+    if loc['scope'] != 'context from prior loader packet' \
+            or loc['va'] != '0x64767a8' or loc['path_va'] != '0x443168' \
+            or loc['path'] != 'l1/src/abci/state.rs' \
+            or (loc['length'], loc['line'], loc['column']) != (20, 123, 37) \
+            or (pointer, length, line, column) != (0, 20, 123, 37) \
+            or loc['reference_va'] != '0x3c1352f' \
+            or loc['comparison_va'] != '0x3c1353b' \
+            or rel['slot_va'] != loc['va'] or rel['addend_va'] != loc['path_va'] \
+            or rel['info'] != '0x8':
+        raise ValueError('target Location record changed')
+    return loc
+
+
+def _validate_boundaries(boundaries):
+    _exact_record(boundaries, ('formatter', 'reducer', 'digest'),
+                  'relocation boundaries')
+    for name, slot, target in (('formatter', 0x64e4d08, 0x2eabb50),
+                               ('reducer', 0x64df500, 0x141a250),
+                               ('digest', 0x64e7820, 0x41c5140)):
+        row = _exact_record(boundaries[name],
+                            ('slot_va', 'record_file_offset', 'info',
+                             'addend_va'), 'relocation boundary')
+        for key in row:
+            _va_text(row[key], 'relocation boundary ' + key)
+        if row['slot_va'] != hex(slot) or row['addend_va'] != hex(target) \
+                or row['info'] != '0x8':
+            raise ValueError('previously bound context relocation changed')
+    return boundaries
+
+
+def _validate_move_binding(move):
+    _exact_record(move, ('slot_va', 'record_file_offset', 'info',
+                         'symbol_index', 'symbol',
+                         'symbol_record_file_offset', 'name_file_offset'),
+                  'dynamic move binding')
+    for key in ('slot_va', 'record_file_offset', 'info',
+                'symbol_record_file_offset', 'name_file_offset'):
+        _va_text(move[key], 'dynamic move binding ' + key)
+    _int(move['symbol_index'], 0, 0xffffffff, 'dynamic symbol index')
+    info = int(move['info'], 16)
+    if move['slot_va'] != '0x64df568' or move['symbol'] != 'memmove' \
+            or info & 0xffffffff != 6 or info >> 32 != move['symbol_index']:
+        raise ValueError('dynamic move binding changed')
+    return move
+
+
+def _decode_transfer_bytes(site, raw):
+    if len(raw) < 2:
+        raise ValueError('unsupported transfer opcode')
+    if raw[0] in (0xe8, 0xe9):
+        length, kind, disp_off = 5, 'call' if raw[0] == 0xe8 else 'jump', 1
+    elif raw[0] == 0xff and raw[1] in (0x15, 0x25):
+        length, kind, disp_off = 6, 'rip_slot', 2
+    elif raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
+        length, kind, disp_off = 6, 'conditional', 2
+    elif 0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb:
+        length, kind, disp_off = 2, 'conditional' if raw[0] != 0xeb else 'jump', 1
+    else:
+        raise ValueError('unsupported transfer opcode')
+    if len(raw) != length:
+        raise ValueError('transfer bytes have the wrong length')
+    displacement = struct.unpack_from(
+        '<b' if length == 2 else '<i', raw, disp_off)[0]
+    return kind, _exact_target(site + length + displacement)
+
+
+def _validate_evidence(evidence):
+    """Evidence is one identity, validated whole before rendering."""
+    _validate_tables()
+    _exact_record(evidence, ('sha256', 'fdes', 'windows', 'transfers',
+                             'exceptions', 'witnesses', 'location',
+                             'constants', 'boundaries', 'move_binding'),
+                  'evidence')
+    _digest(evidence['sha256'], 'target SHA-256')
+    _validate_constants(evidence['constants'])
+    _validate_location(evidence['location'])
+    _validate_boundaries(evidence['boundaries'])
+    _validate_move_binding(evidence['move_binding'])
+    fdes = evidence['fdes']
+    if type(fdes) is not list or len(fdes) != len(FUNCTIONS):
+        raise ValueError('evidence FDEs do not match the selected functions')
+    _exact_fde_list(fdes, roles=True)
+    bodies, deltas = {}, {}
+    for fde, (role, start, end, digest) in zip(fdes, FUNCTIONS):
+        _exact_record(fde, ('role', 'start', 'end', 'fde', 'cie', 'lsda',
+                            'file_offset', 'body_sha256', 'body_hex'),
+                      'evidence FDE')
+        body = _hexbytes(fde['body_hex'], 'FDE body')
+        _digest(fde['body_sha256'], 'FDE body digest')
+        if (fde['role'], fde['start'], fde['end'], fde['body_sha256']) \
+                != (role, start, end, digest) \
+                or len(body) != end - start \
+                or hashlib.sha256(body).hexdigest() != digest \
+                or fde['file_offset'] > start:
+            raise ValueError('evidence FDE does not match its selected function')
+        bodies[role] = body
+        deltas[role] = start - fde['file_offset']
+    by_role = {f['role']: f for f in fdes}
+    windows = evidence['windows']
+    if type(windows) is not list or len(windows) != len(WINDOWS):
+        raise ValueError('evidence windows do not match the selected windows')
+    for row, (label, scope, start, end) in zip(windows, WINDOWS):
+        _exact_record(row, ('label', 'scope', 'start_va', 'end_va_exclusive',
+                            'file_offset', 'bytes_hex'), 'evidence window')
+        raw = _hexbytes(row['bytes_hex'], 'window bytes')
+        if (row['label'], row['scope']) != (label, scope) \
+                or _va_text(row['start_va'], 'window start') != start \
+                or _va_text(row['end_va_exclusive'], 'window end') != end \
+                or len(raw) != end - start:
+            raise ValueError('evidence window does not match its selected window')
+        offset = _va_text(row['file_offset'], 'window file offset')
+        if scope == 'context':
+            if hashlib.sha256(raw).hexdigest() != CONTEXT_HASHES[label] \
+                    or start - offset not in deltas.values():
+                raise ValueError('context window bytes or offset changed')
+        else:
+            owner = by_role[scope]
+            if raw != bodies[scope][start - owner['start']:end - owner['start']] \
+                    or start - offset != deltas[scope]:
+                raise ValueError('evidence window bytes or offset changed')
+    transfers = evidence['transfers']
+    if type(transfers) is not list or len(transfers) != len(TRANSFERS):
+        raise ValueError('evidence transfers do not match the selected transfers')
+    for row, (label, site, target) in zip(transfers, TRANSFERS):
+        _exact_record(row, ('label', 'role', 'va', 'file_offset', 'bytes',
+                            'kind', 'target'), 'evidence transfer')
+        _name(row['role'], 'transfer role')
+        _int(row['va'], 0, _U64, 'transfer site')
+        _int(row['file_offset'], 0, _U64, 'transfer file offset')
+        _int(row['target'], 0, _U64, 'transfer target')
+        raw = _hexbytes(row['bytes'], 'transfer bytes')
+        owner = by_role.get(row['role'])
+        if row['label'] != label or row['va'] != site \
+                or row['target'] != target or owner is None \
+                or not owner['start'] <= site < owner['end'] \
+                or site + len(raw) > owner['end'] \
+                or raw != bodies[row['role']][site - owner['start']:
+                                              site - owner['start'] + len(raw)] \
+                or site - row['file_offset'] != deltas[row['role']] \
+                or _decode_transfer_bytes(site, raw) != (row['kind'], target):
+            raise ValueError('evidence transfer does not match its selected site')
+    exceptions = evidence['exceptions']
+    if type(exceptions) is not list:
+        raise ValueError('evidence LSDA rows must be an exact list')
+    order = {role: i for i, (role, *_rest) in enumerate(FUNCTIONS)}
+    seen, last_role, last_record = set(), -1, {}
+    for row in exceptions:
+        _exact_record(row, ('role', 'lsda_va', 'record_offset', 'start_va',
+                            'end_va_exclusive', 'landing_va', 'action',
+                            'bytes'), 'evidence LSDA row')
+        _name(row['role'], 'LSDA role')
+        owner = by_role.get(row['role'])
+        raw = _hexbytes(row['bytes'], 'LSDA record bytes')
+        for key in ('lsda_va', 'record_offset', 'start_va',
+                    'end_va_exclusive', 'action'):
+            _int(row[key], 0, _U64, 'LSDA ' + key)
+        if row['landing_va'] is not None:
+            _int(row['landing_va'], 0, _U64, 'LSDA landing')
+        key = (row['role'], row['start_va'], row['end_va_exclusive'],
+               row['record_offset'])
+        if owner is None or owner['lsda'] is None \
+                or row['lsda_va'] != owner['lsda'] \
+                or not owner['start'] <= row['start_va'] \
+                < row['end_va_exclusive'] <= owner['end'] \
+                or row['landing_va'] is not None and not (
+                    owner['start'] <= row['landing_va'] < owner['end']) \
+                or key in seen or order[row['role']] < last_role \
+                or row['record_offset'] < last_record.get(row['role'], 0):
+            raise ValueError('evidence LSDA row is outside its selected FDE')
+        seen.add(key)
+        last_role = order[row['role']]
+        last_record[row['role']] = row['record_offset'] + len(raw)
+    witnesses = []
+    for row in transfers:
+        if row['kind'] not in ('call', 'rip_slot'):
+            continue
+        candidates = [r for r in exceptions if r['role'] == row['role']
+                      and r['start_va'] <= row['va'] < r['end_va_exclusive']]
+        if len(candidates) > 1:
+            raise ValueError('overlapping LSDA coverage at a selected transfer')
+        if candidates:
+            coverage = 'covered'
+            landing, action = candidates[0]['landing_va'], candidates[0]['action']
+        else:
+            coverage = 'no_lsda' if by_role[row['role']]['lsda'] is None \
+                else 'not_in_table'
+            landing = action = None
+        witnesses.append({'label': row['label'], 'role': row['role'],
+                          'site_va': row['va'], 'coverage': coverage,
+                          'landing_va': landing, 'action': action})
+    if evidence['witnesses'] != witnesses:
+        raise ValueError('evidence witnesses do not match the LSDA rows')
+    return evidence
+
+
+def _json_bytes(value):
+    _exact_json_value(value)
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True)
+            + '\n').encode('utf-8')
+
+
+def _tsv_bytes(columns, rows):
+    _exact_tsv(columns, rows)
+    lines = ['\t'.join(columns)]
+    lines += ['\t'.join(str(cell) for cell in row) for row in rows]
+    return ('\n'.join(lines) + '\n').encode('utf-8')
 
 
 def write_json(path, value):
-    _exact_json_value(value)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8')
+    _path(path, 'JSON output')
+    path.write_bytes(_json_bytes(value))
 
 
 def render_fdes(fdes):
     _exact_fde_list(fdes, roles=True)
+    ordered = sorted(fdes, key=lambda f: f['start'])
+    for first, second in zip(ordered, ordered[1:]):
+        if second['start'] < first['end']:
+            raise ValueError('rendered FDE rows overlap')
     result = []
     for f in fdes:
-        if any(type(f.get(key)) is not int or f[key] < 0
-               for key in ('file_offset', 'fde', 'cie')) \
-                or (f.get('lsda') is not None
-                    and (type(f['lsda']) is not int or f['lsda'] < 0)) \
-                or type(f.get('body_sha256')) is not str \
-                or type(f.get('body_hex')) is not str:
-            raise ValueError('rendered FDE rows must carry exact values')
+        for key in ('file_offset', 'fde', 'cie'):
+            _int(f.get(key), 0, _U64, 'rendered FDE ' + key)
+        body = _hexbytes(f.get('body_hex'), 'rendered FDE body')
+        _digest(f.get('body_sha256'), 'rendered FDE body digest')
+        if len(body) != f['end'] - f['start'] \
+                or hashlib.sha256(body).hexdigest() != f['body_sha256']:
+            raise ValueError('rendered FDE body does not match its digest')
         result.append({'role': f['role'], 'start_va': hex(f['start']),
                        'end_va_exclusive': hex(f['end']),
                        'file_offset': hex(f['file_offset']),
@@ -981,61 +1503,265 @@ def render_fdes(fdes):
 
 
 def write_tsv(path, columns, rows):
-    _exact_tsv(columns, rows)
-    with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
-        writer.writerow(columns)
-        writer.writerows(rows)
+    _path(path, 'TSV output')
+    path.write_bytes(_tsv_bytes(columns, list(rows)))
+
+
+def _render_packet(evidence):
+    _validate_evidence(evidence)
+    return {
+        'functions.json': _json_bytes(render_fdes(evidence['fdes'])),
+        'constants.json': _json_bytes({
+            'derived': evidence['constants'],
+            'location_115': evidence['location'],
+            'prior_relocation_boundaries': evidence['boundaries'],
+            'history_dynamic_move': evidence['move_binding']}),
+        'windows.tsv': _tsv_bytes(_TSV_HEADERS['windows.tsv'], [
+            (w['label'], w['scope'], w['start_va'], w['end_va_exclusive'],
+             w['file_offset'], w['bytes_hex']) for w in evidence['windows']]),
+        'transfers.tsv': _tsv_bytes(_TSV_HEADERS['transfers.tsv'], [
+            (r['label'], r['role'], hex(r['va']), hex(r['file_offset']),
+             r['bytes'], r['kind'], hex(r['target']))
+            for r in evidence['transfers']]),
+        'lsda.tsv': _tsv_bytes(_TSV_HEADERS['lsda.tsv'], [
+            (r['role'], hex(r['lsda_va']), hex(r['record_offset']),
+             hex(r['start_va']), hex(r['end_va_exclusive']),
+             hex(r['landing_va']) if r['landing_va'] is not None else '-',
+             r['action'], r['bytes']) for r in evidence['exceptions']]),
+        'unwind-witnesses.tsv': _tsv_bytes(
+            _TSV_HEADERS['unwind-witnesses.tsv'], [
+                (w['label'], w['role'], hex(w['site_va']), w['coverage'],
+                 hex(w['landing_va']) if w['landing_va'] is not None else '-',
+                 w['action'] if w['action'] is not None else '-')
+                for w in evidence['witnesses']]),
+        'summary.json': _json_bytes({
+            'target_release': '115', 'target_sha256': evidence['sha256'],
+            'selected_fde_count': len(evidence['fdes']),
+            'selected_windows': sum(w['scope'] != 'context'
+                                    for w in evidence['windows']),
+            'context_windows': sum(w['scope'] == 'context'
+                                   for w in evidence['windows']),
+            'selected_transfers': len(evidence['transfers']),
+            'selected_lsda_rows': len(evidence['exceptions']),
+            'selected_call_witnesses': len(evidence['witnesses']),
+            'covered_call_witnesses': sum(
+                w['coverage'] == 'covered' for w in evidence['witnesses']),
+            'limitations': _LIMITATIONS}),
+    }
 
 
 def emit(out, evidence):
+    _path(out, 'packet output')
+    # Render and validate the whole packet before touching the directory,
+    # so malformed evidence never leaves a partial packet behind.
+    rendered = _render_packet(evidence)
+    if out.exists() and not out.is_dir():
+        raise ValueError('packet output is not a directory')
     out.mkdir(parents=True, exist_ok=True)
-    write_json(out / 'functions.json', render_fdes(evidence['fdes']))
-    write_json(out / 'constants.json', {'derived': evidence['constants'],
-                                        'location_115': evidence['location'],
-                                        'prior_relocation_boundaries': evidence['boundaries'],
-                                        'history_dynamic_move': evidence['move_binding']})
-    write_tsv(out / 'windows.tsv',
-              ['label', 'scope', 'start_va', 'end_va_exclusive', 'file_offset', 'bytes_hex'],
-              [(w['label'], w['scope'], w['start_va'], w['end_va_exclusive'], w['file_offset'], w['bytes_hex'])
-               for w in evidence['windows']])
-    write_tsv(out / 'transfers.tsv',
-              ['label', 'role', 'site_va', 'file_offset', 'bytes_hex', 'kind', 'target_va'],
-              [(r['label'], r['role'], hex(r['va']), hex(r['file_offset']), r['bytes'], r['kind'], hex(r['target']))
-               for r in evidence['transfers']])
-    write_tsv(out / 'lsda.tsv',
-              ['role', 'lsda_va', 'record_file_offset', 'start_va', 'end_va_exclusive', 'landing_va', 'action', 'bytes_hex'],
-              [(r['role'], hex(r['lsda_va']), hex(r['record_offset']), hex(r['start_va']),
-                hex(r['end_va_exclusive']), hex(r['landing_va']) if r['landing_va'] is not None else '-',
-                r['action'], r['bytes']) for r in evidence['exceptions']])
-    write_tsv(out / 'unwind-witnesses.tsv',
-              ['label', 'role', 'site_va', 'coverage', 'landing_va', 'action'],
-              [(w['label'], w['role'], hex(w['site_va']), w['coverage'],
-                hex(w['landing_va']) if w['landing_va'] is not None else '-',
-                w['action'] if w['action'] is not None else '-') for w in evidence['witnesses']])
-    write_json(out / 'summary.json', {
-        'target_release': '115', 'target_sha256': evidence['sha256'],
-        'selected_fde_count': len(evidence['fdes']),
-        'selected_windows': sum(w['scope'] != 'context' for w in evidence['windows']),
-        'context_windows': sum(w['scope'] == 'context' for w in evidence['windows']),
-        'selected_transfers': len(evidence['transfers']),
-        'selected_lsda_rows': len(evidence['exceptions']),
-        'selected_call_witnesses': len(evidence['witnesses']),
-        'covered_call_witnesses': sum(w['coverage'] == 'covered' for w in evidence['witnesses']),
-        'limitations': 'Selected static ELF evidence only; unwind extents are not source-function boundaries and these counts are not coverage denominators.'
-    })
+    for name in _PACKET_FILES:
+        (out / name).write_bytes(rendered[name])
+
+
+def _read_json_packet(raw, what):
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(what + ' is not UTF-8 JSON')
+
+    def pairs(items):
+        keys = [key for key, _value in items]
+        if len(set(keys)) != len(keys):
+            raise ValueError(what + ' has duplicate keys')
+        return dict(items)
+
+    def constant(name):
+        raise ValueError(what + ' has a non-finite number')
+
+    try:
+        value = json.loads(text, object_pairs_hook=pairs,
+                           parse_constant=constant)
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError(what + ' is not valid JSON')
+    _exact_json_value(value)
+    if raw != _json_bytes(value):
+        raise ValueError(what + ' is not canonical JSON')
+    return value
+
+
+def _read_tsv_packet(raw, name):
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(name + ' is not UTF-8 TSV')
+    if '\r' in text or not text.endswith('\n') or '\n\n' in text:
+        raise ValueError(name + ' is not canonical TSV')
+    lines = text[:-1].split('\n')
+    rows = [line.split('\t') for line in lines]
+    if rows[0] != _TSV_HEADERS[name] \
+            or any(len(row) != len(rows[0]) for row in rows) \
+            or any(cell == '' for row in rows for cell in row):
+        raise ValueError(name + ' does not match its pinned header or shape')
+    return rows[1:]
+
+
+def _decimal(cell, what):
+    if type(cell) is not str or not cell.isdigit() \
+            or len(cell) > 1 and cell[0] == '0':
+        raise ValueError(what + ' must be a canonical decimal int')
+    return _int(int(cell), 0, _U64, what)
+
+
+def read_packet(directory):
+    """Strictly read a written or committed packet as validated evidence."""
+    _path(directory, 'packet directory')
+    if not directory.is_dir():
+        raise ValueError('packet directory does not exist')
+    names = sorted(p.name for p in directory.iterdir())
+    if any(not (directory / name).is_file() for name in names) \
+            or set(names) not in (set(_PACKET_FILES),
+                                  set(_PACKET_FILES) | {'README.md',
+                                                        'MANIFEST.sha256'}):
+        raise ValueError('packet file set is not exact')
+    raw = {name: (directory / name).read_bytes() for name in names}
+    if 'MANIFEST.sha256' in raw:
+        try:
+            manifest = raw['MANIFEST.sha256'].decode('utf-8')
+            readme = raw['README.md'].decode('utf-8')
+        except UnicodeDecodeError:
+            raise ValueError('packet README or manifest is not UTF-8')
+        if not readme.strip() or not manifest.endswith('\n'):
+            raise ValueError('packet README or manifest is empty or truncated')
+        entries = []
+        for line in manifest[:-1].split('\n'):
+            digest, sep, name = line.partition('  ')
+            if sep != '  ' or name not in raw or name == 'MANIFEST.sha256':
+                raise ValueError('packet manifest entry is malformed')
+            _digest(digest, 'packet manifest digest')
+            entries.append(name)
+            if hashlib.sha256(raw[name]).hexdigest() != digest:
+                raise ValueError('packet manifest digest mismatch: ' + name)
+        if entries != sorted(set(names) - {'MANIFEST.sha256'}):
+            raise ValueError('packet manifest does not cover the packet')
+    functions = _read_json_packet(raw['functions.json'], 'functions.json')
+    constants = _read_json_packet(raw['constants.json'], 'constants.json')
+    summary = _read_json_packet(raw['summary.json'], 'summary.json')
+    if type(functions) is not list:
+        raise ValueError('functions.json must be an exact list')
+    fdes = []
+    for row in functions:
+        _exact_record(row, ('role', 'start_va', 'end_va_exclusive',
+                            'file_offset', 'length', 'fde_va', 'cie_va',
+                            'lsda_va', 'body_sha256', 'body_hex'),
+                      'packet function')
+        _name(row['role'], 'packet function role')
+        start = _va_text(row['start_va'], 'packet function start')
+        end = _va_text(row['end_va_exclusive'], 'packet function end')
+        if type(row['length']) is not int or row['length'] != end - start:
+            raise ValueError('packet function length mismatch')
+        fdes.append({
+            'role': row['role'], 'start': start, 'end': end,
+            'fde': _va_text(row['fde_va'], 'packet FDE address'),
+            'cie': _va_text(row['cie_va'], 'packet CIE address'),
+            'lsda': None if row['lsda_va'] is None else _va_text(
+                row['lsda_va'], 'packet LSDA address'),
+            'file_offset': _va_text(row['file_offset'],
+                                    'packet function file offset'),
+            'body_sha256': row['body_sha256'], 'body_hex': row['body_hex']})
+    _exact_record(constants, ('derived', 'location_115',
+                              'prior_relocation_boundaries',
+                              'history_dynamic_move'), 'packet constants')
+    windows = [{'label': r[0], 'scope': r[1], 'start_va': r[2],
+                'end_va_exclusive': r[3], 'file_offset': r[4],
+                'bytes_hex': r[5]}
+               for r in _read_tsv_packet(raw['windows.tsv'], 'windows.tsv')]
+    transfers = [{'label': r[0], 'role': r[1],
+                  'va': _va_text(r[2], 'transfer site'),
+                  'file_offset': _va_text(r[3], 'transfer file offset'),
+                  'bytes': r[4], 'kind': r[5],
+                  'target': _va_text(r[6], 'transfer target')}
+                 for r in _read_tsv_packet(raw['transfers.tsv'],
+                                           'transfers.tsv')]
+    exceptions = [{'role': r[0], 'lsda_va': _va_text(r[1], 'LSDA address'),
+                   'record_offset': _va_text(r[2], 'LSDA record offset'),
+                   'start_va': _va_text(r[3], 'LSDA start'),
+                   'end_va_exclusive': _va_text(r[4], 'LSDA end'),
+                   'landing_va': None if r[5] == '-' else _va_text(
+                       r[5], 'LSDA landing'),
+                   'action': _decimal(r[6], 'LSDA action'), 'bytes': r[7]}
+                  for r in _read_tsv_packet(raw['lsda.tsv'], 'lsda.tsv')]
+    witnesses = [{'label': r[0], 'role': r[1],
+                  'site_va': _va_text(r[2], 'witness site'),
+                  'coverage': r[3],
+                  'landing_va': None if r[4] == '-' else _va_text(
+                      r[4], 'witness landing'),
+                  'action': None if r[5] == '-' else _decimal(
+                      r[5], 'witness action')}
+                 for r in _read_tsv_packet(raw['unwind-witnesses.tsv'],
+                                           'unwind-witnesses.tsv')]
+    evidence = {'sha256': TARGET_SHA, 'fdes': fdes, 'windows': windows,
+                'transfers': transfers, 'exceptions': exceptions,
+                'witnesses': witnesses, 'location': constants['location_115'],
+                'constants': constants['derived'],
+                'boundaries': constants['prior_relocation_boundaries'],
+                'move_binding': constants['history_dynamic_move']}
+    _validate_evidence(evidence)
+    _exact_record(summary, ('target_release', 'target_sha256',
+                            'selected_fde_count', 'selected_windows',
+                            'context_windows', 'selected_transfers',
+                            'selected_lsda_rows', 'selected_call_witnesses',
+                            'covered_call_witnesses', 'limitations'),
+                  'packet summary')
+    expected = {
+        'target_release': '115', 'target_sha256': TARGET_SHA,
+        'selected_fde_count': len(fdes),
+        'selected_windows': sum(w['scope'] != 'context' for w in windows),
+        'context_windows': sum(w['scope'] == 'context' for w in windows),
+        'selected_transfers': len(transfers),
+        'selected_lsda_rows': len(exceptions),
+        'selected_call_witnesses': len(witnesses),
+        'covered_call_witnesses': sum(w['coverage'] == 'covered'
+                                      for w in witnesses),
+        'limitations': _LIMITATIONS}
+    if summary != expected:
+        raise ValueError('packet summary does not match the packet rows')
+    # Byte-for-byte: the strict reader accepts only what emit renders.
+    rendered = _render_packet(evidence)
+    for name in _PACKET_FILES:
+        if raw[name] != rendered[name]:
+            raise ValueError('packet file is not canonical: ' + name)
+    return evidence
+
+
+def check_packet(directory, evidence=None):
+    """Compare a packet with a regeneration without writing anything."""
+    found = read_packet(directory)
+    if evidence is not None and _render_packet(evidence) != _render_packet(found):
+        raise ValueError('packet does not match the regenerated evidence')
+    return found
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple)
+                             or any(type(arg) is not str for arg in argv)):
+        raise ValueError('arguments must be exact text')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--out', type=Path, required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--out', type=Path)
+    group.add_argument('--check', type=Path,
+                       help='strictly read a packet and compare it with a '
+                            'regeneration, without writing')
     parser.add_argument('--historical', type=Path,
                         help='optional separately authenticated historical node-94 input')
     args = parser.parse_args(argv)
     evidence = collect(TARGET.read_bytes())
     if args.historical is not None:
         historical_check(args.historical.read_bytes())
-    emit(args.out, evidence)
+    if args.check is not None:
+        check_packet(args.check, evidence)
+    else:
+        emit(args.out, evidence)
     return 0
 
 
