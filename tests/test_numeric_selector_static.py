@@ -151,3 +151,15 @@ class NumericSelectorTests(unittest.TestCase):
                 with mock.patch.object(n.subprocess,'check_output',side_effect=AssertionError('native analysis forbidden')):
                     with self.assertRaisesRegex(ValueError,'pinned node115'):n.generate(bad,out)
                 self.assertFalse(out.exists())
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                n.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                n.require(True, message)
+        n.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            n.require(False, 'checked fact')
