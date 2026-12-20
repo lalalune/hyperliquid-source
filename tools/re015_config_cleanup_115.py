@@ -405,11 +405,15 @@ def policy_operands(raw):
 
 
 def wants_directory(mode, tag, required_mode, bound, mask):
+    if type(mode) is not int or type(tag) is not int or type(required_mode) is not int or type(bound) is not int or type(mask) is not int:
+        raise ValueError('wants_directory requires exact int mode/tag/required_mode/bound/mask')
     require(0 <= mode <= 255 and 0 <= tag <= 255, 'mode or tag outside byte domain')
     return mode == required_mode and (tag > bound or not ((mask >> tag) & 1))
 
 
 def c_string_case(raw):
+    if type(raw) is not bytes:
+        raise ValueError('c_string_case requires exact bytes raw')
     i = raw.find(b'\0')
     if i < 0:
         return 'no_zero', 1, 1, ''
@@ -419,6 +423,8 @@ def c_string_case(raw):
 
 
 def retry_case(success_attempt, count):
+    if type(success_attempt) not in (int, type(None)) or type(count) is not int:
+        raise ValueError('retry_case requires exact int/None success_attempt and exact int count')
     require(count >= 0 and (success_attempt is None or success_attempt >= 1), 'invalid retry case')
     attempts = count + 1 if success_attempt is None else min(success_attempt, count + 1)
     success = success_attempt is not None and success_attempt <= count + 1
@@ -426,6 +432,8 @@ def retry_case(success_attempt, count):
 
 
 def root_case(tag, mode_bits, lstat_failure=False):
+    if type(tag) is not int or type(mode_bits) is not int or type(lstat_failure) is not bool:
+        raise ValueError('root_case requires exact int tag/mode_bits and exact bool lstat_failure')
     """Selected root branches, with external metadata results supplied by the caller."""
     if tag == 2:
         return 'metadata_error'
@@ -435,12 +443,16 @@ def root_case(tag, mode_bits, lstat_failure=False):
 
 
 def directory_case(first_tag, second_tag, mode_bits):
+    if type(first_tag) is not int or type(second_tag) is not int or type(mode_bits) is not int:
+        raise ValueError('directory_case requires exact int first_tag/second_tag/mode_bits')
     if first_tag == 2 or second_tag == 2:
         return 'false'
     return 'true' if mode_bits & 0xf000 == 0x4000 else 'false'
 
 
 def open_failure_case(child, errno):
+    if type(child) is not bool or type(errno) is not int:
+        raise ValueError('open_failure_case requires exact bool child and exact int errno')
     """Selected branches after openat64 returns -1; no OS call is made."""
     if errno == 4:
         return 'retry_open'
@@ -450,6 +462,8 @@ def open_failure_case(child, errno):
 
 
 def entry_case(name, entry_type):
+    if type(name) is not bytes or type(entry_type) is not int:
+        raise ValueError('entry_case requires exact bytes name and exact int entry_type')
     require(0 <= entry_type <= 255, 'directory entry type outside byte domain')
     if name in (b'.', b'..'):
         return 'skip'
@@ -457,6 +471,8 @@ def entry_case(name, entry_type):
 
 
 def child_result_case(raw_result):
+    if type(raw_result) is not int:
+        raise ValueError('child_result_case requires exact int raw_result')
     require(0 <= raw_result < 1 << 64, 'child result outside u64')
     if raw_result == 0 or (raw_result & 3 == 2 and raw_result >> 32 == 2):
         return 'continue'
@@ -464,6 +480,8 @@ def child_result_case(raw_result):
 
 
 def close_case(result, errno):
+    if type(result) is not int or type(errno) is not int:
+        raise ValueError('close_case requires exact int result/errno')
     if result == 0 or errno == 4:
         return 'return'
     return 'diagnostic_boundary'
@@ -523,6 +541,8 @@ def write_tsv(out, name, fields, rows):
 
 
 def hx(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('hx requires exact int/None x')
     return '' if x is None else hex(x)
 
 

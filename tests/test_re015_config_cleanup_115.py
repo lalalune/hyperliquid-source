@@ -256,5 +256,64 @@ class ConfigCleanup115Tests(unittest.TestCase):
             self.assertEqual(json.load(f), self.summary)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertTrue(scan.wants_directory(1, 1, 1, 0, 0))
+        self.assertEqual(scan.c_string_case(b'a\0'), ('terminal_zero', 0, '', 1))
+        self.assertEqual(scan.retry_case(1, 2), (1, 0, 'success'))
+        self.assertEqual(scan.retry_case(None, 2), (3, 2, 'error_object'))
+        self.assertEqual(scan.root_case(0, 0xa000), 'unlink')
+        self.assertEqual(scan.root_case(2, 0), 'metadata_error')
+        self.assertEqual(scan.directory_case(0, 0, 0x4000), 'true')
+        self.assertEqual(scan.open_failure_case(True, 20), 'unlink_child')
+        self.assertEqual(scan.open_failure_case(False, 4), 'retry_open')
+        self.assertEqual(scan.entry_case(b'.', 4), 'skip')
+        self.assertEqual(scan.entry_case(b'x', 4), 'recurse')
+        self.assertEqual(scan.child_result_case(0), 'continue')
+        self.assertEqual(scan.close_case(0, 0), 'return')
+        self.assertEqual(scan.close_case(1, 1), 'diagnostic_boundary')
+        self.assertEqual(scan.hx(5), '0x5')
+        self.assertEqual(scan.hx(None), '')
+        for fn, args in ((scan.wants_directory, (True, 1, 1, 0, 0)),
+                         (scan.wants_directory, (1, Va(1), 1, 0, 0)),
+                         (scan.c_string_case, (Blob(b'a\0'),)),
+                         (scan.c_string_case, (Buf(b'a\0'),)),
+                         (scan.retry_case, (True, 2)),
+                         (scan.retry_case, (1, Va(2))),
+                         (scan.root_case, (True, 0xa000)),
+                         (scan.root_case, (0, Va(0xa000))),
+                         (lambda: scan.root_case(3, 0, 1), ()),
+                         (scan.directory_case, (True, 0, 0x4000)),
+                         (scan.directory_case, (0, 0, Va(0x4000))),
+                         (scan.open_failure_case, (1, 20)),
+                         (scan.open_failure_case, (True, Va(20))),
+                         (scan.entry_case, (Blob(b'.'), 4)),
+                         (scan.entry_case, (b'x', True)),
+                         (scan.child_result_case, (True,)),
+                         (scan.child_result_case, (Va(0),)),
+                         (scan.close_case, (True, 0)),
+                         (scan.close_case, (1, Va(1))),
+                         (scan.hx, (True,)),
+                         (scan.hx, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
