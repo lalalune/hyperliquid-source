@@ -141,6 +141,8 @@ class FragmentList:
         set (an _Rb_tree keyed by seqnum, nodes 0x28 bytes, key +0x20)
         from the seq array. Idempotent: pthread_once guards it."""
         if self.index is None:
+            if type(self.seqs) is not list:
+                raise ValueError("seqs must be an exact list")
             self.index = sorted(set(_qword(seq, "seqnum")
                                     for seq in self.seqs))
             self.index_count = len(self.index)
@@ -268,9 +270,15 @@ def probe(frag_list, lower, snapshot):
     list+0x48 builds the index, then lower_bound(lower) over the
     sorted seqnum set; returns True iff a key exists and it is >=
     snapshot, i.e. iff NO indexed seqnum lies in [lower, snapshot)."""
-    index = frag_list.ensure_index()
+    # Validate the bounds before the once-initializer runs: a
+    # malformed lower/snapshot used to build (and cache) the
+    # seqnum index first and only then refuse, so a refused
+    # probe still performed the pthread_once side effect.
     lower = _qword(lower, "lower")
     snapshot = _qword(snapshot, "snapshot")
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
+    index = frag_list.ensure_index()
     lo = None
     for key in index:
         if key >= lower:
@@ -289,10 +297,18 @@ def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
     emplace it into the snapshot -> iterator map (first wins: a
     duplicate snapshot key keeps the first iterator and the new one
     is destroyed via D1). Returns the map, ascending by key."""
+    # Validate the whole snapshot list (and icmp) before the
+    # first probe: a malformed later snapshot used to surface
+    # only after the index was built and earlier iterators
+    # constructed, and a str/dict snapshots value iterated its
+    # characters/keys as snapshot spellings.
+    if type(snapshots) not in (list, tuple):
+        raise ValueError("snapshots must be an exact list/tuple")
+    _qword(icmp, "icmp")
+    snapshots = [_qword(raw, "snapshot") for raw in snapshots]
     result = {}
     lower = 0
-    for raw_snapshot in snapshots:
-        snapshot = _qword(raw_snapshot, "snapshot")
+    for snapshot in snapshots:
         if probe(frag_list, lower, snapshot):
             if snapshot not in result:
                 result[snapshot] = ctor_a(
