@@ -377,7 +377,9 @@ def verify_digest(data):
 
 
 def file_offset(secs, va, length):
-    if not isinstance(va, int) or not isinstance(length, int) or va < 0 or length <= 0:
+    # Exact ints only: bool/int subclasses spell a VA/length
+    # (length=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
         raise ValueError('invalid virtual-address range')
     matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
                and va + length <= s['address'] + s['size']]
@@ -411,7 +413,7 @@ def lea_target(data, secs, site):
 
 
 def table_target(data, secs, table, index, expected=None):
-    if not isinstance(index, int) or not 0 <= index < 18:
+    if type(index) is not int or not 0 <= index < 18:
         raise ValueError('selected ordinal outside extractor scope')
     raw = at(data, secs, table + index * 4, 4)
     target = table + struct.unpack('<i', raw)[0]
