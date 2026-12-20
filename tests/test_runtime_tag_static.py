@@ -88,3 +88,16 @@ class RuntimeTagTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+    def test_stable_tag_exact_mask_and_parameters(self):
+        self.assertEqual(subject.stable_tag(self.params, 1), 1)
+        for mask in (True, 1.0, '1'):
+            with self.assertRaises(ValueError):
+                subject.stable_tag(self.params, mask)
+        for name, bad in [('first_mask', True), ('fallback_shift', 10.0),
+                          ('high_tag', '4'), ('word_sign_condition', 120.0)]:
+            with self.assertRaises(ValueError):
+                subject.stable_tag(dict(self.params, **{name: bad}),
+                                   (1 << 19) | (1 << 25))
+        with self.assertRaises(ValueError):
+            subject.stable_tag({}, 1)
