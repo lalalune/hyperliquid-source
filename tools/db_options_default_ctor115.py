@@ -496,6 +496,17 @@ def construct_db_options(host_id=DEFAULT_HOST_ID, env_id=0, fail_alloc=False):
     raises LogicError / BadAlloc after recording the .cold
     destruction list on the exception (``exc.destroyed``).
     """
+    # env is a qword pointer slot (+0x08) and db_host_id a byte
+    # string: reject bool/int-subclass/out-of-qword env ids (they
+    # were silently masked into the image while fields["env"] kept
+    # the raw value), non-exact-bytes host ids, and non-bool
+    # fail_alloc flags instead of modelling impossible inputs.
+    if type(env_id) is not int or not 0 <= env_id <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("env_id must be an exact int qword")
+    if host_id is not None and type(host_id) is not bytes:
+        raise ValueError("host_id must be exact bytes or None")
+    if type(fail_alloc) is not bool:
+        raise ValueError("fail_alloc must be an exact bool")
     image = bytearray(DBOPTIONS_SIZE)
     fields = {}
 
