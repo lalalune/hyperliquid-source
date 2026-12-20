@@ -234,18 +234,26 @@ def layout(nb, entries, tombs, decoys):
 
 # ---------------------------------------------------------------- deterministic addresses (host contract)
 def heap_addr(idx, size, odd):
+    if type(idx) is not int or type(size) is not int or type(odd) is not bool:
+        raise ValueError('heap_addr requires exact int idx/size and exact bool odd')
     return HEAP_AT + idx * 0x1000 + (1 if (size == 0x20 and odd) else 0)
 
 
 def growlog_addr(k):
+    if type(k) is not int:
+        raise ValueError('growlog_addr requires exact int k')
     return GROWLOG_AT + k * 0x10000
 
 
 def growvec_addr(k):
+    if type(k) is not int:
+        raise ValueError('growvec_addr requires exact int k')
     return GROWVEC_AT + k * 0x10000
 
 
 def memcmp_ret(a, b):
+    if type(a) not in (bytes, bytearray) or type(b) not in (bytes, bytearray):
+        raise ValueError('memcmp_ret requires exact bytes/bytearray a/b')
     for x, y in zip(a, b):
         if x != y:
             return (x - y) & 0xffffffff
@@ -254,10 +262,14 @@ def memcmp_ret(a, b):
 
 # ---------------------------------------------------------------- reconstruction
 def topic_pad(a):
+    if type(a) not in (bytes, bytearray):
+        raise ValueError('topic_pad requires exact bytes/bytearray a')
     return bytes(12) + bytes(a)
 
 
 def be_value(v):
+    if type(v) not in (bytes, bytearray):
+        raise ValueError('be_value requires exact bytes/bytearray v')
     return bytes(v)[::-1]
 
 
@@ -314,6 +326,8 @@ def emit_model(st, E, kind, args, mut):
 
 
 def sort_records(recs, mut):
+    if type(recs) not in (list, tuple) or type(mut) is not frozenset:
+        raise ValueError('sort_records requires exact list/tuple recs and exact frozenset mut')
     n = len(recs)
     if n < 2:
         return recs, None
@@ -844,6 +858,8 @@ def run_controls(ctx, pools, rows):
 
 # ---------------------------------------------------------------- evidence
 def tsv_line(cols):
+    if type(cols) not in (list, tuple):
+        raise ValueError('tsv_line requires exact list/tuple cols')
     return "\t".join(str(x) for x in cols) + "\n"
 
 

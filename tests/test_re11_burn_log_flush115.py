@@ -106,5 +106,53 @@ class BurnLogFlush(unittest.TestCase):
         self.assertEqual(self.ctx.F[0x4324300]["emitter"], 0x4322d00)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(t.heap_addr(0, 0x20, True), t.HEAP_AT + 1)
+        self.assertEqual(t.heap_addr(1, 0x20, False), t.HEAP_AT + 0x1000)
+        self.assertEqual(t.growlog_addr(0), t.GROWLOG_AT)
+        self.assertEqual(t.growvec_addr(1), t.GROWVEC_AT + 0x10000)
+        self.assertEqual(t.memcmp_ret(b'a', b'a'), 0)
+        self.assertEqual(t.memcmp_ret(b'a', b'b'), 0xffffffff)
+        self.assertEqual(len(t.topic_pad(bytes(20))), 32)
+        self.assertEqual(t.be_value(b'\x01\x02'), b'\x02\x01')
+        self.assertEqual(t.sort_records([(2, 'b'), (1, 'a')], frozenset()), ([(1, 'a'), (2, 'b')], None))
+        self.assertEqual(t.tsv_line(['a', '1']), 'a\t1\n')
+        for fn, args in ((t.heap_addr, (True, 0x20, True)),
+                         (t.heap_addr, (0, Va(0x20), True)),
+                         (lambda: t.heap_addr(0, 0x20, 1), ()),
+                         (t.growlog_addr, (True,)),
+                         (t.growlog_addr, (Va(1),)),
+                         (t.growvec_addr, (True,)),
+                         (t.growvec_addr, (Va(1),)),
+                         (t.memcmp_ret, (Blob(b'a'), b'a')),
+                         (t.memcmp_ret, (b'a', Buf(b'a'))),
+                         (t.topic_pad, (Blob(bytes(20)),)),
+                         (t.be_value, (Blob(b'\x01\x02'),)),
+                         (t.sort_records, (Keys([(2, 'b'), (1, 'a')]), frozenset())),
+                         (lambda: t.sort_records([(2, 'b'), (1, 'a')], Mut()), ()),
+                         (t.tsv_line, (Keys(['a', '1']),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
