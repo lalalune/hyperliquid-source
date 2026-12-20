@@ -212,6 +212,29 @@ def main():
 
     expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
     check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
+    # Post-construction mutation: fields are re-read at native
+    # width, inexact spellings refuse with out untouched.
+    for mutate, label in (
+            (lambda c: setattr(c, "count", True), "bool count"),
+            (lambda c: setattr(c, "elements", {0: 3}), "dict elements"),
+            (lambda c: setattr(c, "elements", [True]), "bool element"),
+            (lambda c: setattr(c, "bound", True), "bool bound"),
+            (lambda c: setattr(c, "record_area", "x" * 1000),
+             "str record_area"),
+            (lambda c: setattr(c, "elements", []), "shrunk elements"),
+            (lambda c: delattr(c, "bound"), "deleted bound")):
+        ctx = make_context(8)
+        mutate(ctx)
+        out = fresh_out()
+        expect_raises(
+            lambda ctx=ctx, out=out: pow10_divisibility_gate(out, 1, 0, ctx),
+            (ValueError, TypeError), "mutated context: " + label)
+        check(out == fresh_out(), "mutated context writes nothing: " + label)
+    ctx = make_context(8)
+    ctx.count = 2 ** 64 + 1
+    check(pow10_divisibility_gate(fresh_out(), 1, 0, ctx).tag
+          == pow10_divisibility_gate(fresh_out(), 1, 0, make_context(8)).tag,
+          "mutated wide count reads modulo 2**64")
     print("%d checks pass" % CHECKS[0])
 
 
