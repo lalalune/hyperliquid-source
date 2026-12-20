@@ -25,6 +25,7 @@ Addresses are ELF virtual addresses.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -42,7 +43,7 @@ UPDATE_SLOT, FINALIZE_SLOT, ROOT_SLOT = 0x64df510, 0x64df518, 0x64e7820
 IV = 0x457ae0
 LOG = (0x431bda, b'\x12computed l1 hash: ')
 
-FIXED = {
+FIXED = MappingProxyType({
     # l1 hash: argument record in r14, output in rbx
     0x457cf71: '4989f6',                # mov r14, rsi
     0x457cf74: '4889fb',                # mov rbx, rdi
@@ -85,7 +86,7 @@ FIXED = {
     0x548478e: '488d442458',            # lea rax, [rsp+0x58]
     0x5484793: '4889442430',            # record +0x18 = &height
     0x54847a5: 'ba01000000',            # mov edx, 1
-}
+})
 REFERENCES = (
     (0x457cfae, b'\x0f\x10\x15', 7, IV),           # movups xmm2, IV
     (0x457d09e, b'\x0f\x10\x05', 7, IV),
@@ -96,7 +97,7 @@ REFERENCES = (
     (0x54846a3, b'\xe8', 5, 0x4e48ee0),
     (0x54847aa, b'\xe8', 5, HELPER),
 )
-CALL_SITES = {
+CALL_SITES = MappingProxyType({
     # site: (enclosing FDE start, note)
     0x2ad8dc1: (0x2ad7140, 'record at rsp+0x350'),
     0x2cae5c8: (0x2cad9b0, 'record at rsp+0x40'),
@@ -105,7 +106,7 @@ CALL_SITES = {
     0x5a080b9: (0x5a07ec0, 'layout-A step; digest from 0x548dad0 at rsp+0x130'),
     0x5a08919: (0x5a08720, 'layout-B step'),
     0x5a6812a: (0x5a64aa0, 'record at rsp+0x370'),
-}
+})
 
 
 def frame_start(fdes, va):
@@ -119,6 +120,7 @@ def frame_start(fdes, va):
     if any(type(f) is not dict
            or type(f.get('start')) is not int
            or type(f.get('end')) is not int
+           or f['start'] >= f['end']
            or any(type(k) is not str for k in f) for f in fdes):
         raise ValueError(
             'frame_start requires exact dict FDE entries with int start/end')
@@ -178,9 +180,36 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (tuple, int key, float/NaN, bytes, subclass) would
+    # be silently rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
