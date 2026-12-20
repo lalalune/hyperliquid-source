@@ -288,6 +288,14 @@ def multi_may_match(data, num_probes, num_lines, log2_line, keys, mut=()):
 def add_key(entries, cap, key, mut=()):
     """Model of 0x61365c0: hash-append with adjacent duplicate suppression.  Returns (entries, grew)."""
     h = hash32(key)
+    # The modelled vector holds exact u32 hashes.  A wide, float,
+    # bool, or int-subclass entry spells a u32 the vector cannot
+    # hold (a wide tail even defeats duplicate suppression), and a
+    # tuple or list subclass spells the vector itself, so refuse.
+    if type(entries) is not list or any(
+            type(entry) is not int or not 0 <= entry <= M32
+            for entry in entries):
+        raise ValueError("entries must be a list of exact u32 hashes")
     if "nodedupe" in mut:
         dup = False
     elif "first" in mut:
@@ -298,6 +306,11 @@ def add_key(entries, cap, key, mut=()):
         dup = bool(entries) and entries[-1] == h
     if dup:
         return entries, False
+    # Capacity is read only on the append arm: it must be an exact
+    # int naming at least the current size, or a float/bool spelling
+    # (or a capacity below the size) invents the grow decision.
+    if type(cap) is not int or cap < len(entries):
+        raise ValueError("cap must be an exact int >= len(entries)")
     grew = len(entries) == (cap - 1 if "cap-1" in mut else cap)
     return entries + [h], grew
 
