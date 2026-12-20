@@ -345,7 +345,9 @@ def section_named(sec, name):
 
 
 def file_offset(sec, va, size, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('Invalid address or size')
     matches = [s for s in sec if s['type'] != 8 and s['size'] > 0
                and (not executable or s['flags'] & 4)

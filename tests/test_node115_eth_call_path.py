@@ -201,5 +201,18 @@ class EthCallPathTests(unittest.TestCase):
         self.assertNotIn('z_vendor/nonexistent/', by_name)
 
 
+class ExactOffsetTest(unittest.TestCase):
+    def test_file_offset_requires_exact_int_va_and_size(self):
+        base = {'address': 0x1000, 'offset': 0x100, 'size': 16,
+                'flags': 4, 'type': 1, 'name': 'code'}
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                         (0x1000, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                m.file_offset([base], va, size)
+        self.assertEqual(m.file_offset([base], 0x1000, 1), 0x100)
+
+
 if __name__ == '__main__':
     unittest.main()
