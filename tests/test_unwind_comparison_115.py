@@ -121,6 +121,53 @@ class UnwindComparison(unittest.TestCase):
         # link-time field all the same.
         self.assertEqual(self.target.frame(COLD)['types'], ('_ZTISt9exception',))
 
+    def test_image_refuses_ambiguous_relocation_slots(self):
+        # One slot, one name: a second credited relocation for a slot,
+        # a symbol index past .dynsym, or a personality slot with no
+        # relocation at all must not silently rename or crash.
+        def mutated(mutate):
+            data = bytearray(self.target.data)
+            secs = {s['name']: s for s in unwind.sections(bytes(data))}
+            mutate(data, secs)
+            return bytes(data)
+
+        def entries(data, secs):
+            rela = secs['.rela.dyn']
+            return rela, [struct.unpack_from('<QQq', data, rela['offset'] + 24 * i)
+                          for i in range(rela['size'] // 24)]
+
+        def duplicate_slot(data, secs):
+            rela, rows = entries(data, secs)
+            credited = [i for i, (_, info, _) in enumerate(rows) if info & 0xffffffff == 8]
+            struct.pack_into('<Q', data, rela['offset'] + 24 * credited[1], rows[credited[0]][0])
+        with self.assertRaisesRegex(ValueError, 'duplicate relocation slot'):
+            unwind.Image(mutated(duplicate_slot))
+
+        def symbol_outside(data, secs):
+            rela, _ = entries(data, secs)
+            struct.pack_into('<Q', data, rela['offset'] + 8, (0xffffffff << 32) | 1)
+            struct.pack_into('<q', data, rela['offset'] + 16, 0)
+        with self.assertRaisesRegex(ValueError, 'symbol index outside .dynsym'):
+            unwind.Image(mutated(symbol_outside))
+
+        slot = next(c['personality_slot'] for c in self.target.cies.values() if c['personality_slot'])
+        start = next(f['start'] for f in self.target.fdes.values()
+                     if self.target.cies[f['cie']]['personality_slot'] == slot)
+
+        def move_personality_relocation(data, secs):
+            rela, rows = entries(data, secs)
+            moved = slot + 8
+            while moved in self.target.slots:
+                moved += 8
+            for i, (at, _, _) in enumerate(rows):
+                if at == slot:
+                    struct.pack_into('<Q', data, rela['offset'] + 24 * i, moved)
+                    return
+            self.fail('personality slot has no relocation entry to move')
+        image = unwind.Image(mutated(move_personality_relocation))
+        with self.assertRaisesRegex(ValueError, 'personality slot has no relocation'):
+            image.frame(start)
+
     def test_object_reader_round_trip_and_controls(self):
         for start in (PLAIN, THROWING):
             want = self.target.frame(start)

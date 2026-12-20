@@ -166,12 +166,22 @@ class Image:
         self.slots = {}
         if '.rela.dyn' in self.secs:
             s = self.secs['.rela.dyn']
+            require(s['size'] % 24 == 0, '.rela.dyn size is not a multiple of 24')
             for at, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
                 kind = info & 0xffffffff
                 if kind == R_RELATIVE:
-                    self.slots[at] = self.names.get(add, f'{add:#x}')
+                    name = self.names.get(add, f'{add:#x}')
                 elif kind == R_64 and not add:
-                    self.slots[at] = dynamic[info >> 32]
+                    require(info >> 32 < len(dynamic),
+                            f'relocation symbol index outside .dynsym: {info >> 32}')
+                    name = dynamic[info >> 32]
+                else:
+                    continue
+                # One slot, one name: a second credited relocation for
+                # the same slot would silently rename the personality
+                # or type entry the slot resolves.
+                require(at not in self.slots, f'duplicate relocation slot: {at:#x}')
+                self.slots[at] = name
         self._frames = {}
 
     def _symtab(self, table, strings):
@@ -218,10 +228,15 @@ class Image:
             shift = s['address'] - s['offset']
 
             def name_of(field, raw):
-                return self.slots[field + shift + raw] if raw else None
+                if not raw:
+                    return None
+                require(field + shift + raw in self.slots,
+                        f'LSDA type slot has no relocation: {field + shift + raw:#x}')
+                return self.slots[field + shift + raw]
             lsda = parse_lsda(self.data, self._offset('.gcc_except_table', fde['lsda']),
                               s['offset'] + s['size'], name_of)
         slot = cie['personality_slot']
+        require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
         out = record(start, fde['end'] - start, self._record_bytes(fde['fde'])[16:], blob,
                      plain(self.slots[slot]) if slot else None, lsda)
         # The augmentation data of the FDE holds the LSDA pointer; it is compared through its table.
