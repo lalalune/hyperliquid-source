@@ -80,6 +80,29 @@ def _exact(value, name, mask=MASK64):
     return value & mask
 
 
+def _field(record, name):
+    # Only an exact str key is the stored field: a str-subclass
+    # key hash-equals the documented name, so record[name]
+    # spelled the state/produce/snapshot field from a field
+    # nobody stored under that name, and a later exact-key
+    # write would leave both spellings in the record.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise KeyError(name)
+
+
+def _optional_field(record, name):
+    # An absent optional field defaults; a hash-equal
+    # str-subclass spelling of it is not absence.
+    for key in record:
+        if key == name:
+            if type(key) is str:
+                return record[key]
+            raise KeyError(name)
+    return None
+
+
 def budget(flag, gap):
     """Return (per_unit_ns, cap_ns, allowed_ns) for a flag byte
     and an entry gap (counter_hi - counter_lo), or None for the
@@ -109,6 +132,10 @@ def walk_slots(slots, identity):
     first slot that differs from identity, or the last link when
     every compared slot matches. `slots` is the link list in
     walk order."""
+    # The chain is the documented link list: a dict spelled it
+    # as its keys and a string as its characters.
+    if type(slots) not in (list, tuple):
+        raise ValueError("slots must be an exact list or tuple")
     if not slots:
         raise ValueError("empty chain")
     identity = _exact(identity, "slot identity")
@@ -125,6 +152,8 @@ def walk_slots(slots, identity):
 
 def format_name(name, ptr, pid):
     """The filler's ostringstream format: name@0x<ptr>#<pid>."""
+    if type(name) is not str:
+        raise ValueError("name must be an exact string")
     return "%s@0x%x#%d" % (name, _exact(ptr, "pointer"),
                            _exact(pid, "pid", 0xFFFFFFFF))
 
@@ -134,6 +163,8 @@ def move_string(src):
     destination. Returns (destination_value, source_value):
     the destination takes the source contents and the source
     becomes empty, for both short (SSO) and heap strings."""
+    if type(src) is not str:
+        raise ValueError("source string must be an exact string")
     return src, ""
 
 
@@ -166,6 +197,9 @@ def publish_copy(snapshot):
     snapshot to the published location, with the string member
     assigned by value, so the published copy is independent of
     later writes to the working snapshot."""
+    if type(snapshot) is not dict or any(
+            type(key) is not str for key in snapshot):
+        raise ValueError("snapshot must be an exact dict")
     return dict(snapshot)
 
 
@@ -180,40 +214,79 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     produce80 for the fill (only consumed on the progress path).
     Returns a dict describing the path taken.
     """
-    if not state["subobject_present"]:
+    # The state record is the documented plain dict, and the
+    # subobject flag is an exact bool: a dict subclass spelled
+    # the fields it yields, and a truthy "false" ran the
+    # refresh for a null subobject (a falsy [] skipped a live
+    # one). Only the flag is read on the noop arm.
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict")
+    present = _field(state, "subobject_present")
+    if type(present) is not bool:
+        raise ValueError("subobject_present must be an exact bool")
+    if not present:
         return {"path": "noop"}
     # Read counters into locals and validate flag/walk before any
     # write-back, so a refused call leaves state untouched.
-    counter_lo = _exact(state["counter_lo"], "counter_lo")
-    counter_hi = _exact(state["counter_hi"], "counter_hi")
+    counter_lo = _exact(_field(state, "counter_lo"), "counter_lo")
+    counter_hi = _exact(_field(state, "counter_hi"), "counter_hi")
     gap = None
     if counter_lo < counter_hi:
         gap = counter_hi - counter_lo
     _per_unit, _cap, allowed = budget(flag, gap)
     value = _exact(next(walk_results), "walk value")
-    state["counter_lo"] = counter_lo
-    state["counter_hi"] = counter_hi
     delta = (value - counter_hi) & MASK64
     if not is_progress(delta, allowed):
-        state["no_progress"] += 1
-        if state["snapshot"] is not None:
-            state["snapshot"]["no_progress"] = state["no_progress"]
-        state["published"] = publish_copy(state["snapshot"]) \
-            if state["snapshot"] is not None else None
+        # Validate every field this arm reads/writes from its
+        # exact stored key before the first write-back.
+        snapshot = _field(state, "snapshot")
+        no_progress = _field(state, "no_progress")
+        _field(state, "published")
+        if type(no_progress) is not int:
+            raise ValueError("no_progress must be an exact integer")
+        if snapshot is not None and (type(snapshot) is not dict
+                                     or any(type(key) is not str
+                                            for key in snapshot)):
+            raise ValueError("snapshot must be an exact dict")
+        if snapshot:
+            _field(snapshot, "no_progress")
+        state["counter_lo"] = counter_lo
+        state["counter_hi"] = counter_hi
+        state["no_progress"] = no_progress + 1
+        if snapshot is not None:
+            snapshot["no_progress"] = state["no_progress"]
+        state["published"] = (publish_copy(snapshot)
+                              if snapshot is not None else None)
         return {"path": "no-progress", "allowed": allowed,
                 "delta": delta}
+    snapshot = _field(state, "snapshot")
+    no_progress = _field(state, "no_progress")
+    if type(no_progress) is not int:
+        raise ValueError("no_progress must be an exact integer")
+    _field(state, "published")
+    head = _field(state, "head")
+    _field(state, "last_value")
+    if type(produce) is not dict:
+        raise ValueError("produce must be an exact dict")
+    produce70 = _field(produce, "produce70")
+    produce78 = _field(produce, "produce78")
+    produce88 = _optional_field(produce, "produce88")
+    produce80 = _optional_field(produce, "produce80")
+    if snapshot is not None and type(snapshot) is not dict:
+        raise ValueError("snapshot must be an exact dict")
+    seq = _field(snapshot, "seq") if snapshot else 0
+    filled = fill_snapshot(seq, head, name, ptr, pid,
+                           produce70, produce78,
+                           produce88, produce80)
     state["counter_lo"] = value
-    seq = state["snapshot"]["seq"] if state["snapshot"] else 0
-    state["snapshot"] = fill_snapshot(
-        seq, state["head"], name, ptr, pid,
-        produce["produce70"], produce["produce78"],
-        produce.get("produce88"), produce.get("produce80"))
-    state["snapshot"]["no_progress"] = state["no_progress"]
+    state["counter_hi"] = counter_hi
+    state["snapshot"] = filled
+    filled["no_progress"] = no_progress
     observed = _exact(next(walk_results), "observed value")
     state["counter_hi"] = observed
-    state["snapshot"]["last_value"] = observed
+    filled["last_value"] = observed
     state["last_value"] = observed
-    state["published"] = publish_copy(state["snapshot"])
+    state["published"] = publish_copy(filled)
     return {"path": "progress", "allowed": allowed, "delta": delta,
             "produced": value, "observed": observed}
 
