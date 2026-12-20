@@ -62,6 +62,28 @@ def _signed64(value):
     return value - (1 << 64) if value >> 63 else value
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    ``out`` is the documented one-element list mirroring the rsi
+    store pointer.  Without this gate a dict ``out`` silently takes
+    the store at key 0 and the getter still returns 1, exactly the
+    aliasing the sibling getters at 0x5eeb610 and 0x5eeb650 refuse.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+def _exact_keys(value, name, allowed):
+    # Documented plain-dict shape only: an undocumented extra key
+    # (or a non-str key aliasing one) hides beside the shape the
+    # packet pins, so the record read is not the documented one.
+    # Missing keys keep their existing refusal below.
+    if any(type(key) is not str or key not in allowed for key in value):
+        raise ValueError("%s carries undocumented keys" % name)
+    return value
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -72,6 +94,13 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
+    # The summed object is the documented plain dict: a non-dict
+    # (a float or bool null spelling included) crashes on the
+    # reads below with a raw TypeError, and a dict subclass could
+    # spell a different field than the one stored.
+    _exact_keys(_exact_shape(obj, dict, "sum object"), "sum object",
+                {"addr", "field10", "vec_begin", "vec_end",
+                 "field70", "inline_descs", "vec_descs"})
     total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
                          - _exact_qword(obj["vec_begin"],
                                         "vec_begin")) >> 4)
@@ -82,13 +111,35 @@ def group_sum(obj, callee):
         return 0
     result = 0
     for i in range(total):
+        # Only the addressed descriptor list is read: a dict there
+        # silently aliases the list by key, a list descriptor
+        # aliases the documented (count, [items]) tuple, a dict
+        # items aliases the item list by index, and a string items
+        # or list item crashes on the field28 read with a raw
+        # TypeError. The field10 object is likewise the documented
+        # plain dict.
         if i <= 7:
-            count, items = obj["inline_descs"][i]
+            descs = _exact_shape(obj["inline_descs"], list,
+                                 "inline_descs")
+            desc = descs[i]
         else:
-            count, items = obj["vec_descs"][i - 8]
+            descs = _exact_shape(obj["vec_descs"], list, "vec_descs")
+            desc = descs[i - 8]
+        _exact_shape(desc, tuple, "group descriptor")
+        count, items = desc
         count = _exact_qword(count, "descriptor count")
+        if count:
+            # A zero-count group never reads its items or calls
+            # the callee, so both stay unchecked on that arm.
+            _exact_shape(items, list, "descriptor items")
+            if not callable(callee):
+                raise ValueError("callee is not callable")
         for j in range(count):
-            field10 = obj["field10"]
+            field10 = _exact_keys(
+                _exact_shape(obj["field10"], dict, "field10"),
+                "field10", {"addr", "field8c0"})
+            _exact_keys(_exact_shape(items[j], dict, "group item"),
+                        "group item", {"field28"})
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.
@@ -108,6 +159,13 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
+    # Validate the store target before anything else: ``out`` is
+    # the documented one-element list, not any object accepting
+    # [0] = x (a dict would silently take the store at key 0, and
+    # an empty list would only fail after the callee had run).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     if obj is None or (type(obj) is int
                        and obj & MASK64 == 0):
         out[0] = 0
