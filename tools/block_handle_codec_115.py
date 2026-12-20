@@ -61,7 +61,10 @@ def _exact_data(data):
     A memoryview still reads as its underlying bytes.
     """
     if type(data) not in (bytes, bytearray, memoryview) or (
-            type(data) is memoryview and not data.c_contiguous):
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        # bytes() flattens a multi-dimensional view into a wire
+        # slice the caller never handed over as one buffer.
         raise TypeError("data must be exact bytes-like")
     return bytes(data)
 
