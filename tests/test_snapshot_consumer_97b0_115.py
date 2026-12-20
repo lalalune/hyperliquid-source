@@ -108,7 +108,7 @@ def test_format_f_against_libc():
 
 
 def test_registry():
-    assert REGISTRY == [
+    assert REGISTRY == (
         "db.wal_bytes_written",
         "db.wal_syncs",
         "db.user_bytes_written",
@@ -118,7 +118,16 @@ def test_registry():
         "db.user_writes_with_wal",
         "db.user_write_stall_micros",
         "write-buffer-manager-limit-stops",
-    ]
+    )
+    # The pinned tables are read-only: rewriting a registry
+    # name must not change what the next snapshot writes.
+    for table in (REGISTRY, PAIR_TABLE):
+        try:
+            table[0] = "rewritten"
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("pinned table must be read-only")
     assert len(PAIR_TABLE) == 21
     assert PAIR_TABLE[0] == (1, "NumFiles", "Files")
     assert PAIR_TABLE[10] == (11, "WriteAmp", "W-Amp")
@@ -201,12 +210,58 @@ def test_bool_and_float_inputs_refuse():
              (WALKER, 333), (WALKER, 444), (0x5EEC680, 555)]
     assert select_slot_now(links) == 555
 
+def test_exact_shapes():
+    # A nine-key dict spells the counters with its keys and a
+    # nine-byte bytes with its byte values; both refuse.
+    for bad in ({i: 0 for i in range(9)}, bytes(9), "123456789"):
+        try:
+            build_map(bad, 0, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("counters shape must refuse: %r" % (bad,))
+    assert build_map((0,) * 9, 0, 0)["db.uptime"] == "0.000000"
+    # Chain links are exact pairs in an exact container; a
+    # dict/str chain and a list/bytes pair refuse. Links past
+    # the winner stay unread.
+    other = 0x5EEC680
+    for bad in ({i: (WALKER, i) for i in range(5)}, "abcde",
+                [(WALKER, 1)] * 4 + [[other, 5]],
+                [b"ab"] + [(WALKER, 2)] * 4):
+        try:
+            select_slot_now(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("links shape must refuse: %r" % (bad,))
+    assert select_slot_now([(other, 10), "unread", "unread",
+                            "unread", "unread"]) == 10
+    # The fifth slot is never compared: only its return reads.
+    assert select_slot_now([(WALKER, 1)] * 4
+                           + [("unread slot", 555)]) == 555
+    # map_at keys and out-map entries are exact.
+    for make in (lambda: map_at({1: "x"}, True),
+                 lambda: map_at({1: "x"}, 1.0),
+                 lambda: insert_or_assign({}, 1, "x"),
+                 lambda: insert_or_assign({}, "k", 1),
+                 lambda: format_f(True),
+                 lambda: format_f(1),
+                 lambda: format_f("1.0")):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact shape must refuse")
+    assert format_f(1.0) == "1.000000"
+
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
              test_format_f_against_libc, test_registry, test_map_at,
              test_insert_or_assign, test_select_slot_now, test_build_map,
-             test_bool_and_float_inputs_refuse]
+             test_bool_and_float_inputs_refuse, test_exact_shapes]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
