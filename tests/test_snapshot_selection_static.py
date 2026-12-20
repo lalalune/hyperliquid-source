@@ -109,3 +109,27 @@ class SnapshotSelectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactSelectorOperandControls(unittest.TestCase):
+    def test_exact_selector_operands(self):
+        p={'condition':0x81,'threshold':101}
+        self.assertEqual(subject.local_route(p,0,101),'limit-exit-route')
+        for args in [(p,True,101),(p,0,101.0),(p,0.0,0),
+                     ({'condition':129.0,'threshold':101},0,0),
+                     ({'condition':0x81,'threshold':101.0},0,0),
+                     ({'condition':0x81},0,0),([0x81,101],0,0)]:
+            with self.assertRaises(ValueError):subject.local_route(*args)
+        helper={'lower':239,'upper':351,'bias':-240,'table_last':25}
+        self.assertEqual(subject.exit_helper_projection(helper,0x158),
+                         'return-without-internal-call')
+        for args in [(helper,True),(helper,344.0),
+                     (dict(helper,bias=-240.0),0x158),
+                     (dict(helper,lower=239.0),0x158)]:
+            with self.assertRaises(ValueError):subject.exit_helper_projection(*args)
+        for args in [(b'',True,1),(b'',0,0),(b'',0,-1),(b'',0,1.0)]:
+            with self.assertRaisesRegex(ValueError,'read requires'):
+                subject.read(*args)
+        with self.assertRaisesRegex(ValueError,'outside measured'):
+            subject.parameters(b'',float(subject.MAINS[0]))
+
