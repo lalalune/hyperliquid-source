@@ -351,5 +351,20 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactSpanTest(unittest.TestCase):
+    def test_span_requires_exact_int_va_and_size(self):
+        data = bytes(range(16))
+        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0,
+               'size': len(data), 'name': '.text'}
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                         (0x1000, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                flow.span(data, [sec], va, size)
+        self.assertEqual(flow.span(data, [sec], 0x1000, 1),
+                         (0, b'\x00', '.text'))
+
+
 if __name__ == '__main__':
     unittest.main()
