@@ -50,6 +50,16 @@ def run_wrapper(op, mutex, result, error_text):
     # fprintf never produced.
     if type(error_text) is not str:
         raise ValueError("error_text must be an exact string")
+    # It spells a C strerror byte string printed with %s: an
+    # embedded NUL would end the native string before the tail
+    # the model reports, and a lone surrogate has no UTF-8 byte
+    # spelling at all, so neither can be the printed slice.
+    if "\x00" in error_text:
+        raise ValueError("error_text must not contain a NUL byte")
+    try:
+        error_text.encode()
+    except UnicodeEncodeError:
+        raise ValueError("error_text must be UTF-8 encodable")
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
