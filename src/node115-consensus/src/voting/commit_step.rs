@@ -306,7 +306,7 @@ impl HotStuffVoteState {
     }
 
     /// `0x2e210f0`: keep the second-map batches a pending block carries.
-    fn retain_carried_second_map(&mut self) -> Option<Vec<[u8; 32]>> {
+    pub(super) fn retain_carried_second_map(&mut self) -> Option<Vec<[u8; 32]>> {
         if self.fallback_tx_sizes.is_empty() {
             return None;
         }

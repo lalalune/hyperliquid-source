@@ -23,9 +23,12 @@
 //!    the registration (trace H).
 //! 7. `0x2e1e8a2..0x2e1e913`: the boxed block is sent on the channel at `state+0x340`, then
 //!    stored (the first insertion turns the sorted ring into a B-tree, `0x23b6fe0`).
+//! 8. After insertion, `0x2e1f0f0..0x2e1f104` tests the same-round entry saved by the scan.
+//!    Only a displacement calls `0x2e210f0` to retain fallback batches carried by pending blocks.
+//!    The new block and surviving descendants both count. Trace E reaches this with an empty
+//!    second map. Trace I exercises the same filter on commit.
 //!
-//! Not modeled: the event-log records and the body of `0x2e210f0` after a displacement (trace E
-//! reaches it only with an empty collection at `state+0x2a0`).
+//! Event-log records are not emitted here.
 
 use super::{AncestorChainOutcome, HotStuffVoteState, PendingBlockHeader};
 
@@ -94,6 +97,9 @@ impl HotStuffVoteState {
             .copied()
             .collect();
         self.pending_blocks.insert(block.block_hash, block);
+        if displaced.is_some() {
+            self.retain_carried_second_map();
+        }
         RegisterBlockReport {
             result: RegisterBlockResult::Registered { displaced },
             ancestors: Some(ancestors),

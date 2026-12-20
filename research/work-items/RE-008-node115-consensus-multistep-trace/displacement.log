@@ -1,0 +1,68 @@
+Static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e1da10..0x2e1f73c 7468 9bae1efbe9ea35f6dffcecc47e7a34295dc729a029442fa4cfcd88d31b811b67
+0x2e210f0..0x2e215e6 1270 2e4ecf2be9053d5e637946df11df3bf150b10111868e74bd453605fa853c16ed
+0x2e157c0..0x2e197f5 16437 26757d38d8d0319a9610b9e1e62127e46ef3dfc526e2f582981db05275626c90
+0x2e1f9b0..0x2e1fe27 1143 192fadf44b83501ab47ec95b38d262b199fd9f42bb8025438e7a51a2874dfb2e
+  0x2e1da29 4989f5 mov r13, rsi
+  0x2e1da92 4c892c24 mov qword ptr [rsp], r13
+  0x2e1e156 e8a5290000 call 0x2e20b00
+  0x2e1e61a e8415056ff call 0x2383660
+  0x2e1e913 e848f6ecff call 0x2cedf60
+  0x2e1e942 483907 cmp qword ptr [rdi], rax
+  0x2e1e945 4c8b3c24 mov r15, qword ptr [rsp]
+  0x2e1e949 0f8480050000 je 0x2e1eecf
+  0x2e1efaa 488b1d57056c03 mov rbx, qword ptr [rip + 0x36c0557]
+  0x2e1efb1 ba78010000 mov edx, 0x178
+  0x2e1efb6 4c89ee mov rsi, r13
+  0x2e1efb9 ffd3 call rbx
+  0x2e1efbb 488db424d0000000 lea rsi, [rsp + 0xd0]
+  0x2e1efc3 ba78010000 mov edx, 0x178
+  0x2e1efc8 4c89ef mov rdi, r13
+  0x2e1efcb ffd3 call rbx
+  0x2e1f0ab e830a78bff call 0x26d97e0
+  0x2e1e0a9 48894c2458 mov qword ptr [rsp + 0x58], rcx
+  0x2e1e0ae 4885c9 test rcx, rcx
+  0x2e1e0b1 7525 jne 0x2e1e0d8
+  0x2e1e0ce 48894c2458 mov qword ptr [rsp + 0x58], rcx
+  0x2e1e0d3 4885c9 test rcx, rcx
+  0x2e1e0d6 7443 je 0x2e1e11b
+  0x2e1e111 48894c2458 mov qword ptr [rsp + 0x58], rcx
+  0x2e1e116 4885c9 test rcx, rcx
+  0x2e1e119 75bd jne 0x2e1e0d8
+  0x2e1e0b3 eb66 jmp 0x2e1e11b
+  0x2e1e040 4839e9 cmp rcx, rbp
+  0x2e1e043 0f844a010000 je 0x2e1e193
+  0x2e1e193 488b442458 mov rax, qword ptr [rsp + 0x58]
+  0x2e1e198 0f1000 movups xmm0, xmmword ptr [rax]
+  0x2e1e11b c744244400000000 mov dword ptr [rsp + 0x44], 0
+  0x2e1e1bf 0f869b090000 jbe 0x2e1eb60
+  0x2e1eb55 3dffff0000 cmp eax, 0xffff
+  0x2e1eb5a 0f841f010000 je 0x2e1ec7f
+  0x2e1f47c b001 mov al, 1
+  0x2e1f47e 89442444 mov dword ptr [rsp + 0x44], eax
+  0x2e1f0f0 48837c245800 cmp qword ptr [rsp + 0x58], 0
+  0x2e1f0f6 4c8b2c24 mov r13, qword ptr [rsp]
+  0x2e1f0fa 7408 je 0x2e1f104
+  0x2e1f0fc 4c89ef mov rdi, r13
+  0x2e1f0ff e8ec1f0000 call 0x2e210f0
+  0x2e1f104 8b442444 mov eax, dword ptr [rsp + 0x44]
+  0x2e1f108 88842471020000 mov byte ptr [rsp + 0x271], al
+At successful return construction (found, displaced, cleanup calls) [(False, False, 0), (True, True, 1)]
+Direct calls in these four frames 0x2e18ce0 0x2e18e69 0x2e1f0ff 0x2e1fdca
+  0x2e21101 4883bf0002000000 cmp qword ptr [rdi + 0x200], 0
+  0x2e21109 0f8481040000 je 0x2e21590
+  0x2e2110f 4989fe mov r14, rdi
+  0x2e21112 488d9fe8010000 lea rbx, [rdi + 0x1e8]
+  0x2e21119 49bf0000000000000080 movabs r15, 0x8000000000000000
+  0x2e21123 488b8708020000 mov rax, qword ptr [rdi + 0x208]
+  0x2e2121e e87db749ff call 0x22bc9a0
+  0x2e2129c 4889df mov rdi, rbx
+  0x2e2129f e8dc056aff call 0x24c1880
+  0x2e21590 4881c438010000 add rsp, 0x138
+  0x2e21597 5b pop rbx
+  0x2e21598 415c pop r12
+  0x2e2159a 415d pop r13
+  0x2e2159c 415e pop r14
+  0x2e2159e 415f pop r15
+  0x2e215a0 5d pop rbp
+  0x2e215a1 c3 ret
