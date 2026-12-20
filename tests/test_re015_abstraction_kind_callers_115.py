@@ -24,6 +24,19 @@ class TestAbstractionKindCallers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
             module.extract(b'not the pinned artifact')
 
+    def test_rejects_non_exact_bytes_binary(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for bogus in (bytearray(b'not the pinned artifact'),
+                      memoryview(b'not the pinned artifact'),
+                      BytesSubclass(b'not the pinned artifact'),
+                      'not the pinned artifact', None, 123):
+            with self.subTest(type=type(bogus).__name__):
+                with self.assertRaisesRegex(
+                        ValueError, 'extract requires exact bytes binary'):
+                    module.extract(bogus)
+
 
 if __name__ == '__main__':
     unittest.main()
