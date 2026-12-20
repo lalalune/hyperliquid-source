@@ -193,6 +193,12 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    # Exact Path only: a str/bytes spelling crashes raw in
+    # check/read_bytes/mkdir, and a Path subclass can lie through
+    # read_bytes/mkdir/__truediv__ about which binary was bound
+    # and where evidence.json lands, so refuse both up front.
+    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
+        raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
