@@ -57,6 +57,18 @@ def _masked_map(mapping, name):
 
 
 
+def _field(mapping, key, name):
+    # A missing documented field is a modelling gap, refused
+    # with ValueError like every other malformed operand here
+    # (and like a link naming no stored node), not a raw
+    # KeyError leaking the dict representation.
+    try:
+        return mapping[key]
+    except KeyError:
+        raise ValueError(
+            "%s is missing field %r" % (name, key)) from None
+
+
 def _exact_qword(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
@@ -66,7 +78,8 @@ def _exact_qword(value, name):
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
     _exact_dict(record, "record")
-    return _exact_qword(record["field_0x18"], "field_0x18")
+    return _exact_qword(_field(record, "field_0x18", "record"),
+                        "field_0x18")
 
 
 def list_sum(header, nodes, per_element):
@@ -78,7 +91,7 @@ def list_sum(header, nodes, per_element):
     nodes = _masked_map(nodes, "node address")
     _exact_dict(header, "header")
     total = 0
-    node = _ptr(header["first"], "first")
+    node = _ptr(_field(header, "first", "header"), "first")
     steps = 0
     while node != HEADER:
         if node is None or steps > len(nodes):
@@ -89,12 +102,19 @@ def list_sum(header, nodes, per_element):
         if node not in nodes:
             raise ValueError("list walk never reaches its header")
         entry = _exact_dict(nodes[node], "node entry")
+        # Read both documented fields before invoking the
+        # per-element callee: an entry missing "next" must
+        # refuse without the callee observing a node the walk
+        # cannot leave.
+        payload = _ptr(_field(entry, "payload", "node entry"),
+                       "payload")
+        next_node = _ptr(_field(entry, "next", "node entry"),
+                         "next")
         if not callable(per_element):
             raise ValueError("per_element must be callable")
-        payload = _ptr(entry["payload"], "payload")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
-        node = _ptr(entry["next"], "next")
+        node = next_node
         steps += 1
     return total
 
