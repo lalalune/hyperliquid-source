@@ -178,6 +178,16 @@ def inspect(data):
             'rule': {'flag_offset': 714, 'link_offset': 720, 'output_size': 32}}
 
 
+def _exact_pointer(value, name):
+    # Node keys and links are qword pointers in rsi / [rsi+0x2d0]:
+    # a bool/float spelling aliases a small key (True == 1,
+    # 10.0 == 10) and a wider spelling is read at qword width,
+    # like the budget in rdx.
+    if type(value) is not int:
+        raise ValueError('%s is not an exact qword pointer' % name)
+    return value & ((1 << 64) - 1)
+
+
 def model(nodes, start, budget):
     """Model only valid, nonaliasing node/output memory; nodes map keys to (u16, next)."""
     if type(budget) is not int:
@@ -185,9 +195,17 @@ def model(nodes, start, budget):
     # Budget arrives in rdx and is decremented as a qword
     # (dec rdx): read it at native qword width.
     budget &= (1 << 64) - 1
-    current = start
+    # The node map is the modelled memory: a list spelling is
+    # indexed by position and a dict subclass can lie through
+    # __getitem__ about the flag/link the walk loads.
+    if type(nodes) is not dict:
+        raise ValueError('nodes must be an exact dict')
+    current = _exact_pointer(start, 'start')
     while True:
-        flag, successor = nodes[current]
+        record = nodes[current]
+        if type(record) is not tuple or len(record) != 2:
+            raise ValueError('node record must be an exact (u16, next) tuple')
+        flag, successor = record
         if type(flag) is not int:
             raise ValueError('flag is not a u16')
         # cmp word [rsi+0x2ca],0 reads only the low word.
@@ -196,7 +214,9 @@ def model(nodes, start, budget):
             return (0, current, budget, 0)
         if budget == 0:
             return (1, current, 0, 0)
-        current = successor
+        # mov rsi,[rsi+0x2d0] loads the link only on this arm;
+        # it stays unread when the flag or budget stops the walk.
+        current = _exact_pointer(successor, 'next')
         budget -= 1
 
 
