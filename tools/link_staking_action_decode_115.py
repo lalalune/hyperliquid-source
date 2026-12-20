@@ -25,6 +25,31 @@ ACTION_NAME_BYTES = b'LinkStakingUserAction'
 DESCRIPTOR = 0x6450ed8
 
 
+def _relative_relocations(data, secs):
+    """RELATIVE addends by slot from the unique .rela.dyn.
+
+    A second .rela.dyn section must not be ignored by taking
+    the first, and a second RELATIVE record for one slot
+    with a different addend must not spell the descriptor
+    name the first record bound (last-wins dict store).
+    Identical duplicates resolve as before.
+    """
+    rela = [s for s in secs if s['name'] == '.rela.dyn']
+    if len(rela) != 1 or rela[0]['size'] % 24:
+        raise ValueError('unsupported .rela.dyn')
+    rela = rela[0]
+    relocations = {}
+    for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
+        where, info, addend = struct.unpack_from('<QQq', data, off)
+        if (info & 0xffffffff) == 8:
+            addend &= (1 << 64) - 1
+            if where in relocations and relocations[where] != addend:
+                raise ValueError(
+                    f'conflicting relative relocations for slot {where:#x}')
+            relocations[where] = addend
+    return relocations
+
+
 def parse(binary):
     data = binary.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -70,14 +95,7 @@ def parse(binary):
     arm_fdes = [x for x in fdes if x['start'] <= ARM < x['end']]
     if len(arm_fdes) != 1 or arm_fdes[0]['start'] != DECODER[0]:
         raise ValueError('dispatch arm is not uniquely contained by the Action decoder FDE')
-    rela = next((s for s in secs if s['name'] == '.rela.dyn'), None)
-    if rela is None or rela['size'] % 24:
-        raise ValueError('unsupported .rela.dyn')
-    relocations = {}
-    for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, off)
-        if (info & 0xffffffff) == 8:
-            relocations[where] = addend & ((1 << 64) - 1)
+    relocations = _relative_relocations(data, secs)
     descriptor_rows = []
     field_names = []
     for i in range(10):
