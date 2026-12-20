@@ -185,6 +185,14 @@ def _hash_bytes(data, seed):
     thread-dependent); the algorithm is the documented libstdc++
     one and the model only relies on its determinism and range.
     """
+    if isinstance(data, memoryview):
+        # A strided/reversed/multi-dimensional view would be gathered
+        # or flattened by the slicing below, hashing bytes that are
+        # not adjacent in the caller's buffer; only a contiguous
+        # 1-D view spells the buffer.
+        if data.ndim != 1 or not data.c_contiguous:
+            raise ValueError("data must be a contiguous byte buffer")
+        data = data.tobytes()
     mask = MASK64
     m = 0xC6A4A7935BD1E995
     r = 47
