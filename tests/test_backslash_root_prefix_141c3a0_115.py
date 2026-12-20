@@ -118,6 +118,19 @@ def main():
     check(backslash_root_prefix(memoryview(array("H", [0x5C5C])))
           is True, "memoryview leading backslash")
 
+    # A strided view is not the contiguous pointer/length buffer
+    # the routine reads: compacting it would invent a drive root
+    # (b"C.:.\\"[::2] -> b"C:\\") the buffer itself does not hold.
+    expect_raises(
+        lambda: backslash_root_prefix(memoryview(b"C.:.\\")[::2]),
+        "strided memoryview raises")
+    expect_raises(
+        lambda: backslash_root_prefix(memoryview(b"\\:C")[::-1]),
+        "reversed memoryview raises")
+    # A contiguous slice is still the same buffer spelling.
+    check(backslash_root_prefix(memoryview(b"xC:\\")[1:]) is True,
+          "contiguous memoryview slice is a drive root")
+
     print("%d checks pass" % CHECKS[0])
 
 

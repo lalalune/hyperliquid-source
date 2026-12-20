@@ -79,6 +79,14 @@ def backslash_root_prefix(buf):
     # bytes the routine reads.
     if type(buf) not in (bytes, bytearray, memoryview):
         raise TypeError("buf must be bytes")
+    if type(buf) is memoryview and (buf.ndim != 1
+                                    or not buf.c_contiguous):
+        # The routine takes a pointer/length pair over contiguous
+        # bytes. bytes() on a strided view compacts it first, so
+        # memoryview(b"C.:.\\")[::2] would be read as b"C:\\"
+        # (a drive root) even though the contiguous buffer at the
+        # pointer starts b"C." and is no root at all.
+        raise TypeError("buf must be a contiguous byte buffer")
     # The routine receives a pointer/length pair over raw bytes, so a
     # multi-byte-format memoryview is measured in underlying bytes,
     # not elements.
