@@ -951,16 +951,22 @@ class Machine:
 # ---- specification, written from a full instruction read and kept apart from the evaluator ----
 
 def signed(value):
+    if type(value) is not int:
+        raise ValueError("signed requires exact int value")
     return value - (1 << 64) if value & SIGN[8] else value
 
 
 def wrapped(value):
+    if type(value) is not int:
+        raise ValueError("wrapped requires exact int value")
     value &= MASK[8]
     return signed(value)
 
 
 def wire_asset(asset):
     """The u32 id a text shows for an internal asset."""
+    if type(asset) is not int:
+        raise ValueError("wire asset requires exact int asset")
     if asset < 10000:
         return asset
     if asset <= 99899999:
@@ -970,6 +976,8 @@ def wire_asset(asset):
 
 def saturating_int(value):
     """Rust `as i64` on a double: NaN is 0, out of range saturates."""
+    if type(value) is not float:
+        raise ValueError("saturating int requires exact float value")
     if value != value:
         return 0
     if value >= 9223372036854775808.0:
@@ -980,11 +988,15 @@ def saturating_int(value):
 
 
 def text_word(number):
+    if type(number) is not int:
+        raise ValueError("text word requires exact int number")
     return (0x20 + number, TEXT_BASE + number * 0x10, 0x30 + number)
 
 
 def map_words(unique):
     """The four words the stubbed map builder leaves in the host frame."""
+    if type(unique) is not int:
+        raise ValueError("map words requires exact int unique")
     return (NONE_WORD, MAP_HEADER, unique, 0xC011EC7 + unique)
 
 
