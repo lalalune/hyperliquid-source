@@ -573,6 +573,7 @@ fn handle_info_request(
                     margin_table_id: market.margin_table,
                     only_isolated: false,
                     is_delisted: false,
+                    ..PerpMetaEntry::default()
                 })
                 .collect();
             // Main's collateral is USDC, token index zero in this engine.
@@ -601,6 +602,7 @@ fn handle_info_request(
                     margin_table_id: market.margin_table,
                     only_isolated: false,
                     is_delisted: false,
+                    ..PerpMetaEntry::default()
                 })
                 .collect();
             format!("[{}]", perp_meta_json(&universe, 0))

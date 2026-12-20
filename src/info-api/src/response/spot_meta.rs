@@ -1,7 +1,8 @@
-//! Node #115 public spot metadata response for the request without debug details.
+//! Node #115 `spotMeta` response (selector arm 5, `0x2ef5c90` -> `0x2f190f0`, drop `0x2f02c50`),
+//! including optional `debugDetails` (`0x2f19990` -> `0x2ebafd0` -> `0x2f18e80`).
 use std::io::{self, Write};
 
-use super::wire_amount;
+use super::{wire_amount, WireDateTime};
 
 // Emit UTF-8 runs verbatim and escape JSON string delimiters and controls.
 fn string(out: &mut impl Write, value: &str) -> io::Result<()> {
@@ -48,6 +49,7 @@ fn array<W: Write, T>(
 }
 
 /// A spot market, with token indices in base, quote order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpotMarket<'a> {
     pub tokens: [u64; 2],
     pub name: &'a str,
@@ -55,11 +57,22 @@ pub struct SpotMarket<'a> {
     pub is_canonical: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EvmContract {
     pub address: [u8; 20],
     pub extra_wei_decimals: i8,
 }
 
+/// Optional debug metadata emitted under `"debugDetails"` (`#115` `0x2f18e80`:
+/// `deployer` `Option<[u8; 20]>` via `0x2ebbc50`, `deployTime` `NaiveDateTime` via
+/// `0x2ebacb0` -> `0x2eabf70` -> `0x2f06ec0`). Omitted when `None` (niche byte `2` at `+0x74`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpotTokenDebugDetails {
+    pub deployer: Option<[u8; 20]>,
+    pub deploy_time: WireDateTime,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpotToken<'a> {
     pub name: &'a str,
     pub sz_decimals: u8,
@@ -71,12 +84,91 @@ pub struct SpotToken<'a> {
     pub full_name: Option<&'a str>,
     pub deployer_trading_fee_share: f64,
     pub deployer_label: Option<&'a str>,
+    pub debug_details: Option<SpotTokenDebugDetails>,
 }
 
 #[derive(Default)]
 pub struct SpotMetadata<'a> {
     pub universe: &'a [SpotMarket<'a>],
     pub tokens: &'a [SpotToken<'a>],
+}
+
+/// Owned form of [`SpotMarket`] for `InfoStateSnapshot`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpotMarketSnapshot {
+    pub tokens: [u64; 2],
+    pub name: String,
+    pub index: u64,
+    pub is_canonical: bool,
+}
+
+/// Owned form of [`SpotToken`] for `InfoStateSnapshot`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpotTokenSnapshot {
+    pub name: String,
+    pub sz_decimals: u8,
+    pub wei_decimals: u8,
+    pub index: u64,
+    pub token_id: [u8; 16],
+    pub is_canonical: bool,
+    pub evm_contract: Option<EvmContract>,
+    pub full_name: Option<String>,
+    pub deployer_trading_fee_share: f64,
+    pub deployer_label: Option<String>,
+    pub debug_details: Option<SpotTokenDebugDetails>,
+}
+
+/// Owned `spotMeta` snapshot backing `InfoRequestKind::SpotMeta` with `includeDebugDetails` toggle.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SpotMetaSnapshot {
+    pub universe: Vec<SpotMarketSnapshot>,
+    pub tokens: Vec<SpotTokenSnapshot>,
+}
+
+impl SpotMetaSnapshot {
+    /// Serialize the `spotMeta` reply through [`SpotMetadata::write_json`].
+    /// When `include_debug_details` is `false`, `debugDetails` is omitted on every token.
+    pub fn to_json(&self, include_debug_details: bool) -> String {
+        let universe: Vec<SpotMarket<'_>> = self
+            .universe
+            .iter()
+            .map(|m| SpotMarket {
+                tokens: m.tokens,
+                name: &m.name,
+                index: m.index,
+                is_canonical: m.is_canonical,
+            })
+            .collect();
+        let tokens: Vec<SpotToken<'_>> = self
+            .tokens
+            .iter()
+            .map(|t| SpotToken {
+                name: &t.name,
+                sz_decimals: t.sz_decimals,
+                wei_decimals: t.wei_decimals,
+                index: t.index,
+                token_id: t.token_id,
+                is_canonical: t.is_canonical,
+                evm_contract: t.evm_contract,
+                full_name: t.full_name.as_deref(),
+                deployer_trading_fee_share: t.deployer_trading_fee_share,
+                deployer_label: t.deployer_label.as_deref(),
+                debug_details: if include_debug_details {
+                    t.debug_details
+                } else {
+                    None
+                },
+            })
+            .collect();
+        let meta = SpotMetadata {
+            universe: &universe,
+            tokens: &tokens,
+        };
+        let mut out = Vec::new();
+        meta.write_json(&mut out)
+            .expect("writing to a Vec cannot fail");
+        String::from_utf8(out).expect("spotMeta JSON is UTF-8")
+    }
 }
 
 impl SpotMetadata<'_> {
@@ -144,6 +236,17 @@ fn write_token(out: &mut impl Write, token: &SpotToken<'_>) -> io::Result<()> {
         out.write_all(br#","deployerLabel":"#)?;
         string(out, label)?;
     }
+    if let Some(debug) = &token.debug_details {
+        out.write_all(br#","debugDetails":{"deployer":"#)?;
+        if let Some(deployer) = &debug.deployer {
+            write_hex(out, deployer)?;
+        } else {
+            out.write_all(b"null")?;
+        }
+        out.write_all(br#","deployTime":""#)?;
+        debug.deploy_time.write_iso(out)?;
+        out.write_all(br#""}"#)?;
+    }
     out.write_all(b"}")
 }
 
@@ -171,6 +274,7 @@ mod tests {
                 full_name: None,
                 deployer_trading_fee_share: -0.0,
                 deployer_label: None,
+                debug_details: None,
             },
             SpotToken {
                 name: "B",
@@ -186,6 +290,7 @@ mod tests {
                 full_name: Some("Base\nToken"),
                 deployer_trading_fee_share: 0.125,
                 deployer_label: Some(""),
+                debug_details: None,
             },
         ];
         let metadata = SpotMetadata {

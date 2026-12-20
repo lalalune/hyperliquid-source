@@ -26,6 +26,7 @@ use crate::response::vault_summaries::{
     VaultSummarySource,
 };
 use crate::response::spot::SpotStateReply;
+use crate::response::spot_meta::SpotMetaSnapshot;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
     clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
@@ -50,14 +51,55 @@ use crate::response::extended::{
     UserFeesSnapshot, UserRateLimitSnapshot, UserStarStateSnapshot, UserVaultEquityEntry,
     ValidatorL1VoteEntry,
 };
-use crate::response::DelegatorSummary;
+use crate::response::{wire_amount, DelegatorSummary, WireDateTime};
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
     HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_OK,
 };
 
-/// Perp universe asset descriptor served by `meta` / `allPerpMetas`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Asset margin mode serialized by `#115` `PerpMetaEntry` (`+0x3a`, `0x2f19810` -> `0x2ec8930` -> `0x2edfbb0`).
+/// `Normal` (`0`) is omitted on the wire (`0x2f18821`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PerpMarginMode {
+    #[default]
+    Normal,
+    NoCross,
+    StrictIsolated,
+}
+
+impl PerpMarginMode {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Normal => "normal",
+            Self::NoCross => "noCross",
+            Self::StrictIsolated => "strictIsolated",
+        }
+    }
+}
+
+/// Asset growth mode serialized by `#115` `PerpMetaEntry` (`+0x3b`, `0x2f19850` -> `0x2ec3be0` -> `0x2edfa70`).
+/// `Disabled` (`1`) is omitted on the wire (`0x2f1883d`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PerpGrowthMode {
+    Enabled,
+    #[default]
+    Disabled,
+    Blocked,
+}
+
+impl PerpGrowthMode {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Enabled => "enabled",
+            Self::Disabled => "disabled",
+            Self::Blocked => "blocked",
+        }
+    }
+}
+
+/// Perp universe asset descriptor served by `meta` (`#115` arm 3) / `allPerpMetas` (`#115` arm 4),
+/// matching row writer `0x2f186b0` (`0x40` B).
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct PerpMetaEntry {
     pub name: String,
     pub sz_decimals: u8,
@@ -65,6 +107,21 @@ pub struct PerpMetaEntry {
     pub margin_table_id: u32,
     pub only_isolated: bool,
     pub is_delisted: bool,
+    pub margin_mode: PerpMarginMode,
+    pub growth_mode: PerpGrowthMode,
+    pub last_fee_scale_change_time: Option<WireDateTime>,
+    pub deployer_fee_scale: Option<f64>,
+}
+
+/// Complete `meta` reply payload (`#115` arm 3, `0x2efda40` -> `0x2f18910`, `0x40` B) and element
+/// of `allPerpMetas` (`#115` arm 4, `0x2efa8e0` -> `0x2eb99a0`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PerpMetaSnapshot {
+    pub universe: Vec<PerpMetaEntry>,
+    /// Custom margin tables in `#115` `L1Map<u32, MarginTable>` iteration order (`0x2ec6470` ->
+    /// `0x2eb8dd0`: key order for BTreeMap, head-first ring order for VecDeque). Omitted when empty.
+    pub margin_tables: Vec<(u32, MarginTableSnapshot)>,
+    pub collateral_token: u64,
 }
 
 /// Per-user perp clearinghouse state served by `clearinghouseState`: every member of the
@@ -251,8 +308,14 @@ pub struct InfoStateSnapshot {
     /// Special statuses served by `exchangeStatus` (`#115` arm 11, `0x2f06da0`, `Option<Vec<String>>`).
     pub exchange_special_statuses: Option<Vec<String>>,
     pub perp_universe: Vec<PerpMetaEntry>,
+    /// Custom margin tables serialized under `"marginTables"` in `meta` (`#115` PerpMeta `+0x18..+0x38`,
+    /// omitted when empty).
+    pub perp_margin_tables: Vec<(u32, MarginTableSnapshot)>,
     /// Unsigned token index serialized at #115 PerpMeta +0x38.
     pub perp_collateral_token: u64,
+    /// Optional explicit multi-DEX list for `allPerpMetas` (`#115` arm 4, `0x2efa8e0` -> `0x2eb99a0`).
+    /// When `None`, `allPerpMetas` emits a single-element array from the main DEX fields above.
+    pub all_perp_metas: Option<Vec<PerpMetaSnapshot>>,
     /// Vaults in table iteration order. None supplies only the precomputed cache.
     pub vaults: Option<Vec<VaultSnapshot>>,
     /// The long-lived cache, built at node startup and replaced only when a request sees a
@@ -260,6 +323,10 @@ pub struct InfoStateSnapshot {
     pub vault_cache: VaultSummaryCache,
     /// Injected wall clock at the cache read, independent of the exchange timestamp.
     pub vault_now_ms: u64,
+    /// Optional structured `spotMeta` snapshot (`#115` arm 5, `0x2ef5c90` -> `0x2f190f0`); when
+    /// `Some`, honors `includeDebugDetails` to toggle `debugDetails`. When `None`, serves
+    /// `spot_meta_json`.
+    pub spot_meta: Option<SpotMetaSnapshot>,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
     /// Ordered rows for the matching owner in clearinghouse_states.
@@ -309,11 +376,11 @@ pub struct InfoStateSnapshot {
     /// holds them (`abc:FOO`); the main DEX's names are `perp_universe`. `perpAnnotation` refuses
     /// a coin its DEX does not list (`PerpDex::parse_perp` `0x421a8b0`, error 0x68).
     pub perp_dex_coins: BTreeMap<String, Vec<String>>,
-    pub token_annotations: BTreeMap<u32, AssetAnnotationSnapshot>,
+    pub token_annotations: BTreeMap<u64, AssetAnnotationSnapshot>,
     /// Tokens whose class (`0x3c07600`) is not 0: in the excluded-token set or linked to an
     /// outcome. `tokenAnnotation` answers `null` for them (closure `0x2a40320`) and
     /// `tokenConciseAnnotations` skips them (iterator `0x294cb00`); RE-015-i3921-token-annotation-115.
-    pub hidden_tokens: std::collections::BTreeSet<u32>,
+    pub hidden_tokens: std::collections::BTreeSet<u64>,
     pub settled_outcomes: BTreeMap<u64, SettledOutcomeSnapshot>,
     pub settled_questions: BTreeMap<u64, SettledQuestionSnapshot>,
     pub gossip_priority_auction_status: Option<GossipPriorityAuctionStatusSnapshot>,
@@ -330,11 +397,14 @@ impl InfoStateSnapshot {
             exchange_time_ms,
             exchange_special_statuses: None,
             perp_universe: Vec::new(),
+            perp_margin_tables: Vec::new(),
             perp_collateral_token: 0,
+            all_perp_metas: None,
             vaults: None,
             // The startup build of a node whose vault table was empty.
             vault_cache: VaultSummaryCache::from_startup_build(Vec::new()),
             vault_now_ms: exchange_time_ms,
+            spot_meta: None,
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
@@ -574,7 +644,10 @@ impl InfoApiServer {
             }
             InfoRequestKind::AllPerpMetas => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
-                body: format!("[{}]", self.format_perp_meta_json()),
+                body: match &self.snapshot.all_perp_metas {
+                    Some(metas) => all_perp_metas_json(metas),
+                    None => format!("[{}]", self.format_perp_meta_json()),
+                },
             },
             InfoRequestKind::ExtraAgents => {
                 let user = match extract_required_user_address(body) {
@@ -646,12 +719,17 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::SpotMeta => {
-                if let Err(resp) = extract_optional_bool_field(body, "includeDebugDetails") {
-                    return resp;
-                }
+                let include_debug = match extract_optional_bool_field(body, "includeDebugDetails") {
+                    Ok(v) => v.unwrap_or(false),
+                    Err(resp) => return resp,
+                };
+                let body = match &self.snapshot.spot_meta {
+                    Some(meta) => meta.to_json(include_debug),
+                    None => self.snapshot.spot_meta_json.clone(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: self.snapshot.spot_meta_json.clone(),
+                    body,
                 }
             }
             InfoRequestKind::ExchangeStatus => InfoHttpResponse {
@@ -1167,12 +1245,10 @@ impl InfoApiServer {
                 };
                 // #115 0x2a40320: a token beyond the token rows, or whose class is not 0, is
                 // answered None, as is a row without an annotation; never an error.
-                let hidden = u32::try_from(token)
-                    .is_ok_and(|tok| self.snapshot.hidden_tokens.contains(&tok));
-                let annotation = if hidden {
+                let annotation = if self.snapshot.hidden_tokens.contains(&token) {
                     None
                 } else {
-                    lookup_numeric(&self.snapshot.token_annotations, token)
+                    self.snapshot.token_annotations.get(&token)
                 };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -1254,8 +1330,9 @@ impl InfoApiServer {
     }
 
     fn format_perp_meta_json(&self) -> String {
-        perp_meta_json(
+        perp_meta_with_tables_json(
             &self.snapshot.perp_universe,
+            &self.snapshot.perp_margin_tables,
             self.snapshot.perp_collateral_token,
         )
     }
@@ -1263,6 +1340,33 @@ impl InfoApiServer {
 
 /// Serialize `meta` when its custom margin-table map is empty.
 pub fn perp_meta_json(universe: &[PerpMetaEntry], collateral_token: u64) -> String {
+    perp_meta_with_tables_json(universe, &[], collateral_token)
+}
+
+/// Serialize one full `meta` reply (`#115` arm 3, `0x2efda40` -> `0x2f18910`, row writer `0x2f186b0`,
+/// optional `marginTables` `0x2ec6470` -> `0x2eb8dd0` omitted when empty).
+pub fn perp_meta_snapshot_json(meta: &PerpMetaSnapshot) -> String {
+    perp_meta_with_tables_json(&meta.universe, &meta.margin_tables, meta.collateral_token)
+}
+
+/// Serialize `allPerpMetas` (`#115` arm 4, `0x2efa8e0` -> `0x2eb99a0` -> `0x2f18910`).
+pub fn all_perp_metas_json(metas: &[PerpMetaSnapshot]) -> String {
+    let mut out = String::from("[");
+    for (i, meta) in metas.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(&perp_meta_snapshot_json(meta));
+    }
+    out.push(']');
+    out
+}
+
+fn perp_meta_with_tables_json(
+    universe: &[PerpMetaEntry],
+    margin_tables: &[(u32, MarginTableSnapshot)],
+    collateral_token: u64,
+) -> String {
     let mut out = String::from(r#"{"universe":["#);
     for (i, a) in universe.iter().enumerate() {
         if i != 0 {
@@ -1276,16 +1380,39 @@ pub fn perp_meta_json(universe: &[PerpMetaEntry], collateral_token: u64) -> Stri
             a.max_leverage,
             a.margin_table_id
         );
-        // #115 0x2f187bb..0x2f18821 skips each false flag independently.
+        // #115 0x2f187bb..0x2f1888a: each optional field has its own skip predicate.
         if a.only_isolated {
             out.push_str(r#","onlyIsolated":true"#);
         }
         if a.is_delisted {
             out.push_str(r#","isDelisted":true"#);
         }
+        if a.margin_mode != PerpMarginMode::Normal {
+            let _ = write!(out, r#","marginMode":"{}""#, a.margin_mode.as_wire_str());
+        }
+        if a.growth_mode != PerpGrowthMode::Disabled {
+            let _ = write!(out, r#","growthMode":"{}""#, a.growth_mode.as_wire_str());
+        }
+        if let Some(dt) = a.last_fee_scale_change_time {
+            let _ = write!(out, r#","lastFeeScaleChangeTime":"{dt}""#);
+        }
+        if let Some(scale) = a.deployer_fee_scale {
+            let _ = write!(out, r#","deployerFeeScale":"{}""#, wire_amount(scale));
+        }
         out.push('}');
     }
-    let _ = write!(out, r#"],"collateralToken":{}}}"#, collateral_token);
+    out.push(']');
+    if !margin_tables.is_empty() {
+        out.push_str(r#","marginTables":["#);
+        for (i, (id, table)) in margin_tables.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let _ = write!(out, "[{id},{}]", table.to_json());
+        }
+        out.push(']');
+    }
+    let _ = write!(out, r#","collateralToken":{}}}"#, collateral_token);
     out
 }
 
@@ -1794,6 +1921,8 @@ fn json_quote(s: &str) -> String {
         match ch {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
+            '\x08' => out.push_str("\\b"),
+            '\x0c' => out.push_str("\\f"),
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),

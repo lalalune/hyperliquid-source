@@ -346,6 +346,7 @@ fn populated_extended_server() -> InfoApiServer {
             margin_table_id: 40,
             only_isolated: false,
             is_delisted: false,
+            ..PerpMetaEntry::default()
         });
     }
     snap.perp_annotations.insert(
