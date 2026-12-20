@@ -98,7 +98,22 @@ def native_width_exactness():
         raise AssertionError("bool child id not refused")
 
 
+def test_strided_memoryview_key_refused():
+    strided = memoryview(b"bxaxnxaxnxa")[::2]  # compacts to b"banana"
+    for fn in (lambda: tree_find(build([b"banana"]), strided),
+               lambda: Node(strided),
+               lambda: string_compare(strided, 6, b"banana", 6)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided memoryview accepted")
+    assert tree_find(build([b"banana"]), memoryview(b"banana")) != 0x1008
+
+
 def main():
+    test_strided_memoryview_key_refused()
     native_width_exactness()
     count = 0
     # Empty tree: root null returns the sentinel at once.
