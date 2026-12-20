@@ -90,6 +90,21 @@ def _identity(name, value):
     return value
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 class CompositeObject:
     """The object destroyed by 0x5d519d0, as plain fields."""
 
@@ -133,17 +148,17 @@ def destroy_chain(obj):
     # a phase never reads stay unread: first_chunk under a zero
     # total, chunk slots past the walk, and second_cap_size
     # under a null begin pointer.
-    first_count = _qword("first_count", obj.first_count)
+    first_count = _qword("first_count", _field(obj, "first_count", "object"))
     # The second chunk's length is always read: it is the
     # (end - begin) / 8 term of the total, even when no
     # second-chunk slot is visited.
-    second_chunk = _chunk("second_chunk", obj.second_chunk)
+    second_chunk = _chunk("second_chunk", _field(obj, "second_chunk", "object"))
     total = (first_count + len(second_chunk)) & MASK64
     first_needed = min(total, FIRST_CHUNK_LIMIT)
     second_needed = total - FIRST_CHUNK_LIMIT if total > FIRST_CHUNK_LIMIT else 0
     elements = []
     if first_needed:
-        first_chunk = _chunk("first_chunk", obj.first_chunk)
+        first_chunk = _chunk("first_chunk", _field(obj, "first_chunk", "object"))
         if first_needed > len(first_chunk):
             raise ValueError("first-chunk walk past the chunk")
         elements.extend(
@@ -154,11 +169,11 @@ def destroy_chain(obj):
     elements.extend(
         _identity("second_chunk[%d]" % index, second_chunk[index])
         for index in range(second_needed))
-    second_begin = _identity("second_begin", obj.second_begin)
-    second_end = _identity("second_end", obj.second_end)
+    second_begin = _identity("second_begin", _field(obj, "second_begin", "object"))
+    second_end = _identity("second_end", _field(obj, "second_end", "object"))
     second_cap_size = None
     if second_begin is not None:
-        second_cap_size = _qword("second_cap_size", obj.second_cap_size)
+        second_cap_size = _qword("second_cap_size", _field(obj, "second_cap_size", "object"))
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
