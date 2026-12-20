@@ -237,3 +237,37 @@ def test_null_delete_pointers_refused():
     obj = empty_obj()
     obj["str_160"] = String(0, 0, False)
     assert object_teardown(obj) == []
+
+
+def test_deleted_modelled_fields_refused():
+    # A modelled field deleted after construction refuses with
+    # ValueError, not a raw AttributeError.
+    for field in ("is_heap", "pointer", "capacity"):
+        obj = empty_obj()
+        string = heap(0x1000, 15)
+        delattr(string, field)
+        obj["str_160"] = string
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted String.%s accepted" % field)
+    for field in ("pointer", "field_18", "next"):
+        obj = empty_obj()
+        node = Node(0x2000, "arg")
+        delattr(node, field)
+        obj["list_a8"] = node
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted Node.%s accepted" % field)
+    # A short string's pointer/capacity stay unread, deleted too.
+    obj = empty_obj()
+    string = short()
+    del string.pointer
+    del string.capacity
+    obj["str_160"] = string
+    assert object_teardown(obj) == []

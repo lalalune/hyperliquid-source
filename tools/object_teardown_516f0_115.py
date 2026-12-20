@@ -27,6 +27,17 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction crashed raw
+    # with AttributeError instead of the model's ValueError
+    # refusal used for every other malformed spelling.
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
+
 class String:
     """A string member: heap form carries (pointer, capacity)."""
 
@@ -55,12 +66,12 @@ def _read_string(name, string):
     """
     if type(string) is not String:
         raise ValueError("%s is not a String: %r" % (name, string))
-    is_heap = string.is_heap
+    is_heap = _field(string, "is_heap")
     if type(is_heap) is not bool:
         raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
     if not is_heap:
         return None
-    pointer = _qword(name + ".pointer", string.pointer)
+    pointer = _qword(name + ".pointer", _field(string, "pointer"))
     if pointer == 0:
         # A heap string owns a heap buffer: a pointer reading
         # as null at qword width (0 or a wide zero) is the
@@ -69,7 +80,8 @@ def _read_string(name, string):
         # non-qword above; the numeric null must not slip past
         # it into a delete of the null pointer.)
         raise ValueError("%s heap pointer is null" % name)
-    size = (_qword(name + ".capacity", string.capacity) + 1) & MASK64
+    size = (_qword(name + ".capacity",
+                   _field(string, "capacity")) + 1) & MASK64
     return ("delete", pointer, size)
 
 
@@ -138,15 +150,15 @@ def _read_chain(name, node, ops):
         if id(node) in seen:
             raise ValueError("%s chain revisits a node: %r" % (name, node))
         seen.add(id(node))
-        pointer = _qword(name + ".pointer", node.pointer)
+        pointer = _qword(name + ".pointer", _field(node, "pointer"))
         if pointer == 0:
             # The node exists in the chain, so its pointer
             # token is its address: a token reading as null
             # would emit a sized delete of the null pointer
             # for a node the walk just visited.
             raise ValueError("%s node pointer is null" % name)
-        field_18 = node.field_18
-        nxt = node.next
+        field_18 = _field(node, "field_18")
+        nxt = _field(node, "next")
         ops.append(("teardown_call", field_18))
         ops.append(("delete", pointer, 0x30))
         node = nxt
