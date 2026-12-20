@@ -126,6 +126,8 @@ SLOTS = MappingProxyType({0x64e0ad8: 0x1536a90, 0x64e6470: 0x3c3a3f0, 0x64e4f18:
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     from elf_index import sections
     rel = {}
     for sec in sections(data):
@@ -139,6 +141,8 @@ def relocations(data):
 
 def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
+    if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
+        raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
     base, code = text(data)
     out = {t: [] for t in wanted}
     lo, hi = min(wanted), max(wanted)
@@ -187,6 +191,8 @@ def bind(data, fdes):
     ends = {f['start']: f['end'] for f in fdes}
 
     def frame_of(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not starts[i] <= va < ends[starts[i]]:
             raise ValueError(f'{va:#x} has no FDE')

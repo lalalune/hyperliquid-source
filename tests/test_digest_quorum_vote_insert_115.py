@@ -90,5 +90,15 @@ class DigestQuorumVoteInsertTests(unittest.TestCase):
         self._rejects(self._patch(0x537b96c + 3, b'\x19'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_relocations_and_call_sites_exact(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.relocations(bytearray(64))
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytearray(64), {1})
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytes(64), {True})
+
 if __name__ == '__main__':
     unittest.main()
