@@ -1,3 +1,118 @@
+# RE-015-i3921-info-reply-bytes-115  borrowLendUserState (arm 39) and allBorrowLendReserveStates (arm 41)
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base d94b92e9174b92c7e3ea711156809ea5e48cef6c. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On base d94b92e917, InfoApiServer::handle_post produces these bodies:
+# 1) borrowLendUserState cannot emit borrow:null / supply:null (non-optional BorrowLendAmount defaults to 0.0):
+u_nulls 200 {"tokenToState":[[0,{"borrow":{"basis":"0.0","value":"0.0"},"supply":{"basis":"500.0","value":"505.5"}}],[1,{"borrow":{"basis":"25.5","value":"26.0"},"supply":{"basis":"0.0","value":"0.0"}}],[2,{"borrow":{"basis":"0.0","value":"0.0"},"supply":{"basis":"0.0","value":"0.0"}}]],"health":"atRisk","healthFactor":"1.25"}
+# 2) borrowLendUserState passes raw Strings for basis/value/healthFactor instead of f64 wire_amount:
+u_neg0  200 {"tokenToState":[[0,{"borrow":{"basis":"-0.0","value":"1.23456789016"},"supply":{"basis":"0.0","value":"0.0"}}]],"health":"partialLiquidatable","healthFactor":"-0.0"}
+# 3) borrowLendReserveState with u64 token > u32::MAX (4294967303) answers null (u32-keyed snapshot map):
+r_wide  200 null
+# 4) allBorrowLendReserveStates cannot emit [tok,null] or u64 token keys > u32::MAX:
+r_all   200 [[0,{"borrowYearlyRate":"0.0","supplyYearlyRate":"0.0","balance":"0.0","utilization":null,"oraclePx":null,"ltv":"0.0","totalSupplied":null,"totalBorrowed":null}]]
+
+# After. Both arms (plus Arm 40 u64 key lookup) match #115 byte-for-byte across all 167 replies.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 157 and line 165, no newline)
+before  (line 157)  {"tokenToState":[[0,{"borrow":{"basis":"0.0","value":"0.0"},"supply":{"basis":"500.0","value":"505.5"}}],[1,{"borrow":{"basis":"25.5","value":"26.0"},"supply":{"basis":"0.0","value":"0.0"}}],[2,{"borrow":{"basis":"0.0","value":"0.0"},"supply":{"basis":"0.0","value":"0.0"}}]],"health":"atRisk","healthFactor":"1.25"}
+after   (line 157)  {"tokenToState":[[0,{"borrow":null,"supply":{"basis":"500.0","value":"505.5"}}],[1,{"borrow":{"basis":"25.5","value":"26.0"},"supply":null}],[2,{"borrow":null,"supply":null}]],"health":"atRisk","healthFactor":"1.25"}
+target  (line 157)  {"tokenToState":[[0,{"borrow":null,"supply":{"basis":"500.0","value":"505.5"}}],[1,{"borrow":{"basis":"25.5","value":"26.0"},"supply":null}],[2,{"borrow":null,"supply":null}]],"health":"atRisk","healthFactor":"1.25"}
+before sha256        (line 157)  4dcb23594fb5019600bf7d436b4a7be92de32fded18995773996905b684883f6
+after/target sha256  (line 157)  88e9e64ea9f533b72f65316734f6807710abb2f4a8976e8ebfdfa7cc7aea5d85
+before  (line 165)  [[0,{"borrowYearlyRate":"0.0","supplyYearlyRate":"0.0","balance":"0.0","utilization":null,"oraclePx":null,"ltv":"0.0","totalSupplied":null,"totalBorrowed":null}]]
+after   (line 165)  [[0,null],[4294967303,{"borrowYearlyRate":"0.0","supplyYearlyRate":"0.0","balance":"0.0","utilization":null,"oraclePx":null,"ltv":"0.0","totalSupplied":null,"totalBorrowed":null}],[18446744073709551615,null]]
+target  (line 165)  [[0,null],[4294967303,{"borrowYearlyRate":"0.0","supplyYearlyRate":"0.0","balance":"0.0","utilization":null,"oraclePx":null,"ltv":"0.0","totalSupplied":null,"totalBorrowed":null}],[18446744073709551615,null]]
+before sha256        (line 165)  076c507fbc5bc282ffa4c6e26196410c3e0e7190fd45560c46f4d04b0ac92a97
+after/target sha256  (line 165)  dd2bf084549eef5b66a8d06148d58a19e04d5cb9af97d33b4870a22142db6adb
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 167 replies over 33 selector arms interpreted from #115 (0 failed); replies.tsv sha256 add5e755932f8f983c93b0ba3c8d7cc79dbc16a415f1d06214acbcf56389dd19
+  control selector discriminant bias subq $2 -> $3   changes 161/167 replies
+  control margin table key length 0xb -> 0xa         changes  5/167 replies
+  control f64 text trims "1" instead of "0"          changes 66/167 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 13/167 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/167 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/167 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/167 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/167 replies
+  control role "data" key d -> x (0x45a158)          changes  2/167 replies
+  control abstraction text portfolioMargin p -> q    changes  1/167 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/167 replies
+  control shared key keywords k -> x (0x459368)      changes  9/167 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/167 replies
+  control template id key length 2 -> 1              changes  5/167 replies
+  control questionOutcome parent key p -> x          changes  2/167 replies
+  control template shortString length 11 -> 10       changes  2/167 replies
+  control spots key length 5 -> 4                    changes  4/167 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/167 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/167 replies
+  control blacklistUsers key length 14 -> 13         changes  4/167 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/167 replies
+  control calendar date separator - -> /             changes  5/167 replies
+  control interest rate offset +8 -> +16             changes  5/167 replies
+  control gossipPriority null len 4 -> 3             changes  1/167 replies
+  control gossipPriority slot null n -> x            changes  2/167 replies
+  control ipv4 dot separator . -> :                  changes  2/167 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/167 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/167 replies
+  control settledOutcome null literal n -> x         changes  1/167 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/167 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/167 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes  7/167 replies
+  control settledOutcome active key a -> x           changes  3/167 replies
+  control settledOutcome settled key s -> x          changes  2/167 replies
+  control settledQuestion null literal n -> x        changes  1/167 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/167 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/167 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  2/167 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/167 replies
+  control borrowLendUserState health null n -> x     changes  2/167 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/167 replies
+  control borrowLendUserState amount null n -> x     changes  4/167 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/167 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/167 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/167 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/167 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/167 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/167 replies
+OK: 48/48 mutation controls rejected
+$ head -n 153 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+74ffb3bb13a976528001c088087972b16ebac720db9aaebb8dd5574821dc4cef  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+emit zero borrow object when None  exit 101  line 157
+emit zero supply object when None  exit 101  line 157
+swap borrow and supply in BorrowLendTokenState  exit 101  line 156
+swap basis and value in BorrowLendAmount  exit 101  line 156
+format BorrowLendAmount with Display instead of wire_amount  exit 101  line 156
+format healthFactor with Display instead of wire_amount  exit 101  line 158
+narrow tokenToState token id to u32  exit 101  line 158
+misspell partialLiquidatable health tag  exit 101  line 158
+skip None entries in all_borrow_lend_reserve_states_json  exit 101  line 165
+narrow allBorrowLendReserveStates token id to u32  exit 101  line 165
+reverse allBorrowLendReserveStates row order  exit 101  line 165
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  165 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml --tests
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# ---- previous 152-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  settledOutcome (arm 48) and settledQuestion (arm 49)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de. Only the independently built Rust code ran natively.

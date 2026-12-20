@@ -303,7 +303,7 @@ pub struct InfoStateSnapshot {
     pub margin_tables: BTreeMap<(String, u32), MarginTableSnapshot>,
     pub perp_dex_statuses: BTreeMap<String, PerpDexStatusSnapshot>,
     pub borrow_lend_user_states: BTreeMap<[u8; 20], BorrowLendUserStateSnapshot>,
-    pub borrow_lend_reserve_states: BTreeMap<u32, BorrowLendReserveStateSnapshot>,
+    pub borrow_lend_reserve_states: BTreeMap<u64, Option<BorrowLendReserveStateSnapshot>>,
     pub perp_annotations: BTreeMap<String, AssetAnnotationSnapshot>,
     /// Registered perp names of each HIP-3 DEX, keyed by DEX name and written as the registry
     /// holds them (`abc:FOO`); the main DEX's names are `perp_universe`. `perpAnnotation` refuses
@@ -1126,7 +1126,10 @@ impl InfoApiServer {
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: borrow_lend_reserve_state_json(
-                        lookup_numeric(&self.snapshot.borrow_lend_reserve_states, token),
+                        self.snapshot
+                            .borrow_lend_reserve_states
+                            .get(&token)
+                            .and_then(Option::as_ref),
                     ),
                 }
             }
@@ -1136,7 +1139,7 @@ impl InfoApiServer {
                     self.snapshot
                         .borrow_lend_reserve_states
                         .iter()
-                        .map(|(&tok, r)| (tok, r)),
+                        .map(|(&tok, r)| (tok, r.as_ref())),
                 ),
             },
             InfoRequestKind::PerpAnnotation => {
