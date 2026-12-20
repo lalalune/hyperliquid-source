@@ -190,7 +190,7 @@ def inspect(folder):
             selected = raw, dict(start=a, end=a+len(raw), source_offset=0, source_body_sha256=r.sha(raw),
                                  target_body_sha256=r.sha(target), comparison=stats, relocations=fields, **frame)
 
-    require(set(exact) == EXACT and set(gaps) == OPEN and selected, "all called functions reached")
+    require(set(exact) == EXACT and set(gaps) == OPEN and selected is not None, "all called functions reached")
     for addr in sorted(outside):
         print("outside", hex(addr), sorted(outside[addr]), len(r.body(addr)))
     print("full comparisons", len(exact), sum(len(r.body(a)) for a in exact))
