@@ -64,10 +64,12 @@ class StringObject:
             self.buffer = bytearray(16)
         elif isinstance(buffer, (bytes, bytearray)) or (
                 isinstance(buffer, memoryview) and buffer.itemsize == 1
-                and buffer.c_contiguous):
+                and buffer.ndim == 1 and buffer.c_contiguous):
             # A strided view is not the contiguous writable area:
             # bytearray() would compact every other byte into a
-            # buffer the object never held.
+            # buffer the object never held. A multi-dimensional
+            # (or 0-d) view is C-contiguous yet flattens through
+            # bytearray() the same way.
             self.buffer = bytearray(buffer)
         else:
             # bytearray(5) would alias an int buffer to five NUL
@@ -109,8 +111,11 @@ def string_range_fill(dest, source):
         raise TypeError("source must be bytes")
     # A strided view is not the contiguous [begin, end) range:
     # bytes() would compact every other byte, filling the string
-    # with bytes the range never held.
-    if type(source) is memoryview and not source.c_contiguous:
+    # with bytes the range never held. A multi-dimensional
+    # (or 0-d) view is C-contiguous yet flattens through
+    # bytes() the same way.
+    if type(source) is memoryview and (source.ndim != 1
+                                       or not source.c_contiguous):
         raise TypeError("source must be contiguous")
     # Snapshot before copying: a bytearray/memoryview source that
     # aliases dest.buffer must not change under the fill.
