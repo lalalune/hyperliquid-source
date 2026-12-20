@@ -56,8 +56,20 @@ SMALL_RANGE_BYTES = 0x100
 
 
 def _check(pairs):
+    # The range is an exact list/tuple of exact (first, second)
+    # tuples, as in the sibling pair insertion sort. Iterating
+    # and unpacking alone lets a dict spell the range with its
+    # keys, a generator spell it by consumption, and a
+    # bytes/list/dict entry spell the two qwords by unpacking
+    # (b"\x01\x02" read as the pair (1, 2)) -- none of which
+    # is a 16-byte element of the modelled range.
+    if type(pairs) not in (list, tuple):
+        raise ValueError("pairs must be an exact list or tuple")
     out = []
-    for first, second in pairs:
+    for pair in pairs:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("element must be an exact (first, second) tuple")
+        first, second = pair
         if type(first) is not int or type(second) is not int:
             raise ValueError("qword out of range")
         out.append((first & MASK, second & MASK))
