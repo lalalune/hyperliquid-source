@@ -42,8 +42,17 @@ def parameters(data,a):
     return [read(data,first,1)[1][0],read(data,second,1)[1][0]]
 
 
+def _exact_int(value,name):
+    # Ring metadata and nonce contents are native integers: a bool
+    # spelling aliases 0/1 and a float spelling compares inside the
+    # domain checks below, so neither spells the modelled value.
+    if type(value) is not int:raise ValueError(name+' must be an exact integer')
+    return value
+
+
 def obligations(capacity,head,count):
     """Logical pair obligations of the two observed spans, not a CPU model."""
+    capacity=_exact_int(capacity,'capacity');head=_exact_int(head,'head');count=_exact_int(count,'count')
     if not 0<=capacity<=((1<<63)-1)//8 or not 0<=count<=capacity or not (0<=head<capacity if capacity else head==0):
         raise ValueError('outside valid raw ring domain')
     if not count:return []
@@ -56,6 +65,7 @@ def obligations(capacity,head,count):
 
 
 def relation(op,left,right):
+    op=_exact_int(op,'comparison opcode');left=_exact_int(left,'left nonce');right=_exact_int(right,'right nonce')
     if not 0<=left<=U64 or not 0<=right<=U64:raise ValueError('outside raw u64 content domain')
     if op==0x72:return left<right
     if op==0x76:return left<=right
@@ -66,7 +76,15 @@ def relation(op,left,right):
 
 
 def ordered(params,physical,head,count):
-    return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in obligations(len(physical),head,count))
+    # The physical ring is the modelled array: a dict spelling is
+    # indexed by key and a str spelling yields characters, neither
+    # of which is a nonce slot. Params are the two span opcodes,
+    # read only when a pair obligation reaches them.
+    if type(physical) not in (list,tuple):raise ValueError('physical ring must be an exact list/tuple')
+    pairs=obligations(len(physical),head,count)
+    if pairs and (type(params) not in (list,tuple) or len(params)!=2):
+        raise ValueError('params must be the exact two span opcodes')
+    return all(relation(params[kind],physical[a],physical[b]) for kind,a,b in pairs)
 
 
 def analyze(data):
