@@ -183,79 +183,234 @@ BOUNDARY = [
 ]
 
 
+# One validated identity reader for the whole census. The helpers below
+# used to read the binary ad hoc: first-match section lookups (a duplicate
+# .rela.dyn/.data.rel.ro silently decided which bytes were pinned, a
+# missing one raised StopIteration), any section answering a VA read
+# (SHT_NOBITS bytes that occupy no file space, a non-allocated debug
+# section, an ambiguous overlapping mapping, a read spanning two
+# sections), relocation records accepted however spelled (truncated
+# tail crashing in struct, duplicate slots last-wins, a RELATIVE record
+# carrying a symbol or a negative addend, slots outside allocated
+# file-backed storage), non-RELATIVE relocated cells read as their raw
+# bytes, a header scan that read past the end of .data.rel.ro, vtable
+# extents walking past the section, and scalar/JSON spellings (hx(-1),
+# canonical NaN) the record could never have meant. Every identity fact
+# now passes the same exact-type, one-section, one-mapping checks, and
+# refuses with ValueError instead of attesting to a shadowed reading.
+_SHT_PROGBITS = 1
+_SHT_RELA = 4
+_SHT_NOBITS = 8
+_SHF_WRITE = 1
+_SHF_ALLOC = 2
+_R_RELATIVE = 8
+_ALIGNMENTS = (1, 2, 4, 8, 16, 32, 64, 128)
+_SLOT_OFFSETS = (0x18, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50)
+
+
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise ValueError(f'requirement is not a boolean: {condition!r}')
     if not condition:
         raise ValueError(message)
 
 
+def _exact_int(value, what: str, minimum: int = 0) -> int:
+    require(type(value) is int and value >= minimum,
+            f'{what} is not an exact integer >= {minimum}: {value!r}')
+    return value
+
+
 def hx(value: int) -> str:
-    return f"0x{value:x}"
+    return f"0x{_exact_int(value, 'hex value'):x}"
+
+
+def _only_section(data: bytes, name: str) -> dict:
+    matches = [s for s in sections(data) if s['name'] == name]
+    require(len(matches) == 1,
+            f'expected exactly one {name} section, found {len(matches)}')
+    return matches[0]
+
+
+def _mapped_offsets(data: bytes, va: int, size: int) -> set:
+    return {s['offset'] + va - s['address'] for s in sections(data)
+            if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC
+            and s['address'] <= va
+            and va + size <= s['address'] + s['size']}
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
-    for sec in sections(data):
-        start = sec["address"]
-        if start <= va and va + size <= start + sec["size"]:
-            off = sec["offset"] + va - start
-            return data[off:off + size]
-    raise ValueError(f"unmapped read at {hx(va)}")
+    """Bytes at `va` from its one allocated, file-backed mapping."""
+    require(type(data) is bytes, 'binary is not exact bytes')
+    _exact_int(va, 'read address')
+    _exact_int(size, 'read size', 1)
+    offsets = _mapped_offsets(data, va, size)
+    require(len(offsets) == 1, f'unmapped or ambiguous read at {hx(va)}')
+    offset = offsets.pop()
+    return data[offset:offset + size]
 
 
 def relocations(data: bytes) -> dict:
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    sec = _only_section(data, '.rela.dyn')
+    require(sec['type'] == _SHT_RELA and bool(sec['flags'] & _SHF_ALLOC),
+            '.rela.dyn is not an allocated SHT_RELA section')
+    require(sec['size'] % 24 == 0, '.rela.dyn has a truncated record')
     out = {"map": {}}
+    allocated = [(s['address'], s['address'] + s['size'])
+                 for s in sections(data) if s['flags'] & _SHF_ALLOC]
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
-        out["map"][off] = {"type": info & 0xFFFFFFFF, "addend": addend}
+        typ, sym = info & 0xFFFFFFFF, info >> 32
+        require(off % 8 == 0, f'unaligned relocation slot {hx(off)}')
+        require(off not in out['map'], f'duplicate relocation slot {hx(off)}')
+        # A slot may sit in allocated NOBITS storage (R_X86_64_COPY
+        # slots live in .bss); it may not sit outside allocated storage
+        # or in a non-allocated section the loader never relocates.
+        require(any(lo <= off and off + 8 <= hi for lo, hi in allocated),
+                f'relocation slot {hx(off)} is not in allocated storage')
+        if typ == _R_RELATIVE:
+            require(sym == 0 and 0 <= addend < 1 << 64,
+                    f'RELATIVE relocation at {hx(off)} is not a plain VA')
+        out["map"][off] = {"type": typ, "addend": addend}
     return out
+
+
+def _rel_map(rel: dict) -> dict:
+    require(type(rel) is dict and set(rel) == {'map'}
+            and type(rel['map']) is dict,
+            'relocation map is not the reader shape')
+    for va, entry in rel['map'].items():
+        _exact_int(va, 'relocation slot')
+        require(va % 8 == 0 and type(entry) is dict
+                and set(entry) == {'type', 'addend'}
+                and type(entry['type']) is int
+                and 0 <= entry['type'] < 1 << 32
+                and type(entry['addend']) is int,
+                f'malformed relocation record at {va!r}')
+        if entry['type'] == _R_RELATIVE:
+            require(0 <= entry['addend'] < 1 << 64,
+                    f'RELATIVE relocation at {hx(va)} is not a plain VA')
+    return rel['map']
+
+
+def _fde_map(fdes: dict) -> dict:
+    require(type(fdes) is dict, 'body map is not an object')
+    for va, row in fdes.items():
+        _exact_int(va, 'body address')
+        require(type(row) is dict
+                and row.get('start') == va and type(row.get('start')) is int
+                and type(row.get('end')) is int and row['end'] > va
+                and type(row.get('bytes')) is int
+                and row['bytes'] == row['end'] - va,
+                f'malformed body record at {va!r}')
+    return fdes
 
 
 def body_map(data: bytes) -> dict:
     _, rows, _ = fde_extents(data)
-    return {f["start"]: {"start": f["start"], "end": f["end"],
-                         "bytes": f["end"] - f["start"]}
-            for f in rows if f["end"] > f["start"]}
+    require(type(rows) is list, 'FDE rows are not a list')
+    out = {}
+    for row in rows:
+        require(type(row) is dict and 'start' in row and 'end' in row,
+                f'malformed FDE row: {row!r}')
+        start = _exact_int(row['start'], 'FDE start')
+        end = _exact_int(row['end'], 'FDE end')
+        require(end >= start, f'inverted FDE extent at {hx(start)}')
+        if 'bytes' in row:
+            require(type(row['bytes']) is int
+                    and row['bytes'] == end - start,
+                    f'FDE byte count disagrees at {hx(start)}')
+        if end == start:
+            continue  # zero-length FDEs name no body
+        require(start not in out, f'duplicate FDE body at {hx(start)}')
+        out[start] = {"start": start, "end": end, "bytes": end - start}
+    return out
 
 
-def cell(rel: dict, data: bytes, va: int):
-    entry = rel["map"].get(va)
-    if entry and entry["type"] == 8:
+def _cell(rel_map: dict, data: bytes, va: int):
+    entry = rel_map.get(va)
+    if entry is not None:
+        require(entry["type"] == _R_RELATIVE,
+                f'cell {hx(va)} carries a non-RELATIVE relocation')
         return "RELATIVE", entry["addend"]
     return "raw", struct.unpack("<Q", read(data, va, 8))[0]
 
 
-def is_header(rel: dict, data: bytes, fdes: dict, va: int) -> bool:
-    k0, v0 = cell(rel, data, va)
-    k1, v1 = cell(rel, data, va + 8)
-    k2, v2 = cell(rel, data, va + 0x10)
+def cell(rel: dict, data: bytes, va: int):
+    _exact_int(va, 'cell address')
+    require(va % 8 == 0, f'unaligned vtable cell {hx(va)}')
+    return _cell(_rel_map(rel), data, va)
+
+
+def _is_header(rel_map: dict, data: bytes, fdes: dict, va: int) -> bool:
+    try:
+        k0, v0 = _cell(rel_map, data, va)
+        k1, v1 = _cell(rel_map, data, va + 8)
+        k2, v2 = _cell(rel_map, data, va + 0x10)
+    except ValueError:
+        return False
     return (k0 == "RELATIVE" and v0 in fdes and k1 == "raw"
             and k2 == "raw" and 0 < v1 <= 0x100000
-            and v2 in (1, 2, 4, 8, 16, 32, 64, 128))
+            and v2 in _ALIGNMENTS)
+
+
+def is_header(rel: dict, data: bytes, fdes: dict, va: int) -> bool:
+    _exact_int(va, 'header address')
+    require(va % 8 == 0, f'unaligned header address {hx(va)}')
+    return _is_header(_rel_map(rel), data, _fde_map(fdes), va)
+
+
+def _data_rel_ro(data: bytes) -> dict:
+    sec = _only_section(data, ".data.rel.ro")
+    require(sec['type'] == _SHT_PROGBITS
+            and sec['flags'] & (_SHF_WRITE | _SHF_ALLOC)
+            == (_SHF_WRITE | _SHF_ALLOC)
+            and sec['address'] % 8 == 0 and sec['size'] % 8 == 0,
+            '.data.rel.ro is not writable allocated PROGBITS of whole cells')
+    return sec
 
 
 def header_bases(rel: dict, data: bytes, fdes: dict) -> list:
-    sec = next(s for s in sections(data) if s["name"] == ".data.rel.ro")
+    sec = _data_rel_ro(data)
+    rel_map = _rel_map(rel)
+    _fde_map(fdes)
     return [va for va in range(sec["address"],
-                               sec["address"] + sec["size"], 8)
-            if is_header(rel, data, fdes, va)]
+                               sec["address"] + sec["size"] - 0x10, 8)
+            if _is_header(rel_map, data, fdes, va)]
+
+
+def _bases(rel, data, fdes, bases, bset, base):
+    _rel_map(rel)
+    _fde_map(fdes)
+    require(type(bases) is list and type(bset) is set,
+            'header bases are not a list/set pair')
+    for va in bases:
+        _exact_int(va, 'header base')
+        require(va % 8 == 0, f'unaligned header base {hx(va)}')
+    require(bases == sorted(set(bases)) and bset == set(bases),
+            'header bases are not the sorted unique base set')
+    _exact_int(base, 'vtable base')
+    require(base in bset, f'vtable base {hx(base)} is not a header base')
+    return _data_rel_ro(data)
 
 
 def extent_of(rel: dict, data: bytes, fdes: dict, bases: list,
               bset: set, base: int) -> int:
-    limit = next((b for b in bases if b > base), None)
+    sec = _bases(rel, data, fdes, bases, bset, base)
+    limit = min([b for b in bases if b > base]
+                + [sec['address'] + sec['size']])
+    require(sec['address'] <= base < sec['address'] + sec['size'],
+            f'vtable base {hx(base)} is outside .data.rel.ro')
     ext = 0x18
-    while True:
-        va = base + ext
-        if limit is not None and va >= limit:
-            break
-        entry = rel["map"].get(va)
+    while base + ext < limit:
+        entry = rel["map"].get(base + ext)
         if entry is None:
             break
-        if entry["type"] == 8 and entry["addend"] in fdes:
+        if entry["type"] == _R_RELATIVE and entry["addend"] in fdes:
             ext += 8
             continue
-        if entry["type"] == 8 and entry["addend"] in bset:
+        if entry["type"] == _R_RELATIVE and entry["addend"] in bset:
             ext += 8
             continue
         break
@@ -263,9 +418,14 @@ def extent_of(rel: dict, data: bytes, fdes: dict, bases: list,
 
 
 def slots_of(rel: dict, data: bytes, base: int, extent: int) -> list:
+    _exact_int(base, 'vtable base')
+    require(base % 8 == 0, f'unaligned vtable base {hx(base)}')
+    _exact_int(extent, 'vtable extent', 0x18)
+    require(extent % 8 == 0, 'vtable extent is not whole cells')
+    rel_map = _rel_map(rel)
     out = []
     for off in range(0x18, extent, 8):
-        kind, val = cell(rel, data, base + off)
+        kind, val = _cell(rel_map, data, base + off)
         out.append({"offset": hx(off),
                     "target": hx(val) if kind == "RELATIVE"
                     else None})
@@ -276,18 +436,22 @@ def type_id_const(data: bytes, body: int) -> str:
     """The +0x38 slot body is 14 bytes:
     mov rax,rdi ; movups xmm0,[rip+disp] ; movups [rdi],xmm0 ; ret
     It writes the concrete type's 16-byte constant through rdi."""
+    _exact_int(body, 'type-id body')
     raw = read(data, body, 14)
     require(raw[0:3] == b"\x48\x89\xf8" and raw[3:6] == b"\x0f\x10\x05"
             and raw[10:13] == b"\x0f\x11\x07" and raw[13] == 0xC3,
             f"type-id body shape changed at {hx(body)}")
     disp = struct.unpack_from("<i", raw, 6)[0]
     src = body + 10 + disp
-    return read(data, src, 16).hex()
+    const = read(data, src, 16)
+    require(any(const), f"type-id constant is all zero at {hx(body)}")
+    return const.hex()
 
 
 def description_string_va(data: bytes, body: int) -> int:
     """The +0x40 slot body is 13 bytes:
     lea rax,[rip+disp] ; mov edx,0x28 ; ret  (a &'static str)."""
+    _exact_int(body, 'description body')
     raw = read(data, body, 13)
     require(raw[0:3] == b"\x48\x8d\x05" and raw[7:12]
             == b"\xba\x28\x00\x00\x00" and raw[12] == 0xC3,
@@ -299,25 +463,54 @@ def description_string_va(data: bytes, body: int) -> int:
     return src
 
 
+def field_accessor_target(data: bytes, body: int) -> int:
+    """The field-accessor body is the 12-byte pair-return shape
+    lea rax,[rdi+0x38]; lea rdx,[io vtable]; ret, read whole: the
+    second lea must name the io vtable, not merely start like one."""
+    _exact_int(body, 'field accessor body')
+    raw = read(data, body, 12)
+    require(raw[0:4] == b"\x48\x8d\x47\x38" and raw[4:7] == b"\x48\x8d\x15"
+            and raw[11] == 0xC3,
+            f"field accessor shape changed at {hx(body)}")
+    target = body + 11 + struct.unpack_from("<i", raw, 7)[0]
+    require(target == IO_VTABLE,
+            f"field accessor returns {hx(target) if target >= 0 else target}, "
+            f"not the io vtable")
+    return target
+
+
 def body_bytes(fdes: dict, va: int):
+    _exact_int(va, 'body address')
+    _fde_map(fdes)
     f = fdes.get(va)
     return f["bytes"] if f else None
 
 
 def parent_record(rel, data, fdes, bases, bset, base):
+    _bases(rel, data, fdes, bases, bset, base)
+    require(is_header(rel, data, fdes, base),
+            f'vtable base {hx(base)} is not a parent header')
     _, drop = cell(rel, data, base)
     _, size = cell(rel, data, base + 8)
     _, align = cell(rel, data, base + 0x10)
     extent = extent_of(rel, data, fdes, bases, bset, base)
+    require(extent >= 0x58,
+            f'parent vtable at {hx(base)} ends before its 0x50 slot')
     slots = {}
     by_off = {}
     for s in slots_of(rel, data, base, extent):
         by_off[int(s["offset"], 16)] = s["target"]
-    for off in (0x18, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50):
+    for off in _SLOT_OFFSETS:
         tgt = by_off.get(off)
+        require(tgt is not None,
+                f'parent slot {hx(off)} at {hx(base)} is not RELATIVE')
+        target = int(tgt, 16)
+        require(target in (bset if off == 0x28 else fdes),
+                f'parent slot {hx(off)} at {hx(base)} names no '
+                f'{"sibling vtable" if off == 0x28 else "body"}')
         rec = {"target": tgt}
         if tgt is not None:
-            rec["body_bytes"] = body_bytes(fdes, int(tgt, 16))
+            rec["body_bytes"] = body_bytes(fdes, target)
         slots[hx(off)] = rec
     return {"vtable": hx(base), "drop": hx(drop),
             "drop_body_bytes": body_bytes(fdes, drop),
@@ -327,6 +520,7 @@ def parent_record(rel, data, fdes, bases, bset, base):
 
 
 def analyze(data: bytes) -> dict:
+    require(type(data) is bytes, "binary is not exact bytes")
     require(hashlib.sha256(data).hexdigest() == SHA256,
             "binary digest is not the pinned node115 distribution")
     require(len(data) == SIZE, "binary size changed")
@@ -416,11 +610,7 @@ def analyze(data: bytes) -> dict:
             "body_bytes": body_bytes(fdes, int(acc, 16)),
             "field_offset": hx(FIELD_OFFSET),
             "returns_vtable": hx(IO_VTABLE)}
-        # The accessor body is the 12-byte pair-return shape:
-        # lea rax,[rdi+0x38]; lea rdx,[io vtable]; ret
-        raw = read(data, int(acc, 16), 12)
-        require(raw[0:4] == b"\x48\x8d\x47\x38",
-                f"field accessor shape changed at {hx(base)}")
+        field_accessor_target(data, int(acc, 16))
         rec["identity"] = (
             "one concrete type implementing the shared "
             "Error-subtrait (see big_trait_layout); the trait's "
@@ -456,6 +646,10 @@ def analyze(data: bytes) -> dict:
 
     stores = []
     for body, sites in sorted(STORE_BODIES.items()):
+        require(body in fdes and sites == sorted(set(sites))
+                and all(fdes[body]["start"] <= site < fdes[body]["end"]
+                        for site in sites),
+                f"pair-store body/sites changed at {hx(body)}")
         stores.append({
             "body": hx(body), "body_bytes": body_bytes(fdes, body),
             "sites": [hx(s) for s in sites],
@@ -467,6 +661,8 @@ def analyze(data: bytes) -> dict:
                        "shared dealloc slot"})
     clones = []
     for body, sites in sorted(CLONE_BODIES.items()):
+        require(body in fdes and sites == sorted(set(sites)),
+                f"pair-clone body/sites changed at {hx(body)}")
         clones.append({
             "body": hx(body), "body_bytes": body_bytes(fdes, body),
             "sites": [hx(s) for s in sites],
@@ -501,7 +697,25 @@ def analyze(data: bytes) -> dict:
 
 
 def canonical(payload: dict) -> str:
-    return json.dumps(payload, indent=1, sort_keys=True) + "\n"
+    """The record spelling: exact JSON values only, so NaN/Infinity, a
+    float standing in for a count, a tuple or a non-string key can
+    never be written as if the census had measured them."""
+    def check(value):
+        if type(value) is dict:
+            require(all(type(key) is str for key in value),
+                    'record key is not a string')
+            for item in value.values():
+                check(item)
+        elif type(value) is list:
+            for item in value:
+                check(item)
+        else:
+            require(type(value) in (str, int, bool) or value is None,
+                    f'record value is not exact JSON: {value!r}')
+    require(type(payload) is dict, 'record is not an object')
+    check(payload)
+    return json.dumps(payload, indent=1, sort_keys=True,
+                      allow_nan=False) + "\n"
 
 
 def main(argv):
