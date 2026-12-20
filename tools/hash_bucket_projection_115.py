@@ -119,4 +119,9 @@ def project(host_base, host_end, key, hash_fn):
     host_base = _exact(host_base, "host base") & MASK64
     host_end = _exact(host_end, "host end") & MASK64
     span = _signed64((host_end - host_base) & MASK64)
+    # The hash callee is consulted on every projection: a
+    # non-callable crashed raw with TypeError at the call,
+    # after the key/span reads. Refuse it at its read point.
+    if not callable(hash_fn):
+        raise ValueError("hash_fn must be callable")
     return entry_address(host_base, hash_fn(key), span)

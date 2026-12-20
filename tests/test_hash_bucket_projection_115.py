@@ -154,6 +154,21 @@ def test_native_width_exactness():
             raise AssertionError("bool qword field not refused")
 
 
+
+def test_hash_callee_must_be_callable():
+    # The hash callee runs on every projection: a non-callable
+    # refuses with ValueError at the call point instead of
+    # crashing raw with TypeError after the key/span reads.
+    for bad in (None, 42, "hash", b"hash"):
+        try:
+            m.project(0x1000, 0x1000 + 56, b"k", bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable hash callee accepted")
+    assert m.project(0x1000, 0x1000 + 56, b"k", lambda k: 0) == 0x1000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
