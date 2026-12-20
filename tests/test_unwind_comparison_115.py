@@ -90,6 +90,27 @@ class UnwindComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate section: .eh_frame'):
             unwind.Image(bytes(data))
 
+    def test_image_refuses_symbol_names_outside_the_string_table(self):
+        # A name offset past .dynstr (or unterminated inside it) must
+        # not borrow the bytes of whatever section follows in the file.
+        def mutated(mutate):
+            data = bytearray(self.target.data)
+            secs = {s['name']: s for s in unwind.sections(bytes(data))}
+            mutate(data, secs)
+            return bytes(data)
+
+        def past_end(data, secs):
+            struct.pack_into('<I', data, secs['.dynsym']['offset'] + 24, secs['.dynstr']['size'] + 4)
+        with self.assertRaisesRegex(ValueError, 'name offset outside .dynstr'):
+            unwind.Image(mutated(past_end))
+
+        def unterminated(data, secs):
+            dynstr = secs['.dynstr']
+            struct.pack_into('<I', data, secs['.dynsym']['offset'] + 24, dynstr['size'] - 1)
+            data[dynstr['offset'] + dynstr['size'] - 1] = ord('x')
+        with self.assertRaisesRegex(ValueError, 'unterminated in .dynstr'):
+            unwind.Image(mutated(unterminated))
+
     def test_every_record_decodes(self):
         frames = [self.target.frame(start) for start in self.target.fdes]
         tables = [f for f in frames if f['lsda']]

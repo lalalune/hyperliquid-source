@@ -175,10 +175,24 @@ class Image:
         self._frames = {}
 
     def _symtab(self, table, strings):
-        s, base = self.secs[table], self.secs[strings]['offset']
+        # Names live in the linked string table and nowhere else:
+        # elf_index.sections bounds section names the same way, so a
+        # name offset past the table (or unterminated inside it) must
+        # not borrow bytes from whatever section follows in the file.
+        require(strings in self.secs, f'{table} without {strings}')
+        s, t = self.secs[table], self.secs[strings]
+        require(s['size'] % 24 == 0, f'{table} size is not a multiple of 24')
+        names = self.data[t['offset']:t['offset'] + t['size']]
         for pos in range(s['offset'], s['offset'] + s['size'], 24):
             name, info, _, _, value, _ = struct.unpack_from('<IBBHQQ', self.data, pos)
-            yield self.data[base + name:self.data.index(b'\0', base + name)].decode(), info & 15, value
+            require(name < len(names), f'{table} name offset outside {strings}')
+            end = names.find(b'\0', name)
+            require(end >= 0, f'{table} name is unterminated in {strings}')
+            try:
+                text = names[name:end].decode()
+            except UnicodeDecodeError:
+                raise ValueError(f'{table} name is not valid UTF-8')
+            yield text, info & 15, value
 
     def _offset(self, name, va):
         s = self.secs[name]
