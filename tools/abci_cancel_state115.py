@@ -573,6 +573,8 @@ def map_plan(count, duplicate, small_limit, compact_limit):
         raise ValueError('invalid map model input')
     if type(small_limit) is not int or type(compact_limit) is not int:
         raise ValueError('map limits must be exact int')
+    if not 2 < small_limit <= compact_limit < (1 << 64):
+        raise ValueError('map limits must order the count ranges')
     if count < 2:
         if duplicate:
             raise ValueError('a single entry has no adjacent pair')
@@ -591,11 +593,16 @@ def clone_count_case(count, limit, stride):
         raise ValueError('count is not a u64')
     if type(limit) is not int or type(stride) is not int:
         raise ValueError('clone limit and stride must be exact int')
+    if not 0 <= limit < (1 << 64) or not 0 < stride < (1 << 32):
+        raise ValueError('clone limit and stride outside modeled widths')
     if count > limit:
         return 'size-error', None
     if count == 0:
         return 'zero-size', 0
-    return 'allocate', count * stride
+    size = count * stride
+    if size >= (1 << 64):
+        return 'size-error', None
+    return 'allocate', size
 
 
 def clone_representation(word, length, pointer, marker):
@@ -613,6 +620,8 @@ def node_insert_case(count, limit):
         raise ValueError('node length is not a u16')
     if type(limit) is not int:
         raise ValueError('node insert limit must be exact int')
+    if not 1 <= limit <= (1 << 16) - 1:
+        raise ValueError('node insert limit outside u16 count range')
     return 'full-error' if count >= limit else 'write'
 
 

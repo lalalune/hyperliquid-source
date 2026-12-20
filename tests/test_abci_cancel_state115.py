@@ -585,6 +585,37 @@ class ExactCloneCountTest(unittest.TestCase):
         self.assertEqual(study.clone_count_case(11, 10, 48), ('size-error', None))
 
 
+
+class RangeMapCloneNodeTest(unittest.TestCase):
+    def test_map_plan_requires_ordered_limits(self):
+        for args in [(5, False, -5, 64), (5, False, 2, 64),
+                     (50, False, 100, 10), (5, False, 21, 1 << 64),
+                     (5, False, 21, -1)]:
+            with self.assertRaises(ValueError):
+                study.map_plan(*args)
+        self.assertEqual(study.map_plan(5, False, 21, 64),
+                         ('direct-helper', 'compact'))
+        self.assertEqual(study.map_plan(65, False, 21, 64),
+                         ('indirect-helper', 'large-helper'))
+
+    def test_clone_count_case_requires_modeled_widths(self):
+        for args in [(0, -1, 48), (3, 10, -48), (3, 10, 0),
+                     (3, 1 << 64, 48), (3, 10, 1 << 32)]:
+            with self.assertRaises(ValueError):
+                study.clone_count_case(*args)
+        self.assertEqual(study.clone_count_case(1 << 33, (1 << 64) - 1,
+                                               (1 << 32) - 1),
+                         ('size-error', None))
+        self.assertEqual(study.clone_count_case(1, 10, 48), ('allocate', 48))
+        self.assertEqual(study.clone_count_case(0, 10, 48), ('zero-size', 0))
+
+    def test_node_insert_case_requires_u16_limit(self):
+        for bad in (-1, 0, 1 << 16):
+            with self.assertRaises(ValueError):
+                study.node_insert_case(0, bad)
+        self.assertEqual(study.node_insert_case(10, 11), 'write')
+        self.assertEqual(study.node_insert_case(11, 11), 'full-error')
+
 if __name__ == '__main__':
     unittest.main()
 
