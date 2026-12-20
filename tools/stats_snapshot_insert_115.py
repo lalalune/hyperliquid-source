@@ -63,11 +63,19 @@ def _is_null_qword(value):
 
 
 def _qword(value):
-    # Bound/lower/upper are qwords (node +0x08/+0x10/+0x18); a
-    # non-integer is left alone so comparisons behave as before.
-    if isinstance(value, bool) or not isinstance(value, int):
-        return value
+    # Bound/lower/upper are qwords (node +0x08/+0x10/+0x18): a
+    # bool spelling aliases 0/1 inside the range comparisons and
+    # a float spelling truncates through the seek format, so
+    # neither spells the modelled qword.
+    if type(value) is not int:
+        raise ValueError("qword field must be an exact integer")
     return value & MAX_U64
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % name)
+    return value
 
 
 class Status:
@@ -76,7 +84,7 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         # Code/subcode are the bytes at +0x00/+0x01.
         for value in (code, subcode):
-            if isinstance(value, bool) or not isinstance(value, int):
+            if type(value) is not int:
                 raise ValueError("status code/subcode must be integers")
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
@@ -115,6 +123,8 @@ def format_seek_bound(node_count, bound):
 def compare_keys(a, b):
     """0x5d498c0: memcmp on the common prefix, else the length
     difference clamped to the int32 range."""
+    a = _exact_bytes(a, "key")
+    b = _exact_bytes(b, "key")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -141,8 +151,10 @@ def parse_decimal(text):
     anything after the suffix, is ignored. No digits at all
     raises ValueError (invalid_argument); a strtoull overflow
     raises OverflowError (out_of_range)."""
-    if isinstance(text, bytes):
+    if type(text) is bytes:
         text = text.decode("latin-1")
+    elif type(text) is not str:
+        raise ValueError("decimal text must be exact str/bytes")
     i = 0
     while i < len(text) and text[i] in " \t\n\v\f\r":
         i += 1
@@ -174,8 +186,10 @@ def parse_delimited_key(text, bound):
     bound (unsigned) -> (2**64-1, b''). Otherwise the sequence
     is the parsed value and the key is the suffix after '#'
     (empty when '#' is the last byte)."""
-    if isinstance(text, str):
+    if type(text) is str:
         text = text.encode("latin-1")
+    elif type(text) is not bytes:
+        raise ValueError("delimited key must be exact str/bytes")
     pos = text.find(DELIMITER)
     if pos < 0:
         return MAX_U64, b""
@@ -191,8 +205,11 @@ class MapNode:
     value u64 at +0x40."""
 
     def __init__(self, key, value):
-        self.key = bytes(key)
-        self.value = value & MAX_U64
+        # The key is the map string bytes and the value the u64
+        # at +0x40: a list/dict key spelling or a bool value
+        # aliasing 1 is not that entry.
+        self.key = _exact_bytes(key, "map key")
+        self.value = _qword(value)
         self.heap = len(self.key) > SSO_LIMIT
 
     def __repr__(self):
@@ -207,6 +224,8 @@ class SnapshotNode:
     with compare_keys wherever order matters."""
 
     def __init__(self, node_type, source, lower, upper):
+        if type(node_type) is not str or node_type not in ("A", "B"):
+            raise ValueError("node_type must be exact \"A\" or \"B\"")
         self.node_type = node_type  # "A" or "B"
         self.source = source
         self.fields = {
@@ -254,8 +273,13 @@ class SnapshotNode:
     def slot7_copy_header(self, owner):
         """Slot 7: copy the node's header into the owner."""
         # Header fields are a dword at +0x50 and a word at +0x54.
-        owner["header_u32"] = self.fields["header_u32"] & 0xFFFFFFFF
-        owner["header_u16"] = self.fields["header_u16"] & 0xFFFF
+        if type(owner) is not dict:
+            raise ValueError("owner must be an exact dict")
+        for name, mask in (("header_u32", 0xFFFFFFFF),
+                           ("header_u16", 0xFFFF)):
+            if type(self.fields[name]) is not int:
+                raise ValueError("%s must be an exact integer" % name)
+            owner[name] = self.fields[name] & mask
         owner["header_ptr"] = (None if _is_null_qword(
             self.fields["header_ptr"])
                                else str(self.fields["header_ptr"]))
@@ -269,6 +293,8 @@ def node_init(node, lower, upper, source_tree):
     map into node+0x20's map slot, returning 1; on a miss
     returns 0 and writes nothing. `source_tree` is a sorted
     list of (key, map-dict) pairs. Sets node+0x60 to the result."""
+    if type(node) is not SnapshotNode:
+        raise ValueError("node must be an exact SnapshotNode")
     found_key, found_map = locked_lookup(source_tree, lower, upper)
     if found_key is None:
         node.fields["flag"] = 0
@@ -283,10 +309,17 @@ def locked_lookup(tree, lower, upper):
     """0x5d52660: first tree node with key in [lower, upper).
     Returns (key, map) on a hit, (None, None) on a miss."""
     lower, upper = _qword(lower), _qword(upper)
-    for key, entries in tree:
+    if type(tree) not in (list, tuple):
+        raise ValueError("source tree must be an exact list/tuple")
+    for pair in tree:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("tree entry must be an exact (key, map) pair")
+        key, entries = pair
         # 0x5d5271d..0x5d52738 reuse the compared qword for the store.
         key = _qword(key)
         if lower <= key < upper:
+            if type(entries) is not dict:
+                raise ValueError("tree map must be an exact dict")
             return key, dict(entries)
     return None, None
 
@@ -294,6 +327,8 @@ def locked_lookup(tree, lower, upper):
 def map_copy(dst, src):
     """0x5d4e140: deep-copy the src map into dst (old dst tree
     cleared first)."""
+    if type(dst) is not dict or type(src) is not dict:
+        raise ValueError("map copy needs exact dicts")
     dst.clear()
     dst.update(dict(src))
 
@@ -303,6 +338,9 @@ def lower_bound_position(entries, key):
     insert_pos is None when the key already exists, the string
     'header' when it sorts after every entry, else the first
     entry key >= the new key."""
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries must be an exact list/tuple")
+    _exact_bytes(key, "key")
     ordered = sorted(entries, key=functools.cmp_to_key(compare_keys))
     for existing in ordered:
         if compare_keys(key, existing) == 0:
@@ -319,9 +357,16 @@ def insert(node, bound, upper, source_bound, entries):
     Returns the node. The state struct, the seek key and the
     produce call are recorded, not executed (the iterator is
     virtual)."""
+    if type(node) is not SnapshotNode:
+        raise ValueError("node must be an exact SnapshotNode")
     if _is_null_qword(node.source):
         node.fields["flag"] = 0
         return node
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries must be an exact list/tuple")
+    for pair in entries:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("entry must be an exact (key, value) pair")
     _state = state_init_bytes()
     _seek = format_seek_bound(node.fields["bound"], bound)
     _produced = (node.source, _state, source_bound)
@@ -376,14 +421,30 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
     returned. Returns (status, node_or_None)."""
     if _is_null_qword(slot):
         return Status(INVALID_ARGUMENT, 0, NOT_PREALLOCATED_MSG), None
-    flag_nonzero = bool(source.get("flag_4c9", 0)) if source else False
+    if type(owner) is not dict or type(slot) is not dict \
+            or set(slot) != {"node"}:
+        raise ValueError("owner/slot must be exact dicts, slot keyed by node")
+    old = slot.get("node")
+    if not _is_null_qword(old) and type(old) is not SnapshotNode:
+        raise ValueError("replaced node must be an exact SnapshotNode")
+    if source is None:
+        flag_nonzero = False
+    elif type(source) is not dict:
+        raise ValueError("source must be an exact dict or None")
+    else:
+        # The selector is the flag byte at source +0x4c9: a bool
+        # spelling aliases 1 and a wide spelling such as 0x100
+        # reads as byte zero, not as a nonzero flag.
+        flag = source.get("flag_4c9", 0)
+        if type(flag) is not int:
+            raise ValueError("flag_4c9 must be an exact integer")
+        flag_nonzero = (flag & 0xFF) != 0
     node_type = "B" if flag_nonzero else "A"
     node = SnapshotNode(node_type, source, lower, upper)
     if not flag_nonzero:
         node_init(node, lower, upper, source_tree or [])
     else:
         insert(node, lower, upper, source_bound, entries or [])
-    old = slot.get("node")
     slot["node"] = node
     if not _is_null_qword(old):
         old.deleting_delete()
