@@ -86,6 +86,13 @@ def chunked_array_teardown(holder, chunk_size):
     if isinstance(slots, (dict, bytes, bytearray, memoryview,
                           str, set, frozenset)):
         raise ValueError("slots must be the ordered slot range")
+    if isinstance(slots, (list, tuple)) \
+            and type(slots) not in (list, tuple):
+        # A list/tuple subclass spells the slot range through
+        # __iter__, freeing chunks the range never held (or
+        # skipping ones it did); a plain generator stays allowed,
+        # as the range is walked once.
+        raise ValueError("slots must be the ordered slot range")
     # A non-iterable slots crashed raw with TypeError; the
     # ordered range (list or the pinned generator) is walked once.
     try:
@@ -109,6 +116,14 @@ def owner_sequence_teardown(holders):
     """holders: {routine_address: holder} for the three routines, in
     any order. Returns the ops of the fixed owner sequence
     0x5d5a2e0, 0x5d5a270, 0x5d5a200."""
+    # The holders map is the documented plain dict keyed by exact
+    # routine address: a dict subclass spells a holder for every
+    # routine through __getitem__, and a float key hash-equals an
+    # address without being it.
+    if type(holders) is not dict or any(
+            type(key) is not int for key in holders):
+        raise ValueError(
+            "holders must be an exact dict keyed by routine address")
     ops = []
     for routine in OWNER_SEQUENCE:
         # A missing routine (or a non-mapping holders) crashed

@@ -162,3 +162,37 @@ def test_missing_fields_and_non_iterable_slots_refused():
             pass
         else:
             raise AssertionError("holders not refused: %r" % (holders,))
+
+
+def test_slot_range_and_holders_shapes_refused():
+    # A list subclass spells the slot range through __iter__,
+    # freeing chunks the range never held; a dict subclass
+    # spells a holder per routine, and float keys hash-equal
+    # the routine addresses without being them.
+    class Slots(list):
+        def __iter__(self):
+            return iter(["a", "b", "c"])
+
+    class Holders(dict):
+        def __getitem__(self, routine):
+            return {"inner_count": 1, "slots": ["x"]}
+
+    for call in (
+            lambda: chunked_array_teardown(
+                {"inner_count": 1, "slots": Slots(["a"])}, 0x200),
+            lambda: owner_sequence_teardown(Holders()),
+            lambda: owner_sequence_teardown(
+                {float(routine): None for routine in OWNER_SEQUENCE})):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliasing shape not refused")
+    # Plain list/tuple/generator ranges and the plain holders
+    # dict still run.
+    assert chunked_array_teardown(
+        {"inner_count": 1, "slots": ("a",)}, 0x200) == [
+        ("free_chunk", 0x200), ("free_inner", 8)]
+    assert owner_sequence_teardown(
+        {routine: None for routine in OWNER_SEQUENCE}) == []
