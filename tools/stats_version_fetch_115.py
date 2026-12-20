@@ -33,6 +33,7 @@ Status is the 16-byte layout pinned by PR #3202: code at +0x00,
 subcode at +0x01, builder-arg byte at +0x02, message pointer at
 +0x08. Code 1 is NotFound, code 4 is InvalidArgument.
 """
+from types import MappingProxyType
 
 FORMAT_VERSION_KEY = b"__persistent_stats_format_version__"
 COMPATIBLE_VERSION_KEY = b"__persistent_stats_compatible_version__"
@@ -55,16 +56,20 @@ GOT_PRODUCE_E8 = 0x64ED288
 GOT_PRODUCE_F0 = 0x64ED070
 CANONICAL_PRODUCE_E8 = 0x5D33A90
 CANONICAL_PRODUCE_F0 = 0x5D2D0E0
-SLOT_E8_VTABLES = [0x64C82C0, 0x64C9368, 0x64CB0E0,
-                   0x64CB5C0, 0x64CBBC0, 0x64D97D0]
-SLOT_F0_VTABLES = [0x64C82C0]
+# Pinned vtable census: read-only, so a caller cannot rewrite
+# which vtables carry the canonical produce slots.
+SLOT_E8_VTABLES = (0x64C82C0, 0x64C9368, 0x64CB0E0,
+                   0x64CB5C0, 0x64CBBC0, 0x64D97D0)
+SLOT_F0_VTABLES = (0x64C82C0,)
 MAX_U64 = (1 << 64) - 1
 
 OK = 0
 NOT_FOUND = 1
 INVALID_ARGUMENT = 4
 
-_SUFFIX_SHIFT = {b"K": 10, b"M": 20, b"G": 30, b"T": 40}
+# The suffix shifts are pinned parser behaviour: read-only, so
+# a caller cannot rewrite what a K/M/G/T suffix multiplies by.
+_SUFFIX_SHIFT = MappingProxyType({b"K": 10, b"M": 20, b"G": 30, b"T": 40})
 
 
 def _exact(value, name, mask=MAX_U64):
@@ -74,9 +79,11 @@ def _exact(value, name, mask=MAX_U64):
 
 
 def _bytes(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # Exact buffers only: a bytes/bytearray subclass can spell
+    # contents its stored bytes never held.
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         try:
             return value.cast("B").tobytes()
         except (TypeError, ValueError):
@@ -126,7 +133,10 @@ def select_key(mode):
     (key, None) or (None, InvalidArgument Status) for mode > 2."""
     # The mode is an int32 enum argument; a non-integer mode falls
     # through to InvalidArgument, as it did before the mask.
-    if isinstance(mode, bool) or not isinstance(mode, int):
+    # Exact int only: an int-subclass mode spells the mask
+    # through its own __and__, selecting a key its stored
+    # enum value never chose.
+    if type(mode) is not int:
         return None, Status(INVALID_ARGUMENT, 0, INVALID_MODE_MESSAGE)
     mode &= (1 << 32) - 1
     if mode == 0:
@@ -155,7 +165,7 @@ def parse_u64(text):
     ValueError on no digits (invalid_argument) and OverflowError
     on overflow (out_of_range); a leading '-' wraps mod 2**64
     the way strtoull negates."""
-    if isinstance(text, str):
+    if type(text) is str:
         try:
             text = text.encode("ascii")
         except UnicodeEncodeError:
@@ -222,6 +232,11 @@ def apply_produce_result(result):
     """The fetch's result protocol. Returns (Status, out_u64 or
     None). A parse failure raises, as in the binary (no handler
     is pinned in the fetch)."""
+    # The result is the modelled produce out-struct: a duck or
+    # subclass result spells flag/aux/value through properties
+    # that can answer differently per read.
+    if type(result) is not ProduceResult:
+        raise ValueError("produce must return a ProduceResult")
     # Only the arm taken is read: a nonzero flag leaves
     # value/aux/replacement unread, and the aux arm leaves the
     # plain value unread (and vice versa).
@@ -253,7 +268,7 @@ class ChainNode:
                  next_node=None):
         if callback is not None and not callable(callback):
             raise ValueError("chain callback must be callable or None")
-        if next_node is not None and not isinstance(next_node, ChainNode):
+        if next_node is not None and type(next_node) is not ChainNode:
             raise ValueError("chain next must be a ChainNode or None")
         self.callback = callback
         self.arg1 = arg1
@@ -271,7 +286,7 @@ def chain_destroy(head):
     callback; otherwise call the callback with (arg1, arg2),
     then walk the next list calling each node's callback and
     freeing each node."""
-    if not isinstance(head, ChainNode):
+    if type(head) is not ChainNode:
         raise ValueError("chain head must be a ChainNode")
     if head.callback is None:
         return
@@ -281,7 +296,7 @@ def chain_destroy(head):
     seen = set()
     node = head
     while node is not None:
-        if not isinstance(node, ChainNode) or id(node) in seen:
+        if type(node) is not ChainNode or id(node) in seen:
             raise ValueError("cyclic or malformed cleanup chain")
         if node.callback is not None and not callable(node.callback):
             raise ValueError("chain callback must be callable or None")
@@ -350,7 +365,7 @@ def fetch(mode, source):
         result = source.slot_e8()
     else:
         result = default_produce(source)
-    if not isinstance(result, ProduceResult):
+    if type(result) is not ProduceResult:
         raise ValueError("produce must return a ProduceResult")
     return apply_produce_result_with_message(result, key)
 
@@ -358,6 +373,8 @@ def fetch(mode, source):
 def caller_gate(status1, status2):
     """The caller's both-OK gate: both Status codes ORed; both
     zero proceeds."""
+    if type(status1) is not Status or type(status2) is not Status:
+        raise ValueError("caller gate needs exact Status objects")
     return (_exact(status1.code, "status code", 0xFF) == OK
             and _exact(status2.code, "status code", 0xFF) == OK)
 
@@ -368,6 +385,8 @@ def status_to_string(status):
     the Status carries one. Only the codes this flow can produce
     are pinned (OK, NotFound, InvalidArgument); other codes are
     unmapped here."""
+    if type(status) is not Status:
+        raise ValueError("status_to_string needs an exact Status")
     names = {OK: b"OK", NOT_FOUND: b"NotFound",
              INVALID_ARGUMENT: b"InvalidArgument"}
     code = _exact(status.code, "status code", 0xFF)
