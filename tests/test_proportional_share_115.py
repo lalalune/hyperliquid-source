@@ -167,6 +167,48 @@ def test_packet_records():
     assert "5f6ad70:" in text and "5f6aec9:" in text
 
 
+def test_exact_object_and_entry_shapes():
+    # A consumed entry is an exact (first, second) tuple: bytes,
+    # dict and list spellings must not be summed as a pair, a
+    # non-iterable entries must refuse cleanly, and only the exact
+    # ShareObject spells the modelled fields.
+    for bad_entry in (b"\x00\x08", {0: 1, 8: 2}, [0, 800], (0,),
+                      (0, 800, 1), "ab", None):
+        try:
+            share(100, 100, 30, 1, [bad_entry])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad entry accepted: %r" % (bad_entry,))
+    for bad_entries in (5, None, 1.5):
+        try:
+            share(100, 100, 30, 1, bad_entries)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad entries accepted: %r" % (bad_entries,))
+
+    class LyingShare(ShareObject):
+        pass
+
+    try:
+        proportional_share(LyingShare(100, 100, 30, 1, [(0, 800)]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("ShareObject subclass accepted")
+    obj = ShareObject(100, 100, 30, 1, [(0, 800)])
+    del obj.total
+    try:
+        proportional_share(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted total accepted")
+    # Entries past count stay unread, whatever their shape.
+    assert share(100, 100, 30, 1, [(0, 1600), b"xx"]) == 140
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
