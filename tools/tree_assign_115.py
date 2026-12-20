@@ -212,6 +212,15 @@ def _validate_tree(node, seen=None):
 
 def rebuilder(src, link, pool, events, counter):
     """Rebuild src's tree reusing pool nodes; return the new root."""
+    # The pool/counter/events shapes are read and mutated below:
+    # refuse a non-list spelling before any pool node is popped
+    # or disposed, not when the first event append crashes.
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
+    if type(pool) is not list or len(pool) != 2:
+        raise ValueError("pool must be an exact [head, entry] list")
+    if type(counter) is not list or len(counter) != 1:
+        raise ValueError("counter must be an exact one-element list")
     _validate_tree(src)
     if type(counter[0]) is not int or counter[0] < 0:
         raise ValueError("counter must be an exact count")
@@ -258,6 +267,14 @@ def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
     if dst is src:
         return
+    # Exact containers and an exact events list, refused before
+    # dst is cleared: a tuple/str/None events used to crash on
+    # the first append only after dst was reset to empty and
+    # pool nodes had been disposed, losing the old tree.
+    if type(dst) is not Container or type(src) is not Container:
+        raise ValueError("dst and src must be exact Containers")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     # Count is a qword and the whole source tree is validated,
     # both before dst is cleared: a refused assign (bad count,
     # bad nested tag/string/label, cycle) leaves dst untouched.

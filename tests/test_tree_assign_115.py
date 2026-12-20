@@ -294,6 +294,26 @@ def main():
     else:
         check("bytes label assign refused", False)
 
+    # A non-list events refuses before dst is cleared: it used
+    # to crash on the first append with dst already reset and
+    # the old tree disposed.
+    class EvilEvents(list):
+        def append(self, event):
+            raise RuntimeError("append side effect")
+
+    for bad_events in ((), "events", None, EvilEvents()):
+        dst = Container(root=Node("old", stra="x" * 20), count=1)
+        dst.root.link = HEADER
+        src = Container(root=Node("new"), count=1)
+        try:
+            assign(dst, src, bad_events)
+        except ValueError:
+            check("non-list events assign refused, dst untouched",
+                  dst.root.label == "old" and dst.count == 1
+                  and dst.root.link == HEADER)
+        else:
+            check("non-list events assign refused", False)
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:
