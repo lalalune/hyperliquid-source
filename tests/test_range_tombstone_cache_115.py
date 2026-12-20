@@ -454,6 +454,43 @@ def main():
     n += check("release_tree reads sibling after child but before current delete",
                release_tree(root, RedirectOnFree()) == ["leaf", "root", "fresh"])
 
+    # Deleted modelled fields refuse with ValueError before any
+    # node is freed, cleanup runs, or a refcount is bumped.
+    def _refused(fn):
+        try:
+            fn()
+        except ValueError:
+            return True
+        return False
+
+    _root = TreeNode("root", TreeNode("leaf"), TreeNode("right"))
+    del _root.sibling
+    _freed = []
+    n += check("deleted sibling refused before freeing",
+               _refused(lambda: release_tree(_root, _freed))
+               and _freed == [])
+    _cache = TombstoneCache([("k", 1)])
+    _cache.flag_b8 = 1
+    _cache.cleanable.add("fn", 1, 2)
+    _head = _cache.cleanable.head
+    del _cache.list80
+    n += check("deleted list80 refused before cleanup",
+               _refused(lambda: teardown_cache(_cache))
+               and _cache.cleanable.head is _head
+               and _cache.flag_b8 == 1)
+    _obj = SlotObject()
+    del _obj.cache
+    _ctrl = CountedBase()
+    _cmp2 = {"plus8": "cmp+8"}
+    n += check("deleted ptr.cache refused before add_ref",
+               _refused(lambda: iterator_from_cache(
+                   (_obj, _ctrl), _cmp2, 1, None, 0))
+               and _ctrl.use == 1)
+    _seed = ThreadSeed(b"tid-bytes")
+    del _seed._cached
+    n += check("deleted seed cache refused",
+               _refused(_seed.pointer))
+
     print("all %d tests passed" % n)
     return 0
 
