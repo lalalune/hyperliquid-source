@@ -963,10 +963,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1016,14 +1020,20 @@ RD_SAVED = [0x1111_0000_0000_0003 * (i + 1) & M64 for i in range(6)]
 
 # ---------------------------------------------------------------- reconstruction
 def rd_le(b, off, n):
+    if type(b) not in (bytes, bytearray) or type(off) is not int or type(n) is not int:
+        raise ValueError('rd_le requires exact bytes/bytearray b and exact int off/n')
     return int.from_bytes(b[off:off + n], "little")
 
 
 def rd_be(b, off, n):
+    if type(b) not in (bytes, bytearray) or type(off) is not int or type(n) is not int:
+        raise ValueError('rd_be requires exact bytes/bytearray b and exact int off/n')
     return int.from_bytes(b[off:off + n], "big")
 
 
 def rd_sat64(w, mut=frozenset()):
+    if type(w) is not int or type(mut) is not frozenset:
+        raise ValueError('rd_sat64 requires exact int w and exact frozenset mut')
     """A 256-bit word as a u64 index: values with any high limb set become 2^64 - 1."""
     if "index_truncates" in mut:
         return w & M64
@@ -1491,6 +1501,8 @@ def rd_controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def rd_wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('rd_wtag requires exact int/None x')
     if x is None:
         return "-"
     if x < 1 << 64:
@@ -1643,10 +1655,14 @@ def mr_name(op):
 
 
 def mr_words_of(x):
+    if type(x) is not int:
+        raise ValueError('mr_words_of requires exact int x')
     return (x >> 5) + (1 if x & 31 else 0)
 
 
 def mr_sat_mul(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('mr_sat_mul requires exact int a/b')
     p = a * b
     return M64 if p > M64 else p
 
@@ -2126,6 +2142,8 @@ MR_CHECKED = (
 
 
 def mr_hexs(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('mr_hexs requires exact bytes/bytearray b')
     return " ".join(f"{x:02x}" for x in b)
 
 
@@ -2426,6 +2444,8 @@ LG_PANIC_LOCS = {0x29926f0: (0x643e110, 0x64bfc68, 0x64bfc80), 0x2993350: (0x643
 
 # ---------------------------------------------------------------- reconstruction
 def lg_le(b, off, n):
+    if type(b) not in (bytes, bytearray) or type(off) is not int or type(n) is not int:
+        raise ValueError('lg_le requires exact bytes/bytearray b and exact int off/n')
     return int.from_bytes(b[off:off + n], "little")
 
 
