@@ -1037,6 +1037,15 @@ class Panic(Exception):
 
 def itoa_text(v, mut=frozenset()):
     """Decimal digits of a u64, as the itoa writes them (no sign, no padding)."""
+    # v is the u64 the itoa formats: True spelled b"1", -1 kept its
+    # sign, and a wider int printed digits no u64 holds. mut is the
+    # mutant frozenset: a list/str spelling aliased membership (a
+    # str mut even matched by substring), and a str-subclass element
+    # hash-equals the mutant name without being it.
+    if type(v) is not int or not 0 <= v < 1 << 64:
+        raise ValueError("itoa value must be an exact u64")
+    if type(mut) is not frozenset or any(type(m) is not str for m in mut):
+        raise ValueError("mut must be an exact frozenset of exact str")
     if "token-u32" in mut:
         v &= 0xffffffff
     if "itoa-hex" in mut:
