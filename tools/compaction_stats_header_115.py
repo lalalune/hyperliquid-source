@@ -111,7 +111,19 @@ def _snprintf(buf, offset, maxlen, text):
     Returns the would-be length (as C snprintf does).  Writes at most
     maxlen-1 bytes of text plus a terminating NUL when maxlen > 0.
     """
-    data = text.encode("utf-8")
+    # The buffer is the caller's exact bytearray and offset/maxlen
+    # are native sizes: a bool/float offset aliased byte 1 (or
+    # crashed raw), a negative maxlen silently wrote nothing, an
+    # offset past the end extended the bytearray through slice
+    # assignment, and text past an embedded NUL was written even
+    # though the C %s conversion stops there.
+    if type(buf) is not bytearray or type(offset) is not int \
+            or type(maxlen) is not int or offset < 0 or maxlen < 0 \
+            or offset > len(buf):
+        raise TypeError("snprintf buffer/offset/maxlen must be exact")
+    data = _c_string(text).encode("utf-8")
+    if maxlen > 0 and offset + min(len(data), maxlen - 1) + 1 > len(buf):
+        raise TypeError("snprintf write runs past the buffer")
     if maxlen > 0:
         n = min(len(data), maxlen - 1)
         buf[offset:offset + n] = data[:n]

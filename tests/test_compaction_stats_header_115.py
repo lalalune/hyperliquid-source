@@ -270,6 +270,33 @@ def test_pinned_tables_and_missing_key_are_exact():
             raise AssertionError("key %d did not throw" % key)
 
 
+
+def test_snprintf_buffer_and_sizes_are_exact():
+    buf = bytearray(16)
+    assert m._snprintf(buf, 0, 16, "abc") == 3
+    assert bytes(buf[:4]) == b"abc\x00"
+    # The C %s conversion stops at the embedded NUL.
+    buf = bytearray(16)
+    assert m._snprintf(buf, 0, 16, "ab\x00cd") == 2
+    assert bytes(buf[:3]) == b"ab\x00"
+    class SubBytes(bytearray):
+        pass
+
+    for call in (lambda: m._snprintf(SubBytes(16), 0, 16, "abc"),
+                 lambda: m._snprintf(bytearray(16), True, 16, "abc"),
+                 lambda: m._snprintf(bytearray(16), 0.0, 16, "abc"),
+                 lambda: m._snprintf(bytearray(16), 0, True, "abc"),
+                 lambda: m._snprintf(bytearray(16), -1, 16, "abc"),
+                 lambda: m._snprintf(bytearray(16), 0, -1, "abc"),
+                 lambda: m._snprintf(bytearray(4), 8, 16, "abc"),
+                 lambda: m._snprintf(bytearray(4), 2, 16, "abcdef")):
+        try:
+            call()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("inexact snprintf spelling accepted")
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -279,7 +306,8 @@ def main():
              test_snprintf_cross_check, test_long_name_truncation,
              test_row_format_literals_match_binary,
              test_c_strings_and_pair_map_are_exact,
-             test_pinned_tables_and_missing_key_are_exact]
+             test_pinned_tables_and_missing_key_are_exact,
+             test_snprintf_buffer_and_sizes_are_exact]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
