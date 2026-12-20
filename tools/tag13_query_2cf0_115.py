@@ -185,6 +185,13 @@ def pick_handler(links):
     (the tenth link's slot is then called unconditionally). Three
     links shallower than the tag-3/tag-4 queries, whose walk
     compares twelve links and calls the thirteenth."""
+    # The links are the exact list of slot qwords, as in
+    # build_s2/build_s3: a tuple/dict/bytes spelling was walked
+    # as if it were the chain, a list subclass could lie through
+    # __len__/__getitem__ about slots never stored, and a
+    # generator/None crashed raw in len().
+    if type(links) is not list:
+        raise ValueError("handler links must be an exact list")
     if len(links) < 10:
         raise ValueError("the walk needs ten reachable links")
     for i in range(9):
