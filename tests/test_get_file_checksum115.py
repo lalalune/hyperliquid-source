@@ -142,3 +142,48 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def test_exact_shapes_only():
+    class DictSubclass(dict):
+        pass
+
+    class StrSubclass(str):
+        pass
+
+    bad_calls = [
+        lambda: tool.get_file_checksum(
+            DictSubclass(checksum_generator=None)),
+        lambda: tool.get_file_checksum(
+            {"checksum_generator": DictSubclass(name="x")},
+            gen_checksum="a"),
+        lambda: tool.get_file_checksum(
+            {"checksum_generator": {"name": 1}}, gen_checksum="a"),
+        lambda: tool.get_file_checksum(
+            {"checksum_generator": {"name": StrSubclass("x")}},
+            gen_checksum="a"),
+        lambda: tool.get_file_checksum(GEN_WRITER, gen_checksum=b"a"),
+        lambda: tool.get_file_checksum(GEN_WRITER, gen_checksum=1),
+        lambda: tool.get_file_checksum(GEN_WRITER),
+        lambda: tool.get_file_checksum(
+            GEN_WRITER, gen_checksum=StrSubclass("a")),
+        lambda: tool.get_file_checksum(NULL_WRITER, canary_ok=0),
+        lambda: tool.get_file_checksum(NULL_WRITER, canary_ok=1),
+        lambda: tool.get_file_checksum(
+            GEN_WRITER, gen_checksum="a", gen_throws=1),
+        lambda: tool.get_file_checksum(
+            [("checksum_generator", None)]),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError")
+    # Exact shapes keep the pinned dispatch, including the throw
+    # beating a bad canary.
+    assert tool.get_file_checksum(NULL_WRITER) == {"checksum": ""}
+    assert tool.get_file_checksum(
+        GEN_WRITER, gen_checksum="\x00\xff") == \
+        {"checksum": "\x00\xff"}
