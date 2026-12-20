@@ -106,6 +106,21 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     Two-argument callers supply no policy change to undo. An explicitly
     supplied None, like any opaque policy value, is a valid snapshot.
     """
+    if type(table) is not Table:
+        # Exact Table only: a subclass/duck table can spell the
+        # embedded-slot flag (and head) through properties, so the
+        # value deciding freed_old_array is not the stored flag.
+        raise ValueError("table %r is not an exact Table" % (table,))
+    embedded = table.embedded
+    if type(embedded) is not bool:
+        # The embedded flag records whether buckets is the +0x30
+        # single slot; it is a plain boolean, but truthiness lets
+        # 1/"false" suppress the sized delete[] of the old array
+        # and 0/None/[] free the embedded slot. Snapshot it here,
+        # before allocation failure can restore field_0x28 or the
+        # list is detached, and decide `freed` from the snapshot.
+        raise ValueError(
+            "embedded flag %r is not an exact bool" % (embedded,))
     if type(new_count) is not int:
         # Exact int only: the count is a plain qword (this+0x08), but
         # an int subclass masks through its own __and__, so a spelling
@@ -185,7 +200,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
                 new_buckets[prev_started] = node
             prev_started = bkt
 
-    freed = not table.embedded
+    freed = not embedded
     table.buckets = new_buckets
     table.bucket_count = new_count
     table.embedded = embedded_new
