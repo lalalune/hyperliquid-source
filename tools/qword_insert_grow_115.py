@@ -157,6 +157,17 @@ def append_group_element(groups, capacities, index, value, refcounts):
     # wide-zero capacity reads as 0 (grow arm), and the refcount
     # key is the masked value pointer, not its wide spelling.
     capacity = _exact_qword(capacities[index], "capacity")
+    # Capacity is (capacity_end - begin) >> 3 over an allocation of
+    # at most 0x7ffffffffffffff8 bytes, so it cannot exceed
+    # MAX_ELEMENTS, and end never passes capacity end, so it cannot
+    # be below the current size. A wider/negative spelling that
+    # masks above the maximum, or a capacity below size, is not a
+    # container this caller can walk; refuse before any mutation
+    # instead of taking the inplace arm on a phantom buffer or
+    # silently growing past a capacity end already behind end.
+    if capacity > MAX_ELEMENTS or capacity < len(elements):
+        raise QwordInsertGrowError(
+            "capacity outside [size, maximum] for group")
     value = _exact_qword(value, "value")
     # Refuse a malformed +0xb0 counter before mutating the group (a
     # model guard). The native increment is a 32-bit add on both arms
