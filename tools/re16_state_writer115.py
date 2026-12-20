@@ -87,14 +87,20 @@ HELPERS = {EQ_NOCASE: "eq_ignore_ascii_case", 0x3c13960: "rmp_serialize_a", 0x3c
 
 
 def A(v):
+    if type(v) is not int:
+        raise ValueError('A requires exact int v')
     return ("abs", v & M64)
 
 
 def S(base, off):
+    if type(base) is not int or type(off) is not int:
+        raise ValueError('S requires exact int base/off')
     return ("stack", base + off)
 
 
 def sym(v):
+    if type(v) is not int:
+        raise ValueError('sym requires exact int v')
     for base, tag in ((PATH_AT, "path"), (NORM_AT, "norm"), (ERR_AT, "err"), (OUT_AT, "out"), (VEC_AT, "vec"),
                       (ARGS_AT, "args")):
         if base <= v < base + REGION:
@@ -210,6 +216,8 @@ def all_cases(fn, count):
 
 # ---------------------------------------------------------------- reconstruction
 def ext_of(norm, mut=frozenset()):
+    if type(norm) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('ext_of requires exact bytes/bytearray norm and exact frozenset mut')
     n = len(norm)
     if n == 2 and norm == b".." and "no_dotdot" not in mut:
         return None
