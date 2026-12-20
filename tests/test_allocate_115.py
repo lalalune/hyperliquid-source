@@ -264,3 +264,34 @@ def test_fallback_and_shard_slots_exact():
     else:
         raise AssertionError("malformed calls accepted")
     assert alloc.next_block == 0x10000  # refused before the block cursor moved
+
+
+def test_refill_uses_one_snapshot_of_cur_remaining():
+    # The route is decided from cur_remaining=100 (direct arm);
+    # the locked refill must carve from that same snapshot, not
+    # re-read a field that now reads 0 -- the re-read made
+    # current_carve return None and its unpack raise TypeError
+    # after the lock was taken.
+    class ChangingAllocator(Allocator):
+        @property
+        def cur_remaining(self):
+            reads = self.__dict__.get("_reads")
+            if reads:
+                return reads.pop(0)
+            return self.__dict__.get("_stored", 0)
+
+        @cur_remaining.setter
+        def cur_remaining(self, value):
+            self.__dict__["_stored"] = value
+
+    alloc = ChangingAllocator(field40=400, shift=0,
+                              shards=[Shard(0x1000, 10)])
+    alloc.snap_remaining = 100
+    alloc.gate888 = alloc.gate8a8 = 7
+    alloc.gate8d8 = alloc.gate8f8 = 9
+    alloc.cur_end = 0x2000
+    alloc.__dict__["_reads"] = [100, 0]
+    assert alloc.allocate(16, cpuid=0) == 0x1FF0
+    assert alloc.__dict__["_stored"] == 84
+    assert alloc.calls == [("post_direct",)]
+    assert alloc.global_locked is False
