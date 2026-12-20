@@ -186,5 +186,27 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_recon_serialize_exact_operands(self):
+        class Map(dict):
+            pass
+        copy = copy_at(0x2bc1190)
+        data, log, end, result = tool.recon_serialize(copy, 1, {}, 4096, 0, None)
+        self.assertEqual(data, b'\x86\xadtotal_oi_cap2\xb2oi_sz_cap_per_perp\xb1max_transfer_ntl2')
+        self.assertEqual(result, (tool.OK_WORD, tool.PATTERN, tool.PATTERN))
+        for args in ((Map(copy), 1, {}, 4096, 0, None),
+                     (copy, True, {}, 4096, 0, None),
+                     (copy, 1.0, {}, 4096, 0, None),
+                     (copy, 1, Map({}), 4096, 0, None),
+                     (copy, 1, {0x20: True, 0x21: 1}, 4096, 0, None),
+                     (copy, 1, {True: 1}, 4096, 0, None),
+                     (copy, 1, {}, 4096.0, 0, None),
+                     (copy, 1, {}, 4096, True, None),
+                     (copy, 1, {}, 4096, 0, True),
+                     (copy, 1, {}, 4096, 0, 1.0),
+                     (copy, 1, {}, 4096, 0, None, False),
+                     (copy, 1, {}, 4096, 0, None, Map({}))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.recon_serialize(*args)
+
 if __name__ == '__main__':
     unittest.main()
