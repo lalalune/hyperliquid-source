@@ -44,6 +44,16 @@ class Node:
         self.next = nxt
 
 
+def _field(obj, field):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing; unread fields stay unread below.
+    try:
+        return getattr(obj, field)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, field))
+
+
 def _read_string(name, string):
     """Snapshot one string member; return its delete op or None.
 
@@ -54,13 +64,14 @@ def _read_string(name, string):
     """
     if type(string) is not String:
         raise ValueError("%s is not a String: %r" % (name, string))
-    is_heap = string.is_heap
+    is_heap = _field(string, "is_heap")
     if type(is_heap) is not bool:
         raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
     if not is_heap:
         return None
-    pointer = _qword(name + ".pointer", string.pointer)
-    size = (_qword(name + ".capacity", string.capacity) + 1) & MASK64
+    pointer = _qword(name + ".pointer", _field(string, "pointer"))
+    size = (_qword(name + ".capacity",
+                   _field(string, "capacity")) + 1) & MASK64
     return ("delete", pointer, size)
 
 
@@ -78,11 +89,14 @@ def _read_chain(name, node, seen, ops):
         if id(node) in seen:
             raise ValueError("%s chain revisits a node: %r" % (name, node))
         seen.add(id(node))
-        pointer = _qword(name + " node pointer", node.pointer)
-        field_18 = node.field_18
-        str_40 = _read_string(name + ".str_40", node.str_40)
-        str_20 = _read_string(name + ".str_20", node.str_20)
-        nxt = node.next
+        pointer = _qword(name + " node pointer",
+                         _field(node, "pointer"))
+        field_18 = _field(node, "field_18")
+        str_40 = _read_string(name + ".str_40",
+                              _field(node, "str_40"))
+        str_20 = _read_string(name + ".str_20",
+                              _field(node, "str_20"))
+        nxt = _field(node, "next")
         ops.append(("call", field_18))
         if str_40 is not None:
             ops.append(str_40)
