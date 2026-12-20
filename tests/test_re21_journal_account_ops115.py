@@ -172,5 +172,46 @@ class NegativeControls(unittest.TestCase):
             T.Image(bytes(data))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(T.le(0x1234, 2), b'\x34\x12')
+        _b = bytearray(0xa8)
+        T.put_balance(_b, 7)
+        self.assertEqual(T.balance_of(_b), 7)
+        self.assertEqual(T.round16(17), 32)
+        _w = {'boundary': 'x', 'events': (), 'j': b'', 'journal': (), 'logs': (), 'slots': (), 'blocks': (), 'arcs': (), 'inputs_ok': True, 'out': b'', 'ret': None, 'regs_ok': True}
+        self.assertTrue(T.compare(_w, dict(_w)))
+        self.assertEqual(T.bucket_of({'slots': {3: bytes(20)}}, bytes(20)), (3, bytes(20)))
+        for fn, args in ((T.le, (True, 2)),
+                         (T.le, (1, Va(2))),
+                         (T.balance_of, (Blob(bytes(0xa8)),)),
+                         (T.put_balance, (Buf(bytearray(0xa8)), 7)),
+                         (T.put_balance, (bytearray(0xa8), Va(7))),
+                         (T.round16, (True,)),
+                         (T.round16, (Va(17),)),
+                         (lambda: T.compare(Map(_w), dict(_w)), ()),
+                         (lambda: T.compare(_w, Map(_w)), ()),
+                         (lambda: T.bucket_of(Map(slots={3: bytes(20)}), bytes(20)), ()),
+                         (lambda: T.bucket_of({'slots': {3: bytes(20)}}, Blob(bytes(20))), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
