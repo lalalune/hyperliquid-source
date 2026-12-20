@@ -106,6 +106,13 @@ def teardown(holder):
     # fields already released behind the refusal.
     if type(holder) is not dict:
         raise ValueError("holder must be an exact dict")
+    # Exact field set: a missing field crashed with a raw
+    # KeyError mid-validation, and an extra field was silently
+    # ignored, so a holder carrying a fourth pointer tore down
+    # as if that pointer did not exist.
+    if set(holder) != set(FIELDS) or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder must hold exactly the three fields")
     for field in FIELDS:
         ref = holder[field]
         if ref is not None and (type(ref) is not RefCounted
