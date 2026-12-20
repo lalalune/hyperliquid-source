@@ -73,15 +73,20 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     scaled_sum = 0
     clamped_sum = 0
     node = header.first
-    guard = 0
+    # The window itself has no node-count cap: a header-terminated
+    # chain of any length is walked in full. Refuse only a chain
+    # that revisits a node (a cycle that never reaches the
+    # header), detected by node identity rather than by counting
+    # past an arbitrary cap that also rejects long valid chains.
+    seen = set()
     while node is not header:
         if node is None:
             raise ValueError("list chain does not terminate at the header")
         if type(node) is not ListNode:
             raise ValueError("list chain holds a node that is not an exact list node")
-        guard += 1
-        if guard > 1 << 20:
+        if id(node) in seen:
             raise ValueError("list chain does not terminate at the header")
+        seen.add(id(node))
         if not callable(pair_total):
             raise ValueError("callee is not callable")
         result = pair_total(node.payload, arg1, arg2)
