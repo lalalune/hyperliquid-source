@@ -6,12 +6,21 @@ and size, parses the ELF section table, walks .eh_frame CIEs and FDEs, selects
 a concrete FDE whose CIE declares an LSDA pointer encoding, then decodes the
 referenced .gcc_except_table LSDA header and the complete call-site table.
 
+One validated identity reader covers the whole family: the ELF header and
+section table, canonical LEB128 and DW_EH_PE encodings, CIE/FDE records and
+their augmentation data, the LSDA header and call-site table, and the saved
+packet (strict JSON, exact recorded identity, MANIFEST.sha256) are all read
+through the exact grammars below, never first-matched, token-scraped or
+type-aliased. The public checker API, CLI output and recorded facts are
+preserved.
+
 The target binary is never executed, copied or emulated.
 '''
 
 import hashlib
 import json
 import os
+import re
 import struct
 import sys
 
@@ -25,209 +34,462 @@ FORMAT_SIZE = {0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 SIGNED_FORMATS = (0x0A, 0x0B, 0x0C)
 REQUIRED_SECTIONS = ('.text', '.eh_frame', '.gcc_except_table')
 
+_MASK64 = (1 << 64) - 1
+_EM_X86_64 = 62
+_SHT_PROGBITS = 1
+_SHT_STRTAB = 3
+_SHF_WRITE = 0x1
+_SHF_ALLOC = 0x2
+_SHF_EXECINSTR = 0x4
+# name -> (type, exact flags) for the sections this checker attests.
+_SECTION_IDENTITY = {
+    '.text': (_SHT_PROGBITS, _SHF_ALLOC | _SHF_EXECINSTR),
+    '.eh_frame': (_SHT_PROGBITS, _SHF_ALLOC),
+    '.gcc_except_table': (_SHT_PROGBITS, _SHF_ALLOC),
+}
+_RAW_CODES = {0x02: '<H', 0x0A: '<h', 0x03: '<I', 0x0B: '<i',
+              0x00: '<Q', 0x04: '<Q', 0x0C: '<q'}
+_AUGMENTATION = re.compile(r'^(?:|z[PLRS]+)$')
+_MANIFEST_LINE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9._-]+)$')
+_PACKET_FILES = ('README.md', 'evidence.json')
+_EVIDENCE_KEYS = {'task', 'component', 'claim_status', 'question', 'tool',
+                  'target', 'derived'}
 
-def read_uleb(blob, pos):
+
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise ValueError(what + ' is not an exact integer')
+    return value
+
+
+def _encode_uleb(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def _encode_sleb(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if (value == 0 and not byte & 0x40) or (value == -1 and byte & 0x40):
+            out.append(byte)
+            return bytes(out)
+        out.append(byte | 0x80)
+
+
+def _leb(blob, pos, signed, what):
+    if type(blob) is not bytes:
+        raise ValueError(what + ' input is not exact bytes')
+    _exact_int(pos, what + ' offset')
+    if not 0 <= pos < len(blob):
+        raise ValueError('truncated %s at offset %d' % (what, pos))
     value = 0
     shift = 0
+    cursor = pos
     while True:
-        if pos >= len(blob):
-            raise ValueError('truncated uleb128 at offset %d' % pos)
-        byte = blob[pos]
-        pos += 1
+        if cursor >= len(blob):
+            raise ValueError('truncated %s at offset %d' % (what, pos))
+        byte = blob[cursor]
+        cursor += 1
+        if cursor - pos > 10:
+            raise ValueError(what + ' wider than 64 bits')
         value |= (byte & 0x7F) << shift
-        if byte & 0x80 == 0:
-            return value, pos
         shift += 7
-        if shift > 63:
-            raise ValueError('uleb128 wider than 64 bits')
+        if not byte & 0x80:
+            break
+    if signed and byte & 0x40:
+        value -= 1 << shift
+    if not -_MASK64 - 1 <= value <= _MASK64:
+        raise ValueError(what + ' overflows 64 bits')
+    canonical = _encode_sleb(value) if signed else _encode_uleb(value)
+    if blob[pos:cursor] != canonical:
+        raise ValueError('non-canonical ' + what)
+    return value, cursor
+
+
+def read_uleb(blob, pos):
+    return _leb(blob, pos, False, 'uleb128')
 
 
 def read_sleb(blob, pos):
-    value = 0
-    shift = 0
-    while True:
-        if pos >= len(blob):
-            raise ValueError('truncated sleb128 at offset %d' % pos)
-        byte = blob[pos]
-        pos += 1
-        value |= (byte & 0x7F) << shift
-        shift += 7
-        if byte & 0x80 == 0:
-            if byte & 0x40:
-                value -= 1 << shift
-            return value, pos
-        if shift > 63:
-            raise ValueError('sleb128 wider than 64 bits')
+    return _leb(blob, pos, True, 'sleb128')
+
+
+def _check_encoding(encoding, what, allow_indirect, applications,
+                    allow_omit=False):
+    _exact_int(encoding, what + ' encoding')
+    if not 0 <= encoding <= 0xFF:
+        raise ValueError(what + ' encoding is not a byte')
+    if encoding == PE_OMIT:
+        if allow_omit:
+            return encoding
+        raise ValueError(what + ' encoding is DW_EH_PE_omit')
+    if (encoding & 0x0F) not in FORMAT_SIZE and (encoding & 0x0F) not in (0x01, 0x09):
+        raise ValueError('unsupported %s format 0x%02x' % (what, encoding & 0x0F))
+    if (encoding & 0x70) not in applications:
+        raise ValueError(
+            'unsupported %s application 0x%02x' % (what, encoding & 0x70))
+    if not allow_indirect and encoding & 0x80:
+        raise ValueError(what + ' encoding is indirect')
+    return encoding
+
+
+def _read_raw(blob, pos, fmt):
+    if fmt == 0x01:
+        return read_uleb(blob, pos)
+    if fmt == 0x09:
+        return read_sleb(blob, pos)
+    if fmt not in FORMAT_SIZE and fmt != 0x00:
+        raise ValueError('unsupported pointer format 0x%02x' % fmt)
+    width = 8 if fmt == 0x00 else FORMAT_SIZE[fmt]
+    if type(blob) is not bytes or not 0 <= pos or pos + width > len(blob):
+        raise ValueError('truncated encoded pointer at offset %d' % pos)
+    return struct.unpack_from(_RAW_CODES[fmt], blob, pos)[0], pos + width
 
 
 def read_encoded(blob, pos, encoding, field_va, datarel_va=0, func_va=0):
-    '''Decode one DW_EH_PE pointer; returns (value, next_pos, indirect).'''
+    '''Decode one DW_EH_PE pointer; returns (value, next_pos, indirect).
+
+    Only absolute and pc-relative applications are part of this identity;
+    datarel/funcrel/textrel spellings are rejected, never folded. The
+    indirect flag is reported for the caller, which decides whether a
+    stored (never dereferenced) pointer may carry it.
+    '''
+    _exact_int(field_va, 'encoded pointer field address')
     if encoding == PE_OMIT:
         return None, pos, False
-    fmt = encoding & 0x0F
-    app = encoding & 0x70
-    indirect = bool(encoding & 0x80)
-    if fmt == 0x00:
-        if pos + 8 > len(blob):
-            raise ValueError('truncated absptr at offset %d' % pos)
-        raw = int.from_bytes(blob[pos:pos + 8], 'little')
-        pos += 8
-    elif fmt == 0x01:
-        raw, pos = read_uleb(blob, pos)
-    elif fmt == 0x09:
-        raw, pos = read_sleb(blob, pos)
-    elif fmt in FORMAT_SIZE:
-        size = FORMAT_SIZE[fmt]
-        if pos + size > len(blob):
-            raise ValueError('truncated encoded pointer at offset %d' % pos)
-        raw = int.from_bytes(blob[pos:pos + size], 'little',
-                             signed=fmt in SIGNED_FORMATS)
-        pos += size
-    else:
-        raise ValueError('unsupported pointer encoding 0x%02x' % encoding)
-    if app == 0x00:
-        value = raw
-    elif app == 0x10:
-        value = field_va + raw
-    elif app == 0x30:
-        value = datarel_va + raw
-    elif app == 0x40:
-        value = func_va + raw
-    else:
-        raise ValueError('unsupported pointer application 0x%02x' % app)
-    return value, pos, indirect
+    _check_encoding(encoding, 'DW_EH_PE', allow_indirect=True,
+                    applications=(0x00, 0x10))
+    raw, pos = _read_raw(blob, pos, encoding & 0x0F)
+    value = field_va + raw if encoding & 0x70 == 0x10 else raw
+    if not 0 <= value <= _MASK64:
+        raise ValueError('encoded pointer outside the address space')
+    return value, pos, bool(encoding & 0x80)
+
+
+def _validate_section(data, section, name):
+    want_type, want_flags = _SECTION_IDENTITY[name]
+    if section.get('name') != name:
+        raise ValueError('section is not ' + name)
+    if section.get('type') != want_type:
+        raise ValueError(name + ' has an unexpected section type')
+    if section.get('flags') != want_flags:
+        raise ValueError(name + ' has unexpected section flags')
+    if section.get('entsize') != 0:
+        raise ValueError(name + ' carries a stray entry size')
+    if section.get('link') != 0 or section.get('info') != 0:
+        raise ValueError(name + ' carries a stray link/info')
+    align = section.get('addralign')
+    if type(align) is not int or align <= 0 or align & (align - 1):
+        raise ValueError(name + ' alignment is not a power of two')
+    for field in ('va', 'offset', 'size'):
+        _exact_int(section.get(field), name + ' ' + field)
+    if section['size'] <= 0:
+        raise ValueError(name + ' is empty')
+    if section['va'] <= 0:
+        raise ValueError(name + ' has a null address')
+    if (section['va'] - section['offset']) % 4096 != 0:
+        raise ValueError(name + ' address and offset are not page-congruent')
+    if section['offset'] < 0 or section['offset'] + section['size'] > len(data):
+        raise ValueError(name + ' extent overruns the target file')
+    return section
 
 
 def parse_sections(data):
-    if data[:4] != ELF_MAGIC or data[4] != 2 or data[5] != 1:
-        raise ValueError('not a little-endian ELF64 image')
-    shoff = struct.unpack_from('<Q', data, 0x28)[0]
-    shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3A)
-    if shentsize < 64 or shnum == 0:
-        raise ValueError('unusable section header table')
+    if type(data) is not bytes:
+        raise ValueError('target bytes are not exact bytes')
+    if len(data) < 64:
+        raise ValueError('truncated ELF header')
+    if data[:16] != b'\x7fELF\x02\x01\x01\x00\x00' + bytes(7):
+        raise ValueError(
+            'not an exact ELFCLASS64 little-endian System V identity')
+    e_type, e_machine, e_version = struct.unpack_from('<HHI', data, 16)
+    if e_type not in (2, 3):
+        raise ValueError('not an ET_EXEC/ET_DYN executable')
+    if e_machine != _EM_X86_64:
+        raise ValueError('not EM_X86_64')
+    if e_version != 1:
+        raise ValueError('not EV_CURRENT')
+    e_flags, = struct.unpack_from('<I', data, 48)
+    if e_flags != 0:
+        raise ValueError('unexpected e_flags')
+    ehsize, phentsize, _phnum, shentsize, shnum, shstrndx = \
+        struct.unpack_from('<HHHHHH', data, 52)
+    if ehsize != 64:
+        raise ValueError('unexpected ELF header size')
+    if phentsize not in (0, 56):
+        raise ValueError('unexpected program header entry size')
+    if shentsize != 64:
+        raise ValueError('unexpected section header size')
+    shoff, = struct.unpack_from('<Q', data, 0x28)
+    if shoff <= 0 or shoff % 8 != 0 or shoff + 64 > len(data):
+        raise ValueError('unexpected section table offset')
+
+    def raw_entry(index):
+        base = shoff + index * 64
+        if base + 64 > len(data):
+            raise ValueError('section table past end of file')
+        return struct.unpack_from('<IIQQQQIIQQ', data, base)
+
+    first = raw_entry(0)
+    if shnum == 0:
+        shnum = first[5]
+    if shstrndx == 0xFFFF:
+        shstrndx = first[6]
+    if shnum <= 0:
+        raise ValueError('no sections')
+    if shoff + shnum * 64 > len(data):
+        raise ValueError('section table past end of file')
+    if not 0 < shstrndx < shnum:
+        raise ValueError('section name table index out of range')
     sections = []
     for index in range(shnum):
-        base = shoff + index * shentsize
-        name_off, sh_type, flags, va, offset, size = struct.unpack_from(
-            '<IIQQQQ', data, base)
-        sections.append({'index': index, 'name_off': name_off,
-                         'type': sh_type, 'flags': flags, 'va': va,
-                         'offset': offset, 'size': size})
-    strtab = sections[shstrndx]['offset']
+        fields = raw_entry(index)
+        sections.append({'index': index, 'name_off': fields[0],
+                         'type': fields[1], 'flags': fields[2],
+                         'va': fields[3], 'offset': fields[4],
+                         'size': fields[5], 'link': fields[6],
+                         'info': fields[7], 'addralign': fields[8],
+                         'entsize': fields[9]})
+    null = sections[0]
+    if (null['name_off'] or null['type'] or null['flags'] or null['va']
+            or null['offset'] or null['info'] or null['addralign']
+            or null['entsize']):
+        raise ValueError('section 0 is not the null section')
+    strings = sections[shstrndx]
+    if (strings['type'] != _SHT_STRTAB or strings['flags'] or strings['va']
+            or strings['link'] or strings['info']
+            or strings['addralign'] != 1 or strings['entsize']):
+        raise ValueError('section name table has an unexpected identity')
+    if strings['size'] <= 0 or strings['offset'] + strings['size'] > len(data):
+        raise ValueError('section name table past end of file')
+    table = data[strings['offset']:strings['offset'] + strings['size']]
+    if table[:1] != NUL or table[-1:] != NUL:
+        raise ValueError('section name table is not NUL-framed')
+    seen = set()
     for section in sections:
-        start = strtab + section['name_off']
-        stop = data.index(NUL, start)
-        section['name'] = data[start:stop].decode('utf-8')
+        if section['name_off'] >= len(table):
+            raise ValueError('section name past name table')
+        zero = table.find(NUL, section['name_off'])
+        if zero < 0:
+            raise ValueError('unterminated section name')
+        raw_name = table[section['name_off']:zero]
+        if not all(0x20 <= byte < 0x7F for byte in raw_name):
+            raise ValueError('section name is not printable ASCII')
+        name = raw_name.decode('ascii')
+        if section['index'] > 0 and not name:
+            raise ValueError('unnamed section past section 0')
+        if name in seen:
+            raise ValueError('duplicate section name ' + name)
+        seen.add(name)
+        section['name'] = name
+    for section in sections:
+        if section['name'] in _SECTION_IDENTITY:
+            _validate_section(data, section, section['name'])
     return sections
 
 
-def parse_cie(blob, pos, base_va):
-    cie = {'version': blob[pos]}
+def parse_cie(blob, pos, base_va, record_end=None):
+    if type(blob) is not bytes:
+        raise ValueError('CIE input is not exact bytes')
+    _exact_int(pos, 'CIE offset')
+    _exact_int(base_va, 'CIE base address')
+    if record_end is None:
+        record_end = len(blob)
+    _exact_int(record_end, 'CIE record end')
+    if not 0 <= pos < record_end <= len(blob):
+        raise ValueError('CIE record outside its stream')
+    start = pos
+    version = blob[pos]
     pos += 1
-    stop = blob.index(NUL, pos)
-    augmentation = blob[pos:stop].decode('ascii')
-    pos = stop + 1
-    cie['augmentation'] = augmentation
+    if version not in (1, 3, 4):
+        raise ValueError('unsupported CIE version %d' % version)
+    zero = blob.find(NUL, pos, record_end)
+    if zero < 0:
+        raise ValueError('unterminated CIE augmentation')
+    raw_augmentation = blob[pos:zero]
+    if not all(0x20 <= byte < 0x7F for byte in raw_augmentation):
+        raise ValueError('CIE augmentation is not printable ASCII')
+    augmentation = raw_augmentation.decode('ascii')
+    if not _AUGMENTATION.match(augmentation):
+        raise ValueError('unsupported CIE augmentation %r' % augmentation)
+    if len(set(augmentation[1:])) != len(augmentation[1:]):
+        raise ValueError('duplicate CIE augmentation %r' % augmentation)
+    pos = zero + 1
     address_size = 8
     segment_size = 0
-    if cie['version'] >= 4:
+    if version == 4:
+        if pos + 2 > record_end:
+            raise ValueError('truncated CIE address/segment size')
         address_size = blob[pos]
         segment_size = blob[pos + 1]
         pos += 2
+        if address_size != 8 or segment_size != 0:
+            raise ValueError('unexpected CIE address/segment size')
     code_align, pos = read_uleb(blob, pos)
+    if code_align <= 0:
+        raise ValueError('CIE code alignment factor is zero')
     data_align, pos = read_sleb(blob, pos)
-    if cie['version'] == 1:
+    if data_align == 0:
+        raise ValueError('CIE data alignment factor is zero')
+    if version == 1:
+        if pos >= record_end:
+            raise ValueError('truncated CIE return register')
         return_register = blob[pos]
         pos += 1
     else:
         return_register, pos = read_uleb(blob, pos)
-    cie.update({'address_size': address_size, 'segment_size': segment_size,
-                'code_alignment': code_align, 'data_alignment': data_align,
-                'return_address_register': return_register,
-                'fde_encoding': 0x00, 'lsda_encoding': PE_OMIT,
-                'personality': None, 'augmentation_data_length': None})
+    if pos > record_end:
+        raise ValueError('CIE header overruns its record')
+    cie = {'version': version, 'augmentation': augmentation,
+           'address_size': address_size, 'segment_size': segment_size,
+           'code_alignment': code_align, 'data_alignment': data_align,
+           'return_address_register': return_register,
+           'fde_encoding': 0x00, 'lsda_encoding': PE_OMIT,
+           'personality': None, 'augmentation_data_length': None}
     if augmentation.startswith('z'):
         aug_len, pos = read_uleb(blob, pos)
         aug_end = pos + aug_len
+        if aug_end > record_end:
+            raise ValueError('CIE augmentation overruns its record')
         cie['augmentation_data_length'] = aug_len
         for char in augmentation[1:]:
             if char == 'R':
-                cie['fde_encoding'] = blob[pos]
+                if pos >= aug_end:
+                    raise ValueError('truncated CIE FDE encoding')
+                cie['fde_encoding'] = _check_encoding(
+                    blob[pos], 'FDE', allow_indirect=False,
+                    applications=(0x00, 0x10))
                 pos += 1
             elif char == 'L':
-                cie['lsda_encoding'] = blob[pos]
+                if pos >= aug_end:
+                    raise ValueError('truncated CIE LSDA encoding')
+                cie['lsda_encoding'] = _check_encoding(
+                    blob[pos], 'LSDA', allow_indirect=True,
+                    applications=(0x00, 0x10))
                 pos += 1
             elif char == 'P':
-                encoding = blob[pos]
+                if pos >= aug_end:
+                    raise ValueError('truncated CIE personality encoding')
+                encoding = _check_encoding(
+                    blob[pos], 'personality', allow_indirect=True,
+                    applications=(0x00, 0x10))
                 pos += 1
                 value, pos, indirect = read_encoded(
                     blob, pos, encoding, base_va + pos)
                 cie['personality'] = {'encoding': encoding, 'value': value,
                                       'indirect': indirect}
-            elif char in ('S', 'B', 'G'):
+            elif char == 'S':
                 continue
-            else:
-                raise ValueError('unsupported CIE augmentation %r' % char)
-        pos = max(pos, aug_end)
-    cie['size'] = pos
+        if pos != aug_end:
+            raise ValueError('CIE augmentation length mismatch')
+    cie['size'] = pos - start
     return cie
 
 
-def parse_fde(blob, pos, cie, base_va):
-    encoding = cie['fde_encoding']
-    entry, pos, entry_indirect = read_encoded(blob, pos, encoding, base_va + pos)
-    length, pos, length_indirect = read_encoded(
-        blob, pos, encoding & 0x0F, base_va + pos)
-    fde = {'entry': entry, 'range': length, 'end': None,
+def parse_fde(blob, pos, cie, base_va, record_end=None):
+    if type(blob) is not bytes:
+        raise ValueError('FDE input is not exact bytes')
+    _exact_int(pos, 'FDE offset')
+    _exact_int(base_va, 'FDE base address')
+    if record_end is None:
+        record_end = len(blob)
+    if not 0 <= pos < record_end <= len(blob):
+        raise ValueError('FDE record outside its stream')
+    if type(cie) is not dict:
+        raise ValueError('FDE CIE is not a record')
+    encoding = _check_encoding(cie.get('fde_encoding'), 'FDE',
+                               allow_indirect=False,
+                               applications=(0x00, 0x10))
+    entry, pos, entry_indirect = read_encoded(blob, pos, encoding,
+                                              base_va + pos)
+    if entry is None or entry <= 0:
+        raise ValueError('FDE initial location is empty')
+    length, pos = _read_raw(blob, pos, encoding & 0x0F)
+    if length <= 0:
+        raise ValueError('FDE extent is empty or negative')
+    if entry + length > _MASK64 + 1:
+        raise ValueError('FDE extent outside the address space')
+    if pos > record_end:
+        raise ValueError('FDE header overruns its record')
+    fde = {'entry': entry, 'range': length, 'end': entry + length,
            'initial_location_encoding': encoding,
            'initial_location_indirect': entry_indirect,
-           'range_indirect': length_indirect,
+           'range_indirect': False,
            'augmentation_data_length': None, 'lsda': None}
-    if entry is not None and length is not None:
-        fde['end'] = entry + length
-    if cie['augmentation'].startswith('z'):
+    augmentation = cie.get('augmentation')
+    if type(augmentation) is not str or not _AUGMENTATION.match(augmentation):
+        raise ValueError('FDE CIE augmentation is not an identity')
+    if augmentation.startswith('z'):
         aug_len, pos = read_uleb(blob, pos)
         aug_end = pos + aug_len
+        if aug_end > record_end:
+            raise ValueError('FDE augmentation overruns its record')
         fde['augmentation_data_length'] = aug_len
-        if 'L' in cie['augmentation'][1:]:
+        if 'L' in augmentation[1:]:
+            lsda_encoding = _check_encoding(
+                cie.get('lsda_encoding'), 'LSDA', allow_indirect=True,
+                applications=(0x00, 0x10))
             value, pos, indirect = read_encoded(
-                blob, pos, cie['lsda_encoding'], base_va + pos)
-            fde['lsda'] = {'encoding': cie['lsda_encoding'], 'value': value,
+                blob, pos, lsda_encoding, base_va + pos)
+            fde['lsda'] = {'encoding': lsda_encoding, 'value': value,
                            'indirect': indirect}
-        pos = max(pos, aug_end)
+        if pos != aug_end:
+            raise ValueError('FDE augmentation length mismatch')
     return fde, pos
 
 
 def walk_eh_frame(blob, base_va):
+    if type(blob) is not bytes:
+        raise ValueError('.eh_frame input is not exact bytes')
+    _exact_int(base_va, '.eh_frame base address')
     cies = {}
     fdes = []
     pos = 0
     total = len(blob)
-    while pos + 4 <= total:
+    while pos < total:
+        if total - pos < 4:
+            raise ValueError('trailing bytes in .eh_frame')
+        if pos % 4 != 0:
+            raise ValueError('.eh_frame record is not 4-byte aligned')
         start = pos
         length = struct.unpack_from('<I', blob, pos)[0]
         pos += 4
         if length == 0:
+            if any(blob[pos:total]):
+                raise ValueError(
+                    'non-zero bytes after the .eh_frame terminator')
             break
         if length == 0xFFFFFFFF:
-            length = struct.unpack_from('<Q', blob, pos)[0]
-            pos += 8
+            raise ValueError('DWARF64 .eh_frame record is unsupported')
+        if length < 4 or length % 4 != 0:
+            raise ValueError(
+                'unsupported .eh_frame record length %d' % length)
         record_end = pos + length
         if record_end > total:
             raise ValueError('record at offset %d overruns .eh_frame' % start)
         cie_pointer = struct.unpack_from('<I', blob, pos)[0]
         if cie_pointer == 0:
-            cie = parse_cie(blob, pos + 4, base_va)
+            cie = parse_cie(blob, pos + 4, base_va, record_end)
             cie['record_offset'] = start
             cie['record_bytes_hex'] = blob[start:record_end].hex()
             cies[start] = cie
         else:
             cie_offset = pos - cie_pointer
-            cie = cies.get(cie_offset)
-            if cie is None:
-                raise ValueError('FDE at %d references unknown CIE %d'
-                                 % (start, cie_offset))
-            fde, _pos = parse_fde(blob, pos + 4, cie, base_va)
+            if not 0 <= cie_offset < start or cie_offset not in cies:
+                raise ValueError(
+                    'FDE at %d references unknown CIE %d'
+                    % (start, cie_offset))
+            cie = cies[cie_offset]
+            fde, _pos = parse_fde(blob, pos + 4, cie, base_va, record_end)
             fde['record_offset'] = start
             fde['cie_record_offset'] = cie_offset
             fde['record_bytes_hex'] = blob[start:record_end].hex()
@@ -237,6 +499,10 @@ def walk_eh_frame(blob, base_va):
 
 
 def decode_lsda(blob, lsda_va, section_va):
+    if type(blob) is not bytes:
+        raise ValueError('LSDA input is not exact bytes')
+    _exact_int(lsda_va, 'LSDA address')
+    _exact_int(section_va, '.gcc_except_table address')
     pos = lsda_va - section_va
     if pos < 0 or pos >= len(blob):
         raise ValueError('LSDA pointer outside .gcc_except_table')
@@ -245,40 +511,60 @@ def decode_lsda(blob, lsda_va, section_va):
     pos += 1
     lpstart_value = None
     if lpstart_encoding != PE_OMIT:
+        _check_encoding(lpstart_encoding, 'LSDA LPStart',
+                        allow_indirect=False, applications=(0x00, 0x10))
         lpstart_value, pos, _lp = read_encoded(
-            blob, pos, lpstart_encoding, section_va + pos,
-            datarel_va=section_va)
+            blob, pos, lpstart_encoding, section_va + pos)
+    if pos >= len(blob):
+        raise ValueError('truncated LSDA header')
     ttype_encoding = blob[pos]
     pos += 1
     ttype_offset = None
     if ttype_encoding != PE_OMIT:
+        # The type-table base may be datarel in the Itanium ABI; the
+        # offset itself is a canonical ULEB128 and no value is folded.
+        _check_encoding(ttype_encoding, 'LSDA TType',
+                        allow_indirect=True,
+                        applications=(0x00, 0x10, 0x30))
         ttype_offset, pos = read_uleb(blob, pos)
+    if pos >= len(blob):
+        raise ValueError('truncated LSDA header')
     call_site_encoding = blob[pos]
     pos += 1
+    _check_encoding(call_site_encoding, 'LSDA call-site',
+                    allow_indirect=False, applications=(0x00,))
+    if (call_site_encoding & 0x0F) in SIGNED_FORMATS + (0x09,):
+        raise ValueError('LSDA call-site encoding is signed')
     length_offset = pos - header_start
     table_length, pos = read_uleb(blob, pos)
+    if table_length <= 0:
+        raise ValueError('LSDA call-site table is empty')
     header_end = pos
+    table_end = header_end + table_length
+    if table_end > len(blob):
+        raise ValueError('call-site table overruns .gcc_except_table')
     sites = []
-    table_start = header_end
-    remaining = table_length
-    while remaining > 0:
-        field_va = section_va + pos
-        site_start, pos, _a = read_encoded(
-            blob, pos, call_site_encoding, field_va)
-        site_length, pos, _b = read_encoded(
-            blob, pos, call_site_encoding, section_va + pos)
-        landing, pos, _c = read_encoded(
-            blob, pos, call_site_encoding, section_va + pos)
+    previous_end = None
+    while pos < table_end:
+        site_start, pos = _read_raw(blob, pos, call_site_encoding & 0x0F)
+        site_length, pos = _read_raw(blob, pos, call_site_encoding & 0x0F)
+        landing, pos = _read_raw(blob, pos, call_site_encoding & 0x0F)
         action, pos = read_uleb(blob, pos)
-        remaining = table_length - (pos - table_start)
-        if remaining < 0:
+        if pos > table_end:
             raise ValueError('call-site table overruns its declared length')
+        if site_start < 0 or site_length <= 0 or landing < 0:
+            raise ValueError('call-site extent is empty or negative')
+        if site_start + site_length > _MASK64 + 1:
+            raise ValueError('call-site extent outside the address space')
+        if previous_end is not None and site_start < previous_end:
+            raise ValueError('call-site table overlaps or is out of order')
+        previous_end = site_start + site_length
         sites.append({'index': len(sites),
                       'start_offset': site_start,
                       'byte_length': site_length,
-                      'landing_pad': None if landing is None else '0x%x' % landing,
+                      'landing_pad': '0x%x' % landing,
                       'action': action})
-    if remaining != 0:
+    if pos != table_end or not sites:
         raise ValueError('call-site table does not consume its length')
     return {'header': {
                 'lpstart_encoding': lpstart_encoding,
@@ -290,7 +576,7 @@ def decode_lsda(blob, lsda_va, section_va):
                 'call_site_table_length_offset': length_offset,
                 'call_site_table_offset': header_end - header_start,
                 'header_bytes_hex': blob[header_start:header_end].hex()},
-            'call_site_table_bytes_hex': blob[header_end:header_end + table_length].hex(),
+            'call_site_table_bytes_hex': blob[header_end:table_end].hex(),
             'call_sites': sites}
 
 
@@ -356,6 +642,7 @@ def analyse(path=TARGET):
     for name in REQUIRED_SECTIONS:
         if name not in found:
             raise ValueError('missing required section %s' % name)
+    text = found['.text']
     eh = found['.eh_frame']
     gcc = found['.gcc_except_table']
     eh_blob = data[eh['offset']:eh['offset'] + eh['size']]
@@ -384,6 +671,25 @@ def analyse(path=TARGET):
         raise ValueError('no FDE with a bounded LSDA call-site table found')
     eligible.sort(key=lambda item: item[0])
     _entry, fde, record = eligible[0]
+    # The attested record is bound to its FDE, not merely decodable: the
+    # extent lies in .text, LPStart is omitted or the FDE entry, the sites
+    # form one contiguous chain ending exactly at the FDE range, and every
+    # landing pad is 0 (none) or inside the FDE extent.
+    if not (text['va'] <= fde['entry'] and fde['end'] <= text['va'] + text['size']):
+        raise ValueError('selected FDE extent is not inside .text')
+    lpstart = record['header']['lpstart_value']
+    if lpstart is not None and int(lpstart, 16) != fde['entry']:
+        raise ValueError('selected LSDA LPStart is not the FDE entry')
+    previous_end = None
+    for site in record['call_sites']:
+        if previous_end is not None and site['start_offset'] != previous_end:
+            raise ValueError('selected call-site table is not contiguous')
+        previous_end = site['start_offset'] + site['byte_length']
+        landing = int(site['landing_pad'], 16)
+        if landing and landing >= fde['range']:
+            raise ValueError('selected landing pad is outside the FDE extent')
+    if previous_end != fde['range']:
+        raise ValueError('selected call-site table does not end at the FDE range')
     cie = cies[fde['cie_record_offset']]
     lsda_va = fde['lsda']['value']
     controls = negative_controls(eh_blob, eh['va'], gcc_blob, gcc['va'],
@@ -426,7 +732,12 @@ def analyse(path=TARGET):
 
 def compare_recorded(recorded, derived, path=''):
     problems = []
-    if isinstance(recorded, dict) and isinstance(derived, dict):
+    if type(recorded) is not type(derived):
+        # 552.0 == 552 and True == 1 in Python; a recorded spelling that
+        # only aliases the derived value is not the derived identity.
+        problems.append('%s: recorded %r, derived %r'
+                        % (path or '/', recorded, derived))
+    elif isinstance(recorded, dict):
         for key in sorted(set(recorded) | set(derived)):
             sub = path + '/' + key
             if key not in derived:
@@ -436,7 +747,7 @@ def compare_recorded(recorded, derived, path=''):
                 problems.append('%s: derived but not recorded' % sub)
                 continue
             problems.extend(compare_recorded(recorded[key], derived[key], sub))
-    elif isinstance(recorded, list) and isinstance(derived, list):
+    elif isinstance(recorded, list):
         if len(recorded) != len(derived):
             problems.append('%s: recorded %d entries, derived %d'
                             % (path, len(recorded), len(derived)))
@@ -449,27 +760,115 @@ def compare_recorded(recorded, derived, path=''):
     return problems
 
 
+def _load_evidence(path):
+    with open(path, 'rb') as handle:
+        raw = handle.read()
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError as error:
+        raise ValueError('evidence.json is not UTF-8: %s' % error)
+
+    def no_duplicates(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise ValueError('evidence.json duplicate key %r' % key)
+            out[key] = value
+        return out
+
+    def no_constants(value):
+        raise ValueError('evidence.json non-JSON constant ' + value)
+
+    try:
+        evidence = json.loads(text, object_pairs_hook=no_duplicates,
+                              parse_constant=no_constants)
+    except ValueError as error:
+        raise ValueError('evidence.json is not strict JSON: %s' % error)
+    if type(evidence) is not dict or set(evidence) != _EVIDENCE_KEYS:
+        raise ValueError('evidence.json top-level keys mismatch')
+    for key in ('task', 'component', 'claim_status', 'question', 'tool'):
+        if type(evidence[key]) is not str or not evidence[key]:
+            raise ValueError('evidence.json %s is not a recorded string' % key)
+    if evidence['tool'] != 'tools/foundation_lsda_call_site.py':
+        raise ValueError('evidence.json tool mismatch')
+    target = evidence['target']
+    if type(target) is not dict or set(target) != {'release', 'path',
+                                                    'sha256', 'size'}:
+        raise ValueError('evidence.json target keys mismatch')
+    if (type(target['release']) is not int or target['release'] != 115
+            or target['path'] != 'artifacts/node/115/hl-node'
+            or target['sha256'] != TARGET_SHA256
+            or type(target['size']) is not int
+            or target['size'] != TARGET_SIZE):
+        raise ValueError('evidence.json target identity mismatch')
+    return evidence
+
+
+def _verify_manifest(packet):
+    manifest_path = os.path.join(packet, 'MANIFEST.sha256')
+    if not os.path.isfile(manifest_path):
+        return []
+    with open(manifest_path, 'rb') as handle:
+        raw = handle.read()
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError as error:
+        return ['MANIFEST.sha256 is not UTF-8: %s' % error]
+    if not text.endswith('\n') or '\r' in text:
+        return ['MANIFEST.sha256 is not LF-terminated lines']
+    problems = []
+    listed = []
+    for line in text.splitlines():
+        match = _MANIFEST_LINE.match(line)
+        if match is None:
+            problems.append('MANIFEST.sha256 line mismatch: %r' % line)
+            continue
+        digest, name = match.groups()
+        listed.append(name)
+        path = os.path.join(packet, name)
+        if not os.path.isfile(path):
+            problems.append('MANIFEST.sha256 lists missing file ' + name)
+            continue
+        with open(path, 'rb') as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
+        if actual != digest:
+            problems.append('MANIFEST.sha256 digest mismatch for ' + name)
+    if sorted(listed) != sorted(_PACKET_FILES) or len(listed) != len(set(listed)):
+        problems.append('MANIFEST.sha256 file set mismatch')
+    return problems
+
+
 def main(argv):
     path = TARGET
     packet = None
     args = list(argv)
     while args:
         arg = args.pop(0)
-        if arg == '--target':
-            path = args.pop(0)
-        elif arg == '--packet':
-            packet = args.pop(0)
+        if arg in ('--target', '--packet'):
+            if not args:
+                raise SystemExit('missing value for %r' % arg)
+            if arg == '--target':
+                path = args.pop(0)
+            else:
+                packet = args.pop(0)
         else:
             raise SystemExit('unexpected argument %r' % arg)
     derived = analyse(path)
     if packet is None:
         print(json.dumps(derived, indent=2, sort_keys=True))
         return 0
-    with open(os.path.join(packet, 'evidence.json'), 'r', encoding='utf-8') as handle:
-        evidence = json.load(handle)
-    recorded = evidence.get('derived')
-    problems = ['evidence.json has no derived block'] if recorded is None \
-        else compare_recorded(recorded, derived)
+    problems = _verify_manifest(packet)
+    try:
+        evidence = _load_evidence(os.path.join(packet, 'evidence.json'))
+    except (OSError, ValueError) as error:
+        problems.append(str(error))
+        evidence = None
+    if evidence is not None:
+        recorded = evidence.get('derived')
+        if recorded is None:
+            problems.append('evidence.json has no derived block')
+        else:
+            problems.extend(compare_recorded(recorded, derived))
     if problems:
         print('packet mismatch: %d field(s)' % len(problems))
         for problem in problems:
