@@ -239,8 +239,12 @@ class AddressSetModels(unittest.TestCase):
         self.assertEqual(packet.hash20(key, seed, secret), expected)
 
     def test_bad_hash_inputs_are_rejected(self):
+        class Blob(bytes):
+            pass
         for key, seed, secret in ((b"", 0, 0), (bytes(21), 0, 0), (bytes(20), -1, 0),
-                                  (bytes(20), 0, 1 << 64)):
+                                  (bytes(20), 0, 1 << 64), (Blob(bytes(20)), 0, 0),
+                                  (list(bytes(20)), 0, 0), (bytes(20), True, 0),
+                                  (bytes(20), 0, True)):
             with self.subTest(key=key, seed=seed, secret=secret):
                 with self.assertRaises(ValueError):
                     packet.hash20(key, seed, secret)
