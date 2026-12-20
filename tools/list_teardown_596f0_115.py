@@ -53,12 +53,15 @@ def list_teardown(holder):
     buffer_inline = holder["buffer_inline"]
     if type(buffer_inline) is not bool:
         raise ValueError("buffer_inline must be a bool")
+    # The buffer count is the qword at holder+0x08, read in the buffer
+    # phase at native width; count * 8 wraps mod 2**64. Validate it
+    # before materialising the per-node ops: a malformed count with
+    # a huge chain length used to hang/OOM building the op list
+    # instead of refusing.
+    size = (_qword("count", holder["count"]) * 8) & MASK64
     ops = []
     for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
-    # The buffer count is the qword at holder+0x08, read in the buffer
-    # phase at native width; count * 8 wraps mod 2**64.
-    size = (_qword("count", holder["count"]) * 8) & MASK64
     ops.append(("memset_buffer", size))
     ops.append(("clear_list_slots",))
     if not buffer_inline:
