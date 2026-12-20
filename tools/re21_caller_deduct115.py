@@ -738,10 +738,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -791,6 +795,8 @@ CODE_LEN, CODE_DELEGATED = 0x50, 0x7c
 
 # ---------------------------------------------------------------- reconstruction
 def grow_count(len0, cap0, pushes, no_grow=False):
+    if type(len0) is not int or type(cap0) is not int or type(pushes) is not int or type(no_grow) is not bool:
+        raise ValueError('grow_count requires exact int len0/cap0/pushes and exact bool no_grow')
     n, length, cap = 0, len0, cap0
     for _ in range(pushes):
         if length == cap and not no_grow:
@@ -864,6 +870,8 @@ def model(c, mut=frozenset()):
 
 
 def entry_bytes(tag, old, address):
+    if type(tag) is not int or type(address) not in (bytes, bytearray) or (tag == 3 and type(old) is not int):
+        raise ValueError('entry_bytes requires exact int tag, exact bytes/bytearray address and exact int old for tag 3')
     """Expected bytes of one appended 0x58-byte journal entry (sentinel where untouched)."""
     e = bytearray([0xa5]) * ENTRY
     e[0] = tag
@@ -877,6 +885,8 @@ def entry_bytes(tag, old, address):
 
 
 def old_entry(i):
+    if type(i) is not int:
+        raise ValueError('old_entry requires exact int i')
     return bytes((i * 7 + j * 13 + 1) & 0xff for j in range(ENTRY))
 
 
