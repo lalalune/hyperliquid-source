@@ -1,13 +1,20 @@
 from pathlib import Path
+from types import MappingProxyType
 import sys,hashlib,json
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CTX=cpu.INPUT;OUTER=CTX+0x10000;OUT=OUTER+0x1000
-CASES=[dict(start=0x2d25620,end=0x2d275c3,entry=0x2d25642,tag=0x10e8,extra=None,cold=(0x2d26226,0x2d2623f),sentinel=0x2d2569b,prepare=0x2d25712,skip=0x2d257bc),dict(start=0x5a07ec0,end=0x5a0871c,entry=0x5a07ee2,tag=0x10e8,extra=0x39c8,cold=(0x5a08563,0x5a0857c),sentinel=0x5a07f3b,prepare=0x5a07fce,skip=0x5a08351),dict(start=0x5a08720,end=0x5a08f7c,entry=0x5a08742,tag=0x1c58,extra=0x4538,cold=(0x5a08dc3,0x5a08ddc),sentinel=0x5a0879b,prepare=0x5a0882e,skip=0x5a08bb1)]
+CASES=tuple(MappingProxyType(c) for c in [dict(start=0x2d25620,end=0x2d275c3,entry=0x2d25642,tag=0x10e8,extra=None,cold=(0x2d26226,0x2d2623f),sentinel=0x2d2569b,prepare=0x2d25712,skip=0x2d257bc),dict(start=0x5a07ec0,end=0x5a0871c,entry=0x5a07ee2,tag=0x10e8,extra=0x39c8,cold=(0x5a08563,0x5a0857c),sentinel=0x5a07f3b,prepare=0x5a07fce,skip=0x5a08351),dict(start=0x5a08720,end=0x5a08f7c,entry=0x5a08742,tag=0x1c58,extra=0x4538,cold=(0x5a08dc3,0x5a08ddc),sentinel=0x5a0879b,prepare=0x5a0882e,skip=0x5a08bb1)])
 class Machine(cpu.Machine):
  def shift(self,kind,value,count,bits):
+  if kind==1 and type(kind) is not int:raise ValueError('outside selected ROR64 domain')
   if kind!=1:return super().shift(kind,value,count,bits)
+  # The selected ROR64 arm reads exact native operands and the
+  # exact 4-flag list: a bool/subclass value rotated as 0/1 and a
+  # short flags list crashed raw mid-store.
+  if type(value) is not int or type(count) is not int or type(bits) is not int:raise ValueError('outside selected ROR64 domain')
+  if type(self.flags) is not list or len(self.flags)!=4:raise ValueError('exchange freeze flags must be an exact 4-list')
   # Selected ROR64 immediates only; count3 is the actual corruption control.
   # Intel SDM Vol2B RCL/RCR/ROL/ROR: CF=MSB, OF undefined for count>1,
   # other modeled flags unchanged. No shared evaluator change.
@@ -16,6 +23,12 @@ class Machine(cpu.Machine):
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None]
   return result
  def bounds(self,a,n,write=False):
+  # Bounds are over exact native addresses/sizes and one of the
+  # pinned lane cases: a bool/float address aliased a field, a
+  # truthy non-bool write flag silently swapped the role set, and
+  # a fabricated case dict widened the readable fields.
+  if type(a) is not int or type(n) is not int or n<=0 or type(write) is not bool:raise ValueError('outside exchange prelude fields')
+  if not any(self.case is c for c in CASES):raise ValueError('outside exchange prelude fields')
   c=self.case;roles=[(cpu.STACK,0x200),(OUT,8)]
   if not write:
    roles += [(CTX+c['tag'],4),(CTX+c['tag']+8,8),(OUTER,4)]
@@ -27,6 +40,10 @@ class Machine(cpu.Machine):
  def spill(self,a,r,n):self.bounds(a,n,True);return super().spill(a,r,n)
  def call(self,*args):raise ValueError('exchange prelude helper execution forbidden')
 def put(m,a,v,n=8):
+ # A field store is an exact native word at an exact address: a
+ # bool/float/subclass value or an out-of-width value crashed raw
+ # (or aliased the field) instead of refusing.
+ if type(a) is not int or type(v) is not int or type(n) is not int or n not in (1,2,4,8) or not 0<=v<(1<<(8*n)):raise ValueError('exchange freeze field must be an exact native word')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def _word(value,bits,name):
  # Fields are native words (outer/tag dwords, height/target
