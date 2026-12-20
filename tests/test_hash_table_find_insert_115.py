@@ -411,5 +411,25 @@ def test_qwords_table_and_policy_pair_are_exact():
     again, inserted = find_or_insert(table, b"alpha", 5, no_rehash)
     assert again is node and not inserted
 
+
+def test_default_rehash_rebuilds_this_modules_table():
+    # The sibling callee takes only its own exact Table, while
+    # this module's Table subclasses it: the default rehash path
+    # must still rebuild (grow and shrink-to-embedded), not
+    # refuse the insert with ValueError.
+    table = Table(4)
+    a = insert(table, b"a", 5)
+    b = insert(table, b"b", 9, need=lambda bc, ec, i: (True, 8))
+    assert table.bucket_count == 8 and table.size == 2
+    assert table.embedded is False
+    assert lookup(table, b"a", 5) is a
+    assert lookup(table, b"b", 9) is b
+    c = insert(table, b"c", 13, need=lambda bc, ec, i: (True, 1))
+    assert table.bucket_count == 1 and table.size == 3
+    assert table.embedded is True
+    for key, hash_code, node in ((b"a", 5, a), (b"b", 9, b),
+                                 (b"c", 13, c)):
+        assert lookup(table, key, hash_code) is node
+
 if __name__ == "__main__":
     _run_all()
