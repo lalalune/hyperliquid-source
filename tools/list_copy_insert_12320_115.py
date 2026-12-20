@@ -107,6 +107,17 @@ class ListCopyInsertError(Exception):
     """Raised on the model's guard failures."""
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ListCopyInsertError("%s is missing field %r"
+                                  % (type(obj).__name__, name))
+
+
 def _check_span(value, low, high, label):
     if not isinstance(value, int) or isinstance(value, bool) \
             or not low <= value < high:
@@ -152,7 +163,7 @@ class ListCopyInsert:
             # so each byte address is read at 64-bit width
             # instead of keying the byte dict above 2**64.
             byte_addr = (addr + i) & MASK64
-            byte = self.mem.get(byte_addr, 0)
+            byte = _field(self, "mem").get(byte_addr, 0)
             if type(byte) is not int or not 0 <= byte <= 0xFF:
                 raise ListCopyInsertError(
                     "memory byte at %#x is not a byte" % byte_addr)
@@ -161,7 +172,7 @@ class ListCopyInsert:
 
     def _store_qword(self, addr, value):
         for i in range(8):
-            self.mem[(addr + i) & MASK64] = (value >> (8 * i)) & 0xFF
+            _field(self, "mem")[(addr + i) & MASK64] = (value >> (8 * i)) & 0xFF
 
     # -- the routine -------------------------------------------
     def run(self, dest, position, first, last):
@@ -201,7 +212,7 @@ class ListCopyInsert:
         # first byte read after an allocation. Refuse before
         # any allocation; the empty range above never touches
         # the memory and stays a no-op.
-        if type(self.mem) is not dict:
+        if type(_field(self, "mem")) is not dict:
             raise ListCopyInsertError(
                 "memory is not an exact dict")
         temp = []          # temp list nodes, in link order
@@ -218,20 +229,20 @@ class ListCopyInsert:
             # untouched.
             if cur in seen:
                 for built in temp:
-                    self.free(built, NODE)
+                    _field(self, "free")(built, NODE)
                 raise ListCopyInsertError(
                     "source chain revisits node %#x before reaching "
                     "the end node" % cur)
             seen.add(cur)
             try:
-                node = self.alloc(NODE)
+                node = _field(self, "alloc")(NODE)
             except Exception:
                 # Landing pad + shared cleanup: raw-delete every
                 # temp-list node (chain order), no unhook, and
                 # re-raise. The destination is untouched: no
                 # transfer has run and the size add has not run.
                 for built in temp:
-                    self.free(built, NODE)
+                    _field(self, "free")(built, NODE)
                 raise
             try:
                 node = _nonnull_qword(node, "allocated node")
@@ -243,13 +254,13 @@ class ListCopyInsert:
                 # allocation-failure cleanup; no transfer has
                 # run, so the destination is untouched.
                 for built in temp:
-                    self.free(built, NODE)
+                    _field(self, "free")(built, NODE)
                 raise
             # The body's only own store to the new node:
             # the payload qword, copied from the source.
             self._store_qword(node + PAYLOAD_OFFSET,
                               self._qword(cur + PAYLOAD_OFFSET))
-            self.hook(node, ("temp", 0))
+            _field(self, "hook")(node, ("temp", 0))
             temp.append(node)
             copied += 1
             cur = self._qword(cur)
@@ -261,7 +272,7 @@ class ListCopyInsert:
                 # temp copies like the cycle guard; no transfer
                 # has run, so the destination is untouched.
                 for built in temp:
-                    self.free(built, NODE)
+                    _field(self, "free")(built, NODE)
                 raise ListCopyInsertError(
                     "source chain steps onto the null node before "
                     "reaching the end node")
@@ -269,25 +280,25 @@ class ListCopyInsert:
                 break
         # One bulk splice of the whole temp chain before the
         # position node, then -- and only then -- the size add.
-        self.transfer(position, ("temp", 0), ("temp", copied))
+        _field(self, "transfer")(position, ("temp", 0), ("temp", copied))
         self._store_qword(dest + 0x10,
                           self._qword(dest + 0x10) + copied)
         # Post-transfer drain: delete every node still linked in
         # the temp list. A contract-faithful transfer leaves
         # none; the loop is live code whenever it does not.
-        for node in list(self.temp_members):
-            self.free(node, NODE)
+        for node in list(_field(self, "temp_members")):
+            _field(self, "free")(node, NODE)
 
     # -- temp-list bookkeeping for the supplied primitives ----
     def temp_link(self, node):
         """Called by the supplied hook model when it links a
         fresh node into the temp list."""
-        self.temp_members.append(node)
+        _field(self, "temp_members").append(node)
 
     def temp_unlink(self, node):
         """Called by the supplied transfer model when it moves
         a node out of the temp list."""
-        self.temp_members.remove(node)
+        _field(self, "temp_members").remove(node)
 
 
 def list_copy_insert(mem, alloc, free, hook, transfer,
