@@ -502,3 +502,13 @@ class RingModelTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TransferRangeTest(unittest.TestCase):
+    def test_transfer_targets_stay_in_u64_space(self):
+        self.assertEqual(growth.decode_transfer(b'\xe8\x01\x00\x00\x00', 0x1000, 'call'), 0x1006)
+        for va, raw in ((-100, b'\xe8\x00\x00\x00\x00'),
+                        (0x100, b'\xe8' + struct.pack('<i', -0x1000)),
+                        ((1 << 64) - 2, b'\xe8\x00\x00\x00\x00')):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                growth.decode_transfer(raw, va, 'call')

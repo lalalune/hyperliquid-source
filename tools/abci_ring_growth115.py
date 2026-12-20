@@ -182,7 +182,10 @@ def decode_transfer(raw, va, kind):
     if len(raw) != len(prefix) + width or not raw.startswith(prefix):
         raise ValueError('transfer opcode or size changed')
     disp = int.from_bytes(raw[len(prefix):], 'little', signed=True)
-    return va + len(raw) + disp
+    target = va + len(raw) + disp
+    if not 0 <= va < (1 << 64) or va + len(raw) > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return target
 
 
 def checked_transfer(raw, va, kind, expected):
