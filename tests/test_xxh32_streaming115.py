@@ -219,5 +219,29 @@ class XXH32StreamingTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+class StridedUpdateTests(unittest.TestCase):
+    """Model-only spellings; no captured target is opened."""
+
+    def test_strided_or_multidim_update_refused(self):
+        # bytes(data) compacted a strided view (hashing b'abc' for
+        # the gathered bytes of b'aXbXcX'), flattened a 2-D view and
+        # reversed a reversed view, silently hashing bytes that are
+        # not adjacent in the caller's buffer.
+        for data in (memoryview(b'aXbXcX')[::2],
+                     memoryview(b'abc')[::-1],
+                     memoryview(b'abcd').cast('B', [2, 2])):
+            state = m.XXH32StreamingState.create()
+            state.reset(0)
+            with self.assertRaises(ValueError):
+                state.update(data)
+            self.assertEqual(state.total_len, 0)
+        # Contiguous views keep working, wide-format ones measured
+        # in their underlying bytes.
+        state = m.XXH32StreamingState.create()
+        state.reset(0)
+        state.update(memoryview(b'abcd').cast('H'))
+        self.assertEqual(state.digest(), m.xxh32_reference(b'abcd', 0))
+
+
 if __name__ == '__main__':
     unittest.main()
