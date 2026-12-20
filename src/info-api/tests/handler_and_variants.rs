@@ -2,13 +2,15 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use global_constants::ChainName;
 use info_api::handler::{
-    InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary, PerpMetaEntry,
+    ExtraAgentSnapshot, InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary, PerpMetaEntry,
+    VaultSnapshot,
 };
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
 use info_api::response::extended::{
     FrontendOpenOrderSnapshot, MarginSummaryReply, OrderSide, OrderTif, PerpDexSnapshot,
 };
 use info_api::response::spot::{BalanceReply, SpotStateReply};
+use info_api::response::vault_summaries::VaultRelationship;
 use info_api::response::DelegatorSummary;
 use info_api::router::HANDLE_REQUEST_RATE_LIMITER;
 
@@ -256,6 +258,45 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
         format!(
             r#"[null,{{"name":"xyz","fullName":"XYZ Exchange","deployer":"{builder_hex}","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}}]"#
         )
+    );
+
+    srv.snapshot.vaults = Some(vec![VaultSnapshot {
+        name: "Alpha Vault".to_string(),
+        vault_address: [0x22; 20],
+        leader: [0x11; 20],
+        is_closed: false,
+        relationship: VaultRelationship::Normal,
+        create_time_millis: 1,
+        equity: 1000,
+    }]);
+    let lv = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"leadingVaults","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(
+        lv.body,
+        format!(r#"[{{"address":"{builder_hex}","name":"Alpha Vault"}}]"#)
+    );
+
+    srv.snapshot.extra_agents.insert(
+        [0x11; 20],
+        vec![ExtraAgentSnapshot {
+            name: "bot".to_string(),
+            address: [0x22; 20],
+            packed_date: 0,
+            seconds: 0,
+            nanoseconds: 0,
+        }],
+    );
+    let ea = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"extraAgents","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(
+        ea.body,
+        format!(r#"[{{"name":"bot","address":"{builder_hex}","validUntil":null}}]"#)
     );
 }
 

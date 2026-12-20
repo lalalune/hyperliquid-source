@@ -19,28 +19,28 @@ use std::net::IpAddr;
 
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
-use node115_replica_response_json::entry::write_quoted_text;
 
 use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
 use crate::response::vault_summaries::{
-    creation_cutoff, write_address, write_vault_summaries, VaultRelationship, VaultSummary,
-    VaultSummaryCache, VaultSummarySource,
+    creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
+    VaultSummarySource,
 };
 use crate::response::spot::SpotStateReply;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
     clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
-    exchange_status_json, frontend_open_orders_json, gossip_priority_auction_status_json,
-    multisig_signers_json, open_orders_json, outcome_templates_json,
+    exchange_status_json, extra_agents_json, frontend_open_orders_json,
+    gossip_priority_auction_status_json, leading_vaults_json, multisig_signers_json,
+    open_orders_json, outcome_templates_json,
     perp_categories_json,
     perps_at_open_interest_cap_json, UserRoleReply,
     perp_concise_annotations_json, perp_dex_limits_json, perp_dexs_json, settled_outcome_json,
     settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
     Aqav2InterestEntry, AssetAnnotationSnapshot, AssetPositionSnapshot, BorrowLendReserveStateSnapshot,
-    BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot,
-    FrontendOpenOrderSnapshot, OpenOrderSnapshot,
+    BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot, ExtraAgentEntry,
+    FrontendOpenOrderSnapshot, LeadingVaultEntry, OpenOrderSnapshot,
     builtin_margin_table, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginTableSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
@@ -577,32 +577,26 @@ impl InfoApiServer {
                 body: format!("[{}]", self.format_perp_meta_json()),
             },
             InfoRequestKind::ExtraAgents => {
-                use std::io::Write as _;
                 let user = match extract_required_user_address(body) {
                     Ok(address) => address,
                     Err(response) => return response,
                 };
-                let mut json = vec![b'['];
                 // 0x294a930 copies all entries, including expired ones, in input order.
-                for agent in self.snapshot.extra_agents.get(&user).into_iter().flatten() {
-                    if json.len() > 1 {
-                        json.push(b',');
-                    }
-                    json.extend_from_slice(br#"{"name":"#);
-                    write_quoted_text(&mut json, &agent.name).expect("Vec write");
-                    json.extend_from_slice(br#","address":"#);
-                    write_address(&mut json, &agent.address).expect("Vec write");
-                    json.extend_from_slice(br#","validUntil":"#);
-                    match agent.valid_until() {
-                        Some(ms) => write!(json, "{ms}").expect("Vec write"),
-                        None => json.extend_from_slice(b"null"),
-                    }
-                    json.push(b'}');
-                }
-                json.push(b']');
+                let entries: Vec<ExtraAgentEntry> = self
+                    .snapshot
+                    .extra_agents
+                    .get(&user)
+                    .into_iter()
+                    .flatten()
+                    .map(|agent| ExtraAgentEntry {
+                        name: agent.name.clone(),
+                        address: agent.address,
+                        valid_until: agent.valid_until(),
+                    })
+                    .collect();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: String::from_utf8(json).expect("agent JSON is UTF-8"),
+                    body: extra_agents_json(&entries),
                 }
             }
             InfoRequestKind::LeadingVaults => {
@@ -613,24 +607,17 @@ impl InfoApiServer {
                 // 0x23703e0 scans the table directly, bypassing the summary cache.
                 // The snapshot models well-formed rows with key == vault_address.
                 let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
-                let mut json = vec![b'['];
-                for vault in rows {
-                    if vault.leader != user || vault.is_closed {
-                        continue;
-                    }
-                    if json.len() > 1 {
-                        json.push(b',');
-                    }
-                    json.extend_from_slice(br#"{"address":"#);
-                    write_address(&mut json, &vault.vault_address).expect("Vec write");
-                    json.extend_from_slice(br#","name":"#);
-                    write_quoted_text(&mut json, &vault.name).expect("Vec write");
-                    json.push(b'}');
-                }
-                json.push(b']');
+                let entries: Vec<LeadingVaultEntry> = rows
+                    .iter()
+                    .filter(|vault| vault.leader == user && !vault.is_closed)
+                    .map(|vault| LeadingVaultEntry {
+                        address: vault.vault_address,
+                        name: vault.name.clone(),
+                    })
+                    .collect();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: String::from_utf8(json).expect("vault JSON is UTF-8"),
+                    body: leading_vaults_json(&entries),
                 }
             }
             InfoRequestKind::VaultSummaries => {

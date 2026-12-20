@@ -14,9 +14,10 @@ use info_api::response::extended::{
     BorrowLendAmount, BorrowLendHealth, BorrowLendReserveStateSnapshot, BorrowLendTokenState,
     BorrowLendUserStateSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
     FeeScheduleSnapshot, FeeTrialSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
-    MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
-    OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSideSpec,
-    OutcomeSpecEntry, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
+    MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot,
+    OutcomeDeployerEntry, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
+    OutcomeQuestionEntry, OutcomeSideSpec, OutcomeSpecEntry, OutcomeSubDeployerVariant,
+    OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
     PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionId,
     SettledOutcomeQuestionRef, SettledOutcomeSnapshot, SettledOutcomeSpec, SettledQuestionSnapshot,
     SpotDeployStateSnapshot, SpotDeployTokenState,
@@ -51,7 +52,10 @@ fn populated_extended_server() -> InfoApiServer {
             outcome: 10,
             name: "ETH>5k".into(),
             description: "ETH above 5000".into(),
-            side_specs: vec!["YES".into(), "NO".into()],
+            side_specs: [
+                OutcomeSideSpec { name: "YES".into() },
+                OutcomeSideSpec { name: "NO".into() },
+            ],
             quote_token: "USDC".into(),
             venue: Some("hl".into()),
             deployer_fee_scale: 0.5,
@@ -61,13 +65,17 @@ fn populated_extended_server() -> InfoApiServer {
             name: "Q7".into(),
             description: "Q7 desc".into(),
             fallback_outcome: 10,
-            settled_named_outcomes: vec![10],
+            named_outcomes: [10].into_iter().collect(),
+            settled_named_outcomes: [10].into_iter().collect(),
         }],
         deployers: vec![OutcomeDeployerEntry {
             deployer: signer,
             venue: "hl".into(),
             deactivated: false,
-            sub_deployers: vec![sub],
+            sub_deployers: vec![(
+                OutcomeSubDeployerVariant::SettleOutcome,
+                [sub].into_iter().collect(),
+            )],
         }],
         fee_scale: 1.0,
     };
@@ -490,13 +498,16 @@ fn populated_extended_server() -> InfoApiServer {
     snap.user_star_states.insert(
         u,
         UserStarStateSnapshot {
-            dex_to_state: vec![(
-                "".into(),
-                UserStarDexState {
-                    is_reduce_only: true,
-                    is_backstop_liquidator_deposit_allowed: false,
-                },
-            )],
+            dex_to_state: vec![
+                (
+                    "".into(),
+                    Some(UserStarDexState {
+                        is_reduce_only: true,
+                        is_backstop_liquidator_deposit_allowed: false,
+                    }),
+                ),
+                ("xyz".into(), None),
+            ],
         },
     );
 
@@ -555,10 +566,12 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
 
     // 1. outcomeMeta
     let om = post(r#"{"type":"outcomeMeta"}"#);
-    assert!(om.starts_with(r#"{"outcomes":[{"outcome":10,"name":"ETH>5k""#));
-    assert!(om.contains(r#""questions":[{"question":7,"name":"Q7""#));
-    assert!(om.contains(&format!(r#""deployer":"{signer}""#)));
-    assert!(om.ends_with(r#","feeScale":"1.0"}"#));
+    assert_eq!(
+        om,
+        format!(
+            r#"{{"outcomes":[{{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":[{{"name":"YES"}},{{"name":"NO"}}],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"}}],"questions":[{{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"namedOutcomes":[10],"settledNamedOutcomes":[10]}}],"deployers":[{{"deployer":"{signer}","venue":"hl","subDeployers":[["settleOutcome",["{sub}"]]]}}],"feeScale":"1.0"}}"#
+        )
+    );
 
     // 2. outcomeDeployerLimits
     assert_eq!(
@@ -821,7 +834,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // 32. userStarState
     assert_eq!(
         post(&format!(r#"{{"type":"userStarState","user":"{u}"}}"#)),
-        r#"{"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}]]}"#
+        r#"{"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}],["xyz",null]]}"#
     );
 
     // An unregistered coin fails the #115 query (0x68) and is answered 500 null.

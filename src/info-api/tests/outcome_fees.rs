@@ -1,4 +1,4 @@
-use info_api::response::extended::{OutcomeMetaSnapshot, OutcomeSpecEntry};
+use info_api::response::extended::{OutcomeMetaSnapshot, OutcomeSideSpec, OutcomeSpecEntry};
 
 #[test]
 fn outcome_fee_presence_before_formatting() {
@@ -11,7 +11,10 @@ fn outcome_fee_presence_before_formatting() {
             outcome: 1,
             name: String::new(),
             description: String::new(),
-            side_specs: vec![],
+            side_specs: [
+                OutcomeSideSpec { name: String::new() },
+                OutcomeSideSpec { name: String::new() },
+            ],
             quote_token: "USDC".into(),
             venue: None,
             deployer_fee_scale: 0.0,
