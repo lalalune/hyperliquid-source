@@ -27,5 +27,17 @@ class DecodeExportLabelTests(unittest.TestCase):
                     fm.decode_export(output, 10, 11, b'\x90')
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_requires_exact_bool_and_str(self):
+        self.assertIsNone(fm.require(True, "ok"))
+        with self.assertRaisesRegex(ValueError, "exact bool"):
+            fm.require(1, "x")
+        with self.assertRaisesRegex(ValueError, "exact bool"):
+            fm.require("false", "x")
+        with self.assertRaisesRegex(ValueError, "exact bool"):
+            fm.require(True, 123)
+        with self.assertRaisesRegex(ValueError, "checked fact"):
+            fm.require(False, "checked fact")
+
 if __name__ == '__main__':
     unittest.main()
