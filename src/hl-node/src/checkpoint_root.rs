@@ -15,6 +15,7 @@ mod clocks;
 mod exchange_msc;
 mod funding_error;
 mod hil;
+mod hyper_evm;
 mod hyperliquidity;
 mod initial_balance;
 mod locus;
@@ -253,6 +254,7 @@ impl Node115RootReport {
             .chain(ring_maps::rows(image, allocations))
             .chain(signature_trackers::rows(image, allocations))
             .chain(vtg::rows(image, allocations))
+            .chain(hyper_evm::rows(image, allocations))
             .chain(hyperliquidity::rows(image, allocations))
             .chain(oh::rows(image, allocations))
             .chain(reserve_accumulators::rows(image, allocations))
