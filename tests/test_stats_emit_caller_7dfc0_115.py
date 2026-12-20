@@ -304,6 +304,39 @@ def test_trim_trailing_digits():
     assert trim_trailing_digits(b"") == (b"", 0)
 
 
+def test_trim_and_registry_read_names_exactly():
+    # Exact text/buffers still register and look up.
+    reg = Registry()
+    reg.register("BlockCache", "entry")
+    assert reg.lookup(bytearray(b"BlockCache123")) == "entry"
+    assert trim_trailing_digits(bytearray(b"BlockCache123")) == (b"BlockCache", 3)
+    # An int is not a NUL-padded name, a list is not the buffer,
+    # and a bytes/str subclass can spell contents it does not hold.
+    class LyingBytes(bytes):
+        pass
+
+    class LyingStr(str):
+        pass
+
+    for bad in (3, [66, 108, 111, 99, 107], LyingBytes(b"BlockCache"),
+                LyingStr("BlockCache")):
+        for call in (lambda: reg.register(bad, "x"),
+                     lambda: reg.lookup(bad)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("registry name spelling accepted: %r" % (bad,))
+    for bad in ([66, 49], "BlockCache1", LyingBytes(b"BlockCache1")):
+        try:
+            trim_trailing_digits(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("trim spelling accepted: %r" % (bad,))
+
+
 def test_registry_lookup_trims_and_misses():
     reg = Registry()
     reg.register(b"BlockCache", "entry")

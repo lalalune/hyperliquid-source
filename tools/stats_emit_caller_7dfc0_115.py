@@ -255,12 +255,30 @@ def trim_trailing_digits(data):
     (trimmed_data, trailing_count). An all-digit input trims to
     empty with the full length as the count.
     """
+    # The name is a byte string: a list spelling trimmed as the
+    # compact buffer and a bytes subclass can lie about its
+    # contents (and its slice kept the subclass spelling).
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("name must be exact bytes")
+    data = bytes(data)
     count = 0
     end = len(data)
     while end > 0 and 0x30 <= data[end - 1] <= 0x39:
         end -= 1
         count += 1
     return data[:end], count
+
+
+def _registry_name(name):
+    # A registry name is exact text or an exact byte buffer:
+    # bytes(name) alone also spelled an int as that many NUL
+    # bytes and a list as the compact buffer, so register(3)
+    # and lookup([0, 0, 0]) aliased the same entry.
+    if type(name) is str:
+        return name.encode("utf-8")
+    if type(name) in (bytes, bytearray):
+        return bytes(name)
+    raise ValueError("registry name must be exact text or bytes")
 
 
 class Registry:
@@ -282,15 +300,11 @@ class Registry:
         self.entries = {}
 
     def register(self, name, value):
-        if isinstance(name, str):
-            name = name.encode("utf-8")
-        self.entries[bytes(name)] = value
+        self.entries[_registry_name(name)] = value
 
     def lookup(self, name):
         """0x5eee790: return the entry's +0x28 slot, or None."""
-        if isinstance(name, str):
-            name = name.encode("utf-8")
-        trimmed, _count = trim_trailing_digits(bytes(name))
+        trimmed, _count = trim_trailing_digits(_registry_name(name))
         return self.entries.get(trimmed)
 
 
