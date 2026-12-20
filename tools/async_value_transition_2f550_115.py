@@ -36,8 +36,9 @@ state 0, a tag of 0x103 reads as tag 3, a flag of 0x100 reads
 as flag clear). Each such field, the qword arc counter and the
 helper's AL verdict must be an exact integer when read: a bool
 does not alias a native operand and a float/string/None is
-refused with ValueError instead of crashing on the mask. Fields
-on an arm that never reads them stay unread.
+refused with ValueError instead of crashing on the mask. The
+binary64 at +0x0 is likewise an exact float when the state-0 arm
+reads it. Fields on an arm that never reads them stay unread.
 """
 
 if __package__:
@@ -192,6 +193,13 @@ def transition(env, helper, arg, events, *, on_drop=None):
     """
     state = _read(env.state, "state", 0xFF)
     if state == 0:
+        # The +0x0 field is a binary64: an int/bool spelling
+        # compares equal to 0.0 and would take the completion
+        # arm, and a str/None would be copied to +0x8/+0x10 as
+        # the slot value. Refuse before any write; arms that
+        # never read the value leave it unread.
+        if type(env.value) is not float:
+            raise ValueError("value must be an exact binary64 float")
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")
         if env.value == 0.0:
