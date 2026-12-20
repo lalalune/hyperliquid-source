@@ -254,6 +254,30 @@ def test_exact_key_shape_0815():
           == "owner" and len(hooks.events) == 1)
 
 
+def test_deleted_flag_byte_refuses():
+    # A flag byte deleted after construction refuses with
+    # ValueError before allocating, not a raw AttributeError; the
+    # null-slot report path never reads the key, as before.
+    key = Key(1)
+    del key.flag_byte
+    hooks = RecordingHooks()
+    try:
+        slot_replace("owner", key, 1, 2, [None], hooks)
+        raise AssertionError("deleted flag_byte did not raise")
+    except ValueError:
+        pass
+    check("deleted flag_byte allocates nothing", hooks.events == [])
+    hooks = RecordingHooks()
+    check("null slot still reports without reading key",
+          slot_replace("owner", key, 1, 2, None, hooks) == "owner"
+          and len(hooks.events) == 1)
+    hooks = RecordingHooks()
+    slot = [None]
+    check("intact key still replaces",
+          slot_replace("owner", Key(0), 1, 2, slot, hooks) == "owner"
+          and slot[0] is not None)
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -265,6 +289,7 @@ def main():
     test_native_width_exactness()
     test_exact_shapes_1945()
     test_exact_key_shape_0815()
+    test_deleted_flag_byte_refuses()
     print("%d checks pass" % len(CHECKS))
 
 
