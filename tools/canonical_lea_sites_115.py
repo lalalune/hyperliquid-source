@@ -216,14 +216,44 @@ def walk_dispatch(chain, head, site, out=None, value=None):
     return ("terminal", current, invoked, out, value)
 
 
+def _exact_int(value, name):
+    # Native byte/qword fields hold exact integers: a bool or
+    # int subclass aliasing one (False == 0, True == 1) is not
+    # the field's spelling, and a float/str crashes raw.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer: %r"
+                         % (name, value))
+    return value
+
+
+def _u64(value, name):
+    return _exact_int(value, name) & 0xFFFFFFFFFFFFFFFF
+
+
+def _byte(value, name):
+    return _exact_int(value, name) & 0xFF
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def site_a_sum(records):
     """Mirror site A's pre-walk SIMD sum: the +0x10 field of
     each record a pointer range points at. `records` is the
     list of +0x10 values in range order; an empty range sums
     to 0 (the binary jumps past the loop with rbx 0)."""
+    # The range is the documented list of qword fields: a
+    # bytes/bytearray range would silently sum its byte
+    # values, and a bool element aliases the qword 1.
+    if type(records) is not list:
+        raise ValueError("records must be an exact list")
     total = 0
     for v in records:
-        total = (total + v) & 0xFFFFFFFFFFFFFFFF
+        total = (total + _u64(v, "record +0x10 field")) \
+            & 0xFFFFFFFFFFFFFFFF
     return total
 
 
@@ -232,10 +262,16 @@ def site_b_gate(obj):
     *(obj+0x271) byte 3, *(obj+0x438) nonzero, the
     (+0x1068 - +0x1060) span above 0x38, *(obj+0x10e0)
     byte 0. Any failure returns without walking."""
-    return (obj["b270"] == 0 and obj["b271"] == 3
-            and obj["x438"] != 0
-            and (obj["x1068"] - obj["x1060"]) > 0x38
-            and obj["b10e0"] == 0)
+    _exact_dict(obj, "obj")
+    # Byte fields read at byte width (0x100 is the byte 0),
+    # the +0x438 test is a qword test (2**64 is 0 there);
+    # bool spellings of either are refused, not aliased.
+    return (_byte(obj["b270"], "b270") == 0
+            and _byte(obj["b271"], "b271") == 3
+            and _u64(obj["x438"], "x438") != 0
+            and (_exact_int(obj["x1068"], "x1068")
+                 - _exact_int(obj["x1060"], "x1060")) > 0x38
+            and _byte(obj["b10e0"], "b10e0") == 0)
 
 
 def site_c_prologue(owner):
@@ -310,14 +346,22 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    # False/True alias modes 0/1 and 0.0 == 0 installs too;
+    # the mode is an exact integer, and the stored pointer
+    # is a qword. Validate before the store lands.
+    mode = _exact_int(mode, "mode")
     if mode == 0:
-        obj["slot0"] = vtable
+        _exact_dict(obj, "obj")["slot0"] = _u64(vtable, "vtable")
     elif mode == 1:
-        obj["slot0"] = src_ptr
+        _exact_dict(obj, "obj")["slot0"] = _u64(src_ptr, "src_ptr")
     return 0
 
 
 def resolver_fast_path(owner):
     """Mirror the resolver's first read (#3322): a cb8
     other than -1 returns at once without walking."""
-    return owner["cb8"] != 0xFFFFFFFFFFFFFFFF
+    # cb8 is a qword: the -1 sentinel is its all-ones
+    # spelling, so -1 reads as the sentinel, not as a
+    # resolved value; a bool/float spelling is refused.
+    _exact_dict(owner, "owner")
+    return _u64(owner["cb8"], "cb8") != 0xFFFFFFFFFFFFFFFF
