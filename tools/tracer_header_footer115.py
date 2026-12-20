@@ -137,12 +137,21 @@ class LengthError_(ValueError):
     """Mirror of std::length_error from std::string append."""
 
 
+def _checked_bytes(value, name):
+    # bytes() would compact a strided view, flatten a
+    # multi-dimensional one and reverse a reversed one, storing
+    # bytes that are not adjacent in the caller's buffer.
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or not value.c_contiguous):
+        raise ValueError(f"{name} must be a contiguous byte buffer")
+    return bytes(value)
+
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
         self.code = code
-        self.message = bytes(message)
+        self.message = _checked_bytes(message, "message")
 
     def ok(self):
         return self.code == K_OK
@@ -167,7 +176,7 @@ class Trace:
         self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
         self.type = type_ & 0xFF
         self.payload_map = payload_map & 0xFFFFFFFFFFFFFFFF
-        self.payload = bytes(payload)
+        self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
         return (
@@ -201,15 +210,16 @@ def encode_trace(trace, out=b""):
     payload length as a u32 LE (low 32 bits of the payload size),
     then the payload bytes.  Returns the new bytes object.
     """
-    out = bytearray(out)
+    payload = _checked_bytes(trace.payload, "payload")
+    out = bytearray(_checked_bytes(out, "out"))
     _check_append(len(out), 8)
     out += struct.pack("<Q", trace.timestamp & 0xFFFFFFFFFFFFFFFF)
     _check_append(len(out), 1)
     out += bytes([trace.type & 0xFF])
     _check_append(len(out), 4)
-    out += struct.pack("<I", len(trace.payload) & 0xFFFFFFFF)
-    _check_append(len(out), len(trace.payload))
-    out += trace.payload
+    out += struct.pack("<I", len(payload) & 0xFFFFFFFF)
+    _check_append(len(out), len(payload))
+    out += payload
     return bytes(out)
 
 
@@ -295,7 +305,7 @@ class FakeWriter(TraceWriter):
 
     def write(self, data):
         self.write_calls += 1
-        self.written.append(bytes(data))
+        self.written.append(_checked_bytes(data, "data"))
         return self.write_status
 
     def get_file_size(self):
