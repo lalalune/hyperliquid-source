@@ -105,6 +105,16 @@ def split_value(value):
 
 def trailing_u16(src, length):
     """0x612ce30: T = *(u16)(src + length - 2); returns (T, length - 2 - T)."""
+    # The load reads the last two bytes of an exact byte buffer:
+    # a list of wide ints spells a T above 0xffff no u16 load can
+    # return, a bytes subclass can lie through __getitem__, and a
+    # length below 2 (or past the buffer) wraps Python negative
+    # indexing onto bytes the native load never touches instead
+    # of refusing. Bool/float lengths alias no native length.
+    if type(src) not in (bytes, bytearray):
+        raise ValueError("src must be exact bytes")
+    if type(length) is not int or not 2 <= length <= len(src):
+        raise ValueError("length must name two trailing bytes")
     t = src[length - 2] | (src[length - 1] << 8)
     return t, (length - 2 - t) & 0xFFFF
 
