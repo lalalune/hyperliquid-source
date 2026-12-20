@@ -97,6 +97,58 @@ class Xxh32LastByteTests(unittest.TestCase):
         long_data = bytes(0xAB for _ in range(1024))
         self.assertEqual(m.checksum_xxh32_arm(long_data, 0xFF), 0x8AB0E4DD)
 
+    def test_exact_input_shapes(self):
+        # Loose spellings refuse: a list of ints or a strided
+        # memoryview spells the byte string, a bool/wide seed
+        # spells a different u32 seed, and a bool last_byte
+        # spells the u8 in cl. Exact shapes keep their values.
+        class Spelling(bytes):
+            pass
+
+        class SpellingInt(int):
+            def __index__(self):
+                return 0x61
+
+        for bad_data in ([0x61, 0x62, 0x63], 'abc', Spelling(b'abc'),
+                         memoryview(b'abcdef')[::2],
+                         memoryview(b'abcd').cast('B', (2, 2))):
+            with self.subTest(bad_data=repr(bad_data)):
+                with self.assertRaises(ValueError):
+                    m.xxh32_oneshot(bad_data, 0)
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh32_arm(bad_data, 0)
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh32_arm_reference(bad_data, 0)
+                state = m.XXH32State(0)
+                with self.assertRaises(ValueError):
+                    state.update(bad_data)
+                # A refused update leaves the state untouched.
+                self.assertEqual(state.total_len, 0)
+                self.assertFalse(state.large_len)
+                self.assertEqual(state.digest(), 0x02CC5D05)
+        for bad_seed in (True, 1 << 32, -1, SpellingInt(0), 0.0, '0'):
+            with self.subTest(bad_seed=repr(bad_seed)):
+                with self.assertRaises(ValueError):
+                    m.xxh32_oneshot(b'abc', bad_seed)
+                with self.assertRaises(ValueError):
+                    m.XXH32State(bad_seed)
+        for bad_last in (True, SpellingInt(0), 256, -1, 0.0, 'a'):
+            with self.subTest(bad_last=repr(bad_last)):
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh32_arm(b'', bad_last)
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh32_arm_reference(b'', bad_last)
+        # Exact buffers, seed, and last_byte agree with the vectors.
+        self.assertEqual(m.xxh32_oneshot(bytearray(b'abc'), 0),
+                         0x32D153FF)
+        self.assertEqual(m.xxh32_oneshot(memoryview(b'abc'), 0),
+                         0x32D153FF)
+        self.assertEqual(m.checksum_xxh32_arm(memoryview(b''), 0x61),
+                         0x550D7456)
+        self.assertEqual(
+            m.checksum_xxh32_arm_reference(bytearray(b''), 0x61),
+            0x550D7456)
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
