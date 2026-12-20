@@ -82,6 +82,13 @@ def rel32_candidates(data, text_section):
 
 
 def inspect(data, authenticate=True):
+    # The digest gate is a boolean switch: a falsy non-bool (0, None,
+    # [], '') silently skipped authentication and a truthy non-bool
+    # (1, 'false') aliased True. Only an exact bool may arm/disarm it,
+    # as in the sibling exactness models; existing True/False callers
+    # (including the mutation tests) are unchanged.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
