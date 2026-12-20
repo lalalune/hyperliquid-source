@@ -22,6 +22,17 @@ KEY_SIZE = 25
 MASK64 = (1 << 64) - 1
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
@@ -65,13 +76,13 @@ class Out:
         self.writes = {}
 
     def write_dword(self, offset, value):
-        self.writes[offset] = ("dword", value)
+        _field(self, "writes")[offset] = ("dword", value)
 
     def write_word(self, offset, value):
-        self.writes[offset] = ("word", value)
+        _field(self, "writes")[offset] = ("word", value)
 
     def write_qword(self, offset, value):
-        self.writes[offset] = ("qword", value)
+        _field(self, "writes")[offset] = ("qword", value)
 
 
 class Record:
@@ -106,7 +117,7 @@ def getter(holder):
         raise ValueError("null holder")
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    return holder.g540
+    return _field(holder, "g540")
 
 
 def build_record(g, x, y, events):
@@ -139,7 +150,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
         raise ValueError("out must be an exact Out")
     _exact_list(events, "events")
     events.append(("acquire",))
-    if not _is_null_pointer(slot.record):
+    if not _is_null_pointer(_field(slot, "record")):
         out.write_dword(0x00, 11)
         out.write_word(0x04, 0)
         out.write_qword(0x08, 0)
@@ -168,10 +179,11 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     for callee, name in ((allocate, "allocate"), (notifier, "notifier")):
         if callee is not None and not callable(callee):
             raise ValueError("%s is not callable" % name)
-    if type(slot.key) is not bytearray or len(slot.key) != KEY_SIZE:
+    key = _field(slot, "key")
+    if type(key) is not bytearray or len(key) != KEY_SIZE:
         raise ValueError("slot key must be an exact 25-byte bytearray")
-    slot.key[0:16] = x[0:16]
-    slot.key[9:25] = x[9:25]
+    key[0:16] = x[0:16]
+    key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
     if allocate is not None:
         try:
@@ -189,7 +201,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     slot.record = record
     slot.present = 1
     # 0x61bceb9 reloads the published pointer after writing +0x68.
-    published = slot.record
+    published = _field(slot, "record")
     events.append(("notifier", published))
     if notifier is not None:
         try:
@@ -224,7 +236,7 @@ def adapter(out, holder, x, y, notifier, events, *, allocate=None):
         raise ValueError("null holder")
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    slot = holder.cache
+    slot = _field(holder, "cache")
     g = getter(holder)
     cache_ensure(out, slot, g, x, y, notifier, events, allocate=allocate)
     return out
