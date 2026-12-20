@@ -101,6 +101,10 @@ def caller_target(data, file_offset, va):
 
 
 def extract(data, authenticate=True):
+    if type(authenticate) is not bool:
+        # A truthy/falsy spelling (0, "", "no") must not
+        # silently select whether the digest gate runs.
+        raise ValueError('authenticate must be an exact bool')
     if authenticate:
         demand(hashlib.sha256(data).hexdigest() == SHA, 'node #115 digest mismatch')
     secs = sections(data)
@@ -161,7 +165,21 @@ def extract(data, authenticate=True):
 
 def model(left, right, count):
     """The bounded value relation; no native pointer or ABI emulation."""
-    if count < 0 or len(left) < 20 * count or len(right) < 20 * count:
+    # Count is the rdx record count: bool/float spellings must
+    # not alias it (True read as one record, 0.5 crashing raw
+    # in range()). Count zero returns AL=1 without
+    # dereferencing either pointer, so the buffers stay
+    # unread on that arm. Otherwise the buffers are exact
+    # bytes/bytearray records: a str/list spelling compares
+    # characters/elements that were never record bytes.
+    if type(count) is not int or count < 0:
+        raise ValueError('invalid record buffers')
+    if count == 0:
+        return True
+    if type(left) not in (bytes, bytearray) \
+            or type(right) not in (bytes, bytearray):
+        raise ValueError('invalid record buffers')
+    if len(left) < 20 * count or len(right) < 20 * count:
         raise ValueError('invalid record buffers')
     return all(left[20*i:20*i+20] == right[20*i:20*i+20] for i in range(count))
 

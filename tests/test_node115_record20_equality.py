@@ -57,6 +57,24 @@ class Record20EqualityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.model(left, left, -1)
 
+    def test_exact_model_shapes_and_zero_count_unread(self):
+        left = bytes(range(20))
+        # Count zero dereferences neither pointer.
+        self.assertTrue(subject.model(None, None, 0))
+        for bad_count in (True, 0.5, "1", -1):
+            with self.assertRaises(ValueError):
+                subject.model(left, left, bad_count)
+        for bad in ("x" * 20, list(range(20)), None):
+            with self.assertRaises(ValueError):
+                subject.model(bad, left, 1)
+            with self.assertRaises(ValueError):
+                subject.model(left, bad, 1)
+        self.assertTrue(subject.model(left, bytearray(left), 1))
+        # The digest gate selector is an exact bool.
+        for bad_flag in (0, 1, "", "no"):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                subject.extract(b'wrong binary', authenticate=bad_flag)
+
     def test_simd_mask_argument_all_lane_positions(self):
         # Independently compute the actual two PCMPEQB lane masks, including
         # MOVD's zeroed upper lanes, then compare with the scalar model.
