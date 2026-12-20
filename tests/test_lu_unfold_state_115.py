@@ -108,6 +108,27 @@ class ExactTypeControls(unittest.TestCase):
                              (packet.relative_relocations, (bytearray(data),))):
                 with self.assertRaises(ValueError):
                     fn(*args)
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            # qword operands: zero/negative sizes and ranges past
+            # 2^64 refuse instead of slicing back b''.
+            for va, size in ((0, 0), (10, -1), (-1, 2), (1 << 64, 2),
+                             ((1 << 64) - 1, 2)):
+                with self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+        truncated = [{'type': 1, 'address': 0, 'size': len(data),
+                      'offset': len(data) - 10, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: truncated):
+            with self.assertRaisesRegex(ValueError, 'truncated'):
+                packet.read_va(data, 0, 50)
+        for sec in ({'type': 4, 'address': 0x1000, 'size': 24,
+                     'offset': 1000, 'name': '.rela'},
+                    {'type': 4, 'address': 0x1000, 'size': 24,
+                     'offset': -200, 'name': '.rela'},
+                    {'type': 4, 'address': 0x1000, 'size': False,
+                     'offset': 64, 'name': '.rela'}):
+            with mock.patch.object(packet, 'sections', lambda data, s=sec: [s]):
+                with self.assertRaisesRegex(ValueError, 'truncated'):
+                    packet.relative_relocations(data)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(data))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
