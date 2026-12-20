@@ -75,12 +75,25 @@ def id_configure_helper(name, object_id, caller_map, default_name=""):
     return OK, value, caller_map
 
 
+def _exact_name(value, label):
+    # Names are std::string values: a str subclass can spell a
+    # name it does not hold through equality, and a non-string
+    # must not choose an arm by comparing unequal to everything.
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % label)
+    return value
+
+
 def base_predicate(name, object_name, nickname):
     """Model of the base slot-16 predicate 0x5d2e770.
 
     False for an empty name; else true iff the name equals the
     object's Name() or its NickName().
     """
+    name = _exact_name(name, "name")
+    object_name = _exact_name(object_name, "object name")
+    if nickname is not None:
+        nickname = _exact_name(nickname, "nickname")
     if name == "":
         return False
     if name == object_name:
@@ -99,7 +112,15 @@ def name_gate(out_name, object_name, nickname, slot16_override=None):
     return silently with *out still kOk.
     """
     if slot16_override is not None:
-        return bool(slot16_override)
+        # The slot-16 result is a bool: 1/"yes" must not decide
+        # the gate by truthiness.
+        if type(slot16_override) is not bool:
+            raise ValueError("slot16 override must be an exact bool")
+        return slot16_override
+    out_name = _exact_name(out_name, "name")
+    object_name = _exact_name(object_name, "object name")
+    if nickname is not None:
+        nickname = _exact_name(nickname, "nickname")
     if out_name == "":
         return False
     if out_name == object_name:
