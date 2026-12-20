@@ -48,6 +48,17 @@ def suffix_layout(body):
 
 def matches_selector(constants,key):
     """Algebraic equality condition of the observed length + 8/2-byte tests."""
+    # Only the exact ten-byte key matches: a bytearray spelling of
+    # b'abci_state' slices equal to the prefix and used to match,
+    # and float length/tail_xor constants (10.0, 0x6574.0) compared
+    # equal to the measured operands. Malformed spellings simply
+    # do not match, like every other non-special key.
+    if type(constants) is not dict or type(key) is not bytes:
+        return False
+    if (type(constants.get('length')) is not int
+            or type(constants.get('prefix')) is not bytes
+            or type(constants.get('tail_xor')) is not int):
+        return False
     return len(key)==constants['length'] and len(key)>=10 and key[:8]==constants['prefix'] and int.from_bytes(key[8:10],'little')==constants['tail_xor']
 
 
