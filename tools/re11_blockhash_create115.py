@@ -940,10 +940,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -994,6 +998,8 @@ BH_R_OK, BH_R_UNDERFLOW = 0x00, 0x2c
 
 # ---------------------------------------------------------------- reconstruction
 def bh_number_hash(num, secret, seed, mut=frozenset()):
+    if type(num) is not int or type(secret) is not int or type(seed) is not int or type(mut) is not frozenset:
+        raise ValueError('bh_number_hash requires exact int num/secret/seed and exact frozenset mut')
     """Hash of the u64 block number: folded multiply with the cache secret (+0x88) and the process seed."""
     p = (num ^ (secret if "hash_no_secret" not in mut else 0)) * seed
     z = (p & M64) ^ (p >> 64)
@@ -1002,6 +1008,8 @@ def bh_number_hash(num, secret, seed, mut=frozenset()):
 
 
 def bh_window(cur, req, mut=frozenset()):
+    if type(cur) is not int or type(req) is not int or type(mut) is not frozenset:
+        raise ValueError('bh_window requires exact int cur/req and exact frozenset mut')
     """Block number handed on, or None when the request is not in the last 256 blocks."""
     span = BH_WINDOW if "window_255" not in mut else BH_WINDOW - 1
     if req >= cur and "allow_current" not in mut:
@@ -1014,16 +1022,22 @@ def bh_window(cur, req, mut=frozenset()):
 
 
 def bh_provided(num):
+    if type(num) is not int:
+        raise ValueError('bh_provided requires exact int num')
     """The stubbed provider's answer for a block number (sometimes all zero, to show zeros are cached too)."""
     d = hashlib.sha256(b"re11-blockhash-provider" + num.to_bytes(8, "little")).digest()
     return bytes(32) if d[0] < 0x18 else d
 
 
 def bh_key_bytes(num, pad=bytes(24)):
+    if type(num) is not int or type(pad) is not bytes:
+        raise ValueError('bh_key_bytes requires exact int num and exact bytes pad')
     return num.to_bytes(8, "little") + pad
 
 
 def bh_ctrl_layout(nb, ctrl):
+    if type(nb) is not int or type(ctrl) not in (list, tuple):
+        raise ValueError('bh_ctrl_layout requires exact int nb and exact list/tuple ctrl')
     """Control bytes of a hashbrown table: nb real bytes then 16 trailing bytes, mirrored with
     index2 = ((i - 16) & mask) + 16 (for nb < 16 the bytes nb..15 stay EMPTY)."""
     full = [0xff] * (nb + 16)
@@ -1498,6 +1512,8 @@ def bh_controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def bh_wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('bh_wtag requires exact int/None x')
     if x is None:
         return "-"
     if x == 0:
@@ -1710,10 +1726,14 @@ def cr_name(op):
 
 
 def cr_words32(n):
+    if type(n) is not int:
+        raise ValueError('cr_words32 requires exact int n')
     return (n >> 5) + (1 if n & 31 else 0)
 
 
 def cr_sat_add_i64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('cr_sat_add_i64 requires exact int a/b')
     sa = a - (1 << 64) if a >> 63 else a
     sb = b - (1 << 64) if b >> 63 else b
     r = max(-(1 << 63), min((1 << 63) - 1, sa + sb))
@@ -2191,6 +2211,8 @@ def cr_all_cases(vt):
 
 # ---------------------------------------------------------------- static evidence
 def cr_hexs(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('cr_hexs requires exact bytes/bytearray b')
     return " ".join(f"{x:02x}" for x in b)
 
 
