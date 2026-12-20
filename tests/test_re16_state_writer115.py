@@ -125,5 +125,44 @@ class StateWriterTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "measure.json").read_text())["cases"], summary["cases"])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(tool.A(5), ('abs', 5))
+        self.assertEqual(tool.S(10, 3), ('stack', 13))
+        self.assertEqual(tool.sym(0), ('abs', 0))
+        self.assertEqual(tool.sym(tool.PATH_AT), ('path', 0))
+        self.assertEqual(tool.ext_of(b'a.rmp'), b'rmp')
+        self.assertIsNone(tool.ext_of(b'..'))
+        self.assertIsNone(tool.ext_of(b'.rmp'))
+        for fn, args in ((tool.A, (True,)),
+                         (tool.A, (Va(5),)),
+                         (tool.S, (True, 3)),
+                         (tool.S, (10, Va(3))),
+                         (tool.sym, (True,)),
+                         (tool.sym, (Va(0),)),
+                         (tool.ext_of, (Blob(b'a.rmp'),)),
+                         (lambda: tool.ext_of(b'a.rmp', Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
