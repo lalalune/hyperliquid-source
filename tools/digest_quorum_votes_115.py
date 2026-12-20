@@ -110,10 +110,21 @@ CALLS = (
     (0x422e100, VOTER_SUM),
 )
 REFERENCES = ((0x36c82d0, b'\x48\x8d\x15', 7, PREDICATE_VTABLE),)
+# Every direct call to the stake check, and the FDE each call sits in. The other
+# three census entries are pinned to a single call site below; this one was only
+# reported, so a moved or added stake-check call changed the evidence silently.
+STAKE_CALLS = ['0x28a9c5b', '0x28a9e9a', '0x28aa7d8', '0x28ab508', '0x3686e72', '0x36873a0',
+               '0x36877f8', '0x3687e04', '0x36ca2b8', '0x53738fa', '0x5373c88', '0x53742a8',
+               '0x5374fd8']
+STAKE_CALLERS = ['0x28a9b70', '0x28a9db0', '0x28aa370', '0x28ab0a0', '0x3686d90', '0x36872c0',
+                 '0x3687710', '0x36879a0', '0x36c93c0', '0x5373810', '0x5373ab0', '0x5373e40',
+                 '0x5374b70']
 
 
 def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
+    if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
+        raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
     base, code = text(data)
     out = {t: [] for t in wanted}
     pos = code.find(b'\xe8')
@@ -127,6 +138,11 @@ def call_sites(data, wanted):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -142,6 +158,8 @@ def bind(data, fdes):
     ends = {f['start']: f['end'] for f in fdes}
 
     def frame_of(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not starts[i] <= va < ends[starts[i]]:
             raise ValueError(f'{va:#x} has no FDE')
@@ -155,6 +173,8 @@ def bind(data, fdes):
     if census['walker']['direct_calls'] != ['0x5afa5f4'] or census['predicate']['direct_calls'] != ['0x36c82e4'] \
             or census['voter_sum']['direct_calls'] != ['0x422e100']:
         raise ValueError('call census changed')
+    if census['stake_check']['direct_calls'] != STAKE_CALLS or census['stake_check']['callers'] != STAKE_CALLERS:
+        raise ValueError('stake check call census changed')
     extents = {hex(f): hex(ends[frame_of(f)]) for f in (WALKER, STAKE_CHECK, PREDICATE, VOTER_SUM)}
 
     def predicate(total_items, voter_sum, tag=1):
