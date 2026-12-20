@@ -232,3 +232,13 @@ def test_exact_source_selector_control_and_record_shapes():
     # the flag nor the mapping, exactly as pinned.
     dest, _ = copy_shared(good, None, "unread")
     assert dest == BASE
+
+
+def test_strided_memoryview_record_refused():
+    # bytes() would compact every other byte into a 16-byte
+    # record that exists nowhere contiguously in the buffer.
+    strided = memoryview(b"X".join(bytes([i]) for i in range(16))
+                         + b"X")[::2]
+    _assert_value_error(lambda: make_source(strided, ALT, None))
+    _assert_value_error(lambda: make_source(BASE, strided, 1))
+    assert make_source(memoryview(BASE), ALT, None)["base"] == BASE
