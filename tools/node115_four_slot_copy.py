@@ -43,7 +43,14 @@ def _bytes_like(value, name):
     # Exact buffer only: a bytes/bytearray subclass spells the
     # buffer through its own __len__/__getitem__ instead of the
     # raw slot bytes the movups pair copies.
-    if type(value) not in (bytes, bytearray, memoryview):
+    # A strided or multi-dimensional view spells the slot/body
+    # by compaction: bytes() gathers every second byte into a
+    # 32-byte slot (or instruction body) that exists nowhere
+    # contiguous in the buffer. Wide-format contiguous views
+    # keep measuring in underlying bytes, as pinned.
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
         raise ValueError(f"{name} must be a byte buffer")
     return bytes(value)
 
@@ -75,12 +82,26 @@ def decode(body):
 def direct_refs(data, text, target=START):
     """Scan every byte, including unaligned bytes; candidates are not proven callers."""
     if isinstance(data, memoryview):
+        # A strided view would be scanned as gathered bytes:
+        # candidate addresses would name offsets in a byte
+        # string that exists nowhere in the image.
+        if data.ndim != 1 or not data.c_contiguous:
+            raise ValueError('data must be a contiguous byte buffer')
         data = bytes(data)
-    offset = _exact(text['offset'], 64, 'offset')
-    size = _exact(text['size'], 64, 'size')
-    address = _exact(text['address'], 64, 'address')
+    try:
+        offset = _exact(text['offset'], 64, 'offset')
+        size = _exact(text['size'], 64, 'size')
+        address = _exact(text['address'], 64, 'address')
+    except (KeyError, TypeError):
+        raise ValueError('text must carry offset/size/address')
     target = _exact(target, 64, 'target')
     lo, hi = offset, offset + size
+    # The scan reads a rel32 at p+1..p+5 for every opcode hit.
+    # A span running past the image lets find() clamp to the
+    # buffer end and unpack_from then crashes raw with
+    # struct.error instead of refusing the out-of-image span.
+    if hi > len(data):
+        raise ValueError('text span outside data')
     out = []
     for opcode in (b'\xe8', b'\xe9'):
         p = lo
