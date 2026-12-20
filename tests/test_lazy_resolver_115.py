@@ -282,6 +282,56 @@ def main():
     except ValueError:
         check(True, "bool cb8 raises")
 
+    # Respelled field/node keys refuse; unread arms stay unread.
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    for owner in (respell(model.fresh_owner(chain_head=1), "cb8"),
+                  respell(model.fresh_owner(chain_head=1), "c70")):
+        try:
+            model.resolve(owner, chain_of({1: make_slot(7)}))
+            check(False, "respelled owner key must raise")
+        except KeyError:
+            check(True, "respelled owner key raises")
+    owner = model.fresh_owner(chain_head=1)
+    chain = chain_of({1: make_slot(7)})
+    respell(chain[1], "slot24")
+    try:
+        model.resolve(owner, chain)
+        check(False, "respelled slot24 must raise")
+    except KeyError:
+        check(True, "respelled slot24 raises")
+    check(owner["cb8"] == model.SENTINEL,
+          "respelled slot24 installs nothing")
+    # A bool/float node id does not alias node 1.
+    for bad_head in (True, 1.0):
+        owner = model.fresh_owner(chain_head=bad_head)
+        try:
+            model.resolve(owner, chain_of({1: make_slot(7)}))
+            check(False, "aliasing node id must raise")
+        except KeyError:
+            check(True, "aliasing node id raises")
+    # The slot callback respelling out/cb8 keys refuses the install.
+    owner = model.fresh_owner(chain_head=1)
+    def respelling_slot(_node, out):
+        respell(out, "value")
+        out[Resp("value")] = 7
+        out["skip_cache"] = False
+        out["owned"] = None
+    try:
+        model.resolve(owner, chain_of({1: respelling_slot}))
+        check(False, "respelled out value must raise")
+    except KeyError:
+        check(True, "respelled out value raises")
+    check(owner["cb8"] == model.SENTINEL,
+          "respelled out value installs nothing")
+    # Gate divert arm never reads a respelled c18.
+    check(model.callsite_gate(
+        respell({"c18": 1, "c60": 1, "c30": 1}, "c18")) is False,
+        "divert arm leaves respelled c18 unread")
+
     print("all %d checks passed" % CHECKS[0])
 
 
