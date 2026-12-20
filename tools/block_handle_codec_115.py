@@ -60,7 +60,8 @@ def _exact_data(data):
     len() or inside the leaf instead of refusing cleanly.
     A memoryview still reads as its underlying bytes.
     """
-    if type(data) not in (bytes, bytearray, memoryview):
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and not data.c_contiguous):
         raise TypeError("data must be exact bytes-like")
     return bytes(data)
 
