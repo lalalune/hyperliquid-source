@@ -447,5 +447,66 @@ class ExactBytesModelTests(unittest.TestCase):
         self.assertEqual(packet.select_suffix(b'abci_statX', selector), 'json')
 
 
+
+class ExactSectionAndEncodingRowsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    ENC = dict(uint_positive_limit=128, uint_u8_limit=256, uint_u16_limit=65536,
+               uint_u32_limit=1 << 32, uint_markers=[0xcc, 0xcd, 0xce, 0xcf],
+               map_small_limit=16, map_small_base=0x80, map16_marker=0xde,
+               map32_marker=0xdf, string_small_base=0xa0, string_small_limit=32)
+
+    def test_reads_and_sections(self):
+        data = bytes(range(256)) * 2
+        self.assertEqual(packet.read_va(data, [self._sec()], 0x1004, 4), data[4:8])
+        with self.assertRaises(ValueError):
+            packet.read_va(data, [self._sec(off=-4)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.read_va('x' * 512, [self._sec()], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.unique_section([self._sec(typ='8')], '.text')
+        with self.assertRaises(ValueError):
+            packet.unique_section([self._sec()], '.text', True)
+        with self.assertRaises(ValueError):
+            packet.authenticate(bytearray(b'abc'), hashlib.sha256(b'abc').hexdigest())
+
+    def test_relocations_symbols_and_targets(self):
+        secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]
+        with self.assertRaises(ValueError):
+            packet.read_relocations(bytes(88), secs, [(1, 2)])
+        symdata = bytes(24) + struct.pack('<IBBHQQ', 0, 0, 0, 0, 0, 0) + b'x\x00' + bytes(14)
+        symsecs = [self._sec('.dynsym', 11, 2, 0x2000, 0, 48),
+                   self._sec('.dynstr', 3, 2, 0x3000, 48, 16)]
+        self.assertEqual(packet.symbol_name(symdata, symsecs, 1), 'x')
+        with self.assertRaises(ValueError):
+            packet.symbol_name(symdata, symsecs, True)
+        edge = b'\xe8' + struct.pack('<i', -0x2000) + bytes(0x100)
+        with self.assertRaises(ValueError):
+            packet.decode_edge(edge, [self._sec()], 0x1000, 'call')
+        with self.assertRaises(ValueError):
+            packet.immediate(bytes(512), [self._sec()], 0x1000, b'\x00', 0)
+        with self.assertRaises(ValueError):
+            packet.checked_unwind(bytes(512), [self._sec()], [])
+
+    def test_encoding_constants_and_rendering(self):
+        self.assertEqual(packet.encode_uint(200, self.ENC), bytes((0xcc, 200)))
+        with self.assertRaises(ValueError):
+            packet.encode_uint(300, dict(self.ENC, uint_u8_limit=65536))
+        with self.assertRaises(ValueError):
+            packet.map_header(1, dict(self.ENC, map_small_base=0x81))
+        selector = dict(key_length=10, key_first_u64=int.from_bytes(b'abci_sta', 'little'),
+                        key_last_u16=int.from_bytes(b'te', 'little'),
+                        matched_suffix='rmp', other_suffix='json')
+        self.assertEqual(packet.select_suffix(b'abci_state', selector), 'rmp')
+        with self.assertRaises(ValueError):
+            packet.select_suffix(b'abci_stateX', dict(selector, key_length=11))
+        with self.assertRaises(ValueError):
+            packet.render_tsv(['a'], [(1.5,)])
+        with self.assertRaises(ValueError):
+            packet.render_json({'a': 1.5})
+
 if __name__ == '__main__':
     unittest.main()
