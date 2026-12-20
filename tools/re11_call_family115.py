@@ -850,10 +850,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -925,18 +929,26 @@ FRAME = 0xd0
 
 
 def word_bytes(w):
+    if type(w) is not int:
+        raise ValueError('word_bytes requires exact int w')
     return (w & M256).to_bytes(32, "little")
 
 
 def limbs(w):
+    if type(w) is not int:
+        raise ValueError('limbs requires exact int w')
     return [(w >> (64 * i)) & M64 for i in range(4)]
 
 
 def addr20(w):
+    if type(w) is not int:
+        raise ValueError('addr20 requires exact int w')
     return (w & ((1 << 160) - 1)).to_bytes(20, "big")
 
 
 def words_of(end):
+    if type(end) is not int:
+        raise ValueError('words_of requires exact int end')
     return (end >> 5) + (1 if end & 31 else 0)
 
 
@@ -1574,6 +1586,8 @@ def frame_layout():
 
 
 def tag(x):
+    if type(x) is not int:
+        raise ValueError('tag requires exact int x')
     return f"{x:#x}"
 
 
