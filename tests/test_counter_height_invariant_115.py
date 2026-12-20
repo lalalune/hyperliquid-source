@@ -32,6 +32,21 @@ class CounterHeightInvariantTests(unittest.TestCase):
                 make()
         self.assertEqual(packet.height_stores(self.data, 10, 5), [])
 
+    def test_bytes_like_exact_spellings(self):
+        class Image(bytes):
+            pass
+        self.assertEqual(packet._bytes_like(b'ab', 'image'), b'ab')
+        self.assertEqual(packet._bytes_like(bytearray(b'ab'), 'image'),
+                         bytearray(b'ab'))
+        self.assertEqual(
+            bytes(packet._bytes_like(memoryview(b'abcd').cast('H'), 'image')),
+            b'abcd')
+        for value in (Image(b'ab'), memoryview(b'abcd')[::2], [97, 98], 'ab'):
+            with self.assertRaisesRegex(ValueError, 'bytes-like'):
+                packet._bytes_like(value, 'image')
+        with self.assertRaisesRegex(ValueError, 'bytes-like'):
+            packet.height_stores(memoryview(self.data)[::2], 0, 1)
+
     def test_result(self):
         self.assertEqual(self.result['sha256'], packet.SHA256)
         self.assertTrue(self.result['wrapper_order']['height_read_precedes_step'])
