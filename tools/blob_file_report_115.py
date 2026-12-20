@@ -48,6 +48,17 @@ def _exact(value, name):
     return value & MASK
 
 
+def _field(mapping, name):
+    # A str-subclass key hash-equals the field name without being
+    # it, so a plain lookup spells the documented record through
+    # a key nobody modelled. Only an exact str key is the field;
+    # anything else is the missing field the plain lookup already
+    # refused with KeyError.
+    if not any(type(key) is str and key == name for key in mapping):
+        raise KeyError(name)
+    return mapping[name]
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact(f10, "f10") + 62) & MASK
@@ -84,8 +95,8 @@ def sums(entries):
     leaf_sum = 0
     other_sum = 0
     for entry in _entry_list(entries):
-        leaf_sum = (leaf_sum + leaf_value(entry["f10"])) & MASK
-        other_sum = (other_sum + _exact(entry["e50"], "e50")) & MASK
+        leaf_sum = (leaf_sum + leaf_value(_field(entry, "f10"))) & MASK
+        other_sum = (other_sum + _exact(_field(entry, "e50"), "e50")) & MASK
     return leaf_sum, other_sum
 
 
@@ -135,13 +146,13 @@ def run_reporter(outer):
     # unchecked dereferences.
     if type(outer) is not dict:
         raise ValueError("outer must be an exact dict")
-    member = outer["member788"]
+    member = _field(outer, "member788")
     if type(member) is not dict:
         raise ValueError("member788 must be an exact dict")
-    sub = member["sub30"]
+    sub = _field(member, "sub30")
     if type(sub) is not dict:
         raise ValueError("sub30 must be an exact dict")
-    entries = sub["entries"]
+    entries = _field(sub, "entries")
     return 1, report(entries)
 
 
