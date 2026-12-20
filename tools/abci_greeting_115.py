@@ -425,7 +425,10 @@ def parse_lsda(data, secs, fde):
     end = pos + table_size
     if end > limit or end > type_base:
         raise ValueError('LSDA call-site table outside bounds')
-    rows = []
+    if (type(fde['start']) is not int or type(fde['end']) is not int
+            or not 0 <= fde['start'] <= fde['end'] <= (1 << 64)):
+        raise ValueError('LSDA FDE range outside u64 address space')
+    rows, previous_end = [], 0
     while pos < end:
         begin = pos
         start, pos = uleb(data, pos, end)
@@ -433,8 +436,10 @@ def parse_lsda(data, secs, fde):
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
         span = fde['end'] - fde['start']
-        if start + length > span or (landing and landing >= span):
-            raise ValueError('LSDA call-site or landing outside FDE')
+        if (not length or start < previous_end or start + length > span
+                or (landing and landing >= span)):
+            raise ValueError('LSDA call-site or landing outside FDE or overlaps')
+        previous_end = start + length
         rows.append({'lsda': va, 'file_offset': begin, 'start': fde['start'] + start,
                      'end': fde['start'] + start + length,
                      'landing': fde['start'] + landing if landing else None,
@@ -447,14 +452,15 @@ def parse_lsda(data, secs, fde):
 def callsite_witness(entries, site, length):
     if type(site) is not int or type(length) is not int:
         raise ValueError('call site and length must be exact ints')
-    if length <= 0:
-        raise ValueError('invalid call instruction length')
+    if length <= 0 or site < 0 or site + length > (1 << 64):
+        raise ValueError('invalid call instruction range')
     if type(entries) not in (list, tuple):
         raise ValueError('call-site entries must be an exact sequence')
     for entry in entries:
         if type(entry) is not dict or 'start' not in entry or 'end' not in entry \
-                or type(entry['start']) is not int or type(entry['end']) is not int:
-            raise ValueError('call-site entries must hold exact start/end ints')
+                or type(entry['start']) is not int or type(entry['end']) is not int \
+                or not 0 <= entry['start'] < entry['end'] <= (1 << 64):
+            raise ValueError('call-site entries must hold exact non-empty u64 ranges')
     partial = [e for e in entries if site < e['end'] and e['start'] < site + length
                and not (e['start'] <= site and site + length <= e['end'])]
     if partial:
