@@ -261,3 +261,45 @@ def test_exact_dict_shapes_and_callable_slot():
     assert predicate_getter(
         {"field788": {"field950": {"slot": DEFAULT_SLOT}}}, out) == 1
     assert out == [0]
+
+
+def test_respelled_field_keys_refuse_and_unread_arm_stays_unread():
+    class Resp(str):
+        pass
+    cases = [
+        {Resp("field788"): member(DEFAULT_SLOT)},
+        {"field788": {Resp("field950"): {"slot": DEFAULT_SLOT},
+                      "field30": 0}},
+        {"field788": {"field950": {Resp("slot"): DEFAULT_SLOT},
+                      "field30": 0}},
+        {"field788": {"field950": {"slot": lambda o, a: 1},
+                      Resp("field30"): 0}},
+    ]
+    for outer in cases:
+        out = [None]
+        try:
+            predicate_getter(outer, out)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+        assert out == [None]
+    # field30 is unread on the default arm, respelled or not.
+    out = [None]
+    outer = {"field788": {"field950": {"slot": DEFAULT_SLOT},
+                          Resp("field30"): "bad"}}
+    assert predicate_getter(outer, out) == 1 and out == [0]
+
+
+def test_override_resizing_out_refuses_store():
+    out = [None]
+    def slot(obj, arg):
+        out.append(9)
+        return 1
+    try:
+        predicate_getter({"field788": member(slot)}, out)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("resized out accepted")
+    assert out == [None, 9]

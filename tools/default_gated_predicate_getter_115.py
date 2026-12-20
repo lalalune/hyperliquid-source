@@ -64,6 +64,17 @@ def _check_out(out):
         raise ValueError("out must be a one-element list")
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would load the member/obj/slot/field30 from a
+    # field stored under a key that is not the field name. Only an
+    # exact str key spells the field; a missing one keeps KeyError,
+    # and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
 def default_predicate(obj, arg):
     """Default implementation 0x5d89610: returns 0, ignores args."""
     return 0
@@ -81,13 +92,13 @@ def predicate_getter(outer, out):
     for value, name in ((outer, "outer"),):
         if type(value) is not dict:
             raise ValueError("%s must be an exact dict" % name)
-    member = outer["field788"]
+    member = _field(outer, "field788")
     if type(member) is not dict:
         raise ValueError("member must be an exact dict")
-    obj = member["field950"]
+    obj = _field(member, "field950")
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
-    slot = obj["slot"]
+    slot = _field(obj, "slot")
     # The binary compares the slot against the default
     # implementation's address by value. The model carries that
     # address as a plain string, so an equal string rebuilt by
@@ -106,6 +117,11 @@ def predicate_getter(outer, out):
     _check_out(out)
     if not callable(slot):
         raise ValueError("slot must be DEFAULT_SLOT or callable")
-    arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64
-    out[0] = _exact_int(slot(obj, arg), "override return") & 0xFF
+    arg = (_exact_int(_field(member, "field30"), "field30") + 0x40) & MASK64
+    result = _exact_int(slot(obj, arg), "override return") & 0xFF
+    # The override may have resized ``out`` while it ran; refuse a
+    # store target that is no longer the one-element list instead of
+    # crashing raw or storing into a slot the caller did not spell.
+    _check_out(out)
+    out[0] = result
     return 1
