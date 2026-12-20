@@ -276,6 +276,18 @@ def test_doubles_outside_double_range_refuse():
         else:
             raise AssertionError("out-of-range double not refused")
 
+def test_str_subclass_field_keys_are_not_the_record():
+    class S(str):
+        pass
+    obj = {S(k): v for k, v in _obj().items()}
+    try:
+        format_group_report(obj, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass field keys not refused")
+    assert format_group_report(_obj(), []) == "files] max score 0.00"
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
