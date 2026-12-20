@@ -33,7 +33,7 @@ and bits above the dword never participate.
 MASK64 = (1 << 64) - 1
 
 
-def _exact_shape(value, kind, name):
+def _exact_shape(value, kind, name, allowed=None):
     """Reject containers aliasing a documented plain shape.
 
     The state shapes above are plain dicts and ``out`` is a
@@ -41,10 +41,20 @@ def _exact_shape(value, kind, name):
     takes the store at key 0 and the getter still returns 1, an
     empty or multi-element list stores into the wrong slot (or
     crashes), and a list outer/member/inner crashes with TypeError
-    instead of refusing cleanly.
+    instead of refusing cleanly. A dict shape also pins its key
+    set: a foreign key (or a str-subclass spelling of a field,
+    which hash/eq-matches the plain field name) hides beside the
+    documented record, so the getter would run over a shape that
+    is not the modelled object. Only the key set is pinned; a
+    missing field keeps its KeyError and a field the running
+    leaf never reads stays unread.
     """
     if type(value) is not kind:
         raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    if allowed is not None and (any(
+            type(key) is not str for key in value)
+            or not set(value) <= allowed):
+        raise ValueError("%s must be an exact dict" % name)
     return value
 
 
@@ -61,22 +71,25 @@ def _signed32(value, name):
 
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
-    _exact_shape(arg, dict, "arg")
-    inner = _exact_shape(arg["field8"], dict, "inner")
+    _exact_shape(arg, dict, "arg", {"field8"})
+    inner = _exact_shape(arg["field8"], dict, "inner",
+                         {"field10", "field28"})
     return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
-    _exact_shape(arg, dict, "arg")
-    inner = _exact_shape(arg["field8"], dict, "inner")
+    _exact_shape(arg, dict, "arg", {"field8"})
+    inner = _exact_shape(arg["field8"], dict, "inner",
+                         {"field10", "field28"})
     return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
-    _exact_shape(outer, dict, "outer")
-    member = _exact_shape(outer["field788"], dict, "member")
+    _exact_shape(outer, dict, "outer", {"field788"})
+    member = _exact_shape(outer["field788"], dict, "member",
+                          {"field8f0"})
     result = leaf_a(member["field8f0"])
     # Validate the store target before mutating it: ``out`` is the
     # documented one-element list, not any object accepting [0] = x
@@ -90,8 +103,9 @@ def getter_a(outer, out):
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
-    _exact_shape(outer, dict, "outer")
-    member = _exact_shape(outer["field788"], dict, "member")
+    _exact_shape(outer, dict, "outer", {"field788"})
+    member = _exact_shape(outer["field788"], dict, "member",
+                          {"field8f0"})
     result = leaf_b(member["field8f0"])
     # Validate the store target before mutating it: ``out`` is the
     # documented one-element list, not any object accepting [0] = x
