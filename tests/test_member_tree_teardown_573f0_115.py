@@ -207,3 +207,24 @@ def test_pointer_alias_spellings_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_deep_child_chain_beyond_recursion_limit():
+    # A valid child chain far deeper than Python's recursion
+    # limit: the binary descends on its native stack (frame
+    # restarting every 9 levels), so the model must walk it on
+    # an explicit stack instead of dying with RecursionError.
+    depth = 5000
+    ids = ["n%d" % i for i in range(depth)]
+    nodes = {}
+    for i, nid in enumerate(ids):
+        nodes[nid] = _node(child_id=ids[i + 1] if i + 1 < depth else None)
+    ops = run_teardown(ids[0], nodes)
+    freed = [op[1] for op in ops if op[0] == "free_node"]
+    assert freed == list(reversed(ids))
+    disposes = {op[1]: op[2] for op in ops if op[0] == "dispose_string"}
+    # Deepest node is at absolute depth 4999; 4999 % 9 == 4, a
+    # manual-idiom level, and depth 4995 % 9 == 0 restarts manual.
+    assert disposes[ids[-1]] == "manual"
+    assert disposes[ids[4995]] == "manual"
+    assert disposes[ids[4994]] == "m_dispose"

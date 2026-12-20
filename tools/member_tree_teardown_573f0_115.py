@@ -22,7 +22,11 @@ zero is the null link), an exact-string token passes through, and
 anything else (bool, float, int subclass) is refused rather than
 aliasing the address it equals. Node-map keys are read the same way.
 teardown returns the operation list; the binary keeps no visited set, so a cyclic graph raises instead of
-looping (the binary would not terminate either).
+looping (the binary would not terminate either). The walk uses an
+explicit stack instead of Python recursion, so child-chain depth is
+bounded by the heap, not Python's recursion limit (the binary
+descends on its native stack, restarting the frame every 9 levels),
+as in the recursive-teardown sibling model.
 """
 
 MEMBER_CALL = 0x5D35C30
@@ -90,10 +94,31 @@ def _destroy_node(node_id, node, depth, ops):
     ops.append(("free_node", node_id, NODE_SIZE))
 
 
-def _destroy_chain(head_id, nodes, depth, ops, seen):
-    """Destroy a +0x10 sibling chain at absolute depth `depth`."""
-    cur = _ptr(head_id, "chain head")
-    while cur is not None:
+def _destroy_chain(head_id, nodes, ops, seen):
+    """Destroy the tree at `head_id` (absolute depth 0), post-order.
+
+    Explicit stack of ("chain", head, depth) visits and
+    ("destroy", node_id, node, depth) teardowns, so a deep child
+    chain cannot exhaust Python's recursion limit. A node's
+    destroy task is pushed before its child chain (children run
+    first) and only then queues the next sibling chain, which is
+    the recursive formulation's order exactly: child subtree,
+    node, next sibling. Node shape/seen checks happen when a
+    chain head is visited and the string is read in the destroy
+    task, as before.
+    """
+    stack = [("chain", head_id, 0, "chain head")]
+    while stack:
+        task = stack.pop()
+        if task[0] == "destroy":
+            _, cur, node, depth = task
+            _destroy_node(cur, node, depth, ops)
+            stack.append(("chain", node["next"], depth, "next pointer"))
+            continue
+        _, head, depth, name = task
+        cur = _ptr(head, name)
+        if cur is None:
+            continue
         if cur in seen:
             raise ValueError(f"cyclic or shared graph at node {cur!r}")
         if cur not in nodes:
@@ -105,10 +130,9 @@ def _destroy_chain(head_id, nodes, depth, ops, seen):
             raise ValueError("node is not an exact map: %r" % (node,))
         seen.add(cur)
         child = _ptr(node["child"], "child pointer")
+        stack.append(("destroy", cur, node, depth))
         if child is not None:
-            _destroy_chain(child, nodes, depth + 1, ops, seen)
-        _destroy_node(cur, node, depth, ops)
-        cur = _ptr(node["next"], "next pointer")
+            stack.append(("chain", child, depth + 1, "chain head"))
 
 
 def teardown(root_id, nodes):
@@ -117,5 +141,5 @@ def teardown(root_id, nodes):
     nodes = _masked_map(nodes)
     if _ptr(root_id, "chain head") is None:
         return ops
-    _destroy_chain(root_id, nodes, 0, ops, set())
+    _destroy_chain(root_id, nodes, ops, set())
     return ops
