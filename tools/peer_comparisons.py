@@ -52,7 +52,12 @@ def _finite_float(text):
 
 def _loads(raw):
     """Strict JSON: duplicate keys and non-JSON numbers are refused."""
-    if isinstance(raw, (bytes, bytearray)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute a different accounting
+    # document than the buffer it was constructed with.
+    if isinstance(raw, (bytes, bytearray)) and type(raw) not in (bytes, bytearray):
+        raise ValueError("peer-comparison input must be exact bytes/bytearray")
+    if type(raw) in (bytes, bytearray):
         raw = bytes(raw).decode("utf-8")
     return json.loads(
         raw,
