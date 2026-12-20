@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 137 replies over 29 arms, interpreted from
+//! selector `0x2f00c30` produces for 152 replies over 31 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -17,8 +17,10 @@ use info_api::response::extended::{
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
     annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
     BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
-    Aqav2InterestEntry, GossipPriorityAuctionStatusSnapshot, SpotDeployStateSnapshot,
-    SpotDeployTokenState,
+    Aqav2InterestEntry, GossipPriorityAuctionStatusSnapshot, OutcomeSideSpec,
+    SettledOutcomeQuestionId, SettledOutcomeQuestionRef, SettledOutcomeSnapshot,
+    SettledOutcomeSpec, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
+    settled_outcome_json, settled_question_json,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -272,6 +274,58 @@ fn ipv4_slot(v: &V) -> Option<Ipv4Addr> {
             ))
         }
         other => panic!("ipv4 slot {other:?}"),
+    }
+}
+
+fn settled_outcome_snapshot(v: &V) -> SettledOutcomeSnapshot {
+    let [spec, settle_fraction, details, qref] = v.list() else {
+        panic!("settledOutcome {v:?}")
+    };
+    let [outcome, name, description, sides, quote_token, venue, deployer_fee_scale] = spec.list()
+    else {
+        panic!("settledOutcome spec {spec:?}")
+    };
+    let [side0, side1] = sides.list() else {
+        panic!("settledOutcome sides {sides:?}")
+    };
+    let question = match qref {
+        V::None => None,
+        V::List(q) => {
+            let [qtag, qid, qname, qdesc] = q.as_slice() else {
+                panic!("settledOutcome question {qref:?}")
+            };
+            let id = match qtag.u() {
+                0 => SettledOutcomeQuestionId::Active(qid.u()),
+                1 => SettledOutcomeQuestionId::Settled(qid.u()),
+                other => panic!("settledOutcome question tag {other}"),
+            };
+            Some(SettledOutcomeQuestionRef {
+                question: id,
+                name: text(qname),
+                description: text(qdesc),
+            })
+        }
+        other => panic!("settledOutcome question {other:?}"),
+    };
+    SettledOutcomeSnapshot {
+        spec: SettledOutcomeSpec {
+            outcome: outcome.u(),
+            name: text(name),
+            description: text(description),
+            side_specs: [
+                OutcomeSideSpec { name: text(side0) },
+                OutcomeSideSpec { name: text(side1) },
+            ],
+            quote_token: text(quote_token),
+            venue: match venue {
+                V::None => None,
+                v => Some(text(v)),
+            },
+            deployer_fee_scale: deployer_fee_scale.f(),
+        },
+        settle_fraction: settle_fraction.f(),
+        details: text(details),
+        question,
     }
 }
 
@@ -566,6 +620,57 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.status, 200, "{}", reply.body);
             reply.body
         }
+        "settledOutcome" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            let outcome_id = match input {
+                V::None => 0,
+                v => {
+                    let entry = settled_outcome_snapshot(v);
+                    let id = entry.spec.outcome;
+                    snap.settled_outcomes.insert(id, entry);
+                    id
+                }
+            };
+            let request = format!(r#"{{"type":"settledOutcome","outcome":{outcome_id}}}"#);
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                request.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
+        "settledQuestion" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            let question_id = match input {
+                V::None => 0,
+                v => {
+                    let [qid, name, desc, fallback, named] = v.list() else {
+                        panic!("settledQuestion {v:?}")
+                    };
+                    let id = qid.u();
+                    snap.settled_questions.insert(
+                        id,
+                        SettledQuestionSnapshot {
+                            question: Some(id),
+                            name: text(name),
+                            description: text(desc),
+                            fallback_outcome: fallback.u(),
+                            named_outcomes: named.list().iter().map(V::u).collect(),
+                        },
+                    );
+                    id
+                }
+            };
+            let request = format!(r#"{{"type":"settledQuestion","question":{question_id}}}"#);
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                request.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -597,7 +702,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 137);
+    assert_eq!(rows, 152);
 }
 
 #[test]
@@ -610,5 +715,72 @@ fn node115_escapes_backspace_and_form_feed_by_name() {
     assert_eq!(
         table.to_json(),
         "{\"description\":\"\\b\\f\\u0001\u{7f}\",\"marginTiers\":[]}"
+    );
+}
+
+#[test]
+fn settled_outcome_and_question_edge_cases() {
+    assert_eq!(settled_outcome_json(None), "null");
+    assert_eq!(settled_question_json(None), "null");
+    // Service body 0x29738e0 flattens a settledQuestion record with question == None to null.
+    assert_eq!(
+        settled_question_json(Some(&SettledQuestionSnapshot {
+            question: None,
+            name: "ignored".into(),
+            description: "ignored".into(),
+            fallback_outcome: 1,
+            named_outcomes: [1, 2].into_iter().collect(),
+        })),
+        "null"
+    );
+
+    // deployerFeeScale skips only +0.0 bits; -0.0 and tiny nonzeros survive as "0.0".
+    // settleFraction is always emitted through wire_amount (including -0.0, 0.0, 0.5, 1.0, NaN, +/-inf).
+    for (fee, frac, want_fee, want_frac) in [
+        (0.0, -0.0, None, "0.0"),
+        (-0.0, 0.0, Some("0.0"), "0.0"),
+        (1e-12, 0.5, Some("0.0"), "0.5"),
+        (0.5, 1.0, Some("0.5"), "1.0"),
+        (f64::NAN, f64::INFINITY, Some("NaN"), "inf"),
+        (-6e-11, f64::NEG_INFINITY, Some("-0.0000000001"), "-inf"),
+    ] {
+        let json = settled_outcome_json(Some(&SettledOutcomeSnapshot {
+            spec: SettledOutcomeSpec {
+                outcome: (1u64 << 32) + 1,
+                name: "N".into(),
+                description: "D".into(),
+                side_specs: [
+                    OutcomeSideSpec { name: "Yes".into() },
+                    OutcomeSideSpec { name: "No".into() },
+                ],
+                quote_token: "USDC".into(),
+                venue: None,
+                deployer_fee_scale: fee,
+            },
+            settle_fraction: frac,
+            details: "ok".into(),
+            question: None,
+        }));
+        assert!(!json.contains(r#""question""#), "{json}");
+        assert!(!json.contains(r#""venue""#), "{json}");
+        assert!(json.contains(r#""sideSpecs":[{"name":"Yes"},{"name":"No"}]"#), "{json}");
+        assert_eq!(json.contains(r#""deployerFeeScale""#), want_fee.is_some(), "{json}");
+        if let Some(f) = want_fee {
+            assert!(json.contains(&format!(r#""deployerFeeScale":"{f}""#)), "{json}");
+        }
+        assert!(json.contains(&format!(r#""settleFraction":"{want_frac}""#)), "{json}");
+    }
+
+    // namedOutcomes is a BTreeSet<u64>, so unsorted/duplicate inputs emit sorted and unique.
+    let sq = settled_question_json(Some(&SettledQuestionSnapshot {
+        question: Some(u64::MAX),
+        name: "Q".into(),
+        description: "D".into(),
+        fallback_outcome: (1u64 << 32) + 7,
+        named_outcomes: [u64::MAX, 5, 0, 5, (1u64 << 32) + 7].into_iter().collect(),
+    }));
+    assert_eq!(
+        sq,
+        r#"{"question":18446744073709551615,"name":"Q","description":"D","fallbackOutcome":4294967303,"namedOutcomes":[0,5,4294967303,18446744073709551615]}"#
     );
 }

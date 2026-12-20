@@ -1680,20 +1680,79 @@ pub fn token_concise_annotations_json<'a>(
 }
 
 // ============================================================================
-// 27 & 28. SettledOutcome (`0x2f16720`) & SettledQuestion (`0x2f16880`)
+// 27 & 28. SettledOutcome (`jt[48]`, `0x2ef4da0` -> `0x2f16720`) &
+//          SettledQuestion (`jt[49]`, `0x2ef7df0` -> `0x2f16880`)
 // ============================================================================
+
+/// Side specification element emitted by `0x2f16640` (`{"name":...}`) inside
+/// the fixed 2-element `sideSpecs` array (`0x2f01c60`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeSideSpec {
+    pub name: String,
+}
+
+/// Outcome specification nested under `settledOutcome.spec` (`0x2f16d90`).
+///
+/// `outcome` is `u64` (`0x2ebb830` -> `0x2ee1ee0`), `sideSpecs` is a fixed
+/// 2-element array (`0x2f01c60`) of `{"name":...}` objects (`0x2f16640`),
+/// `venue` (`Option<String>`) is omitted when `None` (`0x2f16ebf`), and
+/// `deployerFeeScale` (`f64`) is omitted only when its bits are `+0.0`
+/// (`0x2f16daf..0x2f16dc6`, `0x2f16ee7`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SettledOutcomeSpec {
+    pub outcome: u64,
+    pub name: String,
+    pub description: String,
+    pub side_specs: [OutcomeSideSpec; 2],
+    pub quote_token: String,
+    pub venue: Option<String>,
+    pub deployer_fee_scale: f64,
+}
+
+impl SettledOutcomeSpec {
+    pub fn write_json(&self, out: &mut String) {
+        let _ = write!(out, r#"{{"outcome":{},"name":"#, self.outcome);
+        write_json_str(out, &self.name);
+        out.push_str(r#","description":"#);
+        write_json_str(out, &self.description);
+        out.push_str(r#","sideSpecs":[{"name":"#);
+        write_json_str(out, &self.side_specs[0].name);
+        out.push_str(r#"},{"name":"#);
+        write_json_str(out, &self.side_specs[1].name);
+        out.push_str(r#"}],"quoteToken":"#);
+        write_json_str(out, &self.quote_token);
+        if let Some(venue) = &self.venue {
+            out.push_str(r#","venue":"#);
+            write_json_str(out, venue);
+        }
+        write_outcome_fee(out, "deployerFeeScale", self.deployer_fee_scale);
+        out.push('}');
+    }
+}
+
+/// Question identifier emitted by `0x2f162c0` inside `settledOutcome.question.question`.
+///
+/// Tag `0` emits `{"active":<u64>}` (`0x644474`, len 6); tag `1` emits
+/// `{"settled":<u64>}` (`0x64447a`, len 7). `Option<SettledOutcomeQuestionRef>`
+/// niche-packs `None` as tag `2` (`0x2f167d0`), and outer `Option<SettledOutcome>`
+/// niche-packs `None` as tag `3` (`0x2ef4dec`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SettledOutcomeQuestionId {
+    Active(u64),
+    Settled(u64),
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SettledOutcomeQuestionRef {
-    pub question: u32,
+    pub question: SettledOutcomeQuestionId,
     pub name: String,
     pub description: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettledOutcomeSnapshot {
-    pub spec: OutcomeSpecEntry,
-    pub settle_fraction: String,
+    pub spec: SettledOutcomeSpec,
+    pub settle_fraction: f64,
     pub details: String,
     pub question: Option<SettledOutcomeQuestionRef>,
 }
@@ -1704,32 +1763,41 @@ pub fn settled_outcome_json(opt: Option<&SettledOutcomeSnapshot>) -> String {
     };
     let mut out = String::from(r#"{"spec":"#);
     s.spec.write_json(&mut out);
-    out.push_str(r#","settleFraction":"#);
-    write_json_str(&mut out, &s.settle_fraction);
-    out.push_str(r#","details":"#);
+    let _ = write!(
+        out,
+        r#","settleFraction":"{}","details":"#,
+        super::wire_amount(s.settle_fraction)
+    );
     write_json_str(&mut out, &s.details);
-    out.push_str(r#","question":"#);
-    match &s.question {
-        Some(q) => {
-            let _ = write!(out, r#"{{"question":{},"name":"#, q.question);
-            write_json_str(&mut out, &q.name);
-            out.push_str(r#","description":"#);
-            write_json_str(&mut out, &q.description);
-            out.push('}');
+    if let Some(q) = &s.question {
+        match q.question {
+            SettledOutcomeQuestionId::Active(id) => {
+                let _ = write!(out, r#","question":{{"question":{{"active":{id}}},"name":"#);
+            }
+            SettledOutcomeQuestionId::Settled(id) => {
+                let _ = write!(out, r#","question":{{"question":{{"settled":{id}}},"name":"#);
+            }
         }
-        None => out.push_str("null"),
+        write_json_str(&mut out, &q.name);
+        out.push_str(r#","description":"#);
+        write_json_str(&mut out, &q.description);
+        out.push('}');
     }
     out.push('}');
     out
 }
 
+/// Present payload of `settledQuestion` (arm 49, constructor `0x2ef7df0`, writer `0x2f16880`).
+///
+/// `question` (`+0x30`) and `fallbackOutcome` (`+0x38`) are `u64` (`0x2ebb830` -> `0x2ee1ee0`),
+/// and `namedOutcomes` (`+0x40`) is a `BTreeSet<u64>` (`0x2ec5f70`, dropped by `0x2f0cfc0`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SettledQuestionSnapshot {
-    pub question: Option<u32>,
+    pub question: Option<u64>,
     pub name: String,
     pub description: String,
-    pub fallback_outcome: u32,
-    pub named_outcomes: Vec<u32>,
+    pub fallback_outcome: u64,
+    pub named_outcomes: std::collections::BTreeSet<u64>,
 }
 
 /// Applies the `#115` `0x29738e0` rule (`crate::service::settled_question`): a record whose
@@ -1748,11 +1816,16 @@ pub fn settled_question_json(opt: Option<&SettledQuestionSnapshot>) -> String {
     write_json_str(&mut out, &q.description);
     let _ = write!(
         out,
-        r#","fallbackOutcome":{},"namedOutcomes":"#,
+        r#","fallbackOutcome":{},"namedOutcomes":["#,
         q.fallback_outcome
     );
-    write_u32_slice(&mut out, &q.named_outcomes);
-    out.push('}');
+    for (i, &outcome) in q.named_outcomes.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "{outcome}");
+    }
+    out.push_str("]}");
     out
 }
 
