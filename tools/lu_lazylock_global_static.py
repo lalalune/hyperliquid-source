@@ -222,6 +222,10 @@ PIN_STARTS = {
 
 
 def require(cond, msg):
+    if type(cond) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(msg) is not str:
+        raise ValueError('requirement message must be exact str')
     if not cond:
         raise ValueError(msg)
 
