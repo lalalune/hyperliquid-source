@@ -265,6 +265,8 @@ def execute(image, case):
         if flag:
             return ("ok", 1, m.get(cpu.RDX, 64), value), m.trace, m.targets
         return ("ok", 0, None, value), m.trace, m.targets
+    if kind not in ("muldiv", "percent"):
+        raise ValueError("unknown case kind")
     build_tokens(m, case)
     if kind == "muldiv":
         m.set_reg(cpu.RDI, case["a"])
@@ -386,13 +388,44 @@ def spec_scaler(case, mut=()):
     return ("ok", 0, None, v_after), t
 
 
+_CASE_FIELDS = {
+    "muldiv": ("a", "b", "tok", "toks"),
+    "percent": ("a", "b", "tok", "toks", "up"),
+    "scaler": ("exp", "value"),
+}
+_U64_FIELDS = ("a", "b", "up")
+
+
 def _exact_case(case):
+    if type(case) is not dict:
+        raise ValueError("case must be a dict")
+    kind = case.get("kind")
+    if kind not in _CASE_FIELDS:
+        raise ValueError("unknown case kind")
+    for name in _CASE_FIELDS[kind]:
+        if name not in case:
+            raise ValueError("case field %s is required" % name)
     for name in ("a", "b", "tok", "up", "exp", "value"):
         if name in case:
             _exact_int(case[name])
-    for d48, d49 in case.get("toks", ()):
+    for name in _U64_FIELDS:
+        if name in case and not 0 <= case[name] <= U64:
+            raise ValueError("case field %s is a u64" % name)
+    if "tok" in case and case["tok"] < 0:
+        raise ValueError("tok is an unsigned token index")
+    if "value" in case and not 0 <= case["value"] <= U256:
+        raise ValueError("value is a u256")
+    toks = case.get("toks", ())
+    if type(toks) not in (list, tuple):
+        raise ValueError("toks must be a list of decimal pairs")
+    for pair in toks:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("toks entries are decimal pairs")
+        d48, d49 = pair
         _exact_int(d48)
         _exact_int(d49)
+        if not 0 <= d48 <= 0xff or not 0 <= d49 <= 0xff:
+            raise ValueError("token decimals are bytes")
 
 
 def spec(case, mut=()):

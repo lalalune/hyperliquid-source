@@ -365,3 +365,78 @@ class ExactTypeControls(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def spec_muldiv(a, b, toks, tok):
+    return t.spec(dict(kind="muldiv", a=a, b=b, toks=toks, tok=tok))[0]
+
+
+def spec_percent(a, b, toks, tok, up=0):
+    return t.spec(dict(kind="percent", a=a, b=b, toks=toks, tok=tok, up=up))[0]
+
+
+def spec_scaler(exp, value):
+    return t.spec(dict(kind="scaler", exp=exp, value=value))[0]
+
+
+class SpecCaseDomains(unittest.TestCase):
+    def test_negative_tok_refused_not_last_token(self):
+        with self.assertRaises(ValueError):
+            spec_muldiv(1000, 3, [(0, 2), (0, 3)], -1)
+        with self.assertRaises(ValueError):
+            spec_percent(1000, 3, [(0, 2)], -1)
+
+    def test_negative_and_wide_u64_fields_refused(self):
+        with self.assertRaises(ValueError):
+            spec_muldiv(-5, 10, [(0, 0)], 0)
+        with self.assertRaises(ValueError):
+            spec_muldiv(1 << 64, 1, [(0, 0)], 0)
+        with self.assertRaises(ValueError):
+            spec_percent(1, 1, [(0, 0)], 0, up=-1)
+
+    def test_scaler_value_domain(self):
+        with self.assertRaises(ValueError):
+            spec_scaler(1, -1)
+        with self.assertRaises(ValueError):
+            spec_scaler(1, 1 << 256)
+
+    def test_token_decimals_are_bytes(self):
+        with self.assertRaises(ValueError):
+            spec_muldiv(100, 2, [(0, 0), (-1, 0)], 1)
+        with self.assertRaises(ValueError):
+            spec_muldiv(100, 2, [(0, 256)], 1)
+
+    def test_unknown_kind_refused(self):
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="bogus", exp=2, value=50))
+
+    def test_missing_field_refused(self):
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="muldiv", a=1, tok=0, toks=[(0, 0)]))
+        with self.assertRaises(ValueError):
+            t.spec(dict(kind="scaler", exp=1))
+
+    def test_toks_shape_refused(self):
+        with self.assertRaises(ValueError):
+            spec_muldiv(1, 1, 5, 0)
+        with self.assertRaises(ValueError):
+            spec_muldiv(1, 1, [(0, 0, 0)], 0)
+
+    def test_honest_cases_unchanged(self):
+        self.assertEqual(spec_muldiv(1000, 3, [(0, 2), (0, 3)], 1), ("ok", 1, 3))
+        self.assertEqual(spec_percent(1000, 3, [(0, 2)], 0, up=1), ("ok", 1, 1))
+        self.assertEqual(spec_scaler(-2, 12345), ("ok", 1, 1234500, 12345))
+
+    def test_modelled_panics_kept(self):
+        self.assertEqual(spec_muldiv(1, 1, [(0, 0)], 5), ("panic", "tokens_oob"))
+        self.assertEqual(spec_muldiv(1, 1, [(0, 0), (5, 0)], 1), ("panic", "scale_range"))
+        self.assertEqual(spec_percent(1, 1, [(0, 0)], 3), ("panic", "tokens_oob"))
+
+    def test_generated_cases_still_accepted(self):
+        for i in range(200):
+            case = t.make_case(i)
+            out, _trace = t.spec(case)
+            self.assertIn(out[0], ("ok", "panic"))
+
+
+if __name__ == "__main__":
+    unittest.main()
