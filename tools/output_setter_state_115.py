@@ -166,6 +166,11 @@ def divisible(x):
 
 
 def bind(data):
+    # Exact bytes only, as in the sibling output_flags model: a
+    # bytearray/memoryview or a bytes subclass spelling its slices
+    # through __getitem__ is not the pinned image bind() censuses.
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -222,6 +227,10 @@ def bind(data):
 
 
 def render(result):
+    # Only bind()'s exact dict spells the evidence packet: a list,
+    # str, None or a dict subclass rendered as JSON nobody bound.
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
