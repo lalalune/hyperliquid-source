@@ -423,5 +423,63 @@ class ExactTypeTreeTests(unittest.TestCase):
                          b'\x91\x92\x00\xd9\x42' + b'0x' + b'00' * 32)
 
 
+
+class ExactSectionAndModelRowsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    C = dict(array_fix_base=0x90, array_fix_limit=16, array16_limit=65536,
+             array16_marker=0xdc, array32_marker=0xdd, uint16_cutoff=256,
+             uint32_cutoff=65536, uint_wide_shift=32, uint8_marker=0xcc,
+             uint16_marker=0xcd, uint32_marker=0xce, uint64_marker=0xcf,
+             buffered_nested_tag=1, pair_marker=0x92, string_marker=0xa0,
+             leaf_bytes=32, formatted_length=66, hex_prefix='0x')
+
+    def test_reads_sections_and_relocations(self):
+        data = bytes(range(256)) * 2
+        self.assertEqual(tree.read_va(data, [self._sec()], 0x1004, 4), data[4:8])
+        with self.assertRaises(ValueError):
+            tree.read_va(data, [self._sec(off=-4)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            tree.mapping([self._sec(flags=0)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            tree.one_section([self._sec(typ='8')], '.text')
+        blob = struct.pack('<QQq', 1, 8, 0x1000) + bytes(64)
+        secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]
+        with self.assertRaises(ValueError):
+            tree.find_relocation(blob, secs, True)
+        blob = struct.pack('<QQq', 0x2000, 8, -5) + bytes(64)
+        with self.assertRaises(ValueError):
+            tree.find_relocation(blob, secs, 0x2000)
+        edge = b'\xe8' + struct.pack('<i', -0x2000) + bytes(0x100)
+        with self.assertRaises(ValueError):
+            tree.decode_transfer(edge, [self._sec()], 0x1000)
+
+    def test_windows_and_lsda_rows(self):
+        data = bytes(range(256)) * 2
+        with mock.patch.object(tree, 'WINDOWS', (('w', 'x', 0x1004, 0x1008),)):
+            with self.assertRaises(ValueError):
+                tree.selected_windows(data, [self._sec()],
+                                      [{'role': 'x', 'start': 0x2000, 'end': 0x2100},
+                                       {'role': 'x', 'start': 0x1000, 'end': 0x1100}])
+        with self.assertRaises(ValueError):
+            tree.lsda_call_sites(b'\xff\xff\x01\x00',
+                                 [self._sec('.gcc_except_table', 1, 2, 0x1000, 0, 0x100)],
+                                 {'role': 'x', 'start': 0x1000, 'end': 0x1100, 'lsda': 0x1000})
+
+    def test_model_constants(self):
+        self.assertEqual(tree.unsigned(200, self.C), bytes((0xcc, 200)))
+        with self.assertRaises(ValueError):
+            tree.array_header(3, dict(self.C, array_fix_base=True))
+        with self.assertRaises(ValueError):
+            tree.unsigned(200, dict(self.C, uint16_cutoff=256.0))
+        with self.assertRaises(ValueError):
+            tree.unsigned(1 << 35, dict(self.C, uint_wide_shift=40))
+        with self.assertRaises(ValueError):
+            tree.tree_preimage([(0, bytes(32))], dict(self.C, hex_prefix=5))
+        self.assertTrue(tree.tree_preimage([(0, bytes(32))], self.C))
+
 if __name__ == '__main__':
     unittest.main()
