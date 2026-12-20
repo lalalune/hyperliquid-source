@@ -122,9 +122,21 @@ def record_reset(obj, record, build, emit, events):
         raise ValueError("obj and record must be exact dicts")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    # Every field the routine reads must be present, refused
+    # with ValueError before the side effects that depend on
+    # it: a missing ptr_0x08 otherwise crashes raw with
+    # KeyError only after build, emit and temp disposal have
+    # already run, leaving the record unzeroed on a path the
+    # binary completes. Fields on an untaken arm stay unread:
+    # flag_0x333 is required only once the record gate passes,
+    # and ptr_0x08 only on the proceed path.
+    if "byte_0x00" not in record:
+        raise ValueError("record is missing field byte_0x00")
     if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
+    if "flag_0x333" not in obj:
+        raise ValueError("obj is missing field flag_0x333")
     events.append("read object flag 0x333")
     if _byte(obj["flag_0x333"], "object flag byte") != 0:
         events.append("early-return: object flag non-zero")
@@ -132,6 +144,8 @@ def record_reset(obj, record, build, emit, events):
     # Build/emit are read only on the proceed path: a
     # non-callable must refuse before either runs, while the
     # early-return arms above leave both unread.
+    if "ptr_0x08" not in record:
+        raise ValueError("record is missing field ptr_0x08")
     if not callable(build) or not callable(emit):
         raise ValueError("build and emit must be callable")
     temp = build("temp-slot", record)
