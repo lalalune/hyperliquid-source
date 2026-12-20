@@ -197,6 +197,118 @@ def test_bool_and_float_fields_refuse():
     assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
     assert out == [0]
 
+
+def test_getter_refuses_malformed_out_before_callee():
+    # ``out`` is the documented one-element list mirroring the rsi
+    # store pointer, as in the sibling getters at 0x5eeb610 and
+    # 0x5eeb650: a dict must not silently take the store at key 0,
+    # and a wrong-length list must refuse before the callee runs
+    # instead of failing on the store afterwards.
+    obj = _obj([(1, [{"field28": 1}])], [], 1)
+    calls = []
+    for bad_out in ({}, [], [None, None], (None,)):
+        try:
+            m.getter("x", bad_out, obj,
+                     lambda *a: calls.append(a) or 1)
+            raise AssertionError("malformed out did not raise: %r"
+                                 % (bad_out,))
+        except ValueError:
+            pass
+    assert calls == []
+    # The null-object arm refuses a malformed out too, unmutated.
+    bad = {}
+    try:
+        m.getter("x", bad, None, lambda *a: 1)
+        raise AssertionError("dict out did not raise")
+    except ValueError:
+        pass
+    assert bad == {}
+
+
+def test_exact_object_and_descriptor_shapes_refuse():
+    # Inexact shapes used to crash raw or alias the documented
+    # plain shapes: a None/int/float/bool sum object raised a raw
+    # TypeError, a dict inline_descs aliased the list by key, a
+    # list descriptor aliased the (count, [items]) tuple, a dict
+    # items aliased the item list by index, string items and list
+    # items raised raw TypeErrors, and a non-callable callee
+    # raised a raw TypeError on the calling arm.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    callee = lambda *a: 7  # noqa: E731
+    expect_raises(lambda: m.group_sum(None, callee),
+                  "None object did not raise")
+    expect_raises(lambda: m.group_sum(5, callee),
+                  "int object did not raise")
+    expect_raises(lambda: m.getter("x", [0], 0.0, callee),
+                  "float object did not raise")
+    expect_raises(lambda: m.getter("x", [0], True, callee),
+                  "bool object did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj({0: (1, [{"field28": "A"}])}, [], 1), callee),
+        "dict inline_descs did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([[1, [{"field28": "A"}]]], [], 1), callee),
+        "list descriptor did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([(1, {0: {"field28": "A"}})], [], 1), callee),
+        "dict items did not raise")
+    expect_raises(
+        lambda: m.group_sum(_obj([(1, "x")], [], 1), callee),
+        "string items did not raise")
+    expect_raises(
+        lambda: m.group_sum(_obj([(1, [["field28"]])], [], 1),
+                            callee),
+        "list item did not raise")
+    bad_field10 = _obj([(1, [{"field28": "A"}])], [], 1)
+    bad_field10["field10"] = [1]
+    expect_raises(lambda: m.group_sum(bad_field10, callee),
+                  "list field10 did not raise")
+    expect_raises(
+        lambda: m.group_sum(
+            _obj([(1, [{"field28": "A"}])], [], 1), 5),
+        "non-callable callee did not raise")
+
+    # Zero-count groups never read their items or call the callee,
+    # and exact shapes are unchanged.
+    assert m.group_sum(_obj([(0, "x")], [], 1), 5) == 0
+    assert m.group_sum(
+        _obj([(2, [{"field28": "A"}, {"field28": "B"}])], [], 1),
+        lambda *a: 10) == 20
+    out = [9]
+    assert m.getter("x", out, None, callee) == 1 and out == [0]
+
+
+def test_undocumented_extra_keys_refuse():
+    obj = _obj([(1, [{"field28": "A"}])], [], 1)
+    obj["extra"] = 1
+    for bad in (obj,
+                _obj([(1, [{"field28": "A", "extra": 1}])], [], 1)):
+        try:
+            m.group_sum(bad, lambda *a: 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented extra key accepted")
+    obj = _obj([(1, [{"field28": "A"}])], [], 1)
+    obj["field10"]["extra"] = 1
+    try:
+        m.group_sum(obj, lambda *a: 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("field10 extra key accepted")
+    assert m.group_sum(_obj([(1, [{"field28": "A"}])], [], 1),
+                       lambda *a: 5) == 5
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
