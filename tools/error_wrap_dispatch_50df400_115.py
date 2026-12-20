@@ -191,8 +191,10 @@ def error_wrap(mem, out, value, env):
     except Exception:
         cleanup(value)
         raise
-    if type(result) is not int:
-        raise ValueError("wrap result must be an exact integer")
+    # rax is a qword: bits above bit 63 (and a negative spelling)
+    # wrap like every other word this model reads, instead of
+    # returning an integer no run of the routine can produce.
+    result = _exact_qword(result, "wrap result")
     tag = _rd64(mem, value)
     disc = discriminant(tag)
     if (disc - 1) & MASK64 < 3:

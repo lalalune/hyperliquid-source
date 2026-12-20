@@ -237,6 +237,14 @@ def main():
             check(True, "non-callable " + attr + " refused")
         else:
             check(False, "non-callable " + attr + " refused")
+    # The wrap result is rax, a qword: wide and negative
+    # spellings wrap modulo 2**64 instead of passing through
+    # as integers the routine cannot return.
+    out, _env, _mem = run(0, result=(1 << 64) + 5)
+    check(out == 5, "wide wrap result wraps at qword width")
+    out, _env, _mem = run(0, result=-1)
+    check(out == 0xFFFFFFFFFFFFFFFF,
+          "negative wrap result wraps at qword width")
     mem = bytearray(MEM_SIZE)
     wr64(mem, VALUE, SIGN | 1)
     env = Env(7)
