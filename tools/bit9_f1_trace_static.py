@@ -283,9 +283,9 @@ def parse_memory(operand):
                 index = REG64[reg]
         elif term == "rip":
             base = "rip"
-        elif term.startswith("0x"):
+        elif re.fullmatch(r"0x[0-9a-fA-F]+", term):
             disp += sign * int(term, 16)
-        elif term.isdigit():
+        elif re.fullmatch(r"[0-9]+", term):
             disp += sign * int(term)
         else:
             return None
@@ -299,9 +299,9 @@ def parse_operand(operand):
     mem = parse_memory(operand)
     if mem is not None:
         return ("mem", mem)
-    if operand.startswith("0x") or operand.startswith("-0x"):
+    if re.fullmatch(r"-?0x[0-9a-fA-F]+", operand):
         return ("imm", int(operand, 16))
-    if re.fullmatch(r"-?\d+", operand):
+    if re.fullmatch(r"-?[0-9]+", operand):
         return ("imm", int(operand))
     m = re.match(r"^([0-9a-f]+)\s*<", operand)
     if m:
