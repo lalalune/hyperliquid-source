@@ -45,6 +45,20 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash with a raw
+    AttributeError (or KeyError for a dropped fields entry)
+    instead of the ValueError every other malformed spelling
+    gets. Only the field actually read is checked, so the
+    capacity/pointer of an inline string stay unread.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
 
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
@@ -98,24 +112,29 @@ def dispose_record_strings(record):
     # malformed later field cannot leave a partial disposal.
     if type(record) is not Record:
         raise ValueError("record must be an exact Record")
-    if type(record.fields) is not dict:
+    fields = _field(record, "fields", "Record")
+    if type(fields) is not dict:
         raise ValueError("fields must be an exact dict")
+    # Snapshot every field before recording any free, so a
+    # deleted slot on a later offset refuses with nothing freed.
+    snapshot = []
     for offset in FIELD_OFFSETS:
-        field = record.fields[offset]
+        if offset not in fields:
+            raise ValueError("missing string field %#x" % offset)
+        field = fields[offset]
         if type(field) is not StringField:
             raise ValueError(
                 "field at %#x must be an exact StringField" % offset)
-        if type(field.inline) is not bool:
+        inline = _field(field, "inline", "StringField")
+        if type(inline) is not bool:
             raise ValueError(
                 "inline flag at %#x must be an exact bool: %r"
-                % (offset, field.inline))
-        if not field.inline:
-            _qword("capacity", field.capacity)
-    freed = []
-    for offset in FIELD_OFFSETS:
-        field = record.fields[offset]
-        if field.inline:
+                % (offset, inline))
+        if inline:
+            snapshot.append(None)
             continue
-        freed.append((field.pointer,
-                      (_qword("capacity", field.capacity) + 1) & MASK64))
-    return freed
+        capacity = _field(field, "capacity", "StringField")
+        pointer = _field(field, "pointer", "StringField")
+        snapshot.append((pointer,
+                         (_qword("capacity", capacity) + 1) & MASK64))
+    return [entry for entry in snapshot if entry is not None]
