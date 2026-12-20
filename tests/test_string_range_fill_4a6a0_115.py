@@ -194,6 +194,19 @@ class TestBufferAndSourceShapes(unittest.TestCase):
             string_range_fill(dest, b"0123456789abcdef")
         self.assertEqual(dest.size, 0)
 
+    def test_strided_memoryview_refused(self):
+        strided = memoryview(b"hxix")[::2]  # compacts to b"hi"
+        dest = fresh_string()
+        with self.assertRaises(TypeError):
+            string_range_fill(dest, strided)
+        self.assertEqual(dest.size, 0)
+        with self.assertRaises(TypeError):
+            StringObject(buffer=strided)
+        dest = fresh_string()
+        string_range_fill(dest, memoryview(b"hi"))
+        self.assertEqual(dest.data, b"hi")
+        self.assertEqual(StringObject(buffer=memoryview(b"hi")).buffer,
+                         bytearray(b"hi"))
 
 if __name__ == "__main__":
     unittest.main()
