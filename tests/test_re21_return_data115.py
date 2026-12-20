@@ -452,5 +452,48 @@ class GateProjectionTests(unittest.TestCase):
                 re21.action_gate(self.k,2,0,1,bad)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _k = {'revision_minimum': 4, 'copy_error_revision': 0x2b, 'copy_error_stack': 0x2c, 'copy_error_wide': 0x24, 'copy_error_source_bounds': 0x2e, 'copy_error_insufficient_gas': 0x20, 'return_status': 2, 'revert_status': 16}
+        self.assertIsNone(re21.digest(b'', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'))
+        self.assertEqual(re21.copy_gate(_k, 4, 3, 0, 0, 64, 64, 6, 3), (0, 0, 0, 'memory-boundary'))
+        self.assertEqual(re21.action_gate(_k, 2, 0, 64, 2), (2, 0, 'allocation-boundary'))
+        self.assertEqual(re21.section_named([{'name': '.text', 'type': 1}], '.text')['name'], '.text')
+        self.assertEqual(re21.relative_target({'info': 8, 'addend': 123}, 123), 123)
+        self.assertEqual(re21.check_address09(bytes(19) + b'\x09', {'info': 8, 'addend': 0x5c165b0}), 0x5c165b0)
+        self.assertEqual(re21.symbol_name(b'', [], 0), '')
+        for fn, args in ((lambda: re21.digest(Blob(b''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'), ()),
+                         (lambda: re21.digest(b'', Text('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')), ()),
+                         (lambda: re21.copy_gate(Map(_k), 4, 3, 0, 0, 64, 64, 6, 3), ()),
+                         (lambda: re21.action_gate(Map(_k), 2, 0, 64, 2), ()),
+                         (lambda: re21.section_named(Keys([{'name': '.text', 'type': 1}]), '.text'), ()),
+                         (lambda: re21.section_named([{'name': '.text', 'type': 1}], Text('.text')), ()),
+                         (lambda: re21.relative_target(Map(info=8, addend=123), 123), ()),
+                         (lambda: re21.relative_target({'info': 8, 'addend': 123}, Va(123)), ()),
+                         (lambda: re21.check_address09(Blob(bytes(19) + b'\x09'), {'info': 8, 'addend': 0x5c165b0}), ()),
+                         (lambda: re21.symbol_name(Blob(b''), [], 0), ()),
+                         (lambda: re21.symbol_name(b'', [], Va(0)), ()),
+                         (lambda: re21.shaped_displacement(b'', [], 0, Text(''), 0), ()),
+                         (lambda: re21.shaped_displacement(b'', [], 0, '', Va(0)), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
