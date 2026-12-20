@@ -169,9 +169,15 @@ def _exact_dict(value, name):
 
 
 def _field(record, name, owner):
-    if name not in record:
-        raise ValueError(f"{owner} is missing field {name!r}")
-    return record[name]
+    # Field names are exact str keys: a str-subclass key
+    # hash-equals the field name without being it, so a plain
+    # lookup spelled the documented group/element record
+    # through a key nobody stored under that name. Anything
+    # else is the missing field the plain lookup refused.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError(f"{owner} is missing field {name!r}")
 
 
 def u64(value):
