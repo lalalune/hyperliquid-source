@@ -298,6 +298,13 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
                     if type(out_string) is not list or not out_string:
                         raise ValueError("out string must be an "
                                          "exact one-element list")
+                    # The max and string outs are distinct slots:
+                    # one list spelling both would take the max
+                    # store and then have it overwritten by the
+                    # string replacement, losing the new max.
+                    if out_string is out_max:
+                        raise ValueError("out max and out string "
+                                         "must be distinct slots")
                     idx = pair_index(member90_ptr, table18_base)
                     if idx >= len(pairs):
                         raise ValueError("pair index out of range")
