@@ -362,5 +362,28 @@ class TestRender(Fixture):
         self.assertNotIn("/" + "home" + "/", "".join(one.values()))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Va(int):
+            pass
+        self.assertEqual(next(vh.lcg(1)), next(vh.lcg(1)))
+        self.assertEqual(vh.hexbits(0x1a), "0x000000000000001a")
+        self.assertEqual(vh.rotl(1, 13), 1 << 13)
+        self.assertEqual(vh.signed(1 << 63), -(1 << 63))
+        for fn, args in ((lambda s: next(vh.lcg(s)), (True,)),
+                         (lambda s: next(vh.lcg(s)), (Va(1),)),
+                         (vh.hexbits, (True,)), (vh.hexbits, (Va(1),)),
+                         (vh.rotl, (True, 13)), (vh.rotl, (1, Va(13))),
+                         (vh.siphash13, (True, 2, b"x")),
+                         (vh.siphash13, (1, Va(2), b"x")),
+                         (vh.siphash13, (1, 2, bytearray(b"x"))),
+                         (vh.siphash13, (1, 2, Blob(b"x"))),
+                         (vh.signed, (True,)), (vh.signed, (Va(1),))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
