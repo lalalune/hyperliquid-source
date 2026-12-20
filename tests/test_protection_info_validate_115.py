@@ -216,6 +216,28 @@ def test_protection_qword_read_at_qword_width():
         pass
 
 
+def test_bad_protection_qword_refused_before_hash_calls():
+    # A bool/float/str protection qword is not the +0x00 qword
+    # spelling: it must refuse at the fold before the hash callee
+    # runs, not after the trailer/key hashes have already fired.
+    stub, calls = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    for bad in (True, 1.0, "1"):
+        calls.clear()
+        try:
+            m.validate(buf, 0, bad, stub)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "bad protection_qword accepted: %r" % (bad,))
+        assert calls == [], (bad, calls)
+    # A valid qword still folds with the pinned call order.
+    calls.clear()
+    ok, err = m.validate(buf, 0, protection, stub)
+    assert ok and err is None and len(calls) == 4
+
+
 def test_varint32_fifth_byte_is_the_last_dword_shift():
     assert m.parse_length_prefix(bytes([0xff] * 4 + [0x7f]), 0) == (0xffffffff, 5)
     assert m.parse_length_prefix(bytes([0x80] * 5 + [0]), 0) is None
