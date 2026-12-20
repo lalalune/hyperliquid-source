@@ -1101,3 +1101,122 @@ fn hl_node_osaka_p256verify_0x0100_active_and_prague_inactive() {
     assert_eq!(blk_osaka.receipts[0].1.exit, ExitKind::Success);
     assert_eq!(blk_osaka.receipts[0].1.output, U256::from_u64(1).to_be_bytes());
 }
+
+#[test]
+fn eth_call_prague_bls12_381_precompiles_and_unimplemented_pairing() {
+    let dir = TempDir::new("bls12-381-rpc");
+    let eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+    let root_before = eng.abci_state_root();
+    let (shared, server) = start_server(eng);
+    let addr = server.local_addr();
+
+    let pad64_hex = |h48: &str| -> String { format!("{}{h48}", "00".repeat(16)) };
+    let g1_gen = format!(
+        "{}{}",
+        pad64_hex(
+            "17f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb"
+        ),
+        pad64_hex(
+            "08b3f481e3aaa0f1a09e30ed741d8ae4fcf5e095d5d00af600db18cb2c04b3edd03cc744a2888ae40caa232946c5e7e1"
+        ),
+    );
+    let g1_2 = format!(
+        "0x{}{}",
+        pad64_hex(
+            "0572cbea904d67468808c8eb50a9450c9721db309128012543902d0ac358a62ae28f75bb8f1c7c42c39a8c5529bf0f4e"
+        ),
+        pad64_hex(
+            "166a9d8cabc673a322fda673779d8e3822ba3ecb8670e461f73bb9021d5fd76a4c56d9d4cd16bd1bba86881979749d28"
+        ),
+    );
+    let g2_gen = format!(
+        "{}{}{}{}",
+        pad64_hex(
+            "024aa2b2f08f0a91260805272dc51051c6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb8"
+        ),
+        pad64_hex(
+            "13e02b6052719f607dacd3a088274f65596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e"
+        ),
+        pad64_hex(
+            "0ce5d527727d6e118cc9cdc6da2e351aadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801"
+        ),
+        pad64_hex(
+            "0606c4a02ea734cc32acd2b02bc28b99cb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be"
+        ),
+    );
+    let g2_2 = format!(
+        "0x{}{}{}{}",
+        pad64_hex(
+            "1638533957d540a9d2370f17cc7ed5863bc0b995b8825e0ee1ea1e1e4d00dbae81f14b0bf3611b78c952aacab827a053"
+        ),
+        pad64_hex(
+            "0a4edef9c1ed7f729f520e47730a124fd70662a904ba1074728114d1031e1572c6c886f6b57ec72a6178288c47c33577"
+        ),
+        pad64_hex(
+            "0468fb440d82b0630aeb8dca2b5256789a66da69bf91009cbfe6bd221e47aa8ae88dece9764bf3bd999d95d71e4c9899"
+        ),
+        pad64_hex(
+            "0f6d4552fa65dd2638b361543f887136a43253d9c66c411697003f7a13c308f5422e1aa0a59c8967acdefd8b6e36ccf3"
+        ),
+    );
+    let scalar_2 = format!("{}02", "00".repeat(31));
+    let map_g1_0 = format!(
+        "0x{}{}",
+        pad64_hex(
+            "11a9a0372b8f332d5c30de9ad14e50372a73fa4c45d5f2fa5097f2d6fb93bcac592f2e1711ac43db0519870c7d0ea415"
+        ),
+        pad64_hex(
+            "092c0f994164a0719f51c24ba3788de240ff926b55f58c445116e8bc6a47cd63392fd4e8e22bdf9feaa96ee773222133"
+        ),
+    );
+    let map_g2_0 = format!(
+        "0x{}{}{}{}",
+        pad64_hex(
+            "018320896ec9eef9d5e619848dc29ce266f413d02dd31d9b9d44ec0c79cd61f18b075ddba6d7bd20b7ff27a4b324bfce"
+        ),
+        pad64_hex(
+            "0a67d12118b5a35bb02d2e86b3ebfa7e23410db93de39fb06d7025fa95e96ffa428a7a27c3ae4dd4b40bd251ac658892"
+        ),
+        pad64_hex(
+            "0260e03644d1a2c321256b3246bad2b895cad13890cbe6f85df55106a0d334604fb143c7a042d878006271865bc35941"
+        ),
+        pad64_hex(
+            "04c69777a43f0bda07679d5805e63f18cf4e0e7c6112ac7f70266d199b4f76ae27c6269a3ceebdae30806e9a76aadf5c"
+        ),
+    );
+
+    // All 6 Prague BLS12-381 precompiles execute live over `/evm` JSON-RPC `eth_call`.
+    let cases: &[(&str, String, &str)] = &[
+        ("0x000000000000000000000000000000000000000b", format!("0x{g1_gen}{g1_gen}"), &g1_2),
+        ("0x000000000000000000000000000000000000000c", format!("0x{g1_gen}{scalar_2}"), &g1_2),
+        ("0x000000000000000000000000000000000000000d", format!("0x{g2_gen}{g2_gen}"), &g2_2),
+        ("0x000000000000000000000000000000000000000e", format!("0x{g2_gen}{scalar_2}"), &g2_2),
+        ("0x0000000000000000000000000000000000000010", format!("0x{}", "00".repeat(64)), &map_g1_0),
+        ("0x0000000000000000000000000000000000000011", format!("0x{}", "00".repeat(128)), &map_g2_0),
+    ];
+    for (idx, (to, data, expected)) in cases.iter().enumerate() {
+        let resp = post_rpc(
+            addr,
+            &format!(
+                r#"{{"jsonrpc":"2.0","id":{},"method":"eth_call","params":[{{"to":"{to}","data":"{data}"}}]}}"#,
+                idx + 1,
+            ),
+        );
+        assert_eq!(resp["result"], *expected, "eth_call {to} failed: {resp}");
+    }
+
+    // 0x0f (BLS12_PAIRING_CHECK) remains honestly unimplemented -> explicit RPC error.
+    let pair_resp = post_rpc(
+        addr,
+        &format!(
+            r#"{{"jsonrpc":"2.0","id":99,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000f","data":"0x{}"}}]}}"#,
+            "00".repeat(384),
+        ),
+    );
+    assert!(pair_resp.get("error").is_some(), "0x0f must fail honestly: {pair_resp}");
+
+    let eng_guard = shared.read().unwrap();
+    assert_eq!(eng_guard.abci_state_root(), root_before);
+    drop(eng_guard);
+    server.stop();
+}

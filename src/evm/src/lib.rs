@@ -6,6 +6,7 @@
 
 pub mod address_reads;
 pub mod blake2f;
+pub mod bls12_381;
 pub mod bn254;
 pub mod bn254_pairing;
 pub mod db_adapter;

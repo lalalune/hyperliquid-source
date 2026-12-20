@@ -19,14 +19,16 @@
 //! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
 //! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
 //! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
-//! tips, `prevrandao`, `chain_id`, `kzg` (`0x0a`)/`bls` (`0x0b..=0x11`) precompile bodies
-//! (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]), and EIP-7702
-//! authorization lists. All nine classic Ethereum standard precompiles `0x01` (`ecrecover`),
-//! `0x02` (SHA-256), `0x03` (RIPEMD-160), `0x04` (Identity), `0x05` (MODEXP — EIP-2565
-//! pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and when scaled), `0x06` (BN254 `ecAdd`), `0x07`
-//! (BN254 `ecMul`), `0x08` (BN254 `ecPairing`), `0x09` (BLAKE2F, EIP-152), and Osaka+
-//! `0x0100` (`P256VERIFY`, EIP-7951) are implemented inline, including node #115's
-//! scaled-precompile dispatch (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
+//! tips, `prevrandao`, `chain_id`, `kzg` (`0x0a`) / `bls12_pairing_check` (`0x0f`)
+//! precompile bodies (calling either aborts the block with
+//! [`Fatal::UnimplementedPrecompile`]), and EIP-7702 authorization lists. All nine classic
+//! Ethereum standard precompiles `0x01` (`ecrecover`), `0x02` (SHA-256), `0x03` (RIPEMD-160),
+//! `0x04` (Identity), `0x05` (MODEXP — EIP-2565 pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and
+//! when scaled), `0x06` (BN254 `ecAdd`), `0x07` (BN254 `ecMul`), `0x08` (BN254 `ecPairing`),
+//! `0x09` (BLAKE2F, EIP-152), Prague+ BLS12-381 `0x0b..=0x0e` & `0x10..=0x11` (EIP-2537 G1/G2
+//! add, G1/G2 MSM, and Fp/Fp2 map-to-curve), and Osaka+ `0x0100` (`P256VERIFY`, EIP-7951) are
+//! implemented inline, including node #115's scaled-precompile dispatch
+//! (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -35,6 +37,10 @@ use crate::blake2f::run_blake2f;
 use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
 use crate::block_nonces::IncludedNonces;
 use crate::block_receipts::ResultGas;
+use crate::bls12_381::{
+    run_bls12_g1_add, run_bls12_g1_msm, run_bls12_g2_add, run_bls12_g2_msm,
+    run_bls12_map_fp2_to_g2, run_bls12_map_fp_to_g1,
+};
 use crate::bn254::{run_bn254_add, run_bn254_mul};
 use crate::bn254_pairing::run_bn254_pairing;
 use crate::core_writer_gate::CoreWriterUserState;
@@ -417,6 +423,19 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
             Some(0x08) => Ok(run_bn254_pairing(input, gas_limit)),
             // BLAKE2F: EIP-152 (`#115` `0x5c16650`, `0x5c38870`).
             Some(0x09) => Ok(run_blake2f(input, gas_limit)),
+            // BLS12-381 (Prague+, EIP-2537, unscaled): G1/G2 add, G1/G2 MSM, Fp/Fp2 map-to-curve.
+            // `0x0b` G1Add (`#115` `0x5c0fc70 -> 0x5c0fd10 -> 0x5c1b5e0`, 375 gas).
+            Some(0x0b) => Ok(run_bls12_g1_add(input, gas_limit)),
+            // `0x0c` G1MSM (`#115` `0x5c100b0 -> 0x5c10150 -> 0x5c1b980`, table `0x942e9e`).
+            Some(0x0c) => Ok(run_bls12_g1_msm(input, gas_limit)),
+            // `0x0d` G2Add (`#115` `0x5c10670 -> 0x5c10710 -> 0x5c1c200`, 600 gas).
+            Some(0x0d) => Ok(run_bls12_g2_add(input, gas_limit)),
+            // `0x0e` G2MSM (`#115` `0x5c10b80 -> 0x5c10c20 -> 0x5c1c5d0`, table `0x942f9e`).
+            Some(0x0e) => Ok(run_bls12_g2_msm(input, gas_limit)),
+            // `0x10` MapFpToG1 (`#115` `0x5c0f770 -> 0x5c0f4a0 -> 0x5c1cea0`, 5500 gas).
+            Some(0x10) => Ok(run_bls12_map_fp_to_g1(input, gas_limit)),
+            // `0x11` MapFp2ToG2 (`#115` `0x5c0fbd0 -> 0x5c0f810 -> 0x5c1d0c0`, 23800 gas).
+            Some(0x11) => Ok(run_bls12_map_fp2_to_g2(input, gas_limit)),
             _ => Err(Fatal::UnimplementedPrecompile(*a)),
         }
     }
