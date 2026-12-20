@@ -36,21 +36,35 @@ CALLEE_SHA = 'e002601a62bf37864307fa8445d7778864f7b5b7cd0228be43bc529b5b66ad94'
 STATE_BASE = 0x140
 
 
+def _exact_code(data, va, n):
+    # Native qword site: exact bytes/bytearray image and exact int VA
+    # (bool/int-subclass aliasing refused), instruction inside qword.
+    require(type(data) in (bytes, bytearray) and type(va) is int
+            and 0 <= va and va + n <= 1 << 64, 'expected exact qword code site')
+    return code(data, va, n)
+
+
 def rbx_load(data, va):
     """mov r64,[rbx+disp] (disp8/disp32); returns disp."""
-    b = code(data, va, 7)
+    b = _exact_code(data, va, 7)
     require(b[0] in (0x48, 0x4c) and b[1] == 0x8b and b[2] & 7 == 3 and b[2] >> 6 in (1, 2), f'expected [rbx+d] load at {va:#x}')
     return b[3] if b[2] >> 6 == 1 else struct.unpack_from('<i', b, 3)[0]
 
 
 def movabs(data, va):
-    b = code(data, va, 10)
+    b = _exact_code(data, va, 10)
     require(b[0] in (0x48, 0x49) and 0xb8 <= b[1] <= 0xbf, f'expected movabs at {va:#x}')
     return struct.unpack_from('<Q', b, 2)[0]
 
 
 def nonfinite(x, mask, limit, flag_if):
     """Interpretation of one decoded element test on the f64 bit pattern."""
+    # x is an exact f64; mask is an exact unsigned qword and limit an
+    # exact signed qword (the movabs/cmp widths), flag_if an exact str.
+    require(type(x) is float and type(mask) is int and 0 <= mask < 1 << 64
+            and type(limit) is int and -(1 << 63) <= limit < 1 << 63
+            and type(flag_if) is str and flag_if in ('jg', 'not jle'),
+            'expected exact f64/qword nonfinite predicate')
     bits = struct.unpack('<q', struct.pack('<d', x))[0] & mask
     bits = bits - (1 << 64) if bits >= 1 << 63 else bits
     return {'jg': bits > limit, 'not jle': not bits <= limit}[flag_if]
@@ -180,7 +194,7 @@ def caller_state(data):
 
 
 def lea_rsp_any(data, va):
-    b = code(data, va, 8)
+    b = _exact_code(data, va, 8)
     require(b[1] == 0x8d and b[3] == 0x24, 'expected lea')
     return struct.unpack_from('<i', b, 4)[0]
 
@@ -212,6 +226,7 @@ def certificate(data):
 
 def store_bases(asm):
     """Base registers of every memory-destination store in a native decode."""
+    require(type(asm) is str, 'expected exact str disassembly')
     bases = set()
     for line in asm.splitlines():
         m = re.match(r'^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\s+\w*\s*(?:PTR )?\[([a-z0-9]+)', line)
@@ -221,6 +236,7 @@ def store_bases(asm):
 
 
 def analyze(data):
+    require(type(data) is bytes, 'expected exact bytes node115 image')
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
 
