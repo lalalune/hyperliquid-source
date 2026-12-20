@@ -179,6 +179,16 @@ def _bytes_like(value, name):
     if type(value) is bytes or type(value) is bytearray:
         return value
     if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            # cast("B") flattens a multi-dimensional (or 0-d)
+            # C-contiguous view into a 1-D byte string, so the
+            # stripe/merge reads would hash a buffer spelling
+            # nobody supplied flat; only a contiguous 1-D view
+            # spells the pointer/length buffer (a wide-format
+            # 1-D view still measures in underlying bytes).
+            raise ValueError(
+                "%s must be a one-dimensional contiguous byte "
+                "buffer" % name)
         try:
             return value.cast("B")
         except (TypeError, ValueError):
