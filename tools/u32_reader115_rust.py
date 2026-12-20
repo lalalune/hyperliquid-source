@@ -95,6 +95,14 @@ TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 def expected(blob, mode, limit, count, charge=4, threshold=4):
+    # blob is the exact input byte string and mode/limit/count are the
+    # exact unsigned qwords evaluate() loads into rcx/r8/r9: a bool,
+    # float, int subclass, negative, or value past 2**64-1 never
+    # spells one, and a bytearray/list/bytes subclass is not the blob.
+    if (type(blob) is not bytes
+            or any(type(value) is not int or not 0 <= value <= MAX
+                   for value in (mode, limit, count))):
+        raise ValueError('expected requires exact bytes and unsigned qwords')
     if mode == 1:
         if count > MAX - charge:
             return [2, 0, 0, 0, 0, len(blob), count]
