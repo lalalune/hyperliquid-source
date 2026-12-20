@@ -340,5 +340,37 @@ _refused("2d heap contents refused",
 check("contiguous view contents kept",
       HeapBuffer(memoryview(b"abc"), capacity=10).data[:3] == b"abc")
 
+# Exact stored slots: getattr spelled a deleted slot through a
+# class attribute and found a str-subclass instance-dict key
+# through hash equality, so the move ran on a field nobody
+# stored.
+class _SubStr(str):
+    pass
+
+
+_dst = inline(b"old")
+_src = inline(b"new")
+del _src.size
+StringObj.size = 3
+try:
+    _refused("class-attribute size slot refused",
+             lambda: move_assign(_dst, _src))
+finally:
+    del StringObj.size
+check("class-attribute refusal keeps dst", _dst.content() == b"old")
+
+_dst = inline(b"old")
+_src = heap(b"hello world hello", capacity=20)
+_state = _src.__dict__
+_state[_SubStr("ptr")] = _state.pop("ptr")
+_refused("str-subclass ptr slot refused",
+         lambda: move_assign(_dst, _src))
+check("str-subclass refusal keeps dst", _dst.content() == b"old")
+
+_dst = inline(b"old")
+_src = inline(b"new")
+move_assign(_dst, _src)
+check("exact stored slots still move", _dst.content() == b"new")
+
 if __name__ == "__main__":
     sys.exit(main())
