@@ -1,0 +1,102 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x4e3f320 548 bytes 11 fields 003739a12dfc08e8a7b319132f9246c0ffa4ae56aed45f425d7e29943efac379 fef9517733deb4f2b54b8e45e506789b9371e72450201a405c66d350ef689bda
+clocked specialization with nested pairs 548 bytes, row in this build 986
+
+running 4 tests
+test actual_worker_emits_before_applying ... ok
+test all_decimal_boundaries ... 3721 rows, 456524 bytes
+ok
+test clocked_call_and_date_rollover ... ok
+test title_escaping_unicode_and_reuse ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+edge 0x4faf9c0 0x4fafc80 e89bf6e8ff 0x4e3f320
+edge 0x4e3f320 0x4e3f4a0 e8cb402a00 0x50e3570
+edge 0x50e3570 0x50e36e3 e868030300 0x5113a50
+edge 0x50e3570 0x50e36f4 e857030300 0x5113a50
+0x4fafc2a 0x9199ce b'Rpc store size stats'
+0x4fafc3f 0x9199a7 b'tx_hash_to_tx'
+0x4fafc59 0x9199b4 b'block_hash_to_signed_block'
+producer 488d059d9d96fb488944244048c744244814000000488d05619d96fb488944245048c74424580d0000004c897c2460488d05549d96fb488944246848c74424701a0000004c89642478488d7c2410488d5424404889eee89bf6e8ff
+caller 4diag5stats 539 0x177 -> put
+caller 4diag8write_at 135 0x7a -> put
+location 0x64a1f00 b'/src/ser.rs' 524 42
+0x50e3570 1129 bytes 26 fields 0198de54ce5f24c3f6476da9fba3d755f50dd17902555320ab978dd9e2cf0c9f 97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59
+location 0x64a1ee8 b'/src/ser.rs' 510 42
+0x5113a50 582 bytes 13 fields c4b155b38727dc3c6d1519556e5c03f7701f25009300f28d616ed73d194298d1 5311b3577a0517e2e6787d922c2b4dca5fa3b7e2b1214b62c5a348848a6fc47c
+adapter 0x649ffd0 0x50efea0 .text._ZN4core3ptr223drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..CompactFormatter$GT$$GT$17hf4bde957d2e8c07eE
+adapter 0x649ffe8 0x50b5fc0 .text._ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17hcadb902dd0c17b62E
+adapter 0x649fff0 0x50ed0f0 .text._ZN4core3fmt5Write10write_char17hb55142f6bab1f40fE
+adapter 0x649fff8 0x50ed1c0 .text._ZN4core3fmt5Write9write_fmt17hea10ec2c55703e57E
+location 0x649ffb8 b'/src/ser.rs' 451 52
+0x4fcd860 316 bytes 14 fields 2ed607b56153eec1e5aa39eddf32dd78b97605419633f828954c8da0bcc06407 aadcc95e349003b9a8728da16f50dfdc694d9122e598ee7edaaeef4ef938f57d
+0x57a6f10 81 bytes 2 fields fdb8155a8ddfd641e3fed829ea4356d31b3e2fa4143df47313949dac34ff7b5d 0abb34c2a469d1d1aadb93fd6a1a2fa3fe1443e15829b7ec4ff1acdc181b36f8
+0x50f0580 206 bytes 5 fields 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 9954d9588fa29f8ed9d3c745a3fca27d041b96e21dedcd56034310bc7886b795
+0x50efea0 14 bytes 1 fields 7701ce1d2eb32c0df7f40f7846bfb16cd608f5e467bfe9a673ec8473de9cfa00 4e97114667ffc9329daa31fcb999d0cb3e7d336ed887381aae29e92d68c528c1
+0x50b5fc0 16 bytes 1 fields d4b656ac600a6aeffd44159bb2499159b9db188f6d7b146bf323eaebb6cbe10b f7d9d55aca1001558f25102b07bfc82c26fa8d3deaa1e7270e8ad2fd85e24735
+0x50ed0f0 162 bytes 1 fields 8a9872c26675f8ca68009d457cec8bc27067fa3c1ab67e04b51ddf2ce065ffcf 9dba4c3f94e3e763405057be2ccf0aadf140ae9904266c268029412c52769a5e
+adapter 0x649ffd0 0x50efea0 .text._ZN4core3ptr223drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..CompactFormatter$GT$$GT$17hf4bde957d2e8c07eE
+adapter 0x649ffe8 0x50b5fc0 .text._ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17hcadb902dd0c17b62E
+adapter 0x649fff0 0x50ed0f0 .text._ZN4core3fmt5Write10write_char17hb55142f6bab1f40fE
+adapter 0x649fff8 0x50ed1c0 .text._ZN4core3fmt5Write9write_fmt17hea10ec2c55703e57E
+0x50ed1c0 19 bytes 2 fields a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 4900a3458592618fc22d84cabb98d4ed26ecf629591650a3df287e82133d7c0b
+location 0x64a1a08 b'/src/lib.rs' 224 1
+location 0x64a1a08 b'/src/lib.rs' 224 1
+0x50fc010 322 bytes 7 fields 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553 2c5c04f2298b2fb7a274b3f0415c115fe60b9375d6b2e3b23d8f2e43a2168d36
+0x50a3510 552 bytes 10 fields a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+0x14c37f0 171 bytes 8 fields bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+reserve 0x5963a10 local and target sizes 127 142
+reserve 0x14cac50 local and target sizes 127 142
+12 complete functions 3570 bytes 90 fields
+edge 0x4faf9c0 0x4fafc80 e89bf6e8ff 0x4e3f320
+edge 0x4e3f320 0x4e3f4a0 e8cb402a00 0x50e3570
+edge 0x50e3570 0x50e36e3 e868030300 0x5113a50
+edge 0x50e3570 0x50e36f4 e857030300 0x5113a50
+0x4fafc2a 0x9199ce b'Rpc store size stats'
+0x4fafc3f 0x9199a7 b'tx_hash_to_tx'
+0x4fafc59 0x9199b4 b'block_hash_to_signed_block'
+producer 488d059d9d96fb488944244048c744244814000000488d05619d96fb488944245048c74424580d0000004c897c2460488d05549d96fb488944246848c74424701a0000004c89642478488d7c2410488d5424404889eee89bf6e8ff
+caller 4diag5stats 539 0x177 -> put
+caller 4diag8write_at 135 0x7a -> put
+location 0x64a1f00 b'/src/ser.rs' 524 42
+0x50e3570 1129 bytes 26 fields 0198de54ce5f24c3f6476da9fba3d755f50dd17902555320ab978dd9e2cf0c9f 97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59
+location 0x64a1ee8 b'/src/ser.rs' 510 42
+0x5113a50 582 bytes 13 fields c4b155b38727dc3c6d1519556e5c03f7701f25009300f28d616ed73d194298d1 5311b3577a0517e2e6787d922c2b4dca5fa3b7e2b1214b62c5a348848a6fc47c
+adapter 0x649ffd0 0x50efea0 .text._ZN4core3ptr223drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..CompactFormatter$GT$$GT$17hf4bde957d2e8c07eE
+adapter 0x649ffe8 0x50b5fc0 .text._ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17hcadb902dd0c17b62E
+adapter 0x649fff0 0x50ed0f0 .text._ZN4core3fmt5Write10write_char17hb55142f6bab1f40fE
+adapter 0x649fff8 0x50ed1c0 .text._ZN4core3fmt5Write9write_fmt17hea10ec2c55703e57E
+location 0x649ffb8 b'/src/ser.rs' 451 52
+0x4fcd860 316 bytes 14 fields 2ed607b56153eec1e5aa39eddf32dd78b97605419633f828954c8da0bcc06407 aadcc95e349003b9a8728da16f50dfdc694d9122e598ee7edaaeef4ef938f57d
+0x57a6f10 81 bytes 2 fields fdb8155a8ddfd641e3fed829ea4356d31b3e2fa4143df47313949dac34ff7b5d 0abb34c2a469d1d1aadb93fd6a1a2fa3fe1443e15829b7ec4ff1acdc181b36f8
+0x50f0580 206 bytes 5 fields 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 9954d9588fa29f8ed9d3c745a3fca27d041b96e21dedcd56034310bc7886b795
+0x50efea0 14 bytes 1 fields 7701ce1d2eb32c0df7f40f7846bfb16cd608f5e467bfe9a673ec8473de9cfa00 4e97114667ffc9329daa31fcb999d0cb3e7d336ed887381aae29e92d68c528c1
+0x50b5fc0 16 bytes 1 fields d4b656ac600a6aeffd44159bb2499159b9db188f6d7b146bf323eaebb6cbe10b f7d9d55aca1001558f25102b07bfc82c26fa8d3deaa1e7270e8ad2fd85e24735
+0x50ed0f0 162 bytes 1 fields 8a9872c26675f8ca68009d457cec8bc27067fa3c1ab67e04b51ddf2ce065ffcf 9dba4c3f94e3e763405057be2ccf0aadf140ae9904266c268029412c52769a5e
+adapter 0x649ffd0 0x50efea0 .text._ZN4core3ptr223drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..CompactFormatter$GT$$GT$17hf4bde957d2e8c07eE
+adapter 0x649ffe8 0x50b5fc0 .text._ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17hcadb902dd0c17b62E
+adapter 0x649fff0 0x50ed0f0 .text._ZN4core3fmt5Write10write_char17hb55142f6bab1f40fE
+adapter 0x649fff8 0x50ed1c0 .text._ZN4core3fmt5Write9write_fmt17hea10ec2c55703e57E
+0x50ed1c0 19 bytes 2 fields a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 4900a3458592618fc22d84cabb98d4ed26ecf629591650a3df287e82133d7c0b
+location 0x64a1a08 b'/src/lib.rs' 224 1
+location 0x64a1a08 b'/src/lib.rs' 224 1
+0x50fc010 322 bytes 7 fields 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553 2c5c04f2298b2fb7a274b3f0415c115fe60b9375d6b2e3b23d8f2e43a2168d36
+0x50a3510 552 bytes 10 fields a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+0x14c37f0 171 bytes 8 fields bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+reserve 0x5963a10 local and target sizes 127 142
+reserve 0x14cac50 local and target sizes 127 142
+12 complete functions 3570 bytes 90 fields
+second link agrees
+control flat 951 3ca115e3270ccf0d6a97ac7496ab2f213a62933ecee8d81f3175c942014168b2
+control fixed 1132 4fd8e3ae1ca2473d48ff8b28dca04dd0811ee0d68d26047d9f229fbcb0b18633
+control default array 582 194244fe633e104aa1cd860b9454a1ca81c642c10fbeb838d183fbdcd08763c9 [31, 32, 33, 34, 64, 65, 66, 67, 68, 69, 70]
+eb5738e6ae9ff043d4e44aa676bf7e10d9c9e58adb0cca4f8f0e92c4cc7c7a8e bodies.bin
+1d7a664796ef789e95eb443397e8fc485be1be1423d4d5aa5a6af73da80b9a3a records.json
