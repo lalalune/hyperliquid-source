@@ -94,6 +94,8 @@ class TestPatternMatches(unittest.TestCase):
         self.assertTrue(pattern_matches("ROT13", [(":", 3)], "ROT13"))
         self.assertTrue(pattern_matches("ROT13", [(":", 3)], "ROT13:32"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:abc"))
+        # ASCII digits only: isdigit() accepts non-ASCII digits.
+        self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:\uff14\uff12"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13X"))
 
