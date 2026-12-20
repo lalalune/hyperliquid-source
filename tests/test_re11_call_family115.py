@@ -199,5 +199,55 @@ class CallFamily115(unittest.TestCase):
             t.run_case(t.Machine(self.image), c)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(len(t.word_bytes(1)), 32)
+        self.assertEqual(t.word_bytes(1)[0], 1)
+        self.assertEqual(t.limbs(1 << 64), [0, 1, 0, 0])
+        self.assertEqual(len(t.addr20(1)), 20)
+        self.assertEqual(t.addr20(1)[-1], 1)
+        self.assertEqual(t.words_of(0), 0)
+        self.assertEqual(t.words_of(33), 2)
+        self.assertEqual(t.tag(5), '0x5')
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), True, 2, 1)),
+                         (t.put, (bytearray(4), 0, Va(2), 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', Va(0), 2)),
+                         (t.word_bytes, (True,)),
+                         (t.word_bytes, (Va(1),)),
+                         (t.limbs, (True,)),
+                         (t.limbs, (Va(1),)),
+                         (t.addr20, (True,)),
+                         (t.addr20, (Va(1),)),
+                         (t.words_of, (True,)),
+                         (t.words_of, (Va(33),)),
+                         (t.tag, (True,)),
+                         (t.tag, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
