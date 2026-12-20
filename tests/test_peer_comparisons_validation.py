@@ -172,5 +172,21 @@ class PeerComparisonsValidation(unittest.TestCase):
                                    "non_relocation_difference_offsets": [1, 1]}}))
 
 
+
+class ExactPeerSpellingsTest(unittest.TestCase):
+    def test_address_digest_names_require_exact_shapes(self):
+        class Text(str): pass
+        class Names(list): pass
+        with self.assertRaises(ValueError):
+            pc._address(Text("0x10"), "row start")
+        with self.assertRaises(ValueError):
+            pc._names(Names(["a"]), "registered_exact")
+        with self.assertRaises(ValueError):
+            pc._names([Text("a")], "registered_exact")
+        self.assertFalse(pc._is_digest(Text(DIGEST)))
+        self.assertEqual(pc._address("0x10", "row start"), 16)
+        self.assertEqual(pc._names(["a"], "registered_exact"), ["a"])
+        self.assertTrue(pc._is_digest(DIGEST))
+
 if __name__ == "__main__":
     unittest.main()
