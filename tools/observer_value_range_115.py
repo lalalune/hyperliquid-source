@@ -132,6 +132,10 @@ RIP_REFS = ((0x1547705, 4, 8, SATURATED), (0x154784a, 4, 8, SATURATED))
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # A negative size is not a short read: data[off:off+size] wraps to
+    # nearly the whole section, so a pin could compare the wrong span.
+    if not 0 <= va < (1 << 64) or not 0 <= size or va + size > (1 << 64):
+        raise ValueError('read va/size outside the native u64 span')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -150,6 +154,8 @@ def text(data):
 def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
+    if not 0 <= slot < (1 << 64):
+        raise ValueError('slot-call census slot outside the native u64 span')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
@@ -158,6 +164,11 @@ def slot_calls(data, slot):
 def framer(fdes):
     if type(fdes) is not list:
         raise ValueError('framer requires an exact list of FDEs')
+    for f in fdes:
+        if (type(f) is not dict or type(f.get('start')) is not int
+                or type(f.get('end')) is not int
+                or not 0 <= f['start'] < f['end'] <= (1 << 64)):
+            raise ValueError('framer FDE extent is not an exact u64 span')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -174,6 +185,8 @@ def framer(fdes):
 def disp32_operands(data, disp):
     if type(data) is not bytes or type(disp) is not int:
         raise ValueError('disp32 census requires exact bytes data and int disp')
+    if not -(1 << 31) <= disp < (1 << 31):
+        raise ValueError('disp32 census disp outside the native i32 span')
     """[reg+disp32] ModRM operands (mod=10) whose base is not rsp; returns ModRM addresses."""
     base, code = text(data)
     out = []
