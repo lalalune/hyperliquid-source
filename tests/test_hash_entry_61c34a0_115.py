@@ -184,6 +184,21 @@ def test_strided_memoryview_refused():
     assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
 
 
+def test_multidimensional_memoryview_refused():
+    # A 2-D cast view is C-contiguous, so it slipped past the
+    # strided check and tobytes() flattened it into a payload
+    # nobody supplied flat; a 0-d view likewise.
+    for view in (memoryview(b"ab\x00\x00").cast("B", [2, 2]),
+                 memoryview(b"a").cast("B", [])):
+        try:
+            hash_entry(view, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("multi-dimensional view accepted")
+    assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

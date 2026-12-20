@@ -54,8 +54,10 @@ def hash_entry(data, seed):
             raise ValueError("data must be a bytes-like payload")
         # A strided view is not the contiguous [data, data+length)
         # span: tobytes() would compact every other byte, hashing
-        # a payload the caller never supplied.
-        if not data.c_contiguous:
+        # a payload the caller never supplied. A multi-dimensional
+        # (or 0-d) view is C-contiguous yet flattens through
+        # tobytes() the same way.
+        if data.ndim != 1 or not data.c_contiguous:
             raise ValueError("data must be a contiguous buffer")
         data = data.tobytes()
     if type(data) not in (bytes, bytearray):
