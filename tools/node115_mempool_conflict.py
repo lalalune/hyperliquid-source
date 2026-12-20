@@ -20,6 +20,8 @@ START, END = 0x2e1fe30, 0x2e20047
 
 def check_body(body):
     """Check instruction-boundary facts used by the bounded disposition claim."""
+    if type(body) is not bytes:
+        raise ValueError('Disposition body must be exact bytes')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
@@ -55,6 +57,8 @@ def check_body(body):
 
 
 def produce(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('Node115 capture must be exact bytes')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -121,6 +125,8 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    if type(raw) is not bytes:
+        raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
