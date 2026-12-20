@@ -310,6 +310,30 @@ class TestNativeWidthExactness(unittest.TestCase):
         with self.assertRaises(ValueError):
             grow(Buffer(4, True), 0, 1, 8, 0, ok_allocator())
 
+    def test_exact_descriptor_and_allocator(self):
+        class SubBuffer(Buffer):
+            pass
+
+        class Duck:
+            capacity = 4
+            data_ptr = 0x1000
+
+        calls = []
+
+        def alloc(*args):
+            calls.append(args)
+            return (0, 0x5000, 0)
+
+        for bad in (SubBuffer(4, 0x1000), Duck(), None):
+            with self.assertRaises(ValueError):
+                grow(bad, 4, 1, 1, 1, alloc)
+        self.assertEqual(calls, [])
+        buf = Buffer(4, 0x1000)
+        for bad_alloc in (None, "x", 0):
+            with self.assertRaises(ValueError):
+                grow(buf, 4, 1, 1, 1, bad_alloc)
+        self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
+
 
 if __name__ == "__main__":
     unittest.main()
