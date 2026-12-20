@@ -179,5 +179,31 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_recon_serialize_exact_operands(self):
+        class Map(dict):
+            pass
+        copy = tool.SERIALIZERS[0]
+        main = {0: tool.NICHE_MAIN, 0x30: 0, 0x78: 0, 0x90: tool.NONE_90}
+        data, log, end, result = tool.recon_serialize(copy, 0, main, 64, 0, None)
+        self.assertEqual(data, b'\x81\xa4Main\x94')
+        self.assertEqual(result[0], tool.OK_WORD)
+        hip3 = {0: 0, 0x30: 0, 0x78: 1, 0x90: tool.NONE_90}
+        for args in ((Map(copy), 0, main, 64, 0, None),
+                     (copy, True, main, 64, 0, None),
+                     (copy, 1.0, main, 64, 0, None),
+                     (copy, 0, Map(main), 64, 0, None),
+                     (copy, 1, {0: 0, 0x30: True, 0x78: 0, 0x90: tool.NONE_90}, 64, 0, None),
+                     (copy, 1, {True: 0, 0x30: 0, 0x78: 0, 0x90: tool.NONE_90}, 64, 0, None),
+                     (copy, 0, main, 64.0, 0, None),
+                     (copy, 0, main, 64, True, None),
+                     (copy, 0, main, 64, 0, True),
+                     (copy, 0, main, 64, 0, 1.0),
+                     (copy, 0, main, 64, 0, None, False),
+                     (copy, 0, main, 64, 0, None, Map({}))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.recon_serialize(*args)
+        self.assertEqual(tool.recon_serialize(copy, 1, hip3, 64, 0, None)[0],
+                         b'\x81\xa4Hip3\xa6limits\xa6schema\xa5state')
+
 if __name__ == '__main__':
     unittest.main()
