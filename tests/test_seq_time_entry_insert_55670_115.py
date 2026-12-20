@@ -329,3 +329,70 @@ def test_producer_pair_events_and_box_shapes():
     else:
         raise AssertionError("dict box not refused")
     assert events == []
+
+
+def test_holder_node_and_callee_shapes_exact():
+    class DuckNode:
+        slot = 0x111
+        next_node = None
+
+    class DuckHolder:
+        chain_head = _chain([0x111])
+        inner_slot = 0x5D48710
+        fallback_value = 77
+        component = "component"
+
+    # A duck holder/node or a non-callable producer/consumer
+    # refuses before any event is recorded.
+    for make in (
+            lambda ev: insert(DuckHolder(), _producer(),
+                              lambda h: 9, _consumer(1), ev),
+            lambda ev: insert(Holder(DuckNode(), 0x5D48710, 77),
+                              _producer(), lambda h: 9,
+                              _consumer(1), ev),
+            lambda ev: insert(_holder([0x111]), 42,
+                              lambda h: 9, _consumer(1), ev),
+            lambda ev: insert(_holder([0x111]), _producer(),
+                              lambda h: 9, 42, ev)):
+        events = []
+        try:
+            make(events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duck/non-callable spelling accepted")
+        assert events == []
+    # The resolver refuses before its call event, and stays
+    # unread on the fallback arm.
+    events = []
+    try:
+        insert(_holder([0x111], inner=0x222), _producer(), 42,
+               _consumer(1), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable resolver accepted")
+    assert ("resolver_call", 0x222) not in events
+    events = []
+    assert insert(_holder([0x111]), _producer(), 42,
+                  _consumer(1), events) == 1
+    # Links past the selected node stay unadvanced: a duck
+    # node after the first differing slot is never touched.
+    from seq_time_entry_insert_55670_115 import resolve_producer
+    assert resolve_producer(iter([Node(0x111), DuckNode()])) == (0, 0x111)
+    # The component spelling is read only on the log arm.
+    holder = _holder([0x111])
+    holder.component = 42
+    events = []
+    assert insert(holder, _producer(), lambda h: 9,
+                  _consumer(1), events) == 1
+    events = []
+    try:
+        insert(holder, _producer(), lambda h: 9,
+               _consumer(0), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-string component accepted")
+    assert not any(event[0] == "log" for event in events)
+
