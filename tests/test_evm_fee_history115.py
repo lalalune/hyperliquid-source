@@ -353,5 +353,38 @@ class TargetEvidenceTests(unittest.TestCase):
             self.image.read(0x459498, 8, executable=True)
 
 
+class ExactOperandTests(unittest.TestCase):
+    def test_file_offset_requires_exact_int_va_and_size(self):
+        rows = [{'type': 1, 'flags': 2, 'address': 0, 'offset': 0x100,
+                 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                evidence.file_offset(rows, va, size)
+        self.assertEqual(evidence.file_offset(rows, 0, 1), 0x100)
+
+    def test_range_bound_and_reward_require_exact_ints(self):
+        class N(int):
+            pass
+        class Prefix(bytes):
+            pass
+        for args in ((True, 10, 5, 5), (1, True, 5, 5), (N(1), 10, 5, 5)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                evidence.local_range(*args)
+        self.assertEqual(evidence.local_range(1, 10, 5, 5)['oldest'], 10)
+        for prefix, number in ((b'x', True), (Prefix(b'x'), 1)):
+            with self.subTest(prefix=prefix, number=number), self.assertRaises(ValueError):
+                evidence.model_bound_key(prefix, number)
+        self.assertEqual(evidence.model_bound_key(b'x', 1),
+                         b'x' + (1).to_bytes(8, 'big'))
+        for rows, total in (([(True, 7)], 1), ([(1, True)], 1),
+                            ([(1, 7)], True)):
+            with self.subTest(rows=rows, total=total), self.assertRaises(ValueError):
+                evidence.model_reward_selection([50], rows, total)
+        self.assertEqual(evidence.model_reward_selection([50], [(1, 7)], 1),
+                         [7])
+
+
 if __name__ == '__main__':
     unittest.main()
