@@ -122,5 +122,21 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_caller_window_must_end_in_rdi_setup(self):
+        # Synthetic windows at 0x1000: mov rdi, r12 is 4c89e7 and
+        # each e8 call targets the gate at 0x5a52790. The exact
+        # setup/call ending passes; an rdi overwrite, an
+        # intervening instruction, or a trailing byte refuse,
+        # since none of them ends in mov rdi, r12; call gate.
+        good = bytes.fromhex('4c89e7' 'e88817a505')
+        self.assertEqual(len(subject.check_window(good, 0x1000, 0x1003, 'r12')), 2)
+        overwritten = bytes.fromhex('4c89e7' '4889df' 'e88517a505')
+        intervening = bytes.fromhex('4c89e7' '90' 'e88717a505')
+        for body, site in ((overwritten, 0x1006), (intervening, 0x1004)):
+            with self.assertRaisesRegex(ValueError, 'lacks the rdi setup'):
+                subject.check_window(body, 0x1000, site, 'r12')
+        with self.assertRaisesRegex(ValueError, 'does not call the gate'):
+            subject.check_window(good + b'\x90', 0x1000, 0x1003, 'r12')
+
 if __name__ == '__main__':
     unittest.main()
