@@ -79,6 +79,17 @@ def _is_null_pointer(value):
                              and value & MASK64 == 0)
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except KeyError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class Node:
     """One list node. slot_id is the comparable +0xc0 function value;
     slot_fn is the opaque handler callable behind that value."""
@@ -143,10 +154,13 @@ def walk_chain(head, global_slot):
         # slot read instead of refusing.
         if type(node) is not Node:
             raise ValueError("chain node must be an exact Node")
-        if i == 4 or not _slot_eq(node.slot_id, prev):
+        if i == 4:
             return node
-        prev = node.slot_id
-        node = node.next
+        slot_id = _field(node, "slot_id")
+        if not _slot_eq(slot_id, prev):
+            return node
+        prev = slot_id
+        node = _field(node, "next")
     raise AssertionError("chain shorter than five nodes")
 
 
@@ -157,56 +171,62 @@ def link_node(holder, byte_arg, flag):
     # appends and the count store through properties.
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    chain_node = walk_chain(holder.chain_head, holder.global_slot)
-    if not callable(chain_node.slot_fn):
+    chain_node = walk_chain(_field(holder, "chain_head"),
+                            _field(holder, "global_slot"))
+    slot_fn = _field(chain_node, "slot_fn")
+    if not callable(slot_fn):
         raise ValueError("slot handler must be callable")
     out_pair = [None, None]
     aux = [None]
-    chain_node.slot_fn(out_pair, chain_node, aux)
+    slot_fn(out_pair, chain_node, aux)
     if not _is_null_pointer(out_pair[1]):
-        holder.freed.append(out_pair[1])
+        _field(holder, "freed").append(out_pair[1])
     node = Node()
     node.vptr = VPTR
     node.f10 = 1
     flag = _byte(flag, "flag byte")
     if flag != 0:
-        holder.mutex_calls.append(("acquire_606ca40", MUTEX_OFFSET))
+        _field(holder, "mutex_calls").append(("acquire_606ca40", MUTEX_OFFSET))
     else:
-        holder.mutex_calls.append(("entry_60d5390", MUTEX_OFFSET))
+        _field(holder, "mutex_calls").append(("entry_60d5390", MUTEX_OFFSET))
     # The c98 outcome is a bool: "false"/[0]/2 spelled it
     # through truthiness and took the splice arm.
-    if type(holder.c98_nonzero) is not bool:
+    c98_nonzero = _field(holder, "c98_nonzero")
+    if type(c98_nonzero) is not bool:
         raise ValueError("c98_nonzero must be an exact bool")
-    if not holder.c98_nonzero:
+    if not c98_nonzero:
         if flag != 0:
-            holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
-        holder.destroyed.append(node)
+            _field(holder, "mutex_calls").append(("release_60d52f0", MUTEX_OFFSET))
+        _field(holder, "destroyed").append(node)
         return None
-    if not _slot_eq(holder.slot480_value, holder.slot480_global):
-        if not callable(holder.slot480_fn):
+    if not _slot_eq(_field(holder, "slot480_value"),
+                    _field(holder, "slot480_global")):
+        slot480_fn = _field(holder, "slot480_fn")
+        if not callable(slot480_fn):
             raise ValueError("slot480 handler must be callable")
-        node.f08 = holder.slot480_fn(holder)
-    elif type(holder.flag_17b2_zero) is not bool:
+        node.f08 = slot480_fn(holder)
+    elif type(_field(holder, "flag_17b2_zero")) is not bool:
         # Read only on this arm: truthiness spelled the zero
         # flag and selected the +0x120 field.
         raise ValueError("flag_17b2_zero must be an exact bool")
-    elif holder.flag_17b2_zero:
-        node.f08 = holder.obj68_120
+    elif _field(holder, "flag_17b2_zero"):
+        node.f08 = _field(holder, "obj68_120")
     else:
-        node.f08 = holder.obj68_108
-    tail = holder.anchor_tail
+        node.f08 = _field(holder, "obj68_108")
+    tail = _field(holder, "anchor_tail")
     # The splice writes through the tail: an exact Node only,
     # a subclass can drop the f18/f20 stores, and a non-node
     # crashes raw on them.
     if type(tail) is not Node:
         raise ValueError("anchor tail must be an exact Node")
     # Anchor address is stored as a qword.
-    if (isinstance(holder.anchor_addr, int)
-            and type(holder.anchor_addr) is not int):
+    anchor_addr = _field(holder, "anchor_addr")
+    if (isinstance(anchor_addr, int)
+            and type(anchor_addr) is not int):
         raise ValueError("anchor address must be an exact integer")
-    anchor = holder.anchor_addr & MASK64 \
-        if type(holder.anchor_addr) is int \
-        else holder.anchor_addr
+    anchor = anchor_addr & MASK64 \
+        if type(anchor_addr) is int \
+        else anchor_addr
     node.f18 = anchor
     node.f20 = tail
     node.f28 = anchor
@@ -215,7 +235,8 @@ def link_node(holder, byte_arg, flag):
     node.f40 = _byte(byte_arg, "byte argument")
     tail.f20 = node
     tail.f18 = node
-    holder.count = (_qword(holder.count, "holder count") + 1) & MASK64
+    holder.count = (_qword(_field(holder, "count"),
+                           "holder count") + 1) & MASK64
     if flag != 0:
-        holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
+        _field(holder, "mutex_calls").append(("release_60d52f0", MUTEX_OFFSET))
     return node
