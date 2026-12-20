@@ -50,13 +50,26 @@ def parameters(data):
 
 def reduce_values(p, values):
     """Scalar unsigned selection relation; not target memory or helper emulation."""
-    if any(not 0 <= value < 1 << 64 for value in values):
+    # Candidates are unsigned qwords: a bool/float spelling passes the
+    # range test and is returned as the selected height (True, 1.0),
+    # a dict/str spelling iterates as its keys/characters, and a
+    # generator is consumed by the range test before indexing.
+    if type(values) not in (list, tuple) or any(
+            type(value) is not int or not 0 <= value < 1 << 64
+            for value in values):
         raise ValueError('u64 candidate required')
     if not values:
         return None
     current = values[0]
-    condition = p['cmov_conditions'][0]
-    if len(set(p['cmov_conditions'])) != 1 or condition not in [0x46, 0x47]:
+    # The cmov condition bytes are exact ints too: 70.0 == 0x46 used
+    # to select the maximum arm, and an empty/missing condition list
+    # crashed with IndexError/KeyError instead of refusing.
+    conditions = p.get('cmov_conditions') if type(p) is dict else None
+    if (type(conditions) not in (list, tuple) or not conditions
+            or any(type(c) is not int for c in conditions)):
+        raise ValueError('unsupported measured selection condition')
+    condition = conditions[0]
+    if len(set(conditions)) != 1 or condition not in [0x46, 0x47]:
         raise ValueError('unsupported measured selection condition')
     for value in values[1:]:
         select = current <= value if condition == 0x46 else current > value
