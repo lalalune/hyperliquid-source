@@ -211,3 +211,35 @@ def test_pointers_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool pointer accepted")
+
+
+def test_deleted_modelled_fields_refused():
+    # A deleted String/Node field crashed raw with AttributeError
+    # instead of refusing; a short string's pointer/capacity stay
+    # unread, deleted or not.
+    def refused(obj):
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted field not refused")
+
+    for field in ("is_heap", "pointer", "capacity"):
+        obj = empty_obj()
+        string = heap(0x1000, 3)
+        delattr(string, field)
+        obj["str_c8"] = string
+        refused(obj)
+    for field in ("pointer", "capacity"):
+        obj = empty_obj()
+        string = short()
+        delattr(string, field)
+        obj["str_c8"] = string
+        assert object_teardown(obj) == []
+    for field in ("pointer", "field_18", "str_40", "str_20", "next"):
+        obj = empty_obj()
+        node = Node(0x2000, "arg", short(), short())
+        delattr(node, field)
+        obj["chain_288"] = node
+        refused(obj)
