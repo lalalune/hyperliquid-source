@@ -4,13 +4,16 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
+import re
 import struct
 import sys
 
 from elf_index import sections
-from fde_extents import fde_extents, uleb
+from fde_extents import fde_extents
 
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -356,22 +359,199 @@ LITERALS = [
 ]
 
 
+
+# One validated identity reader fronts every entry point below.  Recorded
+# facts (the tables above, image bytes, packet bytes) are unchanged; what
+# changes is that aliased spellings -- bool/float widths and destinations,
+# upper-case or spaced hex, list specs, bytearray transfers, clock words
+# spelled as bytes, non-canonical ULEB128, a Location path reported as a
+# suffix it merely ends with, TSV/JSON cells that quote or coerce into a
+# different value -- are refused with ValueError instead of being read as
+# the identity they resemble, and malformed records fail with ValueError
+# instead of a bare KeyError/TypeError/struct.error from deep inside.
+
+_NAME_RE = re.compile(r'[a-z][a-z0-9_]*\Z')
+_HEX_RE = re.compile(r'[0-9a-f]*\Z')
+_TRANSFER_KINDS = ('call', 'jmp', 'jcc', 'slot_call', 'slot_jmp')
+_SECTION_KEYS = frozenset(('name', 'type', 'flags', 'address', 'offset', 'size'))
+
+
+def _int(value, what, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError('expected exact %s' % what)
+    return value
+
+
+def _bool(value, what):
+    if type(value) is not bool:
+        raise ValueError('expected exact bool %s' % what)
+    return value
+
+
+def _name(value, what='label'):
+    if type(value) is not str or not _NAME_RE.match(value):
+        raise ValueError('expected canonical %s' % what)
+    return value
+
+
+def _digest(value, what='SHA-256 digest'):
+    if type(value) is not str or len(value) != 64 or not _HEX_RE.match(value):
+        raise ValueError('expected canonical lowercase %s' % what)
+    return value
+
+
+def _hexbytes(value, what, allow_empty=False):
+    if (type(value) is not str or len(value) % 2 or not _HEX_RE.match(value)
+            or (not value and not allow_empty)):
+        raise ValueError('expected canonical lowercase hex %s' % what)
+    return bytes.fromhex(value)
+
+
+def _data(value, what='data', exact=False):
+    if exact:
+        if type(value) is not bytes:
+            raise ValueError('expected exact bytes %s' % what)
+    elif type(value) not in (bytes, bytearray):
+        raise ValueError('expected exact bytes or bytearray %s' % what)
+    return value
+
+
+def _printable(value, what, allow_empty=False):
+    if (type(value) is not str or (not value and not allow_empty)
+            or any(not 32 <= ord(ch) < 127 for ch in value)):
+        raise ValueError('expected printable ASCII %s' % what)
+    return value
+
+
+def _spec(value, arity, what):
+    if type(value) is not tuple or len(value) != arity:
+        raise ValueError('expected exact %d-tuple %s spec' % (arity, what))
+    return value
+
+
+def _sections(secs):
+    if type(secs) is not list:
+        raise ValueError('expected exact list of sections')
+    for sec in secs:
+        if type(sec) is not dict or frozenset(sec) != _SECTION_KEYS:
+            raise ValueError('section record has wrong keys')
+        _printable(sec['name'], 'section name', allow_empty=True)
+        _int(sec['type'], 'u32 section type', 0, (1 << 32) - 1)
+        _int(sec['flags'], 'u32 section flags', 0, (1 << 32) - 1)
+        _int(sec['address'], 'u64 section address', 0, U64_MAX)
+        _int(sec['offset'], 'u64 section offset', 0, U64_MAX)
+        _int(sec['size'], 'u64 section size', 0, U64_MAX)
+        if sec['address'] + sec['size'] > (1 << 64):
+            raise ValueError('section span outside u64 address space')
+    return secs
+
+
+def _fde(fde):
+    if type(fde) is not dict or 'start' not in fde or 'end' not in fde:
+        raise ValueError('FDE record lacks start/end')
+    _int(fde['start'], 'u64 FDE start', 0, U64_MAX)
+    _int(fde['end'], 'u64 FDE end', 0, U64_MAX)
+    if fde['end'] < fde['start']:
+        raise ValueError('FDE end before start')
+    return fde
+
+
+def _contained(owner, site, size):
+    return any(window_owner == owner and start <= site and site + size <= end
+               for _, window_owner, start, end, _ in WINDOWS)
+
+
+def _validate_tables():
+    _digest(SHA256)
+    _digest(HISTORICAL_SHA256, 'historical SHA-256 digest')
+    _int(SIZE, 'image size', 1, U64_MAX)
+    _int(HISTORICAL_SIZE, 'historical image size', 1, U64_MAX)
+    for table, arity, what in ((FUNCTIONS, 3, 'function'), (WINDOWS, 5, 'window'),
+                               (TRANSFERS, 5, 'transfer'), (OPERANDS, 5, 'operand'),
+                               (LITERALS, 5, 'literal')):
+        if type(table) is not list or not table:
+            raise ValueError('expected non-empty %s table' % what)
+        labels = [_name(_spec(row, arity, what)[0], what + ' label') for row in table]
+        if len(set(labels)) != len(labels):
+            raise ValueError('duplicate %s label' % what)
+    functions = {}
+    for label, start, end in FUNCTIONS:
+        _int(start, 'u64 function start', 0, U64_MAX)
+        _int(end, 'u64 function end', 0, U64_MAX)
+        if not start < end or start in functions:
+            raise ValueError('function extent is empty or duplicated: ' + label)
+        functions[start] = end
+    spans = sorted((start, end) for _, start, end in FUNCTIONS)
+    if any(spans[i][1] > spans[i + 1][0] for i in range(len(spans) - 1)):
+        raise ValueError('selected function extents overlap')
+
+    def owner_of(site, size, what, label):
+        owners = [start for start, end in functions.items()
+                  if start <= site and site + size <= end]
+        if len(owners) != 1 or not _contained(owners[0], site, size):
+            raise ValueError('%s is outside exactly one selected function/window: %s'
+                             % (what, label))
+        return owners[0]
+
+    for label, owner, start, end, expected in WINDOWS:
+        _int(owner, 'u64 window owner', 0, U64_MAX)
+        _int(start, 'u64 window start', 0, U64_MAX)
+        _int(end, 'u64 window end', 0, U64_MAX)
+        _digest(expected, 'window digest')
+        if owner not in functions or not owner <= start < end <= functions[owner]:
+            raise ValueError('window outside its selected function: ' + label)
+    for label, site, raw_hex, dest, kind in TRANSFERS:
+        _int(site, 'u64 transfer site', 0, U64_MAX)
+        _int(dest, 'u64 transfer destination', 0, U64_MAX)
+        if kind not in _TRANSFER_KINDS:
+            raise ValueError('unknown transfer kind: ' + label)
+        raw = _hexbytes(raw_hex, 'transfer bytes')
+        if decode_transfer(site, raw) != (kind, dest):
+            raise ValueError('transfer spec does not decode to its destination: ' + label)
+        owner_of(site, len(raw), 'transfer', label)
+    operand_labels = set()
+    for label, site, prefix_hex, width, suffix_hex in OPERANDS:
+        _int(site, 'u64 operand site', 0, U64_MAX)
+        if type(width) is not int or width not in (1, 2, 4, 8):
+            raise ValueError('unsupported operand width: ' + label)
+        prefix = _hexbytes(prefix_hex, 'operand prefix')
+        suffix = _hexbytes(suffix_hex, 'operand suffix', allow_empty=True)
+        owner_of(site, len(prefix) + width + len(suffix), 'operand', label)
+        operand_labels.add(label)
+    for label, site, va, length_label, expected in LITERALS:
+        _int(site, 'u64 literal reference site', 0, U64_MAX)
+        _int(va, 'u64 literal address', 0, U64_MAX)
+        _name(length_label, 'literal length label')
+        _printable(expected, 'literal text')
+        if length_label not in operand_labels:
+            raise ValueError('literal names no operand: ' + label)
+        owner_of(site, 7, 'literal reference', label)
+
+
 def verify_digest(data, expected=SHA256):
+    _data(data, 'image', exact=True)
+    _digest(expected)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('node-115 size or SHA-256 mismatch')
 
 
 def file_offset(data, secs, va, size=1, executable=False):
-    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
-        raise ValueError('invalid address or size')
+    _data(data)
+    _sections(secs)
+    _int(va, 'u64 address', 0, U64_MAX)
+    _int(size, 'positive size', 1, U64_MAX)
+    _bool(executable, 'executable flag')
+    if va + size > (1 << 64):
+        raise ValueError('address range outside u64 address space')
     candidates = []
     for sec in secs:
         if sec['type'] == 8 or (executable and not sec['flags'] & 4):
             continue
         if sec['address'] <= va and va + size <= sec['address'] + sec['size']:
             offset = sec['offset'] + va - sec['address']
-            if offset + size <= len(data):
-                candidates.append((offset, sec['name']))
+            if offset + size > len(data):
+                raise ValueError('containing section extends beyond the image')
+            candidates.append((offset, sec['name']))
     if len(candidates) != 1:
         raise ValueError('address lacks one file-backed section')
     return candidates[0]
@@ -383,7 +563,13 @@ def read_va(data, secs, va, size, executable=False):
 
 
 def checked_window(data, secs, spec, fde):
-    label, owner, start, end, expected = spec
+    label, owner, start, end, expected = _spec(spec, 5, 'window')
+    _name(label, 'window label')
+    _int(owner, 'u64 window owner', 0, U64_MAX)
+    _int(start, 'u64 window start', 0, U64_MAX)
+    _int(end, 'u64 window end', 0, U64_MAX)
+    _digest(expected, 'window digest')
+    _fde(fde)
     if owner != fde['start'] or not owner <= start < end <= fde['end']:
         raise ValueError('window outside its selected FDE: ' + label)
     raw = read_va(data, secs, start, end - start, True)
@@ -393,16 +579,20 @@ def checked_window(data, secs, spec, fde):
 
 
 def contained_in_window(owner, site, size):
-    if (type(owner) is not int or type(site) is not int or type(size) is not int
-            or not 0 <= owner < (1 << 64) or not 0 <= site < (1 << 64)
-            or size <= 0 or site + size > (1 << 64)):
+    _int(owner, 'u64 window owner', 0, U64_MAX)
+    _int(site, 'u64 site', 0, U64_MAX)
+    _int(size, 'positive size', 1, U64_MAX)
+    if site + size > (1 << 64):
         raise ValueError('invalid window containment range')
-    return any(window_owner == owner and start <= site and site + size <= end
-               for _, window_owner, start, end, _ in WINDOWS)
+    _validate_tables()
+    return _contained(owner, site, size)
 
 
 def decode_transfer(site, raw):
-    if type(site) is not int or not 0 <= site < (1 << 64) or site + len(raw) > (1 << 64):
+    _int(site, 'u64 transfer site', 0, U64_MAX)
+    if type(raw) is not bytes or not raw:
+        raise ValueError('expected exact non-empty transfer bytes')
+    if site + len(raw) > (1 << 64):
         raise ValueError('transfer site outside u64 address space')
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
         kind, target = ('call' if raw[0] == 0xe8 else 'jmp'), site + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -420,8 +610,13 @@ def decode_transfer(site, raw):
 
 
 def checked_transfer(data, secs, spec):
-    label, site, expected_hex, expected_dest, expected_kind = spec
-    expected = bytes.fromhex(expected_hex)
+    label, site, expected_hex, expected_dest, expected_kind = _spec(spec, 5, 'transfer')
+    _name(label, 'transfer label')
+    _int(site, 'u64 transfer site', 0, U64_MAX)
+    _int(expected_dest, 'u64 transfer destination', 0, U64_MAX)
+    if expected_kind not in _TRANSFER_KINDS:
+        raise ValueError('unknown transfer kind: ' + label)
+    expected = _hexbytes(expected_hex, 'transfer bytes')
     raw = read_va(data, secs, site, len(expected), True)
     if raw != expected:
         raise ValueError('transfer bytes differ: ' + label)
@@ -432,19 +627,30 @@ def checked_transfer(data, secs, spec):
 
 
 def checked_operand(data, secs, spec):
-    label, site, prefix_hex, width, suffix_hex = spec
-    prefix, suffix = bytes.fromhex(prefix_hex), bytes.fromhex(suffix_hex)
-    if width not in (1, 2, 4, 8):
+    label, site, prefix_hex, width, suffix_hex = _spec(spec, 5, 'operand')
+    _name(label, 'operand label')
+    _int(site, 'u64 operand site', 0, U64_MAX)
+    if type(width) is not int or width not in (1, 2, 4, 8):
         raise ValueError('unsupported operand width')
+    prefix = _hexbytes(prefix_hex, 'operand prefix')
+    suffix = _hexbytes(suffix_hex, 'operand suffix', allow_empty=True)
     raw = read_va(data, secs, site, len(prefix) + width + len(suffix), True)
-    if not raw.startswith(prefix) or not raw.endswith(suffix) or (suffix and raw[-len(suffix):] != suffix):
+    if not raw.startswith(prefix) or (suffix and not raw.endswith(suffix)):
         raise ValueError('operand pattern differs: ' + label)
     value = int.from_bytes(raw[len(prefix):len(prefix) + width], 'little')
     return raw, value
 
 
 def checked_literal(data, secs, spec, length):
-    label, site, va, _, expected = spec
+    label, site, va, length_label, expected = _spec(spec, 5, 'literal')
+    _name(label, 'literal label')
+    _int(site, 'u64 literal reference site', 0, U64_MAX)
+    _int(va, 'u64 literal address', 0, U64_MAX)
+    _name(length_label, 'literal length label')
+    _printable(expected, 'literal text')
+    _int(length, 'literal length', 1, U64_MAX)
+    if length != len(expected):
+        raise ValueError('literal length does not name its text: ' + label)
     ref = read_va(data, secs, site, 7, True)
     if ref[:3] != b'\x48\x8d\x3d' or site + 7 + struct.unpack_from('<i', ref, 3)[0] != va:
         raise ValueError('literal reference mismatch: ' + label)
@@ -455,6 +661,8 @@ def checked_literal(data, secs, spec, length):
 
 
 def section_once(secs, name):
+    _sections(secs)
+    _printable(name, 'section name')
     found = [s for s in secs if s['name'] == name and s['type'] != 8]
     if len(found) != 1:
         raise ValueError('missing or ambiguous section: ' + name)
@@ -462,11 +670,16 @@ def section_once(secs, name):
 
 
 def relocated_location(data, secs, location_va):
+    _data(data)
+    _sections(secs)
+    _int(location_va, 'u64 Location address', 0, U64_MAX)
     location_off, _ = file_offset(data, secs, location_va, 24)
     pointer_word, length, line, column = struct.unpack_from('<QQII', data, location_off)
     rel = section_once(secs, '.rela.dyn')
-    if rel['type'] != 4 or rel['size'] % 24:
+    if rel['type'] != 4 or rel['size'] % 24 or not rel['size']:
         raise ValueError('unsupported relocation section')
+    if rel['offset'] + rel['size'] > len(data):
+        raise ValueError('relocation section extends beyond the image')
     matches = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -475,22 +688,30 @@ def relocated_location(data, secs, location_va):
     if len(matches) != 1:
         raise ValueError('Location needs exactly one relocation')
     rel_off, info, addend = matches[0]
-    if info != 8 or addend < 0 or pointer_word != 0 or not 1 <= length <= 256:
+    if info != 8 or addend <= 0 or pointer_word != 0 or not 1 <= length <= 256:
         raise ValueError('unexpected Location record')
-    path = read_va(data, secs, addend, length)
-    if not path.endswith(b'l1/src/abci/state.rs'):
+    if line < 1 or column < 1:
+        raise ValueError('unexpected Location line/column')
+    raw_path = read_va(data, secs, addend, length)
+    try:
+        path = raw_path.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('unexpected Location path')
+    _printable(path, 'Location path')
+    if not path.endswith('l1/src/abci/state.rs'):
         raise ValueError('unexpected Location path')
     return {'record_va': hex(location_va), 'record_file_offset': hex(location_off),
-            'record_bytes': data[location_off:location_off + 24].hex(),
+            'record_bytes': bytes(data[location_off:location_off + 24]).hex(),
             'relocation_file_offset': hex(rel_off), 'relocation_type': info,
-            'path_va': hex(addend), 'path': 'l1/src/abci/state.rs', 'path_length': length,
+            'path_va': hex(addend), 'path': path, 'path_length': length,
             'line': line, 'column': column}
 
 
 def read_location(data, secs):
     location_va = 0x64aa208
     location = relocated_location(data, secs, location_va)
-    if (location['path_length'], location['line'], location['column']) != (20, 460, 78):
+    if (location['path'], location['path_length'], location['line'],
+            location['column']) != ('l1/src/abci/state.rs', 20, 460, 78):
         raise ValueError('unexpected Location record')
     site = 0x5485129
     raw = read_va(data, secs, site, 7, True)
@@ -503,6 +724,7 @@ def read_location(data, secs):
 def historical_crosscheck(data, historical):
     """Compare release-specific Location records; no call site is re-owned."""
     verify_digest(data)
+    _data(historical, 'historical image', exact=True)
     if len(historical) != HISTORICAL_SIZE or hashlib.sha256(historical).hexdigest() != HISTORICAL_SHA256:
         raise ValueError('historical node size or SHA-256 mismatch')
     old = relocated_location(historical, sections(historical), 0x56dfbf8)
@@ -516,63 +738,92 @@ def historical_crosscheck(data, historical):
             'limit': 'matching path suffixes are navigation evidence, not function or layout equivalence'}
 
 
+def _uleb(blob, pos, end):
+    """Canonical ULEB128: minimal encoding, value inside u64."""
+    result = shift = 0
+    start = pos
+    while True:
+        if pos >= end or pos - start >= 10:
+            raise ValueError('truncated or oversized ULEB128')
+        byte = blob[pos]
+        pos += 1
+        result |= (byte & 0x7f) << shift
+        shift += 7
+        if byte < 0x80:
+            break
+    if result > U64_MAX:
+        raise ValueError('oversized ULEB128')
+    encoded, value = bytearray(), result
+    while True:
+        encoded.append(value & 0x7f | (0x80 if value >= 0x80 else 0))
+        value >>= 7
+        if not value:
+            break
+    if bytes(encoded) != bytes(blob[start:pos]):
+        raise ValueError('non-canonical ULEB128')
+    return result, pos
+
+
 def parse_lsda(blob, start, fde_start, fde_end):
     """Decode the selected zPLR call-site table; action values remain raw."""
-    end = len(blob)
-    if (type(start) is not int or type(fde_start) is not int or type(fde_end) is not int
-            or not 0 <= fde_start <= fde_end <= (1 << 64)):
+    _data(blob, 'LSDA blob')
+    _int(start, 'LSDA offset', 0, U64_MAX)
+    _int(fde_start, 'u64 FDE start', 0, U64_MAX)
+    _int(fde_end, 'u64 FDE end', 0, U64_MAX)
+    if fde_end < fde_start:
         raise ValueError('LSDA FDE range outside u64 address space')
-    if start < 0 or start + 3 > end or blob[start:start + 2] != b'\xff\x9b':
+    end = len(blob)
+    if start + 3 > end or bytes(blob[start:start + 2]) != b'\xff\x9b':
         raise ValueError('unsupported or truncated LSDA header')
     pos = start + 2
-    type_delta, pos = uleb(blob, pos, end)
+    type_delta, pos = _uleb(blob, pos, end)
     type_base = pos + type_delta
     if type_base > end or type_base < pos:
         raise ValueError('LSDA type table outside section')
     if pos >= end or blob[pos] != 1:
         raise ValueError('unsupported LSDA call-site encoding')
     pos += 1
-    table_len, pos = uleb(blob, pos, end)
+    table_len, pos = _uleb(blob, pos, end)
     table_end = pos + table_len
     if table_end > end or table_end > type_base:
         raise ValueError('LSDA call-site table outside bounds')
     rows, previous_end = [], 0
     while pos < table_end:
         row_start = pos
-        rel_start, pos = uleb(blob, pos, table_end)
-        length, pos = uleb(blob, pos, table_end)
-        landing, pos = uleb(blob, pos, table_end)
-        action, pos = uleb(blob, pos, table_end)
+        rel_start, pos = _uleb(blob, pos, table_end)
+        length, pos = _uleb(blob, pos, table_end)
+        landing, pos = _uleb(blob, pos, table_end)
+        action, pos = _uleb(blob, pos, table_end)
         if not length or rel_start < previous_end or rel_start + length > fde_end - fde_start:
             raise ValueError('LSDA call-site range outside FDE or overlaps')
         if landing and landing >= fde_end - fde_start:
             raise ValueError('LSDA landing outside FDE')
         previous_end = rel_start + length
         rows.append((fde_start + rel_start, fde_start + rel_start + length,
-                     None if landing == 0 else fde_start + landing, action, blob[row_start:pos].hex()))
+                     None if landing == 0 else fde_start + landing, action,
+                     bytes(blob[row_start:pos]).hex()))
     if pos != table_end:
         raise ValueError('LSDA table length mismatch')
     return rows
 
 
 def sat_inc(value):
-    if type(value) is not int or not 0 <= value <= U64_MAX:
-        raise ValueError('expected u64')
+    _int(value, 'u64', 0, U64_MAX)
     return min(value + 1, U64_MAX)
 
 
 def sequential_mode2_check(counter, height):
     """Model only the no-concurrent-write, stable-pointer case."""
-    if not all(type(value) is int and 0 <= value <= U64_MAX for value in (counter, height)):
-        raise ValueError('expected u64 counter and height')
+    _int(counter, 'u64 counter', 0, U64_MAX)
+    _int(height, 'u64 height', 0, U64_MAX)
     updated = (counter + 1) & U64_MAX
     return updated, updated == height
 
 
 def item_state_advance(tag_word, count):
     """Synthetic item completion projection; later helper effects excluded."""
-    if not all(type(value) is int and 0 <= value <= U64_MAX for value in (tag_word, count)):
-        raise ValueError('expected u64 state words')
+    _int(tag_word, 'u64 state word', 0, U64_MAX)
+    _int(count, 'u64 state word', 0, U64_MAX)
     if tag_word & 0xffffffff == 1:
         return tag_word, sat_inc(count)
     return 1, 1
@@ -587,8 +838,8 @@ def same20(left, right):
 
 
 def later_change(old_tag, new_tag, old_value, new_value):
-    if not all(type(x) is int and 0 <= x <= U64_MAX for x in (old_tag, new_tag, old_value, new_value)):
-        raise ValueError('expected u64 fields')
+    for value in (old_tag, new_tag, old_value, new_value):
+        _int(value, 'u64 field', 0, U64_MAX)
     old_low, new_low = old_tag & 0xffffffff, new_tag & 0xffffffff
     if old_low & new_low:
         return int(old_value != new_value)
@@ -596,30 +847,27 @@ def later_change(old_tag, new_tag, old_value, new_value):
 
 
 def signed32(value):
-    if type(value) is not int or not 0 <= value < (1 << 32):
-        raise ValueError('expected u32')
+    _int(value, 'u32', 0, (1 << 32) - 1)
     return value if value < (1 << 31) else value - (1 << 32)
 
 
 def clock_is_later(new, old):
-    if len(new) != 3 or len(old) != 3:
-        raise ValueError('expected three clock words')
-    if any(type(word) is not int or not 0 <= word < (1 << 32) for word in (*new, *old)):
-        raise ValueError('expected u32 clock words')
+    for words in (new, old):
+        if type(words) is not tuple or len(words) != 3:
+            raise ValueError('expected three clock words')
+        for word in words:
+            _int(word, 'u32 clock word', 0, (1 << 32) - 1)
     return (signed32(new[0]), new[1], new[2]) > (signed32(old[0]), old[1], old[2])
 
 
 def selected_counter_case(predicate, pre_tag, item_tag, admitted, item_inner_tag, first, second):
     """Synthetic one-item projection, assuming helpers do not alter the counters."""
-    if (type(predicate) is not bool or type(admitted) is not bool
-            or any(type(tag) is not int
-                   for tag in (pre_tag, item_tag, item_inner_tag))
-            or type(first) is not int or type(second) is not int):
-        raise ValueError('counter case operands must be exact')
-    if not 0 <= first <= U64_MAX or not 0 <= second <= U64_MAX:
-        raise ValueError('expected u64 counters')
-    if any(not 0 <= tag <= U64_MAX for tag in (pre_tag, item_tag, item_inner_tag)):
-        raise ValueError('expected u64 tags')
+    _bool(predicate, 'predicate')
+    _bool(admitted, 'admitted flag')
+    for tag in (pre_tag, item_tag, item_inner_tag):
+        _int(tag, 'u64 tag', 0, U64_MAX)
+    _int(first, 'u64 counter', 0, U64_MAX)
+    _int(second, 'u64 counter', 0, U64_MAX)
     if not predicate:
         return first, second, 'precheck_skipped'
     first = sat_inc(first)
@@ -637,24 +885,99 @@ def selected_counter_case(predicate, pre_tag, item_tag, admitted, item_inner_tag
     return first, second, 'item_inner_other_tag'
 
 
+def _path(value, what='output'):
+    if not isinstance(value, Path) or type(value) is Path or not str(value):
+        raise ValueError('expected exact Path %s' % what)
+    return value
+
+
+def _render_tsv(header, rows):
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('expected non-empty TSV header')
+    header = [_name(column, 'TSV column') for column in header]
+    if len(set(header)) != len(header):
+        raise ValueError('duplicate TSV column')
+    if type(rows) is not list:
+        raise ValueError('expected exact list of TSV rows')
+    checked = []
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('TSV row does not name its header')
+        cells = []
+        for cell in row:
+            if type(cell) is int:
+                cells.append(cell)
+            else:
+                cells.append(_printable(cell, 'TSV cell', allow_empty=True))
+        checked.append(cells)
+    buffer = io.StringIO(newline='')
+    writer = csv.writer(buffer, delimiter='\t', lineterminator='\n')
+    writer.writerow(header)
+    writer.writerows(checked)
+    return buffer.getvalue()
+
+
+def _json_value(value, seen=()):
+    if value is None or type(value) is bool:
+        return value
+    if type(value) is int:
+        return value
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON string is not encodable')
+        return value
+    if type(value) is list:
+        if id(value) in seen:
+            raise ValueError('cyclic JSON value')
+        return [_json_value(item, seen + (id(value),)) for item in value]
+    if type(value) is dict:
+        if id(value) in seen:
+            raise ValueError('cyclic JSON value')
+        checked = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('expected exact JSON object key')
+            checked[_json_value(key, seen)] = _json_value(item, seen + (id(value),))
+        return checked
+    raise ValueError('expected exact JSON value')
+
+
+def _render_json(value):
+    return json.dumps(_json_value(value), indent=2, sort_keys=True,
+                      allow_nan=False) + '\n'
+
+
+def _write_atomic(path, text):
+    _path(path)
+    if type(text) is not str:
+        raise ValueError('expected exact text to write')
+    temporary = path.with_name(path.name + '.tmp')
+    temporary.write_text(text, encoding='utf-8', newline='')
+    os.replace(temporary, path)
+
+
 def tsv(path, header, rows):
-    with path.open('w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f, delimiter='\t', lineterminator='\n')
-        writer.writerow(header)
-        writer.writerows(rows)
+    _write_atomic(_path(path, 'TSV output'), _render_tsv(header, rows))
 
 
 def dump_json(path, value):
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    _write_atomic(_path(path, 'JSON output'), _render_json(value))
 
 
 def generate(data, out):
     verify_digest(data)  # Fail before creating the output directory.
-    secs = sections(data)
+    out = _path(out, 'output directory')
+    _validate_tables()
+    secs = _sections(sections(data))
     _, fdes, _ = fde_extents(data)
+    if type(fdes) is not list:
+        raise ValueError('expected exact list of FDE records')
     selected = {start: (label, end) for label, start, end in FUNCTIONS}
     by_start = {}
     for fde in fdes:
+        _fde(fde)
         if fde['start'] in selected:
             if fde['start'] in by_start:
                 raise ValueError('duplicate selected FDE start')
@@ -664,7 +987,16 @@ def generate(data, out):
     function_rows = []
     for label, start, end in FUNCTIONS:
         fde = by_start[start]
-        if fde['end'] != end or 'index' not in fde:
+        for key in ('fde', 'cie', 'index'):
+            if key not in fde:
+                raise ValueError('selected FDE lacks %s: %s' % (key, label))
+            _int(fde[key], 'u64 FDE %s' % key, 0, U64_MAX)
+        if 'lsda' not in fde or (fde['lsda'] is not None
+                                  and type(fde['lsda']) is not int):
+            raise ValueError('selected FDE LSDA is not exact: ' + label)
+        if fde['lsda'] is not None:
+            _int(fde['lsda'], 'u64 LSDA address', 0, U64_MAX)
+        if fde['end'] != end:
             raise ValueError('FDE/header extent mismatch: ' + label)
         off, sec_name = file_offset(data, secs, start, end - start, True)
         raw = bytes(data[off:off + end - start])
@@ -687,7 +1019,7 @@ def generate(data, out):
         raw, kind, dest = checked_transfer(data, secs, spec)
         if site + len(raw) > owners[0]['end']:
             raise ValueError('transfer crosses FDE')
-        if not contained_in_window(owners[0]['start'], site, len(raw)):
+        if not _contained(owners[0]['start'], site, len(raw)):
             raise ValueError('transfer is outside pinned windows')
         off, _ = file_offset(data, secs, site, len(raw), True)
         transfer_rows.append([label, hex(owners[0]['start']), hex(site), hex(off), raw.hex(), kind, hex(dest)])
@@ -701,12 +1033,10 @@ def generate(data, out):
         raw, value = checked_operand(data, secs, spec)
         if site + len(raw) > owners[0]['end']:
             raise ValueError('operand crosses FDE')
-        if not contained_in_window(owners[0]['start'], site, len(raw)):
+        if not _contained(owners[0]['start'], site, len(raw)):
             raise ValueError('operand is outside pinned windows')
         off, _ = file_offset(data, secs, site, len(raw), True)
         operand_rows.append([label, hex(owners[0]['start']), hex(site), hex(off), raw.hex(), width, hex(value)])
-        if label in operands:
-            raise ValueError('duplicate operand label')
         operands[label] = value
     for before, after in [('pre_counter_read', 'pre_counter_write'),
                           ('pre_success_read', 'pre_success_write'),
@@ -751,11 +1081,13 @@ def generate(data, out):
         label, site, va, length_label, _ = spec
         ref, value = checked_literal(data, secs, spec, operands[length_label])
         owners = [f for f in by_start.values() if f['start'] <= site < f['end']]
-        if len(owners) != 1 or not contained_in_window(owners[0]['start'], site, len(ref)):
+        if len(owners) != 1 or not _contained(owners[0]['start'], site, len(ref)):
             raise ValueError('literal reference is outside pinned windows')
         off, _ = file_offset(data, secs, va, len(value))
         literal_rows.append([label, hex(site), ref.hex(), hex(va), hex(off), len(value), value.decode('ascii')])
     gcc = section_once(secs, '.gcc_except_table')
+    if gcc['offset'] + gcc['size'] > len(data):
+        raise ValueError('.gcc_except_table extends beyond the image')
     gcc_bytes = bytes(data[gcc['offset']:gcc['offset'] + gcc['size']])
     lsda_rows, lsda_by_function = [], {}
     for label, start, _ in FUNCTIONS:
@@ -817,52 +1149,57 @@ def generate(data, out):
     for label, counter, height in mode2_cases:
         updated, matched = sequential_mode2_check(counter, height)
         mode2_rows.append([label, hex(counter), hex(height), hex(updated), int(matched)])
-    out = Path(out)
+    # Render the whole packet in memory first: a malformed row or value
+    # must not leave a partial packet behind.
+    rendered = [
+        ('functions.tsv', _render_tsv(['role', 'start_va', 'end_va_exclusive', 'file_offset', 'section', 'size',
+                                       'fde_va', 'cie_va', 'lsda_va', 'unwind_index', 'sha256'], function_rows)),
+        ('windows.tsv', _render_tsv(['label', 'fde_start', 'start_va', 'end_va_exclusive', 'file_offset', 'bytes', 'sha256'], window_rows)),
+        ('transfers.tsv', _render_tsv(['label', 'fde_start', 'site_va', 'file_offset', 'bytes', 'kind', 'destination_va'], transfer_rows)),
+        ('operands.tsv', _render_tsv(['label', 'fde_start', 'site_va', 'file_offset', 'bytes', 'encoded_width', 'value'], operand_rows)),
+        ('literals.tsv', _render_tsv(['label', 'reference_va', 'reference_bytes', 'literal_va', 'file_offset', 'length', 'ascii'], literal_rows)),
+        ('lsda.tsv', _render_tsv(['role', 'lsda_va', 'range_start_va', 'range_end_va_exclusive', 'landing_va', 'raw_action', 'row_bytes'], lsda_rows)),
+        ('unwind-links.tsv', _render_tsv(['transfer', 'fde_start', 'site_va', 'status', 'landing_va', 'raw_action'], unwind_links)),
+        ('synthetic-counters.tsv', _render_tsv(['case', 'predicate_nonzero', 'pre_tag', 'item_tag', 'admitted', 'inner_tag',
+                                                'initial_first', 'initial_second', 'final_first', 'final_second', 'outcome'], case_rows)),
+        ('synthetic-item-state.tsv', _render_tsv(['case', 'initial_tag_word', 'initial_count', 'final_tag_word', 'final_count'], state_rows)),
+        ('synthetic-mode2.tsv', _render_tsv(['case', 'initial_counter', 'height', 'updated_counter', 'matched'], mode2_rows)),
+        ('location.json', _render_json(location)),
+        ('joins.json', _render_json({
+            'owner_relative_state_slot': hex(operands['owner_context'] + operands['context_state_slot']),
+            'owner_context_offset': hex(operands['owner_context']),
+            'context_state_slot_offset': hex(operands['context_state_slot']),
+            'owner_to_bridge_input_offset': hex(operands['bridge_context_input']),
+            'bridge_to_adapter_input_offset': hex(operands['adapter_context_input']),
+            'collector_to_group_capture_offset': hex(operands['group_capture_offset']),
+            'group_to_batch_capture_offset': hex(group_slot),
+            'batch_to_item_capture_offset': hex(batch_slot),
+            'engine_to_caller_change_byte_offset': hex(operands['engine_change_byte']),
+            'mode2_counter_context_pointer_offset': hex(operands['mode2_counter_ptr_first']),
+            'mode2_counter_pointee_offset': hex(operands['mode2_counter_inc_offset']),
+            'pre_and_handler_counter_offsets': [hex(operands['pre_counter_read']), hex(operands['pre_success_read'])],
+            'pre_and_handler_common_slots': [hex(destinations['precheck_helper_a']), hex(destinations['precheck_helper_b'])],
+            'pre_and_handler_equal_tag': hex(operands['precheck_success_tag']),
+            'item_output_stride': hex(operands['item_output_stride']),
+            'inline_key_item_offset': hex(operands['handler_inline_key_offset']),
+            'tree_key_source': 'separate item descriptor pointer, then pointee offset',
+            'tree_key_descriptor_pointer_offset': hex(operands['item_external_key_pointer']),
+            'tree_key_pointee_offset': hex(operands['item_external_key_offset']),
+            'condition': 'static joins require normal helper returns and no intervening alias writes; runtime identity is unproven'
+        })),
+        ('summary.json', _render_json({'target_sha256': SHA256, 'selected_fdes': len(function_rows),
+                                       'selected_windows': len(window_rows), 'selected_transfers': len(transfer_rows),
+                                       'selected_operands': len(operand_rows), 'lsda_rows': len(lsda_rows),
+                                       'selected_literals': len(literal_rows),
+                                       'unwind_call_links': len(unwind_links),
+                                       'synthetic_counter_cases': len(case_rows),
+                                       'synthetic_item_state_cases': len(state_rows),
+                                       'synthetic_mode2_cases': len(mode2_rows),
+                                       'scope': 'selected static paths only; not a coverage denominator'})),
+    ]
     out.mkdir(parents=True, exist_ok=True)
-    tsv(out / 'functions.tsv', ['role', 'start_va', 'end_va_exclusive', 'file_offset', 'section', 'size',
-                                'fde_va', 'cie_va', 'lsda_va', 'unwind_index', 'sha256'], function_rows)
-    tsv(out / 'windows.tsv', ['label', 'fde_start', 'start_va', 'end_va_exclusive', 'file_offset', 'bytes', 'sha256'], window_rows)
-    tsv(out / 'transfers.tsv', ['label', 'fde_start', 'site_va', 'file_offset', 'bytes', 'kind', 'destination_va'], transfer_rows)
-    tsv(out / 'operands.tsv', ['label', 'fde_start', 'site_va', 'file_offset', 'bytes', 'encoded_width', 'value'], operand_rows)
-    tsv(out / 'literals.tsv', ['label', 'reference_va', 'reference_bytes', 'literal_va', 'file_offset', 'length', 'ascii'], literal_rows)
-    tsv(out / 'lsda.tsv', ['role', 'lsda_va', 'range_start_va', 'range_end_va_exclusive', 'landing_va', 'raw_action', 'row_bytes'], lsda_rows)
-    tsv(out / 'unwind-links.tsv', ['transfer', 'fde_start', 'site_va', 'status', 'landing_va', 'raw_action'], unwind_links)
-    tsv(out / 'synthetic-counters.tsv', ['case', 'predicate_nonzero', 'pre_tag', 'item_tag', 'admitted', 'inner_tag',
-                                          'initial_first', 'initial_second', 'final_first', 'final_second', 'outcome'], case_rows)
-    tsv(out / 'synthetic-item-state.tsv', ['case', 'initial_tag_word', 'initial_count', 'final_tag_word', 'final_count'], state_rows)
-    tsv(out / 'synthetic-mode2.tsv', ['case', 'initial_counter', 'height', 'updated_counter', 'matched'], mode2_rows)
-    dump_json(out / 'location.json', location)
-    dump_json(out / 'joins.json', {
-        'owner_relative_state_slot': hex(operands['owner_context'] + operands['context_state_slot']),
-        'owner_context_offset': hex(operands['owner_context']),
-        'context_state_slot_offset': hex(operands['context_state_slot']),
-        'owner_to_bridge_input_offset': hex(operands['bridge_context_input']),
-        'bridge_to_adapter_input_offset': hex(operands['adapter_context_input']),
-        'collector_to_group_capture_offset': hex(operands['group_capture_offset']),
-        'group_to_batch_capture_offset': hex(group_slot),
-        'batch_to_item_capture_offset': hex(batch_slot),
-        'engine_to_caller_change_byte_offset': hex(operands['engine_change_byte']),
-        'mode2_counter_context_pointer_offset': hex(operands['mode2_counter_ptr_first']),
-        'mode2_counter_pointee_offset': hex(operands['mode2_counter_inc_offset']),
-        'pre_and_handler_counter_offsets': [hex(operands['pre_counter_read']), hex(operands['pre_success_read'])],
-        'pre_and_handler_common_slots': [hex(destinations['precheck_helper_a']), hex(destinations['precheck_helper_b'])],
-        'pre_and_handler_equal_tag': hex(operands['precheck_success_tag']),
-        'item_output_stride': hex(operands['item_output_stride']),
-        'inline_key_item_offset': hex(operands['handler_inline_key_offset']),
-        'tree_key_source': 'separate item descriptor pointer, then pointee offset',
-        'tree_key_descriptor_pointer_offset': hex(operands['item_external_key_pointer']),
-        'tree_key_pointee_offset': hex(operands['item_external_key_offset']),
-        'condition': 'static joins require normal helper returns and no intervening alias writes; runtime identity is unproven'
-    })
-    dump_json(out / 'summary.json', {'target_sha256': SHA256, 'selected_fdes': len(function_rows),
-                                    'selected_windows': len(window_rows), 'selected_transfers': len(transfer_rows),
-                                    'selected_operands': len(operand_rows), 'lsda_rows': len(lsda_rows),
-                                    'selected_literals': len(literal_rows),
-                                    'unwind_call_links': len(unwind_links),
-                                    'synthetic_counter_cases': len(case_rows),
-                                    'synthetic_item_state_cases': len(state_rows),
-                                    'synthetic_mode2_cases': len(mode2_rows),
-                                    'scope': 'selected static paths only; not a coverage denominator'})
+    for name, text in rendered:
+        _write_atomic(out / name, text)
     return {'fdes': len(function_rows), 'windows': len(window_rows), 'transfers': len(transfer_rows),
             'operands': len(operand_rows), 'lsda_rows': len(lsda_rows), 'cases': len(case_rows)}
 
