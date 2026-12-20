@@ -172,6 +172,17 @@ def release_helper(control):
     return actions
 
 
+def _exact_str_map(value, name):
+    # Both maps are std::map<std::string, std::string>: a dict
+    # subclass can spell phantom entries through items(), and a
+    # non-string key/value has no byte spelling in the native map.
+    if type(value) is not dict or any(
+            type(key) is not str or type(item) is not str
+            for key, item in value.items()):
+        raise ValueError("%s must be an exact string map" % name)
+    return value
+
+
 def merge_maps(caller_map, parsed_entries):
     """The insert-if-absent merge (0x609e510 step 10).
 
@@ -181,6 +192,8 @@ def merge_maps(caller_map, parsed_entries):
     model asserts they agree when asked.
     Returns (merged_dict, inserted_keys).
     """
+    caller_map = _exact_str_map(caller_map, "caller_map")
+    parsed_entries = _exact_str_map(parsed_entries, "parsed_entries")
     merged = dict(caller_map)
     inserted = []
     for key, value in parsed_entries.items():
@@ -193,6 +206,8 @@ def merge_maps(caller_map, parsed_entries):
 
 def merge_maps_hash_path(caller_map, parsed_entries):
     """The same merge via the hash path (bucket walk), for equivalence."""
+    caller_map = _exact_str_map(caller_map, "caller_map")
+    parsed_entries = _exact_str_map(parsed_entries, "parsed_entries")
     merged = dict(caller_map)
     inserted = []
     for key, value in parsed_entries.items():
