@@ -200,5 +200,19 @@ class ExactMarkerOperands(unittest.TestCase):
         self.assertEqual(fast_marker_outcome(251)['consumed'], 3)
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import u32_varint_reader_static as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()
