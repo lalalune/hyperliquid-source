@@ -52,6 +52,16 @@ def _entries(value):
     return _exact(value, 64, "map_entries")
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction is a malformed
+    # object, refused like every other malformed spelling here
+    # instead of crashing raw with AttributeError at the read.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %s"
+                         % (type(obj).__name__, name))
+    return obj.__dict__[name]
+
+
 class OptionGroup:
     """One 0x30-byte element: name string + options base + map pointer."""
 
@@ -64,17 +74,17 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
-        return len(_name(self.name).encode()) > SSO_LIMIT
+        return len(_name(_field(self, "name")).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
-        return (f"OptionGroup(name={_name(self.name)!r}, "
-                f"base=+{_exact(self.base_offset, 64, 'base_offset'):#x}, "
-                f"map={_exact(self.map_addr, 64, 'map_addr'):#x}, "
-                f"entries={_entries(self.map_entries)})")
+        return (f"OptionGroup(name={_name(_field(self, 'name'))!r}, "
+                f"base=+{_exact(_field(self, 'base_offset'), 64, 'base_offset'):#x}, "
+                f"map={_exact(_field(self, 'map_addr'), 64, 'map_addr'):#x}, "
+                f"entries={_entries(_field(self, 'map_entries'))})")
 
 
 class GroupVector:
@@ -90,11 +100,12 @@ class GroupVector:
         # a string its characters, fake elements) otherwise
         # spells the size the growth rule reads, and a tuple
         # crashed raw on the append after capacity had moved.
-        if type(self.groups) is not list or any(
+        groups = _field(self, "groups")
+        if type(groups) is not list or any(
                 type(group) is not OptionGroup
-                for group in self.groups):
+                for group in groups):
             raise ValueError("groups is not a plain list of OptionGroup")
-        return self.groups
+        return groups
 
     @property
     def size(self) -> int:
@@ -117,7 +128,7 @@ class GroupVector:
         # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         self._check_groups()
-        capacity = _exact(self.capacity, 64, "capacity")
+        capacity = _exact(_field(self, "capacity"), 64, "capacity")
         if capacity > MAX_SIZE:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
         if capacity < self.size:
