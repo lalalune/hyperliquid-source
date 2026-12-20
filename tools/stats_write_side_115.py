@@ -256,6 +256,14 @@ class ThreadSeed:
         return r
 
 
+def _exact_dword(value, name):
+    # A CPUID register is a dword: bool/float/str spellings and
+    # int subclasses never alias it, bits above bit 31 wrap off.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact dword integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     """Shard index from CPUID, faithful to 0x60d5cd0.
 
@@ -263,9 +271,9 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     (CPUID unavailable); otherwise EBX[31:24] of leaf 1 (the
     APIC id, 0..255).
     """
-    if cpuid_max_leaf == 0:
-        return -1
-    return (ebx_leaf1 >> 24) & 0xFF
+    if _exact_dword(cpuid_max_leaf, "cpuid_max_leaf") == 0:
+        return -1  # leaf 1 EBX unread on the unavailable arm
+    return (_exact_dword(ebx_leaf1, "ebx_leaf1") >> 24) & 0xFF
 
 
 class HistogramRecord:
