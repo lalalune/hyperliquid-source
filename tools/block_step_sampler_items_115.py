@@ -124,6 +124,8 @@ RELOCS = {GROW_SLOT: GROW, 0x64e1010: 0x1547530}
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -133,11 +135,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call_target requires exact bytes data and int va')
     raw = read_va(data, va, 6)
     if raw[0] == 0xe8:
         return va + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -147,6 +153,8 @@ def call_target(data, va):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -160,15 +168,24 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def frame_starts(fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('frame_starts requires list/tuple fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -177,6 +194,8 @@ def frame_starts(fdes):
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('direct_calls requires exact bytes data and int target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -188,12 +207,16 @@ def direct_calls(data, target):
 
 def minute_of_day(seconds):
     """The arithmetic at 0x5b2a549..0x5b2a57d, from its constants."""
+    if type(seconds) is not int:
+        raise ValueError('minute_of_day requires an exact int seconds')
     hours_x60 = ((seconds * 0x91a2b3c5) >> 0x2b) * 60
     minutes = (seconds * 0x88888889) >> 0x25
     return minutes - ((minutes * 0x8888889) >> 0x21) * 60 + hours_x60
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in DIRECT:
@@ -269,6 +292,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
