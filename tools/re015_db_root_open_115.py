@@ -385,7 +385,9 @@ class Image:
                 self.functions[start] = frame
 
     def offset(self, address, size, executable=False):
-        need(isinstance(address,int) and isinstance(size,int) and address >= 0 and size > 0, 'invalid address or size')
+        # Exact ints only: bool/int subclasses spell an address/size
+        # (size=True reads one byte) the caller never named as ints.
+        need(type(address) is int and type(size) is int and address >= 0 and size > 0, 'invalid address or size')
         selected = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2 and s['size'] and
                     (not executable or s['flags'] & 4) and s['address'] <= address and
                     address + size <= s['address'] + s['size']]
