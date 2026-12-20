@@ -36,6 +36,10 @@ GRAMMAR = [
 
 
 def require(value, message):
+    if type(value) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not value:
         raise ValueError(message)
 
