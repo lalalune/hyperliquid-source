@@ -121,5 +121,57 @@ class FastAbciEngineTests(unittest.TestCase):
         self._rejects(self._patch(0x5a067a0 + 3, b'\x58'))
 
 
+
+class RangeFastEngineTest(unittest.TestCase):
+    @staticmethod
+    def _elf():
+        import struct as _struct
+        shstr = b'\x00.text\x00.rela.dyn\x00.shstrtab\x00'
+        text = bytearray(0x100)
+        text[0:5] = b'\xe8' + _struct.pack('<i', -0x500000)
+        text[0x10:0x15] = b'\xe8' + _struct.pack('<i', 0x100)
+        rela = (_struct.pack('<QQq', 0x401000, 8, -5)
+                + _struct.pack('<QQq', 0x401008, 8, 0x402000))
+        data = bytearray(0x1000)
+        data[0:6] = b'\x7fELF\x02\x01'
+        data[6] = 1
+        _struct.pack_into('<Q', data, 40, 0x800)
+        _struct.pack_into('<HHH', data, 58, 64, 4, 3)
+        data[0x100:0x200] = text
+        data[0x200:0x200 + len(rela)] = rela
+        data[0x300:0x300 + len(shstr)] = shstr
+
+        def sh(i, name, typ, flags, addr, off, size):
+            _struct.pack_into('<IIQQQQIIQQ', data, 0x800 + i * 64,
+                              name, typ, flags, addr, off, size, 0, 0, 1, 0)
+        sh(0, 0, 0, 0, 0, 0, 0)
+        sh(1, 1, 1, 6, 0x400000, 0x100, 0x100)
+        sh(2, 7, 4, 2, 0x401000, 0x200, len(rela))
+        sh(3, 17, 3, 0, 0, 0x300, len(shstr))
+        return bytes(data)
+
+    def test_zero_size_read_refused(self):
+        elf = self._elf()
+        with self.assertRaises(ValueError):
+            packet.read_va(elf, 0x400100, 0)
+        with self.assertRaises(ValueError):
+            packet.read_va(elf, 0x400010, 0)
+        self.assertEqual(packet.read_va(elf, 0x400010, 5),
+                         bytes.fromhex('e800010000'))
+
+    def test_targets_and_disp_bounded(self):
+        elf = self._elf()
+        with self.assertRaises(ValueError):
+            packet.rip_target(elf, 0x400000, b'\xe8', 5)
+        with self.assertRaises(ValueError):
+            packet.disp_count(elf, 0x400000, 0x400100, -1)
+        with self.assertRaises(ValueError):
+            packet.direct_callers(elf, -1)
+        with self.assertRaises(ValueError):
+            packet.relative_relocations(elf)
+        self.assertEqual(packet.rip_target(elf, 0x400010, b'\xe8', 5), 0x400115)
+        self.assertEqual(packet.disp_count(elf, 0x400000, 0x400100, 0x100), 1)
+        self.assertEqual(packet.direct_callers(elf, 0x400115), [0x400010])
+
 if __name__ == '__main__':
     unittest.main()
