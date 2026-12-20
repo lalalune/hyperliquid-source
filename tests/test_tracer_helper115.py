@@ -76,6 +76,21 @@ class ParseVersionStrTest(unittest.TestCase):
 
     def test_boundaries(self):
         self.assertEqual(parse_version_str(b"1.0.0"), (Status(), 100))
+
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"9.9.9"
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return b"9.9.9"
+
+        for bad in (LyingBytes(b"1.0.0"), LyingBytearray(b"1.0.0")):
+            with self.assertRaises(TypeError):
+                parse_version_str(bad)
+        self.assertEqual(parse_version_str(bytearray(b"1.0.0")),
+                         (Status(), 100))
         self.assertEqual(parse_version_str(b".."), (Status(), 0))
         self.assertEqual(parse_version_str(b"1.2.3.4.5"),
                          (Status(), 12345))
