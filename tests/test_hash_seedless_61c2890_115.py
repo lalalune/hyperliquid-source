@@ -215,6 +215,26 @@ def test_buffer_subclasses_refused():
     return 6
 
 
+def test_strided_memoryview_refused():
+    # A strided view is a 1-d byte view in the contract range, but
+    # bytes() would compact every other byte, hashing a string
+    # that exists nowhere in the buffer; the native body reads
+    # length contiguous bytes from the pointer.
+    buf = bytes(i % 251 for i in range(600))
+    strided = memoryview(buf)[::2]
+    assert len(strided) >= 241 and not strided.c_contiguous
+    for fn in (hash_seedless, final_acc):
+        try:
+            fn(strided)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided view accepted")
+    # Contiguous views still hash identically to bytes.
+    assert hash_seedless(memoryview(buf)) == hash_seedless(buf)
+    return 3
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
