@@ -865,10 +865,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -900,15 +904,21 @@ EMPTY_CTRL = None
 
 
 def fold(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('fold requires exact int a/b')
     p = (a & M64) * (b & M64)
     return (p & M64) ^ (p >> 64)
 
 
 def rol(x, n):
+    if type(x) is not int or type(n) is not int:
+        raise ValueError('rol requires exact int x/n')
     return ((x << n) | (x >> (64 - n))) & M64
 
 
 def w64(data, at):
+    if type(data) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('w64 requires exact bytes/bytearray data and exact int at')
     return int.from_bytes(data[at:at + 8], "little")
 
 
@@ -944,10 +954,14 @@ def hash_addr(addr, seed, g0, mut=frozenset()):
 
 # ---------------------------------------------------------------- reconstruction: hashbrown table
 def full_cap(mask):
+    if type(mask) is not int:
+        raise ValueError('full_cap requires exact int mask')
     return mask if mask < 8 else ((mask + 1) >> 3) * 7
 
 
 def buckets_for(cap, kind, mut=frozenset()):
+    if type(cap) is not int or type(kind) is not str or type(mut) is not frozenset:
+        raise ValueError('buckets_for requires exact int cap, exact str kind and exact frozenset mut')
     """capacity_to_buckets; None = capacity overflow."""
     if cap < 15:
         if "small_rule" in mut:
@@ -965,6 +979,8 @@ def buckets_for(cap, kind, mut=frozenset()):
 
 
 def layout(buckets, size):
+    if type(buckets) is not int or type(size) is not int:
+        raise ValueError('layout requires exact int buckets/size')
     """(ctrl offset, total) or None on overflow."""
     off = buckets * size
     if off > M64 or off > (1 << 64) - 16:

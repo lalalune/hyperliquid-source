@@ -80,5 +80,58 @@ class WarmTableTest(unittest.TestCase):
         self.assertEqual(names, on_disk)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        T.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(T.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(T.fold(1, 1), 1)
+        self.assertEqual(T.rol(1, 1), 2)
+        self.assertEqual(T.w64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(T.full_cap(7), 7)
+        self.assertEqual(T.full_cap(15), 14)
+        self.assertEqual(T.buckets_for(3, 'map'), 4)
+        self.assertEqual(T.buckets_for(14, 'set'), 16)
+        self.assertEqual(T.layout(4, 8), (32, 52))
+        for fn, args in ((T.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (T.put, (bytearray(4), 0, 2, Va(1))),
+                         (T.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (T.u, (b'\x34\x12', True, 2)),
+                         (T.fold, (True, 1)),
+                         (T.fold, (1, Va(1))),
+                         (T.rol, (True, 1)),
+                         (T.rol, (1, Va(1))),
+                         (T.w64, (Blob(bytes(8)), 0)),
+                         (T.w64, (bytes(8), Va(0))),
+                         (T.full_cap, (True,)),
+                         (T.full_cap, (Va(7),)),
+                         (T.buckets_for, (True, 'map')),
+                         (T.buckets_for, (3, Text('map'))),
+                         (lambda: T.buckets_for(3, 'map', Mut()), ()),
+                         (T.layout, (True, 8)),
+                         (T.layout, (4, Va(8)))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
