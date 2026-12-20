@@ -362,4 +362,45 @@ b.add(b"abcdefgx", b"v2", b"d2")
 eq(bytes(b.buffer.data), b"\x00\x08abcdefghv1\x07\x01xd2",
    "retry with value_delta appends the entry once")
 
+# -- exact operand spellings in the public helpers -------------------
+# Bool/int-subclass spellings are refused like trailer_word's, a
+# list/bytes-subclass is not the contiguous buffer Hash reads, and
+# bool/float-subclass doubles are not the accumulator/ratio doubles.
+class _LyingInt(int):
+    def __and__(self, other):
+        return 0
+
+
+class _LyingBytes(bytes):
+    def __len__(self):
+        return 0
+
+
+class _LyingFloat(float):
+    def __lt__(self, other):
+        return True
+
+
+for make in (lambda: encode_varint32(True),
+             lambda: encode_varint32(_LyingInt(0x80)),
+             lambda: varint32_len(True),
+             lambda: hash32(b"", True),
+             lambda: hash32(b"", _LyingInt(7)),
+             lambda: hash32([1, 2, 3, 4], 7),
+             lambda: hash32(_LyingBytes(b"\x01\x02\x03\x04"), 7),
+             lambda: num_buckets(True),
+             lambda: num_buckets(_LyingFloat(2.0)),
+             lambda: BlockBuilder(16, _LyingInt(1), 0, 0, 0.75),
+             lambda: BlockBuilder(16, 0, 0, 1, True),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75).add([1, 2], b"v"),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75).add(b"k", "v")):
+    try:
+        make()
+    except (ValueError, TypeError):
+        check(True, "non-canonical operand refused")
+    else:
+        check(False, "non-canonical operand refused")
+eq(encode_varint32(0x80), b"\x80\x01", "genuine varint still encodes")
+eq(num_buckets(2), 3, "whole-valued accumulator still converts")
+
 print("%d checks pass" % CHECKS)
