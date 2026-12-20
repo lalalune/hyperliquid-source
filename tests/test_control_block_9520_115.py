@@ -290,6 +290,47 @@ def test_exact_object_shapes():
           == BLOCK_SIZE and target.use_count == 5)
 
 
+def test_deleted_modelled_fields_refuse():
+    # A field deleted after construction refuses with ValueError
+    # before any count moves, not a raw AttributeError (or, for
+    # vptr, a silent recreation by the reset rewrite).
+    target = Target(3)
+    del target.use_count
+    try:
+        make_control_block([None], target)
+        raise AssertionError("deleted use_count did not raise")
+    except ValueError:
+        pass
+    for field in ("target", "freed", "vptr"):
+        target = Target(3)
+        out, _events = make_control_block([None], target)
+        block = out[0]
+        delattr(block, field)
+        try:
+            reset_control_block(block)
+            raise AssertionError("deleted %s did not raise" % field)
+        except ValueError:
+            pass
+        check("deleted %s leaves count" % field,
+              target.use_count == 4)
+    target = Target(3)
+    out, _events = make_control_block([None], target)
+    block = out[0]
+    del target.use_count
+    try:
+        delete_control_block(block)
+        raise AssertionError("deleted target use_count did not raise")
+    except ValueError:
+        pass
+    check("deleted use_count leaves block unfreed",
+          block.freed is False)
+    target = Target(3)
+    out, _events = make_control_block([None], target)
+    check("intact block still deletes",
+          delete_control_block(out[0]) == BLOCK_SIZE
+          and target.use_count == 3)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -302,6 +343,7 @@ def main():
     test_native_width_exactness()
     test_freed_block_cannot_reset_or_delete_again()
     test_exact_object_shapes()
+    test_deleted_modelled_fields_refuse()
     print("%d checks pass" % len(CHECKS))
 
 
