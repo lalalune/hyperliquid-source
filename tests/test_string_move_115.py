@@ -323,5 +323,22 @@ _src.ptr = 0x1234  # a bare address is not the modelled buffer
 _refused("bare address pointer refused",
          lambda: move_assign(inline(b"x"), _src))
 
+# A strided/multi-dimensional view is not the string contents:
+# bytes() compacts/flattens it, so the buffer would hold bytes
+# the caller never supplied (b"aXbX"[::2] stored as b"ab").
+from array import array as _array
+_refused("strided heap contents refused",
+         lambda: HeapBuffer(memoryview(bytearray(b"aXbX"))[::2],
+                            capacity=10))
+_refused("reversed heap contents refused",
+         lambda: HeapBuffer(memoryview(bytearray(b"abc"))[::-1],
+                            capacity=10))
+_refused("2d heap contents refused",
+         lambda: HeapBuffer(
+             memoryview(_array("B", b"abcd")).cast("B", [2, 2]),
+             capacity=10))
+check("contiguous view contents kept",
+      HeapBuffer(memoryview(b"abc"), capacity=10).data[:3] == b"abc")
+
 if __name__ == "__main__":
     sys.exit(main())
