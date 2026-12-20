@@ -24,9 +24,9 @@
 //! authorization lists. All nine classic Ethereum standard precompiles `0x01` (`ecrecover`),
 //! `0x02` (SHA-256), `0x03` (RIPEMD-160), `0x04` (Identity), `0x05` (MODEXP — EIP-2565
 //! pre-Osaka, EIP-7823+EIP-7883 on Osaka+ and when scaled), `0x06` (BN254 `ecAdd`), `0x07`
-//! (BN254 `ecMul`), `0x08` (BN254 `ecPairing`), and `0x09` (BLAKE2F, EIP-152) are
-//! implemented inline, including node #115's scaled-precompile dispatch
-//! (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
+//! (BN254 `ecMul`), `0x08` (BN254 `ecPairing`), `0x09` (BLAKE2F, EIP-152), and Osaka+
+//! `0x0100` (`P256VERIFY`, EIP-7951) are implemented inline, including node #115's
+//! scaled-precompile dispatch (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -52,6 +52,7 @@ use crate::interpreter::{
 };
 use crate::journal::{Journal, Log};
 use crate::modexp::{run_modexp, run_modexp_osaka};
+use crate::p256::{run_p256verify, P256VERIFY_ADDRESS};
 use crate::precompiles::{
     read_precompile_address, scaled_precompile_divisor, ReadPrecompileOutput,
     READ_PRECOMPILE_SUFFIXES,
@@ -313,6 +314,16 @@ impl<'p> HyperEvmPrecompiles<'p> {
             .then_some(a[19])
     }
 
+    /// EIP-7951 `P256VERIFY` (`0x0100`) activates on Osaka and Amsterdam
+    /// (`#115` `0x5c18c60..0x5c1a09d`, LUTs `0x7a1784` & `0x606f1f`).
+    fn has_p256verify(&self) -> bool {
+        self.spec >= HyperEvmSpecId::Osaka
+    }
+
+    fn is_p256verify(&self, a: &Address) -> bool {
+        self.has_p256verify() && *a == P256VERIFY_ADDRESS
+    }
+
     fn read_suffix(&self, a: &Address) -> Option<u16> {
         self.read_provider?;
         READ_PRECOMPILE_SUFFIXES.iter().copied().find(|s| read_precompile_address(*s) == *a)
@@ -325,6 +336,9 @@ impl<'p> HyperEvmPrecompiles<'p> {
             let mut a = [0u8; 20];
             a[19] = b;
             v.push(a);
+        }
+        if self.has_p256verify() {
+            v.push(P256VERIFY_ADDRESS);
         }
         if self.read_provider.is_some() {
             v.extend(READ_PRECOMPILE_SUFFIXES.iter().map(|s| read_precompile_address(*s)));
@@ -340,7 +354,9 @@ impl<'p> HyperEvmPrecompiles<'p> {
 
 impl Precompiles for HyperEvmPrecompiles<'_> {
     fn is_precompile(&self, a: &Address) -> bool {
-        self.standard_last_byte(a).is_some() || self.read_suffix(a).is_some()
+        self.standard_last_byte(a).is_some()
+            || self.is_p256verify(a)
+            || self.read_suffix(a).is_some()
     }
 
     fn run(
@@ -360,6 +376,10 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
                     PrecompileResult::Failed
                 }
             });
+        }
+        // P256VERIFY (`0x0100`, EIP-7951): fixed 6900 gas on Osaka+ (`#115` `0x5c1ede0`, `0x5c1eae0`).
+        if self.is_p256verify(a) {
+            return Ok(run_p256verify(input, gas_limit));
         }
         let words = (input.len() as u64).div_ceil(32);
         match self.standard_last_byte(a) {
