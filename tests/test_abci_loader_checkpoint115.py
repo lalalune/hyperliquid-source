@@ -395,3 +395,41 @@ class RangeMapCopyTransferTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LsdaOrderRangeTest(unittest.TestCase):
+    @staticmethod
+    def parse(rows, fde=None):
+        table = b''.join(bytes(row) for row in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        sec = dict(name='.gcc_except_table', type=1, flags=2, address=0x1000,
+                   offset=0, size=len(data))
+        return probe.parse_lsda(data, [sec], fde or dict(start=0x2000, end=0x2010, lsda=0x1000))
+
+    def test_lsda_rows_must_be_positive_and_ordered(self):
+        self.assertEqual(len(self.parse([(0, 2, 1, 0), (2, 2, 0, 0)])), 2)
+        for rows in ([(0, 0, 0, 0)], [(16, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                self.parse(rows)
+        with self.assertRaises(ValueError):
+            self.parse([(0, 2, 0, 0)], dict(start=-0x100, end=0x10, lsda=0x1000))
+
+    def test_select_callsite_and_lea_ranges(self):
+        row = (0, 0x100, 0x104, 0x102, 0, b'')
+        self.assertEqual(probe.select_callsite([row], 0x100, 1), row)
+        for address, size in (((1 << 64) - 1, 10), (-5, 1), (True, 1), (0x100, True)):
+            with self.subTest(address=address, size=size), self.assertRaises(ValueError):
+                probe.select_callsite([row], address, size)
+        data = bytearray(0x100)
+        data[0:3] = b'\x48\x8d\x05'
+        secs = [dict(name='.text', type=1, flags=6, address=0x1000, offset=0, size=0x100)]
+        struct.pack_into('<i', data, 3, 0x100)
+        self.assertEqual(probe.lea_target(bytes(data), secs, 0x1000, [b'\x48\x8d\x05'])[2], 0x1107)
+        struct.pack_into('<i', data, 3, -0x2000)
+        with self.assertRaises(ValueError):
+            probe.lea_target(bytes(data), secs, 0x1000, [b'\x48\x8d\x05'])
+        with self.assertRaises(ValueError):
+            probe.offset32(bytes(data), secs, 0x1000, '488d05', -1)
+        with self.assertRaises(ValueError):
+            probe.offset32(bytes(data), secs, 0x1000, '488d05', 0)
