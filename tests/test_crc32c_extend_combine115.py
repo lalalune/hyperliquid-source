@@ -153,6 +153,35 @@ def test_native_width_exactness():
         m.advance_raw_fast(m.advance_raw_fast(7, 1 << 69), 1 << 69)
 
 
+def test_exact_buffer_shapes():
+    # A subclass spells the contents through __bytes__, and a
+    # wide/strided/multi-dimensional memoryview spells a byte
+    # string by tobytes() compaction: all refuse.
+    class Spelling(bytes):
+        def __bytes__(self):
+            return b"123456789"
+    class SpellingArray(bytearray):
+        def __bytes__(self):
+            return b"123456789"
+    import array
+    for bad in (Spelling(b"abc"), SpellingArray(b"abc"),
+                memoryview(array.array("I", [0x34333231])),
+                memoryview(b"abcdef")[::2],
+                memoryview(b"abcd").cast("B", (2, 2))):
+        for make in (lambda bad=bad: m.extend(0, bad),
+                     lambda bad=bad: m.extend_bitref(0, bad)):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("accepted buffer spelling %r" % (bad,))
+    # Exact buffers and a contiguous byte memoryview agree.
+    assert m.extend(0, bytearray(b"123456789")) == 0xE3069283
+    assert m.extend(0, memoryview(b"123456789")) == 0xE3069283
+    assert m.extend(0, memoryview(bytearray(b"123456789"))) == 0xE3069283
+
+
 def test_bodies_match_census():
     binary = BINARY.read_bytes()
     census = json.loads((ROOT / m.CENSUS_PATH).read_text())
