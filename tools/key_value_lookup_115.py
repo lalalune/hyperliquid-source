@@ -135,21 +135,29 @@ def _exact_buckets(value, name):
 
 def _key_bytes(value, name):
     # Keys are byte strings compared by memcmp over exactly the
-    # key length, read as the raw underlying bytes. Read them
-    # through the buffer protocol: bytes() on a bytes subclass
-    # substitutes whatever its __bytes__ returns, so a subclass
-    # key b"ZZ" matched node key b"AB" and fabricated a hit;
-    # a str/list spelling would otherwise silently miss (or
-    # match by element values).
-    if isinstance(value, (bytes, bytearray, memoryview)):
-        view = memoryview(value)
-        if view.ndim != 1 or not view.c_contiguous:
+    # key length, read as the raw underlying bytes: bytes() on
+    # a bytes subclass substitutes whatever its __bytes__
+    # returns, so a subclass key b"ZZ" matched node key b"AB"
+    # and fabricated a hit; a str/list spelling would otherwise
+    # silently miss (or match by element values).
+    if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
             # tobytes() would compact a strided view or flatten a
             # multi-dimensional one, fabricating a memcmp hit on
             # a key the caller never supplied.
             raise ValueError("%s must be bytes-like, got %s"
                              % (name, type(value).__name__))
-        return view.tobytes()
+        return value.tobytes()
+    if isinstance(value, bytearray):
+        # Read the underlying storage through the base class:
+        # the buffer protocol does not read a subclass's
+        # storage, because __buffer__ can spell a key the
+        # subclass never held (storage b"ZZ" presenting b"AB"
+        # fabricated a hit), and bytes()/slicing dispatch to
+        # subclass __bytes__/__getitem__ overrides.
+        return bytes(bytearray.__getitem__(value, slice(None)))
+    if isinstance(value, bytes):
+        return bytes.__getitem__(value, slice(None))
     raise ValueError("%s must be bytes-like, got %s"
                      % (name, type(value).__name__))
 
