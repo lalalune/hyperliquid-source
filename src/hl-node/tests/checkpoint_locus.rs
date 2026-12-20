@@ -169,21 +169,25 @@ fn locus_children_follow_the_pinned_group_order() {
 }
 
 #[test]
-fn zero_image_supplies_fifteen_children_and_slot_zero_stays_missing() {
+fn zero_image_supplies_all_sixteen_children_and_publishes_slot_zero() {
     let report = report(&compact_image());
     let known: Vec<_> = report
         .locus_children()
         .filter(|c| c.capture.is_some())
         .map(|c| c.index)
         .collect();
-    assert_eq!(known, [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    assert_eq!(
+        known,
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    );
     let missing: Vec<_> = report.missing_locus_children().map(|c| c.field).collect();
-    assert_eq!(missing, ["scl"]);
-    assert!(report.slots().next().unwrap().capture.is_none());
+    assert!(missing.is_empty());
+    assert!(report.slots().next().unwrap().capture.is_some());
+    // Raw all-zero compact image still misses slot 31 hyper_evm (uninitialized OnceLock).
     assert!(report.compute_state_root().is_err());
     let text = report.to_string();
-    assert!(text.contains("missing 2/59 slots [0] locus [31] hyper_evm"));
-    assert!(text.ends_with("; locus missing 1/16 children [0.2] scl"));
+    assert!(text.contains("missing 1/59 slots [31] hyper_evm"));
+    assert!(!text.contains("locus missing"));
     // Zero Context: absent tx_index keeps only child 1, hashing LE64 zero.
     assert_eq!(child(&report, 0), Some(expected_context(&compact_image())));
 }

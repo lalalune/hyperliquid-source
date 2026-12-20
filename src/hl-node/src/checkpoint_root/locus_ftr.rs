@@ -186,6 +186,15 @@ impl Sink {
         Some(())
     }
 
+    /// 0x4511e20: Address BTreeSet, members in child 0 (omitted while empty),
+    /// stored count word +0x10 in child 1.
+    pub(super) fn address_set(&mut self, path: &[u64], field: &[u8], nodes: Allocs<'_>) -> Option<()> {
+        let members = self.0.entry(at(path, 0)).or_insert_with(Stream::new);
+        address_sets::append_members(field, nodes, &mut BTreeSet::new(), members)?;
+        self.put(&at(path, 1), &field[16..24]);
+        Some(())
+    }
+
     pub(super) fn finish(self) -> Vec<(Vec<u64>, ReductionNode)> {
         self.0
             .into_iter()

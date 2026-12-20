@@ -24,6 +24,7 @@ mod locus_cls;
 mod locus_ctr;
 mod locus_ftr;
 mod locus_msc;
+mod locus_scl;
 mod locus_uac;
 mod locus_uar;
 mod locus_ust;
@@ -175,8 +176,11 @@ pub struct LocusChild<'a> {
     pub capture: Option<&'a ReductionNode>,
 }
 
-/// A diagnostic only. Neither source supplies all the inputs to a #115 root.
-/// No partial digest, local fallback or reference-root comparison is provided.
+/// Diagnostic and reduction state for #115 root inputs. Local engine state
+/// supplies none of the 59 slots; a compact Exchange image supplies each slot
+/// whose reader succeeds (slot 0 requires all 16 Locus children, and slot 31
+/// requires cached `OnceLock` hashes). No partial digest, local fallback, or
+/// real-capture parity claim is provided.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Node115RootReport {
     height: u64,
@@ -352,12 +356,18 @@ impl fmt::Display for Node115RootReport {
             RootInputSource::LocalEngine => "local engine",
             RootInputSource::CompactExchange => "compact Exchange image",
         };
+        let missing = self.missing_slots().count();
+        if missing == 0 {
+            return write!(
+                f,
+                "#115 root inputs complete at height {} ({source}), {}/{} slots present",
+                self.height, ROOT_CAPTURE_SLOT_COUNT, ROOT_CAPTURE_SLOT_COUNT
+            );
+        }
         write!(
             f,
             "#115 root unavailable at height {} ({source}), missing {}/{} slots",
-            self.height,
-            self.missing_slots().count(),
-            ROOT_CAPTURE_SLOT_COUNT
+            self.height, missing, ROOT_CAPTURE_SLOT_COUNT
         )?;
         for slot in self.missing_slots() {
             write!(f, " [{}] {}", slot.index, slot.field)?;
