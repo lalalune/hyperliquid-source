@@ -38,6 +38,44 @@ def _is_null_pointer(value):
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would copy the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # a missing one keeps KeyError.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _optional_field(record, name):
+    # Like _field for a field whose absence is the null spelling:
+    # absent reads as None, but a respelled key refuses instead
+    # of spelling the field through .get().
+    if any(type(key) is str and key == name for key in record):
+        return record[name]
+    if any(key == name for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+    return None
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+
+def _strings(tracker):
+    # The tracker's string table is stored under the exact
+    # "strings" key; a respelled key spells no table.
+    if type(tracker) is not dict or not any(
+            type(key) is str and key == "strings" for key in tracker) \
+            or type(tracker["strings"]) is not dict:
+        raise ValueError(
+            "tracker and its strings must be exact dicts")
+    return tracker["strings"]
+
 
 class NullRecordError(ValueError):
     """Raised when the model is given a null record pointer."""
@@ -56,15 +94,13 @@ def clone_string(text, tracker):
     # Exact tracker/strings only: a dict subclass lying through
     # __contains__/__getitem__ could spell a tracked string or
     # swallow the clone's fresh allocation entry.
-    if type(tracker) is not dict \
-            or type(tracker.get("strings")) is not dict:
-        raise ValueError("tracker and its strings must be exact dicts")
-    suffix = len(tracker["strings"])
+    strings = _strings(tracker)
+    suffix = len(strings)
     new_id = f"alloc{suffix}"
-    while new_id in tracker["strings"]:
+    while new_id in strings:
         suffix += 1
         new_id = f"alloc{suffix}"
-    tracker["strings"][new_id] = text.partition("\0")[0]
+    strings[new_id] = text.partition("\0")[0]
     return new_id
 
 
@@ -82,11 +118,10 @@ def copy_record(dest, src, tracker):
     # swallow the destination writes through __setitem__ while
     # the copy reported them stored, or spell/swallow the
     # tracker's string table. Refused before any write.
-    if type(dest) is not dict or type(src) is not dict \
-            or type(tracker) is not dict \
-            or type(tracker.get("strings")) is not dict:
+    if type(dest) is not dict or type(src) is not dict:
         raise ValueError(
             "dest, src, tracker and its strings must be exact dicts")
+    strings = _strings(tracker)
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
     # bits above the field width never reach the destination. Both
@@ -94,28 +129,34 @@ def copy_record(dest, src, tracker):
     # non-integer must not alias the native operand (True as 1) or
     # crash with TypeError, and a rejected field16 must not leave
     # field32 already copied into the destination.
-    field32 = src["field32"]
-    field16 = src["field16"]
+    field32 = _field(src, "field32")
+    field16 = _field(src, "field16")
     if type(field32) is not int:
         raise ValueError("field32 must be an exact integer")
     if type(field16) is not int:
         raise ValueError("field16 must be an exact integer")
     src_text = None if dest is src \
-        or _is_null_pointer(src.get("text")) else src.get("text")
+        or _is_null_pointer(_optional_field(src, "text")) \
+        else _optional_field(src, "text")
     cloned_text = None
     if src_text is not None:
-        if type(src_text) is not str \
-                or src_text not in tracker["strings"]:
+        if type(src_text) is not str or not any(
+                type(key) is str and key == src_text
+                for key in strings):
             raise ValueError("source text is not a tracked string")
-        cloned_text = tracker["strings"][src_text]
+        cloned_text = strings[src_text]
         if type(cloned_text) is not str:
             raise ValueError("source text is not a tracked string")
+    # Refuse respelled destination store keys before any write,
+    # so a refused copy leaves the destination untouched.
+    for name in ("field32", "field16", "text"):
+        _check_store_key(dest, name)
+    dropped_old = None if _is_null_pointer(
+        _optional_field(dest, "text")) else _optional_field(dest, "text")
     dest["field32"] = field32 & 0xFFFFFFFF
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
-    dropped_old = None if _is_null_pointer(dest.get("text")) \
-        else dest.get("text")
     dest["text"] = None
     if src_text is not None:
         dest["text"] = clone_string(cloned_text, tracker)
