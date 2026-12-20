@@ -356,17 +356,23 @@ def check_operand(raw, expected_hex, offset, width, kind):
 
 
 def decode_transfer(va, raw):
+    if type(va) is not int or type(raw) is not bytes:
+        raise ValueError('transfer address and bytes must be exact')
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
-        return ('call' if raw[0] == 0xe8 else 'jump', va + 5 + struct.unpack_from('<i', raw, 1)[0])
-    if len(raw) == 2 and raw[0] == 0xeb:
-        return ('jump', va + 2 + struct.unpack_from('<b', raw, 1)[0])
-    if len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
-        return (f'jcc_{raw[0] & 15:x}', va + 2 + struct.unpack_from('<b', raw, 1)[0])
-    if len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        return (f'jcc_{raw[1] & 15:x}', va + 6 + struct.unpack_from('<i', raw, 2)[0])
-    if len(raw) == 6 and raw[:2] in (b'\xff\x15', b'\xff\x25'):
-        return ('call_slot' if raw[1] == 0x15 else 'jump_slot', va + 6 + struct.unpack_from('<i', raw, 2)[0])
-    raise ValueError('unsupported selected transfer encoding')
+        kind, target = 'call' if raw[0] == 0xe8 else 'jump', va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    elif len(raw) == 2 and raw[0] == 0xeb:
+        kind, target = 'jump', va + 2 + struct.unpack_from('<b', raw, 1)[0]
+    elif len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
+        kind, target = f'jcc_{raw[0] & 15:x}', va + 2 + struct.unpack_from('<b', raw, 1)[0]
+    elif len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
+        kind, target = f'jcc_{raw[1] & 15:x}', va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    elif len(raw) == 6 and raw[:2] in (b'\xff\x15', b'\xff\x25'):
+        kind, target = 'call_slot' if raw[1] == 0x15 else 'jump_slot', va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    else:
+        raise ValueError('unsupported selected transfer encoding')
+    if not 0 <= va < (1 << 64) or va + len(raw) > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return kind, target
 
 
 def checked_transfer(va, raw, expected_hex):
