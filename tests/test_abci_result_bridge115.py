@@ -370,5 +370,44 @@ class TransferRangeTest(unittest.TestCase):
         self.assertEqual(m.decode_transfer((1 << 64) - 5, b'\xe8' + struct.pack('<i', -5)),
                          ('call', (1 << 64) - 5))
 
+
+class CallSiteRowRangeTest(unittest.TestCase):
+    SECS = [{'name': '.gcc_except_table', 'type': 1, 'address': 0x1000,
+             'offset': 0, 'size': 0x100}]
+    FDE = {'lsda': 0x1000, 'start': 0x2000, 'end': 0x2100}
+
+    @staticmethod
+    def _uleb(value):
+        out = bytearray()
+        while True:
+            byte = value & 0x7f
+            value >>= 7
+            out.append(byte | (0x80 if value else 0))
+            if not value:
+                return bytes(out)
+
+    def _lsda(self, rows):
+        body = b''.join(b''.join(self._uleb(x) for x in row) for row in rows)
+        return b'\xff\xff\x01' + self._uleb(len(body)) + body
+
+    def test_zero_overlap_backwards_and_empty_rows_rejected(self):
+        for rows in ([(0, 0, 0, 0)],
+                     [(0, 16, 0, 0), (8, 16, 0, 0)],
+                     [(16, 16, 0, 0), (0, 16, 0, 0)],
+                     []):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                m.parse_call_sites(self._lsda(rows), self.SECS, dict(self.FDE))
+
+    def test_fde_range_past_u64_rejected(self):
+        fde = {'lsda': 0x1000, 'start': 1 << 64, 'end': (1 << 64) + 0x100}
+        with self.assertRaises(ValueError):
+            m.parse_call_sites(self._lsda([(0, 16, 0, 0)]), self.SECS, fde)
+
+    def test_ordered_positive_rows_kept(self):
+        rows = m.parse_call_sites(
+            self._lsda([(0, 16, 0, 0), (16, 16, 8, 0)]), self.SECS, dict(self.FDE))
+        self.assertEqual([(r[0], r[1], r[2]) for r in rows],
+                         [(0x2000, 0x2010, None), (0x2010, 0x2020, 0x2008)])
+
 if __name__ == '__main__':
     unittest.main()
