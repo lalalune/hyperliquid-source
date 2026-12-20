@@ -118,6 +118,13 @@ def widen(inp, out):
     inp = bytes(inp)
     if type(out) not in (bytearray, memoryview):
         raise ValueError("output slot must be a writable byte buffer")
+    if type(out) is memoryview and (out.ndim != 1
+                                    or not out.c_contiguous):
+        # cast("B") would flatten a multi-dimensional view into
+        # the flat 24-byte slot, so the conversion would write
+        # through a view shape the native slot never had; refuse
+        # instead of writing through the flattened spelling.
+        raise ValueError("output slot must be a writable byte buffer")
     try:
         out = memoryview(out).cast("B")
     except (TypeError, ValueError):
