@@ -313,7 +313,8 @@ def authenticate(data, expected=SHA256):
 
 
 def mapped_offset(data, secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0 \
+            or va + size > (1 << 64):
         raise ValueError('invalid address or size')
     matches = [s for s in secs if s['type'] != 8 and s['size'] > 0
                and s['address'] <= va and va + size <= s['address'] + s['size']]
