@@ -300,6 +300,44 @@ def main():
     check("lying subclass walk clears nothing",
           all(e.flag == 1 for e in c0.entries))
 
+
+    # 13. Exact key spelling: owner fields are exact str keys
+    # and chunk-map keys are exact int qword bases. A
+    # str-subclass owner key, or a bool/float/int-subclass
+    # chunk key hash-equal to the slot, must not resolve a
+    # field/chunk stored under no such exact key.
+    class StrKey(str):
+        pass
+
+    class IntKey(int):
+        pass
+
+    c0 = chunk(0x1000, [5] * 16)
+    bad_owner = owner(0x1000, 0x1200, 0x1200, [0x1000, 0x1200],
+                      {0x1000: c0})
+    bad_owner[StrKey("cursor")] = bad_owner.pop("cursor")
+    events = []
+    try:
+        flag_clear(bad_owner, 100, events)
+        check("str-subclass owner key raises", False)
+    except KeyError:
+        check("str-subclass owner key raises", True)
+    check("str-subclass owner key emits no events", events == [])
+    for bad_key in (True, 1.0, IntKey(1)):
+        c1 = Chunk(1, [Entry(0) for _ in range(16)])
+        own = owner(1, 0x201, 0x21, [1, 0x201], {bad_key: c1})
+        events = []
+        try:
+            flag_clear(own, 100, events)
+            check("non-exact chunk key raises", False)
+        except ValueError:
+            check("non-exact chunk key raises", True)
+        check("non-exact chunk key emits no events", events == [])
+        check("non-exact chunk key clears nothing",
+              all(e.flag == 1 for e in c1.entries))
+    check("exact-key walk clears nothing on refusal",
+          all(e.flag == 1 for e in c0.entries))
+
     print("%d checks pass" % len(CHECKS))
 
 
