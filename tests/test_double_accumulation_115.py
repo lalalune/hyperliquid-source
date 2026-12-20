@@ -274,6 +274,34 @@ def test_double_operand_refuses_numeric_subclasses():
     assert double_to_unsigned_bits(1.5) == 1
 
 
+def test_field_keys_are_exact_str():
+    # A str-subclass key hash/eq-matches the documented field
+    # name, so plain membership would read flag/cache from a key
+    # that is not the field name; only exact str keys spell the
+    # state fields, on every arm including the flag-set cache
+    # store (which must also refuse a missing cache instead of
+    # silently creating it).
+    class EvilStr(str):
+        pass
+
+    for fn in (lambda: helper({EvilStr("flag"): 1}),
+               lambda: run({EvilStr("flag"): 1, "cache": 123}, _arg2()),
+               lambda: run({"flag": 1, EvilStr("cache"): 123}, _arg2()),
+               lambda: run({"flag": 1}, _arg2()),
+               lambda: run(_obj([[1]], [0], 2, 0), {EvilStr("count70"): 0})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact field key accepted")
+    # Exact keys on the flag-set arm are unchanged, and gated
+    # fields stay unread there.
+    obj = {"flag": 1, "cache": 123}
+    assert run(obj, {}) is None
+    assert obj["cache"] == 0
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
