@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -18,18 +19,18 @@ from fde_extents import fde_extents  # noqa: E402
 TASK = ROOT / "research/work-items/action-dispatch-callsite-graph-115"
 TARGET = ROOT / "artifacts/node/115/hl-node"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-FOCAL = {
+FOCAL = MappingProxyType({
     "action_decoder": 0x2B817D0,
     "action_router": 0x2BDA7C0,
     "action_envelope": 0x20F00B0,
     "nested_action_parser": 0x2109050,
-}
-EXPECTED = {
+})
+EXPECTED = MappingProxyType({
     0x2B817D0: (0x20F06D3, 0x20F0A29),
     0x2BDA7C0: (0x2704C0C, 0x2704C54, 0x2C69574, 0x2C69744, 0x2C719C3),
     0x20F00B0: (0x2109697, 0x2109E11),
     0x2109050: (0x2B83AF5, 0x2BD5A97),
-}
+})
 CALLS_FILE = TASK / "call-sites.tsv"
 SUMMARY_FILE = TASK / "summary.json"
 FIELDS = (
@@ -49,9 +50,11 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
     digest = hashlib.sha256(binary).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f"target digest mismatch: {digest}")
-    text = next((section for section in sections(binary) if section["name"] == ".text"), None)
-    if text is None:
-        raise EvidenceError("missing .text section")
+    texts = [section for section in sections(binary)
+             if section["name"] == ".text" and section["type"] != 8]
+    if len(texts) != 1:
+        raise EvidenceError("expected one file-backed .text section")
+    text = texts[0]
     data = binary[text["offset"]:text["offset"] + text["size"]]
     found: dict[int, list[tuple[int, bytes]]] = {address: [] for address in FOCAL.values()}
     for offset, opcode in enumerate(data[:-4]):
@@ -83,7 +86,11 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
     rows: list[dict[str, str]] = []
     sites_by_target: dict[int, list[int]] = {}
     fde_groups: dict[int, set[tuple[int, int]]] = {}
-    text = next(section for section in sections(binary) if section["name"] == ".text")
+    texts = [section for section in sections(binary)
+             if section["name"] == ".text" and section["type"] != 8]
+    if len(texts) != 1:
+        raise EvidenceError("expected one file-backed .text section")
+    text = texts[0]
     for name, target in FOCAL.items():
         actual = tuple(site for site, _ in found[target])
         if actual != EXPECTED[target]:
@@ -93,9 +100,13 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
             )
         sites_by_target[target] = list(actual)
         for site, raw in found[target]:
-            fde = next((item for item in fdes if item["start"] <= site < item["end"]), None)
-            if fde is None:
-                raise EvidenceError(f"call site {site:#x} is outside an indexed FDE")
+            owners = [item for item in fdes
+                      if item["start"] <= site < item["end"]]
+            if len(owners) != 1:
+                raise EvidenceError(
+                    f"call site {site:#x}: expected exactly one containing "
+                    f"FDE, found {len(owners)}")
+            fde = owners[0]
             # Confirm the byte-level target independently of the scan expression.
             verify_direct_call(raw, site, target)
             rows.append({
