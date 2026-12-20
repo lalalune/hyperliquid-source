@@ -221,6 +221,55 @@ def main():
             check(True, "refused aliased field " + key)
         else:
             check(False, "accepted aliased field " + key)
+
+    # One heap StringField object is one owned buffer: aliasing
+    # it into a second slot would sized-delete that buffer twice,
+    # so validation refuses it before any delete is emitted --
+    # across offsets, across elements, and across a node's two
+    # strings. Distinct heap fields of equal capacity are two
+    # buffers and still delete twice.
+    shared = StringField("heap", 5)
+    strings = inline_strings()
+    strings[0x3B8] = shared
+    strings[0x00] = shared
+    try:
+        destroy_vector({"begin_present": True,
+                        "elements": [element(strings=strings)],
+                        "capacity_bytes": ELEMENT_STRIDE})
+        check(False, "heap field aliased across offsets must raise")
+    except ValueError:
+        check(True, "heap field aliased across offsets raises")
+    s1 = inline_strings()
+    s1[0x3B8] = shared
+    s2 = inline_strings()
+    s2[0x00] = shared
+    try:
+        destroy_vector({"begin_present": True,
+                        "elements": [element(strings=s1),
+                                     element(strings=s2)],
+                        "capacity_bytes": 2 * ELEMENT_STRIDE})
+        check(False, "heap field aliased across elements must raise")
+    except ValueError:
+        check(True, "heap field aliased across elements raises")
+    try:
+        destroy_vector({"begin_present": True,
+                        "elements": [element(trees={
+                            0x318: Node("N", str_a=shared, str_b=shared),
+                            0x2E8: None})],
+                        "capacity_bytes": ELEMENT_STRIDE})
+        check(False, "heap field aliased across node strings must raise")
+    except ValueError:
+        check(True, "heap field aliased across node strings raises")
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", 5)
+    strings[0x00] = StringField("heap", 5)
+    check(destroy_vector({"begin_present": True,
+                          "elements": [element(strings=strings)],
+                          "capacity_bytes": ELEMENT_STRIDE})
+          == [("delete-string", "0x3b8", 6),
+              ("delete-string", "0x0", 6),
+              ("delete-storage", ELEMENT_STRIDE)],
+          "distinct equal-capacity heap fields delete twice")
     print("checks pass (%d)" % CHECKS[0])
 
 
