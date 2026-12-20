@@ -140,6 +140,32 @@ def test_key_build():
     check(built3["bytes"][3:5] == b"cd", "second slice part2")
     trailer3 = int.from_bytes(built3["bytes"][5:13], "little")
     check(trailer3 == ((3 << 8) | 0x16), "second slice trailer")
+    # A strided key/second was compacted by bytes() into the
+    # internal key (b"key" gathered from b"kXeXyX"), a reversed
+    # key stored backwards and a 2-D key flattened, silently
+    # building a key the caller never supplied.
+    for key, second in (
+            (memoryview(b"kXeXyX")[::2], b""),
+            (memoryview(b"key")[::-1], b""),
+            (memoryview(b"abcd").cast("B", [2, 2]), b""),
+            (b"key", memoryview(b"sXeX")[::2])):
+        try:
+            m.build_internal_key(key, 7, second=second)
+        except ValueError:
+            check(True, "strided key/second refused")
+        else:
+            check(False, "strided key/second refused")
+    # A strided options record is refused at the entry, before
+    # any virtual runs.
+    try:
+        m.record_write(bytearray(16), {}, b"key", 7,
+                       memoryview(b"oXpXtX" * 6)[::2], None, {})
+    except ValueError:
+        check(True, "strided options refused")
+    else:
+        check(False, "strided options refused")
+    check(m.build_internal_key(memoryview(b"key"), 7)["bytes"][1:4]
+          == b"key", "contiguous key view still builds")
 
 
 def test_status_and_move():
