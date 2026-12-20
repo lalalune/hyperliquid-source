@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-request-report-25ebdb0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39763376,
+      "end": 39764940,
+      "label": "Clocked JSON report for a request range and its ordered reasons",
+      "target_body_sha256": "94287711e01f029c1e015a464e2dbc6842a553cc48211816d5500da882d07add",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-request-range-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1564,
+        "body_sha256": "6ca5201f138c4b2704030cc1d4fd1f6ea260f553417f313fd4c8a4ab6464f24c"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested request report writers",
+      "boundary_basis": "Complete #115 .text FDE, caller, linked STT_FUNC and frame with replayed request book inputs",
+      "evidence": "research/work-items/RE-008-i3926-request-range-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-request-range-reports/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-request-report-25edbb0",
+      "target": "node115",
+      "component": "foundation",
+      "comparison_mode": "extent-mismatch",
+      "start": 39771056,
+      "end": 39772614,
+      "label": "Clocked JSON report for both throttle counts and the expired pending ranges",
+      "target_body_sha256": "d52102699235c57aca58658b507e38f6fdf9ef8808cbfda1e174c4129f56d052",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-request-range-reports/pruned.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1565,
+        "body_sha256": "f7b87bd776699c9e9f1545c63797a490fa3bd9cafe857c0ebd7a3d5833156926"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested request report writers",
+      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC, all 52 branches and 11 exception ranges checked, extents unequal",
+      "evidence": "research/work-items/RE-008-i3926-request-range-reports/records.json"
+    }
+  ]
+}
