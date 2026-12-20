@@ -391,6 +391,21 @@ def test_exact_record_shapes():
     check_raises(lambda: run_operation("put", object(), CfResolve(),
                                        b"k", b"v"),
                  "non-Status guard refused")
+    for op in ("put", "delete", "singledelete", "deleterange", "merge"):
+        check_raises(lambda op=op: run_operation(op, Status(), None,
+                                                 b"k", b"v"),
+                     "%s with resolve=None refused with ValueError" % op)
+
+    class EvilLenBytes(bytes):
+        def __len__(self):
+            return 0x100000000
+
+    for bad_key, bad_value in ((123, b"v"), (EvilLenBytes(b"k"), b"v"),
+                               (b"k", None), (b"k", 123),
+                               (b"k", EvilLenBytes(b"v"))):
+        check_raises(lambda k=bad_key, v=bad_value:
+                     run_operation("putentity", Status(), CfResolve(), k, v),
+                     "putentity non-exact key/value refused before size check")
     check_raises(lambda: Status(code=4, message=b"x"),
                  "bytes status message refused")
     check_raises(lambda: CfResolve(ts_size=True),
