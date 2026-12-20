@@ -170,6 +170,27 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+    # bind() only spells exact str/int/bool/None leaves in exact
+    # list/dict containers with exact text keys. Checking only the
+    # outer dict let json.dumps silently coerce an int key to text,
+    # a tuple to a list and str/int subclasses to their face values,
+    # and crash raw with TypeError on bytes instead of refusing.
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
