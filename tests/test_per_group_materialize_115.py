@@ -329,5 +329,41 @@ class ExactContainersAndCaptureTests(unittest.TestCase):
             {}, {"byte_span": 8, "elements": [target]}, mutating)
         self.assertEqual(result["concats"], [b"ABC"])
 
+    def test_exact_field_keys_required(self):
+        # A str-subclass key hash-equals the field name, so the
+        # plain lookup in _field spelled the group/element
+        # records through keys nobody stored under those names.
+        class SubStr(str):
+            pass
+
+        def elt():
+            return {"f00": 1, "f08": 2, "f10": 3, "f18": 4,
+                    "f20": 5, "seg1": b"AB", "seg2": b"C"}
+
+        calls = []
+
+        def alloc(size, rdx, rcx):
+            calls.append(size)
+            return ("buf", size)
+
+        bad_groups = [
+            {SubStr("byte_span"): 8, "elements": [elt()]},
+            {"byte_span": 8, SubStr("elements"): [elt()]},
+        ]
+        for field in ("f00", "seg1"):
+            element = elt()
+            element[SubStr(field)] = element.pop(field)
+            bad_groups.append({"byte_span": 8,
+                               "elements": [element]})
+        for group in bad_groups:
+            with self.assertRaises(ValueError):
+                subject.materialize({}, group, alloc)
+        # Refusal lands before the allocator is ever called.
+        self.assertEqual(calls, [])
+        # Exact keys still materialize as before.
+        result = subject.materialize(
+            {}, {"byte_span": 8, "elements": [elt()]}, alloc)
+        self.assertEqual(result["concats"], [b"ABC"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
