@@ -744,6 +744,23 @@ def test_hash_bytes_strided_view():
                 raise AssertionError("strided view hashed")
     assert _m.hash_bytes(memoryview(b"hello")) == _m.hash_bytes(b"hello")
 
+    class Blob(bytes):
+        pass
+
+    for bad in ([104, 101, 108, 108, 111], Blob(b"hello")):
+        try:
+            _m.hash_bytes(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact data hashed")
+    try:
+        _m.hash_bytes(b"hello", True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool seed hashed")
+
 
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
