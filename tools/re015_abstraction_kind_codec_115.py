@@ -56,10 +56,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int x')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value/bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -481,11 +485,15 @@ def linear(image, entry, end):
 # ---------------------------------------------------------------- reconstruction
 
 def recon_classify(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_classify requires exact bytes text')
     """Exact byte-for-byte match against the seven names; declaration order is the tag."""
     return NAMES.index(text) if text in NAMES else None
 
 
 def recon_visitor_tagged(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_visitor_tagged requires exact bytes text')
     tag = recon_classify(text)
     if tag is None:
         return ('err', None)
@@ -493,6 +501,8 @@ def recon_visitor_tagged(text):
 
 
 def recon_visitor_result(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_visitor_result requires exact bytes text')
     tag = recon_classify(text)
     if tag is None:
         return ('err', None)
@@ -501,6 +511,8 @@ def recon_visitor_result(text):
 
 # Deliberately wrong reconstructions (negative controls).
 def wrong_prefix(text):
+    if type(text) is not bytes:
+        raise ValueError('wrong_prefix requires exact bytes text')
     for k, n in enumerate(NAMES):
         if text[:len(n)] == n:
             return k
@@ -508,6 +520,8 @@ def wrong_prefix(text):
 
 
 def wrong_casefold(text):
+    if type(text) is not bytes:
+        raise ValueError('wrong_casefold requires exact bytes text')
     low = [n.lower() for n in NAMES]
     return low.index(text.lower()) if text.lower() in low else None
 
@@ -613,6 +627,8 @@ def visitor_inputs():
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes b')
     return b.hex()
 
 
@@ -765,6 +781,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('tsv requires exact list/tuple header/rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
