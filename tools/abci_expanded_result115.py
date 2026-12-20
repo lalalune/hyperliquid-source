@@ -425,6 +425,8 @@ def decode_transfer(va, raw):
 
 
 def covered_by_window(va, size):
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+        raise ValueError('invalid window range')
     return any(start <= va and va + size <= start + len(bytes.fromhex(raw))
                for _, start, raw in WINDOWS)
 
@@ -854,7 +856,8 @@ def compact_rows(raw, input_stride, output_stride):
 
 def singleton_alias(original, stored_key, replacement):
     """Synthetic 20-byte singleton branch, preserving the original on mismatch."""
-    if any(len(part) != 20 for part in (original, stored_key, replacement)):
+    if any(type(part) is not bytes or len(part) != 20
+           for part in (original, stored_key, replacement)):
         raise ValueError('keys must each be 20 bytes')
     return replacement if original == stored_key else original
 
