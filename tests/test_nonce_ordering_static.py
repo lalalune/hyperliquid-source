@@ -53,6 +53,23 @@ class NonceOrderingTests(unittest.TestCase):
                         logical=[physical[(head+i)%cap] for i in range(count)]
                         self.assertEqual(subject.ordered([0x72,0x72],physical,head,count),all(a<b for a,b in zip(logical,logical[1:])))
 
+    def test_exact_ring_spellings(self):
+        # Bool/float metadata and nonce spellings refuse instead of
+        # aliasing a capacity, head, count or nonce value; a dict
+        # or str physical ring is not the modelled array, and a
+        # dict params spelling is not the two span opcodes.
+        for make in (lambda:subject.obligations(True,0,0),
+                     lambda:subject.obligations(2,0.0,1),
+                     lambda:subject.obligations(2,0,True),
+                     lambda:subject.relation(0x72,True,2),
+                     lambda:subject.relation(0x72,1,2.0),
+                     lambda:subject.ordered([0x72,0x72],{0:1,1:2},0,2),
+                     lambda:subject.ordered([0x72,0x72],'ab',0,2),
+                     lambda:subject.ordered({0:0x72,1:0x72},[1,2],0,2)):
+            with self.assertRaises(ValueError):make()
+        self.assertTrue(subject.ordered([0x72,0x72],[1,2],0,2))
+        self.assertTrue(subject.ordered([0x72,0x72],(2,1),1,2))
+
     def test_real_strictness_and_signedness_counterfactuals_all_five_bodies(self):
         for a,(first,second) in subject.BRANCHES.items():
             baseline=subject.parameters(self.data,a)
