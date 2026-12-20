@@ -170,6 +170,8 @@ SOURCE_SITES = [('action_end_carry',0x29993f0,0x643e110),
 
 
 def digest(data, expected):
+    if type(data) not in (bytes, bytearray) or type(expected) is not str:
+        raise ValueError('digest requires exact bytes/bytearray data and exact str expected')
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('input SHA-256 mismatch')
 
@@ -179,6 +181,8 @@ U256_MAX = (1 << 256) - 1
 
 
 def copy_gate(constants, revision, stack_count, destination, source, size, buffer_length, gas, word_price):
+    if type(constants) is not dict:
+        raise ValueError('copy_gate requires exact dict constants')
     """Synthetic projection through the copy's pre-expansion gates only.
 
     The dispatcher charge precedes this function. This does not simulate the
@@ -215,6 +219,8 @@ def copy_gate(constants, revision, stack_count, destination, source, size, buffe
 
 
 def action_gate(constants, stack_count, offset, size, status, growth_status=0):
+    if type(constants) is not dict:
+        raise ValueError('action_gate requires exact dict constants')
     """Synthetic pre-allocation projection for RETURN and REVERT."""
     if (type(stack_count) is not int or not 0 <= stack_count <= 1024
             or any(type(x) is not int or not 0 <= x <= U256_MAX for x in (offset,size))
@@ -237,6 +243,8 @@ def action_gate(constants, stack_count, offset, size, status, growth_status=0):
 
 
 def section_named(sec, name):
+    if type(sec) not in (list, tuple) or type(name) is not str:
+        raise ValueError('section_named requires exact list/tuple sec and exact str name')
     rows = [s for s in sec if s['name'] == name and s['type'] != 8]
     if len(rows) != 1:
         raise ValueError('missing, ambiguous or NOBITS section: ' + name)
@@ -329,6 +337,8 @@ def relocations(data, sec, wanted):
 
 
 def relative_target(rel, expected=None):
+    if type(rel) is not dict or (expected is not None and type(expected) is not int):
+        raise ValueError('relative_target requires exact dict rel and exact int expected')
     if rel['info'] != 8 or rel['addend'] < 0:
         raise ValueError('expected symbol-free R_X86_64_RELATIVE')
     if expected is not None and rel['addend'] != expected:
@@ -337,12 +347,16 @@ def relative_target(rel, expected=None):
 
 
 def check_address09(key, relocation):
+    if type(key) not in (bytes, bytearray) or type(relocation) is not dict:
+        raise ValueError('check_address09 requires exact bytes/bytearray key and exact dict relocation')
     if key != bytes(19)+b'\x09':
         raise ValueError('address-09 key mismatch')
     return relative_target(relocation,0x5c165b0)
 
 
 def symbol_name(data, sec, info):
+    if type(data) not in (bytes, bytearray) or type(sec) not in (list, tuple) or type(info) is not int:
+        raise ValueError('symbol_name requires exact bytes/bytearray data, exact list/tuple sec and exact int info')
     index = info >> 32
     if not index:
         return ''
@@ -450,6 +464,8 @@ STORE_LANES = [
 
 
 def shaped_displacement(data, sec, site, prefix_hex, width, signed=False):
+    if type(data) not in (bytes, bytearray) or type(sec) not in (list, tuple) or type(site) is not int or type(prefix_hex) is not str or type(width) is not int or type(signed) is not bool:
+        raise ValueError('shaped_displacement requires exact bytes/bytearray data, exact list/tuple sec, exact int site/width, exact str prefix_hex and exact bool signed')
     prefix = bytes.fromhex(prefix_hex)
     if width not in (0,1):
         raise ValueError('unsupported selected displacement width')
