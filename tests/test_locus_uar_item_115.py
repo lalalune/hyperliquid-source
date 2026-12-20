@@ -135,5 +135,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_negative_size_and_short_rel_rejected(self):
+        from unittest import mock
+        data = bytes(range(200))
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 10, 4), data[10:14])
+            # Negative size must not widen the slice; short/negative
+            # rel lengths must not read before the branch site.
+            for fn, args in ((packet.read_va, (data, 10, -5)),
+                             (packet.read_va, (data, 10, -100)),
+                             (packet.read_va, (data, -1, 4)),
+                             (packet.read_va, (data, 2 ** 64, 0)),
+                             (packet.rel_target, (data, 10, 0)),
+                             (packet.rel_target, (data, 10, 3)),
+                             (packet.rel_target, (data, 10, -3))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
