@@ -1,0 +1,121 @@
+$ CARGO_NET_OFFLINE=true python3 -B -u research/work-items/RE-008-i3926-loaded-row-cleanup/verify.py --twice
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+probe VAs 0x5824570->0x316f0 0x57dbf80->0x31ef0 0x57dd6f0->0x31cd0 0x5b50990->0x30e90
+
+running 4 tests
+test cases::capacity_overflow_with_pending_value ... ok
+test cases::earlier_elements_only ... ok
+test cases::limits_reject_before_callback ... ok
+test cases::transfer_and_initial_capacity_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+probe VAs 0x5824570->0x316f0 0x57dbf80->0x31ef0 0x57dd6f0->0x31cd0 0x5b50990->0x30e90
+
+running 4 tests
+test cases::capacity_overflow_with_pending_value ... ok
+test cases::earlier_elements_only ... ok
+test cases::limits_reject_before_callback ... ok
+test cases::transfer_and_initial_capacity_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+two independent probe links agree
+6802cdfef960c06b829e3e00d023bc4f80eec5b929c16f55230c1e9fa648ed8f placed.bin
+a2b09f7733ad4154440f203a31dabb3b9f347caeedd309c67b26634888954a10 records.json
+52dfbf5ea4b2cea9e562e687316478f62f7c1bcd3c06bab391096c8f4aa10e7f code-references.tsv
+0x5824570 716 raw 665 fixed 652 fields 16 unwind equal
+0x5821250 229 raw 216 fixed 213 fields 4 unwind equal
+0x59633b0 100 raw 95 fixed 92 fields 2 unwind equal
+0x5b50990 183 raw 156 fixed 151 fields 8 unwind equal
+0x57dbf80 304 raw 279 fixed 268 fields 9 unwind equal
+0x57dd6f0 92 raw 80 fixed 76 fields 4 unwind equal
+0x58225c0 316 raw 306 fixed 304 fields 3 unwind equal
+0x5822700 14 raw 14 fixed 14 fields 0 unwind equal
+0x5963650 233 raw 221 fixed 217 fields 4 unwind equal
+0x5b1fc50 443 raw 420 fixed 415 fields 7 unwind equal
+0x5b231b0 240 raw 225 fixed 220 fields 5 unwind equal
+0x5b16900 94 raw 79 fixed 70 fields 6 unwind equal
+0x57e26f0 443 raw 420 fixed 415 fields 7 unwind equal
+0x5a8e7c0 57 raw 51 fixed 49 fields 2 unwind equal
+0x57e36f0 240 raw 225 fixed 220 fields 5 unwind equal
+0x5b1e320 272 raw 248 fixed 244 fields 7 unwind equal
+0x5b25910 187 raw 180 fixed 179 fields 2 unwind equal
+0x57e1d60 272 raw 248 fixed 244 fields 7 unwind equal
+0x57e4ba0 187 raw 180 fixed 179 fields 2 unwind equal
+0x5b14c20 39 raw 32 fixed 31 fields 2 unwind equal
+0x57dacb0 39 raw 32 fixed 31 fields 2 unwind equal
+joint matches {'windows': 21, 'bytes': 4700, 'fields': 104, 'raw_equal': 4372, 'fixed_equal': 4284}
+outside match set 0x51dda90 938 fixed differences 766 unwind cfa-program
+outside match set 0x524e570 849 fixed differences 14 unwind padding
+default import limit, 304-byte row, fixed differences 245
+single hop {'owners': 193, 'unique_targets': 333, 'other_registered': 332, 'got_slots': 44, 'address_taken_targets': 21, 'via_got': 404, 'direct': 788, 'address_taken': 26, 'memcmp': 1, 'resume_plt': 79, 'memcpy': 46}
+
+$ GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_loaded_row_cleanup_115.py test_serialization_relocation_audit_115.py test_node115_consensus_loaded_result_drop_bytes.py test_serialization_signed_bundle_115.py test_bincode_fork_owned_element_decoders_115.py
+
+[1/5] test_bincode_fork_owned_element_decoders_115.py
+test_a_unique_equal_body_would_misplace_dying_next (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_a_unique_equal_body_would_misplace_dying_next) ... ok
+test_committed_report (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_committed_report) ... ok
+test_destinations_do_not_depend_on_the_measured_fields (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_destinations_do_not_depend_on_the_measured_fields) ... ok
+test_every_body_is_registered_once (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_every_body_is_registered_once)
+0x232c140 and 0x5825670 are registered by RE-005-i3907-serialization-drop-and-vec-decode-wave1. ... ok
+test_nearest_rules_reject_a_distant_body (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_nearest_rules_reject_a_distant_body) ... ok
+test_slot_order_rejects_an_earlier_outside_user (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_slot_order_rejects_an_earlier_outside_user) ... ok
+test_slot_order_rejects_another_layout (test_bincode_fork_owned_element_decoders_115.OwnedElementDecoders.test_slot_order_rejects_another_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 19.037s
+
+OK
+
+[2/5] test_loaded_row_cleanup_115.py
+    Finished `release` profile [optimized] target(s) in 0.23s
+
+running 4 tests
+test cases::capacity_overflow_with_pending_value ... ok
+test cases::earlier_elements_only ... ok
+test cases::limits_reject_before_callback ... ok
+test cases::transfer_and_initial_capacity_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_all_304_bytes_and_both_copies (test_loaded_row_cleanup_115.LoadedRowTests.test_all_304_bytes_and_both_copies) ... ok
+test_callback_and_growth_landing_pads_cannot_be_interchanged (test_loaded_row_cleanup_115.LoadedRowTests.test_callback_and_growth_landing_pads_cannot_be_interchanged) ... ok
+test_reject_wrong_shared_buffer_drop_and_wrong_growth_slot (test_loaded_row_cleanup_115.LoadedRowTests.test_reject_wrong_shared_buffer_drop_and_wrong_growth_slot) ... ok
+test_single_hop_has_no_remaining_unregistered_target (test_loaded_row_cleanup_115.LoadedRowTests.test_single_hop_has_no_remaining_unregistered_target) ... ok
+test_two_linked_contexts_and_one_registration (test_loaded_row_cleanup_115.LoadedRowTests.test_two_linked_contexts_and_one_registration) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.127s
+
+OK
+probe VAs 0x5824570->0x316f0 0x57dbf80->0x31ef0 0x57dd6f0->0x31cd0 0x5b50990->0x30e90
+
+[3/5] test_node115_consensus_loaded_result_drop_bytes.py
+test_records_callers_and_controls (test_node115_consensus_loaded_result_drop_bytes.LoadedResultDropBytes.test_records_callers_and_controls) ... ok
+test_registry_rows (test_node115_consensus_loaded_result_drop_bytes.LoadedResultDropBytes.test_registry_rows) ... ok
+test_relocation_qualified_window_and_destinations (test_node115_consensus_loaded_result_drop_bytes.LoadedResultDropBytes.test_relocation_qualified_window_and_destinations) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.120s
+
+OK
+
+[4/5] test_serialization_relocation_audit_115.py
+test_fields_and_destinations_are_rederived (test_serialization_relocation_audit_115.SerializationRelocationAudit115Tests.test_fields_and_destinations_are_rederived) ... ok
+test_manifest (test_serialization_relocation_audit_115.SerializationRelocationAudit115Tests.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.737s
+
+OK
+
+[5/5] test_serialization_signed_bundle_115.py
+test_signed_bundle (test_serialization_signed_bundle_115.SignedBundleTests.test_signed_bundle) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.049s
+
+OK
+
+Isolated unittest discovery: 5 files attempted; 0 failed.
