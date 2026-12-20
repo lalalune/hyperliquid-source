@@ -69,6 +69,17 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_field(mapping, name):
+    # A str-subclass key hash-equals the field name without being
+    # it, so a plain lookup spells the documented record through
+    # a key nobody modelled. Only an exact str key is the field;
+    # anything else is the missing field the plain lookup already
+    # refused with KeyError.
+    if not any(type(key) is str and key == name for key in mapping):
+        raise KeyError(name)
+    return mapping[name]
+
+
 def _elements(group):
     # A group is the documented {"elements": [...]} record: a
     # dict `elements` would be walked by its keys and a dict
@@ -76,7 +87,7 @@ def _elements(group):
     # level array / element range the binary walks.
     if type(group) is not dict:
         raise ValueError("group must be an exact dict")
-    elements = group["elements"]
+    elements = _exact_field(group, "elements")
     if type(elements) not in (list, tuple):
         raise ValueError("elements must be an exact list/tuple")
     return elements
@@ -97,7 +108,8 @@ def leaf_sum(group):
             break
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
-        total = _wrap_signed(total + _exact(element["size_field"], 64, "size_field"))
+        total = _wrap_signed(total + _exact(
+            _exact_field(element, "size_field"), 64, "size_field"))
     return total
 
 
