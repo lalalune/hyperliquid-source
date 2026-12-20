@@ -141,6 +141,14 @@ def _bytes_like(value, name):
     # bytes() on a bytes subclass substitutes whatever its
     # __bytes__ returns, so a subclass segment would copy
     # bytes it never held.
+    if isinstance(value, memoryview) and (value.ndim != 1
+                                          or not value.c_contiguous):
+        # tobytes() compacts a strided view (every other byte)
+        # and flattens a multi-dimensional one, so the
+        # concatenation would copy bytes at offsets memcpy
+        # never reads; only a contiguous 1-D view spells the
+        # segment.
+        raise ValueError(f"{name} must be a byte buffer")
     if isinstance(value, (bytes, bytearray, memoryview)):
         return memoryview(value).tobytes()
     raise ValueError(f"{name} must be a byte buffer")

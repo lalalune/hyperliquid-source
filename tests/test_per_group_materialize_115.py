@@ -280,6 +280,17 @@ class ExactContainersAndCaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.materialize(
                 {}, {"byte_span": 8, "elements": [elt()]}, 42)
+        # A strided or multi-dimensional segment is not the raw
+        # byte buffer memcpy copies: tobytes() compacts a
+        # strided view (every other byte) and flattens a
+        # multi-dimensional one into the concatenation.
+        for seg in (memoryview(b"aXbX")[::2],
+                    memoryview(b"ab")[::-1],
+                    memoryview(b"abcd").cast("B", [2, 2])):
+            with self.assertRaises(ValueError):
+                subject.materialize(
+                    {}, {"byte_span": 8,
+                         "elements": [elt(seg1=seg)]}, alloc)
         # The fill copies the elements captured before the
         # allocator ran: an allocator rewriting an element
         # cannot change the concatenated segment.
