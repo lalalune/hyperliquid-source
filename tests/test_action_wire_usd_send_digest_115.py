@@ -34,6 +34,56 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
             evidence.make_vector({**result["values"], "amount": "1.26"})["final"]["digest"],
         )
 
+    def test_exact_spellings_only(self):
+        # bool/int-subclass must not alias the uint64 time / uint256
+        # chainId, a str subclass must not spell a string field, an
+        # int/list must not hash as NUL padding / byte list, and an
+        # empty mapping must not fall through to the default vector.
+        class IntSub(int):
+            pass
+
+        class StrSub(str):
+            pass
+
+        values = evidence.make_vector()["values"]
+
+        def mutated(**changes):
+            out = {**values, "domain": dict(values["domain"])}
+            for key, value in changes.items():
+                if key.startswith("domain."):
+                    out["domain"][key[7:]] = value
+                else:
+                    out[key] = value
+            return out
+
+        for bad in (True, IntSub(1), "1", 1.0, None):
+            with self.assertRaises(ValueError):
+                evidence.word_uint(bad)
+        for bad in (3, [97, 98, 99], bytearray(b"abc"), "abc", None):
+            with self.assertRaises(ValueError):
+                evidence.keccak256(bad)
+        with self.assertRaises(ValueError):
+            evidence.word_address(StrSub("0x" + "00" * 20))
+        with self.assertRaises(ValueError):
+            evidence.hex0(bytearray(b"\x01"))
+        for bad_values in (
+            {},
+            mutated(time=True),
+            mutated(time=IntSub(1700000000)),
+            mutated(**{"domain.chainId": True}),
+            mutated(amount=StrSub("1.25")),
+            mutated(destination=b"0xa1"),
+            mutated(extra="x"),
+            mutated(**{"domain.salt": StrSub("0x" + "00" * 32)}),
+        ):
+            with self.assertRaises(ValueError):
+                evidence.make_vector(bad_values)
+        # Exact spellings still digest to the pinned vector.
+        self.assertEqual(
+            evidence.make_vector(mutated())["final"]["digest"],
+            "0x5f4ad47ff6a6f14e393ab0605191f836f96905dc62bdeaec47cd7c0f99d4e10b",
+        )
+
     def test_target_static_chain(self):
         result = evidence.verify_target(self.data)
         self.assertEqual(result["target_sha256"], evidence.DIGEST)
