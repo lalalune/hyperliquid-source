@@ -41,4 +41,13 @@ class NewlineRequestsRustTests(unittest.TestCase):
   for key in ('native','source_sha256','checker_sha256','oracle_sha256','native_collector_sha256','frozen_vectors_sha256','shared_engine_sha256','evaluations','corpus_sha256','raw_comparisons_sha256','mismatches','own_code_sha256','compiled_source_controls','native_operand_controls'):self.assertEqual(r[key],old[key],key)
   self.assertEqual((len(r['compiled_source_controls']),len(r['native_operand_controls'])),(7,6))
   for c in r['compiled_source_controls']+r['native_operand_controls']:self.assertTrue(c['rejected']);self.assertNotEqual(c['expected'],c['changed'])
+class RequireExactTests(unittest.TestCase):
+ def test_require_exact_bool_and_str(self):
+  for condition in (1,0,'false','',None,[1]):
+   with self.assertRaisesRegex(ValueError,'exact bool'):t.require(condition,'checked fact')
+  for message in (123,None,b'x'):
+   with self.assertRaisesRegex(ValueError,'exact str'):t.require(True,message)
+  t.require(True,'checked fact')
+  with self.assertRaisesRegex(ValueError,'checked fact'):t.require(False,'checked fact')
+
 if __name__=='__main__':unittest.main()
