@@ -242,6 +242,8 @@ INDIRECTS = (
 
 
 def verify_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('verify_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node 115 SHA-256 mismatch')
 
@@ -252,8 +254,8 @@ class Image:
         self.sections = sections(data)
 
     def offset(self, va, size=1, *, executable=False):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
-            raise ValueError('invalid address or size')
+        if type(va) is not int or type(size) is not int or type(executable) is not bool or va < 0 or size <= 0:
+            raise ValueError('exact int va/size and bool executable required')
         matches = [s for s in self.sections
                    if s['type'] != 8 and (not executable or s['flags'] & 4)
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
@@ -270,6 +272,8 @@ class Image:
         return bytes(self.data[off:off + size])
 
     def section(self, name):
+        if type(name) is not str:
+            raise ValueError('exact str section name required')
         found = [s for s in self.sections if s['name'] == name and s['type'] != 8]
         if len(found) != 1:
             raise ValueError('missing or duplicate file-backed section')
@@ -320,6 +324,8 @@ def branch(image, va):
 
 
 def rip_target(image, va, prefix):
+    if type(prefix) is not bytes:
+        raise ValueError('exact bytes prefix required')
     raw = image.read(va, len(prefix) + 4, executable=True)
     if not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative opcode')
@@ -524,6 +530,8 @@ def facts(image):
 
 
 def table_index(tag, values, count):
+    if type(values) is not dict or type(count) is not int:
+        raise ValueError('table_index requires exact dict values and int count')
     """Decode supported input tags; refuse to model a high out-of-range tag."""
     if type(tag) is not int or not 0 <= tag < 2 ** 64:
         raise ValueError('tag must be an unsigned 64-bit integer')
@@ -534,6 +542,8 @@ def table_index(tag, values, count):
 
 
 def predict(length, duplicate, prior_rejection, values):
+    if type(values) is not dict:
+        raise ValueError('predict requires exact dict values')
     """Evaluate the recorded branch predicates, not the captured executable."""
     if type(length) is not int or not 0 <= length < 2 ** 64:
         raise ValueError('length must be an unsigned 64-bit integer')
@@ -556,6 +566,8 @@ def predict(length, duplicate, prior_rejection, values):
 
 
 def write_tsv(path, header, rows):
+    if type(path) not in (Path, type(Path())) or type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('write_tsv requires exact Path path, list/tuple header and list rows')
     with path.open('w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(header)
