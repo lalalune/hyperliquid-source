@@ -249,3 +249,62 @@ def test_cases_tsv_matches():
             want = m.internal_unique_id_to_human_string_model(
                 words, bool(int(row["extended"])))
             assert want == row["out"]
+
+
+def test_native_width_and_exact_types():
+    # Words are native qwords: only the low 64 bits participate.
+    assert m.format_u64_decimal(-1) == str(M64)
+    assert m.format_u64_decimal((1 << 64) + 5) == "5"
+    assert m.internal_unique_id_to_human_string((-1, (1 << 64) + 5, 0),
+                                                False) == \
+        "{%d,5}" % M64
+    assert m.internal_unique_id_to_human_string_model((-1, 5, 0),
+                                                      False) == \
+        "{%d,5}" % M64
+    # Bool / subclass / non-int spellings of a qword refuse.
+    class Word(int):
+        pass
+    for bad in (True, Word(1), 1.0, "1", None):
+        for fn in (lambda: m.format_u64_decimal(bad),
+                   lambda: m.internal_unique_id_to_human_string(
+                       (bad, 0, 0), False),
+                   lambda: m.internal_unique_id_to_human_string_model(
+                       (bad, 0, 0), False)):
+            try:
+                fn()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError(bad)
+    # `extended` / `hex_flag` are exact bools, not truthy spellings.
+    for bad in (0, 1, 2, "yes", None):
+        for fn in (lambda: m.internal_unique_id_to_human_string(
+                       (1, 2, 3), bad),
+                   lambda: m.slice_to_string(b"\xab", bad)):
+            try:
+                fn()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError(bad)
+    # The id is an exact byte string, not a list/bytearray spelling.
+    for bad in ([0xAB, 0xCD], bytearray(b"\xab\xcd"), "abcd", None):
+        for fn in (lambda: m.unique_id_to_human_string(bad),
+                   lambda: m.unique_id_to_human_string_model(bad),
+                   lambda: m.slice_to_string(bad, True)):
+            try:
+                fn()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError(bad)
+    # Nibbles are exact 4-bit ints.
+    assert m.to_hex(15) == "F"
+    for bad, exc in ((True, TypeError), (16, ValueError),
+                     (-1, ValueError)):
+        try:
+            m.to_hex(bad)
+        except exc:
+            pass
+        else:
+            raise AssertionError(bad)
