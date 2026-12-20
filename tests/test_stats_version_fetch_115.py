@@ -519,6 +519,25 @@ def main():
     test_caller()
     test_exactness_hardening()
     test_exact_shapes_0845()
+    # A multi-dimensional (or 0-d) C-contiguous memoryview must
+    # refuse: cast("B") would flatten it into a byte string
+    # nobody supplied flat.
+    import stats_version_fetch_115 as _mod
+    _flat = bytes(range(64))
+    for _view in (memoryview(_flat).cast('B', shape=[8, 8]),
+                  memoryview(_flat).cast('B', shape=[64, 1]),
+                  memoryview(b'a').cast('B', shape=[])):
+        try:
+            _mod._bytes(_view, 'buffer')
+        except ValueError:
+            check(True, 'multi-dimensional memoryview refused')
+        else:
+            check(False, 'multi-dimensional memoryview refused')
+    check(_mod._bytes(memoryview(_flat), 'buffer') == _flat,
+          'plain 1-D memoryview still reads')
+    check(_mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd',
+          'wide-format 1-D memoryview still reads')
+
     print("%d checks passed" % CHECKS[0])
 
 
