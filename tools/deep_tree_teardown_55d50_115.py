@@ -36,15 +36,30 @@ class Ref:
         return f"Ref({self.name!r}, owners={self.owners})"
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # (for Ref.name, after owners had already been decremented)
+    # instead of refusing before any state moves.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 def _check_ref(ref):
     # The payload is the modelled Ref: a fake object spelling
     # owners/destroyed/name fed its own values into the release,
     # and destroyed read by truthiness (0 spelled a live ref).
     if type(ref) is not Ref:
         raise ValueError("ref must be an exact Ref")
-    if type(ref.destroyed) is not bool:
+    # name is read by the release events, so its presence is
+    # required here, before owners moves.
+    _field(ref, "name")
+    if type(_field(ref, "destroyed")) is not bool:
         raise ValueError("destroyed must be an exact bool")
-    if type(ref.owners) is not int or ref.owners < 1 or ref.destroyed:
+    if type(_field(ref, "owners")) is not int or ref.owners < 1 \
+            or ref.destroyed:
         raise ValueError(f"ref {ref.name!r} has no live owner to release")
 
 
@@ -95,14 +110,18 @@ def _check_node(node):
     # truthiness (0 spelled a live node, "false" a disposed one).
     if type(node) is not Node:
         raise ValueError("node must be an exact Node")
-    if type(node.disposed) is not bool:
+    # Every field the walk/disposal reads must be present;
+    # capacity stays unread on the inline-string arm.
+    for field in ("name", "down", "next", "ref"):
+        _field(node, field)
+    if type(_field(node, "disposed")) is not bool:
         raise ValueError("disposed must be an exact bool")
     if node.disposed:
         raise ValueError(f"node {node.name!r} is already disposed")
-    if type(node.heap_string) is not bool:
+    if type(_field(node, "heap_string")) is not bool:
         raise ValueError("heap_string must be a bool")
     if node.heap_string:
-        _qword("capacity", node.capacity)
+        _qword("capacity", _field(node, "capacity"))
     if node.ref is not None:
         _check_ref(node.ref)
 

@@ -264,3 +264,33 @@ def test_exact_node_ref_and_event_shapes():
     events = []
     _assert_value_error(lambda: run_teardown(root, events))
     assert events == [] and not root.disposed
+
+
+def test_deleted_modelled_fields_refused():
+    # A deleted Node/Ref field crashed raw with AttributeError
+    # (deleted Ref.name after owners had already decremented).
+    for field in ("name", "down", "next", "ref", "heap_string",
+                  "disposed"):
+        node = Node("R")
+        delattr(node, field)
+        events = []
+        _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
+        assert events == []
+    node = Node("R", heap_string=True, capacity=3)
+    del node.capacity
+    _assert_value_error(lambda: run_teardown(node, []))
+    # capacity stays unread on the inline-string arm.
+    node = Node("R", heap_string=False)
+    del node.capacity
+    events = []
+    run_teardown(node, events)
+    assert _names(events) == ["R"]
+    for field in ("name", "owners", "destroyed"):
+        ref = Ref("P", owners=1)
+        delattr(ref, field)
+        node = Node("R", ref=ref)
+        events = []
+        _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
+        assert events == [] and not node.disposed
+        if field == "name":
+            assert ref.owners == 1
