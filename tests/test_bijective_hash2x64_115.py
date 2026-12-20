@@ -199,5 +199,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_negative_bounds_refused(self):
+        secs = {'s': {'address': 0x1000, 'size': 0x100, 'type': 1, 'offset': 0x200}}
+        flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaises(ValueError):
+            m.file_offset(secs, 0x1100, -8)
+        with self.assertRaises(ValueError):
+            m.body_hash(b'abcdef', flat, 4, 1)
+        with self.assertRaises(ValueError):
+            m._imm64(b'\x42' + b'\x00' * 15, flat, 8, -8)
+        with self.assertRaises(ValueError):
+            m.generate_cases(-1, 7)
+
 if __name__ == '__main__':
     unittest.main()
