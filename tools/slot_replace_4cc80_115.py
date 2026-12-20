@@ -116,6 +116,15 @@ def slot_replace(owner, key, a, b, slot, hooks):
         # the slot pointer is non-null; there is no null check.
         raise ValueError("key object must be non-null: the routine "
                          "reads its +0x4c9 flag byte unconditionally")
+    # The key is the modelled rsi object: a duck-typed or
+    # subclass key can spell the +0x4c9 flag byte through a
+    # property that answers differently at the validation
+    # read and the arm read, selecting a node shape/insert
+    # callee the stored byte never chose. (The null-slot
+    # report above never reads the key, so it stays unread
+    # there.)
+    if type(key) is not Key:
+        raise ValueError("key must be an exact Key")
     # Validate the flag byte and the two qword values before
     # allocating, so a malformed operand leaves no node behind:
     # the flag is one byte and a/b are stored as qwords at
@@ -126,12 +135,13 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # The old node slot is read before allocating too, so a
     # bool old node refuses with no node left behind.
     _is_null_pointer(slot[0], "old node")
-    if type(key.flag_byte) is not int:
+    flag_byte = key.flag_byte
+    if type(flag_byte) is not int:
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
     node = hooks.alloc(NODE_SIZE)
-    flag_zero = (key.flag_byte & 0xFF) == 0
+    flag_zero = (flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
         node.fields[0x00] = VTABLE_FLAG_ZERO
