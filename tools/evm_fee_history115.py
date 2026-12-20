@@ -466,6 +466,8 @@ def decode_branch(va, raw):
 
 
 def compare_f64(a, b):
+    if type(a) is not float or type(b) is not float:
+        raise ValueError('compare_f64 requires exact float operands')
     # UCOMISD sets CF=ZF=PF=1 on unordered; JA is false and JBE true.
     if math.isnan(a) or math.isnan(b):
         return 'unordered'
@@ -478,6 +480,10 @@ def compare_f64(a, b):
 
 def local_percentile_branch(count, values, max_length, upper):
     """Model the selected instructions, not request parsing or target execution."""
+    if (type(count) is not int or type(max_length) is not int or type(upper) is not float
+            or (values is not None and (type(values) is not list
+                                        or any(type(item) is not float for item in values)))):
+        raise ValueError('percentile branch requires exact int count/cap, float upper and a list of floats or None')
     if count == 0:
         return 'zero_count'
     if values is None:
@@ -535,6 +541,9 @@ def model_reward_selection(percentiles, rows, total):
     source vector; this model does not assume it equals the sum of weights.
     """
     max64, max128 = (1 << 64) - 1, (1 << 128) - 1
+    if (type(percentiles) is not list
+            or any(type(pct) not in (int, float) for pct in percentiles)):
+        raise ValueError('reward percentiles must be a list of exact int/float values')
     if type(total) is not int or not 0 <= total <= max64:
         raise ValueError('reward total outside u64')
     if any(type(w) is not int or type(p) is not int
