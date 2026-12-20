@@ -77,7 +77,26 @@ LANG_SLOT = 0x64e6c30
 LANG_START_INTERNAL = 0x5c99970
 
 
+def _exact_qword(value, field):
+    # Native VAs/lengths are exact qwords: bool/int subclasses alias real
+    # addresses, and a negative or wrapping length slices the wrong bytes.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError(f'{field} must be an exact qword')
+    return value
+
+
+def _exact_data(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
+    return data
+
+
 def read(data, va, n):
+    _exact_data(data)
+    _exact_qword(va, 'va')
+    _exact_qword(n, 'n')
+    if va + n > 1 << 64:
+        raise ValueError('va + n wraps the qword address space')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -89,13 +108,33 @@ def read(data, va, n):
 
 def rip_target(data, site, opcode_len):
     """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32."""
+    _exact_qword(site, 'site')
+    if type(opcode_len) is not int or not 1 <= opcode_len <= 15:
+        raise ValueError('opcode_len must be an exact native instruction length')
     end = site + opcode_len + 4
+    if end > 1 << 64:
+        raise ValueError('instruction end wraps the qword address space')
     disp = struct.unpack('<i', read(data, site + opcode_len, 4)[1])[0]
-    return end + disp
+    target = end + disp
+    if not 0 <= target < 1 << 64:
+        raise ValueError('RIP target is outside the qword address space')
+    return target
 
 
 def anchors_ok(data, anchors):
-    for site, raw in anchors:
+    _exact_data(data)
+    if type(anchors) not in (list, tuple):
+        raise ValueError('anchors must be an exact list or tuple')
+    for anchor in anchors:
+        if type(anchor) is not tuple or len(anchor) != 2:
+            raise ValueError('anchor must be an exact (site, raw) tuple')
+        site, raw = anchor
+        _exact_qword(site, 'anchor site')
+        # Exact contiguous hex only: fromhex would also accept embedded
+        # whitespace, respelling the pinned opcode bytes.
+        if type(raw) is not str or not raw or len(raw) % 2 or any(
+                ch not in '0123456789abcdefABCDEF' for ch in raw):
+            raise ValueError('anchor raw must be exact contiguous hex')
         b = bytes.fromhex(raw)
         if read(data, site, len(b))[1] != b:
             raise ValueError(f'entry opcode changed at {site:#x}')
@@ -107,12 +146,23 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
+    _exact_data(data)
+    # The symbol index is the high dword of r_info: bool/subclass aliases,
+    # negative wrap-back and out-of-table indices name the wrong symbol.
+    if type(index) is not int or not 0 <= index < 1 << 32:
+        raise ValueError('dynsym index must be an exact dword')
     syms = next(s for s in sections(data) if s['name'] == '.dynsym')
     strs = next(s for s in sections(data) if s['name'] == '.dynstr')
+    if index * 24 + 4 > syms['size']:
+        raise ValueError('dynsym index is outside .dynsym')
     name_off = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]
+    if name_off >= strs['size']:
+        raise ValueError('dynsym name offset is outside .dynstr')
     base = strs['offset'] + name_off
-    end = data.find(b'\0', base)
-    return data[base:end].decode('ascii')
+    end = data.find(b'\0', base, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('dynsym name is not NUL-terminated in .dynstr')
+    return bytes(data[base:end]).decode('ascii')
 
 
 def analyze(data):
