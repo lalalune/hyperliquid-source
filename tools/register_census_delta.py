@@ -42,16 +42,19 @@ def _fail(message):
 
 def _evidence(value, what):
     """Return a validated {contained path: sha256} evidence mapping."""
-    if not isinstance(value, dict):
+    # Exact shapes only: the delta comes from packet code, and a dict/list/str
+    # subclass can spell the validated mapping/rows/ids through get()/items()
+    # while the rewrite below reads different stored data. Plain shapes only.
+    if type(value) is not dict:
         _fail("%s evidence_sha256 must map paths to digests" % what)
     for path, digest in value.items():
-        parts = path.split("/") if isinstance(path, str) else []
+        parts = path.split("/") if type(path) is str else []
         if (not parts or path.startswith("/") or "\\" in path
                 or any(part in ("", ".", "..") for part in parts)
                 or any(ord(char) < 32 for char in path)):
             _fail("%s evidence path is not repository-relative: %r"
                   % (what, path))
-        if not isinstance(digest, str) or not DIGEST.match(digest):
+        if type(digest) is not str or not DIGEST.match(digest):
             _fail("%s evidence digest for %s is not a SHA-256" % (what, path))
     return value
 
@@ -59,9 +62,9 @@ def _evidence(value, what):
 def _rows(rows, what):
     """Validate window rows the overlap/replacement logic relies on."""
     for row in rows:
-        if not isinstance(row, dict) \
-                or not isinstance(row.get("id"), str) or not row["id"] \
-                or not isinstance(row.get("target"), str) or not row["target"] \
+        if type(row) is not dict \
+                or type(row.get("id")) is not str or not row["id"] \
+                or type(row.get("target")) is not str or not row["target"] \
                 or type(row.get("start")) is not int \
                 or type(row.get("end")) is not int \
                 or not 0 <= row["start"] < row["end"]:
@@ -99,14 +102,14 @@ def register(packet):
         census = json.loads(census_bytes, object_pairs_hook=_unique_object)
     except ValueError as error:
         _fail("census.json is not valid JSON: %s" % error)
-    if not isinstance(census, dict) \
-            or not isinstance(census.get("records"), list):
+    if type(census) is not dict \
+            or type(census.get("records")) is not list:
         _fail("census.json must be an object with a \"records\" list")
     delta = mod.build_delta(census["records"],
                             sha((packet / "bodies.bin").read_bytes()),
                             sha(census_bytes))
-    if not isinstance(delta, dict) \
-            or not isinstance(delta.get("windows"), list):
+    if type(delta) is not dict \
+            or type(delta.get("windows")) is not list:
         _fail("census delta must be an object with a \"windows\" list")
     delta_evidence = _evidence(delta.get("evidence_sha256"), "census delta")
     added = []
