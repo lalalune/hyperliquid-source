@@ -443,11 +443,11 @@ fn unimplemented_precompile_aborts_the_block_and_restores_state() {
     fund(&mut st, ALICE, 10u128.pow(20));
     let before = st.clone();
     let ok = call_tx(0, BOB, 7, vec![], 21_000);
-    let mut ecrecover = [0u8; 20];
-    ecrecover[19] = 1;
-    let bad = call_tx(1, ecrecover, 0, vec![], 100_000);
+    let mut ec_pairing = [0u8; 20];
+    ec_pairing[19] = 8;
+    let bad = call_tx(1, ec_pairing, 0, vec![], 100_000);
     let err = run(&mut st, EvmBlockKind::Small, HyperEvmSpecId::Prague, &[ok, bad]).unwrap_err();
-    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(ecrecover)));
+    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(ec_pairing)));
     assert_eq!(st, before, "the transfer from the first transaction was rolled back");
 }
 
