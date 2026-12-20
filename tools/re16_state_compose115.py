@@ -117,6 +117,8 @@ def fde_rows(image, starts):
 
 # ---------------------------------------------------------------- decoder
 def decode(code, va):
+    if type(code) not in (bytes, bytearray) or type(va) is not int:
+        raise ValueError('decode requires exact bytes/bytearray code and exact int va')
     """Decode one instruction of the forms used on this path; raise on others."""
     p, opsize, rex, rep, fs, f2, p66 = 0, 32, 0, False, False, False, False
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64):  # operand size, segments, rep/repne
@@ -949,10 +951,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1071,6 +1077,8 @@ class TraceMachine(ComposeMachine):
 
 
 def sym(v):
+    if type(v) is not int:
+        raise ValueError('sym requires exact int v')
     if IN_AT <= v < IN_AT + IN_SIZE:
         return ("in", v - IN_AT)
     if OUT_AT <= v < OUT_AT + OUT_SIZE + OUT_SLACK:

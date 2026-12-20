@@ -91,5 +91,44 @@ class StateCompose115(unittest.TestCase):
             tool.static_evidence(patched)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(tool.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(tool.decode(b'\x90', 0)['op'], 0x90)
+        self.assertEqual(tool.sym(0), ('abs', 0))
+        self.assertEqual(tool.sym(tool.IN_AT), ('in', 0))
+        for fn, args in ((tool.decode, (Blob(b'\x90'), 0)),
+                         (tool.decode, (b'\x90', Va(0))),
+                         (tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.put, (bytearray(4), 0, Va(2), 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', Va(0), 2)),
+                         (tool.sym, (True,)),
+                         (tool.sym, (Va(0),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
