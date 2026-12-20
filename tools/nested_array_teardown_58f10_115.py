@@ -53,7 +53,8 @@ def _begin_nonnull(holder):
 def nested_array_teardown(holder):
     """holder: None (inner null), or {"elements": [...],
     "begin_nonnull": bool, "buffer_bytes": int}. Each element is
-    None or {"string_alloc": bool, "capacity": int} where
+    None (or a qword-zero spelling of the null element pointer)
+    or {"string_alloc": bool, "capacity": int} where
     string_alloc means the string pointer differs from
     element+0x10. Returns the ordered op list."""
     # The inner pointer at [holder+0x00] is a qword: a plain 0
@@ -85,7 +86,14 @@ def nested_array_teardown(holder):
         if not begin:
             raise ValueError("null begin with elements")
         walked = True
-        if element is None:
+        # The element slot is a qword pointer like the inner
+        # pointer above: exact 0 (or 2**64 wrapping to it) is
+        # the same null element the walk skips, not only None.
+        # Exact ints only, so a bool or an int subclass masking
+        # to zero cannot spell it; nonzero spellings still fall
+        # through to the exact-map refusal below.
+        if element is None or (type(element) is int
+                               and element & MASK64 == 0):
             continue
         if type(element) is not dict or not {
                 "string_alloc"} <= set(element) <= {
