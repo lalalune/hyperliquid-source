@@ -196,6 +196,34 @@ class FourSlotExactShapesTests(unittest.TestCase):
             subject.direct_refs(
                 memoryview(b'\x90\x00\xe8\x00')[::2],
                 {'offset': 0, 'size': 2, 'address': 0x100}, 0x10b)
+        # A buffer subclass spells the scanned image through its
+        # own find/__len__, and a str/list image crashed raw;
+        # both refuse, while exact buffers and mmap still scan.
+        class LyingBytes(bytes):
+            def find(self, sub, start=0, end=None):
+                return start
+
+            def __len__(self):
+                return 100
+
+        class LyingText(dict):
+            def __getitem__(self, key):
+                return {'offset': 0, 'size': 11,
+                        'address': 0x100}[key]
+
+        sample = b'\x90\xe8\x05\x00\x00\x00\xe9\x00\x00\x00\x00'
+        text = {'offset': 0, 'size': len(sample), 'address': 0x100}
+        for bad in (LyingBytes(b'\x00' * 10), 'hello world hello',
+                    [0] * 20):
+            with self.assertRaises(ValueError):
+                subject.direct_refs(bad, text, 0x10b)
+        with self.assertRaises(ValueError):
+            subject.direct_refs(sample, LyingText(), 0x10b)
+        with mmap.mmap(-1, len(sample)) as image:
+            image.write(sample)
+            self.assertEqual(
+                subject.direct_refs(image, text, 0x10b),
+                subject.direct_refs(sample, text, 0x10b))
         # The pinned scanner sample is unchanged.
         sample = b'\x90\xe8\x05\x00\x00\x00\xe9\x00\x00\x00\x00'
         text = {'offset': 0, 'size': len(sample), 'address': 0x100}
