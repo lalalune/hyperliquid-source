@@ -97,5 +97,18 @@ class StartupEndHeightTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+    def test_reduce_values_exact_candidates_and_conditions(self):
+        p = self.report['parameters']
+        self.assertEqual(subject.reduce_values(p, [1, 1 << 63, 3]), 1 << 63)
+        self.assertIsNone(subject.reduce_values(p, []))
+        for values in ([True], [1.0], ['1'], {1: 'a'}, (x for x in [1])):
+            with self.assertRaises(ValueError):
+                subject.reduce_values(p, values)
+        for bad_p in ({'cmov_conditions': [70.0] * 3},
+                      {'cmov_conditions': []}, {}, None):
+            with self.assertRaises(ValueError):
+                subject.reduce_values(bad_p, [1, 2])
+
+
 if __name__ == '__main__':
     unittest.main()
