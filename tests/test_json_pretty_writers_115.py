@@ -231,6 +231,7 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(t.ref_array(b'  ', 0, b'\x01\x02', lut), (b'[\n  1,\n  2\n]', 0, 1))
         self.assertEqual(t.ref_close(b'  ', 1, 1), (b'\n}', 0))
         self.assertEqual(t.ref_begin(b'  ', 0, 0, b'k', esc, hexes)[1:], (0, 1))
+        self.assertEqual(t.ref_begin(b'  ', 0, True, b'k', esc, hexes)[1:], (1, 0))
         for fn, args in ((t.ref_escape, (bytearray(b'a'), esc, hexes)),
                          (t.ref_escape, (b'a', bytearray(esc), hexes)),
                          (t.ref_escape, (b'a', esc, bytearray(hexes))),
@@ -250,7 +251,11 @@ class ExactTypeControls(unittest.TestCase):
                          (t.ref_close, (b'  ', True, 1)),
                          (t.ref_begin, (bytearray(b'  '), 0, 0, b'k', esc, hexes)),
                          (t.ref_begin, (b'  ', Va(0), 0, b'k', esc, hexes)),
-                         (t.ref_begin, (b'  ', 0, 0, bytearray(b'k'), esc, hexes))):
+                         (t.ref_begin, (b'  ', 0, 0, bytearray(b'k'), esc, hexes)),
+                         (t.ref_begin, (b'  ', 0, 'yes', b'k', esc, hexes)),
+                         (t.ref_begin, (b'  ', 0, 2, b'k', esc, hexes)),
+                         (t.ref_begin, (b'  ', 0, None, b'k', esc, hexes)),
+                         (t.ref_begin, (b'  ', 0, Va(1), b'k', esc, hexes))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 

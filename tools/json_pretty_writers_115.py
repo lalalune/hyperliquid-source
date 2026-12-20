@@ -161,6 +161,8 @@ def ref_close(indent, cur, has, var=NORMAL):
 def ref_begin(indent, depth, value_fails, key, esc, hexes, var=NORMAL):
     if type(indent) is not bytes or type(depth) is not int or type(key) is not bytes or type(esc) is not bytes or type(hexes) is not bytes:
         raise ValueError('ref begin requires exact bytes indent/key/esc/hexes and int depth')
+    if type(value_fails) is not bool and not (type(value_fails) is int and value_fails in (0, 1)):
+        raise ValueError('ref begin requires exact bool or 0/1 int value_fails')
     """Returns (output, depth_after, has_value_after) or None on overflow of the depth counter."""
     depth &= U64  # qword at SER+24 (see run_begin)
     if depth == U64:
