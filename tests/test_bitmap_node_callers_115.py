@@ -341,3 +341,26 @@ def test_slot_release_and_poll_copy_read_native_width():
             pass
         else:
             raise AssertionError("bool field accepted")
+
+
+def test_trailing_u16_refuses_non_buffer_and_short_length():
+    src = bytes(range(256))
+    assert trailing_u16(src, 10) == (0x0908, (10 - 2 - 0x0908) & 0xFFFF)
+    assert trailing_u16(bytearray(src), 2)[0] == 0x0100
+    class LyingBytes(bytes):
+        def __getitem__(self, index):
+            return 0xFF
+    for bad in (lambda: trailing_u16(src, 0),
+                lambda: trailing_u16(src, 1),
+                lambda: trailing_u16(src, True),
+                lambda: trailing_u16(src, 10.0),
+                lambda: trailing_u16(src, 257),
+                lambda: trailing_u16([0, 0x1FF, 0x1FF], 3),
+                lambda: trailing_u16("abc", 3),
+                lambda: trailing_u16(LyingBytes(src), 10)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed trailing_u16 input accepted")
