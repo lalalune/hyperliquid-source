@@ -251,10 +251,15 @@ def require(condition: bool, message: str) -> None:
 
 
 def hx(value: int) -> str:
+    if type(value) is not int:
+        raise ValueError('exact int value required')
     return f"0x{value:x}"
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
+    if (type(data) is not bytes or type(va) is not int
+            or type(size) is not int):
+        raise ValueError('exact bytes data and int va/size required')
     for sec in sections(data):
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
