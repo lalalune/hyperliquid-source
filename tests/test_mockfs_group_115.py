@@ -236,3 +236,39 @@ def test_register_refuses_phantom_and_overmax_0845():
         except ValueError:
             pass
         assert vec.groups == [] and vec.capacity == bad_capacity
+
+
+def test_name_must_be_utf8_encodable_1934():
+    # A native std::string holds bytes, so a lone-surrogate name/key
+    # has no byte spelling: construction and registration refuse it
+    # with ValueError (heap_backed used to crash with
+    # UnicodeEncodeError), and a refused register mutates nothing.
+    import mockfs_group_115 as _m
+    for bad in ("\ud800", "\udcff", "ok\ud800"):
+        for make in (lambda: OptionGroup(bad, 0, 0, None),
+                     lambda: _m.MapEntry(bad, 0, 0, 0, False)):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted surrogate name {bad!r}")
+        vec = GroupVector()
+        try:
+            vec.register(bad, 0x20, MOCKFS_MAP, None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"registered surrogate name {bad!r}")
+        assert (vec.size, vec.capacity, vec.groups) == (0, 0, [])
+    group = OptionGroup("ok", 0, 0, None)
+    group.name = "\ud800"
+    try:
+        group.heap_backed
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated surrogate name measured as SSO/heap")
+    # Plain and multi-byte UTF-8 names are unchanged.
+    assert not OptionGroup("é" * 7, 0, 0, None).heap_backed
+    assert OptionGroup("é" * 8, 0, 0, None).heap_backed
