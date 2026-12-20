@@ -200,5 +200,18 @@ class FoundationFdeBand3aCensusTest(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
 
 
+
+class ExactIntGateTest(unittest.TestCase):
+    def test_is_int_requires_exact_int(self):
+        class Word(int):
+            pass
+        self.assertFalse(CHECKER._is_int(Word(1)))
+        self.assertFalse(CHECKER._is_int(True))
+        self.assertTrue(CHECKER._is_int(1))
+        with self.assertRaises(AssertionError):
+            CHECKER.check_band([(CHECKER.BAND_START,
+                                 CHECKER.BAND_START + 1, '')],
+                               Word(1), 1 << 20)
+
 if __name__ == '__main__':
     unittest.main()

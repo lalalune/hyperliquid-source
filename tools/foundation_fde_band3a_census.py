@@ -69,7 +69,7 @@ _DIGEST = re.compile(r'^[0-9a-f]{64}$')
 
 
 def _is_int(value):
-    return isinstance(value, int) and not isinstance(value, bool)
+    return type(value) is int
 
 
 def _canonical_hex(text, min_width, exact_width=None):
