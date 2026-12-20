@@ -109,9 +109,27 @@ def uleb128_encode(value):
             return bytes(out)
 
 
+def _bytes_like(value, name):
+    # The tag/message is a byte string: a str/list spelling crashed
+    # raw in the join, and a wider-element memoryview would be
+    # flattened into a different byte string than it spells.
+    # bytes/bytearray subclasses keep the pinned length behaviour.
+    if isinstance(value, (bytes, bytearray)):
+        return value
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.format in (None, "B", "b", "c"):
+        try:
+            return value.cast("B")
+        except (TypeError, ValueError):
+            raise ValueError(
+                "%s must be a contiguous byte string" % name)
+    raise ValueError("%s must be a byte string" % name)
+
+
 def build_message(tag):
     """0x61bca30 message phase: varint(len(tag)) || tag ||
     LE32(8) || LE32(1), with a length guard before each append."""
+    tag = _bytes_like(tag, "tag")
     size = 0
     parts = []
     # 0x61bcb18 forwards r14d to the encoder. The append keeps r14.
@@ -132,6 +150,7 @@ def build_frame(value, flag, message):
     """0x61b1260: raw 8 bytes of value || one flag byte ||
     LE32(len(message)) || message, with a length guard before
     each append."""
+    message = _bytes_like(message, "message")
     value = _qword(value, "frame value")
     if type(flag) is not int:
         raise ValueError("flag must be an exact integer")
@@ -152,6 +171,14 @@ def build_frame(value, flag, message):
 
 
 def _select(slots, expected, comparisons):
+    # The chain is an indexable of slot qwords (a plain list or the
+    # pinned lazy indexable): a bytes/str spelling was read as its
+    # byte/character values and a dict as its integer keys, either
+    # selecting a link the chain never held.
+    if type(slots) in (str, bytes, bytearray, dict, set, frozenset) \
+            or not hasattr(slots, "__len__") \
+            or not hasattr(slots, "__getitem__"):
+        raise ValueError("slots must be an indexable chain of slots")
     previous = _qword(expected, "expected slot")
     for index in range(comparisons + 1):
         if index >= len(slots):
@@ -200,6 +227,8 @@ def caller_once(slot_present, chain_slots, tag, value, owner, target):
     with the slot present it writes the header and skips the
     notify; with the slot null it builds the subobject and then
     runs the dispatch above."""
+    if type(slot_present) is not bool:
+        raise ValueError("slot_present must be an exact bool")
     if slot_present:
         return [("header_write", owner, (11, 0, 0)),
                 ("call_60d52f0",), ("return", owner)]

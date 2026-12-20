@@ -269,3 +269,45 @@ def test_uleb128_refuses_bool_spelling():
             pass
         else:
             raise AssertionError("non-integer uleb128 spelling accepted")
+
+
+def test_exact_bool_and_byte_operands():
+    # A truthy non-bool spelled a present slot (and 0 a null one)
+    # without being either; str/list tags and messages crashed raw
+    # in the join; a bytes/dict chain was read as byte values/keys.
+    for bad in (1, 0, "present", None):
+        try:
+            caller_once(bad, [EXPECTED_SLOT] * 5, b"AB", 1,
+                        "owner", "target")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bool slot_present accepted")
+    for build in (lambda: build_message("AB"),
+                  lambda: build_message([65, 66]),
+                  lambda: build_frame(0, 1, "msg"),
+                  lambda: build_frame(0, 1, [1, 2])):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bytes operand accepted")
+    for slots in (bytes([0x90] * 5), {i: OTHER for i in range(5)},
+                  "slots"):
+        try:
+            walk_chain(slots)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign chain spelling accepted")
+    # A byte memoryview is the same tag; a wider one is not.
+    assert build_message(memoryview(b"AB")) == build_message(b"AB")
+    import array
+    try:
+        build_message(memoryview(array.array("H", [0x4241])))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wide memoryview tag accepted")
+
