@@ -233,3 +233,37 @@ def test_exact_shapes_and_validate_before_destroying():
                          ("buffer", 32), ("self", 0x48)]
     obj = complete_destroy(Obj((False, [], "junk")))
     assert obj.frees == [] and obj.vptr == BASE_VPTR
+
+
+def test_deleted_fields_refused_before_destroying():
+    def refused(obj, *refs):
+        try:
+            complete_destroy(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted field accepted")
+        assert obj.__dict__.get("frees", []) == []
+        assert obj.__dict__.get("vptr") is None
+        for ref in refs:
+            assert not ref.destroyed
+
+    for field in ("vec", "frees", "ptr28", "ptr38"):
+        r38 = Ref("r38", strong=1)
+        obj = Obj((True, [(True, 7)], 32), ptr38=r38)
+        delattr(obj, field)
+        refused(obj, r38)
+    for field in ("name", "strong", "weak"):
+        r38 = Ref("r38", strong=1)
+        delattr(r38, field)
+        refused(Obj((True, [], 0), ptr38=r38), r38)
+        try:
+            r38.release([])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted Ref field released")
+    obj = Obj((True, [], 0))
+    del obj.vptr
+    del obj.self_freed
+    assert complete_destroy(obj).frees == [("buffer", 0)]

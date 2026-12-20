@@ -71,6 +71,21 @@ def _exact(name, value, mask):
     return value & mask
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 class Ref:
     """A refcounted object released by the 0x5d350c0 helper."""
 
@@ -83,13 +98,14 @@ class Ref:
 
     @property
     def packed(self):
-        return ((_exact("weak", self.weak, MASK32) << 32)
-                | _exact("strong", self.strong, MASK32))
+        return ((_exact("weak", _field(self, "weak", "ref"), MASK32) << 32)
+                | _exact("strong", _field(self, "strong", "ref"), MASK32))
 
     def release(self, frees):
         """Model the two dword decrements without concurrency."""
         _check_ref(self)
-        if not isinstance(frees, list):
+        name = _field(self, "name", "ref")
+        if type(frees) is not list:
             raise ValueError("frees must be a list")
         packed = self.packed
         self.strong = packed & MASK32
@@ -98,13 +114,13 @@ class Ref:
             # 0x5d35117 clears both halves before calling vtable +0x10.
             self.strong = self.weak = 0
             self.destroyed = True
-            frees.append(("destroy", self.name))
+            frees.append(("destroy", name))
             self.deleted = True
             return
         self.strong = (self.strong - 1) & MASK32
         if self.strong == 0:
             self.destroyed = True
-            frees.append(("destroy", self.name))
+            frees.append(("destroy", name))
             # 0x5d3507b precedes the +0xc load or lock xadd.
             self.weak = (self.weak - 1) & MASK32
             if self.weak == 0:
@@ -115,7 +131,8 @@ def _check_ref(ref):
     """Validate one ref's readable fields without mutating it."""
     if type(ref) is not Ref:
         raise ValueError("ref field must be a Ref or None")
-    if type(ref.name) is not str or not ref.name:
+    name = _field(ref, "name", "ref")
+    if type(name) is not str or not name:
         raise ValueError("ref name must be a non-empty string")
     # Reading packed validates both halves at dword width.
     ref.packed
@@ -142,16 +159,18 @@ def _validate(obj):
     """
     if type(obj) is not Obj:
         raise ValueError("destroy takes an Obj")
-    if type(obj.frees) is not list:
+    if type(_field(obj, "frees", "object")) is not list:
         raise ValueError("frees must be an exact list")
-    for ref in (obj.ptr38, obj.ptr28):
+    for ref in (_field(obj, "ptr38", "object"),
+                _field(obj, "ptr28", "object")):
         if ref is not None:
             _check_ref(ref)
-    if type(obj.vec) is not tuple or len(obj.vec) != 3:
+    vec = _field(obj, "vec", "object")
+    if type(vec) is not tuple or len(vec) != 3:
         raise ValueError(
             "vec must be an exact (begin_present, elements, "
             "buffer_size) triple")
-    begin_present, elements, buffer_size = obj.vec
+    begin_present, elements, buffer_size = vec
     if type(begin_present) is not bool:
         raise ValueError("begin_present must be an exact bool")
     if type(elements) is not list:
@@ -176,21 +195,24 @@ def _validate(obj):
 
 def _destroy(obj, deleting):
     plan = _validate(obj)
+    frees = _field(obj, "frees", "object")
+    ptr38 = _field(obj, "ptr38", "object")
+    ptr28 = _field(obj, "ptr28", "object")
     obj.vptr = DERIVED_VPTR
-    if obj.ptr38 is not None:
-        obj.ptr38.release(obj.frees)
+    if ptr38 is not None:
+        ptr38.release(frees)
     obj.vptr = MIDDLE_VPTR
-    if obj.ptr28 is not None:
-        obj.ptr28.release(obj.frees)
+    if ptr28 is not None:
+        ptr28.release(frees)
     obj.vptr = BASE_VPTR
     if plan is not None:
         sizes, buffer_size = plan
         for index, size in enumerate(sizes):
             if size is not None:
-                obj.frees.append(("elem", index, size))
-        obj.frees.append(("buffer", buffer_size))
+                frees.append(("elem", index, size))
+        frees.append(("buffer", buffer_size))
     if deleting:
-        obj.frees.append(("self", OBJECT_SIZE))
+        frees.append(("self", OBJECT_SIZE))
         obj.self_freed = True
     return obj
 
