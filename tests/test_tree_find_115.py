@@ -112,8 +112,32 @@ def test_strided_memoryview_key_refused():
     assert tree_find(build([b"banana"]), memoryview(b"banana")) != 0x1008
 
 
+def test_multidimensional_memoryview_key_refused():
+    flat = memoryview(b"banana").cast("B", shape=[2, 3])
+    zero_d = memoryview(b"a").cast("B", shape=[])
+    for view in (flat, zero_d):
+        for fn in (lambda v=view: Node(v),
+                   lambda v=view: string_compare(v, len(bytes(v)), b"banana", 6)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("multi-dimensional memoryview accepted")
+    tree = Tree(header=0x1000)
+    tree.add(0x2000, Node(b"banana"))
+    tree.root = 0x2000
+    try:
+        tree_find(tree, flat)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("multi-dimensional search key accepted")
+    assert tree_find(tree, memoryview(b"banana")) == 0x2000
+
 def main():
     test_strided_memoryview_key_refused()
+    test_multidimensional_memoryview_key_refused()
     native_width_exactness()
     count = 0
     # Empty tree: root null returns the sentinel at once.
@@ -305,3 +329,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
