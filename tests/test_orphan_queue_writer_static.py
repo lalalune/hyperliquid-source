@@ -207,5 +207,25 @@ class OrphanQueueWriterPacketTests(unittest.TestCase):
                          ['bytes'], 'bf03000000')
 
 
+class ExactEntryTests(unittest.TestCase):
+    def test_check_sha_and_va_slice_require_exact_inputs(self):
+        self.assertIsNone(TOOL_MOD.check(True, "ok"))
+        for bad in (1, "false"):
+            with self.assertRaisesRegex(ValueError, "exact bool"):
+                TOOL_MOD.check(bad, "x")
+        with self.assertRaisesRegex(ValueError, "exact bool"):
+            TOOL_MOD.check(True, 123)
+        self.assertEqual(
+            TOOL_MOD.sha(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        for bad in ("abc", bytearray(b"abc")):
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                TOOL_MOD.sha(bad)
+        secs = {"x": {"addr": 0, "offset": 0, "size": 4}}
+        self.assertEqual(TOOL_MOD.va_slice(b"1234", secs, 1, 2), b"23")
+        for va, size in ((True, 1), (0, -1), (-1, 1), (0, 1.0)):
+            with self.assertRaisesRegex(ValueError, "va_slice requires"):
+                TOOL_MOD.va_slice(b"1234", secs, va, size)
+
 if __name__ == '__main__':
     unittest.main()

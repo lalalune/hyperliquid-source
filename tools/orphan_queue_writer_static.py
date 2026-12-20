@@ -124,11 +124,19 @@ BYTE_PINS = {
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the ValueError unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    # The digest attests exact bytes: a bytearray spelling hashed
+    # mutable contents nobody pinned, and a str crashed raw.
+    if type(raw) is not bytes:
+        raise ValueError('sha requires exact bytes')
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -152,6 +160,13 @@ def sections(data):
 
 
 def va_slice(data, secs, va, size):
+    # va/size are native addresses/counts: True aliased va 1 and a
+    # negative size sliced from the tail (va_slice(...,0,-1)
+    # returned all but the last byte) instead of refusing.
+    if type(data) is not bytes or type(secs) is not dict \
+            or type(va) is not int or type(size) is not int \
+            or va < 0 or size < 0:
+        raise ValueError('va_slice requires exact bytes/dict/int va/size')
     for sec in secs.values():
         if sec['addr'] <= va < sec['addr'] + sec['size']:
             off = sec['offset'] + (va - sec['addr'])
