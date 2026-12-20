@@ -19,13 +19,17 @@
 //! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
 //! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
 //! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
-//! tips, `prevrandao`, `chain_id`, `ecrecover`/`modexp`/`bn254`/`blake2f`/`kzg`/`bls`
-//! precompile bodies (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]),
-//! and EIP-7702 authorization lists.
+//! tips, `prevrandao`, `chain_id`, `ecrecover`/`bn254`/`kzg`/`bls` precompile bodies
+//! (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]), and EIP-7702
+//! authorization lists. Standard precompiles `0x02` (SHA-256), `0x03` (RIPEMD-160),
+//! `0x04` (Identity), `0x05` (MODEXP — EIP-2565 pre-Osaka, EIP-7823+EIP-7883 on Osaka+
+//! and when scaled), and `0x09` (BLAKE2F, EIP-152) are implemented inline, including
+//! node #115's 10x scaled-precompile dispatch (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use crate::blake2f::run_blake2f;
 use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
 use crate::block_nonces::IncludedNonces;
 use crate::block_receipts::ResultGas;
@@ -42,7 +46,12 @@ use crate::interpreter::{
     Machine, PrecompileResult, Precompiles, MAX_INITCODE_SIZE,
 };
 use crate::journal::{Journal, Log};
-use crate::precompiles::{read_precompile_address, ReadPrecompileOutput, READ_PRECOMPILE_SUFFIXES};
+use crate::modexp::{run_modexp, run_modexp_osaka};
+use crate::precompiles::{
+    read_precompile_address, scaled_precompile_divisor, ReadPrecompileOutput,
+    READ_PRECOMPILE_SUFFIXES,
+};
+use crate::ripemd160::run_ripemd160;
 use crate::sha256::sha256;
 use crate::system::EvmBlockKind;
 use crate::u256::U256;
@@ -279,7 +288,7 @@ pub struct HyperEvmPrecompiles<'p> {
     pub read_provider: Option<&'p dyn ReadPrecompileProvider>,
 }
 
-impl HyperEvmPrecompiles<'_> {
+impl<'p> HyperEvmPrecompiles<'p> {
     fn max_standard_precompile(&self) -> u8 {
         if self.spec >= HyperEvmSpecId::Prague {
             0x11
@@ -317,6 +326,11 @@ impl HyperEvmPrecompiles<'_> {
         }
         v
     }
+    /// Wrap this precompile router with node #115's scaled-precompile dispatch
+    /// gate (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
+    pub fn with_scaled(self, scaled_active: bool) -> ScaledHyperEvmPrecompiles<'p> {
+        ScaledHyperEvmPrecompiles { inner: self, scaled_active }
+    }
 }
 
 impl Precompiles for HyperEvmPrecompiles<'_> {
@@ -346,24 +360,87 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
         match self.standard_last_byte(a) {
             // SHA-256: 60 + 12 per word.
             Some(0x02) => {
-                let gas = 60 + 12 * words;
-                Ok(if gas > gas_limit {
-                    PrecompileResult::OutOfGas
-                } else {
-                    PrecompileResult::Ok { gas_used: gas, output: sha256(input).to_vec() }
+                let gas = words.checked_mul(12).and_then(|v| v.checked_add(60));
+                Ok(match gas {
+                    Some(g) if g <= gas_limit => {
+                        PrecompileResult::Ok { gas_used: g, output: sha256(input).to_vec() }
+                    }
+                    _ => PrecompileResult::OutOfGas,
                 })
             }
+            // RIPEMD-160: 600 + 120 per word (`#115` `0x5c3b150`, `0x5bed950`).
+            Some(0x03) => Ok(run_ripemd160(input, gas_limit)),
             // Identity: 15 + 3 per word.
             Some(0x04) => {
-                let gas = 15 + 3 * words;
-                Ok(if gas > gas_limit {
-                    PrecompileResult::OutOfGas
-                } else {
-                    PrecompileResult::Ok { gas_used: gas, output: input.to_vec() }
+                let gas = words.checked_mul(3).and_then(|v| v.checked_add(15));
+                Ok(match gas {
+                    Some(g) if g <= gas_limit => {
+                        PrecompileResult::Ok { gas_used: g, output: input.to_vec() }
+                    }
+                    _ => PrecompileResult::OutOfGas,
                 })
             }
+            // MODEXP: EIP-2565 (`#115` `0x5c09890`) before Osaka; EIP-7823+7883 (`0x5c0b080`) on Osaka+.
+            Some(0x05) => Ok(run_modexp(self.spec, input, gas_limit)),
+            // BLAKE2F: EIP-152 (`#115` `0x5c16650`, `0x5c38870`).
+            Some(0x09) => Ok(run_blake2f(input, gas_limit)),
             _ => Err(Fatal::UnimplementedPrecompile(*a)),
         }
+    }
+}
+
+/// Node #115 precompile router combining [`HyperEvmPrecompiles`] with the
+/// scaled-precompile dispatch gate (`0x2a6ab64..0x2a6b6e6`, `0x46a0eb0`).
+///
+/// When `scaled_active` is `true`, calls to addresses in [`crate::SCALED_PRECOMPILES`]
+/// divide `gas_limit` by the table divisor before invoking the inner callback (`0x5c0b080`
+/// Osaka MODEXP for `0x05`, `0x5c16650` BLAKE2F for `0x09`, both divisor `10`) and scale
+/// the returned `gas_used` back by saturating multiplication. Unimplemented scaled
+/// precompiles (`0x01`, `0x06..=0x08`, `0x0a`) still abort with
+/// [`Fatal::UnimplementedPrecompile`].
+pub struct ScaledHyperEvmPrecompiles<'p> {
+    pub inner: HyperEvmPrecompiles<'p>,
+    pub scaled_active: bool,
+}
+
+impl ScaledHyperEvmPrecompiles<'_> {
+    /// Every precompile address that EIP-2929 pre-warms.
+    pub fn warm_addresses(&self) -> Vec<Address> {
+        self.inner.warm_addresses()
+    }
+}
+
+impl Precompiles for ScaledHyperEvmPrecompiles<'_> {
+    fn is_precompile(&self, a: &Address) -> bool {
+        self.inner.is_precompile(a)
+    }
+
+    fn run(
+        &mut self,
+        a: &Address,
+        input: &[u8],
+        gas_limit: u64,
+    ) -> Result<PrecompileResult, Fatal> {
+        if self.scaled_active && self.inner.standard_last_byte(a).is_some() {
+            if let Some(divisor) = scaled_precompile_divisor(a) {
+                let scaled_limit = gas_limit / divisor;
+                let inner_res = match a[19] {
+                    // 0x46a0eb0 -> 0x6492f70 -> 0x5c0b080 (Osaka MODEXP, div 10).
+                    0x05 => run_modexp_osaka(input, scaled_limit),
+                    // 0x46a0eb0 -> 0x6493010 -> 0x5c16650 (BLAKE2F, div 10).
+                    0x09 => run_blake2f(input, scaled_limit),
+                    _ => return Err(Fatal::UnimplementedPrecompile(*a)),
+                };
+                return Ok(match inner_res {
+                    PrecompileResult::Ok { gas_used, output } => PrecompileResult::Ok {
+                        gas_used: gas_used.saturating_mul(divisor),
+                        output,
+                    },
+                    other => other,
+                });
+            }
+        }
+        self.inner.run(a, input, gas_limit)
     }
 }
 
@@ -612,7 +689,8 @@ pub fn build_evm_block_and_apply_l1_effects(
 ) -> Result<BlockOutput, ExecError> {
     let kind = env.kind;
     let snapshot = state.checkpoint();
-    let mut precompiles = HyperEvmPrecompiles { spec: env.spec_id, read_provider };
+    let mut precompiles = HyperEvmPrecompiles { spec: env.spec_id, read_provider }
+        .with_scaled(env.scaled_precompiles_active);
     let warm = precompiles.warm_addresses();
     let mut exec = BlockExecutor::new(state, env, cfg);
     let mut receipts = Vec::new();
