@@ -433,3 +433,32 @@ def test_strided_or_multidim_buffer_refused():
                 raise AssertionError("strided/multi-dim buffer accepted")
     assert hash64(memoryview(b"ab")) == hash64(b"ab")
     assert hex_encode(memoryview(b"\xab")) == b"AB"
+
+
+def test_buffer_subclasses_refused():
+    # _bytes_like gated on isinstance, so bytes/bytearray
+    # subclasses spelled the native buffer through hash64,
+    # hex_encode, Record, the comparator and the varint decoder,
+    # while the sibling hash64_61c38a0_115 model of the same
+    # 0x61c38a0 hash refuses them. Exact buffers hash as before.
+    class SubBytes(bytes):
+        pass
+
+    class SubBytearray(bytearray):
+        pass
+
+    for bad in (SubBytes(b"ab"), SubBytearray(b"ab")):
+        for make in (lambda bad=bad: hash64(bad),
+                     lambda bad=bad: hex_encode(bad),
+                     lambda bad=bad: Record(bad),
+                     lambda bad=bad: compare_records(bad, b"ab"),
+                     lambda bad=bad: decode_varint32(bad)):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("buffer subclass accepted: %r" % (bad,))
+    assert hash64(b"ab") == hash64(bytearray(b"ab"))
+    assert hash64(memoryview(b"ab")) == hash64(b"ab")
+    assert Record(b"ab").key == b"ab"
