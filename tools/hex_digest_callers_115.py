@@ -54,9 +54,35 @@ FIXED = MappingProxyType({
 })
 TAGS = (b'tx_hash', b'block_hash', b'hash', b'evm', b'abci', b'digest', b'user', b'address')
 SHAPE = re.compile(rb'\xbe(.)\x00\x00\x00\xb9(.)\x00\x00\x00', re.S)
+MASK64 = (1 << 64) - 1
+
+
+def _exact_va(value, name):
+    # Site/function addresses are qwords in the image: a bool/float
+    # spelling hash- or slice-aliases a real address, a negative or
+    # past-qword value wraps the window slice to unrelated bytes,
+    # and a str crashes raw in the arithmetic below.
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError(f'{name} is not an exact qword address: {value!r}')
+    return value
+
+
+def _check_fdes(fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise ValueError('fde record is not an exact start/end record')
+        _exact_va(fde.get('start'), 'fde start')
+        # end is exclusive, so the one-past-the-top spelling is legal.
+        if type(fde.get('end')) is not int or not 0 <= fde['end'] <= MASK64 + 1:
+            raise ValueError('fde end is not an exact qword bound')
+    return fdes
 
 
 def slot_sites(data):
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
     base, code = text(data)
     calls, loads = [], []
     for m in re.finditer(rb'\xff\x15', code):
@@ -71,10 +97,22 @@ def slot_sites(data):
 
 
 def classify(data, calls):
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(calls) not in (list, tuple):
+        raise ValueError('calls is not a list or tuple of site addresses')
+    for va in calls:
+        _exact_va(va, 'call site')
     base, code = text(data)
     shapes, other = collections.defaultdict(list), []
     for va in calls:
+        _exact_va(va, 'call site')
         i = va - base
+        # The fixed-shape window is the 24 bytes before the 6-byte
+        # call: a site outside that span slices a short/wrapped
+        # window and was silently filed as an unclassified site.
+        if not 24 <= i <= len(code) - 6:
+            raise ValueError(f'call site {va:#x} is outside the text window')
         window = code[i - 24:i]
         found = list(SHAPE.finditer(window)) if window[-3:] == b'\x45\x31\xc0' else []
         if found:
@@ -91,10 +129,11 @@ def classify(data, calls):
 
 
 def function_of(fdes):
-    ordered = sorted(fdes, key=lambda f: f['start'])
+    ordered = sorted(_check_fdes(fdes), key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def start(va):
+        _exact_va(va, 'address')
         k = bisect.bisect_right(starts, va) - 1
         if k < 0 or not ordered[k]['start'] <= va < ordered[k]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -104,8 +143,16 @@ def function_of(fdes):
 
 def string_ties(data, fdes, functions):
     """Per tag, how many of the functions load (lea rip) a string that starts with that tag."""
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(functions) not in (set, frozenset, list, tuple):
+        raise ValueError('functions is not a collection of addresses')
+    ends = {f['start']: f['end'] for f in _check_fdes(fdes)}
+    for start in functions:
+        _exact_va(start, 'function start')
+        if start not in ends:
+            raise ValueError(f'function {start:#x} has no FDE')
     base, code = text(data)
-    ends = {f['start']: f['end'] for f in fdes}
     ties = collections.Counter()
     for start in functions:
         seg = code[start - base:ends[start] - base]
@@ -130,11 +177,7 @@ def bind(data, fdes):
     # refused as changed evidence.
     if type(data) is not bytes:
         raise ValueError('image is not exact bytes')
-    if type(fdes) not in (list, tuple):
-        raise ValueError('fdes is not a list or tuple of records')
-    for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
-            raise ValueError('fde record is not an exact start/end record')
+    _check_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if relative_relocations(data).get(SLOT) != ENCODER:
