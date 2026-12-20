@@ -665,11 +665,36 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let balance = http_post(
         addr,
         "/evm",
-        r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBalance","params":["0x00","latest"]}"#,
+        r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBalance","params":["0x0000000000000000000000000000000000000001","latest"]}"#,
     )
-    .expect("eth_getBalance");
-    assert!(balance.body.contains("\"error\":{\"code\":-32000"), "{}", balance.body);
-    assert!(!balance.body.contains("\"result\""));
+    .expect("eth_getBalance latest");
+    assert_eq!(balance.body, r#"{"jsonrpc":"2.0","id":15,"result":"0x0"}"#);
+
+    let historical_balance = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":16,"method":"eth_getBalance","params":["0x0000000000000000000000000000000000000001","0x1"]}"#,
+    )
+    .expect("eth_getBalance historical");
+    assert!(historical_balance.body.contains("\"error\":{\"code\":-32000"), "{}", historical_balance.body);
+    assert!(!historical_balance.body.contains("\"result\""));
+
+    let bad_balance_addr = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":17,"method":"eth_getBalance","params":["0x00","latest"]}"#,
+    )
+    .expect("eth_getBalance invalid address");
+    assert!(bad_balance_addr.body.contains("\"code\":-32602"), "{}", bad_balance_addr.body);
+
+    let sys_txs = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":18,"method":"eth_getSystemTxsByBlockNumber","params":["latest"]}"#,
+    )
+    .expect("eth_getSystemTxsByBlockNumber");
+    assert!(sys_txs.body.contains("\"error\":{\"code\":-32000"), "{}", sys_txs.body);
+    assert!(!sys_txs.body.contains("\"result\""));
 
     let tx_bad = http_post(
         addr,

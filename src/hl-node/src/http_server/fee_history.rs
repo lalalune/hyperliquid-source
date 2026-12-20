@@ -2,7 +2,8 @@
 //! entering the local service's historical data path.
 
 use evm_rpc::{
-    NumberSelector, compute_fee_history_range, parse_number_text, validate_reward_percentiles,
+    FeeHistoryRange, NumberSelector, compute_fee_history_range, parse_number_text,
+    validate_reward_percentiles,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -23,10 +24,13 @@ struct Request {
     rewards: Option<Vec<f64>>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub(super) enum Admission {
     Empty,
-    RequiresHistory,
+    History {
+        range: FeeHistoryRange,
+        rewards: Option<Vec<f64>>,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -117,13 +121,17 @@ pub(super) fn admit(raw: Option<&[u8]>, latest: impl FnOnce() -> u64) -> Result<
     if request.count == 0 {
         return Ok(Admission::Empty);
     }
-    if let Some(rewards) = request.rewards {
-        validate_reward_percentiles(&rewards).map_err(|_| Error::InvalidPercentiles)?;
+    if let Some(rewards) = request.rewards.as_deref() {
+        validate_reward_percentiles(rewards).map_err(|_| Error::InvalidPercentiles)?;
     }
     let height = request.newest.number.unwrap_or_else(latest);
-    compute_fee_history_range(request.count, request.newest, height)
-        .map_err(|_| Error::InvalidRange)?;
-    Ok(Admission::RequiresHistory)
+    let range = compute_fee_history_range(request.count, request.newest, height)
+        .map_err(|_| Error::InvalidRange)?
+        .ok_or(Error::InvalidRange)?;
+    Ok(Admission::History {
+        range,
+        rewards: request.rewards,
+    })
 }
 
 #[cfg(test)]
@@ -157,14 +165,29 @@ mod tests {
 
     #[test]
     fn positive_count_checks_percentiles_then_range() {
-        for raw in [
-            r#"["0b1_0","0x8"]"#,
-            r#"["0O10","0x8",null]"#,
-            r#"["0Xff","0x8",[],false]"#,
+        for (raw, expected_range, expected_rewards) in [
+            (
+                r#"["0b1_0","0x8"]"#,
+                FeeHistoryRange { oldest_block: 7, newest_block: 8, count: 2 },
+                None,
+            ),
+            (
+                r#"["0O10","0x8",null]"#,
+                FeeHistoryRange { oldest_block: 4, newest_block: 8, count: 5 },
+                None,
+            ),
+            (
+                r#"["0Xff","0x8",[],false]"#,
+                FeeHistoryRange { oldest_block: 4, newest_block: 8, count: 5 },
+                Some(vec![]),
+            ),
         ] {
             assert_eq!(
                 admit(Some(raw.as_bytes()), || panic!("number queried the tip")),
-                Ok(Admission::RequiresHistory)
+                Ok(Admission::History {
+                    range: expected_range,
+                    rewards: expected_rewards,
+                })
             );
         }
         for raw in [r#"[1,"0xffffffffffffffff"]"#, r#"[1,"pending"]"#] {

@@ -9,7 +9,7 @@ use evm_rpc::{
     ForwardError, ForwardErrorKind, JSONRPC_INVALID_PARAMS, JSONRPC_SERVER_ERROR, LogAdmission,
     RATE_LIMITED_CODE, decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
 };
-use serde::Deserialize;
+use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
 
 /// Standard EIP-1474 / Ethereum JSON-RPC error code for EVM execution revert.
@@ -37,7 +37,14 @@ impl RpcError {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
             Self::InvalidParams => (JSONRPC_INVALID_PARAMS, String::new()),
-            Self::Log(error) => (error.code, String::new()),
+            Self::Log(error) => (
+                error.code,
+                error
+                    .data
+                    .as_deref()
+                    .map(|raw| format!(r#","data":{raw}"#))
+                    .unwrap_or_default(),
+            ),
             Self::Forward(error) => (error.jsonrpc_code, String::new()),
             Self::ExecutionReverted { data, .. } => {
                 let encoded = if data.is_empty() {
@@ -75,13 +82,58 @@ impl fmt::Display for RpcError {
 }
 
 /// Select the first positional value or the named member, as the outer poll
-/// does before both paths meet at `0x1702c60`.
-fn first_param(raw: Option<&[u8]>, name: &str) -> Result<Value, RpcError> {
+/// does before both paths meet at `0x1702c60`. Rejects duplicate named members
+/// (`#115` rejects repeated object keys rather than keeping the last).
+fn first_param(raw: Option<&[u8]>, name: &'static str) -> Result<Value, RpcError> {
+    enum Extracted {
+        Missing,
+        Present(Value),
+    }
+    struct Seed(&'static str);
+    impl<'de> DeserializeSeed<'de> for Seed {
+        type Value = Extracted;
+        fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
+            struct V(&'static str);
+            impl<'de> Visitor<'de> for V {
+                type Value = Extracted;
+                fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                    f.write_str("positional array or named parameter object")
+                }
+                fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                    let Some(first) = seq.next_element::<Value>()? else {
+                        return Ok(Extracted::Missing);
+                    };
+                    while seq.next_element::<IgnoredAny>()?.is_some() {}
+                    Ok(Extracted::Present(first))
+                }
+                fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                    let mut found: Option<Value> = None;
+                    while let Some(key) = map.next_key::<String>()? {
+                        if key == self.0 {
+                            if found.is_some() {
+                                return Err(de::Error::duplicate_field(self.0));
+                            }
+                            found = Some(map.next_value()?);
+                        } else {
+                            let _ = map.next_value::<IgnoredAny>()?;
+                        }
+                    }
+                    found
+                        .map(Extracted::Present)
+                        .ok_or_else(|| de::Error::missing_field(self.0))
+                }
+            }
+            deserializer.deserialize_any(V(self.0))
+        }
+    }
+
     let raw = raw.ok_or(RpcError::MissingParams)?;
-    match serde_json::from_slice(raw).map_err(|_| RpcError::InvalidParams)? {
-        Value::Array(items) => items.into_iter().next().ok_or(RpcError::MissingParams),
-        Value::Object(mut fields) => fields.remove(name).ok_or(RpcError::InvalidParams),
-        _ => Err(RpcError::InvalidParams),
+    let mut de = serde_json::Deserializer::from_slice(raw);
+    let extracted = Seed(name).deserialize(&mut de).map_err(|_| RpcError::InvalidParams)?;
+    de.end().map_err(|_| RpcError::InvalidParams)?;
+    match extracted {
+        Extracted::Missing => Err(RpcError::MissingParams),
+        Extracted::Present(value) => Ok(value),
     }
 }
 
@@ -108,30 +160,8 @@ pub(super) fn block_number(text: &str) -> Result<Option<u64>, RpcError> {
         .map_err(|_| RpcError::InvalidParams)
 }
 
-/// A storage slot may omit leading zeros.
-pub(super) fn storage_slot(text: &str) -> Result<[u8; 32], RpcError> {
-    let digits = text.strip_prefix("0x").or_else(|| text.strip_prefix("0X"));
-    digits
-        .filter(|digits| !digits.is_empty() && digits.len() <= 64)
-        .and_then(|digits| crate::engine::parse_hex_32(&format!("{digits:0>64}")))
-        .ok_or(RpcError::InvalidParams)
-}
-
-/// Repeated `bytes` members are an error in #115. A JSON map would keep the last.
-#[derive(Deserialize)]
-struct NamedBytes {
-    bytes: Value,
-}
-
 fn raw_transaction(raw: Option<&[u8]>) -> Result<Vec<u8>, RpcError> {
-    let value = match raw {
-        Some([b'{', ..]) => {
-            serde_json::from_slice::<NamedBytes>(raw.unwrap_or_default())
-                .map_err(|_| RpcError::InvalidParams)?
-                .bytes
-        }
-        _ => first_param(raw, "bytes")?,
-    };
+    let value = first_param(raw, "bytes")?;
     match value {
         Value::String(text) => {
             decode_raw_tx_hex(text.as_bytes()).map_err(|_| RpcError::InvalidParams)
@@ -158,13 +188,22 @@ pub(super) fn send_raw_transaction(raw: Option<&[u8]>, selector: u8) -> RpcError
     })
 }
 
-/// Admit the `eth_getLogs` filter against the local head. No EVM block hash is
-/// indexed here, so every `blockHash` is unknown.
-pub(super) fn log_admission(raw: Option<&[u8]>, head: u64) -> Result<LogAdmission, RpcError> {
+/// Admit the `eth_getLogs` filter against the local head and executed EVM block hash index.
+pub(super) fn log_admission_with_hash_lookup(
+    raw: Option<&[u8]>,
+    head: u64,
+    block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
+) -> Result<(evm_rpc::JsonVal, LogAdmission), RpcError> {
     let filter = first_param(raw, "filter")?;
     let text = serde_json::to_string(&filter).map_err(|_| RpcError::InvalidParams)?;
     let filter = evm_rpc::parse_json(&text).map_err(|_| RpcError::InvalidParams)?;
-    evm_rpc::admit_log_filter(&filter, head, |_| None).map_err(RpcError::Log)
+    let query = evm_rpc::admit_log_filter(&filter, head, block_by_hash).map_err(RpcError::Log)?;
+    Ok((filter, query))
+}
+
+#[cfg(test)]
+pub(super) fn log_admission(raw: Option<&[u8]>, head: u64) -> Result<LogAdmission, RpcError> {
+    log_admission_with_hash_lookup(raw, head, |_| None).map(|(_, query)| query)
 }
 
 #[cfg(test)]
@@ -249,6 +288,9 @@ mod tests {
             "Invalid params",
         ))));
         assert_eq!(check("[]".into()), Err(RpcError::MissingParams));
+        assert_eq!(check(r#"{"other":1,"filter":{}}"#.into()), Ok(7));
+        assert_eq!(check(r#"{"filter":{},"filter":{}}"#.into()), Err(RpcError::InvalidParams));
+        assert_eq!(check(r#" {"filter":{},"filter":{}}"#.into()), Err(RpcError::InvalidParams));
     }
 
     #[test]

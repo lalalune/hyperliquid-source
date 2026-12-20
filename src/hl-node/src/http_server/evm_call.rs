@@ -121,6 +121,9 @@ impl EvmDatabase for EngineEvmDb<'_> {
     }
 
     fn block_hash(&self, number: u64) -> B256 {
+        if let Some(block) = self.engine.evm_block_at(number) {
+            return block.hash;
+        }
         let recorded = EvmDatabase::block_hash(self.engine.evm_state(), number);
         if recorded != [0u8; 32] {
             recorded
@@ -550,8 +553,7 @@ impl ParsedSimulation {
         match self.block {
             BlockTarget::Latest => {}
             BlockTarget::Height(height) if height == engine.latest_height() => {}
-            BlockTarget::Hash(hash)
-                if engine.block_digest_at_height(engine.latest_height()) == Some(hash) => {}
+            BlockTarget::Hash(hash) if engine.matches_tip_block_hash(hash) => {}
             BlockTarget::Height(_) | BlockTarget::Hash(_) => {
                 return Err(RpcError::Unavailable(self.method));
             }

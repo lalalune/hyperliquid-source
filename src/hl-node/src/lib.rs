@@ -12,6 +12,7 @@ pub mod cli;
 mod delegation;
 pub mod engine;
 pub mod epochs;
+pub mod evm_blocks;
 pub mod fee_tiers;
 mod force_epoch;
 pub mod funding;
