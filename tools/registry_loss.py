@@ -52,13 +52,13 @@ def _registry(rev, path, value, windows_required=False, allow_shards=False):
     requires -- a string "shards" must not iterate characters as paths
     and an object "windows" must not iterate its keys as rows.
     """
-    if not isinstance(value, dict):
+    if type(value) is not dict:
         _fail(rev, path, "registry is not an object")
     if "schema_version" in value and not (
             type(value["schema_version"]) is int and value["schema_version"] == 1):
         _fail(rev, path, "unknown schema_version")
     for member in ("windows", "data_windows"):
-        if member in value and not isinstance(value[member], list):
+        if member in value and type(value[member]) is not list:
             _fail(rev, path, f"{member} is not a list")
     if windows_required and "windows" not in value:
         _fail(rev, path, "shard has no windows list")
@@ -67,7 +67,7 @@ def _registry(rev, path, value, windows_required=False, allow_shards=False):
         # Only the index lists shards; a nested list was silently ignored,
         # leaving every window it named outside the loss guard.
         _fail(rev, path, "only the registry index may list shards")
-    if not isinstance(shards, list) or not all(isinstance(x, str) for x in shards):
+    if type(shards) is not list or not all(type(x) is str for x in shards):
         _fail(rev, path, "shards is not a list of paths")
     seen = set()
     for shard in shards:
@@ -92,7 +92,7 @@ def windows(rev):
 
     def add(out, records, path, data=False):
         for w in records:
-            if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"]:
+            if type(w) is not dict or type(w.get("id")) is not str or not w["id"]:
                 _fail(rev, path, "window record without a non-empty string id")
             if data:
                 address, size = w.get("address"), w.get("size")
