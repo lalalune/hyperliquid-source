@@ -111,6 +111,13 @@ def direct_call_sites(code, base, target):
 def callees(code, base, lo, hi):
     if type(code) is not bytes or type(base) is not int or type(lo) is not int or type(hi) is not int:
         raise ValueError('callees requires exact bytes code and int base/lo/hi')
+    # base/lo/hi are ELF virtual addresses (qwords) naming a range
+    # inside the code span: a lo below base sliced from a negative
+    # offset (wrapping to the tail of code), an inverted or
+    # past-the-span hi silently truncated, and negative or
+    # past-qword addresses returned callees no FDE extent names.
+    if not 0 <= base <= lo <= hi <= base + len(code) <= 1 << 64:
+        raise ValueError('callees range is not an ordered qword range in code')
     body = code[lo - base:hi - base]
     out = set()
     for m in re.finditer(rb'\xe8', body):
