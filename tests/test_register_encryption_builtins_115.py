@@ -277,4 +277,14 @@ except ValueError:
     check(True, "create ROT13 exact throws out_of_range")
 check(reg.create("NoSuch", "CTR") is None, "create on an absent name")
 
+# ASCII digits only: str.isdigit() also accepts non-ASCII digits.
+check(not PatternEntry("X", [(":", 3)]).matches("X:\uff14\uff12"),
+      "mode 3 tail rejects non-ASCII digits")
+check(not PatternEntry("X", [(":", 4)]).matches("X:\uff14\uff12.5"),
+      "mode 4 tail rejects non-ASCII digits")
+check(not PatternEntry("A", [(":", 3), ("B", 3)]).matches("A:\uff14\uff12B4"),
+      "mode 3 gap rejects non-ASCII digits")
+check(PatternEntry("X", [(":", 3)]).matches("X:42"),
+      "mode 3 tail still accepts ASCII digits")
+
 print(f"{CHECKS[0]} checks passed")
