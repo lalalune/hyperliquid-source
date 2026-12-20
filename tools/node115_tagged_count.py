@@ -17,6 +17,8 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 def verify(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('Node #115 capture must be exact bytes')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node #115 digest mismatch')
