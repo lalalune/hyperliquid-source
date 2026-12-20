@@ -314,6 +314,35 @@ def main():
         else:
             check("non-list events assign refused", False)
 
+
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling; a refused assign leaves dst untouched.
+    def _refuses_deleted(mutate):
+        dst = Container(root=Node("old", stra="x" * 20), count=1)
+        dst.root.link = HEADER
+        src = Container(root=Node("new", child=Node("kid")), count=1)
+        mutate(dst, src)
+        ev = []
+        try:
+            assign(dst, src, ev)
+        except ValueError:
+            return ev == []
+        return False
+
+    for _name in ("count", "root"):
+        check("deleted src.%s refused" % _name,
+              _refuses_deleted(lambda d, s, n=_name: delattr(s, n)))
+    for _name in ("root", "slot20"):
+        check("deleted dst.%s refused" % _name,
+              _refuses_deleted(lambda d, s, n=_name: delattr(d, n)))
+    for _name in ("label", "tag", "stra", "strb", "child", "next"):
+        check("deleted src node.%s refused" % _name,
+              _refuses_deleted(
+                  lambda d, s, n=_name: delattr(s.root, n)))
+    check("deleted src child.next refused",
+          _refuses_deleted(lambda d, s: delattr(s.root.child, "next")))
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:
