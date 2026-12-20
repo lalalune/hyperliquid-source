@@ -480,4 +480,26 @@ ctx = m.OptionsMap()
 st = m.parse_options("a;1", ctx)
 eq(st.code, 4, "parse_options bad pair")
 
+# --- hash_bytes strided view ------------------------------------------
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+for _raw in (b"hello", b"hello world hello!"):
+    for _view in (_spaced(_raw), memoryview(_raw)[::-1],
+                  memoryview(bytearray(_raw * 2)).cast(
+                      "B", (2, len(_raw)))):
+        try:
+            m.hash_bytes(_view)
+        except ValueError:
+            check(True, "strided view refused")
+        else:
+            check(False, "strided view refused")
+eq(m.hash_bytes(memoryview(b"hello")), m.hash_bytes(b"hello"),
+   "contiguous view hash")
+
+
 print("ALL %d CHECKS PASSED" % CHECKS)
