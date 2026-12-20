@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 13005 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 13006 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,498,855/83,719,936 | 83.01351% |
-| Target .text bytes raw-equal | 66,639,514/83,719,936 | 79.59814% |
-| Target .text bytes relocation-qualified | 69,438,668/83,719,936 | 82.94162% |
+| Target .text bytes compared | 69,499,402/83,719,936 | 83.01416% |
+| Target .text bytes raw-equal | 66,640,027/83,719,936 | 79.59876% |
+| Target .text bytes relocation-qualified | 69,439,215/83,719,936 | 82.94227% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,149,773/105,896,032 | 71.90994% |
-| Whole-ELF bytes raw-equal | 73,290,432/105,896,032 | 69.20980% |
+| Whole-ELF bytes compared | 76,150,320/105,896,032 | 71.91046% |
+| Whole-ELF bytes raw-equal | 73,290,945/105,896,032 | 69.21028% |
 | First-party .text bytes compared | 20,124,921/83,719,936 | 24.03839% |
-| Indexed unwind starts with a comparison window at the same address | 128,196/135,313 | 94.74034% |
+| Indexed unwind starts with a comparison window at the same address | 128,197/135,313 | 94.74108% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,877/13,005 | 99.02% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,878/13,006 | 99.02% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,229,581/7,439,755 (97.17%) | 9,961/20,265 (49.15%) | 20,260/20,265 (99.98%) |
 | node115 | rust-std | 495,003/514,633 (96.19%) | 567/1,235 (45.91%) | 1,233/1,235 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 26,079,626/27,440,666 (95.04%) | 36,594/60,200 (60.79%) | 60,137/60,200 (99.90%) |
+| node115 | vendored-crates | 26,080,139/27,441,213 (95.04%) | 36,594/60,201 (60.79%) | 60,138/60,201 (99.90%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -148,6 +148,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Clocked JSON report for both throttle counts and the expired pending ranges | foundation | 1,558 | 1,565 | Unmatched; no aligned-byte comparison |
 | node115: Clocked JSON report for received blocks and transaction key lists | foundation | 2,353 | 2,363 | Unmatched; no aligned-byte comparison |
 | node115: Clocked JSON size report with six counts and the ordered arrivals | foundation | 5,102 | 5,204 | Unmatched; no aligned-byte comparison |
+| node115: Clocked clearinghouse report with Snapshot and Diff batches | foundation | 3,500 | 3,606 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | risk | 808 | 565 | Unmatched; no aligned-byte comparison |
@@ -156,11 +157,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,498,855/83,719,936 bytes (83.01351%). Raw-equal positions: 66,639,514/83,719,936 (79.59814%). Whole ELF reproduced: no.
+Compared .text: 69,499,402/83,719,936 bytes (83.01416%). Raw-equal positions: 66,640,027/83,719,936 (79.59876%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,196 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,197 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -123298,6 +123299,7 @@ Of 135,313 node #115 unwind-index entries, 128,196 start at the address of a com
 | [Tokio 1.53.1 unbounded channel cleanup for the out msg queue (376-byte entries)](../research/work-items/RE-008-i3926-channel-exit-branches/records.json) | `0x2c8e830..0x2c8e8f7` | Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe | 182/199 (91.46%) |
 | [Mempool size report, borrow the primary map key and arrival from ring or tree](../research/work-items/RE-008-i3926-mempool-size-record/records.json) | `0x2346b80..0x2346e98` | Rust 1.95.0 ThinLTO object from the mempool size report replay | 762/792 (96.21%) |
 | [Clocked JSON line for Rpc connection timed out (0x50e62e0)](../research/work-items/RE-008-i3926-rpc-timeout-record/records.json) | `0x50e62e0..0x50e675f` | Rust 1.95.0 ThinLTO object from the tested RPC timeout writer | 1,059/1,151 (92.01%) |
+| [Compact JSON entry for the oneWay tag of FAssetPosition](../research/work-items/RE-007-i3916-account-state-reports/records.json) | `0x50993c0..0x50995e3` | Rust 1.95.0 ThinLTO object from the typed account report | 513/547 (93.78%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
