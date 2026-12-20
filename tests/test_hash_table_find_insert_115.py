@@ -431,5 +431,23 @@ def test_default_rehash_rebuilds_this_modules_table():
                                  (b"c", 13, c)):
         assert lookup(table, key, hash_code) is node
 
+def test_default_rehash_preserves_node_identity():
+    # The rehash callee takes only its own exact Node while this
+    # module's nodes carry the key record: the bridge must rebuild
+    # without swapping in foreign nodes, so identity, key, value
+    # slot and later lookups all survive a grow and a shrink.
+    table = Table(4)
+    nodes = [insert(table, key, h) for key, h in
+             ((b"a", 5), (b"b", 9), (b"c", 13))]
+    nodes[0].value = 42
+    insert(table, b"d", 17, need=lambda bc, ec, i: (True, 8))
+    assert table.bucket_count == 8
+    insert(table, b"e", 21, need=lambda bc, ec, i: (True, 1))
+    assert table.bucket_count == 1 and table.embedded is True
+    for node in nodes:
+        assert lookup(table, node.key, node.hash_code) is node
+    assert nodes[0].value == 42
+    assert set(map(id, table.nodes_in_order())) >= set(map(id, nodes))
+
 if __name__ == "__main__":
     _run_all()
