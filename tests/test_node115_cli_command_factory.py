@@ -115,3 +115,15 @@ class Node115FactoryTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactReadVaTest(unittest.TestCase):
+    def test_read_va_requires_exact_int_address_and_size(self):
+        secs = [{'type': 1, 'address': 0, 'offset': 0, 'size': 4}]
+        class Va(int):
+            pass
+        for address, size in ((True, 1), (0, True), (Va(0), 1),
+                              (0, Va(1))):
+            with self.subTest(address=address, size=size), \
+                    self.assertRaises(ValueError):
+                factory.read_va(b'abcd', secs, address, size)
+        self.assertEqual(factory.read_va(b'abcd', secs, 0, 1), b'a')
