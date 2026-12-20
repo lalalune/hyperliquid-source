@@ -29,6 +29,7 @@ Addresses are ELF virtual addresses.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -48,7 +49,7 @@ LAZY_INIT = 0x1568de0
 STARTUP = 0x2b41b70
 STARTUP_CALLER = 0x2af0660
 
-FIXED = {
+FIXED = MappingProxyType({
     0x1500e71: '817c37fc2e6c7a34',      # cmp dword [rdi+rsi-4], '.lz4'
     0x1500e79: '750e',                  # jne 0x1500e89 (not .lz4)
     0x1500e81: '85c0',                  # test eax, eax (Once state)
@@ -73,7 +74,7 @@ FIXED = {
     0x2af09f0: '660f7f8424f0050000',    # movdqa [rsp+0x5f0], xmm0 (future +0x0)
     0x2aec10d: '660f6f842420030000',    # movdqa xmm0, [rsp+0x320]
     0x2aec116: 'f30f7f8328170000',      # movdqu [rbx+0x1728], xmm0
-}
+})
 REFERENCES = (
     (0x1500e7b, b'\x8b\x05', 6, LAZY_CELL + 0x18),
     (0x1500e89, b'\x48\x8d\x05', 7, 0x4659f2),
@@ -92,7 +93,7 @@ REFERENCES = (
     (0x2af0a5f, b'\xe8', 5, STARTUP),
     (0x2aec151, b'\xe8', 5, STARTUP_CALLER),
 )
-STRINGS = {
+STRINGS = MappingProxyType({
     0x4659f2: b'wc',
     0x4659f4: b'-l',
     0x468cca: b' ',
@@ -100,15 +101,17 @@ STRINGS = {
     0x466ada: b'-c',
     0x442df7: b'file_n_lines empty wc output ',
     0x442e17: b'Shell::output() failed. cmd: "',
-}
+})
 LINE_COUNT_SLOT = 0x64e0958
-RELOCATIONS = {SHELL_SLOT: SHELL, LAZY_CELL: LAZY_INIT, LINE_COUNT_SLOT: LINE_COUNT}
+RELOCATIONS = MappingProxyType({SHELL_SLOT: SHELL, LAZY_CELL: LAZY_INIT, LINE_COUNT_SLOT: LINE_COUNT})
 
 
 def call_census(data, targets):
     """One pass over .text: direct E8 calls to each target."""
     if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
         raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
+    if not targets or len(set(targets)) != len(targets):
+        raise ValueError('call census requires non-empty distinct targets')
     import re
     import struct
     from freeze_snapshot_115 import text
@@ -172,9 +175,36 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (tuple, int key, float/NaN, bytes, subclass) would
+    # be silently rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
