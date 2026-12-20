@@ -157,17 +157,22 @@ def _bindings(rows, call, regs=('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9'),
 
 
 def _slot_refs_all(rows):
+    if type(rows) is not dict:
+        raise ValueError('rows is not an exact dict')
     out = {}
     for addr in sorted(rows):
-        raw, _text = rows[addr]
+        raw, _text = _check_row(addr, rows[addr])
         blob = bytes.fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
-            out[addr] = ('call', addr + 6 + struct.unpack('<i', blob[2:6])[0])
+            out[addr] = ('call', _qword(
+                addr + 6 + struct.unpack('<i', blob[2:6])[0], 'slot'))
         elif raw.startswith('ff25') and len(blob) == 6:
-            out[addr] = ('jmp', addr + 6 + struct.unpack('<i', blob[2:6])[0])
+            out[addr] = ('jmp', _qword(
+                addr + 6 + struct.unpack('<i', blob[2:6])[0], 'slot'))
         elif len(blob) == 7 and blob[0] in (0x48, 0x4C) and blob[1] == 0x8B \
                 and (blob[2] & 0xC7) == 0x05:
-            out[addr] = ('load', addr + 7 + struct.unpack('<i', blob[3:7])[0])
+            out[addr] = ('load', _qword(
+                addr + 7 + struct.unpack('<i', blob[3:7])[0], 'slot'))
     return out
 
 
@@ -549,15 +554,54 @@ def _producer_site(rows, caller, call, helper, record_disp):
     return site
 
 
+_MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    # Native addresses/sizes are exact qwords: bool, int subclasses
+    # (whose comparisons can spell a different value), floats and
+    # out-of-width values must not alias a section bound or slot.
+    if type(value) is not int or not 0 <= value <= _MASK64:
+        raise ValueError(f'{label} is not an exact qword: {value!r}')
+    return value
+
+
 def _hx(value):
-    return f'0x{value:x}'
+    if type(value) is not int or not -(1 << 63) <= value <= _MASK64:
+        raise ValueError(f'value is not an exact qword: {value!r}')
+    return f'-0x{-value:x}' if value < 0 else f'0x{value:x}'
+
+
+def _check_data_secs(data, secs):
+    if type(data) is not bytes:
+        raise ValueError(f'data is not exact bytes: {type(data).__name__}')
+    if type(secs) is not list:
+        raise ValueError('secs is not an exact list')
+    for sec in secs:
+        if type(sec) is not dict:
+            raise ValueError('section is not an exact dict')
+        if type(sec.get('type')) is not int \
+                or not 0 <= sec['type'] <= 0xFFFFFFFF:
+            raise ValueError(f"section type is not an exact dword: {sec!r}")
+        for field in ('address', 'size', 'offset'):
+            _qword(sec.get(field), f'section {field}')
+        if sec['address'] + sec['size'] > _MASK64 + 1:
+            raise ValueError(f'section address+size wraps: {sec!r}')
+    return secs
 
 
 def _section_bytes(data, secs, start, end):
+    _check_data_secs(data, secs)
+    _qword(start, 'start')
+    _qword(end, 'end')
+    if end < start:
+        raise ValueError(f'section range end {end:#x} < start {start:#x}')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start \
                 and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
+            if off + (end - start) > len(data):
+                raise ValueError('section range extends past end of data')
             return data[off:off + end - start]
     raise AssertionError(f'no file-backed section covers {start:#x}..{end:#x}')
 
@@ -641,17 +685,39 @@ def _rela_entries(data, secs):
 
 
 def _dynsym_name(data, secs, index):
+    _check_data_secs(data, secs)
+    # Symbol index is the dword half of r_info; bool/negative/subclass
+    # indices previously read entries before/outside .dynsym, and an
+    # unterminated name silently truncated via table[st_name:-1].
+    if type(index) is not int or not 0 <= index <= 0xFFFFFFFF:
+        raise ValueError(f'dynsym index is not an exact dword: {index!r}')
+    if len(data) < 64:
+        raise ValueError('data too short for ELF64 header')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = next((i for i, s in enumerate(secs) if s['type'] == 11),
+                      None)
+    if dynsym_idx is None:
+        raise ValueError('no .dynsym section')
+    if entsize < 64 or shoff + dynsym_idx * entsize + 44 > len(data):
+        raise ValueError('section header table extends past end of data')
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
+    if link >= len(secs):
+        raise ValueError(f'.dynsym sh_link {link} out of range')
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
+    if (index + 1) * 24 > dynsym['size'] \
+            or dynsym['offset'] + (index + 1) * 24 > len(data):
+        raise ValueError(f'dynsym index {index} out of range')
     st_name = struct.unpack_from(
         '<I', data, dynsym['offset'] + index * 24)[0]
+    if st_name >= dynstr['size']:
+        raise ValueError(f'dynsym st_name {st_name} out of range')
     table = _section_bytes(data, secs, dynstr['address'],
                            dynstr['address'] + dynstr['size'])
     end = table.find(b'\0', st_name)
+    if end < 0:
+        raise ValueError('dynsym name is not NUL-terminated in .dynstr')
     return table[st_name:end].decode('utf-8')
 
 
@@ -785,11 +851,28 @@ def _rsp_stores_in(rows, lo, hi):
             if b == 'rsp' and lo <= d < hi]
 
 
+def _check_row(addr, row):
+    _qword(addr, 'row address')
+    if type(row) is not tuple or len(row) != 2 \
+            or type(row[0]) is not str or type(row[1]) is not str:
+        raise ValueError(f'row is not an exact (raw, text) tuple: {row!r}')
+    raw = row[0]
+    # Canonical objdump hex only: bytes.fromhex also accepts spaces and
+    # uppercase, which would respell the pinned instruction bytes.
+    if not raw or len(raw) % 2 or raw != raw.lower() \
+            or any(c not in '0123456789abcdef' for c in raw):
+        raise ValueError(f'row raw is not canonical hex: {raw!r}')
+    return row
+
+
 def _slot_refs(rows, slot):
     """(ff15 call sites, register-load sites) referencing `slot`."""
+    if type(rows) is not dict:
+        raise ValueError('rows is not an exact dict')
+    _qword(slot, 'slot')
     calls, loads = [], []
     for addr in sorted(rows):
-        raw, _text = rows[addr]
+        raw, _text = _check_row(addr, rows[addr])
         blob = bytes.fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             if addr + 6 + struct.unpack('<i', blob[2:6])[0] == slot:
@@ -876,8 +959,16 @@ def _memcpy_census(rows):
 
 
 def _e8_target(rows, addr):
-    raw, _text = rows[addr]
-    return addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
+    if type(rows) is not dict:
+        raise ValueError('rows is not an exact dict')
+    _qword(addr, 'call address')
+    if addr not in rows:
+        raise ValueError(f'no row at {addr:#x}')
+    raw, _text = _check_row(addr, rows[addr])
+    if len(raw) != 10 or not raw.startswith('e8'):
+        raise ValueError(f'row at {addr:#x} is not an e8 rel32 call: {raw!r}')
+    target = addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
+    return _qword(target, 'e8 target')
 
 
 

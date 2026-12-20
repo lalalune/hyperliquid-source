@@ -1,3 +1,4 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -94,6 +95,73 @@ class InnerBodiesPacketTests(unittest.TestCase):
         off = _file_offset(self.data, 0x5630000)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off + 50))
+
+
+class ExactWidthHelperTests(unittest.TestCase):
+    """Exact qword/dword gates; synthetic, no artifact needed."""
+
+    def _secs(self):
+        return [{'type': 1, 'address': 0x1000, 'size': 16, 'offset': 0}]
+
+    def test_section_bytes_exact_widths(self):
+        data = bytes(range(16))
+        self.assertEqual(
+            packet._section_bytes(data, self._secs(), 0x1002, 0x1005),
+            data[2:5])
+        class Sub(int):
+            pass
+        for bad in (True, Sub(0x1000), float(0x1000), -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                packet._section_bytes(data, self._secs(), bad, 0x1005)
+            with self.assertRaises(ValueError):
+                packet._section_bytes(data, self._secs(), 0x1000, bad)
+        with self.assertRaises(ValueError):  # end < start
+            packet._section_bytes(data, self._secs(), 0x1005, 0x1002)
+        with self.assertRaises(ValueError):  # bytearray data
+            packet._section_bytes(bytearray(data), self._secs(),
+                                  0x1000, 0x1005)
+        secs = self._secs()
+        secs[0]['size'] = True
+        with self.assertRaises(ValueError):
+            packet._section_bytes(data, secs, 0x1000, 0x1005)
+
+    def _dynsym_fixture(self):
+        data = bytearray(256)
+        struct.pack_into('<Q', data, 40, 128)   # e_shoff
+        struct.pack_into('<H', data, 58, 64)    # e_shentsize
+        struct.pack_into('<I', data, 128 + 40, 1)  # dynsym sh_link
+        struct.pack_into('<I', data, 64 + 24, 1)   # entry 1 st_name
+        data[112:120] = b'\0foo\0bar'
+        secs = [{'type': 11, 'address': 0x1000, 'size': 48, 'offset': 64},
+                {'type': 3, 'address': 0x2000, 'size': 8, 'offset': 112}]
+        return bytes(data), secs
+
+    def test_dynsym_name_exact_dword_index(self):
+        data, secs = self._dynsym_fixture()
+        self.assertEqual(packet._dynsym_name(data, secs, 1), 'foo')
+        class Sub(int):
+            pass
+        for bad in (True, Sub(1), -1, 2, 1 << 32):
+            with self.assertRaises(ValueError):
+                packet._dynsym_name(data, secs, bad)
+
+    def test_slot_refs_and_e8_exact_rows(self):
+        rows = {0x1000: ('ff1500000000', 'call *0x1006(%rip)'),
+                0x2000: ('e8fb0f0000', 'call 0x3000')}
+        self.assertEqual(packet._slot_refs(rows, 0x1006), ([0x1000], []))
+        self.assertEqual(packet._e8_target(rows, 0x2000), 0x3000)
+        self.assertEqual(packet._hx(0x2a), '0x2a')
+        for bad_rows, slot in (
+                ({0x1000: ('FF1500000000', 'call')}, 0x1006),
+                ({0x1000: ('ff15 00000000', 'call')}, 0x1006),
+                ({True: ('ff1500000000', 'call')}, 0x1006),
+                (rows, True), (rows, float(0x1006))):
+            with self.assertRaises(ValueError):
+                packet._slot_refs(bad_rows, slot)
+        with self.assertRaises(ValueError):
+            packet._e8_target({0x2000: ('e8fb0f00', 'call')}, 0x2000)
+        with self.assertRaises(ValueError):
+            packet._hx(True)
 
 
 if __name__ == '__main__':
