@@ -59,10 +59,15 @@ def _node_slots(node):
     state = object.__getattribute__(node, "__dict__")
     if type(state) is not dict:
         raise ValueError("node slots must be a plain dict")
+    # Slot names are exact str keys: a str-subclass key in the
+    # instance dict hash-equals the slot name, so membership and
+    # the set comparison below both spelled a slot nobody stored
+    # under its documented name.
     for slot in ("payload", "down", "next"):
-        if slot not in state:
+        if not any(type(key) is str and key == slot for key in state):
             raise ValueError("node is missing slot %r" % slot)
-    if set(state) != {"payload", "down", "next"}:
+    if set(state) != {"payload", "down", "next"} or any(
+            type(key) is not str for key in state):
         raise ValueError("node carries extra slots: %r" % (node,))
     return state["payload"], state["down"], state["next"]
 RELEASE_HELPER = 0x5D350C0
