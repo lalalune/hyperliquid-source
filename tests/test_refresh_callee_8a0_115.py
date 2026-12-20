@@ -252,6 +252,79 @@ def test_native_width_exactness():
                         produce80=-1)["produce80"] == (1 << 64) - 1)
 
 
+def test_state_fields_read_from_exact_stored_keys():
+    # A str-subclass key hash-equals the documented field name,
+    # so subscripting spelled state/produce fields from fields
+    # nobody stored under those names, and exact-key writes
+    # would have left both spellings behind. A truthy "false"
+    # subobject flag likewise ran the refresh for a null
+    # subobject.
+    class SubStr(str):
+        pass
+
+    class LyingDict(dict):
+        pass
+
+    def respell(record, name):
+        record[SubStr(name)] = record.pop(name)
+        return record
+
+    def refused(state, values, prod=None):
+        try:
+            refresh_step(state, 0, iter(values),
+                         produce() if prod is None else prod,
+                         "db", 0x1234, 42)
+        except (ValueError, KeyError):
+            return True
+        return False
+
+    state = fresh_state()
+    state["subobject_present"] = "false"
+    check("truthy subobject flag refused",
+          refused(state, [150, 160]))
+    check("dict-subclass state refused",
+          refused(LyingDict(fresh_state()), [150, 160]))
+    for name in ("subobject_present", "counter_lo", "snapshot",
+                 "no_progress", "published", "head",
+                 "last_value"):
+        state = respell(fresh_state(), name)
+        check("str-subclass state %s refused" % name,
+              refused(state, [150, 160]))
+        check("refused %s leaves no exact-key write" % name,
+              name not in [k for k in state if type(k) is str])
+    for name in ("produce70", "produce88"):
+        check("str-subclass %s refused" % name,
+              refused(fresh_state(), [150, 160],
+                      respell(produce(), name)))
+    check("dict-subclass produce refused",
+          refused(fresh_state(), [150, 160], LyingDict(produce())))
+    # Unread arms stay unread: a null subobject reads only the
+    # flag, and the no-progress arm never loads head/produce.
+    state = respell(fresh_state(), "counter_lo")
+    state["subobject_present"] = False
+    check("noop reads only the flag",
+          refresh_step(state, 0, iter([]), None,
+                       "db", 0x1234, 42)["path"] == "noop")
+    state = respell(fresh_state(), "head")
+    result = refresh_step(state, 1, iter([200000]), None,
+                          "db", 0x1234, 42)
+    check("no-progress arm leaves head/produce unread",
+          result["path"] == "no-progress"
+          and state["no_progress"] == 1)
+    # Exact companion shapes refuse subclass spellings too.
+    for make in (lambda: walk_slots({0x1111: None}, 0x1111),
+                 lambda: format_name(SubStr("db"), 0x1234, 42),
+                 lambda: move_string(SubStr("db")),
+                 lambda: publish_copy(LyingDict({"seq": 1})),
+                 lambda: publish_copy({SubStr("seq"): 1})):
+        try:
+            make()
+        except ValueError:
+            check("exact companion shape refusal", True)
+        else:
+            check("exact companion shape refusal", False)
+
+
 def main():
     for name, fn in sorted(dict(globals()).items()):
         if name.startswith("test_"):
