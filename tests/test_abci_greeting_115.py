@@ -362,3 +362,16 @@ class LsdaOrderWitnessRangeTest(unittest.TestCase):
             with self.subTest(site=site), self.assertRaises(ValueError):
                 m.callsite_witness(entries, site, length)
         self.assertEqual(m.callsite_witness([row], 0x100, 5), row)
+
+
+class DecCellAsciiDigitTests(unittest.TestCase):
+    def test_non_ascii_digits_are_not_canonical_decimal(self):
+        for value in ('\u00b2', '-\u00b2', '\uff14\uff12', '-\uff14\uff12'):
+            with self.subTest(value=value), self.assertRaisesRegex(
+                    ValueError, 'count is not a canonical decimal'):
+                m._dec_cell(value, 'count')
+
+    def test_ascii_decimal_still_parses(self):
+        self.assertEqual(m._dec_cell('42', 'count'), 42)
+        self.assertEqual(m._dec_cell('-42', 'count'), -42)
+        self.assertEqual(m._dec_cell('0', 'count'), 0)

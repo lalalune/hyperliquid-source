@@ -1261,7 +1261,7 @@ def _hex_cell(value, label, allow_empty=False):
 
 
 def _dec_cell(value, label):
-    require(type(value) is str and value
+    require(type(value) is str and value and value.isascii()
             and (value.isdigit()
                  or (value[0] == '-' and value[1:].isdigit())),
             label + ' is not a canonical decimal')
