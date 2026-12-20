@@ -128,5 +128,32 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
 
+    def test_native_width_operands(self):
+        import struct
+        from unittest import mock
+        data = (b'ab' + b'\x00' * 14 + b'\x00' * 8 + struct.pack('<QII', 2, 3, 4)
+                + b'\x48\x8d\x05' + struct.pack('<i', 0x200 - 47) + b'\x90' * 8)
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        dyn = [{'name': '.dynsym', 'type': 11, 'address': 1000, 'offset': 24, 'size': 48},
+               {'name': '.dynstr', 'type': 3, 'address': 2000, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 2), b'ab')
+            for fn, args in ((packet.read_va, (data, 0, -1)),
+                             (packet.read_va, (data, 1 << 64, 0)),
+                             (packet.read_va, (data, -1, 1)),
+                             (packet.rip_target, (data, 40, b'\x48\x8d\x05', 16)),
+                             (packet.rip_target, (data, 40, b'\x48\x8d\x05', 6)),
+                             (packet.location, (data, {-16: 0}, -16)),
+                             (packet.location, (data, {16: True}, 16)),
+                             (packet.location, (data, {16: 1 << 64}, 16)),
+                             (packet.lea_refs, (data, -1)),
+                             (packet.lea_refs, (data, 1 << 64))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        with mock.patch.object(packet, 'sections', lambda data: dyn):
+            for index in (-1, 1 << 32):
+                with self.assertRaisesRegex(ValueError, '32-bit r_sym'):
+                    packet.dynamic_symbol_name(data, index)
+
 if __name__ == '__main__':
     unittest.main()
