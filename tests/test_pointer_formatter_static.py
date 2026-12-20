@@ -170,5 +170,15 @@ class PointerFormatterTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class SimulateFormatterResultTests(unittest.TestCase):
+    def test_write_method_result_must_be_exact_byte(self):
+        desc=struct.pack('<QQQ',11,22,33)
+        self.assertEqual(subject.simulate_formatter(0,desc,lambda *a:0),0)
+        self.assertEqual(subject.simulate_formatter(0,desc,lambda *a:255),255)
+        for bad in (True,256,-1,'ok',1.0,None):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError,'exact byte'):
+                    subject.simulate_formatter(0,desc,lambda *a,bad=bad:bad)
+
 if __name__=='__main__':
     unittest.main()
