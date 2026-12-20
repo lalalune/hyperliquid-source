@@ -134,6 +134,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) is not float or type(right) is not float:
+        raise ValueError('fdiv requires exact float left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -143,6 +145,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and exact int left_bits/right_bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -160,10 +164,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1175,6 +1183,8 @@ DEAD = 0xA5A5A5A5A5A5A5A5
 
 
 def s64(v):
+    if type(v) is not int:
+        raise ValueError('s64 requires exact int v')
     v &= M64X
     return v - (1 << 64) if v >> 63 else v
 
@@ -1188,10 +1198,14 @@ def mix(*values):
 
 
 def fbits(x):
+    if type(x) is not float:
+        raise ValueError('fbits requires exact float x')
     return struct.unpack("<Q", struct.pack("<d", x))[0]
 
 
 def fval(bits):
+    if type(bits) is not int:
+        raise ValueError('fval requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & M64X))[0]
 
 

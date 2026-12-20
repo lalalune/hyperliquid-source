@@ -504,5 +504,44 @@ class ControlsAreAccounted(unittest.TestCase):
         self.assertEqual((p["seq_tag"], p["map_tag"], p["str_tag"], p["null_tag"]), (0xA, 0xB, 5, 7))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(t.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(t.sse_arith('add', t.to_bits(1.0), t.to_bits(2.0)), t.to_bits(3.0))
+        self.assertEqual(t.to_float(t.to_bits(1.5)), 1.5)
+        self.assertEqual(t.s64(5), 5)
+        self.assertEqual(t.s64((1 << 64) - 1), -1)
+        self.assertEqual(t.fval(t.fbits(2.5)), 2.5)
+        for fn, args in ((t.fdiv, (Real(1.0), 2.0)),
+                         (t.fdiv, (1.0, Real(2.0))),
+                         (t.sse_arith, (Text('add'), t.to_bits(1.0), t.to_bits(2.0))),
+                         (t.sse_arith, ('add', Va(t.to_bits(1.0)), t.to_bits(2.0))),
+                         (t.to_float, (Va(0),)),
+                         (t.to_float, (True,)),
+                         (t.to_bits, (Real(1.0),)),
+                         (t.s64, (Va(5),)),
+                         (t.s64, (True,)),
+                         (t.fbits, (Real(1.0),)),
+                         (t.fval, (Va(0),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
