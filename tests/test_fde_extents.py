@@ -242,6 +242,20 @@ class FdeExtentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Personality slot outside address space'):
             eh_frame_records(data)
 
+    def test_rejects_note_eh_frame_section(self):
+        # .eh_frame must be the loaded PROGBITS unwind image, as
+        # elf_index requires; a NOTE section of that name is not it.
+        data, _ = build()
+        struct.pack_into('<I', data, SHOFF + 4 * 64 + 4, 7)  # SHT_NOTE
+        with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
+            eh_frame_records(data)
+
+    def test_rejects_non_alloc_eh_frame_section(self):
+        data, _ = build()
+        struct.pack_into('<Q', data, SHOFF + 4 * 64 + 8, 0)  # no SHF_ALLOC
+        with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
+            eh_frame_records(data)
+
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
