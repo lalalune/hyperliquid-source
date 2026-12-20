@@ -369,5 +369,19 @@ class ExactReadAndRouteRowsTest(unittest.TestCase):
             m.hexrows([{'a': True}], {'a'})
         self.assertEqual(m.hexrows([{'a': 16}], {'a'}), [{'a': '0x10'}])
 
+
+class FileOffsetRangeTest(unittest.TestCase):
+    def test_span_crossing_u64_rejected(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 2,
+                 'address': (1 << 64) - 8, 'offset': 0, 'size': 16}]
+        for va, length in (((1 << 64) - 4, 8), ((1 << 64) + 4, 4)):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                m.file_offset(secs, va, length)
+
+    def test_in_space_span_kept(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 2,
+                 'address': 0x1000, 'offset': 0x40, 'size': 0x100}]
+        self.assertEqual(m.file_offset(secs, 0x1010, 8), 0x50)
+
 if __name__ == '__main__':
     unittest.main()
