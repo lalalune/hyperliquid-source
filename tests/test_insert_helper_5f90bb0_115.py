@@ -280,6 +280,54 @@ def test_element_count_increment_wraps_at_qword_width():
     assert state["element_count"] == 0
 
 
+def test_malformed_state_refused_before_allocating():
+    # A tuple/short buckets list, a non-dict nodes map, a dangling
+    # or cyclic link and an alloc_next naming a live node used to
+    # be discovered only after the new node was allocated (or hang
+    # the find walk), leaving an orphan node behind. Each must now
+    # refuse with ValueError and the state byte-for-byte unchanged.
+    import copy as _copy
+    cases = []
+    st = new_table()
+    st["buckets"] = (None,)
+    cases.append(st)
+    st = new_table()
+    st["bucket_count"] = 13
+    cases.append(st)
+    st = new_table()
+    st["nodes"] = []
+    cases.append(st)
+    st = new_table()
+    insert(st, 5)
+    st["head"] = 0x99999
+    cases.append(st)
+    st = new_table()
+    node, _ = insert(st, 5)
+    st["nodes"][node]["next"] = node
+    cases.append(st)
+    st = new_table()
+    node, _ = insert(st, 5)
+    st["alloc_next"] = node
+    cases.append(st)
+    st = new_table()
+    del st["head"]
+    cases.append(st)
+    for state in cases:
+        before = _copy.deepcopy(state)
+        try:
+            insert(state, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed state accepted: %r"
+                                 % (before,))
+        assert state == before
+    # A well-formed table still inserts.
+    st = new_table()
+    node, inserted = insert(st, 7)
+    assert inserted is True and st["nodes"][node]["key"] == 7
+
+
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
@@ -298,6 +346,7 @@ TESTS = [
     test_packet_excerpts_present,
     test_native_width_exactness,
     test_element_count_increment_wraps_at_qword_width,
+    test_malformed_state_refused_before_allocating,
 ]
 
 

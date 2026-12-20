@@ -277,6 +277,70 @@ def _rehash(state, new_count, saved_state):
     state["bucket_count"] = new_count
 
 
+def _validate_state(state, bucket_count):
+    """Refuse a malformed table state before insert mutates it.
+
+    The documented state is a plain dict carrying exactly the
+    modelled fields: ``nodes`` is a plain dict of plain
+    ``{"next", "key"}`` node dicts, ``buckets`` is a plain list
+    with one slot per bucket, and ``head``/slot/``next`` links
+    name nodes that exist. Without this gate a tuple/short
+    ``buckets``, a non-dict ``nodes`` or a dangling link was only
+    discovered after the new node had been allocated (and
+    ``next_resize`` possibly moved by need_rehash), leaving an
+    orphan node in the table and the element count unincremented;
+    a cyclic ``next`` chain hung the find phase outright, and an
+    ``alloc_next`` naming a live node overwrote that node.
+    """
+    fields = {"nodes", "buckets", "buckets_ptr", "bucket_count",
+              "head", "element_count", "max_load_factor",
+              "next_resize", "alloc_next"}
+    if type(state) is not dict or set(state) != fields:
+        raise ValueError("state must be an exact dict with the "
+                         "documented table fields")
+    nodes = state["nodes"]
+    buckets = state["buckets"]
+    if type(nodes) is not dict:
+        raise ValueError("nodes must be an exact dict")
+    if type(buckets) is not list or len(buckets) != bucket_count:
+        raise ValueError("buckets must be an exact list with one "
+                         "slot per bucket")
+    _exact_count(state["buckets_ptr"], "buckets_ptr")
+    alloc_next = _exact_count(state["alloc_next"], "alloc_next")
+    if alloc_next in nodes:
+        raise ValueError("alloc_next names a live node")
+    for addr, node in nodes.items():
+        if type(addr) is not int or type(node) is not dict \
+                or set(node) != {"next", "key"}:
+            raise ValueError("node must be an exact "
+                             "{'next', 'key'} dict at an exact "
+                             "integer address")
+        _u64(node["key"])
+        nxt = node["next"]
+        if nxt is not None and (type(nxt) is not int
+                                or nxt not in nodes):
+            raise ValueError("node next link is dangling")
+    # The next links form the one list: a cycle anywhere in it
+    # never reaches the null the find/rehash walks stop at.
+    for addr in nodes:
+        seen = set()
+        cur = addr
+        while cur is not None:
+            if cur in seen:
+                raise ValueError("node next chain is cyclic")
+            seen.add(cur)
+            cur = nodes[cur]["next"]
+    head = state["head"]
+    if head is not None and (type(head) is not int
+                             or head not in nodes):
+        raise ValueError("head link is dangling")
+    for slot in buckets:
+        if slot is not None and (type(slot) is not int or (
+                slot != BB and slot not in nodes)):
+            raise ValueError("bucket slot link is dangling")
+    return nodes
+
+
 def insert(state, key):
     """Insert helper 0x5f90bb0: insert ``key`` if absent.
 
@@ -286,17 +350,21 @@ def insert(state, key):
     # read into locals first, so a refused insert mutates nothing
     # (not even the spelling of element_count).
     key = _u64(key)
-    element_count = _exact_count(state["element_count"],
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict with the "
+                         "documented table fields")
+    element_count = _exact_count(state.get("element_count"),
                                  "element count")
-    bucket_count = _exact_count(state["bucket_count"], "bucket count")
+    bucket_count = _exact_count(state.get("bucket_count"),
+                                "bucket count")
     if bucket_count == 0:
         raise ValueError("bucket count must be nonzero")
-    _exact_factor(state["max_load_factor"])
-    _exact_count(state["next_resize"], "next_resize")
-    _exact_count(state["alloc_next"], "alloc_next")
+    _exact_factor(state.get("max_load_factor"))
+    _exact_count(state.get("next_resize"), "next_resize")
+    _exact_count(state.get("alloc_next"), "alloc_next")
+    nodes = _validate_state(state, bucket_count)
     state["element_count"] = element_count
     state["bucket_count"] = bucket_count
-    nodes = state["nodes"]
     if state["element_count"] != 0:
         bkt = key % state["bucket_count"]
         slot = state["buckets"][bkt]
