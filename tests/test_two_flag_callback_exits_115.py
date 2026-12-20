@@ -660,6 +660,65 @@ def differential_cases():
     return count
 
 
+def test_lock_fail_map_exact():
+    # A falsy non-dict must not read as "no lock failures".
+    for bad in ([], "", 0, False):
+        mem = build_170([FAKE[0]] + [KNOWN_CHAIN_FN] * 4)
+        log = []
+        try:
+            free_mem_with_cache(mem, log, THIS, 30, lock_fail=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lock_fail %r accepted" % (bad,))
+        assert log == [] and mem.q(THIS + 0x10) == 100
+    # Bool/float keys refuse; a wide key lands on the masked
+    # mutex address instead of being silently missed.
+    for bad_key in (True, float(THIS + 0x30)):
+        mem = build_170([FAKE[0]] + [KNOWN_CHAIN_FN] * 4)
+        try:
+            free_mem_with_cache(mem, [], THIS, 30,
+                                lock_fail={bad_key: 11})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lock_fail key %r accepted"
+                                 % (bad_key,))
+    mem = build_170([FAKE[0]] + [KNOWN_CHAIN_FN] * 4)
+    log = []
+    try:
+        free_mem_with_cache(mem, log, THIS, 30,
+                            lock_fail={(1 << 64) + THIS + 0x30: 11})
+        raise AssertionError("expected ThrowSystemError")
+    except ThrowSystemError as exc:
+        assert exc.code == 11
+    assert log == [("lock", THIS + 0x30, 11), ("throw", 11)], log
+    # Two spellings of one mutex address are ambiguous.
+    mem = build_170([FAKE[0]] + [KNOWN_CHAIN_FN] * 4)
+    try:
+        free_mem_with_cache(
+            mem, [], THIS, 30,
+            lock_fail={THIS + 0x30: 11,
+                       (1 << 64) + THIS + 0x30: 22})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate lock_fail address accepted")
+    # The 0x606a650 gates return before any lock: the map stays
+    # unread there, and is refused once a lock is taken.
+    mem = build_650(flag98=0)
+    assert maybe_end_write_stall(mem, [], THIS2, LOCAL_HEAD,
+                                 lock_fail=[]) == "gated_flag"
+    mem = build_650()
+    try:
+        maybe_end_write_stall(mem, [], THIS2, LOCAL_HEAD,
+                              lock_fail=[])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lock_fail [] accepted at the lock")
+
+
 def test_native_width_exactness():
     mem = Mem(ARENA, 0x1000)
     mem.setq(ARENA + 0x10, 100)
