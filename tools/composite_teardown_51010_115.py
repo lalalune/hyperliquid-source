@@ -83,6 +83,21 @@ def _identity(name, value):
     return value
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 def _string_plan(name, value):
     """Snapshot one array slot into delete sizes (None = inline).
 
@@ -101,15 +116,15 @@ def _string_plan(name, value):
         if type(field) is not StringField:
             raise ValueError("%s element is not a StringField: %r"
                              % (name, field))
-        inline = field.inline
+        inline = _field(field, "inline", name + " element")
         if type(inline) is not bool:
             raise ValueError("%s inline flag is not a bool: %r"
                              % (name, inline))
         if inline:
             plan.append(None)
         else:
-            plan.append((_identity(name + " pointer", field.pointer),
-                         (_qword(name + " capacity", field.capacity)
+            plan.append((_identity(name + " pointer", _field(field, "pointer", name + " element")),
+                         (_qword(name + " capacity", _field(field, "capacity", name + " element"))
                           + 1) & MASK64))
     return plan
 
@@ -182,20 +197,20 @@ def teardown_composite(obj):
     # subclass value) cannot half-tear-down the object.
     # Inline pointer/capacity slots and the null-begin
     # ptr_cap_size stay unread, as in the binary.
-    member = _identity("member", obj.member)
-    first_plan = _string_plan("first", obj.first)
-    first_count = _qword("first_count", obj.first_count)
+    member = _identity("member", _field(obj, "member", "object"))
+    first_plan = _string_plan("first", _field(obj, "first", "object"))
+    first_count = _qword("first_count", _field(obj, "first_count", "object"))
     if first_count != len(first_plan):
         raise ValueError("first count does not match first array")
-    second_plan = _string_plan("second", obj.second)
-    second_buffer_size = obj.second_buffer_size
+    second_plan = _string_plan("second", _field(obj, "second", "object"))
+    second_buffer_size = _field(obj, "second_buffer_size", "object")
     if second_buffer_size is not None:
         second_buffer_size = _qword("second_buffer_size",
                                     second_buffer_size)
-    head_count = _qword("head_count", obj.head_count)
-    ptr_begin = _identity("ptr_begin", obj.ptr_begin)
-    ptr_end = _identity("ptr_end", obj.ptr_end)
-    ptr_cap_size = (_qword("ptr_cap_size", obj.ptr_cap_size)
+    head_count = _qword("head_count", _field(obj, "head_count", "object"))
+    ptr_begin = _identity("ptr_begin", _field(obj, "ptr_begin", "object"))
+    ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
+    ptr_cap_size = (_qword("ptr_cap_size", _field(obj, "ptr_cap_size", "object"))
                     if ptr_begin is not None else None)
     events = []
     # Phase 1: member.
