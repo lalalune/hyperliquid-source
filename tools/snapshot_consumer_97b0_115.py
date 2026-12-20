@@ -30,7 +30,11 @@ WALKER = 0x5D4D490
 
 # The global int->string registry at 0x65039c8, keys 0..8, built by the
 # static initializer 0x5efbd80 (see derive_names.py in the packet).
-REGISTRY = [
+# The registry and pair table are pinned .rodata: tuples, not
+# lists, so a caller cannot rewrite or delete a name between
+# builds and have the next snapshot write a counter under a
+# name the binary never chose (or crash on a shortened table).
+REGISTRY = (
     "db.wal_bytes_written",
     "db.wal_syncs",
     "db.user_bytes_written",
@@ -40,11 +44,11 @@ REGISTRY = [
     "db.user_writes_with_wal",
     "db.user_write_stall_micros",
     "write-buffer-manager-limit-stops",
-]
+)
 
 # The sibling pair table at 0x6503a00 (keys 1..21), built by the same
 # initializer; the consumer does not read it, it is recorded for context.
-PAIR_TABLE = [
+PAIR_TABLE = (
     (1, "NumFiles", "Files"),
     (2, "CompactedFiles", "CompactedFiles"),
     (3, "SizeBytes", "Size"),
@@ -66,7 +70,7 @@ PAIR_TABLE = [
     (19, "KeyDrop", "KeyDrop"),
     (20, "RblobGB", "Rblob(GB)"),
     (21, "WblobGB", "Wblob(GB)"),
-]
+)
 
 # The two-digit table the binary builds on the stack from thirteen
 # .rodata chunks (0x451750, 0x453230, 0x456910, 0x453e00, 0x451db0,
@@ -182,10 +186,16 @@ def u64_to_double(v):
 def format_f(x):
     """C printf("%f") of a double: 6 digits after the point.
 
+    The argument is the double the DIVSD produced: an exact
+    float only. A bool/int spelling would silently format as
+    1.000000/1.000000 and a str/Decimal crashes raw in isnan.
+
     Python's "%.6f" matches C except for NaN: C prints "-nan" for the
     negative (sign-bit-set) QNaN that x86 DIVSD produces, while Python
     prints "nan" for any NaN.
     """
+    if type(x) is not float:
+        raise ValueError("format_f argument is not an exact float: %r" % (x,))
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
@@ -202,18 +212,36 @@ def select_slot_now(links):
     0x5d4d490; if all four compared links carry the walker slot, the
     fifth link's slot is called.  Returns the chosen link's return.
     """
-    if len(links) != 5:
+    # The chain is an exact list/tuple of five (slot, return)
+    # pairs. len() alone lets a dict spell the chain with its
+    # keys, a str with its characters, and a bytes/list/dict
+    # pair spell a link by unpacking. Pairs are checked as the
+    # walk reaches them, so links past the winner stay unread;
+    # the fifth link's slot is never compared, only its return
+    # is read, so its slot value stays unvalidated.
+    if type(links) not in (list, tuple) or len(links) != 5:
         raise ValueError("the walk reads exactly five links")
-    for slot, value in links[:4]:
+    for link in links[:4]:
+        if type(link) is not tuple or len(link) != 2:
+            raise ValueError("chain link is not an exact (slot, return) pair")
+        slot, value = link
         # Slot addresses are qwords: a wide spelling of the
         # walker address is the walker slot.
         if _exact_qword(slot, "slot") != WALKER:
             return _exact_qword(value, "slot return")
+    if type(links[4]) is not tuple or len(links[4]) != 2:
+        raise ValueError("chain link is not an exact (slot, return) pair")
     return _exact_qword(links[4][1], "slot return")
 
 
 def map_at(registry, i):
     """std::map::at(i): the key must exist, else out_of_range ("map::at")."""
+    # The registry is the plain int->string map and the key a
+    # plain int: a dict subclass could spell the name through
+    # __getitem__, and True/1.0 hash-equal key 1 without being
+    # it, selecting a name the caller never asked for.
+    if type(registry) is not dict or type(i) is not int:
+        raise ValueError("map::at")
     if i not in registry:
         raise ValueError("map::at")
     return registry[i]
@@ -222,7 +250,16 @@ def map_at(registry, i):
 def insert_or_assign(out, key, value):
     """The out-map insert-or-assign (lower_bound + map_insert 0x5ef3c80
     on a miss, string move-assign 0x5eebb20 into node+0x40).  In dict
-    terms this is plain assignment; a miss creates the entry."""
+    terms this is plain assignment; a miss creates the entry.
+
+    The out map is a std::map<std::string, std::string>: an
+    exact dict with exact string keys and values. A dict
+    subclass could spell the store through __setitem__, and a
+    non-string key/value is an entry the binary never writes.
+    """
+    if type(out) is not dict or type(key) is not str \
+            or type(value) is not str:
+        raise ValueError("out map entry is not an exact str -> str pair")
     out[key] = value
 
 
@@ -230,7 +267,11 @@ def build_map(counters, slot_now, last):
     """The whole consumer behaviour.  counters is the nine u64 values at
     owner+0x00..0x40; slot_now is the chosen chain slot's return; last
     is owner+0x790.  Returns the out map (dict of str -> str)."""
-    if len(counters) != 9:
+    # The nine counters are an exact list/tuple: len() alone
+    # lets a nine-key dict spell the counters with its keys
+    # (keys 0..8 sum as the counter values), a nine-byte bytes
+    # with its byte values, and a subclass spell them per read.
+    if type(counters) not in (list, tuple) or len(counters) != 9:
         raise ValueError("nine counters")
     # Validate every u64 input before writing any entry.
     counters = [_exact_qword(c, "counter") for c in counters]
