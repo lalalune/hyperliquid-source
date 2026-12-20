@@ -177,6 +177,24 @@ def test_delegation_length_at_qword_width():
     assert hash64(bytearray(b"abc")) == hash64(b"abc")
 
 
+
+def test_strided_or_multidim_view_refused():
+    # bytes() compacts a strided view and flattens a 2-D one, so
+    # the body would hash bytes that are not the caller's buffer:
+    # memoryview(b"aXbXcXdX")[::2] silently hashed as b"abcd".
+    from array import array
+    for bad in (memoryview(bytearray(b"aXbXcXdX"))[::2],
+                memoryview(bytearray(b"abcd"))[::-1],
+                memoryview(array("B", b"abcd")).cast("B", [2, 2])):
+        try:
+            hash64(bad)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("strided/multi-dim view accepted")
+    assert hash64(memoryview(b"abcd")) == hash64(b"abcd")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
