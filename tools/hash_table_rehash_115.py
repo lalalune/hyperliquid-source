@@ -155,6 +155,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     seen = set()
     cur = table.head
     while cur is not None:
+        if type(cur) is not Node:
+            # Exact Node only, like the exact Table above: a duck
+            # or subclass node can spell hash_code/next through
+            # properties, and a next setter that drops the splice
+            # assignment left rehash returning success over a
+            # chain that never took the splice. Refuse during
+            # collection, before the list is detached.
+            raise ValueError("node %r is not an exact Node" % (cur,))
         if id(cur) in seen:
             raise ValueError("node list does not terminate")
         seen.add(id(cur))
