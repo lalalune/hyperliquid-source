@@ -72,6 +72,14 @@ class DrainTrace:
     """What one drain run observed: call count and read counts."""
 
     def __init__(self, calls, qword_reads, dword_reads):
+        # Trace counts are plain non-negative tallies: a bool or
+        # float count aliases 1 / spells a fractional read count
+        # no drain run can observe.
+        for name, value in (("calls", calls),
+                            ("qword_reads", qword_reads),
+                            ("dword_reads", dword_reads)):
+            if type(value) is not int or value < 0:
+                raise ValueError("%s must be an exact count" % name)
         self.calls = calls
         self.qword_reads = qword_reads
         self.dword_reads = dword_reads
@@ -105,13 +113,20 @@ def drain_until_quiet(obj, worker):
         # mutates a pending field to a bool/float refuses
         # instead of aliasing 1; the dword stays unread while
         # the qword is non-zero.
-        if _pending(obj.pending_qword, UINT64_MAX,
+        missing = object()
+        pending_qword = getattr(obj, "pending_qword", missing)
+        if pending_qword is missing:
+            raise ValueError("pending_qword field must be stored")
+        if _pending(pending_qword, UINT64_MAX,
                     "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
         dword_reads += 1
-        if _pending(obj.pending_dword, UINT32_MAX,
+        pending_dword = getattr(obj, "pending_dword", missing)
+        if pending_dword is missing:
+            raise ValueError("pending_dword field must be stored")
+        if _pending(pending_dword, UINT32_MAX,
                     "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1

@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from drain_until_quiet_51d10_115 import (
     CALLEE_ARG_OFFSET,
     DrainObject,
+    DrainTrace,
     drain_until_quiet,
 )
 
@@ -186,8 +187,35 @@ def main():
                                            lambda a: None),
                   "lying DrainObject subclass raises")
 
+    test_missing_pending_fields_and_trace_counts_refused()
+
     print("%d checks pass" % CHECKS[0])
 
+
+
+def test_missing_pending_fields_and_trace_counts_refused():
+    # A worker that deletes a pending field must refuse with
+    # ValueError on the next read, not crash raw mid-loop.
+    obj = DrainObject(1, 0)
+
+    def delete_qword(arg):
+        del obj.pending_qword
+
+    expect_raises(lambda: drain_until_quiet(obj, delete_qword),
+                  "deleted pending_qword did not raise")
+    obj = DrainObject(0, 1)
+
+    def delete_dword(arg):
+        del obj.pending_dword
+
+    expect_raises(lambda: drain_until_quiet(obj, delete_dword),
+                  "deleted pending_dword did not raise")
+    for bad in ((True, 1, 1), (0, 1.0, 1), (0, 1, -1)):
+        expect_raises(lambda bad=bad: DrainTrace(*bad),
+                      "inexact trace count did not raise")
+    trace = DrainTrace(0, 1, 1)
+    check((trace.calls, trace.qword_reads, trace.dword_reads)
+          == (0, 1, 1), "exact trace counts stored")
 
 if __name__ == "__main__":
     main()
