@@ -49,5 +49,17 @@ class SignedScalarEvidenceTests(unittest.TestCase):
             native.verify_rows(type(self).read(start, size), start, [(start, b"")] + rows)
 
 
+    def test_row_operands_must_be_exact(self):
+        rows = [(0x1000, b"\x90"), (0x1001, b"\xc3")]
+        native.verify_rows(b"\x90\xc3", 0x1000, rows)
+        for raw, start, broken in (
+                (bytearray(b"\x90\xc3"), 0x1000, rows),
+                (b"\x90\xc3", True, [(True, b"\x90\xc3")]),
+                (b"\x90\xc3", 0x1000, [(0x1000, bytearray(b"\x90")), (0x1001, b"\xc3")]),
+                (b"\x90\xc3", 0x1000, [[0x1000, b"\x90"], [0x1001, b"\xc3"]])):
+            with self.assertRaises(ValueError):
+                native.verify_rows(raw, start, broken)
+
+
 if __name__ == "__main__":
     unittest.main()
