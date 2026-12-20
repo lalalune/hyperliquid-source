@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-mempool-report-25f1340",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39785280,
+      "end": 39786915,
+      "label": "Clocked JSON report for a local transaction admitted to the mempool",
+      "target_body_sha256": "9be60a3451ad5c711521c4edfd23736076daf4fbcf0de56f57af1da60a95d7ab",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1635,
+        "body_sha256": "6bc78214a5637a8dc6a8b8ea65e9b9d0c832b389ce54766215e3b3e7cc81d283"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-mempool-report-25f2b70",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39791472,
+      "end": 39793119,
+      "label": "Clocked JSON report for added and known RPC transactions",
+      "target_body_sha256": "2b549326cdce4b11ceb63fc98896e0f72e97542710ae153484db99fb17a0a53f",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 1635,
+        "length": 1647,
+        "body_sha256": "59325777b984ad9e2ac5d452a4f0341341f873b11deefaed8f7c3a9f97a93857"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-mempool-report-25ef860",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39778400,
+      "end": 39779763,
+      "label": "Clocked JSON report for eviction of a displaced block",
+      "target_body_sha256": "a3a824076a135e9c9958b1ec13ef43a3ba0f7779f3a67e27a5e8237861d85ab8",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 3282,
+        "length": 1363,
+        "body_sha256": "0ccdbd5c4208848f488a7e27f0d219039223c3fd14cc3fc95952a1382c3c23c5"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-mempool-report-25f69f0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39807472,
+      "end": 39808721,
+      "label": "Clocked JSON report for a borrowed block registration result",
+      "target_body_sha256": "99ff159244b7cc4ee9867349e9b53276f388c4f2132deccfcc621af078d40729",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 4645,
+        "length": 1249,
+        "body_sha256": "b39db7a0576e375249242a50a5d31e5cab1cbc8707608255411af2b6acbaaa26"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-mempool-report-2e21840",
+      "target": "node115",
+      "component": "consensus",
+      "start": 48371776,
+      "end": 48372756,
+      "label": "Serialize Registered, NotNew and Equivocation from a block registration",
+      "target_body_sha256": "4bdd74d6dd7886b841b2829c50115ca9c6743ef31703bec77b076ae6cd08f8d5",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 5894,
+        "length": 980,
+        "body_sha256": "a839197da79358d002f806b37b5f019c00e9b8e2164b60c71fc636141d508ad4"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-mempool-report-25f2530",
+      "target": "node115",
+      "component": "foundation",
+      "comparison_mode": "extent-mismatch",
+      "start": 39789872,
+      "end": 39791470,
+      "label": "Clocked JSON report for missing transaction hashes in a stored block",
+      "target_body_sha256": "10f8a656b2e39025d2f8f5c6853e77d01b133f2772b6f6fde67aa9c04926bbad",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/unequal.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1636,
+        "body_sha256": "61ad67d8389ab5ff0be34cb85ebec183229f2efd792a3e1b63a4aea5b16777ed"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Complete #115 .text FDE, verified caller and complete linked STT_FUNC with a different extent",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json"
+    },
+    {
+      "id": "node115-re008-mempool-report-25fbb90",
+      "target": "node115",
+      "component": "consensus",
+      "comparison_mode": "extent-mismatch",
+      "start": 39828368,
+      "end": 39839014,
+      "label": "Compact consensus error encoder called by block registration",
+      "target_body_sha256": "601806b923c808d560deeb5baeb673683116a6f85657ab43d5dee4d490f73c35",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-mempool-event-reports/unequal.bin",
+        "encoding": "binary",
+        "offset": 1636,
+        "length": 10330,
+        "body_sha256": "809253015e399070239e6434acce0f3eb75bc69c4daa158a9450c4a73bc6f79a"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "boundary_basis": "Complete #115 .text FDE, verified caller and complete linked STT_FUNC with a different extent",
+      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json"
+    }
+  ]
+}
