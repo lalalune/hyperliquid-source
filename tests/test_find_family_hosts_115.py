@@ -726,6 +726,25 @@ def test_addresses_pinned():
     assert OPTIONS_LIST_NODE_SIZE == 0x28
 
 
+def test_hash_bytes_strided_view():
+    import find_family_hosts_115 as _m
+    for raw in (b"hello", b"hello world hello!"):
+        out = bytearray()
+        for byte in raw:
+            out += bytes([byte, 0xEE])
+        for view in (memoryview(bytes(out))[::2],
+                     memoryview(raw)[::-1],
+                     memoryview(bytearray(raw * 2)).cast(
+                         "B", (2, len(raw)))):
+            try:
+                _m.hash_bytes(view)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided view hashed")
+    assert _m.hash_bytes(memoryview(b"hello")) == _m.hash_bytes(b"hello")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
