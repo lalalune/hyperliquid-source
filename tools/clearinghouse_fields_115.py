@@ -67,7 +67,18 @@ META_CALL = (0x4482213, META_SERIALIZER)
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    # Exact str only, as in freeze_snapshot_115.fixed: a str subclass
+    # spells the expected bytes through its own value, and a bytes
+    # expectation crashes raw in fromhex instead of refusing.
+    if type(expect) is not str:
+        raise ValueError('fixed check requires an exact str expectation')
+    try:
+        raw = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not raw:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -86,6 +97,12 @@ def call_target(data, va):
 
 
 def name_at(data, lea_va, length):
+    # The length is the mov edx, imm32 beside the lea, so it is an
+    # exact dword: bool True aliases length 1, an int subclass is
+    # not the length in the instruction, and a float, negative or
+    # wider-than-dword length crashes raw in struct.pack.
+    if type(length) is not int or not 1 <= length <= 0xFFFFFFFF:
+        raise ValueError('name length must be an exact dword')
     target = rip_lea_target(data, lea_va)
     length_insn = read_va(data, lea_va + 7, 12)
     if bytes([0xba]) + struct.pack('<I', length) not in length_insn:
@@ -143,6 +160,10 @@ def bind(data, fdes=None):
 
 
 def render(result):
+    # The evidence packet is a plain dict; a dict subclass, list or
+    # str would render silently as a packet no bind() produced.
+    if type(result) is not dict:
+        raise ValueError('result must be an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
