@@ -342,7 +342,20 @@ class EnumMap:
         self.entries = dict(entries)
 
     def lookup(self, key):
-        return self.entries.get(key)
+        # Entries mutated/deleted after construction, and a
+        # bool/float key aliasing an int entry through hash
+        # equality, must refuse instead of fabricating a name
+        # (or crashing with AttributeError on the missing field).
+        state = object.__getattribute__(self, "__dict__")
+        entries = state.get("entries") if type(state) is dict else None
+        if type(entries) is not dict or any(
+                type(k) is not int or type(v) is not str
+                for k, v in entries.items()):
+            raise ValueError('exact dict of exact int keys/str '
+                             'names required')
+        if type(key) is not int:
+            raise ValueError('enum key must be an exact integer')
+        return entries.get(key)
 
 
 # --- the serializer -------------------------------------------------------
@@ -357,10 +370,10 @@ def serialize(kind, value, enum_maps=None):
     or a missing key behaves like the binary's empty .bss map:
     the kind reports 0, i.e. (False, None).
     """
-    if enum_maps is None:
-        enum_maps = {}
-    if type(enum_maps) is not dict:
-        raise ValueError('exact dict enum_maps required')
+    # enum_maps is read only on the enum kinds below: scalar and
+    # unhandled kinds leave it unread, like the value on an
+    # unhandled kind, instead of refusing a malformed maps
+    # argument the binary never consults for those kinds.
     kind = _exact_int(kind, "kind") & UINT32_MAX
     if not 0 <= kind <= KIND_MAX or kind in UNSUPPORTED_KINDS:
         return (False, None)
@@ -383,9 +396,15 @@ def serialize(kind, value, enum_maps=None):
     if kind == 10:
         return (True, format_double(value))
     if kind in ENUM_MAPS:
+        if enum_maps is None:
+            enum_maps = {}
+        if type(enum_maps) is not dict:
+            raise ValueError('exact dict enum_maps required')
         enum_map = enum_maps.get(ENUM_MAPS[kind])
         if enum_map is None:
             return (False, None)
+        if type(enum_map) is not EnumMap:
+            raise ValueError('exact EnumMap required')
         value = _exact_int(value, "value") & (UINT32_MAX if kind == 14 else 0xFF)
         name = enum_map.lookup(value)
         if name is None:

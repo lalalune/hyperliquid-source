@@ -242,7 +242,41 @@ def test_exact_operands():
             check("exact refuse %r" % (args,), True, True)
         else:
             check("exact refuse %r" % (args,), False, True)
+def test_enum_maps_unread_and_exact():
+    # Scalar/unhandled kinds never consult enum_maps.
+    check("scalar kind ignores enum_maps",
+          m.serialize(1, 42, []), (True, "42"))
+    check("unhandled kind ignores enum_maps",
+          m.serialize(17, "garbage", object()), (False, None))
+    # Enum kinds still refuse malformed maps and map values.
+    for bad_maps in ([], {0x65070A0: object()},
+                     {0x65070A0: {1: "one"}}):
+        try:
+            m.serialize(11, 1, bad_maps)
+        except ValueError:
+            check("malformed enum map refused %r" % (bad_maps,),
+                  True, True)
+        else:
+            check("malformed enum map refused %r" % (bad_maps,),
+                  False, True)
+    # A deleted/mutated entries field and aliasing keys refuse.
+    enum_map = m.EnumMap({1: "one"})
+    del enum_map.entries
+    for fn in (lambda: enum_map.lookup(1),
+               lambda: m.EnumMap({1: "one"}).lookup(True),
+               lambda: m.EnumMap({1: "one"}).lookup(1.0)):
+        try:
+            fn()
+        except ValueError:
+            check("malformed EnumMap lookup refused", True, True)
+        else:
+            check("malformed EnumMap lookup refused", False, True)
+    check("enum lookup still hits",
+          m.serialize(11, 1, {0x65070A0: m.EnumMap({1: "one"})}),
+          (True, "one"))
 
+
+test_enum_maps_unread_and_exact()
 test_exact_operands()
 
 if __name__ == "__main__":
