@@ -220,6 +220,15 @@ class Arena115:
 
     def _install(self, block, hint, size, consume):
         block = _u64(block)
+        # A null block is a failed allocation, not a block to
+        # install: the grow arm already treats a zero result as
+        # failure, but a zero new_block result reached here and
+        # installed cursor/end/remaining around address 0, so the
+        # next bump handed out a near-null pointer. Refuse before
+        # any field write; the big-path tail jump, which installs
+        # nothing, still passes a null result through.
+        if block == 0:
+            raise ValueError("cannot install a null block")
         hint = _u64(hint)
         size = _u64(size)
         self.remaining = _u64(hint - size)
