@@ -331,3 +331,22 @@ class ExactWidthAndCandidateTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WindowCoverageRangeTest(unittest.TestCase):
+    def test_covered_rejects_empty_ranges(self):
+        _name, start, end, _wanted, _scope = subject.WINDOW_SPECS[0]
+        for bad_va, size in [(start, 0), (start, -1), (end, 0), (-1, 4)]:
+            with self.subTest(va=bad_va, size=size), self.assertRaises(ValueError):
+                subject.covered(bad_va, size)
+        self.assertTrue(subject.covered(start, 1))
+        self.assertFalse(subject.covered(end, 1))
+
+
+class CheckedWordWidthTest(unittest.TestCase):
+    def test_checked_word_rejects_nonpositive_width(self):
+        for bits in (0, -1):
+            with self.subTest(bits=bits), self.assertRaises(ValueError):
+                subject.checked_word(0, bits)
+        self.assertEqual(subject.checked_word(255, 8), 255)
+        self.assertEqual(subject.checked_word(0, 64), 0)
