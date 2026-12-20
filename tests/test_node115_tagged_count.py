@@ -59,5 +59,13 @@ class TaggedCountTests(unittest.TestCase):
                     subject.verify()
 
 
+    def test_capture_must_be_exact_bytes(self):
+        for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, False):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.verify(bad)
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            subject.verify(b'unrelated executable')
+
+
 if __name__ == '__main__':
     unittest.main()
