@@ -144,5 +144,17 @@ class LimbSubtractTests(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes())
 
 
+
+class ExactLimbOperandsTest(unittest.TestCase):
+    def test_model_requires_exact_int_limbs(self):
+        class Limb(int):
+            pass
+        for a, b in (([Limb(1), 0, 0, 0], [0] * 4),
+                     ([0] * 4, [0, 0, 0, Limb(1)])):
+            with self.subTest(a=a, b=b), self.assertRaises(ValueError):
+                bind.model(a, b)
+        self.assertEqual(bind.model([1, 0, 0, 0], [0] * 4),
+                         ([1, 0, 0, 0], 0))
+
 if __name__ == '__main__':
     unittest.main()
