@@ -130,5 +130,33 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_exact_cost_refund_helpers(self):
+        class Va(int):
+            pass
+        class Map(dict):
+            pass
+        class Mut(frozenset):
+            pass
+        p = {0xa0: 20000, 0xa8: 5000, 0xb0: 4800, 0xd0: 2100, 0x138: 19900, 0x140: 2800}
+        self.assertEqual(t.sstore_cost(p, 0, 0, 0, 1, 0), 20000)
+        self.assertEqual(t.sstore_cost(p, 1, 0, 0, 1, 1), 22100)
+        self.assertEqual(t.sstore_refund(p, 0, 0, 1, 0), 4800)
+        self.assertEqual(t.sstore_refund(p, 1, 1, 1, 0), 4800)
+        self.assertEqual(len(t.result_bytes({"result": (1, 2, 3, 0), "pad": bytes(7)})), 104)
+        p_bool = dict(p)
+        p_bool[0xa0] = True
+        for fn, args in ((t.sstore_cost, (Map(p), 0, 0, 0, 1, 0)),
+                         (t.sstore_cost, (p_bool, 0, 0, 0, 1, 0)),
+                         (t.sstore_cost, (p, True, 0, 0, 1, True)),
+                         (t.sstore_cost, (p, 1, Va(0), 0, 1, 0)),
+                         (lambda: t.sstore_cost(p, 1, 0, 0, 1, 0, Mut()), ()),
+                         (t.sstore_refund, (p, 0, 0, True, 0)),
+                         (t.sstore_refund, (p, Va(1), 1, 1, 0)),
+                         (t.result_bytes, ({"result": [1, 2, 3, 0], "pad": bytes(7)},)),
+                         (t.result_bytes, ({"result": (1, 2, 3, True), "pad": bytes(7)},)),
+                         (t.result_bytes, (Map(result=(1, 2, 3, 0), pad=bytes(7)),))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
