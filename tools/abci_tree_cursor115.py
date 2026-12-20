@@ -462,6 +462,7 @@ def selected_lsda(data, secs, fde):
     end = pos + length
     require(end <= limit and end <= len(data), 'truncated LSDA call-site table')
     rows = []
+    previous_end = 0
     while pos < end:
         record_start = pos
         fields = []
@@ -469,10 +470,12 @@ def selected_lsda(data, secs, fde):
             value, pos = uleb(data, pos, end)
             fields.append(value)
         start, size, landing, action = fields
-        require(size > 0 and start + size <= fde['end'] - fde['start'],
+        require(size > 0 and previous_end <= start
+                and start + size <= fde['end'] - fde['start'],
                 'invalid LSDA call-site range')
         require(landing == 0 or landing < fde['end'] - fde['start'],
                 'invalid LSDA landing')
+        previous_end = start + size
         rows.append({'lsda_va': hex(addr), 'record_file_offset': hex(record_start),
                      'raw_hex': data[record_start:pos].hex(),
                      'start_va': hex(fde['start'] + start),
