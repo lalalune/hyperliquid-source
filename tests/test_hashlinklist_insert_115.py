@@ -462,3 +462,52 @@ def test_buffer_subclasses_refused():
     assert hash64(b"ab") == hash64(bytearray(b"ab"))
     assert hash64(memoryview(b"ab")) == hash64(b"ab")
     assert Record(b"ab").key == b"ab"
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling this model checks.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("deleted field accepted")
+
+    rec = Record(b"k")
+    del rec.key
+    refuses(lambda: rec.encoded)
+    refuses(lambda: HashLinkListRep(4).insert(rec))
+    for name in ("transform_nodes", "bucket_count", "buckets"):
+        rep = HashLinkListRep(4)
+        delattr(rep, name)
+        refuses(lambda r=rep: r.insert(Record(b"k")))
+    # Chain-head fields, read on the second insert into a bucket.
+    for name in ("count", "convert_threshold", "log_threshold"):
+        rep = HashLinkListRep(1)
+        rep.insert(Record(b"a"))
+        if name == "count":
+            del rep.buckets[0].count
+        else:
+            delattr(rep, name)
+        refuses(lambda r=rep: r.insert(Record(b"b")))
+    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep.insert(Record(b"a"))
+    del rep.log_sink
+    refuses(lambda: rep.insert(Record(b"b")))
+    # A converted bucket's index/count and a chained record's key.
+    rep = HashLinkListRep(1)
+    for k in (b"a", b"b", b"c", b"d"):
+        rep.insert(Record(k))
+    head = rep.buckets[0]
+    del head.index
+    refuses(lambda: rep.insert(Record(b"e")))
+    rep = HashLinkListRep(1)
+    for k in (b"a", b"b", b"c", b"d"):
+        rep.insert(Record(k))
+    del rep.buckets[0].count
+    refuses(lambda: rep.insert(Record(b"e")))
+    # Intact control still inserts.
+    rep = HashLinkListRep(1)
+    assert rep.insert(Record(b"a"))[0] == "empty-bucket"
