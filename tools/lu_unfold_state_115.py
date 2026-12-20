@@ -188,12 +188,22 @@ SIP_MOVABS = (0x1564667, 0x1564676, 0x1564685, 0x1564694)  # v0, v2, v1, v3
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # va/size are native qword operands: a zero/negative size
+    # otherwise slices back b'' as if the read succeeded, and a
+    # range past 2^64 wraps the address space the ELF maps.
+    if not 0 <= va < (1 << 64) or size <= 0 or va + size > (1 << 64):
+        raise ValueError('read requires a positive size within the qword address space')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
+    if type(matches[0]['offset']) is not int or matches[0]['offset'] < 0:
+        raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return raw
 
 
 def relative_relocations(data):
@@ -203,9 +213,13 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        if type(sec['size']) is not int or type(sec['offset']) is not int \
+                or sec['size'] < 0 or sec['offset'] < 0 or sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
