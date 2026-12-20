@@ -215,3 +215,16 @@ def test_native_width_exactness():
     opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
     opts.sleep_for_microseconds((1 << 64) + 250)
     assert opts.offset_us == 250 and opts.now_micros() == 1_000_250
+
+
+def test_sleep_count_wraps_at_signed_qword_width():
+    # The +0x38 sleep count sits between the +0x30 stored time and
+    # the +0x40 offset, both signed qwords: incrementing the
+    # maximum count wraps to the minimum instead of leaving the
+    # non-native value 2**63 in the field.
+    opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
+    opts.sleep_count = (1 << 63) - 1
+    opts.sleep_for_microseconds(1)
+    assert opts.sleep_count == -(1 << 63)
+    opts.sleep_for_microseconds(1)
+    assert opts.sleep_count == -(1 << 63) + 1
