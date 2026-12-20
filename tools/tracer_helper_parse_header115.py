@@ -80,12 +80,23 @@ class OutOfRange_(ValueError):
     """
 
 
+def _checked_bytes(value):
+    # bytes() compacts a strided memoryview, flattens a
+    # multi-dimensional one and reverses a reversed one, storing a
+    # message nobody supplied flat; only a contiguous 1-D view
+    # spells the buffer.
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or not value.c_contiguous):
+        raise ValueError("message must be a contiguous byte buffer")
+    return bytes(value)
+
+
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
         self.code = code
-        self.message = bytes(message)
+        self.message = _checked_bytes(message)
 
     def ok(self):
         return self.code == K_OK
