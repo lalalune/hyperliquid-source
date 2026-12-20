@@ -68,9 +68,17 @@ def _require(mapping, key):
     # entry["next"] for non-zero and then re-reads it to advance,
     # so a flipping subclass walks to an address that was never
     # the checked link. The node/copy maps are plain records.
-    if type(mapping) is not dict or key not in mapping:
-        raise ValueError("missing field %r" % (key,))
-    return mapping[key]
+    # Only an exact-type key is the stored entry: a float/bool/
+    # int-subclass address key hash-equals the qword address
+    # (1.0 and True both spell address 1), and a str-subclass
+    # field key hash-equals the documented field name, so
+    # mapping[key] spelled a node/copy/field nobody stored
+    # under that exact key.
+    if type(mapping) is dict:
+        for stored in mapping:
+            if type(stored) is type(key) and stored == key:
+                return mapping[stored]
+    raise ValueError("missing field %r" % (key,))
 
 
 def _exact_keys(entry, allowed, what):
