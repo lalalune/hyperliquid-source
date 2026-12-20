@@ -95,5 +95,58 @@ class AccessList115(unittest.TestCase):
                 self.assertGreater(self.run_direct(self.direct, override={va: byte}), 0)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.fold(3, 5), 15)
+        self.assertEqual(t.rol(1, 1), 2)
+        self.assertEqual(t.rol(1 << 63, 1), 1)
+        self.assertEqual(t.w64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(t.full_cap(7), 7)
+        self.assertEqual(t.full_cap(16), 14)
+        self.assertEqual(t.cap_to_buckets(3), 4)
+        self.assertEqual(t.cap_to_buckets(14), 16)
+        self.assertEqual(len(t.map_digest({'a': 1})), 16)
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), True, 2, 1)),
+                         (t.put, (bytearray(4), 0, Va(2), 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', True, 2)),
+                         (t.u, (b'\x34\x12', 0, Va(2))),
+                         (t.fold, (True, 5)),
+                         (t.fold, (3, Va(5))),
+                         (t.rol, (True, 1)),
+                         (t.rol, (1, Va(1))),
+                         (t.w64, (Blob(bytes(8)), 0)),
+                         (t.w64, (bytes(8), Va(0))),
+                         (t.full_cap, (True,)),
+                         (t.full_cap, (Va(16),)),
+                         (t.cap_to_buckets, (True,)),
+                         (t.cap_to_buckets, (Va(14),)),
+                         (t.map_digest, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
