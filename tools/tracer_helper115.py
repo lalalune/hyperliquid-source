@@ -68,12 +68,22 @@ class LengthError_(ValueError):
     """Mirror of std::length_error from std::string appends."""
 
 
+def _checked_bytes(value, name):
+    # bytes() would compact a strided view, flatten a
+    # multi-dimensional one and reverse a reversed one, storing
+    # bytes that are not adjacent in the caller's buffer.
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or not value.c_contiguous):
+        raise ValueError(f"{name} must be a contiguous byte buffer")
+    return bytes(value)
+
+
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
         self.code = code
-        self.message = bytes(message)
+        self.message = _checked_bytes(message, "message")
 
     def ok(self):
         return self.code == K_OK
@@ -97,7 +107,7 @@ class Trace:
     def __init__(self, timestamp=0, type_=0, payload=b""):
         self.timestamp = timestamp
         self.type = type_ & 0xFF
-        self.payload = bytes(payload)
+        self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
         return (
@@ -162,15 +172,16 @@ def encode_trace(trace, out=b""):
     as a u32 LE (low 32 bits of the payload size), then the payload
     bytes. Returns the new bytes object.
     """
-    out = bytearray(out)
+    payload = _checked_bytes(trace.payload, "payload")
+    out = bytearray(_checked_bytes(out, "out"))
     _check_append(len(out), 8)
     out += struct.pack("<Q", trace.timestamp & 0xFFFFFFFFFFFFFFFF)
     _check_append(len(out), 1)
     out += bytes([trace.type & 0xFF])
     _check_append(len(out), 4)
-    out += struct.pack("<I", len(trace.payload) & 0xFFFFFFFF)
-    _check_append(len(out), len(trace.payload))
-    out += trace.payload
+    out += struct.pack("<I", len(payload) & 0xFFFFFFFF)
+    _check_append(len(out), len(payload))
+    out += payload
     return bytes(out)
 
 
@@ -189,6 +200,13 @@ def decode_trace(data, trace):
     """
     if len(data) <= 7:
         return Status(K_INCOMPLETE, MSG_DECODE_TRACE_FAILED)
+    # Past the no-read arm the record bytes are dereferenced: a
+    # strided/multi-dimensional view crashed raw in struct (and
+    # its gathered payload bytes are not the record), so refuse
+    # it before the trace is mutated.
+    if isinstance(data, memoryview) and (
+            data.ndim != 1 or not data.c_contiguous):
+        raise ValueError("data must be a contiguous byte buffer")
     trace.timestamp = struct.unpack_from("<Q", data, 0)[0]
     if len(data) <= 12:
         return Status(K_INCOMPLETE, MSG_DECODE_TRACE_FAILED)
