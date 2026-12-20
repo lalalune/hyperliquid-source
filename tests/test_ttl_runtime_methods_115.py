@@ -55,6 +55,22 @@ def main():
     check(append_timestamp(b"v", 0x1_0000_0042) ==
           ts_value(b"v", 0x42), "timestamp truncated to low 32 bits")
 
+    # The appended timestamp is one native dword read exactly: a
+    # bool must not alias 1, and an int subclass whose __and__
+    # spells a different dword than its face value must not be
+    # stored as that other timestamp.
+    class SneakyTimestamp(int):
+        def __and__(self, other):
+            return 0x11111111
+
+    for bad_ts in (True, SneakyTimestamp(42)):
+        try:
+            append_timestamp(b"v", bad_ts)
+        except ValueError:
+            check(True, "non-exact timestamp %r refused" % (bad_ts,))
+        else:
+            check(False, "non-exact timestamp %r refused" % (bad_ts,))
+
     # --- Expiry helper 0x6203400 ---
     check(is_expired(ts_value(b"v", 100), 10, Clock(109)) is False,
           "ts+ttl == now does not expire")
