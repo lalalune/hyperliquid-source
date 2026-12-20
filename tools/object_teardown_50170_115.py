@@ -47,11 +47,20 @@ class Node:
 def _field(obj, field):
     # A deleted modelled field crashed raw with AttributeError
     # instead of refusing; unread fields stay unread below.
+    # Only an exact str key in the instance dict is the stored
+    # field: getattr also spelled a deleted field through a
+    # class attribute, and found a str-subclass dict key through
+    # hash equality, so teardown freed members nobody stored.
     try:
-        return getattr(obj, field)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, field))
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == field:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, field))
 
 
 def _read_string(name, string):

@@ -243,3 +243,41 @@ def test_deleted_modelled_fields_refused():
         delattr(node, field)
         obj["chain_288"] = node
         refused(obj)
+
+
+def test_exact_stored_fields_required():
+    # getattr spelled a deleted field through a class attribute
+    # and found a str-subclass instance-dict key through hash
+    # equality, so teardown freed a member nobody stored.
+    class SubStr(str):
+        pass
+
+    def refused(obj):
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled field accepted")
+
+    obj = empty_obj()
+    string = heap(0x1000, 3)
+    state = string.__dict__
+    state[SubStr("is_heap")] = state.pop("is_heap")
+    obj["str_c8"] = string
+    refused(obj)
+
+    obj = empty_obj()
+    string = heap(0x1000, 3)
+    del string.pointer
+    String.pointer = 0x1000
+    try:
+        obj["str_c8"] = string
+        refused(obj)
+    finally:
+        del String.pointer
+
+    # Exact stored fields still tear down as before.
+    obj = empty_obj()
+    obj["str_c8"] = heap(0x1000, 3)
+    assert object_teardown(obj) == [("delete", 0x1000, 4)]
