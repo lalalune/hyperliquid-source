@@ -42,7 +42,7 @@ _VERSION = re.compile(r'(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{
 
 def _canonical_version(value):
     """(major, minor, patch) for a canonical ``x.y.z`` string, else None."""
-    if not isinstance(value, str):
+    if type(value) is not str:
         return None
     match = _VERSION.fullmatch(value)
     return tuple(map(int, match.groups())) if match else None
@@ -50,7 +50,7 @@ def _canonical_version(value):
 
 def _is_identity(value):
     """A config name/value matched exactly downstream: no padding/control."""
-    return (isinstance(value, str) and bool(value) and value == value.strip()
+    return (type(value) is str and bool(value) and value == value.strip()
             and all(ord(ch) >= 0x20 and ord(ch) != 0x7f for ch in value))
 
 
@@ -76,7 +76,7 @@ def validate_config(config):
     for field in ('package', 'version', 'provider', 'default_target'):
         if field in config and not _is_identity(config[field]):
             raise ValueError(f'Invalid {label}: {field} must be a non-empty string')
-    if 'policy' in config and not isinstance(config['policy'], str):
+    if 'policy' in config and type(config['policy']) is not str:
         raise ValueError(f'Invalid {label}: policy must be a string')
     if 'preferred_node' in config and _canonical_version(config['preferred_node']) is None:
         raise ValueError(f'Invalid {label}: preferred_node must be a canonical x.y.z version')
@@ -115,7 +115,7 @@ def validate_config(config):
                 raise ValueError(
                     f'Invalid {label}: profile {name!r} disabled_analyzers '
                     'must be a list of distinct analyzer names')
-            if 'coverage' in profile and not isinstance(profile['coverage'], str):
+            if 'coverage' in profile and type(profile['coverage']) is not str:
                 raise ValueError(
                     f'Invalid {label}: profile {name!r} coverage must be a string')
     return config
@@ -142,9 +142,9 @@ def supported_node(version):
     # ``node --version`` prints one canonical line; padding, leading
     # zeros or an unbounded digit run are not that identity (the last
     # used to crash int() instead of reading as unsupported).
-    if isinstance(version, str) and version.endswith('\n'):
+    if type(version) is str and version.endswith('\n'):
         version = version[:-2] if version.endswith('\r\n') else version[:-1]
-    parsed = _canonical_version(version[1:] if isinstance(version, str)
+    parsed = _canonical_version(version[1:] if type(version) is str
                                 and version.startswith('v') else version)
     if parsed is None:
         return False

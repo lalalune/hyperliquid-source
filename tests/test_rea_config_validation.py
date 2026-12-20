@@ -119,5 +119,18 @@ class SupportedNodeSpellingTests(unittest.TestCase):
                 self.assertFalse(rea.supported_node(version))
 
 
+
+class ExactReaSpellingsTest(unittest.TestCase):
+    def test_identity_and_version_require_exact_str(self):
+        class Text(str): pass
+        self.assertFalse(rea._is_identity(Text('default')))
+        self.assertIsNone(rea._canonical_version(Text('24.22.1')))
+        self.assertFalse(rea.supported_node(Text('v24.22.1')))
+        with self.assertRaises(ValueError):
+            rea.validate_config({'policy': Text('pinned')})
+        self.assertTrue(rea._is_identity('default'))
+        self.assertEqual(rea._canonical_version('24.22.1'), (24, 22, 1))
+        self.assertTrue(rea.supported_node('v24.22.1'))
+
 if __name__ == '__main__':
     unittest.main()
