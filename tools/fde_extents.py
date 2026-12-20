@@ -117,6 +117,8 @@ def parse_cie(data, start, body, end, va, base):
             if encoding != INDIRECT_PCREL_SDATA4:
                 raise ValueError(f'Unsupported personality encoding {encoding:#x}')
             cie['personality_slot'], pos = pcrel(data, pos, aug_end, va, base)
+            if cie['personality_slot'] is not None and not 0 <= cie['personality_slot'] < (1 << 64):
+                raise ValueError(f"Personality slot outside address space at {va + start - base:#x}")
     if pos != aug_end:
         raise ValueError('CIE augmentation length mismatch')
     if cie['fde_encoding'] is None:
@@ -161,9 +163,13 @@ def eh_frame_records(data, secs=None):
             begin, after = pcrel(data, body, end, va, base)
             if begin is None:
                 raise ValueError(f'FDE at {va + pos - base:#x} has a null start')
+            if not 0 <= begin < (1 << 64):
+                raise ValueError(f'FDE start outside address space at {va + pos - base:#x}')
             pc_range, after = sdata4(data, after, end)
             if pc_range < 0:
                 raise ValueError('Negative FDE range')
+            if begin + pc_range > (1 << 64):
+                raise ValueError(f'FDE extent outside address space at {va + pos - base:#x}')
             lsda = None
             aug_length, after = uleb(data, after, end)
             aug_end = after + aug_length
@@ -171,6 +177,8 @@ def eh_frame_records(data, secs=None):
                 raise ValueError('FDE augmentation data outside record')
             if cie['lsda_encoding'] is not None:
                 lsda, after = pcrel(data, after, aug_end, va, base)
+                if lsda is not None and not 0 <= lsda < (1 << 64):
+                    raise ValueError(f'LSDA pointer outside address space at {va + pos - base:#x}')
             if after != aug_end:
                 raise ValueError('FDE augmentation length mismatch')
             fdes.append({'fde': va + pos - base, 'cie': cie_va, 'start': begin, 'end': begin + pc_range, 'lsda': lsda})
