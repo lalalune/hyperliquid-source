@@ -1,16 +1,20 @@
 //! Locus child 1 `cls` at Locus +0x7c0: descriptor 0x64793a8 (24 bytes),
-//! visitor 0x43cfeb0 = `jmp 0x3d67690`, packet
-//! RE-009-i11359-compact-locus-cls. The vector visitor hands every
-//! 0x510-byte Clearinghouse row to child 0 (descriptor 0x647a010, field
-//! loop 0x4504270 over 19 children) and the stored length to child 1. All
-//! rows write into the same 19 destinations, so each leaf is one stream in
-//! row order.
+//! visitor 0x43cfeb0 = `jmp 0x3d67690`, packets
+//! RE-009-i11359-compact-locus-cls and RE-009-i11359-compact-locus-cls-full.
+//! The vector visitor hands every 0x510-byte Clearinghouse row to child 0
+//! (descriptor 0x647a010, field loop 0x4504270 over 19 children) and the stored
+//! length to child 1. All rows write into the same 19 destinations, so each
+//! leaf is one stream in row order.
 //!
-//! Fifteen of the 19 row fields have established readers here. `user_states`
-//! (+0x60, 0x44fd0f0), `oracle` (+0x148, 0x3918770), `halted_assets`
-//! (+0x4c8, 0x450f8a0) and `moh` (+0x378, 0x44e7700) do not, so a nonempty
-//! vector is unknown (`None`). An empty vector creates no row child and is
-//! complete: only the count leaf exists.
+//! All 19 row fields have established readers: 15 direct fields below plus
+//! `user_states` ([1], +0x60, 0x44fd0f0), `oracle` ([2], +0x148, 0x3918770),
+//! `halted_assets` ([9], +0x4c8, 0x450f8a0) and `moh` ([17], +0x378, 0x44e7700)
+//! in `locus_cls_fields`. An empty vector creates no row child and yields only
+//! the count leaf.
+use super::locus_cls_fields::{
+    HALTED_ASSETS, HALTED_ASSETS_LEN, MOH, MOH_LEN, ORACLE, ORACLE_LEN, USER_STATES,
+    USER_STATES_LEN, halted_assets, moh, oracle, user_states,
+};
 use super::locus_ftr::{Allocs, Map, Sink, at, branch, map, word};
 use node115_abci::abci_hash::ReductionNode;
 
@@ -44,8 +48,6 @@ const OVERRIDES: [(u64, usize); 3] = [(10, 0x318), (15, 0x338), (16, 0x358)];
 const LEVERAGE: (u64, usize) = (11, 0x509); // byte 0x44fe280 -> 0x141b700
 const CLOCKS: [(u64, usize); 2] = [(12, 0x4f0), (13, 0x4fc)];
 const SCALE: (u64, usize) = (14, 0x4e0); // binary64 0x46f3230 -> 0x1419900
-/// Row children without a reader: user_states, oracle, halted_assets, moh.
-pub(super) const UNREAD: [u64; 4] = [1, 2, 9, 17];
 
 /// A vector's element buffer (`len * stride` bytes). Local admission: a
 /// nonempty vector needs its buffer.
@@ -120,10 +122,18 @@ fn meta<'a>(sink: &mut Sink, path: &[u64], m: &[u8], allocations: Allocs<'a>) ->
     Some(())
 }
 
-/// The fifteen row children with a reader, under `[0, child]`.
-fn row<'a>(sink: &mut Sink, r: &[u8], allocations: Allocs<'a>) -> Option<()> {
+/// All 19 Clearinghouse row children, under `[0, child]`.
+fn row<'a>(sink: &mut Sink, r: &[u8], nodes: Allocs<'a>, allocations: Allocs<'a>) -> Option<()> {
     let p = |i| [0, i];
     meta(sink, &p(0), &r[META..META + 0x60], allocations)?;
+    user_states(
+        sink,
+        &p(1),
+        &r[USER_STATES..USER_STATES + USER_STATES_LEN],
+        nodes,
+        allocations,
+    )?;
+    oracle(sink, &p(2), &r[ORACLE..ORACLE + ORACLE_LEN], allocations)?;
     for (i, off) in UNITS {
         sink.unit(&p(i), r, off); // 0x47126a0, 0x46f5490
     }
@@ -135,6 +145,12 @@ fn row<'a>(sink: &mut Sink, r: &[u8], allocations: Allocs<'a>) -> Option<()> {
         s.qword(&[0, i, 1, 1], v, 8);
         Some(())
     })?;
+    halted_assets(
+        sink,
+        &p(9),
+        &r[HALTED_ASSETS..HALTED_ASSETS + HALTED_ASSETS_LEN],
+        allocations,
+    )?;
     for (i, off) in OVERRIDES {
         map(sink, &p(i), &r[off..off + 32], &DISTANCES, allocations, |s, k, v| {
             s.qword(&[0, i, 0], k, 0); // 0x3916050
@@ -147,27 +163,28 @@ fn row<'a>(sink: &mut Sink, r: &[u8], allocations: Allocs<'a>) -> Option<()> {
         sink.clock(&p(i), r, off); // 0x3d5e950
     }
     sink.qword(&p(SCALE.0), r, SCALE.1);
+    moh(sink, &p(17), &r[MOH..MOH + MOH_LEN], nodes, allocations)?;
     Some(())
 }
 
-/// Leaves of the read row children and the count, by raw path below
-/// `cls`. `None` when a vector, map, String or tag is not consistent.
-fn leaves(field: &[u8], allocations: Allocs<'_>) -> Option<Vec<(Vec<u64>, ReductionNode)>> {
+/// Leaves of all 19 row children and the count, by raw path below `cls`.
+/// `None` when a vector, map, table, set, box, String or tag is not consistent.
+fn leaves(field: &[u8], nodes: Allocs<'_>, allocations: Allocs<'_>) -> Option<Vec<(Vec<u64>, ReductionNode)>> {
     let mut sink = Sink::default();
     for r in elements(field, ROW, allocations)?.chunks_exact(ROW) {
-        row(&mut sink, r, allocations)?;
+        row(&mut sink, r, nodes, allocations)?;
     }
     sink.put(&[1], &field[LEN..LEN + 8]); // 0x6479f20
     Some(sink.finish())
 }
 
-/// The `cls` child: complete for an empty vector; `None` for a nonempty
-/// one until the `UNREAD` children have readers.
-pub(super) fn subtree(field: &[u8], allocations: &std::collections::BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
-    let leaves = leaves(field, allocations)?;
-    if leaves.iter().any(|(path, _)| path[0] == 0) {
-        return None;
-    }
+/// The `cls` child: complete for both empty and populated multi-row vectors.
+pub(super) fn subtree(
+    field: &[u8],
+    nodes: &std::collections::BTreeMap<u64, &[u8]>,
+    allocations: &std::collections::BTreeMap<u64, &[u8]>,
+) -> Option<ReductionNode> {
+    let leaves = leaves(field, nodes, allocations)?;
     Some(ReductionNode::Nested(branch(&leaves, 0)))
 }
 
@@ -189,7 +206,8 @@ mod tests {
         leaves.iter().find(|(p, _)| p == path).map(|(_, v)| v)
     }
 
-    /// Two rows with distinct scalar values, empty vectors and maps.
+    /// Two rows with distinct scalar values, empty vectors/maps/tables/sets,
+    /// and valid `moh` Arm 0 discriminants (`1 << 63`).
     fn two_rows() -> (Vec<u8>, BTreeMap<u64, Vec<u8>>) {
         let mut field = vec![0u8; CLS_LEN];
         put(&mut field, PTR, 0x10);
@@ -199,6 +217,7 @@ mod tests {
             let k = n as u64 + 1;
             put(r, 0x50, 0x100 + k);
             put(r, 0x58, 0x200 + k);
+            put(r, MOH, super::super::locus_scl::NICHE_NONE);
             for (i, off) in UNITS {
                 put(r, off, 0x1000 * i + k);
             }
@@ -218,7 +237,7 @@ mod tests {
     #[test]
     fn empty_vector_is_only_the_count() {
         let field = [0u8; CLS_LEN];
-        let got = subtree(&field, &BTreeMap::new()).unwrap();
+        let got = subtree(&field, &BTreeMap::new(), &BTreeMap::new()).unwrap();
         let want = ReductionNode::Nested(vec![ReductionRow { index: 1, value: leaf(&0u64.to_le_bytes()) }]);
         assert_eq!(got, want);
     }
@@ -226,8 +245,8 @@ mod tests {
     #[test]
     fn rows_share_columns_in_row_order() {
         let (field, allocs) = two_rows();
-        let allocs = borrowed(&allocs);
-        let leaves = leaves(&field, &allocs).unwrap();
+        let b = borrowed(&allocs);
+        let leaves = leaves(&field, &b, &b).unwrap();
         let words = |a: u64, b: u64| leaf(&[a.to_le_bytes(), b.to_le_bytes()].concat());
         assert_eq!(find(&leaves, &[1]), Some(&leaf(&2u64.to_le_bytes())));
         assert_eq!(find(&leaves, &[0, 0, 1]), Some(&words(0x101, 0x102)));
@@ -248,10 +267,16 @@ mod tests {
         }
         // No universe asset and no map entry: only lengths and counts.
         assert_eq!(find(&leaves, &[0, 0, 0, 0, 0]), None);
-        for i in UNREAD {
-            assert!(leaves.iter().all(|(p, _)| !p.starts_with(&[0, i])));
+        // All 19 row children are now read (including [1], [2], [9], [17]).
+        for i in [1u64, 2, 9, 17] {
+            assert!(leaves.iter().any(|(p, _)| p.starts_with(&[0, i])));
         }
-        assert_eq!(subtree(&field, &allocs), None);
+        assert!(subtree(&field, &b, &b).is_some());
+        // Clearing moh's Arm 0 niche produces Arm 1 with a null Box pointer -> None.
+        let mut bad = allocs.clone();
+        put(bad.get_mut(&0x10).unwrap(), MOH, 0);
+        let bad_b = borrowed(&bad);
+        assert_eq!(subtree(&field, &bad_b, &bad_b), None);
     }
 
     #[test]
@@ -273,7 +298,7 @@ mod tests {
         allocs.insert(0x20, assets);
         allocs.insert(0x30, b"AB".to_vec());
         let b = borrowed(&allocs);
-        let leaves = leaves(&field, &b).unwrap();
+        let leaves = leaves(&field, &b, &b).unwrap();
         let u = |p: &[u64]| find(&leaves, &[&[0, 0, 0, 0][..], p].concat()).cloned();
         assert_eq!(u(&[0]), Some(leaf(&[3, 4])));
         assert_eq!(u(&[1]), Some(leaf(&[&2u64.to_le_bytes()[..], b"AB", &0u64.to_le_bytes()].concat())));
@@ -379,7 +404,8 @@ mod tests {
     }
 
     fn leaves_of(field: &[u8], a: &BTreeMap<u64, Vec<u8>>) -> Option<Vec<(Vec<u64>, ReductionNode)>> {
-        leaves(field, &borrowed(a))
+        let b = borrowed(a);
+        leaves(field, &b, &b)
     }
 
     #[test]

@@ -118,15 +118,15 @@ const U64_SET_LEN: usize = 0x62;
 const U64_SET_EDGES: usize = 0x68;
 
 /// String / niche-`Option` sentinel (`1 << 63`).
-const NICHE_NONE: u64 = 1 << 63;
+pub(super) const NICHE_NONE: u64 = 1 << 63;
 
 /// Indexed table row geometry (`0x46a*`): `(stride, key_off, key_len, val_off, val_len)`.
-struct Table {
-    stride: usize,
-    key_off: usize,
-    key_len: usize,
-    val_off: usize,
-    val_len: usize,
+pub(super) struct Table {
+    pub(super) stride: usize,
+    pub(super) key_off: usize,
+    pub(super) key_len: usize,
+    pub(super) val_off: usize,
+    pub(super) val_len: usize,
 }
 
 const TBL_USER_STATES: Table = Table { stride: 0x70, key_off: 0x58, key_len: 20, val_off: 0x0, val_len: 0x50 }; // 0x46a2cc0
@@ -158,7 +158,7 @@ const MAP_U64_STATS: Map = Map { stride: 0xa8, key: 8, offset: 0x8, slots: (0x6e
 const MAP_DATE_UNIT: Map = Map { stride: 0x10, key: 4, offset: 0x8, slots: (0x0, 0x60, 0x8, 0x8, 0x8e, 0x90) }; // 0x3c51940 (iter 0x37c67c0)
 const MAP_DATE_STATS_ROW: Map = Map { stride: 0x28, key: 4, offset: 0x8, slots: (0x160, 0x168, 0x0, 0x20, 0x196, 0x198) }; // 0x3c63df0 (iter 0x37cc2e0)
 
-fn flag(sink: &mut Sink, path: &[u64], byte: u8) -> Option<()> {
+pub(super) fn flag(sink: &mut Sink, path: &[u64], byte: u8) -> Option<()> {
     if byte > 1 {
         return None;
     }
@@ -168,7 +168,7 @@ fn flag(sink: &mut Sink, path: &[u64], byte: u8) -> Option<()> {
 
 /// 1-byte enum written as LE64 discriminant into child 0 of a 1-child node
 /// (`0x3d25c40` max 1, `0x3bcca10` max 4, `0x45049c0` max 6).
-fn byte_enum(sink: &mut Sink, path: &[u64], byte: u8, max: u8) -> Option<()> {
+pub(super) fn byte_enum(sink: &mut Sink, path: &[u64], byte: u8, max: u8) -> Option<()> {
     if byte > max {
         return None;
     }
@@ -178,7 +178,7 @@ fn byte_enum(sink: &mut Sink, path: &[u64], byte: u8, max: u8) -> Option<()> {
 
 /// Fallible option helper for byte-tagged (`0x4514470`, `0x4514df0`, `0x4513d70`)
 /// and dword-tagged (`0x4513df0`, `0x45140f0`, `0x4514770`) options.
-fn tagged_opt(
+pub(super) fn tagged_opt(
     sink: &mut Sink,
     path: &[u64],
     tag: u32,
@@ -216,7 +216,7 @@ fn niche_cap_opt(
 
 /// Fallible vector visitor (`0x3d674f0`, `0x3d6b5c0`, `0x3d671b0`, `0x3d698a0`,
 /// `0x3d6a3f0`): elements stream into child 0, stored length LE64 into child 1.
-fn vec_visit<'a>(
+pub(super) fn vec_visit<'a>(
     sink: &mut Sink,
     path: &[u64],
     field: &[u8],
@@ -243,7 +243,7 @@ fn vec_visit<'a>(
 /// Indexed table visitor (`0x46a*`): keys in child 0, values in child 1,
 /// count word at `+0x30` in child 2. Local admission rejects missing buffers
 /// and duplicate keys.
-fn table<'a>(
+pub(super) fn table<'a>(
     sink: &mut Sink,
     path: &[u64],
     field: &[u8],
@@ -321,7 +321,7 @@ impl U64SetWalk<'_, '_> {
     }
 }
 
-fn u64_set(sink: &mut Sink, path: &[u64], field: &[u8], allocations: Allocs<'_>) -> Option<()> {
+pub(super) fn u64_set(sink: &mut Sink, path: &[u64], field: &[u8], allocations: Allocs<'_>) -> Option<()> {
     let count = usize::try_from(word(field, 0x10)).ok()?;
     if count != 0 {
         let height = word(field, 0x8);

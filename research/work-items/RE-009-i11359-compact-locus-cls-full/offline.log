@@ -1,0 +1,13 @@
+PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105,896,032 bytes)
+  [upstream] PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+  [upstream] PASS: 16 ordered Locus capture pairs, 13 ordered Context children and both constructors
+  [upstream] PASS: checkpoint keys; Context height, hardfork height and round use distinct paths
+  [upstream] PASS: native qword leaf width, scalar thunk bindings and normal child-loop guard
+PASS: upstream captures.tsv row 0.1 = cls +0x7c0 desc=0x64793a8 visit=0x43cfeb0 create=0x43cfe60
+PASS: verified 247 exact .eh_frame FDEs, 172 R_X86_64_RELATIVE descriptors, option tuples (0x648e5d8/0x648e5e8), clock thunk 0x3d5e950->0x64df5a0->0x141b1e0, 19-child row loop 0x4504270, and 3 enum jump tables (0x7d01a4/0x7d01e0/0x7d0268)
+PASS: executed empty cls (0x43cfe60+0x43cfeb0): ret=4, steps=144, leaves=1, BLAKE3=2ee2904bf029cbb4968dde848cb0d03189a1ecee84ff664a6f08b0581bf27f5c
+PASS: executed populated 3-row ring cls (19/19 row children): ret=4, steps=75085, leaves=261, BLAKE3=2ec283dff326a2459966a892fe27b0b7e320fc739c5579b86c1b4b1e66dfa469
+PASS: executed populated 3-row tree cls (all 13 map layouts in B-tree mode): ret=4, steps=77012, leaves=261, byte-identical to ring
+PASS: executed unread-gap invariance on #115 (gap=0xa5): ret=4, steps=75085, byte-identical to gap=0x00
+PASS: Rust implementation constants, 5 table layouts, 11 map slot tuples, locus.rs child-1 wiring, and empty+populated cls BLAKE3 roots match #115
+PASS: 47/47 non-vacuous mutation controls rejected (12 relocation, 15 executed ELF, 20 Rust source)
