@@ -64,6 +64,39 @@ def _flag_byte(value, name):
     return (value & 0xFF) != 0
 
 
+def _exact_dict(value, name):
+    # Owner/chain/node/out are the documented plain dicts: a dict
+    # subclass can spell a field differently from what it holds, or
+    # drop the cb8 install store.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read cb8/c70/gate/node/out fields from a
+    # field stored under a key that is not the field name, including
+    # when the slot callback respells an out/cb8 key while it runs.
+    # Only an exact str key spells the field; missing keeps KeyError,
+    # and fields on unread arms stay unread.
+    _exact_dict(record, "record")
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _node(chain, node_id):
+    # Node ids are exact keys: a bool/float/int-subclass or
+    # str-subclass id hash/eq-matches a stored node it does not name,
+    # so only a key of the exact same type spells the node.
+    _exact_dict(chain, "chain")
+    for key, record in chain.items():
+        if type(key) is type(node_id) and key == node_id:
+            return _exact_dict(record, "chain node")
+    raise KeyError(node_id)
+
+
 def fresh_owner(chain_head=None):
     """An owner as the tail init leaves it: cb8 unresolved."""
     return {"cb8": SENTINEL, "c70": chain_head,
@@ -81,18 +114,22 @@ def callsite_gate(owner):
     # 0x5f0f0a7 is the +0xc18 qword loaded and tested. A c30
     # spelling of 0x100 is therefore the clear byte 0, and the
     # divert arm never reads c18.
-    if _qword(owner["c60"], "c60") != 0 and \
-            _flag_byte(owner["c30"], "c30"):
+    if _qword(_field(owner, "c60"), "c60") != 0 and \
+            _flag_byte(_field(owner, "c30"), "c30"):
         return False
-    return _qword(owner["c18"], "c18") != 0
+    return _qword(_field(owner, "c18"), "c18") != 0
 
 
 def _call_slot(chain, node_id, out, invoked):
     """Invoke one node's slot 0xc0; record the invocation."""
-    invoked.append(node_id)
-    slot = chain[node_id]["slot24"]
+    if type(invoked) is not list:
+        raise ValueError("invoked must be an exact list")
+    slot = _field(_node(chain, node_id), "slot24")
     if slot is None:
         raise ValueError("canonical slot called directly")
+    if not callable(slot):
+        raise ValueError("slot24 must be callable or None")
+    invoked.append(node_id)
     slot(node_id, out)
     return out
 
@@ -102,16 +139,16 @@ def canonical_walk(chain, node_id, out, invoked):
     caller already found that node's slot canonical), then
     compares eight levels and calls the ninth unconditionally,
     recursing when that slot is canonical too."""
-    node = chain[node_id]["next"]
+    node = _field(_node(chain, node_id), "next")
     if node is None:
         raise ValueError("null chain link in canonical walk")
     for _level in range(CANONICAL_LEVELS):
-        if chain[node]["slot24"] is not None:
+        if _field(_node(chain, node), "slot24") is not None:
             return _call_slot(chain, node, out, invoked)
-        node = chain[node]["next"]
+        node = _field(_node(chain, node), "next")
         if node is None:
             raise ValueError("null chain link in canonical walk")
-    if chain[node]["slot24"] is not None:
+    if _field(_node(chain, node), "slot24") is not None:
         return _call_slot(chain, node, out, invoked)
     return canonical_walk(chain, node, out, invoked)
 
@@ -127,45 +164,46 @@ def resolve(owner, chain, invoked=None, lock=None):
     both run the slot call, but exactly one installs."""
     if invoked is None:
         invoked = []
-    if _qword(owner["cb8"], "cb8") != SENTINEL:
+    if _qword(_field(owner, "cb8"), "cb8") != SENTINEL:
         return (False, [])
-    head = owner["c70"]
+    head = _field(owner, "c70")
     if head is None:
         raise ValueError("null chain head with unresolved cb8")
     out = {"value": 0, "skip_cache": False, "owned": None}
     node = head
     called = False
     for _level in range(INLINE_LEVELS):
-        if chain[node]["slot24"] is not None:
+        if _field(_node(chain, node), "slot24") is not None:
             _call_slot(chain, node, out, invoked)
             called = True
             break
-        node = chain[node]["next"]
+        node = _field(_node(chain, node), "next")
         if node is None:
             raise ValueError("null chain link in resolver walk")
     if not called:
-        if chain[node]["slot24"] is not None:
+        if _field(_node(chain, node), "slot24") is not None:
             _call_slot(chain, node, out, invoked)
         else:
             canonical_walk(chain, node, out, invoked)
     freed = []
     installed = False
-    if not _flag_byte(out["skip_cache"], "skip-cache flag"):
+    if not _flag_byte(_field(out, "skip_cache"), "skip-cache flag"):
         # The callee fills a native qword value; reject bool/int
         # subclasses instead of masking them into owner+0xcb8,
         # matching the exact-integer check on cb8 itself. The
         # skip-cache arm installs nothing and does not read it.
-        value = _qword(out["value"], "value")
+        value = _qword(_field(out, "value"), "value")
         if lock is not None:
             with lock:
-                if _qword(owner["cb8"], "cb8") == SENTINEL:
+                if _qword(_field(owner, "cb8"), "cb8") == SENTINEL:
                     owner["cb8"] = value
                     installed = True
-        elif _qword(owner["cb8"], "cb8") == SENTINEL:
+        elif _qword(_field(owner, "cb8"), "cb8") == SENTINEL:
             owner["cb8"] = value
             installed = True
-    if out["owned"] is not None:
-        freed.append(out["owned"])
+    owned = _field(out, "owned")
+    if owned is not None:
+        freed.append(owned)
     return (installed, freed)
 
 
@@ -176,18 +214,20 @@ def chain_depth_to_winner(chain, head):
     depth = 0
     node = head
     while node is not None:
-        if chain[node]["slot24"] is not None:
+        if _field(_node(chain, node), "slot24") is not None:
             return depth
-        node = chain[node]["next"]
+        node = _field(_node(chain, node), "next")
         depth += 1
     return None
 
 
 def winner_at_level(chain, head, level):
     """The node id at a 1-based chain level, or None."""
+    if type(level) is not int:
+        raise ValueError("level must be an exact integer")
     node = head
     for _ in range(level - 1):
         if node is None:
             return None
-        node = chain[node]["next"]
+        node = _field(_node(chain, node), "next")
     return node
