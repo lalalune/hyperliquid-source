@@ -1006,6 +1006,8 @@ class Arena:
 
 
 def lcg(seed):
+    if type(seed) is not int:
+        raise ValueError('exact int seed required')
     state = seed & MASK[8]
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
@@ -1013,6 +1015,8 @@ def lcg(seed):
 
 
 def hexbits(value):
+    if type(value) is not int:
+        raise ValueError('exact int value required')
     return "0x%016x" % value
 
 
@@ -1060,11 +1064,15 @@ HASH_WORDS = {MAP1: (0x0123456789ABCDEF, 0x0FEDCBA987654321), MAP2: (0x111122223
 
 
 def rotl(value, count):
+    if type(value) is not int or type(count) is not int:
+        raise ValueError('exact int value/count required')
     return (value << count | value >> (64 - count)) & MASK[8]
 
 
 def siphash13(k0, k1, data):
     """SipHash-1-3 over a byte string, written from the published round function (one compression round, three finalisation rounds)."""
+    if type(k0) is not int or type(k1) is not int or type(data) is not bytes:
+        raise ValueError('exact int keys and exact bytes data required')
     v = [k0 ^ 0x736F6D6570736575, k1 ^ 0x646F72616E646F6D, k0 ^ 0x6C7967656E657261, k1 ^ 0x7465646279746573]
 
     def rounds(count):
@@ -1096,6 +1104,8 @@ def siphash13(k0, k1, data):
 
 
 def signed(value):
+    if type(value) is not int:
+        raise ValueError('exact int value required')
     return value - (1 << 64) if value >> 63 else value
 
 
