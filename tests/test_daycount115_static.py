@@ -20,3 +20,28 @@ def test_days_from_civil_valid_dates():
 def test_days_from_civil_rejects_nonexistent_dates(date):
     with pytest.raises(ValueError, match="Bounded calendar fields"):
         tool.days_from_civil(*date)
+
+
+class _BytesSubclass(bytes):
+    pass
+
+
+@pytest.mark.parametrize(
+    "data", [_BytesSubclass(b"x"), bytearray(b"x"), "x", None, 1]
+)
+def test_analyze_rejects_non_exact_bytes_data(data):
+    with pytest.raises(ValueError, match="Exact bytes data required"):
+        tool.analyze(data, strict=False)
+
+
+@pytest.mark.parametrize("strict", [1, 0, "false", "", None, []])
+def test_analyze_rejects_non_bool_strict(strict):
+    with pytest.raises(ValueError, match="Exact bool strict required"):
+        tool.analyze(b"x", strict=strict)
+
+
+def test_analyze_exact_bytes_and_bool_reach_target_check():
+    # Genuine spellings are unchanged: exact bytes + exact bool pass the
+    # type gate and fail only on the captured-target hash/length check.
+    with pytest.raises(ValueError, match="Wrong captured target"):
+        tool.analyze(b"x", strict=True)

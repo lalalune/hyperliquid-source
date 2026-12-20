@@ -30,6 +30,12 @@ def days_from_civil(year,month,day):
     return era*146097+y*365+y//4-y//100+doy-719468
 
 def analyze(data,strict=True):
+    # Authenticated ELF evidence is exact bytes, and the authentication
+    # toggle is an exact bool: a bytes subclass/bytearray/str spelling or
+    # a truthy/falsy non-bool (1, 0, 'false', None) must not silently
+    # select or skip the captured-target/body/table hash checks.
+    require(type(data) is bytes,'Exact bytes data required')
+    require(type(strict) is bool,'Exact bool strict required')
     if strict:require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong captured target')
     im=Image(data);_,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
     require(len(found)==1 and found[0]['end']==END,'Native constructor FDE changed')
