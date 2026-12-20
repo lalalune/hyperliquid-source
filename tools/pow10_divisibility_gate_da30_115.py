@@ -159,21 +159,39 @@ def pow10_divisibility_gate(out, value, index, context):
     index = _u64(index, "index")
     if type(context) is not GateContext:
         raise TypeError("context must be a GateContext")
-    if index >= context.count:
+    # Re-read each context field at native width on the arm that
+    # reads it: __init__ validated the fields once, but mutation
+    # after construction could alias a bool/wide count, element
+    # or bound, swap in a dict/str array or record table, shrink
+    # elements below count, or delete a field outright.
+    for field in ("count", "elements", "bound", "record_area"):
+        if field not in context.__dict__:
+            raise ValueError("context is missing field %r" % field)
+    count = _u64(context.count, "count")
+    if index >= count:
         raise IndexPanic(
             "index %#x >= count %#x (static 0x6476678)"
-            % (index, context.count))
-    element = context.elements[index]
-    if element >= context.bound:
+            % (index, count))
+    elements = context.elements
+    if type(elements) not in (list, tuple):
+        raise TypeError("elements must be a list or tuple of u64")
+    if count > len(elements):
+        raise ValueError("count exceeds supplied elements")
+    element = _u64(elements[index], "element")
+    bound = _u64(context.bound, "bound")
+    if element >= bound:
         raise BoundPanic(
             "element %#x >= bound %#x (static 0x64768d8)"
-            % (element, context.bound))
+            % (element, bound))
+    record_area = context.record_area
+    if type(record_area) not in (bytes, bytearray):
+        raise TypeError("record_area must be bytes")
     offset = element * RECORD_STRIDE + CLASS_BYTE_OFFSET
-    if offset >= len(context.record_area):
+    if offset >= len(record_area):
         # The binary reads the byte from live memory; a short
         # record_area is a model limit, not a binary claim.
         raise ValueError("record_area too short for element %#x" % element)
-    class_byte = context.record_area[offset]
+    class_byte = record_area[offset]
     divisor = divisor_for(class_byte)
     if divisor is not None and value % divisor == 0:
         quotient = value // divisor
