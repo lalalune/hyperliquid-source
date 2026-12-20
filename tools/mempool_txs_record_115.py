@@ -169,12 +169,22 @@ def slot_calls(data, slot):
 def frame_starts(fdes):
     if type(fdes) is not list:
         raise ValueError('frame starts require an exact list of FDEs')
+    for fde in fdes:
+        # FDE extents are qword ELF addresses with an exclusive end:
+        # bool/float/str bounds alias or crash in the sort/comparisons,
+        # and negative, inverted or wider-than-qword bounds fabricate
+        # an extent no #115 frame can have.
+        if (type(fde) is not dict or type(fde.get('start')) is not int
+                or type(fde.get('end')) is not int
+                or not 0 <= fde['start'] <= fde['end'] <= 1 << 64):
+            raise ValueError('frame starts require exact dict FDEs with '
+                             'qword start <= end')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
-        if type(va) is not int:
-            raise ValueError('frame lookup requires an exact int va')
+        if type(va) is not int or not 0 <= va < 1 << 64:
+            raise ValueError('frame lookup requires an exact qword va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
