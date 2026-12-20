@@ -34,6 +34,21 @@ The model rejects non-integer heap capacities.
 FIELD_OFFSETS = (0x80, 0x60, 0x20, 0x00)
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash with a raw
+    AttributeError (or KeyError for a dropped fields entry)
+    instead of the ValueError every other malformed spelling
+    gets. Only the field actually read is checked, so the
+    capacity/pointer of an inline string stay unread.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
+
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
 
@@ -81,26 +96,35 @@ def dispose_record_strings(record):
     # Exact Record/StringField only: a subclass spelling
     # `inline` through a property could report a heap string
     # inline and skip its free, or spell pointer/capacity.
-    if type(record) is not Record or type(record.fields) is not dict:
+    if type(record) is not Record:
         raise ValueError("record must be an exact Record with an exact fields dict")
-    freed = []
+    fields = _field(record, "fields", "Record")
+    if type(fields) is not dict:
+        raise ValueError("record must be an exact Record with an exact fields dict")
+    # Snapshot and validate every field before disposing any, so
+    # a deleted slot refuses with nothing freed.
+    snapshot = []
     for offset in FIELD_OFFSETS:
-        field = record.fields[offset]
+        if offset not in fields:
+            raise ValueError("missing string field %#x" % offset)
+        field = fields[offset]
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
         # The inline flag is the pointer-equality outcome, an exact
         # bool (as the sibling string-dispose models read it): a
         # truthy "false" skipped every heap free and a falsy []
         # freed inline SSO buffers.
-        if type(field.inline) is not bool:
+        inline = _field(field, "inline", "StringField")
+        if type(inline) is not bool:
             raise ValueError("inline must be an exact bool")
-        if field.inline:
+        if inline:
+            snapshot.append(None)
             continue
-        capacity = field.capacity
+        capacity = _field(field, "capacity", "StringField")
         # Exact int only: an int subclass overriding __add__
         # could invent the sized-delete length capacity + 1.
         if type(capacity) is not int:
             raise TypeError("capacity must be an integer")
-        freed.append((field.pointer,
-                      (capacity + 1) & ((1 << 64) - 1)))
-    return freed
+        pointer = _field(field, "pointer", "StringField")
+        snapshot.append((pointer, (capacity + 1) & ((1 << 64) - 1)))
+    return [entry for entry in snapshot if entry is not None]
