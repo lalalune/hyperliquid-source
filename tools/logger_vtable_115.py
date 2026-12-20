@@ -184,15 +184,31 @@ def perf_timing_active(perf_level):
     return _exact(perf_level, "perf level") > 2
 
 
+def _text(value, name):
+    # Log-line text is a plain str: a subclass can spell its
+    # endswith/concatenation differently from the text handed
+    # in, and bytes/None crashed the concatenation raw.
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 def timestamp_prefix(year, month, day, hour, minute, second, usec,
                      thread_id):
     """The Logv timestamp line (format string at 0x968038)."""
-    return _PY_TIMESTAMP_FORMAT % (year, month, day, hour, minute, second,
-                                   usec, thread_id)
+    # The fields are native integers: %-formatting alone let a
+    # bool spell a field (True as 1), a float truncate into
+    # one, and a str crash with a raw TypeError.
+    fields = [_exact(value, name) for value, name in (
+        (year, "year"), (month, "month"), (day, "day"),
+        (hour, "hour"), (minute, "minute"), (second, "second"),
+        (usec, "usec"), (thread_id, "thread id"))]
+    return _PY_TIMESTAMP_FORMAT % tuple(fields)
 
 
 def ensure_trailing_newline(line):
     """Logv ensures a trailing newline on the formatted line."""
+    line = _text(line, "log line")
     return line if line.endswith("\n") else line + "\n"
 
 
@@ -230,7 +246,7 @@ def close_error_message(writer_error):
     """The CloseImpl worker (0x5fce770) builds kIOError with
     'Close of log file failed with error:' + the writer's error
     string when the writer Close fails."""
-    return CLOSE_ERROR_PREFIX + writer_error
+    return CLOSE_ERROR_PREFIX + _text(writer_error, "writer error")
 
 
 def close_impl(closed):
