@@ -55,5 +55,43 @@ class StorageKeySuffixEvidenceTests(unittest.TestCase):
             subject.verify_vectors("\n".join(lines) + "\n")
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        import hashlib as _hashlib
+        self.assertEqual(subject._sha256(b'a'), _hashlib.sha256(b'a').hexdigest())
+        self.assertEqual(subject._hex_bytes('x', 'abcd', 2), b'\xab\xcd')
+        self.assertEqual(subject._hex_bytes('x', 'abcd'), b'\xab\xcd')
+        for fn, args in ((subject._sha256, (Blob(b'a'),)),
+                         (subject._sha256, (Buf(b'a'),)),
+                         (subject._hex_bytes, (Text('x'), 'abcd', 2)),
+                         (subject._hex_bytes, ('x', Text('abcd'), 2)),
+                         (subject._hex_bytes, ('x', 'abcd', Va(2))),
+                         (subject._hex_bytes, ('x', 'ab', True)),
+                         (subject.verify_binary, (Blob(b''),)),
+                         (lambda: subject.verify_binary(b'', Text('0' * 64)), ()),
+                         (subject.verify_windows, (Blob(b''),)),
+                         (subject.verify_vectors, (Text('x'),)),
+                         (lambda: subject.verify(data=Blob(b'')), ()),
+                         (lambda: subject.verify(vectors=Text('x')), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
