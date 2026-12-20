@@ -110,7 +110,10 @@ class Image:
         return self.data[section['offset']:section['offset'] + section['size']]
 
     def virtual(self, address, size, code=False):
-        need(isinstance(address, int) and size > 0, 'invalid virtual read')
+        # Exact ints only: bool/int subclasses spell an address/size
+        # (size=True reads one byte) the caller never named as ints.
+        need(type(address) is int and type(size) is int and size > 0,
+             'invalid virtual read')
         segments = [p for p in self.programs if p[0] == 1 and p[3] <= address
                     and address + size <= p[3] + p[5] and (not code or p[1] & 1)]
         sections = [s for s in self.sections if s['type'] != 8 and s['size']

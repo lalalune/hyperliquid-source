@@ -293,3 +293,19 @@ class ActualNode115Bindings(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ExactVirtualTest(unittest.TestCase):
+    def test_virtual_requires_exact_int_address_and_size(self):
+        image = drift.Image.__new__(drift.Image)
+        image.data = b'abcd'
+        image.programs = [(1, 4, 0, 0, 0, 4)]
+        image.sections = [{'type': 1, 'address': 0, 'offset': 0,
+                           'size': 4, 'flags': 4}]
+        class Va(int):
+            pass
+        for address, size in ((True, 1), (0, True), (Va(0), 1),
+                              (0, Va(1))):
+            with self.subTest(address=address, size=size), \
+                    self.assertRaises(ValueError):
+                image.virtual(address, size)
+        self.assertEqual(image.virtual(0, 1)[0], b'a')
