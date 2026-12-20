@@ -276,6 +276,31 @@ def test_missing_payload_and_record_fields_refuse():
     del outer.inner
     refuses(lambda: getter_a(outer))
 
+def test_composite_validates_before_g_and_link_refuses_duplicates():
+    # A payload malformed only for window B refuses before the
+    # G callee runs: no observable side effect on refusal.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+    calls = []
+    header = Header()
+    link(header, [Node({"a70": 1})])
+    outer = Outer(Inner(header, {"a70": 1, "a78": 2}, 0))
+    refuses(lambda: composite(
+        outer, lambda arg: calls.append(arg) or 0))
+    assert calls == []
+    # The same node twice never reaches the header; link refuses
+    # before mutating the header.
+    header2 = Header()
+    node = Node({"a70": 1, "a78": 2})
+    refuses(lambda: link(header2, [node, node]))
+    assert header2.first is header2
+    assert node.next is None
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
