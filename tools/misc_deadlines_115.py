@@ -24,6 +24,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -34,7 +35,7 @@ TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-misc-deadlines-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
-FIXED = {
+FIXED = MappingProxyType({
     # candidate date-time from the begin_block argument
     0x54b8b86: '488b8424e8020000',      # mov rax, [rsp+0x2e8]
     0x54b8b8e: '488b4008',              # mov rax, [rax+0x8]
@@ -86,7 +87,7 @@ FIXED = {
     0x57c9fcb: '4c3ba1d0070000',        # cmp r12, [rcx+0x7d0]
     0x57c9ff9: '4c8bb9c8070000',        # mov r15, [rcx+0x7c8]
     0x57ca000: '4d69f410050000',        # imul r14, r12, 0x510
-}
+})
 REFERENCES = (
     (0x54c01c6, b'\xf2\x0f\x10\x05', 8, 0x459568),   # 600.0
     (0x54c01ce, b'\xff\x15', 6, 0x64e0f70),
@@ -94,13 +95,16 @@ REFERENCES = (
     (0x54c026e, b'\xff\x15', 6, 0x64e0aa0),
     (0x54c0292, b'\xff\x15', 6, 0x64dfb50),           # memcmp GLOB_DAT
 )
-SLOTS = {0x64e0f70: 0x15ed960, 0x64e0f78: 0x162a9a0, 0x64e0aa0: 0x16290d0}
+SLOTS = MappingProxyType({0x64e0f70: 0x15ed960, 0x64e0f78: 0x162a9a0,
+                          0x64e0aa0: 0x16290d0})
 
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
+    if type(mask) is not int or mask < 0:
+        raise ValueError("mask must be an exact non-negative integer")
     return value & mask
 
 
@@ -155,9 +159,36 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (tuple, int key, float/NaN, bytes, subclass) would
+    # be silently rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
