@@ -135,7 +135,11 @@ def selection(flag_byte):
     a flag byte. Only indices 0..3 are pinned: the body indexes both
     tables unchecked, and the bytes past the fourth length entry are an
     unrelated string constant, so no entry past index 3 is established."""
-    if flag_byte not in SELECTIONS:
+    # Exact int only: dict membership alone lets True/False and
+    # 1.0/0.0 alias indices 1/0 through hash/equality, but the
+    # native index is the flag group's first byte, never a
+    # bool or float spelling of it.
+    if type(flag_byte) is not int or flag_byte not in SELECTIONS:
         raise ValueError('table index not pinned')
     return SELECTIONS[flag_byte]
 
@@ -148,8 +152,16 @@ def simulate_formatter(flag_byte,descriptor,write_method):
     table +0x18 is modelled by the write_method callable, invoked once
     as write_method(out, selected_pointer, selected_length); its
     result byte is the function's result (tail jump)."""
+    # The descriptor is the documented 24-byte block: a
+    # bytearray/subclass spelling, a truncated 16-byte prefix
+    # (which still unpacks the two read words), or trailing
+    # bytes past the block are not that descriptor.
+    if type(descriptor) is not bytes or len(descriptor)!=24:
+        raise ValueError('descriptor must be an exact 24-byte block')
     out,table=struct.unpack_from('<QQ',descriptor,0)
     pointer,length,_=selection(flag_byte)
+    if not callable(write_method):
+        raise ValueError('write_method is not callable')
     return write_method(out,pointer,length)
 
 
