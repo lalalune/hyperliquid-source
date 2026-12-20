@@ -75,6 +75,16 @@ check("advance deterministic",
 # Hand-stepped: seed 1 -> 0x41a7 (16711) < step, -> 16711*0x41a7 mod ..
 v = mersenne_step(1)
 check("advance first step", v == 0x41A7)
+for _make in (lambda: mersenne_step(True), lambda: mersenne_step(1.0),
+              lambda: advance_seed(True, 0x20000000, 12),
+              lambda: advance_seed(1, 0x20000000, 2.5),
+              lambda: advance_seed(1, True, 12)):
+    try:
+        _make()
+    except ValueError:
+        check("seed operands exact", True)
+    else:
+        check("seed operands exact", False)
 
 # --- bucket boundaries (#3371) ---------------------------------------------
 check("boundaries first 12",
