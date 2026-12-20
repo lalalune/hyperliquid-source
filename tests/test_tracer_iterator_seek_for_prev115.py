@@ -29,6 +29,7 @@ from tracer_iterator_seek_for_prev115 import (  # noqa: E402
     FakeWriter,
     LengthError_,
     Status,
+    Trace,
     Tracer,
     _check_append,
     build_iterator_seek_for_prev_payload,
@@ -37,6 +38,7 @@ from tracer_iterator_seek_for_prev115 import (  # noqa: E402
     put_fixed32,
     put_fixed64,
     set_payload_map,
+    encode_trace,
 )
 
 TOOL = Path(__file__).resolve().parents[1] / "tools" / "tracer_iterator_seek_for_prev115.py"
@@ -370,6 +372,31 @@ class CasesTests(unittest.TestCase):
             lines.append(f"{kind}\t{inp}\t{want}")
         self.assertEqual(committed, "\n".join(lines) + "\n")
 
+
+
+class StridedViewTests(unittest.TestCase):
+    def test_strided_or_multidim_views_refused(self):
+        # bytes() compacted a strided message/payload/key
+        # (b"err" gathered from b"eXrXrX"), flattened a 2-D one
+        # and reversed a reversed one; encode_trace's out prefix
+        # and the writer sink were compacted the same way.
+        for view in (memoryview(b"eXrXrX")[::2],
+                     memoryview(b"err")[::-1],
+                     memoryview(b"abcd").cast("B", [2, 2])):
+            with self.assertRaises(ValueError):
+                Status(2, view)
+            with self.assertRaises(ValueError):
+                Trace(1, 1, 0, view)
+            with self.assertRaises(ValueError):
+                encode_trace(Trace(5, 1, 0, b"P"), view)
+            with self.assertRaises(ValueError):
+                build_iterator_seek_for_prev_payload(7, view)
+            with self.assertRaises(ValueError):
+                FakeWriter().write(view)
+        # Contiguous views keep working.
+        self.assertEqual(Status(2, memoryview(b"err")).message, b"err")
+        self.assertEqual(Trace(1, 1, 0, memoryview(b"pay")).payload,
+                         b"pay")
 
 if __name__ == "__main__":
     unittest.main()
