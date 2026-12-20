@@ -159,6 +159,12 @@ def hash64(data):
         # reads; exact buffers (multi-byte-format memoryviews
         # still measure in underlying bytes) hash as before.
         raise TypeError("data must be a bytes-like buffer")
+    if type(data) is memoryview and (data.ndim != 1
+                                     or not data.c_contiguous):
+        # bytes() would compact a strided view (every other byte)
+        # or flatten a multi-dimensional one, hashing bytes that
+        # are not the buffer the body reads.
+        raise TypeError("data must be a bytes-like buffer")
     data = bytes(data)
     n = len(data)
     if n > 0x80:
