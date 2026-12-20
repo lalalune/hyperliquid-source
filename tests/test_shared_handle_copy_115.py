@@ -260,6 +260,38 @@ def main():
           "exact int pointer passes, unselected slot unread")
     check(ctrl.count == 4, "exact int pointer still increments")
 
+    # Deleted modelled fields refuse with TypeError, not a raw
+    # AttributeError; the unselected slot stays unread.
+    holder = Holder((7, None), None, ("b", None))
+    del holder.selector
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "deleted selector refused")
+    holder = Holder((7, None), Selector(0), ("b", None))
+    del holder.selector.flag
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "deleted selector flag refused")
+    holder = Holder((7, None), None, ("b", None))
+    del holder.slot_a
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "deleted selected slot_a refused")
+    holder = Holder((7, None), Selector(1), ("b", None))
+    del holder.slot_b
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "deleted selected slot_b refused")
+    holder = Holder((7, None), None, ("b", None))
+    del holder.slot_b
+    check(copy_active_handle(holder) == (7, None, None),
+          "deleted unselected slot stays unread")
+    ctrl = ControlBlock(3)
+    holder = Holder((7, ctrl), None, ("b", None))
+    del ctrl.count
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "deleted control count refused")
+    ctrl = ControlBlock(3)
+    holder = Holder((7, ctrl), None, ("b", None))
+    check(copy_active_handle(holder) == (7, ctrl, "lock")
+          and ctrl.count == 4, "intact holder still copies")
+
     print("%d checks pass" % CHECKS[0])
 
 
