@@ -193,6 +193,12 @@ def num_buckets(accumulator):
 def trailer_word(num_restarts, flag):
     """The helper at 0x612ce90: num_restarts, with the top bit
     set iff flag == 1 exactly."""
+    # Both operands are native words: bool/float spellings
+    # compare exactly like the integers they alias (True and
+    # 1.0 both set the hash bit), and a float restart count
+    # crashed in the mask instead of refusing.
+    num_restarts = _exact_int(num_restarts, "num_restarts")
+    flag = _exact_int(flag, "flag")
     word = num_restarts & MASK32
     if flag == 1:
         word |= 0x80000000
