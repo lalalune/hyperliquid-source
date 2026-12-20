@@ -408,7 +408,9 @@ def verify_digest(data, expected=SHA256):
 
 
 def file_offset(data, sec_rows, va, size, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid file-backed range')
     found = []
     for sec in sec_rows:

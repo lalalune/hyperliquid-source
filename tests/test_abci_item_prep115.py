@@ -490,6 +490,18 @@ class ExactModelOperandsTest(unittest.TestCase):
         self.assertEqual(item.model_allocation_bytes(2, 3, 10), 6)
         self.assertIsNone(item.model_allocation_bytes(11, 3, 10))
 
+class ExactFileOffsetTest(unittest.TestCase):
+    def test_file_offset_requires_exact_int_va_and_size(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+                 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                item.file_offset(bytes(0x1100), secs, va, size)
+        self.assertEqual(item.file_offset(bytes(0x1100), secs, 0, 1), 0x100)
+
+
 if __name__ == '__main__':
     unittest.main()
 
