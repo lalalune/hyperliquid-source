@@ -46,6 +46,14 @@ def _sha256(data: bytes) -> str:
 
 
 def classify(length: int, duplicate: bool, blocked: bool) -> tuple[str, str, str, str]:
+    # ``length`` is the u64 display-name length ``verify_vectors``
+    # already bounds, and the two predicates are exact booleans:
+    # bool/float lengths and truthy non-bool predicates must not
+    # alias a native operand and select a branch.
+    if type(length) is not int or not 0 <= length < 1 << 64:
+        raise ValueError("length must be an exact u64 integer")
+    if type(duplicate) is not bool or type(blocked) is not bool:
+        raise ValueError("duplicate and blocked must be exact booleans")
     if blocked:
         return "prior_rejection", "15", "288", "none"
     if length >= 101:

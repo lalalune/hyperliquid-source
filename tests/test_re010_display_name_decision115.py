@@ -48,5 +48,41 @@ class DisplayNameDecisionEvidenceTests(unittest.TestCase):
             subject.verify_vectors("\n".join(lines) + "\n")
 
 
+class ClassifyExactTypeTests(unittest.TestCase):
+    """No materialized node115 needed: classify is a pure decision."""
+
+    def test_valid_decisions_unchanged(self):
+        self.assertEqual(
+            subject.classify(10, False, True),
+            ("prior_rejection", "15", "288", "none"),
+        )
+        self.assertEqual(
+            subject.classify(101, False, False),
+            ("wrapper_limit", "15", "344", "none"),
+        )
+        self.assertEqual(
+            subject.classify(0, False, False), ("empty", "14", "418", "erase")
+        )
+        self.assertEqual(
+            subject.classify(10, True, False),
+            ("duplicate", "15", "228", "none"),
+        )
+        self.assertEqual(
+            subject.classify(10, False, False), ("unique", "14", "418", "upsert")
+        )
+
+    def test_non_u64_length_rejected(self):
+        for bad in (True, False, 3.5, -1, 1 << 64, "10", None):
+            with self.subTest(length=bad):
+                with self.assertRaisesRegex(ValueError, "exact u64"):
+                    subject.classify(bad, False, False)
+
+    def test_non_bool_predicates_rejected(self):
+        for duplicate, blocked in (("yes", False), (0, 0), (False, 1), (None, False)):
+            with self.subTest(duplicate=duplicate, blocked=blocked):
+                with self.assertRaisesRegex(ValueError, "exact booleans"):
+                    subject.classify(10, duplicate, blocked)
+
+
 if __name__ == "__main__":
     unittest.main()
