@@ -240,6 +240,39 @@ def main():
     except LengthError:
         check(True, "size past MAX_SIZE refused")
 
+    # Deleted fields refuse as ValueError before anything moves:
+    # a deleted capacity/items crashed push_back raw, and a
+    # stored record missing a field crashed the growth move.
+    for field in ("items", "capacity"):
+        vec = RecordVector()
+        vec.push_back("k", 1, 2)
+        delattr(vec, field)
+        try:
+            vec.push_back("k2", 3, 4)
+            check(False, "deleted %s accepted" % field)
+        except ValueError:
+            check(True, "deleted %s refused" % field)
+    vec = RecordVector()
+    vec.push_back("k", 1, 2)
+    del vec.items[0].a
+    try:
+        vec.push_back("k2", 3, 4)
+        check(False, "deleted stored field accepted")
+    except ValueError:
+        check(len(vec.items) == 1 and vec.capacity == 1,
+              "deleted stored field refused before growth")
+    rec = Record("k", 1, 2)
+    del rec.key
+    try:
+        rec.as_tuple()
+        check(False, "deleted record key accepted")
+    except ValueError:
+        check(True, "deleted record key refused")
+    vec = RecordVector()
+    check(vec.push_back("k", 1, 2) == "growth"
+          and vec.items[0].as_tuple() == ("k", 1, 2),
+          "live vector unchanged")
+
     print("all %d checks passed" % CHECKS[0])
 
 
