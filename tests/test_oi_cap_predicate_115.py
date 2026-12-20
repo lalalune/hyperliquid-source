@@ -157,6 +157,16 @@ class ExactHelperInputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_signed_qword_bounds(self):
+        # signed() exact-type-checked its word but left it unbounded, so
+        # signed(-1) returned -(2**64) - 1 and signed(2**64) returned
+        # 2**64 instead of an i64 reinterpretation of a native qword.
+        for value in (-1, -(1 << 63), 1 << 64, (1 << 64) + 5):
+            with self.assertRaises(ValueError):
+                tool.signed(value)
+        self.assertEqual(tool.signed(0), 0)
+        self.assertEqual(tool.signed((1 << 63) - 1), (1 << 63) - 1)
+
     def test_exact_helper_inputs_unchanged(self):
         self.assertEqual(tool.signed(1), 1)
         self.assertEqual(tool.signed(1 << 63), -(1 << 63))
