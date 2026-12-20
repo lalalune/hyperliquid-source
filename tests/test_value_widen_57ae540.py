@@ -244,6 +244,23 @@ def main():
         except ValueError:
             check(True, "strided/multi-dim input slot refused")
 
+    # A multi-dimensional output view is not the flat 24-byte slot
+    # the binary writes: cast("B") flattens it, so the conversion
+    # would write through a view shape the slot never had instead
+    # of refusing. The input slot above already refuses this
+    # spelling; the output slot must too.
+    out_flat = bytearray(24)
+    for bad_out in (memoryview(out_flat).cast("B", [2, 12]),
+                    memoryview(out_flat).cast("B", [24, 1]),
+                    memoryview(out_flat).cast("B", [1, 24])):
+        try:
+            widen(raw, bad_out)
+            check(False, "multi-dim output slot accepted")
+        except ValueError:
+            check(True, "multi-dim output slot refused")
+    check(out_flat == bytearray(24),
+          "refused output slot left unwritten")
+
     print("%d checks pass" % CHECKS)
     return 0
 
