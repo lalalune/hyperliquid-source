@@ -82,5 +82,54 @@ class PayerSchedule115(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(tool.u(bytes(_buf), 0, 2), 0x1234)
+        self.assertEqual(tool.schedule_words(13)[0x00], 1)
+        self.assertEqual(len(tool.schedule_bytes(13)), tool.SCHED_SIZE)
+        self.assertEqual(tool._chk(5, 0x10, 'mul'), 5)
+        self.assertEqual(tool.cost(tool.schedule_words(13), tool.BLAKE_INPUT, False, 0, 0, 0), [21876, 0, 0, 23190])
+        _tx = tool.tx_bytes(21000, 10, 5, 0)
+        self.assertEqual(tool.payer(210005, _tx, tool.ctx_bytes())['value'], 5)
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', Va(0), 2)),
+                         (tool.schedule_words, (Va(13),)),
+                         (lambda: tool.schedule_words(13, Mut()), ()),
+                         (tool.schedule_bytes, (True,)),
+                         (tool._chk, (Va(5), 0x10, 'mul')),
+                         (tool._chk, (5, 0x10, Text('mul'))),
+                         (lambda: tool.cost(Map(tool.schedule_words(13)), tool.BLAKE_INPUT, False, 0, 0, 0), ()),
+                         (lambda: tool.cost(tool.schedule_words(13), Blob(tool.BLAKE_INPUT), False, 0, 0, 0), ()),
+                         (lambda: tool.cost(tool.schedule_words(13), tool.BLAKE_INPUT, Va(0), 0, 0, 0), ()),
+                         (tool.payer, (Va(210005), _tx, tool.ctx_bytes())),
+                         (lambda: tool.payer(210005, Blob(_tx), tool.ctx_bytes()), ()),
+                         (tool.tx_bytes, (Va(21000), 10, 5, 0)),
+                         (lambda: tool.ctx_bytes(Va(0)), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

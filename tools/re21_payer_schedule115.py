@@ -692,15 +692,21 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
 # ---------------------------------------------------------------- reconstruction: schedule constructor
 def schedule_words(mode, mut=frozenset()):
+    if type(mode) is not int or type(mut) is not frozenset:
+        raise ValueError('schedule_words requires exact int mode and exact frozenset mut')
     """Schedule constructor 0x5be2560: header words of the 0x810-byte object for a mode byte."""
     m = mode & 0xff
     zero = (0, 0)
@@ -742,6 +748,8 @@ def schedule_words(mode, mut=frozenset()):
 
 
 def schedule_bytes(mode, mut=frozenset()):
+    if type(mode) is not int or type(mut) is not frozenset:
+        raise ValueError('schedule_bytes requires exact int mode and exact frozenset mut')
     body = bytearray(SCHED_SIZE)  # bytes 0x188..0x810 are cleared by the memset call
     for off, v in schedule_words(mode, mut).items():
         put(body, off, 8, v)
@@ -756,12 +764,16 @@ class Panic(Exception):
 
 
 def _chk(value, location, kind):
+    if type(value) is not int or type(location) is not int or type(kind) is not str:
+        raise ValueError('_chk requires exact int value/location and exact str kind')
     if value > M64:
         raise Panic(location, kind)
     return value
 
 
 def cost(s, data, create, accesses, keys, auths):
+    if type(s) is not dict or type(data) not in (bytes, bytearray) or type(create) not in (int, bool) or type(accesses) is not int or type(keys) is not int or type(auths) is not int:
+        raise ValueError('cost requires exact dict s, exact bytes/bytearray data, exact int/bool create and exact int accesses/keys/auths')
     """Cost calculation 0x5be0720: [initial, refund-like word, 0, floor] or a located panic."""
     nz = s[0xf0]
     zeros = data.count(0)
@@ -793,6 +805,8 @@ def cost(s, data, create, accesses, keys, auths):
 
 # ---------------------------------------------------------------- reconstruction: payer balance helper
 def payer(balance, tx, ctx, mut=frozenset()):
+    if type(balance) is not int or type(tx) not in (bytes, bytearray) or type(ctx) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('payer requires exact int balance, exact bytes/bytearray tx/ctx and exact frozenset mut')
     """Payer balance helper 0x2973440(out, &mut balance, tx, ctx)."""
     G, P, V, K = u(tx, 0xd8, 8), u(tx, 0x50, 16), u(tx, 0x60, 32), tx[0x111]
     gp = G * P
@@ -991,6 +1005,8 @@ COMPOSE_INPUTS = (
 
 
 def tx_bytes(G, P, V, K, flag=0, T=0, Amax=0, N=0):
+    if any(type(x) is not int for x in (G, P, V, K, flag, T, Amax, N)):
+        raise ValueError('tx_bytes requires exact int G/P/V/K/flag/T/Amax/N')
     tx = bytearray(TX_SIZE)
     put(tx, 0, 1, flag)
     put(tx, 0x10, 16, T)
@@ -1004,6 +1020,8 @@ def tx_bytes(G, P, V, K, flag=0, T=0, Amax=0, N=0):
 
 
 def ctx_bytes(flag=0, Aact=0, S=0):
+    if any(type(x) is not int for x in (flag, Aact, S)):
+        raise ValueError('ctx_bytes requires exact int flag/Aact/S')
     ctx = bytearray(CTX_SIZE)
     put(ctx, 0, 1, flag)
     put(ctx, 0x10, 16, Aact)
