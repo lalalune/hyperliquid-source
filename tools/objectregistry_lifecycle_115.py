@@ -325,6 +325,23 @@ class ObjectRegistry:
         the library is appended and the mutex released."""
         if not name or creator is None:
             return -1
+        # A non-callable creator used to be discovered only after
+        # the name and library were already registered, stranding
+        # a half-registered library whose temp reference was never
+        # released. Refuse before anything is appended; the
+        # empty-name/null-creator arm above still leaves the
+        # creator unread. The registry's own containers are
+        # checked here too, so a deleted/mutated names or
+        # libraries field cannot strand the name append.
+        if not callable(creator):
+            raise ValueError('add_library requires a callable creator')
+        state = object.__getattribute__(self, "__dict__")
+        if type(state.get("names")) is not list \
+                or type(state.get("libraries")) is not SharedPtrVector \
+                or type(object.__getattribute__(
+                    state["libraries"], "__dict__").get("items")) is not list:
+            raise ValueError('add_library requires intact '
+                             'names/libraries fields')
         self.names.append(name)
         library = ObjectLibrary(name)
         temp = SharedPtr(library, library.cb)
@@ -381,6 +398,26 @@ def construct(default_lib, registrar_nodes):
     seed libraries[0] with the default library via
     _M_realloc_insert, then replay the global registrar map,
     calling AddLibrary once per node in map order."""
+    # Replay is all-or-nothing at the shape level: a malformed
+    # registrar entry (or a default library without its control
+    # block) used to surface only after the default library was
+    # seeded and earlier creators had already run. Validate
+    # every entry first; empty-name/null-creator entries keep
+    # AddLibrary's -1 skip, creator unread.
+    if type(default_lib) is not ObjectLibrary or type(
+            object.__getattribute__(default_lib, "__dict__")
+            .get("cb")) is not ControlBlock:
+        raise ValueError('construct requires an exact default '
+                         'library with its control block')
+    for entry in registrar_nodes:
+        if type(entry) is not tuple or len(entry) != 2 \
+                or type(entry[0]) is not str:
+            raise ValueError('construct requires exact '
+                             '(name, creator) registrar entries')
+        if entry[0] and entry[1] is not None \
+                and not callable(entry[1]):
+            raise ValueError('construct requires callable '
+                             'registrar creators')
     registry = ObjectRegistry()
     registry.libraries.append(SharedPtr(default_lib, default_lib.cb))
     for name, creator in registrar_nodes:
@@ -437,6 +474,12 @@ def register_ttl(creator):
     library into the singleton. Unlike AddLibrary it appends
     only to the libraries vector (not the names vector) and
     invokes the creator with (new library, empty string)."""
+    # Refuse a non-callable creator before touching the
+    # singleton: it used to be discovered after the TTL library
+    # was appended to the singleton's vector, stranding it there
+    # with its temp reference unreleased.
+    if not callable(creator):
+        raise ValueError('register_ttl requires a callable creator')
     registry = singleton()
     library = ObjectLibrary("TTL")
     temp = SharedPtr(library, library.cb)
