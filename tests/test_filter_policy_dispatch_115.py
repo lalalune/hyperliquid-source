@@ -101,6 +101,8 @@ class TestPatternMatches(unittest.TestCase):
             pattern_matches("CTR", [("://test", 2)], "CTR://other"))
         self.assertTrue(pattern_matches("ROT13", [(":", 3)], "ROT13:32"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:abc"))
+        # ASCII digits only: isdigit() accepts non-ASCII digits.
+        self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:\uff14\uff12"))
 
 
 class TestLookup(unittest.TestCase):
