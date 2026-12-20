@@ -1020,3 +1020,84 @@ fn eth_call_and_estimate_gas_validate_params_and_refuse_historical_or_overrides(
 
     server.stop();
 }
+
+#[test]
+fn hl_node_osaka_p256verify_0x0100_active_and_prague_inactive() {
+    let dir = TempDir::new("p256verify");
+    let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+
+    let alice = [0xa1u8; 20];
+    eng.evm_state_mut().set_account(
+        alice,
+        EvmAccountRecord {
+            nonce: 0,
+            balance: 10u128.pow(20),
+            code_hash: [0u8; 32],
+        },
+    );
+
+    // RFC 6979 A.2.5 P-256 "sample" (natively high-S; accepted by EIP-7951 & #115 `0x5c1ede0`).
+    let input_hex = concat!(
+        "af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf",
+        "efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716",
+        "f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8",
+        "60fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb6",
+        "7903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299",
+    );
+    let input: Vec<u8> = (0..input_hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&input_hex[i..i + 2], 16).unwrap())
+        .collect();
+    let p256_addr = hl_node::evm::p256::P256VERIFY_ADDRESS;
+
+    // 1. Under Prague, 0x0100 is inactive (empty account -> empty output).
+    let tx_prague = Transaction::legacy(
+        alice,
+        TxKind::Call(p256_addr),
+        0,
+        U256::ZERO,
+        input.clone(),
+        100_000,
+        U256::from_u64(1_000_000_000),
+    );
+    let mut sink: Vec<L1Effect> = Vec::new();
+    let blk_prague = eng
+        .build_small_evm_block_and_apply_l1_effects(
+            1_700_000_000,
+            0,
+            HyperEvmSpecId::Prague,
+            ExecutorConfig::default(),
+            &[tx_prague],
+            None,
+            &|_, _| false,
+            &mut sink,
+        )
+        .unwrap();
+    assert_eq!(blk_prague.receipts[0].1.exit, ExitKind::Success);
+    assert!(blk_prague.receipts[0].1.output.is_empty());
+
+    // 2. Under Osaka, 0x0100 verifies the high-S P-256 signature and returns 32-byte 1.
+    let tx_osaka = Transaction::legacy(
+        alice,
+        TxKind::Call(p256_addr),
+        1,
+        U256::ZERO,
+        input,
+        100_000,
+        U256::from_u64(1_000_000_000),
+    );
+    let blk_osaka = eng
+        .build_small_evm_block_and_apply_l1_effects(
+            1_700_000_001,
+            0,
+            HyperEvmSpecId::Osaka,
+            ExecutorConfig::default(),
+            &[tx_osaka],
+            None,
+            &|_, _| false,
+            &mut sink,
+        )
+        .unwrap();
+    assert_eq!(blk_osaka.receipts[0].1.exit, ExitKind::Success);
+    assert_eq!(blk_osaka.receipts[0].1.output, U256::from_u64(1).to_be_bytes());
+}

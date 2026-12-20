@@ -15,6 +15,7 @@ mod field256;
 pub mod interpreter;
 pub mod journal;
 pub mod modexp;
+pub mod p256;
 pub mod ripemd160;
 pub mod sha256;
 pub mod system_contracts;
