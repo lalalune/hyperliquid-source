@@ -302,4 +302,25 @@ check(seed_a.state == seed_b.state, "thread seed is deterministic")
 check(1 <= seed_a.state <= m.PARK_MILLER_MOD - 1,
       "thread seed is in range")
 
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+for _raw in (b"12345678", b"hello world hello!"):
+    for _view in (_spaced(_raw), memoryview(_raw)[::-1],
+                  memoryview(bytearray(_raw * 2)).cast(
+                      "B", (2, len(_raw)))):
+        try:
+            m.ThreadSeed.from_thread_id(_view)
+        except ValueError:
+            check(True, "strided thread id refused")
+        else:
+            check(False, "strided thread id refused")
+    check(m.ThreadSeed.from_thread_id(memoryview(_raw)).state
+          == m.ThreadSeed.from_thread_id(_raw).state,
+          "contiguous thread id view seeds identically")
+
 print("%d checks passed" % CHECKS)
