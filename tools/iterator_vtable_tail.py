@@ -34,6 +34,24 @@ STATUS_NOT_SUPPORTED = 3
 STATUS_INVALID_ARGUMENT = 4
 
 
+def _exact_bool(value, name):
+    # The modelled flag fields are single native bytes holding a
+    # C++ bool: only the exact True/False spellings are that byte,
+    # so 2 / "yes" / 1.0 must not leak out of a bool slot.
+    if type(value) is not bool:
+        raise ValueError(f"{name} must be an exact bool")
+    return value
+
+
+def _exact_byte(value, name):
+    # Status code/subcode and the child flag are single bytes:
+    # a bool, float, int subclass, or value past 0xFF is not a
+    # spelling of that byte (False must not alias code 0/OK).
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError(f"{name} must be an exact byte")
+    return value
+
+
 class IterBoundCheck(IntEnum):
     kUnknown = 0
     kOutOfBound = 1
@@ -44,8 +62,8 @@ class Status:
     """rocksdb::Status: 16 bytes {code, subcode, state_}."""
 
     def __init__(self, code=STATUS_OK, subcode=0, state=None):
-        self.code = code
-        self.subcode = subcode
+        self.code = _exact_byte(code, "Status code")
+        self.subcode = _exact_byte(subcode, "Status subcode")
         self.state = state
 
     def ok(self):
@@ -68,7 +86,8 @@ class PinnedIteratorsManager:
     """PinnedIteratorsManager; the +0x20 byte is the pinning-enabled flag."""
 
     def __init__(self, pinning_enabled=True):
-        self.pinning_enabled = pinning_enabled
+        self.pinning_enabled = _exact_bool(pinning_enabled,
+                                           "pinning_enabled")
 
 
 class ReadaheadFileInfo:
@@ -162,6 +181,11 @@ class InternalIteratorBase:
 
 def call_slot(it, slot, *args):
     """Dispatch through the iterator's vtable at the given slot index."""
+    # The native dispatch is a fixed indirect call *off(%reg):
+    # the slot is an exact index, so 14.0 / an int subclass must
+    # not hash-alias its way into slot 14.
+    if type(slot) is not int:
+        raise ValueError("vtable slot must be an exact integer index")
     name = it.VTABLE[slot]
     return getattr(it, name)(*args)
 
@@ -268,8 +292,9 @@ class BlockIter(InternalIteratorBase):
     def __init__(self, key=b"", value=b"", key_pinned=False,
                  value_pinned=False):
         super().__init__(key, value)
-        self.key_pinned = key_pinned    # +0x108
-        self.value_pinned = value_pinned  # +0x109
+        self.key_pinned = _exact_bool(key_pinned, "key_pinned")  # +0x108
+        self.value_pinned = _exact_bool(value_pinned,
+                                        "value_pinned")  # +0x109
 
     def is_key_pinned(self):
         return self.value_pinned and self.key_pinned
@@ -291,7 +316,8 @@ class MemTableIterator(InternalIteratorBase):
 
     def __init__(self, key=b"", value=b"", construction_flag=False):
         super().__init__(key, value)
-        self.construction_flag = construction_flag  # +0x5a
+        self.construction_flag = _exact_bool(construction_flag,
+                                             "construction_flag")  # +0x5a
 
     def is_key_pinned(self):
         return True
@@ -373,7 +399,8 @@ class BlockBasedTableIterator(InternalIteratorBase):
     def upper_bound_check_result(self):
         if self.is_out_of_bound:
             return IterBoundCheck.kOutOfBound
-        if self.block_upper_bound_check == 1:
+        if _exact_byte(self.block_upper_bound_check,
+                       "block_upper_bound_check") == 1:
             return IterBoundCheck.kInbound
         return IterBoundCheck.kUnknown
 
@@ -382,7 +409,8 @@ class BlockBasedTableIterator(InternalIteratorBase):
 
     def _mgr_active(self):
         return (self.pinned_mgr is not None
-                and self.pinned_mgr.pinning_enabled)
+                and _exact_bool(self.pinned_mgr.pinning_enabled,
+                                "pinning_enabled"))
 
     def is_key_pinned(self):
         if not self._mgr_active():
@@ -396,7 +424,8 @@ class BlockBasedTableIterator(InternalIteratorBase):
     def is_value_pinned(self):
         if not self._mgr_active():
             return False
-        return self.block_iter_points_to_real_block
+        return _exact_bool(self.block_iter_points_to_real_block,
+                           "block_iter_points_to_real_block")
 
     def get_readahead_state(self, info):
         if self.readahead_holder is not None:
@@ -446,7 +475,8 @@ class MergingIterator(InternalIteratorBase):
 
     def _mgr_active(self):
         return (self.pinned_mgr is not None
-                and self.pinned_mgr.pinning_enabled)
+                and _exact_bool(self.pinned_mgr.pinning_enabled,
+                                "pinning_enabled"))
 
     def is_key_pinned(self):
         if not self._mgr_active():
@@ -499,7 +529,8 @@ class LevelIterator(InternalIteratorBase):
 
     def _mgr_active(self):
         return (self.pinned_mgr is not None
-                and self.pinned_mgr.pinning_enabled)
+                and _exact_bool(self.pinned_mgr.pinning_enabled,
+                                "pinning_enabled"))
 
     def is_key_pinned(self):
         if not self._mgr_active():
@@ -512,7 +543,8 @@ class LevelIterator(InternalIteratorBase):
         return call_slot(self.file_iter, 19)
 
     def is_delete_range_sentinel_key(self):
-        return self.is_delete_range_sentinel
+        return _exact_bool(self.is_delete_range_sentinel,
+                           "is_delete_range_sentinel")
 
 
 class ForwardIterator(InternalIteratorBase):
@@ -550,7 +582,8 @@ class ForwardIterator(InternalIteratorBase):
 
     def _mgr_active(self):
         return (self.pinned_mgr is not None
-                and self.pinned_mgr.pinning_enabled)
+                and _exact_bool(self.pinned_mgr.pinning_enabled,
+                                "pinning_enabled"))
 
     def is_key_pinned(self):
         if not self._mgr_active():
@@ -591,7 +624,8 @@ class ForwardLevelIterator(InternalIteratorBase):
 
     def _mgr_active(self):
         return (self.pinned_mgr is not None
-                and self.pinned_mgr.pinning_enabled)
+                and _exact_bool(self.pinned_mgr.pinning_enabled,
+                                "pinning_enabled"))
 
     def is_key_pinned(self):
         if not self._mgr_active():
@@ -611,7 +645,8 @@ class CompactionMergingIterator(InternalIteratorBase):
         super().__init__()
         self.children = children
         self.current = current                # +0xa0
-        self.child_flag = child_flag          # current +0x50
+        self.child_flag = _exact_byte(child_flag,
+                                      "child_flag")  # current +0x50
         self.pinned_mgr = None                # +0x130
 
     def prepare_value(self):
