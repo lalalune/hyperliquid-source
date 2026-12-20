@@ -295,6 +295,72 @@ def test_target_call_sites():
     assert not any(a <= 0x5f11b70 < b for a, b, _, _ in sites)
 
 
+def test_fallback_lock_and_callee_shapes_exact():
+    # Truthiness must not throw either fallback system_error;
+    # the flag stays unread on the null-slot arm.
+    assert fallback_decision(True, "unread") == 1
+    assert fallback_decision(False, True) == 0x23
+    assert fallback_decision(False, False) is None
+    for bad in (lambda: fallback_decision(1, False),
+                lambda: fallback_decision("null", False),
+                lambda: fallback_decision(False, 1),
+                lambda: fallback_decision(False, [])):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("truthiness fallback accepted")
+    # A truthy lock spelling is not the held lock byte, on the
+    # direct bump or the allocator entry, and is left as spelled.
+    shard = Shard(cursor=7000, remaining=128, locked=1)
+    for make in (lambda: shard.bump(64),
+                 lambda: ShardAllocator().allocate_shard(
+                     shard, 64, logger=None)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("truthy lock byte accepted")
+    assert shard.locked == 1 and shard.cursor == 7000
+    # Only None defaults a callee: a falsy callable is kept, a
+    # non-callable refuses before any allocation is recorded.
+    class Falsy:
+        def __bool__(self):
+            return False
+        def __call__(self, *a):
+            return 0x1234
+    alloc = ShardAllocator(arena_allocate=Falsy())
+    assert alloc.allocate_global(64, 0, logger=None) == 0x1234
+    for bad in (0, 42):
+        alloc = ShardAllocator(arena_allocate=bad)
+        try:
+            alloc.allocate_global(64, 0, logger=None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable arena accepted")
+        assert alloc.calls == [] and alloc.global_locked is False
+    # A non-callable post-direct callee refuses on the direct
+    # refill arm before the arena allocation runs.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.post_direct = 42
+    ran = []
+    alloc.arena_allocate = lambda *a: ran.append(a) or 0x9000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable post_direct accepted")
+    assert ran == [] and alloc.calls == []
+    assert alloc.global_locked is False and shard.locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

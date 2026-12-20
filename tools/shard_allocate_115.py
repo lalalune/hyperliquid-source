@@ -136,11 +136,25 @@ def bump_allocate(cursor, remaining, size):
 
 def fallback_decision(lock_slot_null, global_flag_set):
     """Fallback error code, or None when it attempts the lock."""
+    # Both inputs are single native conditions (a null slot, a
+    # set lock byte): truthiness spellings such as 1, "set" or
+    # [] must not throw either system_error.  The flag stays
+    # unread on the null-slot arm, which throws first.
+    if type(lock_slot_null) is not bool:
+        raise ValueError("lock_slot_null must be an exact bool")
     if lock_slot_null:
         return 1
+    if type(global_flag_set) is not bool:
+        raise ValueError("global_flag_set must be an exact bool")
     if global_flag_set:
         return 0x23
     return None
+
+
+def _callee(value, name):
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
 
 
 class Terminate(BaseException):
@@ -157,6 +171,8 @@ class Shard:
 
     def bump(self, size):
         """Bump path; returns the allocated pointer or None."""
+        if type(self.locked) is not bool:
+            raise ValueError("shard lock byte must be an exact bool")
         out = bump_allocate(self.cursor, self.remaining, size)
         if out is None:
             return None
@@ -177,9 +193,15 @@ class ShardAllocator:
                  refresh_shard=None, post_direct=None):
         self.field40 = field40
         self.shards = shards if shards is not None else []
-        self.arena_allocate = arena_allocate or (lambda *a: 0)
-        self.refresh_shard = refresh_shard or (lambda obj: 0)
-        self.post_direct = post_direct or (lambda obj: None)
+        # Only None selects a default callee: `or` also replaced
+        # a falsy callable and silently defaulted a non-callable
+        # 0, while a truthy non-callable crashed raw at the call.
+        self.arena_allocate = arena_allocate if arena_allocate \
+            is not None else (lambda *a: 0)
+        self.refresh_shard = refresh_shard if refresh_shard \
+            is not None else (lambda obj: 0)
+        self.post_direct = post_direct if post_direct \
+            is not None else (lambda obj: None)
         # Member-arena fields (this + 0x930 / + 0x940 / + 0x918).
         self.member_remaining = 0
         self.member_940 = 0
@@ -208,7 +230,8 @@ class ShardAllocator:
             # Same callee, same qword result as the shard refill:
             # exact-read before recording a completed allocation.
             result = _exact(
-                self.arena_allocate(0x60, rounded, quantum, logger),
+                _callee(self.arena_allocate, "arena_allocate")(
+                    0x60, rounded, quantum, logger),
                 "allocated block")
         except Exception:
             self.global_locked = False
@@ -228,6 +251,12 @@ class ShardAllocator:
         arena allocation raises (the refill arm already clears the
         global lock). A raising post-direct callee terminates.
         """
+        # The entry is one modelled 64-byte shard entry with its
+        # lock byte held: a duck entry or a truthy lock spelling
+        # must not run the bump/refill or be cleared as if held.
+        if type(shard) is not Shard or type(shard.locked) is not bool:
+            raise ValueError("shard must be an exact Shard with "
+                             "an exact bool lock byte")
         if not shard.locked:
             raise ValueError("shard lock must be held on entry")
         try:
@@ -251,8 +280,12 @@ class ShardAllocator:
         self.global_locked = True
         try:
             if snap_remaining >= size and gate_a == gate_b:
+                # Refuse a non-callable post-direct callee before
+                # the allocation is recorded, not after it.
+                _callee(self.post_direct, "post_direct")
                 result = _exact(
-                    self.arena_allocate(0x60, size, 0, logger),
+                    _callee(self.arena_allocate, "arena_allocate")(
+                        0x60, size, 0, logger),
                     "allocated block")
                 self.calls.append(("arena", 0x60, size, 0, logger))
                 self.snap_remaining = snap_remaining
@@ -267,8 +300,10 @@ class ShardAllocator:
                 shard.locked = False
                 return result
             grow = grow_size(self.field40, snap_remaining)
-            block = _exact(self.arena_allocate(0x60, grow, 0, 0),
-                           "allocated block")
+            block = _exact(
+                _callee(self.arena_allocate, "arena_allocate")(
+                    0x60, grow, 0, 0),
+                "allocated block")
         except Exception:
             self.global_locked = False
             raise
