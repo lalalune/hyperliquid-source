@@ -10,6 +10,7 @@ from tools.footer_magic_115 import (
     CUCKOO_CANDIDATE,
     PAIR2_CURRENT,
     PAIR2_WRITTEN,
+    SUBSTITUTIONS,
     build_footer,
     decode_gate,
     encode_block_handle,
@@ -223,3 +224,20 @@ def test_build_footer_rejects_bad_pair_arity_and_fields():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (args,))
+
+
+def test_substitution_table_read_only_0845():
+    # The pinned legacy substitutions cannot be rewritten by a
+    # caller between builds: mutating the table must refuse and
+    # the 48-byte footer must still carry the legacy magic.
+    for mutate in (lambda: SUBSTITUTIONS.__setitem__(
+                       BLOCK_CURRENT, CUCKOO_CANDIDATE),
+                   lambda: SUBSTITUTIONS.__delitem__(BLOCK_CURRENT)):
+        try:
+            mutate()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("substitution table mutated")
+    footer = build_footer(0, 0, BLOCK_CURRENT, (0, 0), (0, 0))
+    assert int.from_bytes(footer[40:48], "little") == BLOCK_LEGACY

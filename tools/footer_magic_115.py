@@ -30,6 +30,7 @@ corruption path). type_byte is None on the "decode_current" branch:
 the gate jumps away before the type-byte store. The handle decoding
 and version checks after the gate are not modeled.
 """
+from types import MappingProxyType
 
 BLOCK_LEGACY = 0xDB4775248B80FB57
 BLOCK_CURRENT = 0x88E241B785F4CFF7
@@ -37,8 +38,11 @@ PAIR2_WRITTEN = 0x4F3418EB7A8F13B8
 PAIR2_CURRENT = 0x8242229663BF9564
 CUCKOO_CANDIDATE = 0x926789D0C5F17873
 
-SUBSTITUTIONS = {BLOCK_CURRENT: BLOCK_LEGACY,
-                 PAIR2_CURRENT: PAIR2_WRITTEN}
+# The legacy substitutions are pinned .rodata behaviour: a
+# caller mutating this table must not rewrite which magic the
+# 48-byte footer carries for the next build.
+SUBSTITUTIONS = MappingProxyType({BLOCK_CURRENT: BLOCK_LEGACY,
+                                  PAIR2_CURRENT: PAIR2_WRITTEN})
 
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
