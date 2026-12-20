@@ -98,3 +98,53 @@ class CurlOptionsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # No materialized binary needed: read is exercised against a
+    # stubbed section table, default_fragment against a synthetic body.
+    def setUp(self):
+        self._sections=subject.sections
+        subject.sections=lambda data:[{'type':1,'address':0x1000,'size':0x100,'offset':0}]
+        self.data=bytes(range(256))
+
+    def tearDown(self):
+        subject.sections=self._sections
+
+    def test_read_genuine_bytes_and_bytearray(self):
+        self.assertEqual(subject.read(self.data,0x1000,4),(0,b'\x00\x01\x02\x03'))
+        self.assertEqual(subject.read(bytearray(self.data),0x1000,4),(0,b'\x00\x01\x02\x03'))
+
+    def test_read_rejects_wrong_width_and_shape(self):
+        class Sub(bytes):pass
+        class Lying(int):pass
+        for args in [(self.data,0x1000,True),(self.data,0x1000,-1),
+                     (self.data,0x1000,1.0),(self.data,True,4),
+                     (self.data,Lying(0x1000),4),(self.data,0x1000,Lying(4)),
+                     (self.data,(1<<64)-1,2),(list(self.data),0x1000,4),
+                     (Sub(self.data),0x1000,4)]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    subject.read(*args)
+
+    def test_default_fragment_exact_shape(self):
+        body=bytearray(0x60)
+        body[0x47:0x49]=b'\x48\xb9';body[0x55:0x57]=b'\x48\xb9'
+        body[0x57:0x5f]=b' --max-t';body[0x49:0x51]=b'time 300'
+        self.assertEqual(subject.default_fragment(bytes(body)),b' --max-time 300')
+        self.assertEqual(subject.default_fragment(body),b' --max-time 300')
+        self.assertIs(type(subject.default_fragment(body)),bytes)
+        class Sub(bytes):pass
+        with self.assertRaises(ValueError):
+            subject.default_fragment(Sub(bytes(body)))
+
+    def test_analyze_rejects_non_image_before_spec(self):
+        for bad in ([],'image',123):
+            with self.assertRaisesRegex(ValueError,'exact bytes'):
+                subject.analyze(bad)
+
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            subject.LITERALS[0x43fecd]=b'x'
+        with self.assertRaises(TypeError):
+            subject.BUILDERS[0]=0
