@@ -245,6 +245,31 @@ def test_serialize_map_entry_containers_are_exact():
     assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
 
 
+def test_missing_entry_fields_refuse_only_when_read():
+    # A missing required field used to leak KeyError, and a
+    # verification-skipped entry crashed on its unread flags.
+    # Now a field actually read refuses with ValueError, while
+    # absent fields on unread arms stay unread.
+    for bad in ({}, {"verification": 0},
+                {"verification": 0, "flags": 0},
+                {"verification": 0, "flags": 0, "type": 1},
+                {"verification": 0, "flags": 0, "type": 1,
+                 "name": "a"}):
+        try:
+            serialize_map([bad])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing read field not refused")
+    assert serialize_map([{"verification": 4}]) == (0, "")
+    assert serialize_map(
+        [{"verification": 0, "flags": 0x2000}]) == (0, "")
+    assert serialize_map([entry(value="")]) == (0, "")
+    no_name = entry(value="")
+    del no_name["name"]
+    assert serialize_map([no_name]) == (0, "")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
