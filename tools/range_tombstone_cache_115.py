@@ -43,6 +43,38 @@ def _is_null_qword(value):
 # ---------------------------------------------------------------------------
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the read path with AttributeError
+    (sometimes after earlier phases had already mutated state or
+    bumped a refcount) instead of the ValueError every other
+    malformed shape gets. The read itself stays a plain attribute
+    read, so pinned read order (release_tree's sibling read after
+    the child returns) is unchanged.
+    """
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+
+
+def _require_field(obj, name, label):
+    """Refuse a deleted slot without reading it.
+
+    release_tree must not read the sibling before the child
+    subtree returns, but a deleted sibling/name still has to
+    refuse before any node is freed.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+
+
 def cpuid_logical_count(max_leaf, leaf1_ebx):
     """The picker's exact rule.
 
@@ -109,10 +141,14 @@ class ThreadSeed:
 
     def pointer(self):
         """Return the cached seed value, computing it on first use."""
-        if self._cached is None:
-            v = _hash_bytes(self._tid_bytes, self.SEED_CONSTANT) & 0x7FFFFFFF
-            self._cached = v if v != 0 else 1
-        return self._cached
+        cached = _field(self, "_cached", "thread seed")
+        if cached is None:
+            v = _hash_bytes(
+                _field(self, "_tid_bytes", "thread seed"),
+                self.SEED_CONSTANT) & 0x7FFFFFFF
+            cached = v if v != 0 else 1
+            self._cached = cached
+        return cached
 
     def store(self, value):
         self._cached = value & 0xFFFFFFFF
@@ -167,12 +203,13 @@ class CountedBase:
         self.weak = weak
 
     def packed(self):
-        return ((self.weak & 0xFFFFFFFF) << 32) | (self.use & 0xFFFFFFFF)
+        return ((_field(self, "weak", "counted base") & 0xFFFFFFFF) << 32) \
+            | (_field(self, "use", "counted base") & 0xFFFFFFFF)
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
         flag; the count effect is the same either way."""
-        self.use += 1
+        self.use = _field(self, "use", "counted base") + 1
 
     def release(self):
         """_M_release. Returns True when the object must be disposed
@@ -186,8 +223,8 @@ class CountedBase:
         if self.packed() == 0x100000001:
             self.use = 0
             return True
-        old = self.use
-        self.use -= 1
+        old = _field(self, "use", "counted base")
+        self.use = old - 1
         return old == 1
 
 
@@ -209,7 +246,8 @@ class Cleanable:
         self.next = None
 
     def add(self, fn, arg1, arg2):
-        node = {"fn": fn, "arg1": arg1, "arg2": arg2, "next": self.head}
+        node = {"fn": fn, "arg1": arg1, "arg2": arg2,
+                "next": _field(self, "head", "cleanable")}
         self.head = node
         return node
 
@@ -220,7 +258,7 @@ class Cleanable:
         (+0x18), on either its null-head early return or its live walk.
         Callers own any subsequent zeroing of those fields."""
         calls = []
-        node = self.head
+        node = _field(self, "head", "cleanable")
         if _is_null_qword(node):
             return calls
         calls.append((node["fn"], node["arg1"], node["arg2"]))
@@ -256,13 +294,17 @@ def release_tree(node, freed=None):
         freed = []
     if _is_null_qword(node):
         return freed
-    child = node.child
+    # Refuse deleted sibling/name slots before freeing anything,
+    # without reading them early (see _require_field).
+    _require_field(node, "sibling", "tree node")
+    _require_field(node, "name", "tree node")
+    child = _field(node, "child", "tree node")
     if not _is_null_qword(child):
         release_tree(child, freed)
     # 0x5f05a49 reads +0x10 after the child returns at 0x5f05a46
     # and before deleting the current node at 0x5f05a52.
-    sibling = node.sibling
-    freed.append(node.name)
+    sibling = _field(node, "sibling", "tree node")
+    freed.append(_field(node, "name", "tree node"))
     if not _is_null_qword(sibling):
         release_tree(sibling, freed)
     return freed
@@ -364,33 +406,50 @@ def teardown_cache(cache):
     (5) walk the +0x60 list releasing each 0x28-byte node through
     0x5f059b0; (6) free the +0x30, +0x18 and +0x0 buffers;
     (7) operator delete of the 0xe8 cache."""
+    # Snapshot every slot read below before mutating: a deleted
+    # index/list80/buffers used to crash the teardown after the
+    # cleanup chain had already run and been zeroed.
+    flag_b8 = _field(cache, "flag_b8", "cache")
+    cleanable = _field(cache, "cleanable", "cache")
+    index = _field(cache, "index", "cache")
+    list80 = _field(cache, "list80", "cache")
+    list60 = _field(cache, "list60", "cache")
+    buffers = _field(cache, "buffers", "cache")
+    buffer_values = {}
+    for off in ("30", "18", "00"):
+        if off not in buffers:
+            raise ValueError("cache buffers missing %r" % off)
+        buffer_values[off] = buffers[off]
+    if flag_b8:
+        _require_field(cleanable, "head", "cleanable")
+        _require_field(cleanable, "next", "cleanable")
     steps = []
-    if cache.flag_b8:
+    if flag_b8:
         steps.append("array_fixup")
-        cache.cleanable.do_cleanup()
+        cleanable.do_cleanup()
         # The host's inlined fixup, not generic DoCleanup, zeroes the
         # embedded Cleanable fields: 0x5f0af18 (+0x98) and 0x5f0af23
         # (+0xb0, the Cleanable's +0x18 chain link).
-        cache.cleanable.head = None
-        cache.cleanable.next = None
+        cleanable.head = None
+        cleanable.next = None
         steps.append("cleanup_chain")
         cache.flag_b8 = 0
-    if cache.index:
+    if index:
         steps.append("delete_index_array")
         cache.index = []
-    cache.cleanable.do_cleanup()
+    cleanable.do_cleanup()
     steps.append("do_cleanup_98")
-    for _node in cache.list80:
+    for _node in list80:
         steps.append("free_list80_node")
     cache.list80 = []
-    for node in cache.list60:
+    for node in list60:
         release_tree(node)
         steps.append("release_list60_node")
     cache.list60 = []
     for off in ("30", "18", "00"):
-        if not _is_null_qword(cache.buffers[off]):
+        if not _is_null_qword(buffer_values[off]):
             steps.append("free_buffer_%s" % off)
-            cache.buffers[off] = None
+            buffers[off] = None
     steps.append("delete_cache")
     return steps
 
@@ -445,6 +504,12 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
     and +0x90/+0xa0 = cache+0x20 (the cache's bound pair, populated
     by its iteration/finalize)."""
     ptr, ctrl = shared
+    # Read the cache and its bound pair before bumping the
+    # refcount: a deleted ptr.cache used to crash after add_ref,
+    # leaking the reference.
+    cache = _field(ptr, "cache", "slot object")
+    bound_08 = _field(cache, "bound_08", "cache")
+    bound_20 = _field(cache, "bound_20", "cache")
     if _is_null_qword(ctrl):
         ctrl = None
     else:
@@ -453,7 +518,6 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         slice_arg = None
     elif slice_arg.get("plus8", 1) == 0:
         slice_arg = None
-    cache = ptr.cache
     it = {
         "vtable": ITER_VTABLE,
         "comparator": comparator,
@@ -469,8 +533,8 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         "field_70": seq,
         "field_78": arg6,
         "field_80": slice_arg,
-        "field_88": cache.bound_08, "field_90": cache.bound_20,
-        "field_98": cache.bound_08, "field_a0": cache.bound_20,
+        "field_88": bound_08, "field_90": bound_20,
+        "field_98": bound_08, "field_a0": bound_20,
         "field_a8": "self+0xb8", "field_b0": 0, "field_b8": 0,
     }
     return it
