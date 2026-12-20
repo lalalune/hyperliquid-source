@@ -351,5 +351,40 @@ class LeafHelpers(unittest.TestCase):
             tool.leaf_patched(IMAGE, ("x", tool.USDC_ENTRY, 66, b"\xde\xad\xbe\xef\xde\xad", 0, 1, "m"))
 
 
+class ExactLeafInputs(unittest.TestCase):
+    def test_leaf_specs_refuse_bool_float_and_string_mut(self):
+        # A bool is an int subclass: ceil_div100(True) charged for a fee
+        # of 1, rate_spec(True, 1.0) scaled the charge 1, rowget_spec
+        # read idx True as row 1 and usdc_spec(True) named block 1.
+        # Floats likewise spelled native words (ceil_div100(100.0)
+        # returned the float 1.0, usdc_spec(0.0) was the alloc error),
+        # an int multiplier spelled the f64 1.0, and a string mut
+        # matched mutant names by substring ("floor" in "floor").
+        for call in (lambda: tool.ceil_div100(True),
+                     lambda: tool.ceil_div100(100.0),
+                     lambda: tool.ceil_div100(101, "floor"),
+                     lambda: tool.rate_spec(True, 1.0),
+                     lambda: tool.rate_spec(100, 1),
+                     lambda: tool.rate_spec(100, True),
+                     lambda: tool.rowget_spec(3, 1000, True),
+                     lambda: tool.rowget_spec(3, 1000.0, 1),
+                     lambda: tool.rowget_spec(True, 1000, 0),
+                     lambda: tool.usdc_spec(True),
+                     lambda: tool.usdc_spec(0.0)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_leaf_inputs_unchanged(self):
+        self.assertEqual(tool.ceil_div100(0), 0)
+        self.assertEqual(tool.ceil_div100(100), 1)
+        self.assertEqual(tool.ceil_div100(101), 2)
+        self.assertEqual(tool.rate_spec(100, 0.5), 50)
+        self.assertEqual(tool.rowget_spec(3, 1000, 2), 1000 + 2 * 0x510)
+        self.assertEqual(tool.rowget_spec(3, 1000, 3), "panic_row")
+        self.assertEqual(tool.usdc_spec(0), "alloc_error")
+        self.assertEqual(tool.usdc_spec(0x7300_0000),
+                         ([("alloc", 4)], 4, 0x7300_0000, 4, b"USDC"))
+
+
 if __name__ == "__main__":
     unittest.main()
