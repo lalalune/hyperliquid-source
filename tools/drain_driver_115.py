@@ -80,6 +80,13 @@ def prepare(outer, move, init):
     if not callable(move) or not callable(init):
         raise ValueError("move and init must be callable")
     new = move(outer, inner)
+    # The fresh inner takes the same exact-dict shape as every
+    # other state record: a list/string move result was swapped
+    # into outer["inner"] unchecked (and the old refcount still
+    # decremented), and a dict subclass could spell the fields
+    # later reads see. Refuse before the swap, init, or release
+    # bookkeeping lands; init may still fill the fields in.
+    _exact_dict(new, "new inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
     inner["refcount"] = _signed_count(
