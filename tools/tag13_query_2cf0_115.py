@@ -87,6 +87,13 @@ def uleb128(value):
 def set_bit(mask, bit):
     """The 0x61b18b0 flag-bit setter: returns (new mask, changed),
     where changed is 1 exactly when the bit was clear before."""
+    # The mask is the obj+0x18 flag qword and the bit a native
+    # bit index into it: a bool/float mask or bit, a negative
+    # bit (raw shift crash) or a bit past the qword spelled a
+    # flag word the setter cannot write.
+    mask = _qword(mask, "flag mask")
+    if type(bit) is not int or not 0 <= bit < 64:
+        raise ValueError("flag bit must be an exact qword bit index")
     new = mask | (1 << bit)
     return new, 1 if new != mask else 0
 
@@ -95,6 +102,13 @@ def check_append_room(size, needed):
     """The length guard every append in the query and the frame
     builder applies: remaining capacity must exceed the needed
     length, else __throw_length_error("basic_string::append")."""
+    # Sizes are string lengths: a bool/float or negative
+    # spelling passed the guard (a negative needed length
+    # always fits) instead of refusing.
+    for value, name in ((size, "append size"), (needed, "append needed")):
+        if type(value) is not int or value < 0:
+            raise ValueError("%s must be an exact non-negative "
+                             "integer" % name)
     if MAX_STRING - size <= needed:
         raise LengthError(LENGTH_ERROR)
 
@@ -104,6 +118,11 @@ def join_mismatch_message(first, second):
     first + ": " + second when the second string is non-empty.
     The tag-13 query passes an empty second string, so the
     result is the first string alone."""
+    # Both are exact byte strings: truthiness let [] spell the
+    # empty second string and a str/bytearray second crashed
+    # raw in the concatenation.
+    if type(first) is not bytes or type(second) is not bytes:
+        raise ValueError("mismatch strings must be exact bytes")
     if second:
         return first + b": " + second
     return first
@@ -141,6 +160,11 @@ def gate(obj, tag):
     mask 0x10 through the jump table at 0x97c5f4."""
     if limit_check(obj):
         return False
+    # The tag selects through the jump table only once the
+    # limit passes: a float 13.0 hash-equalled tag 13 and took
+    # its mask.  An unknown exact tag keeps the counter path.
+    if type(tag) is not int:
+        raise ValueError("gate tag must be an exact integer")
     mask = TAG_MASK.get(tag)
     if mask is not None and _qword(obj.flags18, "flag bits") & mask:
         return False
@@ -173,6 +197,11 @@ def build_s2(elements):
     """The tag-13 query's first per-element string: one LE32 per
     element, each the u32 returned by virtual slot +0x18 on the
     element. `elements` is a list of zero-argument callables."""
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
+    for slot18 in elements:
+        if not callable(slot18):
+            raise ValueError("slot +0x18 must be callable")
     out = bytearray()
     for slot18 in elements:
         value = _dword(slot18(), "slot +0x18 return")
@@ -187,8 +216,15 @@ def build_s3(records):
     length is encoded from its low 32 bits while the full length
     is appended; each pair is appended unconditionally, even for
     a zero length."""
+    if type(records) is not list:
+        raise ValueError("records must be an exact list")
     out = bytearray()
-    for data, length in records:
+    for record in records:
+        if type(record) is not tuple or len(record) != 2:
+            raise ValueError("record must be an exact (data, length) pair")
+        data, length = record
+        if type(data) is not bytes:
+            raise ValueError("record data must be exact bytes")
         length = _exact(length, "record length")
         if length < 0:
             raise ValueError("record length must not be negative")
@@ -241,6 +277,8 @@ def frame(handler_return, tag, message):
     out += struct.pack("<Q", _qword(handler_return, "handler return"))
     check_append_room(len(out), 1)
     out.append(_byte(tag, "frame tag"))
+    if type(message) is not bytes:
+        raise ValueError("frame message must be exact bytes")
     check_append_room(len(out), 4)
     out += struct.pack("<I", len(message) & MASK32)
     check_append_room(len(out), len(message))
