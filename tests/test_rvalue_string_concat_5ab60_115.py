@@ -213,6 +213,39 @@ def test_exact_string_shapes_and_sso_flag():
     assert (result["bytes"], path) == (b"abcd", "append")
 
 
+def test_string_fields_read_from_exact_stored_keys():
+    # A str-subclass key hash-equals the documented field name,
+    # so subscripting spelled bytes/capacity/sso from a field
+    # nobody stored under that name.
+    class SubStr(str):
+        pass
+
+    def respell(string, name):
+        string[SubStr(name)] = string.pop(name)
+        return string
+
+    for fn in (lambda: concat(respell(make_string(b"ab"), "bytes"),
+                              empty_sso()),
+               lambda: concat(empty_sso(),
+                              respell(make_string(b"cd"), "sso")),
+               lambda: capacity(respell(
+                   make_string(b"a" * 20, 64, False), "capacity"))):
+        try:
+            fn()
+        except KeyError:
+            continue
+        raise AssertionError("str-subclass field key accepted")
+    # Unread arms stay unread: rhs capacity/sso are not loaded
+    # when the total fits lhs capacity (append path), and the
+    # capacity field is not loaded for an SSO string.
+    rhs = respell(respell(make_string(b"cd", 64, False),
+                          "capacity"), "sso")
+    result, path, _la, _ra = concat(
+        make_string(b"ab", 64, False), rhs)
+    assert (result["bytes"], path) == (b"abcd", "append")
+    assert capacity(respell(make_string(b"ab"), "capacity")) == 15
+
+
 def test_strided_memoryview_string_refused():
     # bytes() would compact every other byte into a string that
     # exists nowhere contiguously in the caller buffer.
