@@ -60,6 +60,15 @@ def _is_null_pointer(value, name):
     return False
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class Key:
     """A key object carrying only its +0x4c9 flag byte."""
 
@@ -135,7 +144,7 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # The old node slot is read before allocating too, so a
     # bool old node refuses with no node left behind.
     _is_null_pointer(slot[0], "old node")
-    flag_byte = key.flag_byte
+    flag_byte = _field(key, "flag_byte", "key")
     if type(flag_byte) is not int:
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")
