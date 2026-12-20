@@ -159,6 +159,18 @@ def main():
     bad_kind.kind = "bogus"
     expect_raises("mutated-kind",
                   lambda: destroy_object(obj(strings={0xC8: bad_kind})))
+    # Deep child chain: validation and teardown walk it on an
+    # explicit stack, deleting deepest-first, instead of dying
+    # with a raw RecursionError on a valid tree.
+    deep = None
+    for i in range(5000):
+        deep = Node("n%d" % i, child=deep)
+    deletes = destroy_object(obj(t288=deep))
+    check("deep-child-chain-count", len(deletes), 5000)
+    check("deep-child-chain-first", deletes[0],
+          ("delete-node", "n0", 0x60))
+    check("deep-child-chain-last", deletes[-1],
+          ("delete-node", "n4999", 0x60))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
