@@ -56,6 +56,7 @@ class Elf:
             self.sections[name] = s
 
     def bytes(self, offset, size):
+        require(type(offset) is int and type(size) is int, 'file range operands')
         require(0 <= offset <= len(self.data) and 0 <= size <= len(self.data) - offset,
                 'file range')
         return self.data[offset:offset + size]
@@ -64,6 +65,7 @@ class Elf:
         return struct.unpack(fmt, self.bytes(offset, struct.calcsize(fmt)))
 
     def offset(self, va, size=1):
+        require(type(va) is int and type(size) is int, 'VA range operands')
         matches = [s for s in self.loads
                    if s[3] <= va and size <= s[5] - (va - s[3])]
         require(len(matches) == 1, 'unique file-backed VA')
@@ -109,6 +111,8 @@ def check_frames(frames):
 
 
 def check_native(elf, index, disassembly):
+    require(type(index) is int and 0 <= index < len(STARTS), 'native region index')
+    require(type(disassembly) is str, 'native disassembly text')
     lo, ref = STARTS[index], REFS[index]
     offset = elf.offset(ref, 12)
     raw = elf.bytes(offset, 12)
