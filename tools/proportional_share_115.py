@@ -104,6 +104,15 @@ def proportional_share(obj):
     or raising TypeError. Fields on an early-return arm the routine
     skips stay unread, as before.
     """
+    # The object is the modelled ShareObject: a subclass can spell
+    # total/hi/lo/count/entries through properties, and a deleted
+    # field crashed raw with AttributeError. Fields on an
+    # early-return arm stay unread, as before.
+    if type(obj) is not ShareObject:
+        raise ValueError("obj is not an exact ShareObject")
+    for field in ("total", "hi", "lo", "count", "entries"):
+        if field not in obj.__dict__:
+            raise ValueError("obj is missing field %r" % field)
     total = _qword(obj.total, "total")
     if total == 0:
         return 0
@@ -117,13 +126,22 @@ def proportional_share(obj):
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
-    entries = iter(obj.entries)
+    try:
+        entries = iter(obj.entries)
+    except TypeError:
+        raise ValueError("entries must be an iterable of pairs") from None
     total_sum = 0
     for _ in range(count):
         try:
-            first, second = next(entries)
+            entry = next(entries)
         except StopIteration:
             raise ValueError("fewer entries than count") from None
+        # Each entry is a (first, second) qword pair: unpacking
+        # alone summed a two-byte bytes entry as its byte values,
+        # a two-key dict as its keys, and a list as a pair.
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be an exact (first, second) tuple")
+        first, second = entry
         # Entry qwords at +0x00/+0x08: read each at native width
         # before the wrapping subtraction, as the routine does.
         diff = _s64(_qword(second, "entry second")
