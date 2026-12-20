@@ -327,6 +327,38 @@ def test_packet_checks():
     assert records["lsda"]["address"] == "0x414a94"
 
 
+def test_duck_node_rejected_before_detach():
+    # A duck-typed node whose next setter drops assignments was
+    # spliced on paper: rehash returned success while the chain
+    # kept its old successor. Exact Node only, refused during
+    # collection with the table untouched.
+    class DuckNode:
+        def __init__(self, hash_code, nxt):
+            self.hash_code = hash_code
+            self._next = nxt
+
+        @property
+        def next(self):
+            return self._next
+
+        @next.setter
+        def next(self, value):
+            pass  # the splice assignment is silently dropped
+
+    tail = Node(1)
+    head = DuckNode(0, tail)
+    table = Table([None, None], 2, head)
+    try:
+        rehash(table, 4)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duck node accepted")
+    assert table.head is head
+    assert table.bucket_count == 2
+    assert head.next is tail and tail.next is None
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
