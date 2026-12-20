@@ -1101,6 +1101,7 @@ class AdvCase:
         self.now = now or (pack_date(2025, 100), 3600, 123456789)
         self.users, self.orders, self.lookup = users, orders, lookup
         self.carry, self.date_none, self.behind = carry, date_none, behind
+        self.family = None
 
 
 def floats(image):
@@ -1111,8 +1112,95 @@ def f64(value):
     return to_bits(value)
 
 
+
+def _exact_case(case, variant):
+    """Refuse case fields the harness cannot encode as spelled, so the spec never predicts a run the bytes do not take.
+
+    The harness writes ring heads/lengths, the oid and the carry through 64-bit words (masking), packs the order
+    body with struct "<Q" (refusing), reads moment words back as u32, returns ring positions in RDX (where the
+    length itself is the past-the-end refusal), and places the order body only for the found/beyond lookups.
+    A field spelled outside those domains would make the spec predict a different run than the bytes take.
+    """
+    def exact_int(value, name):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("%s must be an exact int, got %r" % (name, value))
+        return value
+
+    def u64(value, name):
+        exact_int(value, name)
+        if not 0 <= value <= MASK[8]:
+            raise ValueError("%s must fit in u64, got %r" % (name, value))
+        return value
+
+    def u32(value, name):
+        exact_int(value, name)
+        if not 0 <= value <= MASK[4]:
+            raise ValueError("%s must fit in u32, got %r" % (name, value))
+        return value
+
+    def moment(value, name):
+        if not isinstance(value, (tuple, list)) or len(value) != 3:
+            raise ValueError("%s must be a (date, secs, nanos) triple, got %r" % (name, value))
+        for at, word in enumerate(value):
+            u32(word, "%s[%d]" % (name, at))
+
+    def ring(value, name, at_end):
+        if not isinstance(value, (tuple, list)) or len(value) != 4:
+            raise ValueError("%s must be (capacity, head, length, index), got %r" % (name, value))
+        capacity, head, length, index = (exact_int(word, "%s[%d]" % (name, at)) for at, word in enumerate(value))
+        if capacity < 1:
+            raise ValueError("%s capacity must be at least 1, got %r" % (name, capacity))
+        if not 0 <= head < capacity:
+            raise ValueError("%s head must be inside the capacity, got %r" % (name, head))
+        if not 0 <= length <= capacity:
+            raise ValueError("%s length must fit the capacity, got %r" % (name, length))
+        top = length if at_end else length - 1
+        if not 0 <= index <= top:
+            raise ValueError("%s index %r is not a position the lookup can return for length %r" % (name, index, length))
+
+    if variant != "" and variant not in VARIANTS:
+        raise ValueError("unknown variant %r" % (variant,))
+    if case.lookup not in ("found", "user_missing", "absent2", "beyond"):
+        raise ValueError("unknown lookup %r" % (case.lookup,))
+    u64(case.oid, "oid")
+    exact_int(case.user, "user")
+    if not isinstance(case.date_none, bool):
+        raise ValueError("date_none must be a bool, got %r" % (case.date_none,))
+    ring(case.users, "users", case.lookup == "user_missing")
+    ring(case.orders, "orders", case.lookup != "found")
+    if case.lookup == "user_missing" and case.users[2] > 0x3F and getattr(case, "family", None) not in (PERP, SPOT):
+        raise ValueError("family must be perp or spot on the promotion path, got %r" % (getattr(case, "family", None),))
+    moment(case.now, "now")
+    if case.carry is not None:
+        u64(case.carry, "carry")
+    if case.behind is not None:
+        if not isinstance(case.behind, (tuple, list)) or len(case.behind) != 2:
+            raise ValueError("behind must be a (whole, part) pair, got %r" % (case.behind,))
+        whole, part = case.behind
+        exact_int(whole, "behind[0]")
+        if not -(1 << 63) <= whole <= (1 << 63) - 1:
+            raise ValueError("behind[0] must fit in i64, got %r" % (whole,))
+        exact_int(part, "behind[1]")
+        if not 0 <= part < NANOS:
+            raise ValueError("behind[1] must be a normalised nanos part, got %r" % (part,))
+    order = case.order
+    for name in ("asset", "total", "executed", "counter"):
+        u64(getattr(order, name), "order." + name)
+    for name in ("side", "reduce_only", "randomize"):
+        exact_int(getattr(order, name), "order." + name)
+        if not 0 <= getattr(order, name) <= 0xFF:
+            raise ValueError("order.%s must fit in a byte, got %r" % (name, getattr(order, name)))
+    if isinstance(order.duration, bool) or not isinstance(order.duration, (int, float)):
+        raise ValueError("order.duration must be a number, got %r" % (order.duration,))
+    if order.raw_duration is not None:
+        u64(order.raw_duration, "order.raw_duration")
+    if order.owner is not None and (not isinstance(order.owner, (bytes, bytearray)) or len(order.owner) != 20):
+        raise ValueError("order.owner must be the 20-byte user id or None, got %r" % (order.owner,))
+    moment(order.due, "order.due")
+
 def spec_advance(case, constants, default, variant=""):
     """Everything the advance body must do for one case: stub calls in order, plus the order record and user ring afterwards."""
+    _exact_case(case, variant)
     order = case.order
     key = user_id(case.user)
     events = [("find user", TRACKER + 0x18, key)]
