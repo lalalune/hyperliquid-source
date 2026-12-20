@@ -1053,17 +1053,21 @@ class Con:
 
 def wrap(value):
     """Plain python shapes to Content: str, int, list, dict, Con."""
-    if isinstance(value, Con):
+    # Exact plain shapes only: a str/int/list/dict subclass can
+    # spell different content through overridden accessors than
+    # the value it was constructed with, and a Con subclass can
+    # lie about kind/value; none is a content form wrap() names.
+    if type(value) is Con:
         return value
-    if isinstance(value, bool):
+    if type(value) is bool:
         return Con(BOOL, value)
-    if isinstance(value, str):
+    if type(value) is str:
         return Con(STRING, value)
-    if isinstance(value, int):
+    if type(value) is int:
         return Con(U64, value)
-    if isinstance(value, list):
+    if type(value) is list:
         return Con(SEQ, [wrap(item) for item in value])
-    if isinstance(value, dict):
+    if type(value) is dict:
         return Con(MAP, [(wrap(key), wrap(item)) for key, item in value.items()])
     raise EvidenceError("no content form")
 
