@@ -1333,6 +1333,10 @@ def new_machine(image, patches=None):
 
 def spec_search(keys, query, bug=None):
     """Result<usize, usize> of the ring binary search: (0, index) when found, (1, insertion point) otherwise."""
+    if (type(keys) is not list or any(type(key) is not bytes or len(key) != 20 for key in keys)
+            or type(query) is not bytes or len(query) != 20
+            or (bug is not None and type(bug) is not str)):
+        raise ValueError("spec_search requires a list of exact 20-byte keys, an exact 20-byte query and a bug name or None")
     index = _bisect.bisect_right(keys, query) if bug == "right" else _bisect.bisect_left(keys, query)
     if index < len(keys) and keys[index] == query:
         return (0, index + (1 if bug == "next" else 0))
@@ -1341,9 +1345,15 @@ def spec_search(keys, query, bug=None):
 
 def spec_tree_walk(nodes, root, height, query):
     """Descend the node images the way the entry does; returns the occupied or vacant handle words."""
+    if (type(nodes) is not dict or type(root) is not int or type(height) is not int
+            or type(query) is not bytes or len(query) != 20):
+        raise ValueError("spec_tree_walk requires a dict of nodes, exact int root/height and an exact 20-byte query")
     node, h = root, height
     while True:
         keys, children = nodes[node]
+        if (type(keys) is not list or any(type(key) is not bytes or len(key) != 20 for key in keys)
+                or type(children) is not list or any(type(child) is not int for child in children)):
+            raise ValueError("spec_tree_walk node requires a list of exact 20-byte keys and exact int children")
         index = _bisect.bisect_left(keys, query)
         if index < len(keys) and keys[index] == query:
             return ("occupied", "tree", node, h, index, MAP_AT + 8)
