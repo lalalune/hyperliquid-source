@@ -369,6 +369,15 @@ def record_write(out, owner, key, tag, options, direct, virt,
     events = []
     if len(out) != 16:
         raise ValueError("out status must be 16 bytes")
+    # The tag is the orig-rdx qword and direct the qword at
+    # the orig-r9 pointer: a bool spelling aliases qword 1
+    # in the trailer build and the folds, and a negative tag
+    # crashed raw in the arm-1 fold's to_bytes after the
+    # bucket lock and the stats/once side effects.
+    if type(tag) is not int:
+        raise ValueError("tag must be an exact integer")
+    if direct is not None and type(direct) is not int:
+        raise ValueError("direct must be None or an exact integer")
     _refuse_strided(key, "key")
     _refuse_strided(options, "options")
     find_a50 = virt["find_a50"]
@@ -377,6 +386,11 @@ def record_write(out, owner, key, tag, options, direct, virt,
     dispatch = virt["dispatch"]
     if not callable(dispatch):
         raise ValueError("dispatch must be callable")
+    # The insert and once callees are likewise read before
+    # the lookup/lock phases: a non-callable spelling was
+    # only discovered after the bucket lock, mid-arm.
+    if not callable(virt["insert"]) or not callable(virt["once"]):
+        raise ValueError("insert and once must be callable")
     insert = virt["insert"]
     once = virt["once"]
     stats = virt.get("stats")
@@ -456,129 +470,159 @@ def record_write(out, owner, key, tag, options, direct, virt,
     lock(bucket)
     events.append("lock")
 
-    # 5. Dispatch.
-    code, reported_len, out_string = dispatch(
-        bytes(value), vlen, bytes(options), direct)
-    events.append("dispatch:%d" % code)
+    # 5. Dispatch. The epilogue (bucket unlock, release,
+    # key-buffer free) is shared by all paths in the
+    # binary, so it runs in a finally: a refusal or a
+    # callee failure after the lock must not leak the
+    # bucket lock or skip the release.
+    try:
+        # 5. Dispatch.
+        result = dispatch(bytes(value), vlen, bytes(options), direct)
+        # The slot-0x40 return is a dword code, a length and
+        # an out string: a bool/float code aliases arms 0/1
+        # through ==, a negative length was re-encoded as a
+        # huge varint, and a text code crashed raw on the
+        # event format -- all after the bucket lock.
+        if type(result) is not tuple or len(result) != 3:
+            raise ValueError("dispatch must return a 3-tuple")
+        code, reported_len, out_string = result
+        if type(code) is not int or type(reported_len) is not int \
+                or reported_len < 0:
+            raise ValueError("dispatch code/length must be exact "
+                             "non-negative integers")
+        _refuse_strided(out_string, "out_string")
+        try:
+            out_string = bytes(out_string)
+        except TypeError:
+            raise ValueError("dispatch out string must be a byte "
+                             "buffer") from None
+        events.append("dispatch:%d" % code)
 
-    if code == 0:
-        once()
-        events.append("once")
-        write_status(out, STATUS_OK)
-        epilogue(bucket)
-        return ("ok", events)
-    if code not in (1, 2):
-        write_status(out, STATUS_NOT_FOUND)
-        epilogue(bucket)
-        return ("not_found", events)
+        if code == 0:
+            once()
+            events.append("once")
+            write_status(out, STATUS_OK)
+            return ("ok", events)
+        if code not in (1, 2):
+            write_status(out, STATUS_NOT_FOUND)
+            return ("not_found", events)
 
-    if code == 1:
-        # Grow path: re-encode varint(reported_len) at the
-        # value-length position; when the old varint is
-        # longer, shift the value bytes to the new position.
-        record = bytearray(found)
-        record.extend(b"\x00" * 8)
-        value_at = vstart
-        if reported_len < vlen:
-            events.append("grow")
-            new_prefix = encode_varint32(reported_len)
-            old_vlen = varint_len(vlen)
-            if old_vlen > len(new_prefix):
-                dst = trailer_at + 8 + len(new_prefix)
-                record[dst:dst + reported_len] = value[:reported_len]
-                value_at = dst
-                events.append("grow_memcpy")
-            record[trailer_at + 8:
-                   trailer_at + 8 + len(new_prefix)] = new_prefix
-        if stats is not None:
-            stats(STATS_ARM1)
-            events.append("stats:0x27")
-        once()
-        events.append("once")
-        value_end = value_at + reported_len
-        if direct is not None:
-            fold = direct
-            for data, seed in (
-                    (tag.to_bytes(8, "little"), SEED_SHIFTED_TRAILER),
-                    ((trailer >> 8).to_bytes(8, "little"),
-                     SEED_SHIFTED_TRAILER),
-                    (bytes(options), SEED_VALUE),
-                    (bytes(slice_150), SEED_VALUE)):
-                fold ^= hash64(bytes(data), seed)
-            fold &= MASK64
-            events.append("fold")
+        if code == 1:
+            # Grow path: re-encode varint(reported_len) at the
+            # value-length position; when the old varint is
+            # longer, shift the value bytes to the new position.
+            record = bytearray(found)
+            record.extend(b"\x00" * 8)
+            value_at = vstart
+            if reported_len < vlen:
+                events.append("grow")
+                new_prefix = encode_varint32(reported_len)
+                old_vlen = varint_len(vlen)
+                if old_vlen > len(new_prefix):
+                    dst = trailer_at + 8 + len(new_prefix)
+                    record[dst:dst + reported_len] = value[:reported_len]
+                    value_at = dst
+                    events.append("grow_memcpy")
+                record[trailer_at + 8:
+                       trailer_at + 8 + len(new_prefix)] = new_prefix
+            if stats is not None:
+                stats(STATS_ARM1)
+                events.append("stats:0x27")
+            once()
+            events.append("once")
+            value_end = value_at + reported_len
+            if direct is not None:
+                fold = direct
+                for data, seed in (
+                        ((tag & MASK64).to_bytes(8, "little"), SEED_SHIFTED_TRAILER),
+                        ((trailer >> 8).to_bytes(8, "little"),
+                         SEED_SHIFTED_TRAILER),
+                        (bytes(options), SEED_VALUE),
+                        (bytes(slice_150), SEED_VALUE)):
+                    fold ^= hash64(bytes(data), seed)
+                fold &= MASK64
+                events.append("fold")
+                resolved, _stored = resolve_value(
+                    fold, key, slice_150, 1, trailer >> 8,
+                    owner["width"],
+                    memoryview(record)[value_end:value_end + 8],
+                    hash64)
+                events.append("resolve:direct")
+                ok, message = validate_record(
+                    bytes(record[:value_end]),
+                    owner["a10_capacity"], fold, hash64)
+                events.append("validate")
+                if not ok:
+                    write_status(out, STATUS_CORRUPTION)
+                    return ("corruption", message, events)
+                clear_status(out)
+                return ("ok", events)
+            # Direct pointer null: the resolve helper runs its
+            # own four-way fold (value pointer null).
             resolved, _stored = resolve_value(
-                fold, key, slice_150, 1, trailer >> 8,
+                None, key, slice_150, 1, trailer >> 8,
                 owner["width"],
                 memoryview(record)[value_end:value_end + 8],
                 hash64)
-            events.append("resolve:direct")
-            ok, message = validate_record(
-                bytes(record[:value_end]),
-                owner["a10_capacity"], fold, hash64)
-            events.append("validate")
-            if not ok:
-                write_status(out, STATUS_CORRUPTION)
-                epilogue(bucket)
-                return ("corruption", message, events)
-            clear_status(out)
-            epilogue(bucket)
+            events.append("resolve:fold")
+            write_status(out, STATUS_OK)
             return ("ok", events)
-        # Direct pointer null: the resolve helper runs its
-        # own four-way fold (value pointer null).
-        resolved, _stored = resolve_value(
-            None, key, slice_150, 1, trailer >> 8,
-            owner["width"],
-            memoryview(record)[value_end:value_end + 8],
-            hash64)
-        events.append("resolve:fold")
-        write_status(out, STATUS_OK)
-        epilogue(bucket)
-        return ("ok", events)
 
-    # code == 2: insert through 0x5f0e890.
-    if direct is not None:
-        fold2 = direct
-        for data, seed in ((bytes(options), SEED_VALUE),
-                           (bytes(out_string), SEED_VALUE)):
-            fold2 ^= hash64(bytes(data), seed)
-        fold2 &= MASK64
-        events.append("fold2")
-        arg7 = fold2
-    else:
-        arg7 = None
-    insert_status = insert({
-        "out_slot": "stack-0x150",
-        "owner": owner,
-        "keypart": tag,
-        "type": TYPE_VALUE,
-        "part1": bytes(key),
-        "part2": bytes(out_string),
-        "arg7": arg7,
-        "flag": 0,
-        "context": None,
-        "counters": None,
-    })
-    events.append("insert")
-    # The insert status is move-assigned into a temp, then
-    # into out (0x5f05310 twice); the two delete[] checks
-    # after each move find a null pointer (the move zeroes
-    # the source), so nothing is freed.
-    temp = bytearray(16)
-    freed = move_record(temp, bytearray(insert_status))
-    if freed is not None:
-        events.append("insert_msg_freed")
-    if stats is not None:
-        stats(STATS_ARM2)
-        events.append("stats:0x25")
-    once()
-    events.append("once")
-    write_status(out, STATUS_OK)
-    move_record(out, temp)
-    code_out = out[0]
-    epilogue(bucket)
-    if code_out == STATUS_OK:
-        return ("ok", events)
-    if code_out == STATUS_TRY_AGAIN:
-        return ("try_again", events)
-    return ("status:%d" % code_out, events)
+        # code == 2: insert through 0x5f0e890.
+        if direct is not None:
+            fold2 = direct
+            for data, seed in ((bytes(options), SEED_VALUE),
+                               (bytes(out_string), SEED_VALUE)):
+                fold2 ^= hash64(bytes(data), seed)
+            fold2 &= MASK64
+            events.append("fold2")
+            arg7 = fold2
+        else:
+            arg7 = None
+        insert_status = insert({
+            "out_slot": "stack-0x150",
+            "owner": owner,
+            "keypart": tag,
+            "type": TYPE_VALUE,
+            "part1": bytes(key),
+            "part2": bytes(out_string),
+            "arg7": arg7,
+            "flag": 0,
+            "context": None,
+            "counters": None,
+        })
+        # The insert returns a 16-byte status record: a
+        # shorter buffer shrank the temp and then out
+        # itself through the move-assign slice stores.
+        _refuse_strided(insert_status, "insert status")
+        try:
+            insert_status = bytes(insert_status)
+        except TypeError:
+            raise ValueError("insert status must be a byte "
+                             "buffer") from None
+        if len(insert_status) != 16:
+            raise ValueError("insert status must be 16 bytes")
+        events.append("insert")
+        # The insert status is move-assigned into a temp, then
+        # into out (0x5f05310 twice); the two delete[] checks
+        # after each move find a null pointer (the move zeroes
+        # the source), so nothing is freed.
+        temp = bytearray(16)
+        freed = move_record(temp, bytearray(insert_status))
+        if freed is not None:
+            events.append("insert_msg_freed")
+        if stats is not None:
+            stats(STATS_ARM2)
+            events.append("stats:0x25")
+        once()
+        events.append("once")
+        write_status(out, STATUS_OK)
+        move_record(out, temp)
+        code_out = out[0]
+        if code_out == STATUS_OK:
+            return ("ok", events)
+        if code_out == STATUS_TRY_AGAIN:
+            return ("try_again", events)
+        return ("status:%d" % code_out, events)
+    finally:
+        epilogue(bucket)
