@@ -43,7 +43,11 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     # not hold, feeding a bogus arg2 to the prologue.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
-    if 0x10 not in obj:
+    # The field is keyed by the exact integer offset 0x10: a
+    # float 16.0 or int-subclass key hashes/compares equal to
+    # 0x10, so ``0x10 in obj`` accepted a non-integer spelling
+    # of the native offset as the obj+0x10 qword.
+    if not any(type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     # The flag register reads before the scan; obj+0x10 reads after
     # it, in the modelled order, so a scan that updates the field is
@@ -59,6 +63,10 @@ def dispatch(obj, arg, flag_value, scan, prologue):
         if not callable(scan):
             raise ValueError("scan is not callable")
         scan(obj)
+    # Re-check after the scan: it may have replaced the exact
+    # offset key with a float/subclass spelling before the read.
+    if not any(type(key) is int and key == 0x10 for key in obj):
+        raise ValueError("obj is missing field 0x10")
     field = _qword("obj[0x10]", obj[0x10])
     arg2 = (field + 0x368) & MASK64
     return prologue(obj, 0x40, arg2, arg)
