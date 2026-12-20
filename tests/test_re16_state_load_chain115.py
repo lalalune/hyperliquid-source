@@ -119,5 +119,36 @@ class StateLoadChain115(unittest.TestCase):
             self.assertEqual((a["w"], a["p"], a["n"], a["b"]), (b["w"], b["p"], b["n"], b["b"]))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.sym(0), ('abs', 0))
+        self.assertEqual(tool.sym(tool.ARG_AT), ('args', 0))
+        self.assertEqual(tool.u64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(tool.sha16(b''), 'e3b0c44298fc1c14')
+        for fn, args in ((tool.sym, (True,)),
+                         (tool.sym, (Va(0),)),
+                         (tool.u64, (Blob(b'\x01' + bytes(7)), 0)),
+                         (tool.u64, (b'\x01' + bytes(7), Va(0))),
+                         (tool.sha16, (Blob(b''),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
