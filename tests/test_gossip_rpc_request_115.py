@@ -122,5 +122,35 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
 
+    def test_native_width_bounds(self):
+        from unittest import mock
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x8b\x83' + struct.pack('<i', 0x1268) + b'\x90' * 16
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 1), b'\xe8')
+            self.assertIsNone(packet.fixed(data, 0, 'e8'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x200)
+            for fn, args in ((packet.read_va, (data, 0, -1)),
+                             (packet.read_va, (data, -1, 1)),
+                             (packet.read_va, (data, 1 << 64, 0)),
+                             (packet.read_va, (data, 0, 1 << 64)),
+                             (packet.fixed, (data, 0, '')),
+                             (packet.fixed, (data, 0, 'E8')),
+                             (packet.fixed, (data, 0, 'e 8')),
+                             (packet.fixed, (data, 0, 'e')),
+                             (packet.rip_target, (data, 0, b'\xe8', 4)),
+                             (packet.rip_target, (data, 0, b'\xe8', 6)),
+                             (packet.rip_target, (data, 0, b'', 4)),
+                             (packet.direct_calls, (data, -1)),
+                             (packet.direct_calls, (data, 1 << 64)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], -1)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 1 << 64)),
+                             (packet.disp_uses, (data, 5, 4, 0x1268)),
+                             (packet.disp_uses, (data, -1, len(data), 0x1268)),
+                             (packet.disp_uses, (data, 5, len(data), 1 << 31)),
+                             (packet.disp_uses, (data, 5, len(data), -(1 << 31) - 1))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
