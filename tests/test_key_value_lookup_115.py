@@ -437,6 +437,33 @@ def main():
           lookup_id(base_map(small_head=key_node(b"apple", 10, 0)),
                     b"apple", 0), 10)
 
+    # The buffer protocol does not read a subclass's storage:
+    # a __buffer__ lie spelled a key the subclass never held,
+    # so storage b"ZZ" presenting b"AB" fabricated a hit on
+    # node key b"AB" (and vice versa on the node side).
+    class BufferLieBytes(bytes):
+        def __buffer__(self, flags):
+            return memoryview(b"AB")
+
+    class BufferLieBytearray(bytearray):
+        def __buffer__(self, flags):
+            return memoryview(b"AB")
+
+    check("buffer-lie bytes key reads stored bytes",
+          lookup_id(_ab_map, BufferLieBytes(b"ZZ"), 0), None)
+    check("buffer-lie bytearray key reads stored bytes",
+          lookup_id(_ab_map, BufferLieBytearray(b"ZZ"), 0), None)
+    check("buffer-lie node key reads stored bytes",
+          lookup_id(base_map(small_head={
+                        "next": None, "key": BufferLieBytes(b"ZZ"),
+                        "id": 7, "hash": 0}),
+                    b"AB", 0), None)
+    check("buffer-lie key still hits on stored bytes",
+          lookup_id(base_map(small_head={
+                        "next": None, "key": BufferLieBytes(b"ZZ"),
+                        "id": 7, "hash": 0}),
+                    b"ZZ", 0), 7)
+
     print("%d checks pass" % len(CHECKS))
 
 
