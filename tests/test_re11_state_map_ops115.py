@@ -153,5 +153,36 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_exact_probe_helpers(self):
+        class Va(int):
+            pass
+        class Blob(bytes):
+            pass
+        class Buf(bytearray):
+            pass
+        class Map(dict):
+            pass
+        class Mut(frozenset):
+            pass
+        ctrl = bytearray(b"\xff" * 32)
+        t.set_ctrl(ctrl, 15, 3, 0x12)
+        self.assertEqual(ctrl[3], 0x12)
+        self.assertEqual(ctrl[19], 0x12)
+        self.assertEqual(t.insert_slot(bytearray(b"\xff" * 32), 15, 0), 0)
+        self.assertIsNone(t.probe(bytes([0xff] * 32), bytes(64), 16, 20, 40, bytes(20), 0))
+        self.assertIsNone(t.disp8_pos({"bytes": b"\x90\x90"}))
+        for fn, args in ((t.decode_lock, (Blob(b"\x90"), 0)),
+                         (t.decode_lock, (b"\x90", True)),
+                         (t.set_ctrl, (Buf(bytearray(32)), 15, 3, 0x12)),
+                         (t.set_ctrl, (bytearray(32), True, 3, 0x12)),
+                         (t.insert_slot, ([0xff] * 32, True, 0)),
+                         (t.insert_slot, (bytearray(b"\xff" * 32), 15, Va(0))),
+                         (t.probe, (bytes([0xff] * 32), bytes(64), True, 20, 40, [0] * 20, 0)),
+                         (lambda: t.probe(bytes([0xff] * 32), bytes(64), 16, 20, 40, bytes(20), 0, Mut()), ()),
+                         (t.disp8_pos, (Map(bytes=b"\x90\x90"),)),
+                         (t.disp8_pos, ({"bytes": [0x90, 0x90]},))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
