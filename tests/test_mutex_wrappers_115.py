@@ -142,6 +142,25 @@ def main():
     check("exact op/text unchanged",
           lock("m", 1, "oops")[1][1] == "fprintf:pthread lock: oops\n")
 
+    # error_text spells the C strerror slice printed with %s: an
+    # embedded NUL ends the native string early, and a lone
+    # surrogate has no UTF-8 byte spelling, so both refuse on
+    # the fatal and the accepted path alike.
+    for bad_text in ("oops\x00hidden", "bad\ud800"):
+        for fn, name in (
+                (lambda t=bad_text: lock("m", 1, t),
+                 "unspellable error_text %r refused fatal" % bad_text),
+                (lambda t=bad_text: unlock("m", 0, t),
+                 "unspellable error_text %r refused ok" % bad_text)):
+            try:
+                fn()
+                check(name, False)
+            except ValueError:
+                check(name, True)
+    check("utf-8 error_text unchanged",
+          lock("m", 1, "caf\u00e9")[1][1]
+          == "fprintf:pthread lock: caf\u00e9\n")
+
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 
