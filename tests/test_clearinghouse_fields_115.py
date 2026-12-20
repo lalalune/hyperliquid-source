@@ -118,5 +118,30 @@ class ExactTypeControls(unittest.TestCase):
                 packet.render(result)
 
 
+    def test_va_and_data_operands_exact(self):
+        import struct as _s
+        buf = bytearray(64)
+        buf[0:3] = b'\x48\x8d\x35'
+        buf[3:7] = _s.pack('<i', 10)
+        buf[7] = 0xba
+        buf[8:12] = _s.pack('<I', 4)
+        buf[17:21] = b'meta'
+        buf[21] = 0xe8
+        buf[22:26] = _s.pack('<i', 100)
+        data = bytes(buf)
+        with patch.object(packet, 'read_va', lambda buf_, va, n: buf_[va:va+n]):
+            self.assertIsNone(packet.fixed(data, 17, '6d657461'))
+            self.assertEqual(packet.name_at(data, 0, 4), (17, 'meta'))
+            self.assertEqual(packet.call_target(data, 21), 21 + 5 + 100)
+            for make in (lambda: packet.fixed(data, True, '6d657461'),
+                         lambda: packet.fixed(data, 17.0, '6d657461'),
+                         lambda: packet.fixed(bytearray(data), 17, '6d657461'),
+                         lambda: packet.rip_lea_target(data, True),
+                         lambda: packet.call_target(data, 21.0),
+                         lambda: packet.name_at(data, True, 4),
+                         lambda: packet.name_at(bytearray(data), 0, 4)):
+                with self.assertRaisesRegex(ValueError, 'exact bytes data'):
+                    make()
+
 if __name__ == '__main__':
     unittest.main()
