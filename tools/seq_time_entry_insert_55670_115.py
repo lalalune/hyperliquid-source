@@ -46,6 +46,17 @@ class Holder:
         self.component = component
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 def _qword(value):
     if type(value) is not int:
         raise ValueError("expected a qword integer")
@@ -55,7 +66,7 @@ def _qword(value):
 def _chain(node):
     while node is not None:
         yield node
-        node = node.next_node
+        node = _field(node, "next_node")
 
 
 def _select(nodes):
@@ -67,7 +78,7 @@ def _select(nodes):
         # stay unadvanced/unread.
         if type(node) is not Node:
             raise ValueError("chain node must be an exact Node")
-        slot = _qword(node.slot)
+        slot = _qword(_field(node, "slot"))
         # 0x5d556f4 compares slot 3. Only its equality edge loads
         # the last link at 0x5d556fd and calls slot 4 directly.
         if index == 4 or slot != expected:
@@ -88,13 +99,13 @@ def resolve_value(holder, resolver, events):
         raise ValueError("events must be an exact list")
     if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    slot = _qword(holder.inner_slot)
+    slot = _qword(_field(holder, "inner_slot"))
     if slot != RESOLVER_SLOT:
         if not callable(resolver):
             raise ValueError("resolver must be callable")
         events.append(("resolver_call", slot))
         return _qword(resolver(holder))
-    return _qword(holder.fallback_value)
+    return _qword(_field(holder, "fallback_value"))
 
 
 def insert(holder, producer, resolver, consumer, events):
@@ -121,7 +132,7 @@ def insert(holder, producer, resolver, consumer, events):
                          (consumer, "consumer")):
         if not callable(callee):
             raise ValueError("%s must be callable" % name)
-    index, _, node = _select(_chain(holder.chain_head))
+    index, _, node = _select(_chain(_field(holder, "chain_head")))
     events.append(("producer", index))
     produced = producer(node)
     # Exact (heap, length) pair only: unpacking alone accepts a
@@ -154,10 +165,11 @@ def insert(holder, producer, resolver, consumer, events):
         raise ValueError("consumer result must be an exact integer")
     result &= 0xFF
     if result == 0:
-        if type(holder.component) is not str:
+        component = _field(holder, "component")
+        if type(component) is not str:
             raise ValueError("component must be an exact string")
         events.append(("log", LOG_FILE, LOG_FORMAT,
-                       holder.component, r13, length))
+                       component, r13, length))
     return result
 
 
