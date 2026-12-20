@@ -78,6 +78,14 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     flag = _exact_int(flag, "flag") & 0xFF
     if _count(obj) <= 0:
         return None
+    # The callee stands in for 0x5f6b000 and is only reached on
+    # this arm: a non-callable would otherwise crash with a raw
+    # TypeError at the first call site, unlike every other
+    # malformed model input here, which refuses with ValueError.
+    # The no-call arm above never touches it, so it stays
+    # unchecked there.
+    if not callable(callee):
+        raise ValueError("callee is not callable")
     index = 0
     while True:
         callee(obj, a, b, c, flag, index)
