@@ -145,5 +145,25 @@ class AuthenticatedBit9F4TraceTest(unittest.TestCase):
             f4.analyse(changed)
 
 
+class AsciiDigitOperandTest(unittest.TestCase):
+    def test_non_ascii_digits_are_not_immediates(self):
+        self.assertIsNone(f4.parse_memory("[rax+\uff14\uff12]"))
+        self.assertIsNone(f4.parse_memory("[rax+0x\uff14\uff12]"))
+        self.assertIsNone(f4.parse_memory("[rax+\u00b2]"))
+        self.assertIsNone(f4.parse_memory("[rax+0xzz]"))
+        self.assertEqual(f4.parse_operand("\uff14\uff12"),
+                         ("other", "\uff14\uff12"))
+        self.assertEqual(f4.parse_operand("0x\uff14\uff12"),
+                         ("other", "0x\uff14\uff12"))
+        self.assertEqual(f4.parse_operand("0xzz"), ("other", "0xzz"))
+
+    def test_ascii_immediates_still_parse(self):
+        self.assertEqual(f4.parse_memory("[rax+42]")["disp"], 42)
+        self.assertEqual(f4.parse_memory("[rax-0x2a]")["disp"], -42)
+        self.assertEqual(f4.parse_operand("-42"), ("imm", -42))
+        self.assertEqual(f4.parse_operand("0x2a"), ("imm", 42))
+        self.assertEqual(f4.parse_operand("-0x2A"), ("imm", -42))
+
+
 if __name__ == "__main__":
     unittest.main()
