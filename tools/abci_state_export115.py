@@ -308,7 +308,8 @@ def authenticate(data):
 
 def file_offset(secs, va, length):
     _exact_section_rows(secs)
-    if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
+    if type(va) is not int or type(length) is not int or va < 0 or length <= 0 \
+            or va + length > (1 << 64):
         raise ValueError('invalid address or length')
     candidates = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['size'] and
                   s['address'] <= va and va + length <= s['address'] + s['size']]
