@@ -61,6 +61,12 @@ def _exact_dict(value, name, keys):
     # missing documented field still raises KeyError.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    # A str-subclass key hashes and compares equal to the
+    # documented field name, so it slips past the closed-shape
+    # set difference below while spelling the field through a
+    # foreign type; the documented keys are exact strs.
+    if any(type(key) is not str for key in value):
+        raise ValueError("%s has non-exact keys" % name)
     if set(value) - keys:
         raise ValueError("%s has undocumented keys" % name)
     return value
