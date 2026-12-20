@@ -415,5 +415,61 @@ class GateEvidenceTests(unittest.TestCase):
             self.assertEqual(first['handoff_cases'], 36)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(gate.field_match(b'a' * 26, [(b'a' * 26, 7)]), 7)
+        self.assertEqual(gate.chain_key_match(b'x', [(b'x', 3)]), 3)
+        self.assertTrue(gate.replacement_release(1))
+        self.assertFalse(gate.replacement_release(0))
+        self.assertEqual(gate.map_update_model([(0, 1)], 1, 5), ([(0, 1), (1, 5)], None, 'insert'))
+        self.assertEqual(gate.name_key(1, (1, 2, 10, 20)), 10)
+        self.assertEqual(gate.handoff_model(0, 0)['route'], 'replace')
+        self.assertEqual(gate.consumer_model(2, 1), 'converted-handoff-then-drop')
+        self.assertEqual(gate.consumer_model(3, 0), 'drop-only')
+        self.assertEqual(gate.loader_model(True, True, True, 1), 'map-present')
+        self.assertEqual(gate.successors({'kind': 'ret', 'va': 0, 'size': 1}), [])
+        self.assertEqual(gate.hx(5), '0x5')
+        self.assertEqual(gate.hx(None), '')
+        for fn, args in ((gate.field_match, (Blob(b'a' * 26), [(b'a' * 26, 7)])),
+                         (gate.field_match, (b'a' * 26, Keys([(b'a' * 26, 7)]))),
+                         (gate.chain_key_match, (Blob(b'x'), [(b'x', 3)])),
+                         (gate.chain_key_match, (b'x', Got([(b'x', 3)]))),
+                         (gate.replacement_release, (True,)),
+                         (gate.replacement_release, (Va(1),)),
+                         (gate.map_update_model, (Keys([(0, 1)]), 1, 5)),
+                         (gate.map_update_model, ([(0, 1)], True, 5)),
+                         (gate.map_update_model, ([(0, 1)], 1, Va(5))),
+                         (gate.name_key, (True, (1, 2, 10, 20))),
+                         (gate.name_key, (1, Got((1, 2, 10, 20)))),
+                         (gate.handoff_model, (True, 0)),
+                         (gate.handoff_model, (0, Va(0))),
+                         (gate.consumer_model, (True, 1)),
+                         (gate.consumer_model, (2, Va(1))),
+                         (lambda: gate.consumer_model(2, 1, 1), ()),
+                         (gate.loader_model, (1, True, True, 1)),
+                         (gate.loader_model, (True, True, True, True)),
+                         (gate.successors, (Map({'kind': 'ret', 'va': 0, 'size': 1}),)),
+                         (gate.hx, (True,)),
+                         (gate.hx, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
