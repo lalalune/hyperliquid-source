@@ -385,6 +385,8 @@ def check_windows(data, secs):
 
 
 def covered(va, size):
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+        raise ValueError('invalid window range')
     return any(start <= va and va + size <= end for _, start, end, _, _ in WINDOW_SPECS)
 
 
@@ -611,7 +613,7 @@ def link_unwind(transfers, lsda_rows):
 
 
 def checked_word(value, bits):
-    if type(bits) is not int:
+    if type(bits) is not int or bits <= 0:
         raise ValueError('modeled width must be exact int')
     if type(value) is not int or not 0 <= value < 1 << bits:
         raise ValueError('unsigned value outside modeled width')
