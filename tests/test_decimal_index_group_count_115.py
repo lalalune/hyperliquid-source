@@ -167,7 +167,8 @@ def test_text_buffer_must_be_exact_bytes_like():
             return b"999"
     for text in (EvilBytes(b"1"),
                  memoryview(array.array("H", [0x3231])),
-                 memoryview(b"1x2x")[::2]):
+                 memoryview(b"1x2x")[::2],
+                 memoryview(b"42").cast("B", [1, 2])):
         try:
             parse_decimal_u64(text)
         except TypeError:
