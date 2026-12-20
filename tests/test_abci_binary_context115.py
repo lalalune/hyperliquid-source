@@ -25,6 +25,32 @@ class ExactBinaryContextTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     subject.classify_locus_ctx(b'', [], bad_key)
 
+    def test_selector_requires_exact_int_bounds(self):
+        class FakeInt(int):
+            pass
+        image = bytearray(0x100)
+        struct.pack_into('<i', image, 12, 0x10)
+        image[0x10:0x19] = b'\xb1\x02\x88\x48\x01\xc6\x00\x09\xc3'
+        secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                 'address': 0x1000, 'offset': 0, 'size': 0x100}]
+        args = [bytes(image), secs, 0x1000, 0x1100, 0x1000, 3, 14, 13]
+        self.assertEqual(subject.selector(*args, b'height'), 2)
+        self.assertEqual(subject.selector(*args, b'he'), 13)
+        for index in range(2, 8):
+            bad = list(args)
+            bad[index] = FakeInt(bad[index])
+            with self.subTest(index=index):
+                with self.assertRaisesRegex(ValueError, 'exact ints'):
+                    subject.selector(*bad, b'height')
+        for index, value in ((5, True), (6, True), (7, True),
+                             (5, -1), (6, -1), (7, -1),
+                             (2, -1), (4, 1 << 64)):
+            bad = list(args)
+            bad[index] = value
+            with self.subTest(index=index, value=value):
+                with self.assertRaises(ValueError):
+                    subject.selector(*bad, b'he')
+
 
 class BinaryContextTests(unittest.TestCase):
     @classmethod
