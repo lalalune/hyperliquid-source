@@ -135,7 +135,11 @@ def model(length, data):
         raise ValueError('exact integer length required')
     if length != 3:
         return 0
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    if not isinstance(data, (bytes, bytearray, memoryview)) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        # A strided/multi-dimensional view spells three digits
+        # that are not the adjacent bytes the leaf reads.
         raise ValueError('three readable bytes required')
     if len(data) < 3:
         raise ValueError('three readable bytes required')

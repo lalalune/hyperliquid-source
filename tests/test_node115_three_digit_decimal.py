@@ -68,6 +68,19 @@ class ThreeDigitDecimalTests(unittest.TestCase):
         self.assertEqual(bind.model(3, memoryview(b'123')), 123)
         self.assertIs(type(bind.model(3, b'123')), int)
 
+    def test_strided_or_multidim_data_refused(self):
+        # A strided view spells digits that are not adjacent in
+        # the caller's buffer (b'1x2x3'[::2] read as 123), and a
+        # 2-D view flattens the same way; the leaf reads three
+        # adjacent bytes only.
+        from array import array
+        for data in (memoryview(bytearray(b'1x2x3'))[::2],
+                     memoryview(bytearray(b'321'))[::-1],
+                     memoryview(array('B', b'123')).cast('B', [1, 3])):
+            with self.assertRaises(ValueError):
+                bind.model(3, data)
+        self.assertEqual(bind.model(3, memoryview(b'123')), 123)
+
     def test_length_and_boundaries(self):
         for length in (0, 1, 2, 4, 2**64-1):
             self.assertEqual(bind.model(length, b''), 0)
