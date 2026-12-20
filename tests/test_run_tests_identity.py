@@ -54,7 +54,7 @@ class IdentityTests(unittest.TestCase):
              lambda: os.symlink(self.folder / 'gone.py',
                                 self.tests / 'test_gone.py')),
             ('directory', lambda: (self.tests / 'test_dir.py').mkdir()),
-            ('uppercase extension', lambda: self.write('test_upper.PY')),
+            ('uppercase extension', lambda: self.write('test_extension.PY')),
             ('nested dangling symlink',
              lambda: (self.tests / 'sub').mkdir() or os.symlink(
                  self.folder / 'gone.py', self.tests / 'sub/test_gone.py')),
@@ -88,7 +88,6 @@ class IdentityTests(unittest.TestCase):
              lambda: os.symlink(target, self.tests / 'test_b.py')),
             ('symlink escape',
              lambda: os.symlink(outside, self.tests / 'test_b.py')),
-            ('case respelling', lambda: self.write('Test_a.py')),
             ('symlinked directory',
              lambda: os.symlink(self.tests, self.tests / 'linked')),
         ]
@@ -97,13 +96,29 @@ class IdentityTests(unittest.TestCase):
                 make()
                 with self.assertRaises(ValueError):
                     runner.test_files(self.tests)
-                for name in ('test_b.py', 'Test_a.py', 'linked'):
+                for name in ('test_b.py', 'linked'):
                     path = self.tests / name
                     if path.is_symlink() or path.exists():
                         path.unlink()
         # Positive control: the one real file still inventories alone.
         self.assertEqual([p.name for p in runner.test_files(self.tests)],
                          ['test_a.py'])
+
+    def test_case_respelling_does_not_create_a_second_test_identity(self):
+        target = self.write('test_a.py')
+        alias = self.tests / 'Test_a.py'
+        # On a case-insensitive volume, writing or unlinking the alias
+        # would overwrite or remove the original fixture.
+        if alias.exists():
+            self.assertTrue(alias.samefile(target))
+            files = runner.test_files(self.tests)
+            self.assertEqual(files, [target])
+            with self.assertRaisesRegex(ValueError, 'not in the test inventory'):
+                runner.select_files(files, only=[alias.name])
+        else:
+            self.write(alias.name)
+            with self.assertRaisesRegex(ValueError, 'respells'):
+                runner.test_files(self.tests)
 
     def test_selection_is_one_exact_shard_and_name_list(self):
         files = [self.write(f'test_{index}.py') for index in range(5)]
@@ -141,6 +156,12 @@ class IdentityTests(unittest.TestCase):
             ('test_nested_try.py',
              "try:\n    class TestX:\n        def test_x(self): assert False\n"
              "except Exception:\n    pass\n", pytest_route),
+            ('test_nested_with.py',
+             "from contextlib import nullcontext\nwith nullcontext():\n"
+             "    def test_x(): assert False\n", pytest_route),
+            ('test_loop_else.py',
+             "for x in ():\n    pass\nelse:\n"
+             "    def test_x(): assert False\n", pytest_route),
             ('test_imported.py', "from helpers import test_x\n", pytest_route),
             ('test_assigned.py', "test_x = lambda: None\n", pytest_route),
             ('test_assigned_class.py',
@@ -176,6 +197,9 @@ class IdentityTests(unittest.TestCase):
              "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n"
              "    def test_x(): assert False\n" + UNIT, discover),
             ('test_data_only.py', "test_data = {'a': 1}\nprint('setup')\n",
+             discover),
+            ('test_with_setup.py',
+             "with open(__file__, 'rb') as f:\n    data = f.read()\n" + UNIT,
              discover),
         ]
         for name, source, expected in cases:

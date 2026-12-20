@@ -146,8 +146,9 @@ def _module_nodes(body):
                 yield from _module_nodes(handler.body)
             yield from _module_nodes(node.orelse)
             yield from _module_nodes(node.finalbody)
-        elif isinstance(node, (ast.With, ast.AsyncWith, ast.For,
-                               ast.AsyncFor, ast.While)):
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            yield from _module_nodes(node.body)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
             yield from _module_nodes(node.body)
             yield from _module_nodes(node.orelse)
 
