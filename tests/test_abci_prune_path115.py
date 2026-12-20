@@ -422,3 +422,34 @@ class MetadataRangeTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LsdaSortContainerTest(unittest.TestCase):
+    @staticmethod
+    def parse(rows, fde=None):
+        table = b''.join(bytes(row) for row in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        sec = dict(name='.gcc_except_table', type=1, flags=2, address=0x1000,
+                   offset=0, size=len(data))
+        return subject.lsda_rows(data, [sec], fde or dict(start=0x2000, end=0x2010, lsda=0x1000))
+
+    def test_lsda_rows_must_be_positive_and_ordered(self):
+        self.assertEqual(len(self.parse([(0, 2, 1, 0), (2, 2, 0, 0)])), 2)
+        for rows in ([(0, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                self.parse(rows)
+        with self.assertRaises(ValueError):
+            self.parse([(0, 2, 0, 0)], dict(start=-0x100, end=0x10, lsda=0x1000))
+
+    def test_sort_models_require_a_finite_sequence(self):
+        self.assertEqual(subject.heap_fallback([3, 1, 2]), [1, 2, 3])
+        self.assertEqual(subject.heap_fallback((3, 1, 2)), [1, 2, 3])
+        self.assertEqual(subject.sort_small([3, 1, 2]), [1, 2, 3])
+        self.assertEqual(subject.monotone_sort_route([1, 2, 3]), ('ascending', [1, 2, 3]))
+        with self.assertRaises(ValueError):
+            subject.heap_fallback(x for x in [3, 1, 2])
+        with self.assertRaises(ValueError):
+            subject.monotone_sort_route(x for x in [1, 2, 3])
+        with self.assertRaises(ValueError):
+            subject.sort_small(x for x in [3, 1, 2])
