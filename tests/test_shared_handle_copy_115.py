@@ -234,6 +234,32 @@ def main():
     check(copy_active_handle(holder) == ("a", None, None),
           "unselected slot stays unread")
 
+    # The copied pointer is the pair's first qword: bool,
+    # float and subclass spellings compare equal to a pointer
+    # value they are not, so they refuse before the count
+    # moves; exact int/str and opaque tokens pass through,
+    # and a malformed pointer in the unselected slot is
+    # never read.
+    class SubInt(int):
+        pass
+
+    class SubStr(str):
+        pass
+
+    for bad_pointer in (True, 1.0, 1 + 0j, SubInt(7), SubStr("p")):
+        ctrl = ControlBlock(3)
+        holder = Holder((bad_pointer, ctrl), None, ("b", None))
+        expect_raises(TypeError,
+                      lambda h=holder: copy_active_handle(h),
+                      "malformed pointer refused")
+        check(ctrl.count == 3,
+              "malformed pointer leaves the count intact")
+    ctrl = ControlBlock(3)
+    holder = Holder((7, ctrl), None, (True, None))
+    check(copy_active_handle(holder) == (7, ctrl, "lock"),
+          "exact int pointer passes, unselected slot unread")
+    check(ctrl.count == 4, "exact int pointer still increments")
+
     print("%d checks pass" % CHECKS[0])
 
 
