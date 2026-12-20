@@ -180,5 +180,25 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         self.assertFalse(output.exists())
 
 
+
+class ExactMarkerOperands(unittest.TestCase):
+    def test_aliased_marker_and_total_refused(self):
+        # True/253.0 aliased markers 1/253, -1 read as a value,
+        # 256 crashed with KeyError, and a bool/negative total
+        # fabricated the shortfall count.
+        for bad in (True, 253.0, -1, 256, '251'):
+            with self.assertRaises(ValueError):
+                fast_marker_outcome(bad)
+            with self.assertRaises(ValueError):
+                slow_outcome(bad, 5)
+        for bad_total in (True, -1, 2.0):
+            with self.assertRaises(ValueError):
+                slow_outcome(251, bad_total)
+        self.assertEqual(slow_outcome(251, 0),
+                         {'outcome': 'need', 'additional': 1,
+                          'consumed': 0})
+        self.assertEqual(fast_marker_outcome(251)['consumed'], 3)
+
+
 if __name__ == '__main__':
     unittest.main()
