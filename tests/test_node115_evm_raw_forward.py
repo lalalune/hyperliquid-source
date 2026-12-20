@@ -176,6 +176,26 @@ class StaticForwardEvidenceTests(unittest.TestCase):
         with self.assertRaises(m.EvidenceError):
             m.encode_hex(b'\xff', b'0123456789abcdeF')
 
+    def test_hex_reads_input_exactly(self):
+        # Exact buffers still round-trip.
+        self.assertEqual(m.encode_hex(bytearray(b'\xab'), self.alphabet),
+                         b'0xab')
+        self.assertEqual(m.decode_hex(bytearray(b'ab'), self.hex_table),
+                         ('ok', b'\xab', None))
+        # A list is not the slice and a bytes subclass can spell
+        # contents it does not hold, on either arm.
+        class LyingBytes(bytes):
+            pass
+
+        for bad in ([171], 'ab', LyingBytes(b'\xab')):
+            with self.assertRaises(m.EvidenceError):
+                m.encode_hex(bad, self.alphabet)
+        for bad in ([97, 98], 'ab', LyingBytes(b'ab')):
+            with self.assertRaises(m.EvidenceError):
+                m.decode_hex(bad, self.hex_table)
+        with self.assertRaises(m.EvidenceError):
+            m.encode_hex(b'\xab', LyingBytes(b'0123456789abcdef'))
+
     def test_vector_validator_all_lanes_and_corruption(self):
         for byte in range(256):
             for lane in range(16):
