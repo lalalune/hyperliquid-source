@@ -136,3 +136,23 @@ def test_exact_holder_and_events_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_events_aliasing_node_list_refused_before_any_event():
+    # events is appended to while nodes is walked: one list in
+    # both roles would grow as fast as it is iterated and the
+    # teardown would never terminate.
+    nodes = [object(), object()]
+    holder = _holder(nodes, 1000, 1)
+    try:
+        destroy(holder, events=nodes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("events aliasing nodes did not raise")
+    assert len(nodes) == 2
+    # A distinct events list still collects the same teardown.
+    events = []
+    assert destroy(holder, events=events) is events
+    assert events == [("free", 16), ("free", 16),
+                      ("zero", 8), ("free_span", 8)]

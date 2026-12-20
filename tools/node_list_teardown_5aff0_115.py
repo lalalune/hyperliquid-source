@@ -61,6 +61,13 @@ def destroy(holder, events=None):
         raise ValueError("null buffer begin with nonzero count")
     if type(holder["nodes"]) is not list:
         raise ValueError("nodes is not a list: %r" % (holder["nodes"],))
+    if events is holder["nodes"]:
+        # The walk appends one free event per node to `events`
+        # while iterating `nodes`: the same list in both roles
+        # grows as fast as it is walked and the teardown never
+        # terminates, freeing nodes nobody modelled. Refuse the
+        # alias before the first event lands.
+        raise ValueError("events must not alias the node list")
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
     # memset/delete size is count * 8 in qword arithmetic.
