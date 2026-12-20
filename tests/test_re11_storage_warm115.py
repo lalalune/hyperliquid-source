@@ -101,6 +101,13 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(t.cap_to_buckets(7), 8)
         self.assertEqual(t.grow_cap(1), 4)
         self.assertEqual(t.grow_cap(8), 16)
+        _addr, _key, _g = bytes(range(20)), bytes(range(32)), [1, 2, 3, 4, 5, 6]
+        self.assertEqual(t.hash_addr(_addr, 1, 7), t.hash_addr(bytearray(_addr), 1, 7))
+        self.assertEqual(t.hash_slot_key(_key, 3, 7), t.hash_slot_key(bytearray(_key), 3, 7))
+        self.assertEqual(t.key_limbs(_key), _key[::-1])
+        self.assertIsNone(t.bytes_hash(bytes(8), 1, _g))
+        self.assertEqual(t.bytes_hash(_key, 1, _g), t.bytes_hash(bytearray(_key), 1, tuple(_g)))
+        self.assertEqual(t.hash_u256(_key, 1, _g), t.hash_u256(bytearray(_key), 1, tuple(_g)))
         for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
                          (t.put, (bytearray(4), True, 2, 1)),
                          (t.put, (bytearray(4), 0, Va(2), 1)),
@@ -118,7 +125,24 @@ class ExactTypeControls(unittest.TestCase):
                          (t.cap_to_buckets, (True,)),
                          (t.cap_to_buckets, (Va(3),)),
                          (t.grow_cap, (True,)),
-                         (t.grow_cap, (Va(8),))):
+                         (t.grow_cap, (Va(8),)),
+                         (t.bytes_hash, (Blob(bytes(32)), 1, [1, 2, 3, 4, 5, 6])),
+                         (t.bytes_hash, (bytes(32), True, [1, 2, 3, 4, 5, 6])),
+                         (t.bytes_hash, (bytes(32), 1, [True, 2, 3, 4, 5, 6])),
+                         (t.bytes_hash, (bytes(32), 1, [1, 2, 3, 4, 5, 6], [])),
+                         (t.hash_u256, (Blob(bytes(32)), 1, [1, 2, 3, 4, 5, 6])),
+                         (t.hash_u256, (bytes(32), Va(1), [1, 2, 3, 4, 5, 6])),
+                         (t.hash_u256, (bytes(32), 1, [1, 2, 3, 4, 5, 6], [])),
+                         (t.hash_addr, (Blob(bytes(20)), 1, 7)),
+                         (t.hash_addr, (bytes(20), True, 7)),
+                         (t.hash_addr, (bytes(20), 1, Va(7))),
+                         (t.hash_addr, (bytes(20), 1, 7, ['addr_swap'])),
+                         (t.key_limbs, (Blob(bytes(32)),)),
+                         (t.key_limbs, (bytes(32), [])),
+                         (t.hash_slot_key, (Blob(bytes(32)), 3, 7)),
+                         (t.hash_slot_key, (bytes(32), True, 7)),
+                         (t.hash_slot_key, (bytes(32), 3, Va(7))),
+                         (t.hash_slot_key, (bytes(32), 3, 7, []))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
