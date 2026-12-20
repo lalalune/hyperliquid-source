@@ -386,6 +386,30 @@ def main():
                                          "id": 7, "hash": 0}),
                     bytearray(b"AB"), 0), 7)
 
+    # A strided/multi-dimensional view is not the key memcmp
+    # reads: tobytes() compacts/flattens it, so AXBX[::2]
+    # fabricated a hit on node key AB.
+    _ab_map = base_map(small_head={"next": None, "key": b"AB",
+                                   "id": 7, "hash": 0})
+    check_raises("strided key view refused",
+                 lambda: lookup_id(
+                     _ab_map, memoryview(bytearray(b"AXBX"))[::2], 0))
+    check_raises("reversed key view refused",
+                 lambda: lookup_id(
+                     _ab_map, memoryview(bytearray(b"BA"))[::-1], 0))
+    check_raises("2d key view refused",
+                 lambda: lookup_id(
+                     _ab_map,
+                     memoryview(array("B", b"AB")).cast("B", [1, 2]), 0))
+    check_raises("strided node key view refused",
+                 lambda: lookup_id(
+                     base_map(small_head={
+                         "next": None,
+                         "key": memoryview(bytearray(b"AXBX"))[::2],
+                         "id": 7, "hash": 0}), b"AB", 0))
+    check("contiguous view key still hits",
+          lookup_id(_ab_map, memoryview(b"AB"), 0), 7)
+
     print("%d checks pass" % len(CHECKS))
 
 
