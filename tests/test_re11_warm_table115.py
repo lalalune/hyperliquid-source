@@ -133,5 +133,20 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactHashInputs(unittest.TestCase):
+    def test_exact_operands(self):
+        g = (0x1111111111111111, 0x2222222222222222)
+        data = bytes(range(32))
+        self.assertEqual(T.bytes_hash(data, 1, g), T.bytes_hash(data, 1, g))
+        for fn, args in ((T.bytes_hash, (data, True, g)),
+                         (T.bytes_hash, (data, 1, list(g))),
+                         (T.hash_u256, (data, 1, g, ["prefix_one"])),
+                         (T.hash_addr, (bytes(20), True, 0)),
+                         (T.hash_addr, (bytes(20), 1, True))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
+
 if __name__ == "__main__":
     unittest.main()

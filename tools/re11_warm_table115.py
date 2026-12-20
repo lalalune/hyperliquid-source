@@ -925,6 +925,8 @@ def w64(data, at):
 # ---------------------------------------------------------------- reconstruction: hashes
 def bytes_hash(data, seed, g):
     """foldhash byte hasher for 16 <= len <= 0x20 (the only lengths a U256 key produces)."""
+    if type(data) not in (bytes, bytearray) or type(seed) is not int or type(g) is not tuple or len(g) != 2 or type(g[0]) is not int or type(g[1]) is not int:
+        raise ValueError('bytes_hash requires exact bytes/bytearray data, exact int seed and exact int pair g')
     n = len(data)
     r8, r14, rdx, p = (g[1] + seed) & M64, g[0], seed, 0
     tail = (lambda k: w64(data, p + n - k))
@@ -938,6 +940,8 @@ def bytes_hash(data, seed, g):
 
 def hash_u256(key32, seed, g, mut=frozenset()):
     """Set hasher: length prefix 4 into the accumulator, then the 32 key bytes, then finish."""
+    if type(mut) is not frozenset:
+        raise ValueError('hash_u256 requires exact frozenset mut')
     acc0 = 4 if "prefix_one" not in mut else 1
     h = bytes_hash(key32, rol(seed, 32), g)
     return fold(g[0] ^ 0, h ^ acc0)
@@ -945,6 +949,8 @@ def hash_u256(key32, seed, g, mut=frozenset()):
 
 def hash_addr(addr, seed, g0, mut=frozenset()):
     """Map hasher (inlined at 0x3eda978..0x3eda998 and 0x3edab50..0x3edab74)."""
+    if type(addr) not in (bytes, bytearray) or type(seed) is not int or type(g0) is not int or type(mut) is not frozenset:
+        raise ValueError('hash_addr requires exact bytes/bytearray addr, exact int seed/g0 and exact frozenset mut')
     k0, k1, k2 = w64(addr, 0), w64(addr, 8), int.from_bytes(addr[16:20], "little")
     if "addr_swap" in mut:
         k0, k1 = k1, k0
