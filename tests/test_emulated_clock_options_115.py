@@ -228,3 +228,32 @@ def test_sleep_count_wraps_at_signed_qword_width():
     assert opts.sleep_count == -(1 << 63)
     opts.sleep_for_microseconds(1)
     assert opts.sleep_count == -(1 << 63) + 1
+
+
+def test_wrapped_callee_required_before_state_stores():
+    # A missing/non-callable wrapped method on the taken arm
+    # refuses before the sleep count/offset advance; arms that
+    # never delegate never read the wrapped clock.
+    opts = EmulatedClockOptions(None, mock_sleep=True)
+    opts.sleep_for_microseconds(700)
+    assert opts.offset_us == 700 and opts.sleep_count == 1
+    opts = EmulatedClockOptions(None)
+    with pytest.raises(ValueError):
+        opts.sleep_for_microseconds(700)
+    assert opts.sleep_count == 0 and opts.offset_us == 0
+    assert opts.real_sleeps == []
+    wrapped = FakeClock()
+    opts = EmulatedClockOptions(wrapped)
+    opts.real_sleeps = ()
+    with pytest.raises(ValueError):
+        opts.sleep_for_microseconds(5)
+    assert wrapped.slept == [] and opts.sleep_count == 0
+    # Delegating reads require their callee; emulating reads do not.
+    opts = EmulatedClockOptions(None, time_elapse_only_sleep=True)
+    assert opts.now_micros() == 0 and opts.now_nanos() == 0
+    assert opts.get_current_time() == 0x4FB647D0
+    opts = EmulatedClockOptions(None)
+    for read in (opts.now_micros, opts.now_nanos,
+                 opts.get_current_time):
+        with pytest.raises(ValueError):
+            read()
