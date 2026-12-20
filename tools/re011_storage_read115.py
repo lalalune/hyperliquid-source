@@ -559,6 +559,8 @@ def missing_parameter(image):
 
 
 def classify_field(key, names):
+    if type(key) is not bytes or type(names) not in (list, tuple):
+        raise ValueError('classify_field requires exact bytes key and exact list/tuple names')
     """Model only the exact length and little-endian byte comparisons."""
     require(isinstance(key, bytes), 'field must be bytes')
     address, index, camel, snake = names
@@ -575,6 +577,8 @@ def classify_field(key, names):
 
 
 def named_flow(keys, names):
+    if type(keys) not in (list, tuple) or type(names) not in (list, tuple):
+        raise ValueError('named_flow requires exact list/tuple keys/names')
     """Synthetic object-field flow after each supplied value parses normally."""
     seen = set()
     for key in keys:
@@ -638,6 +642,8 @@ def guard_release(old, constants):
 
 
 def key_suffix(address, limbs, sizes):
+    if type(address) is not bytes or type(limbs) not in (list, tuple) or type(sizes) is not dict:
+        raise ValueError('key_suffix requires exact bytes address, exact list/tuple limbs and exact dict sizes')
     """Model the selected 20-byte copy and four reversed, byte-swapped words."""
     require(isinstance(address, bytes) and len(address) == sizes['address_bytes'],
             'address size mismatch')
@@ -648,6 +654,8 @@ def key_suffix(address, limbs, sizes):
 
 
 def index_limbs(tag, payload):
+    if type(tag) is not int or type(payload) is not bytes:
+        raise ValueError('index_limbs requires exact int tag and exact bytes payload')
     """Two selected 32-byte representation arms in the guarded reader."""
     require(tag in (0, 1), 'only the two selected tags are modeled')
     require(isinstance(payload, bytes) and len(payload) == 32, 'slot payload size mismatch')
@@ -658,6 +666,8 @@ def index_limbs(tag, payload):
 
 
 def result_word(account_tag, storage_tag, raw):
+    if type(account_tag) is not int or type(storage_tag) is not int or type(raw) is not bytes:
+        raise ValueError('result_word requires exact int account_tag/storage_tag and exact bytes raw')
     """Model the reader only for the observed tags 0, 1 and 2."""
     require(account_tag in (0, 1, 2) and storage_tag in (0, 1, 2), 'unknown result tag')
     require(isinstance(raw, bytes) and len(raw) == 32, 'storage value size mismatch')
@@ -776,6 +786,8 @@ def radix_route(data, prefixes):
 
 
 def power2_parse(digits, base, bits):
+    if type(digits) is not bytes or type(base) is not int or type(bits) is not int:
+        raise ValueError('power2_parse requires exact bytes digits and exact int base/bits')
     """Model the selected reverse digit walk for bases 2, 8 and 16.
 
     This returns a category and an integer; it does not emulate the error
@@ -824,6 +836,8 @@ def decimal_chunk_width(image):
 
 
 def decimal_parse(digits, bits, chunk_width):
+    if type(digits) is not bytes or type(bits) is not int or type(chunk_width) is not int:
+        raise ValueError('decimal_parse requires exact bytes digits and exact int bits/chunk_width')
     """Model selected 19-digit accumulation and 256-bit carry exits."""
     require(isinstance(digits, bytes) and bits == 256 and chunk_width == 19,
             'unsupported decimal parser input')
@@ -879,6 +893,8 @@ def check_all(image):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('tsv requires exact list/tuple header/rows')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -887,6 +903,8 @@ def tsv(header, rows):
 
 
 def hx(value):
+    if type(value) not in (int, type(None)):
+        raise ValueError('hx requires exact int/None value')
     return '' if value is None else hex(value)
 
 
