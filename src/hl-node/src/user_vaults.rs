@@ -362,6 +362,22 @@ impl Vaults {
     pub(crate) fn last_transfer_is(&self, ms: u64) -> bool {
         self.last_transfer == moment(ms)
     }
+
+    pub(crate) fn set_mode_for_test(&mut self, vault: &Address, mode: u32) {
+        self.rows.get_mut(vault).unwrap().mode = mode;
+    }
+
+    pub(crate) fn set_borrow_lend_for_test(&mut self, vault: &Address, enabled: bool) {
+        self.rows.get_mut(vault).unwrap().borrow_lend_enabled = enabled;
+    }
+
+    pub(crate) fn clear_created_for_test(&mut self, vault: &Address) {
+        self.rows.get_mut(vault).unwrap().created = None;
+    }
+
+    pub(crate) fn set_created_for_test(&mut self, vault: &Address, created: Option<Moment>) {
+        self.rows.get_mut(vault).unwrap().created = created;
+    }
 }
 
 #[cfg(test)]

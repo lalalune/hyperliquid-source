@@ -885,6 +885,12 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    pub(crate) fn vault_summaries(
+        &self,
+    ) -> Result<Vec<info_api::response::vault_summaries::VaultSummary>, &'static str> {
+        self.ledgers.vaults.summaries(&self.ledgers.perps, &self.ledgers.spot)
+    }
+
     /// The `userRateLimit` reply of `user` (`0x2a3bf20` -> `0x2b91990`).
     pub(crate) fn user_rate_limit_json(&self, user: &[u8; 20]) -> String {
         // `0x2b91990` adds the scaled volume of every perp DEX and of spot to
@@ -2211,6 +2217,9 @@ mod leading_vaults_tests;
 
 #[cfg(test)]
 mod user_vault_equities_tests;
+
+#[cfg(test)]
+mod vault_summaries_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {
