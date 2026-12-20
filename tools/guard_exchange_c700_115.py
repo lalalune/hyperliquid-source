@@ -52,12 +52,18 @@ def _is_null_pointer(value):
                              and value & MASK64 == 0)
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, allowed):
     # Exact dict only: a subclass lying through __getitem__
     # could spell the gate/object/flag/field30 a record does
     # not hold, and one lying through __setitem__ could
     # swallow the field30/slot stores the exchange reports.
-    if type(value) is not dict:
+    # The key set is the documented shape too: a foreign key
+    # (or a str-subclass spelling of a field) hides beside
+    # the record the chain walks. Only the key set is
+    # pinned; fields on unread arms stay unread.
+    if type(value) is not dict or any(
+            type(key) is not str for key in value) or not (
+            set(value) <= allowed):
         raise ValueError("%s must be an exact dict" % name)
     return value
 
@@ -69,11 +75,11 @@ def gated_object(state):
     slot is 0 or the object's flag byte at + 0x00 is 0. Reads and
     writes nothing else.
     """
-    _exact_dict(state, "state")
+    _exact_dict(state, "state", {"gate", "object"})
     obj = state["object"]
     if _is_null_pointer(obj):
         return None
-    _exact_dict(obj, "object")
+    _exact_dict(obj, "object", {"flag", "field30"})
     if _flag(obj["flag"]) == 0:
         return None
     return obj
@@ -108,7 +114,7 @@ def guard_exchange(state, value):
     same value; the gate qword is forwarded as the exchange's first
     argument, which the exchange never dereferences.
     """
-    _exact_dict(state, "state")
+    _exact_dict(state, "state", {"gate", "object"})
     if not (_exact(state["gate"], "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
@@ -125,7 +131,7 @@ def acquire(state, slot, value):
     RE-001-element-prepare-115, 5 at call site 0x5e00207).
     """
     # Refuse a lying slot before the exchange side effect.
-    _exact_dict(slot, "slot")
+    _exact_dict(slot, "slot", {"value"})
     slot["value"] = guard_exchange(state, value)
 
 
@@ -139,5 +145,5 @@ def release(state, slot):
     instruction after each call reloads the caller's stack canary
     or continues with unrelated state).
     """
-    _exact_dict(slot, "slot")
+    _exact_dict(slot, "slot", {"value"})
     return guard_exchange(state, slot["value"])
