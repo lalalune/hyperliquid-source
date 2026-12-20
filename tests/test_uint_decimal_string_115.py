@@ -123,6 +123,14 @@ def main():
                   "__and__-999 subclass rejected")
     expect_raises(TypeError, lambda: format_uint(False),
                   "False rejected")
+    # _digit_count itself is over the exact masked qword: loose
+    # spellings and out-of-qword values refuse instead of sizing a
+    # string the routine never builds.
+    for bad in (True, 1.0, "42", PlainSubInt(42), -1, 1 << 64):
+        expect_raises(TypeError, lambda bad=bad: _digit_count(bad),
+                      "digit count domain %r" % (bad,))
+    check(_digit_count(0) == 1, "digit count zero")
+    check(_digit_count((1 << 64) - 1) == 20, "digit count u64 max")
     print("%d checks pass" % CHECKS[0])
 
 
