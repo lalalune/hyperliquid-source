@@ -89,6 +89,42 @@ class InfoUserIpFutureTests(unittest.TestCase):
         packet.fixed(self.data, 0x2e3fd51, '4084ed')
         self.assertEqual(packet.read_va(self.data, 0x2e3fd51, 3).hex(), '4084ed')
 
+    def test_exact_qword_range_refusals(self):
+        class EvilDict(dict):
+            def __getitem__(self, key):
+                return packet.LOC_OUTER
+
+        # A negative size used to slice almost the whole image back.
+        for va, size in ((packet.HANDLER, -1), (-1, 1), (packet.HANDLER, 1 << 64)):
+            with self.assertRaisesRegex(ValueError, 'qword address range'):
+                packet.read_va(self.data, va, size)
+        with self.assertRaisesRegex(ValueError, 'non-empty exact hex'):
+            packet.fixed(self.data, packet.HANDLER, '')
+        with self.assertRaisesRegex(ValueError, 'disp32'):
+            packet.rip_target(self.data, packet.HANDLER, bytes.fromhex('4084ed'), 3)
+        for fn, args in ((packet.lea_refs, (self.data, packet.HANDLER + 16, packet.HANDLER, packet.HANDLER)),
+                         (packet.lea_refs, (self.data, packet.HANDLER, packet.HANDLER, -1)),
+                         (packet.flag_byte_census, (self.data, packet.HANDLER + 16, packet.HANDLER)),
+                         (packet.rsp10_census, (self.data, packet.HANDLER + 16, packet.HANDLER)),
+                         (packet.jump_table, (self.data, packet.OUTER_TABLE, 0)),
+                         (packet.jump_table, (self.data, packet.OUTER_TABLE, -1))):
+            with self.assertRaisesRegex(ValueError, 'qword address range'):
+                fn(*args)
+        for rel in (EvilDict(), [], {packet.LOC_OUTER: True}):
+            with self.assertRaisesRegex(ValueError, 'exact (dict|qword)'):
+                packet.location(self.data, rel, packet.LOC_OUTER)
+        for fdes, va in ((({'start': 0, 'end': 2},), 1),
+                         ([{'start': True, 'end': 2}], 1),
+                         ([{'start': 0, 'end': 2}], -1)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.extent(fdes, va)
+        with self.assertRaisesRegex(ValueError, 'bind requires exact'):
+            packet.bind(bytearray(self.data), self.fdes)
+        # Exact spellings still work.
+        self.assertEqual(packet.read_va(self.data, 0x2e3fd51, 3).hex(), '4084ed')
+        self.assertEqual(len(packet.jump_table(self.data, packet.OUTER_TABLE, 4)), 4)
+        self.assertEqual(packet.extent(self.fdes, packet.HANDLER)[0] <= packet.HANDLER, True)
+
     def test_zero_store_rejected(self):
         # mov word [rbx+0x6da], 0 -> 1
         self._rejects(self._patch(0x2e3f7e2 + 7, b'\x01'))
