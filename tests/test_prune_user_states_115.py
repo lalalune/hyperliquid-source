@@ -103,5 +103,50 @@ class PruneUserStatesTests(unittest.TestCase):
         self.assertIn('0x231e420', rows[1]['callees'])
 
 
+class SpecWorldDomains(unittest.TestCase):
+    def world(self, entries=(), slab=(), slab_len=None):
+        return subject.book(entries, slab, slab_len)
+
+    def run_spec(self, world):
+        return subject.spec_run(subject.Case("domain probe", world, "row"))
+
+    def test_out_of_domain_worlds_are_refused(self):
+        one = subject.user_id(1)
+        bad = [
+            self.world([subject.entry(1, 0, 1 << 64, 0)]),
+            self.world([subject.entry(1, 0, 0, 1 << 64)]),
+            self.world([subject.entry(1, 0, -1, 0)]),
+            self.world([subject.entry(1, 1 << 64, 0, 0)]),
+            self.world([subject.entry(1)], [subject.slot(1)], 1 << 64),
+            self.world([subject.entry(1), subject.entry(2)], [subject.slot(1), subject.slot(2)], -1),
+            self.world([subject.entry(1)], [subject.slot(1)], 5),
+            self.world([subject.entry(1, 0, 1, 0), subject.entry(1, 0, 1, 0)]),
+            self.world([dict(subject.entry(1), user=one[:19])]),
+            self.world([dict(subject.entry(1), user=one + b"\x00")]),
+            self.world([subject.entry(1)], [{"user": one[:19], "state": 0}]),
+            self.world([dict(subject.entry(1), user=bytearray(one))]),
+            self.world([subject.entry(1)], [subject.slot(1, -4294967294)]),
+            self.world([subject.entry(1)], [subject.slot(1, (1 << 64) + 2)]),
+            self.world([{"user": one, "r": 0, "u": 0}]),
+            self.world([subject.entry(1, 0, 0, 0, b_cap=-1)]),
+            self.world([subject.entry(1, 0, 0, 0, b_tree=1)]),
+        ]
+        for world in bad:
+            with self.assertRaises(ValueError):
+                self.run_spec(world)
+
+    def test_honest_worlds_are_unchanged(self):
+        kept = self.run_spec(self.world([subject.entry(1, 0, 1 << 63, 0)]))
+        self.assertEqual(kept["length"], 1)
+        vacant = self.run_spec(self.world([subject.entry(1)], [subject.slot(1, 0x500000002)]))
+        self.assertEqual(vacant["length"], 0)
+        held = self.run_spec(self.world([subject.entry(1)], [subject.slot(1, 0x200000000)]))
+        self.assertEqual(held["length"], 1)
+        dup_slots = self.run_spec(self.world([subject.entry(1), subject.entry(2)], [subject.slot(2)] * 12))
+        self.assertEqual(dup_slots["length"], 1)
+        for case in subject.structured_cases():
+            self.assertEqual(subject.spec_run(case)["stop"], None, case.label)
+
+
 if __name__ == '__main__':
     unittest.main()
