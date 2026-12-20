@@ -120,5 +120,59 @@ class EntryStartTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactNativeTypeTests(unittest.TestCase):
+    """Exact qword/dword gates, exercised without the materialized binary."""
+
+    def setUp(self):
+        data = bytearray(0x200)
+        data[0:4] = bytes.fromhex('f30f1efa')
+        struct.pack_into('<I', data, 0x100 + 24, 1)
+        data[0x180:0x185] = b'\0abc\0'
+        self.data = bytes(data)
+        self.saved = subject.sections
+        subject.sections = lambda d: [
+            {'name': '.text', 'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0},
+            {'name': '.dynsym', 'type': 11, 'address': 0, 'size': 48, 'offset': 0x100},
+            {'name': '.dynstr', 'type': 3, 'address': 0, 'size': 16, 'offset': 0x180},
+        ]
+
+    def tearDown(self):
+        subject.sections = self.saved
+
+    def test_genuine_values_still_pass(self):
+        self.assertEqual(subject.read(self.data, 0x1000, 4)[1],
+                         bytes.fromhex('f30f1efa'))
+        self.assertEqual(subject.dynsym_name(self.data, 1), 'abc')
+        subject.anchors_ok(self.data, [(0x1000, 'f30f1efa')])
+
+    def test_bool_subclass_negative_and_wrapping_values_rejected(self):
+        class IntSub(int):
+            pass
+
+        class StrSub(str):
+            pass
+
+        bad_calls = [
+            lambda: subject.read(self.data, 0x1000, -1),
+            lambda: subject.read(self.data, 0x1000, True),
+            lambda: subject.read(self.data, IntSub(0x1000), 4),
+            lambda: subject.read(self.data, (1 << 64) - 2, 4),
+            lambda: subject.read(memoryview(self.data), 0x1000, 4),
+            lambda: subject.rip_target(self.data, 0x1000, True),
+            lambda: subject.rip_target(self.data, 0x1000, 3.0),
+            lambda: subject.rip_target(self.data, 0x1000, 16),
+            lambda: subject.dynsym_name(self.data, True),
+            lambda: subject.dynsym_name(self.data, -1),
+            lambda: subject.dynsym_name(self.data, 99),
+            lambda: subject.dynsym_name(self.data, 1 << 32),
+            lambda: subject.anchors_ok(self.data, [(IntSub(0x1000), 'f30f1efa')]),
+            lambda: subject.anchors_ok(self.data, [(0x1000, 'f3 0f 1e fa')]),
+            lambda: subject.anchors_ok(self.data, [(0x1000, StrSub('f30f1efa'))]),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(ValueError):
+                call()
+
+
 if __name__ == '__main__':
     unittest.main()
