@@ -185,6 +185,19 @@ class DebitSpecTests(unittest.TestCase):
         self.assertEqual(tool.spec_debit(self.BOOK, b"\x01" * 20, 100)[b"\x01" * 20], (0, 0))
         self.assertEqual(tool.spec_debit(self.BOOK, b"\x09" * 20, 5), self.BOOK)
 
+    def test_debit_rejects_non_exact_or_out_of_u64_values(self):
+        class Amount(int):
+            pass
+
+        key = b"\x01" * 20
+        for amount in (True, Amount(30), -1, tool.U64 + 1):
+            with self.assertRaises(ValueError):
+                tool.spec_debit(self.BOOK, key, amount)
+        for book in ({key: (True, 100)}, {key: (50, tool.U64 + 100)}):
+            with self.assertRaises(ValueError):
+                tool.spec_debit(book, key, 30)
+        self.assertEqual(tool.spec_debit({key: (tool.U64, tool.U64)}, key, tool.U64)[key], (0, 0))
+
     def test_wrong_specifications_differ(self):
         key = b"\x02" * 20
         self.assertNotEqual(tool.spec_debit(self.BOOK, key, 30, "no_clamp"), tool.spec_debit(self.BOOK, key, 30))
