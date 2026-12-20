@@ -418,25 +418,104 @@ SLOTS = {
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
     if not condition:
         raise ValueError(message)
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
+
+def _exact_json_value(value):
+    if type(value) in (str, int, bool, type(None)):
+        return value
+    if type(value) is list:
+        for item in value:
+            _exact_json_value(item)
+        return value
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('JSON evidence requires exact text keys')
+            _exact_json_value(item)
+        return value
+    raise ValueError('JSON evidence requires exact values')
+
+
+def _exact_target(target):
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target is outside the address space')
+    return target
+
+
+def _canonical_hex(value):
+    if type(value) is not str:
+        raise ValueError('invalid hex field')
+    try:
+        number = int(value, 16)
+    except ValueError:
+        raise ValueError('invalid hex field')
+    if number < 0 or value != hex(number):
+        raise ValueError('invalid hex field')
+    return number
+
+
+def _exact_hex_bytes(value):
+    if type(value) is not str or not value or len(value) % 2 \
+            or any(c not in '0123456789abcdef' for c in value):
+        raise ValueError('invalid hex field')
+    return bytes.fromhex(value)
+
+
+def _exact_ascii(raw):
+    try:
+        return raw.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII')
+
 
 def identity(data, expected=SHA115):
+    require(type(data) is bytes and type(expected) is str, 'input digest mismatch')
     require(hashlib.sha256(data).hexdigest() == expected, 'input digest mismatch')
 
 
 def section_named(sections, name):
+    _exact_section_rows(sections)
+    require(type(name) is str, 'section name must be exact text')
     found = [s for s in sections if s['name'] == name and s['type'] != 8]
     require(len(found) == 1, 'missing, duplicate, or NOBITS section: ' + name)
     return found[0]
 
 
 def mapping(sections, va, size, executable=False):
+    _exact_section_rows(sections)
     require(type(va) is int and type(size) is int and type(executable) is bool
             and va >= 0 and size > 0,
             'invalid address or length')
-    matches = [s for s in sections if s['type'] != 8 and s['size'] and
+    matches = [s for s in sections if s['type'] != 8 and s['flags'] & 2 and s['size'] and
                (not executable or s['flags'] & 4) and s['address'] <= va and
                va + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'address is not uniquely file-backed')
@@ -445,12 +524,14 @@ def mapping(sections, va, size, executable=False):
 
 
 def read_va(data, sections, va, size, executable=False):
+    require(type(data) is bytes, 'read requires exact bytes data')
     _, offset = mapping(sections, va, size, executable)
-    require(offset + size <= len(data), 'file bytes outside input')
+    require(0 <= offset and offset + size <= len(data), 'file bytes outside input')
     return bytes(data[offset:offset + size])
 
 
 def checked_body(raw, expected):
+    require(type(raw) is bytes and type(expected) is str, 'selected body digest mismatch')
     require(hashlib.sha256(raw).hexdigest() == expected, 'selected body digest mismatch')
 
 
@@ -466,6 +547,21 @@ def project_span(source, destination, length, position, width):
 
 def key_flow(values):
     """Join only decoded copy operands; inter-call identity remains conditional."""
+    require(type(values) is dict and all(
+        type(values.get(key)) is int for key in (
+            'constructor_key_tail_offset', 'constructor_key_first_offset',
+            'short_sort_key_bytes', 'parent_constructed_object',
+            'constructor_flag_offset', 'constructor_key_first_offset',
+            'worker_subobject_offset', 'context_key_first_offset',
+            'context_flag_offset')
+        + ('copy_1_src', 'copy_1_dst', 'copy_1_len', 'copy_2_src', 'copy_2_dst',
+           'copy_2_len', 'copy_3_src', 'copy_3_len', 'copy_4_src', 'copy_4_dst',
+           'copy_4_len', 'copy_5_src', 'copy_5_dst', 'copy_5_len', 'copy_6_src',
+           'copy_6_dst', 'copy_6_len', 'copy_7_src', 'copy_7_dst', 'copy_7_len',
+           'copy_8_dst', 'copy_8_len', 'copy_9_src', 'copy_9_dst', 'copy_9_len',
+           'copy_10_src', 'copy_10_dst', 'copy_10_len', 'copy_11_src',
+           'copy_11_dst', 'copy_11_len', 'copy_12_src', 'copy_12_len')),
+        'key-flow values must be exact int records')
     get = values.__getitem__
     width = get('constructor_key_tail_offset') - get('constructor_key_first_offset') + 4
     require(width == get('short_sort_key_bytes'), 'key width mismatch')
@@ -504,9 +600,14 @@ def key_flow(values):
 
 
 def check_context(data, sections, specs=CONTEXT):
+    require(type(specs) in (list, tuple), 'context specs must be exact rows')
     rows = []
-    for label, va, expected_hex in specs:
-        expected = bytes.fromhex(expected_hex)
+    for spec in specs:
+        require(type(spec) in (list, tuple) and len(spec) == 3
+                and type(spec[0]) is str and type(spec[1]) is int and spec[1] >= 0,
+                'context specs must be exact rows')
+        label, va, expected_hex = spec
+        expected = _exact_hex_bytes(expected_hex)
         raw = read_va(data, sections, va, len(expected), executable=True)
         require(raw == expected, 'context bytes mismatch: ' + label)
         _, offset = mapping(sections, va, len(raw), executable=True)
@@ -517,8 +618,10 @@ def check_context(data, sections, specs=CONTEXT):
 def branch_bytes(raw, va, form, expected=None):
     """Decode only an explicitly selected x86-64 branch/call form."""
     require(type(raw) is bytes and type(va) is int and type(form) is str
-            and (expected is None or type(expected) is int),
+            and va >= 0 and (expected is None or type(expected) is int),
             'invalid branch operands')
+    if expected is not None:
+        _exact_target(expected)
     require(len(raw) >= 2, 'truncated branch')
     op = raw[0]
     if form == 'call':
@@ -543,23 +646,35 @@ def branch_bytes(raw, va, form, expected=None):
             length, disp = 5, struct.unpack_from('<i', raw, 1)[0]
     else:
         raise ValueError('unsupported transfer form')
-    target = va + length + disp
+    target = _exact_target(va + length + disp)
     require(expected is None or target == expected, 'transfer destination mismatch')
     return length, target
 
 
 def operand_bytes(raw, prefix_hex, fmt, expected=None):
-    prefix = bytes.fromhex(prefix_hex)
+    require(type(raw) is bytes and type(fmt) is str
+            and (expected is None or type(expected) is int),
+            'operand operands must be exact')
+    prefix = _exact_hex_bytes(prefix_hex)
     require(raw.startswith(prefix), 'operand opcode mismatch')
-    n = struct.calcsize('<' + fmt)
-    require(len(raw) >= len(prefix) + n, 'truncated operand')
-    value = struct.unpack_from('<' + fmt, raw, len(prefix))[0]
+    try:
+        n = struct.calcsize('<' + fmt)
+    except (struct.error, TypeError):
+        raise ValueError('operand fmt is not a valid struct format')
+    require(n > 0 and len(raw) >= len(prefix) + n, 'truncated operand')
+    values = struct.unpack_from('<' + fmt, raw, len(prefix))
+    require(len(values) == 1, 'operand fmt must yield exactly one value')
+    value = values[0]
     require(expected is None or value == expected, 'operand value mismatch')
     return value, len(prefix) + n
 
 
 def lsda_rows(data, offset, limit, fde):
     """Read omit-base, optional type-table pointer and ULEB call-site records."""
+    require(type(data) is bytes and type(offset) is int and type(limit) is int
+            and type(fde) is dict and type(fde.get('start')) is int
+            and type(fde.get('end')) is int and 0 <= fde['start'] < fde['end'],
+            'LSDA operands must be exact')
     require(0 <= offset < limit <= len(data) and offset + 4 <= limit, 'truncated LSDA')
     require(data[offset] == 0xff and data[offset + 1] in (0xff, 0x9b), 'unsupported LSDA encodings')
     pos = offset + 2
@@ -594,10 +709,27 @@ def lsda_rows(data, offset, limit, fde):
 
 
 def relocations(data, sections, wanted):
+    require(type(data) is bytes, 'relocation data must be exact bytes')
+    require(type(wanted) is dict, 'wanted relocations must be exact records')
+    for slot, want in wanted.items():
+        require(type(slot) is int and 0 <= slot <= (1 << 64) - 1
+                and type(want) in (list, tuple) and len(want) == 2
+                and type(want[0]) is int, 'wanted relocations must be exact records')
+        if want[0] == 8:
+            require(want[1] is None or (type(want[1]) is int and want[1] >= 0),
+                    'wanted RELATIVE addend must be an exact address')
+        elif want[0] == 6:
+            require(type(want[1]) is str, 'wanted import name must be exact text')
+        else:
+            raise ValueError('unsupported selected relocation')
     rela = section_named(sections, '.rela.dyn')
     dynsym = section_named(sections, '.dynsym')
     dynstr = section_named(sections, '.dynstr')
-    require(rela['size'] % 24 == 0 and dynsym['size'] % 24 == 0, 'bad relocation/symbol size')
+    require(rela['size'] % 24 == 0 and dynsym['size'] % 24 == 0
+            and rela['offset'] + rela['size'] <= len(data)
+            and dynsym['offset'] + dynsym['size'] <= len(data)
+            and dynstr['offset'] + dynstr['size'] <= len(data),
+            'bad relocation/symbol size')
     found = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -608,7 +740,7 @@ def relocations(data, sections, wanted):
         require(typ == wanted[slot][0], 'unexpected relocation type')
         symbol_name = ''
         if typ == 8:
-            require(symbol == 0, 'RELATIVE relocation has a symbol')
+            require(symbol == 0 and addend >= 0, 'RELATIVE relocation has a symbol')
             expected_addend = wanted[slot][1]
             require(expected_addend is None or addend == expected_addend, 'unexpected relocation addend')
         elif typ == 6:
@@ -619,7 +751,7 @@ def relocations(data, sections, wanted):
             start = dynstr['offset'] + name_off
             end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
             require(end >= 0, 'unterminated dynamic symbol name')
-            symbol_name = bytes(data[start:end]).decode('ascii')
+            symbol_name = _exact_ascii(bytes(data[start:end]))
             require(symbol_name == wanted[slot][1], 'unexpected dynamic symbol name')
         else:
             raise ValueError('unsupported selected relocation')
@@ -632,11 +764,15 @@ def relocations(data, sections, wanted):
 
 
 def location(data, sections, relocs, va, line, column):
+    require(type(va) is int and va >= 0 and type(line) is int and line >= 0
+            and type(column) is int and column >= 0 and type(relocs) is dict,
+            'Location operands must be exact')
     pointer, length, actual_line, actual_column = struct.unpack('<QQII', read_va(data, sections, va, 24))
     require(pointer == 0 and 0 < length <= 256 and (actual_line, actual_column) == (line, column),
             'invalid Location record')
-    require(va in relocs and relocs[va]['type'] == 8, 'missing Location relocation')
-    target = int(relocs[va]['addend'], 16)
+    require(va in relocs and type(relocs[va]) is dict and relocs[va].get('type') == 8,
+            'missing Location relocation')
+    target = _canonical_hex(relocs[va].get('addend'))
     path = read_va(data, sections, target, length)
     suffix = b'l1/src/abci/state.rs'
     require(path.endswith(suffix), 'unexpected Location source suffix')
@@ -668,6 +804,7 @@ def verify_historical(data):
 
 
 def tsv(header, rows):
+    _exact_tsv(header, rows)
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -676,6 +813,7 @@ def tsv(header, rows):
 
 
 def encoded_json(value):
+    _exact_json_value(value)
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
 
 

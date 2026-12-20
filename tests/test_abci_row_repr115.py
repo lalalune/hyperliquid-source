@@ -412,5 +412,54 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.branch_bytes(*args)
 
+
+class ExactOperandAndTableRowsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    def test_require_and_reads(self):
+        data = bytes(range(256)) * 2
+        self.assertEqual(evidence.read_va(data, [self._sec()], 0x1004, 4), data[4:8])
+        with self.assertRaises(ValueError):
+            evidence.require(5, 'truthy conditions do not credit a check')
+        with self.assertRaises(ValueError):
+            evidence.read_va(data, [self._sec(off=-4)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            evidence.mapping([self._sec(flags=0)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            evidence.key_flow({})
+        with self.assertRaises(ValueError):
+            evidence.check_context(data, [self._sec()], [('x', 0x1000, '00 01')])
+
+    def test_branch_and_operand_rows(self):
+        self.assertEqual(evidence.operand_bytes(b'\x48\x01\x00', '48', 'H', 1), (1, 3))
+        with self.assertRaises(ValueError):
+            evidence.branch_bytes(b'\xeb\xfe', -5, 'jump')
+        with self.assertRaises(ValueError):
+            evidence.operand_bytes(b'\x48\x01\x02\x03\x04', '48', 'HH')
+        with self.assertRaises(ValueError):
+            evidence.operand_bytes(b'\x48\x01', '48', 'B', True)
+        with self.assertRaises(ValueError):
+            evidence.operand_bytes(b'\x48\x8d\x05', '48 8d', 'B')
+
+    def test_lsda_relocations_and_tables(self):
+        with self.assertRaises(ValueError):
+            evidence.lsda_rows(b'\xff\xff\x01\x04\x00\x01\x00\x00', 0, 8,
+                               {'start': 0.5, 'end': 100})
+        secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24),
+                self._sec('.dynsym', 11, 2, 0x3000, 24, 24),
+                self._sec('.dynstr', 3, 2, 0x4000, 48, 8)]
+        blob = struct.pack('<QQq', 0x2000, 8, 1) + bytes(64)
+        with self.assertRaises(ValueError):
+            evidence.relocations(blob, secs, [0x2000])
+        with self.assertRaises(ValueError):
+            evidence.relocations(blob, secs, {0x2000: (8, True)})
+        with self.assertRaises(ValueError):
+            evidence.tsv(['a'], [(1.5,)])
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({'a': float('nan')})
+
 if __name__ == '__main__':
     unittest.main()
