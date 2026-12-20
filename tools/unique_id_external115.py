@@ -91,9 +91,13 @@ def _flag(value):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute a different id than the
+    # buffer it was constructed with, decoding words nobody
+    # supplied as the unique_id.
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         # tobytes() compacts a strided view, so an interleaved
         # 48-byte buffer passes the exact 24-byte length gate
         # and decodes words nobody supplied as the id, and
