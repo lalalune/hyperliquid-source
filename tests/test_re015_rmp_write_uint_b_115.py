@@ -302,5 +302,51 @@ class Packet(unittest.TestCase):
         self.assertEqual(summary["binary_sha256"], tool.SHA256)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(tool.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(tool.u(bytearray(b'\x34\x12'), 0, 2), 0x1234)
+        self.assertEqual(tool.max8(4), 8)
+        self.assertEqual(tool.max8(16), 16)
+        self.assertEqual(tool.tzcnt(0), 64)
+        self.assertEqual(tool.tzcnt(8), 3)
+        self.assertEqual(tool.hexs(b'\xab'), 'ab')
+        self.assertEqual(tool.hexs(b''), '-')
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.put, (bytearray(4), 0, Va(2), 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', True, 2)),
+                         (tool.u, (b'\x34\x12', 0, Va(2))),
+                         (tool.max8, (True,)),
+                         (tool.max8, (Va(16),)),
+                         (tool.tzcnt, (True,)),
+                         (tool.tzcnt, (Va(8),)),
+                         (tool.hexs, (Blob(b'\xab'),)),
+                         (tool.hexs, (Buf(b'\xab'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
