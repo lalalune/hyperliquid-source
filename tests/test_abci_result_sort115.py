@@ -438,5 +438,28 @@ class ExactSortConstantsTest(unittest.TestCase):
         self.assertEqual(research.min_run(100, dict(c)), 50)
         self.assertEqual(research.scan_run([(1, 1), (2, 2)]), (2, 'nondecreasing'))
 
+
+
+class TransferRangeTest(unittest.TestCase):
+
+    def _transfer(self, addr, va, disp, opcode='e8'):
+        import struct as _s
+        data = bytearray(0x10000)
+        raw = bytes.fromhex(opcode) + _s.pack('<i', disp)
+        data[va - addr:va - addr + len(raw)] = raw
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': addr,
+                 'offset': 0, 'size': 0x10000}]
+        return research.decode_transfer(bytes(data), secs, va, opcode)
+
+    def test_transfer_targets_stay_in_u64_space(self):
+        for addr, va, disp in [(0, 0x100, -0x1000),
+                               ((1 << 64) - 0x10000, (1 << 64) - 0x100, 0x1000),
+                               ((1 << 64) - 0x10000, (1 << 64) - 8, 100),
+                               (0, True, 0)]:
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                self._transfer(addr, va, disp)
+        self.assertEqual(self._transfer(0, 0x1000, 0x10)[0], 0x1015)
+        self.assertEqual(self._transfer(0, 0x1000, 0x20, '488d05')[0], 0x1027)
+
 if __name__ == '__main__':
     unittest.main()
