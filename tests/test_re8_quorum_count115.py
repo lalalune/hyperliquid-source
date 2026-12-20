@@ -293,3 +293,41 @@ class SpecCaseDomains(unittest.TestCase):
     def test_null_signer_root_and_precheck_words_still_modelled(self):
         self.assertEqual(self.spec(dict(self.base(), a_null=3, alen=40))[0], 0)
         self.assertEqual(self.spec(dict(self.base(), pre=0x100)), (0, (("pre", t.STAKES_AT, t.SIGNERS_AT),)))
+
+
+class HelperDomains(unittest.TestCase):
+    """Spec-only: geometry and memcmp helpers must refuse out-of-domain inputs, not crash or alias."""
+
+    def test_geometry_helpers_refuse_out_of_domain(self):
+        for bad in (-1, 0.5, True, "1", None):
+            with self.assertRaises(ValueError):
+                t.capacity(bad)
+            with self.assertRaises(ValueError):
+                t.minimum(bad)
+        for bad in (-5, 0.5, True, "3", None):
+            with self.assertRaises(ValueError):
+                t.tree_height(bad)
+
+    def test_memcmp_requires_equal_length_bytes(self):
+        for left, right in ((b"ab", b"a"), (b"a", b"ab"), ([300], [0]), ("a", "b")):
+            with self.assertRaises(ValueError):
+                t.memcmp_result(left, right)
+
+    def test_stream_and_address_seeds_are_exact(self):
+        for bad in (-1, 1.5, True, "7"):
+            with self.assertRaises(ValueError):
+                t.Stream(bad)
+            with self.assertRaises(ValueError):
+                t.address(bad)
+        for bad in (0, -3, 1.5, True):
+            with self.assertRaises(ValueError):
+                t.Stream(5).next(bad)
+
+    def test_honest_helper_values_unchanged(self):
+        self.assertEqual([t.capacity(h) for h in range(3)], [11, 143, 1727])
+        self.assertEqual([t.minimum(h) for h in range(3)], [1, 3, 7])
+        self.assertEqual([t.tree_height(c) for c in (0, 11, 12, 143, 144)], [0, 0, 1, 1, 2])
+        self.assertEqual(t.memcmp_result(b"\x00", b"\xff"), 0xFFFFFF01)
+        self.assertEqual(t.memcmp_result(b"same", b"same"), 0)
+        self.assertEqual(len(t.address(101)), 20)
+        self.assertEqual(t.Stream(5).next(11), t.Stream(5).next(11))
