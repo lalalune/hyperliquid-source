@@ -893,6 +893,8 @@ def w64(data, at):
 
 def bytes_hash(data, seed, g, mut=frozenset()):
     """0x1770830: foldhash byte hasher for len(data) >= 16 (None = panic path for < 16)."""
+    if type(data) not in (bytes, bytearray) or type(seed) is not int or type(g) not in (list, tuple) or any(type(x) is not int for x in g) or type(mut) is not frozenset:
+        raise ValueError('bytes_hash requires exact bytes/bytearray data, exact int seed/g words and exact frozenset mut')
     n = len(data)
     if n < 16:
         return None
@@ -942,6 +944,8 @@ def bytes_hash(data, seed, g, mut=frozenset()):
 
 def write_model(state, key, g, mut=frozenset()):
     """0x24b7080: (acc0, acc1, seed, len) after writing the length prefix 4 and 32 key bytes."""
+    if type(state) is not tuple or len(state) != 4 or any(type(x) is not int for x in state) or type(key) not in (bytes, bytearray) or type(g) not in (list, tuple) or any(type(x) is not int for x in g) or type(mut) is not frozenset:
+        raise ValueError('write_model requires exact tuple state of exact ints, exact bytes/bytearray key, exact int g words and exact frozenset mut')
     acc0, acc1, seed, ln = state
     if ln >= 0x41:
         rdx = fold(g[0] ^ acc1, seed ^ acc0)
@@ -956,6 +960,8 @@ def write_model(state, key, g, mut=frozenset()):
 
 def hash_u256(limbs32, seed, g, mut=frozenset()):
     """0x24b6e30: foldhash of a U256 (four little-endian limbs, 32 bytes) with a per-set seed."""
+    if type(limbs32) not in (bytes, bytearray) or type(seed) is not int or type(g) not in (list, tuple) or any(type(x) is not int for x in g) or type(mut) is not frozenset:
+        raise ValueError('hash_u256 requires exact bytes/bytearray limbs32, exact int seed/g words and exact frozenset mut')
     acc0, acc1, seed, ln = write_model((0, 0, seed, 0), limbs32, g, mut)
     if ln == 0:
         return seed
@@ -964,6 +970,8 @@ def hash_u256(limbs32, seed, g, mut=frozenset()):
 
 def hash_addr(addr, seed, g0, mut=frozenset()):
     """0x2a318d0 hash: two folded multiplies over the 20-byte address."""
+    if type(addr) not in (bytes, bytearray) or type(seed) is not int or type(g0) is not int or type(mut) is not frozenset:
+        raise ValueError('hash_addr requires exact bytes/bytearray addr, exact int seed/g0 and exact frozenset mut')
     k0, k1, k2 = w64(addr, 0), w64(addr, 8), int.from_bytes(addr[16:20], "little")
     if "addr_swap" in mut:
         k0, k1 = k1, k0
@@ -973,6 +981,8 @@ def hash_addr(addr, seed, g0, mut=frozenset()):
 
 def key_limbs(word32, mut=frozenset()):
     """Storage key bytes (big-endian B256) -> U256 limbs as stored by 0x2668d40..0x2668d69."""
+    if type(word32) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('key_limbs requires exact bytes/bytearray word32 and exact frozenset mut')
     if "no_bswap" in mut:
         return bytes(word32)
     return int.from_bytes(word32, "big").to_bytes(32, "little")
