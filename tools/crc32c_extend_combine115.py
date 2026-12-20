@@ -72,9 +72,22 @@ def _count(value, name):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # The modelled buffer is one contiguous byte string.
+    # isinstance alone lets a bytes/bytearray subclass spell
+    # the contents through __bytes__, and a memoryview over
+    # wider elements, several dimensions, or a strided slice
+    # spells a byte string by tobytes() compaction that was
+    # never one contiguous buffer. Exact bytes/bytearray and
+    # a one-dimensional contiguous byte memoryview are the
+    # shapes the native pointer/length pair can name.
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
+        if value.format not in (None, "B", "b") or value.ndim != 1 \
+                or not value.contiguous:
+            raise ValueError(
+                "%s must be a contiguous one-dimensional byte "
+                "memoryview" % name)
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
