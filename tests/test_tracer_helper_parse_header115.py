@@ -96,6 +96,25 @@ class SplitPayloadTest(unittest.TestCase):
         self.assertEqual(split_payload(b"\t\t"), [b"", b"", b""])
         self.assertEqual(split_payload(b"f0\t\t"), [b"f0", b"", b""])
 
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"9.9.9"
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return b"9.9.9"
+
+        for bad in (LyingBytes(b"1.0.0"), LyingBytearray(b"1.0.0")):
+            with self.assertRaises(TypeError):
+                split_payload(bad)
+            with self.assertRaises(TypeError):
+                parse_version_str(bad)
+        self.assertEqual(split_payload(bytearray(b"a\tb")),
+                         [b"a", b"b", b"a"])
+        self.assertEqual(parse_version_str(bytearray(b"1.0.0")),
+                         (Status(), 100))
+
 
 class ParseVersionStrTest(unittest.TestCase):
     def test_ledger(self):
