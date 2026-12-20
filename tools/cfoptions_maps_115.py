@@ -243,7 +243,9 @@ def _coerce(entry, raw):
         return float(raw)
     if t in (9, 23):
         return raw
-    return int(raw)
+    # Struct (19/22) and shared-ptr (26) entries parse through a
+    # section header or a custom parse function, never a scalar.
+    raise ValueError(f"type {t} has no built-in scalar parse: {raw!r}")
 
 
 def _emit(entry, value):
@@ -258,7 +260,9 @@ def _emit(entry, value):
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
         return ":".join(value)
-    return str(value)
+    if t in (9, 10, 23):
+        return str(value)
+    raise ValueError(f"type {t} has no built-in scalar emit: {value!r}")
 
 
 def _parse_lines(map_name, lines, i, values, ignored):
