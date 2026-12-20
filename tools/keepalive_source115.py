@@ -53,6 +53,25 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _exact_address(value, name='va'):
+    # Addresses are qwords in the #115 image: bool/float/str must not
+    # alias one (True reading as address 1, a float crashing raw in
+    # slicing), and a value outside the unsigned 64-bit range is not
+    # an address in this image at all.
+    if type(value) is not int or not 0 <= value < (1 << 64):
+        raise EvidenceError(f'{name} is not an exact qword address: {value!r}')
+    return value
+
+
+def _exact_size(value):
+    # A read length is a byte count: bool must not alias 1, a float
+    # must not crash raw in slicing, and a negative length silently
+    # sliced to b'' instead of refusing.
+    if type(value) is not int or value < 0:
+        raise EvidenceError(f'size is not an exact byte count: {value!r}')
+    return value
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -84,6 +103,8 @@ class Image:
         self.fdes = sorted((f['start'], f['end']) for f in fdes)
 
     def offset(self, va, size=1):
+        va = _exact_address(va)
+        size = _exact_size(size)
         hits = [s for s in self.secs if s['type'] != 8 and s['address'] and
                 s['address'] <= va and va + size <= s['address'] + s['size']]
         need(len(hits) == 1, f'VA {va:#x}+{size} is not in exactly one file-backed section')
@@ -94,6 +115,7 @@ class Image:
         return self.data[off:off + size]
 
     def fde_of(self, va):
+        va = _exact_address(va)
         hits = [f for f in self.fdes if f[0] <= va < f[1]]
         need(len(hits) == 1, f'{va:#x} is not inside exactly one FDE')
         return hits[0]
