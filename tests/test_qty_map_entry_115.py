@@ -288,5 +288,36 @@ class RecordedResultTests(unittest.TestCase):
             self.assertFalse([b for b in banned if b in text.replace('"' + b, "").replace("'" + b, "")], path.name)
 
 
+class ExactKeyInputs(unittest.TestCase):
+    KEY1 = bytes(20)
+    KEY2 = b"\x01" * 20
+
+    def test_bytearray_tuple_and_bug_spellings_refused(self):
+        # A bytearray key/query compared equal to the 20-byte key, a
+        # tuple spelled the key list, a short key was searched as a
+        # row key, and a bytes bug silently selected the left search.
+        for call in (lambda: tool.spec_search([bytearray(self.KEY1)], self.KEY1),
+                     lambda: tool.spec_search([self.KEY1], bytearray(self.KEY1)),
+                     lambda: tool.spec_search((self.KEY1,), self.KEY1),
+                     lambda: tool.spec_search([bytes(19)], self.KEY1),
+                     lambda: tool.spec_search([self.KEY1, self.KEY2], self.KEY2, b"right"),
+                     lambda: tool.spec_tree_walk({7: ([bytearray(self.KEY1)], [])}, 7, 0, self.KEY1),
+                     lambda: tool.spec_tree_walk({7: ([self.KEY1], [])}, True, 0, self.KEY1),
+                     lambda: tool.spec_tree_walk({7: ([self.KEY1], [])}, 7, 0.0, self.KEY1)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_key_inputs_unchanged(self):
+        self.assertEqual(tool.spec_search([self.KEY1, self.KEY2], self.KEY2), (0, 1))
+        self.assertEqual(tool.spec_search([self.KEY1, self.KEY2], b"\x00" * 19 + b"\x01"),
+                         (1, 1))
+        self.assertEqual(tool.spec_search([self.KEY1, self.KEY2], self.KEY2, "right"),
+                         (1, 2))
+        nodes = {7: ([self.KEY1], [])}
+        self.assertEqual(tool.spec_tree_walk(nodes, 7, 0, self.KEY1),
+                         ("occupied", "tree", 7, 0, 0, tool.MAP_AT + 8))
+        self.assertEqual(tool.spec_tree_walk(nodes, 7, 0, self.KEY2),
+                         ("vacant", "tree", tool.MAP_AT + 8, self.KEY2, 7, 0, 1))
+
 if __name__ == "__main__":
     unittest.main()
