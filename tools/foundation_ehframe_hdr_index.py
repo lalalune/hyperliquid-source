@@ -346,6 +346,11 @@ def parse_cie(buf, pos, section_va, end=None):
                 pointer_enc = record[cursor]
                 cursor += 1
                 need(pointer_enc != 0xFF, "CIE personality encoding is omitted")
+                # The two node 115 zPLR CIEs use an indirect, PC-relative
+                # signed dword. Consume the slot displacement only. Nothing
+                # here needs the function pointer stored in that slot.
+                if pointer_enc == 0x9B:
+                    pointer_enc = 0x1B
                 _, cursor = encoded(record[:aug_end], cursor, pointer_enc,
                                     section_va + cursor, section_va)
             elif char == "L":

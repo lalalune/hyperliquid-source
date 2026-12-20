@@ -223,6 +223,20 @@ class EhFrameHdrIndexIdentityTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     subject.derive_identity(image(hdr=hdr))
 
+    def test_indirect_personality_consumes_one_bounded_slot(self):
+        prefix = b'\x01zPLR\x00\x01\x78\x10'
+        # Augmentation bytes of node 115's two zPLR CIEs.
+        for raw in ('9b11244b051b1b', '9b4d7d12051b1b'):
+            record = prefix + b'\x07' + bytes.fromhex(raw)
+            parsed = subject.parse_cie(record, 0, FRAME_VA)
+            self.assertEqual(parsed['fde_enc'], 0x1B)
+        for raw in ('9b11244b', '9a11244b051b1b', '9b11244b059b1b', '9b11244b051b9b'):
+            fields = bytes.fromhex(raw)
+            # Bytes after the declared augmentation cannot satisfy a short field.
+            record = prefix + bytes([len(fields)]) + fields + bytes(8)
+            with self.subTest(raw=raw), self.assertRaises(subject.DerivationError):
+                subject.parse_cie(record, 0, FRAME_VA)
+
     def test_cie_fde_stream_identity_refusals(self):
         def records_with(index, record):
             records = [(lambda s, z: lambda off: fde(off, s, z))(s, z)

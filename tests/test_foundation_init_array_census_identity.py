@@ -268,6 +268,18 @@ class InitArrayIdentityTest(unittest.TestCase):
         self.rejects(lambda: checker.slot_lines(
             '.init_array', list(reversed(init))))
 
+    def test_indirect_personality_does_not_change_fde_encoding(self):
+        prefix = b'\x01zPLR\x00\x01\x78\x10'
+        for raw in ('9b11244b051b1b', '9b4d7d12051b1b'):
+            data = prefix + b'\x07' + bytes.fromhex(raw)
+            cie = self.checker._parse_cie(data, 0, len(data), 0x5000)
+            self.assertEqual(cie['encoding'], 0x1b)
+        for raw in ('9b11244b', '9a11244b051b1b', '9b11244b059b1b', '9b11244b051b9b'):
+            fields = bytes.fromhex(raw)
+            data = prefix + bytes([len(fields)]) + fields + bytes(8)
+            with self.subTest(raw=raw), self.assertRaises(AssertionError):
+                self.checker._parse_cie(data, 0, len(data), 0x5000)
+
     def test_eh_frame_mutations_reject(self):
         variants = [
             eh_frame_bytes(cie={'version': 2}),
