@@ -108,9 +108,11 @@ def builder_pointers(data):
                 raise ValueError(f'truncated builder instruction at {lo + i:#x}')
             slot = struct.unpack_from('<i', code, i + 4)[0]
             value = rax if code[i] == 0x48 else 0
-            if value is None or (slot - POINTER_BASE) % 8:
+            index = (slot - POINTER_BASE) // 8
+            if value is None or (slot - POINTER_BASE) % 8 or not 0 <= index < 74 \
+                    or not 0 <= value <= 0xffffffff or index in out:
                 raise ValueError(f'unexpected store at {lo + i:#x}')
-            out[(slot - POINTER_BASE) // 8] = value
+            out[index] = value
             i += 8
         else:
             raise ValueError(f'unexpected builder instruction at {lo + i:#x}')
@@ -131,6 +133,8 @@ def entry_table(data):
             raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
         rex, op = code[i], code[i + 1]
         if code[i:i + 5] == b'\x48\x89\x7c\x24\x10':    # mov [rsp+0x10], rdi
+            if 0x10 in stores:
+                raise ValueError(f'duplicate entry-table store at {lo + i:#x}')
             stores[0x10] = ('array', None)
             i += 5
             continue
@@ -143,7 +147,10 @@ def entry_table(data):
         if op == 0x8d and mod == 0 and rm == 5:          # lea reg, [rip+d32]
             if i + 7 > len(code):
                 raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
-            regs[reg] = ('vtable', lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0])
+            target = lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+            if not 0 <= target <= (1 << 64) - 1:
+                raise ValueError(f'entry-table vtable target outside the address space at {lo + i:#x}')
+            regs[reg] = ('vtable', target)
             i += 7
         elif op == 0x8b and rm == 7 and mod in (1, 2):   # mov reg, [rdi+d8/d32]
             if i + (7 if mod == 2 else 4) > len(code):
@@ -157,6 +164,10 @@ def entry_table(data):
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 4)[0]
             if reg not in regs:
                 raise ValueError(f'entry-table store of an unset register at {lo + i:#x}')
+            if disp in stores or disp not in {
+                    0x10 + 0x10 * k for k in range(SLOTS)} | {
+                    0x18 + 0x10 * k for k in range(SLOTS)}:
+                raise ValueError(f'duplicate or stray entry-table store at {lo + i:#x}')
             stores[disp] = regs[reg]
             i += 8 if mod == 2 else 5
         else:
@@ -173,7 +184,8 @@ def entry_table(data):
                 raise ValueError('entry 0 no longer carries the pointer array')
             index = None
         else:
-            if data_ref[0] != 'pointer' or data_ref[1] % 8:
+            if data_ref[0] != 'pointer' or data_ref[1] % 8 \
+                    or not 0 <= data_ref[1] // 8 < 74:
                 raise ValueError(f'entry {k} data changed')
             index = data_ref[1] // 8
         entries.append((index, vtable[1]))
@@ -198,8 +210,11 @@ def bind(data):
         if k and index != k + 15:
             raise ValueError(f'entry {k} no longer takes pointer {k + 15}')
         size, align = struct.unpack('<QQ', read_va(data, vtable + 8, 16))
+        if align < 1 or align & (align - 1) or size % align:
+            raise ValueError(f'vtable {vtable:#x} size/alignment changed')
         methods = [rel.get(vtable + off) for off in (0, 0x18, 0x20)]
-        if None in methods[1:]:
+        if None in methods[1:] or any(
+                m is not None and not 0 <= m <= (1 << 64) - 1 for m in methods):
             raise ValueError(f'vtable {vtable:#x} lost a relocation')
         if methods[0] is None and read_va(data, vtable, 8) != bytes(8):
             raise ValueError(f'vtable {vtable:#x} drop slot changed')
@@ -210,7 +225,7 @@ def bind(data):
             'vtable': hex(vtable),
             'type_size': size,
             'type_align': align,
-            'drop': hex(methods[0]) if methods[0] else 'none (null)',
+            'drop': hex(methods[0]) if methods[0] is not None else 'none (null)',
             'method_0': hex(methods[1]),
             'method_1': hex(methods[2]),
         })
