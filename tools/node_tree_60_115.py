@@ -44,7 +44,10 @@ def _bytes_like(value, name):
     # Exact byte buffers only: a bytes/bytearray subclass can lie
     # about the string it spells; a multi-byte-format memoryview
     # still measures in underlying bytes, as pinned.
-    if type(value) not in (bytes, bytearray, memoryview):
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and not value.c_contiguous):
+        # bytes() compacts a strided view into a string that
+        # exists nowhere contiguously in the caller's buffer.
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 

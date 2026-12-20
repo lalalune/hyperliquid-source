@@ -208,6 +208,18 @@ def main():
         check("bytes subclass string refused", False)
     except ValueError:
         check("bytes subclass string refused", True)
+    # A strided view is compacted by bytes() into a string the
+    # caller never supplied contiguously: refuse on both arms.
+    for make in (lambda: construct_string(memoryview(b"aXbX")[::2]),
+                 lambda: Node("Z", s20=memoryview(b"aXbX")[::2]),
+                 lambda: Node("Z", s40=memoryview(b"aXbX")[::2])):
+        try:
+            make()
+            check("strided string view refused", False)
+        except ValueError:
+            check("strided string view refused", True)
+    check("contiguous memoryview string reads",
+          construct_string(memoryview(b"ab"))[0] == b"ab")
     mutated = Node("A")
     mutated.name = 7
     try:
