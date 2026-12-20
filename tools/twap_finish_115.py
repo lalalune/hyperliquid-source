@@ -997,7 +997,10 @@ class FinCase:
         self.tree = (0, 5, 0)           # height, keys per leaf, separators in the root (height 1)
         self.user_in_tree = True
         self.tree_pos = 0
+        known = {key for key in vars(self) if key != "label"}
         for key, value in options.items():
+            if key not in known:
+                raise ValueError("unknown FinCase option %r" % key)
             setattr(self, key, value)
 
     def body(self):
@@ -1035,8 +1038,89 @@ def moment_bytes(moment):
     return struct.pack("<III", *(value & MASK[4] for value in moment))
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is an exact int" % name)
+    return value
+
+
+def _exact_u64(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= MASK[8]:
+        raise ValueError("%s is a u64 word" % name)
+    return value
+
+
+def _exact_ring(ring, fields, name):
+    if type(ring) not in (tuple, list) or len(ring) != fields:
+        raise ValueError("%s is a %d-field ring" % (name, fields))
+    return tuple(_exact_u64(value, name) for value in ring)
+
+
+def _exact_case(case, variant):
+    """Refuse case fields the harness cannot encode as spelled, instead of letting the spec alias them.
+
+    The harness writes every case word through 64-bit registers/memory words (masking) or
+    struct.pack("<Q...") (refusing), and the ring searches read positions as u64 logical
+    indexes. A spelled field outside that domain makes the spec predict a different run
+    than the bytes would take: a negative market count stops the spec but not the binary,
+    a position at the ring length wraps in phys() but is the binary's past-the-end refusal,
+    and an over-wide oid crashes the spec's event pack while the register masks it to 0.
+    """
+    if variant != "" and variant not in VARIANTS:
+        raise ValueError("unknown variant")
+    if case.family not in (PERP, SPOT):
+        raise ValueError("family is perp or spot")
+    _exact_int(case.user, "user")
+    if not 0 <= case.user <= 0xFF:
+        raise ValueError("user is a byte seed")
+    _exact_u64(case.oid, "oid")
+    capacity, head, length, position = _exact_ring(case.users, 4, "users")
+    if length > capacity or (capacity and head >= capacity) or (not capacity and head):
+        raise ValueError("users ring head/length within capacity")
+    if case.user_state not in ("found", "absent", "past", "tree"):
+        raise ValueError("user_state is found/absent/past/tree")
+    if case.user_state == "found" and position >= length:
+        raise ValueError("found position is within the ring length")
+    ocap, ohead, olen = _exact_ring(case.orders, 3, "orders")
+    if olen > ocap or (ocap and ohead >= ocap) or (not ocap and ohead):
+        raise ValueError("orders ring head/length within capacity")
+    if case.removal not in ("found", "none"):
+        raise ValueError("removal is found/none")
+    _exact_int(case.side, "side")
+    if not 0 <= case.side <= 0xFF:
+        raise ValueError("side is a byte")
+    _exact_u64(case.after_len, "after_len")
+    _exact_u64(case.user_free, "user_free")
+    if case.pre not in ("ok", "alt"):
+        raise ValueError("pre is ok/alt")
+    _exact_int(case.pre_tag, "pre_tag")
+    if not 0 <= case.pre_tag <= 0xFF:
+        raise ValueError("pre_tag is a byte")
+    _exact_u64(case.asset, "asset")
+    _exact_u64(case.decoy, "decoy")
+    _exact_u64(case.count, "count")
+    _exact_u64(case.reason_cap, "reason_cap")
+    cap, filled = _exact_ring(case.vec, 2, "vec")
+    if filled > cap:
+        raise ValueError("vec filled within capacity")
+    if type(case.now) not in (tuple, list) or len(case.now) != 3:
+        raise ValueError("now is a 3-word moment")
+    for value in case.now:
+        _exact_int(value, "now")
+        if not 0 <= value <= MASK[4]:
+            raise ValueError("now words are u32")
+    height, per_leaf, separators = _exact_ring(case.tree, 3, "tree")
+    if height not in (0, 1) or (height == 0 and separators):
+        raise ValueError("tree is height 0 (no separators) or height 1")
+    if type(case.user_in_tree) is not bool:
+        raise ValueError("user_in_tree is a bool")
+    _exact_u64(case.tree_pos, "tree_pos")
+
+
 def spec_finish(case, variant=""):
     """Prediction of the finish step: stub calls in order, the pushed event, the vector and the order ring length."""
+    _exact_case(case, variant)
     user = user_id(case.user)
     events = []
     result = dict(events=events, ring_len=case.orders[2])

@@ -204,5 +204,80 @@ class EngineUnits(unittest.TestCase):
             self.assertEqual(((value * 0x346DC5D63886594B) >> 64) >> 11, value // 10000)
 
 
+
+class SpecCaseDomains(unittest.TestCase):
+    def test_negative_count_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", count=-1))
+
+    def test_overwide_count_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", count=1 << 64))
+
+    def test_negative_reason_cap_refused_on_error_path(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", reason_cap=-1, removal="none"))
+
+    def test_overwide_oid_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", oid=1 << 64))
+
+    def test_found_position_at_length_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", users=(5, 2, 3, 3)))
+
+    def test_negative_position_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", users=(5, 2, 3, -1)))
+
+    def test_vec_filled_above_cap_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", vec=(4, 5)))
+
+    def test_negative_after_len_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", after_len=-1))
+
+    def test_negative_asset_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", asset=-1))
+
+    def test_unknown_fincase_option_refused(self):
+        with self.assertRaises(ValueError):
+            tool.FinCase("x", coun=9)
+
+    def test_unknown_variant_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x"), "bogus")
+
+    def test_overwide_now_word_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", now=(1 << 32, 0, 0)))
+
+    def test_tree_height_two_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", user_state="tree", tree=(2, 3, 1), user_in_tree=False, user=200))
+
+    def test_orders_wrong_arity_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", orders=(4, 1, 3, 99)))
+
+    def test_bool_count_refused(self):
+        with self.assertRaises(ValueError):
+            tool.spec_finish(tool.FinCase("x", count=True))
+
+    def test_honest_cases_unchanged(self):
+        base = tool.spec_finish(tool.FinCase("base"))
+        self.assertEqual(base["ring_len"], 2)
+        self.assertEqual(base["vec"], (4, 2))
+        past = tool.spec_finish(tool.FinCase("past", user_state="past"))
+        self.assertEqual(past["events"][-1][0], "drop error")
+        tree = tool.spec_finish(tool.FinCase("tree", user_state="tree", tree=(1, 4, 3), tree_pos=5, user=9))
+        self.assertIn("event", tree)
+
+
+if __name__ == "__main__":
+    unittest.main(argv=[sys.argv[0]])
+
 if __name__ == "__main__":
     unittest.main()
