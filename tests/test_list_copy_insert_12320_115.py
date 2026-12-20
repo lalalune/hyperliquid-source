@@ -401,6 +401,92 @@ def main():
     check(all(addr < (1 << 64) for addr in mem),
           "no byte stored above the qword address space")
 
+    # Null pointers name no list object or node: a non-empty
+    # range must refuse them before any allocation, hook,
+    # transfer or size write, instead of copying a payload out
+    # of the null node, splicing before it, or growing a size
+    # field at 0 + 0x10. The empty range stays a no-op even at
+    # null, because the body returns before touching anything.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    h.run(dest, dhead, 0, 0)
+    check(h.alloc_count == 0 and not h.transfers
+          and qword(h.mem, dest + 0x10) == 1,
+          "empty range at null: still writes nothing")
+    store_qword(h.mem, 0, 0x2000)      # null node's "next"
+    store_qword(h.mem, 0x10, 0xBAD)    # null node's "payload"
+    for args, label in [
+            ((dest, dhead, 0, 0x2000), "null first node"),
+            ((dest, dhead, 1 << 64, 0x2000), "wide-zero first node"),
+            ((dest, dhead, 0x1000, 0), "null end node"),
+            ((0, dhead, 0x1000, 0x2000), "null destination"),
+            ((dest, 1 << 64, 0x1000, 0x2000), "wide-zero position")]:
+        raised = False
+        try:
+            h.run(*args)
+        except Exception:
+            raised = True
+        check(raised, "%s refused" % label)
+    check(h.alloc_count == 0 and not h.hooks and not h.transfers
+          and not h.frees,
+          "null pointers refused before any allocation or splice")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "null pointers: destination size untouched")
+
+    # A chain that steps onto the null node mid-range refuses
+    # on the step: the temp copy already built is raw-deleted
+    # and the destination is untouched, rather than a payload
+    # being copied out of 0 + 0x10 as a second element.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    src, shead, snodes = h.make_list([0xA, 0xB])
+    store_qword(h.mem, snodes[0] + 0x00, 0)      # A -> null
+    store_qword(h.mem, 0, shead)                 # null -> end
+    store_qword(h.mem, 0x10, 0xBAD)
+    raised = False
+    try:
+        h.run(dest, dhead, snodes[0], shead)
+    except Exception:
+        raised = True
+    check(raised, "chain stepping onto the null node refused")
+    check(len(h.frees) == 1 and h.frees[0][1] == 0x18,
+          "null step: the one built temp copy raw-deleted")
+    check(h.transfers == [], "null step: no transfer ran")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "null step: destination size untouched")
+
+    # operator new never returns the null node: an allocation
+    # that reads as null at qword width refuses before the
+    # payload store and hook, raw-deleting the temp copies
+    # already built instead of splicing a null node in.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    src, shead, snodes = h.make_list([0xA, 0xB])
+    orig_alloc = h.node_alloc
+    alloc_calls = [0]
+
+    def null_second_alloc():
+        alloc_calls[0] += 1
+        if alloc_calls[0] == 2:
+            return 1 << 64
+        return orig_alloc()
+
+    h.node_alloc = null_second_alloc
+    raised = False
+    try:
+        h.run(dest, dhead, snodes[0], shead)
+    except Exception:
+        raised = True
+    check(raised, "null allocated node refused")
+    check(len(h.frees) == 1 and h.frees[0][1] == 0x18,
+          "null allocation: the one built temp copy raw-deleted")
+    check(len(h.hooks) == 1 and h.transfers == [],
+          "null allocation: never hooked or spliced")
+    check(qword(h.mem, 0x10) == 0,
+          "null allocation: no payload stored at 0 + 0x10")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "null allocation: destination size untouched")
+
     print("%d checks pass" % CHECKS[0])
 
 
