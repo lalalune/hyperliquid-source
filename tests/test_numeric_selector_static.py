@@ -59,6 +59,11 @@ class NumericSelectorTests(unittest.TestCase):
     def test_numeric_and_copied_string_states_are_not_assigned_error_types(self):
         expected={b'PURR/USDC':0,b'@1':1,b'@99999999':99999999,b'#0':100000000,b'#1':100000001,b'#18446744073709551615':n.U64}
         for text,value in expected.items():self.assertEqual(n.numeric_projection(text,self.params,self.table),{'tag':0x1a2,'value':value})
+        class LyingBytes(bytes):
+            def __eq__(self,other):return True
+            __hash__=bytes.__hash__
+        with self.assertRaisesRegex(ValueError,'exact bytes'):n.numeric_projection(LyingBytes(b'xyz'),self.params,self.table)
+        with self.assertRaisesRegex(ValueError,'exact bytes'):n.numeric_projection(bytearray(b'@1'),self.params,self.table)
         for text in [b'',b'@0',b'@100000000',b'#',b'@',b'#01',b'#+1',b'#-1',b'#18446744073709551616',b'purr/usdc',b'PURR/USDC\0',b'#\xff',b'#'+b'0'*5000]:
             self.assertEqual(n.numeric_projection(text,self.params,self.table),{'tag':0x68,'copied_bytes_hex':text.hex()})
 
@@ -80,6 +85,8 @@ class NumericSelectorTests(unittest.TestCase):
         for which in ['a','b']:
             self.assertTrue(n.early_caller_gate(0x1a2,1,self.params,which))
             self.assertFalse(n.early_caller_gate(0x68,1,self.params,which))
+        for tag,al in [(418.0,1),(418,True),(True,1)]:
+            with self.assertRaisesRegex(ValueError,'gate domain'):n.early_caller_gate(tag,al,self.params,'a')
         # No statement about later opaque caller paths or terminal result tags.
 
     def test_actual_prefix_bound_offset_and_tag_operands_change_projected_facts(self):
