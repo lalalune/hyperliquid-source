@@ -76,7 +76,7 @@ def parse_decimal_u64(text):
     # wider elements reinterprets its storage as digit bytes;
     # neither is the byte view the parser reads.
     if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and text.itemsize != 1):
+            type(text) is memoryview and (text.itemsize != 1 or not text.c_contiguous)):
         raise TypeError("text must be bytes-like")
     text = bytes(text)
     if not text:

@@ -187,6 +187,8 @@ def test_parse_rejects_non_bytes_text():
     _assert_raises(TypeError, parse_decimal_u64, EvilBytes(b"1"))
     _assert_raises(TypeError, parse_decimal_u64,
                    memoryview(array.array("H", [0x3231])))
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(b"1x2x")[::2])
 
 
 def test_bound_must_be_exact_int():
