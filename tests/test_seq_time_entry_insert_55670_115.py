@@ -396,3 +396,52 @@ def test_holder_node_and_callee_shapes_exact():
         raise AssertionError("non-string component accepted")
     assert not any(event[0] == "log" for event in events)
 
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling. Unread arms stay unread.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("deleted field accepted")
+
+    for name in ("chain_head", "inner_slot", "fallback_value"):
+        holder = _holder([0x111])
+        delattr(holder, name)
+        refuses(lambda h=holder: insert(
+            h, _producer(), lambda h: 9, _consumer(1), []))
+    holder = _holder([0x111])
+    del holder.component
+    refuses(lambda: insert(holder, _producer(), lambda h: 9,
+                           _consumer(0), []))
+    # The component is unread off the log arm, and the fallback
+    # is unread on the resolver arm.
+    events = []
+    assert insert(holder, _producer(), lambda h: 9,
+                  _consumer(1), events) == 1
+    holder = _holder([0x111], inner=0x222)
+    del holder.fallback_value
+    events = []
+    assert insert(holder, _producer(), lambda h: 9,
+                  _consumer(1), events) == 1
+    # A matching node's slot/next link are read; the selected
+    # node's next link is never advanced.
+    node = Node(EXPECTED_SLOT)
+    del node.next_node
+    refuses(lambda: insert(Holder(node, 0x5D48710, 77),
+                           _producer(), lambda h: 9,
+                           _consumer(1), []))
+    node = Node(EXPECTED_SLOT)
+    del node.slot
+    refuses(lambda: insert(Holder(node, 0x5D48710, 77),
+                           _producer(), lambda h: 9,
+                           _consumer(1), []))
+    node = Node(0x111)
+    del node.next_node
+    events = []
+    assert insert(Holder(node, 0x5D48710, 77), _producer(),
+                  lambda h: 9, _consumer(1), events) == 1
