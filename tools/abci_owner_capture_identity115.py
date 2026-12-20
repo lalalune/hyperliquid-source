@@ -25,27 +25,61 @@ from abci_compact_root115 import relative_relocations
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('requirement condition must be exact bool')
     if not ok:
         raise ValueError(message)
+
+
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+        if 'name' in row and type(row['name']) is not str:
+            raise ValueError('invalid section rows')
+        if 'flags' in row and (type(row['flags']) is not int or row['flags'] < 0):
+            raise ValueError('invalid section rows')
+    return rows
+
+
+def _exact_table(data, sec, label):
+    if sec['offset'] + sec['size'] > len(data):
+        raise ValueError(f'{label} table is truncated')
+    return data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def file_bytes(secs, data, va, size):
     require(type(data) is bytes and type(va) is int and type(size) is int,
             'file_bytes inputs must be exact bytes and int va/size')
+    _exact_section_rows(secs)
+    require(va >= 0 and size > 0, 'file_bytes span must be a positive file range')
     rows = [s for s in secs if s['type'] != 8 and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     require(len(rows) == 1, f'ambiguous or absent file-backed VA {va:#x}')
     row = rows[0]
     off = row['offset'] + va - row['address']
+    require(0 <= off and off + size <= len(data),
+            'file_bytes span extends beyond the input')
     return off, bytes(data[off:off + size])
 
 
 def analyze(data):
+    require(type(data) is bytes, 'analysis input must be exact bytes')
     require(len(data) == SIZE, 'wrong node #115 file size')
     digest = hashlib.sha256(data).hexdigest()
     require(digest == SHA, 'wrong node #115 SHA-256')
     secs = sections(data)
     _, frames, _ = fde_extents(data)
+    if type(frames) not in (list, tuple) or any(
+            type(frame) is not dict or type(frame.get('start')) is not int
+            or type(frame.get('end')) is not int
+            or not 0 <= frame['start'] < frame['end'] for frame in frames):
+        raise ValueError('FDE rows must carry exact non-empty ranges')
     by_start = {frame['start']: frame for frame in frames}
     require(len(by_start) == len(frames), 'duplicate FDE starts')
 
@@ -158,7 +192,7 @@ def analyze(data):
     require(len(rela) == 1 and rela[0]['size'] % 24 == 0,
             'dynamic relocation table is absent or malformed')
     copy_relocations = [entry for entry in struct.iter_unpack(
-        '<QQq', data[rela[0]['offset']:rela[0]['offset'] + rela[0]['size']])
+        '<QQq', _exact_table(data, rela[0], 'dynamic relocation'))
         if entry[0] == copy_slot]
     require(len(copy_relocations) == 1, 'copy helper relocation is ambiguous')
     _, copy_info, _ = copy_relocations[0]
@@ -172,14 +206,17 @@ def analyze(data):
     require(len(dynstrs) == 1,
             'dynamic string table is not file-backed')
     dynstr = dynstrs[0]
-    symbols = data[dynsym['offset']:dynsym['offset'] + dynsym['size']]
+    symbols = _exact_table(data, dynsym, 'dynamic symbol')
     require(symbol_index * 24 + 24 <= len(symbols), 'copy symbol index is out of range')
     name_offset = struct.unpack_from('<I', symbols, symbol_index * 24)[0]
-    strings = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
+    strings = _exact_table(data, dynstr, 'dynamic string')
     require(name_offset < len(strings), 'copy symbol name is out of range')
     name_end = strings.find(b'\0', name_offset)
     require(name_end >= 0, 'copy symbol name is unterminated')
-    copy_symbol = strings[name_offset:name_end].decode('ascii')
+    try:
+        copy_symbol = strings[name_offset:name_end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('copy symbol name is not ASCII')
     require(copy_symbol == 'memcpy', 'second-owner copy helper is not memcpy')
     slow_target = (0x63558C0 + len(bytes.fromhex('e9abe1ffff'))
                    + struct.unpack('<i', bytes.fromhex('e9abe1ffff')[1:])[0])
