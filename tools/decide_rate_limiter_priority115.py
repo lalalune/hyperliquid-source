@@ -114,6 +114,12 @@ CASES = PACKET / "cases.tsv"
 
 
 def _u32(v):
+    # IOPriority is a plain 32-bit enum in edi/esi: exact int only.
+    # A bool spelling aliases IO_MID, and an int subclass can
+    # override __and__ so the dword mask below spells IO_TOTAL
+    # (or any other priority) regardless of its face value.
+    if type(v) is not int:
+        raise TypeError("IOPriority must be an exact integer: %r" % (v,))
     return v & 0xFFFFFFFF
 
 
