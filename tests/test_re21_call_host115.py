@@ -440,5 +440,16 @@ class SyntheticControls(unittest.TestCase):
             packet.synthetic_gas(0, 0, 0, 0, 1, 0, 1, 13)
 
 
+class ExactMappingTest(unittest.TestCase):
+    def test_mapping_requires_exact_int_va_and_length(self):
+        secs = [section(".text", 0, 0x100, 0x1000)]
+        class Va(int):
+            pass
+        for va, length in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, length=length), self.assertRaises(ValueError):
+                packet.mapping(secs, va, length)
+        self.assertEqual(packet.mapping(secs, 0, 1)[1], 0x100)
+
+
 if __name__ == "__main__":
     unittest.main()
