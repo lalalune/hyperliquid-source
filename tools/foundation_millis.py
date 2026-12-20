@@ -97,7 +97,11 @@ def decode_export(output, start, end, body):
             # symbol to --start-address), so a label names the cursor: the
             # start before any row, the next boundary between rows, or the
             # end after the last row. Any other label is a foreign block.
-            require(int(label[1], 16) == cursor,
+            # Like instruction and relocation rows, the label
+            # address is canonical hex: objdump never pads it
+            # with leading zeros, so 000a is not a label spelling
+            # of the cursor even though it parses to it.
+            require(label[1] == format(cursor, 'x'),
                     'Disassembly label does not name the next instruction')
             continue
         require(not _LABEL_LIKE.match(line), 'Malformed disassembly label')
