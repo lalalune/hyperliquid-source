@@ -31,8 +31,13 @@ MASK64 = (1 << 64) - 1
 
 def _is_null_ptr(value, name):
     # Pointer slots are qwords: a wide-zero integer spelling is
-    # the null arm; dict/object tokens are non-null.
-    if isinstance(value, bool):
+    # the null arm; dict/object tokens are non-null. A bool, an
+    # int subclass, or a float/complex spelling is not a pointer
+    # token: 0.0 and an int-subclass 0 hash/compare as the null
+    # qword yet were read as a live pointer, so the callback
+    # subtracted and the variant called back on a null slot.
+    if isinstance(value, (int, float, complex)) \
+            and type(value) is not int:
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
