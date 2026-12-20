@@ -101,5 +101,50 @@ class CallerDeduct115(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(tool.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(tool.grow_count(0, 4, 1), 0)
+        self.assertEqual(tool.grow_count(4, 4, 1), 1)
+        self.assertEqual(tool.entry_bytes(2, None, bytes(20))[0], 2)
+        self.assertEqual(len(tool.entry_bytes(3, 7, bytes(20))), tool.ENTRY)
+        self.assertEqual(len(tool.old_entry(0)), tool.ENTRY)
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.put, (bytearray(4), 0, Va(2), 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', Va(0), 2)),
+                         (tool.grow_count, (True, 4, 1)),
+                         (tool.grow_count, (0, Va(4), 1)),
+                         (lambda: tool.grow_count(0, 4, 1, Va(0)), ()),
+                         (tool.entry_bytes, (Va(2), None, bytes(20))),
+                         (tool.entry_bytes, (2, None, Blob(bytes(20)))),
+                         (tool.entry_bytes, (3, Va(7), bytes(20))),
+                         (tool.old_entry, (True,)),
+                         (tool.old_entry, (Va(0),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
