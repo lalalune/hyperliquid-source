@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 12977 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 12978 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 69,442,841/83,719,936 | 82.94660% |
 | Target .text bytes raw-equal | 66,587,911/83,719,936 | 79.53650% |
 | Target .text bytes relocation-qualified | 69,382,654/83,719,936 | 82.87471% |
-| Non-.text file-backed bytes compared | 6,649,520/22,176,096 | 29.98508% |
-| Non-.text file-backed bytes raw-equal | 6,649,520/22,176,096 | 29.98508% |
-| Whole-ELF bytes compared | 76,092,361/105,896,032 | 71.85572% |
-| Whole-ELF bytes raw-equal | 73,237,431/105,896,032 | 69.15975% |
+| Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
+| Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
+| Whole-ELF bytes compared | 76,093,759/105,896,032 | 71.85704% |
+| Whole-ELF bytes raw-equal | 73,238,829/105,896,032 | 69.16107% |
 | First-party .text bytes compared | 20,073,808/83,719,936 | 23.97733% |
 | Indexed unwind starts with a comparison window at the same address | 128,143/135,313 | 94.70117% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,849/12,977 | 99.01% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,850/12,978 | 99.01% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -153,7 +153,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 69,442,841/83,719,936 bytes (82.94660%). Raw-equal positions: 66,587,911/83,719,936 (79.53650%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,649,520/22,176,096 bytes (29.98508%). Raw-equal positions: 6,649,520/22,176,096 (29.98508%).
+Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
 Of 135,313 node #115 unwind-index entries, 128,143 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -145357,6 +145357,57 @@ Of 135,313 node #115 unwind-index entries, 128,143 start at the address of a com
 | [Serialization dispatch data, core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c428..0x93c4c4` | rustc 1.95.0 compiler constant or literal | 156/156 (100.00%) | 0 |
 | [Serialization dispatch data, ClientBlocksError](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c560..0x93c571` | rustc 1.95.0 compiler constant or literal | 17/17 (100.00%) | 0 |
 | [Serialization dispatch data, GossipRpcResponse](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c571..0x93c582` | rustc 1.95.0 compiler constant or literal | 17/17 (100.00%) | 0 |
+| [Panic file name, de/decoder.rs](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x434850..0x434876` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 38/38 (100.00%) | 0 |
+| [Panic file name, de/impls.rs](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x437b43..0x437b67` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 36/36 (100.00%) | 0 |
+| [Panic file name, enc/write.rs](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x439c31..0x439c56` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 37/37 (100.00%) | 0 |
+| [Panic file name, alloc](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x43a956..0x43a9b5` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 95/95 (100.00%) | 0 |
+| [DecodeError Display format template](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x43b857..0x43b859` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 2/2 (100.00%) | 0 |
+| [Panic file name, lib.rs](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x444056..0x444075` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 31/31 (100.00%) | 0 |
+| [Invalid timestamp format template](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x448063..0x448081` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 30/30 (100.00%) | 0 |
+| [NodeIp allowed tag range](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x4553c0..0x4553d0` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 16/16 (100.00%) | 0 |
+| [EvmKvsMsg type name length constant](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x4561f0..0x456200` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 16/16 (100.00%) | 0 |
+| [Codec diagnostic duration](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x458f10..0x458f18` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 8/8 (100.00%) | 0 |
+| [Codec diagnostic required](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x4592a8..0x4592b0` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 8/8 (100.00%) | 0 |
+| [Codec diagnostic position](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x459870..0x459878` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 8/8 (100.00%) | 0 |
+| [Codec diagnostic expected](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x459990..0x459998` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 8/8 (100.00%) | 0 |
+| [Codec diagnostic secs](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x459f4c..0x459f50` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 4/4 (100.00%) | 0 |
+| [Codec diagnostic Utf8](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x45a178..0x45a17c` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 4/4 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e7c2](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e7c2..0x46e7c4` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 2/2 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e7c4](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e7c4..0x46e7c5` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 1/1 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e7c5](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e7c5..0x46e7c7` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 2/2 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e84c](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e84c..0x46e84d` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 1/1 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e84d](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e84d..0x46e84e` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 1/1 (100.00%) | 0 |
+| [Rust core formatter punctuation 0x46e92e](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x46e92e..0x46e930` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 2/2 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<l1::node_types::round::Round>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5eb093..0x5eb0c5` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 50/50 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<node::consensus::validator_stakes::ValidatorStakes>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5eb108..0x5eb150` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 72/72 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<alloc::collections::btree::set::BTreeSet<node::consensus::validator::Validator>>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5eb150..0x5eb1b5` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 101/101 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<node::consensus::client_block::CommitProof>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5eb1b5..0x5eb1f5` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 64/64 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<node::gossip_rpc::GossipStatus>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5eb225..0x5eb259` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 52/52 (100.00%) | 0 |
+| [Codec diagnostic NodeIp](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5f430e..0x5f4314` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 6/6 (100.00%) | 0 |
+| [Codec diagnostic core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x5f7356..0x5f73f2` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 156/156 (100.00%) | 0 |
+| [Codec diagnostic GreetingHash](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x60f7b7..0x60f7c3` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 12/12 (100.00%) | 0 |
+| [Codec diagnostic BlockParent](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x60f7f5..0x60f800` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 11/11 (100.00%) | 0 |
+| [Codec diagnostic GossipRpcResponse](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x618058..0x618069` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 17/17 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<l1::node_types::round::Round>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x9173df..0x917411` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 50/50 (100.00%) | 0 |
+| [Codec diagnostic core::option::Option<node::consensus::client_block::CommitProof>](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x917411..0x917451` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 64/64 (100.00%) | 0 |
+| [Codec diagnostic ClientBlockWireOrTx](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x919611..0x919624` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 19/19 (100.00%) | 0 |
+| [Codec diagnostic GreetingHash](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x936686..0x936692` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 12/12 (100.00%) | 0 |
+| [Codec diagnostic EvmKvsMsg](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x938568..0x938571` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 9/9 (100.00%) | 0 |
+| [Codec diagnostic BlockParent](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x938666..0x938671` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 11/11 (100.00%) | 0 |
+| [Codec diagnostic NodeIp](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.rodata` | `0x93a9f1..0x93a9f7` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 6/6 (100.00%) | 0 |
+| [core::fmt::builders::PadAdapter write_str, write_char and write_fmt vtable](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64078f8..0x6407928` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 48/48 (100.00%) | 24 |
+| [Codec panic Location, enc/write.rs 78:9](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x642dbd0..0x642dbe8` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, de/decoder.rs 93:13](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x642e2a0..0x642e2b8` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, enc/write.rs 78:9](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x643b688..0x643b6a0` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, enc/write.rs 78:9](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x6440bd8..0x6440bf0` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, de/impls.rs 499:20](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x644f218..0x644f230` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, de/decoder.rs 93:13](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x644f3a0..0x644f3b8` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, alloc btree/navigate.rs 534:47](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64a3718..0x64a3730` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, enc/write.rs 78:9](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64b0ef0..0x64b0f08` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, de/impls.rs 499:20](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64b0f08..0x64b0f20` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, lib.rs 171:22](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64b0f20..0x64b0f38` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, de/decoder.rs 93:13](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64b0ff0..0x64b1008` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
+| [Codec panic Location, enc/write.rs 78:9](../research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json) | `.data.rel.ro` | `0x64bcb78..0x64bcb90` | rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs | 24/24 (100.00%) | 8 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 
