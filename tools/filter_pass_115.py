@@ -113,6 +113,22 @@ class PassObject(object):
         return list(self.scan_inline) + list(self.scan_heap)
 
 
+def _check_obj(obj):
+    # The pass object and its containers are the documented exact
+    # shapes: a PassObject/list/dict subclass can lie through
+    # __getitem__/get about the slots or elements the loop loads,
+    # and a list subclass scan sink can swallow every append the
+    # pass reports, so refuse them like a duck-typed object.
+    if type(obj) is not PassObject:
+        raise ValueError("obj must be an exact PassObject")
+    for name in ("inline_slots", "heap_slots",
+                 "scan_inline", "scan_heap"):
+        if type(getattr(obj, name)) is not list:
+            raise ValueError("%s must be an exact list" % name)
+    if type(obj.elements) is not dict:
+        raise ValueError("elements must be an exact dict")
+
+
 def _grow_scan_heap(obj):
     size = len(obj.scan_heap)
     if size == MAX_RECORDS:
@@ -131,6 +147,11 @@ def _grow_scan_heap(obj):
 
 
 def _append_scan(obj, record):
+    # Re-check the sinks: the predicate runs between appends and
+    # could swap in a subclass list that swallows the record.
+    if type(obj.scan_inline) is not list or type(
+            obj.scan_heap) is not list:
+        raise ValueError("scan lists must be exact lists")
     if obj.scan_count <= 7:
         obj.scan_inline.append(record)
         return
@@ -146,8 +167,14 @@ def filter_pass(obj, predicate):
     (predicate 1) and falsy for append (predicate 0). Returns None;
     the scan list on obj is mutated in place.
     """
+    _check_obj(obj)
+    if not callable(predicate):
+        raise ValueError("predicate must be callable")
     i = 0
     while True:
+        # The predicate could swap a container between groups;
+        # re-check alongside the native total re-read below.
+        _check_obj(obj)
         # Total recomputed at every outer advance, as the native code
         # re-reads the heap vector and the cursor at 0x5f6d850; the
         # loop ends when the next index reaches the total (unsigned).
@@ -171,7 +198,13 @@ def filter_pass(obj, predicate):
             base = base & MASK64
         r12 = 0
         while r12 < limit:
+            if type(obj.elements) is not dict:
+                raise ValueError("elements must be an exact dict")
             element = obj.elements.get((base, r12))
+            if element is not None and type(element) is not Element:
+                # A duck/subclass element spells the raw qwords
+                # through attribute access the model never loaded.
+                raise ValueError("element must be an exact Element")
             if element is None:
                 raise ValueError("missing element for group %d "
                                  "index %d" % (i, r12))
