@@ -26,6 +26,13 @@ EXPECTED = {
 
 
 def extract(data):
+    # Exact bytes only, as in the sibling caller censuses: a
+    # bytes/bytearray subclass hashes through the buffer protocol
+    # but can lie through __getitem__/__len__ in the .text scan
+    # below, so the census would not describe the hashed binary;
+    # str/None/int crash raw in hashlib instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
