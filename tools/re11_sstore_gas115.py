@@ -907,6 +907,8 @@ class Panic(Exception):
 # ---------------------------------------------------------------- reconstruction
 def sstore_cost(p, flag, o, cur, new, cold, mut=frozenset()):
     """0x299f910: before spec 6 the Istanbul-less set/reset price; from spec 6 cold surcharge plus set/reset."""
+    if type(p) is not dict or any(type(v) is not int for v in p.values()) or type(flag) is not int or type(o) is not int or type(cur) is not int or type(new) is not int or type(cold) is not int or type(mut) is not frozenset:
+        raise ValueError('sstore_cost requires exact dict p of exact ints, exact int flag/o/cur/new/cold and exact frozenset mut')
     if not flag:
         if "pre_flag_new_only" in mut:
             return p[0xa0] if new != 0 else p[0xa8]
@@ -924,6 +926,8 @@ def sstore_cost(p, flag, o, cur, new, cold, mut=frozenset()):
 
 def sstore_refund(p, flag, o, cur, new, mut=frozenset()):
     """0x299f680: refund counter delta (i64)."""
+    if type(p) is not dict or any(type(v) is not int for v in p.values()) or type(flag) is not int or type(o) is not int or type(cur) is not int or type(new) is not int or type(mut) is not frozenset:
+        raise ValueError('sstore_refund requires exact dict p of exact ints, exact int flag/o/cur/new and exact frozenset mut')
     clears = s64(p[0xb0])
     if not flag:
         if cur == 0:
@@ -1019,6 +1023,8 @@ def model(c, mut=frozenset()):
 
 # ---------------------------------------------------------------- harness
 def result_bytes(c):
+    if type(c) is not dict or type(c.get("result")) is not tuple or len(c["result"]) != 4 or any(type(x) is not int for x in c["result"]) or type(c.get("pad")) not in (bytes, bytearray):
+        raise ValueError('result_bytes requires exact dict c with exact tuple result of exact ints and exact bytes/bytearray pad')
     o, cur, new, tag = c["result"]
     return o.to_bytes(32, "little") + cur.to_bytes(32, "little") + new.to_bytes(32, "little") + bytes([tag]) + c["pad"]
 
