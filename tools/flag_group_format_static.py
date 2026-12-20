@@ -108,10 +108,16 @@ def scan_template(stream):
     placeholder tag that adds nothing, sets the flag iff the literal
     length so far is zero, and skips ((b&1)<<2)|(b&2) plus 2 per set
     bit among b&4 and b&8."""
-    if not stream or stream[0]==0:
-        return (0,False,1)
+    # The template is an exact byte stream: a list of ints
+    # spelled it, an empty stream fabricated a consumed
+    # terminator, and a truncated run crashed with a raw
+    # IndexError/struct.error instead of refusing.
+    if type(stream) is not bytes or not stream:
+        raise ValueError('stream must be exact non-empty bytes')
     literal=0;flag=False;i=0
     while True:
+        if i>=len(stream):
+            raise ValueError('template stream is truncated')
         b=stream[i]
         if b==0:
             return (literal,flag,i+1)
@@ -119,6 +125,8 @@ def scan_template(stream):
         if b<0x80:
             literal+=b;i+=b
         elif b==0x80:
+            if i+2>len(stream):
+                raise ValueError('template stream is truncated')
             n=struct.unpack_from('<H',stream,i)[0]
             literal+=n;i+=n+2
         else:
@@ -134,6 +142,13 @@ def scan_capacity(literal,flag):
     seen at literal length zero and the literal length is below 16,
     otherwise twice the literal length; a literal length at or above
     2**63 takes the reserve-error path instead (None)."""
+    # The flag is the scan's exact bool and the literal length
+    # an exact count: "false"/1 took the zero-capacity arm and
+    # True spelled a literal length of 1.
+    if type(flag) is not bool:
+        raise ValueError('flag must be an exact bool')
+    if type(literal) is not int or literal<0:
+        raise ValueError('literal must be an exact non-negative integer')
     if flag and literal<16:
         return 0
     if literal>=2**63:
@@ -145,6 +160,12 @@ def rdx_path(rdx):
     """The third argument is a tagged word: odd carries an inline length
     (rdx >> 1, used as the capacity verbatim); even is an arguments-block
     pointer and selects the template scan."""
+    # rdx is a native qword: True spelled an inline length of
+    # 0 and -1 an inline length of -1; mask genuine ints to
+    # the read width instead.
+    if type(rdx) is not int:
+        raise ValueError('rdx must be an exact integer')
+    rdx&= (1<<64)-1
     if rdx&1:
         return ('inline_length',rdx>>1)
     return ('scan',None)

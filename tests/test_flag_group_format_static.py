@@ -73,7 +73,8 @@ class FlagGroupFormatTests(unittest.TestCase):
 
     def test_scan_and_capacity_models(self):
         scan=subject.scan_template
-        self.assertEqual(scan(b''),(0,False,1))
+        with self.assertRaises(ValueError):
+            scan(b'')  # no terminator byte to consume
         self.assertEqual(scan(bytes([0])),(0,False,1))
         self.assertEqual(scan(bytes([3])+b'abc'+bytes([0])),(3,False,5))
         wide=bytes([0x80])+struct.pack('<H',300)+bytes(300)+bytes([0])
@@ -167,6 +168,27 @@ class FlagGroupFormatTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class ExactFormatOperands(unittest.TestCase):
+    def test_aliased_operands_refused(self):
+        # A list of ints spelled the template, "false" took the
+        # zero-capacity arm, True spelled literal/rdx values,
+        # and a truncated stream crashed raw.
+        for bad in ([2, 65, 66, 0], b'', b'\x03ab', b'\x80\x01'):
+            with self.assertRaises(ValueError):
+                subject.scan_template(bad)
+        with self.assertRaises(ValueError):
+            subject.scan_capacity(10, 'false')
+        with self.assertRaises(ValueError):
+            subject.scan_capacity(True, False)
+        with self.assertRaises(ValueError):
+            subject.rdx_path(True)
+        self.assertEqual(subject.scan_template(bytes([2]) + b'ab\x00'),
+                         (2, False, 4))
+        self.assertEqual(subject.rdx_path(-1),
+                         ('inline_length', 2**63 - 1))
 
 
 if __name__=='__main__':
