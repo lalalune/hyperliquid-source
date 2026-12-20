@@ -136,6 +136,15 @@ class ThreadSeed:
     SEED_CONSTANT = 0xC70F6907
 
     def __init__(self, tid_bytes):
+        if isinstance(tid_bytes, memoryview):
+            # bytes() would compact a strided view (or flatten a
+            # multi-dimensional one) into a pthread_self buffer that
+            # exists nowhere contiguously in the caller's buffer;
+            # only a contiguous 1-D view spells it.
+            if tid_bytes.ndim != 1 or not tid_bytes.c_contiguous:
+                raise ValueError(
+                    "tid_bytes must be a contiguous byte buffer")
+            tid_bytes = tid_bytes.tobytes()
         self._tid_bytes = bytes(tid_bytes)
         self._cached = None
 
