@@ -113,6 +113,8 @@ EXPECTED_CALLS = {
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read va requires exact bytes data and int va/size')
+    if not 0 <= va < 1 << 64 or not 0 <= size < 1 << 64 or va + size > 1 << 64:
+        raise ValueError('read va requires qword va/size without wraparound')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -124,6 +126,8 @@ def read_va(data, va, size):
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
+    if not expect or len(expect) % 2 or re.fullmatch(r'[0-9a-f]+', expect) is None:
+        raise ValueError('fixed requires non-empty even-length lowercase hex expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
@@ -131,6 +135,8 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if not prefix or length != len(prefix) + 4:
+        raise ValueError('rip target requires non-empty prefix and length prefix+disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -147,6 +153,8 @@ def text(data):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct calls requires exact bytes data and int target')
+    if not 0 <= target < 1 << 64:
+        raise ValueError('direct calls requires qword target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -159,6 +167,8 @@ def direct_calls(data, target):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if not 0 <= va < 1 << 64:
+        raise ValueError('frame requires qword va')
     ordered = sorted(fdes, key=lambda f: f['start'])
     i = bisect.bisect_right([f['start'] for f in ordered], va) - 1
     if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
@@ -169,6 +179,8 @@ def frame(fdes, va):
 def disp_uses(data, lo, hi, disp):
     if type(data) is not bytes or type(lo) is not int or type(hi) is not int or type(disp) is not int:
         raise ValueError('disp uses requires exact bytes data and int lo/hi/disp')
+    if not 0 <= lo <= hi <= 1 << 64 or not -(1 << 31) <= disp < 1 << 31:
+        raise ValueError('disp uses requires ordered qword lo/hi and disp32 disp')
     """Opcode bytes of [reg+disp32] operands (no SIB) in [lo, hi), by kind."""
     raw = read_va(data, lo, hi - lo)
     pat = struct.pack('<i', disp)
