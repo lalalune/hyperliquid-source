@@ -51,6 +51,20 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash destruct()
+    with a raw AttributeError instead of the ValueError every
+    other malformed spelling gets. Only the field actually read
+    is checked, so an unread deleted slot stays unread.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
+
 def _check_member(name, value):
     if value is not None and (type(value) is not str or not value):
         raise ValueError("%s must be a non-empty string or None" % name)
@@ -96,25 +110,35 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if type(holder) is not Holder:
         raise ValueError("destruct takes a Holder")
     inline_base = _qword("inline_base", inline_base)
-    _check_member("member_160", holder.member_160)
-    _check_member("member_d0", holder.member_d0)
-    _check_member("member_c0", holder.member_c0)
-    _check_member("member_b0", holder.member_b0)
-    if type(holder.member_110) is not bool:
+    # Snapshot every modelled field once, refusing a deleted slot
+    # with ValueError before any effect is emitted.
+    member_160 = _field(holder, "member_160", "Holder")
+    member_d0 = _field(holder, "member_d0", "Holder")
+    member_c0 = _field(holder, "member_c0", "Holder")
+    member_b0 = _field(holder, "member_b0", "Holder")
+    member_110 = _field(holder, "member_110", "Holder")
+    nodes = _field(holder, "nodes", "Holder")
+    buf_count = _field(holder, "buf_count", "Holder")
+    buf_begin = _field(holder, "buf_begin", "Holder")
+    sub_buf_begin = _field(holder, "sub_buf_begin", "Holder")
+    sub_buf_count = _field(holder, "sub_buf_count", "Holder")
+    _check_member("member_160", member_160)
+    _check_member("member_d0", member_d0)
+    _check_member("member_c0", member_c0)
+    _check_member("member_b0", member_b0)
+    if type(member_110) is not bool:
         raise ValueError("member_110 must be an exact bool")
-    if type(holder.nodes) is not list or any(
-            type(node) is not str or not node for node in holder.nodes):
+    if type(nodes) is not list or any(
+            type(node) is not str or not node for node in nodes):
         raise ValueError("nodes must be exact non-empty strings")
-    buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
-    buf_begin = holder.buf_begin
+    buf_size = (_qword("buf_count", buf_count) * 8) & MASK64
     if buf_begin is not None:
         buf_begin = _qword("buf_begin", buf_begin)
-    sub_buf_begin = holder.sub_buf_begin
     if sub_buf_begin is not None:
         sub_buf_begin = _qword("sub_buf_begin", sub_buf_begin)
     # The property map clear consumes the count even for inline buckets.
     # The outer routine also loads it at 0x5d5b492 before testing the pointer.
-    sub_count = _qword("sub_buf_count", holder.sub_buf_count)
+    sub_count = _qword("sub_buf_count", sub_buf_count)
     if not buf_begin and buf_size:
         # The buffer phase memsets through buf_begin before the
         # sized delete: a null begin (None, 0, or a wide zero
@@ -127,7 +151,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
         raise ValueError("mutex_result must be an integer")
     result = mutex_result & 0xFFFFFFFF
     trace = []
-    if holder.member_160 is not None:
+    if member_160 is not None:
         trace.append(("release", HELPER_RELEASE, "+0x160"))
     # The null branch for +0x160 rejoins at the address calculation
     # for this embedded member. Both paths call 0x60d5170 at 0x5d5b3c5.
@@ -135,7 +159,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if result not in (0, 16, 110):
         trace.append(("abort", PLT_ABORT, result))
         return trace
-    for node in holder.nodes:
+    for node in nodes:
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
     trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
@@ -143,9 +167,9 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if buf_begin != (inline_base + 0x108) & MASK64:
         trace.append(("free_buffer", PLT_DELETE, buf_begin,
                       buf_size))
-    for field, member in (("+0xd0", holder.member_d0),
-                          ("+0xc0", holder.member_c0),
-                          ("+0xb0", holder.member_b0)):
+    for field, member in (("+0xd0", member_d0),
+                          ("+0xc0", member_c0),
+                          ("+0xb0", member_b0)):
         if member is not None:
             trace.append(("release", HELPER_RELEASE, field))
     trace.append(("call", SUB_CLEAR, "+0x58"))
