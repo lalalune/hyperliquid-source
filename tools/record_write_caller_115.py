@@ -90,6 +90,9 @@ def status_build(code, msg):
 
 def varint_encode(value):
     """Varint32 encoder 0x61bd410: unsigned LEB128, 7 bits per byte."""
+    # The value is a dword: True aliased 1 through the mask below.
+    if type(value) is not int:
+        raise ValueError("varint value must be an exact integer")
     out = bytearray()
     value &= U32_MAX
     while True:
@@ -107,6 +110,18 @@ def varint_decode(buf, pos=0):
     Model that as (dword, absolute next position) or None. The
     caller at 0x5f0f4d9 passes the record address plus five as limit.
     """
+    # The buffer is a byte string and pos a byte offset: a list
+    # spelling decoded as the compact buffer, a bytes subclass
+    # can lie about its contents, bytes() compacts a strided view
+    # into bytes nobody supplied contiguously, and True aliased
+    # offset 1.
+    if type(buf) not in (bytes, bytearray, memoryview) or (
+            type(buf) is memoryview and (buf.ndim != 1
+                                         or not buf.c_contiguous)):
+        raise ValueError("varint buffer must be an exact bytes-like slice")
+    if type(pos) is not int:
+        raise ValueError("varint position must be an exact integer")
+    buf = bytes(buf)
     if pos < 0:
         return None
     value = 0
