@@ -200,3 +200,22 @@ def test_register_refuses_broken_vector_shape_before_mutating():
         else:
             raise AssertionError(f"capacity {bad_capacity} accepted")
         assert vec.groups == [] and vec.capacity == bad_capacity
+
+
+def test_size_reads_validate_stored_vector_0845():
+    # size/byte_size are the vector triple's end-begin: a
+    # reassigned non-list or phantom element must refuse
+    # instead of spelling a group count (or crashing len()).
+    for bad in ("ab", {0: 1, 1: 2}, (object(),), iter(()),
+                [object()]):
+        vec = GroupVector()
+        vec.groups = bad
+        for read in (lambda: vec.size, lambda: vec.byte_size):
+            try:
+                read()
+                raise AssertionError(
+                    f"size accepted stored {type(bad)}")
+            except ValueError:
+                pass
+    vec = build_chrootfs()
+    assert (vec.size, vec.byte_size) == (2, 2 * ELEMENT_SIZE)
