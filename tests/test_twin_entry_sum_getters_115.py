@@ -151,6 +151,38 @@ def test_inexact_shapes_refuse():
         else:
             raise AssertionError("inexact shape accepted")
 
+
+def test_documented_key_sets_exact():
+    # A foreign key beside the documented shape, at any level
+    # of the walk, refuses instead of summing over a record
+    # that is not the modelled entry/outer/member/sub-object;
+    # a str-subclass field spelling is not the field either.
+    class Key(str):
+        pass
+
+    for bad in (
+            lambda: getter_a([{"f10": 10, "e50": 5, "extra": 1}]),
+            lambda: getter_b([{"f10": 10, "e50": 5, "extra": 1}]),
+            lambda: getter_a([{Key("f10"): 10, "e50": 5}]),
+            lambda: run_getter(getter_a, dict(outer([]), extra=1)),
+            lambda: run_getter(getter_a,
+                               {"member788": {"sub30": {"entries": []},
+                                              "extra": 1}}),
+            lambda: run_getter(getter_a,
+                               {"member788": {"sub30": {"entries": [],
+                                                        "extra": 1}}})):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign key accepted")
+    # Fields a getter never reads stay unread, and a missing
+    # read field keeps its KeyError (pinned above).
+    assert getter_a([{"f10": 10}]) == 72
+    assert getter_a([{"f10": 0, "e50": True}]) == 62
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
