@@ -159,5 +159,55 @@ class SpotMarkCodec115(unittest.TestCase):
         self.assertNotEqual(codec.wrong_serialize_range(7, 64, 0), codec.recon_serialize(7, 64, 0))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        self.assertEqual(codec.sx(0xFF, 8), -1)
+        self.assertEqual(codec.recon_tag_name(0), b'Spot')
+        self.assertEqual(codec.recon_tag_name(5), b'ExternalPerp')
+        self.assertEqual(codec.recon_serialize(0, 8, 0)[:3], (b'\xa4Spot', [], 5))
+        self.assertEqual(codec.recon_classify(b'Spot'), 0)
+        self.assertEqual(codec.recon_visitor_tagged(b'Mark'), ('ok', 0x109))
+        self.assertEqual(codec.wrong_prefix(b'SpotX'), 0)
+        self.assertEqual(codec.wrong_casefold(b'spot'), 0)
+        self.assertEqual(codec.esc(b'\xab'), 'ab')
+        self.assertEqual(codec.tsv(['a'], [['1']]), 'a\n1\n')
+        for fn, args in ((codec.u64, (True,)),
+                         (codec.u64, (Va(5),)),
+                         (codec.sx, (True, 8)),
+                         (codec.sx, (1, Va(8))),
+                         (codec.recon_tag_name, (True,)),
+                         (codec.recon_tag_name, (Va(0),)),
+                         (codec.recon_serialize, (True, 8, 0)),
+                         (codec.recon_serialize, (0, Va(8), 0)),
+                         (codec.recon_serialize, (0, 8, Va(0))),
+                         (codec.recon_classify, (Blob(b'Spot'),)),
+                         (codec.recon_visitor_tagged, (Blob(b'Mark'),)),
+                         (codec.wrong_prefix, (Blob(b'SpotX'),)),
+                         (codec.wrong_casefold, (Blob(b'spot'),)),
+                         (codec.esc, (Blob(b'\xab'),)),
+                         (codec.esc, (Buf(b'\xab'),)),
+                         (codec.tsv, (Keys(['a']), [['1']])),
+                         (codec.tsv, (['a'], Got([['1']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
