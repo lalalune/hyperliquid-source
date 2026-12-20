@@ -75,8 +75,14 @@ def analyze(blob):
 
 
 def verify_rows(raw, start, rows):
+    need(type(raw) is bytes and type(start) is int and type(rows) is list,
+         "row operands must be exact bytes, int and list")
     cursor = 0
-    for address, code in rows:
+    for row in rows:
+        need(type(row) is tuple and len(row) == 2, "row must be an exact pair")
+        address, code = row
+        need(type(address) is int and type(code) is bytes,
+             "row address and code must be exact int and bytes")
         need(code and len(code) <= 15 and address == start + cursor, "row gap/overlap")
         need(raw[cursor:cursor + len(code)] == code, "row bytes differ from target")
         cursor += len(code)
