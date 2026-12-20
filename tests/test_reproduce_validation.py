@@ -149,6 +149,24 @@ class ValidatedInventoryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Invalid inventory'):
                     validate_inventory(value, 'test')
 
+    def test_writer_spellings_are_canonical(self):
+        for field, bad in (('elf_type', -1), ('elf_type', 0x10000),
+                           ('machine', -62), ('machine', 0x1_0000),
+                           ('entry', '0x01419300'),
+                           ('build_id', 'ac288'),
+                           ('eh_frame_hdr_encodings', ['0x03']),
+                           ('sections', {1: 5}),
+                           ('first_party_files', {1: ['main.rs']})):
+            value = valid_inventory()
+            value[field] = bad
+            with self.subTest(field=field, bad=bad):
+                with self.assertRaisesRegex(ValueError, 'Invalid inventory'):
+                    validate_inventory(value, 'test')
+        value = valid_inventory()
+        value['elf_type'] = 0xFFFF
+        value['entry'] = '0x0'
+        self.assertEqual(validate_inventory(value, 'test'), value)
+
     def test_unknown_fields_still_compared_exactly(self):
         value = valid_inventory()
         value['future_field'] = {'count': 1}

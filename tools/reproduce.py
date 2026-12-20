@@ -67,23 +67,31 @@ def _check(kind, value, source, field):
     elif kind == 'count':
         valid = type(value) is int and value >= 0
     elif kind == 'name-or-code':
-        valid = type(value) is str and bool(value) or type(value) is int
+        # The fallback is the raw ELF header field: a u16, so a
+        # negative or wider integer is not a writer spelling.
+        valid = ((type(value) is str and bool(value))
+                 or (type(value) is int and 0 <= value <= 0xFFFF))
     elif kind == 'hex':
-        valid = type(value) is str and bool(_HEX.match(value))
+        # hex() spelling: no leading zeros past the value itself.
+        valid = (type(value) is str and bool(_HEX.match(value))
+                 and value == hex(int(value, 16)))
     elif kind == 'hex-digits':
-        valid = type(value) is str and bool(_HEX_DIGITS.match(value))
+        # A build-id is bytes spelled in hex: an even digit count.
+        valid = (type(value) is str and bool(_HEX_DIGITS.match(value))
+                 and len(value) % 2 == 0)
     elif kind == 'names':
         valid = type(value) is list and all(type(item) is str for item in value)
     elif kind == 'hex-list':
         valid = (type(value) is list
-                 and all(type(item) is str and _HEX.match(item) for item in value))
+                 and all(type(item) is str and _HEX.match(item)
+                         and item == hex(int(item, 16)) for item in value))
     elif kind == 'counts':
         valid = (type(value) is dict and all(
-            key and type(count) is int and count >= 0
+            type(key) is str and key and type(count) is int and count >= 0
             for key, count in value.items()))
     elif kind == 'name-lists':
         valid = (type(value) is dict and all(
-            key and type(names) is list
+            type(key) is str and key and type(names) is list
             and all(type(name) is str for name in names)
             for key, names in value.items()))
     else:  # pragma: no cover - the tables above are closed
