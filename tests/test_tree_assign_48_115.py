@@ -276,6 +276,7 @@ def main():
     test_pop_branches()
     test_self_assign_and_cycles()
     test_random_chained_assigns()
+    test_exact_shapes_0745()
     print("%d checks pass" % CHECKS[0])
 
 
@@ -304,6 +305,42 @@ def test_tag_extra_and_count_at_native_width():
     dst = Container(root=Node("old"), count=1)
     assign(dst, Container(root=None, count=True), [])
     check(dst.root is None and dst.count == 0, "empty src count unread")
+
+
+def test_exact_shapes_0745():
+    # Int-subclass tag/count spellings, bytes/list string
+    # spellings and duck-typed container/events shapes refuse
+    # instead of spelling the assign; the destination is left
+    # untouched on a malformed source.
+    class Wide(int):
+        pass
+
+    for make in (
+            lambda: assign(Container(), Container(
+                root=Node("r", tag=Wide(1)), count=1), []),
+            lambda: assign(Container(), Container(
+                root=Node("r"), count=Wide(1)), []),
+            lambda: assign(Container(), Container(
+                root=Node("r", s=b"x" * 16), count=1), []),
+            lambda: assign(Container(), Container(
+                root=Node("r", s=["x"] * 16), count=1), []),
+            lambda: assign(object(), Container(), []),
+            lambda: assign(Container(), Container(), {}),
+            lambda: assign(Container(root=object()), Container(), [])):
+        try:
+            make()
+        except ValueError:
+            continue
+        raise AssertionError("malformed tree-assign spelling accepted")
+    dst = Container(root=Node("old"), count=1)
+    old = dst.root
+    try:
+        assign(dst, Container(root=Node("r", s=b"bad"), count=1), [])
+        raise AssertionError("bytes string accepted")
+    except ValueError:
+        pass
+    check(dst.root is old and dst.count == 1,
+          "exact-string refusal side-effect free")
 
 
 if __name__ == "__main__":
