@@ -597,7 +597,7 @@ def checked_fdes(data, sec_rows):
 
 def parse_lsda(data, sec_rows, start, end, lsda):
     if type(data) is not bytes or type(start) is not int or type(end) is not int \
-            or type(lsda) is not int or not 0 <= start < end or lsda < 0:
+            or type(lsda) is not int or not 0 <= start < end <= (1 << 64) or lsda < 0:
         raise ValueError('LSDA range must be an exact non-empty FDE range')
     section = unique_section(sec_rows, '.gcc_except_table')
     off, name = file_mapping(sec_rows, lsda, 1)
@@ -638,7 +638,7 @@ def parse_lsda(data, sec_rows, start, end, lsda):
         action, pos = uleb(data, pos, table_end)
         a, z = start + begin, start + begin + length
         dest = start + landing if landing else None
-        if a < previous_end or z > end or (dest is not None and not start <= dest < end):
+        if length == 0 or a < previous_end or z > end or (dest is not None and not start <= dest < end):
             raise ValueError('invalid LSDA call-site range')
         entries.append((entry_off, a, z, dest, action))
         previous_end = z
@@ -648,7 +648,7 @@ def parse_lsda(data, sec_rows, start, end, lsda):
 def _exact_fde_map(fdes):
     if type(fdes) is not dict or any(
             type(start) is not int or type(fde) is not dict
-            or type(fde.get('end')) is not int or not 0 <= start < fde['end']
+            or type(fde.get('end')) is not int or not 0 <= start < fde['end'] <= (1 << 64)
             or (fde.get('lsda') is not None
                 and (type(fde['lsda']) is not int or fde['lsda'] < 0))
             for start, fde in fdes.items()):
