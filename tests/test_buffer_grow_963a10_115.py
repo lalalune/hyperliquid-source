@@ -352,5 +352,34 @@ class TestDeletedFields(unittest.TestCase):
         self.assertEqual(grow(buf, 4, 1, 1, 1, ok_allocator()), 8)
 
 
+class TestExactStoredFields(unittest.TestCase):
+    def test_respelled_or_class_spelled_descriptor_fields_refused(self):
+        class Resp(str):
+            pass
+
+        for field in ("capacity", "data_ptr"):
+            buf = Buffer(4, 0x1000, length=3)
+            buf.__dict__[Resp(field)] = buf.__dict__.pop(field)
+            calls = []
+            with self.assertRaises(ValueError):
+                grow(buf, 4, 1, 1, 1,
+                     lambda *a: calls.append(a) or (0, 0x5000, 0))
+            self.assertEqual(calls, [])
+        # A deleted slot spelled by a class attribute is not stored.
+        buf = Buffer(4, 0x1000, length=3)
+        del buf.capacity
+        Buffer.capacity = 4
+        try:
+            with self.assertRaises(ValueError):
+                grow(buf, 4, 1, 1, 1, ok_allocator())
+        finally:
+            del Buffer.capacity
+        # length is documented unread: respelled, it stays unread.
+        buf = Buffer(4, 0x1000, length=3)
+        buf.__dict__[Resp("length")] = buf.__dict__.pop("length")
+        self.assertEqual(grow(buf, 4, 1, 1, 1, ok_allocator()), 8)
+        self.assertEqual((buf.capacity, buf.data_ptr), (8, 0x5000))
+
+
 if __name__ == "__main__":
     unittest.main()
