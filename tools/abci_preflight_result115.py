@@ -393,6 +393,10 @@ def checked_window(data, secs, spec, fde):
 
 
 def contained_in_window(owner, site, size):
+    if (type(owner) is not int or type(site) is not int or type(size) is not int
+            or not 0 <= owner < (1 << 64) or not 0 <= site < (1 << 64)
+            or size <= 0 or site + size > (1 << 64)):
+        raise ValueError('invalid window containment range')
     return any(window_owner == owner and start <= site and site + size <= end
                for _, window_owner, start, end, _ in WINDOWS)
 
@@ -605,18 +609,20 @@ def selected_counter_case(predicate, pre_tag, item_tag, admitted, item_inner_tag
         raise ValueError('counter case operands must be exact')
     if not 0 <= first <= U64_MAX or not 0 <= second <= U64_MAX:
         raise ValueError('expected u64 counters')
+    if any(not 0 <= tag <= U64_MAX for tag in (pre_tag, item_tag, item_inner_tag)):
+        raise ValueError('expected u64 tags')
     if not predicate:
         return first, second, 'precheck_skipped'
     first = sat_inc(first)
-    if pre_tag != 0x1a2:
+    if pre_tag & 0xffffffff != 0x1a2:
         return first, second, 'precheck_other_tag'
     second = sat_inc(second)
-    if item_tag != 0x1a2:
+    if item_tag & 0xffffffff != 0x1a2:
         return first, second, 'item_other_tag'
     if not admitted:
         return first, second, 'item_not_admitted'
     first = sat_inc(first)
-    if item_inner_tag == 0x1a2:
+    if item_inner_tag & 0xffffffff == 0x1a2:
         second = sat_inc(second)
         return first, second, 'both_success_tags'
     return first, second, 'item_inner_other_tag'
