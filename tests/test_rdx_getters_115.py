@@ -144,6 +144,101 @@ def test_bool_and_float_fields_refuse():
     assert m.getter_e("x", out, {"count": 0, "ptr": True}) == 1
     assert out == [0]
 
+
+def test_container_shapes():
+    # A dict ``out`` takes the store at key 0 and a dict subclass
+    # can lie about the slot a leaf loads; neither is the plain
+    # dict / one-element list shape documented above. A malformed
+    # out refuses before the refresh callee runs.
+    class LyingDict(dict):
+        pass
+    calls = []
+    for fn in (lambda: m.getter_c("x", {0: None},
+                                  {"slot68": {"field_e0": 7}}),
+               lambda: m.leaf550(LyingDict(
+                   slot68={"field_e0": 7})),
+               lambda: m.leaf550({"slot68": LyingDict(field_e0=7)}),
+               lambda: m.getter_d("x", {0: None},
+                                  {"head_first": None},
+                                  calls.append),
+               lambda: m.leaf560({"head_first": LyingDict(payload=1)},
+                                 calls.append),
+               lambda: m.getter_e("x", [None],
+                                  LyingDict(count=1, ptr=2)),
+               lambda: m.getter_f("x", (None,), 1),
+               lambda: m.leaf560({"head_first": None}, None)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("container shape not refused")
+    assert calls == []
+    out = [None]
+    assert m.getter_c("x", out, {"slot68": {"field_e0": 7}}) == 1
+    assert out == [7]
+
+def test_leaf560_reads_head_after_refresh():
+    # The leaf calls refresh first and loads the head after
+    # it, so a refresh that installs, clears or replaces the
+    # first node decides the result. Reading the head before
+    # refresh returned the stale pre-refresh node instead.
+    def replace(new):
+        def refresh(obj):
+            obj["head_first"] = new
+        return refresh
+
+    assert m.leaf560({"head_first": None},
+                     replace({"payload": 77})) == 77
+    assert m.leaf560({"head_first": {"payload": 99}},
+                     replace(None)) == MASK64
+    assert m.leaf560({"head_first": {"payload": 1}},
+                     replace({"payload": 2})) == 2
+    # In-place payload mutation was already visible and
+    # stays visible.
+    def mutate(obj):
+        obj["head_first"]["payload"] = 100
+
+    assert m.leaf560({"head_first": {"payload": 99}}, mutate) == 100
+    # A refresh installing an inexact head refuses.
+    class LyingDict(dict):
+        pass
+
+    try:
+        m.leaf560({"head_first": None}, replace(LyingDict(payload=3)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact refreshed head not refused")
+    # A missing head still refuses before refresh runs.
+    calls = []
+    try:
+        m.leaf560({}, calls.append)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("missing head_first did not raise KeyError")
+    assert calls == []
+
+
+def test_undocumented_extra_keys_refuse():
+    for call in (
+            lambda: m.leaf550({"slot68": {"field_e0": 7}, "extra": 1}),
+            lambda: m.leaf550({"slot68": {"field_e0": 7, "extra": 1}}),
+            lambda: m.leaf560({"head_first": None, "extra": 1},
+                              lambda o: None),
+            lambda: m.leaf560({"head_first": {"payload": 1, "x": 2}},
+                              lambda o: None),
+            lambda: m.getter_e("x", [0], {"count": 1, "ptr": 2,
+                                          "extra": 3})):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented extra key accepted")
+    assert m.leaf550({"slot68": {"field_e0": 7}}) == 7
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
