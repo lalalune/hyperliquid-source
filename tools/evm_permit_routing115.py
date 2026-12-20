@@ -14,7 +14,9 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -281,20 +283,257 @@ CONDITIONS = {0x2:'below', 0x3:'above or equal', 0x4:'equal',
               0x5:'not equal', 0x6:'below or equal', 0x7:'above',
               0xc:'less', 0xd:'greater or equal', 0xe:'less or equal', 0xf:'greater'}
 
+# One validated identity reader for every value this collector trusts: the
+# image, section/FDE/relocation records, instruction windows, the frozen
+# witness/branch/call/table/slot/location/start tables and the packet it
+# renders. Exact types only -- a bool/float/str/list spelling of a value is
+# not the identity it resembles, and malformed records fail with ValueError
+# instead of a bare KeyError/TypeError/struct.error from deep inside.
+# Preserved spellings: bytearray image data in the checked readers (exact
+# bytes for digest/build, as elf_index.sections already required), section
+# records carrying only the keys a reader needs, and FDE records carrying
+# only start/end.
+
+U64_MAX = (1 << 64) - 1
+_NAME_RE = re.compile(r'[a-z][a-z0-9_]*\Z')
+_METHOD_RE = re.compile(r'[A-Za-z][A-Za-z0-9_]*\Z')
+_HEX_RE = re.compile(r'[0-9a-f]*\Z')
+_SECTION_KEYS = frozenset(('name', 'type', 'flags', 'address', 'offset', 'size'))
+_RELOCATION_KEYS = frozenset(('slot', 'info', 'type', 'symbol', 'addend',
+                              'file_offset', 'bytes'))
+_FDE_KEYS = frozenset(('fde', 'cie', 'start', 'end', 'lsda'))
+_ENTRY_KEYS = frozenset(('index', 'start', 'fde', 'section',
+                         'next_index_upper_bound'))
+
+
+def _int(value, what, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError('expected exact %s' % what)
+    return value
+
+
+def _va(value, what='virtual address'):
+    return _int(value, 'u64 ' + what, 0, U64_MAX)
+
+
+def _name(value, what='label'):
+    if type(value) is not str or not _NAME_RE.match(value):
+        raise ValueError('expected canonical %s' % what)
+    return value
+
+
+def _digest(value, what='SHA-256 digest'):
+    if type(value) is not str or len(value) != 64 or not _HEX_RE.match(value):
+        raise ValueError('expected canonical lowercase %s' % what)
+    return value
+
+
+def _hexbytes(value, what):
+    if type(value) is not str or not value or len(value) % 2 or not _HEX_RE.match(value):
+        raise ValueError('expected canonical lowercase hex %s' % what)
+    return bytes.fromhex(value)
+
+
+def _data(value, what='data', exact=False):
+    if exact:
+        if type(value) is not bytes:
+            raise ValueError('expected exact bytes %s' % what)
+    elif type(value) not in (bytes, bytearray):
+        raise ValueError('expected exact bytes or bytearray %s' % what)
+    return value
+
+
+def _printable(value, what, allow_empty=False):
+    if (type(value) is not str or (not value and not allow_empty)
+            or any(not 32 <= ord(ch) < 127 for ch in value)):
+        raise ValueError('expected printable ASCII %s' % what)
+    return value
+
+
+def _spec(value, arity, what):
+    if type(value) is not tuple or len(value) != arity:
+        raise ValueError('expected exact %d-tuple %s spec' % (arity, what))
+    return value
+
+
+def _sections(secs, required=('name', 'type', 'address', 'offset', 'size')):
+    if type(secs) is not list:
+        raise ValueError('expected exact list of sections')
+    for sec in secs:
+        if (type(sec) is not dict or not frozenset(required) <= frozenset(sec)
+                or not frozenset(sec) <= _SECTION_KEYS):
+            raise ValueError('section record has wrong keys')
+        _printable(sec['name'], 'section name', allow_empty=True)
+        _int(sec['type'], 'u32 section type', 0, (1 << 32) - 1)
+        if 'flags' in sec:
+            _int(sec['flags'], 'u64 section flags', 0, U64_MAX)
+        if 'address' in sec:
+            _va(sec['address'], 'section address')
+        _int(sec['offset'], 'u64 section offset', 0, U64_MAX)
+        _int(sec['size'], 'u64 section size', 0, U64_MAX)
+        if 'address' in sec and sec['address'] + sec['size'] > (1 << 64):
+            raise ValueError('section span outside u64 address space')
+    return secs
+
+
+def _named_section(secs, name):
+    named = [s for s in secs if s['name'] == name and s['type'] != 8]
+    if len(named) != 1:
+        raise ValueError('missing or malformed %s section' % name)
+    return named[0]
+
+
+def _relocation_row(relocations, slot):
+    if type(relocations) is not dict:
+        raise ValueError('expected exact dict of relocations')
+    _va(slot, 'relocation slot')
+    row = relocations.get(slot)
+    if row is None:
+        return None
+    if type(row) is not dict or frozenset(row) != _RELOCATION_KEYS:
+        raise ValueError('relocation record has wrong keys')
+    if _va(row['slot'], 'relocation slot') != slot:
+        raise ValueError('relocation record does not name its slot')
+    _int(row['info'], 'u64 relocation info', 0, U64_MAX)
+    _int(row['type'], 'u32 relocation type', 0, (1 << 32) - 1)
+    _int(row['symbol'], 'u32 relocation symbol', 0, (1 << 32) - 1)
+    if row['info'] != (row['symbol'] << 32) | row['type']:
+        raise ValueError('relocation info does not name its type/symbol')
+    _int(row['addend'], 'i64 relocation addend', -(1 << 63), (1 << 63) - 1)
+    _int(row['file_offset'], 'u64 relocation file offset', 0, U64_MAX)
+    if type(row['bytes']) is not bytes or len(row['bytes']) != 24:
+        raise ValueError('relocation record bytes are not exact 24 bytes')
+    if struct.unpack('<QQq', row['bytes']) != (slot, row['info'], row['addend']):
+        raise ValueError('relocation record bytes do not name its fields')
+    return row
+
+
+def _fde(fde, start=None):
+    if type(fde) is not dict or 'start' not in fde or 'end' not in fde:
+        raise ValueError('FDE record lacks start/end')
+    if not frozenset(fde) <= _FDE_KEYS:
+        raise ValueError('FDE record has wrong keys')
+    _va(fde['start'], 'FDE start')
+    _va(fde['end'], 'FDE end')
+    if fde['end'] < fde['start']:
+        raise ValueError('FDE end before start')
+    if start is not None and fde['start'] != start:
+        raise ValueError('FDE record does not name its start')
+    for key in ('fde', 'cie'):
+        if key in fde:
+            _va(fde[key], 'FDE ' + key)
+    if 'lsda' in fde and fde['lsda'] is not None:
+        _va(fde['lsda'], 'FDE lsda')
+    return fde
+
+
+def _selected(selected):
+    if type(selected) is not dict:
+        raise ValueError('expected exact dict of selected FDEs')
+    for start, pair in selected.items():
+        _va(start, 'selected FDE start')
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError('selected FDE is not an exact (fde, entry) pair')
+        fde, entry = pair
+        _fde(fde, start)
+        if type(entry) is not dict or not frozenset(entry) <= _ENTRY_KEYS:
+            raise ValueError('unwind entry record has wrong keys')
+        if entry:
+            if frozenset(entry) != _ENTRY_KEYS:
+                raise ValueError('unwind entry record has wrong keys')
+            _int(entry['index'], 'unwind entry index', 0, U64_MAX)
+            if _va(entry['start'], 'unwind entry start') != start:
+                raise ValueError('unwind entry does not name its start')
+            _va(entry['fde'], 'unwind entry FDE')
+            _printable(entry['section'], 'unwind entry section')
+            _va(entry['next_index_upper_bound'], 'unwind entry upper bound')
+            if entry['next_index_upper_bound'] <= start:
+                raise ValueError('unwind entry upper bound is not above its start')
+    return selected
+
+
+def _validate_tables():
+    _digest(TARGET_SHA256, 'target SHA-256 digest')
+    for table, arity, what in ((WITNESSES, 3, 'witness'), (BRANCHES, 3, 'branch'),
+                               (CALLS, 2, 'call'), (TABLES, 4, 'table'),
+                               (SLOTS, 2, 'slot')):
+        if type(table) is not list or not table:
+            raise ValueError('expected non-empty %s table' % what)
+        labels = [_name(_spec(row, arity, what)[0], what + ' label') for row in table]
+        if len(set(labels)) != len(labels):
+            raise ValueError('duplicate %s label' % what)
+    if type(STARTS) is not list or not STARTS:
+        raise ValueError('expected non-empty selected-start table')
+    for start in STARTS:
+        _va(start, 'selected FDE start')
+    if len(set(STARTS)) != len(STARTS):
+        raise ValueError('duplicate selected FDE start')
+    if type(LOCATIONS) is not list or not LOCATIONS:
+        raise ValueError('expected non-empty location table')
+    for slot in LOCATIONS:
+        _va(slot, 'location slot')
+        if slot + 24 > (1 << 64):
+            raise ValueError('location record wraps the address space')
+    if len(set(LOCATIONS)) != len(LOCATIONS):
+        raise ValueError('duplicate location slot')
+    if type(CONDITIONS) is not dict or set(CONDITIONS) != {2, 3, 4, 5, 6, 7, 12, 13, 14, 15}:
+        raise ValueError('branch condition table has wrong keys')
+    for code, text in CONDITIONS.items():
+        _int(code, 'branch condition code', 0, 15)
+        _printable(text, 'branch condition')
+    if len(set(CONDITIONS.values())) != len(CONDITIONS):
+        raise ValueError('duplicate branch condition')
+    witness_ranges = []
+    for label, site, expected_hex in WITNESSES:
+        _va(site, 'witness site')
+        expected = _hexbytes(expected_hex, 'witness bytes')
+        if site + len(expected) > (1 << 64):
+            raise ValueError('witness wraps the address space: ' + label)
+        witness_ranges.append((site, site + len(expected)))
+    for label, site, explanation in BRANCHES:
+        _va(site, 'branch site')
+        _printable(explanation, 'branch explanation')
+        if not any(lo <= site and site + 2 <= hi for lo, hi in witness_ranges):
+            raise ValueError('branch is not covered by a frozen witness: ' + label)
+    for label, site in CALLS:
+        _va(site, 'call site')
+        if site + 6 > (1 << 64):
+            raise ValueError('call wraps the address space: ' + label)
+    for label, base, start, count in TABLES:
+        _va(base, 'jump-table base')
+        _va(start, 'jump-table owner start')
+        _int(count, 'jump-table entry count', 1, U64_MAX)
+        if start not in STARTS:
+            raise ValueError('jump table names no selected FDE: ' + label)
+        if base + count * 4 > (1 << 64):
+            raise ValueError('jump table wraps the address space: ' + label)
+    slots = []
+    for label, slot in SLOTS:
+        _va(slot, 'descriptor slot')
+        slots.append(slot)
+    if len(set(slots)) != len(slots):
+        raise ValueError('duplicate descriptor slot')
+    if 'key_comparator' not in {label for label, _ in SLOTS}:
+        raise ValueError('slot table names no key comparator')
+
 
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(_data(data, 'digest input', exact=True)).hexdigest()
 
 
 def check_digest(data, expected=TARGET_SHA256):
+    _digest(expected, 'expected SHA-256 digest')
     if digest(data) != expected:
         raise ValueError('node 115 SHA-256 mismatch')
 
 
 def va_offset(secs, va, size):
     """Resolve a complete range in exactly one non-NOBITS file section."""
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
-        raise ValueError('invalid virtual address range')
+    _sections(secs)
+    _va(va)
+    _int(size, 'range size', 1, U64_MAX)
+    if va + size > (1 << 64):
+        raise ValueError('virtual address range wraps the address space')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -304,105 +543,164 @@ def va_offset(secs, va, size):
 
 
 def read_va(data, secs, va, size):
+    _data(data, 'image data')
     off, _ = va_offset(secs, va, size)
-    if off < 0 or off + size > len(data):
+    if off + size > len(data):
         raise ValueError('virtual address range exceeds file')
     return data[off:off + size]
 
 
 def expect_bytes(actual, expected):
-    if actual != expected:
+    _data(actual, 'actual witness bytes')
+    _data(expected, 'expected witness bytes')
+    if not actual or not expected or bytes(actual) != bytes(expected):
         raise ValueError('fixed instruction witness mismatch')
-    return actual
+    return bytes(actual)
 
 
 def decode_branch(raw, site):
-    if len(raw) >= 2 and 0x70 <= raw[0] <= 0x7f:
-        cc, size, displacement = raw[0] & 15, 2, struct.unpack_from('<b', raw, 1)[0]
+    _data(raw, 'branch bytes')
+    _va(site, 'branch site')
+    if not 2 <= len(raw) <= 6:
+        raise ValueError('unsupported or truncated conditional branch')
+    if 0x70 <= raw[0] <= 0x7f:
+        cc, size, displacement = raw[0] & 15, 2, struct.unpack_from('<b', bytes(raw), 1)[0]
     elif len(raw) >= 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        cc, size, displacement = raw[1] & 15, 6, struct.unpack_from('<i', raw, 2)[0]
+        cc, size, displacement = raw[1] & 15, 6, struct.unpack_from('<i', bytes(raw), 2)[0]
     else:
         raise ValueError('unsupported or truncated conditional branch')
     if cc not in CONDITIONS:
         raise ValueError('unsupported branch condition')
+    target = site + size + displacement
+    if site + size > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('conditional branch target outside address space')
     return {'condition': CONDITIONS[cc], 'size': size, 'fallthrough': site + size,
-            'target': site + size + displacement, 'bytes': raw[:size]}
+            'target': target, 'bytes': bytes(raw[:size])}
 
 
 def decode_relative(raw, site):
-    if len(raw) >= 5 and raw[0] in (0xe8, 0xe9):
-        return {'kind': 'call_rel32' if raw[0] == 0xe8 else 'jump_rel32',
-                'target': site + 5 + struct.unpack_from('<i', raw, 1)[0], 'bytes': raw[:5]}
-    if len(raw) >= 6 and raw[:2] in (b'\xff\x15', b'\xff\x25'):
-        return {'kind': 'call_rip_slot' if raw[1] == 0x15 else 'jump_rip_slot',
-                'target': site + 6 + struct.unpack_from('<i', raw, 2)[0], 'bytes': raw[:6]}
-    raise ValueError('unsupported or truncated relative call')
+    _data(raw, 'relative transfer bytes')
+    _va(site, 'relative transfer site')
+    if not 5 <= len(raw) <= 6:
+        raise ValueError('unsupported or truncated relative call')
+    if raw[0] in (0xe8, 0xe9):
+        kind, size = ('call_rel32' if raw[0] == 0xe8 else 'jump_rel32'), 5
+    elif len(raw) >= 6 and bytes(raw[:2]) in (b'\xff\x15', b'\xff\x25'):
+        kind, size = ('call_rip_slot' if raw[1] == 0x15 else 'jump_rip_slot'), 6
+    else:
+        raise ValueError('unsupported or truncated relative call')
+    target = site + size + struct.unpack_from('<i', bytes(raw), size - 4)[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError('relative transfer target outside address space')
+    return {'kind': kind, 'target': target, 'bytes': bytes(raw[:size])}
 
 
 def lea_target(raw, site):
-    if len(raw) < 7 or raw[0] not in (0x48, 0x4c) or raw[1] != 0x8d or raw[2] not in (5, 13, 21, 29, 37, 45, 53, 61):
+    _data(raw, 'LEA bytes')
+    _va(site, 'LEA site')
+    if (len(raw) != 7 or raw[0] not in (0x48, 0x4c) or raw[1] != 0x8d
+            or raw[2] not in (5, 13, 21, 29, 37, 45, 53, 61)):
         raise ValueError('unsupported or truncated RIP-relative LEA')
-    return site + 7 + struct.unpack_from('<i', raw, 3)[0]
+    target = site + 7 + struct.unpack_from('<i', bytes(raw), 3)[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError('LEA target outside address space')
+    return target
 
 
 def decode_table(raw, base, owner_start, owner_end, count):
-    if count <= 0 or len(raw) != count * 4 or owner_start >= owner_end:
+    _data(raw, 'jump-table bytes')
+    _va(base, 'jump-table base')
+    _va(owner_start, 'jump-table owner start')
+    _int(owner_end, 'jump-table owner end', 0, 1 << 64)
+    _int(count, 'jump-table entry count', 1, U64_MAX)
+    if len(raw) != count * 4 or owner_start >= owner_end:
         raise ValueError('invalid jump-table range')
-    destinations = [base + struct.unpack_from('<i', raw, 4*i)[0] for i in range(count)]
+    destinations = [base + struct.unpack_from('<i', bytes(raw), 4*i)[0]
+                    for i in range(count)]
     if any(not owner_start <= d < owner_end for d in destinations):
         raise ValueError('jump-table target outside selected FDE')
     return destinations
 
 
 def parse_relocations(data, secs):
-    named = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] != 8]
-    if len(named) != 1 or named[0]['size'] % 24:
+    _data(data, 'image data')
+    _sections(secs, required=('name', 'type', 'offset', 'size'))
+    sec = _named_section(secs, '.rela.dyn')
+    if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('missing or malformed dynamic relocation section')
-    sec = named[0]
     out = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = struct.unpack_from('<QQq', bytes(data), off)
         if slot in out:
             raise ValueError('duplicate dynamic relocation slot')
         out[slot] = {'slot': slot, 'info': info, 'type': info & 0xffffffff,
                      'symbol': info >> 32, 'addend': addend, 'file_offset': off,
-                     'bytes': data[off:off + 24]}
+                     'bytes': bytes(data[off:off + 24])}
     return out
 
 
 def relative_target(relocations, slot):
-    row = relocations.get(slot)
+    row = _relocation_row(relocations, slot)
     if row is None or row['type'] != 8 or row['symbol'] != 0:
         raise ValueError('slot has no symbol-free R_X86_64_RELATIVE relocation')
+    if not 0 <= row['addend'] < (1 << 64):
+        raise ValueError('relative relocation target outside address space')
     return row['addend']
 
 
 def dynamic_symbol(data, secs, index):
-    if index < 0:
-        raise ValueError('negative dynamic symbol index')
-    syms = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
-    strs = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
-    if len(syms) != 1 or len(strs) != 1 or (index + 1) * 24 > syms[0]['size']:
+    _data(data, 'image data')
+    _sections(secs, required=('name', 'type', 'offset', 'size'))
+    _int(index, 'dynamic symbol index', 0, U64_MAX)
+    syms = _named_section(secs, '.dynsym')
+    strs = _named_section(secs, '.dynstr')
+    if (syms['size'] % 24 or (index + 1) * 24 > syms['size']
+            or syms['offset'] + syms['size'] > len(data)
+            or strs['offset'] + strs['size'] > len(data)):
         raise ValueError('invalid dynamic symbol table')
-    start = syms[0]['offset'] + index * 24
-    name, info, other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, start)
-    if name >= strs[0]['size']:
+    start = syms['offset'] + index * 24
+    name, info, other, shndx, value, size = struct.unpack_from(
+        '<IBBHQQ', bytes(data), start)
+    if name >= strs['size']:
         raise ValueError('dynamic symbol name outside string table')
-    pos = strs[0]['offset'] + name
-    end = data.find(b'\0', pos, strs[0]['offset'] + strs[0]['size'])
+    pos = strs['offset'] + name
+    end = bytes(data).find(b'\0', pos, strs['offset'] + strs['size'])
     if end < 0:
         raise ValueError('unterminated dynamic symbol')
-    return {'name': data[pos:end].decode('ascii'), 'index': index, 'info': info,
+    try:
+        text = bytes(data[pos:end]).decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII')
+    _printable(text, 'dynamic symbol name', allow_empty=True)
+    return {'name': text, 'index': index, 'info': info,
             'other': other, 'section_index': shndx, 'value': value, 'size': size}
 
 
 def select_fdes(data, secs):
+    _data(data, 'image data', exact=True)
+    _sections(secs)
+    if secs != sections(data):
+        raise ValueError('sections do not name this image')
+    _validate_tables()
     _, entries = unwind_index(data)
     _, all_fdes = eh_frame_records(data, secs)
-    by_fde = {f['fde']: f for f in all_fdes}
-    if len(by_fde) != len(all_fdes):
-        raise ValueError('duplicate FDE records')
-    indexes = {row['start']: row for row in entries}
+    for entry in entries:
+        if type(entry) is not dict or frozenset(entry) != _ENTRY_KEYS:
+            raise ValueError('unwind entry record has wrong keys')
+    by_fde = {}
+    for fde in all_fdes:
+        if type(fde) is not dict or frozenset(fde) != _FDE_KEYS:
+            raise ValueError('FDE record has wrong keys')
+        _fde(fde)
+        if fde['fde'] in by_fde:
+            raise ValueError('duplicate FDE records')
+        by_fde[fde['fde']] = fde
+    indexes = {}
+    for entry in entries:
+        _va(entry['start'], 'unwind entry start')
+        if entry['start'] in indexes:
+            raise ValueError('duplicate unwind entry start')
+        indexes[entry['start']] = entry
     all_starts = {}
     for fde in all_fdes:
         all_starts[fde['start']] = all_starts.get(fde['start'], 0) + 1
@@ -412,13 +710,19 @@ def select_fdes(data, secs):
         if entry is None or all_starts.get(start) != 1:
             raise ValueError('missing or ambiguous selected FDE start')
         fde = by_fde.get(entry['fde'])
-        if fde is None or fde['start'] != start or fde['end'] <= start or fde['end'] > entry['next_index_upper_bound']:
+        if (fde is None or fde['start'] != start or fde['end'] <= start
+                or fde['end'] > entry['next_index_upper_bound']):
             raise ValueError('invalid selected FDE extent or unwind index')
         selected[start] = (fde, entry)
-    return selected
+    return _selected(selected)
 
 
 def owner(selected, va, size=1):
+    _selected(selected)
+    _va(va, 'instruction address')
+    _int(size, 'instruction size', 1, U64_MAX)
+    if va + size > (1 << 64):
+        raise ValueError('instruction range wraps the address space')
     found = [start for start, (fde, _) in selected.items()
              if start <= va and va + size <= fde['end']]
     if len(found) != 1:
@@ -427,18 +731,27 @@ def owner(selected, va, size=1):
 
 
 def target_owner(selected, va):
+    _selected(selected)
+    _va(va, 'target address')
     found = [start for start, (fde, _) in selected.items() if start <= va < fde['end']]
     return found[0] if len(found) == 1 else None
 
 
 def relative_record(data, secs, relocations, label, slot):
-    row = relocations.get(slot)
+    _data(data, 'image data')
+    _name(label, 'relocation label')
+    row = _relocation_row(relocations, slot)
     if row is None:
         raise ValueError('missing selected relocation')
+    if row['addend'] < 0:
+        raise ValueError('selected relocation addend outside address space')
     off, section = va_offset(secs, slot, 8)
+    if off + 8 > len(data):
+        raise ValueError('relocation slot exceeds file')
     result = {'label': label, 'slot_va': hex(slot), 'slot_file_offset': hex(off),
-              'slot_section': section, 'slot_bytes': data[off:off + 8].hex(),
-              'record_file_offset': hex(row['file_offset']), 'record_bytes': row['bytes'].hex(),
+              'slot_section': section, 'slot_bytes': bytes(data[off:off + 8]).hex(),
+              'record_file_offset': hex(row['file_offset']),
+              'record_bytes': row['bytes'].hex(),
               'relocation_type': row['type'], 'symbol_index': row['symbol'],
               'addend': hex(row['addend'])}
     if row['symbol']:
@@ -447,25 +760,40 @@ def relative_record(data, secs, relocations, label, slot):
 
 
 def location_record(data, secs, relocations, slot):
+    _data(data, 'image data')
+    _va(slot, 'location slot')
+    if slot + 24 > (1 << 64):
+        raise ValueError('location record wraps the address space')
     address = relative_target(relocations, slot)
-    size, line, col = struct.unpack('<QII', read_va(data, secs, slot + 8, 16))
+    size, line, col = struct.unpack('<QII', bytes(read_va(data, secs, slot + 8, 16)))
     if not 0 < size < 256 or not line or not col:
         raise ValueError('invalid Location-shaped record')
-    raw_path = read_va(data, secs, address, size)
+    raw_path = bytes(read_va(data, secs, address, size))
+    try:
+        path = raw_path.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('Location-shaped record path is not ASCII')
+    _printable(path, 'Location path')
     suffix_at = raw_path.find(b'evm_rpc/src/')
     if suffix_at < 0 or not raw_path.endswith(b'.rs'):
         raise ValueError('Location-shaped record is outside EVM RPC scope')
     off, _ = va_offset(secs, slot, 24)
     path_off, _ = va_offset(secs, address, size)
+    if off + 24 > len(data) or path_off + size > len(data):
+        raise ValueError('Location-shaped record exceeds file')
     return {'slot_va': hex(slot), 'slot_file_offset': hex(off),
-            'slot_bytes': data[off:off + 24].hex(), 'path_va': hex(address),
+            'slot_bytes': bytes(data[off:off + 24]).hex(), 'path_va': hex(address),
             'path_file_offset': hex(path_off), 'path_size': size,
-            'path_sha256': digest(raw_path), 'path_suffix': raw_path[suffix_at:].decode('ascii'),
+            'path_sha256': digest(raw_path),
+            'path_suffix': raw_path[suffix_at:].decode('ascii'),
             'line': line, 'column': col}
 
 
 def selector_word(data, secs, site, base_lea_site):
-    raw = read_va(data, secs, site, 11)
+    _data(data, 'image data')
+    _va(site, 'selector store site')
+    _va(base_lea_site, 'selector base LEA site')
+    raw = bytes(read_va(data, secs, site, 11))
     if raw[:3] == b'\x66\xc7\x83':
         disp, value = struct.unpack_from('<IH', raw, 3)
         length = 9
@@ -474,7 +802,7 @@ def selector_word(data, secs, site, base_lea_site):
         length = 11
     else:
         raise ValueError('unsupported selector initialisation store')
-    base_insn = read_va(data, secs, base_lea_site, 8)
+    base_insn = bytes(read_va(data, secs, base_lea_site, 8))
     if base_insn[:3] in (b'\x4c\x8d\xa3', b'\x4c\x8d\xb3'):
         base_offset = struct.unpack_from('<I', base_insn, 3)[0]
         base_len = 7
@@ -483,53 +811,122 @@ def selector_word(data, secs, site, base_lea_site):
         base_len = 8
     else:
         raise ValueError('unsupported embedded future address')
-    state_load = read_va(data, secs, 0x2a0408a, 7)
+    state_load = bytes(read_va(data, secs, 0x2a0408a, 7))
     if state_load[:3] != b'\x0f\xb6\x86':
         raise ValueError('unexpected permit state load')
     state_offset = disp - base_offset
     if state_offset != struct.unpack_from('<I', state_load, 3)[0]:
         raise ValueError('selector store is not in the expected embedded future')
     return {'store_va': hex(site), 'bytes': raw[:length].hex(),
-            'future_base_lea_va': hex(base_lea_site), 'future_base_lea_bytes': base_insn[:base_len].hex(),
+            'future_base_lea_va': hex(base_lea_site),
+            'future_base_lea_bytes': base_insn[:base_len].hex(),
             'future_base_offset': base_offset, 'state_offset': state_offset,
             'initial_state': value & 255, 'selector': value >> 8}
 
 
 def indirect_offset(data, secs, site, prefix):
-    raw = read_va(data, secs, site, len(prefix) + 1)
+    _data(data, 'image data')
+    _va(site, 'indirect callback site')
+    if type(prefix) is not bytes or not 1 <= len(prefix) <= 8:
+        raise ValueError('expected exact non-empty bytes indirect callback prefix')
+    raw = bytes(read_va(data, secs, site, len(prefix) + 1))
     if not raw.startswith(prefix):
         raise ValueError('unexpected indirect callback instruction')
     return raw[-1]
 
 
 def tsv(columns, rows):
+    if type(columns) is not list or not columns:
+        raise ValueError('expected exact non-empty list of TSV columns')
+    for column in columns:
+        _name(column, 'TSV column')
+    if len(set(columns)) != len(columns):
+        raise ValueError('duplicate TSV column')
+    if type(rows) is not list:
+        raise ValueError('expected exact list of TSV rows')
+    rendered = []
+    for row in rows:
+        if type(row) is not list or len(row) != len(columns):
+            raise ValueError('TSV row does not name every column')
+        cells = []
+        for cell in row:
+            if type(cell) is int:
+                cells.append(str(_int(cell, 'TSV integer cell', 0, U64_MAX)))
+            else:
+                cells.append(_printable(cell, 'TSV cell', allow_empty=True))
+        rendered.append(cells)
     buf = io.StringIO(newline='')
     writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
     writer.writerow(columns)
-    writer.writerows(rows)
+    writer.writerows(rendered)
     return buf.getvalue().encode('utf-8')
 
 
+def _json_value(value, seen=()):
+    if value is None or type(value) is bool:
+        if value is not None:
+            raise ValueError('expected exact JSON value')
+        return value
+    if type(value) is int:
+        return _int(value, 'JSON integer', -(1 << 63), U64_MAX)
+    if type(value) is str:
+        return _printable(value, 'JSON string', allow_empty=True)
+    if id(value) in seen:
+        raise ValueError('cyclic JSON value')
+    if type(value) is list:
+        return [_json_value(item, seen + (id(value),)) for item in value]
+    if type(value) is dict:
+        out = {}
+        for key, item in value.items():
+            _printable(key, 'JSON key')
+            out[key] = _json_value(item, seen + (id(value),))
+        return out
+    raise ValueError('expected exact JSON value')
+
+
+def _render_json(value):
+    return (json.dumps(_json_value(value), indent=2, sort_keys=True,
+                       allow_nan=False) + '\n').encode('utf-8')
+
+
 def data_anchor(data, secs, va, size):
+    _data(data, 'image data')
+    _va(va, 'anchor address')
+    _int(size, 'anchor size', 1, U64_MAX)
     off, section = va_offset(secs, va, size)
-    value = read_va(data, secs, va, size)
+    value = bytes(read_va(data, secs, va, size))
+    try:
+        text = value.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('literal anchor is not ASCII')
+    _printable(text, 'literal anchor text')
     return {'va': hex(va), 'file_offset': hex(off), 'section': section,
-            'length': size, 'bytes': value.hex(), 'text': value.decode('ascii')}
+            'length': size, 'bytes': value.hex(), 'text': text}
 
 
 def call_at(data, secs, site):
+    _data(data, 'image data')
+    _va(site, 'call site')
     return decode_relative(read_va(data, secs, site, 6), site)
 
 
 def route_record(data, secs, relocations, name, lea_site, length_site, register_site,
-                 descriptor_lea, callback_lea, poll_lea, selector_site, base_site, inner_call_site,
-                 endpoint_lea):
+                 descriptor_lea, callback_lea, poll_lea, selector_site, base_site,
+                 inner_call_site, endpoint_lea):
+    _data(data, 'image data')
+    if type(name) is not str or not _METHOD_RE.match(name):
+        raise ValueError('expected canonical method name')
+    for site in (lea_site, length_site, register_site, descriptor_lea, callback_lea,
+                 poll_lea, selector_site, base_site, inner_call_site, endpoint_lea):
+        _va(site, 'route site')
     literal = lea_target(read_va(data, secs, lea_site, 7), lea_site)
-    length_raw = read_va(data, secs, length_site, 5)
+    length_raw = bytes(read_va(data, secs, length_site, 5))
     if length_raw[0] != 0xb9:
         raise ValueError('method length is not the expected mov ecx immediate')
     length = struct.unpack_from('<I', length_raw, 1)[0]
-    literal_bytes = read_va(data, secs, literal, length)
+    if length != len(name):
+        raise ValueError('registered method literal mismatch')
+    literal_bytes = bytes(read_va(data, secs, literal, length))
     if literal_bytes != name.encode('ascii'):
         raise ValueError('registered method literal mismatch')
     if lea_target(read_va(data, secs, endpoint_lea, 7), endpoint_lea) != literal:
@@ -537,11 +934,13 @@ def route_record(data, secs, relocations, name, lea_site, length_site, register_
     register = call_at(data, secs, register_site)
     if register['kind'] != 'call_rel32':
         raise ValueError('registration is not a direct call')
-    tag_raw = read_va(data, secs, descriptor_lea + 12, 9)
+    if descriptor_lea + 21 > (1 << 64):
+        raise ValueError('method descriptor wraps the address space')
+    tag_raw = bytes(read_va(data, secs, descriptor_lea + 12, 9))
     if tag_raw[:5] != b'\x48\xc7\x44\x24\x08':
         raise ValueError('unexpected method descriptor tag store')
     tag = struct.unpack_from('<I', tag_raw, 5)[0]
-    tag_cmp = read_va(data, secs, 0x2e38f99, 4)
+    tag_cmp = bytes(read_va(data, secs, 0x2e38f99, 4))
     if tag_cmp[:3] != b'\x48\x83\xf8' or tag != tag_cmp[3]:
         raise ValueError('method descriptor tag does not match dispatch arm')
     method_vtable = lea_target(read_va(data, secs, descriptor_lea, 7), descriptor_lea)
@@ -556,28 +955,42 @@ def route_record(data, secs, relocations, name, lea_site, length_site, register_
     result = {'method': name, 'literal_va': hex(literal), 'literal_length': length,
               'literal_bytes': literal_bytes.hex(), 'literal_lea_va': hex(lea_site),
               'length_va': hex(length_site), 'registration_call_va': hex(register_site),
-              'registration_target': hex(register['target']), 'descriptor_lea_va': hex(descriptor_lea),
-              'descriptor_vtable_va': hex(method_vtable), 'descriptor_tag': tag, 'callback_slot_va': hex(method_vtable + callback_offset),
+              'registration_target': hex(register['target']),
+              'descriptor_lea_va': hex(descriptor_lea),
+              'descriptor_vtable_va': hex(method_vtable), 'descriptor_tag': tag,
+              'callback_slot_va': hex(method_vtable + callback_offset),
               'callback_target': hex(callback), 'future_vtable_lea_va': hex(callback_lea),
-              'future_vtable_va': hex(future_vtable), 'future_poll_slot_va': hex(future_vtable + future_offset),
+              'future_vtable_va': hex(future_vtable),
+              'future_poll_slot_va': hex(future_vtable + future_offset),
               'future_poll_target': hex(poll), 'inner_vtable_lea_va': hex(poll_lea),
-              'inner_vtable_va': hex(inner_vtable), 'inner_poll_slot_va': hex(inner_vtable + inner_offset),
-              'inner_poll_target': hex(inner_poll), 'endpoint_literal_lea_va': hex(endpoint_lea),
+              'inner_vtable_va': hex(inner_vtable),
+              'inner_poll_slot_va': hex(inner_vtable + inner_offset),
+              'inner_poll_target': hex(inner_poll),
+              'endpoint_literal_lea_va': hex(endpoint_lea),
               'initialisation': selector_word(data, secs, selector_site, base_site)}
     return result
 
 
 def displacement(data, secs, site, opcode, width):
     """Extract the displacement of one specifically identified instruction."""
-    if width not in (1, 4):
+    _data(data, 'image data')
+    _va(site, 'transport instruction site')
+    if type(opcode) is not bytes or not 1 <= len(opcode) <= 8:
+        raise ValueError('expected exact non-empty bytes transport opcode')
+    if type(width) is not int or width not in (1, 4):
         raise ValueError('unsupported displacement width')
-    raw = read_va(data, secs, site, len(opcode) + width)
+    raw = bytes(read_va(data, secs, site, len(opcode) + width))
     if raw[:len(opcode)] != opcode:
         raise ValueError('transport instruction mismatch')
     return int.from_bytes(raw[len(opcode):], 'little')
 
 
 def transport_record(data, secs, relocations, selected):
+    _data(data, 'image data')
+    _sections(secs)
+    if type(relocations) is not dict:
+        raise ValueError('expected exact dict of relocations')
+    _selected(selected)
     # The chosen offsets are instruction encodings, not source-level types.
     # The branches carrying a value through these ranges remain conditional.
     box = lea_target(read_va(data, secs, 0x2e38206, 7), 0x2e38206)
@@ -593,12 +1006,15 @@ def transport_record(data, secs, relocations, selected):
         ('request_future_poll', future + 0x18, 0x2e3d46e),
     ]
     for _, slot, anchor in closure_slots:
+        _va(slot, 'closure slot')
         if relative_target(relocations, slot) != owner(selected, anchor):
             raise ValueError('closure relocation does not reach the anchored FDE')
     if factory != owner(selected, 0x2dd6b16):
         raise ValueError('stored constructor differs from the anchored FDE')
+
     def d(site, opcode, width):
         return displacement(data, secs, site, bytes.fromhex(opcode), width)
+
     # The final stack slot may already have changed during the map merge.
     stack_map = d(0x2e38127, '660f6f4424', 1)
     stage_write = d(0x2e3812d, 'f30f7f4424', 1)
@@ -635,23 +1051,32 @@ def transport_record(data, secs, relocations, selected):
 
 def build(data):
     # Digest admission precedes all parsing and all filesystem writes.
+    _data(data, 'image data', exact=True)
     check_digest(data)
+    _validate_tables()
     secs = sections(data)
     selected = select_fdes(data, secs)
     relocations = parse_relocations(data, secs)
-    header = next(s for s in secs if s['name'] == '.eh_frame_hdr')
+    header = _named_section(secs, '.eh_frame_hdr')
     functions = []
     for start in sorted(selected):
         fde, entry = selected[start]
-        body = read_va(data, secs, start, fde['end'] - start)
+        if frozenset(fde) != _FDE_KEYS or frozenset(entry) != _ENTRY_KEYS:
+            raise ValueError('selected FDE record has wrong keys')
+        body = bytes(read_va(data, secs, start, fde['end'] - start))
         offset, section = va_offset(secs, start, len(body))
-        fde_size = struct.unpack('<I', read_va(data, secs, fde['fde'], 4))[0] + 4
-        cie_size = struct.unpack('<I', read_va(data, secs, fde['cie'], 4))[0] + 4
+        fde_size = struct.unpack('<I', bytes(read_va(data, secs, fde['fde'], 4)))[0] + 4
+        cie_size = struct.unpack('<I', bytes(read_va(data, secs, fde['cie'], 4)))[0] + 4
         fde_off, _ = va_offset(secs, fde['fde'], fde_size)
         cie_off, _ = va_offset(secs, fde['cie'], cie_size)
+        if fde_off + fde_size > len(data) or cie_off + cie_size > len(data):
+            raise ValueError('FDE/CIE record exceeds file')
         index_off = header['offset'] + 12 + 8 * entry['index']
+        if index_off + 8 > header['offset'] + header['size'] or index_off + 8 > len(data):
+            raise ValueError('unwind index entry outside .eh_frame_hdr')
         functions.append({'start_va': hex(start), 'end_va_exclusive': hex(fde['end']),
-                          'length': len(body), 'file_offset': hex(offset), 'section': section,
+                          'length': len(body), 'file_offset': hex(offset),
+                          'section': section,
                           'body_sha256': digest(body), 'fde_va': hex(fde['fde']),
                           'fde_file_offset': hex(fde_off),
                           'fde_bytes': data[fde_off:fde_off + fde_size].hex(),
@@ -663,7 +1088,7 @@ def build(data):
     windows = []
     witness_ranges = []
     for label, site, expected_hex in WITNESSES:
-        expected = bytes.fromhex(expected_hex)
+        expected = _hexbytes(expected_hex, 'witness bytes')
         actual = expect_bytes(read_va(data, secs, site, len(expected)), expected)
         start = owner(selected, site, len(actual))
         off, section = va_offset(secs, site, len(actual))
@@ -677,12 +1102,14 @@ def build(data):
         raw = read_va(data, secs, site, 6)
         branch = decode_branch(raw, site)
         start = owner(selected, site, branch['size'])
-        if not any(lo <= site and site + branch['size'] <= hi for lo, hi in witness_ranges):
+        if not any(lo <= site and site + branch['size'] <= hi
+                   for lo, hi in witness_ranges):
             raise ValueError('conditional branch not covered by a frozen witness')
         if target_owner(selected, branch['target']) != start:
             raise ValueError('conditional branch leaves its selected FDE')
         off, _ = va_offset(secs, site, branch['size'])
-        branches.append([name, hex(site), hex(off), branch['bytes'].hex(), branch['condition'],
+        branches.append([name, hex(site), hex(off), branch['bytes'].hex(),
+                         branch['condition'],
                          hex(branch['fallthrough']), hex(branch['target']), explanation])
     calls = []
     for name, site in CALLS:
@@ -694,8 +1121,10 @@ def build(data):
         target = actual
         if edge['kind'].endswith('_slot'):
             target = relative_target(relocations, actual)
-        calls.append([name, hex(site), hex(off), edge['bytes'].hex(), hex(start), edge['kind'],
-                      hex(actual), hex(target), hex(target_owner(selected, target))
+        calls.append([name, hex(site), hex(off), edge['bytes'].hex(), hex(start),
+                      edge['kind'],
+                      hex(actual), hex(target),
+                      hex(target_owner(selected, target))
                       if target_owner(selected, target) is not None else ''])
     tables = []
     for name, base, start, count in TABLES:
@@ -704,11 +1133,15 @@ def build(data):
         dests = decode_table(raw, base, start, fde['end'], count)
         for i, dst in enumerate(dests):
             off, _ = va_offset(secs, base + 4*i, 4)
-            tables.append([name, i, hex(base), hex(base + 4*i), hex(off), raw[4*i:4*i + 4].hex(),
+            tables.append([name, i, hex(base), hex(base + 4*i), hex(off),
+                           bytes(raw[4*i:4*i + 4]).hex(),
                            hex(dst), hex(start)])
-    slots = [relative_record(data, secs, relocations, label, slot) for label, slot in SLOTS]
+    slots = [relative_record(data, secs, relocations, label, slot)
+             for label, slot in SLOTS]
     slot_index = {row['label']: row for row in slots}
-    if slot_index['key_comparator']['relocation_type'] != 6 or slot_index['key_comparator']['symbol']['name'] != 'bcmp':
+    comparator = slot_index['key_comparator']
+    if (comparator['relocation_type'] != 6 or 'symbol' not in comparator
+            or comparator['symbol']['name'] != 'bcmp'):
         raise ValueError('router comparator does not resolve to the expected dynamic symbol')
     for label, _ in SLOTS:
         if label != 'key_comparator':
@@ -716,26 +1149,34 @@ def build(data):
     transport = transport_record(data, secs, relocations, selected)
     routes = [
         route_record(data, secs, relocations, 'eth_call', 0x2a05fab, 0x2a05fba,
-                     0x2a05fbf, 0x2d02fc8, 0x2d0326d, 0x2d090a2, 0x2a2a2ba, 0x2a2a2c8, 0x2d090c3, 0x2a2a1fd),
+                     0x2a05fbf, 0x2d02fc8, 0x2d0326d, 0x2d090a2, 0x2a2a2ba,
+                     0x2a2a2c8, 0x2d090c3, 0x2a2a1fd),
         route_record(data, secs, relocations, 'eth_estimateGas', 0x2a06017, 0x2a06026,
-                     0x2a0602b, 0x2d02a88, 0x2d03c0d, 0x2d06804, 0x2a22780, 0x2a22790, 0x2d0681e, 0x2a226bd),
+                     0x2a0602b, 0x2d02a88, 0x2d03c0d, 0x2d06804, 0x2a22780,
+                     0x2a22790, 0x2d0681e, 0x2a226bd),
     ]
     # Check that each independently decoded chain ends at the corresponding
     # observed state-machine entry and that both initialise selector zero.
     for route in routes:
-        for key in ('registration_target', 'callback_target', 'future_poll_target', 'inner_poll_target'):
+        for key in ('registration_target', 'callback_target', 'future_poll_target',
+                    'inner_poll_target'):
             value = int(route[key], 16)
             if value not in selected:
                 raise ValueError('method chain target is not an indexed FDE start')
-        if owner(selected, int(route['descriptor_lea_va'], 16)) != int(route['registration_target'], 16):
+        if owner(selected, int(route['descriptor_lea_va'], 16)) != int(
+                route['registration_target'], 16):
             raise ValueError('descriptor is outside its registration target')
-        if owner(selected, int(route['future_vtable_lea_va'], 16)) != int(route['callback_target'], 16):
+        if owner(selected, int(route['future_vtable_lea_va'], 16)) != int(
+                route['callback_target'], 16):
             raise ValueError('future table is outside its callback target')
-        if owner(selected, int(route['inner_vtable_lea_va'], 16)) != int(route['future_poll_target'], 16):
+        if owner(selected, int(route['inner_vtable_lea_va'], 16)) != int(
+                route['future_poll_target'], 16):
             raise ValueError('inner table is outside its future poll target')
-        if owner(selected, int(route['initialisation']['store_va'], 16)) != int(route['inner_poll_target'], 16):
+        if owner(selected, int(route['initialisation']['store_va'], 16)) != int(
+                route['inner_poll_target'], 16):
             raise ValueError('selector initialisation is outside its inner poll target')
-        if owner(selected, int(route['endpoint_literal_lea_va'], 16)) != int(route['inner_poll_target'], 16):
+        if owner(selected, int(route['endpoint_literal_lea_va'], 16)) != int(
+                route['inner_poll_target'], 16):
             raise ValueError('method literal is outside its inner poll target')
         if route['initialisation']['selector'] != 0:
             raise ValueError('unexpected method selector')
@@ -744,74 +1185,121 @@ def build(data):
         raise ValueError('unexpected filter-path selector')
     filter_comparisons = []
     for site in (0x2a2cfab, 0x2a2cfb9, 0x2a2cfc7, 0x2a2cfd5, 0x2a2cfe3):
-        raw = read_va(data, secs, site, 12)
+        raw = bytes(read_va(data, secs, site, 12))
         if raw[:4] != b'\x49\x81\xbc\x24':
             raise ValueError('unexpected filter comparison')
-        displacement, threshold = struct.unpack_from('<II', raw, 4)
+        displacement_value, threshold = struct.unpack_from('<II', raw, 4)
         off, _ = va_offset(secs, site, len(raw))
         filter_comparisons.append({'site_va': hex(site), 'file_offset': hex(off),
-                                   'bytes': raw.hex(), 'object_offset': displacement,
+                                   'bytes': raw.hex(),
+                                   'object_offset': displacement_value,
                                    'unsigned_limit': threshold})
-    unwrap_insn = read_va(data, secs, 0x2e382c9, 5)
+    unwrap_insn = bytes(read_va(data, secs, 0x2e382c9, 5))
     if unwrap_insn[:1] != b'\xbe':
         raise ValueError('unexpected merge diagnostic length instruction')
     unwrap_len = struct.unpack_from('<I', unwrap_insn, 1)[0]
     unwrap_va = lea_target(read_va(data, secs, 0x2e382ac, 7), 0x2e382ac)
     anchors = [data_anchor(data, secs, 0x6023ac, len(b'evm_rpc_expensive_call_permit')),
                data_anchor(data, secs, 0x453cf0, len(b'Method not found')),
-               data_anchor(data, secs, 0x433a75, read_va(data, secs, 0x433a74, 1)[0]),
+               data_anchor(data, secs, 0x433a75,
+                           bytes(read_va(data, secs, 0x433a74, 1))[0]),
                data_anchor(data, secs, unwrap_va, unwrap_len)]
-    if anchors[0]['text'] != 'evm_rpc_expensive_call_permit' or anchors[1]['text'] != 'Method not found':
+    if (anchors[0]['text'] != 'evm_rpc_expensive_call_permit'
+            or anchors[1]['text'] != 'Method not found'):
         raise ValueError('diagnostic literal mismatch')
     cap_site = 0x175d300
-    cap_bytes = read_va(data, secs, cap_site, 10)
+    cap_bytes = bytes(read_va(data, secs, cap_site, 10))
     if cap_bytes[:2] != b'\x49\xbc':
         raise ValueError('unexpected selector capacity instruction')
     cap = {'site_va': hex(cap_site), 'bytes': cap_bytes.hex(),
            'value': hex(struct.unpack_from('<Q', cap_bytes, 2)[0])}
     records = {'schema': 're011-node115-evm-permit-routing-v1',
                'binary': {'release': '115', 'sha256': digest(data), 'size': len(data)},
-               'coordinates': 'linked ELF virtual addresses; FDE ends exclusive; file offsets zero based',
+               'coordinates': 'linked ELF virtual addresses; FDE ends exclusive; '
+                              'file offsets zero based',
                'functions': functions, 'witnesses': windows, 'relocations': slots,
-               'routes': routes, 'transport': transport, 'filter_selector': filter_init,
-               'filter_comparisons': filter_comparisons, 'selector_capacity_cap': cap,
-               'locations': [location_record(data, secs, relocations, slot) for slot in LOCATIONS],
+               'routes': routes, 'transport': transport,
+               'filter_selector': filter_init,
+               'filter_comparisons': filter_comparisons,
+               'selector_capacity_cap': cap,
+               'locations': [location_record(data, secs, relocations, slot)
+                             for slot in LOCATIONS],
                'literal_anchors': anchors,
-               'limitations': ['Selected FDEs are unwind ranges rather than source-function proof.',
-                               'Instruction windows are curated, not an instruction census.',
-                               'Method association assumes successful insertion, entry preservation through merge, and selected dynamic calls.',
-                               'External symbol binding, opaque callees and runtime reachability are unverified.']}
+               'limitations': ['Selected FDEs are unwind ranges rather than '
+                               'source-function proof.',
+                               'Instruction windows are curated, not an '
+                               'instruction census.',
+                               'Method association assumes successful insertion, '
+                               'entry preservation through merge, and selected '
+                               'dynamic calls.',
+                               'External symbol binding, opaque callees and '
+                               'runtime reachability are unverified.']}
     route_rows = []
     for r in routes:
-        route_rows.append([r['method'], r['literal_va'], r['literal_length'], r['registration_call_va'],
-                           r['registration_target'], r['descriptor_vtable_va'], r['callback_slot_va'],
-                           r['callback_target'], r['future_vtable_va'], r['future_poll_target'],
-                           r['inner_vtable_va'], r['inner_poll_target'], r['initialisation']['selector']])
+        route_rows.append([r['method'], r['literal_va'], r['literal_length'],
+                           r['registration_call_va'],
+                           r['registration_target'], r['descriptor_vtable_va'],
+                           r['callback_slot_va'],
+                           r['callback_target'], r['future_vtable_va'],
+                           r['future_poll_target'],
+                           r['inner_vtable_va'], r['inner_poll_target'],
+                           r['initialisation']['selector']])
     return {
-        'evidence.json': (json.dumps(records, indent=2, sort_keys=True) + '\n').encode('utf-8'),
+        'evidence.json': _render_json(records),
         'branches.tsv': tsv(['label', 'site_va', 'file_offset', 'bytes', 'condition',
                              'fallthrough_va', 'target_va', 'taken_when'], branches),
-        'calls.tsv': tsv(['label', 'site_va', 'file_offset', 'bytes', 'source_fde_va', 'kind',
-                          'direct_target_or_slot_va', 'static_target_va', 'selected_target_fde_va'], calls),
-        'states.tsv': tsv(['table', 'state', 'base_va', 'entry_va', 'file_offset', 'entry_bytes',
+        'calls.tsv': tsv(['label', 'site_va', 'file_offset', 'bytes', 'source_fde_va',
+                          'kind',
+                          'direct_target_or_slot_va', 'static_target_va',
+                          'selected_target_fde_va'], calls),
+        'states.tsv': tsv(['table', 'state', 'base_va', 'entry_va', 'file_offset',
+                           'entry_bytes',
                            'target_va', 'fde_start_va'], tables),
         'methods.tsv': tsv(['method', 'literal_va', 'length', 'registration_call_va',
-                            'registration_target', 'descriptor_vtable_va', 'callback_slot_va',
-                            'callback_target', 'future_vtable_va', 'future_poll_target',
-                            'inner_vtable_va', 'inner_poll_target', 'selector'], route_rows),
+                            'registration_target', 'descriptor_vtable_va',
+                            'callback_slot_va',
+                            'callback_target', 'future_vtable_va',
+                            'future_poll_target',
+                            'inner_vtable_va', 'inner_poll_target', 'selector'],
+                           route_rows),
     }
 
 
+def _write_atomic(path, value):
+    if type(path) is not Path or type(value) is not bytes:
+        raise ValueError('expected exact Path and bytes packet file')
+    tmp = path.with_name(path.name + '.tmp')
+    try:
+        tmp.write_bytes(value)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple)
+                             or any(type(item) is not str for item in argv)):
+        print('evm_permit_routing115: expected exact list of string arguments',
+              file=sys.stderr)
+        return 2
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         result = build(args.binary.read_bytes())
+        if (type(result) is not dict
+                or set(result) != {'evidence.json', 'branches.tsv', 'calls.tsv',
+                                   'states.tsv', 'methods.tsv'}
+                or any(type(value) is not bytes for value in result.values())):
+            raise ValueError('generated packet has wrong identity')
         args.out.mkdir(parents=True, exist_ok=True)
-        for name, value in result.items():
-            (args.out / name).write_bytes(value)
+        for name in sorted(result):
+            _write_atomic(args.out / name, result[name])
     except (OSError, ValueError, struct.error, UnicodeDecodeError) as exc:
         print(f'evm_permit_routing115: {exc}', file=sys.stderr)
         return 2
