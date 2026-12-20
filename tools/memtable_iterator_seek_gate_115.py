@@ -83,6 +83,12 @@ def probe(words, base, rounds, hash32):
     rotates right 12 after each non-final round. Round 0 is always
     tested, even when rounds is 0, so max(rounds, 1) rounds run.
     """
+    # words is the sparse probe-word map (index -> qword): a list
+    # or tuple indexes by position and a dict subclass can spell a
+    # hit through __getitem__ for an index it does not hold, so
+    # only an exact dict is the modelled map.
+    if type(words) is not dict:
+        raise ValueError("words must be an exact dict")
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%r12),%r10d at 0x5f08e4a).
     # base is the dword word index probe_base produces (a dword
