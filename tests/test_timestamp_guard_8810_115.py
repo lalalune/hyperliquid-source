@@ -209,11 +209,10 @@ def main():
           Status(0x104, 0x100, None) == Status(4, 0, None))
 
     test_view_and_slot_shapes_refused()
+    test_status_msg_exact_text_or_none()
     print("%d checks pass" % len(CHECKS))
 
 
-if __name__ == "__main__":
-    main()
 
 def test_view_and_slot_shapes_refused():
     # Builder views are exact strings: None/falsy non-strings do
@@ -287,3 +286,23 @@ def test_view_and_slot_shapes_refused():
     else:
         raise AssertionError("expected ValueError for describe")
     assert events == []
+
+
+def test_status_msg_exact_text_or_none():
+    # Status.msg is exact text or None: non-string spellings and
+    # str subclasses refuse instead of aliasing the message slot.
+    class SubStr(str):
+        pass
+    for bad in (123, b"x", [], True, SubStr("x")):
+        try:
+            Status(CODE_INVALID_ARGUMENT, 0, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad msg accepted: %r" % (bad,))
+    assert Status(CODE_OK, 0, None).msg is None
+    assert Status(CODE_INVALID_ARGUMENT, 0, "x").msg == "x"
+
+
+if __name__ == "__main__":
+    main()
