@@ -70,13 +70,17 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can spell a different word
+    # through __and__ than its face value when masked here (bool
+    # included), so the snapshot field read would not be the
+    # native qword the caller wrote.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _dword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & 0xFFFFFFFF
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
