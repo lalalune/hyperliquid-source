@@ -446,3 +446,34 @@ class ExactSectionAndSpanOperandsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             re115.tsv(('a',), [(True,)])
         self.assertEqual(re115.tsv(('a',), [('x',)]), b'a\nx\n')
+
+
+class LsdaOrderWitnessRangeTest(unittest.TestCase):
+
+    def _lsda(self, rows, **fkw):
+        table = b''.join(bytes(r) for r in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        secs = [dict(name='.gcc_except_table', type=1, flags=2, address=0x1000, offset=0, size=len(data))]
+        fde = dict(start=0x2000, end=0x2010, lsda=0x1000, role='r')
+        fde.update(fkw)
+        return data, secs, fde
+
+    def test_lsda_requires_ordered_positive_rows(self):
+        for rows in [[(0, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                re115.parse_lsda(*self._lsda(rows))
+        self.assertEqual(len(re115.parse_lsda(*self._lsda([(0, 2, 1, 0)]))), 1)
+
+    def test_witness_and_transfer_ranges_stay_in_u64_space(self):
+        import struct as _s
+        row = {'start': 0x100, 'end': 0x110}
+        for rows, addr, size in [([row], (1 << 64) - 2, 10),
+                                 ([{'start': 0x100, 'end': 0x100}], 0x100, 1)]:
+            with self.subTest(addr=addr), self.assertRaises(ValueError):
+                re115.callsite_witness(rows, addr, size)
+        self.assertEqual(re115.callsite_witness([row], 0x100, 5), row)
+        with self.assertRaises(ValueError):
+            re115.decode_transfer(b'\xe8' + _s.pack('<i', -10), (1 << 64) - 2)
+        self.assertEqual(re115.decode_transfer(b'\xe8\x00\x00\x00\x00', 0x1000),
+                         ('call', 0x1005))

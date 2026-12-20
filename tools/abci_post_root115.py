@@ -472,7 +472,7 @@ def decode_transfer(raw, va):
     else:
         raise ValueError('unsupported fixed transfer instruction')
     target = va + len(raw) + disp
-    if not 0 <= target <= MASK:
+    if va + len(raw) > (1 << 64) or not 0 <= target <= MASK:
         raise ValueError('transfer target outside address space')
     return kind, target
 
@@ -643,7 +643,7 @@ def parse_lsda(data, secs, fde):
     limit = p + length
     if limit > ceiling or limit > type_base:
         raise ValueError('LSDA call-site table exceeds bounds')
-    rows = []
+    rows, previous_end = [], 0
     while p < limit:
         first = p
         start, p = uleb(data, p, limit)
@@ -651,8 +651,10 @@ def parse_lsda(data, secs, fde):
         landing, p = uleb(data, p, limit)
         action, p = uleb(data, p, limit)
         span = fde['end'] - fde['start']
-        if start + size > span or landing >= span and landing != 0:
-            raise ValueError('LSDA row escapes the selected FDE')
+        if (not size or start < previous_end or start + size > span
+                or landing >= span and landing != 0):
+            raise ValueError('LSDA row escapes the selected FDE or overlaps')
+        previous_end = start + size
         rows.append({'record_offset': first, 'start': fde['start'] + start,
                      'end': fde['start'] + start + size,
                      'landing': fde['start'] + landing if landing else None,
@@ -667,10 +669,10 @@ def callsite_witness(rows, address, size):
         raise ValueError('call site address and size must be exact int')
     if type(rows) not in (list, tuple) or any(
             type(r) is not dict or type(r.get('start')) is not int
-            or type(r.get('end')) is not int or not 0 <= r['start'] <= r['end']
+            or type(r.get('end')) is not int or not 0 <= r['start'] < r['end'] <= (1 << 64)
             for r in rows):
         raise ValueError('invalid call-site rows')
-    if address < 0 or size <= 0:
+    if address < 0 or size <= 0 or address + size > (1 << 64):
         raise ValueError('invalid call size')
     touching = [r for r in rows if address < r['end'] and r['start'] < address + size]
     complete = [r for r in touching if r['start'] <= address and address + size <= r['end']]
