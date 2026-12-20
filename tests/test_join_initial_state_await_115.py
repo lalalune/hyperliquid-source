@@ -104,5 +104,17 @@ class ExactShapeTests(unittest.TestCase):
                 packet.call_census(b'', targets)
 
 
+
+class ExactJoinInitialStateAwaitControls(unittest.TestCase):
+    def test_exact_data_and_render_operands(self):
+        for fn, args in ((packet.location, (bytearray(), {}, 0x6447158)),
+                         (packet.call_census, (bytearray(), (packet.SPAWN,))),
+                         (packet.bind, (bytearray(), [])), (packet.bind, (b'', ()))):
+            with self.assertRaisesRegex(ValueError, 'requires exact'):
+                fn(*args)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
