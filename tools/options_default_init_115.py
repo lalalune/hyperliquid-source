@@ -223,7 +223,11 @@ def _check_option_keys(opts):
     # Option keys are field offsets: a float key such as 8.0
     # hashes and compares equal to +0x08, so refuse any non-exact
     # key before the init stores through it.
-    if not isinstance(opts, dict):
+    # Exact dict only: a subclass can spell its keys through
+    # __iter__ and mutate-then-raise through update(), so the
+    # key check would pass on fields the update never wrote
+    # (or half-wrote) instead of the spelled options object.
+    if type(opts) is not dict:
         raise ValueError("options must be a dict of offset fields")
     for key in opts:
         _exact_offset(key, "option offset key")
