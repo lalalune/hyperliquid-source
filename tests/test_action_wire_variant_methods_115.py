@@ -100,6 +100,28 @@ class ExactRowShapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 check_arm_classes(rows)
 
+    def test_index_tag_and_call_field_placement_are_exact(self):
+        # Class counts alone do not spell the inventory: every row
+        # claiming index 0, a bogus tag, an unknown class, or a
+        # zero-byte arm carrying call fields must refuse.
+        def spelled(mutate):
+            rows = _rows(20, 72)
+            mutate(rows)
+            return rows
+
+        cases = [
+            spelled(lambda r: [row.__setitem__(0, 0) for row in r]),
+            spelled(lambda r: r[5].__setitem__(1, '0x999')),
+            spelled(lambda r: r[5].__setitem__(0, 6)),
+            spelled(lambda r: r[30].__setitem__(3, 'mystery-prefix')),
+            spelled(lambda r: r[30].__setitem__(6, '0x1000')),
+            spelled(lambda r: r[30].__setitem__(5, '0x36c4000')),
+            _rows(20, 72)[:-1],
+        ]
+        for rows in cases:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                check_arm_classes(rows)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -61,6 +61,21 @@ def check_arm_classes(rows):
         raise ValueError('check_arm_classes requires exact rows: a list of '
                          '[int, str, str, str, str, str, str, str] with '
                          'non-empty slot/target on indirect-call arms')
+    # The inventory is the 92 table arms in order: row i is index i
+    # with tag hex(TAG_BASE + i), a known arm class, and call
+    # site/slot/target fields only on indirect-call arms. Before,
+    # 92 rows all claiming index 0 with bogus tags -- or a
+    # zero-byte arm carrying a GOT slot -- passed as the recorded
+    # 20/72/0 inventory as long as the class counts matched.
+    if len(rows) != COUNT or any(
+            r[0] != i or r[1] != hex(TAG_BASE + i)
+            or r[3] not in ('indirect-call', 'zero-byte-local-prefix',
+                            'other-prefix')
+            or (r[3] != 'indirect-call' and (r[5] or r[6] or r[7]))
+            for i, r in enumerate(rows)):
+        raise ValueError('check_arm_classes requires exact rows: the '
+                         '92 arms in index/tag order with call fields '
+                         'only on indirect-call arms')
     call_rows = [r for r in rows if r[3] == 'indirect-call']
     calls = len(call_rows)
     zero = sum(r[3] == 'zero-byte-local-prefix' for r in rows)
