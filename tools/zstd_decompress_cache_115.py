@@ -145,6 +145,38 @@ def build_table(ncpu):
     return Table(ncpu)
 
 
+def _validate_table(table, allow_dead=False):
+    # The table/entry shapes build_table constructs: an exact Table
+    # whose shift/count/alloc agree (count == 1 << shift), an exact
+    # entries list of exact Entry objects, an exact-int marker (the
+    # -1 ownership word -- a float -1.0 must not alias it in
+    # teardown's equality), and a claim word that is the entry
+    # itself or None. Duck-typed tables/entries and respelled
+    # containers are not shapes the native table ever has.
+    if type(table) is not Table or type(table.alive) is not bool:
+        raise ValueError("table must be an exact Table with exact alive")
+    if type(table.shift) is not int or type(table.count) is not int \
+            or type(table.alloc_bytes) is not int \
+            or not 3 <= table.shift <= 30 \
+            or table.count != 1 << table.shift \
+            or table.alloc_bytes != table.count * ENTRY_SIZE \
+            + TABLE_ALLOC_OVERHEAD:
+        raise ValueError("table shift/count/alloc must agree exactly")
+    if type(table.entries) is not list:
+        raise ValueError("table entries must be an exact list")
+    if not table.alive:
+        if not allow_dead or table.entries:
+            raise ValueError("table is torn down")
+        return table
+    if len(table.entries) != table.count:
+        raise ValueError("table entries must number count")
+    for entry in table.entries:
+        if type(entry) is not Entry or type(entry.marker) is not int \
+                or not (entry.claim is entry or entry.claim is None):
+            raise ValueError("table entries must be exact Entry objects")
+    return table
+
+
 # ---------------------------------------------------------------------------
 # Claim (0x61c1e10) and the per-thread seed (0x61c4080).
 # ---------------------------------------------------------------------------
@@ -169,6 +201,10 @@ def pick_index(cpu, seed_state, shift):
     cpu = _s32(cpu)
     if cpu >= 0:
         return cpu & mask
+    # The seed cell is read only on this fallback path; there it
+    # must be the exact SeedState, not a duck-typed advance().
+    if type(seed_state) is not SeedState:
+        raise ValueError("seed_state must be an exact SeedState")
     return seed_state.advance() & mask
 
 
@@ -180,11 +216,14 @@ def claim(table, cpu, seed_state, create):
     with index -1 when the slot was already claimed. The out pair
     starts as (None, -1), exactly as the binary initialises it.
     """
+    _validate_table(table)
     out_obj, out_index = None, -1
     index = pick_index(cpu, seed_state, table.shift)
     entry = table.entries[index]
     if entry.claim is entry:
         # lock cmpxchg(entry+0x10, expect=entry, new=0) succeeded.
+        if entry.obj is None and not callable(create):
+            raise ValueError("create must be callable")
         entry.claim = None
         if entry.obj is None:
             entry.obj = create()
@@ -194,6 +233,8 @@ def claim(table, cpu, seed_state, create):
         # Contended: the slot is already claimed. A fresh private
         # DCtx goes to the caller, never into the slot.
         if out_obj is None:
+            if not callable(create):
+                raise ValueError("create must be callable")
             out_obj, out_index = create(), -1
     return out_obj, out_index
 
@@ -238,8 +279,14 @@ def teardown(table, free):
     delete[] the array and delete the 16-byte table. Returns the
     list of freed objects, in the binary's last-to-first order."""
     freed = []
-    if table is None or not table.alive:
+    if table is None:
         return freed
+    _validate_table(table, allow_dead=True)
+    if not table.alive:
+        return freed
+    if any(entry.obj is not None and entry.marker == MARKER_OWNED
+           for entry in table.entries) and not callable(free):
+        raise ValueError("free must be callable")
     for entry in reversed(table.entries):
         if entry.obj is not None and entry.marker == MARKER_OWNED:
             free(entry.obj)
@@ -260,6 +307,8 @@ def make_holder(kind, arg_a, arg_b, create):
         raise ValueError("kind must be an exact integer")
     if kind & 0xFF != KIND_ZSTD:
         return None
+    if not callable(create):
+        raise ValueError("create must be callable")
     return {
         "size": 0x38,
         "vtable": FACTORY_VTABLE,
@@ -284,7 +333,13 @@ class Cache:
         self.built = False
 
     def get(self, ncpu):
+        if type(self.built) is not bool:
+            raise ValueError("cache built flag must be an exact bool")
         if not self.built:
+            if self.table is not None:
+                raise ValueError("unbuilt cache must hold no table")
             self.table = build_table(ncpu)
             self.built = True
+        else:
+            _validate_table(self.table, allow_dead=True)
         return self.table

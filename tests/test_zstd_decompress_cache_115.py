@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
 from zstd_decompress_cache_115 import (
-    Entry, SeedState, Table, build_table, claim, cpuid_picker,
+    Cache, Entry, SeedState, Table, build_table, claim, cpuid_picker,
     cpu_feature_flag, create_dctx, make_holder, mersenne_step,
     pick_index, table_params, teardown,
 )
@@ -177,6 +177,63 @@ def main():
             n += check("non-exact spelling refused", False)
     n += check("non-7 kind args unread",
                make_holder(6, True, "x", lambda: None) is None)
+
+    # Exact table/entry/seed/cache shapes: duck-typed tables, a
+    # float -1.0 marker aliasing the ownership word, tuple entries,
+    # an inconsistent shift/count, a fake seed cell, and a respelled
+    # cache flag/table all refuse; genuine shapes are unchanged.
+    class _FakeSeed:
+        def advance(self):
+            return 5
+
+    def _marker_float_table():
+        t = build_table(4)
+        claim(t, 0, SeedState(1), lambda: object())
+        t.entries[0].marker = -1.0
+        return t
+
+    def _tuple_entries_table():
+        t = build_table(4)
+        t.entries = tuple(t.entries)
+        return t
+
+    def _shift_mismatch_table():
+        t = build_table(4)
+        t.shift = 5
+        return t
+
+    def _dead_table():
+        t = build_table(4)
+        teardown(t, lambda obj: None)
+        return t
+
+    def _fake_cache():
+        c = Cache()
+        c.built = "yes"
+        c.table = "fake"
+        return c
+
+    for make in (lambda: teardown(_marker_float_table(), lambda o: None),
+                 lambda: teardown(_tuple_entries_table(), lambda o: None),
+                 lambda: claim(_shift_mismatch_table(), 3, SeedState(1),
+                               lambda: object()),
+                 lambda: claim(_dead_table(), 0, SeedState(1),
+                               lambda: object()),
+                 lambda: pick_index(-1, _FakeSeed(), 3),
+                 lambda: _fake_cache().get(4),
+                 lambda: claim(build_table(4), 0, SeedState(1), None),
+                 lambda: make_holder(7, 0, 0, None)):
+        try:
+            make()
+        except ValueError:
+            n += check("non-exact shape refused", True)
+        else:
+            n += check("non-exact shape refused", False)
+    cache = Cache()
+    n += check("cache builds once exactly",
+               cache.get(4) is cache.get(999) and cache.built is True)
+    n += check("cpu path seed unread", pick_index(10, None, 3) == 2)
+    n += check("teardown None still empty", teardown(None, None) == [])
 
     print("all %d tests passed" % n)
     return 0
