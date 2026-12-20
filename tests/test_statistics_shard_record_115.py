@@ -312,6 +312,23 @@ def main():
     test_exactness_hardening()
     test_percentile_clamps_to_recorded_range()
     failed = [n for n, ok in CHECKS if not ok]
+    # A multi-dimensional (or 0-d) C-contiguous memoryview must
+    # refuse: cast("B") would flatten it into a byte string
+    # nobody supplied flat.
+    import statistics_shard_record_115 as _mod
+    _flat = bytes(range(64))
+    for _view in (memoryview(_flat).cast('B', shape=[8, 8]),
+                  memoryview(_flat).cast('B', shape=[64, 1]),
+                  memoryview(b'a').cast('B', shape=[])):
+        try:
+            _mod._bytes(_view, 'buffer')
+        except ValueError:
+            check('multi-dimensional memoryview refused', True)
+        else:
+            check('multi-dimensional memoryview refused', False)
+    check('plain 1-D memoryview still reads', _mod._bytes(memoryview(_flat), 'buffer') == _flat)
+    check('wide-format 1-D memoryview still reads', _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd')
+
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0
