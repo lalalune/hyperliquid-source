@@ -329,6 +329,9 @@ def verify_windows(data, secs, frames):
 
 
 def decode_transfer(raw, site, expected=None):
+    require(type(raw) in (bytes, bytearray) and type(site) is int
+            and (expected is None or type(expected) is int),
+            'transfer operands must be exact')
     require(len(raw) >= 2, 'short transfer')
     if raw[0] in (0xe8, 0xe9):
         size, disp, kind = 5, 1, 'call' if raw[0] == 0xe8 else 'jump'
@@ -341,8 +344,11 @@ def decode_transfer(raw, site, expected=None):
     else:
         raise ValueError('unsupported transfer opcode')
     require(len(raw) >= size, 'truncated transfer')
+    require(0 <= site and site + size <= (1 << 64),
+            'transfer site outside u64 address space')
     delta = struct.unpack_from('<b' if size == 2 else '<i', raw, disp)[0]
     target = site + size + delta
+    require(0 <= target < (1 << 64), 'transfer target outside u64 address space')
     require(expected is None or target == expected, 'transfer destination changed')
     return kind, size, target
 
@@ -393,9 +399,13 @@ def location(data, secs, relocs, va):
 
 
 def rel_lea(data, secs, va, prefix):
+    require(type(va) is int, 'LEA address must be exact')
     raw = read_va(data, secs, va, len(prefix) + 4, executable=True)
     require_bytes(raw[:len(prefix)], prefix, 'RIP-relative LEA')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    require(0 <= va and va + len(raw) <= (1 << 64) and 0 <= target < (1 << 64),
+            'LEA target outside u64 address space')
+    return target
 
 
 def literal(data, secs, va, length):
