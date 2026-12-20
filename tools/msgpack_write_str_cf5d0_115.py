@@ -72,7 +72,11 @@ def _qword(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # spell its length/contents through overridden dunders, so
+    # the header tier and payload would describe bytes the
+    # caller never handed over.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the payload bytes.
@@ -122,7 +126,13 @@ class Buffer:
         if capacity < 0:
             raise ValueError("capacity must be non-negative")
         contents = _bytes_like(contents, "contents")
-        assert len(contents) <= capacity
+        # Contents longer than the capacity break the descriptor
+        # invariant (data is exactly capacity bytes): the slice
+        # store below would silently extend data past capacity
+        # and length would start beyond it. An assert is not a
+        # guard -- it vanishes under python -O.
+        if len(contents) > capacity:
+            raise ValueError("contents longer than capacity")
         self.capacity = capacity
         self.data = bytearray(capacity)
         self.data[:len(contents)] = contents
@@ -130,7 +140,15 @@ class Buffer:
         self.grow_requests = []
 
     def bytes(self):
-        return bytes(self.data[:self.length])
+        # Re-read the descriptor exactly: a bool length would
+        # slice one byte, a subclass data spell its contents,
+        # and a length past the allocation silently truncate.
+        if type(self.data) is not bytearray:
+            raise ValueError("buffer data is not an exact bytearray")
+        length = _exact(self.length, "length")
+        if length < 0 or length > len(self.data):
+            raise ValueError("buffer length outside its allocation")
+        return bytes(self.data[:length])
 
 
 def pinned_growth(buf):
@@ -139,14 +157,27 @@ def pinned_growth(buf):
     is max(2 * capacity, length + additional, 8). Returns a
     callable taking (length, additional)."""
 
+    if type(buf) is not Buffer:
+        raise ValueError("growth target is not an exact Buffer")
+
     def grow(length, additional):
-        _exact(buf.capacity, "capacity")
-        _exact(buf.length, "length")
-        _exact(length, "length")
-        _exact(additional, "additional")
-        new_capacity = max(2 * buf.capacity, length + additional, 8)
+        # The descriptor fields and the request are byte counts:
+        # read them exactly and refuse negatives, which would
+        # otherwise copy a truncated prefix (data[:negative])
+        # into a capacity the request never asked for.
+        capacity = _exact(buf.capacity, "capacity")
+        buf_length = _exact(buf.length, "length")
+        length = _exact(length, "length")
+        additional = _exact(additional, "additional")
+        if capacity < 0 or buf_length < 0 or length < 0 \
+                or additional < 0:
+            raise ValueError("growth counts must be non-negative")
+        if type(buf.data) is not bytearray \
+                or buf_length > len(buf.data):
+            raise ValueError("buffer descriptor is inconsistent")
+        new_capacity = max(2 * capacity, length + additional, 8)
         new_data = bytearray(new_capacity)
-        new_data[:buf.length] = buf.data[:buf.length]
+        new_data[:buf_length] = buf.data[:buf_length]
         buf.data = new_data
         buf.capacity = new_capacity
 
@@ -163,6 +194,17 @@ def write_str(buf, payload, grow):
     The payload length drives the header through its low 32
     bits and the payload step at full width, as pinned.
     """
+    # The descriptor is the modelled Buffer: a duck-typed or
+    # subclass object can spell capacity/length/data through
+    # properties, answering differently at the capacity check
+    # and the store, and a non-list grow_requests crashes raw
+    # on append after the decision to grow was taken.
+    if type(buf) is not Buffer:
+        raise ValueError("buf is not an exact Buffer")
+    if type(buf.data) is not bytearray:
+        raise ValueError("buffer data is not an exact bytearray")
+    if type(buf.grow_requests) is not list:
+        raise ValueError("grow_requests is not an exact list")
     payload = _bytes_like(payload, "payload")
     # Capacity/length are descriptor qwords: re-read them exact
     # and masked to 64 bits before any store, in case they were
@@ -178,12 +220,27 @@ def write_str(buf, payload, grow):
         # remaining = capacity - length as a wrapped qword, compared
         # unsigned: length > capacity never grows.
         if (buf.capacity - buf.length) & MASK64 < n:
+            # Refuse a non-callable growth step before recording
+            # the request: appending first would leave a phantom
+            # request for a call that never ran, then crash raw.
+            if not callable(grow):
+                raise ValueError("grow is not callable")
             buf.grow_requests.append((buf.length, n))
             grow(buf.length, n)
             # The routine reloads the descriptor after growth;
-            # those fields are qwords again on re-read.
+            # those fields are qwords again on re-read. The
+            # growth contract is capacity >= length + n with the
+            # allocation to match: a step that leaves less (or
+            # swaps in a non-bytearray data) must refuse here,
+            # before the store, not store into a descriptor the
+            # routine would never see after a real growth.
             buf.capacity = _qword(buf.capacity, "capacity")
             buf.length = _qword(buf.length, "length")
+            if type(buf.data) is not bytearray \
+                    or (buf.capacity - buf.length) & MASK64 < n \
+                    or buf.length + n > len(buf.data):
+                raise ValueError(
+                    "growth left capacity below length + additional")
 
     def put(start, chunk):
         if start + len(chunk) > len(buf.data):
