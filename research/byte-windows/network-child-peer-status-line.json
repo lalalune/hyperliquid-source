@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re012-child-peer-status-50e7c90",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84835472,
+      "end": 84836640,
+      "label": "Clocked JSON line for child_peers status (0x50e7c90)",
+      "target_body_sha256": "eb56923669adfb5eac17a7568896de6fd75b3bd9ad10b670861ba8c95f4af049",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-child-peer-status-line/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1168,
+        "body_sha256": "c4f45559dc83f3abba2a8dee75053e397b0278d3d8b907c5bb8b297486d25080"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested child snapshot reporter",
+      "boundary_basis": "Full #115 .text FDE, borrowed peer map, ring and tree calls, typed key and value, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re012-child-peer-status-50457f0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84170736,
+      "end": 84172012,
+      "label": "serde_core 1.0.229 collect_seq with serde_json 1.0.154 over ordered child-peer pairs (0x50457f0)",
+      "target_body_sha256": "2062bb1a73633bf7864fa4dea7eb5d1d883694239304da6db8def3eff35ff765",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-child-peer-status-line/bodies.bin",
+        "encoding": "binary",
+        "offset": 1168,
+        "length": 1276,
+        "body_sha256": "1f7fe7774bc78f1a2808a04568d1ddc42a63b125d3de311f21459833b829dba1"
+      },
+      "source_kind": "Vendored Serde sequence instantiated with the typed peer iterator and JSON formatter",
+      "boundary_basis": "Full #115 .text FDE, borrowed peer map, ring and tree calls, typed key and value, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-child-peer-status-line/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}

@@ -48,7 +48,8 @@ class NativeEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(self.data[:-1])
         changed = bytearray(self.data)
-        changed[self.verify.Image(changed).off(0x5a61e40)] ^= 1
+        changed[self.verify.Image(self.data).off(0x5a61e40)] ^= 1
+        changed = bytes(changed)
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(changed)
         with self.assertRaisesRegex(ValueError, 'body digest'):
