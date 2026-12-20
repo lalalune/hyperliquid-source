@@ -155,6 +155,25 @@ def main():
     strings[0x00] = StringField("inline", MyInt(3))
     check(destroy_object(obj(strings=strings)) == [],
           "inline capacity stays unread")
+    # A modelled field deleted after construction is a missing
+    # field: ValueError, not a raw AttributeError. The inline
+    # capacity stays unread, as on the intact path.
+    for field in ("label", "child", "next", "str_a", "str_b"):
+        node = Node("D")
+        delattr(node, field)
+        expect_raises(lambda node=node: destroy_object(obj(teardown=node)),
+                      "deleted node field " + field)
+    for field in ("kind", "capacity"):
+        strings = inline_strings()
+        strings[0x00] = StringField("heap", 3)
+        delattr(strings[0x00], field)
+        expect_raises(lambda strings=strings:
+                      destroy_object(obj(strings=strings)),
+                      "deleted heap string field " + field)
+    strings = inline_strings()
+    del strings[0x00].capacity
+    check(destroy_object(obj(strings=strings)) == [],
+          "deleted inline capacity stays unread")
     # A child chain far deeper than the recursion limit still
     # destroys, deepest child first.
     deep = None
