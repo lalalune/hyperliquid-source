@@ -470,6 +470,8 @@ def hash2x64(data, seed=None):
     Unseeded runs with seed 0. Lengths above 128 are out of scope
     (the one-shot delegates to the len_129to240 / hashLong helpers).
     """
+    if type(data) not in (bytes, bytearray) or (seed is not None and type(seed) is not int):
+        raise ValueError('hash2x64 requires exact bytes/bytearray data and exact int seed')
     if seed is None:
         low, high = xxh3_128bits(data)
     else:
@@ -478,6 +480,8 @@ def hash2x64(data, seed=None):
 
 def hash2x64_model(data, seed=None):
     """Independent model of the Hash2x64 wrappers."""
+    if type(data) not in (bytes, bytearray) or (seed is not None and type(seed) is not int):
+        raise ValueError('hash2x64_model requires exact bytes/bytearray data and exact int seed')
     if seed is None:
         low, high = ref_128bits(data)
     else:
@@ -610,6 +614,8 @@ def bijective_hash2x64(a, b, c):
     Returns (out1, out2). Follows the disassembly instruction by
     instruction; see the packet README for the register-level walk.
     """
+    if type(a) is not int or type(b) is not int or type(c) is not int:
+        raise ValueError('bijective_hash2x64 requires exact int a/b/c')
     # s = (b^a) ^ (0x59973f0033362349 - c)   (0x61c3e14..0x61c3e31)
     s = ((b ^ a) ^ ((0x59973F0033362349 - c) & MASK64)) & MASK64
     lo = s & MASK32
@@ -659,6 +665,8 @@ def bijective_hash2x64_model(a, b, c):
     with explicit 32-bit splits and a shared avalanche helper, so a
     misread of one register flow shows up as a mismatch.
     """
+    if type(a) is not int or type(b) is not int or type(c) is not int:
+        raise ValueError('bijective_hash2x64_model requires exact int a/b/c')
     M = MASK64
 
     def mul32(x, k):
