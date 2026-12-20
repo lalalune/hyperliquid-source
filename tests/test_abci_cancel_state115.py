@@ -658,3 +658,25 @@ class MarkerKindThresholdOrderTest(unittest.TestCase):
                          ('fixed-array', 5))
         self.assertEqual(study.marker_kind(0xa5, 0x80, 0x90, 0xa0, 15),
                          ('other', None))
+
+
+class TransferDispatchRangeTest(unittest.TestCase):
+    def test_transfer_targets_stay_in_u64_space(self):
+        self.assertEqual(study.decode_transfer(0x1000, b'\xe8\x00\x00\x00\x00'), 0x1005)
+        for va, raw in ((-100, b'\xe8\x00\x00\x00\x00'),
+                        (0x100, b'\xe8' + struct.pack('<i', -0x1000)),
+                        ((1 << 64) - 2, b'\xe8\x00\x00\x00\x00')):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                study.decode_transfer(va, raw)
+
+    def test_dispatch_base_and_first_byte_ranges(self):
+        raw = b'\x00' * (33 * 4)
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(study.decode_dispatch(raw, 0x3c74400, 0x5b, digest)[0][1], '0x5b')
+        for first in (-5, 250):
+            with self.subTest(first=first), self.assertRaises(ValueError):
+                study.decode_dispatch(raw, 0x3c74400, first, digest)
+        rel = 0x3c745e8 + 1000
+        negative = struct.pack('<i', rel) * 33
+        with self.assertRaises(ValueError):
+            study.decode_dispatch(negative, -1000, 0x5b, hashlib.sha256(negative).hexdigest())

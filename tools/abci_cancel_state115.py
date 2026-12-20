@@ -480,16 +480,20 @@ def decode_transfer(va, raw):
     if type(va) is not int or type(raw) is not bytes:
         raise ValueError('transfer va must be exact int and raw exact bytes')
     if len(raw) == 2 and (0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb):
-        return va + 2 + struct.unpack_from('<b', raw, 1)[0]
-    if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
-        return va + 5 + struct.unpack_from('<i', raw, 1)[0]
-    if len(raw) == 6 and (raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f
-                          or raw[:2] in (b'\xff\x15', b'\xff\x25')):
-        return va + 6 + struct.unpack_from('<i', raw, 2)[0]
-    if (len(raw) == 7 and raw[0] in (0x48, 0x4c) and raw[1] in (0x8d, 0x8b)
+        target = va + 2 + struct.unpack_from('<b', raw, 1)[0]
+    elif len(raw) == 5 and raw[0] in (0xe8, 0xe9):
+        target = va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    elif len(raw) == 6 and (raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f
+                            or raw[:2] in (b'\xff\x15', b'\xff\x25')):
+        target = va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    elif (len(raw) == 7 and raw[0] in (0x48, 0x4c) and raw[1] in (0x8d, 0x8b)
             and raw[2] & 0xc7 == 5):
-        return va + 7 + struct.unpack_from('<i', raw, 3)[0]
-    raise ValueError('unsupported selected instruction')
+        target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
+    else:
+        raise ValueError('unsupported selected instruction')
+    if not 0 <= va < (1 << 64) or va + len(raw) > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return target
 
 
 def validate_transfer(va, actual, expected, target):
@@ -656,6 +660,10 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
             or type(first_byte) is not int or type(expected_hash) is not str
             or len(raw) != 33 * 4 or hashlib.sha256(raw).hexdigest() != expected_hash):
         raise ValueError('selected JSON table bytes differ')
+    if not 0 <= base or base + len(raw) > (1 << 64):
+        raise ValueError('selected JSON table base outside u64 address space')
+    if not 0 <= first_byte or first_byte + 32 > 255:
+        raise ValueError('selected JSON table first byte outside byte range')
     rows = []
     for i in range(len(raw) // 4):
         rel = struct.unpack_from('<i', raw, 4 * i)[0]
