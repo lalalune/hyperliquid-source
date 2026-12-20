@@ -451,3 +451,32 @@ class RangeContainedCounterTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TransferLsdaRangeTest(unittest.TestCase):
+    def test_transfer_targets_stay_in_u64_space(self):
+        self.assertEqual(subject.decode_transfer(0x1000, b'\xe8\x00\x00\x00\x00'), ('call', 0x1005))
+        for site, raw in ((-100, b'\xe8\x00\x00\x00\x00'),
+                          (0x100, b'\xe8' + struct.pack('<i', -0x1000)),
+                          ((1 << 64) - 2, b'\xe8\x00\x00\x00\x00')):
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                subject.decode_transfer(site, raw)
+
+    @staticmethod
+    def lsda(rows):
+        table = b''.join(bytes(row) for row in rows)
+        return b'\xff\x9b' + bytes([2 + len(table), 1, len(table)]) + table
+
+    def test_lsda_fde_range_must_be_u64_ordered(self):
+        self.assertEqual(len(subject.parse_lsda(self.lsda([(0, 5, 6, 0)]), 0, 100, 120)), 1)
+        for start, end in ((-100, 120), (120, 100), ((1 << 64) - 10, (1 << 64) + 5)):
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                subject.parse_lsda(self.lsda([(0, 5, 6, 0)]), 0, start, end)
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(self.lsda([]), 0, 120, 100)
+
+    def test_file_offset_requires_exact_ints(self):
+        secs = [dict(name='.text', type=1, flags=6, address=0, offset=0, size=0x100)]
+        self.assertEqual(subject.file_offset(b'\x00' * 0x100, secs, 1, 4), (1, '.text'))
+        with self.assertRaises(ValueError):
+            subject.file_offset(b'\x00' * 0x100, secs, True, 4)
