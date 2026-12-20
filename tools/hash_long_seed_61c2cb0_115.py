@@ -172,9 +172,13 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    # Exact buffer types only, as in the sibling merge model: a
+    # bytes/bytearray subclass can spell different bytes through
+    # __getitem__/__len__ than the buffer handed in, so the stripe
+    # and merge reads would hash bytes nobody supplied.
+    if type(value) is bytes or type(value) is bytearray:
         return value
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         try:
             return value.cast("B")
         except (TypeError, ValueError):
@@ -183,6 +187,13 @@ def _bytes_like(value, name):
 
 
 def _acc_words(acc):
+    # Exact list/tuple only: iterating alone reads a dict's keys
+    # as the accumulator qwords, an 8-byte bytes value as eight
+    # byte-valued qwords, and a list subclass through its own
+    # __iter__ spelling. Identity, not membership, so a subclass
+    # metaclass cannot lie its way past the check.
+    if type(acc) is not list and type(acc) is not tuple:
+        raise ValueError("accumulator must be an exact list/tuple")
     words = [_exact(w, "accumulator") for w in acc]
     if len(words) != 8:
         raise ValueError("accumulator must hold 8 qwords")
@@ -190,6 +201,10 @@ def _acc_words(acc):
 
 
 def _secret_words(secret):
+    # Same exact-container rule for the 24 secret qwords: a dict
+    # or 24-byte bytes secret must not spell the stack secret.
+    if type(secret) is not list and type(secret) is not tuple:
+        raise ValueError("secret must be an exact list/tuple")
     words = [_exact(w, "secret qword") for w in secret]
     if len(words) != 24:
         raise ValueError("secret must hold 24 qwords")
