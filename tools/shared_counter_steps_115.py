@@ -133,10 +133,14 @@ def call_census(data, targets):
 
 
 def frame_of(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame_of requires exact list fdes')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame_of requires exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
