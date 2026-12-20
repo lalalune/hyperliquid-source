@@ -491,6 +491,21 @@ def main():
     n += check("deleted seed cache refused",
                _refused(_seed.pointer))
 
+    def _spaced(raw):
+        out = bytearray()
+        for byte in raw:
+            out += bytes([byte, 0xEE])
+        return memoryview(bytes(out))[::2]
+    for _raw in (b"12345678",):
+        for _view in (_spaced(_raw), memoryview(_raw)[::-1],
+                      memoryview(bytearray(_raw * 2)).cast(
+                          "B", (2, len(_raw)))):
+            n += check("strided tid refused",
+                       _refused(lambda v=_view: ThreadSeed(v)))
+        n += check("contiguous tid view seeds identically",
+                   ThreadSeed(memoryview(_raw)).pointer()
+                   == ThreadSeed(_raw).pointer())
+
     print("all %d tests passed" % n)
     return 0
 
