@@ -99,6 +99,14 @@ def hash_delegate(data, seed):
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")
+        if not data.c_contiguous:
+            # A strided view (memoryview(buf)[::2]) is still a
+            # 1-d byte view in the contract length range, but
+            # tobytes() gathers every second byte: the hash was
+            # of a byte string that exists nowhere in the buffer,
+            # while the delegate reads len contiguous bytes from
+            # the pointer. Refuse the strided spelling.
+            raise TypeError("data must be a contiguous byte buffer")
         data = data.tobytes()
     elif type(data) in (bytes, bytearray):
         data = bytes(data)
