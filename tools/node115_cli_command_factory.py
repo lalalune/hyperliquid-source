@@ -16,7 +16,10 @@ def require(ok, message):
         raise ValueError(message)
 
 def read_va(blob, secs, address, size):
-    require(isinstance(size, int) and size >= 0, 'invalid extent')
+    # Exact ints only: bool/int subclasses spell an address/size
+    # (size=True reads one byte) the caller never named as ints.
+    require(type(address) is int and type(size) is int and size >= 0,
+            'invalid extent')
     candidates = [s for s in secs if s['type'] != 8 and s['address'] <= address
                   and address + size <= s['address'] + s['size']]
     require(len(candidates) == 1, 'not uniquely file-backed')
