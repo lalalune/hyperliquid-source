@@ -8,6 +8,11 @@ the terminator offset and the FDE start-address/extent census directly from
 the pinned .eh_frame bytes and compares every derived value with the recorded
 packet research/work-items/RE-001-node115-ehframe-cie-census/evidence.json.
 
+Every identity fact -- the ELF header, the .eh_frame/.text section headers,
+the CIE/FDE stream and the recorded packet -- is read through one validated
+identity reader, so a malformed or mismatched spelling cannot silently attest
+the census.
+
 Usage:
   python3 tools/foundation_ehframe_cie_census.py            verify the packet
   python3 tools/foundation_ehframe_cie_census.py --derive   print derived values
@@ -36,189 +41,407 @@ TEXT_SIZE = 83719936
 MASK64 = (1 << 64) - 1
 NUL = bytes([0])
 ELF_MAGIC = bytes([0x7f, 0x45, 0x4c, 0x46])
+ELF64_SECTION = 64
+EM_X86_64 = 62
+SHT_PROGBITS = 1
+SHT_STRTAB = 3
+
+# The exact section identity each census input must carry:
+# name -> (type, allowed flags)
+_SECTION_IDENTITY = {
+    '.eh_frame': (SHT_PROGBITS, (0x2,)),
+    '.text': (SHT_PROGBITS, (0x6,)),
+}
 
 
 class CheckError(Exception):
     pass
 
 
-def uleb(buf, off):
+def _exact_bytes(data, what):
+    if type(data) is not bytes:
+        raise CheckError(what + ' is not exact bytes')
+    return data
+
+
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise CheckError(what + ' is not an exact integer')
+    return value
+
+
+def _leb(buf, off, end, signed, what):
     result = 0
     shift = 0
+    start = off
     while True:
-        if off >= len(buf):
-            raise CheckError('truncated ULEB128 at 0x%x' % off)
+        if off >= end:
+            raise CheckError('truncated %s at 0x%x' % (what, start))
         byte = buf[off]
         off += 1
-        result |= (byte & 0x7f) << shift
-        if not byte & 0x80:
-            return result, off
-        shift += 7
-        if shift > 63:
-            raise CheckError('oversized ULEB128 ending at 0x%x' % off)
-
-
-def sleb(buf, off):
-    result = 0
-    shift = 0
-    while True:
-        if off >= len(buf):
-            raise CheckError('truncated SLEB128 at 0x%x' % off)
-        byte = buf[off]
-        off += 1
+        if shift >= 64:
+            raise CheckError('oversized %s at 0x%x' % (what, start))
         result |= (byte & 0x7f) << shift
         shift += 7
         if not byte & 0x80:
-            if byte & 0x40:
-                result -= 1 << shift
-            return result, off
-        if shift > 63:
-            raise CheckError('oversized SLEB128 ending at 0x%x' % off)
+            break
+    if result > MASK64:
+        raise CheckError('%s overflows 64 bits at 0x%x' % (what, start))
+    value = result
+    if signed and byte & 0x40:
+        value = result - (1 << shift)
+    # Canonical (minimal) spelling only: re-encoding must reproduce the bytes.
+    encoded = bytearray()
+    rest = value
+    while True:
+        piece = rest & 0x7f
+        rest >>= 7
+        if signed:
+            done = (rest == 0 and not piece & 0x40) or \
+                (rest == -1 and piece & 0x40)
+        else:
+            done = rest == 0
+        encoded.append(piece if done else piece | 0x80)
+        if done:
+            break
+    if bytes(encoded) != buf[start:off]:
+        raise CheckError('non-canonical %s at 0x%x' % (what, start))
+    return value, off
 
 
-def read_encoded(buf, off, enc, field_va):
+def uleb(buf, off, end=None):
+    _exact_bytes(buf, 'LEB128 input')
+    if end is None:
+        end = len(buf)
+    return _leb(buf, off, end, False, 'ULEB128')
+
+
+def sleb(buf, off, end=None):
+    _exact_bytes(buf, 'LEB128 input')
+    if end is None:
+        end = len(buf)
+    return _leb(buf, off, end, True, 'SLEB128')
+
+
+def read_encoded(buf, off, enc, field_va, end=None):
+    '''Read one DW_EH_PE encoded pointer exactly as spelled.
+
+    The format nibble selects the stored width (DW_EH_PE_uleb128 really is a
+    ULEB128, absptr really is 8 bytes); the application nibble must be
+    absolute or pc-relative; the indirect bit is reported by the caller where
+    it matters and never folded away here.
+    '''
+    _exact_bytes(buf, 'encoded pointer input')
+    _exact_int(enc, 'DW_EH_PE encoding')
+    _exact_int(field_va, 'encoded pointer field address')
+    if not 0 <= enc <= 0xff:
+        raise CheckError('DW_EH_PE encoding 0x%x is not a byte' % enc)
+    if end is None:
+        end = len(buf)
     fmt = enc & 0x0f
     app = enc & 0x70
     if fmt == 0x01:
-        val = struct.unpack_from('<Q', buf, off)[0]
-        off += 8
-    elif fmt == 0x02:
-        val = struct.unpack_from('<H', buf, off)[0]
-        off += 2
-    elif fmt == 0x03:
-        val = struct.unpack_from('<I', buf, off)[0]
-        off += 4
-    elif fmt == 0x04:
-        val = struct.unpack_from('<Q', buf, off)[0]
-        off += 8
+        val, off = _leb(buf, off, end, False, 'ULEB128')
     elif fmt == 0x09:
-        val, off = sleb(buf, off)
-    elif fmt == 0x0a:
-        val = struct.unpack_from('<h', buf, off)[0]
-        off += 2
-    elif fmt == 0x0b:
-        val = struct.unpack_from('<i', buf, off)[0]
-        off += 4
-    elif fmt == 0x0c:
-        val = struct.unpack_from('<q', buf, off)[0]
-        off += 8
+        val, off = _leb(buf, off, end, True, 'SLEB128')
     else:
-        raise CheckError('unsupported DW_EH_PE format 0x%02x at 0x%x' % (fmt, off))
+        sizes = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8,
+                 0x0a: 2, 0x0b: 4, 0x0c: 8}
+        if fmt not in sizes:
+            raise CheckError('unsupported DW_EH_PE format 0x%02x at 0x%x'
+                             % (fmt, off))
+        size = sizes[fmt]
+        if off + size > end:
+            raise CheckError('truncated encoded pointer at 0x%x' % off)
+        code = {0x00: 'Q', 0x02: 'H', 0x03: 'I', 0x04: 'Q',
+                0x0a: 'h', 0x0b: 'i', 0x0c: 'q'}[fmt]
+        val = struct.unpack_from('<' + code, buf, off)[0]
+        off += size
     if app == 0x10:
         val = (val + field_va) & MASK64
     elif app != 0x00:
         raise CheckError('unsupported DW_EH_PE application 0x%02x' % app)
-    return val, off
+    return val & MASK64, off
 
 
 def elf_sections(data):
-    if data[:4] != ELF_MAGIC:
-        raise CheckError('target is not an ELF file')
-    if data[4] != 2 or data[5] != 1:
-        raise CheckError('target is not ELF64 little-endian')
-    shoff = struct.unpack_from('<Q', data, 0x28)[0]
-    shentsize = struct.unpack_from('<H', data, 0x3a)[0]
-    shnum = struct.unpack_from('<H', data, 0x3c)[0]
-    shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
-    if shentsize != 64:
+    _exact_bytes(data, 'target bytes')
+    if len(data) < 64:
+        raise CheckError('truncated ELF header')
+    if data[:16] != ELF_MAGIC + bytes([2, 1, 1, 0, 0]) + bytes(7):
+        raise CheckError('not an exact ELFCLASS64 little-endian System V '
+                         'identity')
+    e_type, e_machine, e_version = struct.unpack_from('<HHI', data, 16)
+    if e_type not in (2, 3):
+        raise CheckError('not an ET_EXEC/ET_DYN executable')
+    if e_machine != EM_X86_64:
+        raise CheckError('not EM_X86_64')
+    if e_version != 1:
+        raise CheckError('not EV_CURRENT')
+    e_flags, = struct.unpack_from('<I', data, 48)
+    if e_flags != 0:
+        raise CheckError('unexpected e_flags 0x%x' % e_flags)
+    ehsize, phentsize, _phnum, shentsize, shnum, shstrndx = \
+        struct.unpack_from('<HHHHHH', data, 52)
+    if ehsize != 64:
+        raise CheckError('unexpected ELF header size %d' % ehsize)
+    if phentsize not in (0, 56):
+        raise CheckError('unexpected program header entry size %d' % phentsize)
+    if shentsize != ELF64_SECTION:
         raise CheckError('unexpected section header size %d' % shentsize)
-    if shnum <= 0 or shstrndx >= shnum:
-        raise CheckError('invalid section header table')
+    shoff, = struct.unpack_from('<Q', data, 0x28)
+    if shoff == 0 or shoff % 8 != 0:
+        raise CheckError('unexpected section table offset 0x%x' % shoff)
+    if shoff + ELF64_SECTION > len(data):
+        raise CheckError('section table past end of file')
+
+    def raw_entry(index):
+        base = shoff + index * ELF64_SECTION
+        if base + ELF64_SECTION > len(data):
+            raise CheckError('section table past end of file')
+        return struct.unpack_from('<IIQQQQIIQQ', data, base)
+
+    first = raw_entry(0)
+    if shnum == 0:
+        # Extended numbering: the real count lives in section 0's sh_size.
+        shnum = first[5]
+    if shstrndx == 0xffff:
+        shstrndx = first[6]
+    if shnum <= 0:
+        raise CheckError('no sections')
+    if shoff + shnum * ELF64_SECTION > len(data):
+        raise CheckError('section table past end of file')
+    if not 0 < shstrndx < shnum:
+        raise CheckError('section name table index out of range')
     headers = []
     for index in range(shnum):
-        base = shoff + index * shentsize
-        name, stype, flags, addr, offset, size = struct.unpack_from(
-            '<IIQQQQ', data, base)
-        headers.append({'name_offset': name, 'type': stype, 'flags': flags,
-                        'addr': addr, 'offset': offset, 'size': size})
+        fields = raw_entry(index)
+        headers.append({'index': index, 'name_offset': fields[0],
+                        'type': fields[1], 'flags': fields[2],
+                        'addr': fields[3], 'offset': fields[4],
+                        'size': fields[5], 'link': fields[6],
+                        'info': fields[7], 'addralign': fields[8],
+                        'entsize': fields[9]})
+    null = headers[0]
+    if (null['name_offset'] or null['type'] or null['flags'] or null['addr']
+            or null['offset'] or null['info'] or null['addralign']
+            or null['entsize']):
+        raise CheckError('section 0 is not the null section')
     strtab = headers[shstrndx]
+    if (strtab['type'] != SHT_STRTAB or strtab['flags'] or strtab['addr']
+            or strtab['link'] or strtab['info']
+            or strtab['addralign'] != 1 or strtab['entsize']):
+        raise CheckError('section name table has an unexpected identity')
+    if strtab['size'] == 0 or \
+            strtab['offset'] + strtab['size'] > len(data):
+        raise CheckError('section name table past end of file')
+    names = data[strtab['offset']:strtab['offset'] + strtab['size']]
+    if names[:1] != NUL or names[-1:] != NUL:
+        raise CheckError('section name table is not NUL-framed')
     sections = {}
     for header in headers:
-        start = strtab['offset'] + header['name_offset']
-        try:
-            stop = data.index(NUL, start)
-        except ValueError:
-            raise CheckError('unterminated section name at 0x%x' % start)
-        header['name'] = data[start:stop].decode('latin-1')
-        sections.setdefault(header['name'], header)
+        if header['name_offset'] >= len(names):
+            raise CheckError('section name past name table')
+        stop = names.find(NUL, header['name_offset'])
+        if stop < 0:
+            raise CheckError('unterminated section name')
+        raw = names[header['name_offset']:stop]
+        if not all(0x20 <= byte < 0x7f for byte in raw):
+            raise CheckError('section name is not printable ASCII')
+        header['name'] = raw.decode('ascii')
+        if header['index'] > 0 and not header['name']:
+            raise CheckError('unnamed section past section 0')
+        if header['name']:
+            if header['name'] in sections:
+                raise CheckError('duplicate section name ' + header['name'])
+            sections[header['name']] = header
     return sections
 
 
+def _validate_section(data, section, name):
+    _exact_bytes(data, 'target bytes')
+    if type(section) is not dict or section.get('name') != name:
+        raise CheckError('section is not ' + name)
+    want_type, want_flags = _SECTION_IDENTITY[name]
+    if section.get('type') != want_type:
+        raise CheckError(name + ' has an unexpected section type')
+    if section.get('flags') not in want_flags:
+        raise CheckError(name + ' has unexpected section flags')
+    if section.get('entsize') != 0:
+        raise CheckError(name + ' carries a stray entry size')
+    if section.get('link') != 0 or section.get('info') != 0:
+        raise CheckError(name + ' carries a stray link/info')
+    align = section.get('addralign')
+    if type(align) is not int or align <= 0 or align & (align - 1):
+        raise CheckError(name + ' alignment is not a power of two')
+    for field in ('addr', 'offset', 'size'):
+        _exact_int(section.get(field), name + ' ' + field)
+    if section['size'] <= 0:
+        raise CheckError(name + ' is empty')
+    if section['addr'] == 0:
+        raise CheckError(name + ' has a null address')
+    if section['addr'] % align or section['offset'] % align:
+        raise CheckError(name + ' address/offset violates its alignment')
+    if (section['addr'] - section['offset']) % 4096 != 0:
+        raise CheckError(name + ' address and offset are not page-congruent')
+    if section['offset'] + section['size'] > len(data):
+        raise CheckError(name + ' extent overruns the target file')
+    return section
+
+
+def _parse_cie(buf, body, end, eh_va):
+    '''Parse one CIE body (after its CIE_id) bounded by its record end.'''
+    cur = body
+    if cur >= end:
+        raise CheckError('truncated CIE at 0x%x' % body)
+    version = buf[cur]
+    cur += 1
+    if version not in (1, 3, 4):
+        raise CheckError('unsupported CIE version %d' % version)
+    stop = buf.find(NUL, cur, end)
+    if stop < 0:
+        raise CheckError('unterminated CIE augmentation at 0x%x' % cur)
+    raw_augmentation = buf[cur:stop]
+    if not all(0x20 <= byte < 0x7f for byte in raw_augmentation):
+        raise CheckError('CIE augmentation is not printable ASCII')
+    augmentation = raw_augmentation.decode('ascii')
+    cur = stop + 1
+    if version == 4:
+        if cur + 2 > end:
+            raise CheckError('truncated CIE address/segment sizes')
+        if buf[cur] != 8 or buf[cur + 1] != 0:
+            raise CheckError('CIE is not the 64-bit flat address identity')
+        cur += 2
+    code_align, cur = _leb(buf, cur, end, False, 'ULEB128')
+    if code_align == 0:
+        raise CheckError('CIE code alignment factor is zero')
+    data_align, cur = _leb(buf, cur, end, True, 'SLEB128')
+    if data_align == 0:
+        raise CheckError('CIE data alignment factor is zero')
+    if version == 1:
+        if cur >= end:
+            raise CheckError('truncated CIE return register')
+        ra_register = buf[cur]
+        cur += 1
+    else:
+        ra_register, cur = _leb(buf, cur, end, False, 'ULEB128')
+    if ra_register > 0xff:
+        raise CheckError('CIE return register %d is out of range' % ra_register)
+    fde_encoding = None
+    lsda_encoding = None
+    personality_encoding = None
+    personality_va = None
+    if augmentation:
+        if augmentation[:1] != 'z':
+            raise CheckError('unsupported CIE augmentation %r' % augmentation)
+        letters = augmentation[1:]
+        if len(set(letters)) != len(letters):
+            raise CheckError('duplicate CIE augmentation letter')
+        if not all(char in 'RPLSBG' for char in letters):
+            raise CheckError('unsupported CIE augmentation %r' % augmentation)
+        aug_len, cur = _leb(buf, cur, end, False, 'ULEB128')
+        aug_end = cur + aug_len
+        if aug_end > end:
+            raise CheckError('CIE augmentation data past record end')
+        cursor = cur
+        for char in letters:
+            if char == 'R':
+                if cursor >= aug_end:
+                    raise CheckError('truncated CIE FDE encoding')
+                fde_encoding = buf[cursor]
+                cursor += 1
+                if fde_encoding & 0x80:
+                    raise CheckError('indirect CIE FDE encoding is not '
+                                     'attested')
+                if (fde_encoding & 0x70) not in (0x00, 0x10):
+                    raise CheckError('unsupported CIE FDE encoding '
+                                     'application 0x%02x' % fde_encoding)
+                if (fde_encoding & 0x0f) not in (0x00, 0x01, 0x02, 0x03,
+                                                 0x04, 0x09, 0x0a, 0x0b,
+                                                 0x0c):
+                    raise CheckError('unsupported CIE FDE encoding format '
+                                     '0x%02x' % fde_encoding)
+            elif char == 'L':
+                if cursor >= aug_end:
+                    raise CheckError('truncated CIE LSDA encoding')
+                lsda_encoding = buf[cursor]
+                cursor += 1
+                if (lsda_encoding & 0x70) not in (0x00, 0x10):
+                    raise CheckError('unsupported CIE LSDA encoding '
+                                     'application 0x%02x' % lsda_encoding)
+            elif char == 'P':
+                if cursor >= aug_end:
+                    raise CheckError('truncated CIE personality encoding')
+                personality_encoding = buf[cursor]
+                cursor += 1
+                personality_va, cursor = read_encoded(
+                    buf, cursor, personality_encoding, eh_va + cursor, aug_end)
+            # 'S', 'B' and 'G' carry no augmentation data.
+        if cursor != aug_end:
+            raise CheckError('CIE augmentation length does not match its '
+                             'fields')
+        cur = aug_end
+    return {
+        'version': version,
+        'augmentation': augmentation,
+        'code_align': code_align,
+        'data_align': data_align,
+        'ra_register': ra_register,
+        'fde_encoding': ('0x%02x' % fde_encoding
+                         if fde_encoding is not None else None),
+        'lsda_encoding': ('0x%02x' % lsda_encoding
+                          if lsda_encoding is not None else None),
+        'personality_encoding': ('0x%02x' % personality_encoding
+                                 if personality_encoding is not None else None),
+        'personality_va': ('0x%x' % personality_va
+                           if personality_va is not None else None),
+        'fde_count': 0,
+    }
+
+
 def parse_eh_frame(buf, eh_va):
+    _exact_bytes(buf, '.eh_frame bytes')
+    _exact_int(eh_va, '.eh_frame address')
+    if eh_va <= 0 or eh_va % 4 != 0:
+        raise CheckError('.eh_frame address 0x%x is not a record boundary'
+                         % eh_va)
     cies = []
     by_offset = {}
     fdes = []
     pos = 0
     terminator = None
     total = len(buf)
-    while pos + 4 <= total:
+    while pos < total:
+        if total - pos < 4:
+            raise CheckError('trailing partial .eh_frame record at 0x%x' % pos)
         length = struct.unpack_from('<I', buf, pos)[0]
         if length == 0:
             terminator = pos
+            if buf[pos + 4:] != bytes(total - pos - 4):
+                raise CheckError('records follow the .eh_frame terminator')
             break
         if length == 0xffffffff:
             raise CheckError('64-bit .eh_frame record at 0x%x' % pos)
         body = pos + 4
         end = body + length
+        if length < 4 or length % 4 != 0:
+            raise CheckError('.eh_frame record at 0x%x does not tile the '
+                             'section' % pos)
         if end > total:
             raise CheckError('record at 0x%x overruns .eh_frame' % pos)
         raw = buf[pos:end]
         ident = struct.unpack_from('<I', buf, body)[0]
         if ident == 0:
-            cur = body + 4
-            version = buf[cur]
-            cur += 1
-            try:
-                stop = buf.index(NUL, cur)
-            except ValueError:
-                raise CheckError('unterminated CIE augmentation at 0x%x' % cur)
-            augmentation = buf[cur:stop].decode('latin-1')
-            cur = stop + 1
-            code_align, cur = uleb(buf, cur)
-            data_align, cur = sleb(buf, cur)
-            ra_register, cur = uleb(buf, cur)
-            fde_encoding = None
-            lsda_encoding = None
-            personality_encoding = None
-            personality_va = None
-            if augmentation[:1] == 'z':
-                _, cur = uleb(buf, cur)
-                cursor = cur
-                for char in augmentation[1:]:
-                    if char == 'R':
-                        fde_encoding = buf[cursor]
-                        cursor += 1
-                    elif char == 'L':
-                        lsda_encoding = buf[cursor]
-                        cursor += 1
-                    elif char == 'P':
-                        personality_encoding = buf[cursor]
-                        cursor += 1
-                        personality_va, cursor = read_encoded(
-                            buf, cursor, personality_encoding, eh_va + cursor)
-                    elif char == 'S':
-                        continue
-                    else:
-                        break
-            entry = {
-                'section_offset': '0x%x' % pos,
-                'version': version,
-                'augmentation': augmentation,
-                'code_align': code_align,
-                'data_align': data_align,
-                'ra_register': ra_register,
-                'fde_encoding': ('0x%02x' % fde_encoding
-                                 if fde_encoding is not None else None),
-                'lsda_encoding': ('0x%02x' % lsda_encoding
-                                  if lsda_encoding is not None else None),
-                'personality_encoding': ('0x%02x' % personality_encoding
-                                         if personality_encoding is not None else None),
-                'personality_va': ('0x%x' % personality_va
-                                   if personality_va is not None else None),
-                'record_hex': raw.hex(),
-                'record_sha256': hashlib.sha256(raw).hexdigest(),
-                'fde_count': 0,
-            }
+            entry = _parse_cie(buf, body + 4, end, eh_va)
+            entry = dict({'section_offset': '0x%x' % pos}, **entry)
+            entry['record_hex'] = raw.hex()
+            entry['record_sha256'] = hashlib.sha256(raw).hexdigest()
+            # Keep the recorded field order of the packet.
+            entry = {key: entry[key] for key in (
+                'section_offset', 'version', 'augmentation', 'code_align',
+                'data_align', 'ra_register', 'fde_encoding', 'lsda_encoding',
+                'personality_encoding', 'personality_va', 'record_hex',
+                'record_sha256', 'fde_count')}
             cies.append(entry)
             by_offset[pos] = entry
         else:
@@ -229,13 +452,22 @@ def parse_eh_frame(buf, eh_va):
                                  % (pos, cie_offset))
             cursor = body + 4
             enc = int(cie['fde_encoding'], 16) if cie['fde_encoding'] else 0
-            start_va, cursor = read_encoded(buf, cursor, enc, eh_va + cursor)
+            start_va, cursor = read_encoded(buf, cursor, enc,
+                                            eh_va + cursor, end)
             fmt = enc & 0x0f
             if fmt == 0:
                 fmt = 0x03
-            size, cursor = read_encoded(buf, cursor, fmt, 0)
+            size, cursor = read_encoded(buf, cursor, fmt, 0, end)
+            if start_va == 0:
+                raise CheckError('FDE at 0x%x starts at the null address' % pos)
+            if size == 0 or size > MASK64 - start_va:
+                raise CheckError('FDE at 0x%x reports an empty or wrapping '
+                                 'address range' % pos)
             if cie['augmentation'][:1] == 'z':
-                aug_len, cursor = uleb(buf, cursor)
+                aug_len, cursor = _leb(buf, cursor, end, False, 'ULEB128')
+                if cursor + aug_len > end:
+                    raise CheckError('FDE augmentation data past record end '
+                                     'at 0x%x' % pos)
                 cursor += aug_len
             cie['fde_count'] += 1
             fdes.append({'cie_offset': '0x%x' % cie_offset,
@@ -245,19 +477,18 @@ def parse_eh_frame(buf, eh_va):
 
 
 def derive(data):
+    _exact_bytes(data, 'target bytes')
     sections = elf_sections(data)
     if '.eh_frame' not in sections:
         raise CheckError('target has no .eh_frame section')
     if '.text' not in sections:
         raise CheckError('target has no .text section')
-    eh = sections['.eh_frame']
-    text = sections['.text']
+    eh = _validate_section(data, sections['.eh_frame'], '.eh_frame')
+    text = _validate_section(data, sections['.text'], '.text')
     if eh['addr'] != EH_FRAME_VA:
         raise CheckError('.eh_frame VA 0x%x != pinned 0x%x' % (eh['addr'], EH_FRAME_VA))
     if eh['size'] != EH_FRAME_SIZE:
         raise CheckError('.eh_frame size %d != pinned %d' % (eh['size'], EH_FRAME_SIZE))
-    if eh['offset'] + eh['size'] > len(data):
-        raise CheckError('.eh_frame extent overruns the target file')
     if text['addr'] != TEXT_VA or text['size'] != TEXT_SIZE:
         raise CheckError('.text bounds differ from the pinned 0x%x/0x%x'
                          % (TEXT_VA, TEXT_SIZE))
@@ -342,22 +573,53 @@ def derive(data):
 
 def compare(derived, recorded, path):
     if isinstance(derived, dict):
-        if not isinstance(recorded, dict):
+        if type(recorded) is not dict:
             raise CheckError('recorded %s is not an object' % path)
         for key, value in derived.items():
             if key not in recorded:
                 raise CheckError('recorded %s is missing field %r' % (path, key))
             compare(value, recorded[key], path + key + '.')
+        for key in recorded:
+            if key not in derived:
+                raise CheckError('recorded %s carries unrecorded field %r'
+                                 % (path, key))
     elif isinstance(derived, list):
-        if not isinstance(recorded, list):
+        if type(recorded) is not list:
             raise CheckError('recorded %s is not a list' % path)
         if len(recorded) != len(derived):
             raise CheckError('recorded %s has %d entries, derived %d'
                              % (path, len(recorded), len(derived)))
         for index, value in enumerate(derived):
             compare(value, recorded[index], path + str(index) + '.')
-    elif recorded != derived:
+    elif type(recorded) is not type(derived) or recorded != derived:
+        # Exact identity: 1.0, True and '1' must not alias the integer 1.
         raise CheckError('recorded %s = %r, derived %r' % (path, recorded, derived))
+
+
+def load_evidence(path):
+    if not isinstance(path, Path):
+        raise CheckError('evidence path is not an exact path')
+    text = path.read_text(encoding='utf-8')
+
+    def exact_object(pairs):
+        record = {}
+        for key, value in pairs:
+            if key in record:
+                raise CheckError('duplicate evidence key ' + key)
+            record[key] = value
+        return record
+
+    def reject_constant(name):
+        raise CheckError('evidence.json carries non-JSON constant ' + name)
+
+    try:
+        recorded = json.loads(text, object_pairs_hook=exact_object,
+                              parse_constant=reject_constant)
+    except ValueError as error:
+        raise CheckError('evidence.json is not valid JSON: ' + str(error))
+    if type(recorded) is not dict:
+        raise CheckError('evidence.json must hold an object')
+    return recorded
 
 
 def negative_controls(report):
@@ -404,6 +666,10 @@ def negative_controls(report):
 
 
 def authenticate(size, digest):
+    _exact_int(size, 'target size')
+    if type(digest) is not str or len(digest) != 64 or \
+            any(char not in '0123456789abcdef' for char in digest):
+        raise CheckError('target digest is not a canonical SHA-256 spelling')
     if size != TARGET_SIZE:
         raise CheckError('target size %d != pinned %d' % (size, TARGET_SIZE))
     if digest != TARGET_SHA256:
@@ -411,7 +677,10 @@ def authenticate(size, digest):
 
 
 def main(argv):
-    derive_only = '--derive' in argv
+    if type(argv) is not list or \
+            argv not in ([], ['--derive']):
+        raise CheckError('usage: foundation_ehframe_cie_census.py [--derive]')
+    derive_only = argv == ['--derive']
     if not TARGET.is_file():
         raise CheckError('missing pinned target %s' % TARGET)
     data = TARGET.read_bytes()
@@ -422,7 +691,7 @@ def main(argv):
         return 0
     if not EVIDENCE.is_file():
         raise CheckError('missing recorded packet %s' % EVIDENCE)
-    recorded = json.loads(EVIDENCE.read_text(encoding='utf-8'))
+    recorded = load_evidence(EVIDENCE)
     compare(report, recorded, '')
     negative_controls(report)
     print('PACKET OK: %s matches the derived .eh_frame census'
