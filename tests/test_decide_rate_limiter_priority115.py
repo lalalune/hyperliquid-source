@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import decide_rate_limiter_priority115 as tool  # noqa: E402
 
@@ -120,3 +122,22 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def test_priority_spellings_must_be_exact_ints():
+    class Evil(int):
+        def __and__(self, other):
+            return 4  # spells IO_TOTAL through the dword mask
+
+    # bool aliases IO_MID (1); a subclass can spell IO_TOTAL and
+    # flip the fallback arm. Neither is a native IOPriority.
+    for bad in (True, False, 1.0, Evil(0), Evil(4)):
+        with pytest.raises(TypeError):
+            tool.decide(bad, 4)
+        with pytest.raises(TypeError):
+            tool.decide(0, bad)
+        with pytest.raises(TypeError):
+            tool.name_of(bad)
+    # Genuine exact ints still read at dword width.
+    assert tool.decide(0x1_0000_0005, 4) == 5
+    assert tool.decide(2, 4) == 2
