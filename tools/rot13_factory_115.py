@@ -41,8 +41,12 @@ def _bytes_like(value):
     # transform would walk a buffer the caller never supplied.
     # A strided memoryview likewise compacts every other byte
     # through bytes(), spelling a buffer that was never held.
+    # A multi-dimensional (or 0-d) view is C-contiguous yet
+    # flattens through bytes() the same way: the transform
+    # would walk a 1-D buffer the caller never supplied.
     if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and not value.c_contiguous):
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
         raise ValueError("data must be a bytes-like buffer")
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the bytes the loop walks.
