@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::net::Ipv4Addr;
 
-use crate::response::spot::SpotStateReply;
+use crate::response::spot::{BalanceReply, EvmEscrowReply, SpotStateReply};
 
 fn write_json_str(out: &mut String, s: &str) {
     out.push('"');
@@ -355,7 +355,7 @@ pub struct AssetPositionSnapshot {
 
 // 0x2ec8ab0 walks the supplied vector in order. Its oneWay wrapper
 // dispatches to 0x2f06b30, where both price options use 0x2ec4170.
-pub(crate) fn asset_positions_json(rows: &[AssetPositionSnapshot]) -> String {
+fn asset_positions_json_inner(rows: &[AssetPositionSnapshot], skip_flat: bool) -> String {
     use super::wire_amount;
     use node115_replica_response_json::entry::write_quoted_text;
 
@@ -363,8 +363,9 @@ pub(crate) fn asset_positions_json(rows: &[AssetPositionSnapshot]) -> String {
     let mut coin = Vec::new();
     for row in rows {
         let v = row.values;
-        // 0x2c7fd9d skips a flat position before projecting the size.
-        if v.signed_size == 0.0 {
+        // 0x2c7fd9d skips a flat position before projecting the size, whereas
+        // the reply serializer 0x2ec8ab0 writes every row it is given verbatim.
+        if skip_flat && v.signed_size == 0.0 {
             continue;
         }
         if out.len() > 1 {
@@ -517,7 +518,11 @@ fn write_margin_summary(out: &mut String, m: &MarginSummaryReply) {
     out.push('}');
 }
 
-fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
+fn write_clearinghouse_state_inner(
+    out: &mut String,
+    ch: &ClearinghouseStateReply,
+    skip_flat: bool,
+) {
     out.push_str(r#"{"marginSummary":"#);
     write_margin_summary(out, &ch.margin_summary);
     out.push_str(r#","crossMarginSummary":"#);
@@ -527,15 +532,130 @@ fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
     out.push_str(r#","withdrawable":"#);
     write_json_str(out, &ch.withdrawable);
     out.push_str(r#","assetPositions":"#);
-    out.push_str(&asset_positions_json(&ch.asset_positions));
+    out.push_str(&asset_positions_json_inner(&ch.asset_positions, skip_flat));
     let _ = write!(out, r#","time":{}}}"#, ch.time);
 }
 
+fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
+    write_clearinghouse_state_inner(out, ch, true);
+}
+
 /// `clearinghouseState` reply bytes (arm 8 order: `marginSummary`, `crossMarginSummary`,
-/// `crossMaintenanceMarginUsed`, `withdrawable`, `assetPositions`, `time`).
+/// `crossMaintenanceMarginUsed`, `withdrawable`, `assetPositions`, `time`), applying the
+/// `0x2c7fd9d` flat-position (`szi == 0.0`) producer filter.
 pub fn clearinghouse_state_json(ch: &ClearinghouseStateReply) -> String {
     let mut out = String::new();
     write_clearinghouse_state(&mut out, ch);
+    out
+}
+
+/// Verbatim `#115` arm-8 reply serializer (`0x2f13fb0` -> `0x2ec8ab0` -> `0x2f06b30`):
+/// emits every supplied `assetPositions` entry without dropping `szi == 0.0` rows.
+pub fn clearinghouse_state_wire_json(ch: &ClearinghouseStateReply) -> String {
+    let mut out = String::new();
+    write_clearinghouse_state_inner(&mut out, ch, false);
+    out
+}
+
+/// Wire-order representation of `#115` arm-9 `spotClearinghouseState` (`0x2efe550` ->
+/// `0x2f0eb30`), preserving `L1Map<u64, f64>` iteration order (`0x2ec72d0` -> `0x2eac9e0`)
+/// for both sorted `BTreeMap` and head-first `VecDeque` ring containers.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SpotStateWireReply {
+    pub portfolio_margin_enabled: bool,
+    pub balances: Vec<BalanceReply>,
+    pub evm_escrows: Vec<EvmEscrowReply>,
+    pub portfolio_margin_ratio: Option<String>,
+    pub token_to_portfolio_borrow_ratio: Option<Vec<(u64, String)>>,
+    pub token_to_portfolio_supply_ratio: Option<Vec<(u64, String)>>,
+    pub token_to_available_after_maintenance: Option<Vec<(u64, String)>>,
+}
+
+fn write_u64_str_pairs(out: &mut String, pairs: &[(u64, String)]) {
+    out.push('[');
+    for (i, (token, value)) in pairs.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        let _ = write!(out, "[{token},");
+        write_json_str(out, value);
+        out.push(']');
+    }
+    out.push(']');
+}
+
+/// Serialize `#115` arm-9 `spotClearinghouseState` (`0x2f0eb30`), retaining the caller's
+/// `(u64, String)` order for each optional `L1Map<u64, f64>` (`0x2ec72d0` -> `0x2eac9e0`).
+pub fn spot_clearinghouse_state_wire_json(state: &SpotStateWireReply) -> String {
+    let mut out = String::from("{");
+    if state.portfolio_margin_enabled {
+        out.push_str(r#""portfolioMarginEnabled":true,"#);
+    }
+    out.push_str(r#""balances":["#);
+    for (i, b) in state.balances.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"coin":"#);
+        write_json_str(&mut out, &b.coin);
+        if let Some(token) = b.token {
+            let _ = write!(out, r#","token":{token}"#);
+        }
+        for (name, value) in [
+            ("total", Some(b.total.as_str())),
+            ("hold", Some(b.hold.as_str())),
+            ("entryNtl", Some(b.entry_ntl.as_str())),
+            ("spotHold", b.spot_hold.as_deref()),
+            ("ltv", b.ltv.as_deref()),
+            ("borrowed", b.borrowed.as_deref()),
+            ("supplied", b.supplied.as_deref()),
+        ] {
+            if let Some(v) = value {
+                let _ = write!(out, r#","{name}":"#);
+                write_json_str(&mut out, v);
+            }
+        }
+        out.push('}');
+    }
+    out.push(']');
+    if !state.evm_escrows.is_empty() {
+        out.push_str(r#","evmEscrows":["#);
+        for (i, e) in state.evm_escrows.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(r#"{"coin":"#);
+            write_json_str(&mut out, &e.coin);
+            let _ = write!(out, r#","token":{},"total":"#, e.token);
+            write_json_str(&mut out, &e.total);
+            out.push('}');
+        }
+        out.push(']');
+    }
+    if let Some(ratio) = &state.portfolio_margin_ratio {
+        out.push_str(r#","portfolioMarginRatio":"#);
+        write_json_str(&mut out, ratio);
+    }
+    for (name, pairs) in [
+        (
+            "tokenToPortfolioBorrowRatio",
+            state.token_to_portfolio_borrow_ratio.as_deref(),
+        ),
+        (
+            "tokenToPortfolioSupplyRatio",
+            state.token_to_portfolio_supply_ratio.as_deref(),
+        ),
+        (
+            "tokenToAvailableAfterMaintenance",
+            state.token_to_available_after_maintenance.as_deref(),
+        ),
+    ] {
+        if let Some(pairs) = pairs {
+            let _ = write!(out, r#","{name}":"#);
+            write_u64_str_pairs(&mut out, pairs);
+        }
+    }
+    out.push('}');
     out
 }
 

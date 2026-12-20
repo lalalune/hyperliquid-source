@@ -107,6 +107,13 @@ ARMS = {
     5: ('spotMeta', 0x2EF5C90),
     45: ('perpConciseAnnotations', 0x2EFD200),
     47: ('tokenConciseAnnotations', 0x2EFF060),
+    8: ('clearinghouseState', 0x2EFA180),
+    9: ('spotClearinghouseState', 0x2EFE550),
+    13: ('activeAssetData', 0x2EFF4F0),
+    15: ('vaultSummaries', 0x2EF7330),
+    19: ('subAccounts', 0x2EF6040),
+    20: ('subAccounts2', 0x2EFAC90),
+    21: ('userFees', 0x2EF9110),
 }
 
 
@@ -280,6 +287,16 @@ MAP_STR_CONCISE = dict(leaf=0x430, parent=0, key_at=0x8, key=24, val_at=0x110, v
 # parent_idx +0x378, len +0x37a), internal 0x3e0 (12 edges from +0x380).
 MAP_U64_CONCISE = dict(leaf=0x380, parent=0, key_at=0x8, key=8, val_at=0x60, val=0x48,
                        pidx=0x378, len=0x37A)
+# BTreeMap<u64, f64> (arm 9 tokenToPortfolio* writer 0x2eac9e0, drop 0x2f0d7c0): leaf 0xc0
+# (parent +0, 11 u64 keys from +8, 11 f64 values from +0x60, parent_idx +0xb8, len +0xba),
+# internal 0x120 (12 edges from +0xc0).
+MAP_U64_F64 = dict(leaf=0xC0, parent=0, key_at=0x8, key=8, val_at=0x60, val=8, pidx=0xB8, len=0xBA)
+# BTreeMap<String, ClearinghouseState> (arm 20 dexToClearinghouseState writer 0x2eaefc0,
+# drop 0x2f0e030 -> 0x2f09600): leaf 0x5e8 (11 0x70-B ClearinghouseState values from +0,
+# parent +0x4d0, 11 24-B String keys from +0x4d8, parent_idx +0x5e0, len +0x5e2),
+# internal 0x648 (12 edges from +0x5e8).
+MAP_STR_CH = dict(leaf=0x5E8, parent=0x4D0, key_at=0x4D8, key=24, val_at=0, val=0x70,
+                  pidx=0x5E0, len=0x5E2)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -1143,6 +1160,272 @@ def token_concise_annotations(b: Builder, dst, args):
     mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
 
 
+def _packed_naive_date(ymd) -> int:
+    """chrono 0.4.38 NaiveDate (i32 yof), formatted by 0x1628bc0."""
+    year, month, day = ymd
+    is_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    mdays = (0, 31, 29 if is_leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    need(1 <= month <= 12 and 1 <= day <= mdays[month], 'invalid date %r' % (ymd,))
+    ordinal = sum(mdays[1:month]) + day
+    jan1_wd = (_days_from_civil(year, 1, 1) + 3) % 7
+    flags = (0 if is_leap else 8) | ((jan1_wd - 1) % 7 or 7)
+    return ((year << 13) | (ordinal << 4) | flags) & 0xFFFFFFFF
+
+
+def _leverage_into(mem, dst, lev):
+    """Leverage (16 B, writer 0x2f061b0): u8 tag +0 (0=cross, 1=isolated), u32 value +4,
+    f64 rawUsd +8 (isolated only)."""
+    if lev[0] == 0:
+        _, val = lev
+        need(0 <= val <= 0xFFFFFFFF, 'cross leverage value')
+        mem.put_bytes(dst, bytes([0]) + b'\xa5' * 3 + struct.pack('<I', val) + b'\xa5' * 8)
+    else:
+        tag, val, raw_usd = lev
+        need(tag == 1 and 0 <= val <= 0xFFFFFFFF, 'isolated leverage value')
+        mem.put_bytes(dst, bytes([1]) + b'\xa5' * 3 + struct.pack('<Id', val, raw_usd))
+
+
+def _clearinghouse_state_into(b: Builder, dst, ch):
+    """ClearinghouseState (0x70 B, arm 8 ctor 0x2efa180, writer 0x2f13fb0, drop 0x2f038b0;
+    nested by subAccounts 0x2f135d0 and subAccounts2 0x2f13750):
+    assetPositions Vec<0x90 B> +0x00, marginSummary 4 f64 +0x18, crossMarginSummary 4 f64 +0x38,
+    crossMaintenanceMarginUsed f64 +0x58, withdrawable f64 +0x60, time u64 +0x68."""
+    mem = b.m.memory
+    margin4, cross4, cross_mm, withdrawable, positions, time_ms = ch
+    mem.put_bytes(dst, b'\xa5' * 0x70)
+    b.vec(dst, [b'\xa5' * 0x90] * len(positions), 0x90)
+    buf = mem.read(dst + 8, 8)
+    for i, pos in enumerate(positions):
+        (coin, szi, lev, entry_px, pos_val, upnl, roe, liq_px, margin_used, max_lev, funding3) = pos
+        need(0 <= max_lev <= 255, 'position maxLeverage u8')
+        row = buf + 0x90 * i
+        if entry_px is None:
+            mem.put_bytes(row + 0x00, struct.pack('<Q', 0) + b'\xa5' * 8)
+        else:
+            mem.put_bytes(row + 0x00, struct.pack('<Qd', 1, entry_px))
+        if liq_px is None:
+            mem.put_bytes(row + 0x10, struct.pack('<Q', 0) + b'\xa5' * 8)
+        else:
+            mem.put_bytes(row + 0x10, struct.pack('<Qd', 1, liq_px))
+        b.string(row + 0x20, coin)
+        _leverage_into(mem, row + 0x38, lev)
+        mem.put_bytes(row + 0x48, struct.pack('<5d', szi, pos_val, upnl, roe, margin_used))
+        mem.put_bytes(row + 0x70, struct.pack('<3d', *funding3))
+        mem.put_bytes(row + 0x88, bytes([max_lev]) + b'\xa5' * 7)
+    mem.put_bytes(dst + 0x18, struct.pack('<4d', *margin4))
+    mem.put_bytes(dst + 0x38, struct.pack('<4d', *cross4))
+    mem.put_bytes(dst + 0x58, struct.pack('<ddQ', cross_mm, withdrawable, time_ms))
+
+
+def _u64_f64_opt_map(b: Builder, dst, opt_map):
+    """Option<L1Map<u64, f64>> (32 B, writer 0x2ec72d0 -> 0x2eac9e0, drop 0x2f03f70 / 0x2f0d7c0):
+    absent niche (1<<63)+1 in first word; else BTreeMap (1<<63) or VecDeque ring (stride 16 B)."""
+    mem = b.m.memory
+    if opt_map is None:
+        mem.put_bytes(dst, struct.pack('<Q', (1 << 63) + 1) + b'\xa5' * 24)
+        return
+    shape, pairs = opt_map
+    if shape == TREE:
+        need([k for k, _ in pairs] == sorted(set(k for k, _ in pairs)), 'sorted unique u64 keys')
+
+        def put(k_at, v_at, pair):
+            mem.write(k_at, 8, pair[0])
+            mem.write(v_at, 8, f64(pair[1]))
+
+        root, height, n = btree(b, MAP_U64_F64, pairs, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(pairs) <= cap and (cap == 0 or head < cap), 'u64_f64 ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(16 * cap)
+    mem.put_bytes(buf, b'\xa5' * (16 * cap))
+    for i, (tok, val) in enumerate(pairs):
+        row = buf + 16 * ((head + i) % cap)
+        mem.put_bytes(row, struct.pack('<Qd', tok, val))
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(pairs)))
+
+
+def _spot_state_into(b: Builder, dst, sp):
+    """SpotClearinghouseState (0xa8 B, arm 9 ctor 0x2efe550, writer 0x2f0eb30, drop 0x2f03f70;
+    nested by subAccounts 0x2f135d0 and subAccounts2 0x2f13750):
+    portfolioMarginRatio Option<f64> +0x00, balances Vec<0x80 B> +0x10 (0x2ebe740 -> 0x2f0e8c0),
+    evmEscrows Vec<0x28 B> +0x28 (0x2ec2310 -> 0x2f0e770), three Option<L1Map<u64, f64>> at
+    +0x40/+0x60/+0x80 (0x2ec72d0 -> 0x2eac9e0), portfolioMarginEnabled bool +0xa0."""
+    mem = b.m.memory
+    pm_enabled, balances, escrows, pm_ratio, borrow_map, supply_map, avail_map = sp
+    need(pm_enabled in (0, 1), 'portfolioMarginEnabled bool')
+    mem.put_bytes(dst, b'\xa5' * 0xA8)
+    if pm_ratio is None:
+        mem.put_bytes(dst + 0x00, struct.pack('<Q', 0) + b'\xa5' * 8)
+    else:
+        mem.put_bytes(dst + 0x00, struct.pack('<Qd', 1, pm_ratio))
+    b.vec(dst + 0x10, [b'\xa5' * 0x80] * len(balances), 0x80)
+    bbuf = mem.read(dst + 0x18, 8)
+    for i, bal in enumerate(balances):
+        coin, token, total, hold, entry_ntl, spot_hold, ltv, borrowed, supplied = bal
+        row = bbuf + 0x80 * i
+        if token is None:
+            mem.put_bytes(row + 0x00, struct.pack('<Q', 0) + b'\xa5' * 8)
+        else:
+            mem.put_bytes(row + 0x00, struct.pack('<2Q', 1, token))
+        for k, opt_v in enumerate((spot_hold, ltv, borrowed, supplied)):
+            at = row + 0x10 + 0x10 * k
+            if opt_v is None:
+                mem.put_bytes(at, struct.pack('<Q', 0) + b'\xa5' * 8)
+            else:
+                mem.put_bytes(at, struct.pack('<Qd', 1, opt_v))
+        b.string(row + 0x50, coin)
+        mem.put_bytes(row + 0x68, struct.pack('<3d', total, hold, entry_ntl))
+    b.vec(dst + 0x28, [b'\xa5' * 0x28] * len(escrows), 0x28)
+    ebuf = mem.read(dst + 0x30, 8)
+    for i, (coin, token, total) in enumerate(escrows):
+        row = ebuf + 0x28 * i
+        b.string(row + 0x00, coin)
+        mem.put_bytes(row + 0x18, struct.pack('<Qd', token, total))
+    _u64_f64_opt_map(b, dst + 0x40, borrow_map)
+    _u64_f64_opt_map(b, dst + 0x60, supply_map)
+    _u64_f64_opt_map(b, dst + 0x80, avail_map)
+    mem.put_bytes(dst + 0xA0, bytes([pm_enabled]) + b'\xa5' * 7)
+
+
+def active_asset_data(b: Builder, dst, args):
+    """ActiveAssetData (0x68 B, arm 13 ctor 0x2eff4f0, writer 0x2f13e00, inline coin drop 0x2f01224):
+    coin String +0x00, leverage 16 B +0x18, maxTradeSzs [f64;2] +0x28,
+    availableToTrade [f64;2] +0x38, markPx f64 +0x48, user [u8;20] +0x50."""
+    mem = b.m.memory
+    user, coin, lev, max_szs, avail, mark_px = args
+    mem.put_bytes(dst, b'\xa5' * 0x68)
+    b.string(dst + 0x00, coin)
+    _leverage_into(mem, dst + 0x18, lev)
+    mem.put_bytes(dst + 0x28, struct.pack('<2d', *max_szs))
+    mem.put_bytes(dst + 0x38, struct.pack('<2d', *avail))
+    mem.put_bytes(dst + 0x48, struct.pack('<d', mark_px))
+    mem.put_bytes(dst + 0x50, addr(user) + b'\xa5' * 4)
+
+
+def vault_summaries(b: Builder, dst, rows):
+    """Vec<VaultSummary> (arm 15 ctor 0x2ef7330, writer 0x2eb9880 -> 0x2ed7b10, drop 0x2f03ca0).
+    Each 0x78-B row: relationship tag u64 +0x00 (0=normal, 1=child, 2=parent), BTreeSet<[u8;20]>
+    +0x08 (parent only), name String +0x20, tvl f64 +0x38, createTimeMillis u64 +0x40,
+    vaultAddress [u8;20] +0x48, leader [u8;20] +0x5c, isClosed bool +0x70."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x78] * len(rows), 0x78)
+    buf = mem.read(dst + 8, 8)
+    for i, (name, vaddr, leader, tvl, is_closed, rel, created) in enumerate(rows):
+        need(is_closed in (0, 1), 'vault isClosed bool')
+        row = buf + 0x78 * i
+        tag = rel[0]
+        need(tag in (0, 1, 2), 'vault relationship tag')
+        mem.write(row + 0x00, 8, tag)
+        if tag == 2:
+            address_set(b, row + 0x08, sorted(set(addr(x) for x in rel[1])))
+        b.string(row + 0x20, name)
+        mem.put_bytes(row + 0x38, struct.pack('<dQ', tvl, created))
+        mem.put_bytes(row + 0x48, addr(vaddr))
+        mem.put_bytes(row + 0x5C, addr(leader))
+        mem.put_bytes(row + 0x70, bytes([is_closed]) + b'\xa5' * 7)
+
+
+def sub_accounts(b: Builder, dst, args):
+    """Option<Vec<SubAccount>> (arm 19 ctor 0x2ef6040, writer 0x2eb4bb0 -> 0x2f135d0, drop 0x2f02540).
+    None = 1<<63 in cap word. Each 0x158-B row: spotState 0xa8 B +0x00, name String +0xa8,
+    clearinghouseState 0x70 B +0xc0, subAccountUser [u8;20] +0x130, master [u8;20] +0x144."""
+    mem = b.m.memory
+    if args is None:
+        mem.put_bytes(dst, struct.pack('<3Q', 1 << 63, 0, 0))
+        return
+    b.vec(dst, [b'\xa5' * 0x158] * len(args), 0x158)
+    buf = mem.read(dst + 8, 8)
+    for i, (name, sub_user, master, ch, sp) in enumerate(args):
+        row = buf + 0x158 * i
+        _spot_state_into(b, row + 0x00, sp)
+        b.string(row + 0xA8, name)
+        _clearinghouse_state_into(b, row + 0xC0, ch)
+        mem.put_bytes(row + 0x130, addr(sub_user))
+        mem.put_bytes(row + 0x144, addr(master))
+
+
+def sub_accounts2(b: Builder, dst, args):
+    """Option<Vec<SubAccount2>> (arm 20 ctor 0x2efac90, writer 0x2eb17e0 -> 0x2f13750, drop 0x2f025a0).
+    None = 1<<63 in cap word. Each 0x110-B row: spotState 0xa8 B +0x00, name String +0xa8,
+    dexToClearinghouseState L1Map<String, ClearinghouseState> +0xc0 (0x2ec1920 -> 0x2eaefc0),
+    subAccountUser [u8;20] +0xe0, master [u8;20] +0xf4, abstraction u8 +0x108 (0=Default skipped)."""
+    mem = b.m.memory
+    if args is None:
+        mem.put_bytes(dst, struct.pack('<3Q', 1 << 63, 0, 0))
+        return
+    b.vec(dst, [b'\xa5' * 0x110] * len(args), 0x110)
+    buf = mem.read(dst + 8, 8)
+    for i, (name, sub_user, master, (shape, dex_pairs), sp, abstraction) in enumerate(args):
+        need(0 <= abstraction <= 4, 'subAccounts2 abstraction tag')
+        row = buf + 0x110 * i
+        _spot_state_into(b, row + 0x00, sp)
+        b.string(row + 0xA8, name)
+        if shape == TREE:
+            need([k for k, _ in dex_pairs] == sorted(set(k for k, _ in dex_pairs)), 'sorted unique dex names')
+
+            def put(k_at, v_at, pair):
+                b.string(k_at, pair[0])
+                _clearinghouse_state_into(b, v_at, pair[1])
+
+            root, height, n = btree(b, MAP_STR_CH, dex_pairs, put)
+            mem.put_bytes(row + 0xC0, struct.pack('<4Q', 1 << 63, root, height, n))
+        else:
+            _, cap, head = shape
+            need(len(dex_pairs) <= cap and (cap == 0 or head < cap), 'dexToClearinghouseState ring shape')
+            if cap == 0:
+                mem.put_bytes(row + 0xC0, struct.pack('<4Q', 0, 8, 0, 0))
+            else:
+                rbuf = b.heap.take(0x88 * cap)
+                mem.put_bytes(rbuf, b'\xa5' * (0x88 * cap))
+                for j, (dex, ch) in enumerate(dex_pairs):
+                    slot = rbuf + 0x88 * ((head + j) % cap)
+                    b.string(slot + 0x00, dex)
+                    _clearinghouse_state_into(b, slot + 0x18, ch)
+                mem.put_bytes(row + 0xC0, struct.pack('<4Q', cap, rbuf, head, len(dex_pairs)))
+        mem.put_bytes(row + 0xE0, addr(sub_user))
+        mem.put_bytes(row + 0xF4, addr(master))
+        mem.put_bytes(row + 0x108, bytes([abstraction]) + b'\xa5' * 7)
+
+
+def user_fees(b: Builder, dst, args):
+    """UserFees (0x120 B starting AT REPLY+0, arm 21 ctor 0x2ef9110, writer 0x2ed6f70,
+    drop 0x2f02a40). First word (trial tag 0/1) is the niche discriminant (< 2 -> index 21 via
+    cmovae at 0x2f00c4b). Layout: trial Option<(4 f64, u64)> +0x00, nextTrial Option<u64> +0x30,
+    dailyUserVlm Vec<0x20 B> +0x40, vip Vec<0x28 B> +0x58, mm Vec<0x10 B> +0x70,
+    stakingDiscountTiers Vec<0x10 B> +0x88, schedule 5 f64 +0xa0, user 6 f64 +0xc8,
+    activeStakingDiscount 2 f64 +0xf8, stakingLink u8 tag + [u8;20] +0x108 (3 = None)."""
+    mem = b.m.memory
+    daily, vip, mm, stake, schedule, user_rates, trial, next_trial, active, link = args
+    mem.put_bytes(dst, b'\xa5' * 0x120)
+    if trial is None:
+        mem.write(dst + 0x00, 8, 0)
+    else:
+        mem.write(dst + 0x00, 8, 1)
+        mem.put_bytes(dst + 0x08, struct.pack('<4dQ', *trial))
+    if next_trial is None:
+        mem.put_bytes(dst + 0x30, struct.pack('<2Q', 0, 0xA5A5A5A5A5A5A5A5))
+    else:
+        mem.put_bytes(dst + 0x30, struct.pack('<2Q', 1, next_trial))
+    b.vec(dst + 0x40, [struct.pack('<3dI', c, a, e, _packed_naive_date(ymd)) + b'\xa5' * 4
+                       for ymd, c, a, e in daily], 0x20)
+    b.vec(dst + 0x58, [struct.pack('<5d', *r) for r in vip], 0x28)
+    b.vec(dst + 0x70, [struct.pack('<2d', *r) for r in mm], 0x10)
+    b.vec(dst + 0x88, [struct.pack('<2d', *r) for r in stake], 0x10)
+    mem.put_bytes(dst + 0xA0, struct.pack('<5d', *schedule))
+    mem.put_bytes(dst + 0xC8, struct.pack('<6d', *user_rates))
+    mem.put_bytes(dst + 0xF8, struct.pack('<2d', *active))
+    if link is None:
+        mem.write(dst + 0x108, 1, 3)
+    else:
+        tag, who = link
+        need(tag in (0, 1, 2), 'stakingLink tag')
+        mem.put_bytes(dst + 0x108, bytes([tag]) + addr(who))
+
+
 def spot_deploy_state(b: Builder, dst, rows, gas):
     """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
     mem = b.m.memory
@@ -1437,6 +1720,27 @@ def fill(kind, args, b: Builder):
     if kind == 'tokenConciseAnnotations':
         token_concise_annotations(b, p, args)
         return 47
+    if kind == 'clearinghouseState':
+        _clearinghouse_state_into(b, p, args)
+        return 8
+    if kind == 'spotClearinghouseState':
+        _spot_state_into(b, p, args)
+        return 9
+    if kind == 'activeAssetData':
+        active_asset_data(b, p, args)
+        return 13
+    if kind == 'vaultSummaries':
+        vault_summaries(b, p, args)
+        return 15
+    if kind == 'subAccounts':
+        sub_accounts(b, p, args)
+        return 19
+    if kind == 'subAccounts2':
+        sub_accounts2(b, p, args)
+        return 20
+    if kind == 'userFees':
+        user_fees(b, REPLY, args)
+        return 21
     raise Fail('unknown kind ' + kind)
 
 
@@ -1480,6 +1784,35 @@ ORDER_ESCAPED = b'q"b\\s/ \x08\x0c\n\r\t\x01\x1f\x7f \xc3\xa9\xe2\x82\xac'
 ADDR_ZERO = '00' * 20
 ADDRS_12 = ['%040x' % (i + 1) for i in range(12)]
 EMPTY_MAP = (RING(0, 0), [])
+
+CH_EMPTY = ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), 0.0, 0.0, [], 0)
+POS_CROSS = (b'BTC', 1.25, (0, 20), 90000.5, 112500.625, 1250.25, 0.2222222222, 72000.0, 5625.03125,
+             50, (-12.5, 3.25, -0.125))
+POS_ISO = (b'ETH', -10.5, (1, 10, -25000.5), None, 31500.0, -420.75, -0.1335714286, None, 3150.0,
+           25, (0.0, -0.0, 0.00048828125))
+CH_POPULATED = (
+    (42500.75, 144000.625, -101499.875, 8775.03125),
+    (11000.25, 112500.625, -101500.375, 5625.03125),
+    2812.515625,
+    5375.21875,
+    [POS_CROSS, POS_ISO],
+    1710000000123,
+)
+SPOT_EMPTY = (0, [], [], None, None, None, None)
+SPOT_POPULATED = (
+    1,
+    [
+        (b'USDC', 0, 10000.5, 250.25, 0.0, 100.0, 0.8, 0.0, 9750.25),
+        (b'HYPE', 150, 500.0, 0.0, 12500.75, None, None, None, None),
+    ],
+    [(b'USDC', 0, 42.5)],
+    0.45,
+    (TREE, [(0, 0.5), (150, 0.25)]),
+    (TREE, [(0, 0.75)]),
+    (TREE, [(0, 8500.0), (150, 125.5)]),
+)
+FEES_SCHED = (0.00045, 0.00015, 0.0007, 0.0004, 0.04)
+FEES_USER = (0.00045, 0.00015, 0.0007, 0.0004, 0.0, 0.0)
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -2036,6 +2369,137 @@ CASES = (
             for i in range(14)
         ]),
     )]
+    + [('clearinghouseState', x) for x in (
+        CH_EMPTY,
+        CH_POPULATED,
+        # Flat positions (szi == 0.0 and -0.0) are written verbatim by #115 0x2ec8ab0.
+        ((100.0, 50.0, 50.0, 10.0), (100.0, 50.0, 50.0, 10.0), 5.0, 90.0, [
+            (b'SOL', 0.0, (0, 5), 150.0, 0.0, 0.0, 0.0, None, 0.0, 20, (0.0, 0.0, 0.0)),
+            (b'HYPE', -0.0, (1, 3, -10.0), None, 0.0, 0.0, 0.0, 1.0, 0.0, 10, (-0.0, 0.0, 0.0)),
+            POS_CROSS,
+        ], 1710000000500),
+        ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), 0.0, 0.0, [
+            (ESC, 0.5, (0, (1 << 32) - 1), 100.0, 50.0, 1.0, 0.02, 50.0, 5.0, 255, (1.0, 2.0, 3.0)),
+            (b'', -0.5, (1, 0, 0.0), None, 50.0, -1.0, -0.02, None, 5.0, 0, (-1.0, -2.0, -3.0)),
+        ], (1 << 64) - 1),
+        ((-0.0, 1.23456789016, -6e-11, 5e-11), (2.0 ** 70, 1e21, 999.99999999999, 1.0 / 2048.0),
+         float('inf'), float('-inf'), [
+            (b'EDGE', float('nan'), (1, 2, float('inf')), float('-inf'), 2.0 ** 70, float('nan'),
+             1.23456789016, -0.0, -6e-11, 1, (float('nan'), float('inf'), float('-inf'))),
+        ], 42),
+    )]
+    + [('spotClearinghouseState', x) for x in (
+        SPOT_EMPTY,
+        (1, [
+            (b'USDC', None, 100.0, 10.0, 0.0, None, None, None, None),
+            (b'PURR', 0, 250.5, 0.0, 50.25, 1.5, None, None, None),
+            (b'HYPE', (1 << 64) - 1, 1000.0, 25.0, 5000.0, None, 0.75, 12.5, 987.5),
+            (b'ALL', 7, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0),
+        ], [], 0.625, None, None, None),
+        (0, [(ESC, 1, 1.0, 0.5, 0.25, None, None, None, None)], [
+            (b'USDC', 0, 500.0),
+            (ESC, (1 << 64) - 1, 12.345),
+        ], None, (RING(0, 0), []), (TREE, []), None),
+        (1, [(b'USDC', 0, 1000.0, 0.0, 0.0, None, None, None, None)], [], 0.5,
+         (RING(4, 3), [((1 << 64) - 1, 0.9), (2, 0.1), ((1 << 32) + 5, 0.5)]),
+         (RING(3, 2), [(99, 0.8), (1, 0.2)]),
+         (RING(2, 1), [(500, 123.45), (0, 678.9)])),
+        (1, [], [], 0.33,
+         (TREE, [(i * 1000000007 if i < 12 else (1 << 64) - 1, float(i) * 0.05) for i in range(13)]),
+         (TREE, [(i * 10, float(i) * 0.1) for i in range(12)]),
+         (TREE, [(i, float(i) * 100.25) for i in range(13)])),
+        (1, [
+            (b'F', 0, -0.0, 1.23456789016, 2.0 ** 70, float('nan'), float('inf'), float('-inf'), -6e-11),
+        ], [(b'E', 1, float('nan')), (b'E2', 2, 2.0 ** 70)], float('inf'),
+         (TREE, [(0, -0.0), (1, float('nan')), (2, float('-inf'))]),
+         None,
+         (TREE, [(0, 2.0 ** 70), (1, 5e-11)])),
+    )]
+    + [('activeAssetData', x) for x in (
+        (A, b'BTC', (0, 1), (0.0, 0.0), (0.0, 0.0), 0.0),
+        (B, b'ETH', (1, 20, -1250.5), (12.5, 8.25), (5000.0, 4200.75), 3456.78),
+        (ADDR_ZERO, ESC, (0, (1 << 32) - 1), (100.0, 200.0), (1.0, 2.0), 99999.99),
+        (C, b'', (1, 0, -0.0), (0.0, 1.0 / 2048.0), (999.99999999999, -6e-11), 5e-11),
+        (A, b'EDGE', (1, 50, 2.0 ** 70), (1.23456789016, float('nan')),
+         (float('inf'), float('-inf')), -0.0),
+    )]
+    + [('vaultSummaries', x) for x in (
+        [],
+        [(b'HLP', B, ADDR_ZERO, -0.0, 1, (0,), (1 << 64) - 1)],
+        [
+            (b'Child Vault', A, B, 1234.5, 0, (1,), 1700000000123),
+            (b'Empty Parent', B, C, 0.0, 1, (2, []), 0),
+            (b'Parent 4', C, A, 999999.75, 0, (2, [ADDR_ZERO, B, A, C]), 42),
+        ],
+        [(ESC, A, B, 42.5, 0, (2, ADDRS_12), 1710000000000)],
+        [
+            (b'F1', A, B, 1.23456789016, 0, (0,), 1),
+            (b'F2', B, C, 2.0 ** 70, 1, (1,), 2),
+            (b'F3', C, A, float('nan'), 0, (0,), 3),
+            (b'F4', ADDR_ZERO, C, float('inf'), 1, (0,), 4),
+            (b'F5', A, ADDR_ZERO, float('-inf'), 0, (0,), 5),
+        ],
+    )]
+    + [('subAccounts', x) for x in (
+        None,
+        [],
+        [(b'fresh', A, B, CH_EMPTY, SPOT_EMPTY)],
+        [
+            (b'alpha', A, C, CH_POPULATED, SPOT_POPULATED),
+            (b'beta', B, C, CH_EMPTY, (0, [(b'USDC', 0, 50.0, 0.0, 0.0, None, None, None, None)],
+                                       [], None, None, None, None)),
+        ],
+        [(ESC, ADDR_ZERO, C,
+          ((-0.0, 2.0 ** 70, float('nan'), float('inf')),
+           (float('-inf'), 1.23456789016, -6e-11, 5e-11), 0.0, 1.0, [], (1 << 64) - 1),
+          (0, [(ESC, None, -0.0, 0.0, 2.0 ** 70, None, None, None, None)],
+           [(ESC, 0, 1.0)], None, None, None, None))],
+    )]
+    + [('subAccounts2', x) for x in (
+        None,
+        [],
+        [(b'nodex', A, B, (RING(0, 0), []), SPOT_EMPTY, 0)],
+        [
+            (b's0', A, C, (RING(4, 3), [(b'xyz', CH_POPULATED), (b'', CH_EMPTY), (b'abc', CH_EMPTY)]),
+             SPOT_POPULATED, 0),
+            (b's1', B, C, (TREE, []), SPOT_EMPTY, 1),
+            (b's2', C, A, (RING(2, 1), [(b'dex2', CH_EMPTY)]), SPOT_EMPTY, 2),
+            (b's3', ADDR_ZERO, B, (TREE, [(b'', CH_EMPTY)]), SPOT_EMPTY, 3),
+            (b's4', A, ADDR_ZERO, (RING(0, 0), []), SPOT_EMPTY, 4),
+        ],
+        [(ESC, B, C, (TREE, [(b'', CH_EMPTY), (ESC, CH_POPULATED)]), SPOT_POPULATED, 2)],
+        [(b'tree12', A, B,
+          (TREE, [(b'd%02d' % i, CH_POPULATED if i in (0, 6, 11) else CH_EMPTY) for i in range(12)]),
+          SPOT_EMPTY, 4)],
+    )]
+    + [('userFees', x) for x in (
+        ([], [], [], [], FEES_SCHED, FEES_USER, None, None, (0.0, 0.0), None),
+        ([((2000, 2, 29), 125000.5, 45000.25, 9876543.125),
+          ((2024, 2, 29), 0.0, 100.0, 5000.0)],
+         [(0.0, 0.00045, 0.00015, 0.0007, 0.0004), (5000000.0, 0.0004, 0.00012, 0.0006, 0.0003)],
+         [(0.005, -0.00001), (0.015, -0.00002)],
+         [(1.0, 0.05), (10.0, 0.1)],
+         FEES_SCHED, (0.0004, 0.00012, 0.0006, 0.0003, 0.04, 250.5),
+         None, 1750000000000, (10.0, 0.1), (0, A)),
+        ([((2025, 6, 15), 10.5, 20.25, 100.0)],
+         [], [], [(100.0, 0.2)],
+         FEES_SCHED, FEES_USER,
+         (0.0003, 0.0001, 0.0005, 0.0002, 1740000000000), (1 << 64) - 1, (100.0, 0.2), (1, B)),
+        ([((-1, 12, 31), 1.0, 2.0, 3.0),
+          ((1970, 1, 1), 0.0, 0.0, 0.0),
+          ((10000, 1, 1), 4.0, 5.0, 6.0)],
+         [], [], [],
+         FEES_SCHED, FEES_USER,
+         (0.0, 0.0, 0.0, 0.0, 0), 0, (0.0, 0.0), (2, C)),
+        ([((2026, 1, 1), -0.0, 1.23456789016, 2.0 ** 70)],
+         [(float('nan'), float('inf'), float('-inf'), -6e-11, 5e-11)],
+         [(999.99999999999, 1.0 / 2048.0)],
+         [(-0.0, 2.0 ** 70)],
+         (-0.0, 1.23456789016, 2.0 ** 70, float('nan'), float('inf')),
+         (float('-inf'), -6e-11, 5e-11, 999.99999999999, 1.0 / 2048.0, -0.0),
+         (float('nan'), float('inf'), float('-inf'), -0.0, 123456),
+         None, (float('nan'), float('-inf')), (0, ADDR_ZERO)),
+    )]
 )
 
 
@@ -2061,9 +2525,10 @@ def encode_input(kind, args) -> str:
 def run_case(img, kind, args, patches=None):
     m, heap = machine(img, patches)
     b = Builder(m, heap)
-    m.memory.put_bytes(REPLY, b'\0' * 0x110)
+    m.memory.put_bytes(REPLY, b'\0' * 0x130)
     index = fill(kind, args, b)
-    m.memory.write(REPLY, 8, index + 2)  # discriminant: table index + 2 (0x2f00c42)
+    if kind != 'userFees':
+        m.memory.write(REPLY, 8, index + 2)  # discriminant: table index + 2 (0x2f00c42)
     payload_blocks = dict(heap.live)
     rax = m.run(SELECTOR, {X.RDI: OUT, X.RSI: REPLY})
     need(rax == OUT, 'selector returned %#x' % rax)
@@ -2294,6 +2759,85 @@ def run_case(img, kind, args, patches=None):
                      'tokenConciseAnnotations BTreeMap drop not reached')
             else:
                 need({0x2EE1B00, 0x2EDFFD0} <= m.seen, 'tokenConciseAnnotations ring drop not reached')
+    if kind == 'clearinghouseState':
+        need({0x2F13FB0, 0x2EC59E0, 0x2F13CB0, 0x2F15E40, 0x2EC8AB0, 0x2F038B0} <= m.seen,
+             'clearinghouseState writer or drop not reached')
+        if args[4]:
+            need({0x2EE20A0, 0x2EBD0A0, 0x2EC9E60, 0x2F06B30, 0x2EC2AC0, 0x2F061B0,
+                  0x2F071E0, 0x2F070E0, 0x2F182E0} <= m.seen,
+                 'clearinghouseState position writer chain not reached')
+    if kind == 'spotClearinghouseState':
+        need({0x2F0EB30, 0x2EBE740, 0x2F03F70} <= m.seen,
+             'spotClearinghouseState writer or drop not reached')
+        pm_en, bals, escrows, pm_ratio, b_map, s_map, a_map = args
+        if pm_en:
+            need(0x2EBC090 in m.seen, 'spotClearinghouseState portfolioMarginEnabled writer not reached')
+        if bals:
+            need(0x2F0E8C0 in m.seen, 'spotClearinghouseState balance writer not reached')
+            if any(bal[1] is not None for bal in bals):
+                need(0x2EC0090 in m.seen, 'spotClearinghouseState balance token writer not reached')
+        if escrows:
+            need({0x2EC2310, 0x2F0E770} <= m.seen, 'spotClearinghouseState evmEscrows writer not reached')
+        if pm_ratio is not None:
+            need(0x2EC4170 in m.seen, 'spotClearinghouseState portfolioMarginRatio writer not reached')
+        present_maps = [mp for mp in (b_map, s_map, a_map) if mp is not None]
+        if present_maps:
+            need({0x2EC72D0, 0x2EAC9E0} <= m.seen, 'spotClearinghouseState L1Map writer not reached')
+            if any(mp[0] == TREE and mp[1] for mp in present_maps):
+                need(0x2F0D7C0 in m.seen, 'spotClearinghouseState BTreeMap drop not reached')
+    if kind == 'activeAssetData':
+        need({0x2F13E00, 0x2EC2AC0, 0x2F061B0, 0x2EBDEE0, 0x2EC45D0} <= m.seen,
+             'activeAssetData writer chain not reached')
+    if kind == 'vaultSummaries':
+        need({0x2EB9880, 0x2F03CA0} <= m.seen, 'vaultSummaries vec writer or drop not reached')
+        if args:
+            need({0x2ED7B10, 0x2ED9040, 0x2EC0590, 0x2ED8C30} <= m.seen,
+                 'vaultSummaries row writer chain not reached')
+            if any(r[5][0] == 2 for r in args):
+                need({0x2EC9560, 0x2ED8660, 0x2EC1B70, 0x2F0C9D0} <= m.seen,
+                     'vaultSummaries parent relationship writer or drop not reached')
+    if kind == 'subAccounts':
+        need(0x2F02540 in m.seen, 'subAccounts drop not reached')
+        if args is not None:
+            need(0x2EB4BB0 in m.seen, 'subAccounts vec writer not reached')
+            if args:
+                need({0x2F135D0, 0x2EC96E0, 0x2F13FB0, 0x2F16000, 0x2EBD2C0, 0x2F0EB30,
+                      0x2EEAA80, 0x2EE9C30} <= m.seen,
+                     'subAccounts row writer or elem drop not reached')
+    if kind == 'subAccounts2':
+        need(0x2F025A0 in m.seen, 'subAccounts2 drop not reached')
+        if args is not None:
+            need(0x2EB17E0 in m.seen, 'subAccounts2 vec writer not reached')
+            if args:
+                need({0x2F13750, 0x2EC1920, 0x2EAEFC0, 0x2F16000, 0x2EBD2C0, 0x2F0EB30} <= m.seen,
+                     'subAccounts2 row writer chain not reached')
+                if any(r[3][0] == TREE and r[3][1] for r in args):
+                    need({0x2F0E030, 0x2F09600} <= m.seen,
+                         'subAccounts2 dexToClearinghouseState BTreeMap drop not reached')
+                if any(r[3][0] != TREE and r[3][1] for r in args):
+                    need(0x2EE1800 in m.seen,
+                         'subAccounts2 dexToClearinghouseState ring drop not reached')
+                if any(r[5] != 0 for r in args):
+                    need({0x2EC3D60, 0x2EDE720} <= m.seen, 'subAccounts2 abstraction writer not reached')
+    if kind == 'userFees':
+        need({0x2ED6F70, 0x2EC3EE0, 0x2EBAE50, 0x2ED7210, 0x2ED8EC0, 0x2EBE2C0, 0x2ED6CD0,
+              0x2EC0BE0, 0x2EBB9C0, 0x2ED9000, 0x2EC0950, 0x2ED9080, 0x2EC6F70,
+              0x2EC8740, 0x2ED8F40, 0x2EBD5F0, 0x2ED8F00, 0x2EC2C40, 0x2ED6910, 0x2F02A40} <= m.seen,
+             'userFees writer chain or drop not reached')
+        daily, vip, mm, _stake, _sched, _user, trial, next_trial, _active, link = args
+        if daily:
+            need({0x2ED7620, 0x2EC03F0, 0x2EAC0B0, 0x2F018C0, 0x1628BC0} <= m.seen,
+                 'userFees dailyUserVlm writer or date formatter not reached')
+        if vip:
+            need(0x2ED6B50 in m.seen, 'userFees vip tier writer not reached')
+        if mm:
+            need(0x2ED6A30 in m.seen, 'userFees mm tier writer not reached')
+        if trial is not None:
+            need(0x2ED6DF0 in m.seen, 'userFees trial writer not reached')
+        if next_trial is not None:
+            need(0x2EAC1F0 in m.seen, 'userFees nextTrial u64 writer not reached')
+        if link is not None:
+            need(0x2ED73C0 in m.seen, 'userFees stakingLink writer not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -2466,6 +3010,62 @@ def static_checks(img):
                        (0x2EB8340, 0x2EB8DC5), (0x2F0DE70, 0x2F0DF23),
                        (0x2F09D70, 0x2F0A11A), (0x2EE1B00, 0x2EE1BB0)):
         need(img.exact_fde(start) == (start, end), 'tokenConciseAnnotations FDE at %#x' % start)
+    for start, end in ((0x2EFA180, 0x2EFA52B), (0x2F038B0, 0x2F0392F),
+                       (0x2F13FB0, 0x2F14148), (0x2EC59E0, 0x2EC5B60),
+                       (0x2F13CB0, 0x2F13DFF), (0x2F15E40, 0x2F15E77),
+                       (0x2EC8AB0, 0x2EC8D3E), (0x2EE20A0, 0x2EE21BC),
+                       (0x2EBD0A0, 0x2EBD2B4), (0x2EC9E60, 0x2EC9FE0),
+                       (0x2F06B30, 0x2F06D96), (0x2EC2AC0, 0x2EC2C40),
+                       (0x2F061B0, 0x2F063ED), (0x2EC39D0, 0x2EC3BDC),
+                       (0x2F071E0, 0x2F07217), (0x2F070E0, 0x2F07117),
+                       (0x2F182E0, 0x2F18426)):
+        need(img.exact_fde(start) == (start, end), 'clearinghouseState FDE at %#x' % start)
+    for start, end in ((0x2EFE550, 0x2EFE8FB), (0x2F03F70, 0x2F04118),
+                       (0x2F02700, 0x2F02739), (0x2F0D7C0, 0x2F0DB0D),
+                       (0x2F0EB30, 0x2F0ED5C), (0x2EBE740, 0x2EBE9C8),
+                       (0x2F0E8C0, 0x2F0EB2B), (0x2EC0090, 0x2EC0266),
+                       (0x2EC2310, 0x2EC2598), (0x2F0E770, 0x2F0E8B6),
+                       (0x2EC72D0, 0x2EC756E), (0x2EAC9E0, 0x2EAD451)):
+        need(img.exact_fde(start) == (start, end), 'spotClearinghouseState FDE at %#x' % start)
+    for start, end in ((0x2EFF4F0, 0x2EFF89B), (0x2F13E00, 0x2F13FAB),
+                       (0x2EBDEE0, 0x2EBE13C)):
+        need(img.exact_fde(start) == (start, end), 'activeAssetData FDE at %#x' % start)
+    for start, end in ((0x2EF7330, 0x2EF76DB), (0x2F03CA0, 0x2F03D7B),
+                       (0x2EE8420, 0x2EE844D), (0x2EB9880, 0x2EB999D),
+                       (0x2ED7B10, 0x2ED7CD6), (0x2ED9040, 0x2ED9077),
+                       (0x2EC0590, 0x2EC0710), (0x2ED8C30, 0x2ED8E75),
+                       (0x2EC9560, 0x2EC96E0), (0x2ED8660, 0x2ED8736),
+                       (0x2EC1B70, 0x2EC2189)):
+        need(img.exact_fde(start) == (start, end), 'vaultSummaries FDE at %#x' % start)
+    for start, end in ((0x2EF6040, 0x2EF6422), (0x2F02540, 0x2F0259E),
+                       (0x2EEAA80, 0x2EEABC7), (0x2EE82B0, 0x2EE8351),
+                       (0x2EE9C30, 0x2EE9DD8), (0x2EE7500, 0x2EE7539),
+                       (0x2EB4BB0, 0x2EB4CE3), (0x2F135D0, 0x2F13743),
+                       (0x2EC96E0, 0x2EC9860), (0x2F16000, 0x2F16037),
+                       (0x2EBD2C0, 0x2EBD440)):
+        need(img.exact_fde(start) == (start, end), 'subAccounts FDE at %#x' % start)
+    for start, end in ((0x2EFAC90, 0x2EFB072), (0x2F025A0, 0x2F0266E),
+                       (0x2F0E030, 0x2F0E183), (0x2F09600, 0x2F099BE),
+                       (0x2EE1800, 0x2EE19DE), (0x2EB17E0, 0x2EB1913),
+                       (0x2F13750, 0x2F138E1), (0x2EC1920, 0x2EC1B6E),
+                       (0x2EAEFC0, 0x2EAFB8E), (0x2EC3D60, 0x2EC3EE0),
+                       (0x2EDE720, 0x2EDE8F8)):
+        need(img.exact_fde(start) == (start, end), 'subAccounts2 FDE at %#x' % start)
+    for start, end in ((0x2EF9110, 0x2EF94BB), (0x2F02A40, 0x2F02AB5),
+                       (0x2ED6F70, 0x2ED7202), (0x2EC3EE0, 0x2EC4168),
+                       (0x2ED7620, 0x2ED776F), (0x2EC03F0, 0x2EC0585),
+                       (0x2EBAE50, 0x2EBAFD0),
+                       (0x2ED7210, 0x2ED73BF), (0x2ED8EC0, 0x2ED8EF7),
+                       (0x2EBE2C0, 0x2EBE440), (0x2ED6CD0, 0x2ED6DEC),
+                       (0x2EC0BE0, 0x2EC0E68), (0x2ED6B50, 0x2ED6CCD),
+                       (0x2EBB9C0, 0x2EBBC48), (0x2ED6A30, 0x2ED6B4C),
+                       (0x2ED9000, 0x2ED9037), (0x2EC0950, 0x2EC0BD8),
+                       (0x2ED6910, 0x2ED6A2C), (0x2ED9080, 0x2ED90B7),
+                       (0x2EC6F70, 0x2EC714E), (0x2ED6DF0, 0x2ED6F6D),
+                       (0x2ED8F40, 0x2ED8F77), (0x2EBD5F0, 0x2EBD7CA),
+                       (0x2ED73C0, 0x2ED7612), (0x2ED8F00, 0x2ED8F37),
+                       (0x2EC2C40, 0x2EC2DC0)):
+        need(img.exact_fde(start) == (start, end), 'userFees FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     need(img.relative().get(0x64E1160) == 0x162A760, 'NaiveTime formatter slot')
     need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
@@ -2476,7 +3076,7 @@ def static_checks(img):
     for index, (name, ctor) in ARMS.items():
         arm = (TABLE + struct.unpack_from('<i', img.blob, off + 4 * index)[0]) & X.MASK[8]
         va, calls = arm, []
-        for _ in range(16):
+        for _ in range(20):
             row = decode(read, va)
             if row.op == 'call':
                 calls.append(row.target)
@@ -2589,6 +3189,34 @@ CONTROLS = [
     ('conciseAnnotation displayName len 11->10', 'code', 0x2F054D0, 10),
     ('perpConcise btree edge 0x438 -> 0x430', 'code', 0x2EBA345, 0x30),
     ('tokenConcise btree edge 0x388 -> 0x380', 'code', 0x2EB8A65, 0x80),
+    ('clearinghouse marginSummary len 13 -> 12', 'code', 0x2F13FF8, 12),
+    ('clearinghouse crossMaintMargin len 26->25', 'code', 0x2F14054, 25),
+    ('clearinghouse position szi len 3 -> 2', 'code', 0x2F06BA6, 2),
+    ('clearinghouse cumFunding sinceChange 11->10', 'code', 0x2F18377, 10),
+    ('spotState portfolioMarginEnabled len 22->21', 'code', 0x2F0EB9D, 21),
+    ('spotState balance spotHold len 8 -> 7', 'code', 0x2F0EA05, 7),
+    ('spotState evmEscrow token len 5 -> 4', 'code', 0x2F0E7E1, 4),
+    ('spotState availAfterMaint len 32 -> 31', 'code', 0x2F0ECBE, 31),
+    ('spotState u64_f64 btree edge 0xc8 -> 0xc0', 'code', 0x2EAD0F5, 0xC0),
+    ('activeAssetData maxTradeSzs len 11 -> 10', 'code', 0x2F13ED1, 10),
+    ('activeAssetData availableToTrade 16 -> 15', 'code', 0x2F13EFB, 15),
+    ('leverage isolated rawUsd len 6 -> 5', 'code', 0x2F06265, 5),
+    ('vaultSummaries vaultAddress len 12 -> 11', 'code', 0x2ED7B86, 11),
+    ('vaultSummaries createTimeMillis 16 -> 15', 'code', 0x2ED7C4C, 15),
+    ('vaultSummaries parent data len 4 -> 3', 'code', 0x2ED8D7C, 3),
+    ('vaultSummaries childAddresses len 14 -> 13', 'code', 0x2ED869D, 13),
+    ('subAccounts null literal n -> x', 'code', 0x2EF6099, ord('x')),
+    ('subAccounts subAccountUser len 14 -> 13', 'code', 0x2F1364C, 13),
+    ('subAccounts clearinghouseState 18 -> 17', 'code', 0x2F136AA, 17),
+    ('subAccounts2 null literal n -> x', 'code', 0x2EFACE9, ord('x')),
+    ('subAccounts2 dexToClearinghouse 23 -> 22', 'code', 0x2F1382A, 22),
+    ('subAccounts2 abstraction skip 0 -> 1', 'code', 0x2F13853, 1),
+    ('subAccounts2 dex btree edge 0x5f0 -> 0x5e8', 'code', 0x2EAF5A8, 0xE8),
+    ('selector userFees niche 0x15 -> 0x14', 'code', 0x2F00C47, 0x14),
+    ('userFees dailyUserVlm len 12 -> 11', 'code', 0x2ED6FB8, 11),
+    ('userFees nextTrialAvailTs len 27 -> 26', 'code', 0x2ED714C, 26),
+    ('userFees trial perpCrossBaseRate 17 -> 16', 'code', 0x2ED6E34, 16),
+    ('userFees stakingUser/tradingUser 11 -> 10', 'code', 0x2ED750A, 10),
 ]
 
 
@@ -2624,7 +3252,15 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EB94E8: 0x50, 0x2EB99F6: 0x40,
                     0x2F18FE8: 6, 0x2EE3E6D: 22, 0x2F18DA0: 23,
                     0x2F18DE0: 2, 0x2F18EEA: 10,
-                    0x2F054D0: 11, 0x2EBA345: 0x38, 0x2EB8A65: 0x88}
+                    0x2F054D0: 11, 0x2EBA345: 0x38, 0x2EB8A65: 0x88,
+                    0x2F13FF8: 13, 0x2F14054: 26, 0x2F06BA6: 3, 0x2F18377: 11,
+                    0x2F0EB9D: 22, 0x2F0EA05: 8, 0x2F0E7E1: 5, 0x2F0ECBE: 32,
+                    0x2EAD0F5: 0xC8,
+                    0x2F13ED1: 11, 0x2F13EFB: 16, 0x2F06265: 6,
+                    0x2ED7B86: 12, 0x2ED7C4C: 16, 0x2ED8D7C: 4, 0x2ED869D: 14,
+                    0x2EF6099: ord('n'), 0x2F1364C: 14, 0x2F136AA: 18,
+                    0x2EFACE9: ord('n'), 0x2F1382A: 23, 0x2F13853: 0, 0x2EAF5A8: 0xF0,
+                    0x2F00C47: 0x15, 0x2ED6FB8: 12, 0x2ED714C: 27, 0x2ED6E34: 17, 0x2ED750A: 11}
 
 
 def mutated_image(img, kind, at, value):
