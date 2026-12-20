@@ -484,5 +484,31 @@ class ClosedFormTest(unittest.TestCase):
             self.assertEqual(out[0] == 1, refused, rec)
 
 
+class ExactHelperInputs(unittest.TestCase):
+    def test_bool_float_and_variant_spellings_refused(self):
+        # low(True) aliased word 1, high(True) aliased high(1), an int
+        # spelled the f64 operands of fdiv, and the string "floor_total"
+        # matched the variant by substring in ceil_total.
+        for call in (lambda: tool.low(True),
+                     lambda: tool.low(1.0),
+                     lambda: tool.high(True),
+                     lambda: tool.high(1.0),
+                     lambda: tool.fdiv(1, 2.0),
+                     lambda: tool.fdiv(True, 2.0),
+                     lambda: tool.ceil_total(True, tool.E14, tool.Div({}), frozenset()),
+                     lambda: tool.ceil_total(1, tool.E14 + 1, tool.Div({}), "floor_total")):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_helper_inputs_unchanged(self):
+        self.assertEqual(tool.low((1 << 64) + 5), 5)
+        self.assertEqual(tool.high((1 << 64) + 5), 1)
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertTrue(tool.math.isinf(tool.fdiv(1.0, 0.0)))
+        self.assertTrue(tool.math.isnan(tool.fdiv(0.0, 0.0)))
+        self.assertEqual(tool.ceil_total(1, tool.E14 + 1, tool.Div({}), frozenset()), 2)
+        self.assertEqual(tool.ceil_total(1, tool.E14 + 1, tool.Div({}),
+                                         frozenset({"floor_total"})), 1)
+
 if __name__ == "__main__":
     unittest.main()
