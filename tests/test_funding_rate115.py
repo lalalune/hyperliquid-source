@@ -213,5 +213,16 @@ class ExactHelperInputs(unittest.TestCase):
         self.assertEqual(fr.smin(fr.to_bits(1.0), fr.to_bits(2.0)), fr.to_bits(1.0))
         self.assertEqual(fr.smax(fr.to_bits(1.0), fr.to_bits(2.0)), fr.to_bits(2.0))
 
+
+class ExactHashOfInput(unittest.TestCase):
+    def test_exact_key(self):
+        class Key(int):
+            pass
+        self.assertEqual(fr.Harness.hash_of(1), fr.Harness.hash_of(1))
+        for bad in (True, Key(1)):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fr.Harness.hash_of(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
