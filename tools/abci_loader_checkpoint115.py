@@ -414,23 +414,30 @@ def parse_lsda(data, secs, fde):
     end = pos + table_size
     if end > limit or end > type_base:
         raise ValueError('LSDA call-site table out of bounds')
-    rows = []
+    if (type(fde['start']) is not int or type(fde['end']) is not int
+            or not 0 <= fde['start'] <= fde['end'] <= (1 << 64)):
+        raise ValueError('LSDA FDE range outside u64 address space')
+    rows, previous_end = [], 0
     while pos < end:
         begin = pos
         start, pos = uleb(data, pos, end)
         size, pos = uleb(data, pos, end)
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
-        if start + size > fde['end'] - fde['start'] or (landing and landing >= fde['end'] - fde['start']):
-            raise ValueError('LSDA call-site outside selected FDE')
+        if (not size or start < previous_end
+                or start + size > fde['end'] - fde['start']
+                or (landing and landing >= fde['end'] - fde['start'])):
+            raise ValueError('LSDA call-site outside selected FDE or overlaps')
+        previous_end = start + size
         rows.append((begin, fde['start'] + start, fde['start'] + start + size,
                      fde['start'] + landing if landing else None, action, bytes(data[begin:pos])))
     return rows
 
 
 def select_callsite(rows, address, size):
-    if size <= 0:
-        raise ValueError('invalid instruction length')
+    if (type(address) is not int or type(size) is not int
+            or address < 0 or size <= 0 or address + size > (1 << 64)):
+        raise ValueError('invalid instruction range')
     hits = [r for r in rows if r[1] <= address and address + size <= r[2]]
     overlap = [r for r in rows if address < r[2] and r[1] < address + size]
     if len(hits) > 1 or len(overlap) != len(hits):
@@ -458,8 +465,11 @@ def checked_instruction(data, secs, address, expected):
 
 
 def offset32(data, secs, address, prefix, at):
+    prefix_bytes = bytes.fromhex(prefix)
+    if type(at) is not int or at < len(prefix_bytes):
+        raise ValueError('operand offset must follow the instruction prefix')
     _, raw = read_va(data, secs, address, at + 4)
-    if not raw.startswith(bytes.fromhex(prefix)):
+    if not raw.startswith(prefix_bytes):
         raise ValueError('operand instruction form differs')
     return struct.unpack_from('<I', raw, at)[0]
 
@@ -484,7 +494,10 @@ def lea_target(data, secs, va, prefixes):
     off, raw = read_va(data, secs, va, 7)
     if raw[:3] not in prefixes:
         raise ValueError('unexpected selected RIP-relative LEA')
-    return off, raw, va + 7 + struct.unpack_from('<i', raw, 3)[0]
+    target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError('LEA target outside u64 address space')
+    return off, raw, target
 
 
 def make_joins(data, secs):
