@@ -236,12 +236,45 @@ def _tail(h, tail):
     return h
 
 
+def _exact_bytes(value, name):
+    # The modelled input is one contiguous byte string (data/n in
+    # rsi/rdx). A list of ints spells that string element by
+    # element, a strided/wide/multi-dimensional memoryview spells
+    # it by compaction, and a bytes/bytearray subclass is not the
+    # exact buffer the pointer/length pair names. Exact
+    # bytes/bytearray and a one-dimensional contiguous byte
+    # memoryview are the shapes that pair can name.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview:
+        if value.format not in (None, 'B', 'b') or value.ndim != 1 \
+                or not value.contiguous:
+            raise ValueError(
+                f'{name} must be a contiguous one-dimensional byte '
+                'memoryview')
+        return value.tobytes()
+    raise ValueError(f'{name} must be a bytes-like buffer')
+
+
+def _exact_int(value, name, limit):
+    # seed is a native u32 and last_byte a native u8 (cl). A bool
+    # or int subclass spells a value through __index__, and a
+    # wide/negative seed is silently masked onto a different u32
+    # seed, so only an exact int in range names the native value.
+    if type(value) is not int or not 0 <= value <= limit:
+        raise ValueError(f'{name} must be an exact int in '
+                         f'0..{limit:#x}')
+    return value
+
+
 def xxh32_oneshot(data, seed=0):
     """Standard XXH32, one-shot reference (upstream spec v0.2.0).
 
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    data = _exact_bytes(data, 'data')
+    seed = _exact_int(seed, 'seed', MASK32)
     n = len(data)
     i = 0
     if n >= 16:
@@ -277,7 +310,8 @@ class XXH32State:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _exact_int(seed, 'seed', MASK32)
+        seed = self.seed
         self.total_len = 0
         self.large_len = False
         self.v1 = (seed + P1 + P2) & MASK32
@@ -294,6 +328,9 @@ class XXH32State:
         self.v4 = xxh32_round(self.v4, _u32(block, 12))
 
     def update(self, data):
+        # Refuse loose shapes before touching total_len/large_len,
+        # so a rejected update leaves the state exactly as it was.
+        data = _exact_bytes(data, 'data')
         if not data:
             return
         self.total_len += len(data)
@@ -336,6 +373,8 @@ def checksum_xxh32_arm(data, last_byte):
     createState, reset(seed 0), update(data, n), update(&last_byte, 1),
     digest, freeState; the 32-bit digest is the result.
     """
+    data = _exact_bytes(data, 'data')
+    last_byte = _exact_int(last_byte, 'last_byte', 0xFF)
     state = XXH32State(0)
     state.update(data)
     state.update(bytes((last_byte,)))
@@ -344,6 +383,8 @@ def checksum_xxh32_arm(data, last_byte):
 
 def checksum_xxh32_arm_reference(data, last_byte):
     """Same arm, computed with the independent one-shot reference."""
+    data = _exact_bytes(data, 'data')
+    last_byte = _exact_int(last_byte, 'last_byte', 0xFF)
     return xxh32_oneshot(data + bytes((last_byte,)), 0)
 
 
