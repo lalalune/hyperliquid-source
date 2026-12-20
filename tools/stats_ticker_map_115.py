@@ -46,6 +46,8 @@ a std::map, so iteration order is key-sorted; the model
 keeps a plain dict and exposes sorted items for that order.
 """
 
+from types import MappingProxyType
+
 SHARD_STRIDE = 0xCE40
 TICKER_VECTOR = 0x6506260
 TICKER_ENTRY_SIZE = 0x28
@@ -62,7 +64,7 @@ REBUILD_SLOT = 0x2D0
 DB_VTABLE_SLOTS = 151
 
 # class name -> (vtable address, typeinfo, base typeinfo)
-DB_VTABLES = {
+DB_VTABLES = MappingProxyType({
     "DBImpl": (0x64C9368, "N7rocksdb6DBImplE", "N7rocksdb2DBE"),
     "DBImplReadOnly": (0x64CB0E0, "N7rocksdb14DBImplReadOnlyE",
                        "N7rocksdb6DBImplE"),
@@ -70,12 +72,12 @@ DB_VTABLES = {
                         "N7rocksdb6DBImplE"),
     "DBImplSecondary": (0x64CBBC0, "N7rocksdb15DBImplSecondaryE",
                         "N7rocksdb6DBImplE"),
-}
+})
 
 # Slots where each subclass vtable differs from DBImpl's, as
 # (slot offset -> subclass routine). Every other slot is
 # inherited unchanged, including slot 0x2d0 -> 0x5d58720.
-DB_OVERRIDES = {
+_DB_OVERRIDES = {
     "DBImplReadOnly": {
         0x010: 0x5E6E0D0, 0x018: 0x5E6E0F0, 0x050: 0x5E6E790,
         0x070: 0x5E6E710, 0x078: 0x5E6E690, 0x098: 0x5E6E610,
@@ -109,6 +111,13 @@ DB_OVERRIDES = {
 }
 
 
+# Read-only: these pin the four DB-family vtables; rewriting a
+# slot would change which routine the rebuild claim reads.
+DB_OVERRIDES = MappingProxyType(
+    {name: MappingProxyType(slots)
+     for name, slots in _DB_OVERRIDES.items()})
+
+
 class LogicError(Exception):
     pass
 
@@ -124,6 +133,8 @@ def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
     shard_base + shard*0xce40 + ticker*8. `shards` is a list of
     dicts {ticker: count}; missing entries count as 0."""
+    if type(shards) is not list:
+        raise ValueError("shards must be an exact list")
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
     # Bound shard_bits against the shard list before shifting:
@@ -140,10 +151,22 @@ def ticker_sum(shards, shard_bits, ticker):
         # Shard keys are ticker ids (u64 slot indices): a bool/float
         # key hashes and compares equal to the exact ticker, so
         # scan keys exactly instead of using dict membership.
-        for key, count in shards[shard].items():
+        # Two keys that mask to one slot (1 and 1 + 2**64, or -1
+        # and U64) are one native slot spelled twice: summing
+        # both double-counts it, so refuse the duplicate record.
+        # Counts of other tickers stay unread.
+        record = shards[shard]
+        if type(record) is not dict:
+            raise ValueError("shard record must be an exact dict")
+        seen = set()
+        for key, count in record.items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
-            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+            slot = key & 0xFFFFFFFFFFFFFFFF
+            if slot in seen:
+                raise ValueError("duplicate ticker slot in shard")
+            seen.add(slot)
+            if slot == ticker:
                 total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
@@ -161,10 +184,27 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     is unlocked on that path too (the shared cleanup
     fragment). `trace` records the lock/unlock bracketing
     when supplied."""
-    if trace is None:
-        trace = []
     if out is None:
         return False
+    # The map, the ticker vector and the trace are the exact
+    # containers the fill clears/appends/inserts through: a
+    # subclass could spell the clear, the entries or the lock
+    # bracketing.  Names are exact strings (None keeps the
+    # native clear/lock logic_error order below).  All of this
+    # refuses before the caller's map is cleared.
+    if type(out) is not dict:
+        raise ValueError("out map must be an exact dict")
+    if trace is not None and type(trace) is not list:
+        raise ValueError("trace must be an exact list")
+    if type(tickers) is not list:
+        raise ValueError("tickers must be an exact list")
+    for entry in tickers:
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("ticker entry must be an exact pair")
+        if entry[1] is not None and type(entry[1]) is not str:
+            raise ValueError("ticker name must be an exact string")
+    if trace is None:
+        trace = []
     # Sum (and thereby validate) every ticker before clearing the
     # caller's map, so a malformed count spelling leaves it intact;
     # the null-name logic_error keeps its native clear/lock order.
@@ -186,23 +226,34 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
 
 def ticker_map_items(mapping):
     """std::map iteration order: keys sorted."""
-    return [(name, mapping[name]) for name in sorted(mapping)]
+    if type(mapping) is not dict:
+        raise ValueError("mapping must be an exact dict")
+    items = []
+    for name, count in mapping.items():
+        if type(name) is not str:
+            raise ValueError("ticker name must be an exact string")
+        items.append((name, _exact(count, "ticker count")))
+    return sorted(items)
 
 
 def rebuild_slot_target(vtable_slots):
     """Slot 0x2d0 of a DB-family vtable: the rebuild routine.
     `vtable_slots` is a {slot offset: target} dict."""
+    if type(vtable_slots) is not dict:
+        raise ValueError("vtable_slots must be an exact dict")
     # Slot offsets are native addresses: a float key such as
     # 720.0 hashes and compares equal to 0x2d0, so scan exactly.
     for key, target in vtable_slots.items():
         if type(key) is not int:
             raise ValueError("slot key must be an exact integer")
         if key == REBUILD_SLOT:
-            return target
+            return _exact(target, "rebuild slot target")
     raise KeyError(REBUILD_SLOT)
 
 
 def override_slots(class_name):
     """The slots a DBImpl subclass overrides, as a sorted
     list of offsets."""
+    if type(class_name) is not str:
+        raise ValueError("class_name must be an exact string")
     return sorted(DB_OVERRIDES[class_name])
