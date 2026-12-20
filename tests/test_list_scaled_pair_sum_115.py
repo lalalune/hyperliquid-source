@@ -232,6 +232,34 @@ def test_cycle_refuses_without_recalling_callee():
     assert calls == ["a", "b"]
 
 
+def test_deleted_modelled_fields_refuse():
+    # A field deleted after construction refuses with ValueError
+    # like every other malformed spelling, not a raw AttributeError
+    # part-way through the walk.
+    header = ListHeader()
+    del header.first
+    try:
+        list_scaled_pair_sum(header, lambda *a: (1, 2), 0, 0)
+        raise AssertionError("deleted header.first did not raise")
+    except ValueError:
+        pass
+    for field in ("payload", "next_node"):
+        header = _chain(["a", "b"])
+        delattr(header.first, field)
+        calls = []
+        try:
+            list_scaled_pair_sum(
+                header,
+                lambda p, a1, a2: calls.append(p) or (1, 2), 0, 0)
+            raise AssertionError("deleted node field did not raise")
+        except ValueError:
+            pass
+        # Both fields snapshot before the callee runs.
+        assert calls == []
+    assert list_scaled_pair_sum(
+        _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

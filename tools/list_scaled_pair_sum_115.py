@@ -36,6 +36,16 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError part-way through the walk,
+    # after earlier elements already reached the callee.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class ListNode:
     """One list node: payload at + 0x10, next pointer at + 0x00."""
 
@@ -72,7 +82,7 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         raise ValueError("header is not an exact list header")
     scaled_sum = 0
     clamped_sum = 0
-    node = header.first
+    node = _field(header, "first", "list header")
     # The window itself has no node-count cap: a header-terminated
     # chain of any length is walked in full. Refuse only a chain
     # that revisits a node (a cycle that never reaches the
@@ -87,9 +97,14 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         if id(node) in seen:
             raise ValueError("list chain does not terminate at the header")
         seen.add(id(node))
+        # Snapshot both modelled fields before the callee runs, so
+        # a deleted payload/next_node refuses before this element
+        # reaches the callee instead of after its pair is summed.
+        payload = _field(node, "payload", "list node")
+        next_node = _field(node, "next_node", "list node")
         if not callable(pair_total):
             raise ValueError("callee is not callable")
-        result = pair_total(node.payload, arg1, arg2)
+        result = pair_total(payload, arg1, arg2)
         # The callee returns the (rax, rdx) register pair: unpacking
         # alone would silently sum a dict by its keys, a str by its
         # characters, or any two-element iterable, none of which is
@@ -102,5 +117,5 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
                       + _exact_qword(scaled, "scaled")) & MASK
         clamped_sum = (clamped_sum
                        + _exact_qword(clamped, "clamped")) & MASK
-        node = node.next_node
+        node = next_node
     return (scaled_sum, clamped_sum)
