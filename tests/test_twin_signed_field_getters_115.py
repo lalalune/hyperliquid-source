@@ -163,6 +163,54 @@ def test_out_must_be_one_element_list():
             raise AssertionError(f"bad outer accepted: {bad_outer!r}")
 
 
+def test_shapes_pin_exact_key_sets():
+    # A foreign key, or a str-subclass spelling of a field name,
+    # used to hide beside the documented record at every level
+    # while the getter still returned 1 / the leaf its value.
+    class LyingStr(str):
+        pass
+
+    def bad_shapes():
+        outer = outer_for(7, 9)
+        outer["foreign"] = 1
+        yield outer
+        outer = outer_for(7, 9)
+        outer["field788"]["foreign"] = 1
+        yield outer
+        outer = outer_for(7, 9)
+        outer["field788"]["field8f0"]["foreign"] = 1
+        yield outer
+        outer = outer_for(7, 9)
+        outer["field788"]["field8f0"]["field8"]["field99"] = 1
+        yield outer
+        yield {LyingStr("field788"): outer_for(7, 9)["field788"]}
+
+    for bad in bad_shapes():
+        for getter in (getter_a, getter_b):
+            out = [None]
+            try:
+                getter(bad, out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"foreign-key shape accepted: {bad!r}")
+            assert out == [None]
+    for leaf, arg in ((leaf_a, {"field8": {LyingStr("field10"): 7}}),
+                      (leaf_b, {"field8": {"field28": 9, "foreign": 1}})):
+        try:
+            leaf(arg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"foreign-key leaf shape accepted: {arg!r}")
+    # Genuine shapes, including a leaf inner carrying only the
+    # field that leaf reads, behave exactly as before.
+    assert leaf_a({"field8": {"field10": 7}}) == 7
+    assert leaf_b({"field8": {"field28": 9}}) == 9
+    out = [None]
+    assert getter_a(outer_for(7, 9), out) == 1 and out == [7]
+
+
 TESTS = [
     test_leaf_a_reads_field10_only,
     test_leaf_b_reads_field28_only,
@@ -175,6 +223,7 @@ TESTS = [
     test_fields_read_as_exact_integers,
     test_packet_checks,
     test_out_must_be_one_element_list,
+    test_shapes_pin_exact_key_sets,
 ]
 
 
