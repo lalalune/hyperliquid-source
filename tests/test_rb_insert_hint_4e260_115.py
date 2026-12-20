@@ -263,6 +263,56 @@ class TestExactTreeShapes(unittest.TestCase):
         with self.assertRaises(ValueError):
             increment(object())
 
+    def test_header_sentinel_is_not_a_tree_node(self):
+        # The header stands in for end only: as root or in a
+        # link it must not alias a real key-0 node, and a lying
+        # is_header marker spelling is not the sentinel.
+        tree = Tree()
+        tree.root = tree.header
+        tree.count = 1
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 0)
+        tree = build(SPEC)
+        leftmost = find(tree, 5)
+        leftmost.left = tree.header
+        tree.header.parent = leftmost
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 1)
+        tree = build(SPEC)
+        tree.header.is_header = 1
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, tree.header, 99)
+        tree = build(SPEC)
+        with self.assertRaises(ValueError):
+            increment(tree.header)
+
+    def test_parent_links_must_match_the_tree(self):
+        # Successor/predecessor walks follow parent links: a
+        # detached or wrong parent must not let the search
+        # return a foreign node as the insert parent.
+        tree = build(SPEC)
+        find(tree, 30).parent = Node(25)
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, find(tree, 30), 27)
+        tree = build(SPEC)
+        find(tree, 30).parent = find(tree, 10)
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, find(tree, 30), 27)
+        tree = build(SPEC)
+        tree.root.parent = Node(99)
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 12)
+
+    def test_deleted_fields_refuse_as_value_error(self):
+        tree = build(SPEC)
+        del find(tree, 5).key
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 1)
+        tree = build(SPEC)
+        del tree.count
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, tree.header, 99)
+
 
 if __name__ == "__main__":
     unittest.main()
