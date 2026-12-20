@@ -63,6 +63,22 @@ def release(ctrl):
     return "decrement"
 
 
+def _census_heap_elements(elements, seen):
+    """Refuse one heap string element filed in two slots.
+
+    An element dict models one 0x28-byte string slot; the same
+    heap element in two slots would emit its sized free twice.
+    A shared inline element frees nothing and stays a no-op.
+    Malformed elements are left for the caller's own validation.
+    """
+    for el in elements:
+        if type(el) is dict and el.get("inline") is False:
+            if id(el) in seen:
+                raise ValueError(
+                    "heap string element aliased into two slots")
+            seen.add(id(el))
+
+
 def string_vector(elements, buffer_size):
     """Phase 3: 0x28-byte elements; short-form string rule.
 
@@ -72,6 +88,7 @@ def string_vector(elements, buffer_size):
     """
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
+    _census_heap_elements(elements, set())
     ops = []
     for el in elements:
         if type(el) is not dict or set(el) != {"inline", "capacity"}:
@@ -188,6 +205,22 @@ def destroy_vector(records, outer_buffer_size):
     outer_size = _qword("outer_buffer_size", outer_buffer_size)
     if type(records) is not list:
         raise ValueError("records must be an exact list")
+    # Census before destroying anything: one record dict models
+    # one 0x300-byte slot, so the same record filed twice would
+    # run all thirteen phases (and every free in them) twice;
+    # the same heap string element across two records would
+    # likewise free its buffer twice.
+    seen_records = set()
+    seen_heap = set()
+    for rec in records:
+        if type(rec) is dict:
+            if id(rec) in seen_records:
+                raise ValueError("record aliased into two slots")
+            seen_records.add(id(rec))
+            strings = rec.get("strings")
+            if type(strings) is tuple and len(strings) == 2 \
+                    and type(strings[0]) is list:
+                _census_heap_elements(strings[0], seen_heap)
     ops = []
     for rec in records:
         ops.extend(destroy_record(rec))
