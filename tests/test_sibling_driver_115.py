@@ -392,6 +392,52 @@ def test_exact_dict_shapes_and_callable_callees():
            "non-callable dispatch accepted")
 
 
+
+def test_respelled_field_keys_refuse():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def expect_refused(fn, what):
+        try:
+            fn()
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise AssertionError(what)
+    # Pre-call and lazy-init fields.
+    expect_refused(lambda: pre_call(
+        respell({"position": "p", "counter": 1, "sum": 2}, "counter"),
+        None, lambda c: 3, lambda n, pos: None),
+        "respelled pre-call counter accepted")
+    expect_refused(lambda: lazy_init(
+        respell({"inner": {"first": 1, "field20": 0}, "cb_arg": 0,
+                 "flag": 0}, "flag"), lambda i, a: None),
+        "respelled lazy flag accepted")
+    expect_refused(lambda: lazy_init(
+        {"inner": respell({"first": 1, "field20": 0}, "first"),
+         "cb_arg": 0, "flag": 0}, lambda i, a: None),
+        "respelled lazy first accepted")
+    # Null lazy inner: the flag stays unread, respelled or not.
+    arg = {"inner": None, Resp("flag"): 0}
+    lazy_init(arg, lambda i, a: (_ for _ in ()).throw(
+        AssertionError("callback called")))
+    # Driver fields, one respelled record at a time.
+    for mutate in (
+            lambda o, c: respell(o, "inner"),
+            lambda o, c: respell(c, "dispatch_object"),
+            lambda o, c: respell(c["dispatch_object"], "slot"),
+            lambda o, c: respell(c, "lazy"),
+            lambda o, c: respell(o, "counter"),
+            lambda o, c: respell(o, "first_flag")):
+        outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+            make_world()
+        mutate(outer, coll)
+        expect_refused(lambda: drive(outer, coll, 0, prepare, wrap,
+                                     dispatch, refresh, cb),
+                       "respelled driver field accepted")
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
