@@ -508,5 +508,30 @@ class ExactSectionAndEncodingRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render_json({'a': 1.5})
 
+
+
+class LsdaRowRangeTest(unittest.TestCase):
+
+    def _lsda(self, start, end, entries):
+        body = b''.join(bytes(e) for e in entries)
+        raw = b'\xff\xff\x01' + bytes([len(body)]) + body
+        data = raw + bytes(64 - len(raw))
+        secs = [{'name': '.gcc_except_table', 'type': 1, 'flags': 2,
+                 'address': 0x8000, 'offset': 0, 'size': 64}]
+        return packet.parse_lsda(data, secs, start, end, 0x8000)
+
+    def test_lsda_requires_positive_rows_over_u64_fde(self):
+        for start, end, entries in [(0x1000, 0x1010, [(0, 0, 0, 0)]),
+                                    (0x1000, 0x1010, [(0, 0, 0, 0), (0, 4, 0, 0)]),
+                                    ((1 << 64) - 8, (1 << 64) + 8, [(0, 16, 0, 0)])]:
+            with self.subTest(start=start, entries=entries), self.assertRaises(ValueError):
+                self._lsda(start, end, entries)
+        with self.assertRaises(ValueError):
+            packet._exact_fde_map({(1 << 64) - 8: {'end': (1 << 64) + 8, 'lsda': None}})
+        self.assertEqual(self._lsda(0x1000, 0x1010, [(0, 4, 0, 0), (4, 4, 2, 1)]),
+                         [(4, 0x1000, 0x1004, None, 0), (8, 0x1004, 0x1008, 0x1002, 1)])
+        self.assertEqual(self._lsda((1 << 64) - 8, 1 << 64, [(0, 8, 0, 0)]),
+                         [(4, (1 << 64) - 8, 1 << 64, None, 0)])
+
 if __name__ == '__main__':
     unittest.main()
