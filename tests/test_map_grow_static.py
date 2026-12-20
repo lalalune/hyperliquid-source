@@ -132,5 +132,32 @@ class MapGrowTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ExactWidthControls(unittest.TestCase):
+    """capacity/buckets_for qword spellings (no binary needed)."""
+
+    def test_genuine_unchanged(self):
+        self.assertEqual(subject.capacity(1), 0)
+        self.assertEqual(subject.capacity(16), 14)
+        self.assertEqual(subject.capacity(128), 112)
+        self.assertEqual(subject.buckets_for(0), 4)
+        self.assertEqual(subject.buckets_for(15), 32)
+        self.assertEqual(subject.buckets_for(113), 256)
+
+    def test_degenerate_zero_buckets(self):
+        # mask == -1 wraps B to 0; capacity word is zero.
+        self.assertEqual(subject.capacity(0), 0)
+
+    def test_rejects_non_exact_and_out_of_width(self):
+        class Count(int):
+            pass
+        for bad in (True, 1.0, Count(16), -8, 1 << 64, '16'):
+            with self.assertRaises(ValueError):
+                subject.capacity(bad)
+        for bad in (True, 3.5, Count(15), -1, '15',
+                    0x2000000000000000, 1 << 64):
+            with self.assertRaises(ValueError):
+                subject.buckets_for(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
