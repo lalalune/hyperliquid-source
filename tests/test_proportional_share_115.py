@@ -209,6 +209,53 @@ def test_exact_object_and_entry_shapes():
     assert share(100, 100, 30, 1, [(0, 1600), b"xx"]) == 140
 
 
+
+def test_deleted_fields_follow_native_read_points():
+    # A field deleted after construction is refused only when the
+    # routine actually reads it: total == 0 reads nothing else,
+    # lo >= hi never reaches count/entries, and count <= 0 never
+    # reaches entries. Checking all fields up front refused each
+    # of these early returns.
+    obj = ShareObject(0, None, None, None, None)
+    del obj.hi, obj.lo, obj.count, obj.entries
+    assert proportional_share(obj) == 0
+    obj = ShareObject(10, 50, 50, None, None)
+    del obj.count, obj.entries
+    assert proportional_share(obj) == 0
+    obj = ShareObject(10, 100, 30, 0, None)
+    del obj.entries
+    assert proportional_share(obj) == 70
+    # Fields the routine does read still refuse when deleted.
+    for args, field in [((10, 100, 30, 1, [(0, 800)]), "hi"),
+                        ((10, 100, 30, 1, [(0, 800)]), "lo"),
+                        ((10, 100, 30, 1, [(0, 800)]), "count"),
+                        ((10, 100, 30, 1, [(0, 800)]), "entries")]:
+        obj = ShareObject(*args)
+        delattr(obj, field)
+        try:
+            proportional_share(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+    # A str-subclass key is not the stored field: it hash-equals
+    # the documented name, so attribute lookup spelled the total
+    # from a field nobody stored under that name.
+    class FieldName(str):
+        pass
+
+    obj = ShareObject(0, None, None, None, None)
+    obj.__dict__ = {FieldName(name): value for name, value in
+                    [("total", 0), ("hi", None), ("lo", None),
+                     ("count", None), ("entries", None)]}
+    try:
+        proportional_share(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass total key accepted")
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
