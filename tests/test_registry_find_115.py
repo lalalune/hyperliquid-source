@@ -559,8 +559,30 @@ def test_fallback():
     check("fallback_delegate ok", st.is_ok(), True)
 
 
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+def test_hash_strided_view():
+    for raw in (b"hello", b"hello world hello!"):
+        for view in (_spaced(raw), memoryview(raw)[::-1],
+                     memoryview(bytearray(raw * 2)).cast(
+                         "B", (2, len(raw)))):
+            try:
+                m.hash_bytes(view)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided view hashed: %r" % (view,))
+    check("contiguous view hash", m.hash_bytes(memoryview(b"hello")),
+          m.hash_bytes(b"hello"))
+
+
 def main():
     test_hash()
+    test_hash_strided_view()
     test_trim()
     test_value_extract()
     test_parse_options()
