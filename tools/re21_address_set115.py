@@ -212,7 +212,9 @@ class Image:
         return rows[0]
 
     def locate(self, va, size=1, *, file_backed=True):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+        # Exact ints only: bool/int subclasses spell a VA/size
+        # (size=True reads one byte) the caller never named as ints.
+        if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError("invalid VA or length")
         found = [s for s in self.sections if s["flags"] & 2 and s["size"]
                  and (not file_backed or s["type"] != 8)
@@ -581,9 +583,11 @@ def probe_insert(controls, keys, key, hash_value, growth):
     n = len(controls)
     if n < 4 or n & (n - 1) or len(keys) != n or len(key) != 20:
         raise ValueError("invalid synthetic table shape")
-    if not 0 <= hash_value <= MASK or growth <= 0 or 0xFF not in controls:
+    if (type(hash_value) is not int or type(growth) is not int
+            or not 0 <= hash_value <= MASK or growth <= 0
+            or 0xFF not in controls):
         raise ValueError("probe requires growth and at least one empty control")
-    if any(not (0 <= c < 0x80 or c in (0x80, 0xFF))
+    if any(type(c) is not int or not (0 <= c < 0x80 or c in (0x80, 0xFF))
            or (c < 0x80 and (keys[i] is None or len(keys[i]) != 20))
            for i, c in enumerate(controls)):
         raise ValueError("invalid synthetic control or key")

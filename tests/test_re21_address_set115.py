@@ -379,5 +379,32 @@ class AddressSetModels(unittest.TestCase):
             packet.mark_rehash_control(True)
 
 
+class ExactLocateAndProbeInsertTest(unittest.TestCase):
+    def test_locate_requires_exact_int_va_and_size(self):
+        image = object.__new__(packet.Image)
+        image.data = bytes(0x1100)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 2,
+                           'address': 0, 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                image.locate(va, size)
+        self.assertEqual(image.locate(0, 1)[1], 0x100)
+
+    def test_probe_insert_requires_exact_int_operands(self):
+        keys = [bytes(20), None, None, None]
+        controls = [1, 0xff, 0xff, 0xff]
+        for bad_controls, hash_value, growth in (
+                ([True, 0xff, 0xff, 0xff], 0, 1),
+                (controls, True, 1), (controls, 0, True)):
+            with self.subTest(controls=bad_controls, hash_value=hash_value,
+                              growth=growth), self.assertRaises(ValueError):
+                packet.probe_insert(bad_controls, keys, b'\x01' + bytes(19),
+                                    hash_value, growth)
+        self.assertEqual(packet.probe_insert(
+            controls, keys, b'\x01' + bytes(19), 0, 1)['duplicate'], False)
+
+
 if __name__ == "__main__":
     unittest.main()
