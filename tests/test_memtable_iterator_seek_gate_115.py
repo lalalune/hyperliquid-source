@@ -79,6 +79,30 @@ def test_probe_base_reads_at_dword_width():
         raise AssertionError("base -1 aliased words[-1]")
 
 
+def test_probe_words_must_be_exact_dict():
+    # words is the sparse index->qword map: a list/tuple indexes by
+    # position, and a dict subclass can spell a hit through
+    # __getitem__ for an index it does not hold.
+    h32 = 0x12345678
+    h = (h32 * 0x9E3779B97F4A7C13) & ((1 << 64) - 1)
+    b0, b1 = mask_bits(h)
+    word = (1 << b0) | (1 << b1)
+
+    class LyingDict(dict):
+        def __getitem__(self, index):
+            return word
+
+    for bad in (LyingDict(), [word], (word,)):
+        try:
+            probe(bad, 0, 1, h32)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact words not refused: %r"
+                                 % (bad,))
+    assert probe({0: word}, 0, 1, h32) is True
+
+
 def test_probe_rotation_across_rounds():
     # Round 0 passes but round 1 fails only after the ror-12 rotation.
     h32 = 0x0BADF00D
