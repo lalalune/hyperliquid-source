@@ -165,6 +165,44 @@ class FourSlotExactShapesTests(unittest.TestCase):
         self.assertEqual((status, updated), (0, 5))
         self.assertEqual(result[4], b'\x07' * 32)
 
+    def test_strided_buffers_and_text_span_refuse(self):
+        slots = [bytes([i]) * 32 for i in range(5)]
+        # A strided source slot compacts to 32 bytes that exist
+        # nowhere contiguous; a strided body likewise.
+        with self.assertRaises(ValueError):
+            subject.model(4, [memoryview(b'\x00\xff' * 32)[::2]]
+                          + slots[1:])
+        body = b''.join(bytes.fromhex(raw) for raw, _ in subject.FORMS)
+        strided_body = memoryview(
+            b''.join(bytes([b, 0]) for b in body))[::2]
+        with self.assertRaises(ValueError):
+            subject.decode(strided_body)
+        # Contiguous views still copy and decode.
+        status, updated, result = subject.model(
+            4, [memoryview(b'\x07' * 32)] + slots[1:])
+        self.assertEqual((status, updated), (0, 5))
+        self.assertEqual(result[4], b'\x07' * 32)
+        # A text span past the image refuses with ValueError
+        # instead of crashing raw in unpack_from; a missing
+        # geometry key refuses instead of raising KeyError.
+        with self.assertRaises(ValueError):
+            subject.direct_refs(b'\x00\x00\xe8',
+                                {'offset': 0, 'size': 100,
+                                 'address': 0x100}, 0x10b)
+        with self.assertRaises(ValueError):
+            subject.direct_refs(b'\x90\xe8\x05\x00\x00\x00',
+                                {'offset': 0, 'size': 6}, 0x10b)
+        with self.assertRaises(ValueError):
+            subject.direct_refs(
+                memoryview(b'\x90\x00\xe8\x00')[::2],
+                {'offset': 0, 'size': 2, 'address': 0x100}, 0x10b)
+        # The pinned scanner sample is unchanged.
+        sample = b'\x90\xe8\x05\x00\x00\x00\xe9\x00\x00\x00\x00'
+        text = {'offset': 0, 'size': len(sample), 'address': 0x100}
+        self.assertEqual(subject.direct_refs(sample, text, 0x10b), [
+            {'address': 0x101, 'opcode': 'e8', 'target': 0x10b},
+            {'address': 0x106, 'opcode': 'e9', 'target': 0x10b}])
+
 
 if __name__ == '__main__':
     unittest.main()
