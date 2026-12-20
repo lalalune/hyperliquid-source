@@ -62,9 +62,13 @@ class StringObject:
         # allocation (False).
         if buffer is None:
             self.buffer = bytearray(16)
-        elif isinstance(buffer, (bytes, bytearray)) or (
-                isinstance(buffer, memoryview) and buffer.itemsize == 1
+        elif type(buffer) in (bytes, bytearray) or (
+                type(buffer) is memoryview and buffer.itemsize == 1
                 and buffer.ndim == 1 and buffer.c_contiguous):
+            # Exact buffers only, as for the fill source below: a
+            # bytes/bytearray subclass can spell the writable area
+            # through __buffer__, so bytearray() would install
+            # bytes the object never held.
             # A strided view is not the contiguous writable area:
             # bytearray() would compact every other byte into a
             # buffer the object never held. A multi-dimensional
