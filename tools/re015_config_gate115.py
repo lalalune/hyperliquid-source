@@ -545,6 +545,8 @@ def field_patterns(im, rows):
 
 
 def field_match(value, patterns):
+    if type(value) is not bytes or type(patterns) not in (list, tuple):
+        raise ValueError('field_match requires exact bytes value and exact list/tuple patterns')
     if len(value) != 26:
         return None  # Outside the selected length arm.
     for expected, tag in patterns:
@@ -586,6 +588,8 @@ def chain_key_patterns(im, rows):
 
 
 def chain_key_match(value, patterns):
+    if type(value) is not bytes or type(patterns) not in (list, tuple):
+        raise ValueError('chain_key_match requires exact bytes value and exact list/tuple patterns')
     for name, tag in patterns:
         if len(value) == len(name) and value == name:
             return tag
@@ -618,6 +622,8 @@ def tree_lookup(key, node, depth):
 
 
 def replacement_release(old_word):
+    if type(old_word) is not int:
+        raise ValueError('replacement_release requires exact int old_word')
     """Zero test after the selected 64-bit LEA doubles the old first word."""
     if not isinstance(old_word, int) or not 0 <= old_word < (1 << 64):
         raise ValueError('invalid synthetic 64-bit word')
@@ -625,6 +631,8 @@ def replacement_release(old_word):
 
 
 def map_update_model(pairs, key, length):
+    if type(pairs) not in (list, tuple) or type(key) is not int or type(length) is not int:
+        raise ValueError('map_update_model requires exact list/tuple pairs and exact int key/length')
     """Finite ordered-map model for the selected replace or new-key handoff."""
     if not 0 <= key <= 3 or not isinstance(length, int) or not 0 <= length < (1 << 63):
         raise ValueError('invalid synthetic key or value length')
@@ -650,6 +658,8 @@ def name_constants(rows):
 
 
 def name_key(name, constants):
+    if type(name) is not int or type(constants) not in (list, tuple):
+        raise ValueError('name_key requires exact int name and exact list/tuple constants')
     if not 0 <= name <= 255:
         raise ValueError('name byte outside range')
     a, b, ka, kb = constants
@@ -678,6 +688,8 @@ def route_model(name, option_tag, entries, *, allocation_ok=True, constants=(5, 
 
 
 def handoff_model(current_word, returned_word):
+    if type(current_word) is not int or type(returned_word) is not int:
+        raise ValueError('handoff_model requires exact int current_word/returned_word')
     """Selected normal paths after the state-handoff input helper returns."""
     if any(not isinstance(v, int) or not 0 <= v < (1 << 64)
            for v in (current_word, returned_word)):
@@ -692,6 +704,8 @@ def handoff_model(current_word, returned_word):
 
 
 def consumer_model(tag, flag, fail_a=False, fail_b=False, zero_result=False):
+    if type(tag) is not int or type(flag) is not int or type(fail_a) is not bool or type(fail_b) is not bool or type(zero_result) is not bool:
+        raise ValueError('consumer_model requires exact int tag/flag and exact bool fail_a/fail_b/zero_result')
     """Selected tag/flag flow with externally supplied comparison outcomes."""
     if not isinstance(tag, int) or not 0 <= tag < (1 << 64):
         raise ValueError('invalid synthetic state tag')
@@ -709,6 +723,8 @@ def consumer_model(tag, flag, fail_a=False, fail_b=False, zero_result=False):
 
 
 def loader_model(first_file, second_file, read_ok, parse_tag):
+    if type(first_file) is not bool or type(second_file) is not bool or type(read_ok) is not bool or type(parse_tag) is not int:
+        raise ValueError('loader_model requires exact bool first_file/second_file/read_ok and exact int parse_tag')
     """Conditional loader branches; parser and predicates are supplied outcomes."""
     if not first_file:
         return 'default-map-absent'
@@ -720,6 +736,8 @@ def loader_model(first_file, second_file, read_ok, parse_tag):
 
 
 def successors(row):
+    if type(row) is not dict:
+        raise ValueError('successors requires exact dict row')
     kind, follow = row['kind'], row['va'] + row['size']
     if kind in ('ret', 'trap', 'jump_indirect'):
         return []
@@ -859,6 +877,8 @@ def write_tsv(path, header, rows):
 
 
 def hx(value):
+    if type(value) not in (int, type(None)):
+        raise ValueError('hx requires exact int/None value')
     return '' if value is None else hex(value)
 
 
