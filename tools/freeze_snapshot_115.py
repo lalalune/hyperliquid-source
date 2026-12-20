@@ -145,8 +145,8 @@ STRINGS = {
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
-    if size < 0:
-        raise ValueError('read size must not be negative')
+    if size <= 0:
+        raise ValueError('read size must be positive')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -194,6 +194,8 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
@@ -203,6 +205,8 @@ def text(data):
     if len(secs) != 1:
         raise ValueError('expected exactly one .text section')
     sec = secs[0]
+    if sec['type'] == 8:
+        raise ValueError('.text section is NOBITS')
     raw = data[sec['offset']:sec['offset'] + sec['size']]
     if len(raw) != sec['size']:
         raise ValueError('.text section is truncated')

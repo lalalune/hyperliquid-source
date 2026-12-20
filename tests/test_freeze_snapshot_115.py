@@ -184,5 +184,30 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': (1, 2)})
 
+    def test_read_va_refuses_zero_size(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            for va in (0x100010, 0x108000):
+                with self.assertRaises(ValueError):
+                    packet.read_va(data, va, 0)
+
+    def test_relative_relocations_refuse_duplicate_slot(self):
+        rela = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0, 'size': 48}]
+        entry = struct.pack('<QQq', 0x310000, 8, 0x1000)
+        with self._patch_sections(rela):
+            self.assertEqual(packet.relative_relocations(entry + struct.pack('<QQq', 0x310008, 8, 0x2000)),
+                             {0x310000: 0x1000, 0x310008: 0x2000})
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(entry + struct.pack('<QQq', 0x310000, 8, 0x2000))
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(entry + entry)
+
+    def test_text_refuses_nobits_text_section(self):
+        data = self._data()
+        nobits = [{'name': '.text', 'type': 8, 'address': 0x100000, 'offset': 0, 'size': 0x100}]
+        with self._patch_sections(nobits):
+            with self.assertRaises(ValueError):
+                packet.text(data)
+
 if __name__ == '__main__':
     unittest.main()
