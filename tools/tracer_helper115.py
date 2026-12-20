@@ -139,7 +139,10 @@ def parse_version_str(s):
     any other byte is an error. The value is the decimal concatenation
     of every digit run in the string, e.g. b"1.0.0" -> 100.
     """
-    if not isinstance(s, (bytes, bytearray)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute a different version
+    # string than the buffer it was constructed with.
+    if type(s) not in (bytes, bytearray):
         raise TypeError("parse_version_str takes bytes")
     s = bytes(s)
     first = s.find(b".")
