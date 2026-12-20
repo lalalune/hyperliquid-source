@@ -108,6 +108,14 @@ def _hash_bytes(data, seed=HASH_SEED):
     contract (bytes + seed -> 64-bit hash). The binary's hash is
     MurmurHash64A-style; the model pins placement and lookup, not
     the hash value itself."""
+    if isinstance(data, memoryview):
+        # A strided/reversed/multi-dimensional view would be gathered
+        # or flattened by the slicing below, hashing bytes that are
+        # not adjacent in the caller's buffer; only a contiguous
+        # 1-D view spells the buffer.
+        if data.ndim != 1 or not data.c_contiguous:
+            raise ValueError("data must be a contiguous byte buffer")
+        data = data.tobytes()
     h = seed ^ 0xCBF29CE484222325
     for b in data:
         h ^= b

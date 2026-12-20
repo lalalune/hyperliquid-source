@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from objectlibrary_registry_115 import (
     ObjectLibrary, PatternEntry, SubPattern, UnorderedMap,
-    vector_insert, _elem_match, _str_match,
+    vector_insert, _elem_match, _str_match, _hash_bytes,
     REGISTRY_NAME, ENVIRONMENT_KEY, SYSTEMCLOCK_KEY,
     MOCK_ENV_PATTERN, COMPOSITE_ENV_PATTERN, TIME_EMULATED_PATTERN,
     FRESH_COUNTS, HASH_SEED, CONTROL_BLOCK_SIZE, MAP_NODE_SIZE,
@@ -305,3 +305,23 @@ def test_node_forwarders():
     assert node.matches("MockEnv") is True
     assert node.matches("CompositeEnv") is False
     assert node.pattern() == MOCK_ENV_PATTERN
+
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+def test_hash_strided_view():
+    for raw in (b"hello", b"hello world hello!"):
+        for view in (_spaced(raw), memoryview(raw)[::-1],
+                     memoryview(bytearray(raw * 2)).cast(
+                         "B", (2, len(raw)))):
+            try:
+                _hash_bytes(view)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided view hashed: %r" % (view,))
+    assert _hash_bytes(memoryview(b"hello")) == _hash_bytes(b"hello")
