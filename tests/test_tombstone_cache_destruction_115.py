@@ -385,3 +385,48 @@ def test_exact_int_counters_flags_and_counts():
 
 
 test_exact_int_counters_flags_and_counts()
+
+
+def test_deleted_fields_refused_before_mutation():
+    for field in ("index", "cleanable_head", "invoked"):
+        cache = m.Cache(entries=[(1, 2)])
+        cache.flag_set = True
+        delattr(cache, field)
+        try:
+            m.dispose(cache, flag_set=True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+        check(cache.flag_set is True,
+              "deleted %s refused before clearing flag_set" % field)
+    cache = m.Cache(entries=None)
+    del cache.index
+    del cache.cleanable_head
+    eq(m.dispose(cache, flag_set=True), ["return_null_list"],
+       "deleted unread slots stay unread on the null-list arm")
+    chain = m.SharedPtrChain(m.Cache(entries=[]))
+    del chain.cache.flag_set
+    try:
+        chain.inner_dispose()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted cache.flag_set accepted")
+    eq((chain.use_count, chain.weak_count), (1, 1),
+       "deleted flag_set refused before zeroing counts")
+    tracker = m.AllocTracker(
+        manager=m.WriteBufferManager(first=5), amount=5)
+    del tracker.manager.first
+    try:
+        tracker.done_allocating()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted manager.first accepted")
+    check(tracker.done is False,
+          "deleted manager.first refused before marking done")
+    print("deleted-fields checks pass")
+
+
+test_deleted_fields_refused_before_mutation()
