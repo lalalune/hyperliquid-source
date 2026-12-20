@@ -93,6 +93,17 @@ def _exact_str(value, name):
 
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except KeyError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name))
+
+
 class Node:
     """One 0x60-byte node. ``link`` is a Node, HEADER, or None."""
 
@@ -128,23 +139,25 @@ class Container:
 
 def _dispose(node, events):
     """Dispose one node's strings, B first then A (binary order)."""
-    if not node.strb_inline:
-        events.append(("dispose", node.label, "B", len(node.strb) + 1))
-    if not node.stra_inline:
-        events.append(("dispose", node.label, "A", len(node.stra) + 1))
+    if not _field(node, "strb_inline"):
+        events.append(("dispose", _field(node, "label"), "B",
+                       len(_field(node, "strb")) + 1))
+    if not _field(node, "stra_inline"):
+        events.append(("dispose", _field(node, "label"), "A",
+                       len(_field(node, "stra")) + 1))
 
 
 def _build(node, src):
     """Rebuild both strings from src (A first, then B)."""
     # Validate both source strings/tag before disposing/building
     # is the caller's job; re-read them exactly here too.
-    _exact_str(src.stra, "string A")
-    _exact_str(src.strb, "string B")
-    _exact(src.tag, "tag")
-    node.stra = src.stra
-    node.stra_inline = len(src.stra) <= 15
-    node.strb = src.strb
-    node.strb_inline = len(src.strb) <= 15
+    stra = _exact_str(_field(src, "stra"), "string A")
+    strb = _exact_str(_field(src, "strb"), "string B")
+    _exact(_field(src, "tag"), "tag")
+    node.stra = stra
+    node.stra_inline = len(stra) <= 15
+    node.strb = strb
+    node.strb_inline = len(strb) <= 15
 
 
 def _pop(pool):
@@ -152,26 +165,26 @@ def _pop(pool):
     head = pool[1]
     if head is None:
         return None
-    nxt = head.link
+    nxt = _field(head, "link")
     pool[1] = nxt
     if nxt is None:
         pool[0] = None
         return head
-    if nxt.child is head:
-        rdx = nxt.next
+    if _field(nxt, "child") is head:
+        rdx = _field(nxt, "next")
         nxt.child = None
         if rdx is None:
             return head
-        rax = rdx.child
+        rax = _field(rdx, "child")
         pool[1] = rdx
         if rax is not None:
             while True:
                 rdx = rax
-                rax = rax.child
+                rax = _field(rax, "child")
                 if rax is None:
                     break
             pool[1] = rdx
-        rax = rdx.next
+        rax = _field(rdx, "next")
         if rax is None:
             return head
         pool[1] = rax
@@ -186,10 +199,10 @@ def _teardown(node, events, seen):
         if id(node) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(node))
-        nxt = node.next
-        _teardown(node.child, events, seen)
+        nxt = _field(node, "next")
+        _teardown(_field(node, "child"), events, seen)
         _dispose(node, events)
-        events.append(("delete", node.label, 0x60))
+        events.append(("delete", _field(node, "label"), 0x60))
         node = nxt
 
 
@@ -202,12 +215,12 @@ def _validate_tree(node, seen=None):
         if id(node) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(node))
-        _exact_str(node.label, "label")
-        _exact(node.tag, "tag")
-        _exact_str(node.stra, "string A")
-        _exact_str(node.strb, "string B")
-        _validate_tree(node.child, seen)
-        node = node.next
+        _exact_str(_field(node, "label"), "label")
+        _exact(_field(node, "tag"), "tag")
+        _exact_str(_field(node, "stra"), "string A")
+        _exact_str(_field(node, "strb"), "string B")
+        _validate_tree(_field(node, "child"), seen)
+        node = _field(node, "next")
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -228,38 +241,40 @@ def rebuilder(src, link, pool, events, counter):
     if node is None:
         node = Node("fresh%d" % counter[0])
         counter[0] += 1
-        events.append(("alloc", node.label, 0x60))
+        events.append(("alloc", _field(node, "label"), 0x60))
         _build(node, src)
     else:
         _dispose(node, events)
         _build(node, src)
-    node.tag = _exact(src.tag, "tag")
+    node.tag = _exact(_field(src, "tag"), "tag")
     node.link = link
     node.next = None
     node.child = None
-    if src.child is not None:
-        node.child = rebuilder(src.child, node, pool, events, counter)
+    src_child = _field(src, "child")
+    if src_child is not None:
+        node.child = rebuilder(src_child, node, pool, events, counter)
     prev = node
-    cur = src.next
+    cur = _field(src, "next")
     while cur is not None:
         sib = _pop(pool)
         if sib is None:
             sib = Node("fresh%d" % counter[0])
             counter[0] += 1
-            events.append(("alloc", sib.label, 0x60))
+            events.append(("alloc", _field(sib, "label"), 0x60))
             _build(sib, cur)
         else:
             _dispose(sib, events)
             _build(sib, cur)
-        sib.tag = _exact(cur.tag, "tag")
+        sib.tag = _exact(_field(cur, "tag"), "tag")
         sib.link = prev
         sib.next = None
         sib.child = None
         prev.next = sib
-        if cur.child is not None:
-            sib.child = rebuilder(cur.child, sib, pool, events, counter)
+        cur_child = _field(cur, "child")
+        if cur_child is not None:
+            sib.child = rebuilder(cur_child, sib, pool, events, counter)
         prev = sib
-        cur = cur.next
+        cur = _field(cur, "next")
     return node
 
 
@@ -278,10 +293,11 @@ def assign(dst, src, events):
     # Count is a qword and the whole source tree is validated,
     # both before dst is cleared: a refused assign (bad count,
     # bad nested tag/string/label, cycle) leaves dst untouched.
-    src_count = _exact(src.count, "count")
-    _validate_tree(src.root)
-    old_root = dst.root
-    old_last = dst.slot20
+    src_count = _exact(_field(src, "count"), "count")
+    src_root = _field(src, "root")
+    _validate_tree(src_root)
+    old_root = _field(dst, "root")
+    old_last = _field(dst, "slot20")
     pool = [old_root, None]
     if old_root is None:
         pool = [None, None]
@@ -289,21 +305,22 @@ def assign(dst, src, events):
         dst.slot18 = HEADER
         dst.slot20 = HEADER
         dst.count = 0
-        if src.root is not None:
-            rebuilt = rebuilder(src.root, HEADER, pool, events, [0])
+        if src_root is not None:
+            rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
             last10 = rebuilt
-            while last10.next is not None:
-                last10 = last10.next
+            while _field(last10, "next") is not None:
+                last10 = _field(last10, "next")
             last18 = rebuilt
-            while last18.child is not None:
-                last18 = last18.child
+            while _field(last18, "child") is not None:
+                last18 = _field(last18, "child")
             dst.root = rebuilt
             dst.slot18 = last10
             dst.slot20 = last18
             dst.count = src_count
         return
     if isinstance(old_last, Node):
-        pool[1] = old_last.next if old_last.next is not None else old_last
+        old_next = _field(old_last, "next")
+        pool[1] = old_next if old_next is not None else old_last
     else:
         pool[1] = None
     old_root.link = None
@@ -311,14 +328,14 @@ def assign(dst, src, events):
     dst.slot18 = HEADER
     dst.slot20 = HEADER
     dst.count = 0
-    if src.root is not None:
-        rebuilt = rebuilder(src.root, HEADER, pool, events, [0])
+    if src_root is not None:
+        rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
         last10 = rebuilt
-        while last10.next is not None:
-            last10 = last10.next
+        while _field(last10, "next") is not None:
+            last10 = _field(last10, "next")
         last18 = rebuilt
-        while last18.child is not None:
-            last18 = last18.child
+        while _field(last18, "child") is not None:
+            last18 = _field(last18, "child")
         dst.root = rebuilt
         dst.slot18 = last10
         dst.slot20 = last18
@@ -326,8 +343,8 @@ def assign(dst, src, events):
     node = pool[0]
     seen = set()
     while node is not None:
-        nxt = node.next
-        _teardown(node.child, events, seen)
+        nxt = _field(node, "next")
+        _teardown(_field(node, "child"), events, seen)
         _dispose(node, events)
-        events.append(("delete", node.label, 0x60))
+        events.append(("delete", _field(node, "label"), 0x60))
         node = nxt
