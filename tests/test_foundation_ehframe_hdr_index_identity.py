@@ -237,6 +237,14 @@ class EhFrameHdrIndexIdentityTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(subject.DerivationError):
                 subject.parse_cie(record, 0, FRAME_VA)
 
+    def test_augmentation_cannot_consume_the_next_record(self):
+        off = len(cie())
+        # A continued ULEB128 with no terminating byte in the FDE.
+        short = struct.pack('<IIiiB', 13, off + 4, 16, 4, 0x80)
+        following = fde(off + len(short), STARTS[1], SIZES[1])
+        with self.assertRaisesRegex(subject.DerivationError, 'unterminated ULEB128'):
+            subject.parse_eh_frame(cie() + short + following, FRAME_VA)
+
     def test_cie_fde_stream_identity_refusals(self):
         def records_with(index, record):
             records = [(lambda s, z: lambda off: fde(off, s, z))(s, z)
