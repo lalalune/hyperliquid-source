@@ -967,10 +967,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1029,6 +1033,8 @@ PS_SAVED = [0x1111_0000_0000_0003 * (i + 1) & M64 for i in range(6)]
 
 
 def ps_kind(op):
+    if type(op) is not int:
+        raise ValueError('ps_kind requires exact int op')
     if 0x5f <= op <= 0x7f:
         return "PUSH", op - 0x5f
     if 0x80 <= op <= 0x8f:
@@ -1039,6 +1045,8 @@ def ps_kind(op):
 
 
 def ps_name(op):
+    if type(op) is not int:
+        raise ValueError('ps_name requires exact int op')
     fam, n = ps_kind(op)
     return f"{fam}{n}"
 
@@ -1094,6 +1102,8 @@ def ps_model(c, mut=frozenset()):
 
 
 def ps_pick(words, i):
+    if type(words) is not dict or type(i) is not int:
+        raise ValueError('ps_pick requires exact dict words and exact int i')
     if i not in words:
         fail(f"reconstruction reads stack index {i} outside the window")
     return words[i]
@@ -1418,10 +1428,14 @@ CF_SAVED = [0x1111_0000_0000_0003 * (i + 1) & M64 for i in range(6)]
 
 # ---------------------------------------------------------------- reconstruction
 def cf_le(b, off, n):
+    if type(b) not in (bytes, bytearray) or type(off) is not int or type(n) is not int:
+        raise ValueError('cf_le requires exact bytes/bytearray b and exact int off/n')
     return int.from_bytes(b[off:off + n], "little")
 
 
 def cf_sat64(w, mut=frozenset()):
+    if type(w) is not int or type(mut) is not frozenset:
+        raise ValueError('cf_sat64 requires exact int w and exact frozenset mut')
     """A 256-bit word as a u64 destination: values with any high limb set become 2^64 - 1."""
     if "dest_truncates" in mut:
         return w & M64
@@ -1908,6 +1922,8 @@ class Family:
 
 
 def wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('wtag requires exact int/None x')
     if x is None:
         return "-"
     if x < 1 << 64:
