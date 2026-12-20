@@ -428,6 +428,12 @@ def require_hex_table(table):
 
 def decode_hex(data, table):
     require_hex_table(table)
+    # The input is a byte string: a bytes/bytearray subclass can
+    # lie about its contents, and a list/str spelling is not the
+    # slice the native decoder walks.
+    if type(data) not in (bytes, bytearray):
+        raise EvidenceError('hex input must be exact bytes')
+    data = bytes(data)
     if len(data) & 1:
         return ('odd', None, None)
     if data.startswith(b'0x'):
@@ -440,8 +446,14 @@ def decode_hex(data, table):
 
 
 def encode_hex(data, alphabet):
-    if alphabet != b'0123456789abcdef':
+    if type(alphabet) is not bytes or alphabet != b'0123456789abcdef':
         raise EvidenceError('unexpected hex alphabet')
+    # A list spelling encoded as the compact buffer and a bytes
+    # subclass can lie about its contents; only exact buffers
+    # spell the slice the native encoder reads.
+    if type(data) not in (bytes, bytearray):
+        raise EvidenceError('hex input must be exact bytes')
+    data = bytes(data)
     out = bytearray(b'0x')
     for b in data:
         out.extend((alphabet[b >> 4], alphabet[b & 15]))
