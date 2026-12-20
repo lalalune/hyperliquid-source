@@ -432,16 +432,20 @@ def decode_transfer(va, raw):
     if not raw:
         raise ValueError('empty transfer')
     if raw[0] == 0xe8 and len(raw) == 5:
-        return 'rel32_call', va + 5 + struct.unpack_from('<i', raw, 1)[0]
-    if raw[:2] == b'\xff\x15' and len(raw) == 6:
-        return 'rip_indirect_call_slot', va + 6 + struct.unpack_from('<i', raw, 2)[0]
-    if raw[:2] == b'\xff\x53' and len(raw) == 3:
+        kind, target = 'rel32_call', va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    elif raw[:2] == b'\xff\x15' and len(raw) == 6:
+        kind, target = 'rip_indirect_call_slot', va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    elif raw[:2] == b'\xff\x53' and len(raw) == 3:
         return 'register_indirect_call_offset', int.from_bytes(raw[2:], 'little', signed=True)
-    if len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
-        return 'short_conditional', va + 2 + int.from_bytes(raw[1:], 'little', signed=True)
-    if len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
-        return 'near_conditional', va + 6 + struct.unpack_from('<i', raw, 2)[0]
-    raise ValueError(f'unsupported transfer at {va:#x}')
+    elif len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
+        kind, target = 'short_conditional', va + 2 + int.from_bytes(raw[1:], 'little', signed=True)
+    elif len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
+        kind, target = 'near_conditional', va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    else:
+        raise ValueError(f'unsupported transfer at {va:#x}')
+    if not 0 <= va < (1 << 64) or va + len(raw) > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return kind, target
 
 
 def selected_fdes(data, sec_rows):
@@ -556,7 +560,7 @@ def lsda_rows(data, sec_rows, fde):
     if fde['lsda'] is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
         raise ValueError('invalid FDE record')
     if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
-            or not 0 <= fde['start'] < fde['end']:
+            or not 0 <= fde['start'] < fde['end'] <= (1 << 64):
         raise ValueError('invalid FDE record')
     if fde['lsda'] is None:
         return []
@@ -584,15 +588,16 @@ def lsda_rows(data, sec_rows, fde):
     end = pos + size
     if end > limit or end > type_base:
         raise ValueError('LSDA call-site table outside bounds')
-    rows = []
+    rows, previous_end = [], 0
     while pos < end:
         entry = pos
         start, pos = uleb(data, pos, end)
         length, pos = uleb(data, pos, end)
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
-        if start + length > fde['end'] - fde['start']:
-            raise ValueError('LSDA call site outside FDE')
+        if not length or start < previous_end or start + length > fde['end'] - fde['start']:
+            raise ValueError('LSDA call site outside FDE or overlaps')
+        previous_end = start + length
         if landing and landing >= fde['end'] - fde['start']:
             raise ValueError('LSDA landing outside FDE')
         rows.append((fde['role'], hex(va), hex(entry), hex(fde['start'] + start),
