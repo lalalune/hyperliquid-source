@@ -1110,11 +1110,15 @@ def ps_pick(words, i):
 
 
 def ps_window(c):
+    if type(c) is not dict or type(c.get("len")) is not int:
+        raise ValueError('ps_window requires exact dict c with exact int len')
     lo = max(0, c["len"] - PS_WINDOW)
     return lo, c["len"] + 2
 
 
 def ps_stack_image(words, lo, hi):
+    if type(words) is not dict or any(type(k) is not int or type(v) is not int for k, v in words.items()) or type(lo) is not int or type(hi) is not int:
+        raise ValueError('ps_stack_image requires exact dict words of exact ints and exact int lo/hi')
     return b"".join(words[i].to_bytes(32, "little") if i in words else bytes([PS_SLACK_FILL]) * 32
                     for i in range(lo, hi))
 
@@ -1444,6 +1448,8 @@ def cf_sat64(w, mut=frozenset()):
 
 def cf_is_jumpdest(c, dest, mut=frozenset()):
     """Bitmap test of the code object: dest < bit length and bit (dest & 7) of byte dest >> 3 is set."""
+    if type(c) is not dict or type(c.get("code")) not in (bytes, bytearray) or type(c.get("bitmap")) not in (bytes, bytearray) or type(dest) is not int or type(mut) is not frozenset:
+        raise ValueError('cf_is_jumpdest requires exact dict c with exact bytes/bytearray code/bitmap, exact int dest and exact frozenset mut')
     if dest >= cf_le(c["code"], CF_C_BITLEN, 8) - (1 if "bound_inclusive" in mut else 0):
         return False
     bit = 7 - (dest & 7) if "bitmap_msb_first" in mut else dest & 7
@@ -1452,6 +1458,8 @@ def cf_is_jumpdest(c, dest, mut=frozenset()):
 
 def cf_decode_single(x, mut=frozenset()):
     """DUPN / SWAPN immediate: None when rejected (signed byte >= 0x5b), else the depth (x + 0x91) mod 256."""
+    if type(x) is not int or type(mut) is not frozenset:
+        raise ValueError('cf_decode_single requires exact int x and exact frozenset mut')
     signed = x - 256 if x >= 0x80 and "imm_unsigned" not in mut else x
     if signed >= 0x5b:
         return None
@@ -1460,6 +1468,8 @@ def cf_decode_single(x, mut=frozenset()):
 
 def cf_decode_pair(x, mut=frozenset()):
     """EXCHANGE immediate: None when rejected (signed byte >= 0x52), else depths (a + 1, b) below the top."""
+    if type(x) is not int or type(mut) is not frozenset:
+        raise ValueError('cf_decode_pair requires exact int x and exact frozenset mut')
     signed = x - 256 if x >= 0x80 else x
     if signed >= 0x52:
         return None
@@ -1570,16 +1580,22 @@ def cf_regs_ok(m):
 
 
 def cf_depth(op):
+    if type(op) is not int:
+        raise ValueError('cf_depth requires exact int op')
     return 0xf0 if op in CF_IMMEDIATE_OPS else 2
 
 
 def cf_window(c):
     """Mapped stack slots: every slot an opcode can reach below the top and two free slots above it."""
+    if type(c) is not dict or type(c.get("n")) is not int or type(c.get("op")) is not int:
+        raise ValueError('cf_window requires exact dict c with exact int n/op')
     lo = max(c["n"] - cf_depth(c["op"]), 0)
     return lo, c["n"] + 2 - lo
 
 
 def cf_stack_image(c):
+    if type(c) is not dict or type(c.get("words")) is not dict or any(type(k) is not int or type(v) is not int for k, v in c["words"].items()):
+        raise ValueError('cf_stack_image requires exact dict c with exact dict words of exact ints')
     lo, slots = cf_window(c)
     raw = bytearray([CF_SLACK_FILL]) * (32 * slots)
     for i, w in c["words"].items():
