@@ -254,6 +254,35 @@ def test_slot_records_exact_and_refusal_mutates_nothing():
     assert obj.count == 2 ** 32 + 3 and obj.f30 == 2 ** 64 + 5
 
 
+
+def test_exact_pass_object_and_stored_fields_required():
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    class LyingPass(PipelineGroupPass):
+        @property
+        def count(self):
+            return 0
+
+        @count.setter
+        def count(self, value):
+            pass
+
+    obj = LyingPass(3, 0, [MARK] * 8, [], list(range(20)))
+    expect_raises(obj.run, "subclass pass object did not raise")
+    for field in ("inline", "heap", "groups", "count", "f30"):
+        obj = fresh(3, 0)
+        delattr(obj, field)
+        expect_raises(obj.run,
+                      "missing %s field did not raise" % field)
+    # The exact object with stored fields still runs.
+    assert fresh(0, 0).run() == []
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
