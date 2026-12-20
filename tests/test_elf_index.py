@@ -89,5 +89,25 @@ class UnwindIndexOrderingTests(unittest.TestCase):
         self.assertEqual(rows[1]['address'] + rows[1]['size'], 1 << 64)
 
 
+
+class ExactExpectedArtifactTests(unittest.TestCase):
+    def test_subclass_artifact_shapes_refused(self):
+        from elf_index import _check_expected
+
+        class Text(str):
+            pass
+
+        class Map(dict):
+            pass
+
+        valid = {'size': 3, 'sha256': 'a' * 64}
+        _check_expected(None, None)
+        _check_expected(2, valid)
+        for artifact in [Map(valid), {'size': 3, 'sha256': Text('a' * 64)}]:
+            with self.subTest(artifact=type(artifact).__name__):
+                with self.assertRaisesRegex(
+                        ValueError, 'Invalid expected artifact identity'):
+                    _check_expected(None, artifact)
+
 if __name__ == '__main__':
     unittest.main()
