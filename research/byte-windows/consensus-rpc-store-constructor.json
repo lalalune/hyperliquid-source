@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-store-release-4f2cf20",
+      "component": "foundation",
+      "target": "node115",
+      "label": "RPC profile cleanup including two optional writers (0x4f2cf20)",
+      "start": 83021600,
+      "end": 83022133,
+      "target_body_sha256": "988420d7f13a372685320b495b588d1fe5ce3ab1f6aba27f7aaeedb48266455a",
+      "source_kind": "Rust 1.95.0 ThinLTO drop glue with reconstructed observer and rolling writer layouts",
+      "boundary_basis": "Complete #115 FDE and Rust STT_FUNC, linked call sites, CIE, CFA and exception table",
+      "evidence": "research/work-items/RE-008-i3926-rpc-store-constructor/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+        "encoding": "binary",
+        "offset": 4158,
+        "length": 533,
+        "body_sha256": "74688cf70a66cdbe4dddb832132ca27a4d77963874f8f192cdaa506a87c0fc2c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-re008-store-release-4f34f60",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Drop Option<DailyLiner> in the store profile (0x4f34f60)",
+      "start": 83054432,
+      "end": 83054801,
+      "target_body_sha256": "c1ea4f94d92f9f0ab12ed7835cc56ee4fcb328bef6868bb1f21a2dfddf67a213",
+      "source_kind": "Rust 1.95.0 ThinLTO drop glue with reconstructed observer and rolling writer layouts",
+      "boundary_basis": "Complete #115 FDE and Rust STT_FUNC, linked call sites, CIE, CFA and exception table",
+      "evidence": "research/work-items/RE-008-i3926-rpc-store-constructor/records.json",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+        "encoding": "binary",
+        "offset": 4691,
+        "length": 369,
+        "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/records.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  ]
+}

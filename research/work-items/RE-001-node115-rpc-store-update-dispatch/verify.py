@@ -33,8 +33,10 @@ def sha(data):
 
 class Image:
     def __init__(self, data):
-        self.data = data
-        self.sections = sections(data)
+        # Corruption controls edit a bytearray. Parse one immutable image
+        # so the section table and all later reads see the same mutation.
+        self.data = bytes(data) if type(data) is bytearray else data
+        self.sections = sections(self.data)
         names = [s['name'] for s in self.sections]
         require(len(names) == len(set(names)), 'duplicate section names')
 
@@ -159,6 +161,7 @@ def incoming(image, fdes):
 
 def observe(data, *, body_hashes=True, exports=True):
     image = Image(data)
+    data = image.data
     _, fdes = eh_frame_records(data, image.sections)
     relocs = image.relocs()
     bodies, boundaries, ends = [], set(), set()

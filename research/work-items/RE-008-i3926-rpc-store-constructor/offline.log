@@ -1,0 +1,132 @@
+# RE-008 #3926. Selected command output on Linux x86-64. Local paths and build warnings omitted.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+
+$ bash research/work-items/RE-008-node115-rpc-constructor/build.sh work/rpc-constructor/baseline-build
+src/net-utils/Cargo.lock: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+# Original and current net-utils lock digests
+adb52e9ef0beca4a79183eda8304bef9b51247dc1c98f7a84578f3cc4ed1ee25  work/rpc-constructor/earlier.lock
+2289a9a5a9f2553d40e365c5ed91397cc31392b9c1990e098729ec028ae9fd4d  src/net-utils/Cargo.lock
+
+$ CARGO_NET_OFFLINE=true python3 -B -u research/work-items/RE-008-i3926-rpc-store-constructor/verify.py --twice --write
+running 1 test
+passed tx
+passed block
+passed channel
+passed init
+passed launch
+passed unpolled
+passed suspended
+passed drain
+test checks::construction_and_handoff ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Two independent pairs of links agree, sharing only the dependencies
+bodies.bin 2c4fcd4eee277553b789fc3a15187a81ee1a7eae388b865525344e939483b0b5
+records.json 2b2be1cea2c54aa04f7c3e5556ef0caebd96734b5184107e5e82322a96fb1ca3
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prior {'bytes': 1127, 'sha256': '59599b30a550f9cf604c9828db546516eaa99260c9afb8da19f4d7add5b95ed3', 'controls': {'same_mode': [[310, 0, 1]], 'wrong_limit': [[466, 136, 135]]}}
+negative controls [{'name': 'same_mode', 'body_sha256': '7640ff9e716837d0dd5477bd759feb1515a6d3b102a7718298831f2de43c8643', 'changes': [[283, 198, 15], [284, 132, 17], [285, 36, 132], [286, 232, 36], [287, 0, 208], [291, 15, 198], [292, 17, 132], [293, 132, 36], [294, 36, 232], [295, 208, 0], [298, 0, 1]]}, {'name': 'wrong_limit', 'body_sha256': '315105682e05ed70c87e6835ef2269ef137d1b006a81fb6cea4aa77b12fe4483', 'changes': [[466, 136, 135]]}]
+rpc 0x4faf560 1120 raw 965 fields 40 CFA padding [0, 0] sites 19
+rpc 0x4f35760 321 raw 253 fields 17 CFA padding [0, 0] sites 11
+rpc 0x4f33710 103 raw 83 fields 5 CFA padding [0, 0] sites 4
+rpc 0x4f354e0 137 raw 106 fields 8 CFA padding [0, 0] sites 6
+rpc 0x4f35570 238 raw 207 fields 8 CFA padding [0, 0] sites 6
+rpc 0x4f30d40 202 raw 160 fields 11 CFA padding [0, 0] sites 6
+rpc 0x4f31640 290 raw 248 fields 11 CFA padding [0, 0] sites 6
+rpc 0x524e8d0 220 raw 196 fields 6 CFA padding [0, 0] sites 4
+rpc 0x5859db0 394 raw 369 fields 8 CFA padding [0, 0] sites 6
+rpc 0x52514e0 163 raw 135 fields 7 CFA padding [4, 4] sites 5
+rpc 0x585c920 344 raw 309 fields 10 CFA padding [0, 0] sites 8
+rpc 0x51bd0e0 130 raw 120 fields 3 CFA padding [0, 0] sites 0
+rpc 0x51bf770 140 raw 128 fields 4 CFA padding [0, 0] sites 0
+rpc 0x57dd490 160 raw 151 fields 3 CFA padding [0, 0] sites 3
+rpc 0x57d9340 45 raw 40 fields 2 CFA padding [0, 0] sites 0
+rpc 0x57d9b70 151 raw 136 fields 5 CFA padding [0, 0] sites 4
+observer 0x4f2cf20 533 raw 477 fields 16 CFA padding [0, 0] sites 8
+observer 0x4f34f60 369 raw 286 fields 21 CFA padding [0, 0] sites 7
+observer 0x4ecfce0 224 raw 216 fields 2 CFA padding [0, 0] sites 0
+observer 0x4f31290 130 raw 118 fields 3 CFA padding [0, 0] sites 2
+observer 0x14c4d00 209 raw 189 fields 5 CFA padding [0, 0] sites 2
+observer 0x4f2d5f0 103 raw 80 fields 6 CFA padding [0, 0] sites 2
+observer 0x4f34480 79 raw 63 fields 4 CFA padding [0, 0] sites 2
+23 placed bodies 5805 bytes
+
+# Earlier native replay on the unmodified constructor study, same input and checks
+ERROR: test_operand_derived_relations_and_counterfactuals (test_node115_rpc_store_update_dispatch.NativeEvidence.test_operand_derived_relations_and_counterfactuals)
+ValueError: Expected ELF64 little-endian input
+ERROR: test_whole_image_body_and_native_export_guards_are_independent (test_node115_rpc_store_update_dispatch.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent)
+ValueError: Expected ELF64 little-endian input
+FAIL: test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_rpc_store_update_dispatch.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards)
+FAILED (failures=1, errors=2)
+
+$ make verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../tools/arena_grow_115.py
+make: *** [Makefile:14: verify] Error 1
+
+$ python3 -B research/work-items/RE-001-node115-rpc-store-update-dispatch/relations.py
+PASS: native operand relations and counterfactuals
+$ python3 -B research/work-items/RE-001-node115-rpc-store-update-dispatch/verify.py --controls
+PASS: 2 complete FDEs / 2657 bytes
+PASS: 70 deep corruption controls
+
+$ GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_rpc_store_constructor_115.py test_node115_rpc_store_update_dispatch.py test_loaded_row_cleanup_115.py
+[1/3] test_loaded_row_cleanup_115.py
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_all_304_bytes_and_both_copies (test_loaded_row_cleanup_115.LoadedRowTests.test_all_304_bytes_and_both_copies) ... ok
+test_callback_and_growth_landing_pads_cannot_be_interchanged (test_loaded_row_cleanup_115.LoadedRowTests.test_callback_and_growth_landing_pads_cannot_be_interchanged) ... ok
+test_reject_wrong_shared_buffer_drop_and_wrong_growth_slot (test_loaded_row_cleanup_115.LoadedRowTests.test_reject_wrong_shared_buffer_drop_and_wrong_growth_slot) ... ok
+test_single_hop_has_no_remaining_unregistered_target (test_loaded_row_cleanup_115.LoadedRowTests.test_single_hop_has_no_remaining_unregistered_target) ... ok
+test_two_linked_contexts_and_one_registration (test_loaded_row_cleanup_115.LoadedRowTests.test_two_linked_contexts_and_one_registration) ... ok
+Ran 5 tests in 10.639s
+OK
+[2/3] test_node115_rpc_store_update_dispatch.py
+test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_rpc_store_update_dispatch.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok
+test_native_body_source_locations_call_bindings_and_incoming_sites (test_node115_rpc_store_update_dispatch.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok
+test_operand_derived_relations_and_counterfactuals (test_node115_rpc_store_update_dispatch.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok
+test_whole_image_body_and_native_export_guards_are_independent (test_node115_rpc_store_update_dispatch.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok
+Ran 4 tests in 17.051s
+OK
+[3/3] test_rpc_store_constructor_115.py
+test_compiler_and_link_replay (test_rpc_store_constructor_115.StoreConstructor.test_compiler_and_link_replay) ...
+passed tx
+passed block
+passed channel
+passed init
+passed launch
+passed unpolled
+passed suspended
+passed drain
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test_exception_routes (test_rpc_store_constructor_115.StoreConstructor.test_exception_routes) ... ok
+test_registered_once (test_rpc_store_constructor_115.StoreConstructor.test_registered_once) ... ok
+test_single_bit_and_extent_controls (test_rpc_store_constructor_115.StoreConstructor.test_single_bit_and_extent_controls) ... ok
+test_wrong_edges_and_fields (test_rpc_store_constructor_115.StoreConstructor.test_wrong_edges_and_fields) ... ok
+Ran 5 tests in 17.880s
+OK
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+$ make verify test catalogue-check
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../tools/arena_grow_115.py
+make: *** [Makefile:14: verify] Error 1
