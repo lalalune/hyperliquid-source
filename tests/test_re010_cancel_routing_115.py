@@ -470,3 +470,18 @@ class ExactTypeControls(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactOffsetTest(unittest.TestCase):
+    def test_file_offset_and_table_index_require_exact_ints(self):
+        sec = {'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16}
+        class Va(int):
+            pass
+        for va, length in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                           (0x1000, Va(1))):
+            with self.subTest(va=va, length=length), self.assertRaises(ValueError):
+                packet.file_offset([sec], va, length)
+        for index in (True, Va(0)):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                packet.table_target(bytes(16), [sec], 0x1000, index)
+        self.assertEqual(packet.file_offset([sec], 0x1000, 1), 0)
+        self.assertEqual(packet.table_target(bytes(16), [sec], 0x1000, 0), 0x1000)
