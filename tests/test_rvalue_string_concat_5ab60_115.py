@@ -211,3 +211,21 @@ def test_exact_string_shapes_and_sso_flag():
     result, path, _la, _ra = concat(make_string(b"ab"),
                                     make_string(bytearray(b"cd")))
     assert (result["bytes"], path) == (b"abcd", "append")
+
+
+def test_strided_memoryview_string_refused():
+    # bytes() would compact every other byte into a string that
+    # exists nowhere contiguously in the caller buffer.
+    for fn in (lambda: make_string(memoryview(b"aXbX")[::2]),
+               lambda: concat({"bytes": memoryview(b"aXbX")[::2],
+                               "capacity": 0, "sso": True},
+                              empty_sso()),
+               lambda: concat(empty_sso(),
+                              {"bytes": memoryview(b"cXdX")[::2],
+                               "capacity": 0, "sso": True})):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("strided string view accepted")
+    assert make_string(memoryview(b"ab"))["bytes"] == b"ab"

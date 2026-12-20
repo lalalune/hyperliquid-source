@@ -43,7 +43,10 @@ def _bytes_like(value, name):
     # Exact buffer spellings only: a bytes/bytearray subclass can
     # lie through __len__/__getitem__ about the character bytes
     # the concatenation reads.
-    if type(value) not in (bytes, bytearray, memoryview):
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and not value.c_contiguous):
+        # bytes() compacts a strided view into a string that
+        # exists nowhere contiguously in the caller buffer.
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
