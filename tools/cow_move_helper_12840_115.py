@@ -137,9 +137,12 @@ def _addr(mem, addr, width, label="address"):
     # yields through __len__/__getitem__, and a multi-byte-format
     # or multi-dimensional memoryview slices in elements, not in
     # the byte addresses this model reads and writes.
+    # A strided writable view likewise maps address i to every
+    # other underlying byte, so reads/writes land at half the
+    # modelled addresses.
     if type(mem) not in (bytearray, memoryview) or \
             (type(mem) is memoryview and
-             (mem.readonly or mem.ndim != 1 or
+             (mem.readonly or mem.ndim != 1 or not mem.c_contiguous or
               mem.format not in (None, "B", "b"))):
         raise ValueError("memory must be a writable bytes-like buffer")
     if type(addr) is not int or addr < 0 or addr + width > len(mem):

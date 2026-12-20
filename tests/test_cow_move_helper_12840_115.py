@@ -397,6 +397,22 @@ def main():
         check(bytes(mem) == before, "missing allocator: untouched")
     list_copy_range(mem, THIS, THIS, 0x3000, 0x3000, None)
     check(bytes(mem) == before, "empty range never reads allocator")
+    # A strided writable view maps modelled address i to every
+    # other underlying byte: refuse it, untouched.
+    backing = bytearray(MEM_SIZE * 2)
+    strided = memoryview(backing)[::2]
+    try:
+        list_unhook(strided, THIS)
+        check(False, "strided memory refused")
+    except ValueError:
+        check(bytes(backing) == bytes(MEM_SIZE * 2),
+              "strided memory refused, untouched")
+    contiguous = memoryview(bytearray(MEM_SIZE))
+    wr64(contiguous, THIS, THIS)
+    wr64(contiguous, THIS + 8, THIS)
+    list_unhook(contiguous, THIS)
+    check(rd64(contiguous, THIS) == THIS,
+          "contiguous writable view still works")
 
     print("%d checks pass" % CHECKS[0])
 
