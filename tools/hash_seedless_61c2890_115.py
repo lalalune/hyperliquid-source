@@ -76,6 +76,14 @@ def _bytes_like(value, name):
         # A wider-element view would be flattened by bytes() into a
         # different byte string (and length) than the buffer holds.
         raise ValueError("%s must be a one-dimensional byte buffer" % name)
+    if type(value) is memoryview and not value.c_contiguous:
+        # A strided view (memoryview(buf)[::2]) is still a 1-d byte
+        # view in the >=241 contract range, but bytes() gathers
+        # every other byte: the hash was of a byte string that
+        # exists nowhere in the buffer, while the native body
+        # reads length contiguous bytes from the pointer. The
+        # sibling hash64/hash-delegate models refuse this spelling.
+        raise ValueError("%s must be a contiguous byte buffer" % name)
     return bytes(value)
 
 PRIME32_1 = 0x9E3779B1
