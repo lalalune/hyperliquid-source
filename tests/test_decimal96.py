@@ -49,5 +49,16 @@ class ExactWords(unittest.TestCase):
                                  tool.string_spec(lo, mid, hi, flag))
 
 
+class NeedExactTests(unittest.TestCase):
+    def test_need_requires_exact_bool_and_str(self):
+        self.assertIsNone(tool.need(True, "ok"))
+        for bad in (1, "false", [1]):
+            with self.assertRaisesRegex(ValueError, "exact bool"):
+                tool.need(bad, "x")
+        with self.assertRaisesRegex(ValueError, "exact bool"):
+            tool.need(True, 123)
+        with self.assertRaisesRegex(ValueError, "checked fact"):
+            tool.need(False, "checked fact")
+
 if __name__ == "__main__":
     unittest.main()

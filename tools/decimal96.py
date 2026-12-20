@@ -16,6 +16,11 @@ U32, U64 = (1 << 32)-1, (1 << 64)-1
 START, END, CUT, STOP = 0x3be4ba0, 0x3be502b, 0x3be4c25, 0x3be4d57
 
 def need(ok, message):
+    # The guard every attestation below goes through: a truthy
+    # spelling (1, "false") passed as the checked fact, and a
+    # non-str message rode into the ValueError unchecked.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('need requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 
@@ -99,7 +104,7 @@ def _rela_records(data, secs):
     rows = [s for s in secs if s['name'] == '.rela.dyn']
     need(len(rows) == 1, 'expected exactly one .rela.dyn section')
     sec = rows[0]
-    need(sec['type'] == _SHT_RELA and sec['flags'] & _SHF_ALLOC,
+    need(sec['type'] == _SHT_RELA and bool(sec['flags'] & _SHF_ALLOC),
          '.rela.dyn is not an allocated RELA section')
     need(sec['size'] % 24 == 0, '.rela.dyn is not whole RELA records')
     raw = data[sec['offset']:sec['offset']+sec['size']]
