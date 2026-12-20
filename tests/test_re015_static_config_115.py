@@ -298,5 +298,58 @@ class StaticConfigEvidenceTests(unittest.TestCase):
                 self.assertEqual((packet / name).read_bytes(), contents)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        import hashlib as _hashlib
+        flow.authenticate(b'a', _hashlib.sha256(b'a').hexdigest())
+        self.assertEqual(flow.parse_template(b'\xc0\x02ab\x00'), b'ab')
+        self.assertEqual(flow.decode_lea(0, b'\x48\x8d\x35\x00\x00\x00\x00'), 7)
+        self.assertEqual(flow.copy_store(bytes.fromhex('0f1103')), (0, 16))
+        self.assertEqual(flow.copy_store(bytes.fromhex('0f114308')), (8, 16))
+        self.assertTrue(flow.rule_match({'bytes': b'a' * 16}, b'a' * 16))
+        self.assertEqual(flow.directory_model({'error_tag': 2, 'mask': 0xf000, 'directory': 0x4000}, 0, 0x4000, 0, 0, 0), 'first')
+        self.assertEqual(flow.static_result_model(9, False, 0, 5), 5)
+        self.assertEqual(flow.static_result_model(9, True, 0, 5), 9)
+        self.assertEqual(flow.missing_name_model(1, False, 2), 'normal_return')
+        self.assertEqual(flow.tsv(['a'], [['1']]), b'a\n1\n')
+        for fn, args in ((flow.authenticate, (Blob(b'a'),)),
+                         (lambda: flow.authenticate(b'a', Text('0' * 64)), ()),
+                         (flow.parse_template, (Blob(b'\xc0\x02ab\x00'),)),
+                         (flow.decode_lea, (True, b'\x48\x8d\x35\x00\x00\x00\x00')),
+                         (flow.decode_lea, (0, Blob(b'\x48\x8d\x35\x00\x00\x00\x00'))),
+                         (flow.copy_store, (Blob(bytes.fromhex('0f1103')),)),
+                         (flow.rule_match, (Map({'bytes': b'a' * 16}), b'a' * 16)),
+                         (flow.rule_match, ({'bytes': b'a' * 16}, Blob(b'a' * 16))),
+                         (flow.directory_model, (Map({'error_tag': 2, 'mask': 0xf000, 'directory': 0x4000}), 0, 0x4000, 0, 0, 0)),
+                         (flow.directory_model, ({'error_tag': 2, 'mask': 0xf000, 'directory': 0x4000}, True, 0x4000, 0, 0, 0)),
+                         (flow.directory_model, ({'error_tag': 2, 'mask': 0xf000, 'directory': 0x4000}, 0, 0x4000, 0, 0, Va(0))),
+                         (flow.static_result_model, (Va(9), False, 0, 5)),
+                         (flow.static_result_model, (9, 0, 0, 5)),
+                         (flow.static_result_model, (9, False, True, 5)),
+                         (flow.missing_name_model, (True, False, 2)),
+                         (flow.missing_name_model, (1, 0, 2)),
+                         (flow.missing_name_model, (1, False, Va(2))),
+                         (flow.tsv, (Keys(['a']), [['1']])),
+                         (flow.tsv, (['a'], Got([['1']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

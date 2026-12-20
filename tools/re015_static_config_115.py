@@ -233,6 +233,8 @@ IMPORT_SITES = [
 
 
 def authenticate(data, expected=TARGET_SHA256):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('authenticate requires exact bytes data and exact str expected')
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
 
@@ -308,6 +310,8 @@ def imported_relocations(data, secs, wanted):
 
 
 def parse_template(raw):
+    if type(raw) is not bytes:
+        raise ValueError('parse_template requires exact bytes raw')
     if len(raw) < 3 or raw[0] != 0xc0:
         raise ValueError('not a selected format template')
     length = raw[1]
@@ -317,6 +321,8 @@ def parse_template(raw):
 
 
 def decode_lea(site, raw):
+    if type(site) is not int or type(raw) is not bytes:
+        raise ValueError('decode_lea requires exact int site and exact bytes raw')
     if len(raw) != 7 or raw[:3] != b'\x48\x8d\x35':
         raise ValueError('unexpected selected RIP-relative lea')
     return site + 7 + struct.unpack_from('<i', raw, 3)[0]
@@ -362,6 +368,8 @@ def arm_data(site, raw):
 
 
 def copy_store(raw):
+    if type(raw) is not bytes:
+        raise ValueError('copy_store requires exact bytes raw')
     """Decode the five selected 16-byte stack-to-object store forms."""
     if len(raw) == 3 and raw == bytes.fromhex('0f1103'):
         return 0, 16
@@ -503,6 +511,8 @@ def nv_rule(data, secs, kind):
 
 
 def rule_match(rule, value):
+    if type(rule) is not dict or type(value) is not bytes:
+        raise ValueError('rule_match requires exact dict rule and exact bytes value')
     """Evaluate only the extracted equality predicate with its length precondition."""
     if len(value) != len(rule['bytes']):
         return False
@@ -527,6 +537,8 @@ def directory_constants(data, secs):
 
 
 def directory_model(constants, first_tag, first_mode, second_tag, second_mode, create_result):
+    if type(constants) is not dict or type(first_tag) is not int or type(first_mode) is not int or type(second_tag) is not int or type(second_mode) is not int or type(create_result) is not int:
+        raise ValueError('directory_model requires exact dict constants and exact int first_tag/first_mode/second_tag/second_mode/create_result')
     """Model the selected tag/mode/creation branch, with external results supplied."""
     def accepted(tag,mode):
         return tag != constants['error_tag'] and mode & constants['mask'] == constants['directory']
@@ -538,6 +550,8 @@ def directory_model(constants, first_tag, first_mode, second_tag, second_mode, c
 
 
 def static_result_model(fallback, read_error, parser_tag, parser_value):
+    if type(fallback) is not int or type(read_error) is not bool or type(parser_tag) is not int or type(parser_value) is not int:
+        raise ValueError('static_result_model requires exact int fallback/parser_tag/parser_value and exact bool read_error')
     """Model only the normal-returning sentinel/tag selection in the static reader."""
     if read_error or parser_tag != 0:
         return fallback
@@ -547,6 +561,8 @@ def static_result_model(fallback, read_error, parser_tag, parser_value):
 
 
 def missing_name_model(marker, read_error, name_result):
+    if type(marker) is not int or type(read_error) is not bool or type(name_result) is not int:
+        raise ValueError('missing_name_model requires exact int marker/name_result and exact bool read_error')
     """Model the selected separate-name-file error and classifier-result tests."""
     if read_error:
         return 'read_error_unwrap'
@@ -736,6 +752,8 @@ def compare_94(data, names):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('tsv requires exact list/tuple header/rows')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
