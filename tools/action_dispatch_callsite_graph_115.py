@@ -70,6 +70,12 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
     if type(raw) is not bytes or type(site) is not int or type(expected_target) is not int:
         raise ValueError('direct-call verify requires exact bytes raw and int site/target')
+    # Site/target are 64-bit virtual addresses (the E8 rel32 target is
+    # computed in a qword RIP): a negative or wider-than-qword spelling
+    # has no native counterpart, yet the unbounded sum below would
+    # happily match an equally out-of-range expected target.
+    if not 0 <= site <= 0xFFFFFFFFFFFFFFFF or not 0 <= expected_target <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('direct-call verify requires qword site/target')
     if len(raw) != 5 or raw[0] != 0xE8:
         raise EvidenceError(f"expected E8 rel32 at {site:#x}")
     actual = site + 5 + struct.unpack_from("<i", raw, 1)[0]
