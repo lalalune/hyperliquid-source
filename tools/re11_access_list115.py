@@ -832,10 +832,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -868,16 +872,22 @@ SAVED = [0x1111_0000_0000_0003 * (i + 1) & M64 for i in range(6)]  # rbx r12 r13
 
 
 def fold(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('fold requires exact int a/b')
     p = (a & M64) * (b & M64)
     return (p & M64) ^ (p >> 64)
 
 
 def rol(x, n):
+    if type(x) is not int or type(n) is not int:
+        raise ValueError('rol requires exact int x/n')
     return ((x << n) | (x >> (64 - n))) & M64
 
 
 # ---------------------------------------------------------------- reconstruction: hashes
 def w64(data, at):
+    if type(data) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('w64 requires exact bytes/bytearray data and exact int at')
     return int.from_bytes(data[at:at + 8], "little")
 
 
@@ -970,10 +980,14 @@ def key_limbs(word32, mut=frozenset()):
 
 # ---------------------------------------------------------------- reconstruction: tables
 def full_cap(mask):
+    if type(mask) is not int:
+        raise ValueError('full_cap requires exact int mask')
     return mask if mask < 8 else ((mask + 1) // 8) * 7
 
 
 def cap_to_buckets(cap):
+    if type(cap) is not int:
+        raise ValueError('cap_to_buckets requires exact int cap')
     if cap < 8:
         return 4 if cap < 4 else 8
     adj = cap * 8 // 7
@@ -1552,6 +1566,8 @@ def event_text(events):
 
 
 def map_digest(mp):
+    if type(mp) is not dict:
+        raise ValueError('map_digest requires exact dict mp')
     return hashlib.sha256(repr(mp).encode()).hexdigest()[:16]
 
 
