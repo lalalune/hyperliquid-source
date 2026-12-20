@@ -168,6 +168,38 @@ def main():
     check(preorder_tags(TreeNode((1 << 32) + 7)) == [7],
           "preorder tag read at dword width")
 
+    # Deleted modelled fields refuse with ValueError, not a raw
+    # AttributeError, in clone and both walkers.
+    for field in ("string_a", "string_b", "tag", "child", "next"):
+        src = TreeNode(7, string_a="a", string_b="b")
+        delattr(src, field)
+        try:
+            clone_tree(src)
+        except ValueError:
+            check(True, "deleted %s refused by clone" % field)
+        else:
+            check(False, "deleted %s refused by clone" % field)
+    for field in ("child", "next"):
+        src = TreeNode(7)
+        delattr(src, field)
+        try:
+            node_count(src)
+        except ValueError:
+            check(True, "deleted %s refused by node_count" % field)
+        else:
+            check(False, "deleted %s refused by node_count" % field)
+    for field in ("tag", "child", "next"):
+        src = TreeNode(7)
+        delattr(src, field)
+        try:
+            preorder_tags(src)
+        except ValueError:
+            check(True, "deleted %s refused by preorder_tags" % field)
+        else:
+            check(False, "deleted %s refused by preorder_tags" % field)
+    check(clone_tree(TreeNode(7, string_a="a")).tag == 7,
+          "intact node still clones")
+
     print("%d checks pass" % CHECKS[0])
 
 
