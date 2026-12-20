@@ -266,6 +266,49 @@ def test_vtable_slot_counts():
           == m.ARENA_SLOW_PATH, "embedded Arena slot 3 is the slow path")
 
 
+def test_deleted_modelled_fields():
+    # A modelled field deleted after construction refuses with
+    # ValueError, not a raw AttributeError, before state moves.
+    mem = m.Memory()
+    next_before = mem._next
+    del mem._bytes
+    try:
+        mem.alloc(16)
+    except ValueError:
+        check(mem._next == next_before,
+              "deleted _bytes alloc advances nothing")
+    else:
+        check(False, "deleted _bytes alloc advances nothing")
+    for call in (lambda: mem.write_qword(0x1000, 1),
+                 lambda: mem.read_qword(0x1000)):
+        try:
+            call()
+        except ValueError:
+            check(True, "deleted _bytes access refused")
+        else:
+            check(False, "deleted _bytes access refused")
+    mem = m.Memory()
+    del mem._next
+    try:
+        mem.alloc(16)
+    except ValueError:
+        check(True, "deleted _next alloc refused")
+    else:
+        check(False, "deleted _next alloc refused")
+    # An explicit address never reads _next, deleted or not.
+    check(mem.alloc(16, addr=0x5000) == 0x5000,
+          "explicit-address alloc leaves _next unread")
+    for field in ("mem", "calls"):
+        allocator = m.ArenaAllocator(m.Memory())
+        delattr(allocator, field)
+        try:
+            allocator.allocate_aligned(0x1000, 16)
+        except ValueError:
+            check(True, "deleted ArenaAllocator.%s refused" % field)
+        else:
+            check(False, "deleted ArenaAllocator.%s refused" % field)
+
+
 def main():
     test_huge_align()
     test_shard_bits_and_block_size()
@@ -277,6 +320,7 @@ def main():
     test_owner_end_to_end()
     test_holder_teardown_vtable()
     test_vtable_slot_counts()
+    test_deleted_modelled_fields()
     print("all %d checks passed" % CHECKS)
 
 
