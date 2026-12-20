@@ -95,6 +95,11 @@ def link(header, nodes):
         if type(node) is not Node:
             raise ValueError("nodes holds a node that is not an "
                              "exact list node")
+    # The same node twice can never form a chain that reaches
+    # the header (its next would point at itself); refuse before
+    # mutating the header or any node.
+    if len({id(node) for node in nodes}) != len(nodes):
+        raise ValueError("nodes holds a duplicate list node")
     prev = header
     for node in nodes:
         if prev is header:
@@ -207,11 +212,15 @@ def composite(outer, g_func):
     list_header = _attr(inner, "list_header", "inner")
     if not callable(g_func):
         raise ValueError("G callee is not callable")
-    base = (record_a70 + sum_a70(list_header)
+    # Both window sums run before G is called: a payload
+    # malformed only for window B (e.g. missing a78) must refuse
+    # with no callee side effect, like the record operands above.
+    sum_a = sum_a70(list_header)
+    sum_b = sum_a78(list_header)
+    base = (record_a70 + sum_a
             + _exact_qword(g_func((field30 + 0x40) & MASK64),
                            "G result")) & MASK64
-    doubled = (2 * ((sum_a78(list_header)
-                     + record_a78) & MASK64)) & MASK64
+    doubled = (2 * ((sum_b + record_a78) & MASK64)) & MASK64
     if doubled < base:
         result = (base - doubled) & MASK64
     else:
