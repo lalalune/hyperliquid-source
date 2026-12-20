@@ -1006,11 +1006,15 @@ class Lcg:
 
 
 def signed(value):
+    if type(value) is not int:
+        raise ValueError("signed requires an exact int word")
     return value - (1 << 64) if value & SIGN[8] else value
 
 
 def threshold(value, bug=None):
     """floor(value * 0.9) as the saturating double to i64 cast; value is a non-negative i64."""
+    if type(value) is not int or (bug is not None and type(bug) is not str):
+        raise ValueError("threshold requires an exact int value and a bug name or None")
     factor = {"cap_factor_low": 0.8, "cap_factor_one": 1.0, "cap_factor_high": 0.95}.get(bug, 0.9)
     scaled = float(value) * factor
     if scaled != scaled:
