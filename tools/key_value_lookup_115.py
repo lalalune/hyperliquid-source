@@ -101,9 +101,15 @@ HASH_SEED = 0xC70F6907
 
 
 def _require(mapping, field):
-    if field not in mapping:
-        raise ValueError("missing field %r" % field)
-    return mapping[field]
+    # Field names are exact str keys: a str-subclass key is
+    # hash-equal to the field name, so a plain lookup aliases a
+    # record the model never spelled (same exactness the dict
+    # container itself already requires in _exact_dict). A
+    # subclass-keyed field reads as missing, like an absent one.
+    for key in mapping:
+        if type(key) is str and key == field:
+            return mapping[key]
+    raise ValueError("missing field %r" % field)
 
 
 def _exact_dict(value, name):
