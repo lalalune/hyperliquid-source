@@ -97,6 +97,12 @@ class Status:
                 raise ValueError("%s must be an exact integer byte" % name)
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
+        # The message slot holds exact text or None (no message),
+        # matching the builder's exact-string views: an int/bytes/
+        # list/bool or str-subclass msg otherwise builds a Status
+        # whose message no native {ptr, len} view can spell.
+        if msg is not None and type(msg) is not str:
+            raise ValueError("msg must be an exact string or None")
         self.msg = msg
 
     def __eq__(self, other):
