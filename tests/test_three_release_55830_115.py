@@ -237,3 +237,29 @@ def test_malformed_later_count_refused_before_any_release():
         else:
             raise AssertionError("malformed later count accepted")
         assert (first.low, first.high) == (1, 1)
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction is a malformed spelling,
+    # not a raw AttributeError, on both entry points; a refused
+    # teardown leaves the earlier field unreleased.
+    for field in ("name", "low", "high"):
+        ref = RefCounted("a", 1, 1)
+        delattr(ref, field)
+        try:
+            release(ref, [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+        first = RefCounted("first", 1, 1)
+        holder = empty_holder()
+        holder["+0x28"] = first
+        holder["+0x18"] = ref
+        try:
+            run_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % field)
+        assert (first.low, first.high) == (1, 1)

@@ -52,6 +52,16 @@ def _dword(name, value):
         raise ValueError("%s is not a dword: %r" % (name, value))
     return int.__and__(value, MASK32)
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                                  % (type(obj).__name__, name))
+
 
 class RefCounted:
     """One refcounted target: two 32-bit count halves."""
@@ -68,30 +78,32 @@ def release(ref, events):
     # count halves or name through properties and swallow the
     # decrement stores, and a list subclass can swallow the
     # destructor/deleter events the release reports.
-    if type(ref) is not RefCounted or type(ref.name) is not str:
+    if type(ref) is not RefCounted or type(_field(ref, "name")) is not str:
         raise ValueError("ref must be an exact RefCounted")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    low, high = _dword("low", ref.low), _dword("high", ref.high)
+    name = _field(ref, "name")
+    low = _dword("low", _field(ref, "low"))
+    high = _dword("high", _field(ref, "high"))
     if low == 0 and high == 0:
         # Refuse before writing the masked halves back: a
         # refused release must leave the target untouched.
-        raise ValueError(f"{ref.name}: release of a zero-count target")
+        raise ValueError(f"{name}: release of a zero-count target")
     ref.low, ref.high = low, high
     if (ref.high << 32) | ref.low == SENTINEL:
         ref.low = 0
         ref.high = 0
-        events.append(("destructor", ref.name))
-        events.append(("deleter", ref.name))
+        events.append(("destructor", name))
+        events.append(("deleter", name))
         return
     old_low = ref.low
     ref.low = (ref.low - 1) & MASK32
     if old_low == 1:
-        events.append(("destructor", ref.name))
+        events.append(("destructor", name))
         old_high = ref.high
         ref.high = (ref.high - 1) & MASK32
         if old_high == 1:
-            events.append(("deleter", ref.name))
+            events.append(("deleter", name))
 
 
 def teardown(holder):
@@ -116,7 +128,7 @@ def teardown(holder):
     for field in FIELDS:
         ref = holder[field]
         if ref is not None and (type(ref) is not RefCounted
-                                or type(ref.name) is not str):
+                                or type(_field(ref, "name")) is not str):
             raise ValueError("holder fields must be exact RefCounted")
         if ref is not None:
             # Validate the count halves too, not just the shape:
@@ -124,11 +136,12 @@ def teardown(holder):
             # only after the earlier fields had already been
             # released (destructor/deleter events emitted and
             # counts decremented) behind the refusal.
-            low = _dword("low", ref.low)
-            high = _dword("high", ref.high)
+            low = _dword("low", _field(ref, "low"))
+            high = _dword("high", _field(ref, "high"))
             if low == 0 and high == 0:
                 raise ValueError(
-                    f"{ref.name}: release of a zero-count target")
+                    f"{_field(ref, 'name')}: "
+                    "release of a zero-count target")
     events = []
     for field in FIELDS:
         ref = holder[field]
