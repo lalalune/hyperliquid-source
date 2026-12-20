@@ -63,6 +63,8 @@ PANIC_SITES = (
 
 # ---------------------------------------------------------------- reconstruction
 def include_cur_dir(path):
+    if type(path) not in (bytes, bytearray):
+        raise ValueError('include_cur_dir requires exact bytes/bytearray path')
     """True when the path starts with "." followed by end or '/' (reads at most two bytes)."""
     if len(path) == 0:
         return False
@@ -72,6 +74,8 @@ def include_cur_dir(path):
 
 
 def len_before_body(path, front, root, mut=frozenset()):
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset:
+        raise ValueError('len_before_body requires exact bytes/bytearray path, exact int front/root and exact frozenset mut')
     if front > 1:
         return 0
     if root:
@@ -80,6 +84,8 @@ def len_before_body(path, front, root, mut=frozenset()):
 
 
 def classify(piece, mut=frozenset()):
+    if type(piece) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('classify requires exact bytes/bytearray piece and exact frozenset mut')
     if len(piece) == 0:
         return 0x0a
     if len(piece) == 1 and piece[0] == 0x2e:
@@ -96,6 +102,8 @@ class Panic(Exception):
 
 
 def parse_back(path, front, root, mut=frozenset()):
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset:
+        raise ValueError('parse_back requires exact bytes/bytearray path, exact int front/root and exact frozenset mut')
     """-> (consumed, kind, piece_offset, piece_len) for the slice path; raises Panic(slice start past end)."""
     start = len_before_body(path, front, root)
     if "parse_no_start" in mut:
@@ -117,6 +125,8 @@ def parse_back(path, front, root, mut=frozenset()):
 
 
 def trim_left(path, mut=frozenset()):
+    if type(path) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('trim_left requires exact bytes/bytearray path and exact frozenset mut')
     """Drop leading empty or "." pieces; return the new start offset."""
     pos = 0
     while pos < len(path):
@@ -133,6 +143,8 @@ def trim_left(path, mut=frozenset()):
 
 
 def as_path(path, front, back, root, mut=frozenset()):
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
+        raise ValueError('as_path requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
     """-> (offset, length) of the trimmed slice; raises Panic only on the unreachable arithmetic guards."""
     off = 0
     if front == 2:
@@ -160,6 +172,8 @@ def as_path(path, front, back, root, mut=frozenset()):
 
 
 def next_back(path, front, back, root, mut=frozenset()):
+    if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
+        raise ValueError('next_back requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
     """-> (result, path_len, front, back) where result is (kind, piece_off, piece_len) or None."""
     n = len(path)
     state_back = back
