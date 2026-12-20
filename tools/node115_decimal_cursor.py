@@ -247,6 +247,14 @@ def instruction_value(digits, params):
 
     This is a formula over bytes, not an emulator or captured-node invocation.
     """
+    require(type(digits) is bytes and len(digits) == 3,
+            'expected exact three-byte digits')
+    require(type(params) is dict and all(
+        type(params.get(key)) is int for key in (
+            'first_adjust', 'second_adjust', 'third_adjust', 'first_max',
+            'second_max', 'third_limit', 'hundreds', 'tens_scale',
+            'tens_adjust', 'pack_shift', 'invalid_return')),
+        'expected exact dict of exact int parameters')
     a, b, c = digits
     p = params
     first = (a + p['first_adjust']) & 255
@@ -291,7 +299,7 @@ def model(buffer, cursor=0, end=None):
     Return (full zero-extended RAX, updated cursor). Bytes beyond end are ignored.
     The initial cursor may already exceed end, reproducing the unsigned guard.
     """
-    require(isinstance(buffer, bytes), 'expected bytes buffer')
+    require(type(buffer) is bytes, 'expected exact bytes buffer')
     end = len(buffer) if end is None else end
     require(type(cursor) is int and type(end) is int and 0 <= end <= len(buffer)
             and 0 <= cursor < 1 << 64, 'invalid model bounds')
