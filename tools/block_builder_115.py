@@ -121,7 +121,10 @@ class LengthError(Exception):
 def encode_varint32(value):
     """The EncodeVarint32 body at 0x61bd410: canonical unsigned
     LEB128 of the low 32 bits, 1 to 5 bytes; returns the bytes."""
-    value &= MASK32
+    # Exact int only, like trailer_word: bool aliases 1 and an
+    # int subclass masks through its own __and__, so neither
+    # spelling is the dword the body encodes.
+    value = _exact_int(value, "varint32 value") & MASK32
     out = bytearray()
     while value > 0x7F:
         out.append((value & 0xFF) | 0x80)
@@ -132,12 +135,21 @@ def encode_varint32(value):
 
 def varint32_len(value):
     """Number of bytes encode_varint32 emits."""
-    value &= MASK32
+    value = _exact_int(value, "varint32 value") & MASK32
     count = 1
     while value > 0x7F:
         value >>= 7
         count += 1
     return count
+
+
+def _exact_bytes(data, name):
+    """Snapshot an exact contiguous byte buffer (a native Slice)."""
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        raise TypeError(name + " must be exact bytes-like")
+    return bytes(data)
 
 
 def _sign8(byte):
@@ -155,6 +167,12 @@ def hash32(data, seed):
     A zero tail (length a multiple of 4, including 0) skips the
     final multiply/xor entirely.
     """
+    # The body reads a contiguous byte buffer and a dword seed
+    # (edx): a list spells the bytes as Python ints, a bytes
+    # subclass can lie through __len__/__getitem__, and a bool
+    # or int-subclass seed is not the dword in edx.
+    data = _exact_bytes(data, "data")
+    seed = _exact_int(seed, "hash seed") & MASK32
     n = len(data)
     h = (seed ^ ((n & MASK32) * HASH_MULT)) & MASK32
     pos = 0
@@ -179,7 +197,14 @@ def hash32(data, seed):
 def _cvttsd2si32(value):
     """x86 cvttsd2si to a 32-bit register: truncation toward
     zero; NaN or out-of-range yields 0x80000000."""
-    if math.isnan(value) or value >= 2147483648.0 or value < -2147483648.0:
+    # The accumulator is a native double: bool aliases 1.0 and
+    # a float subclass can lie through its comparisons, so
+    # neither is the double cvttsd2si converts. Exact int stays
+    # accepted as a whole-valued double spelling.
+    if type(value) not in (int, float):
+        raise ValueError("accumulator must be an exact number")
+    if (type(value) is float and math.isnan(value)) \
+            or value >= 2147483648.0 or value < -2147483648.0:
         return -2147483648
     return int(value)
 
@@ -273,6 +298,12 @@ class BlockBuilder:
         # restart_interval_ is the int32 at +0x00.
         self.restart_interval = _s32(
             _exact_int(restart_interval, "restart_interval"))
+        # The delta flags are the uint8 fields at +0x04/+0x05:
+        # exact int/bool only, since an int subclass masks
+        # through its own __and__ to a byte it does not spell.
+        for _flag in (use_delta, use_value_delta):
+            if type(_flag) not in (int, bool):
+                raise ValueError("delta flag must be an integer byte")
         self.use_delta = use_delta & 0xFF
         self.use_value_delta = use_value_delta & 0xFF
         self.buffer = _GuardedBuffer()
@@ -282,6 +313,11 @@ class BlockBuilder:
         self.finished = 0
         self.last_key = bytearray()
         # 0x6129aaa compares bpl, the low byte of the saved r8d.
+        # The ratio is a native double: bool aliases 1.0 and a
+        # float subclass can lie through the ordered compares
+        # below. Exact int stays a whole-valued double spelling.
+        if type(ratio) not in (int, float):
+            raise ValueError("ratio must be an exact number")
         if (_exact_int(index_type, "index_type") & 0xFF) == 1:
             if ratio > 0:
                 increment = 1.0 / ratio
@@ -296,6 +332,14 @@ class BlockBuilder:
     # -- Add (0x612a1b0) -------------------------------------------
 
     def add(self, key, value, value_delta=None):
+        # Key/value/delta are native Slices: refuse non-buffer
+        # spellings up front, before any restart bookkeeping or
+        # buffer append, so a refusal leaves the builder intact
+        # (the annex hash below reads the key as a byte buffer).
+        key = _exact_bytes(key, "key")
+        value = _exact_bytes(value, "value")
+        if value_delta is not None:
+            value_delta = _exact_bytes(value_delta, "value_delta")
         size_at_entry = len(self.buffer)
         restart = self.counter >= self.restart_interval
         if restart:
