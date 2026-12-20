@@ -402,6 +402,37 @@ def test_null_qword_pointers():
               is None, "null qword message pointer copies as None")
 
 
+def test_exact_spellings_0745():
+    # Bool/float qword spellings refuse instead of aliasing a
+    # bound; list/dict key spellings and a bool map value are
+    # not the map entry; a wide flag spelling reads at byte
+    # width; container aliases for tree/entries/slot refuse.
+    for make in (lambda: format_seek_bound(True, 0),
+                 lambda: format_seek_bound(1.9, 0),
+                 lambda: parse_delimited_key(b"5#k", True),
+                 lambda: compare_keys([97], b"a"),
+                 lambda: parse_decimal([49]),
+                 lambda: MapNode([97], 1),
+                 lambda: MapNode(b"a", True),
+                 lambda: SnapshotNode("C", None, 0, 1),
+                 lambda: SnapshotNode("A", None, True, 1),
+                 lambda: locked_lookup({10: {b"a": 1}}, 0, 20),
+                 lambda: locked_lookup([b"ab"], 0, 20),
+                 lambda: map_copy({}, [(b"a", 1)]),
+                 lambda: lower_bound_position({b"a": 1}, b"b"),
+                 lambda: insert(SnapshotNode("B", {"flag_4c9": 1}, 0, 9),
+                                0, 9, 0, {b"5#k": b"1"}),
+                 lambda: caller_build({}, {"flag_4c9": True}, 0, 9,
+                                      {"node": None}),
+                 lambda: caller_build({}, {"flag_4c9": 1}, 0, 9,
+                                      {"node": None, "extra": 1})):
+        expect_error(ValueError, make, "exact spelling refused")
+    status, node = caller_build({}, {"flag_4c9": 0x100}, 0, 9,
+                                {"node": None})
+    check(status.ok() and node.node_type == "A",
+          "flag 0x100 reads as byte zero, builds type A")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -421,6 +452,7 @@ def main():
     test_caller_build()
     test_native_width_fields()
     test_null_qword_pointers()
+    test_exact_spellings_0745()
     print("%d checks passed" % CHECKS[0])
 
 
