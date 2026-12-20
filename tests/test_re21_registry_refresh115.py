@@ -323,5 +323,52 @@ class RegistryRefreshTests(unittest.TestCase):
                     self.assertEqual(len(list(csv.DictReader(source, delimiter='\t'))), len(rows))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(evidence.hx(255), '0xff')
+        self.assertEqual(evidence.signed_byte(200), -56)
+        self.assertEqual(evidence.small_key(bytes(19) + b'\x09', 300), 9)
+        self.assertEqual(evidence.fold64(0, 0), 0)
+        self.assertEqual(evidence.hash20(bytes(20), 0, 0), 0)
+        self.assertIsNone(evidence.probe20([0xff] * 16, [None] * 16, 0, bytes(20)))
+        self.assertEqual(evidence.nested_key32(bytes(32)), bytes(32))
+        self.assertEqual(evidence.model_reserve(7, 3, 0), {'action': 'in_place'})
+        self.assertEqual(evidence.refresh_decision(7, 8, 1)['selector_changed'], 1)
+        for fn, args in ((evidence.hx, (True,)),
+                         (evidence.hx, (Va(255),)),
+                         (evidence.signed_byte, (Va(200),)),
+                         (evidence.small_key, (Blob(bytes(19) + b'\x09'), 300)),
+                         (evidence.small_key, (bytes(19) + b'\x09', Va(300))),
+                         (evidence.fold64, (True, 1)),
+                         (evidence.fold64, (1, Va(1))),
+                         (evidence.hash20, (Blob(bytes(20)), 0, 0)),
+                         (evidence.hash20, (bytes(20), Va(0), 0)),
+                         (evidence.probe20, (Keys([0xff] * 16), [None] * 16, 0, bytes(20))),
+                         (evidence.probe20, ([0xff] * 16, [None] * 16, Va(0), bytes(20))),
+                         (evidence.nested_key32, (Blob(bytes(32)),)),
+                         (evidence.model_reserve, (Va(7), 3, 0)),
+                         (evidence.model_reserve, (7, True, 0)),
+                         (evidence.refresh_decision, (Va(7), 8, 1)),
+                         (evidence.refresh_decision, (7, 8, True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
