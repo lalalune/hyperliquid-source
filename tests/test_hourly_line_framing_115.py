@@ -67,6 +67,23 @@ class ExactTypeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.extents([{"start": EvilInt(0x1000), "end": 0x2000}])
 
+    def test_callees_requires_ordered_qword_range_in_code(self):
+        # lo below base sliced from a negative offset, an inverted
+        # or past-the-span range truncated silently, and negative
+        # or past-qword VAs returned callees no FDE extent names.
+        for base, lo, hi in ((0x1000, 0x0FFF, 0x1005),
+                             (0x1000, 0x1005, 0x1000),
+                             (0x1000, 0x1000, 0x9999),
+                             (-0x1000, -0x1000, -0x0FFB),
+                             (1 << 64, 1 << 64, (1 << 64) + 5),
+                             (0x1000, -1, 0x1005)):
+            with self.assertRaises(ValueError):
+                mod.callees(CODE, base, lo, hi)
+        self.assertEqual(mod.callees(CODE, 0x1000, 0x1000, 0x1005),
+                         {0x1005})
+        self.assertEqual(mod.callees(CODE, 0x1000, 0x1005, 0x1005),
+                         set())
+
 
 if __name__ == "__main__":
     unittest.main()
