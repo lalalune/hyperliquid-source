@@ -49,6 +49,15 @@ def _exact_qword(value, name):
     return value & MASK64
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 class Arena:
     """The two arena fields the window touches, as unsigned u64."""
 
@@ -77,13 +86,14 @@ def arena_allocate(arena, size, slow):
     # 0x8c0(%rdi),%rdx at 0x605d940), so mask on read: a value
     # stored after construction reads back mod 2**64, and the
     # slow path writes neither field.
-    remaining = _exact_qword(arena.remaining, "remaining")
+    remaining = _exact_qword(_field(arena, "remaining", "arena"),
+                              "remaining")
     if remaining >= size:
         # The end field is loaded only on the fast arm
         # (mov 0x8c0(%rdi),%rdx at 0x605d940, after the
         # cmp/jb): the slow tail-jump never reads it, so a
         # malformed end spelling stays unread there.
-        end = _exact_qword(arena.end, "end")
+        end = _exact_qword(_field(arena, "end", "arena"), "end")
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end

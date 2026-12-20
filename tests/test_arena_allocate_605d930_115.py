@@ -229,6 +229,32 @@ def test_exact_arena_and_callable_slow():
     assert (a.end, a.remaining) == (0x5000, 0x10)
 
 
+def test_deleted_modelled_fields_refuse():
+    # A field deleted after construction refuses with ValueError
+    # like every other malformed spelling, not a raw AttributeError.
+    # The end field stays unread on the slow arm, as before.
+    a = Arena(end=0x5000, remaining=0x800)
+    del a.remaining
+    try:
+        arena_allocate(a, 0x100, lambda size, zero: 1)
+        raise AssertionError("deleted remaining did not raise")
+    except ValueError:
+        pass
+    a = Arena(end=0x5000, remaining=0x800)
+    del a.end
+    try:
+        arena_allocate(a, 0x100, lambda size, zero: 1)
+        raise AssertionError("deleted end did not raise")
+    except ValueError:
+        pass
+    assert a.remaining == 0x800
+    a = Arena(end=0x5000, remaining=0x10)
+    del a.end
+    assert arena_allocate(a, 0x100, lambda size, zero: 7) == 7
+    a = Arena(end=0x5000, remaining=0x800)
+    assert arena_allocate(a, 0x100, None) == 0x4F00
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
