@@ -110,6 +110,12 @@ def height_stores(data, lo, hi):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
+    for step in (STEP_A, STEP_B):
+        hits = [f for f in fdes if type(f) is dict and f.get('start') == step]
+        if len(hits) != 1 or type(hits[0].get('end')) is not int or hits[0]['end'] <= step:
+            raise ValueError('bind requires one exact step extent past each step start')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS.items():
@@ -167,6 +173,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
