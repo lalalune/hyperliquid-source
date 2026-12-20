@@ -106,5 +106,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_generate_exact_path(self):
+        # generate() reads binary.read_bytes() and writes through
+        # output.mkdir()/(output / 'evidence.json'): a str/bytes
+        # spelling must refuse cleanly instead of crashing raw,
+        # and a Path subclass lying through those methods must
+        # not spell the bound binary or the evidence location.
+        class LyingPath(type(Path())):
+            pass
+        for binary, output in ((str(packet.TARGET), packet.PACKET),
+                               (packet.TARGET, str(packet.PACKET)),
+                               (bytes(packet.TARGET), packet.PACKET),
+                               (packet.TARGET, bytes(packet.PACKET)),
+                               (LyingPath(packet.TARGET), packet.PACKET),
+                               (packet.TARGET, LyingPath(packet.PACKET)),
+                               (None, packet.PACKET),
+                               (packet.TARGET, None)):
+            with self.assertRaisesRegex(ValueError, 'exact Path'):
+                packet.generate(binary, output)
+
 if __name__ == '__main__':
     unittest.main()
