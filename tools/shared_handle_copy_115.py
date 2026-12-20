@@ -50,6 +50,16 @@ def _word(value, mask, name):
     return value & mask
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except KeyError:
+        raise TypeError("%s is missing field %r" % (label, name))
+
+
 class ControlBlock:
     """A control block carrying the count at control +0x08."""
 
@@ -98,14 +108,15 @@ def copy_active_handle(holder, global_byte=0):
     # slot is read, so the other slot stays unchecked.
     if type(holder) is not Holder:
         raise TypeError("holder must be an exact Holder")
-    selector = holder.selector
+    selector = _field(holder, "selector", "holder")
     if not _is_null_qword(selector) and type(selector) is not Selector:
         raise TypeError("selector must be an exact Selector")
     if _is_null_qword(selector) \
-            or _word(selector.flag, 0xFF, "flag") == 0:
-        slot = holder.slot_a
+            or _word(_field(selector, "flag", "selector"),
+                     0xFF, "flag") == 0:
+        slot = _field(holder, "slot_a", "holder")
     else:
-        slot = holder.slot_b
+        slot = _field(holder, "slot_b", "holder")
     if type(slot) is not tuple or len(slot) != 2:
         raise TypeError("handle slot must be an exact pair")
     pointer, control = slot
@@ -125,5 +136,6 @@ def copy_active_handle(holder, global_byte=0):
         raise TypeError("control must be an exact ControlBlock")
     # Both arms reach 0x5d50426 only after testing the copied control.
     global_byte = _word(global_byte, 0xFF, "global_byte")
-    control.count = (_word(control.count, MASK32, "count") + 1) & MASK32
+    control.count = (_word(_field(control, "count", "control"),
+                           MASK32, "count") + 1) & MASK32
     return pointer, control, ("lock" if global_byte == 0 else "plain")
