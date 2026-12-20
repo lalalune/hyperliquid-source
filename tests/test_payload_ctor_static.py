@@ -125,5 +125,51 @@ class PayloadCtorTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ReadExactTypeTests(unittest.TestCase):
+    """read() refuses inexact spellings; no node115 binary needed."""
+
+    def setUp(self):
+        self.data = bytes(range(64))
+        self.real_sections = subject.sections
+        subject.sections = lambda data: [
+            {'type': 1, 'address': 0x1000, 'offset': 0, 'size': 64}]
+
+    def tearDown(self):
+        subject.sections = self.real_sections
+
+    def test_genuine_read_unchanged(self):
+        self.assertEqual(subject.read(self.data, 0x1004, 4),
+                         (4, bytes([4, 5, 6, 7])))
+        self.assertEqual(subject.read(self.data, 0x1000, 0), (0, b''))
+
+    def test_inexact_va_and_n_refused(self):
+        class SubInt(int):
+            pass
+
+        for va, n in [(True, 4), (SubInt(0x1004), 4), (float(0x1004), 4),
+                      (-1, 4), (1 << 64, 4), (0x1004, True),
+                      (0x1004, SubInt(4)), (0x1004, 4.0),
+                      (0x1004, -1), (0x1004, -64)]:
+            with self.assertRaises(ValueError, msg=(va, n)):
+                subject.read(self.data, va, n)
+
+    def test_lying_bytes_subclass_refused(self):
+        class Lying(bytes):
+            def __getitem__(self, key):
+                return b'\xde\xad\xbe\xef'
+
+        with self.assertRaises(ValueError):
+            subject.read(Lying(self.data), 0x1004, 4)
+        with self.assertRaises(ValueError):
+            subject.read(bytearray(self.data), 0x1004, 4)
+
+    def test_short_read_refused(self):
+        # Section claims bytes past the end of the capture.
+        subject.sections = lambda data: [
+            {'type': 1, 'address': 0x1000, 'offset': 60, 'size': 64}]
+        with self.assertRaises(ValueError):
+            subject.read(self.data, 0x1000, 8)
+
+
 if __name__ == '__main__':
     unittest.main()
