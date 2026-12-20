@@ -64,6 +64,21 @@ NAMES = {0x25f19b0: 'abci_hashes', 0x25f4be0: 'abci_digest_quorum'}
 CALLER_EDGES = {0x25f19b0: (0x2d4ca40, 0x2bb38e9, 0x2bb37c0), 0x25f4be0: (0x2d23610, 0x2d24b1a, 0x2d23610)}
 
 
+def _qword(value, name):
+    # A virtual address is an exact unsigned qword: bool/int-subclass
+    # spellings and negative or above-qword values name no address in
+    # the node #115 image, however comparisons might alias them.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError('%s requires exact qword %s' % (name, name))
+    return value
+
+
+def _positive(value, name):
+    if type(value) is not int or not 0 < value <= 1 << 64:
+        raise ValueError('%s requires exact positive int %s' % (name, name))
+    return value
+
+
 def call_index(data):
     if type(data) is not bytes:
         raise ValueError('call index requires exact bytes data')
@@ -80,10 +95,25 @@ def call_index(data):
 def frames(fdes):
     if type(fdes) is not list:
         raise ValueError('frames requires exact list fdes')
-    ordered = sorted((f['start'], f['end']) for f in fdes)
+    entries = []
+    for f in fdes:
+        # An FDE entry is an exact dict whose start/end are exact
+        # qword bounds with start < end (end may be the 2**64
+        # exclusive bound): a bool/float/str bound or a dict subclass
+        # spelling different bounds is not that entry, and a missing
+        # bound crashed raw with KeyError.
+        if type(f) is not dict or 'start' not in f or 'end' not in f:
+            raise ValueError('frames requires exact dict fde entries')
+        start = _qword(f['start'], 'fde start')
+        end = f['end']
+        if type(end) is not int or not start < end <= 1 << 64:
+            raise ValueError('frames requires exact qword fde end after start')
+        entries.append((start, end))
+    ordered = sorted(entries)
     starts = [s for s, _ in ordered]
 
     def frame(va):
+        va = _qword(va, 'va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i][0] <= va < ordered[i][1]:
             raise ValueError(f'{va:#x} has no FDE')
@@ -92,8 +122,9 @@ def frames(fdes):
 
 
 def callees(data, frame, start):
-    if type(data) is not bytes or type(start) is not int:
+    if type(data) is not bytes:
         raise ValueError('callees requires exact bytes data and int start')
+    start = _qword(start, 'start')
     lo, hi = frame(start)
     code = read_va(data, lo, hi - lo)
     out = []
@@ -110,8 +141,10 @@ def callees(data, frame, start):
 
 
 def field_at(raw, i):
-    if type(raw) is not bytes or type(i) is not int:
-        raise ValueError('field at requires exact bytes raw and int i')
+    if type(raw) is not bytes or type(i) is not int or not 0 <= i < len(raw):
+        # i indexes a byte of raw: a negative or past-the-end index
+        # silently answered None, as if that byte sat in no field.
+        raise ValueError('field at requires exact bytes raw and int i in range')
     """Start of the rel32 / RIP disp32 field covering byte i, or None."""
     for k in range(max(0, i - 3), i + 1):
         if k >= 1 and raw[k - 1] == 0xe8:
@@ -124,8 +157,9 @@ def field_at(raw, i):
 
 
 def twin(data, frame, a, b, n):
-    if type(data) is not bytes or type(a) is not int or type(b) is not int or type(n) is not int:
+    if type(data) is not bytes:
         raise ValueError('twin requires exact bytes data and int a/b/n')
+    a, b, n = _qword(a, 'a'), _qword(b, 'b'), _positive(n, 'n')
     """Compare two copies; every differing byte must sit in a displacement field.
 
     A differing call field must reach two function starts with equal FDE lengths.
@@ -157,8 +191,9 @@ def twin(data, frame, a, b, n):
 
 
 def printable(data, va, limit=24):
-    if type(data) is not bytes or type(va) is not int or type(limit) is not int:
+    if type(data) is not bytes:
         raise ValueError('printable requires exact bytes data and int va/limit')
+    va, limit = _qword(va, 'va'), _positive(limit, 'limit')
     raw = read_va(data, va, limit)
     out = bytearray()
     for b in raw:
@@ -169,8 +204,12 @@ def printable(data, va, limit=24):
 
 
 def first_string(data, frame, start, minimum=8):
-    if type(data) is not bytes or type(start) is not int or type(minimum) is not int:
+    if type(data) is not bytes:
         raise ValueError('first string requires exact bytes data and int start/minimum')
+    # A non-positive minimum accepted the first lea however short
+    # (even empty) its printable run, naming a string that is not
+    # there; minimum is a positive byte count.
+    start, minimum = _qword(start, 'start'), _positive(minimum, 'minimum')
     """First RIP-relative lea in the function that reaches >= minimum printable bytes."""
     lo, hi = frame(start)
     code = read_va(data, lo, hi - lo)
