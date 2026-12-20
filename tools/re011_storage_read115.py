@@ -362,6 +362,10 @@ class EvidenceError(ValueError):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise EvidenceError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise EvidenceError('requirement message must be exact str')
     if not condition:
         raise EvidenceError(message)
 
