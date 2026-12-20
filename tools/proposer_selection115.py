@@ -37,11 +37,19 @@ DATA_SPANS = ((0x9383de, 17), (0x9383ef, 6), (0x430c2a, 73),
 
 
 def digest(data):
+    # The captured target is exact bytes: a bytearray/memoryview or
+    # bytes subclass is a mutable/lying spelling of the pinned image
+    # and must not alias it (sibling static models require exact
+    # bytes at their bind/read entry points).
+    if type(data) is not bytes:
+        raise ValueError('digest requires exact bytes data')
     return hashlib.sha256(data).hexdigest()
 
 
 class Elf:
     def __init__(self, data):
+        if type(data) is not bytes:
+            raise ValueError('Elf requires exact bytes data')
         self.data = data
         self.sections = sections(data)
         self.cies, self.fdes = eh_frame_records(data, self.sections)
@@ -70,6 +78,10 @@ class Elf:
                                        addend=addend, symbol=name, file_offset=off))
 
     def section(self, va, size=1):
+        # Addresses/sizes are native integers: bool/float spellings
+        # (read(MAIN, True) returned one byte) must not alias them.
+        if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+            raise ValueError('section requires exact int va/size')
         found = [s for s in self.sections
                  if s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(found) != 1:
@@ -84,6 +96,8 @@ class Elf:
         return self.data[off:off + size]
 
     def fde(self, va):
+        if type(va) is not int or va < 0:
+            raise ValueError('fde requires exact int va')
         found = [f for f in self.fdes if f['start'] == va]
         if len(found) != 1:
             raise ValueError(f'nonunique FDE start {va:#x}')
@@ -94,6 +108,8 @@ class Elf:
         return self.read(va, length + 4).hex()
 
     def relas_at(self, start, size):
+        if type(start) is not int or type(size) is not int or start < 0 or size < 0:
+            raise ValueError('relas_at requires exact int start/size')
         return [r for r in self.relas if r['address'] < start + size
                 and start < r['address'] + 8]
 

@@ -57,6 +57,25 @@ class ProposerBindings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'complete target digest'):
             p.verify(self.data[:-1],self.expected)
 
+    def test_exact_bytes_and_int_spellings_rejected(self):
+        # bytearray/memoryview alias the pinned image in hashlib and
+        # struct reads, and bool aliases a native address/size
+        # (read(MAIN, True) returned one byte); exact types only.
+        for bad in (bytearray(b'a'),memoryview(b'a')):
+            with self.assertRaisesRegex(ValueError,'exact bytes'):
+                p.digest(bad)
+            with self.assertRaisesRegex(ValueError,'exact bytes'):
+                p.Elf(bad)
+        for call in (lambda:self.elf.read(p.MAIN,True),
+                     lambda:self.elf.read(float(p.MAIN),1),
+                     lambda:self.elf.section(True),
+                     lambda:self.elf.fde(True),
+                     lambda:self.elf.relas_at(p.MAIN,True)):
+            with self.assertRaisesRegex(ValueError,'exact int'):
+                call()
+        self.assertEqual(p.digest(b'a'),hashlib.sha256(b'a').hexdigest())
+        self.assertEqual(len(self.elf.read(p.MAIN,1)),1)
+
     def test_each_complete_body_corruption(self):
         # Exercise body decoding/binding independently of the top-level hash gate.
         for original in self.actual['bodies']:
