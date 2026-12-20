@@ -29,6 +29,18 @@ class U8RejectionTests(unittest.TestCase):
         b[off] = b[off] ^ 1 if value is None else value
         return b
 
+    def test_has_path_graph_exact(self):
+        class Graph(dict):
+            pass
+        graph={1:[2],2:[3],3:[]}
+        self.assertTrue(subject.has_path(graph,1,3))
+        self.assertFalse(subject.has_path(graph,1,3,2))
+        for args in ((graph,True,3),(graph,1,3.0),(graph,1,3,True),
+                     (Graph(graph),1,3),({1:(2,),2:[]},1,2),
+                     ({1:'2'},1,2),({1:[True]},1,2),({1:[2]},1,3)):
+            with self.assertRaisesRegex(ValueError,'exact int graph|not in the graph'):
+                subject.has_path(*args)
+
     def test_complete_native_regeneration_and_retained_record(self):
         self.assertEqual(self.report, json.loads((subject.PACKET / 'records.json').read_text()))
         self.assertEqual(sum(x['bytes'] for x in self.report['ranges'].values()), 2074)
