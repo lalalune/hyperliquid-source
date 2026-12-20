@@ -1,3 +1,156 @@
+# RE-015-i3921-info-reply-bytes-115  outcomeMeta (arm 6), userStarState (arm 54), leadingVaults (arm 17) and extraAgents (arm 18)
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base b46ee89f9b3721e3a8367bbc5e477b2ced093480. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On base b46ee89f9b, InfoApiServer::handle_post produces these bodies:
+# 1) outcomeMeta emits bare string sideSpecs, omits namedOutcomes, emits deactivated:false, emits flat subDeployers addresses, and uses u32 IDs / unsorted Vec<u32>:
+om_199  200 {"outcomes":[{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":["Yes","No"],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"}],"questions":[{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"settledNamedOutcomes":[10]}],"deployers":[{"deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","venue":"hl","deactivated":false,"subDeployers":["0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff"]}],"feeScale":"1.0"}
+# 2) userStarState stores non-optional UserStarDexState values, unable to emit ["xyz",null]:
+us_205  200 {"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}]]}
+# 3) leadingVaults and extraAgents formatted rows inline via handler.rs write_quoted_text (emitting \u0008/\u000c instead of \b/\f).
+
+# After. All four arms match #115 byte-for-byte across all 214 replies.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants --test extended_variants_and_router --test reply_bytes_115 --test outcome_fees --test behavior_emulation_115
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 199 and line 205, no newline)
+before  (line 199)  {"outcomes":[{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":["Yes","No"],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"}],"questions":[{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"settledNamedOutcomes":[10]}],"deployers":[{"deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","venue":"hl","deactivated":false,"subDeployers":["0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff"]}],"feeScale":"1.0"}
+after   (line 199)  {"outcomes":[{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":[{"name":"Yes"},{"name":"No"}],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"}],"questions":[{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"namedOutcomes":[10],"settledNamedOutcomes":[10]}],"deployers":[{"deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","venue":"hl","subDeployers":[["settleOutcome",["0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff"]]]}],"feeScale":"1.0"}
+target  (line 199)  {"outcomes":[{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":[{"name":"Yes"},{"name":"No"}],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"}],"questions":[{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"namedOutcomes":[10],"settledNamedOutcomes":[10]}],"deployers":[{"deployer":"0x5ac99df645f3414876c816caa18b2d234024b487","venue":"hl","subDeployers":[["settleOutcome",["0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff"]]]}],"feeScale":"1.0"}
+before sha256        (line 199)  e1bfa43ca6ac66a6a1218568a80240b00c18d77b1b518b297c00a5fca6a366ad
+after/target sha256  (line 199)  86201c80d7a303917590fb370746b1090316a3ecdcb4cef1e64e9b827c93781f
+before  (line 205)  {"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}]]}
+after   (line 205)  {"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}],["xyz",null]]}
+target  (line 205)  {"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}],["xyz",null]]}
+before sha256        (line 205)  f2f08c423f6342d3dcb8be58497058790f408e27aa021484022229c4570f4573
+after/target sha256  (line 205)  a6220b7bbe400fe51c09bc2bfaa9cde85717208323508bb4d2d9b23ce486c40e
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 214 replies over 41 selector arms interpreted from #115 (0 failed); replies.tsv sha256 919ee85ee2bac597b8f19c6e469190e92f50a499067d02da2632fbe14effc7ec
+  control selector discriminant bias subq $2 -> $3   changes 208/214 replies
+  control margin table key length 0xb -> 0xa         changes  5/214 replies
+  control f64 text trims "1" instead of "0"          changes 86/214 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 21/214 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/214 replies
+  control coin tree value slot 0x110 -> 0x118        changes  4/214 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/214 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/214 replies
+  control role "data" key d -> x (0x45a158)          changes  2/214 replies
+  control abstraction text portfolioMargin p -> q    changes  1/214 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/214 replies
+  control shared key keywords k -> x (0x459368)      changes  9/214 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/214 replies
+  control template id key length 2 -> 1              changes  5/214 replies
+  control questionOutcome parent key p -> x          changes  2/214 replies
+  control template shortString length 11 -> 10       changes  2/214 replies
+  control spots key length 5 -> 4                    changes  4/214 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/214 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/214 replies
+  control blacklistUsers key length 14 -> 13         changes  4/214 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/214 replies
+  control calendar date separator - -> /             changes  5/214 replies
+  control interest rate offset +8 -> +16             changes  5/214 replies
+  control gossipPriority null len 4 -> 3             changes  1/214 replies
+  control gossipPriority slot null n -> x            changes  2/214 replies
+  control ipv4 dot separator . -> :                  changes  2/214 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/214 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/214 replies
+  control settledOutcome null literal n -> x         changes  1/214 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/214 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/214 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes 11/214 replies
+  control settledOutcome active key a -> x           changes  3/214 replies
+  control settledOutcome settled key s -> x          changes  2/214 replies
+  control settledQuestion null literal n -> x        changes  1/214 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/214 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/214 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  3/214 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/214 replies
+  control borrowLendUserState health null n -> x     changes  2/214 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/214 replies
+  control borrowLendUserState amount null n -> x     changes  4/214 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/214 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/214 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/214 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/214 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/214 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/214 replies
+  control openOrders origSz len 6 -> 5               changes  6/214 replies
+  control openOrders reduceOnly off 0x41 -> 0x40     changes  3/214 replies
+  control openOrders cloid tag off 0x42 -> 0x41      changes  3/214 replies
+  control order side A -> X (0x6422f7)               changes 11/214 replies
+  control order cloid len 16 -> 15                   changes 10/214 replies
+  control frontendOpenOrders trigCond len 16 -> 15   changes  7/214 replies
+  control frontendOpenOrders children step 0xa8->0   changes  1/214 replies
+  control frontendOpenOrders tif null n -> x         changes  4/214 replies
+  control frontendOpenOrders LiqMarket L -> X        changes  2/214 replies
+  control frontendOpenOrders cloid null n -> x       changes  6/214 replies
+  control exchangeStatus specialStatuses len 15->14  changes  5/214 replies
+  control exchangeStatus specialStatuses null n->x   changes  1/214 replies
+  control exchangeStatus vec elem ptr +0x20->+0x08   changes  6/214 replies
+  control perpDexs outer null n -> x                 changes  3/214 replies
+  control perpDexs oracleUpdater len 13 -> 12        changes  7/214 replies
+  control perpDexs opt addr null n -> x              changes  4/214 replies
+  control perpDexs assetToFundingClamp len 19 -> 18  changes  7/214 replies
+  control perpDexs subDeployers hip3Star h -> x      changes  4/214 replies
+  control perpDexs subDeployers setFundingClamps s->x changes  2/214 replies
+  control perpDexs subDeployers btree edge 0x120->118 changes  1/214 replies
+  control outcomeMeta outcomes key len 8 -> 7        changes  6/214 replies
+  control outcomeMeta feeScale key len 8 -> 7        changes  4/214 replies
+  control outcomeMeta namedOutcomes len 13 -> 12     changes  5/214 replies
+  control outcomeMeta settledNamedOutcomes len 20->19 changes  5/214 replies
+  control outcomeMeta deactivated key len 11 -> 10   changes  3/214 replies
+  control outcomeMeta settleOutcome s -> x (0x642155) changes  2/214 replies
+  control userStarState dexToState len 10 -> 9       changes  5/214 replies
+  control userStarState null literal n -> x          changes  4/214 replies
+  control userStarState btree edge 0x130 -> 0x128    changes  1/214 replies
+  control leadingVaults address key len 7 -> 6       changes  2/214 replies
+  control extraAgents validUntil key len 10 -> 9     changes  3/214 replies
+  control extraAgents validUntil null n -> x         changes  2/214 replies
+OK: 80/80 mutation controls rejected
+$ head -n 197 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+7bfcbf5a9e887dcd059e858bd952237170c2eb230cd06f53c5523f632514c555  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+emit bare strings for sideSpecs in OutcomeSpecEntry  exit 101  line 199
+skip -0.0 in write_outcome_fee  exit 101  line 142
+omit namedOutcomes in OutcomeMetaSnapshot  exit 101  line 199
+narrow outcomeMeta question id to u32  exit 101  line 201
+reverse set order in write_u64_set  exit 101  line 150
+emit deactivated:false in OutcomeMetaSnapshot  exit 101  line 199
+emit flat addresses instead of [variant,[addrs]] in OutcomeMetaSnapshot  exit 101  line 199
+misspell settleOutcome in OutcomeSubDeployerVariant  exit 101  line 199
+emit default object instead of null in user_star_state_json  exit 101  line 205
+swap isReduceOnly and isBackstopLiquidatorDepositAllowed in user_star_state_json  exit 101  line 205
+swap address and name in leading_vaults_json  exit 101  line 210
+omit validUntil:null in extra_agents_json  exit 101  line 213
+swap name and address in extra_agents_json  exit 101  line 213
+narrow validUntil to u32 in extra_agents_json  exit 101  line 213
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  168 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test behavior_emulation_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test reply_bytes_115
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml --tests
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# ---- previous 196-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  exchangeStatus (arm 11) and perpDexs (arm 35)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base 8f33706892fae5ac857ef2e940b6c8e40304b84a. Only the independently built Rust code ran natively.

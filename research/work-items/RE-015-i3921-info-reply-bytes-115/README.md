@@ -12,12 +12,13 @@
 - The `borrowLendUserState` and `allBorrowLendReserveStates` extension uses `d94b92e9174b92c7e3ea711156809ea5e48cef6c` as its base.
 - The `openOrders` and `frontendOpenOrders` extension uses `5dd05729a9e4951566fdc9cc300ab252e5f6b417` as its base.
 - The `exchangeStatus` and `perpDexs` extension uses `8f33706892fae5ac857ef2e940b6c8e40304b84a` as its base.
+- The `outcomeMeta`, `userStarState`, `leadingVaults` and `extraAgents` extension uses `b46ee89f9b3721e3a8367bbc5e477b2ced093480` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 37 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 196 replies.
-- Scope excluded: the other 18 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 41 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 214 replies.
+- Scope excluded: the other 14 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -33,9 +34,9 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 68 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 80 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115
 ```
 
 `verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
@@ -65,8 +66,11 @@ Checks made on every run:
 
 | index | reply (inferred name) | constructor | payload layout used |
 | ---: | --- | --- | --- |
+| 6 | outcomeMeta | `0x2efecb0` | `Arc<OutcomeMeta>` (`ArcInner` `0x60` B: `strong=1` +0, `weak=1` +8, `OutcomeMeta` `0x50` B at +0x10: `outcomes` Vec of `0xa0`-B rows +0x00, `questions` Vec of `0x70`-B rows +0x18, `deployers` Vec of `0x50`-B rows +0x30, `f64` `feeScale` +0x48 skipped iff bits == `+0.0`; writer `0x2f16a00`, `Arc::drop_slow` `0x2ee4040` via GOT `0x64e5f88`) |
 | 7 | outcomeDeployerLimits | `0x2efd690` | u64, u64 |
 | 16 | userVaultEquities | `0x2ef8d60` | Vec of 40-B rows: f64 +0, u64 +8, [u8;20] +0x10 (row writer `0x2ed8510`) |
+| 17 | leadingVaults | `0x2efa530` | Vec of `0x30`-B rows: `name` String +0x00, `address` [u8;20] +0x18; emits `"address"`, `"name"` (vec writer `0x2eb4cf0`, row writer `0x2ed8b10`, drop `0x2f02ac0`) |
+| 18 | extraAgents | `0x2efb080` | Vec of `0x40`-B rows: `validUntil` Option<u64> +0x00 (tag u64 +0, val u64 +8), `name` String +0x10, `address` [u8;20] +0x28; emits `"name"`, `"address"`, `"validUntil"` (vec writer `0x2eb9ac0`, row writer `0x2ed7770`, drop `0x2f03930`) |
 | 22 | userRateLimit | `0x2efe1a0` | f64, u64, u64, u64 |
 | 26 | votes | `0x2efcaa0` | Vec of 48-B rows: [u8;32] id +0, u64 amount +0x20, u8 choice +0x28 (row writer `0x2ed83c0`) |
 | 23 | spotDeployState | `0x2ef89b0` | Optional auction at +0, vector of 216-byte state rows at +56 |
@@ -98,11 +102,14 @@ Checks made on every run:
 | 51 | gossipPriorityAuctionStatus | `0x2f003b0` | Option (None = i64::MIN at +0, `0x2f00404`): `(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)` (5-B slots `0x2eac810`, 56-B auctions `0x2eba7a0`) |
 | 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
 | 53 | aqav2InterestHistory | `0x2efbad0` | Optional map of packed calendar days to 32-byte supply records |
+| 54 | userStarState | `0x2f00880` | `0x20` B: `dexToState` L1Map<String, Option<UserStarDexState>> (BTreeMap leaf `0x130` B / internal `0x190` B or VecDeque stride `0x20`; 2-B value with niche byte `2 = null` else `isReduceOnly` +0, `isBackstopLiquidatorDepositAllowed` +1; writer `0x2f180e0` -> `0x2ec7990` -> `0x2eb5d00`, drop `0x2f02f50` -> `0x2f0b3a0`) |
 | 35 | perpDexs | `0x2ef5530` | Vec of `0x110`-B Option<PerpDex> rows (None = `i64::MIN` at +0): name String +0x00, fullName String +0x18, assetToStreamingOiCap L1Map<String, f64> +0x30, subDeployers L1Map<SubDeployerVariant, BTreeSet<[u8;20]>> +0x50, assetToFundingMultiplier/InterestRate/Clamp +0x70/+0x90/+0xb0, deployer [u8;20] +0xd0, oracleUpdater Option<[u8;20]> +0xe4, feeRecipient Option<[u8;20]> +0xf9 (vec writer `0x2eb4e10`, row writer `0x2f151b0`, drop `0x2f02470` -> `0x2ee93d0`) |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 196 replies. Its SHA-256 is
+header key, Content-Type and body for 214 replies. Its SHA-256 is
+`919ee85ee2bac597b8f19c6e469190e92f50a499067d02da2632fbe14effc7ec`.
+The header and first 196 rows retain their original SHA-256 of
 `7bfcbf5a9e887dcd059e858bd952237170c2eb230cd06f53c5523f632514c555`.
 The header and first 182 rows retain their original SHA-256 of
 `32c25b807232b28bc334e669c903a83efbe35da40364a5ee73087169645ab491`.
@@ -735,28 +742,211 @@ with unwind-only helper `0x2f08b80..0x2f08be2` at `0x2f0cddb`).
 These are synthetic writer inputs; the live exchange queries that populate `exchangeStatus` and
 `perpDexs` remain out of scope here.
 
+### Arm 6, outcomeMeta
+
+Jump-table slot `0x6425b0` (discriminant `8 = 6 + 2`, request 5) jumps to arm `0x2f0123b`, which
+loads the `Arc<OutcomeMeta>` pointer from `payload+8`, calls constructor `0x2efecb0..0x2eff05f` at
+`0x2f01249`, and then decrements the strong count at `0x2f0124e..0x2f01261` (`lock decq (%r14);
+jne 0x2f01595; mov %rsp, %rdi; call *0x64e5f88`), dispatching via GOT slot `0x64e5f88` to
+`Arc::drop_slow` `0x2ee4040..0x2ee4219`. `0x2ee4040` frees `outcomes` elements via
+`0x2ee7540..0x2ee75cc` and their buffer, `questions` via slice drop `0x2eea9c0..0x2eeaa74` (which
+drops both `BTreeSet<u64>` fields via `0x2f0cfc0..0x2f0d29a`) and its buffer, `deployers` elements
+via `0x2ee8050..0x2ee80d8` (which frees `venue` at `+0x00` and either tail-jumps to
+`0x2f0cd20..0x2f0cdee` for `BTreeMap` `subDeployers` via `0x2f099c0..0x2f09d6a` and
+`0x2f0c9d0..0x2f0cd1d`, or calls `0x2ee16e0..0x2ee17f6` -> `0x2f0c9d0..0x2f0cd1d` and frees the
+`cap * 0x20` ring buffer) and their buffer, and finally frees the `0x60`-byte `ArcInner` block
+(`strong=1` at `+0x00`, `weak=1` at `+0x08`, `OutcomeMeta` `0x50` B at `+0x10`). All function
+VA ranges below are exact instruction-aligned half-open `[start, end)` FDE spans verified against
+GNU `objdump` (and inline sub-ranges are exact half-open instruction spans).
+
+- **Top-level struct (`0x2f16a00..0x2f16b7a`).** Emits `"outcomes"` (`+0x00`, `0x459890`, len 8 at
+  `0x2f16a65`, via `0x2ec5b60..0x2ec5dee`), `"questions"` (`+0x18`, `0x6444d1`, len 9 at
+  `0x2f16a96`, via `0x2ec3740..0x2ec39c8`), `"deployers"` (`+0x30`, `0x6444da`, len 9 at
+  `0x2f16ac0`, via `0x2ec9150..0x2ec93d8`), and optional `"feeScale"` (`+0x48`, `0x458d98`, len 8
+  at `0x2f16aeb`, via `0x2ebfd30` -> `0x2edf980`). The total-order bit test at
+  `0x2f16a1a..0x2f16a2e` and `0x2f16acf..0x2f16ad4` (`cmp %r15, %r12; je 0x2f16afd`) skips
+  `"feeScale"` iff the raw `f64` bits equal `+0.0` (`0x0000000000000000`), keeping `-0.0`
+  (`"0.0"`), tiny nonzeros (`1e-12` -> `"0.0"`), `NaN`, and `±inf`.
+- **Outcome rows (`0x2f16b80..0x2f16d82`, stride `0xa0`).** Matches the Arm 48 `OutcomeSpec`
+  layout and field order: `u64` `"outcome"` (`+0x90`, `0x2ebb830`), `"name"` (`+0x00`),
+  `"description"` (`+0x18`), fixed two-element `"sideSpecs"` (`+0x30`, `0x2ebe140` -> `0x2f01c60`
+  -> `0x2f16640`, emitting `[{"name":"..."},{"name":"..."}]`), `"quoteToken"` (`+0x60`,
+  `0x2ec25a0`), optional `"venue"` (`+0x78`, omitted iff `i64::MIN` at `0x2f16caf..0x2f16cb4`,
+  else `0x2ebb1b0`), and optional `"deployerFeeScale"` (`+0x98`, skipped iff bits == `+0.0` at
+  `0x2f16b9f..0x2f16bb6` and `0x2f16cd7..0x2f16cdc`, else `0x2ebfd30`).
+- **Question rows (`0x2f164a0..0x2f16638`, stride `0x70`).** Emits `u64` `"question"` (`+0x30`,
+  `0x459478`, len 8, `0x2ebb830`), `"name"` (`+0x00`, `0x45a108`, `0x2ebc990`), `"description"`
+  (`+0x18`, `0x644481`, len 11, `0x2ebc990`), `u64` `"fallbackOutcome"` (`+0x38`, `0x64448c`, len
+  15, `0x2ebb830`), `BTreeSet<u64>` `"namedOutcomes"` (`+0x40`, via thunk `0x2f19950..0x2f19987`
+  loading `0x64449b` len 13 at `0x2f19958..0x2f19964` -> `0x2ec5f70..0x2ec646d`), and
+  `BTreeSet<u64>` `"settledNamedOutcomes"` (`+0x58`, `0x6444a8`, len 20 at `0x2f165ad`, via
+  `0x2ec5f70..0x2ec646d`). Both sets use the Arm 49 `BTreeSet<u64>` node sizes (`0x68` B leaf,
+  `0xc8` B internal) and emit sorted unique 64-bit identifiers.
+- **Deployer rows (`0x2f16170..0x2f162bd`, stride `0x50`).** Emits `"deployer"` (`+0x38`,
+  `0x4592b8`, len 8, `[u8; 20]` via `0x2ec45d0`), `"venue"` (`+0x00`, `0x644458`, len 5,
+  `0x2ebc990`), conditional `"deactivated"` (`+0x4c`, `0x64445d`, len 11 at `0x2f16212`, `bool`
+  via `0x2ebc090`, skipped completely when `false` at `0x2f161f9..0x2f161fe`), and `"subDeployers"`
+  (`+0x18`, `0x644468`, len 12, `L1Map<OutcomeSubDeployerVariant, BTreeSet<[u8; 20]>>` via
+  `0x2ec5180..0x2ec53b7` -> `0x2ead7e0..0x2eae2cd`). `subDeployers` shares the Arm 35 `L1Map`
+  ring (`stride 0x20`) and `BTreeMap` (`0x120` B leaf, `0x180` B internal) layouts, with key
+  writer `0x2eded10..0x2edeef0` dispatching tags `0..=4` via jump table `0x641f54` to
+  `"registerAndAssociateNamedOutcomeFromTemplate"` (`0x6420e8`, len 44),
+  `"registerQuestionFromTemplate"` (`0x642114`, len 28),
+  `"registerStandaloneOutcomeFromTemplate"` (`0x642130`, len 37), `"settleOutcome"` (`0x642155`,
+  len 13), and `"settleQuestion"` (`0x642162`, len 14), paired with sorted address sets via
+  `0x2eca450..0x2eca90f`.
+- **Rust fixes (`src/info-api/src/response/extended.rs`).** On base `b46ee89f9b`, `outcomeMeta`
+  had 7 wire bugs: (1) `OutcomeSpecEntry::side_specs` was `Vec<String>` emitting bare strings
+  `["Yes","No"]` instead of `[OutcomeSideSpec; 2]` objects `[{"name":"Yes"},{"name":"No"}]`;
+  (2) `OutcomeSpecEntry::outcome` and `OutcomeQuestionEntry::{question, fallback_outcome}` were
+  `u32` instead of `u64`; (3) `OutcomeQuestionEntry` omitted `"namedOutcomes"` entirely; (4)
+  `OutcomeQuestionEntry::settled_named_outcomes` was `Vec<u32>` instead of `BTreeSet<u64>`; (5)
+  `OutcomeDeployerEntry` always emitted `"deactivated":false` instead of omitting when `false`;
+  (6) `OutcomeDeployerEntry::sub_deployers` was `Vec<[u8; 20]>` emitting flat addresses instead of
+  `Vec<(OutcomeSubDeployerVariant, BTreeSet<[u8; 20]>)>` pairs; and (7) no standalone
+  `outcome_meta_json` writer existed. Corrected all 7 (adding `OutcomeSubDeployerVariant`,
+  `outcome_meta_json`, and shared `write_u64_set`).
+- [Lines 198–203](replies.tsv#L198-L203) cover empty `outcomeMeta` (`feeScale: +0.0` omitted),
+  the populated router fixture (`outcome: 10`, `question: 7`, `deactivated: false` omitted,
+  `subDeployers: [["settleOutcome", [...]]]`, `feeScale: 1.0`), `-0.0` fee preservation vs `+0.0`
+  omission + wide `u64` IDs (`2^32 + 10`) + `deactivated: true` + wrapped `VecDeque`
+  `subDeployers` (`cap=4, head=2`), 2-level 12-entry `BTreeSet<u64>`s (`namedOutcomes` and
+  `settledNamedOutcomes` up to `u64::MAX`) + all 5 `OutcomeSubDeployerVariant`s `0..=4` in a
+  `BTreeMap` with a 2-level 12-address `BTreeSet<[u8; 20]>`, full `#115` escape/UTF-8 coverage +
+  `deployerFeeScale: 1.23456789016` + `feeScale: 1e-12` (`"0.0"`), and `NaN`/`+inf`/`-inf` fees
+  with empty `BTreeMap` vs empty `VecDeque` `subDeployers`.
+
+### Arm 54, userStarState
+
+Jump-table slot `0x642670` (discriminant `56 = 54 + 2`, request 54) jumps to arm `0x2f014e2`,
+which copies the `0x20`-byte `L1Map<String, Option<UserStarDexState>>` from `payload+8` onto the
+stack, calls constructor `0x2f00880..0x2f00c2b` at `0x2f014ff`, and drops the payload via
+`0x2f02f50..0x2f03134` at `0x2f01507` (freeing `VecDeque` string keys and the `cap * 0x20` ring
+buffer, or walking `BTreeMap` nodes via `0x2f0b3a0..0x2f0b74a` and freeing keys and `0x130`/`0x190`
+B nodes).
+
+- **Struct and `L1Map<String, Option<UserStarDexState>>` (`0x2f180e0..0x2f181b6` ->
+  `0x2ec7990..0x2ec7bc7` -> `0x2eb5d00..0x2eb68f6`).** Emits `{"dexToState":[...]}` (`0x64452c`,
+  len 10 at `0x2f1811c`). In `VecDeque` mode (cap != `i64::MIN`), rows have stride `0x20`
+  (`String` `+0x00`, 2-byte `Option<UserStarDexState>` `+0x18`); in `BTreeMap` mode (cap ==
+  `i64::MIN`), leaf nodes are `0x130` B (`parent` `+0x00`, 11 `String` keys `+0x08..+0x110`,
+  `parent_idx` `+0x110`, `len` `+0x112`, 11 2-byte values `+0x114..+0x12a`) and internal nodes are
+  `0x190` B (`edges[12]` at `+0x130`, descended at `0x2eb5e90`).
+- **2-byte `Option<UserStarDexState>` niche (`2 = null`) and value writer (`0x2f181c0..0x2f182db`).**
+  Both the ring path (`cmpb $0x2, (%rdi); je 0x2eb6428` at `0x2eb60f6..0x2eb60ff`) and the tree
+  path (`cmpb $0x2, (%r15); je 0x2eb6428` at `0x2eb6726..0x2eb6730`) treat byte `+0 == 2` as
+  `None`, storing literal `"null"` (`0x6c6c756e` at `0x2eb643c..0x2eb6443`) to produce
+  `[dex,null]`. When byte `+0` is `0` or `1`, `0x2f181c0` writes `"isReduceOnly"` (`+0x00`,
+  `0x644536`, len 12 at `0x2f18203`, `0x2ebc090`) followed by `"isBackstopLiquidatorDepositAllowed"`
+  (`+0x01`, `0x644542`, len 34 at `0x2f1822b`, `0x2ebc090`).
+- **Rust fixes (`src/info-api/src/response/extended.rs`).** On base `b46ee89f9b`,
+  `UserStarStateSnapshot::dex_to_state` was `Vec<(String, UserStarDexState)>`, unable to represent
+  `[dex,null]` entries. Changed `dex_to_state` to `Vec<(String, Option<UserStarDexState>)>` and
+  added `user_star_state_json`.
+- [Lines 204–208](replies.tsv#L204-L208) cover empty `dexToState: []`, the router fixture mixed
+  with `["xyz",null]`, a wrapped `VecDeque` (`cap=5, head=3`) exercising all 4 `(bool, bool)`
+  combinations plus `null`, a 2-level 12-entry `BTreeMap` (`d00..d11`) exercising internal edge
+  descent at `+0x130`, and full `#115` escape/UTF-8 DEX key coverage alongside `["",null]`.
+
+### Arm 17, leadingVaults
+
+Jump-table slot `0x6425dc` (discriminant `19 = 17 + 2`, request 16) jumps to arm `0x2f0111c`,
+which passes `payload+8` to constructor `0x2efa530..0x2efa8db` at `0x2f01126` and drops the vector
+via `0x2f02ac0..0x2f02b3c` at `0x2f0112e` (freeing each row's `name` String at `+0x00` and the
+`cap * 0x30` buffer).
+
+- **Vector and row layout (`0x2eb4cf0..0x2eb4e0d` -> `0x2ed8b10..0x2ed8c29`).** Walks `0x30`-byte
+  rows (`add $0x30, %r14` at `0x2eb4d47`/`0x2eb4d7b`): in memory `name` String sits at `+0x00` and
+  `address` `[u8; 20]` at `+0x18`, while `0x2ed8b10` emits `"address"` (`+0x18`, `0x641cb0`, len 7
+  at `0x2ed8b57`, via `0x2ec45d0`) first and `"name"` (`+0x00`, `0x45a108`, len 4 at `0x2ed8b79`,
+  via `0x2ebc990`) second.
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On base
+  `b46ee89f9b`, `InfoRequestKind::LeadingVaults` formatted rows inline in `handler.rs` with
+  `write_quoted_text`, emitting `\u0008`/`\u000c` instead of `\b`/`\f`. Added `LeadingVaultEntry`
+  and `leading_vaults_json` (using `write_json_str`) and routed `InfoRequestKind::LeadingVaults`
+  through it.
+- [Lines 209–211](replies.tsv#L209-L211) cover empty `[]`, three vaults preserving vector order
+  with zero/max addresses and empty name, and full `#115` escape/UTF-8 coverage (`\b`/`\f`/DEL/UTF-8).
+
+### Arm 18, extraAgents
+
+Jump-table slot `0x6425e0` (discriminant `20 = 18 + 2`, request 17) jumps to arm `0x2f01266`,
+which passes `payload+8` to constructor `0x2efb080..0x2efb42b` at `0x2f01270` and drops the vector
+via `0x2f03930..0x2f039a8` at `0x2f01278` (freeing each row's `name` String at `+0x10` and the
+`cap * 0x40` buffer).
+
+- **Vector and row layout (`0x2eb9ac0..0x2eb9bdd` -> `0x2ed7770..0x2ed78b3`).** Walks `0x40`-byte
+  rows (`add $0x40, %r14` at `0x2eb9b13`/`0x2eb9b4b`): in memory `validUntil: Option<u64>` sits at
+  `+0x00` (16 B: tag `u64` `+0x00`, value `u64` `+0x08`), `name` String at `+0x10`, and `address`
+  `[u8; 20]` at `+0x28`. `0x2ed7770` emits `"name"` (`+0x10`, `0x45a108`, len 4, `0x2ebc990`),
+  `"address"` (`+0x28`, `0x641cb0`, len 7, `0x2ec45d0`), and `"validUntil"` (`+0x00`, `0x641cb7`,
+  len 10 at `0x2ed7803`, via `0x2ec8740..0x2ec8923`). At `0x2ec87f0..0x2ec87f6` (`cmp $0x1, %r14;
+  jne 0x2ec87fd`), tag `1` calls `0x2eac1f0..0x2eac3a2` to write the decimal `u64`, while tag `0`
+  stores literal `"null"` (`0x6c6c756e` at `0x2ec8815..0x2ec881c`).
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On base
+  `b46ee89f9b`, `InfoRequestKind::ExtraAgents` formatted rows inline in `handler.rs` with
+  `write_quoted_text` (emitting `\u0008`/`\u000c` instead of `\b`/`\f`). Added `ExtraAgentEntry`
+  and `extra_agents_json` (with full `Option<u64>` `valid_until` and `write_json_str`) and routed
+  `InfoRequestKind::ExtraAgents` through it while keeping `ExtraAgentSnapshot`'s `#115` calendar
+  conversion intact.
+- [Lines 212–215](replies.tsv#L212-L215) cover empty `[]`, active millisecond expiry alongside
+  `validUntil: null` and zero address, `0` and `u64::MAX` boundaries, and full `#115` escape/UTF-8
+  coverage in `name` alongside `validUntil: null`.
+
+These are synthetic writer inputs; the live exchange queries that populate `outcomeMeta`,
+`userStarState`, `leadingVaults` and `extraAgents` remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 196 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 214 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `all_borrow_lend_reserve_states_json`,
 `annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, `exchange_status_json`,
-`perp_dexs_json`, and the handler for
+`perp_dexs_json`, `outcome_meta_json`, `user_star_state_json`, `leading_vaults_json`,
+`extra_agents_json`, and the handler for
 `spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
 `settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
-cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, and the two abstraction replies).
+cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, `outcomeMeta`,
+`userStarState`, `leadingVaults`, `extraAgents` (representable calendar timestamps + `None`),
+and the two abstraction replies).
 `maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
 pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases,
 `borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases,
-`openOrders`/`frontendOpenOrders` edge cases, and `exchangeStatus`/`perpDexs` edge cases.
+`openOrders`/`frontendOpenOrders` edge cases, `exchangeStatus`/`perpDexs` edge cases, and
+`outcomeMeta`/`userStarState`/`leadingVaults`/`extraAgents` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 68 mutations over 196 cases. The ten new arm-11 and arm-35
+- `verify.py --check` rejects 80 mutations over 214 cases. The twelve new arm-6, arm-54, arm-17
+  and arm-18 controls are:
+  - arm 6 `outcomes` key length `8 -> 7` at `0x2f16a66` (6/214, lines 198–203);
+  - arm 6 `feeScale` key length `8 -> 7` at `0x2f16aec` (4/214, lines 199, 200, 202 and 203);
+  - arm 6 `namedOutcomes` key length `13 -> 12` at `0x2f19960` (5/214, lines 199–203);
+  - arm 6 `settledNamedOutcomes` key length `20 -> 19` at `0x2f165ae` (5/214, lines 199–203);
+  - arm 6 `deactivated` key length `11 -> 10` at `0x2f16213` (3/214, lines 200, 202 and 203);
+  - arm 6 `settleOutcome` byte `'s' -> 'x'` at `0x642155` (2/214, lines 199 and 201);
+  - arm 54 `dexToState` key length `10 -> 9` at `0x2f1811d` (5/214, lines 204–208);
+  - arm 54 `Option<UserStarDexState>` `null` literal `'n' -> 'x'` at `0x2eb643f` (4/214, lines
+    205–208);
+  - arm 54 `dexToState` B-tree internal edge offset `0x130 -> 0x128` at `0x2eb5e93` (1/214,
+    line 207);
+  - arm 17 `address` key length `7 -> 6` at `0x2ed8b58` (2/214, lines 210 and 211);
+  - arm 18 `validUntil` key length `10 -> 9` at `0x2ed7804` (3/214, lines 213–215);
+  - arm 18 `validUntil` `null` literal `'n' -> 'x'` at `0x2ec8818` (2/214, lines 213 and 215).
+  Fourteen separate scratch mutations in `src/info-api/src/response/extended.rs` (bare-string
+  `sideSpecs`, skipping `-0.0` in `write_outcome_fee`, omitting `namedOutcomes`, narrowing
+  `outcomeMeta` question id to `u32`, reversing `write_u64_set`, emitting `"deactivated":false`,
+  flat `subDeployers` address list, misspelling `settleOutcome`, emitting a default object instead
+  of `null` in `user_star_state_json`, swapping `isReduceOnly` and
+  `isBackstopLiquidatorDepositAllowed`, swapping `address` and `name` in `leading_vaults_json`,
+  omitting `validUntil:null` in `extra_agents_json`, swapping `name` and `address` in
+  `extra_agents_json`, and narrowing `validUntil` to `u32` in `extra_agents_json`) all failed
+  `reply_bytes_115`; see [offline.log](offline.log).
+- The previous 196-case run rejected 68 mutations. The ten arm-11 and arm-35
   controls are:
   - arm 11 `specialStatuses` key length `15 -> 14` at `0x2f06de4` (5/196, lines 184–188);
   - arm 11 `specialStatuses` `null` literal `'n' -> 'x'` at `0x2ebff7b` (1/196, line 184);
@@ -893,10 +1083,10 @@ Controls:
 
 ## Results and limitations
 
-- All 196 reply bodies across 37 of 55 selector arms match the Rust test, including
-  the five new `exchangeStatus` and nine new `perpDexs` cases. This comparison uses exact bytes
-  without masks.
-- Not covered: the other 18 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 214 reply bodies across 41 of 55 selector arms match the Rust test, including
+  the six new `outcomeMeta`, five new `userStarState`, three new `leadingVaults` and four new
+  `extraAgents` cases. This comparison uses exact bytes without masks.
+- Not covered: the other 14 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

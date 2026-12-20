@@ -98,6 +98,10 @@ ARMS = {
     12: ('frontendOpenOrders', 0x2EFC340),
     11: ('exchangeStatus', 0x2EFF8A0),
     35: ('perpDexs', 0x2EF5530),
+    6: ('outcomeMeta', 0x2EFECB0),
+    54: ('userStarState', 0x2F00880),
+    17: ('leadingVaults', 0x2EFA530),
+    18: ('extraAgents', 0x2EFB080),
 }
 
 
@@ -252,6 +256,10 @@ MAP_U64_OPT_RESERVE = dict(leaf=0x488, parent=0x420, key_at=0x428, key=8, val_at
 # len +0x112, 11 1-B variant keys from +0x114), internal 0x180 (12 edges from +0x120).
 MAP_SUB_DEPLOYERS = dict(leaf=0x120, parent=0, key_at=0x114, key=1, val_at=0x8, val=24,
                          pidx=0x110, len=0x112)
+# BTreeMap<String, Option<UserStarDexState>> (arm 54 writer 0x2eb5d00, drop 0x2f02f50 ->
+# 0x2f0b3a0): leaf 0x130 (parent +0, 11 24-B String keys from +8, parent_idx +0x110, len +0x112,
+# 11 2-B Option<UserStarDexState> values from +0x114, 6 B pad), internal 0x190 (12 edges from +0x130).
+MAP_STR_OPT_STAR = dict(leaf=0x130, key=24, val_at=0x114, val=2, pidx=0x110, len=0x112)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -692,16 +700,17 @@ def exchange_status(b: Builder, dst, args):
     mem.write(dst + 0x18, 8, time_ms)
 
 
-def sub_deployers_map(b: Builder, dst, shape, entries):
-    """L1Map<SubDeployerVariant, BTreeSet<[u8; 20]>> (32 B, writer 0x2ebfaf0 -> 0x2eafcb0,
-    key writer 0x2edf260, value writer 0x2eca450, drops 0x2ee16e0 / 0x2f0cd20 -> 0x2f099c0 / 0x2f0c9d0)."""
+def sub_deployers_map(b: Builder, dst, shape, entries, max_tag=22):
+    """L1Map<Variant, BTreeSet<[u8; 20]>> (32 B, reused by arm 35 perpDexs 0x2ebfaf0 -> 0x2eafcb0
+    [tags 0..=22] and arm 6 outcomeMeta 0x2ec5180 -> 0x2ead7e0 [tags 0..=4]; value writer 0x2eca450,
+    drops 0x2ee16e0 / 0x2f0cd20 -> 0x2f099c0 / 0x2f0c9d0)."""
     mem = b.m.memory
     if shape == TREE:
         need([k for k, _ in entries] == sorted(set(k for k, _ in entries)), 'sorted unique subDeployers')
 
         def put(k_at, v_at, entry):
             tag, addrs = entry
-            need(0 <= tag <= 22, 'subDeployer tag %r' % (tag,))
+            need(0 <= tag <= max_tag, 'subDeployer tag %r' % (tag,))
             mem.write(k_at, 1, tag)
             address_set(b, v_at, [addr(x) for x in addrs])
 
@@ -716,7 +725,7 @@ def sub_deployers_map(b: Builder, dst, shape, entries):
     buf = b.heap.take(32 * cap)
     mem.put_bytes(buf, b'\xa5' * 32 * cap)
     for i, (tag, addrs) in enumerate(entries):
-        need(0 <= tag <= 22, 'subDeployer tag %r' % (tag,))
+        need(0 <= tag <= max_tag, 'subDeployer tag %r' % (tag,))
         row = buf + 32 * ((head + i) % cap)
         mem.write(row, 1, tag)
         address_set(b, row + 8, [addr(x) for x in addrs])
@@ -749,6 +758,131 @@ def perp_dexs(b: Builder, dst, rows):
         mem.put_bytes(row + 0xD0, addr(deployer))
         mem.put_bytes(row + 0xE4, _opt_addr_bytes(oracle_updater))
         mem.put_bytes(row + 0xF9, _opt_addr_bytes(fee_recipient))
+
+
+def outcome_meta(b: Builder, dst, args):
+    """Arc<OutcomeMeta> (arm 6, ctor 0x2efecb0, writer 0x2f16a00, drop_slow 0x2ee4040 via GOT 0x64e5f88).
+    ArcInner<OutcomeMeta> is 0x60 B: strong=1 +0x00, weak=1 +0x08, OutcomeMeta +0x10..+0x60:
+    outcomes Vec<0xa0> +0x10, questions Vec<0x70> +0x28, deployers Vec<0x50> +0x40, f64 feeScale +0x58."""
+    mem = b.m.memory
+    outcomes, questions, deployers, fee_scale = args
+    arc = b.heap.take(0x60)
+    mem.put_bytes(arc, b'\xa5' * 0x60)
+    mem.put_bytes(arc, struct.pack('<2Q', 1, 1))
+
+    # outcomes Vec<OutcomeSpec> (0xa0-B rows, writer 0x2ec5b60 -> 0x2f16b80, drop 0x2ee7540)
+    b.vec(arc + 0x10, [b'\xa5' * 0xA0] * len(outcomes), 0xA0)
+    obuf = mem.read(arc + 0x18, 8)
+    for i, (oid, name, desc, sides, quote, venue, dfee) in enumerate(outcomes):
+        sp = obuf + 0xA0 * i
+        need(len(sides) == 2, 'outcomeMeta sideSpecs must have 2 sides')
+        b.string(sp + 0x00, name)
+        b.string(sp + 0x18, desc)
+        b.string(sp + 0x30, sides[0])
+        b.string(sp + 0x48, sides[1])
+        b.string(sp + 0x60, quote)
+        if venue is None:
+            mem.write(sp + 0x78, 8, 1 << 63)
+        else:
+            b.string(sp + 0x78, venue)
+        mem.put_bytes(sp + 0x90, struct.pack('<Qd', oid, dfee))
+
+    # questions Vec<OutcomeQuestion> (0x70-B rows, writer 0x2ec3740 -> 0x2f164a0, drop 0x2eea9c0)
+    b.vec(arc + 0x28, [b'\xa5' * 0x70] * len(questions), 0x70)
+    qbuf = mem.read(arc + 0x30, 8)
+    for i, (qid, name, desc, fallback, named, settled_named) in enumerate(questions):
+        q = qbuf + 0x70 * i
+        need(named == sorted(set(named)), 'sorted unique namedOutcomes')
+        need(settled_named == sorted(set(settled_named)), 'sorted unique settledNamedOutcomes')
+        b.string(q + 0x00, name)
+        b.string(q + 0x18, desc)
+        mem.put_bytes(q + 0x30, struct.pack('<2Q', qid, fallback))
+        root, height, n = btree(b, SET_U64, named, lambda k, _v, e: mem.write(k, 8, e))
+        mem.put_bytes(q + 0x40, struct.pack('<3Q', root, height, n))
+        root2, height2, n2 = btree(b, SET_U64, settled_named, lambda k, _v, e: mem.write(k, 8, e))
+        mem.put_bytes(q + 0x58, struct.pack('<3Q', root2, height2, n2))
+
+    # deployers Vec<OutcomeDeployer> (0x50-B rows, writer 0x2ec9150 -> 0x2f16170, drop 0x2ee8050)
+    b.vec(arc + 0x40, [b'\xa5' * 0x50] * len(deployers), 0x50)
+    dbuf = mem.read(arc + 0x48, 8)
+    for i, (deployer, venue, deactivated, sub_dep) in enumerate(deployers):
+        d = dbuf + 0x50 * i
+        b.string(d + 0x00, venue)
+        sub_deployers_map(b, d + 0x18, *sub_dep, max_tag=4)
+        mem.put_bytes(d + 0x38, addr(deployer))
+        mem.write(d + 0x4C, 1, int(bool(deactivated)))
+
+    mem.write(arc + 0x58, 8, f64(fee_scale))
+    mem.write(dst, 8, arc)
+
+
+def _opt_star_state_bytes(state) -> bytes:
+    """Option<UserStarDexState> (2 B): byte 0 == 2 is None (0x2eb6726/0x2eb60f6 -> null),
+    else (isReduceOnly, isBackstopLiquidatorDepositAllowed) bytes."""
+    if state is None:
+        return b'\x02\xa5'
+    ro, bd = state
+    need(ro in (0, 1) and bd in (0, 1), 'userStarDexState bools %r' % (state,))
+    return bytes([ro, bd])
+
+
+def user_star_state(b: Builder, dst, args):
+    """UserStarState (arm 54, ctor 0x2f00880, writer 0x2f180e0 -> 0x2ec7990 -> 0x2eb5d00 -> 0x2f181c0,
+    drop 0x2f02f50 -> 0x2f0b3a0): L1Map<String, Option<UserStarDexState>> (0x20 B)."""
+    mem = b.m.memory
+    shape, entries = args
+    if shape == TREE:
+        need([k for k, _ in entries] == sorted(set(k for k, _ in entries)), 'sorted unique star dex keys')
+
+        def put(k_at, v_at, entry):
+            dex, state = entry
+            b.string(k_at, dex)
+            mem.put_bytes(v_at, _opt_star_state_bytes(state))
+
+        root, height, n = btree(b, MAP_STR_OPT_STAR, entries, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(entries) <= cap and (cap == 0 or head < cap), 'userStarState ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(32 * cap)
+    mem.put_bytes(buf, b'\xa5' * 32 * cap)
+    for i, (dex, state) in enumerate(entries):
+        row = buf + 32 * ((head + i) % cap)
+        b.string(row, dex)
+        mem.put_bytes(row + 0x18, _opt_star_state_bytes(state))
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(entries)))
+
+
+def leading_vaults(b: Builder, dst, rows):
+    """Vec<LeadingVault> (arm 17, ctor 0x2efa530, vec writer 0x2eb4cf0, row writer 0x2ed8b10,
+    drop 0x2f02ac0). Each 0x30-B row holds name String +0x00, address [u8; 20] +0x18 (+4 B pad)."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x30] * len(rows), 0x30)
+    buf = mem.read(dst + 8, 8)
+    for i, (address, name) in enumerate(rows):
+        row = buf + 0x30 * i
+        b.string(row + 0x00, name)
+        mem.put_bytes(row + 0x18, addr(address))
+
+
+def extra_agents(b: Builder, dst, rows):
+    """Vec<ExtraAgent> (arm 18, ctor 0x2efb080, vec writer 0x2eb9ac0, row writer 0x2ed7770,
+    drop 0x2f03930). Each 0x40-B row holds validUntil Option<u64> +0x00 (tag u64 +0, val u64 +8),
+    name String +0x10, address [u8; 20] +0x28 (+4 B pad)."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x40] * len(rows), 0x40)
+    buf = mem.read(dst + 8, 8)
+    for i, (name, address, valid_until) in enumerate(rows):
+        row = buf + 0x40 * i
+        if valid_until is None:
+            mem.put_bytes(row + 0x00, struct.pack('<2Q', 0, 0xA5A5A5A5A5A5A5A5))
+        else:
+            mem.put_bytes(row + 0x00, struct.pack('<2Q', 1, valid_until))
+        b.string(row + 0x10, name)
+        mem.put_bytes(row + 0x28, addr(address))
 
 
 def spot_deploy_state(b: Builder, dst, rows, gas):
@@ -1018,6 +1152,18 @@ def fill(kind, args, b: Builder):
     if kind == 'perpDexs':
         perp_dexs(b, p, args)
         return 35
+    if kind == 'outcomeMeta':
+        outcome_meta(b, p, args)
+        return 6
+    if kind == 'userStarState':
+        user_star_state(b, p, args)
+        return 54
+    if kind == 'leadingVaults':
+        leading_vaults(b, p, args)
+        return 17
+    if kind == 'extraAgents':
+        extra_agents(b, p, args)
+        return 18
     raise Fail('unknown kind ' + kind)
 
 
@@ -1386,6 +1532,85 @@ CASES = (
              EMPTY_MAP, EMPTY_MAP, (RING(1, 0), [(b'd2:Y', 0.1)])),
         ],
     )]
+    + [('outcomeMeta', x) for x in (
+        ([], [], [], 0.0),
+        (
+            [(10, b'ETH>5k', b'ETH above 5000', (b'Yes', b'No'), b'USDC', b'hl', 0.5)],
+            [(7, b'Q7', b'Q7 desc', 10, [10], [10])],
+            [(A, b'hl', 0, (RING(1, 0), [(3, [B])]))],
+            1.0,
+        ),
+        (
+            [
+                (1, b'NegZeroFee', b'desc', (b'Up', b'Down'), b'USDC', None, -0.0),
+                ((1 << 32) + 10, b'WideId', b'zero fee omitted', (b'A', b'B'), b'USDE', b'', 0.0),
+            ],
+            [(100, b'Q100', b'', 1, [1, (1 << 32) + 10], [])],
+            [(C, b'v1', 1, (RING(4, 2), [(4, [B, A]), (1, [ADDR_ZERO])]))],
+            -0.0,
+        ),
+        (
+            [],
+            [(
+                (1 << 32) + 7, b'TreeQuestion', b'12-entry BTreeSets', (1 << 64) - 1,
+                [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, (1 << 64) - 1],
+                [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, (1 << 32) + 99],
+            )],
+            [(
+                A, b'all-variants', 0,
+                (TREE, [
+                    (0, ADDRS_12),
+                    (1, []),
+                    (2, [ADDR_ZERO, B]),
+                    (3, [A, C]),
+                    (4, [B, A, C]),
+                ]),
+            )],
+            0.0,
+        ),
+        (
+            [(42, ORDER_ESCAPED, ORDER_ESCAPED, (ORDER_ESCAPED, b''), ORDER_ESCAPED, ORDER_ESCAPED, 1.23456789016)],
+            [(43, ORDER_ESCAPED, ORDER_ESCAPED, 42, [42], [])],
+            [(ADDR_ZERO, ORDER_ESCAPED, 1, (RING(1, 0), [(0, [ADDR_ZERO])]))],
+            1e-12,
+        ),
+        (
+            [
+                (5, b'NanFee', b'n', (b'Y', b'N'), b'USDC', None, float('nan')),
+                (6, b'InfFee', b'i', (b'Y', b'N'), b'USDC', b'v', float('inf')),
+            ],
+            [
+                (1, b'Empty1', b'', 5, [], []),
+                (2, b'Empty2', b'', 6, [5, 6], [6]),
+            ],
+            [
+                (B, b'd-off', 0, (TREE, [])),
+                (C, b'd-on', 1, EMPTY_MAP),
+            ],
+            float('-inf'),
+        ),
+    )]
+    + [('userStarState', x) for x in (
+        (RING(0, 0), []),
+        (RING(2, 0), [(b'', (1, 0)), (b'xyz', None)]),
+        (RING(5, 3), [(b'a', (0, 0)), (b'b', (0, 1)), (b'c', (1, 0)), (b'd', (1, 1)), (b'e', None)]),
+        (TREE, [
+            (('d%02d' % i).encode(), None if i % 3 == 0 else (i & 1, (i >> 1) & 1))
+            for i in range(12)
+        ]),
+        (TREE, [(b'', None), (ORDER_ESCAPED, (1, 1))]),
+    )]
+    + [('leadingVaults', x) for x in (
+        [],
+        [(A, b'Main Vault'), (ADDR_ZERO, b'Zero Vault'), (C, b'')],
+        [(B, ORDER_ESCAPED)],
+    )]
+    + [('extraAgents', x) for x in (
+        [],
+        [(b'bot', A, 1700000000000), (b'', ADDR_ZERO, None)],
+        [(b'epoch', B, 0), (b'max', C, (1 << 64) - 1)],
+        [(ORDER_ESCAPED, B, 42), (b'none-agent', A, None)],
+    )]
 )
 
 
@@ -1526,6 +1751,49 @@ def run_case(img, kind, args, patches=None):
                          'perpDexs subDeployers ring drop not reached')
             if any(r[k][0] == TREE and r[k][1] for r in some_rows for k in (5, 7, 8, 9)):
                 need(0x2F0A890 in m.seen, 'perpDexs assetTo* BTreeMap drop not reached')
+    if kind == 'outcomeMeta':
+        need({0x2F16A00, 0x2EC5B60, 0x2EC3740, 0x2EC9150, 0x2EE4040, 0x2EEA9C0} <= m.seen,
+             'outcomeMeta writer or Arc drop_slow not reached')
+        outcomes, questions, deployers, _ = args
+        if outcomes:
+            need({0x2F16B80, 0x2EE7540, 0x2EBE140, 0x2F01C60, 0x2F16640, 0x2EC25A0} <= m.seen,
+                 'outcomeMeta outcome row writer or drop not reached')
+        if questions:
+            need({0x2F164A0, 0x2F19950, 0x2EC5F70, 0x2F0CFC0} <= m.seen,
+                 'outcomeMeta question row writer or BTreeSet drop not reached')
+        if deployers:
+            need({0x2F16170, 0x2EE8050, 0x2EC45D0, 0x2EC5180, 0x2EAD7E0} <= m.seen,
+                 'outcomeMeta deployer row writer or drop not reached')
+            if any(d[2] for d in deployers):
+                need(0x2EBC090 in m.seen, 'outcomeMeta deactivated writer not reached')
+            if any(d[3][1] for d in deployers):
+                need({0x2EDED10, 0x2ECA450} <= m.seen,
+                     'outcomeMeta subDeployers variant/addr-set writer not reached')
+                if any(d[3][0] == TREE and d[3][1] for d in deployers):
+                    need({0x2F0CD20, 0x2F099C0, 0x2F0C9D0} <= m.seen,
+                         'outcomeMeta subDeployers BTreeMap drop not reached')
+                if any(d[3][0] != TREE and d[3][1] for d in deployers):
+                    need({0x2EE16E0, 0x2F0C9D0} <= m.seen,
+                         'outcomeMeta subDeployers ring drop not reached')
+    if kind == 'userStarState':
+        need({0x2F180E0, 0x2EC7990, 0x2EB5D00, 0x2F02F50} <= m.seen,
+             'userStarState writer or drop not reached')
+        shape, entries = args
+        if shape == TREE and entries:
+            need(0x2F0B3A0 in m.seen, 'userStarState BTreeMap drop iter not reached')
+        if any(st is not None for _, st in entries):
+            need(0x2F181C0 in m.seen, 'userStarState dex-state object writer not reached')
+    if kind == 'leadingVaults':
+        need({0x2EB4CF0, 0x2F02AC0} <= m.seen, 'leadingVaults vec writer or drop not reached')
+        if args:
+            need({0x2ED8B10, 0x2EC45D0, 0x2EBC990} <= m.seen, 'leadingVaults row writer not reached')
+    if kind == 'extraAgents':
+        need({0x2EB9AC0, 0x2F03930} <= m.seen, 'extraAgents vec writer or drop not reached')
+        if args:
+            need({0x2ED7770, 0x2EBC990, 0x2EC45D0, 0x2EC8740} <= m.seen,
+                 'extraAgents row writer not reached')
+            if any(vu is not None for _, _, vu in args):
+                need(0x2EAC1F0 in m.seen, 'extraAgents u64 writer not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -1638,8 +1906,30 @@ def static_checks(img):
                        (0x2F099C0, 0x2F09D6A), (0x2F08B80, 0x2F08BE2),
                        (0x2EE16E0, 0x2EE17F6), (0x2F0A890, 0x2F0AC3A)):
         need(img.exact_fde(start) == (start, end), 'perpDexs FDE at %#x' % start)
+    for start, end in ((0x2EFECB0, 0x2EFF05F), (0x2EE4040, 0x2EE4219),
+                       (0x2EE7540, 0x2EE75CC), (0x2EEA9C0, 0x2EEAA74),
+                       (0x2EE8050, 0x2EE80D8), (0x2F16A00, 0x2F16B7A),
+                       (0x2EC5B60, 0x2EC5DEE), (0x2F16B80, 0x2F16D82),
+                       (0x2EC3740, 0x2EC39C8), (0x2F164A0, 0x2F16638),
+                       (0x2F19950, 0x2F19987), (0x2EC9150, 0x2EC93D8),
+                       (0x2F16170, 0x2F162BD), (0x2EC5180, 0x2EC53B7),
+                       (0x2EAD7E0, 0x2EAE2CD), (0x2EDED10, 0x2EDEEF0)):
+        need(img.exact_fde(start) == (start, end), 'outcomeMeta FDE at %#x' % start)
+    for start, end in ((0x2F00880, 0x2F00C2B), (0x2F02F50, 0x2F03134),
+                       (0x2F0B3A0, 0x2F0B74A), (0x2F180E0, 0x2F181B6),
+                       (0x2EC7990, 0x2EC7BC7), (0x2EB5D00, 0x2EB68F6),
+                       (0x2F181C0, 0x2F182DB)):
+        need(img.exact_fde(start) == (start, end), 'userStarState FDE at %#x' % start)
+    for start, end in ((0x2EFA530, 0x2EFA8DB), (0x2F02AC0, 0x2F02B3C),
+                       (0x2EB4CF0, 0x2EB4E0D), (0x2ED8B10, 0x2ED8C29)):
+        need(img.exact_fde(start) == (start, end), 'leadingVaults FDE at %#x' % start)
+    for start, end in ((0x2EFB080, 0x2EFB42B), (0x2F03930, 0x2F039A8),
+                       (0x2EB9AC0, 0x2EB9BDD), (0x2ED7770, 0x2ED78B3),
+                       (0x2EC8740, 0x2EC8923), (0x2EAC1F0, 0x2EAC3A2)):
+        need(img.exact_fde(start) == (start, end), 'extraAgents FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
+    need(img.relative().get(0x64E5F88) == 0x2EE4040, 'Arc<OutcomeMeta>::drop_slow slot')
     off = img.offset(TABLE)
     from x86_115 import decode
     read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
@@ -1727,6 +2017,18 @@ CONTROLS = [
     ('perpDexs subDeployers hip3Star h -> x', 'data', 0x458D88, ord('x')),
     ('perpDexs subDeployers setFundingClamps s->x', 'data', 0x453C30, ord('x')),
     ('perpDexs subDeployers btree edge 0x120->118', 'code', 0x2EAFE43, 0x18),
+    ('outcomeMeta outcomes key len 8 -> 7', 'code', 0x2F16A66, 7),
+    ('outcomeMeta feeScale key len 8 -> 7', 'code', 0x2F16AEC, 7),
+    ('outcomeMeta namedOutcomes len 13 -> 12', 'code', 0x2F19960, 12),
+    ('outcomeMeta settledNamedOutcomes len 20->19', 'code', 0x2F165AE, 19),
+    ('outcomeMeta deactivated key len 11 -> 10', 'code', 0x2F16213, 10),
+    ('outcomeMeta settleOutcome s -> x (0x642155)', 'data', 0x642155, ord('x')),
+    ('userStarState dexToState len 10 -> 9', 'code', 0x2F1811D, 9),
+    ('userStarState null literal n -> x', 'code', 0x2EB643F, ord('x')),
+    ('userStarState btree edge 0x130 -> 0x128', 'code', 0x2EB5E93, 0x28),
+    ('leadingVaults address key len 7 -> 6', 'code', 0x2ED8B58, 6),
+    ('extraAgents validUntil key len 10 -> 9', 'code', 0x2ED7804, 9),
+    ('extraAgents validUntil null n -> x', 'code', 0x2EC8818, ord('x')),
 ]
 
 
@@ -1750,7 +2052,11 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2F06DE4: 15, 0x2EBFF7B: ord('n'), 0x2ECA9D4: 0x20,
                     0x2EB4E66: ord('n'), 0x2F15287: 13, 0x2EBBD4F: ord('n'),
                     0x2F15381: 19, 0x458D88: ord('h'), 0x453C30: ord('s'),
-                    0x2EAFE43: 0x20}
+                    0x2EAFE43: 0x20,
+                    0x2F16A66: 8, 0x2F16AEC: 8, 0x2F19960: 13, 0x2F165AE: 20,
+                    0x2F16213: 11, 0x642155: ord('s'),
+                    0x2F1811D: 10, 0x2EB643F: ord('n'), 0x2EB5E93: 0x30,
+                    0x2ED8B58: 7, 0x2ED7804: 10, 0x2EC8818: ord('n')}
 
 
 def mutated_image(img, kind, at, value):

@@ -195,7 +195,7 @@ fn replay_all_130_emulated_node115_info_api_vectors() {
                     is_backstop_liquidator_deposit_allowed: parts.next().unwrap() == "1",
                 };
                 let full = UserStarStateSnapshot {
-                    dex_to_state: vec![("".into(), st)],
+                    dex_to_state: vec![("".into(), Some(st))],
                 }
                 .to_json();
                 let expected_wrapped = format!(r#"{{"dexToState":[["",{expected}]]}}"#);

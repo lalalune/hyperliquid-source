@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 196 replies over 37 arms, interpreted from
+//! selector `0x2f00c30` produces for 214 replies over 41 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -26,10 +26,16 @@ use info_api::response::extended::{
     OrderSide, OrderTif,
     exchange_status_json, perp_dexs_json, ExchangeStatusSnapshot, Hip3StarSubDeployerVariant,
     PerpDexSnapshot, SubDeployerVariant,
+    extra_agents_json, leading_vaults_json, outcome_meta_json, user_star_state_json,
+    ExtraAgentEntry, LeadingVaultEntry, OutcomeDeployerEntry, OutcomeMetaSnapshot,
+    OutcomeQuestionEntry, OutcomeSpecEntry, OutcomeSubDeployerVariant, UserStarDexState,
+    UserStarStateSnapshot,
 };
 use info_api::handler::{
-    approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
+    approved_builders_response, AbstractionState, ExtraAgentSnapshot, InfoApiServer,
+    InfoStateSnapshot, UserAbstraction, VaultSnapshot,
 };
+use info_api::response::vault_summaries::VaultRelationship;
 use info_api::response::{max_market_order_ntls_rows_json, wire_amount, DelegatorSummary};
 use global_constants::ChainName;
 use std::net::{IpAddr, Ipv4Addr};
@@ -880,8 +886,249 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.body, writer_body);
             writer_body
         }
+        "outcomeMeta" => {
+            let [outcomes_v, questions_v, deployers_v, fee_scale_v] = a() else {
+                panic!("outcomeMeta {input:?}")
+            };
+            let outcomes = outcomes_v
+                .list()
+                .iter()
+                .map(|o| {
+                    let [oid, name, desc, sides, quote, venue, dfee] = o.list() else {
+                        panic!("outcomeMeta outcome {o:?}")
+                    };
+                    let [s0, s1] = sides.list() else {
+                        panic!("outcomeMeta sides {sides:?}")
+                    };
+                    OutcomeSpecEntry {
+                        outcome: oid.u(),
+                        name: text(name),
+                        description: text(desc),
+                        side_specs: [
+                            OutcomeSideSpec { name: text(s0) },
+                            OutcomeSideSpec { name: text(s1) },
+                        ],
+                        quote_token: text(quote),
+                        venue: match venue {
+                            V::None => None,
+                            v => Some(text(v)),
+                        },
+                        deployer_fee_scale: dfee.f(),
+                    }
+                })
+                .collect();
+            let questions = questions_v
+                .list()
+                .iter()
+                .map(|q| {
+                    let [qid, name, desc, fallback, named, settled_named] = q.list() else {
+                        panic!("outcomeMeta question {q:?}")
+                    };
+                    OutcomeQuestionEntry {
+                        question: qid.u(),
+                        name: text(name),
+                        description: text(desc),
+                        fallback_outcome: fallback.u(),
+                        named_outcomes: named.list().iter().map(V::u).collect(),
+                        settled_named_outcomes: settled_named.list().iter().map(V::u).collect(),
+                    }
+                })
+                .collect();
+            let deployers = deployers_v
+                .list()
+                .iter()
+                .map(|d| {
+                    let [deployer, venue, deactivated, sub_dep] = d.list() else {
+                        panic!("outcomeMeta deployer {d:?}")
+                    };
+                    OutcomeDeployerEntry {
+                        deployer: addr20(deployer),
+                        venue: text(venue),
+                        deactivated: deactivated.u() != 0,
+                        sub_deployers: outcome_sub_deployers_vec(sub_dep),
+                    }
+                })
+                .collect();
+            let meta = OutcomeMetaSnapshot {
+                outcomes,
+                questions,
+                deployers,
+                fee_scale: fee_scale_v.f(),
+            };
+            let writer_body = outcome_meta_json(&meta);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.outcome_meta = meta;
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"outcomeMeta"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "userStarState" => {
+            let [_shape, pairs] = a() else {
+                panic!("userStarState {input:?}")
+            };
+            let entries: Vec<(String, Option<UserStarDexState>)> = pairs
+                .list()
+                .iter()
+                .map(|pair| {
+                    let [dex, state] = pair.list() else {
+                        panic!("userStarState pair {pair:?}")
+                    };
+                    let st = match state {
+                        V::None => None,
+                        V::List(b) => {
+                            let [ro, bd] = b.as_slice() else {
+                                panic!("userStarDexState {state:?}")
+                            };
+                            Some(UserStarDexState {
+                                is_reduce_only: ro.u() != 0,
+                                is_backstop_liquidator_deposit_allowed: bd.u() != 0,
+                            })
+                        }
+                        other => panic!("userStarDexState {other:?}"),
+                    };
+                    (text(dex), st)
+                })
+                .collect();
+            let writer_body = user_star_state_json(&entries);
+            let user = [0x11; 20];
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.user_star_states.insert(
+                user,
+                UserStarStateSnapshot {
+                    dex_to_state: entries,
+                },
+            );
+            let req = format!(r#"{{"type":"userStarState","user":"0x{}"}}"#, "11".repeat(20));
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "leadingVaults" => {
+            let entries: Vec<LeadingVaultEntry> = a()
+                .iter()
+                .map(|row| {
+                    let [address, name] = row.list() else {
+                        panic!("leadingVaults row {row:?}")
+                    };
+                    LeadingVaultEntry {
+                        address: addr20(address),
+                        name: text(name),
+                    }
+                })
+                .collect();
+            let writer_body = leading_vaults_json(&entries);
+            let leader = [0x11; 20];
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.vaults = Some(
+                entries
+                    .iter()
+                    .map(|e| VaultSnapshot {
+                        name: e.name.clone(),
+                        vault_address: e.address,
+                        leader,
+                        is_closed: false,
+                        relationship: VaultRelationship::Normal,
+                        create_time_millis: 0,
+                        equity: 0,
+                    })
+                    .collect(),
+            );
+            let req = format!(r#"{{"type":"leadingVaults","user":"0x{}"}}"#, "11".repeat(20));
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "extraAgents" => {
+            let entries: Vec<ExtraAgentEntry> = a()
+                .iter()
+                .map(|row| {
+                    let [name, address, valid_until] = row.list() else {
+                        panic!("extraAgents row {row:?}")
+                    };
+                    ExtraAgentEntry {
+                        name: text(name),
+                        address: addr20(address),
+                        valid_until: match valid_until {
+                            V::None => None,
+                            v => Some(v.u()),
+                        },
+                    }
+                })
+                .collect();
+            let writer_body = extra_agents_json(&entries);
+            if let Some(snapshots) = entries
+                .iter()
+                .map(extra_agent_snapshot_from_entry)
+                .collect::<Option<Vec<ExtraAgentSnapshot>>>()
+            {
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+                snap.extra_agents.insert([0x11; 20], snapshots);
+                let req = format!(r#"{{"type":"extraAgents","user":"0x{}"}}"#, "11".repeat(20));
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    req.as_bytes(),
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, writer_body);
+            }
+            writer_body
+        }
         other => panic!("unknown reply kind {other}"),
     }
+}
+
+fn extra_agent_snapshot_from_entry(entry: &ExtraAgentEntry) -> Option<ExtraAgentSnapshot> {
+    let Some(ms) = entry.valid_until else {
+        return Some(ExtraAgentSnapshot {
+            name: entry.name.clone(),
+            address: entry.address,
+            packed_date: 0,
+            seconds: 0,
+            nanoseconds: 0,
+        });
+    };
+    // 9999-12-31T23:59:59.999Z; skip unrepresentable u64::MAX boundary rows.
+    if ms > 253_402_300_799_999 {
+        return None;
+    }
+    let total_secs = ms / 1_000;
+    let rem_ms = (ms % 1_000) as u32;
+    let mut days = total_secs / 86_400;
+    let seconds = (total_secs % 86_400) as u32;
+    let mut year = 1970i32;
+    loop {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let year_days = if leap { 366 } else { 365 };
+        if days < year_days {
+            break;
+        }
+        days -= year_days;
+        year += 1;
+    }
+    let ordinal = (days as i32) + 1;
+    Some(ExtraAgentSnapshot {
+        name: entry.name.clone(),
+        address: entry.address,
+        packed_date: (year << 13) | (ordinal << 4),
+        seconds,
+        nanoseconds: rem_ms * 1_000_000,
+    })
 }
 
 /// Answer one abstraction request through the handler for a user stored with `mode`.
@@ -1013,6 +1260,36 @@ fn sub_deployers_vec(v: &V) -> Vec<(SubDeployerVariant, std::collections::BTreeS
         .collect()
 }
 
+fn outcome_sub_deployer_variant(tag: u64) -> OutcomeSubDeployerVariant {
+    match tag {
+        0 => OutcomeSubDeployerVariant::RegisterAndAssociateNamedOutcomeFromTemplate,
+        1 => OutcomeSubDeployerVariant::RegisterQuestionFromTemplate,
+        2 => OutcomeSubDeployerVariant::RegisterStandaloneOutcomeFromTemplate,
+        3 => OutcomeSubDeployerVariant::SettleOutcome,
+        4 => OutcomeSubDeployerVariant::SettleQuestion,
+        other => panic!("outcome subDeployer tag {other}"),
+    }
+}
+
+fn outcome_sub_deployers_vec(
+    v: &V,
+) -> Vec<(OutcomeSubDeployerVariant, std::collections::BTreeSet<[u8; 20]>)> {
+    let [_shape, pairs] = v.list() else {
+        panic!("outcome subDeployers {v:?}")
+    };
+    pairs
+        .list()
+        .iter()
+        .map(|pair| {
+            let [tag, addrs] = pair.list() else {
+                panic!("outcome subDeployers pair {pair:?}")
+            };
+            let set = addrs.list().iter().map(addr20).collect();
+            (outcome_sub_deployer_variant(tag.u()), set)
+        })
+        .collect()
+}
+
 fn frontend_order(v: &V) -> FrontendOpenOrderSnapshot {
     let [coin, side, limit_px, sz, oid, ts, trig_cond, is_trig, trig_px, children, is_pos_tpsl, reduce_only, order_type, orig_sz, tif, cloid] =
         v.list()
@@ -1065,7 +1342,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 196);
+    assert_eq!(rows, 214);
 }
 
 #[test]
@@ -1582,4 +1859,212 @@ fn exchange_status_and_perp_dexs_edge_cases() {
         0.001,
     );
     assert_eq!(r_bad_dex.status, 500);
+}
+
+#[test]
+fn outcome_meta_star_vaults_agents_edge_cases() {
+    // 1. All 5 OutcomeSubDeployerVariant tags 0..=4 match #115 jump table 0x641f54.
+    let expected_outcome_variants = [
+        (0, "registerAndAssociateNamedOutcomeFromTemplate"),
+        (1, "registerQuestionFromTemplate"),
+        (2, "registerStandaloneOutcomeFromTemplate"),
+        (3, "settleOutcome"),
+        (4, "settleQuestion"),
+    ];
+    for (tag, want) in expected_outcome_variants {
+        assert_eq!(outcome_sub_deployer_variant(tag).as_wire_str(), want);
+    }
+
+    // 2. outcomeMeta: u64 IDs > u32::MAX, BTreeSet<u64> dedup/sorting on namedOutcomes &
+    //    settledNamedOutcomes, deactivated omitted when false / emitted when true, and
+    //    subDeployers address-set (BTreeSet<[u8; 20]>) sorting/dedup.
+    let a_lo = [0x00; 20];
+    let a_hi = [0xff; 20];
+    let wide_id = (1u64 << 32) + 77;
+    let meta = OutcomeMetaSnapshot {
+        outcomes: vec![OutcomeSpecEntry {
+            outcome: wide_id,
+            name: "n\u{8}\u{c}".into(),
+            description: "d".into(),
+            side_specs: [
+                OutcomeSideSpec { name: "Y".into() },
+                OutcomeSideSpec { name: "N".into() },
+            ],
+            quote_token: "USDC".into(),
+            venue: None,
+            deployer_fee_scale: -0.0,
+        }],
+        questions: vec![OutcomeQuestionEntry {
+            question: wide_id,
+            name: "q".into(),
+            description: "".into(),
+            fallback_outcome: u64::MAX,
+            named_outcomes: [u64::MAX, 2, wide_id, 2].into_iter().collect(),
+            settled_named_outcomes: [wide_id, 1, 1].into_iter().collect(),
+        }],
+        deployers: vec![
+            OutcomeDeployerEntry {
+                deployer: a_lo,
+                venue: "off".into(),
+                deactivated: false,
+                sub_deployers: vec![(
+                    OutcomeSubDeployerVariant::SettleOutcome,
+                    [a_hi, a_lo, a_hi].into_iter().collect(),
+                )],
+            },
+            OutcomeDeployerEntry {
+                deployer: a_hi,
+                venue: "on".into(),
+                deactivated: true,
+                sub_deployers: vec![],
+            },
+        ],
+        fee_scale: 0.0,
+    };
+    assert_eq!(
+        meta.to_json(),
+        r#"{"outcomes":[{"outcome":4294967373,"name":"n\b\f","description":"d","sideSpecs":[{"name":"Y"},{"name":"N"}],"quoteToken":"USDC","deployerFeeScale":"0.0"}],"questions":[{"question":4294967373,"name":"q","description":"","fallbackOutcome":18446744073709551615,"namedOutcomes":[2,4294967373,18446744073709551615],"settledNamedOutcomes":[1,4294967373]}],"deployers":[{"deployer":"0x0000000000000000000000000000000000000000","venue":"off","subDeployers":[["settleOutcome",["0x0000000000000000000000000000000000000000","0xffffffffffffffffffffffffffffffffffffffff"]]]},{"deployer":"0xffffffffffffffffffffffffffffffffffffffff","venue":"on","deactivated":true,"subDeployers":[]}]}"#
+    );
+
+    // 3. userStarState: default empty, None -> null, Some -> 2-field object, and \b/\f escaping.
+    let user = [0x11; 20];
+    let user_hex = format!("0x{}", "11".repeat(20));
+    let default_srv = InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 1, 1));
+    let mut srv = default_srv;
+    let r_empty = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"userStarState","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_empty.status, 200);
+    assert_eq!(r_empty.body, r#"{"dexToState":[]}"#);
+
+    srv.snapshot.user_star_states.insert(
+        user,
+        UserStarStateSnapshot {
+            dex_to_state: vec![
+                ("".into(), None),
+                (
+                    "x\u{8}\u{c}".into(),
+                    Some(UserStarDexState {
+                        is_reduce_only: true,
+                        is_backstop_liquidator_deposit_allowed: true,
+                    }),
+                ),
+            ],
+        },
+    );
+    let r_star = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"userStarState","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_star.status, 200);
+    assert_eq!(
+        r_star.body,
+        r#"{"dexToState":[["",null],["x\b\f",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":true}]]}"#
+    );
+
+    // 4. leadingVaults: filters out closed vaults and other leaders, preserves order & escaping.
+    srv.snapshot.vaults = Some(vec![
+        VaultSnapshot {
+            name: "Open\u{8}\u{c}".into(),
+            vault_address: a_lo,
+            leader: user,
+            is_closed: false,
+            relationship: VaultRelationship::Normal,
+            create_time_millis: 1,
+            equity: 100,
+        },
+        VaultSnapshot {
+            name: "Closed".into(),
+            vault_address: a_hi,
+            leader: user,
+            is_closed: true,
+            relationship: VaultRelationship::Normal,
+            create_time_millis: 2,
+            equity: 0,
+        },
+        VaultSnapshot {
+            name: "OtherLeader".into(),
+            vault_address: [0x22; 20],
+            leader: a_hi,
+            is_closed: false,
+            relationship: VaultRelationship::Normal,
+            create_time_millis: 3,
+            equity: 50,
+        },
+        VaultSnapshot {
+            name: "SecondOpen".into(),
+            vault_address: [0x33; 20],
+            leader: user,
+            is_closed: false,
+            relationship: VaultRelationship::Normal,
+            create_time_millis: 4,
+            equity: 25,
+        },
+    ]);
+    let r_lv = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"leadingVaults","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_lv.status, 200);
+    assert_eq!(
+        r_lv.body,
+        r#"[{"address":"0x0000000000000000000000000000000000000000","name":"Open\b\f"},{"address":"0x3333333333333333333333333333333333333333","name":"SecondOpen"}]"#
+    );
+
+    // 5. extraAgents: standalone writer supports None / 0 / u64::MAX / \b\f; handler preserves
+    //    ExtraAgentSnapshot calendar conversion (1970-01-01 + 1s + 234ms => 1234, packed_date=0 => null).
+    assert_eq!(
+        extra_agents_json(&[
+            ExtraAgentEntry {
+                name: "zero".into(),
+                address: [0x22; 20],
+                valid_until: Some(0),
+            },
+            ExtraAgentEntry {
+                name: "a\u{8}\u{c}".into(),
+                address: a_lo,
+                valid_until: Some(u64::MAX),
+            },
+            ExtraAgentEntry {
+                name: "b".into(),
+                address: a_hi,
+                valid_until: None,
+            },
+        ]),
+        r#"[{"name":"zero","address":"0x2222222222222222222222222222222222222222","validUntil":0},{"name":"a\b\f","address":"0x0000000000000000000000000000000000000000","validUntil":18446744073709551615},{"name":"b","address":"0xffffffffffffffffffffffffffffffffffffffff","validUntil":null}]"#
+    );
+    // packed_date: year=1970 (1970 << 13), ordinal=1 (1 << 4), flags=0 => 1970-01-01 (day 0).
+    srv.snapshot.extra_agents.insert(
+        user,
+        vec![
+            ExtraAgentSnapshot {
+                name: "bot\u{8}\u{c}".into(),
+                address: a_lo,
+                packed_date: (1970 << 13) | (1 << 4),
+                seconds: 1,
+                nanoseconds: 234_999_999,
+            },
+            ExtraAgentSnapshot {
+                name: "none".into(),
+                address: a_hi,
+                packed_date: 0,
+                seconds: 99,
+                nanoseconds: 99,
+            },
+        ],
+    );
+    let r_ea = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"extraAgents","user":"{user_hex}"}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_ea.status, 200);
+    assert_eq!(
+        r_ea.body,
+        r#"[{"name":"bot\b\f","address":"0x0000000000000000000000000000000000000000","validUntil":1234},{"name":"none","address":"0xffffffffffffffffffffffffffffffffffffffff","validUntil":null}]"#
+    );
 }

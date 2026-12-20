@@ -98,7 +98,7 @@ fn write_str_slice(out: &mut String, items: &[String]) {
     out.push(']');
 }
 
-fn write_u32_slice(out: &mut String, items: &[u32]) {
+fn write_u64_set(out: &mut String, items: &std::collections::BTreeSet<u64>) {
     out.push('[');
     for (i, &v) in items.iter().enumerate() {
         if i != 0 {
@@ -110,7 +110,7 @@ fn write_u32_slice(out: &mut String, items: &[u32]) {
 }
 
 // ============================================================================
-// 1. OutcomeMeta (`jt[6]`, `0x2f16a00`)
+// 1. OutcomeMeta (`jt[6]`, `0x2efecb0` -> `0x2f16a00`)
 // ============================================================================
 
 // The comparisons at 0x2f16acf and 0x2f16cd7 skip only positive zero.
@@ -121,13 +121,18 @@ fn write_outcome_fee(out: &mut String, key: &str, value: f64) {
     }
 }
 
-/// Outcome specification row emitted by `0x2f16b80`.
+/// Outcome specification row emitted by `0x2f16b80` (`0xa0` B).
+///
+/// `outcome` is `u64` (`0x2ebb830`), `sideSpecs` is a fixed 2-element array
+/// (`0x2ebe140` -> `0x2f01c60`) of `{"name":...}` objects (`0x2f16640`),
+/// `venue` (`Option<String>`) is omitted when `None`, and `deployerFeeScale`
+/// is omitted only when its bits are `+0.0`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OutcomeSpecEntry {
-    pub outcome: u32,
+    pub outcome: u64,
     pub name: String,
     pub description: String,
-    pub side_specs: Vec<String>,
+    pub side_specs: [OutcomeSideSpec; 2],
     pub quote_token: String,
     pub venue: Option<String>,
     pub deployer_fee_scale: f64,
@@ -139,9 +144,11 @@ impl OutcomeSpecEntry {
         write_json_str(out, &self.name);
         out.push_str(r#","description":"#);
         write_json_str(out, &self.description);
-        out.push_str(r#","sideSpecs":"#);
-        write_str_slice(out, &self.side_specs);
-        out.push_str(r#","quoteToken":"#);
+        out.push_str(r#","sideSpecs":[{"name":"#);
+        write_json_str(out, &self.side_specs[0].name);
+        out.push_str(r#"},{"name":"#);
+        write_json_str(out, &self.side_specs[1].name);
+        out.push_str(r#"}],"quoteToken":"#);
         write_json_str(out, &self.quote_token);
         if let Some(venue) = &self.venue {
             out.push_str(r#","venue":"#);
@@ -152,26 +159,61 @@ impl OutcomeSpecEntry {
     }
 }
 
-/// Question row emitted by `0x2f164a0`.
+/// Question row emitted by `0x2f164a0` (`0x70` B).
+///
+/// `question` (`+0x30`) and `fallbackOutcome` (`+0x38`) are `u64` (`0x2ebb830`);
+/// `namedOutcomes` (`+0x40`, thunk `0x2f19950` -> `0x2ec5f70`) and
+/// `settledNamedOutcomes` (`+0x58`, `0x2ec5f70`) are `BTreeSet<u64>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutcomeQuestionEntry {
-    pub question: u32,
+    pub question: u64,
     pub name: String,
     pub description: String,
-    pub fallback_outcome: u32,
-    pub settled_named_outcomes: Vec<u32>,
+    pub fallback_outcome: u64,
+    pub named_outcomes: std::collections::BTreeSet<u64>,
+    pub settled_named_outcomes: std::collections::BTreeSet<u64>,
 }
 
-/// Deployer row emitted by `0x2f16170`.
+/// Outcome deployer sub-deployer permission tag (`#115` `0x2eded10`, jump table
+/// `0x641f54`, tags `0..=4`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OutcomeSubDeployerVariant {
+    RegisterAndAssociateNamedOutcomeFromTemplate,
+    RegisterQuestionFromTemplate,
+    RegisterStandaloneOutcomeFromTemplate,
+    SettleOutcome,
+    SettleQuestion,
+}
+
+impl OutcomeSubDeployerVariant {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::RegisterAndAssociateNamedOutcomeFromTemplate => {
+                "registerAndAssociateNamedOutcomeFromTemplate"
+            }
+            Self::RegisterQuestionFromTemplate => "registerQuestionFromTemplate",
+            Self::RegisterStandaloneOutcomeFromTemplate => {
+                "registerStandaloneOutcomeFromTemplate"
+            }
+            Self::SettleOutcome => "settleOutcome",
+            Self::SettleQuestion => "settleQuestion",
+        }
+    }
+}
+
+/// Deployer row emitted by `0x2f16170` (`0x50` B).
+///
+/// `deactivated` (`+0x4c`) is omitted when `false` (`0x2f161f9`). `subDeployers`
+/// (`+0x18`, `0x2ec5180` -> `0x2ead7e0`) is `L1Map<OutcomeSubDeployerVariant, BTreeSet<[u8; 20]>>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutcomeDeployerEntry {
     pub deployer: [u8; 20],
     pub venue: String,
     pub deactivated: bool,
-    pub sub_deployers: Vec<[u8; 20]>,
+    pub sub_deployers: Vec<(OutcomeSubDeployerVariant, std::collections::BTreeSet<[u8; 20]>)>,
 }
 
-/// Snapshot for `outcomeMeta` (`0x2f16a00`).
+/// Snapshot for `outcomeMeta` (`0x2f16a00`, `0x50` B inside `ArcInner<OutcomeMeta>` `0x60` B).
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct OutcomeMetaSnapshot {
     pub outcomes: Vec<OutcomeSpecEntry>,
@@ -200,10 +242,12 @@ impl OutcomeMetaSnapshot {
             write_json_str(&mut out, &q.description);
             let _ = write!(
                 out,
-                r#","fallbackOutcome":{},"settledNamedOutcomes":"#,
+                r#","fallbackOutcome":{},"namedOutcomes":"#,
                 q.fallback_outcome
             );
-            write_u32_slice(&mut out, &q.settled_named_outcomes);
+            write_u64_set(&mut out, &q.named_outcomes);
+            out.push_str(r#","settledNamedOutcomes":"#);
+            write_u64_set(&mut out, &q.settled_named_outcomes);
             out.push('}');
         }
         out.push_str(r#"],"deployers":["#);
@@ -215,12 +259,19 @@ impl OutcomeMetaSnapshot {
             write_0x_addr(&mut out, &d.deployer);
             out.push_str(r#","venue":"#);
             write_json_str(&mut out, &d.venue);
-            let _ = write!(out, r#","deactivated":{},"subDeployers":["#, d.deactivated);
-            for (j, sub) in d.sub_deployers.iter().enumerate() {
+            if d.deactivated {
+                out.push_str(r#","deactivated":true"#);
+            }
+            out.push_str(r#","subDeployers":["#);
+            for (j, (variant, addrs)) in d.sub_deployers.iter().enumerate() {
                 if j != 0 {
                     out.push(',');
                 }
-                write_0x_addr(&mut out, sub);
+                out.push('[');
+                write_json_str(&mut out, variant.as_wire_str());
+                out.push(',');
+                write_addr_set(&mut out, addrs);
+                out.push(']');
             }
             out.push_str("]}");
         }
@@ -229,6 +280,10 @@ impl OutcomeMetaSnapshot {
         out.push('}');
         out
     }
+}
+
+pub fn outcome_meta_json(meta: &OutcomeMetaSnapshot) -> String {
+    meta.to_json()
 }
 
 // ============================================================================
@@ -1874,16 +1929,11 @@ pub fn settled_question_json(opt: Option<&SettledQuestionSnapshot>) -> String {
     write_json_str(&mut out, &q.description);
     let _ = write!(
         out,
-        r#","fallbackOutcome":{},"namedOutcomes":["#,
+        r#","fallbackOutcome":{},"namedOutcomes":"#,
         q.fallback_outcome
     );
-    for (i, &outcome) in q.named_outcomes.iter().enumerate() {
-        if i != 0 {
-            out.push(',');
-        }
-        let _ = write!(out, "{outcome}");
-    }
-    out.push_str("]}");
+    write_u64_set(&mut out, &q.named_outcomes);
+    out.push('}');
     out
 }
 
@@ -2085,29 +2135,45 @@ pub struct UserStarDexState {
     pub is_backstop_liquidator_deposit_allowed: bool,
 }
 
+/// `userStarState` (`jt[54]`, `0x2f00880` -> `0x2f180e0` -> `0x2eb5d00` -> `0x2f181c0`).
+///
+/// In `#115`, `dexToState` is `L1Map<String, Option<UserStarDexState>>`: a `None` value
+/// (niche byte `2` at `0x2eb6726` / `0x2eb60f6`) emits `null` (`0x2eb643c`), while `Some`
+/// emits `{"isReduceOnly":...,"isBackstopLiquidatorDepositAllowed":...}` (`0x2f181c0`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct UserStarStateSnapshot {
-    pub dex_to_state: Vec<(String, UserStarDexState)>,
+    pub dex_to_state: Vec<(String, Option<UserStarDexState>)>,
 }
 
 impl UserStarStateSnapshot {
     pub fn to_json(&self) -> String {
-        let mut out = String::from(r#"{"dexToState":["#);
-        for (i, (dex, st)) in self.dex_to_state.iter().enumerate() {
-            if i != 0 {
-                out.push(',');
-            }
-            out.push('[');
-            write_json_str(&mut out, dex);
-            let _ = write!(
-                out,
-                r#",{{"isReduceOnly":{},"isBackstopLiquidatorDepositAllowed":{}}}]"#,
-                st.is_reduce_only, st.is_backstop_liquidator_deposit_allowed
-            );
-        }
-        out.push_str("]}");
-        out
+        user_star_state_json(&self.dex_to_state)
     }
+}
+
+pub fn user_star_state_json(entries: &[(String, Option<UserStarDexState>)]) -> String {
+    let mut out = String::from(r#"{"dexToState":["#);
+    for (i, (dex, state)) in entries.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('[');
+        write_json_str(&mut out, dex);
+        out.push(',');
+        match state {
+            Some(st) => {
+                let _ = write!(
+                    out,
+                    r#"{{"isReduceOnly":{},"isBackstopLiquidatorDepositAllowed":{}}}"#,
+                    st.is_reduce_only, st.is_backstop_liquidator_deposit_allowed
+                );
+            }
+            None => out.push_str("null"),
+        }
+        out.push(']');
+    }
+    out.push_str("]}");
+    out
 }
 
 // ============================================================================
@@ -2486,6 +2552,68 @@ pub fn perp_dexs_json(rows: &[Option<PerpDexSnapshot>]) -> String {
             Some(row) => row.write_json(&mut out),
             None => out.push_str("null"),
         }
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 37. LeadingVaults (`jt[17]`, `0x2efa530` -> `0x2eb4cf0` -> `0x2ed8b10`)
+// ============================================================================
+
+/// Leading vault row matching node #115 arm 17 (`0x2ed8b10`, `0x30` B).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LeadingVaultEntry {
+    pub address: [u8; 20],
+    pub name: String,
+}
+
+pub fn leading_vaults_json(rows: &[LeadingVaultEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"address":"#);
+        write_0x_addr(&mut out, &row.address);
+        out.push_str(r#","name":"#);
+        write_json_str(&mut out, &row.name);
+        out.push('}');
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 38. ExtraAgents (`jt[18]`, `0x2efb080` -> `0x2eb9ac0` -> `0x2ed7770`)
+// ============================================================================
+
+/// Extra agent row matching node #115 arm 18 (`0x2ed7770`, `0x40` B).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExtraAgentEntry {
+    pub name: String,
+    pub address: [u8; 20],
+    pub valid_until: Option<u64>,
+}
+
+pub fn extra_agents_json(rows: &[ExtraAgentEntry]) -> String {
+    let mut out = String::from("[");
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push_str(r#"{"name":"#);
+        write_json_str(&mut out, &row.name);
+        out.push_str(r#","address":"#);
+        write_0x_addr(&mut out, &row.address);
+        out.push_str(r#","validUntil":"#);
+        match row.valid_until {
+            Some(ms) => {
+                let _ = write!(out, "{ms}");
+            }
+            None => out.push_str("null"),
+        }
+        out.push('}');
     }
     out.push(']');
     out
