@@ -61,6 +61,11 @@ def _bytes_like(value, name):
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
     if isinstance(value, memoryview):
+        if value.ndim != 1 or not value.c_contiguous:
+            # tobytes() would compact a strided view or flatten a
+            # multi-dimensional one, spelling a buffer the caller
+            # never supplied.
+            raise ValueError("%s must be a bytes-like buffer" % name)
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
