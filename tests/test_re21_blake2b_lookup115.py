@@ -390,5 +390,48 @@ class InputAndStatusControls(unittest.TestCase):
                 re21.saturating_decrement(invalid)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(re21.fold64(0, 0), 0)
+        self.assertEqual(re21.fold64(1, 1), 1)
+        self.assertIsInstance(re21.key_hash(bytes(20), 0, 0), int)
+        self.assertEqual(re21.direct_index(bytes(19) + b'\x09'), 9)
+        self.assertIsNone(re21.direct_index(b'\x01' + bytes(19)))
+        self.assertEqual(re21.input_decision(bytes(213), 0), {'result': 'provider-call', 'rounds': 0, 'flag': 0})
+        self.assertEqual(re21.frame_status({'result': 'gas-error'}, 0), 0x23)
+        self.assertEqual(re21.saturating_decrement(0), 0)
+        self.assertEqual(re21.saturating_decrement(5), 4)
+        for fn, args in ((re21.fold64, (True, 1)),
+                         (re21.fold64, (1, Va(1))),
+                         (re21.key_hash, (Blob(bytes(20)), 0, 0)),
+                         (re21.key_hash, (bytes(20), Va(0), 0)),
+                         (re21.direct_index, (Blob(bytes(19) + b'\x09'),)),
+                         (lambda: re21.direct_index(bytes(19) + b'\x09', Va(300)), ()),
+                         (re21.input_decision, (Blob(bytes(213)), 0)),
+                         (re21.input_decision, (bytes(213), True)),
+                         (re21.frame_status, (Map(result='gas-error'), 0)),
+                         (re21.frame_status, ({'result': 'gas-error'}, Va(0))),
+                         (re21.saturating_decrement, (True,)),
+                         (re21.saturating_decrement, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
