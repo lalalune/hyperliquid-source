@@ -89,9 +89,15 @@ def _exact_index(value):
 
 
 def _exact_data(data):
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    if type(data) not in (bytes, bytearray, memoryview):
+        # A bytes/bytearray subclass spells the case data through
+        # __bytes__: bytes() returns the spelled bytes, not the
+        # buffer the caller supplied, so the model would parse
+        # digit bytes that are not the case data at all (a b"42,"
+        # subclass spelling b"999," parses as 999). Exact buffers
+        # only, as in the sibling buffer models.
         raise ToolError("case data must be bytes-like")
-    if isinstance(data, memoryview) and (data.ndim != 1
+    if type(data) is memoryview and (data.ndim != 1
                                          or not data.c_contiguous):
         # bytes() would compact a strided view (every other byte)
         # or flatten a multi-dimensional one, so the model would
