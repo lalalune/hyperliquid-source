@@ -97,6 +97,36 @@ def test_probe_math():
           probe_passes(words4, 8, (1 << 32) + 1, h32)
           and not probe_passes(words4, 8, 2, h32))
 
+    # Exact native-width types: bool/int-subclass scalars and words
+    # (and a non-list/tuple table) refuse instead of aliasing 1,
+    # while genuine dword/qword wrapping above stays unchanged.
+    class _IntSubclass(int):
+        pass
+
+    class _ListSubclass(list):
+        pass
+
+    def _refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return True
+        return False
+
+    check("probe exact types refuse", all([
+        _refuses(lambda: ror12(True)),
+        _refuses(lambda: ror12(_IntSubclass(1))),
+        _refuses(lambda: mask_bits(True)),
+        _refuses(lambda: probe_base(True, h32)),
+        _refuses(lambda: probe_base(8, _IntSubclass(h32))),
+        _refuses(lambda: probe_passes(words, 8, True, h32)),
+        _refuses(lambda: probe_passes(words, 8, 1, True)),
+        _refuses(lambda: probe_passes(
+            [_IntSubclass(MASK64)] * 8, 8, 1, h32)),
+        _refuses(lambda: probe_passes(_ListSubclass(words), 8, 1, h32)),
+        _refuses(lambda: probe_passes("x" * 8, 8, 1, h32)),
+    ]))
+
 
 def test_length_prefix():
     check("prefix 1-byte", parse_length_prefix(bytes([5]) + b"abcde") == (5, 1))
