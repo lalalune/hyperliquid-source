@@ -304,6 +304,24 @@ def test_pinned_widths_and_exact_hash_slices():
                       second=memoryview(b"cd"),
                       hash_fn=lambda d, s: seen.append(d) or 0)
     assert seen[:2] == [b"ab", b"cd"]
+    # A strided or multi-dimensional view is not the slice the
+    # binary hashes: bytes() compacts/flattens it, so the hash
+    # would run over bytes the caller never supplied. Refuse
+    # before the first hash call.
+    from array import array
+    for first, second in (
+            (memoryview(bytearray(b"aXbX"))[::2], b"x"),
+            (b"x", memoryview(bytearray(b"ab"))[::-1]),
+            (memoryview(array("B", b"abcd")).cast("B", [2, 2]), b"x")):
+        calls = []
+        try:
+            resolve_and_store(8, fresh_out(), first=first, second=second,
+                              hash_fn=lambda d, s: 0, calls=calls)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided/multi-dim slice accepted")
+        assert calls == []
 
 
 def _run_all():

@@ -58,7 +58,9 @@ def _exact_bytes(value, name):
     str/list/int spelling (or a subclass lying in __bytes__) never
     reaches the hash callee as a different slice than supplied."""
     if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and value.itemsize != 1):
+            type(value) is memoryview and (value.itemsize != 1
+                                           or value.ndim != 1
+                                           or not value.c_contiguous)):
         raise ValueError("%s must be an exact byte buffer" % name)
     return bytes(value)
 
