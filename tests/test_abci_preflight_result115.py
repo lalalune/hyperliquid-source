@@ -422,5 +422,32 @@ class ExactTypePreflightResultTest(unittest.TestCase):
         self.assertTrue(subject.clock_is_later((1, 2, 4), (1, 2, 3)))
 
 
+
+class RangeContainedCounterTest(unittest.TestCase):
+    def test_contained_in_window_requires_positive_range(self):
+        _, owner, start, end, _ = subject.WINDOWS[0]
+        for site, size in [(end, 0), (end + 3, -5), (start, -1),
+                           ((1 << 64) - 1, 2), (-1, 1)]:
+            with self.assertRaises(ValueError):
+                subject.contained_in_window(owner, site, size)
+        self.assertTrue(subject.contained_in_window(owner, start, 1))
+        self.assertFalse(subject.contained_in_window(owner, end, 1))
+
+    def test_counter_case_masks_tag_discriminant(self):
+        self.assertEqual(
+            subject.selected_counter_case(True, 0x1a2 + (1 << 32), 0x1a2,
+                                          True, 0x1a2, 4, 7),
+            (6, 9, 'both_success_tags'))
+        self.assertEqual(
+            subject.selected_counter_case(True, 0x1a2, 0x123 + (1 << 32),
+                                          True, 0x1a2, 4, 7),
+            (5, 8, 'item_other_tag'))
+        for bad in (-1, 1 << 64):
+            with self.assertRaises(ValueError):
+                subject.selected_counter_case(True, bad, 0x1a2, True, 0x1a2, 4, 7)
+        self.assertEqual(
+            subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0x1a2, 4, 7),
+            (6, 9, 'both_success_tags'))
+
 if __name__ == '__main__':
     unittest.main()
