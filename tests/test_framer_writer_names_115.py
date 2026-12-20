@@ -125,5 +125,39 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_qword_bounds_and_positive_counts(self):
+        import struct
+        from unittest import mock
+        class Entry(dict):
+            pass
+        data = b'\x48\x8d\x05' + struct.pack('<i', 0) + b'\x00' * 9
+        frame = packet.frames([{'start': 0, 'end': 16}])
+        self.assertEqual(frame(5), (0, 16))
+        with mock.patch.object(packet, 'read_va',
+                               lambda data, va, size: data[va:va + size]):
+            self.assertIsNone(packet.first_string(data, frame, 0, 8))
+            for fn, args in (
+                    (packet.frames, ([Entry(start=0, end=16)],)),
+                    (packet.frames, ([{'start': True, 'end': 16}],)),
+                    (packet.frames, ([{'start': 0, 'end': 16.0}],)),
+                    (packet.frames, ([{'start': 16, 'end': 16}],)),
+                    (packet.frames, ([{'start': -1, 'end': 16}],)),
+                    (packet.frames, ([{'start': 0, 'end': (1 << 64) + 1}],)),
+                    (packet.frames, ([{'start': 0}],)),
+                    (frame, (True,)),
+                    (frame, (-1,)),
+                    (frame, (1 << 64,)),
+                    (packet.callees, (data, frame, -1)),
+                    (packet.field_at, (data, -1)),
+                    (packet.field_at, (data, len(data))),
+                    (packet.twin, (data, frame, 1 << 64, 0, 5)),
+                    (packet.twin, (data, frame, 0, 0, 0)),
+                    (packet.printable, (data, -1)),
+                    (packet.printable, (data, 0, 0)),
+                    (packet.first_string, (data, frame, 0, 0)),
+                    (packet.first_string, (data, frame, 0, -1))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
