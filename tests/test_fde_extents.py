@@ -77,13 +77,15 @@ def build(functions=FUNCTIONS):
     for index, row in enumerate(table):
         struct.pack_into('<IIQQQQIIQQ', data, SHOFF + index * 64, *row, 0, 0, 1, 0)
     layout['frame_size_field'] = SHOFF + 4 * 64 + 32
+    # Keep the fixture mutable for corruption tests. Freeze each completed
+    # image at the parser boundary, which requires exact bytes.
     return data, layout
 
 
 class FdeExtentTests(unittest.TestCase):
     def test_decodes_extents_lsda_and_gaps(self):
         data, _ = build()
-        summary, ordered, gaps = fde_extents(data)
+        summary, ordered, gaps = fde_extents(bytes(data))
         self.assertEqual([(f['start'], f['end'], f['lsda']) for f in ordered],
                          [(0x1000, 0x1010, None), (0x1020, 0x1030, 0x4000), (0x1038, 0x1040, None)])
         self.assertEqual([(g['start'], g['end'], g['int3_only']) for g in gaps],
@@ -101,7 +103,7 @@ class FdeExtentTests(unittest.TestCase):
     def test_nested_extents_leave_no_false_gap(self):
         # Reported in review of PR #2: the first extent covers the whole section.
         functions = [(0x1000, 0x40, None, 'zR'), (0x1020, 8, None, 'zR'), (0x1038, 8, None, 'zR')]
-        summary, _, gaps = fde_extents(build(functions)[0])
+        summary, _, gaps = fde_extents(bytes(build(functions)[0]))
         self.assertEqual(gaps, [])
         self.assertEqual(summary['starts_inside_earlier_extent'], 2)
         self.assertEqual(summary['executable_sections']['.text'],
@@ -110,14 +112,14 @@ class FdeExtentTests(unittest.TestCase):
     def test_gap_and_tail_measured_from_running_end(self):
         # A nested extent ends before its parent; the gap and tail start at the parent's end.
         functions = [(0x1000, 0x18, None, 'zR'), (0x1004, 4, None, 'zR'), (0x1020, 0x10, None, 'zR')]
-        summary, _, gaps = fde_extents(build(functions)[0])
+        summary, _, gaps = fde_extents(bytes(build(functions)[0]))
         self.assertEqual([(g['start'], g['end']) for g in gaps], [(0x1018, 0x1020)])
         self.assertEqual(summary['executable_sections']['.text']['fde_covered_bytes'], 0x28)
         self.assertEqual(summary['executable_sections']['.text']['bytes_after_last_fde'], 0x10)
 
     def test_zero_lsda_is_null_not_a_pointer(self):
         functions = [FUNCTIONS[0], (0x1020, 0x10, None, 'zPLR'), FUNCTIONS[2]]
-        summary, ordered, _ = fde_extents(build(functions)[0])
+        summary, ordered, _ = fde_extents(bytes(build(functions)[0]))
         self.assertIsNone(ordered[1]['lsda'])
         self.assertEqual(summary['with_lsda'], 0)
 
@@ -127,17 +129,17 @@ class FdeExtentTests(unittest.TestCase):
         data, layout = build()
         struct.pack_into('<I', data, OFFSET[FRAME] + layout['cie']['zR'], 4)
         with self.assertRaisesRegex(ValueError, 'Truncated CIE record'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_negative_range(self):
         data, layout = build()
         struct.pack_into('<i', data, OFFSET[FRAME] + layout['fde'][0] + 12, -16)
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_counts_overlap_instead_of_hiding_it(self):
         data, layout = build()
         struct.pack_into('<I', data, OFFSET[FRAME] + layout['fde'][0] + 12, 0x28)  # first range now ends at 0x1028
-        summary, _, gaps = fde_extents(data)
+        summary, _, gaps = fde_extents(bytes(data))
         self.assertEqual(summary['starts_inside_earlier_extent'], 1)
         self.assertEqual(summary['executable_sections']['.text']['fde_covered_bytes'], 0x38)  # union, not the 0x40 sum
         self.assertEqual([(g['start'], g['end']) for g in gaps], [(0x1030, 0x1038)])
@@ -146,28 +148,28 @@ class FdeExtentTests(unittest.TestCase):
         data, layout = build()
         start_field = OFFSET[HDR] + 12
         struct.pack_into('<i', data, start_field, 0x1004 - HDR)
-        self.assertEqual(fde_extents(data)[0]['unwind_start_differs_from_fde_start'], 1)
+        self.assertEqual(fde_extents(bytes(data))[0]['unwind_start_differs_from_fde_start'], 1)
 
     def test_counts_fde_missing_from_table(self):
         data, _ = build()
         struct.pack_into('<I', data, OFFSET[HDR] + 8, 2)
-        self.assertEqual(fde_extents(data)[0]['fde_records_not_in_unwind_table'], 1)
+        self.assertEqual(fde_extents(bytes(data))[0]['fde_records_not_in_unwind_table'], 1)
 
     def test_rejects_table_entry_that_is_not_an_fde(self):
         data, _ = build()
         field = OFFSET[HDR] + 16
         struct.pack_into('<i', data, field, struct.unpack_from('<i', data, field)[0] + 4)
-        with self.assertRaises(ValueError): fde_extents(data)
+        with self.assertRaises(ValueError): fde_extents(bytes(data))
 
     def test_rejects_unsupported_pointer_encoding(self):
         data, layout = build()
         data[OFFSET[FRAME] + layout['cie']['zR'] + 16] = 0x03  # R: udata4 instead of pcrel|sdata4
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_unsupported_augmentation(self):
         data, layout = build()
         data[OFFSET[FRAME] + layout['cie']['zR'] + 10] = ord('X')
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_duplicate_augmentation_characters(self):
         # Each augmentation character names one CIE field; a repeat (zRR)
@@ -181,30 +183,30 @@ class FdeExtentTests(unittest.TestCase):
     def test_rejects_64_bit_record(self):
         data, layout = build()
         struct.pack_into('<I', data, OFFSET[FRAME] + layout['fde'][0], 0xffffffff)
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_bad_cie_pointer(self):
         data, layout = build()
         struct.pack_into('<I', data, OFFSET[FRAME] + layout['fde'][0] + 4, 2)
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_augmentation_length_mismatch(self):
         data, layout = build()
         data[OFFSET[FRAME] + layout['fde'][1] + 16] = 3
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_missing_terminator(self):
         data, layout = build()
         size = struct.unpack_from('<Q', data, layout['frame_size_field'])[0]
         struct.pack_into('<Q', data, layout['frame_size_field'], size - 4)
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_bytes_after_terminator(self):
         data, layout = build()
         size = struct.unpack_from('<Q', data, layout['frame_size_field'])[0]
         struct.pack_into('<Q', data, layout['frame_size_field'], size + 4)
         data[OFFSET[FRAME] + size] = 1
-        with self.assertRaises(ValueError): eh_frame_records(data)
+        with self.assertRaises(ValueError): eh_frame_records(bytes(data))
 
     def test_rejects_fde_in_executable_nobits_section(self):
         # SHT_NOBITS has no file contents: an FDE there must not be assigned
@@ -217,7 +219,7 @@ class FdeExtentTests(unittest.TestCase):
         struct.pack_into('<Q', data, header + 8, 6)   # SHF_ALLOC | SHF_EXECINSTR
         data[OFFSET[EXCEPT]:OFFSET[EXCEPT] + 0x10] = b'\xcc' * 0x10
         with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
-            fde_extents(data)
+            fde_extents(bytes(data))
 
     def test_rejects_fde_start_outside_address_space(self):
         # A pcrel start below zero is not an address; it must fail here,
@@ -226,21 +228,21 @@ class FdeExtentTests(unittest.TestCase):
         field = OFFSET[FRAME] + layout['fde'][0] + 8
         struct.pack_into('<i', data, field, -8 - (FRAME + layout['fde'][0] + 8))
         with self.assertRaisesRegex(ValueError, 'FDE start outside address space'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_lsda_outside_address_space(self):
         data, layout = build()
         field = OFFSET[FRAME] + layout['fde'][1] + 17
         struct.pack_into('<i', data, field, -5 - (FRAME + layout['fde'][1] + 17))
         with self.assertRaisesRegex(ValueError, 'LSDA pointer outside address space'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_personality_slot_outside_address_space(self):
         data, layout = build()
         field = OFFSET[FRAME] + layout['cie']['zPLR'] + 19
         struct.pack_into('<i', data, field, -8 - (FRAME + layout['cie']['zPLR'] + 19))
         with self.assertRaisesRegex(ValueError, 'Personality slot outside address space'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_note_eh_frame_section(self):
         # .eh_frame must be the loaded PROGBITS unwind image, as
@@ -248,18 +250,18 @@ class FdeExtentTests(unittest.TestCase):
         data, _ = build()
         struct.pack_into('<I', data, SHOFF + 4 * 64 + 4, 7)  # SHT_NOTE
         with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_non_alloc_eh_frame_section(self):
         data, _ = build()
         struct.pack_into('<Q', data, SHOFF + 4 * 64 + 8, 0)  # no SHF_ALLOC
         with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
-            eh_frame_records(data)
+            eh_frame_records(bytes(data))
 
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
-        with self.assertRaises(ValueError): fde_extents(data)
+        with self.assertRaises(ValueError): fde_extents(bytes(data))
 
 
 class GenerateTests(unittest.TestCase):

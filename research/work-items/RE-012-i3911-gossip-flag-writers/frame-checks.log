@@ -1,0 +1,377 @@
+before
+PYTHONPATH=tools:tests python3 -B -m unittest -v test_unwind_comparison_115
+test_committed_results (test_unwind_comparison_115.UnwindComparison.test_committed_results) ... ERROR
+test_every_record_decodes (test_unwind_comparison_115.UnwindComparison.test_every_record_decodes) ... ERROR
+test_header_is_derived_from_the_records (test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records) ... ERROR
+test_image_refuses_ambiguous_relocation_slots (test_unwind_comparison_115.UnwindComparison.test_image_refuses_ambiguous_relocation_slots) ... ok
+test_image_refuses_duplicate_eh_frame_section (test_unwind_comparison_115.UnwindComparison.test_image_refuses_duplicate_eh_frame_section) ... ok
+test_image_refuses_symbol_names_outside_the_string_table (test_unwind_comparison_115.UnwindComparison.test_image_refuses_symbol_names_outside_the_string_table) ... ok
+test_linker_relaxations_are_checked (test_unwind_comparison_115.UnwindComparison.test_linker_relaxations_are_checked) ... ERROR
+test_object_reader_round_trip_and_controls (test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls) ... ERROR
+
+======================================================================
+ERROR: test_committed_results (test_unwind_comparison_115.UnwindComparison.test_committed_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_unwind_comparison_115.py", line 230, in test_committed_results
+    live, rows, _ = compare.check(self.target)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-002-node115-unwind-comparison/compare.py", line 449, in check
+    unwind.require((digest(target.frame(start)) == ident) == (result == 'equal'), f'{start:#x}: stale verdict')
+                           ^^^^^^^^^^^^^^^^^^^
+  File "tools/unwind_compare_115.py", line 239, in frame
+    require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+                                                                                  ^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+
+======================================================================
+ERROR: test_every_record_decodes (test_unwind_comparison_115.UnwindComparison.test_every_record_decodes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_unwind_comparison_115.py", line 115, in test_every_record_decodes
+    frames = [self.target.frame(start) for start in self.target.fdes]
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/unwind_compare_115.py", line 239, in frame
+    require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+                                                                                  ^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+
+======================================================================
+ERROR: test_header_is_derived_from_the_records (test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_unwind_comparison_115.py", line 218, in test_header_is_derived_from_the_records
+    result = compare.header(self.target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-002-node115-unwind-comparison/compare.py", line 307, in header
+    extra = sum(unwind.trimmed(f['cfa']) != f['cfa'] for f in map(target.frame, target.fdes))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-002-node115-unwind-comparison/compare.py", line 307, in <genexpr>
+    extra = sum(unwind.trimmed(f['cfa']) != f['cfa'] for f in map(target.frame, target.fdes))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/unwind_compare_115.py", line 239, in frame
+    require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+                                                                                  ^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+
+======================================================================
+ERROR: test_linker_relaxations_are_checked (test_unwind_comparison_115.UnwindComparison.test_linker_relaxations_are_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_unwind_comparison_115.py", line 201, in test_linker_relaxations_are_checked
+    plain = self.target.frame(PLAIN)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/unwind_compare_115.py", line 239, in frame
+    require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+                                                                                  ^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+
+======================================================================
+ERROR: test_object_reader_round_trip_and_controls (test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_unwind_comparison_115.py", line 173, in test_object_reader_round_trip_and_controls
+    want = self.target.frame(start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/unwind_compare_115.py", line 239, in frame
+    require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+                                                                                  ^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.671s
+
+FAILED (errors=5)
+
+after
+PYTHONPATH=tools:tests python3 -B -m unittest -v test_unwind_comparison_115
+test_committed_results (test_unwind_comparison_115.UnwindComparison.test_committed_results) ... ok
+test_every_record_decodes (test_unwind_comparison_115.UnwindComparison.test_every_record_decodes) ... ok
+test_header_is_derived_from_the_records (test_unwind_comparison_115.UnwindComparison.test_header_is_derived_from_the_records) ... ok
+test_image_refuses_ambiguous_relocation_slots (test_unwind_comparison_115.UnwindComparison.test_image_refuses_ambiguous_relocation_slots) ... ok
+test_image_refuses_duplicate_eh_frame_section (test_unwind_comparison_115.UnwindComparison.test_image_refuses_duplicate_eh_frame_section) ... ok
+test_image_refuses_symbol_names_outside_the_string_table (test_unwind_comparison_115.UnwindComparison.test_image_refuses_symbol_names_outside_the_string_table) ... ok
+test_linker_relaxations_are_checked (test_unwind_comparison_115.UnwindComparison.test_linker_relaxations_are_checked) ... ok
+test_object_reader_round_trip_and_controls (test_unwind_comparison_115.UnwindComparison.test_object_reader_round_trip_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.980s
+
+OK
+
+before
+PYTHONPATH=tools:tests python3 -B -m unittest -v test_fde_extents
+test_counts_fde_missing_from_table (test_fde_extents.FdeExtentTests.test_counts_fde_missing_from_table) ... ERROR
+test_counts_overlap_instead_of_hiding_it (test_fde_extents.FdeExtentTests.test_counts_overlap_instead_of_hiding_it) ... ERROR
+test_counts_table_start_that_differs_from_fde (test_fde_extents.FdeExtentTests.test_counts_table_start_that_differs_from_fde) ... ERROR
+test_decodes_extents_lsda_and_gaps (test_fde_extents.FdeExtentTests.test_decodes_extents_lsda_and_gaps) ... ERROR
+test_gap_and_tail_measured_from_running_end (test_fde_extents.FdeExtentTests.test_gap_and_tail_measured_from_running_end) ... ERROR
+test_nested_extents_leave_no_false_gap (test_fde_extents.FdeExtentTests.test_nested_extents_leave_no_false_gap) ... ERROR
+test_rejects_64_bit_record (test_fde_extents.FdeExtentTests.test_rejects_64_bit_record) ... ok
+test_rejects_augmentation_length_mismatch (test_fde_extents.FdeExtentTests.test_rejects_augmentation_length_mismatch) ... ok
+test_rejects_bad_cie_pointer (test_fde_extents.FdeExtentTests.test_rejects_bad_cie_pointer) ... ok
+test_rejects_bytes_after_terminator (test_fde_extents.FdeExtentTests.test_rejects_bytes_after_terminator) ... ok
+test_rejects_duplicate_augmentation_characters (test_fde_extents.FdeExtentTests.test_rejects_duplicate_augmentation_characters) ... ok
+test_rejects_fde_in_executable_nobits_section (test_fde_extents.FdeExtentTests.test_rejects_fde_in_executable_nobits_section) ... FAIL
+test_rejects_fde_start_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_fde_start_outside_address_space) ... FAIL
+test_rejects_header_frame_pointer_mismatch (test_fde_extents.FdeExtentTests.test_rejects_header_frame_pointer_mismatch) ... ok
+test_rejects_length_four_cie (test_fde_extents.FdeExtentTests.test_rejects_length_four_cie) ... FAIL
+test_rejects_lsda_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_lsda_outside_address_space) ... FAIL
+test_rejects_missing_terminator (test_fde_extents.FdeExtentTests.test_rejects_missing_terminator) ... ok
+test_rejects_negative_range (test_fde_extents.FdeExtentTests.test_rejects_negative_range) ... ok
+test_rejects_non_alloc_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_non_alloc_eh_frame_section) ... FAIL
+test_rejects_note_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_note_eh_frame_section) ... FAIL
+test_rejects_personality_slot_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_personality_slot_outside_address_space) ... FAIL
+test_rejects_table_entry_that_is_not_an_fde (test_fde_extents.FdeExtentTests.test_rejects_table_entry_that_is_not_an_fde) ... ok
+test_rejects_unsupported_augmentation (test_fde_extents.FdeExtentTests.test_rejects_unsupported_augmentation) ... ok
+test_rejects_unsupported_pointer_encoding (test_fde_extents.FdeExtentTests.test_rejects_unsupported_pointer_encoding) ... ok
+test_zero_lsda_is_null_not_a_pointer (test_fde_extents.FdeExtentTests.test_zero_lsda_is_null_not_a_pointer) ... ERROR
+test_bool_artifact_size_is_refused (test_fde_extents.GenerateTests.test_bool_artifact_size_is_refused) ... ok
+test_dotted_prefixes_write_distinct_outputs (test_fde_extents.GenerateTests.test_dotted_prefixes_write_distinct_outputs) ... ok
+test_malformed_artifact_identity_is_a_value_error (test_fde_extents.GenerateTests.test_malformed_artifact_identity_is_a_value_error) ... ok
+test_prefix_naming_the_binary_is_refused (test_fde_extents.GenerateTests.test_prefix_naming_the_binary_is_refused) ... ok
+
+======================================================================
+ERROR: test_counts_fde_missing_from_table (test_fde_extents.FdeExtentTests.test_counts_fde_missing_from_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 154, in test_counts_fde_missing_from_table
+    self.assertEqual(fde_extents(data)[0]['fde_records_not_in_unwind_table'], 1)
+                     ^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_counts_overlap_instead_of_hiding_it (test_fde_extents.FdeExtentTests.test_counts_overlap_instead_of_hiding_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 140, in test_counts_overlap_instead_of_hiding_it
+    summary, _, gaps = fde_extents(data)
+                       ^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_counts_table_start_that_differs_from_fde (test_fde_extents.FdeExtentTests.test_counts_table_start_that_differs_from_fde)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 149, in test_counts_table_start_that_differs_from_fde
+    self.assertEqual(fde_extents(data)[0]['unwind_start_differs_from_fde_start'], 1)
+                     ^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_decodes_extents_lsda_and_gaps (test_fde_extents.FdeExtentTests.test_decodes_extents_lsda_and_gaps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 86, in test_decodes_extents_lsda_and_gaps
+    summary, ordered, gaps = fde_extents(data)
+                             ^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_gap_and_tail_measured_from_running_end (test_fde_extents.FdeExtentTests.test_gap_and_tail_measured_from_running_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 113, in test_gap_and_tail_measured_from_running_end
+    summary, _, gaps = fde_extents(build(functions)[0])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_nested_extents_leave_no_false_gap (test_fde_extents.FdeExtentTests.test_nested_extents_leave_no_false_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 104, in test_nested_extents_leave_no_false_gap
+    summary, _, gaps = fde_extents(build(functions)[0])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+ERROR: test_zero_lsda_is_null_not_a_pointer (test_fde_extents.FdeExtentTests.test_zero_lsda_is_null_not_a_pointer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 120, in test_zero_lsda_is_null_not_a_pointer
+    summary, ordered, _ = fde_extents(build(functions)[0])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/fde_extents.py", line 202, in fde_extents
+    secs, table = unwind_index(data)
+                  ^^^^^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 88, in unwind_index
+    secs = sections(data)
+           ^^^^^^^^^^^^^^
+  File "tools/elf_index.py", line 42, in sections
+    raise ValueError('Expected ELF64 little-endian input')
+ValueError: Expected ELF64 little-endian input
+
+======================================================================
+FAIL: test_rejects_fde_in_executable_nobits_section (test_fde_extents.FdeExtentTests.test_rejects_fde_in_executable_nobits_section)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 219, in test_rejects_fde_in_executable_nobits_section
+    with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
+AssertionError: "FDE start outside executable sections" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_fde_start_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_fde_start_outside_address_space)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 228, in test_rejects_fde_start_outside_address_space
+    with self.assertRaisesRegex(ValueError, 'FDE start outside address space'):
+AssertionError: "FDE start outside address space" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_length_four_cie (test_fde_extents.FdeExtentTests.test_rejects_length_four_cie)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 129, in test_rejects_length_four_cie
+    with self.assertRaisesRegex(ValueError, 'Truncated CIE record'):
+AssertionError: "Truncated CIE record" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_lsda_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_lsda_outside_address_space)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 235, in test_rejects_lsda_outside_address_space
+    with self.assertRaisesRegex(ValueError, 'LSDA pointer outside address space'):
+AssertionError: "LSDA pointer outside address space" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_non_alloc_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_non_alloc_eh_frame_section)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 256, in test_rejects_non_alloc_eh_frame_section
+    with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
+AssertionError: "No .eh_frame contents" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_note_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_note_eh_frame_section)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 250, in test_rejects_note_eh_frame_section
+    with self.assertRaisesRegex(ValueError, 'No .eh_frame contents'):
+AssertionError: "No .eh_frame contents" does not match "Expected ELF64 little-endian input"
+
+======================================================================
+FAIL: test_rejects_personality_slot_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_personality_slot_outside_address_space)
+----------------------------------------------------------------------
+ValueError: Expected ELF64 little-endian input
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "tests/test_fde_extents.py", line 242, in test_rejects_personality_slot_outside_address_space
+    with self.assertRaisesRegex(ValueError, 'Personality slot outside address space'):
+AssertionError: "Personality slot outside address space" does not match "Expected ELF64 little-endian input"
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.005s
+
+FAILED (failures=7, errors=7)
+
+after
+PYTHONPATH=tools:tests python3 -B -m unittest -v test_fde_extents
+test_counts_fde_missing_from_table (test_fde_extents.FdeExtentTests.test_counts_fde_missing_from_table) ... ok
+test_counts_overlap_instead_of_hiding_it (test_fde_extents.FdeExtentTests.test_counts_overlap_instead_of_hiding_it) ... ok
+test_counts_table_start_that_differs_from_fde (test_fde_extents.FdeExtentTests.test_counts_table_start_that_differs_from_fde) ... ok
+test_decodes_extents_lsda_and_gaps (test_fde_extents.FdeExtentTests.test_decodes_extents_lsda_and_gaps) ... ok
+test_gap_and_tail_measured_from_running_end (test_fde_extents.FdeExtentTests.test_gap_and_tail_measured_from_running_end) ... ok
+test_nested_extents_leave_no_false_gap (test_fde_extents.FdeExtentTests.test_nested_extents_leave_no_false_gap) ... ok
+test_rejects_64_bit_record (test_fde_extents.FdeExtentTests.test_rejects_64_bit_record) ... ok
+test_rejects_augmentation_length_mismatch (test_fde_extents.FdeExtentTests.test_rejects_augmentation_length_mismatch) ... ok
+test_rejects_bad_cie_pointer (test_fde_extents.FdeExtentTests.test_rejects_bad_cie_pointer) ... ok
+test_rejects_bytes_after_terminator (test_fde_extents.FdeExtentTests.test_rejects_bytes_after_terminator) ... ok
+test_rejects_duplicate_augmentation_characters (test_fde_extents.FdeExtentTests.test_rejects_duplicate_augmentation_characters) ... ok
+test_rejects_fde_in_executable_nobits_section (test_fde_extents.FdeExtentTests.test_rejects_fde_in_executable_nobits_section) ... ok
+test_rejects_fde_start_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_fde_start_outside_address_space) ... ok
+test_rejects_header_frame_pointer_mismatch (test_fde_extents.FdeExtentTests.test_rejects_header_frame_pointer_mismatch) ... ok
+test_rejects_length_four_cie (test_fde_extents.FdeExtentTests.test_rejects_length_four_cie) ... ok
+test_rejects_lsda_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_lsda_outside_address_space) ... ok
+test_rejects_missing_terminator (test_fde_extents.FdeExtentTests.test_rejects_missing_terminator) ... ok
+test_rejects_negative_range (test_fde_extents.FdeExtentTests.test_rejects_negative_range) ... ok
+test_rejects_non_alloc_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_non_alloc_eh_frame_section) ... ok
+test_rejects_note_eh_frame_section (test_fde_extents.FdeExtentTests.test_rejects_note_eh_frame_section) ... ok
+test_rejects_personality_slot_outside_address_space (test_fde_extents.FdeExtentTests.test_rejects_personality_slot_outside_address_space) ... ok
+test_rejects_table_entry_that_is_not_an_fde (test_fde_extents.FdeExtentTests.test_rejects_table_entry_that_is_not_an_fde) ... ok
+test_rejects_unsupported_augmentation (test_fde_extents.FdeExtentTests.test_rejects_unsupported_augmentation) ... ok
+test_rejects_unsupported_pointer_encoding (test_fde_extents.FdeExtentTests.test_rejects_unsupported_pointer_encoding) ... ok
+test_zero_lsda_is_null_not_a_pointer (test_fde_extents.FdeExtentTests.test_zero_lsda_is_null_not_a_pointer) ... ok
+test_bool_artifact_size_is_refused (test_fde_extents.GenerateTests.test_bool_artifact_size_is_refused) ... ok
+test_dotted_prefixes_write_distinct_outputs (test_fde_extents.GenerateTests.test_dotted_prefixes_write_distinct_outputs) ... ok
+test_malformed_artifact_identity_is_a_value_error (test_fde_extents.GenerateTests.test_malformed_artifact_identity_is_a_value_error) ... ok
+test_prefix_naming_the_binary_is_refused (test_fde_extents.GenerateTests.test_prefix_naming_the_binary_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.008s
+
+OK

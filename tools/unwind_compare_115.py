@@ -236,7 +236,8 @@ class Image:
             lsda = parse_lsda(self.data, self._offset('.gcc_except_table', fde['lsda']),
                               s['offset'] + s['size'], name_of)
         slot = cie['personality_slot']
-        require(not slot or slot in self.slots, f'personality slot has no relocation: {slot:#x}')
+        if slot:
+            require(slot in self.slots, f'personality slot has no relocation: {slot:#x}')
         out = record(start, fde['end'] - start, self._record_bytes(fde['fde'])[16:], blob,
                      plain(self.slots[slot]) if slot else None, lsda)
         # The augmentation data of the FDE holds the LSDA pointer; it is compared through its table.
