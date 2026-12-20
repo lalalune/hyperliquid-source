@@ -246,11 +246,21 @@ class EvidenceTests(unittest.TestCase):
 
     def test_duplicate_and_missing_relocation_rejected(self):
         row = (0x1000, 8, 0x2000, 0, bytes(24))
-        self.assertEqual(len(path.resolve_slot_records([row], {0x1000})), 1)
+        wanted = {0x1000: None}
+        self.assertEqual(path.resolve_slot_records([row], wanted), {row[0]: row[1:]})
         with self.assertRaisesRegex(ValueError, 'duplicate'):
-            path.resolve_slot_records([row, row], {0x1000})
+            path.resolve_slot_records([row, row], wanted)
         with self.assertRaisesRegex(ValueError, 'missing'):
-            path.resolve_slot_records([row], {0x1000, 0x2000})
+            path.resolve_slot_records([row], {0x1000: None, 0x2000: None})
+
+    def test_relocation_stream_preserves_duplicate_and_missing_slots(self):
+        rows = [r for r in path.relocation_records(self.data, self.secs) if r[0] in path.SLOTS]
+        self.assertEqual(len(rows), len(path.SLOTS))
+        for reason, stream in (('duplicate', rows + rows[:1]), ('missing', rows[1:])):
+            with self.subTest(reason=reason), \
+                    mock.patch.object(path, 'relocation_records', return_value=iter(stream)), \
+                    self.assertRaisesRegex(ValueError, reason):
+                path.make_relocations(self.data, self.secs)
 
     def test_corrupt_relocation_addend_and_type_rejected(self):
         actual = [row for row in path.relocation_records(self.data, self.secs) if row[0] in path.SLOTS]

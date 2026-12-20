@@ -402,7 +402,10 @@ def dynamic_symbol(data, secs, index):
 
 
 def make_relocations(data, secs):
-    found = resolve_slot_records(relocation_records(data, secs), SLOTS)
+    # Keep every occurrence until the resolver has checked for duplicate
+    # slots, without materializing the rest of the ELF relocation table.
+    records = [row for row in relocation_records(data, secs) if row[0] in SLOTS]
+    found = resolve_slot_records(records, SLOTS)
     result = []
     for slot, (typ, sym, addend, name) in sorted(SLOTS.items()):
         info, actual, off, record = found[slot]
