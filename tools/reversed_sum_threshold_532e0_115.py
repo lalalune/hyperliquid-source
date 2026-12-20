@@ -106,6 +106,14 @@ class Holder:
 def reverse_in_place(elements):
     """Swap 16-byte elements front-to-back until cursors cross."""
     elements = list(_elements(elements, "elements"))
+    # Each swapped element is a 16-byte (first, second) pair:
+    # a bytes/list/dict element would swap as a shape the range
+    # never holds. Only the pair shape is read here; the fields
+    # themselves stay unread, as the reversal never reads them.
+    for element in elements:
+        if type(element) is not tuple or len(element) != 2:
+            raise ValueError(
+                "element is not an exact (first, second) tuple")
     lo, hi = 0, len(elements) - 1
     while lo < hi:
         elements[lo], elements[hi] = elements[hi], elements[lo]
@@ -155,17 +163,22 @@ def check(holder, global_pair=()):
     if type(holder) is not Holder:
         raise ValueError("holder is not an exact Holder")
     missing = object()
-    flag_value = getattr(holder, "flag", missing)
-    if flag_value is missing:
-        raise ValueError("holder is missing slot 'flag'")
     range_pair = getattr(holder, "range_pair", missing)
     if range_pair is missing:
         raise ValueError("holder is missing slot 'range_pair'")
-    flag = _exact_int(flag_value, "flag") & 0xFF
     if range_pair is None:
-        # Globals path: the flag byte is never read or written.
-        return None, flag, evaluate_range(
+        # Globals path: the flag byte is never read or written
+        # (see the pinned behaviour above), so a flag slot that
+        # was deleted or rewritten after construction must not
+        # refuse or be masked here -- it is handed back exactly
+        # as stored, untouched. Reading it before this branch
+        # refused a run the binary completes.
+        return None, getattr(holder, "flag", None), evaluate_range(
             _elements(global_pair, "global_pair"))
+    flag_value = getattr(holder, "flag", missing)
+    if flag_value is missing:
+        raise ValueError("holder is missing slot 'flag'")
+    flag = _exact_int(flag_value, "flag") & 0xFF
     elements = list(_elements(range_pair, "range_pair"))
     # Decide before mutating the holder: the sum is order-
     # independent, so a refused element cannot leave the range
