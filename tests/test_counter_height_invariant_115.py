@@ -104,5 +104,17 @@ class CounterHeightInvariantTests(unittest.TestCase):
         self._rejects(0x5a06e1e + 1, b'\x89')
 
 
+
+class ExactCounterHeightInvariantControls(unittest.TestCase):
+    def test_exact_bind_and_render_operands(self):
+        step = {'start': packet.STEP_A, 'end': packet.STEP_A}
+        for args in ((bytearray(), []), (b'', ()), (b'', []), (b'', [step]),
+                     (b'', [step, dict(step)])):
+            with self.assertRaisesRegex(ValueError, 'bind requires'):
+                packet.bind(*args)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
