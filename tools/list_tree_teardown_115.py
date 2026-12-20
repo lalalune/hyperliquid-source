@@ -19,8 +19,8 @@ and recurses into itself (site 0x5d4c961) once the +0x18 chain
 runs deeper than that; the recursion is an implementation
 detail of the same order, not a different rule.
 
-A node dict must carry both ``next`` and ``child``; a missing
-node, a missing field, a node revisited while it is still being
+A node dict must carry exactly ``next`` and ``child``; a missing
+node, a missing or extra field, a node revisited while it is still being
 destroyed (a cycle), or a node deleted twice raises ValueError
 instead of being silently modelled.
 """
@@ -87,6 +87,14 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         if node_addr not in index:
             raise ValueError("missing field %r" % (node_addr,))
         node = index[node_addr]
+        # Node fields are exactly the two pointers read (+0x10,
+        # +0x18): an extra field models state the routine never
+        # reads, and a str-subclass key hash-equals "next"/"child"
+        # without being the exact field name.
+        if type(node) is not dict or set(node) != {"next", "child"} \
+                or any(type(key) is not str for key in node):
+            raise ValueError(
+                "node is not an exact next/child map: %r" % (node,))
         nxt = _qword("next", _require(node, "next"))
         child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
