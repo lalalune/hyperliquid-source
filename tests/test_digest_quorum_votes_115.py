@@ -89,5 +89,27 @@ class DigestQuorumVotesTests(unittest.TestCase):
         self._rejects(self._patch(0x36c82e4 + 1, b'\x08'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_bind_and_call_sites_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytearray(64), [])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [EntryDict(start=0, end=16)])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [{'start': True, 'end': 16}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.bind(bytes(64), [{'start': 0, 'end': True}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytearray(64), {1})
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.call_sites(bytes(64), {True})
+
 if __name__ == '__main__':
     unittest.main()

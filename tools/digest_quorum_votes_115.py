@@ -123,6 +123,8 @@ STAKE_CALLERS = ['0x28a9b70', '0x28a9db0', '0x28aa370', '0x28ab0a0', '0x3686d90'
 
 def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
+    if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
+        raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
     base, code = text(data)
     out = {t: [] for t in wanted}
     pos = code.find(b'\xe8')
@@ -136,6 +138,11 @@ def call_sites(data, wanted):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -151,6 +158,8 @@ def bind(data, fdes):
     ends = {f['start']: f['end'] for f in fdes}
 
     def frame_of(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not starts[i] <= va < ends[starts[i]]:
             raise ValueError(f'{va:#x} has no FDE')
