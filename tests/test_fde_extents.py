@@ -219,6 +219,29 @@ class FdeExtentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
             fde_extents(data)
 
+    def test_rejects_fde_start_outside_address_space(self):
+        # A pcrel start below zero is not an address; it must fail here,
+        # not be carried into extent rows as a negative start_va.
+        data, layout = build()
+        field = OFFSET[FRAME] + layout['fde'][0] + 8
+        struct.pack_into('<i', data, field, -8 - (FRAME + layout['fde'][0] + 8))
+        with self.assertRaisesRegex(ValueError, 'FDE start outside address space'):
+            eh_frame_records(data)
+
+    def test_rejects_lsda_outside_address_space(self):
+        data, layout = build()
+        field = OFFSET[FRAME] + layout['fde'][1] + 17
+        struct.pack_into('<i', data, field, -5 - (FRAME + layout['fde'][1] + 17))
+        with self.assertRaisesRegex(ValueError, 'LSDA pointer outside address space'):
+            eh_frame_records(data)
+
+    def test_rejects_personality_slot_outside_address_space(self):
+        data, layout = build()
+        field = OFFSET[FRAME] + layout['cie']['zPLR'] + 19
+        struct.pack_into('<i', data, field, -8 - (FRAME + layout['cie']['zPLR'] + 19))
+        with self.assertRaisesRegex(ValueError, 'Personality slot outside address space'):
+            eh_frame_records(data)
+
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
