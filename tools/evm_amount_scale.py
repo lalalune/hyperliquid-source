@@ -195,6 +195,16 @@ class Image:
 
 
 def signed(val, bits):
+    # Native operand widths only, exact ints: bool/int subclasses and
+    # values outside the width must not alias a sign-extended operand
+    # (signed(True, 8) == True, signed(0x1ff, 8) == 255 and
+    # signed(-1, 8) == -257 before this guard).
+    if type(val) is not int or type(bits) is not int \
+            or bits not in (8, 16, 32, 64) \
+            or not 0 <= val < (1 << bits):
+        raise ValueError(
+            'signed requires an exact int value within an exact '
+            'native width (8, 16, 32 or 64)')
     return val - (1 << bits) if val >> (bits - 1) else val
 
 
