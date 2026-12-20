@@ -70,6 +70,8 @@ MISS = (0xf5, 1)              # a stub head value no compare in the four functio
 
 
 def pattern(seed, ordinal, callee, n):
+    if type(seed) is not str or type(ordinal) is not int or type(callee) is not str or type(n) is not int:
+        raise ValueError('pattern requires exact str seed/callee and exact int ordinal/n')
     """Deterministic bytes a stub writes: sha256 stream keyed by seed, call ordinal and callee."""
     h, k = b'', 0
     while len(h) < n:
@@ -86,6 +88,8 @@ def stub_bytes(seed, ordinal, callee, n, knob):
 
 
 def ident_bytes(seed, tag, index):
+    if type(seed) is not str or type(tag) is not int or type(index) is not int:
+        raise ValueError('ident_bytes requires exact str seed and exact int tag/index')
     return bytes([tag, index]) + pattern(seed, 0, 'ident', IDENT_LEN - 2)
 
 
@@ -166,6 +170,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -713,6 +719,8 @@ def knobs(fn):
 
 # reconstruction ------------------------------------------------------------------
 def decompose_marker(b):
+    if type(b) is not int:
+        raise ValueError('decompose_marker requires exact int b')
     """rmp Marker::from_u8 as the inline arms of F18R split it: (kind byte in edx, data byte in ecx)."""
     if b < 0x80:
         return 0x00, b             # FixPos(b)
@@ -761,6 +769,8 @@ def parse_spec(text):
 
 
 def parse_segs(toks):
+    if type(toks) not in (list, tuple):
+        raise ValueError('parse_segs requires exact list/tuple toks')
     segs = []
     for t in toks:
         if t == 'E':
@@ -789,6 +799,8 @@ def parse_segs(toks):
 
 
 def head_matches(buf, key):
+    if type(buf) is not bytes or type(key) not in (str, tuple):
+        raise ValueError('head_matches requires exact bytes buf and exact str/tuple key')
     if key in ('*', 'eof'):
         return key == '*'
     v, w = key
@@ -1255,6 +1267,8 @@ def run_image_mutant(spec, data, img, fn, row, site, cases, wants):
 
 # output ----------------------------------------------------------------------------
 def hx(v):
+    if type(v) not in (int, bytes, type(None)):
+        raise ValueError('hx requires exact int/bytes/None v')
     return '-' if v is None else (v.hex() if isinstance(v, bytes) else str(v))
 
 
