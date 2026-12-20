@@ -210,6 +210,81 @@ class UnwindComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHT_SYMTAB_SHNDX'):
             unwind.Object(mutated(xindex))
 
+    def test_object_refuses_ambiguous_records(self):
+        # One relocation per field and one FDE per function place:
+        # a second relocation or FDE must not silently decide which
+        # symbol or record the comparison reads, and a record that
+        # claims bytes past its section is not a record of the
+        # object.
+        cie = struct.pack('<II', 16, 0) + b'\x01zR\0\x01\x78\x10\x01\x1b\0\0\0'
+        plain = relocatable(b'\xc3', b'\0\0\0\0', 1, cie, b'', None, [])
+        pers_cie = struct.pack('<II', 25, 0) + b'\x01zPLR\0\x01\x78\x10\x07\x9b\0\0\0\0\x1b\x1b\0\0\0\0'
+        pers = relocatable(b'\xc3', b'\x04\0\0\0\0\0\0\0', 1, pers_cie,
+                           b'\xff\xff\x01\0', 'rust_eh_personality', [])
+        self.assertEqual(unwind.Object(pers).frame(1, 0)['personality'], 'rust_eh_personality')
+
+        def mutated(base, mutate):
+            data = bytearray(base)
+            mutate(data)
+            return bytes(data)
+
+        def section(data, i):
+            shoff = struct.unpack_from('<Q', data, 40)[0]
+            return shoff + 64 * i, struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i)
+
+        def duplicate_relocation(data):
+            _, s = section(data, 4)
+            first = struct.unpack_from('<Q', data, s[4])[0]
+            struct.pack_into('<Q', data, s[4] + 24, first)
+        with self.assertRaisesRegex(ValueError, 'duplicate relocation'):
+            unwind.Object(mutated(pers, duplicate_relocation)).frame_places()
+
+        def no_relocation(data):
+            at, _ = section(data, 4)
+            struct.pack_into('<I', data, at + 44, 7)
+        with self.assertRaisesRegex(ValueError, 'no relocation'):
+            unwind.Object(mutated(plain, no_relocation)).frame_places()
+
+        def back_off(data):
+            _, s = section(data, 3)
+            fde = s[4] + len(cie)
+            struct.pack_into('<I', data, fde + 4, struct.unpack_from('<I', data, fde + 4)[0] + 4)
+        with self.assertRaisesRegex(ValueError, 'does not name a CIE'):
+            unwind.Object(mutated(plain, back_off)).frame_places()
+
+        def record_beyond(data):
+            _, s = section(data, 3)
+            struct.pack_into('<I', data, s[4], struct.unpack_from('<I', data, s[4])[0] + 4096)
+        with self.assertRaisesRegex(ValueError, 'outside .eh_frame'):
+            unwind.Object(mutated(plain, record_beyond)).frame_places()
+
+        def duplicate_fde(data):
+            # Splice a second FDE for the same place (back-pointer
+            # adjusted) and its relocation into the object.
+            data = bytearray(data)
+            shoff = struct.unpack_from('<Q', data, 40)[0]
+
+            def sec(i):
+                return struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i)
+            frame = sec(3)
+            fde = bytes(data[frame[4] + len(cie):frame[4] + frame[5]])
+            fde2 = bytearray(fde)
+            struct.pack_into('<I', fde2, 4, struct.unpack_from('<I', fde2, 4)[0] + len(fde))
+            entry = struct.pack('<QQq', frame[5] + 8, (1 << 32) | 2, 0)
+            for index, extra in ((3, bytes(fde2)), (4, entry)):
+                s = sec(index)
+                data = bytearray(data[:s[4] + s[5]] + extra + data[s[4] + s[5]:])
+                shoff += len(extra)
+                struct.pack_into('<Q', data, 40, shoff)
+                for i in range(10):
+                    row = struct.unpack_from('<IIQQQQIIQQ', data, shoff + 64 * i)
+                    if row[4] > s[4]:
+                        struct.pack_into('<Q', data, shoff + 64 * i + 24, row[4] + len(extra))
+                struct.pack_into('<Q', data, shoff + 64 * index + 32, s[5] + len(extra))
+            return bytes(data)
+        with self.assertRaisesRegex(ValueError, 'duplicate FDE'):
+            unwind.Object(duplicate_fde(plain)).frame_places()
+
     def test_object_reader_round_trip_and_controls(self):
         for start in (PLAIN, THROWING):
             want = self.target.frame(start)

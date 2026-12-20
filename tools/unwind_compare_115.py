@@ -335,7 +335,12 @@ class Object:
         if i not in self._rel:
             s, out = self.rela.get(i), {}
             if s:
+                require(s[5] % 24 == 0, 'relocation section size is not a multiple of 24')
                 for at, info, add in struct.iter_unpack('<QQq', self.data[s[4]:s[4] + s[5]]):
+                    # A field has one relocation in compiled code; a
+                    # second one would silently decide which symbol
+                    # the field names.
+                    require(at not in out, f'duplicate relocation for field at {at:#x}')
                     out[at] = (info & 0xffffffff, info >> 32, add)
             self._rel[i] = out
         return self._rel[i]
@@ -344,7 +349,9 @@ class Object:
         """Section and offset a pcrel32 relocation to local data refers to."""
         kind, sym, add = rel
         require(kind == R_PC32, 'pcrel32 relocation')
+        require(sym < len(self.syms), f'relocation symbol index outside .symtab: {sym}')
         _, _, shndx, value, _ = self.syms[sym]
+        require(value + add >= 0, 'relocation target before its section')
         return shndx, value + add
 
     def functions(self):
@@ -395,14 +402,26 @@ class Object:
                 continue
             data, rels, pos, cies = self.section(i), self.relocations(i), 0, {}
             while pos < len(data):
+                require(pos + 4 <= len(data), 'truncated .eh_frame record')
                 length = struct.unpack_from('<I', data, pos)[0]
                 if not length:
                     break
-                end, back = pos + 4 + length, struct.unpack_from('<I', data, pos + 4)[0]
+                end = pos + 4 + length
+                # A record that claims bytes past the section is not
+                # a record of this object, however plausible its
+                # first bytes look.
+                require(pos + 8 <= end <= len(data), '.eh_frame record outside .eh_frame')
+                back = struct.unpack_from('<I', data, pos + 4)[0]
                 if not back:
                     cies[pos] = (data[pos:end], parse_cie(data, pos, pos + 8, end, 0, 0))
                 else:
-                    self._sites[self.place(rels[pos + 8])] = (i, pos, end, cies[pos + 4 - back], pos + 4 - back)
+                    require(pos + 8 in rels, 'FDE initial_location has no relocation')
+                    require(pos + 4 - back in cies, 'FDE CIE pointer does not name a CIE')
+                    place = self.place(rels[pos + 8])
+                    # One FDE per function place: a second one would
+                    # silently replace the record compared.
+                    require(place not in self._sites, f'duplicate FDE for section {place[0]} offset {place[1]:#x}')
+                    self._sites[place] = (i, pos, end, cies[pos + 4 - back], pos + 4 - back)
                 pos = end
 
     def frame_places(self):
@@ -420,6 +439,7 @@ class Object:
         blob, field = blank_personality(cie_blob, cie['augmentation'])
         personality = None
         if field is not None:
+            require(cie_at + field in rels, 'CIE personality field has no relocation')
             personality = plain(self.symbol(rels[cie_at + field][1]))
         lsda = None
         if cie['lsda_encoding'] is not None and pos + 17 in rels:
@@ -439,11 +459,15 @@ class Object:
         return out
 
     def symbol(self, index):
+        require(index < len(self.syms), f'symbol index outside .symtab: {index}')
         name, _, shndx, value, _ = self.syms[index]
         if self.text(name):
             return self.text(name)
         hits = [n for n, kind, sec, at, _ in self.syms if (sec, at) == (shndx, value) and kind != 3 and self.text(n)]
-        return self.text(hits[0]) if hits else self.section_name(shndx).split('.data.')[-1]
+        if hits:
+            return self.text(hits[0])
+        require(shndx < len(self.sh), 'symbol section index outside the section table')
+        return self.section_name(shndx).split('.data.')[-1]
 
 
 def differences(compiled, target):
