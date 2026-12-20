@@ -174,7 +174,34 @@ def test_exact_inline_flag():
           "exact inline bools dispose as before")
     print("exact inline flag checks pass")
 
+def test_deleted_modelled_fields_refused():
+    # Deleted modelled fields used to crash with raw
+    # AttributeError/KeyError; they must refuse with ValueError.
+    record = make_record([False] * 4, [7] * 4)
+    del record.fields
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "deleted fields refused")
+    record = make_record([False] * 4, [7] * 4)
+    del record.fields[FIELD_OFFSETS[1]]
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "dropped fields entry refused")
+    for name in ("inline", "capacity", "pointer"):
+        record = make_record([False] * 4, [7] * 4)
+        delattr(record.fields[FIELD_OFFSETS[2]], name)
+        expect_raises(ValueError,
+                      lambda r=record: dispose_record_strings(r),
+                      "deleted heap %s refused" % name)
+    # Inline capacity/pointer stay unread when deleted.
+    record = make_record([True] * 4, [7] * 4)
+    del record.fields[FIELD_OFFSETS[0]].capacity
+    del record.fields[FIELD_OFFSETS[0]].pointer
+    check(dispose_record_strings(record) == [],
+          "deleted inline capacity/pointer stay unread")
+    print("deleted modelled field checks pass")
+
+
 if __name__ == "__main__":
     main()
     test_exact_record_and_fields()
     test_exact_inline_flag()
+    test_deleted_modelled_fields_refused()
