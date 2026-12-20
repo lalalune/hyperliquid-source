@@ -7,6 +7,8 @@ GetMaxColumnFamily call with the pointer loaded from src+0x40.
 The second argument passes the edit to the observer for testing.
 """
 
+from collections.abc import Mapping, MutableMapping
+
 MASK8 = (1 << 8) - 1
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
@@ -48,6 +50,14 @@ def record_fill(src, dst, ptr_qword, oracle):
     the untaken arm stay unread. Returns the destination mapping,
     for chaining.
     """
+    # Documented mappings only: a long list/tuple spells the
+    # field offsets through positional indexing (src[0xd8] is
+    # just element 216), so a sequence was filled as if it were
+    # the record, and a tuple dst crashed raw on the first store
+    # after the snapshot reads.
+    if not isinstance(src, Mapping) or \
+            not isinstance(dst, MutableMapping):
+        raise ValueError("src and dst must be mappings")
     # Read operands once in load order. Validate before committing
     # stores so malformed mappings still leave the edit untouched.
     next_file = _read_field(src, 0xD8, "src") & MASK64
