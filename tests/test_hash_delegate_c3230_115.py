@@ -139,6 +139,23 @@ def test_out_of_contract_lengths_refused():
     assert hash_delegate(_payload("pat", 240), 0) == 0x66B960E005A92DE9
 
 
+def test_strided_memoryview_refused():
+    # memoryview(buf)[::2] is a 1-d byte view of length 200, in
+    # the contract range, but tobytes() gathers every second
+    # byte -- a hash of bytes that exist nowhere in the buffer,
+    # while the delegate reads 200 contiguous bytes. Refuse it;
+    # the contiguous view of the same buffer still hashes.
+    buf = bytearray((i * 31) & 0xFF for i in range(400))
+    try:
+        hash_delegate(memoryview(buf)[::2], 0)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("strided memoryview accepted")
+    assert hash_delegate(memoryview(buf)[:200], 0) == \
+        hash_delegate(bytes(buf[:200]), 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
