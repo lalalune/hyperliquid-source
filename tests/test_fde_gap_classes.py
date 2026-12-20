@@ -109,6 +109,19 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.relocation_references(table, secs, self.ISLANDS)
 
+    def test_relocations_refuse_a_second_relocation_for_one_slot(self):
+        # analyze() resolves slot reads through {source: pointer}, so
+        # two credited relocations for one slot must not silently
+        # decide which island target every read of the slot names --
+        # even when the second target lies outside every island.
+        secs = [{'name': '.rela.dyn', 'type': g.SHT_RELA, 'flags': 2, 'address': 0, 'offset': 0, 'size': 48}]
+        both_inside = struct.pack('<QQq', 0x5000, 8, 0x2000) + struct.pack('<QQq', 0x5000, 37, 0x2004)
+        with self.assertRaisesRegex(ValueError, 'Duplicate relocation slot'):
+            g.relocation_references(both_inside, secs, self.ISLANDS)
+        second_outside = struct.pack('<QQq', 0x5000, 8, 0x2000) + struct.pack('<QQq', 0x5000, 8, 0x4000)
+        with self.assertRaisesRegex(ValueError, 'Duplicate relocation slot'):
+            g.relocation_references(second_outside, secs, self.ISLANDS)
+
     def test_container_skips_nobits_tls(self):
         secs = [{'name': '.tbss', 'type': g.SHT_NOBITS, 'flags': 0x403, 'address': 0x5000, 'size': 0x100},
                 {'name': '.init_array', 'type': 14, 'flags': 3, 'address': 0x5000, 'size': 0x10}]
