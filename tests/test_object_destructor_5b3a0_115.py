@@ -232,3 +232,20 @@ def test_null_buffer_begin_with_nonzero_size_refused():
                             sub_buf_begin=0x1088))
     assert ("memset", PLT_MEMSET, None, 0) in trace
     assert ("free_buffer", PLT_DELETE, None, 0) in trace
+
+
+def test_deleted_modelled_fields_refused():
+    # A field deleted after construction used to crash with a raw
+    # AttributeError; every modelled field destruct() reads must
+    # refuse with ValueError instead.
+    for name in ("member_160", "member_110", "nodes", "buf_begin",
+                 "buf_count", "member_d0", "member_c0", "member_b0",
+                 "sub_buf_begin", "sub_buf_count"):
+        holder = Holder(member_160="m", nodes=["n"], buf_begin=0x5000,
+                        buf_count=1, member_d0="d", sub_buf_begin=0x1088)
+        delattr(holder, name)
+        try:
+            destruct(holder)
+        except ValueError:
+            continue
+        raise AssertionError("deleted %s accepted" % name)
