@@ -45,6 +45,16 @@ def _payload(value):
     return value
 
 
+def _is_null_link(value):
+    # The root (rdi) and the +0x18/+0x10 links are qword pointers,
+    # like the +0x30 payload: an exact integer spelling that masks
+    # to zero is the null link the routine tests for, so it ends
+    # the walk instead of refusing as a non-Node. Bool/int-subclass
+    # and nonzero spellings are not null and still refuse below.
+    return value is None or (type(value) is int
+                             and not value & MASK64)
+
+
 def _node_slots(node):
     """Snapshot (payload, down, next) from an exact Node.
 
@@ -110,7 +120,7 @@ def destroy(root, emit):
     # order, the +0x10 (next) visit, this node's emit, and the
     # down-subtree visit, preserving validation order and the
     # down -> release -> free 0x38 -> next event order exactly.
-    if root is not None:
+    if not _is_null_link(root):
         stack = [(root, None, False)]
         while stack:
             node, payload, is_emit = stack.pop()
@@ -124,10 +134,10 @@ def destroy(root, emit):
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)
-            if nxt is not None:
+            if not _is_null_link(nxt):
                 stack.append((nxt, None, False))
             stack.append((node, payload, True))
-            if down is not None:
+            if not _is_null_link(down):
                 stack.append((down, None, False))
     for event in events:
         emit(event)
