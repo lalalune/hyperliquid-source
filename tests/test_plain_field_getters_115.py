@@ -259,6 +259,43 @@ def test_extra_keys_refuse():
         assert out == [None]
 
 
+def test_str_subclass_keys_refuse():
+    # A str-subclass key equals the documented field name, so it
+    # slipped past the closed-shape set difference; exact-str
+    # keys are required at every level on the read path, and the
+    # store must not happen.
+    class S(str):
+        pass
+
+    cases = []
+    outer = _outer()
+    outer[S("field788")] = outer.pop("field788")
+    cases.append((getter_f, outer))
+    outer = _outer()
+    member = outer["field788"]
+    member[S("field928")] = member.pop("field928")
+    cases.append((getter_f, outer))
+    outer = _outer()
+    sub30 = outer["field788"]["field30"]
+    sub30[S("fieldb30")] = sub30.pop("fieldb30")
+    cases.append((getter_a, outer))
+    outer = _outer()
+    sub8e8 = outer["field788"]["field8e8"]
+    sub8e8[S("fielda78")] = sub8e8.pop("fielda78")
+    cases.append((getter_e, outer))
+    for getter, bad in cases:
+        out = [None]
+        try:
+            getter(bad, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("str-subclass key accepted")
+        assert out == [None]
+    out = [None]
+    assert getter_f(_outer(), out) == 1 and out[0] == 0xFFFFFFFFFFFFFFFF
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -272,6 +309,7 @@ TESTS = [
     test_out_slot_must_be_one_element_list,
     test_inexact_shapes_refuse,
     test_extra_keys_refuse,
+    test_str_subclass_keys_refuse,
     test_packet_checks,
 ]
 
