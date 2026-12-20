@@ -103,9 +103,15 @@ def _dword(value, name):
 def _exact_name(name):
     # Exact str only: a subclass lying through __radd__ could
     # spell a different option name in the reported message
-    # than the entry the gate actually refused.
+    # than the entry the gate actually refused. The native
+    # name is a std::string byte sequence, so a lone surrogate
+    # (no UTF-8 encoding) has no byte spelling either.
     if type(name) is not str:
         raise ValueError("name must be an exact string")
+    try:
+        name.encode()
+    except UnicodeEncodeError:
+        raise ValueError("name must be UTF-8 encodable")
     return name
 
 
