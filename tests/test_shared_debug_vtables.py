@@ -163,5 +163,19 @@ class SharedDebugVtablesTest(unittest.TestCase):
             analyze(self.mutated(0x43D45F, 0, 0x58))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        self.assertEqual(hx(0x10), '0x10')
+        for fn, args in ((hx, (True,)),
+                         (read, (Blob(b'0123'), 0, 2)),
+                         (read, (bytearray(b'0123'), 0, 2)),
+                         (read, (b'0123', True, 2)),
+                         (read, (b'0123', 0, True))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
