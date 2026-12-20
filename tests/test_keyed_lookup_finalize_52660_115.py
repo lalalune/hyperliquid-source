@@ -409,6 +409,28 @@ def test_hooks_are_bound_once():
                           "payload": 1})
 
 
+def test_cyclic_tree_walk_refused_and_releases():
+    # A left child pointing back at itself (key >= value1, so
+    # the walk keeps descending left) looped forever holding
+    # the auxiliary structure. Refuse on the revisit, with the
+    # aux release still running exactly once and nothing
+    # written.
+    root = TreeNode(10)
+    root.left = root
+    node = Node(Key(root))
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(node.key, 5, 20, node, hooks)
+    except ValueError:
+        check("cyclic walk raises", True)
+    else:
+        check("cyclic walk raises", False)
+    check("cyclic walk releases aux once",
+          [event[0] for event in hooks.events]
+          == ["aux_lookup", "aux_release"])
+    check("cyclic walk writes nothing", node.fields == {})
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -431,6 +453,7 @@ def main():
     test_null_qword_key_spelling()
     test_model_objects_and_out_flags_are_exact()
     test_hooks_are_bound_once()
+    test_cyclic_tree_walk_refused_and_releases()
     print("%d checks pass" % len(CHECKS))
 
 

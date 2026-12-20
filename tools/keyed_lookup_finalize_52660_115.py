@@ -164,12 +164,21 @@ def lookup_52660(key, value1, value2, node, hooks,
     try:
         current = key.root
         candidate = key.header
+        seen = set()
         # Root, left and right each have their own qword test. A null
         # child terminates the walk while keeping any earlier candidate.
         while not _is_null_pointer(current):
             if type(current) is not TreeNode:
                 raise ValueError(
                     "tree walk holds a non-modelled node")
+            if id(current) in seen:
+                # A revisited node is a cycle (e.g. a left child
+                # pointing back at itself): the walk would descend
+                # forever holding the auxiliary structure, never
+                # reaching the release. Refuse here, inside the
+                # try, so the paired aux release still runs once.
+                raise ValueError("tree walk revisits a node")
+            seen.add(id(current))
             if _exact(current.key, "node key") < value1:
                 current = current.right
             else:
