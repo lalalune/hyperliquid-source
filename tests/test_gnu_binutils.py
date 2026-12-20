@@ -13,6 +13,7 @@ assert _SPEC is not None and _SPEC.loader is not None
 _MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODULE)
 gnu_tool = _MODULE.gnu_tool
+validated_banner = _MODULE.validated_banner
 
 
 class GnuToolVersionDecodingTests(unittest.TestCase):
@@ -40,6 +41,20 @@ class GnuToolVersionDecodingTests(unittest.TestCase):
                 path, reason = gnu_tool("objdump")
         self.assertEqual(path, str(tool))
         self.assertIn("GNU objdump (GNU Binutils) 2.44", reason)
+
+
+class ValidatedBannerExactTextTests(unittest.TestCase):
+    def test_str_subclass_cannot_spell_a_gnu_banner(self) -> None:
+        class LyingStr(str):
+            def splitlines(self, *args, **kwargs):  # type: ignore[override]
+                return ["GNU objdump (GNU Binutils) 2.44"]
+
+        self.assertIsNone(validated_banner("objdump", LyingStr("LLVM objdump 99")))
+        self.assertEqual(
+            validated_banner("objdump", "GNU objdump (GNU Binutils) 2.44\n"),
+            "GNU objdump (GNU Binutils) 2.44",
+        )
+        self.assertIsNone(validated_banner("objdump", "LLVM objdump 99"))
 
 
 if __name__ == "__main__":
