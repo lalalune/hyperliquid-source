@@ -46,6 +46,14 @@ fn write_0x_addr(out: &mut String, addr: &[u8; 20]) {
     out.push('"');
 }
 
+fn write_0x_cloid(out: &mut String, cloid: &[u8; 16]) {
+    out.push_str("\"0x");
+    for &b in cloid {
+        let _ = write!(out, "{b:02x}");
+    }
+    out.push('"');
+}
+
 fn write_str_slice(out: &mut String, items: &[String]) {
     out.push('[');
     for (i, item) in items.iter().enumerate() {
@@ -2067,4 +2075,199 @@ impl UserStarStateSnapshot {
         out.push_str("]}");
         out
     }
+}
+
+// ============================================================================
+// 33 & 34. OpenOrders (`jt[10]`, `0x2efe900` -> `0x2eaeea0` -> `0x2f143b0`)
+//          & FrontendOpenOrders (`jt[12]`, `0x2efc340` -> `0x2ead460` -> `0x2f15790`)
+// ============================================================================
+
+/// Order side tag matching `0x2ebe5c0` -> `0x2edfcf0` (`0` = `"B"`, `1` = `"A"`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OrderSide {
+    #[default]
+    Buy,
+    Sell,
+}
+
+impl OrderSide {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Buy => "B",
+            Self::Sell => "A",
+        }
+    }
+}
+
+/// Time-in-force tag matching `0x2ec7570` -> `0x2edf080` (jump table `0x641f78`:
+/// `0` = `"Alo"`, `1` = `"Ioc"`, `2` = `"Gtc"`, `3` = `"FrontendMarket"`,
+/// `4` = `"LiquidationMarket"`; `Option::None` is niche tag `5` -> `null`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderTif {
+    Alo,
+    Ioc,
+    Gtc,
+    FrontendMarket,
+    LiquidationMarket,
+}
+
+impl OrderTif {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Alo => "Alo",
+            Self::Ioc => "Ioc",
+            Self::Gtc => "Gtc",
+            Self::FrontendMarket => "FrontendMarket",
+            Self::LiquidationMarket => "LiquidationMarket",
+        }
+    }
+}
+
+/// Open order row matching node #115 arm 10 (`0x2f143b0`, `0x58` B).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct OpenOrderSnapshot {
+    pub coin: String,
+    pub side: OrderSide,
+    pub limit_px: f64,
+    pub sz: f64,
+    pub oid: u64,
+    pub timestamp: u64,
+    pub orig_sz: f64,
+    pub reduce_only: bool,
+    pub cloid: Option<[u8; 16]>,
+}
+
+impl OpenOrderSnapshot {
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"coin":"#);
+        write_json_str(out, &self.coin);
+        let _ = write!(
+            out,
+            r#","side":"{}","limitPx":"{}","sz":"{}","oid":{},"timestamp":{},"origSz":"{}""#,
+            self.side.as_wire_str(),
+            super::wire_amount(self.limit_px),
+            super::wire_amount(self.sz),
+            self.oid,
+            self.timestamp,
+            super::wire_amount(self.orig_sz),
+        );
+        if self.reduce_only {
+            out.push_str(r#","reduceOnly":true"#);
+        }
+        if let Some(cloid) = &self.cloid {
+            out.push_str(r#","cloid":"#);
+            write_0x_cloid(out, cloid);
+        }
+        out.push('}');
+    }
+}
+
+pub fn open_orders_json(rows: &[OpenOrderSnapshot]) -> String {
+    let mut out = String::from("[");
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        row.write_json(&mut out);
+    }
+    out.push(']');
+    out
+}
+
+/// Frontend open order row matching node #115 arm 12 (`0x2f15790`, `0xa8` B).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FrontendOpenOrderSnapshot {
+    pub coin: String,
+    pub side: OrderSide,
+    pub limit_px: f64,
+    pub sz: f64,
+    pub oid: u64,
+    pub timestamp: u64,
+    pub trigger_condition: String,
+    pub is_trigger: bool,
+    pub trigger_px: f64,
+    pub children: Vec<FrontendOpenOrderSnapshot>,
+    pub is_position_tpsl: bool,
+    pub reduce_only: bool,
+    pub order_type: String,
+    pub orig_sz: f64,
+    pub tif: Option<OrderTif>,
+    pub cloid: Option<[u8; 16]>,
+}
+
+impl FrontendOpenOrderSnapshot {
+    /// Projects this row to the arm-10 `openOrders` shape (`#115` `0x2f143b0`).
+    pub fn to_open_order(&self) -> OpenOrderSnapshot {
+        OpenOrderSnapshot {
+            coin: self.coin.clone(),
+            side: self.side,
+            limit_px: self.limit_px,
+            sz: self.sz,
+            oid: self.oid,
+            timestamp: self.timestamp,
+            orig_sz: self.orig_sz,
+            reduce_only: self.reduce_only,
+            cloid: self.cloid,
+        }
+    }
+
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"coin":"#);
+        write_json_str(out, &self.coin);
+        let _ = write!(
+            out,
+            r#","side":"{}","limitPx":"{}","sz":"{}","oid":{},"timestamp":{},"triggerCondition":"#,
+            self.side.as_wire_str(),
+            super::wire_amount(self.limit_px),
+            super::wire_amount(self.sz),
+            self.oid,
+            self.timestamp,
+        );
+        write_json_str(out, &self.trigger_condition);
+        let _ = write!(
+            out,
+            r#","isTrigger":{},"triggerPx":"{}","children":["#,
+            self.is_trigger,
+            super::wire_amount(self.trigger_px),
+        );
+        for (i, child) in self.children.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            child.write_json(out);
+        }
+        let _ = write!(
+            out,
+            r#"],"isPositionTpsl":{},"reduceOnly":{},"orderType":"#,
+            self.is_position_tpsl, self.reduce_only,
+        );
+        write_json_str(out, &self.order_type);
+        let _ = write!(
+            out,
+            r#","origSz":"{}","tif":"#,
+            super::wire_amount(self.orig_sz)
+        );
+        match self.tif {
+            Some(tif) => write_json_str(out, tif.as_wire_str()),
+            None => out.push_str("null"),
+        }
+        out.push_str(r#","cloid":"#);
+        match &self.cloid {
+            Some(cloid) => write_0x_cloid(out, cloid),
+            None => out.push_str("null"),
+        }
+        out.push('}');
+    }
+}
+
+pub fn frontend_open_orders_json(rows: &[FrontendOpenOrderSnapshot]) -> String {
+    let mut out = String::from("[");
+    for (i, row) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        row.write_json(&mut out);
+    }
+    out.push(']');
+    out
 }

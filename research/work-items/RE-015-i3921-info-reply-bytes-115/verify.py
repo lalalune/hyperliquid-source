@@ -94,6 +94,8 @@ ARMS = {
     49: ('settledQuestion', 0x2EF7DF0),
     39: ('borrowLendUserState', 0x2EF5180),
     41: ('allBorrowLendReserveStates', 0x2EF94C0),
+    10: ('openOrders', 0x2EFE900),
+    12: ('frontendOpenOrders', 0x2EFC340),
 }
 
 
@@ -610,6 +612,57 @@ def all_borrow_lend_reserve_states(b: Builder, dst, args):
     mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
 
 
+def _opt_cloid_bytes(cloid) -> bytes:
+    """Option<[u8; 16]> (17 B): u8 tag +0, 16-byte cloid +1 (0x2ec83c0 -> 0x2ede1b0 -> 0x2eabb50)."""
+    if cloid is None:
+        return b'\x00' + b'\xa5' * 16
+    need(len(cloid) == 16, 'cloid len %d' % len(cloid))
+    return b'\x01' + cloid
+
+
+def open_orders(b: Builder, dst, rows):
+    """Vec<OpenOrder> (arm 10, ctor 0x2efe900, vec writer 0x2eaeea0, row writer 0x2f143b0, drop 0x2f039b0).
+    Each 0x58-B row holds coin String +0, f64 limitPx +0x18, f64 sz +0x20, u64 oid +0x28,
+    u64 timestamp +0x30, f64 origSz +0x38, u8 side +0x40 (0='B', 1='A'), bool reduceOnly +0x41
+    (omitted when false), Option<[u8;16]> cloid +0x42..+0x53 (omitted when None), 5 B tail pad."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x58] * len(rows), 0x58)
+    buf = mem.read(dst + 8, 8)
+    for i, (coin, side, limit_px, sz, oid, ts, orig_sz, reduce_only, cloid) in enumerate(rows):
+        need(side in (0, 1) and reduce_only in (0, 1), 'openOrder flags')
+        row = buf + 0x58 * i
+        b.string(row, coin)
+        mem.put_bytes(row + 0x18, struct.pack('<2d2Qd', limit_px, sz, oid, ts, orig_sz))
+        mem.put_bytes(row + 0x40, bytes([side, reduce_only]) + _opt_cloid_bytes(cloid) + b'\xa5' * 5)
+
+
+def frontend_open_orders(b: Builder, dst, rows):
+    """Vec<FrontendOpenOrder> (arm 12, ctor 0x2efc340, vec writer 0x2ead460, row writer 0x2f15790,
+    drop 0x2f02e20 -> 0x2eea880 -> recursive 0x2ee7a10). Each 0xa8-B row holds coin +0x00,
+    triggerCondition +0x18, children Vec<Self> +0x30, orderType +0x48, f64 limitPx +0x60,
+    f64 sz +0x68, u64 oid +0x70, u64 timestamp +0x78, f64 triggerPx +0x80, f64 origSz +0x88,
+    u8 side +0x90, bool isTrigger +0x91, bool isPositionTpsl +0x92, bool reduceOnly +0x93,
+    Option<[u8;16]> cloid +0x94..+0xa5, Option<Tif> tif +0xa5 (0..=4 or 5=null), 2 B tail pad."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0xA8] * len(rows), 0xA8)
+    buf = mem.read(dst + 8, 8)
+    for i, (coin, side, limit_px, sz, oid, ts, trig_cond, is_trig, trig_px, children,
+            is_pos_tpsl, reduce_only, order_type, orig_sz, tif, cloid) in enumerate(rows):
+        need(side in (0, 1) and is_trig in (0, 1) and is_pos_tpsl in (0, 1) and reduce_only in (0, 1),
+             'frontendOrder flags')
+        need(0 <= tif <= 5, 'frontendOrder tif %r' % (tif,))
+        row = buf + 0xA8 * i
+        b.string(row, coin)
+        b.string(row + 0x18, trig_cond)
+        frontend_open_orders(b, row + 0x30, children)
+        b.string(row + 0x48, order_type)
+        mem.put_bytes(row + 0x60, struct.pack('<2d2Q2d', limit_px, sz, oid, ts, trig_px, orig_sz))
+        mem.put_bytes(
+            row + 0x90,
+            bytes([side, is_trig, is_pos_tpsl, reduce_only]) + _opt_cloid_bytes(cloid) + bytes([tif]) + b'\xa5' * 2,
+        )
+
+
 def spot_deploy_state(b: Builder, dst, rows, gas):
     """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
     mem = b.m.memory
@@ -865,6 +918,12 @@ def fill(kind, args, b: Builder):
     if kind == 'allBorrowLendReserveStates':
         all_borrow_lend_reserve_states(b, p, args)
         return 41
+    if kind == 'openOrders':
+        open_orders(b, p, args)
+        return 10
+    if kind == 'frontendOpenOrders':
+        frontend_open_orders(b, p, args)
+        return 12
     raise Fail('unknown kind ' + kind)
 
 
@@ -901,6 +960,10 @@ RES_FIXTURE = (0.65, 1.0, 2000000.0, 1300000.0, 0.08, 0.05, 1000000.0, 0.8)
 RES_ZERO = (None, None, None, None, 0.0, 0.0, 0.0, 0.0)
 RES_EDGE = (0.5, 1.23456789016, 1e21, -0.0, 0.05, 0.0123456789, 2.0 ** 70, 0.8)
 RES_SPECIAL = (None, float('nan'), None, float('inf'), -6e-11, 5e-11, 999.99999999999, 1.0)
+CLOID_SEQ = bytes(range(16))
+CLOID_HEX = bytes.fromhex('deadbeefcafebabe0123456789abcdef')
+CLOID_ZERO = b'\x00' * 16
+ORDER_ESCAPED = b'q"b\\s/ \x08\x0c\n\r\t\x01\x1f\x7f \xc3\xa9\xe2\x82\xac'
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -1075,6 +1138,60 @@ CASES = (
             for i in range(24)
         ]),
     )]
+    + [('openOrders', item) for item in (
+        [],
+        [(b'BTC', 0, 90000.0, 0.25, 99, 1700000000000, 0.5, 0, None)],
+        [(b'ETH', 1, 3500.5, 1.25, 2 ** 64 - 1, 2 ** 64 - 1, 2.0, 1, None)],
+        [(b'SOL', 1, 150.0, 10.0, 7, 1700000000001, 10.0, 0, CLOID_SEQ)],
+        [(ORDER_ESCAPED, 1, 42.25, 3.5, 1234567890123, 1700000000002, 5.0, 1, CLOID_HEX)],
+        [
+            (b'BTC', 0, -0.0, 1.23456789016, 1, 2, 2.0 ** 70, 0, None),
+            (b'HYPE', 1, 1e21, -6e-11, 2 ** 32 + 9, 3, 5e-11, 1, CLOID_SEQ),
+            (b'PURR', 0, float('nan'), float('inf'), 4, 5, float('-inf'), 1, None),
+        ],
+        [
+            (b'', 0, 0.0, 1.0 / 2048.0, 0, 0, 999.99999999999, 1, CLOID_ZERO),
+            (b'USDC', 1, 1.0, 100.0, 2, 3, 100.0, 0, None),
+        ],
+    )]
+    + [('frontendOpenOrders', item) for item in (
+        [],
+        [(b'BTC', 0, 90000.0, 0.25, 99, 1700000000000, b'N/A', 0, 0.0, [], 0, 0, b'Limit', 0.5, 2, None)],
+        [(b'ETH', 1, 84500.0, 1.5, 101, 1700000000100, b'Price below 85000', 1, 85000.0, [],
+          1, 1, b'Stop Market', 2.0, 5, CLOID_HEX)],
+        [
+            (b'A', 0, 1.0, 2.0, 10, 1000, b'N/A', 0, 0.0, [], 0, 0, b'Limit', 2.0, 0, None),
+            (b'B', 1, 2.0, 3.0, 11, 1001, b'N/A', 0, 0.0, [], 0, 1, b'Limit', 3.0, 1, CLOID_SEQ),
+            (b'C', 0, 3.0, 4.0, 12, 1002, b'N/A', 0, 0.0, [], 0, 0, b'Limit', 4.0, 2, None),
+            (b'D', 1, 4.0, 5.0, 13, 1003, b'N/A', 0, 0.0, [], 1, 0, b'Market', 5.0, 3, CLOID_ZERO),
+            (b'E', 0, 5.0, 6.0, 14, 1004, b'N/A', 0, 0.0, [], 0, 1, b'Market', 6.0, 4, None),
+        ],
+        [
+            (ORDER_ESCAPED, 1, 10.5, 2.0, 2 ** 64 - 1, 2 ** 64 - 1, ORDER_ESCAPED, 1, 11.0, [],
+             1, 1, ORDER_ESCAPED, 4.0, 5, CLOID_ZERO),
+            (b'', 0, 0.0, 0.0, 0, 0, b'', 0, 0.0, [], 0, 0, b'', 0.0, 2, None),
+        ],
+        [
+            (b'EDGE1', 0, -0.0, 1.23456789016, 20, 2000, b'N/A', 0, 2.0 ** 70, [],
+             0, 0, b'Limit', 1e21, 0, CLOID_SEQ),
+            (b'EDGE2', 1, -6e-11, 5e-11, 21, 2001, b'N/A', 1, float('nan'), [],
+             1, 1, b'Take Profit Limit', float('inf'), 5, None),
+            (b'EDGE3', 0, float('-inf'), 1.0 / 2048.0, 22, 2002, b'N/A', 0, 999.99999999999, [],
+             0, 0, b'Limit', -0.0, 4, CLOID_HEX),
+        ],
+        [(b'BTC', 0, 90000.0, 1.0, 500, 1700000000500, b'N/A', 0, 0.0, [
+            (b'BTC', 1, 95000.0, 1.0, 501, 1700000000501, b'Price above 95000', 1, 95000.0, [],
+             0, 1, b'Take Profit Market', 1.0, 5, CLOID_SEQ),
+            (b'BTC', 1, 85000.0, 1.0, 502, 1700000000502, b'Price below 85000', 1, 85000.0, [],
+             0, 1, b'Stop Market', 1.0, 1, None),
+        ], 0, 0, b'Limit', 1.0, 2, CLOID_HEX)],
+        [(b'ETH', 1, 3000.0, 2.0, 600, 1700000000600, b'N/A', 0, 0.0, [
+            (b'ETH', 0, 2800.0, 2.0, 601, 1700000000601, b'Price below 2800', 1, 2800.0, [
+                (b'ETH', 1, 2900.0, 2.0, 602, 1700000000602, b'Price above 2900', 1, 2900.0, [],
+                 1, 1, b'Take Profit Limit', 2.0, 3, CLOID_ZERO),
+            ], 0, 1, b'Stop Limit', 2.0, 2, None),
+        ], 0, 0, b'Limit', 2.0, 0, None)],
+    )]
 )
 
 
@@ -1158,6 +1275,37 @@ def run_case(img, kind, args, patches=None):
             need(0x2EE1EE0 in m.seen, 'allBorrowLendReserveStates u64 key writer not reached')
             if any(res is not None for _, res in rows):
                 need(0x2F0FA60 in m.seen, 'allBorrowLendReserveStates reserve writer not reached')
+    if kind == 'openOrders':
+        need({0x2EAEEA0, 0x2F039B0} <= m.seen, 'openOrders vec writer or drop not reached')
+        if args:
+            need({0x2F143B0, 0x2EC25A0, 0x2EBE5C0, 0x2EDFCF0, 0x2EBFD30, 0x2EDF980,
+                  0x2F160C0, 0x2EBB830, 0x2EBF720} <= m.seen,
+                 'openOrders row writer chain not reached')
+            if any(r[7] for r in args):
+                need(0x2EBC090 in m.seen, 'openOrders reduceOnly writer not reached')
+            if any(r[8] is not None for r in args):
+                need({0x2F15F00, 0x2EC83C0, 0x2EDE1B0, 0x2EABB50} <= m.seen,
+                     'openOrders cloid writer not reached')
+    if kind == 'frontendOpenOrders':
+        need({0x2EAD460, 0x2F02E20, 0x2EEA880} <= m.seen,
+             'frontendOpenOrders vec writer or drop not reached')
+        if args:
+            need({0x2F15790, 0x2EE7A10, 0x2EC25A0, 0x2EBE5C0, 0x2EDFCF0, 0x2EBFD30,
+                  0x2EDF980, 0x2F160C0, 0x2EBB830, 0x2EBF720, 0x2EBC990, 0x2EBC090,
+                  0x2EBDC50, 0x2F15F40, 0x2EC7570, 0x2F15F00, 0x2EC83C0} <= m.seen,
+                 'frontendOpenOrders row writer or elem drop chain not reached')
+
+            def _walk_fe(rs):
+                for r in rs:
+                    yield r
+                    yield from _walk_fe(r[9])
+
+            all_fe = list(_walk_fe(args))
+            if any(r[14] < 5 for r in all_fe):
+                need(0x2EDF080 in m.seen, 'frontendOpenOrders tif enum writer not reached')
+            if any(r[15] is not None for r in all_fe):
+                need({0x2EDE1B0, 0x2EABB50} <= m.seen,
+                     'frontendOpenOrders cloid hex encoder not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -1242,7 +1390,21 @@ def static_checks(img):
                        (0x2F0D460, 0x2F0D7B1), (0x2EB1F00, 0x2EB29A8),
                        (0x2F0FA60, 0x2F0FC67)):
         need(img.exact_fde(start) == (start, end), 'allBorrowLendReserveStates FDE at %#x' % start)
+    for start, end in ((0x2EFE900, 0x2EFECAB), (0x2F039B0, 0x2F03A28),
+                       (0x2EAEEA0, 0x2EAEFBD), (0x2F143B0, 0x2F145B1),
+                       (0x2EBE5C0, 0x2EBE740), (0x2EDFCF0, 0x2EDFDC9),
+                       (0x2F160C0, 0x2F160F7), (0x2F15F00, 0x2F15F37),
+                       (0x2EC83C0, 0x2EC85C0), (0x2EDE1B0, 0x2EDE2B4),
+                       (0x2EABB50, 0x2EABCDE)):
+        need(img.exact_fde(start) == (start, end), 'openOrders FDE at %#x' % start)
+    for start, end in ((0x2EFC340, 0x2EFC6EB), (0x2F02E20, 0x2F02E7C),
+                       (0x2EEA880, 0x2EEA8F7), (0x2EE7A10, 0x2EE7B39),
+                       (0x2EAD460, 0x2EAD593), (0x2F15790, 0x2F15ADA),
+                       (0x2EBDC50, 0x2EBDEDE), (0x2F15F40, 0x2F15F77),
+                       (0x2EC7570, 0x2EC774A), (0x2EDF080, 0x2EDF256)):
+        need(img.exact_fde(start) == (start, end), 'frontendOpenOrders FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
+    need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
     off = img.offset(TABLE)
     from x86_115 import decode
     read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
@@ -1310,6 +1472,16 @@ CONTROLS = [
     ('allBorrowLendReserveStates null n -> x', 'code', 0x2EB259F, ord('x')),
     ('allBorrowLendReserveStates ring stride 0x68->0', 'code', 0x2EB263F, 0x00),
     ('allBorrowLendReserveStates btree 0x490->0x488', 'code', 0x2EB2738, 0x88),
+    ('openOrders origSz len 6 -> 5', 'code', 0x2F144E5, 5),
+    ('openOrders reduceOnly off 0x41 -> 0x40', 'code', 0x2F144FA, 0x40),
+    ('openOrders cloid tag off 0x42 -> 0x41', 'code', 0x2F143C0, 0x41),
+    ('order side A -> X (0x6422f7)', 'data', 0x6422F7, ord('X')),
+    ('order cloid len 16 -> 15', 'code', 0x2EC848D, 15),
+    ('frontendOpenOrders trigCond len 16 -> 15', 'code', 0x2F158D7, 15),
+    ('frontendOpenOrders children step 0xa8->0', 'code', 0x2EBDD44, 0x00),
+    ('frontendOpenOrders tif null n -> x', 'code', 0x2EC7639, ord('x')),
+    ('frontendOpenOrders LiqMarket L -> X', 'data', 0x6421A7, ord('X')),
+    ('frontendOpenOrders cloid null n -> x', 'code', 0x2EC84C1, ord('x')),
 ]
 
 
@@ -1326,7 +1498,10 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EF7E49: ord('n'), 0x2F1694D: 15, 0x2F16973: 13, 0x2EC61A4: 0x70,
                     0x2F0FDD8: 12, 0x2EBEE59: ord('n'), 0x642170: ord('p'), 0x2EBF04F: ord('n'),
                     0x2F0F99F: 0x18, 0x2F0FCCF: 0x08, 0x2EAEB38: 0x80,
-                    0x2EB259F: ord('n'), 0x2EB263F: 0x68, 0x2EB2738: 0x90}
+                    0x2EB259F: ord('n'), 0x2EB263F: 0x68, 0x2EB2738: 0x90,
+                    0x2F144E5: 6, 0x2F144FA: 0x41, 0x2F143C0: 0x42, 0x6422F7: ord('A'),
+                    0x2EC848D: 16, 0x2F158D7: 16, 0x2EBDD44: 0xA8, 0x2EC7639: ord('n'),
+                    0x6421A7: ord('L'), 0x2EC84C1: ord('n')}
 
 
 def mutated_image(img, kind, at, value):

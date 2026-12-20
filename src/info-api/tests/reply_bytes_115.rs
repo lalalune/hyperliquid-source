@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 167 replies over 33 arms, interpreted from
+//! selector `0x2f00c30` produces for 182 replies over 35 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -22,6 +22,8 @@ use info_api::response::extended::{
     GossipPriorityAuctionStatusSnapshot, OutcomeSideSpec, SettledOutcomeQuestionId,
     SettledOutcomeQuestionRef, SettledOutcomeSnapshot, SettledOutcomeSpec, SettledQuestionSnapshot,
     SpotDeployStateSnapshot, SpotDeployTokenState, settled_outcome_json, settled_question_json,
+    frontend_open_orders_json, open_orders_json, FrontendOpenOrderSnapshot, OpenOrderSnapshot,
+    OrderSide, OrderTif,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -746,6 +748,70 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.status, 200, "{}", reply.body);
             reply.body
         }
+        "openOrders" => {
+            let rows: Vec<OpenOrderSnapshot> = a()
+                .iter()
+                .map(|row| {
+                    let [coin, side, limit_px, sz, oid, ts, orig_sz, reduce_only, cloid] =
+                        row.list()
+                    else {
+                        panic!("openOrders row {row:?}")
+                    };
+                    OpenOrderSnapshot {
+                        coin: text(coin),
+                        side: order_side(side),
+                        limit_px: limit_px.f(),
+                        sz: sz.f(),
+                        oid: oid.u(),
+                        timestamp: ts.u(),
+                        orig_sz: orig_sz.f(),
+                        reduce_only: reduce_only.u() != 0,
+                        cloid: opt_cloid(cloid),
+                    }
+                })
+                .collect();
+            let writer_body = open_orders_json(&rows);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.open_orders.insert(
+                [0x11; 20],
+                rows.iter()
+                    .map(|o| FrontendOpenOrderSnapshot {
+                        coin: o.coin.clone(),
+                        side: o.side,
+                        limit_px: o.limit_px,
+                        sz: o.sz,
+                        oid: o.oid,
+                        timestamp: o.timestamp,
+                        orig_sz: o.orig_sz,
+                        reduce_only: o.reduce_only,
+                        cloid: o.cloid,
+                        ..FrontendOpenOrderSnapshot::default()
+                    })
+                    .collect(),
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"openOrders","user":"0x1111111111111111111111111111111111111111"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "frontendOpenOrders" => {
+            let rows: Vec<FrontendOpenOrderSnapshot> = a().iter().map(frontend_order).collect();
+            let writer_body = frontend_open_orders_json(&rows);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.open_orders.insert([0x11; 20], rows);
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"frontendOpenOrders","user":"0x1111111111111111111111111111111111111111"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -780,6 +846,60 @@ fn opt_borrow_lend_amount(v: &V) -> Option<BorrowLendAmount> {
     }
 }
 
+fn order_side(v: &V) -> OrderSide {
+    match v.u() {
+        0 => OrderSide::Buy,
+        1 => OrderSide::Sell,
+        other => panic!("order side {other}"),
+    }
+}
+
+fn opt_order_tif(v: &V) -> Option<OrderTif> {
+    match v.u() {
+        0 => Some(OrderTif::Alo),
+        1 => Some(OrderTif::Ioc),
+        2 => Some(OrderTif::Gtc),
+        3 => Some(OrderTif::FrontendMarket),
+        4 => Some(OrderTif::LiquidationMarket),
+        5 => None,
+        other => panic!("order tif {other}"),
+    }
+}
+
+fn opt_cloid(v: &V) -> Option<[u8; 16]> {
+    match v {
+        V::None => None,
+        V::Bytes(b) => Some(b.as_slice().try_into().expect("16-byte cloid")),
+        other => panic!("cloid {other:?}"),
+    }
+}
+
+fn frontend_order(v: &V) -> FrontendOpenOrderSnapshot {
+    let [coin, side, limit_px, sz, oid, ts, trig_cond, is_trig, trig_px, children, is_pos_tpsl, reduce_only, order_type, orig_sz, tif, cloid] =
+        v.list()
+    else {
+        panic!("frontendOpenOrders row {v:?}")
+    };
+    FrontendOpenOrderSnapshot {
+        coin: text(coin),
+        side: order_side(side),
+        limit_px: limit_px.f(),
+        sz: sz.f(),
+        oid: oid.u(),
+        timestamp: ts.u(),
+        trigger_condition: text(trig_cond),
+        is_trigger: is_trig.u() != 0,
+        trigger_px: trig_px.f(),
+        children: children.list().iter().map(frontend_order).collect(),
+        is_position_tpsl: is_pos_tpsl.u() != 0,
+        reduce_only: reduce_only.u() != 0,
+        order_type: text(order_type),
+        orig_sz: orig_sz.f(),
+        tif: opt_order_tif(tif),
+        cloid: opt_cloid(cloid),
+    }
+}
+
 fn abstraction_reply(kind: &str, mode: UserAbstraction) -> String {
     let user = [0x11; 20];
     let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
@@ -806,7 +926,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 167);
+    assert_eq!(rows, 182);
 }
 
 #[test]
@@ -1052,4 +1172,146 @@ fn borrow_lend_user_and_reserve_edge_cases() {
             borrow_lend_reserve_state_json(Some(&sample))
         )
     );
+}
+
+#[test]
+fn open_orders_and_frontend_open_orders_edge_cases() {
+    // Missing user defaults to [] for both openOrders and frontendOpenOrders (including optional dex).
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    let mut empty_srv = InfoApiServer::new(snap.clone());
+    for req in [
+        br#"{"type":"openOrders","user":"0x2222222222222222222222222222222222222222"}"#.as_slice(),
+        br#"{"type":"openOrders","user":"0x2222222222222222222222222222222222222222","dex":""}"#,
+        br#"{"type":"frontendOpenOrders","user":"0x2222222222222222222222222222222222222222"}"#,
+        br#"{"type":"frontendOpenOrders","user":"0x2222222222222222222222222222222222222222","dex":"xyz"}"#,
+    ] {
+        let reply = empty_srv.handle_post(Ipv4Addr::LOCALHOST.into(), req, 0.001);
+        assert_eq!(reply.status, 200);
+        assert_eq!(reply.body, "[]");
+    }
+
+    // Arm 10 & Arm 12 through the same snapshot:
+    // - Arm 10 omits reduceOnly when false and omits cloid when None, emits lowercase 32-hex cloid
+    //   with leading zeros when Some, uses wire_amount (-0.0, 1.23456789016, 2^70, NaN, +/-inf),
+    //   escapes \b/\f by name, and preserves u64::MAX oid/timestamp.
+    // - Arm 12 always emits all 16 keys (including reduceOnly:false, tif:null, cloid:null),
+    //   all 5 OrderTif variants + None, and recursive multi-level children.
+    let cloid_leading_zero = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let grandchild = FrontendOpenOrderSnapshot {
+        coin: "ETH".into(),
+        side: OrderSide::Sell,
+        limit_px: f64::NAN,
+        sz: f64::INFINITY,
+        oid: 3,
+        timestamp: 30,
+        trigger_condition: "Price above 2900".into(),
+        is_trigger: true,
+        trigger_px: f64::NEG_INFINITY,
+        children: vec![],
+        is_position_tpsl: true,
+        reduce_only: true,
+        order_type: "Take Profit Limit".into(),
+        orig_sz: 2.0_f64.powi(70),
+        tif: Some(OrderTif::LiquidationMarket),
+        cloid: Some([0u8; 16]),
+    };
+    let child = FrontendOpenOrderSnapshot {
+        coin: "ETH".into(),
+        side: OrderSide::Buy,
+        limit_px: 2800.0,
+        sz: 1.0,
+        oid: 2,
+        timestamp: 20,
+        trigger_condition: "Price below 2800".into(),
+        is_trigger: true,
+        trigger_px: 2800.0,
+        children: vec![grandchild],
+        is_position_tpsl: false,
+        reduce_only: true,
+        order_type: "Stop Limit".into(),
+        orig_sz: 1.0,
+        tif: Some(OrderTif::FrontendMarket),
+        cloid: None,
+    };
+    let parent = FrontendOpenOrderSnapshot {
+        coin: "A\u{8}\u{c}".into(),
+        side: OrderSide::Sell,
+        limit_px: -0.0,
+        sz: 1.23456789016,
+        oid: u64::MAX,
+        timestamp: u64::MAX,
+        trigger_condition: "N/A".into(),
+        is_trigger: false,
+        trigger_px: -0.0,
+        children: vec![child],
+        is_position_tpsl: false,
+        reduce_only: false,
+        order_type: "Limit".into(),
+        orig_sz: 2.0_f64.powi(70),
+        tif: None,
+        cloid: Some(cloid_leading_zero),
+    };
+    let user = [0x33; 20];
+    snap.open_orders.insert(user, vec![parent.clone()]);
+    let mut srv = InfoApiServer::new(snap);
+
+    let r_open = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"openOrders","user":"0x3333333333333333333333333333333333333333"}"#,
+        0.001,
+    );
+    assert_eq!(r_open.status, 200);
+    assert_eq!(
+        r_open.body,
+        r#"[{"coin":"A\b\f","side":"A","limitPx":"0.0","sz":"1.2345678902","oid":18446744073709551615,"timestamp":18446744073709551615,"origSz":"1180591620717411303424.0","cloid":"0x000102030405060708090a0b0c0d0e0f"}]"#
+    );
+    assert!(!r_open.body.contains(r#""reduceOnly""#));
+
+    // Also verify Arm 10 with reduceOnly:true and cloid:None (omits cloid, emits reduceOnly:true).
+    let ro_no_cloid = OpenOrderSnapshot {
+        coin: "BTC".into(),
+        side: OrderSide::Buy,
+        limit_px: f64::NAN,
+        sz: f64::INFINITY,
+        oid: 7,
+        timestamp: 0,
+        orig_sz: f64::NEG_INFINITY,
+        reduce_only: true,
+        cloid: None,
+    };
+    assert_eq!(
+        open_orders_json(&[ro_no_cloid]),
+        r#"[{"coin":"BTC","side":"B","limitPx":"NaN","sz":"inf","oid":7,"timestamp":0,"origSz":"-inf","reduceOnly":true}]"#
+    );
+
+    let r_fe = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"frontendOpenOrders","user":"0x3333333333333333333333333333333333333333"}"#,
+        0.001,
+    );
+    assert_eq!(r_fe.status, 200);
+    assert_eq!(
+        r_fe.body,
+        r#"[{"coin":"A\b\f","side":"A","limitPx":"0.0","sz":"1.2345678902","oid":18446744073709551615,"timestamp":18446744073709551615,"triggerCondition":"N/A","isTrigger":false,"triggerPx":"0.0","children":[{"coin":"ETH","side":"B","limitPx":"2800.0","sz":"1.0","oid":2,"timestamp":20,"triggerCondition":"Price below 2800","isTrigger":true,"triggerPx":"2800.0","children":[{"coin":"ETH","side":"A","limitPx":"NaN","sz":"inf","oid":3,"timestamp":30,"triggerCondition":"Price above 2900","isTrigger":true,"triggerPx":"-inf","children":[],"isPositionTpsl":true,"reduceOnly":true,"orderType":"Take Profit Limit","origSz":"1180591620717411303424.0","tif":"LiquidationMarket","cloid":"0x00000000000000000000000000000000"}],"isPositionTpsl":false,"reduceOnly":true,"orderType":"Stop Limit","origSz":"1.0","tif":"FrontendMarket","cloid":null}],"isPositionTpsl":false,"reduceOnly":false,"orderType":"Limit","origSz":"1180591620717411303424.0","tif":null,"cloid":"0x000102030405060708090a0b0c0d0e0f"}]"#
+    );
+
+    // Every OrderTif variant + None emits exact wire tag.
+    for (tif, want) in [
+        (Some(OrderTif::Alo), r#""Alo""#),
+        (Some(OrderTif::Ioc), r#""Ioc""#),
+        (Some(OrderTif::Gtc), r#""Gtc""#),
+        (Some(OrderTif::FrontendMarket), r#""FrontendMarket""#),
+        (Some(OrderTif::LiquidationMarket), r#""LiquidationMarket""#),
+        (None, "null"),
+    ] {
+        let row = FrontendOpenOrderSnapshot {
+            tif,
+            ..FrontendOpenOrderSnapshot::default()
+        };
+        let out = frontend_open_orders_json(&[row]);
+        assert!(
+            out.ends_with(&format!(r#","tif":{want},"cloid":null}}]"#)),
+            "tif={tif:?}: {out}"
+        );
+    }
 }

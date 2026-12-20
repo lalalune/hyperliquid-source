@@ -10,12 +10,13 @@
 - The `gossipPriorityAuctionStatus` extension uses `70dd2ba631accd778939fc54ad7ac24730291a67` as its base.
 - The `settledOutcome` and `settledQuestion` extension uses `d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de` as its base.
 - The `borrowLendUserState` and `allBorrowLendReserveStates` extension uses `d94b92e9174b92c7e3ea711156809ea5e48cef6c` as its base.
+- The `openOrders` and `frontendOpenOrders` extension uses `5dd05729a9e4951566fdc9cc300ab252e5f6b417` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 33 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 167 replies.
-- Scope excluded: the other 22 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 35 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 182 replies.
+- Scope excluded: the other 20 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -31,9 +32,9 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 48 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 58 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants
 ```
 
 `verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
@@ -77,6 +78,8 @@ Checks made on every run:
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
 | 33 | validatorL1Votes | `0x2ef9dd0` (-> `0x2eb6900`) | Vec of 0xe0-B rows: voters Option tag u64 +0, BTreeSet<[u8;20]> +8; action +0x20 (below); expireTime u64 +0xd0; quorumReached u8 +0xd8 (row writer `0x2ed6430`) |
 | 0 | fileSnapshot | `0x2efb430` | unit; the constructor stores `null` (`movl $0x6c6c756e` at `0x2efb454`) |
+| 10 | openOrders | `0x2efe900` | Vec of `0x58`-B rows: coin String +0, f64 limitPx +0x18, f64 sz +0x20, u64 oid +0x28, u64 timestamp +0x30, f64 origSz +0x38, u8 side +0x40 (0 `B`, 1 `A`), bool reduceOnly +0x41 (omitted when false), Option<[u8;16]> cloid +0x42..+0x53 (omitted when None) (vec writer `0x2eaeea0`, row writer `0x2f143b0`, drop `0x2f039b0`) |
+| 12 | frontendOpenOrders | `0x2efc340` | Vec of `0xa8`-B rows: coin +0x00, triggerCondition +0x18, recursive children Vec<Self> +0x30, orderType +0x48, f64 limitPx/sz +0x60/+0x68, u64 oid/timestamp +0x70/+0x78, f64 triggerPx/origSz +0x80/+0x88, u8 side +0x90, bools isTrigger/isPositionTpsl/reduceOnly +0x91..+0x93, Option<[u8;16]> cloid +0x94..+0xa5 (null when None), Option<Tif> tif +0xa5 (0..=4 or 5=null) (vec writer `0x2ead460`, row writer `0x2f15790`, drop `0x2f02e20` -> `0x2eea880` -> `0x2ee7a10`) |
 | 14 | maxMarketOrderNtls | `0x2ef6820` | Vec of 16-B rows: u8 +0 (`movzbl` at `0x2eb1981`), f64 +8 (`0x2edf980`) (row writer `0x2eb1920`) |
 | 31 | userRole | `0x2efddf0` | tag byte +0 (writer `0x2ee27b0`, table `0x64230c`), address +1 for tags 2 and 4 |
 | 32 | perpsAtOpenInterestCap | `0x2ef4640` | BTreeSet<String> {root, height, length}: leaf 0x118 B (keys from +8, parent_idx +0x110, len +0x112), internal 0x178 B |
@@ -96,7 +99,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 167 replies. Its SHA-256 is
+header key, Content-Type and body for 182 replies. Its SHA-256 is
+`32c25b807232b28bc334e669c903a83efbe35da40364a5ee73087169645ab491`.
+The header and first 167 rows retain their original SHA-256 of
 `add5e755932f8f983c93b0ba3c8d7cc79dbc16a415f1d06214acbcf56389dd19`.
 The header and first 152 rows retain their original SHA-256 of
 `74ffb3bb13a976528001c088087972b16ebac720db9aaebb8dd5574821dc4cef`.
@@ -553,25 +558,124 @@ payload via `0x2f02740..0x2f02767`.
 These are synthetic writer inputs; the live state queries that populate `borrowLendUserState`
 and `allBorrowLendReserveStates` remain out of scope here.
 
+### Arm 10, openOrders
+
+Jump-table slot `0x6425c0` (discriminant `12 = 10 + 2`, request 9) jumps to arm `0x2f01282`,
+which passes `payload+8` to constructor `0x2efe900..0x2efecab` and drops the vector via
+`0x2f039b0..0x2f03a28` (freeing each row's `coin` String at `+0x00` and the `cap * 0x58` buffer).
+All VA ranges below are exact instruction-aligned half-open `[start, end)` FDE spans verified
+against GNU `objdump`.
+
+- **Row layout and field order (`0x2eaeea0..0x2eaefbd` -> `0x2f143b0..0x2f145b1`).** The vector
+  writer walks `0x58`-byte rows and calls `0x2f143b0`, emitting: `"coin"` (`+0x00`, `0x459ec0`,
+  via `0x2ec25a0`), `"side"` (`+0x40`, `0x45a034`, via `0x2ebe5c0..0x2ebe740` ->
+  `0x2edfcf0..0x2edfdc9`, where `0` is `"B"` at `0x6422f6` and `1` is `"A"` at `0x6422f7`),
+  `"limitPx"` (`+0x18`, `0x6442e4`, via `0x2ebfd30` -> `0x2edf980`), `"sz"` (`+0x20`, `0x6442eb`),
+  `"oid"` (`+0x28`, `0x6442ed`, via thunk `0x2f160c0..0x2f160f7` -> `0x2ebb830`), `"timestamp"`
+  (`+0x30`, `0x6442f0`, via `0x2ebf720`), and `"origSz"` (`+0x38`, `0x6442f9`, len 6 at
+  `0x2f144e4`).
+- **Conditional `reduceOnly` and `cloid` omission.** At `0x2f144f7..0x2f14500`,
+  `lea 0x41(%rbx), %rcx; cmpb $0x0, (%rcx); je 0x2f1451f` skips `"reduceOnly"` (`0x6442ff`, len
+  10, via `0x2ebc090`) completely when `false`. At `0x2f143bd` (`movzbl 0x42(%rdi), %ebp`) and
+  `0x2f1451f` (`test %bpl, %bpl; je 0x2f14538`), `"cloid"` is omitted completely when tag byte
+  `+0x42` is `0`; when nonzero, `0x2f1452e` calls thunk `0x2f15f00..0x2f15f37` ->
+  `0x2ec83c0..0x2ec85c0` (`mov $0x10, %ecx` at `0x2ec848c`) -> `0x2ede1b0..0x2ede2b4` -> GOT
+  slot `0x64e4d08` -> `0x2eabb50..0x2eabcde`, formatting `"0x"` plus 32 lowercase hex digits
+  (nibble table `0x455d40`) with leading zeros preserved.
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On
+  base `5dd05729a9`, `openOrders` and `frontendOpenOrders` shared one 6-field `OpenOrderSummary`
+  loop in `handler.rs` using `json_quote` (emitting `\u0008`/`\u000c` instead of `\b`/`\f`) and
+  raw `String` prices/sizes, omitting `origSz`, `reduceOnly`, and `cloid` on `openOrders`.
+  Replaced `OpenOrderSummary` with `OrderSide`, `OpenOrderSnapshot`, `open_orders_json`, and
+  `FrontendOpenOrderSnapshot::to_open_order`, routing `openOrders` through `open_orders_json`
+  with `wire_amount` and `write_json_str`.
+- [Lines 169–175](replies.tsv#L169-L175) cover empty `[]`, the seeded BTC order (`reduceOnly:
+  false`, `cloid: None`), `Sell` + `u64::MAX` `oid`/`timestamp` + `reduceOnly: true`, `Sell` +
+  `reduceOnly: false` + leading-zero `cloid` (`0x0001..0f`), escaped `coin` (`\b`/`\f`/UTF-8) +
+  `reduceOnly: true` + hex `cloid`, multi-row boundary `f64` values (`-0.0`, `1.23456789016`,
+  `2^70`, `1e21`, `-6e-11`, `5e-11`, `NaN`, `±inf`) with independent `(side, reduceOnly)` pairs,
+  and empty `coin` + all-zero `cloid` (`0x00..00`) + `2^-11` / `999.99999999999`.
+
+### Arm 12, frontendOpenOrders
+
+Jump-table slot `0x6425c8` (discriminant `14 = 12 + 2`, request 11) jumps to arm `0x2f00fad`,
+which passes `payload+8` to constructor `0x2efc340..0x2efc6eb` and drops the vector via
+`0x2f02e20..0x2f02e7c` -> slice drop `0x2eea880..0x2eea8f7` -> recursive element drop
+`0x2ee7a10..0x2ee7b39` (freeing `coin` `+0x00`, `triggerCondition` `+0x18`, recursive `children`
+`+0x30` with `cap * 0xa8`, `orderType` `+0x48`, and finally the outer `cap * 0xa8` buffer).
+
+- **All 16 keys always emitted (`0x2ead460..0x2ead593` -> `0x2f15790..0x2f15ada`).** Each
+  `0xa8`-byte row emits in order: `"coin"` (`+0x00`), `"side"` (`+0x90`), `"limitPx"` (`+0x60`),
+  `"sz"` (`+0x68`), `"oid"` (`+0x70`), `"timestamp"` (`+0x78`), `"triggerCondition"` (`+0x18`,
+  `0x456b20`, len 16 at `0x2f158d6`, via `0x2ebc990`), `"isTrigger"` (`+0x91`, `0x6443db`, via
+  `0x2ebc090`), `"triggerPx"` (`+0x80`, `0x6443e4`), `"children"` (`+0x30`, `0x459108`, via
+  recursive vec writer `0x2ebdc50..0x2ebdede`, stride `0xa8` at `0x2ebdd41`), `"isPositionTpsl"`
+  (`+0x92`, `0x6443ed`), `"reduceOnly"` (`+0x93`, always emitted even when `false`),
+  `"orderType"` (`+0x48`, `0x6443fb`), `"origSz"` (`+0x88`), `"tif"` (`+0xa5`), and `"cloid"`
+  (`+0x94..+0xa5`, always emitted via `0x2f15f00..0x2f15f37` -> `0x2ec83c0..0x2ec85c0`, writing
+  literal `null` at `0x2ec84be` when tag `0`).
+- **`tif` (`Option<OrderTif>` niche at `+0xa5`).** Thunk `0x2f15f40..0x2f15f77` calls
+  `0x2ec7570..0x2ec774a`, which tests `cmpb $0x5, (%rbx)` at `0x2ec7616`: tag `5` writes literal
+  `null` at `0x2ec7636`, while `0..=4` dispatch through `0x2edf080..0x2edf256` (jump table
+  `0x641f78`) to `"Alo"` (`0x642190`), `"Ioc"` (`0x642193`), `"Gtc"` (`0x642196`),
+  `"FrontendMarket"` (`0x642199`), and `"LiquidationMarket"` (`0x6421a7`).
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On
+  base `5dd05729a9`, `frontendOpenOrders` returned the same 6-field array as `openOrders`,
+  missing all 10 frontend fields (`triggerCondition`, `isTrigger`, `triggerPx`, `children`,
+  `isPositionTpsl`, `reduceOnly`, `orderType`, `origSz`, `tif`, `cloid`). Added `OrderTif`,
+  `FrontendOpenOrderSnapshot`, and `frontend_open_orders_json`, updated
+  `InfoStateSnapshot::open_orders` to `BTreeMap<[u8; 20], Vec<FrontendOpenOrderSnapshot>>`, and
+  split `InfoRequestKind::FrontendOpenOrders` to serialize all 16 fields recursively.
+- [Lines 176–183](replies.tsv#L176-L183) cover empty `[]`, the seeded BTC limit order (`tif:
+  "Gtc"`, `cloid: null`), triggered stop-market order (`tif: null`, hex `cloid`), all five `tif`
+  variants in one array, escaped and empty strings across `coin`/`triggerCondition`/`orderType`,
+  boundary `f64` values across `limitPx`/`sz`/`triggerPx`/`origSz`, a 2-child bracket order
+  (exercising the `0xa8` `children` loop step), and a 3-level nested order tree (`parent -> child
+  -> grandchild`) with every recursive allocation freed at exact size.
+
+These are synthetic writer inputs; the live order-book queries that populate `openOrders` and
+`frontendOpenOrders` (including DEX filtering) remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 167 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 182 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `all_borrow_lend_reserve_states_json`,
-`annotation_opt_json`, and the handler for `spotDeployState`, `outcomeTemplates`,
-`aqav2InterestHistory`, `gossipPriorityAuctionStatus`, `settledOutcome`, `settledQuestion`,
-`borrowLendUserState`, `allBorrowLendReserveStates` (tree cases) and the two abstraction replies).
+`annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, and the handler for
+`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
+`settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
+cases), `openOrders`, `frontendOpenOrders`, and the two abstraction replies).
 `maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
-pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases, and
-`borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases.
+pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases,
+`borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases, and
+`openOrders`/`frontendOpenOrders` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 48 mutations over 167 cases. The ten new arm-39 and arm-41
+- `verify.py --check` rejects 58 mutations over 182 cases. The ten new arm-10 and arm-12
+  controls are:
+  - arm 10 `origSz` key length `6 -> 5` at `0x2f144e5` (6/182, lines 170–175);
+  - arm 10 `reduceOnly` offset `0x41 -> 0x40` at `0x2f144fa` (3/182, lines 172, 174 and 175);
+  - arm 10 `cloid` tag offset `0x42 -> 0x41` at `0x2f143c0` (3/182, lines 171, 172 and 174);
+  - shared order `side` `"A"` byte `'A' -> 'X'` at `0x6422f7` (11/182, lines 171–175 and 178–183);
+  - shared order `cloid` hex byte length `16 -> 15` at `0x2ec848d` (10/182, lines 172–175 and 178–183);
+  - arm 12 `triggerCondition` key length `16 -> 15` at `0x2f158d7` (7/182, lines 177–183);
+  - arm 12 `children` stride `0xa8 -> 0x00` at `0x2ebdd44` (1/182, line 182);
+  - arm 12 `tif` `null` literal `'n' -> 'x'` at `0x2ec7639` (4/182, lines 178 and 180–182);
+  - arm 12 `LiquidationMarket` byte `'L' -> 'X'` at `0x6421a7` (2/182, lines 179 and 181);
+  - arm 12 `cloid` `null` literal `'n' -> 'x'` at `0x2ec84c1` (6/182, lines 177 and 179–183).
+  Twelve separate scratch mutations in `src/info-api/src/response/extended.rs` (emitting
+  `"reduceOnly":false` in arm 10, omitting `origSz` in arm 10, emitting `"cloid":null` in arm 10,
+  swapping `"B"`/`"A"` in `OrderSide`, uppercase or unpadded hex in `write_0x_cloid`, `Display`
+  formatting for `limitPx` in arm 10, omitting `"reduceOnly":false` in arm 12, skipping
+  `children` recursion in arm 12, omitting `"tif":null` in arm 12, misspelling
+  `LiquidationMarket`, and omitting `"cloid":null` in arm 12) all failed `reply_bytes_115`; see
+  [offline.log](offline.log).
+- The previous 167-case run rejected 48 mutations. The ten arm-39 and arm-41
   controls are:
   - arm 39 `tokenToState` key length `12 -> 11` at `0x2f0fdd8` (8/167, lines 154–161);
   - arm 39 `health` `null` literal `'n' -> 'x'` at `0x2ebee59` (2/167, lines 154 and 161);
@@ -663,10 +767,10 @@ Controls:
 
 ## Results and limitations
 
-- All 167 reply bodies across 33 of 55 selector arms match the Rust test, including
-  the eight new `borrowLendUserState` and seven new `allBorrowLendReserveStates` cases. This comparison uses exact bytes
+- All 182 reply bodies across 35 of 55 selector arms match the Rust test, including
+  the seven new `openOrders` and eight new `frontendOpenOrders` cases. This comparison uses exact bytes
   without masks.
-- Not covered: the other 22 arms (most need nested maps, sets or `Arc` payloads), the request
+- Not covered: the other 20 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
