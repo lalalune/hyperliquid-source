@@ -98,19 +98,30 @@ fn uncheckpointed_native_writes_roll_back_on_restart() {
 fn native_shard_open_checks_the_group_before_creating_files() {
     use RocksDbShard::*;
     let dir = Dir::new("guards");
-    for (shard, name, allowed) in [
+    // Isolate each case under its own parent directory so `"evmstate"` and
+    // `"EvmState"` do not collide on case-insensitive filesystems (e.g. macOS APFS).
+    for (idx, (shard, name, allowed)) in [
         (EvmState, "xEvmStatey", false),
         (EvmState, "evmstate", true),
         (EvmState, "Exchange", true),
         (Rpc, "xExchangey", false),
         (Exchange, "xRpcy", false),
         (Rpc, "EvmState", true),
-    ] {
-        let home = dir.0.join(name);
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let case_dir = dir.0.join(format!("case-{idx}"));
+        fs::create_dir(&case_dir).unwrap();
+        let home = case_dir.join(name);
         fs::create_dir(&home).unwrap();
         let result = NativeShardKvStore::open(&home, shard);
         if allowed {
             assert!(result.is_ok(), "{shard:?} at {name}");
+            assert!(
+                home.join(shard.dir_name()).join("CURRENT").is_file(),
+                "{shard:?} at {name} did not initialize native RocksDB"
+            );
         } else {
             assert_eq!(result.err().unwrap().kind(), std::io::ErrorKind::InvalidInput);
             assert!(!home.join(shard.dir_name()).exists());
