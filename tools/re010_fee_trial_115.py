@@ -309,13 +309,128 @@ def require(condition, message):
         raise ValueError(message)
 
 
+# One validated identity reader for every entry point below. Exact types
+# only: bool/float/str spellings never alias the int/bool/float/bytes value
+# they compare equal to, containers are tuple/list records of exact shape,
+# and section rows are exact records. The documented native-width reads
+# (dword dates/flag, qword field lengths) keep their masking semantics;
+# what changes is that the value handed in must be an exact int first.
+_U64 = (1 << 64) - 1
+_NAME_CHARS = frozenset(
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-')
+_HEX = frozenset('0123456789abcdef')
+
+
+def _int(value, label, lo=None, hi=None):
+    require(type(value) is int, label + ' is not an exact int')
+    if lo is not None:
+        require(value >= lo, label + ' is below its range')
+    if hi is not None:
+        require(value <= hi, label + ' is above its range')
+    return value
+
+
+def _bool(value, label):
+    require(type(value) is bool, label + ' is not an exact bool')
+    return value
+
+
+def _bytes(value, label):
+    require(type(value) in (bytes, bytearray), label + ' is not exact bytes')
+    return bytes(value)
+
+
+def _seq(value, label, count=None):
+    require(type(value) in (tuple, list), label + ' is not an exact sequence')
+    if count is not None:
+        require(len(value) == count, label + ' has the wrong length')
+    return list(value)
+
+
+def _name(value, label):
+    require(type(value) is str and value
+            and all(ch in _NAME_CHARS for ch in value),
+            label + ' is not an exact name')
+    return value
+
+
+def _digest(value, label='expected digest'):
+    require(type(value) is str and len(value) == 64
+            and all(ch in _HEX for ch in value),
+            label + ' is not a canonical SHA-256 hex digest')
+    return value
+
+
+def _section(row):
+    require(type(row) is dict, 'section is not an exact record')
+    require(set(row) <= {'name', 'type', 'flags', 'address', 'offset', 'size'}
+            and {'type', 'flags', 'address', 'offset', 'size'} <= set(row),
+            'section record has the wrong fields')
+    name = row.get('name', '')
+    require(type(name) is str and '\x00' not in name,
+            'section name is not exact text')
+    out = {'name': name,
+           'type': _int(row['type'], 'section type', 0, 0xffffffff),
+           'flags': _int(row['flags'], 'section flags', 0, _U64),
+           'address': _int(row['address'], 'section address', 0, _U64),
+           'offset': _int(row['offset'], 'section offset', 0, _U64),
+           'size': _int(row['size'], 'section size', 0, _U64)}
+    require(out['address'] + out['size'] <= _U64 + 1
+            and out['offset'] + out['size'] <= _U64 + 1,
+            'section range wraps the address space')
+    return out
+
+
+def _sections(secs):
+    return [_section(row) for row in _seq(secs, 'sections')]
+
+
+def _validate_constants():
+    """The selected-site tables are one identity; a tampered table (dup
+    names, inverted windows, aliased addresses) is refused whole."""
+    _digest(DIGEST, 'pinned digest')
+    for label, table, width in (('FUNCTIONS', FUNCTIONS, 2),
+                                ('WINDOWS', WINDOWS, 3),
+                                ('BRANCHES', BRANCHES, 2),
+                                ('DIRECT_CALLS', DIRECT_CALLS, 2),
+                                ('RIP_CALLS', RIP_CALLS, 2)):
+        require(type(table) is tuple and table, label + ' is not an exact table')
+        names = []
+        for row in table:
+            require(type(row) is tuple and len(row) == width,
+                    label + ' row has the wrong shape')
+            names.append(_name(row[0], label + ' name'))
+            for va in row[1:]:
+                _int(va, label + ' address', 0, _U64)
+            if width == 3:
+                require(row[1] < row[2], label + ' window is inverted')
+        require(len(set(names)) == len(names), label + ' names are not unique')
+    require(len({start for _, start in FUNCTIONS}) == len(FUNCTIONS),
+            'FUNCTIONS starts are not unique')
+    for label, table in (('STORE_SITES', STORE_SITES),
+                         ('SOURCE_SITES', SOURCE_SITES)):
+        require(type(table) is tuple and table, label + ' is not an exact table')
+        for row in table:
+            require(type(row) is tuple and len(row) == 2,
+                    label + ' row has the wrong shape')
+            _int(row[0], label + ' address', 0, _U64)
+            _int(row[1], label + ' address', 0, _U64)
+    require(len(SOURCE_SITES) == len(STORE_SITES) - 1,
+            'store source count mismatch')
+
+
 def verify_digest(data, expected=DIGEST):
+    data = _bytes(data, 'image data')
+    _digest(expected)
     require(hashlib.sha256(data).hexdigest() == expected, 'target SHA-256 mismatch')
 
 
 def file_offset(secs, va, size, executable=False):
-    require(isinstance(va, int) and isinstance(size, int), 'non-integer range')
-    require(va >= 0 and size > 0 and va + size <= 1 << 64, 'invalid address range')
+    secs = _sections(secs)
+    va = _int(va, 'range address', 0, _U64)
+    size = _int(size, 'range size', 1, _U64 + 1)
+    executable = _bool(executable, 'executable')
+    require(va + size <= 1 << 64, 'invalid address range')
     hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
             and va + size <= s['address'] + s['size']
             and (not executable or s['flags'] & 4)]
@@ -325,9 +440,12 @@ def file_offset(secs, va, size, executable=False):
 
 class Image:
     def __init__(self, data):
-        verify_digest(data)
+        # Copy once: a bytearray image is the same identity as its bytes,
+        # and later mutation of the caller's buffer cannot rewrite it.
+        data = _bytes(data, 'image data')
+        verify_digest(data, DIGEST)
         self.data = data
-        self.secs = sections(data)
+        self.secs = _sections(sections(data))
         matches = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] == 4]
         require(len(matches) == 1, 'expected one RELA section')
         sec = matches[0]
@@ -348,20 +466,39 @@ class Image:
         return self.data[off:off + size]
 
     def expect(self, va, prefix, executable=True):
+        prefix = _bytes(prefix, 'expected pattern')
+        require(prefix, 'expected pattern is empty')
         raw = self.read(va, len(prefix), executable)
         require(raw == prefix, 'unexpected instruction or data pattern at ' + hex(va))
         return raw
 
+    def _relocation(self, slot):
+        slot = _int(slot, 'relocation slot', 0, _U64)
+        require(type(self.relocations) is dict
+                and slot in self.relocations, 'missing dynamic relocation')
+        entry = self.relocations[slot]
+        require(type(entry) is tuple and len(entry) == 3,
+                'relocation record has the wrong shape')
+        info = _int(entry[0], 'relocation info', 0, _U64)
+        addend = _int(entry[1], 'relocation addend', -(1 << 63), (1 << 63) - 1)
+        rela_off = _int(entry[2], 'relocation offset', 0, _U64)
+        require(type(self.data) is bytes and rela_off + 24 <= len(self.data),
+                'relocation record outside image')
+        return info, addend, rela_off
+
     def dynamic_import(self, slot):
         """Resolve a selected GLOB_DAT slot with the shared section records."""
-        require(slot in self.relocations, 'missing dynamic relocation')
-        info, addend, rela_off = self.relocations[slot]
+        info, addend, rela_off = self._relocation(slot)
         index, kind = info >> 32, info & 0xffffffff
         require(kind == 6 and index > 0 and addend == 0, 'expected GLOB_DAT import')
-        symbols = [s for s in self.secs if s['name'] == '.dynsym' and s['type'] == 11]
-        strings = [s for s in self.secs if s['name'] == '.dynstr' and s['type'] == 3]
+        secs = _sections(self.secs)
+        symbols = [s for s in secs if s['name'] == '.dynsym' and s['type'] == 11]
+        strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] == 3]
         require(len(symbols) == len(strings) == 1, 'missing dynamic symbol sections')
         syms, names = symbols[0], strings[0]
+        require(syms['offset'] + syms['size'] <= len(self.data)
+                and names['offset'] + names['size'] <= len(self.data),
+                'dynamic symbol sections outside image')
         require(index * 24 + 24 <= syms['size'], 'dynamic symbol index out of range')
         sym_off = syms['offset'] + index * 24
         name_off, info_byte, other, shndx, value, size = struct.unpack_from('<IBBHQQ', self.data, sym_off)
@@ -369,17 +506,23 @@ class Image:
         start = names['offset'] + name_off
         end = self.data.find(b'\x00', start, names['offset'] + names['size'])
         require(start < end, 'unterminated dynamic symbol')
-        name = self.data[start:end].decode('ascii')
+        try:
+            name = self.data[start:end].decode('ascii')
+        except UnicodeDecodeError:
+            raise ValueError('dynamic symbol name is not ASCII')
+        require(all(0x21 <= ord(ch) <= 0x7e for ch in name),
+                'dynamic symbol name is not exact printable ASCII')
         return name, index, rela_off, sym_off, start
 
     def relative_relocation(self, slot):
-        require(slot in self.relocations, 'missing dynamic relocation')
-        info, addend, off = self.relocations[slot]
+        info, addend, off = self._relocation(slot)
         require(info == 8 and addend >= 0, 'expected R_X86_64_RELATIVE without symbol')
         return addend, off, self.data[off:off + 24]
 
 
 def branch(raw, va):
+    raw = _bytes(raw, 'branch bytes')
+    va = _int(va, 'branch address', 0, _U64)
     require(len(raw) >= 2, 'truncated branch')
     if 0x70 <= raw[0] <= 0x7f:
         n, kind, disp = 2, 'jcc_' + format(raw[0] & 15, 'x'), struct.unpack_from('<b', raw, 1)[0]
@@ -391,28 +534,48 @@ def branch(raw, va):
         n, kind, disp = 5, 'jmp', struct.unpack_from('<i', raw, 1)[0]
     else:
         raise ValueError('unsupported branch opcode')
-    return kind, n, va + n + disp
+    target = va + n + disp
+    require(0 <= target <= _U64, 'branch target wraps the address space')
+    return kind, n, target
 
 
 def rel_call(raw, va):
+    raw = _bytes(raw, 'call bytes')
+    va = _int(va, 'call address', 0, _U64)
     require(len(raw) == 5 and raw[0] == 0xe8, 'expected direct rel32 call')
-    return va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    target = va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    require(0 <= target <= _U64, 'call target wraps the address space')
+    return target
 
 
 def rip_target(raw, va, prefix):
+    raw = _bytes(raw, 'RIP-relative bytes')
+    va = _int(va, 'RIP-relative address', 0, _U64)
+    prefix = _bytes(prefix, 'RIP-relative prefix')
+    require(prefix, 'RIP-relative prefix is empty')
     require(len(raw) == len(prefix) + 4 and raw.startswith(prefix), 'unexpected RIP-relative opcode')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    require(0 <= target <= _U64, 'RIP-relative target wraps the address space')
+    return target
 
 
 def table_entry(image, table, index, count):
-    require(0 <= index < count, 'table index out of bounded selection')
+    table = _int(table, 'table address', 0, _U64)
+    index = _int(index, 'table index', 0, _U64)
+    count = _int(count, 'table count', 1, _U64)
+    require(index < count, 'table index out of bounded selection')
     slot = table + 4 * index
-    raw = image.read(slot, 4)
-    return slot, table + struct.unpack('<i', raw)[0], raw
+    require(slot + 4 <= _U64 + 1, 'table slot wraps the address space')
+    raw = _bytes(image.read(slot, 4), 'table entry bytes')
+    require(len(raw) == 4, 'table entry read is truncated')
+    target = table + struct.unpack('<i', raw)[0]
+    require(0 <= target <= _U64, 'table target wraps the address space')
+    return slot, target, raw
 
 
 def decoded_store(raw):
     """Decode only the four store forms used by the two selected write blocks."""
+    raw = _bytes(raw, 'store bytes')
     if raw.startswith(b'\x48\xc7\x00') and len(raw) >= 7:
         return 0, 8, 7, int.from_bytes(raw[3:7], 'little', signed=True)
     forms = ((b'\x0f\x11\x40', 16), (b'\xf2\x0f\x11\x40', 8),
@@ -427,6 +590,7 @@ def decoded_store(raw):
 
 def decoded_stack_load(raw):
     """Decode only stack-load forms used by the two selected write blocks."""
+    raw = _bytes(raw, 'stack load bytes')
     if raw.startswith(bytes.fromhex('0f288424')) and len(raw) >= 8:
         return struct.unpack_from('<i', raw, 4)[0], 16, 8
     forms = ((bytes.fromhex('f20f104424'), 8), (bytes.fromhex('0f284424'), 16),
@@ -439,6 +603,8 @@ def decoded_stack_load(raw):
 
 def state_copy(raw_load, raw_store):
     """Decode selected stack-to-output MOV pairs, checking the register match."""
+    raw_load = _bytes(raw_load, 'state copy load bytes')
+    raw_store = _bytes(raw_store, 'state copy store bytes')
     if (len(raw_load) == 8 and len(raw_store) == 7 and
             raw_load[:2] == bytes.fromhex('0f10') and raw_load[3] == 0x24 and
             raw_store[:2] == bytes.fromhex('0f11') and
@@ -455,7 +621,10 @@ def state_copy(raw_load, raw_store):
 
 def selected_conversion_path(lengths, parser_words, float_ok):
     """Synthetic converter control flow with helper results as explicit inputs."""
-    require(len(lengths) == len(parser_words) == len(float_ok) == 4, 'need four inputs')
+    lengths = _seq(lengths, 'field lengths', 4)
+    parser_words = [_int(w, 'parser word', 0, 0xffff)
+                    for w in _seq(parser_words, 'parser words', 4)]
+    float_ok = [_bool(v, 'float flag') for v in _seq(float_ok, 'float flags', 4)]
     for field in (1, 0, 3, 2):
         require(type(lengths[field]) is int, 'invalid field length')
         if lengths[field] & 0xFFFFFFFFFFFFFFFF >= 101:
@@ -480,11 +649,20 @@ def supports_template(field_values, templates, overrides):
     converter output lane order. It does not validate decimal parsing, state,
     date arithmetic, allocation, or any target execution.
     """
-    require(len(field_values) == 4, 'need four field values')
+    def lanes_of(values, label):
+        values = _seq(values, label, 4)
+        for v in values:
+            require(type(v) is float, label + ' lane is not an exact float')
+        return values
+    field_values = lanes_of(field_values, 'field values')
+    templates = [lanes_of(row, 'template row')
+                 for row in _seq(templates, 'templates')]
+    overrides = _seq(overrides, 'overrides')
+    for v in overrides:
+        require(type(v) is float, 'override is not an exact float')
     lanes = (field_values[1], field_values[0], field_values[3], field_values[2])
     pair = False
     for row in templates:
-        require(len(row) == 4, 'need four template lanes')
         if row[0] == lanes[0] and row[2] == lanes[2]:
             pair = True
             if row[1] == lanes[1] and row[3] == lanes[3]:
@@ -515,7 +693,16 @@ def date_fast_path(packed, delta):
 def selected_precedence(flag, active, conversion_word, accepted, prior_date,
                         adjusted_90, now_date, adjusted_14, improves):
     """Synthetic normal-control model; date helper results are explicit inputs."""
+    # Every input is read through the identity reader first, even the
+    # ones this precedence would not reach: a malformed spelling is not
+    # made valid by an earlier gate firing.
     require(type(flag) is int, 'flag is not a byte')
+    active = _bool(active, 'active')
+    conversion_word = _int(conversion_word, 'conversion word', 0, 0xffff)
+    accepted = _bool(accepted, 'accepted')
+    for date in (prior_date, adjusted_90, now_date, adjusted_14):
+        require(type(date) is int, 'date is not a dword')
+    improves = _bool(improves, 'improves')
     flag &= 255  # flag byte; high bits never participate
     if flag or active:
         return ('word', 0x149 + 4 * flag)
@@ -523,8 +710,6 @@ def selected_precedence(flag, active, conversion_word, accepted, prior_date,
         return ('word', conversion_word)
     if not accepted:
         return ('word', 0x14a)
-    for date in (prior_date, adjusted_90, adjusted_14):
-        require(type(date) is int, 'date is not a dword')
     # The date helpers hand back dwords, as signed32 and date_fast_path
     # already read them: high bits never participate, so a dword of zero
     # carried in a wider word is still the zero result (and a prior date
@@ -542,6 +727,13 @@ def selected_precedence(flag, active, conversion_word, accepted, prior_date,
 
 
 def tsv(rows):
+    rows = [_seq(row, 'tsv row') for row in _seq(rows, 'tsv rows')]
+    for row in rows:
+        for cell in row:
+            require(type(cell) is int
+                    or (type(cell) is str
+                        and not any(ch in cell for ch in '\t\n\r\x00')),
+                    'tsv cell is not an exact int or plain text')
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerows(rows)
@@ -549,9 +741,28 @@ def tsv(rows):
 
 
 def build(image):
+    _validate_constants()
+    require(isinstance(image, Image), 'build needs an authenticated Image')
+    require(type(image.data) is bytes, 'image data is not exact bytes')
+    verify_digest(image.data, DIGEST)
+    require(_sections(image.secs) == _sections(sections(image.data)),
+            'image sections do not describe the image data')
     _, index = unwind_index(image.data)
     _, frames = eh_frame_records(image.data, image.secs)
-    indexed = {row['start']: row for row in index}
+    indexed = {}
+    for row in index:
+        require(type(row) is dict and type(row.get('start')) is int
+                and row['start'] not in indexed,
+                'unwind index starts are not unique exact addresses')
+        indexed[row['start']] = row
+    for frame in frames:
+        require(type(frame) is dict
+                and set(frame) == {'fde', 'cie', 'start', 'end', 'lsda'}
+                and all(type(frame[k]) is int
+                        for k in ('fde', 'cie', 'start', 'end'))
+                and frame['end'] >= frame['start']
+                and (frame['lsda'] is None or type(frame['lsda']) is int),
+                'FDE record is not an exact record')
     by_start = {}
     for frame in frames:
         by_start.setdefault(frame['start'], []).append(frame)
@@ -940,7 +1151,7 @@ def build(image):
         'ordinal': ordinal,
         'scope': 'selected static paths; no target execution, full CFG, Rust implementation or equivalence',
     }
-    return {
+    packet = {
         'functions.tsv': tsv(funcs), 'bodies.tsv': tsv(bodies), 'windows.tsv': tsv(windows),
         'branches.tsv': tsv(branches), 'calls.tsv': tsv(edges), 'tables.tsv': tsv(tables),
         'fields.tsv': tsv(fields), 'field-routes.tsv': tsv(routes),
@@ -948,14 +1159,234 @@ def build(image):
         'immediates.tsv': tsv(immediates), 'literals.tsv': tsv(literals),
         'summary.json': (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode(),
     }
+    _validate_packet(packet)
+    return packet
 
 
-def main():
+_PACKET_HEADERS = {
+    'functions.tsv': ['role', 'start_va', 'end_va_exclusive', 'file_offset',
+                      'size', 'fde_va', 'cie_va', 'lsda_va', 'unwind_index',
+                      'body_sha256'],
+    'bodies.tsv': ['role', 'start_va', 'file_offset', 'body_hex'],
+    'windows.tsv': ['name', 'scope', 'owner', 'start_va', 'end_va_exclusive',
+                    'file_offset', 'size', 'bytes_hex', 'sha256'],
+    'branches.tsv': ['name', 'site_va', 'file_offset', 'raw_hex', 'kind',
+                     'fallthrough_va', 'target_va'],
+    'calls.tsv': ['name', 'scope', 'site_va', 'file_offset',
+                  'instruction_hex', 'kind', 'slot_va',
+                  'relocation_file_offset', 'relocation_hex', 'target_va',
+                  'target_role'],
+    'tables.tsv': ['name', 'index', 'table_va', 'slot_va',
+                   'slot_file_offset', 'raw_hex', 'target_va'],
+    'fields.tsv': ['index', 'descriptor_va', 'file_offset',
+                   'relocation_file_offset', 'relocation_hex', 'literal_va',
+                   'length', 'literal_hex', 'literal_ascii'],
+    'field-routes.tsv': ['index', 'field_name', 'arm_va',
+                         'duplicate_branch_va', 'duplicate_target_va',
+                         'duplicate_name_va', 'missing_name_va',
+                         'value_call_va', 'value_callee_va', 'output_store_va',
+                         'output_offset', 'store_hex'],
+    'descriptors.tsv': ['name', 'descriptor_va', 'file_offset',
+                        'rela_file_offset', 'rela_hex', 'literal_va', 'length',
+                        'literal_hex', 'literal_ascii'],
+    'lane-map.tsv': ['lane', 'field_index', 'field_name', 'length_read_va',
+                     'length_disp', 'length_raw_hex', 'output_store_va',
+                     'output_disp', 'output_raw_hex'],
+    'stores.tsv': ['path', 'site_va', 'file_offset', 'instruction_hex',
+                   'record_offset', 'width', 'immediate'],
+    'write-dataflow.tsv': ['path', 'load_va', 'load_file_offset', 'load_hex',
+                           'stack_offset', 'load_width', 'store_va',
+                           'record_offset', 'store_width'],
+    'state-copy.tsv': ['load_va', 'load_file_offset', 'load_hex',
+                       'stack_offset', 'store_va', 'store_file_offset',
+                       'store_hex', 'output_offset', 'width'],
+    'imports.tsv': ['name', 'scope', 'site_va', 'site_file_offset',
+                    'instruction_hex', 'slot_va', 'relocation_file_offset',
+                    'relocation_hex', 'symbol_index', 'symbol_file_offset',
+                    'symbol_hex', 'name_file_offset', 'symbol_name'],
+    'immediates.tsv': ['name', 'site_va', 'instruction_hex', 'value'],
+    'literals.tsv': ['name', 'va', 'file_offset', 'length', 'raw_hex',
+                     'ascii_or_float'],
+}
+_SUMMARY_COUNTS = (
+    'selected_fdes', 'contextual_functions_enrolled_as_selected',
+    'selected_windows', 'context_windows', 'selected_branch_sites',
+    'selected_call_edges', 'context_call_edges', 'table_entries',
+    'field_descriptors', 'record_store_sites', 'record_source_sites',
+    'context_state_copy_sites', 'imported_symbol_sites', 'ordinal')
+
+
+def _validate_packet(files):
+    """Strict packet reader: exact file set, canonical TSV/JSON bytes,
+    pinned headers and site-name order, summary counts recomputed from
+    the TSV rows. A tampered count, duplicate JSON key, NaN, quoted or
+    blank TSV row, or renamed site is refused, not reinterpreted."""
+    _validate_constants()
+    require(type(files) is dict
+            and set(files) == set(_PACKET_HEADERS) | {'summary.json'},
+            'packet file set is not the declared evidence set')
+    tables = {}
+    for name, header in _PACKET_HEADERS.items():
+        blob = files[name]
+        require(type(blob) is bytes, name + ' is not exact bytes')
+        try:
+            text = blob.decode('utf-8')
+        except UnicodeDecodeError:
+            raise ValueError(name + ' is not UTF-8')
+        rows = list(csv.reader(io.StringIO(text, newline=''), delimiter='\t'))
+        require(rows and rows[0] == header, name + ' header is not pinned')
+        for row in rows:
+            require(len(row) == len(header), name + ' row width drifted')
+            for cell in row:
+                require(not any(ch in cell for ch in '\t\n\r\x00'),
+                        name + ' cell is not plain text')
+        require(tsv(rows) == blob, name + ' is not canonical TSV')
+        tables[name] = rows[1:]
+
+    def names(table):
+        return [row[0] for row in tables[table]]
+    require(names('functions.tsv') == [role for role, _ in FUNCTIONS],
+            'functions.tsv roles drifted from the selected table')
+    require(names('bodies.tsv') == [role for role, _ in FUNCTIONS],
+            'bodies.tsv roles drifted from the selected table')
+    require(names('windows.tsv') == [name for name, _, _ in WINDOWS],
+            'windows.tsv names drifted from the selected table')
+    require(names('branches.tsv') == [name for name, _ in BRANCHES],
+            'branches.tsv names drifted from the selected table')
+    require(names('calls.tsv') == [name for name, _ in DIRECT_CALLS]
+            + [name for name, _ in RIP_CALLS],
+            'calls.tsv names drifted from the selected tables')
+    for row in tables['windows.tsv']:
+        require(row[1] in ('selected', 'context'),
+                'windows.tsv scope is not exact')
+    for row in tables['calls.tsv']:
+        require(row[1] in ('selected', 'context'),
+                'calls.tsv scope is not exact')
+
+    blob = files['summary.json']
+    require(type(blob) is bytes, 'summary.json is not exact bytes')
+
+    def no_dupes(pairs):
+        out = {}
+        for key, value in pairs:
+            require(key not in out, 'summary.json has a duplicate key')
+            out[key] = value
+        return out
+
+    def no_constant(value):
+        raise ValueError('summary.json carries a non-JSON constant')
+    try:
+        summary = json.loads(blob.decode('utf-8'),
+                             object_pairs_hook=no_dupes,
+                             parse_constant=no_constant)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError('summary.json is not strict JSON: ' + str(exc))
+    require(type(summary) is dict, 'summary.json is not an object')
+    require((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()
+            == blob, 'summary.json is not canonical JSON')
+    require(set(summary) == {'schema', 'binary_sha256', 'coordinate_system',
+                             'action_type', 'internal_tag', 'execute_bias',
+                             'scope'} | set(_SUMMARY_COUNTS),
+            'summary.json fields drifted')
+    require(summary['schema'] == 're010-start-fee-trial-115/v1'
+            and summary['binary_sha256'] == DIGEST
+            and summary['coordinate_system']
+            == 'linked ELF VA and zero-based file offset'
+            and summary['action_type'] == 'StartFeeTrialAction'
+            and summary['scope'] == 'selected static paths; no target '
+            'execution, full CFG, Rust implementation or equivalence',
+            'summary.json identity drifted')
+    for key in _SUMMARY_COUNTS:
+        _int(summary[key], 'summary ' + key, 0, _U64)
+    for key in ('internal_tag', 'execute_bias'):
+        value = summary[key]
+        require(type(value) is str and value.startswith('0x')
+                and len(value) > 2
+                and all(ch in _HEX for ch in value[2:])
+                and (len(value) == 3 or value[2] != '0'),
+                'summary ' + key + ' is not canonical hex')
+    expected = {
+        'selected_fdes': len(tables['functions.tsv']),
+        'contextual_functions_enrolled_as_selected': 0,
+        'selected_windows': sum(1 for r in tables['windows.tsv']
+                                if r[1] == 'selected'),
+        'context_windows': sum(1 for r in tables['windows.tsv']
+                               if r[1] == 'context'),
+        'selected_branch_sites': len(tables['branches.tsv']),
+        'selected_call_edges': sum(1 for r in tables['calls.tsv']
+                                   if r[1] == 'selected'),
+        'context_call_edges': sum(1 for r in tables['calls.tsv']
+                                if r[1] == 'context'),
+        'table_entries': len(tables['tables.tsv']),
+        'field_descriptors': len(tables['fields.tsv']),
+        'record_store_sites': len(tables['stores.tsv']),
+        'record_source_sites': len(tables['write-dataflow.tsv']),
+        'context_state_copy_sites': len(tables['state-copy.tsv']),
+        'imported_symbol_sites': len(tables['imports.tsv']),
+    }
+    for key, value in expected.items():
+        require(summary[key] == value,
+                'summary ' + key + ' does not match the packet rows')
+    return summary
+
+
+def read_packet(directory):
+    """Read a written packet through the strict reader, writing nothing."""
+    require(isinstance(directory, (str, Path)) and str(directory),
+            'packet directory is not an exact path')
+    directory = Path(directory)
+    require(directory.is_dir() and not directory.is_symlink(),
+            'packet directory does not exist')
+    entries = {entry.name: entry for entry in directory.iterdir()}
+    declared = set(_PACKET_HEADERS) | {'summary.json'}
+    # A committed packet also carries README.md + MANIFEST.sha256; the
+    # pair is either both present (and the manifest digests are checked)
+    # or both absent (a freshly generated --out directory).
+    require(set(entries) in (declared, declared | {'README.md',
+                                                  'MANIFEST.sha256'}),
+            'packet file set is not the declared evidence set')
+    blobs = {}
+    for name, entry in entries.items():
+        require(entry.is_file() and not entry.is_symlink(),
+                'packet entry is not a plain file: ' + name)
+        blobs[name] = entry.read_bytes()
+    if 'MANIFEST.sha256' in blobs:
+        try:
+            lines = blobs['MANIFEST.sha256'].decode('utf-8')
+        except UnicodeDecodeError:
+            raise ValueError('MANIFEST.sha256 is not UTF-8')
+        require(lines.endswith('\n'),
+                'MANIFEST.sha256 is not canonical text')
+        listed = {}
+        for line in lines.splitlines():
+            digest, sep, name = line.partition('  ')
+            require(sep and name and name not in listed
+                    and '/' not in name,
+                    'MANIFEST.sha256 line is not canonical')
+            listed[name] = _digest(digest, 'manifest digest')
+        require(list(listed) == sorted(declared | {'README.md'}),
+                'MANIFEST.sha256 file list drifted')
+        for name, digest in listed.items():
+            require(hashlib.sha256(blobs[name]).hexdigest() == digest,
+                    'MANIFEST.sha256 digest mismatch: ' + name)
+    files = {name: blobs[name] for name in declared}
+    _validate_packet(files)
+    return files
+
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, required=True)
-    args = parser.parse_args()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--out', type=Path)
+    group.add_argument('--check', type=Path)
+    args = parser.parse_args(argv)
     image = Image(BINARY.read_bytes())
     generated = build(image)
+    if args.check is not None:
+        require(read_packet(args.check) == generated,
+                'packet does not match a regeneration')
+        return
     args.out.mkdir(parents=True, exist_ok=True)
     for name, data in generated.items():
         (args.out / name).write_bytes(data)
