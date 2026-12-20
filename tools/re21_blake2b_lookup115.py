@@ -322,7 +322,9 @@ def digest_checked(data, expected=SHA256):
 
 
 def read_va(data, secs, va, size, *, executable=False):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    # Exact ints only: bool/int subclasses spell an address/size
+    # (size=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or size')
     if va + size > (1 << 64):
         raise ValueError('address overflow')
@@ -580,14 +582,14 @@ def model_lookup(key, direct, controls, buckets, map_seed, process_word, *, entr
             raise ValueError('direct table has wrong length')
         return direct[idx]
     if entry_count is not None:
-        if not isinstance(entry_count, int) or entry_count < 0:
+        if type(entry_count) is not int or entry_count < 0:
             raise ValueError('invalid map entry count')
         if entry_count == 0:
             return None
     count = len(controls)
     if count < 16 or count & (count - 1) or len(buckets) != count:
         raise ValueError('invalid synthetic hash table')
-    if any(not 0 <= c <= 255 for c in controls):
+    if any(type(c) is not int or not 0 <= c <= 255 for c in controls):
         raise ValueError('invalid control byte')
     mask = count - 1
     h = key_hash(key, map_seed, process_word)
