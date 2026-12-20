@@ -83,6 +83,13 @@ def release(ref, events):
     if ref is None:
         return
     name = _validate_ref(ref, allow_new_object=True)
+    if ref.owners == 0:
+        # Zero owners is the state after the destroying release
+        # (or before any incref): releasing again decremented to
+        # -1, recorded a release, and never destroyed, leaving an
+        # impossible negative count later pairs would absorb.
+        # Refuse before any decrement or event.
+        raise ValueError("cannot release a zero-owner ref")
     ref.owners -= 1
     events.append(("release", name))
     if ref.owners == 0:
