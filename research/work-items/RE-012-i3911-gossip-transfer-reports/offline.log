@@ -1,0 +1,184 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Ordinary tuples
+
+running 4 tests
+test clocked_events ... ok
+test fixed_events ... events.jsonl 14336 rows 1469052 bytes
+ok
+test producer_offsets ... ok
+test short_writes ... 637 compact output limits
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Typed reports
+labels 7 first choices 58 terminal strings 2
+
+running 4 tests
+test clocked_events ... ok
+test fixed_events ... events.jsonl 14336 rows 1469052 bytes
+ok
+test producer_offsets ... ok
+test short_writes ... 637 compact output limits
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+labels 7 first choices 58 terminal strings 2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+identical output 1469052 df01f3f0bac4391aa135f0dfcdff0e3289eddfab7607050a8fdda426e0f1b372
+text patterns and out-of-range destinations call 800448 37394 lea 438704 2
+embedded 0x25ecc10 0x25ecd97 cmovne 480f45e8
+embedded 0x25ef140 0x25ef2c7 cmovne 480f45e8
+embedded 0x25ef620 0x25ef7c8 call e885e8d2ff
+embedded 0x25ef620 0x25ef7e9 call e864e8d2ff
+embedded 0x25f0ae0 0x25f0ba3 call ff15fae8ee03
+embedded 0x25f51f0 0x25f6051 jmp e9e8f4ffff
+embedded 0x25f51f0 0x25f61de jmp e9e8f4ffff
+embedded 0x25f6ee0 0x25f70c4 cmovne 4c0f45e8
+embedded 0x25f7350 0x25f7607 jmp e9e8fdffff
+embedded 0x25f7350 0x25f7628 jmp e9e8fdffff
+embedded 0x4774800 0x47749b4 cmp 4839e8
+embedded 0x50e29a0 0x50e2c57 jmp e9e8fdffff
+embedded 0x50e29a0 0x50e2c78 jmp e9e8fdffff
+embedded 0x50e4c70 0x50e4db4 call ff15e8a63f01
+decoded 96 line calls 90579 bytes 21962 instructions ed436a8c5b5d7d5d80850775778897103f6c8850604603ff2ea9d19e43b33f67 c916cd5417eb0a10fd3b85dcfbaeb957ca31ec7642b34992ca871ac203d791b0
+caller quorum 0x166 row 0x25ec3d0
+caller quorum_at 0x29 row 0x25ec3d0
+caller reject 0x177 row 0x25f4d70
+caller reject_at 0x33 row 0x25f4d70
+caller state 0x166 row 0x25ef140
+caller state_at 0x29 row 0x25ef140
+caller kvs 0x166 row 0x25f65e0
+caller kvs_at 0x29 row 0x25f65e0
+caller greeting 0x165 row 0x25f6ee0
+caller greeting_at 0x26 row 0x25f6ee0
+caller state_error 0x184 row 0x25ecc10
+caller state_error_at 0x3c row 0x25ecc10
+caller kvs_error 0x184 row 0x25f0600
+caller kvs_error_at 0x3c row 0x25f0600
+0x2d4ebd0 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 db472917c344199a7add99e37124e8da6adcadadfc9e11f47c11ff849a9166db
+0x2d4d2c0 626 raw 575 fixed 574 fields 13 sites 5 cf2b96073d4d2e722ab1eff6563e0ebb148068b94b88cad4d49369b779bbed9b 1e7de74a0403d510ef1375b1579aef955f9e4fdbf374db5a118ab62aa4a4a0d3
+0x2d4de70 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 43be92ae1e54e6e42ecc89abc80d5e358a5ce26b6127d792933c2671437cf8aa
+0x2d4cea0 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 3d729b8fcd3c5fa338fe35d2ea9c26a38b073e58bc4e08b7308ffde9456b4deb
+0x2d4d0b0 521 raw 478 fixed 477 fields 11 sites 3 ea7728a84def860a854f58b9de9a809376ac6c9f2ca3dab09d5ca015ab255a44 4c03b85023b42cf9d5e9016036af3cab38b9ac52077c4e46b3796aa16c9d8671
+0x2d4d9d0 640 raw 590 fixed 588 fields 13 sites 5 73da95f37fa2d2f97d69d47347d3974d3903cfb795150e19442eb05e2f65f3e4 e7b00294cb34c11c574dc7b28b4482eaff3bc9310d07847bc017bd77215afbf2
+0x2d4d750 640 raw 589 fixed 588 fields 13 sites 5 73da95f37fa2d2f97d69d47347d3974d3903cfb795150e19442eb05e2f65f3e4 211b9b6d23050d7992719a7ba53b312076346367a34d9c54fa8346c6c1646e8a
+0x25ec3d0 1149 raw 1058 fixed 1053 fields 24 sites 8 c762a915ab89775edd8678222e2ec9f2b2e538ebda17450fb7b781bd04aa1b68 cc17487b0966b94583e6eb1b3f492b5aaa26e12bb147f36217c6aa39ce91df81
+0x25f4d70 1149 raw 1058 fixed 1053 fields 24 sites 8 93a2267a6e16adf8883a56c3dfbb699d310b29bef760b3c3da3bcabb39aceffb ec3279646a6d3986bb4b0f16b7bda1214579bd384cd043233a59e636b652682a
+unequal 0x25ef140 1236 1237 test at 0x180 instructions 290 fields 27 ranges 8 f5a5c2ba68492cc6d10b9a855efdc307e7b8403f0a07be30a78d38f1cee5742d b182831093d381ac550a1a26c0d760cea7268f45e72937293307473a4d60f62e
+0x25f65e0 1037 raw 953 fixed 949 fields 22 sites 6 8b4f848bdcdd4038974d4a9cfd9aedb6836ef6b95423db1f08c58df62b71634c d00db171f06bc246106e6f8a0326eccf70c2687a4d1f196ceea529f3ce95ae67
+unequal 0x25f6ee0 1126 1127 test at 0x1dd instructions 268 fields 25 ranges 7 41cd92e821803f18649718287fbb15147107bfff5e06069e3d9d8a41ec753246 f65424244237c44fd6ad96cadc6b117dbb330c6eb291ddd594151db7ca0fd514
+unequal 0x25ecc10 1448 1449 test at 0x180 instructions 339 fields 31 ranges 9 ca8f137ce677cadfe431577f3745aa7d147812cb603885ddd545a61acdef4934 e5753193a3dc0c16111dd9018046e350984f52d74af1134a99984c28ccd8fbb1
+0x25f0600 1247 raw 1147 fixed 1143 fields 26 sites 7 3ac962bc5202c3dc09ccb9f71a0888826f492085c75976323b64c72ce16543fd 04982359e5cbb7bdead574642e3438d2c08776b7788aaf77a29dcec2887929e4
+0x2774670 230 raw 215 fixed 214 fields 4 sites 0 2d26be9618d030dafc9259f68976afe229bd6c0df15ee775d7a78e70f2132167 c5ca1bc71349da86dc826f9c2e28c28cc6b2335a1e635113f3ba9ba3f62cadd4
+0x25fba40 322 raw 294 fixed 294 fields 7 sites 0 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553 a3f2aa624b8cecfbcad2cb06d77906b37b2ff0e7dcba564334dac670d4bebe16
+0x26a71c0 365 raw 333 fixed 333 fields 8 sites 0 6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0 32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600
+0x25bd380 382 raw 358 fixed 350 fields 8 sites 0 4668f4275012dc6a542c02fa89dc5ad297cf3c4814de012948ba97c84fccf694 8d385e5d9e551e3e8a34da190c8139e85910e2f8ada940e356eba592f0e1d343
+0x25be0d0 290 raw 234 fixed 234 fields 14 sites 0 a902fda1b5ab9041a197c7017ed3dc84b721e00de4fb376571b93425c88f2d44 a7ebbf5c7062bd657579466b1dc784d9e319dbf9ad98bc96abdbb8281be78970
+0x25bf330 552 raw 512 fixed 512 fields 10 sites 0 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b 99cbf31fe9220ad4cbc4788c82e3c3233e580dcd9219aef920bac7bb0f6ad18d
+0x14c37f0 171 raw 149 fixed 139 fields 8 sites 0 bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+0x231e050 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+0x14cac50 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 f56298b1374a10b591992a8a3571356add62e2f8dabd11cb02a7bad56fff9ee7
+0x231dc90 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+0x14cab60 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 7f425c6ac0d38d22a9035e25462a2fa9b1d889a823b5f9c1f866b1559aecf515
+0x25f9bf0 206 raw 186 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 31eb2098c5a6f7d3a4650a8c843fe98991e653983af318cb1ace4d122003b763
+0x14c4d00 209 raw 189 fixed 189 fields 5 sites 2 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+0x2df6940 213 raw 161 fixed 161 fields 13 sites 4 1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a 38f782e5f6d7609074a8f0e4cb6ef6e4e3cd29f1a514a17eb426703039b2e590
+0x2dd9980 103 raw 79 fixed 79 fields 6 sites 2 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 880126b0bb327c628744706d5039eb3afaaa856a199ff393a4d7f0a702617e14
+local digit tables 2 target 1
+26 functions 12368 bytes 281 fields 66 exception ranges
+greeting 0x2acd866 0x454700 0x2d4d0b0 0x25f6ee0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte')]
+reject 0x2acdd23 0x4359f6 0x2d4d2c0 0x25f4d70 [(0, 'qword'), (8, 'qword'), (16, 'qword'), (24, 'dword'), (32, 'qword')]
+kvs 0x2aceab5 0x605768 0x2d4cea0 0x25f65e0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'movsd')]
+state_error 0x2aceeda 0x60571d 0x2d4d9d0 0x25ecc10 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (28, 'byte'), (32, 'xmmword'), (48, 'qword')]
+state 0x2acf032 0x605736 0x2d4de70 0x25ef140 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte'), (24, 'movsd')]
+kvs_error 0x2acf24f 0x605752 0x2d4d750 0x25f0600 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (32, 'xmmword'), (48, 'qword')]
+greeting 0x2ad1760 0x454700 0x2d4d0b0 0x25f6ee0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte')]
+reject 0x2ad1c3e 0x4359f6 0x2d4d2c0 0x25f4d70 [(0, 'qword'), (8, 'qword'), (16, 'qword'), (24, 'dword'), (32, 'qword')]
+quorum 0x2ad1d5a 0x6055cf 0x2d4ebd0 0x25ec3d0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'qword')]
+kvs 0x2ad2abb 0x605768 0x2d4cea0 0x25f65e0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'movsd')]
+state_error 0x2ad2eb0 0x60571d 0x2d4d9d0 0x25ecc10 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (28, 'byte'), (32, 'xmmword'), (48, 'qword')]
+state 0x2ad3005 0x605736 0x2d4de70 0x25ef140 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte'), (24, 'movsd')]
+kvs_error 0x2ad321c 0x605752 0x2d4d750 0x25f0600 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (32, 'xmmword'), (48, 'qword')]
+caller quorum 0x166 row 0x25ec3d0
+caller quorum_at 0x29 row 0x25ec3d0
+caller reject 0x177 row 0x25f4d70
+caller reject_at 0x33 row 0x25f4d70
+caller state 0x166 row 0x25ef140
+caller state_at 0x29 row 0x25ef140
+caller kvs 0x166 row 0x25f65e0
+caller kvs_at 0x29 row 0x25f65e0
+caller greeting 0x165 row 0x25f6ee0
+caller greeting_at 0x26 row 0x25f6ee0
+caller state_error 0x184 row 0x25ecc10
+caller state_error_at 0x3c row 0x25ecc10
+caller kvs_error 0x184 row 0x25f0600
+caller kvs_error_at 0x3c row 0x25f0600
+0x2d4ebd0 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 db472917c344199a7add99e37124e8da6adcadadfc9e11f47c11ff849a9166db
+0x2d4d2c0 626 raw 575 fixed 574 fields 13 sites 5 cf2b96073d4d2e722ab1eff6563e0ebb148068b94b88cad4d49369b779bbed9b 1e7de74a0403d510ef1375b1579aef955f9e4fdbf374db5a118ab62aa4a4a0d3
+0x2d4de70 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 43be92ae1e54e6e42ecc89abc80d5e358a5ce26b6127d792933c2671437cf8aa
+0x2d4cea0 522 raw 479 fixed 478 fields 11 sites 3 bb5846097848b86c88437adfcb6cb7ddd98fef0992cf2ad45caeb9ba4285af45 3d729b8fcd3c5fa338fe35d2ea9c26a38b073e58bc4e08b7308ffde9456b4deb
+0x2d4d0b0 521 raw 478 fixed 477 fields 11 sites 3 ea7728a84def860a854f58b9de9a809376ac6c9f2ca3dab09d5ca015ab255a44 4c03b85023b42cf9d5e9016036af3cab38b9ac52077c4e46b3796aa16c9d8671
+0x2d4d9d0 640 raw 590 fixed 588 fields 13 sites 5 73da95f37fa2d2f97d69d47347d3974d3903cfb795150e19442eb05e2f65f3e4 e7b00294cb34c11c574dc7b28b4482eaff3bc9310d07847bc017bd77215afbf2
+0x2d4d750 640 raw 589 fixed 588 fields 13 sites 5 73da95f37fa2d2f97d69d47347d3974d3903cfb795150e19442eb05e2f65f3e4 211b9b6d23050d7992719a7ba53b312076346367a34d9c54fa8346c6c1646e8a
+0x25ec3d0 1149 raw 1058 fixed 1053 fields 24 sites 8 c762a915ab89775edd8678222e2ec9f2b2e538ebda17450fb7b781bd04aa1b68 cc17487b0966b94583e6eb1b3f492b5aaa26e12bb147f36217c6aa39ce91df81
+0x25f4d70 1149 raw 1058 fixed 1053 fields 24 sites 8 93a2267a6e16adf8883a56c3dfbb699d310b29bef760b3c3da3bcabb39aceffb ec3279646a6d3986bb4b0f16b7bda1214579bd384cd043233a59e636b652682a
+unequal 0x25ef140 1236 1237 test at 0x180 instructions 290 fields 27 ranges 8 f5a5c2ba68492cc6d10b9a855efdc307e7b8403f0a07be30a78d38f1cee5742d b182831093d381ac550a1a26c0d760cea7268f45e72937293307473a4d60f62e
+0x25f65e0 1037 raw 953 fixed 949 fields 22 sites 6 8b4f848bdcdd4038974d4a9cfd9aedb6836ef6b95423db1f08c58df62b71634c d00db171f06bc246106e6f8a0326eccf70c2687a4d1f196ceea529f3ce95ae67
+unequal 0x25f6ee0 1126 1127 test at 0x1dd instructions 268 fields 25 ranges 7 41cd92e821803f18649718287fbb15147107bfff5e06069e3d9d8a41ec753246 f65424244237c44fd6ad96cadc6b117dbb330c6eb291ddd594151db7ca0fd514
+unequal 0x25ecc10 1448 1449 test at 0x180 instructions 339 fields 31 ranges 9 ca8f137ce677cadfe431577f3745aa7d147812cb603885ddd545a61acdef4934 e5753193a3dc0c16111dd9018046e350984f52d74af1134a99984c28ccd8fbb1
+0x25f0600 1247 raw 1147 fixed 1143 fields 26 sites 7 3ac962bc5202c3dc09ccb9f71a0888826f492085c75976323b64c72ce16543fd 04982359e5cbb7bdead574642e3438d2c08776b7788aaf77a29dcec2887929e4
+0x2774670 230 raw 215 fixed 214 fields 4 sites 0 2d26be9618d030dafc9259f68976afe229bd6c0df15ee775d7a78e70f2132167 c5ca1bc71349da86dc826f9c2e28c28cc6b2335a1e635113f3ba9ba3f62cadd4
+0x25fba40 322 raw 294 fixed 294 fields 7 sites 0 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553 a3f2aa624b8cecfbcad2cb06d77906b37b2ff0e7dcba564334dac670d4bebe16
+0x26a71c0 365 raw 333 fixed 333 fields 8 sites 0 6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0 32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600
+0x25bd380 382 raw 358 fixed 350 fields 8 sites 0 4668f4275012dc6a542c02fa89dc5ad297cf3c4814de012948ba97c84fccf694 8d385e5d9e551e3e8a34da190c8139e85910e2f8ada940e356eba592f0e1d343
+0x25be0d0 290 raw 234 fixed 234 fields 14 sites 0 a902fda1b5ab9041a197c7017ed3dc84b721e00de4fb376571b93425c88f2d44 a7ebbf5c7062bd657579466b1dc784d9e319dbf9ad98bc96abdbb8281be78970
+0x25bf330 552 raw 512 fixed 512 fields 10 sites 0 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b 99cbf31fe9220ad4cbc4788c82e3c3233e580dcd9219aef920bac7bb0f6ad18d
+0x14c37f0 171 raw 149 fixed 139 fields 8 sites 0 bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+0x231e050 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+0x14cac50 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 f56298b1374a10b591992a8a3571356add62e2f8dabd11cb02a7bad56fff9ee7
+0x231dc90 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+0x14cab60 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 7f425c6ac0d38d22a9035e25462a2fa9b1d889a823b5f9c1f866b1559aecf515
+0x25f9bf0 206 raw 186 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 31eb2098c5a6f7d3a4650a8c843fe98991e653983af318cb1ace4d122003b763
+0x14c4d00 209 raw 189 fixed 189 fields 5 sites 2 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+0x2df6940 213 raw 161 fixed 161 fields 13 sites 4 1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a 38f782e5f6d7609074a8f0e4cb6ef6e4e3cd29f1a514a17eb426703039b2e590
+0x2dd9980 103 raw 79 fixed 79 fields 6 sites 2 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 880126b0bb327c628744706d5039eb3afaaa856a199ff393a4d7f0a702617e14
+local digit tables 2 target 1
+26 functions 12368 bytes 281 fields 66 exception ranges
+greeting 0x2acd866 0x454700 0x2d4d0b0 0x25f6ee0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte')]
+reject 0x2acdd23 0x4359f6 0x2d4d2c0 0x25f4d70 [(0, 'qword'), (8, 'qword'), (16, 'qword'), (24, 'dword'), (32, 'qword')]
+kvs 0x2aceab5 0x605768 0x2d4cea0 0x25f65e0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'movsd')]
+state_error 0x2aceeda 0x60571d 0x2d4d9d0 0x25ecc10 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (28, 'byte'), (32, 'xmmword'), (48, 'qword')]
+state 0x2acf032 0x605736 0x2d4de70 0x25ef140 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte'), (24, 'movsd')]
+kvs_error 0x2acf24f 0x605752 0x2d4d750 0x25f0600 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (32, 'xmmword'), (48, 'qword')]
+greeting 0x2ad1760 0x454700 0x2d4d0b0 0x25f6ee0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte')]
+reject 0x2ad1c3e 0x4359f6 0x2d4d2c0 0x25f4d70 [(0, 'qword'), (8, 'qword'), (16, 'qword'), (24, 'dword'), (32, 'qword')]
+quorum 0x2ad1d5a 0x6055cf 0x2d4ebd0 0x25ec3d0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'qword')]
+kvs 0x2ad2abb 0x605768 0x2d4cea0 0x25f65e0 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (24, 'movsd')]
+state_error 0x2ad2eb0 0x60571d 0x2d4d9d0 0x25ecc10 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (28, 'byte'), (32, 'xmmword'), (48, 'qword')]
+state 0x2ad3005 0x605736 0x2d4de70 0x25ef140 [(0, 'qword'), (8, 'qword'), (16, 'dword'), (20, 'byte'), (24, 'movsd')]
+kvs_error 0x2ad321c 0x605752 0x2d4d750 0x25f0600 [(0, 'qword'), (8, 'qword'), (16, 'movsd'), (24, 'dword'), (32, 'xmmword'), (48, 'qword')]
+second compilation agrees
+control no_trace quorum 880 04f425326ba4b4dc808622cc1305cd03783103b4849b00ea514e238b351ef532 target 1149
+control no_trace reject 880 30a4c4e180c2ef1ba635ad5865e91ebf1e2527c3ff5ab68ca261130e2113c911 target 1149
+control no_trace state 855 0d7120bcb7c3fd2e439a2995bfdc8d2210967e692e02ebf597e40c547f3f1603 target 1237
+control no_trace kvs 627 20f68a563ec22e8948fb518dc3558f35ec246e2f913b68058c3348e75063436b target 1037
+control no_trace greeting 856 02ca5b50b9b54e3c4647e9cca47e1a078cda078e046de2df62ea001e4cae8a6e target 1127
+control no_trace state_error 925 d7ebf6d2268422b0d719bfa1564e7f1eff19af8927eb6742ef9f48893eaccfd1 target 1449
+control no_trace kvs_error 712 a20c1bc6fccb7c03d2e86481552e9e5f1e6e58c6ad53f8d1987ecefc27cf1876 target 1247
+control labels quorum 1149 c762a915ab89775edd8678222e2ec9f2b2e538ebda17450fb7b781bd04aa1b68 target 1149
+control labels reject 1149 93a2267a6e16adf8883a56c3dfbb699d310b29bef760b3c3da3bcabb39aceffb target 1149
+control labels state 1236 f5a5c2ba68492cc6d10b9a855efdc307e7b8403f0a07be30a78d38f1cee5742d target 1237
+control labels kvs 1037 8b4f848bdcdd4038974d4a9cfd9aedb6836ef6b95423db1f08c58df62b71634c target 1037
+control labels greeting 1126 41cd92e821803f18649718287fbb15147107bfff5e06069e3d9d8a41ec753246 target 1127
+control labels state_error 1371 2c5aae736af8b4cf68e584b8e99c69d9b1a66ed96022a7aac3b8526c5b1349f3 target 1449
+control labels kvs_error 1167 3fdb208c30b850da5e0ad4a9d7891e1e152da8b29a13696729af14f2b351b960 target 1247
+2de2318b25d79d35009b7f308fd10c4bb46ac287fe25ca9a50e17299d1b53494 bodies.bin
+38203dbd3412a55126b87f580dd2819e01f3a00bc897a6a976e33dda1d3cb942 records.json

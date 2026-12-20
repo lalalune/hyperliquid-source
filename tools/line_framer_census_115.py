@@ -155,27 +155,38 @@ def _site_list(sites, name):
     return sites
 
 
-def index_calls(base, code):
+def _candidate(target, name, byte_scan):
+    # A full-text byte pattern can start inside a different instruction.
+    # For example, #115 0x25ef2c7 is the ModR/M byte of a cmovne.
+    # A displacement read at that byte cannot denote a negative ELF VA.
+    # Keep standalone validation strict and never index a wrapped address.
+    if byte_scan is True and not 0 <= target < _VA_LIMIT:
+        return False
+    _va(target, name)
+    return True
+
+
+def index_calls(base, code, *, byte_scan=False):
     _window(base, code, 'call index')
     calls = {}
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
             target = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
-            _va(target, 'call target')
-            calls.setdefault(target, []).append(base + i)
+            if _candidate(target, 'call target', byte_scan):
+                calls.setdefault(target, []).append(base + i)
     return calls
 
 
-def index_leas(base, code):
+def index_leas(base, code, *, byte_scan=False):
     _window(base, code, 'lea index')
     leas = {}
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         if i + 7 <= len(code):
             target = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
-            _va(target, 'lea target')
-            leas.setdefault(target, []).append(base + i)
+            if _candidate(target, 'lea target', byte_scan):
+                leas.setdefault(target, []).append(base + i)
     return leas
 
 
@@ -225,7 +236,7 @@ def frame_finder(fdes):
     return find
 
 
-def calls_in(base, code, lo, hi):
+def calls_in(base, code, lo, hi, *, byte_scan=False):
     _window(base, code, 'call census')
     _va(lo, 'call census lo')
     if type(hi) is not int or not base <= lo <= hi <= base + len(code):
@@ -236,8 +247,8 @@ def calls_in(base, code, lo, hi):
         k = m.start()
         if k + 5 <= len(body):
             target = lo + k + 5 + struct.unpack_from('<i', body, k + 1)[0]
-            _va(target, 'call target')
-            out.append((lo + k, target))
+            if _candidate(target, 'call target', byte_scan):
+                out.append((lo + k, target))
     return out
 
 
@@ -352,8 +363,8 @@ def bind(data, fdes):
     base, code = text(data)
     _window(base, code, 'text')
     find = frame_finder(fdes)
-    calls = index_calls(base, code)
-    leas = index_leas(base, code)
+    calls = index_calls(base, code, byte_scan=True)
+    leas = index_leas(base, code, byte_scan=True)
     sites = calls.get(LINE_WRITER, [])
     framed = []
     for site in sites:
@@ -370,7 +381,7 @@ def bind(data, fdes):
         if not base <= lo < hi <= base + len(code):
             raise ValueError('framer frame %#x..%#x leaves the text window' % (lo, hi))
         body = code[lo - base:hi - base]
-        inner = calls_in(base, code, lo, hi)
+        inner = calls_in(base, code, lo, hi, byte_scan=True)
         b = body.find(b'\xc6\x00\x5b')
         # The '[' store is three bytes; the first value call must start
         # after it, never inside or before it.
