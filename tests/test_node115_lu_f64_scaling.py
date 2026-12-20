@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,27 @@ class LuF64ScalingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Body reference changed'):
                     subject.verify()
                 body.write_text(original_body)
+
+    def test_conflicting_relocation_and_duplicate_fde_refused(self):
+        secs = [{'name': '.rela.dyn', 'offset': 0, 'size': 48}]
+        slot = 0x64E0000
+        conflicting = (struct.pack('<QQq', slot, 8, 0x1000)
+                       + struct.pack('<QQq', slot, 8, 0x2000))
+        with self.assertRaisesRegex(ValueError, 'Conflicting RELATIVE'):
+            subject._rela_relative(conflicting, secs)
+        identical = (struct.pack('<QQq', slot, 8, 0x1000)
+                     + struct.pack('<QQq', slot, 8, 0x1000))
+        self.assertEqual(subject._rela_relative(identical, secs),
+                         {slot: 0x1000})
+        truncated = [{'name': '.rela.dyn', 'offset': 0, 'size': 25}]
+        with self.assertRaisesRegex(ValueError, 'Truncated'):
+            subject._rela_relative(conflicting, truncated)
+        fdes = [{'start': 0x1000, 'end': 0x1100},
+                {'start': 0x1000, 'end': 0x1200}]
+        with self.assertRaisesRegex(ValueError, 'Duplicate FDE'):
+            subject._fde_at(fdes, 0x1000)
+        self.assertIsNone(subject._fde_at(fdes, 0x2000))
+        self.assertEqual(subject._fde_at(fdes[:1], 0x1000), fdes[0])
 
 
 if __name__ == '__main__':
