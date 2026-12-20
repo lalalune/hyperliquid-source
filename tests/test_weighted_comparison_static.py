@@ -88,7 +88,11 @@ class WeightedComparisonTests(unittest.TestCase):
         p=dict(self.params)
         for bad in (dict(p,extra=1),{k:v for k,v in p.items() if k!='fast_stride'},
                     dict(p,right_factor=1<<32),dict(p,left_carry_shift=True),
-                    dict(p,condition_opcode=0x100)):
+                    dict(p,condition_opcode=0x100),
+                    dict(p,required_first_status=0x100),
+                    dict(p,fast_weight_offset=-1),
+                    dict(p,fast_stride=0x100),
+                    dict(p,generic_weight_offset=1<<64)):
             with self.assertRaises(ValueError):subject.wide_relation(bad,1,1)
         class Params(dict):pass
         with self.assertRaises(ValueError):subject.wide_relation(Params(p),1,1)
