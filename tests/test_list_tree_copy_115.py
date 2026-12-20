@@ -240,6 +240,14 @@ def main():
                                       "tail": memoryview(bytes(range(32)))[::2],
                                       "next": 0, "child": 0}},
                      0, lambda: 0x1000))
+    expect_raise("multi-dimensional memoryview tail refused", ValueError,
+                 lambda: copy_list(
+                     0x1000, {0x1000: {"w0": 1,
+                                      "tail": memoryview(
+                                          bytes(range(16))).cast(
+                                              "B", [4, 4]),
+                                      "next": 0, "child": 0}},
+                     0, lambda: 0x1000))
     alloc, _ = sequential_alloc()
     head_mv, copies_mv = copy_list(
         0x1000, {0x1000: {"w0": 1, "tail": memoryview(b"0123456789abcdef"),
