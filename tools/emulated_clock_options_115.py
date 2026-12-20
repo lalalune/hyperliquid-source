@@ -61,6 +61,17 @@ def format_bool(flag):
     return "true" if _flag(flag, "flag") else "false"
 
 
+def _callee(wrapped, name):
+    # A wrapped-clock method the taken arm needs must exist and be
+    # callable, refused before any state store: a missing one
+    # crashed raw with AttributeError after the sleep count/offset
+    # had already advanced.
+    fn = getattr(wrapped, name, None)
+    if not callable(fn):
+        raise ValueError("wrapped clock %s callee is required" % name)
+    return fn
+
+
 def _div_1e6(value):
     """Signed division by 1,000,000 truncating toward zero.
 
@@ -128,12 +139,22 @@ class EmulatedClockOptions:
         # The +0x38 count is a qword field like its +0x30/+0x40
         # neighbours: the increment wraps at signed 64-bit width
         # instead of leaving a non-native 2**63 count behind.
+        # The real-sleep arm needs its callee and the exact
+        # real_sleeps list before the count/offset stores, so a
+        # refused spelling strands no side effect; the mock arm
+        # reads neither.
+        real_sleep = None
+        if not mock:
+            real_sleep = _callee(self.wrapped,
+                                 "sleep_for_microseconds")
+            if type(self.real_sleeps) is not list:
+                raise ValueError("real_sleeps must be an exact list")
         self.sleep_count = _i64(
             _i64(self.sleep_count, "sleep count") + 1, "sleep count")
         if mock or elapse:
             self.offset_us = _i64(offset + duration_us, "offset")
         if not mock:
-            self.wrapped.sleep_for_microseconds(duration_us)
+            real_sleep(duration_us)
             self.real_sleeps.append(duration_us)
 
     def get_current_time(self):
@@ -147,24 +168,30 @@ class EmulatedClockOptions:
         The model assumes kOk throughout (the wrapped clock never
         fails here).
         """
+        # Validate the offset before the delegating call, so a
+        # refused field cannot strand the wrapped clock's read.
+        offset = _i64(self.offset_us, "offset")
         if _flag(self.time_elapse_only_sleep, "time_elapse_only_sleep"):
             base = _i64(self.stored_time, "stored time")
         else:
-            base = _i64(self.wrapped.get_current_time(), "current time")
-        return _i64(base + _div_1e6(_i64(self.offset_us, "offset")),
-                    "current time")
+            base = _i64(_callee(self.wrapped, "get_current_time")(),
+                        "current time")
+        return _i64(base + _div_1e6(offset), "current time")
 
     def now_micros(self):
         """Mirror of slot 19 (0x60259e0)."""
+        offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
                           "time_elapse_only_sleep") else _i64(
-                              self.wrapped.now_micros(), "now micros")
-        return _i64(base + _i64(self.offset_us, "offset"), "now micros")
+                              _callee(self.wrapped, "now_micros")(),
+                              "now micros")
+        return _i64(base + offset, "now micros")
 
     def now_nanos(self):
         """Mirror of slot 20 (0x60259a0)."""
+        offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
                           "time_elapse_only_sleep") else _i64(
-                              self.wrapped.now_nanos(), "now nanos")
-        return _i64(base + _i64(self.offset_us, "offset") * 1000,
-                    "now nanos")
+                              _callee(self.wrapped, "now_nanos")(),
+                              "now nanos")
+        return _i64(base + offset * 1000, "now nanos")
