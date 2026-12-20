@@ -69,8 +69,30 @@ def _is_null_field(value):
                              and value & MASK64 == 0)
 
 
+def _pointer(value, name):
+    """Read a pointer qword exactly.
+
+    An exact integer is masked to 64 bits (a wide zero is the
+    null pointer); opaque tokens pass through unchanged. A
+    bool/float/complex or int/str-subclass spelling must not
+    alias a pointer value: False/0.0 compared as a live
+    +0x548 slot and reached produce, and a wide integer
+    reached produce/emit with bits above bit 63 intact.
+    """
+    if value is None:
+        return None
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    if isinstance(value, (int, str, float, complex)) \
+            and type(value) is not str:
+        raise ValueError("%s must be an exact qword pointer: %r"
+                         % (name, value))
+    return value
+
+
 def _delete_size(temp):
-    if temp.pointer == temp.slot_address:
+    if _pointer(temp.pointer, "temp pointer") == temp.slot_address:
         return None
     if type(temp.capacity) is not int:
         raise ValueError("temp capacity must be an exact integer")
@@ -114,8 +136,8 @@ def stats_emit(obj, produce, emit, events):
         raise ValueError("obj must be an exact dict")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    field = obj["ptr_0x548"]
-    if _is_null_field(field):
+    field = _pointer(obj["ptr_0x548"], "+0x548 pointer")
+    if field is None:
         events.append("early-return: +0x548 slot null")
         return "returned"
     # Produce/emit are read only on the proceed path: a
@@ -126,10 +148,14 @@ def stats_emit(obj, produce, emit, events):
     temp = produce("temp-slot", field)
     if type(temp) is not TempString:
         raise ValueError("produce must return an exact TempString")
+    # The temp pointer is the qword emit receives: refuse a
+    # non-exact spelling and mask a wide one before emit, the
+    # same read _delete_size applies at disposal.
+    temp_pointer = _pointer(temp.pointer, "temp pointer")
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
-             temp.pointer)
+             temp_pointer)
     except Exception:
         # Landing pad 0x5d520b5 -> cleanup 0x5d51fec: dispose
         # the temp, then resume unwinding.
