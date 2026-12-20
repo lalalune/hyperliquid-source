@@ -226,6 +226,19 @@ def test_read_fields_must_be_exact_ints():
             else:
                 raise AssertionError("%s %r accepted" % (field, value))
     check("malformed flag/arc refused", True)
+    # The binary64 value on the state-0 arm: int/bool/str/None
+    # spellings refuse before the copy write, so the env is
+    # untouched (0 and False would compare equal to 0.0).
+    for value in (0, False, "0.0", None):
+        env = Env(value=value)
+        try:
+            run(env, helper_true)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("value %r accepted" % (value,))
+        check("malformed value refused unwritten",
+              env.state == 0 and env.copy is None and env.slot is None)
     # Unread arms: verdict-true never reads tag/flag/arc, a
     # non-3 tag never reads flag/arc, guards never read tag.
     env = Env(state=3, tag="x", flag=None, arc_count=1.0)
