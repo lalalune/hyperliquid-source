@@ -1367,14 +1367,20 @@ KECCAK_EMPTY = bytes.fromhex("c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7b
 
 
 def tag_of(block):
-    if type(block) is not bytearray:
-        raise ValueError('tag_of requires exact bytearray block')
+    # Env.result returns immutable bytes. The dispatcher's own output
+    # is a bytearray. Reading a tag is valid for either exact buffer.
+    if type(block) is not bytes and type(block) is not bytearray:
+        raise ValueError('tag_of requires exact bytes or bytearray')
+    if len(block) < 2:
+        raise ValueError('truncated result tag')
     return int.from_bytes(block[:2], "little")
 
 
 def finish_out(out, block):
-    if type(out) is not bytearray or type(block) is not bytearray:
-        raise ValueError('finish_out requires exact bytearray out and block')
+    if type(out) is not bytearray or (type(block) is not bytes and type(block) is not bytearray):
+        raise ValueError('finish_out requires exact bytearray output and bytes or bytearray input')
+    if len(out) < RESULT_SIZE or len(block) < RESULT_SIZE:
+        raise ValueError('truncated result block')
     out[:RESULT_SIZE] = block[:RESULT_SIZE]
 
 

@@ -395,6 +395,29 @@ class Determinism(unittest.TestCase):
 
 
 class ExactTypeControls(unittest.TestCase):
+    def test_result_copy_accepts_the_environment_representation(self):
+        source = b"\xa2\x01" + bytes(range(tool.RESULT_SIZE - 2))
+        for block in (source, bytearray(source)):
+            out = bytearray([0xCC] * (tool.RESULT_SIZE + 16))
+            self.assertEqual(tool.tag_of(block), tool.OK)
+            tool.finish_out(out, block)
+            self.assertEqual(out, source + b"\xcc" * 16)
+            self.assertEqual(block, source)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.finish_out(bytes(tool.RESULT_SIZE), source)
+
+    def test_short_results_refuse_before_writing(self):
+        for block in (b"", b"\x01", bytearray(1)):
+            with self.assertRaisesRegex(ValueError, "truncated"):
+                tool.tag_of(block)
+        for length, available in ((tool.RESULT_SIZE - 1, tool.RESULT_SIZE),
+                                  (tool.RESULT_SIZE, tool.RESULT_SIZE - 1)):
+            out = bytearray([0xCC] * available)
+            before = bytes(out)
+            with self.assertRaisesRegex(ValueError, "truncated"):
+                tool.finish_out(out, bytes(length))
+            self.assertEqual(out, before)
+
     def test_exact_operands(self):
         class Va(int):
             pass
@@ -439,6 +462,7 @@ class ExactTypeControls(unittest.TestCase):
                          (tool.tag_of, (Blob(b'\x02\x01'),)),
                          (tool.tag_of, (Buf(b'\x02\x01'),)),
                          (tool.finish_out, (Buf(tool.RESULT_SIZE), bytearray(tool.RESULT_SIZE))),
+                         (tool.finish_out, (bytearray(tool.RESULT_SIZE), Blob(bytes(tool.RESULT_SIZE)))),
                          (tool.finish_out, (bytearray(tool.RESULT_SIZE), Buf(tool.RESULT_SIZE))),
                          (tool.free_buffer, (None, Va(0), 0)),
                          (tool.free_buffer, (None, 0, Va(0))),
