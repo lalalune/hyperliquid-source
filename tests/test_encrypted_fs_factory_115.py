@@ -239,6 +239,29 @@ class TestNativeWidthExactness(unittest.TestCase):
         manager_op(0, holder, True)
         manager_op(7, holder, True)
 
+    def test_manager_holder_must_be_exact_list(self):
+        # The holder is the one-qword destination slot: a dict
+        # aliases it by key, a list subclass can drop the store
+        # while the manager returns 0, and a tuple/str/empty
+        # list crashes raw instead of refusing.
+        class DroppingList(list):
+            def __setitem__(self, index, value):
+                pass
+
+        for bad_holder in ({0: None}, (None,), "x", [],
+                           DroppingList([None])):
+            for op in (0, 1):
+                with self.subTest(holder=type(bad_holder).__name__,
+                                  op=op):
+                    with self.assertRaises(ValueError):
+                        manager_op(op, bad_holder, 0x1234)
+        # The non-storing arms never dereference rdi, so the
+        # holder is unread there, like rsi.
+        self.assertEqual(manager_op(7, {0: None}), 0)
+        holder = [None]
+        self.assertEqual(manager_op(0, holder), 0)
+        self.assertEqual(holder[0], MANAGER_TYPEINFO)
+
 
 class TestIndependentControlWords(unittest.TestCase):
     def test_destruction_only_tests_the_control_words(self):

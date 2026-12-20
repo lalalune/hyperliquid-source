@@ -279,6 +279,16 @@ def manager_op(op, rdi_holder, rsi=None):
     # The manager op is a dword: bool/float spellings of 0/1 must
     # not select a storing arm.
     op = _exact(op, "manager op", 0xFFFFFFFF)
+    if op in (0, 1):
+        # The holder is the one-qword destination slot, modelled
+        # as a plain list: a dict {0: ...} aliases the slot by
+        # key, a list subclass can drop the store in its own
+        # __setitem__ while the manager still returns 0, and a
+        # tuple/str/empty list crashes raw on the store. Refuse
+        # before storing; the other arms never dereference rdi,
+        # so they do not read the holder either.
+        if type(rdi_holder) is not list or not rdi_holder:
+            raise ValueError("rdi_holder must be a non-empty exact list")
     if op == 0:
         rdi_holder[0] = MANAGER_TYPEINFO
     elif op == 1:
