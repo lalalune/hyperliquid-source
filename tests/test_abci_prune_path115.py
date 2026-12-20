@@ -403,5 +403,22 @@ class ExactBytesModelTests(unittest.TestCase):
         self.assertIsNone(parse(b'bad/7.x', b'base/', b'.x'))
 
 
+
+class MetadataRangeTest(unittest.TestCase):
+    def test_metadata_flag_requires_dword_operands(self):
+        for args in [(2 + (1 << 32), 0x4000), (1, -1), (1, 1 << 32),
+                     (1, 0x4000, 2 + (1 << 32)), (1, 0x4000, 2, -1),
+                     (1, 0x4000, 2, 0xf000, 1 << 32)]:
+            with self.assertRaises(ValueError):
+                subject.metadata_flag(*args)
+        for kwargs in ({'mask': 0}, {'mask': 0xf000, 'directory': 0x14000},
+                       {'mask': 0x0f00, 'directory': 0x4000}):
+            with self.assertRaises(ValueError):
+                subject.metadata_flag(1, 0x4000, **kwargs)
+        self.assertEqual(subject.metadata_flag(1, 0x4000), 1)
+        self.assertEqual(subject.metadata_flag(2, 0x4000), 0)
+        self.assertEqual(subject.metadata_flag(1, 0x4fff), 1)
+        self.assertEqual(subject.metadata_flag(1, 0xa000), 0)
+
 if __name__ == '__main__':
     unittest.main()
