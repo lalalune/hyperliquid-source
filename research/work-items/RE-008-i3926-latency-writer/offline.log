@@ -1,0 +1,137 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Stock Serde, direct iteration and primitive f64
+
+running 5 tests
+test all_ring_heads_and_lengths ... rings.jsonl 1939 rows 746919 bytes
+ok
+test empty_single_and_multi_level_trees ... trees.jsonl 23 rows 370542 bytes
+ok
+test every_output_limit_and_retry ... 1532 output limits
+ok
+test owned_maps_and_clocked_entry ... ok
+test values_at_every_binary_exponent ... exponents.jsonl 8192 pairs 576266 bytes
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Ordered traversal and measurement newtype
+
+running 5 tests
+test all_ring_heads_and_lengths ... rings.jsonl 1939 rows 746919 bytes
+ok
+test empty_single_and_multi_level_trees ... trees.jsonl 23 rows 370542 bytes
+ok
+test every_output_limit_and_retry ... 1532 output limits
+ok
+test owned_maps_and_clocked_entry ... ok
+test values_at_every_binary_exponent ... exponents.jsonl 8192 pairs 576266 bytes
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Debug assertions including duplicate rejection
+
+running 6 tests
+test all_ring_heads_and_lengths ... rings.jsonl 1939 rows 746919 bytes
+ok
+test empty_single_and_multi_level_trees ... trees.jsonl 23 rows 370542 bytes
+ok
+test every_output_limit_and_retry ... 1532 output limits
+ok
+test owned_maps_and_clocked_entry ... ok
+test repeated_peer_is_rejected_by_the_order_checker - should panic ... ok
+test values_at_every_binary_exponent ... exponents.jsonl 8192 pairs 576266 bytes
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+identical output rings.jsonl 746919 bb6face26b3126dabb789106a5dcc03d6f12201a2a969e8a1c4636ce8d159cff
+identical output trees.jsonl 370542 0d9d1a6bd0a04d13a79b29510135e23e94adad8d0c19aa110b5f7a5bca7e2aae
+identical output exponents.jsonl 576266 fb899e24d3ab6d36c312ca3fb8e5fa1efa934999a45682d9c87af603bab4f10c
+edge 0x5a71e00 e84b3d2eff 0x4d55b50
+edge 0x5a71e10 e89bc13cff 0x4e3dfb0
+edge 0x4e3e121 e8aaa82a00 0x50e89d0
+edge 0x50e8b2a e8b1f4f6ff 0x5057fe0
+edge 0x5058143 e888c40d00 0x51345d0
+edge 0x505819a e8b140dcff 0x4e1c250
+edge 0x50581cd e8ce055c00 0x56187a0
+edge 0x5058263 e868c30d00 0x51345d0
+edge 0x50582dc e86f3fdcff 0x4e1c250
+edge 0x5058310 e88b045c00 0x56187a0
+edge 0x50583b3 e818c20d00 0x51345d0
+caller latency 0x171 writer 0x50e89d0
+caller latency_at 0x27 writer 0x50e89d0
+0x4e3dfb0 630 raw 571 fixed 566 fields 16 sites 7 71c8f9d896dc3fb0b9963f8d04b5e5c4acc9b45ecd3ae2eb6ecf5107f3473e7d a4d88fad2cda2115391ceb2acc12e319ca206d72f69536ec2181e819672c3360
+0x50e89d0 803 raw 752 fixed 747 fields 14 sites 6 526b6c5e7fa12284b89d4da4c7e48e78e439e83c2746cad8400bcbf07203badc 80d414cf842f2cda7a4d902ae85b2a902842792d90f6247f6d36ec721c2bfdea
+0x5057fe0 1313 raw 1260 fixed 1245 fields 17 sites 0 aea104c521c2ce1d0a65af69b770f48d0932e86a2f4e516748c40b44461d669a 429f4b8bcaf14ae8500ff0d34da75ff6d505888b2036a374818442455825c799
+0x51345d0 532 raw 516 fixed 516 fields 4 sites 2 583e12a6a9bcaa89f43eb68297513d6aaa48aca6de077226747a2df2ef131402 9c5a833ec30a6ac7028b81d897e2982857e72c981f68115e571ae2f3049f1da9
+0x56187a0 230 raw 218 fixed 214 fields 4 sites 0 2d26be9618d030dafc9259f68976afe229bd6c0df15ee775d7a78e70f2132167 ee6abcfd6eaa71351507ecbd88129297ae484a642eb7f7a86ca428ab9cf0d7e5
+0x5246190 845 raw 821 fixed 821 fields 6 sites 2 e5579f66074d79809f5c51c0ee9739f04e7eaeb8aa79150218ab910ffd6486e2 3730bd3709825e76c780a2836d87bc45435afbd8d04edabe1485afa74eba0919
+0x4e4ea10 39 raw 32 fixed 31 fields 2 sites 0 8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d 0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b
+0x4e4f740 40 raw 33 fixed 32 fields 2 sites 0 27b86dfb9946a3441ce95e3f1f2a5e6422977246db40b1e9da9b50dd360903b3 357eb2785357ba6a3e8088542bd79ce90f34a3bca6c2a5b9afa7251bf73f75b2
+0x4e1c250 260 raw 237 fixed 232 fields 7 sites 0 2fd161a61e80981098445c5eaa9ca66c0ce9e4facb02c3eb859a4948d0074aca b6684ce3f6542da166aa98e7709c1681ed3d84187f92284289daa35f6b1a696a
+0x50a3510 552 raw 516 fixed 512 fields 10 sites 0 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+0x14c37f0 171 raw 149 fixed 139 fields 8 sites 0 bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+0x5963a10 142 raw 132 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+0x14cac50 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 f56298b1374a10b591992a8a3571356add62e2f8dabd11cb02a7bad56fff9ee7
+0x5963650 233 raw 221 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896
+0x14cab60 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 7f425c6ac0d38d22a9035e25462a2fa9b1d889a823b5f9c1f866b1559aecf515
+0x50f0580 206 raw 186 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 9954d9588fa29f8ed9d3c745a3fca27d041b96e21dedcd56034310bc7886b795
+0x14c4d00 209 raw 189 fixed 189 fields 5 sites 2 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+0x4e507b0 213 raw 162 fixed 161 fields 13 sites 4 1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a c5dedf002eeb304875404ee2329639510dc2036184dcf6d57bd6c4aba61c6ef4
+0x4e4df70 103 raw 80 fixed 79 fields 6 sites 2 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 118630d59e32a35242a884db7cb89930b2682bb2c67efc137e1879a31924336d
+0x582c410 442 raw 389 fixed 374 fields 17 sites 7 60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e 5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa
+0x57e1970 206 raw 191 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 0ad958df88e0e7b535aca9bbf72eaade7c4e72e1b7ddd8c9a41892d9dafbb62f
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+outside 0x4fcd860 test and node 306 316
+outside 0x14c3950 test and node 301 354
+outside 0x1533e80 test and node 328 346
+outside 0x1546570 test and node 395 387
+outside 0x14c3b30 test and node 279 342
+outside 0x154ce40 test and node 105 416
+outside 0x1533d60 test and node 263 277
+22 functions 7942 bytes 170 fields 36 exception ranges
+caller latency 0x171 writer 0x50e89d0
+caller latency_at 0x27 writer 0x50e89d0
+0x4e3dfb0 630 raw 571 fixed 566 fields 16 sites 7 71c8f9d896dc3fb0b9963f8d04b5e5c4acc9b45ecd3ae2eb6ecf5107f3473e7d a4d88fad2cda2115391ceb2acc12e319ca206d72f69536ec2181e819672c3360
+0x50e89d0 803 raw 752 fixed 747 fields 14 sites 6 526b6c5e7fa12284b89d4da4c7e48e78e439e83c2746cad8400bcbf07203badc 80d414cf842f2cda7a4d902ae85b2a902842792d90f6247f6d36ec721c2bfdea
+0x5057fe0 1313 raw 1260 fixed 1245 fields 17 sites 0 aea104c521c2ce1d0a65af69b770f48d0932e86a2f4e516748c40b44461d669a 429f4b8bcaf14ae8500ff0d34da75ff6d505888b2036a374818442455825c799
+0x51345d0 532 raw 516 fixed 516 fields 4 sites 2 583e12a6a9bcaa89f43eb68297513d6aaa48aca6de077226747a2df2ef131402 9c5a833ec30a6ac7028b81d897e2982857e72c981f68115e571ae2f3049f1da9
+0x56187a0 230 raw 218 fixed 214 fields 4 sites 0 2d26be9618d030dafc9259f68976afe229bd6c0df15ee775d7a78e70f2132167 ee6abcfd6eaa71351507ecbd88129297ae484a642eb7f7a86ca428ab9cf0d7e5
+0x5246190 845 raw 821 fixed 821 fields 6 sites 2 e5579f66074d79809f5c51c0ee9739f04e7eaeb8aa79150218ab910ffd6486e2 3730bd3709825e76c780a2836d87bc45435afbd8d04edabe1485afa74eba0919
+0x4e4ea10 39 raw 32 fixed 31 fields 2 sites 0 8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d 0eec92e818c7c871a1ccade13a427af1a875fa976f3f4ffdaa71ef1c21160c2b
+0x4e4f740 40 raw 33 fixed 32 fields 2 sites 0 27b86dfb9946a3441ce95e3f1f2a5e6422977246db40b1e9da9b50dd360903b3 357eb2785357ba6a3e8088542bd79ce90f34a3bca6c2a5b9afa7251bf73f75b2
+0x4e1c250 260 raw 237 fixed 232 fields 7 sites 0 2fd161a61e80981098445c5eaa9ca66c0ce9e4facb02c3eb859a4948d0074aca b6684ce3f6542da166aa98e7709c1681ed3d84187f92284289daa35f6b1a696a
+0x50a3510 552 raw 516 fixed 512 fields 10 sites 0 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+0x14c37f0 171 raw 149 fixed 139 fields 8 sites 0 bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3 30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa
+0x5963a10 142 raw 132 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+0x14cac50 142 raw 130 fixed 130 fields 3 sites 0 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 f56298b1374a10b591992a8a3571356add62e2f8dabd11cb02a7bad56fff9ee7
+0x5963650 233 raw 221 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896
+0x14cab60 233 raw 217 fixed 217 fields 4 sites 0 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 7f425c6ac0d38d22a9035e25462a2fa9b1d889a823b5f9c1f866b1559aecf515
+0x50f0580 206 raw 186 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 9954d9588fa29f8ed9d3c745a3fca27d041b96e21dedcd56034310bc7886b795
+0x14c4d00 209 raw 189 fixed 189 fields 5 sites 2 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e b17d303ee34ea7f580528c38a614ebbd2d9e1582bf44ab29174d89e3727d1950
+0x4e507b0 213 raw 162 fixed 161 fields 13 sites 4 1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a c5dedf002eeb304875404ee2329639510dc2036184dcf6d57bd6c4aba61c6ef4
+0x4e4df70 103 raw 80 fixed 79 fields 6 sites 2 58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0 118630d59e32a35242a884db7cb89930b2682bb2c67efc137e1879a31924336d
+0x582c410 442 raw 389 fixed 374 fields 17 sites 7 60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e 5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa
+0x57e1970 206 raw 191 fixed 186 fields 5 sites 2 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f 0ad958df88e0e7b535aca9bbf72eaade7c4e72e1b7ddd8c9a41892d9dafbb62f
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+outside 0x4fcd860 test and node 306 316
+outside 0x14c3950 test and node 301 354
+outside 0x1533e80 test and node 328 346
+outside 0x1546570 test and node 395 387
+outside 0x14c3b30 test and node 279 342
+outside 0x154ce40 test and node 105 416
+outside 0x1533d60 test and node 263 277
+22 functions 7942 bytes 170 fields 36 exception ranges
+second compilation agrees
+direct iterator 819 1889c708699d54c800935a41de99c6b55316e0172e84818cf8f2b863c9c6f63c target 803
+direct f64 230 70565d0e7df56ac2c315b87933652fbb0b0f98b0ba4166b395ed393589685225 different fixed bytes [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+372ad120937d0653ce13fcb6576a3d032815b843f0fc5cf60e57be570dbc39d6 bodies.bin
+55446001bc6043e0e781cea05aba2a4f5885e2a048335dfffdd6998a4278c193 records.json
