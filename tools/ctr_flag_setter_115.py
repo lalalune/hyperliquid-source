@@ -111,7 +111,17 @@ LOCATIONS = {
 def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
+    # va and the relocated pointer are qwords: a float/bool rel key
+    # hash-equals the slot va without being it, and a bool, negative
+    # or wider-than-qword pointer aliases another address, so both
+    # the key and the value must be exact qword integers.
+    if not 0 <= va < 1 << 64:
+        raise ValueError('location requires exact qword va')
+    if not any(type(key) is int and key == va for key in rel):
+        raise ValueError('location requires exact int rel key for va')
     ptr = rel[va]
+    if type(ptr) is not int or not 0 <= ptr < 1 << 64:
+        raise ValueError('location requires exact qword relocated pointer')
     n, line, col = __import__('struct').unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, ptr, n), line, col
 
