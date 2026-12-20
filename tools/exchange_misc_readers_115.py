@@ -115,10 +115,22 @@ def census(data, disp):
 def frame_of(fdes):
     if type(fdes) is not list:
         raise ValueError('frame_of requires exact list fdes')
+    # Entries are FDE records: a dict subclass can answer start/end
+    # through __getitem__, and bool/float start/end spellings sort
+    # and compare exactly like the integer VAs they alias, so a
+    # frame could be reported at True or 0.0 instead of a VA.
+    if any(type(f) is not dict
+           or type(f.get('start')) is not int
+           or type(f.get('end')) is not int
+           or any(type(k) is not str for k in f) for f in fdes):
+        raise ValueError(
+            'frame_of requires exact dict FDE entries with int start/end')
     o = sorted(fdes, key=lambda f: f['start'])
     st = [f['start'] for f in o]
 
     def f(va):
+        if type(va) is not int:
+            raise ValueError('frame_of requires exact int va')
         i = bisect.bisect_right(st, va) - 1
         if i < 0 or not o[i]['start'] <= va < o[i]['end']:
             return None
