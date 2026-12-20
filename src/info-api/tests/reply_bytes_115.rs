@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 129 replies over 28 arms, interpreted from
+//! selector `0x2f00c30` produces for 137 replies over 29 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -17,7 +17,8 @@ use info_api::response::extended::{
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
     annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
     BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
-    Aqav2InterestEntry, SpotDeployStateSnapshot, SpotDeployTokenState,
+    Aqav2InterestEntry, GossipPriorityAuctionStatusSnapshot, SpotDeployStateSnapshot,
+    SpotDeployTokenState,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -253,6 +254,24 @@ fn interest_entry(row: &V) -> Aqav2InterestEntry {
         effective_rate: wire_amount(rate.f()),
         interest: wire_amount(interest.f()),
         active: active.u() != 0,
+    }
+}
+
+fn ipv4_slot(v: &V) -> Option<Ipv4Addr> {
+    match v {
+        V::None => None,
+        V::List(o) => {
+            let [a, b, c, d] = o.as_slice() else {
+                panic!("ipv4 {v:?}")
+            };
+            Some(Ipv4Addr::new(
+                u8::try_from(a.u()).unwrap(),
+                u8::try_from(b.u()).unwrap(),
+                u8::try_from(c.u()).unwrap(),
+                u8::try_from(d.u()).unwrap(),
+            ))
+        }
+        other => panic!("ipv4 slot {other:?}"),
     }
 }
 
@@ -527,6 +546,26 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.status, 200, "{}", reply.body);
             reply.body
         }
+        "gossipPriorityAuctionStatus" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            if !matches!(input, V::None) {
+                snap.gossip_priority_auction_status = Some(GossipPriorityAuctionStatusSnapshot {
+                    priority_slots: a()[0].list().iter().map(ipv4_slot).collect(),
+                    auctions: a()[1]
+                        .list()
+                        .iter()
+                        .map(|row| auction(row).expect("non-optional auction row"))
+                        .collect(),
+                });
+            }
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"gossipPriorityAuctionStatus"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -558,7 +597,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 129);
+    assert_eq!(rows, 137);
 }
 
 #[test]

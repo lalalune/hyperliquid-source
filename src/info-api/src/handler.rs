@@ -31,7 +31,8 @@ use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
     clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
-    multisig_signers_json, outcome_templates_json, perp_categories_json,
+    gossip_priority_auction_status_json, multisig_signers_json, outcome_templates_json,
+    perp_categories_json,
     perps_at_open_interest_cap_json, UserRoleReply,
     perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
     settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
@@ -315,7 +316,7 @@ pub struct InfoStateSnapshot {
     pub hidden_tokens: std::collections::BTreeSet<u32>,
     pub settled_outcomes: BTreeMap<u32, SettledOutcomeSnapshot>,
     pub settled_questions: BTreeMap<u32, SettledQuestionSnapshot>,
-    pub gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot,
+    pub gossip_priority_auction_status: Option<GossipPriorityAuctionStatusSnapshot>,
     pub outcome_templates: Vec<OutcomeTemplateEntry>,
     pub aqav2_interest_history: BTreeMap<u32, Vec<Aqav2InterestEntry>>,
     pub user_star_states: BTreeMap<[u8; 20], UserStarStateSnapshot>,
@@ -372,7 +373,7 @@ impl InfoStateSnapshot {
             hidden_tokens: std::collections::BTreeSet::new(),
             settled_outcomes: BTreeMap::new(),
             settled_questions: BTreeMap::new(),
-            gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot::default(),
+            gossip_priority_auction_status: None,
             outcome_templates: Vec::new(),
             aqav2_interest_history: BTreeMap::new(),
             user_star_states: BTreeMap::new(),
@@ -1226,7 +1227,9 @@ impl InfoApiServer {
             }
             InfoRequestKind::GossipPriorityAuctionStatus => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
-                body: self.snapshot.gossip_priority_auction_status.to_json(),
+                body: gossip_priority_auction_status_json(
+                    self.snapshot.gossip_priority_auction_status.as_ref(),
+                ),
             },
             InfoRequestKind::OutcomeTemplates => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
