@@ -54,6 +54,18 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(node, name):
+    # Only an exact str key is the stored node field: a
+    # str-subclass key hash-equals the documented name, so
+    # node[name] spelled next/slot_id/handler from a field
+    # nobody stored under that name. A missing exact field
+    # keeps the documented KeyError fault mirroring.
+    for key in node:
+        if type(key) is str and key == name:
+            return node[key]
+    raise KeyError(name)
+
+
 def run_sentinel(receiver, slot_offset):
     """Run one sentinel dispatch. `slot_offset` must be 0x70, 0x78, or 0x98.
 
@@ -74,14 +86,14 @@ def run_sentinel(receiver, slot_offset):
     node = receiver
     prev = sentinel
     for i in range(1, MAX_NODES + 1):
-        node = node["next"]
+        node = _field(node, "next")
         if node is not None and type(node) is not dict:
             raise ValueError("chain node must be an exact node dict")
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
-        slot_id = _qword("slot_id", node["slot_id"])
+        slot_id = _qword("slot_id", _field(node, "slot_id"))
         if i == MAX_NODES or slot_id != prev:
-            handler = node["handler"]
+            handler = _field(node, "handler")
             if not callable(handler):
                 raise ValueError("handler must be callable")
             return handler(node)
