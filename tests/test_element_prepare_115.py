@@ -314,6 +314,76 @@ def test_exact_shapes_refuse_before_guard():
         assert calls == []
         assert "zeroed_0xa88" not in element
 
+def test_respelled_field_keys_refuse_and_zero_total_skips_first():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    element = make_element("a")
+    cases = [
+        (make_holder(), respell(
+            {"field_0x00": 1, "first": [element], "second": []},
+            "field_0x00")),
+        (make_holder(), respell(
+            {"field_0x00": 1, "first": [element], "second": []},
+            "first")),
+        (make_holder(), respell(
+            {"field_0x00": 1, "first": [element], "second": []},
+            "second")),
+        (respell(make_holder(), "counter"),
+         {"field_0x00": 1, "first": [element], "second": []}),
+        (respell(make_holder(), "ready"),
+         {"field_0x00": 0, "second": []}),
+    ]
+    for holder, coll in cases:
+        calls = []
+        log = []
+        try:
+            element_prepare(holder, coll,
+                            lambda e: calls.append(e), guard_log=log)
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+        assert calls == [] and "zeroed_0xa88" not in element
+    # A respelled zeroed key refuses before prepare runs.
+    bad = respell({"name": "b", "zeroed_0xa88": False}, "zeroed_0xa88")
+    try:
+        element_prepare(make_holder(),
+                        {"field_0x00": 1, "first": [bad], "second": []},
+                        lambda e: (_ for _ in ()).throw(
+                            AssertionError("prepare called")))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled zeroed key accepted")
+    # Zero total: first array and counter stay unread.
+    holder = {}
+    guard = []
+    result = element_prepare(holder, {"field_0x00": 0, "second": []},
+                             None, guard_log=guard)
+    assert result is guard and holder == {"ready": 1}
+
+
+def test_prepare_respelling_counter_refuses_store():
+    class Resp(str):
+        pass
+    holder = make_holder()
+    element = make_element("a")
+    def prepare(el):
+        holder[Resp("counter")] = holder.pop("counter")
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 1, "first": [element],
+                         "second": []}, prepare)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled counter store accepted")
+    assert [type(k) for k in holder if k == "counter"] == [Resp]
+    assert "ready" not in holder or holder["ready"] == 0
+
 
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
