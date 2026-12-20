@@ -438,6 +438,50 @@ def test_destroyed_batch_refuses_reuse():
         check(True, "destroyed flag must be exact")
 
 
+def test_exact_shapes_0845():
+    # Pinned dispatch tables are read-only: rewriting a record
+    # type between ops must refuse, and the appended record
+    # keeps its pinned type byte.
+    for table in (MIDDLE_SLOTS, RECORD_TYPES, WRAPPERS, IMPLS,
+                  MIDDLES, INNERS):
+        try:
+            table["put"] = 0
+        except TypeError:
+            check(True, "dispatch table read-only 0845")
+        else:
+            check(False, "dispatch table read-only 0845")
+    batch = WriteBatch()
+    record = batch.append_record("put", 0, [Slice(b"k")],
+                                 [Slice(b"v")])
+    check(record[0] == 0x01, "put record type still pinned")
+    # Subclass spellings of the modelled objects/buffers refuse.
+    class SubBytes(bytes):
+        pass
+    class SubFactory(Factory):
+        pass
+    class SubBatch(WriteBatch):
+        pass
+    class SubDb(DbStub):
+        pass
+    factory = Factory(Resolved(1), name="cf")
+    for make in (lambda: Slice(SubBytes(b"k")),
+                 lambda: hex_or_copy(SubBytes(b"\x01"), 1),
+                 lambda: Factory(type('SubResolved', (Resolved,), {})(1)),
+                 lambda: gate(SubFactory(Resolved(1)),
+                              Slice(b"t"), 0),
+                 lambda: middle("put", SubBatch(), CfObj(1),
+                                Slice(b"k"), Slice(b"t"),
+                                Slice(b"v")),
+                 lambda: run_operation("put", factory, CfObj(1),
+                                       Slice(b"t"), Slice(b"k"),
+                                       Slice(b"v"), db=SubDb())):
+        try:
+            make()
+        except ValueError:
+            check(True, "subclass spelling refused 0845")
+        else:
+            check(False, "subclass spelling refused 0845")
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -455,6 +499,7 @@ def main():
     test_validator_uses_sign_bit_of_eax()
     test_timestamp_size_uses_qword()
     test_destroyed_batch_refuses_reuse()
+    test_exact_shapes_0845()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
