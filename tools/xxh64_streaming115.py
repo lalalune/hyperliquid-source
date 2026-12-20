@@ -333,6 +333,15 @@ class XXH64StreamingState:
             # 0x61db1d4..0x61db1d7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
+        # bytes() would compact a strided view, flatten a
+        # multi-dimensional one and reverse a reversed one,
+        # hashing bytes that are not adjacent in the caller's
+        # buffer; refuse those spellings before any state moves.
+        # Contiguous views (wide-format included) hash as their
+        # underlying bytes, as before.
+        if isinstance(data, memoryview) and (
+                data.ndim != 1 or not data.c_contiguous):
+            raise ValueError('data must be a contiguous byte buffer')
         data = bytes(data)
         n = len(data)
         if n == 0:
