@@ -205,6 +205,13 @@ def autoroll_header_slot(has_wrapped_logger):
     path calls wrapped slot 4 at 0x60570f8. Downstream emission and
     allocation, lock and formatting outcomes remain unresolved.
     """
+    # The model input is the exact null/non-null predicate for the
+    # pointer at this+0xb8, spelled as a bool (as in the packet
+    # tests): a truthy spelling such as "false", 1 or [0] must not
+    # alias a present wrapped logger, and a falsy spelling such
+    # as "" or [] must not alias the null return.
+    if type(has_wrapped_logger) is not bool:
+        raise ValueError("has_wrapped_logger must be an exact bool")
     return 4 if has_wrapped_logger else None
 
 
