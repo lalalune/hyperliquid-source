@@ -132,6 +132,26 @@ def main():
                  lambda: predicate_from_obj(None, 2, 0))
     check("exact obj still reads",
           predicate_from_obj({"link_byte": 1, "count": 3}, 2, 0), 1)
+    # Field keys must be exact str: a str-subclass key hashes and
+    # compares equal to the field name, so it must not alias the
+    # link byte or the count (missing-field KeyError instead).
+    class FieldKey(str):
+        pass
+
+    for bad_obj in ({FieldKey("link_byte"): 1, "count": 3},
+                    {"link_byte": 1, FieldKey("count"): 2}):
+        try:
+            predicate_from_obj(bad_obj, 1, 0)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(
+                "str-subclass field key not rejected: %r" % (bad_obj,))
+    # The count key stays unread on the early-return arms.
+    check("zero link ignores subclass count key",
+          predicate_from_obj({"link_byte": 0, FieldKey("count"): 2}, 1, 0), 0)
+    check("failed gate ignores subclass count key",
+          predicate_from_obj({"link_byte": 1, FieldKey("count"): 2}, 0, 0), 0)
     print("OK: checks passed")
 
 
