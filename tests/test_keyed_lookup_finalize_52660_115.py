@@ -485,6 +485,42 @@ def test_deleted_modelled_fields_refused():
         check("deleted node fields refused", False)
 
 
+def test_forged_header_sentinel_refused():
+    # The header sentinel is the distinct object Key builds for
+    # key +0xca8, and not-found is identity against it. A forged
+    # header -- above all one aliasing the matched tree node,
+    # which used to report a genuine in-range field not-found
+    # with no write/payload -- refuses before any callee runs.
+    for label, forge in (
+            ("alias root", lambda key: key.root),
+            ("other tree node", lambda key: TreeNode(10)),
+            ("string", lambda key: "header"),
+            ("none", lambda key: None),
+            ("qword spelling", lambda key: TREE_HEADER_OFFSET),
+            ("bool", lambda key: True),
+            ("list", lambda key: [])):
+        node = Node(Key(TreeNode(10)))
+        node.key.header = forge(node.key)
+        hooks = RecordingHooks()
+        try:
+            lookup_52660(node.key, 5, 20, node, hooks)
+        except ValueError:
+            check("forged header %s refused" % label, True)
+        else:
+            check("forged header %s refused" % label, False)
+        check("forged header %s calls nothing" % label,
+              hooks.events == [])
+        check("forged header %s writes nothing" % label,
+              node.fields == {})
+
+    # The genuine sentinel still matches and writes as before.
+    node = Node(Key(TreeNode(10)))
+    hooks = RecordingHooks()
+    check("genuine header still matches",
+          lookup_52660(node.key, 5, 20, node, hooks) == 1
+          and node.fields == {OUT1_OFFSET: 10})
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -509,6 +545,7 @@ def main():
     test_hooks_are_bound_once()
     test_cyclic_tree_walk_refused_and_releases()
     test_deleted_modelled_fields_refused()
+    test_forged_header_sentinel_refused()
     print("%d checks pass" % len(CHECKS))
 
 
