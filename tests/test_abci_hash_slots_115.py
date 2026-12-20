@@ -142,5 +142,47 @@ class MalformedTableControls(unittest.TestCase):
             packet.render({'a': b'x'})
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+
+class ExactStoreRowsTest(unittest.TestCase):
+    def _builder(self, stores):
+        import struct
+        from unittest import mock
+        out = b''
+        for idx, val in stores:
+            out += b'\x49\x8d\x87' + struct.pack('<i', val)
+            out += b'\x48\x89\x84\x24' + struct.pack('<i', 0x128 + 8 * idx)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: out):
+            return packet.builder_pointers(b'xx')
+
+    def _entry(self, extra=b''):
+        import struct
+        from unittest import mock
+        out = b'\x48\x89\x7c\x24\x10'
+        out += b'\x48\x8d\x05' + struct.pack('<i', 0x100)
+        out += b'\x48\x89\x44\x24\x18'
+        for k in range(1, 59):
+            out += b'\x4c\x8b\x9f' + struct.pack('<i', 8 * (k + 15))
+            out += b'\x48\x8d\x05' + struct.pack('<i', 0x100)
+            out += b'\x4c\x89\x9c\x24' + struct.pack('<i', 0x10 + 0x10 * k)
+            out += b'\x48\x89\x84\x24' + struct.pack('<i', 0x18 + 0x10 * k)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: out + extra):
+            return packet.entry_table(b'xx')
+
+    def test_builder_stores(self):
+        full = [(i, i * 8) for i in range(74)]
+        self.assertEqual(self._builder(full), [i * 8 for i in range(74)])
+        with self.assertRaises(ValueError):
+            self._builder(full + [(5, 999)])
+        with self.assertRaises(ValueError):
+            self._builder([(i, -8 if i == 3 else i * 8) for i in range(74)])
+
+    def test_entry_stores(self):
+        import struct
+        self.assertEqual(len(self._entry()), 59)
+        with self.assertRaises(ValueError):
+            self._entry(b'\x48\x89\x7c\x24\x10')
+        with self.assertRaises(ValueError):
+            self._entry(b'\x48\x89\x84\x24' + struct.pack('<i', 0x999))
+
 if __name__ == '__main__':
     unittest.main()
