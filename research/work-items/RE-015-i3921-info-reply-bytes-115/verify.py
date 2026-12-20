@@ -90,6 +90,8 @@ ARMS = {
     23: ('spotDeployState', 0x2EF89B0),
     53: ('aqav2InterestHistory', 0x2EFBAD0),
     51: ('gossipPriorityAuctionStatus', 0x2F003B0),
+    48: ('settledOutcome', 0x2EF4DA0),
+    49: ('settledQuestion', 0x2EF7DF0),
 }
 
 
@@ -227,6 +229,9 @@ MAP_STR_STR = dict(leaf=0x220, key=24, val_at=0x110, val=24, pidx=0x218, len=0x2
 MAP_STR_HINT = dict(leaf=0x120, key=24, val_at=0x114, val=1, pidx=0x110, len=0x112)
 # 0x2eb79a0, 0x2eb7a60: eleven 32-byte values, parent link, then four-byte NaiveDate keys.
 MAP_DAY_SUPPLY = dict(leaf=0x198, parent=0x160, key_at=0x168, key=4, val_at=0, val=32, pidx=0x194, len=0x196)
+# BTreeSet<u64> (namedOutcomes writer 0x2ec5f70, drop 0x2f0cfc0): leaf 0x68 (parent +0, 11 u64 keys
+# from +8, parent_idx +0x60, len +0x62), internal 0xc8 (12 edges from +0x68).
+SET_U64 = dict(leaf=0x68, key=8, val_at=None, val=0, pidx=0x60, len=0x62)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -446,6 +451,63 @@ def gossip_priority_auction_status(b: Builder, dst, args):
     slot_rows = [b'\x00' + b'\xa5' * 4 if slot is None else bytes([1, *slot]) for slot in slots]
     b.vec(dst, slot_rows, 5, align=1)
     b.vec(dst + 24, [auction_bytes(row) for row in auctions], 56, align=8)
+
+
+def settled_outcome(b: Builder, dst, args):
+    """Option<SettledOutcome> (0x100 B, arm 48, constructor 0x2ef4da0, writer 0x2f16720, drop 0x2f02240).
+    Tag word at +0x00 packs two Option layers around the 2-variant question id enum (0x2f162c0):
+      0 = Some(Active(u64)), 1 = Some(Settled(u64)), 2 = question None (omitted), 3 = outer None (null).
+    spec at +0x40 (0xa0 B, writer 0x2f16d90): name +0, description +0x18, [SideSpec; 2] +0x30 (0x2f01c60 -> 0x2f16640),
+    quoteToken +0x60, Option<String> venue +0x78 (None = i64::MIN), u64 outcome +0x90, f64 deployerFeeScale +0x98
+    (skipped iff bits == 0). details String at +0xe0, f64 settleFraction at +0xf8 (0x2ebfd30 -> 0x2edf980)."""
+    mem = b.m.memory
+    mem.put_bytes(dst, b'\xa5' * 0x100)
+    if args is None:
+        mem.write(dst, 8, 3)
+        return
+    spec, settle_fraction, details, qref = args
+    outcome, name, desc, sides, quote, venue, fee = spec
+    if qref is None:
+        mem.write(dst, 8, 2)
+    else:
+        qtag, qid, qname, qdesc = qref
+        need(qtag in (0, 1), 'settledOutcome question tag %r' % (qtag,))
+        mem.put_bytes(dst, struct.pack('<2Q', qtag, qid))
+        b.string(dst + 0x10, qname)
+        b.string(dst + 0x28, qdesc)
+    sp = dst + 0x40
+    b.string(sp + 0x00, name)
+    b.string(sp + 0x18, desc)
+    need(len(sides) == 2, 'sideSpecs must have 2 sides')
+    b.string(sp + 0x30, sides[0])
+    b.string(sp + 0x48, sides[1])
+    b.string(sp + 0x60, quote)
+    if venue is None:
+        mem.write(sp + 0x78, 8, 1 << 63)
+    else:
+        b.string(sp + 0x78, venue)
+    mem.put_bytes(sp + 0x90, struct.pack('<Qd', outcome, fee))
+    b.string(dst + 0xE0, details)
+    mem.write(dst + 0xF8, 8, f64(settle_fraction))
+
+
+def settled_question(b: Builder, dst, args):
+    """Option<SettledQuestion> (0x58 B, arm 49, constructor 0x2ef7df0, writer 0x2f16880, drop 0x2f02350).
+    Outer None is i64::MIN in name's capacity slot at +0x00 (0x2ef7e3e). Present layout: name String +0x00,
+    description String +0x18, u64 question +0x30, u64 fallbackOutcome +0x38, BTreeSet<u64> namedOutcomes
+    +0x40 (writer 0x2ec5f70, drop 0x2f0cfc0)."""
+    mem = b.m.memory
+    mem.put_bytes(dst, b'\xa5' * 0x58)
+    if args is None:
+        mem.write(dst, 8, 1 << 63)
+        return
+    qid, name, desc, fallback, named = args
+    need(named == sorted(set(named)), 'sorted unique namedOutcomes')
+    b.string(dst + 0x00, name)
+    b.string(dst + 0x18, desc)
+    mem.put_bytes(dst + 0x30, struct.pack('<2Q', qid, fallback))
+    root, height, n = btree(b, SET_U64, named, lambda k, _v, e: mem.write(k, 8, e))
+    mem.put_bytes(dst + 0x40, struct.pack('<3Q', root, height, n))
 
 
 def spot_deploy_state(b: Builder, dst, rows, gas):
@@ -691,6 +753,12 @@ def fill(kind, args, b: Builder):
     if kind == 'gossipPriorityAuctionStatus':
         gossip_priority_auction_status(b, p, args)
         return 51
+    if kind == 'settledOutcome':
+        settled_outcome(b, p, args)
+        return 48
+    if kind == 'settledQuestion':
+        settled_question(b, p, args)
+        return 49
     raise Fail('unknown kind ' + kind)
 
 
@@ -827,6 +895,33 @@ CASES = (
           (2 ** 64 - 1, 1, -0.0, 2.0 ** 70, 1.23456789016),
           (42, 3600, float('nan'), float('inf'), float('-inf'))]),
     )]
+    + [('settledOutcome', item) for item in (
+        None,
+        ((10, b'ETH>5k', b'ETH above 5000', (b'YES', b'NO'), b'USDC', b'hl', 0.5),
+         1.0, b'settled yes', (0, 7, b'Q7', b'Q7 desc')),
+        ((11, b'Standalone', b'No question', (b'Up', b'Down'), b'USDC', None, 0.0),
+         -0.0, b'standalone', None),
+        ((2 ** 32 + 9, b'Wide', b'Wide id', (b'A', b'B'), b'USDC', b'', -0.0),
+         0.5, b'settled q', (1, 2 ** 64 - 1, b'Qmax', b'max id')),
+        ((0, ESC, b'', (ESC, b''), ESC, ESC, 1e-12),
+         0.0, ESC, (0, 0, ESC, b'')),
+        ((2 ** 64 - 1, b'High', b'f64 precision', (b'L', b'R'), b'USDH', None, 1.23456789016),
+         2.0 ** 70, b'', (1, 0, b'', ESC)),
+        ((1, b'Special', b'nan/inf', (b'Yes', b'No'), b'USDC', b'v', float('nan')),
+         float('inf'), b'inf', None),
+        ((2, b'NegInf', b'rounding', (b'0', b'1'), b'USDC', None, -6e-11),
+         float('-inf'), b'-inf', (0, 2 ** 32 + 1, b'Q', b'd')),
+    )]
+    + [('settledQuestion', item) for item in (
+        None,
+        (0, b'', b'', 0, []),
+        (7, b'Q7', b'Q7 desc', 10, [10]),
+        (2 ** 64 - 1, b'Qmax', b'wide', 2 ** 32 + 5, [2, 2 ** 32 + 5, 2 ** 64 - 1]),
+        (42, ESC, ESC, 99, [0, 1, 2, 3, 4, 5, 100, 1000, 2 ** 32, 2 ** 48, 2 ** 64 - 1]),
+        (100, b'Tree14', b'height-1 two leaves', 1, list(range(1, 15))),
+        (200, b'Tree24', b'height-1 three leaves', 2 ** 64 - 1,
+         [i * 1000000007 for i in range(24)]),
+    )]
 )
 
 
@@ -852,7 +947,7 @@ def encode_input(kind, args) -> str:
 def run_case(img, kind, args, patches=None):
     m, heap = machine(img, patches)
     b = Builder(m, heap)
-    m.memory.put_bytes(REPLY, b'\0' * 0x100)
+    m.memory.put_bytes(REPLY, b'\0' * 0x110)
     index = fill(kind, args, b)
     m.memory.write(REPLY, 8, index + 2)  # discriminant: table index + 2 (0x2f00c42)
     payload_blocks = dict(heap.live)
@@ -870,6 +965,22 @@ def run_case(img, kind, args, patches=None):
                 need({0x2EDE2C0, 0x2EDE5F0} <= m.seen, 'IPv4 formatter not reached')
             if args[1]:
                 need(0x2F05CC0 in m.seen, 'DeployAuctionStatus writer not reached')
+    if kind == 'settledOutcome':
+        need(0x2F02240 in m.seen, 'settledOutcome drop not reached')
+        if args is not None:
+            need({0x2F16720, 0x2EBDAD0, 0x2F16D90, 0x2EBE140, 0x2F01C60,
+                  0x2F16640, 0x2EC25A0, 0x2EBFD30, 0x2EDF980} <= m.seen,
+                 'settledOutcome writer chain not reached')
+            if args[0][5] is not None:
+                need(0x2EBB1B0 in m.seen, 'settledOutcome venue writer not reached')
+            if args[3] is not None:
+                need({0x2EC9FE0, 0x2F16FA0, 0x2EC66B0, 0x2F162C0} <= m.seen,
+                     'settledOutcome question ref writer not reached')
+    if kind == 'settledQuestion':
+        need(0x2F02350 in m.seen, 'settledQuestion drop not reached')
+        if args is not None:
+            need({0x2F16880, 0x2EBB830, 0x2EBC990, 0x2EC5F70, 0x2F0CFC0} <= m.seen,
+                 'settledQuestion writer or BTreeSet drop not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -928,6 +1039,21 @@ def static_checks(img):
                        (0x2EBA7A0, 0x2EBA8BD), (0x2F05CC0, 0x2F05E3D),
                        (0x2F027B0, 0x2F027F3)):
         need(img.exact_fde(start) == (start, end), 'gossipPriorityAuctionStatus FDE at %#x' % start)
+    for start, end in ((0x2EF4DA0, 0x2EF517A), (0x2F02240, 0x2F02343),
+                       (0x2F16720, 0x2F16872), (0x2EBDAD0, 0x2EBDC50),
+                       (0x2F16D90, 0x2F16F92), (0x2EBE140, 0x2EBE2C0),
+                       (0x2F01C60, 0x2F01D4E), (0x2F16640, 0x2F16716),
+                       (0x2EC25A0, 0x2EC27B4), (0x2EBB1B0, 0x2EBB411),
+                       (0x2EBFD30, 0x2EBFEB0), (0x2EDF980, 0x2EDFA63),
+                       (0x2EBC990, 0x2EBCBB3), (0x2EC9FE0, 0x2ECA1BA),
+                       (0x2F16FA0, 0x2F170E6), (0x2EC66B0, 0x2EC6830),
+                       (0x2F162C0, 0x2F16494)):
+        need(img.exact_fde(start) == (start, end), 'settledOutcome FDE at %#x' % start)
+    for start, end in ((0x2EF7DF0, 0x2EF81D2), (0x2F02350, 0x2F02391),
+                       (0x2F0CFC0, 0x2F0D29A), (0x2F16880, 0x2F169FD),
+                       (0x2EBB830, 0x2EBB9B3), (0x2EE1EE0, 0x2EE2092),
+                       (0x2EC5F70, 0x2EC646D)):
+        need(img.exact_fde(start) == (start, end), 'settledQuestion FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     off = img.offset(TABLE)
     from x86_115 import decode
@@ -976,6 +1102,16 @@ CONTROLS = [
     ('ipv4 dot separator . -> :', 'code', 0x2EDE2D2, ord(':')),
     ('ipv4 octet single-digit bound 9 -> 8', 'code', 0x2EDE654, 8),
     ('gossipPriority auctions stride 0x38 -> 0', 'code', 0x2EBA7F6, 0x00),
+    ('settledOutcome null literal n -> x', 'code', 0x2EF4DF8, ord('x')),
+    ('settledOutcome settleFraction len 14 -> 13', 'code', 0x2F16798, 13),
+    ('settledOutcome question skip tag 2 -> 3', 'code', 0x2F167D3, 3),
+    ('settledOutcome sideSpecs[1] step 0x18 -> 0', 'code', 0x2F01C9F, 0x00),
+    ('settledOutcome active key a -> x', 'data', 0x644474, ord('x')),
+    ('settledOutcome settled key s -> x', 'data', 0x64447A, ord('x')),
+    ('settledQuestion null literal n -> x', 'code', 0x2EF7E49, ord('x')),
+    ('settledQuestion fallbackOutcome len 15->14', 'code', 0x2F1694D, 14),
+    ('settledQuestion namedOutcomes len 13 -> 12', 'code', 0x2F16973, 12),
+    ('settledQuestion btree edge off 0x70 -> 0x68', 'code', 0x2EC61A4, 0x68),
 ]
 
 
@@ -986,7 +1122,10 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2F07130: 5, 0x2F07170: 19, 0x2F07230: 28, 0x2F071B0: 14,
                     0x2F06050: 0x30, 0x1628D0A: ord('-'), 0x2F141B7: 0x08,
                     0x2F0040F: 4, 0x2EAC87D: ord('n'), 0x2EDE2D2: ord('.'),
-                    0x2EDE654: 9, 0x2EBA7F6: 0x38}
+                    0x2EDE654: 9, 0x2EBA7F6: 0x38,
+                    0x2EF4DF8: ord('n'), 0x2F16798: 14, 0x2F167D3: 2, 0x2F01C9F: 0x18,
+                    0x644474: ord('a'), 0x64447A: ord('s'),
+                    0x2EF7E49: ord('n'), 0x2F1694D: 15, 0x2F16973: 13, 0x2EC61A4: 0x70}
 
 
 def mutated_image(img, kind, at, value):

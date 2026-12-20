@@ -8,12 +8,13 @@
 - The `spotDeployState` extension uses `393a0a1a4f5561b5e3948d6cac216c2ea6042150` as its base.
 - The `aqav2InterestHistory` extension uses `d5bfe764d8516b3f1d3116b692d0e7b50c0a3029` as its base.
 - The `gossipPriorityAuctionStatus` extension uses `70dd2ba631accd778939fc54ad7ac24730291a67` as its base.
+- The `settledOutcome` and `settledQuestion` extension uses `d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 29 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 137 replies.
-- Scope excluded: the other 26 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 31 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 152 replies.
+- Scope excluded: the other 24 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -29,7 +30,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 28 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 38 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
 ```
@@ -83,6 +84,8 @@ Checks made on every run:
 | 44 | perpCategories | `0x2ef9940` | i64::MIN then BTreeMap<String, String> (leaf 0x220 B: keys from +8, values from +0x110, parent_idx +0x218, len +0x21a; internal 0x280 B), else VecDeque<(String, String)> {cap, ptr, head, len} of 48-B rows |
 | 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
+| 48 | settledOutcome | `0x2ef4da0` | Option (None = tag 3 at +0, `0x2ef4dec`, 0x100 B): question Option<SettledOutcomeQuestionRef> +0x00 (tag 2 None = omitted; tag 0 `active` / tag 1 `settled` u64 +0x08, name +0x10, description +0x28; writer `0x2f16fa0` -> `0x2f162c0`), spec OutcomeSpec +0x40 (writer `0x2f16d90`: u64 outcome +0x90, `[SideSpec; 2]` +0x30 via `0x2f01c60` -> `0x2f16640`, Option<String> venue +0x78, f64 deployerFeeScale +0x98), details String +0xe0, f64 settleFraction +0xf8 (writer `0x2f16720`, drop `0x2f02240`) |
+| 49 | settledQuestion | `0x2ef7df0` | Option (None = i64::MIN at +0, `0x2ef7e3e`, 0x58 B): name String +0x00, description String +0x18, u64 question +0x30, u64 fallbackOutcome +0x38, BTreeSet<u64> namedOutcomes +0x40 (leaf 0x68 B, internal 0xc8 B; writer `0x2f16880` -> `0x2ec5f70`, drop `0x2f02350` -> `0x2f0cfc0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
 | 51 | gossipPriorityAuctionStatus | `0x2f003b0` | Option (None = i64::MIN at +0, `0x2f00404`): `(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)` (5-B slots `0x2eac810`, 56-B auctions `0x2eba7a0`) |
 | 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
@@ -90,7 +93,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 137 replies. Its SHA-256 is
+header key, Content-Type and body for 152 replies. Its SHA-256 is
+`74ffb3bb13a976528001c088087972b16ebac720db9aaebb8dd5574821dc4cef`.
+The header and first 137 rows retain their original SHA-256 of
 `25579941e3b647e7b0753d9f3577dccc473624af49b48665236d9fd251fd6e7b`.
 The header and first 129 rows retain their original SHA-256 of
 `f85cecd7dba7180c9e0a73ebe3f222321d4c35311f3ff4fbbc997a1a2ffa3778`.
@@ -376,22 +381,126 @@ drops the payload via `0x2f027b0..0x2f027f3`.
 These are synthetic writer inputs; the state query and poll future (`0x2980c60`) that
 produce `None` vs `Some` and populate live slots and auctions remain out of scope here.
 
+### Arm 48, settledOutcome
+
+Jump-table slot `0x642658` (discriminant `50 = 48 + 2`, request 48) jumps to arm
+`0x2f00e91`, which copies `0x100` bytes from `payload+8` onto the stack via `memcpy`
+(`0x2f00ea3`), calls constructor `0x2ef4da0..0x2ef517a`, and drops the payload via
+`0x2f02240..0x2f02343`.
+
+- **Two-layer niche discriminant (`0`, `1`, `2`, `3`) at `+0x00`.** The inner
+  `question.question` field (`0x2f162c0..0x2f16494`) is a two-variant tagged enum with
+  tag `0` emitting `{"active":<u64>}` (`0x644474`, len 6) and tag `1` emitting
+  `{"settled":<u64>}` (`0x64447a`, len 7), reading its `u64` at `+0x08` through
+  `0x2ee1ee0..0x2ee2092`. `Option<SettledOutcomeQuestionRef>` niche-packs `None` as tag `2`
+  (`cmp $0x2, %r15d; je 0x2f167f8` at `0x2f167d0` omits `"question"` completely; drop
+  `0x2f02304` skips freeing `+0x10`/`+0x28`), and outer `Option<SettledOutcome>`
+  niche-packs `None` as tag `3` (`cmpl $0x3, (%r15)` at `0x2ef4dec` writes literal `null`
+  `0x6c6c756e` at `0x2ef4df6`; drop `0x2f02247` returns immediately). On base
+  `d3ea846cbe`, `settled_outcome_json` emitted `,"question":null` when `question` was `None`
+  and wrote a bare `u32` id when `Some`; corrected to omit `"question"` when `None` and emit
+  `{"active":<u64>}` / `{"settled":<u64>}` via `SettledOutcomeQuestionId`.
+- **`settleFraction` is an `f64` formatted via `wire_amount`, not a raw `String`.**
+  `0x2f16720..0x2f16872` writes `"spec"` (`+0x40`, `0x2ebdad0..0x2ebdc50` -> `0x2f16d90`),
+  `"settleFraction"` (`+0xf8`, `0x2ebfd30..0x2ebfeb0` -> `0x2edf980..0x2edfa63`),
+  `"details"` (`+0xe0`, `0x2ebc990..0x2ebcbb3`), and optional `"question"` (`+0x00`,
+  `0x2ec9fe0..0x2eca1ba` -> `0x2f16fa0..0x2f170e6` -> `0x2ec66b0..0x2ec6830` ->
+  `0x2f162c0`). `settleFraction` is always present and goes through `0x2edf980`
+  (`wire_amount`), so `-0.0` formats as `"0.0"`, `2^70` as `"1180591620717411303424.0"`,
+  and `NaN`/`±inf` as `"NaN"`/`"inf"`/`"-inf"`. On base `d3ea846cbe`,
+  `SettledOutcomeSnapshot::settle_fraction` was a raw `String`; corrected to `f64`.
+- **`spec` (`0x2f16d90..0x2f16f92`) has `u64` `outcome` and `[SideSpec; 2]` objects.**
+  `spec` occupies `0xa0` bytes at payload `+0x40`: `name` (`+0x00`), `description`
+  (`+0x18`), fixed two-element `sideSpecs` (`+0x30`, `0x2ebe140..0x2ebe2c0` ->
+  `0x2f01c60..0x2f01d4e` calling `0x2f16640..0x2f16716` at `+0x00` and `+0x18` to emit
+  `[{"name":"..."},{"name":"..."}]`), `quoteToken` (`+0x60`, `0x2ec25a0..0x2ec27b4`),
+  optional `venue` (`+0x78`, `i64::MIN` = None omitted at `0x2f16ebf`, else
+  `0x2ebb1b0..0x2ebb411`), `u64` `outcome` (`+0x90`, `0x2ebb830..0x2ebb9b3`), and `f64`
+  `deployerFeeScale` (`+0x98`, total-order comparison at `0x2f16daf..0x2f16dc6` and
+  `0x2f16ee7` skips only `+0.0` bits, keeping `-0.0` and tiny nonzeros). On base
+  `d3ea846cbe`, `SettledOutcomeSnapshot::spec` reused `OutcomeSpecEntry` (`u32` outcome,
+  `Vec<String>` writing bare strings `["YES","NO"]`), and `InfoStateSnapshot::settled_outcomes`
+  indexed `u32` keys. Added `OutcomeSideSpec` and `SettledOutcomeSpec` for Arm 48 and
+  widened `InfoStateSnapshot::settled_outcomes` to `BTreeMap<u64, SettledOutcomeSnapshot>`
+  (leaving Arm 6 `OutcomeSpecEntry` untouched for its own packet).
+- [Lines 139–146](replies.tsv#L139-L146) cover outer `None` (`null`), the populated router
+  fixture (`Active(7)`, `venue: Some("hl")`, `deployerFeeScale: 0.5`, `settleFraction: 1.0`),
+  standalone `question: None` (`venue: None`, `deployerFeeScale: +0.0` omitted,
+  `settleFraction: -0.0` -> `"0.0"`), wide `u64` (`2^32 + 9`, `Settled(u64::MAX)`,
+  `venue: Some("")`, `deployerFeeScale: -0.0` -> `"0.0"`), escaped and empty strings across
+  the text fields with `1e-12` `deployerFeeScale`, `u64::MAX` outcome with `1.23456789016` and `2^70`,
+  and `NaN`/`+inf`/`-inf`/`-6e-11`. Unused bytes in `None` payloads stay `0xa5`.
+
+### Arm 49, settledQuestion
+
+Jump-table slot `0x64265c` (discriminant `51 = 49 + 2`, request 49) jumps to arm
+`0x2f00ef0`, which copies `0x58` bytes from `payload+8` onto the stack, calls constructor
+`0x2ef7df0..0x2ef81d2`, and drops the payload via `0x2f02350..0x2f02391`.
+
+- **Outer `Option` niche (`i64::MIN` -> `null`).** `0x2ef7e3e` runs `cmp (%r15), %rax` with
+  `%rax == 0` followed by `jno 0x2ef8008`; overflow fires iff `name`'s capacity word at
+  `+0x00` equals `i64::MIN`, writing literal `null` at `0x2ef7e47` while `0x2f02357`
+  returns without freeing.
+- **Full 64-bit identifiers and `BTreeSet<u64>` `namedOutcomes`.** `0x2f16880..0x2f169fd`
+  writes `"question"` (`+0x30`, `u64` via `0x2ebb830..0x2ebb9b3`), `"name"` (`+0x00`),
+  `"description"` (`+0x18`), `"fallbackOutcome"` (`+0x38`, `u64` via `0x2ebb830`), and
+  `"namedOutcomes"` (`+0x40`, `{root, height, length}` walked in ascending key order by
+  `0x2ec5f70..0x2ec646d` and freed by `0x2f0cfc0..0x2f0d29a`). B-tree leaf nodes are
+  `0x68` bytes (parent `+0x00`, eleven `u64` keys from `+0x08`, `parent_idx` `+0x60`,
+  `len` `+0x62`); internal nodes are `0xc8` bytes (twelve child edges from `+0x68`). On base
+  `d3ea846cbe`, `SettledQuestionSnapshot` used `Option<u32>` `question`, `u32`
+  `fallback_outcome`, and `Vec<u32>` `named_outcomes` (preserving unsorted order and
+  duplicates), and `InfoStateSnapshot::settled_questions` indexed `u32` keys. Widened
+  `question` to `Option<u64>` (retaining the `0x29738e0` `None -> null` service rule),
+  `fallback_outcome` to `u64`, `named_outcomes` to `BTreeSet<u64>`, and
+  `InfoStateSnapshot::settled_questions` to `BTreeMap<u64, SettledQuestionSnapshot>`.
+- [Lines 147–153](replies.tsv#L147-L153) cover outer `None` (`null`), empty `namedOutcomes`
+  with empty strings and `0` IDs, the single-outcome router fixture, wide `u64` IDs
+  (`u64::MAX`, `2^32 + 5`), escaped strings with a full 11-key single leaf, a 14-key
+  height-1 tree (internal root + 2 leaves), and a 24-key height-1 tree (internal root + 3
+  leaves), with every leaf (`0x68` B) and internal node (`0xc8` B) freed at exact size.
+
+These are synthetic writer inputs; the `settledOutcome` inline future (`0x29698d0`) and
+`settledQuestion` state query (`0x2a3a2c0`) that load live or RocksDB records remain out of
+scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 137 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 152 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
-`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
+`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
+`settledOutcome`, `settledQuestion` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
 The test requires the
-body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
-pins the backspace/form-feed escape.
+body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
+pin the backspace/form-feed escape and `settledOutcome`/`settledQuestion` boundary cases.
 
 Controls:
 
-- `verify.py --check` rejects 28 mutations over 137 cases. The five new arm-51 controls
+- `verify.py --check` rejects 38 mutations over 152 cases. The ten new arm-48 and arm-49
+  controls are:
+  - arm 48 `settledOutcome` outer `null` literal `'n' -> 'x'` at `0x2ef4df8` (1/152, line 139);
+  - arm 48 `settleFraction` key length `14 -> 13` at `0x2f16798` (7/152, lines 140–146);
+  - arm 48 `question` omission niche tag `2 -> 3` at `0x2f167d3`, forcing `question: None`
+    through `0x2ec9fe0` to emit `,"question":null` (2/152, lines 141 and 145);
+  - arm 48 `sideSpecs[1]` stride `0x18 -> 0x00` at `0x2f01c9f` (7/152, lines 140–146);
+  - arm 48 `active` key byte `'a' -> 'x'` at `0x644474` (3/152, lines 140, 143 and 146);
+  - arm 48 `settled` key byte `'s' -> 'x'` at `0x64447a` (2/152, lines 142 and 144);
+  - arm 49 `settledQuestion` outer `null` literal `'n' -> 'x'` at `0x2ef7e49` (1/152, line 147);
+  - arm 49 `fallbackOutcome` key length `15 -> 14` at `0x2f1694d` (6/152, lines 148–153);
+  - arm 49 `namedOutcomes` key length `13 -> 12` at `0x2f16973` (6/152, lines 148–153);
+  - arm 49 `namedOutcomes` B-tree internal edge offset `0x70 -> 0x68` at `0x2ec61a4`
+    (2/152, lines 152 and 153).
+  Ten separate scratch mutations in `src/info-api/src/response/extended.rs` (emitting
+  `"question":null` when `None`, bare-string `sideSpecs`, swapped `sideSpecs`, bare `u64`
+  question id, `active` tag for `Settled`, skipping `-0.0` `deployerFeeScale`, `Display`
+  formatting for `settleFraction`, narrowing `settledQuestion.question` to `u32`, reversing
+  `namedOutcomes`, and omitting empty `namedOutcomes`) all failed `reply_bytes_115`; see
+  [offline.log](offline.log).
+- The previous 137-case run rejected 28 mutations. The five arm-51 controls
   are: shortening the outer `None` `"null"` copy length `4 -> 3` at `0x2f0040f` (1/137,
   line 131), corrupting the first-slot `null` byte `'n' -> 'x'` at `0x2eac87d` (2/137,
   lines 133 and 136), replacing IPv4 dot prefill byte 1 `'.' -> ':'` at `0x2ede2d2`
@@ -445,10 +554,10 @@ Controls:
 
 ## Results and limitations
 
-- All 137 reply bodies across 29 of 55 selector arms match the Rust test, including
-  the eight new `gossipPriorityAuctionStatus` cases. This comparison uses exact bytes
+- All 152 reply bodies across 31 of 55 selector arms match the Rust test, including
+  the eight new `settledOutcome` and seven new `settledQuestion` cases. This comparison uses exact bytes
   without masks.
-- Not covered: the other 26 arms (most need nested maps, sets or `Arc` payloads), the request
+- Not covered: the other 24 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

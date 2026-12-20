@@ -314,8 +314,8 @@ pub struct InfoStateSnapshot {
     /// outcome. `tokenAnnotation` answers `null` for them (closure `0x2a40320`) and
     /// `tokenConciseAnnotations` skips them (iterator `0x294cb00`); RE-015-i3921-token-annotation-115.
     pub hidden_tokens: std::collections::BTreeSet<u32>,
-    pub settled_outcomes: BTreeMap<u32, SettledOutcomeSnapshot>,
-    pub settled_questions: BTreeMap<u32, SettledQuestionSnapshot>,
+    pub settled_outcomes: BTreeMap<u64, SettledOutcomeSnapshot>,
+    pub settled_questions: BTreeMap<u64, SettledQuestionSnapshot>,
     pub gossip_priority_auction_status: Option<GossipPriorityAuctionStatusSnapshot>,
     pub outcome_templates: Vec<OutcomeTemplateEntry>,
     pub aqav2_interest_history: BTreeMap<u32, Vec<Aqav2InterestEntry>>,
@@ -1210,7 +1210,7 @@ impl InfoApiServer {
                 }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: settled_outcome_json(lookup_numeric(&self.snapshot.settled_outcomes, outcome)),
+                    body: settled_outcome_json(self.snapshot.settled_outcomes.get(&outcome)),
                 }
             }
             InfoRequestKind::SettledQuestion => {
@@ -1222,7 +1222,7 @@ impl InfoApiServer {
                 }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: settled_question_json(lookup_numeric(&self.snapshot.settled_questions, question)),
+                    body: settled_question_json(self.snapshot.settled_questions.get(&question)),
                 }
             }
             InfoRequestKind::GossipPriorityAuctionStatus => InfoHttpResponse {
@@ -1676,8 +1676,8 @@ pub fn extract_top_level_u64_field(body: &[u8], target_key: &str) -> Option<u64>
     std::str::from_utf8(&value[..end]).ok()?.parse().ok()
 }
 
-// The five u64 request fields retain their high bits. Our snapshot only
-// indexes u32 keys, so a wider request cannot select any local entry.
+// The remaining u64 token request fields retain their high bits. Those snapshot
+// maps index u32 keys, so a wider request cannot select any local entry.
 fn lookup_numeric<T>(map: &BTreeMap<u32, T>, id: u64) -> Option<&T> {
     map.get(&u32::try_from(id).ok()?)
 }

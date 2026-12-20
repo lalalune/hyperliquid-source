@@ -15,10 +15,11 @@ use info_api::response::extended::{
     BorrowLendUserStateSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
     FeeScheduleSnapshot, FeeTrialSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
-    OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSpecEntry,
-    OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole, PerpDexLimitsSnapshot,
-    PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
-    SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
+    OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSideSpec,
+    OutcomeSpecEntry, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
+    PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionId,
+    SettledOutcomeQuestionRef, SettledOutcomeSnapshot, SettledOutcomeSpec, SettledQuestionSnapshot,
+    SpotDeployStateSnapshot, SpotDeployTokenState,
     StakingDiscountTier, StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
     UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteAction,
     ValidatorL1VoteEntry, VoteChoice,
@@ -362,13 +363,68 @@ fn populated_extended_server() -> InfoApiServer {
     snap.settled_outcomes.insert(
         10,
         SettledOutcomeSnapshot {
-            spec: snap.outcome_meta.outcomes[0].clone(),
-            settle_fraction: "1.0".into(),
+            spec: SettledOutcomeSpec {
+                outcome: 10,
+                name: "ETH>5k".into(),
+                description: "ETH above 5000".into(),
+                side_specs: [
+                    OutcomeSideSpec { name: "YES".into() },
+                    OutcomeSideSpec { name: "NO".into() },
+                ],
+                quote_token: "USDC".into(),
+                venue: Some("hl".into()),
+                deployer_fee_scale: 0.5,
+            },
+            settle_fraction: 1.0,
             details: "settled yes".into(),
             question: Some(SettledOutcomeQuestionRef {
-                question: 7,
+                question: SettledOutcomeQuestionId::Active(7),
                 name: "Q7".into(),
                 description: "Q7 desc".into(),
+            }),
+        },
+    );
+    snap.settled_outcomes.insert(
+        11,
+        SettledOutcomeSnapshot {
+            spec: SettledOutcomeSpec {
+                outcome: 11,
+                name: "Standalone".into(),
+                description: "No question".into(),
+                side_specs: [
+                    OutcomeSideSpec { name: "Up".into() },
+                    OutcomeSideSpec { name: "Down".into() },
+                ],
+                quote_token: "USDC".into(),
+                venue: None,
+                deployer_fee_scale: 0.0,
+            },
+            settle_fraction: -0.0,
+            details: "standalone".into(),
+            question: None,
+        },
+    );
+    snap.settled_outcomes.insert(
+        (1u64 << 32) + 9,
+        SettledOutcomeSnapshot {
+            spec: SettledOutcomeSpec {
+                outcome: (1u64 << 32) + 9,
+                name: "Wide".into(),
+                description: "Wide id".into(),
+                side_specs: [
+                    OutcomeSideSpec { name: "A".into() },
+                    OutcomeSideSpec { name: "B".into() },
+                ],
+                quote_token: "USDC".into(),
+                venue: Some(String::new()),
+                deployer_fee_scale: -0.0,
+            },
+            settle_fraction: 0.5,
+            details: "settled q".into(),
+            question: Some(SettledOutcomeQuestionRef {
+                question: SettledOutcomeQuestionId::Settled(u64::MAX),
+                name: "Qmax".into(),
+                description: "max id".into(),
             }),
         },
     );
@@ -380,7 +436,7 @@ fn populated_extended_server() -> InfoApiServer {
             name: "Q7".into(),
             description: "Q7 desc".into(),
             fallback_outcome: 10,
-            named_outcomes: vec![10],
+            named_outcomes: [10].into_iter().collect(),
         },
     );
     // Node #115 `0x29738e0` rule: a record with `question: None` reports `null`.
@@ -391,7 +447,17 @@ fn populated_extended_server() -> InfoApiServer {
             name: "empty".into(),
             description: "empty".into(),
             fallback_outcome: 0,
-            named_outcomes: Vec::new(),
+            named_outcomes: std::collections::BTreeSet::new(),
+        },
+    );
+    snap.settled_questions.insert(
+        u64::MAX,
+        SettledQuestionSnapshot {
+            question: Some(u64::MAX),
+            name: "Qmax".into(),
+            description: "wide".into(),
+            fallback_outcome: (1u64 << 32) + 5,
+            named_outcomes: [u64::MAX, 2, (1u64 << 32) + 5, 2].into_iter().collect(),
         },
     );
 
@@ -691,14 +757,35 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     );
 
     // 27 & 28. settledOutcome & settledQuestion (incl. empty-question -> null rule)
-    let so = post(r#"{"type":"settledOutcome","outcome":10}"#);
-    assert!(so.contains(r#""settleFraction":"1.0","details":"settled yes""#));
-    assert!(so.contains(r#""question":{"question":7,"name":"Q7","description":"Q7 desc"}"#));
+    assert_eq!(
+        post(r#"{"type":"settledOutcome","outcome":999}"#),
+        "null"
+    );
+    assert_eq!(
+        post(r#"{"type":"settledOutcome","outcome":10}"#),
+        r#"{"spec":{"outcome":10,"name":"ETH>5k","description":"ETH above 5000","sideSpecs":[{"name":"YES"},{"name":"NO"}],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.5"},"settleFraction":"1.0","details":"settled yes","question":{"question":{"active":7},"name":"Q7","description":"Q7 desc"}}"#
+    );
+    assert_eq!(
+        post(r#"{"type":"settledOutcome","outcome":11}"#),
+        r#"{"spec":{"outcome":11,"name":"Standalone","description":"No question","sideSpecs":[{"name":"Up"},{"name":"Down"}],"quoteToken":"USDC"},"settleFraction":"0.0","details":"standalone"}"#
+    );
+    assert_eq!(
+        post(r#"{"type":"settledOutcome","outcome":4294967305}"#),
+        r#"{"spec":{"outcome":4294967305,"name":"Wide","description":"Wide id","sideSpecs":[{"name":"A"},{"name":"B"}],"quoteToken":"USDC","venue":"","deployerFeeScale":"0.0"},"settleFraction":"0.5","details":"settled q","question":{"question":{"settled":18446744073709551615},"name":"Qmax","description":"max id"}}"#
+    );
+    assert_eq!(
+        post(r#"{"type":"settledQuestion","question":999}"#),
+        "null"
+    );
     assert_eq!(
         post(r#"{"type":"settledQuestion","question":7}"#),
         r#"{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"namedOutcomes":[10]}"#
     );
     assert_eq!(post(r#"{"type":"settledQuestion","question":8}"#), "null");
+    assert_eq!(
+        post(r#"{"type":"settledQuestion","question":18446744073709551615}"#),
+        r#"{"question":18446744073709551615,"name":"Qmax","description":"wide","fallbackOutcome":4294967301,"namedOutcomes":[2,4294967301,18446744073709551615]}"#
+    );
 
     // 29. gossipPriorityAuctionStatus
     let mut empty_srv = InfoApiServer::new(InfoStateSnapshot::new(
