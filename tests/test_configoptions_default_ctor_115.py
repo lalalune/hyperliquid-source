@@ -302,4 +302,48 @@ dst.destroy()
 check(dst.registry.cb.disposed and dst.registry.cb.destroyed,
       "copy destroy disposes at last reference")
 
+# A malformed trace/delimiter/registry refuses destroy and copy
+# before any side effect: destroy used to mark the object
+# destroyed and release the registry, then crash on the
+# delimiter, with no retry possible.
+cfg = m.ConfigOptions.default()
+for bad_trace in ((), "trace"):
+    try:
+        cfg.destroy(bad_trace)
+    except ValueError:
+        check(not cfg._destroyed
+              and cfg.registry.cb.use_count == 1
+              and not cfg.registry.cb.disposed,
+              "bad trace destroy refused, nothing released")
+    else:
+        check(False, "bad trace destroy refused")
+cfg.delimiter = 42
+try:
+    cfg.destroy()
+except ValueError:
+    check(not cfg._destroyed and cfg.registry.cb.use_count == 1,
+          "non-text delimiter destroy refused, nothing released")
+else:
+    check(False, "non-text delimiter destroy refused")
+cfg.delimiter = ";"
+del cfg.delimiter
+try:
+    cfg.destroy()
+except ValueError:
+    check(not cfg._destroyed and cfg.registry.cb.use_count == 1,
+          "deleted delimiter destroy refused, nothing released")
+else:
+    check(False, "deleted delimiter destroy refused")
+cfg.delimiter = ";"
+try:
+    cfg.copy(())
+except ValueError:
+    check(cfg.registry.cb.use_count == 1,
+          "bad trace copy refused, no bump")
+else:
+    check(False, "bad trace copy refused")
+cfg.destroy()
+check(cfg.registry.cb.disposed and cfg.registry.cb.destroyed,
+      "repaired ConfigOptions still destroys cleanly")
+
 print("%d tests passed" % N)

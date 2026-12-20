@@ -207,6 +207,28 @@ class ObjectRegistry:
         return SharedPtr(child, cb)
 
 
+def _exact_trace(trace):
+    # The trace is the model's event log: a tuple/str/subclass
+    # trace used to be discovered at the first append, after the
+    # registry release (destroy) or the use-count bump (copy) had
+    # already landed. Only an exact list (or None) is a trace.
+    if trace is None:
+        return []
+    if type(trace) is not list:
+        raise ValueError("trace must be an exact list")
+    return trace
+
+
+def _field(obj, name):
+    # Modelled fields live in the instance dict: a deleted field
+    # is a modelling gap refused with ValueError, not a raw
+    # AttributeError part-way through destroy/copy.
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("ConfigOptions is missing field %r" % name)
+    return state[name]
+
+
 class ConfigOptions:
     """A 0x50-byte rocksdb::ConfigOptions, as built by the default ctor."""
 
@@ -233,7 +255,7 @@ class ConfigOptions:
         return cls()
 
     def flags(self):
-        return tuple(_byte(getattr(self, "flag%d" % i), "flag byte")
+        return tuple(_byte(_field(self, "flag%d" % i), "flag byte")
                      for i in range(5))
 
     def set_flag(self, index, value):
@@ -275,12 +297,31 @@ class ConfigOptions:
         # destroy would release it again, disposing the registry
         # while a copy still holds it (or wrapping the counts and
         # re-disposing a dead block when there is no copy).
-        if getattr(self, "_destroyed", False):
+        if _field(self, "_destroyed"):
             raise ValueError("ConfigOptions already destroyed")
+        # Validate everything destroy will read before marking
+        # the object destroyed or releasing the registry: a
+        # deleted/non-text delimiter, a malformed registry or
+        # counts, or a non-list trace used to surface after the
+        # release, leaving the object marked destroyed with the
+        # delimiter undisposed and no retry possible.
+        trace = _exact_trace(trace)
+        delimiter = _field(self, "delimiter")
+        if type(delimiter) is not str:
+            raise ValueError("delimiter must be exact text")
+        registry = _field(self, "registry")
+        if type(registry) is not SharedPtr:
+            raise ValueError("registry must be an exact SharedPtr")
+        cb = _field(registry, "cb")
+        if cb is not None:
+            if type(cb) is not ControlBlock:
+                raise ValueError("registry control block must be "
+                                 "an exact ControlBlock")
+            _dword(_field(cb, "use_count"), "use count")
+            _dword(_field(cb, "weak_count"), "weak count")
         self._destroyed = True
-        trace = [] if trace is None else trace
-        self.registry.release(trace)
-        if len(self.delimiter) > 15:
+        registry.release(trace)
+        if len(delimiter) > 15:
             trace.append("dispose delimiter: heap buffer freed")
         else:
             trace.append("dispose delimiter: SSO, no free")
@@ -291,37 +332,46 @@ class ConfigOptions:
         (0x60d2820..0x60d290f): flags dword + flag byte, delimiter via the
         string copy helper, u32/u8/qword scalars, env pointer, registry
         shared_ptr with the use-count bump."""
-        if getattr(self, "_destroyed", False):
+        if _field(self, "_destroyed"):
             raise ValueError("cannot copy a destroyed ConfigOptions")
-        trace = [] if trace is None else trace
+        trace = _exact_trace(trace)
         # Validate every copied field before the use-count bump.
         flags = self.flags()
-        if type(self.delimiter) is not str:
+        delimiter = _field(self, "delimiter")
+        if type(delimiter) is not str:
             raise ValueError("delimiter must be exact text")
-        scalar28 = _dword(self.scalar28, "scalar +0x28")
-        scalar2c = _byte(self.scalar2c, "scalar +0x2c")
-        scalar30 = _exact(self.scalar30, "scalar +0x30")
+        scalar28 = _dword(_field(self, "scalar28"), "scalar +0x28")
+        scalar2c = _byte(_field(self, "scalar2c"), "scalar +0x2c")
+        scalar30 = _exact(_field(self, "scalar30"), "scalar +0x30")
+        env = _field(self, "env")
+        registry = _field(self, "registry")
+        if type(registry) is not SharedPtr:
+            raise ValueError("registry must be an exact SharedPtr")
         # The env pointer and registry ptr are copied as object
         # tokens; a non-object spelling (bool/float/text) in
         # either slot refuses before the bump, like every other
         # copied field.
-        if not isinstance(self.env, Env):
+        if not isinstance(env, Env):
             raise ValueError("env must be an Env pointer token")
-        if not isinstance(self.registry.ptr, ObjectRegistry):
+        if not isinstance(_field(registry, "ptr"), ObjectRegistry):
             raise ValueError("registry ptr must be a registry token")
-        use_count = _dword(self.registry.cb.use_count, "use count")
+        cb = _field(registry, "cb")
+        if type(cb) is not ControlBlock:
+            raise ValueError("registry control block must be "
+                             "an exact ControlBlock")
+        use_count = _dword(_field(cb, "use_count"), "use count")
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
             flags
-        other.delimiter = self.delimiter
+        other.delimiter = delimiter
         trace.append("copy delimiter via string copy helper")
         other.scalar28 = scalar28
         other.scalar2c = scalar2c
         other.scalar30 = scalar30
-        other.env = self.env
-        other.registry = SharedPtr(self.registry.ptr, self.registry.cb)
+        other.env = env
+        other.registry = SharedPtr(registry.ptr, cb)
         other._destroyed = False
-        self.registry.cb.use_count = (use_count + 1) & 0xFFFFFFFF
+        cb.use_count = (use_count + 1) & 0xFFFFFFFF
         trace.append("copy registry: use-count bump")
         return other
 
