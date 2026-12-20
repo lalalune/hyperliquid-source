@@ -59,10 +59,13 @@ def predicate_from_obj(obj, index, flag_byte):
     """
     # Exact dict only: a dict subclass can spell the link byte
     # and count through __contains__/__getitem__, and a
-    # non-mapping faults raw on the membership test.
+    # non-mapping faults raw on the membership test. Field keys
+    # must likewise be exact str: a str-subclass key hashes and
+    # compares equal to the field name, so plain membership would
+    # read a field stored under a key that is not the field name.
     if type(obj) is not dict:
         raise ValueError("obj must be a dict")
-    if "link_byte" not in obj:
+    if not any(type(key) is str and key == "link_byte" for key in obj):
         raise KeyError("obj is missing link_byte")
     link_byte = obj["link_byte"]
     if (_exact_int(link_byte, "link_byte") & 0xFF) == 0:
@@ -71,7 +74,7 @@ def predicate_from_obj(obj, index, flag_byte):
     if not (_s32(index) > 0
             or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
-    if "count" not in obj:
+    if not any(type(key) is str and key == "count" for key in obj):
         raise KeyError("obj is missing count")
     return last_index_predicate(link_byte, index, flag_byte,
                                  obj["count"])
