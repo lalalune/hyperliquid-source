@@ -416,14 +416,20 @@ def lsda_rows(data, secs, fde):
     length, pos = uleb(data, pos + 1, limit)
     stop = pos + length
     require(stop <= min(limit, type_base), 'truncated LSDA table')
-    rows = []
+    require(type(fde['start']) is int and type(fde['end']) is int
+            and 0 <= fde['start'] <= fde['end'] <= (1 << 64),
+            'LSDA FDE range outside u64 address space')
+    rows, previous_end = [], 0
     while pos < stop:
         first = pos
         start, pos = uleb(data, pos, stop)
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(start + size <= fde['end'] - fde['start'], 'LSDA call range outside FDE')
+        require(size and start >= previous_end
+                and start + size <= fde['end'] - fde['start'],
+                'LSDA call range outside FDE or overlaps')
+        previous_end = start + size
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
         rows.append({'entry_file_offset': hex(first), 'start_va': hex(fde['start'] + start),
                      'end_va_exclusive': hex(fde['start'] + start + size),

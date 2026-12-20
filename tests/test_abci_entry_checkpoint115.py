@@ -406,3 +406,22 @@ class ExactCopyProjectionBucketTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LsdaOrderRangeTest(unittest.TestCase):
+    def _lsda(self, rows, **fkw):
+        table = b''.join(bytes(r) for r in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        secs = [dict(name='.gcc_except_table', type=1, flags=2, address=0x1000, offset=0, size=len(data))]
+        fde = dict(start=0x2000, end=0x2010, lsda=0x1000)
+        fde.update(fkw)
+        return data, secs, fde
+
+    def test_lsda_requires_ordered_positive_rows(self):
+        for rows in [[(0, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                packet.lsda_rows(*self._lsda(rows))
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(*self._lsda([(0, 2, 0, 0)], start=-0x100, end=0x10))
+        self.assertEqual(len(packet.lsda_rows(*self._lsda([(0, 2, 1, 0)]))), 1)
