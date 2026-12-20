@@ -261,17 +261,42 @@ class ExactContainersAndCaptureTests(unittest.TestCase):
         def alloc(size, rdx, rcx):
             return ("buf", size)
 
-        # A bytes-subclass segment copies its underlying
-        # bytes, not its __bytes__ substitution; a dict range
-        # of elements refuses instead of faulting raw.
-        class LyingBytes(bytes):
+        # A subclass segment refuses: the buffer protocol
+        # does not read its storage, because __buffer__ can
+        # spell bytes the segment never held (and a strided
+        # __buffer__ view would be compacted by tobytes()
+        # past the contiguity gate). A dict range of elements
+        # likewise refuses instead of faulting raw.
+        class BytesLie(bytes):
             def __bytes__(self):
                 return b"ZZ"
 
-        result = subject.materialize(
-            {}, {"byte_span": 8,
-                 "elements": [elt(seg1=LyingBytes(b"AB"))]}, alloc)
-        self.assertEqual(result["concats"], [b"ABC"])
+        class BufferLieBytes(bytes):
+            def __buffer__(self, flags):
+                return memoryview(b"EVIL!")
+
+        class BufferLieBytearray(bytearray):
+            def __buffer__(self, flags):
+                return memoryview(b"EVIL!")
+
+        class StridedBufferLie(bytes):
+            def __buffer__(self, flags):
+                return memoryview(b"aXbXcX")[::2]
+
+        for seg in (BytesLie(b"AB"), BufferLieBytes(b"AB"),
+                    BufferLieBytearray(b"AB"),
+                    StridedBufferLie(b"AB")):
+            with self.assertRaises(ValueError):
+                subject.materialize(
+                    {}, {"byte_span": 8,
+                         "elements": [elt(seg1=seg)]}, alloc)
+        # Positive controls: exact bytes, bytearray and a
+        # contiguous 1-D memoryview still copy their storage.
+        for seg in (b"AB", bytearray(b"AB"), memoryview(b"AB")):
+            result = subject.materialize(
+                {}, {"byte_span": 8,
+                     "elements": [elt(seg1=seg)]}, alloc)
+            self.assertEqual(result["concats"], [b"ABC"])
         with self.assertRaises(ValueError):
             subject.materialize(
                 {}, {"byte_span": 8, "elements": {0: elt()}}, alloc)

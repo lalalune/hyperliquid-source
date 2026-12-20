@@ -137,21 +137,25 @@ def _signed64(value, name):
 def _bytes_like(value, name):
     # A segment is the raw byte buffer memcpy copies, measured
     # in underlying bytes (a wide-element memoryview reads as
-    # its storage). Read it through the buffer protocol:
-    # bytes() on a bytes subclass substitutes whatever its
-    # __bytes__ returns, so a subclass segment would copy
-    # bytes it never held.
-    if isinstance(value, memoryview) and (value.ndim != 1
-                                          or not value.c_contiguous):
+    # its storage). Exact types only, as for the qword, dict
+    # and element-range gates in this module: the buffer
+    # protocol does not read a subclass's storage either,
+    # because a bytes/bytearray subclass can define __buffer__
+    # and spell a segment it never held (bytes(b"AB") through
+    # __buffer__ returning b"EVIL!" concatenates b"EVIL!"),
+    # and a __buffer__ returning a strided view is compacted
+    # by tobytes() past the contiguity gate below.
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError(f"{name} must be a byte buffer")
+    if type(value) is memoryview and (value.ndim != 1
+                                      or not value.c_contiguous):
         # tobytes() compacts a strided view (every other byte)
         # and flattens a multi-dimensional one, so the
         # concatenation would copy bytes at offsets memcpy
         # never reads; only a contiguous 1-D view spells the
         # segment.
         raise ValueError(f"{name} must be a byte buffer")
-    if isinstance(value, (bytes, bytearray, memoryview)):
-        return memoryview(value).tobytes()
-    raise ValueError(f"{name} must be a byte buffer")
+    return memoryview(value).tobytes()
 
 
 def _exact_dict(value, name):
