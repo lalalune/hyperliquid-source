@@ -86,6 +86,15 @@ CONTROL_NAMES = (b'l', b'leverage', b'u', b'raw_usd')
 
 
 def read_va(data, va, size):
+    # va/size are a native address and byte count: exact ints only,
+    # and size never negative -- before, size=-1 satisfied the
+    # section bound (va-1 <= section end) and the slice
+    # data[off:off-1] silently returned a wrong slice (all but
+    # the last byte at offset 0, b'' elsewhere) instead of
+    # refusing, True spelled a 1-byte read, an int subclass spelled
+    # the address, and a float crashed raw in the slice.
+    if type(va) is not int or type(size) is not int or size < 0:
+        raise ValueError('va and size must be exact integers, size >= 0')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
