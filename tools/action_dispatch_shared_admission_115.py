@@ -39,9 +39,26 @@ def parse_site_values(value, fields):
     return result
 
 
+def _section_record(text):
+    # The .text record's address/offset/size are ELF VAs and file
+    # offsets: bool/float spellings compare and subtract exactly
+    # like the integers they alias, so a call could verify
+    # against a section spelled at True or 4096.0, and a missing
+    # field crashed with KeyError instead of refusing.
+    if type(text) is not dict \
+            or any(type(k) is not str for k in text) \
+            or any(type(text.get(k)) is not int
+                   for k in ('address', 'offset', 'size')):
+        raise ValueError(
+            'section record requires exact dict with int '
+            'address/offset/size')
+    return text
+
+
 def verify_call(data, text, site, kind, expected):
-    if type(data) is not bytes or type(text) is not dict or type(site) is not int or type(kind) is not str or type(expected) is not int:
-        raise ValueError('call verify requires exact bytes data, dict text, int site/expected and str kind')
+    if type(data) is not bytes or type(site) is not int or type(kind) is not str or type(expected) is not int:
+        raise ValueError('call verify requires exact bytes data, int site/expected and str kind')
+    text = _section_record(text)
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'call outside .text: {site:#x}')
@@ -62,8 +79,9 @@ def verify_call(data, text, site, kind, expected):
 
 
 def verify_marker(data, text, site, expected, marker):
-    if type(data) is not bytes or type(text) is not dict or type(site) is not int or type(expected) is not bytes or type(marker) is not str:
-        raise ValueError('marker verify requires exact bytes data/expected, dict text, int site and str marker')
+    if type(data) is not bytes or type(site) is not int or type(expected) is not bytes or type(marker) is not str:
+        raise ValueError('marker verify requires exact bytes data/expected, int site and str marker')
+    text = _section_record(text)
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'marker outside .text: {site:#x}')
