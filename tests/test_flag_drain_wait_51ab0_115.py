@@ -308,3 +308,39 @@ def test_lying_subclasses_and_hooks_refused_before_entry():
     else:
         raise AssertionError("non-callable hook accepted")
     assert routine.trace == []
+
+
+def test_deleted_modelled_fields_refuse_cleanly():
+    # A field deleted after construction crashed raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling. The watched field stays unread while
+    # the wait flag is clear.
+    def refuses(fn, error):
+        try:
+            fn()
+        except error:
+            return
+        raise AssertionError("deleted field accepted")
+
+    routine = DrainWait()
+    del routine.trace
+    refuses(lambda: routine.run(Holder()), TypeError)
+    for name in ("on_teardown", "on_wait", "on_mutex_lock",
+                 "on_mutex_unlock", "on_lock_700",
+                 "on_unlock_700"):
+        routine = DrainWait()
+        delattr(routine, name)
+        refuses(lambda r=routine: r.run(Holder()), ValueError)
+        assert routine.trace == []
+    for name in ("flag_drain", "flag_wait"):
+        holder = Holder()
+        delattr(holder, name)
+        refuses(lambda h=holder: DrainWait().run(h), ValueError)
+    holder = Holder(flag_wait=True)
+    del holder.watched
+    refuses(lambda: DrainWait().run(holder), ValueError)
+    holder = Holder(flag_wait=False)
+    del holder.watched
+    routine = DrainWait()
+    assert routine.run(holder) is None
+    assert routine.trace == [("entry_noop", LOCK_SLOT)]

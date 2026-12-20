@@ -35,6 +35,17 @@ MUTEX_OFFSET = 0x14E0
 WATCHED_OFFSET = 0x1508
 
 
+def _field(obj, name, error=ValueError):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise error("%s is missing field %r"
+                    % (type(obj).__name__, name))
+
+
 def _flag_byte(value):
     """The single byte the binary's cmpb reads; bools are 0/1.
 
@@ -113,47 +124,50 @@ class DrainWait:
             raise TypeError("routine must be an exact DrainWait")
         if type(holder) is not Holder:
             raise TypeError("holder must be an exact Holder")
-        if type(self.trace) is not list:
+        if type(_field(self, "trace", TypeError)) is not list:
             raise TypeError("trace must be an exact list")
-        for hook in (self.on_teardown, self.on_wait,
-                     self.on_mutex_lock, self.on_mutex_unlock,
-                     self.on_lock_700, self.on_unlock_700):
+        for hook in (_field(self, "on_teardown"),
+                     _field(self, "on_wait"),
+                     _field(self, "on_mutex_lock"),
+                     _field(self, "on_mutex_unlock"),
+                     _field(self, "on_lock_700"),
+                     _field(self, "on_unlock_700")):
             if not callable(hook):
                 raise ValueError("hooks must be callable")
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
-        self.trace.append(("entry_noop", LOCK_SLOT))
+        _field(self, "trace").append(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release
         # the H+0x700 lock, run the teardown on H+0xd40, re-acquire
         # the lock, then test the wait flag (0x5d51bbc jumps to
         # 0x5d51aeb): the cycle runs at most once, even when the
         # drain flag stays set.
-        if _flag_byte(holder.flag_drain):
-            self.trace.append(("unlock", LOCK_SLOT))
-            self.on_unlock_700()
-            self.trace.append(("teardown", TEARDOWN_ARG))
-            self.on_teardown()
-            self.trace.append(("lock", LOCK_SLOT))
-            self.on_lock_700()
+        if _flag_byte(_field(holder, "flag_drain")):
+            _field(self, "trace").append(("unlock", LOCK_SLOT))
+            _field(self, "on_unlock_700")()
+            _field(self, "trace").append(("teardown", TEARDOWN_ARG))
+            _field(self, "on_teardown")()
+            _field(self, "trace").append(("lock", LOCK_SLOT))
+            _field(self, "on_lock_700")()
         # Wait path: tested whether or not the drain cycle ran.
-        if not _flag_byte(holder.flag_wait):
+        if not _flag_byte(_field(holder, "flag_wait")):
             return None
-        if _watched_is_null(holder.watched):
+        if _watched_is_null(_field(holder, "watched")):
             return None
-        errno = _signed32(self.on_mutex_lock())
-        self.trace.append(("mutex_lock", MUTEX_OFFSET, errno))
+        errno = _signed32(_field(self, "on_mutex_lock")())
+        _field(self, "trace").append(("mutex_lock", MUTEX_OFFSET, errno))
         if errno != 0:
             # Landing at 0x5d51be6: the system-error thrower; no
             # normal return, no wait, no unlock.
-            self.trace.append(("throw_system_error", errno))
+            _field(self, "trace").append(("throw_system_error", errno))
             raise SystemError(errno)
         try:
-            while not _watched_is_null(holder.watched):
-                self.trace.append(("condvar_wait", CONDVAR_OFFSET))
-                self.on_wait()
+            while not _watched_is_null(_field(holder, "watched")):
+                _field(self, "trace").append(("condvar_wait", CONDVAR_OFFSET))
+                _field(self, "on_wait")()
         except Exception:
-            self.trace.append(("mutex_unlock", MUTEX_OFFSET))
-            self.on_mutex_unlock()
+            _field(self, "trace").append(("mutex_unlock", MUTEX_OFFSET))
+            _field(self, "on_mutex_unlock")()
             raise
-        self.trace.append(("mutex_unlock", MUTEX_OFFSET))
-        self.on_mutex_unlock()
+        _field(self, "trace").append(("mutex_unlock", MUTEX_OFFSET))
+        _field(self, "on_mutex_unlock")()
         return None
