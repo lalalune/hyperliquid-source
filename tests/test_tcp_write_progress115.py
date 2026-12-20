@@ -53,4 +53,18 @@ class WriteProgressTests(unittest.TestCase):
         self.assertEqual(len(r['compiled_source_controls']),6);self.assertEqual(len(r['native_operand_controls']),4)
         for row in r['compiled_source_controls']+r['native_operand_controls']:
             self.assertTrue(row['rejected']);self.assertNotEqual(row['expected'],row['changed'])
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import tcp_write_progress115 as mod
+        for condition in (1,0,'false','',None,[1]):
+            with self.assertRaisesRegex(ValueError,'exact bool'):
+                mod.require(condition,'checked fact')
+        for message in (123,None,b'x'):
+            with self.assertRaisesRegex(ValueError,'exact str'):
+                mod.require(True,message)
+        mod.require(True,'checked fact')
+        with self.assertRaisesRegex(ValueError,'checked fact'):
+            mod.require(False,'checked fact')
+
 if __name__=='__main__':unittest.main()
