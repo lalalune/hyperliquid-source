@@ -19,6 +19,8 @@ START, END = 0x63f00d0, 0x63f0154
 
 
 def digest(data):
+    if type(data) is not bytes:
+        raise ValueError('Digest input must be exact bytes')
     return hashlib.sha256(data).hexdigest()
 
 
