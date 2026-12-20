@@ -99,5 +99,38 @@ class StateMaterialize115(unittest.TestCase):
             tool.static_evidence(patched)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_helpers(self):
+        class Va(int):
+            pass
+        class Buf(bytearray):
+            pass
+        class Blob(bytes):
+            pass
+        class Map(dict):
+            pass
+        class Mut(frozenset):
+            pass
+        buf = bytearray(4)
+        tool.put(buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(buf), b"\x34\x12\x00\x00")
+        self.assertEqual(tool.u(b"\x34\x12", 0, 2), 0x1234)
+        self.assertEqual(tool.sym(tool.IN_AT), ("in", 0))
+        self.assertEqual(tool.sym(0), ("abs", 0))
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, ([0, 0], 0, 1, 1)),
+                         (tool.put, (bytearray(4), True, 1, 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.u, (Blob(b"\x34\x12"), 0, 2)),
+                         (tool.u, ([0x34, 0x12], 0, 1)),
+                         (tool.u, (b"\x34\x12", True, 1)),
+                         (tool.sym, (True,)),
+                         (tool.sym, (Va(0),)),
+                         (lambda: tool.model(Map()), ()),
+                         (lambda: tool.model({}, Mut()), ())):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
