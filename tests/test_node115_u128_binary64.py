@@ -42,5 +42,13 @@ class MigrationTests(unittest.TestCase):
                 subject.verify()
 
 
+    def test_digest_input_must_be_exact_bytes(self):
+        for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, None):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.digest(bad)
+        self.assertEqual(subject.digest(b''),
+                         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+
+
 if __name__ == '__main__':
     unittest.main()
