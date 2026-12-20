@@ -58,7 +58,11 @@ def _require(obj, offset):
     # what it holds (a lying __getitem__ feeds the getter a value
     # never stored, a no-op __setitem__ swallows the raiser's
     # store), so only an exact dict is the modelled object.
-    if type(obj) is not dict or offset not in obj:
+    # A float key (112.0) or int-subclass key hash-equals the byte
+    # offset without being it; the raiser's store would then keep
+    # that non-offset key spelling in the modelled object.
+    if type(obj) is not dict or not any(
+            type(key) is int and key == offset for key in obj):
         raise ValueError("missing field %#x" % offset)
     return obj[offset]
 
