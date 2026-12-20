@@ -75,6 +75,22 @@ def test_non_terminating_chain_raises():
         raise AssertionError("cyclic chain did not raise")
 
 
+def test_missing_node_refuses_instead_of_key_error():
+    # A link naming no stored node never reaches the header:
+    # it refuses with ValueError like the null and cyclic
+    # walks, not a raw KeyError.
+    for header, nodes in (
+            ({"first": "ghost"}, {}),
+            ({"first": "n0"},
+             {"n0": {"payload": 1, "next": "ghost"}})):
+        try:
+            list_sum(header, nodes, lambda p: p)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing node did not refuse")
+
+
 def test_field_load_returns_plus_0x18_qword():
     assert field_load({"field_0x18": 0x123456789ABCDEF0}) == 0x123456789ABCDEF0
     assert field_load({"field_0x18": MASK64 + 5}) == 4
@@ -158,12 +174,92 @@ def test_pointers_and_fields_at_qword_width():
     except ValueError:
         pass
 
+def test_header_token_cannot_be_spoofed():
+    class Spoof:
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return 0
+
+    class FakeStr(str):
+        def __eq__(self, other):
+            return True
+
+    nodes = {"n0": {"payload": 5, "next": HEADER}}
+    for bad_first in (Spoof(), FakeStr("nope"), b"n0", 1.0):
+        try:
+            list_sum({"first": bad_first}, nodes, lambda p: p)
+            raise AssertionError("spoofed first did not raise")
+        except ValueError:
+            pass
+    # A spoofed next must not silently truncate the walk either.
+    bad_nodes = {"n0": {"payload": 5, "next": Spoof()}}
+    try:
+        list_sum({"first": "n0"}, bad_nodes, lambda p: p)
+        raise AssertionError("spoofed next did not raise")
+    except ValueError:
+        pass
+    assert list_sum({"first": "n0"}, nodes, lambda p: p) == 5
+
+
+def test_exact_dicts_and_callable_per_element():
+    # A lying dict subclass is not the plain header/nodes/entry/
+    # record the walk reads.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return "HEADER"
+
+    header = {"first": "n1"}
+    nodes = {"n1": {"payload": 7, "next": "HEADER"}}
+    for fn in (lambda: list_sum(Lying(header), nodes, lambda p: 1),
+               lambda: list_sum(header, Lying(nodes), lambda p: 1),
+               lambda: list_sum(header, {"n1": Lying(nodes["n1"])},
+                                lambda p: 1),
+               lambda: field_load(Lying({"field_0x18": 3}))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying dict subclass accepted")
+    # The per-element callee (0x5f0e2d0 stand-in) is checked when a
+    # node is actually visited; an empty list never calls it.
+    try:
+        list_sum(header, nodes, 123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable per_element accepted")
+    assert list_sum({"first": "HEADER"}, {}, 123) == 0
+    assert list_sum(header, nodes, lambda p: p) == 7
+
+
+
+def test_exact_documented_key_sets():
+    header, nodes = make_list([1])
+    assert list_sum(header, nodes, lambda p: p) == 1
+    assert field_load({"field_0x18": 3}) == 3
+    bad_header = dict(header, extra=1)
+    bad_nodes = {k: dict(v, extra=1) for k, v in nodes.items()}
+    for fn, args in ((field_load, ({"field_0x18": 3, "extra": 1},)),
+                     (list_sum, (bad_header, nodes, lambda p: p)),
+                     (list_sum, (header, bad_nodes, lambda p: p))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented key accepted")
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
     test_list_sum_wraps_64_bit,
     test_per_element_return_added_not_payload,
     test_non_terminating_chain_raises,
+    test_missing_node_refuses_instead_of_key_error,
     test_field_load_returns_plus_0x18_qword,
     test_list_sum_getter_adds_base_and_returns_one,
     test_list_sum_getter_empty_list_stores_base_only,
@@ -172,6 +268,9 @@ TESTS = [
     test_field_getter_addition_wraps,
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
+    test_header_token_cannot_be_spoofed,
+    test_exact_dicts_and_callable_per_element,
+    test_exact_documented_key_sets,
 ]
 
 
