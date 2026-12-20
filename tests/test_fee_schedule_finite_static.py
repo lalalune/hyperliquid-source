@@ -125,5 +125,50 @@ class FeeScheduleFiniteTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class ExactWidthTests(unittest.TestCase):
+    """No materialized binary needed: exact f64/qword/str widths."""
+
+    def test_nonfinite_exact_widths(self):
+        mask, limit = 0x7fffffffffffffff, 0x7fefffffffffffff
+        self.assertFalse(subject.nonfinite(1.0, mask, limit, 'jg'))
+        self.assertTrue(subject.nonfinite(INF, mask, limit, 'not jle'))
+
+        class I(int):
+            pass
+
+        class F(float):
+            pass
+
+        class S(str):
+            pass
+
+        for args in [(True, mask, limit, 'jg'), (1, mask, limit, 'jg'),
+                     (F(1.0), mask, limit, 'jg'), (1.0, True, limit, 'jg'),
+                     (1.0, I(mask), limit, 'jg'), (1.0, -1, limit, 'jg'),
+                     (1.0, 1 << 64, limit, 'jg'), (1.0, mask, True, 'jg'),
+                     (1.0, mask, I(limit), 'jg'), (1.0, mask, 1 << 63, 'jg'),
+                     (1.0, mask, -(1 << 63) - 1, 'jg'),
+                     (1.0, mask, limit, S('jg')), (1.0, mask, limit, 'jl')]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.nonfinite(*args)
+
+    def test_store_bases_and_code_sites_exact(self):
+        self.assertEqual(subject.store_bases(' 1000:\t48 89 03 \tmov [rbx],rax\n'), ['rbx'])
+
+        class S(str):
+            pass
+
+        for bad in [S(''), b'', None]:
+            with self.assertRaises(ValueError):
+                subject.store_bases(bad)
+        for fn in (subject.rbx_load, subject.movabs, subject.lea_rsp_any):
+            for data, va in [(b'\x00' * 16, True), (b'\x00' * 16, -1),
+                             (b'\x00' * 16, 1 << 64), ('x' * 16, 0)]:
+                with self.subTest(fn=fn.__name__, va=va), self.assertRaises(ValueError):
+                    fn(data, va)
+        with self.assertRaises(ValueError):
+            subject.analyze(bytearray(b'\x00'))
+
+
 if __name__ == '__main__':
     unittest.main()
