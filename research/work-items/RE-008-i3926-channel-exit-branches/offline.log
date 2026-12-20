@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2af0660 0x2af0bee e86dda1f00 0x2cee660 0x605f72 execution state
+0x2af0660 0x2af1338 e863db1f00 0x2ceeea0 0x605fcf l1 hash
+0x2af0660 0x2af13a7 e8d4d61f00 0x2ceea80 0x605fd6 abci digest
+0x2af0660 0x2af17de e88dd01f00 0x2cee870 0x606129 in msg
+0x2af0660 0x2af1855 e8e6c91f00 0x2cee240 0x60612f external tx
+0x2af0660 0x2af2d6e e81dbf1f00 0x2ceec90 0x606170 out msg
+0x2af0660 0x2af2dd9 e872b61f00 0x2cee450 0x606177 override fraction
+0x2cbbbe0 0x2cbc1f3 e868240300 0x2cee660 0x60f357 execution state
+0x2cbbbe0 0x2cbca0d e88e240300 0x2ceeea0 0x60f3b4 l1 hash
+0x2cbbbe0 0x2cbca7c e8ff1f0300 0x2ceea80 0x60f3bb abci digest
+0x2cbbbe0 0x2cbceb3 e8b8190300 0x2cee870 0x60f3c6 in msg
+0x2cbbbe0 0x2cbcf2a e811130300 0x2cee240 0x60f3cc external tx
+0x2cbbbe0 0x2cbe3fe e88d080300 0x2ceec90 0x60f40d out msg
+0x2cbbbe0 0x2cbe469 e8e2ff0200 0x2cee450 0x60f414 override fraction
+0x2af45f0 0x2af5417 0x60625e nv stream execution state
+0x2cc1120 0x2cc1890 0x60f48a nv stream execution state
+19 direct calls in .text bounded by linear FDE decode
+
+running 5 tests
+test cases::once_in_order ... ok
+test cases::parked_receiver_releases_waker ... ok
+test cases::payload_layout ... ok
+test cases::representative_values ... ok
+test cases::unwind_releases_the_remainder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x2c90380 199 raw 182 fixed 179 fields 5 sites 4
+0x2cce960 451 raw 435 fixed 435 fields 4 sites 0
+execution state payload 176 release sizes 284 945
+0x2c8e400 196 raw 179 fixed 176 fields 5 sites 4
+0x2cceb30 465 raw 453 fixed 453 fields 3 sites 0
+in msg payload 64 release sizes 560 622
+0x2c8e830 199 raw 182 fixed 179 fields 5 sites 4
+0x2cceea0 452 raw 436 fixed 436 fields 4 sites 0
+out msg payload 376 release sizes 318 451
+0x2c90380 199 raw 182 fixed 179 fields 5 sites 4
+0x2cce960 451 raw 435 fixed 435 fields 4 sites 0
+execution state payload 176 release sizes 284 945
+0x2c8e400 196 raw 179 fixed 176 fields 5 sites 4
+0x2cceb30 465 raw 453 fixed 453 fields 3 sites 0
+in msg payload 64 release sizes 560 622
+0x2c8e830 199 raw 182 fixed 179 fields 5 sites 4
+0x2cceea0 452 raw 436 fixed 436 fields 4 sites 0
+out msg payload 376 release sizes 318 451
+test and retained code, fields, frames and bounds agree
+split 0x2c90380 199 differences 38 66 same exit interval
+split 0x2c8e400 196 differences 35 66 same exit interval
+split 0x2c8e830 199 differences 40 67 same exit interval
+b303af0be09ec52bb3570cb551a075b508e0b4468b7306a9e63936e3036a1b0a 594 bodies.bin
+d0fb2ebe1c5d73cc96be350bce5942f07e73e4599cb9880ca66e07d5affa8f15 594 split.bin
+8dc5802a7b2741ef5b92be5323de1ae148646f2ebfe698a17c225a0b20a0f790 18086 records.json

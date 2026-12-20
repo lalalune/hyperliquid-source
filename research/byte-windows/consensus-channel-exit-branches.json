@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-channel-drain-2c90380",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 46728064,
+      "end": 46728263,
+      "label": "Tokio 1.53.1 unbounded channel cleanup for the execution state queue (176-byte entries)",
+      "target_body_sha256": "228779ffb80a1df2f9aa5202487d8977c8d1d453f629dd74b710175f2501c97b",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 199,
+        "body_sha256": "92d8c8d27445cb08fed90644fd9bbde6d0ffa52dc1bf951682231724f2743d4e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe",
+      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC with receiver-derived calls, constructor and exception table",
+      "evidence": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-channel-drain-2c8e400",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 46720000,
+      "end": 46720196,
+      "label": "Tokio 1.53.1 unbounded channel cleanup for the in msg queue (64-byte entries)",
+      "target_body_sha256": "e7c052ed006702bb141387101c6b8929322587274689c5140f7a87e7a8a1d75a",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/bodies.bin",
+        "encoding": "binary",
+        "offset": 199,
+        "length": 196,
+        "body_sha256": "5cd5c7105c6009c95fa82dbc21c60c3e524ae5cb7b5c367bcd8ac9ab3ff8bcc6"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe",
+      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC with receiver-derived calls, constructor and exception table",
+      "evidence": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-channel-drain-2c8e830",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 46721072,
+      "end": 46721271,
+      "label": "Tokio 1.53.1 unbounded channel cleanup for the out msg queue (376-byte entries)",
+      "target_body_sha256": "af6480449f47baff6e30d68e57bce713a8f4b47e807c0cfff3f783acfad07a60",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/bodies.bin",
+        "encoding": "binary",
+        "offset": 395,
+        "length": 199,
+        "body_sha256": "8d902953ec752ac661fa3dffdf8c33508616bae9b2cbe209e60ba2c161ad0a13"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe",
+      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC with receiver-derived calls, constructor and exception table",
+      "evidence": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-channel-exit-branches/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
