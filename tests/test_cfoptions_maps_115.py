@@ -354,3 +354,22 @@ def test_suffix_width_and_unsigned_negation():
         parse_section("CompactionOptionsUniversal", "size_ratio=4G")
     with pytest.raises(ValueError):
         serialize_section("CompressionOptions", {"window_bits": True})
+
+
+@pytest.mark.parametrize("section,line", [
+    ("ImmutableCFOptions", "comparator=5"),
+    ("ImmutableCFOptions", "blob_cache=1_0"),
+    ("MutableCFOptions", "prefix_extractor=7"),
+    ("MutableCFOptions", "compaction_options_fifo=3"),
+])
+def test_struct_entries_have_no_scalar_parse(section, line):
+    # Struct (19/22) and shared-ptr (26) entries route through a
+    # section header or a custom parse function; a scalar value
+    # must not be stored as a plain int.
+    with pytest.raises(ValueError, match="no built-in scalar parse"):
+        parse_section(section, line + "\n")
+
+
+def test_struct_entries_have_no_scalar_emit():
+    with pytest.raises(ValueError, match="no built-in scalar emit"):
+        serialize_section("ImmutableCFOptions", {"comparator": 5})
