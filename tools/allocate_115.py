@@ -314,35 +314,52 @@ class Allocator:
             result, shard.cursor, shard.remaining = bumped
             return result
         # Route (and its field validation) before taking the lock.
-        route = refill_route(_slot(self, "snap_remaining"), size,
+        # Snapshot every field the refill will use exactly once:
+        # the route is decided from these values, so the locked
+        # refill must carve/grow/refresh from the same values, not
+        # re-read the object -- a field that changes between the
+        # route read and the refill read (cur_remaining 100 for
+        # the route, 0 for the carve) made current_carve return
+        # None on the direct arm and its unpack raise a raw
+        # TypeError after the lock was taken.
+        snapshot = {
+            "field40": field40,
+            "snap_remaining": _slot(self, "snap_remaining"),
+            "cur_end": _slot(self, "cur_end"),
+            "cur_remaining": _slot(self, "cur_remaining"),
+            "member_940": _slot(self, "member_940"),
+            "member_counter": _slot(self, "member_counter"),
+        }
+        route = refill_route(snapshot["snap_remaining"], size,
                              _slot(self, "gate888"), _slot(self, "gate8a8"),
                              _slot(self, "gate8d8"), _slot(self, "gate8f8"),
-                             _slot(self, "cur_remaining"))
-        _exact(_slot(self, "cur_end"), "cur end")
-        _exact(_slot(self, "member_940"), "member +0x940")
-        _exact(_slot(self, "member_counter"), "member counter")
+                             snapshot["cur_remaining"])
+        _exact(snapshot["cur_end"], "cur end")
+        _exact(snapshot["member_940"], "member +0x940")
+        _exact(snapshot["member_counter"], "member counter")
         self.global_locked = True
         try:
-            result = self._refill_locked(route, size, shard)
+            result = self._refill_locked(route, size, shard, snapshot)
         finally:
             self.global_locked = False
         return result
 
-    def _refill_locked(self, route, size, shard):
+    def _refill_locked(self, route, size, shard, snapshot):
         if route == "direct":
             result, self.cur_end, self.cur_remaining = current_carve(
-                _slot(self, "cur_end"), _slot(self, "cur_remaining"), size)
+                snapshot["cur_end"], snapshot["cur_remaining"], size)
             self.post_direct()
         elif route == "slow":
             result = self.slow_allocate(size)
             self.post_direct()
         else:
-            grow = grow_size(_slot(self, "field40"), _slot(self, "snap_remaining"))
+            grow = grow_size(snapshot["field40"],
+                             snapshot["snap_remaining"])
             block = self.arena_allocate(grow)
             shard.cursor = block
-            self.snap_remaining = _slot(self, "cur_remaining")
-            self.snap_940 = _slot(self, "member_940")
-            self.snap_counter = _slot(self, "member_counter")
+            self.snap_remaining = snapshot["cur_remaining"]
+            self.snap_940 = snapshot["member_940"]
+            self.snap_counter = snapshot["member_counter"]
             bumped = shard_bump(shard.cursor, grow, size)
             if bumped is None:
                 raise ValueError("grow block smaller than the allocation size")
