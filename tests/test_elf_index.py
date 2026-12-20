@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from elf_index import entry_file_offset, generate, unwind_index
+from elf_index import entry_file_offset, generate, sections, unwind_index
 
 NAMES = b'\0.text\0.eh_frame\0.eh_frame_hdr\0.shstrtab\0'
 # Name offsets inside NAMES: .text=1, .eh_frame=7, .eh_frame_hdr=17, .shstrtab=31.
@@ -72,6 +72,21 @@ class UnwindIndexOrderingTests(unittest.TestCase):
         data = build([(0x400200, 0x401010), (0x400100, 0x401020)])
         with self.assertRaisesRegex(ValueError, 'not ordered'):
             unwind_index(data)
+
+    def test_section_span_wrapping_u64_rejected(self):
+        data = bytearray(build([(0x400100, 0x401010)]))
+        # .text section header (index 1): address wraps past 2^64 with size 16.
+        struct.pack_into('<Q', data, 64 + 64 + 16, (1 << 64) - 8)
+        struct.pack_into('<Q', data, 64 + 64 + 32, 16)
+        with self.assertRaisesRegex(ValueError, 'outside address space'):
+            sections(bytes(data))
+
+    def test_section_span_ending_at_u64_kept(self):
+        data = bytearray(build([(0x400100, 0x401010)]))
+        struct.pack_into('<Q', data, 64 + 64 + 16, (1 << 64) - 16)
+        struct.pack_into('<Q', data, 64 + 64 + 32, 16)
+        rows = sections(bytes(data))
+        self.assertEqual(rows[1]['address'] + rows[1]['size'], 1 << 64)
 
 
 if __name__ == '__main__':
