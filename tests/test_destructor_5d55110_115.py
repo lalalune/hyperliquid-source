@@ -155,6 +155,16 @@ def main():
     strings[0x00] = StringField("inline", MyInt(3))
     check(destroy_object(obj(strings=strings)) == [],
           "inline capacity stays unread")
+    # A child chain far deeper than the recursion limit still
+    # destroys, deepest child first.
+    deep = None
+    for index in range(4999, -1, -1):
+        deep = Node("n%d" % index, child=deep)
+    deletes = destroy_object(obj(teardown=deep))
+    check(len(deletes) == 5000
+          and deletes[0] == ("delete-node", "n4999", 0x60)
+          and deletes[-1] == ("delete-node", "n0", 0x60),
+          "deep child chain destroys without recursion")
     print("checks pass: %d" % CHECKS[0])
 
 
