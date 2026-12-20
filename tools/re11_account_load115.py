@@ -196,10 +196,14 @@ class ModelView(MemView):
 
 # ---------------------------------------------------------------- callee contracts (shared)
 def key_hash(key):
+    if type(key) not in (bytes, bytearray):
+        raise ValueError('key_hash requires exact bytes/bytearray key')
     return int.from_bytes(hashlib.sha256(H_SALT + bytes(key)).digest()[:8], "little")
 
 
 def ctor_bytes(inp):
+    if type(inp) not in (bytes, bytearray):
+        raise ValueError('ctor_bytes requires exact bytes/bytearray inp')
     out = b""
     n = 0
     while len(out) < 0x90:
@@ -310,11 +314,15 @@ class Heap:
 
 # ---------------------------------------------------------------- case layout
 def set_ctrl(ctrl, mask, i, value):
+    if type(ctrl) is not list or type(mask) is not int or type(i) is not int or type(value) is not int:
+        raise ValueError('set_ctrl requires exact list ctrl and exact int mask/i/value')
     ctrl[i] = value
     ctrl[((i - 16) & mask) + 16] = value
 
 
 def insert_slot(ctrl, mask, h):
+    if type(ctrl) is not list or type(mask) is not int or type(h) is not int:
+        raise ValueError('insert_slot requires exact list ctrl and exact int mask/h')
     pos, stride = h & mask, 0
     while True:
         bits = [i for i in range(16) if ctrl[pos + i] & 0x80]
@@ -384,6 +392,8 @@ STACK_LO, STACK_PATTERN = stack_fill()
 
 
 def stack_byte(a):
+    if type(a) is not int:
+        raise ValueError('stack_byte requires exact int a')
     return STACK_PATTERN[a - STACK_LO]
 
 
@@ -1078,6 +1088,8 @@ def classify(c, want):
 
 
 def variant_name(c):
+    if type(c) is not dict:
+        raise ValueError('variant_name requires exact dict c')
     return "prep" if c["spec"] == "prep" else ("spec" if c["spec"] else "ord")
 
 
