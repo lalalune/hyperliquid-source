@@ -153,8 +153,36 @@ def _rrmxmx(h, length):
 
 # --- Transliteration: follows the disassembly op order. ---
 
+_UNSET = object()
+
+
+def _check_operands(data, secret=_UNSET, seed=_UNSET):
+    """Exact native operand spellings: byte buffers and a qword seed.
+
+    The native entry points take a byte pointer/length, a secret byte
+    pointer, and (withSeed) a 64-bit seed. Reject bool/int-subclass and
+    out-of-qword seeds instead of silently masking them, non-buffer or
+    subclass data/secret spellings, and secrets too short for the
+    windows the active short branch reads.
+    """
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    if seed is not _UNSET:
+        if type(seed) is not int or not 0 <= seed <= M64:
+            raise ValueError("seed must be an exact int in qword range")
+    if secret is not _UNSET:
+        if type(secret) not in (bytes, bytearray):
+            raise ValueError("secret must be exact bytes or bytearray")
+        n = len(data)
+        need = 72 if n == 0 else 8 if n <= 3 else 24 if n <= 8 else 56
+        if len(secret) < need:
+            raise ValueError(
+                "secret too short for len %d branch (need %d bytes)" % (n, need))
+
+
 def xxh3_with_secret(data, secret):
     """ROCKSDB_XXH3_64bits_withSecret(data, len, secret) for len <= 16."""
+    _check_operands(data, secret=secret)
     n = len(data)
     if n > 16:
         raise ValueError("len > 16 out of scope (delegates to len_17to128+ helpers)")
@@ -179,8 +207,8 @@ def xxh3_with_secret(data, secret):
 
 def xxh3_with_seed(data, seed):
     """ROCKSDB_XXH3_64bits_withSeed(data, len, seed) for len <= 16."""
+    _check_operands(data, seed=seed)
     n = len(data)
-    seed &= M64
     if n > 16:
         raise ValueError("len > 16 out of scope (delegates to len_17to128+ helpers)")
     if n == 0:
@@ -208,8 +236,8 @@ def xxh3_with_seed(data, seed):
 # --- Independent reference: written from the published xxh3.h formulas. ---
 
 def _ref_len_0to16(data, secret, seed):
+    _check_operands(data, secret=secret, seed=seed)
     n = len(data)
-    seed &= M64
     if n == 0:
         return _xxh64_avalanche(seed ^ (_u64(secret, 56) ^ _u64(secret, 64)))
     if n <= 3:
