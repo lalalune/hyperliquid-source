@@ -158,5 +158,46 @@ class Crc32cCombineTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+class ExactReferenceInputTests(unittest.TestCase):
+    """Model-only spellings; no captured target is opened."""
+
+    def test_reference_len_is_read_at_usize_width(self):
+        # The reference must wrap len exactly as the combine does:
+        # 1 << 64 is len 0, not 8 * 2**64 advance steps.
+        self.assertEqual(m.crc32c_combine_reference(1, 0, 1 << 64), 1)
+        self.assertEqual(m.crc32c_combine_reference(0xFFFFFFFF, 0, 9),
+                         0x441A975C)
+
+    def test_extend_requires_exact_u32_crc_and_byte_buffer(self):
+        class Crc(int):
+            pass
+
+        class Buffer(bytes):
+            pass
+
+        for crc in (True, 1.0, Crc(1), -1, 1 << 32):
+            with self.assertRaises(ValueError):
+                m.extend_stored_bitwise(crc, b'123456789')
+        for data in ([0x31, 0x32], (0x31, 0x32), '12', Buffer(b'12'),
+                     memoryview(b'12')):
+            with self.assertRaises(ValueError):
+                m.extend_stored_bitwise(0, data)
+        # The pinned spellings extend exactly as before.
+        self.assertEqual(m.extend_stored_bitwise(0, b'123456789'),
+                         0xE3069283)
+        self.assertEqual(m.extend_stored_bitwise(0, bytearray(b'123456789')),
+                         0xE3069283)
+
+    def test_generate_cases_requires_exact_count_and_seed(self):
+        for count in (True, -1, 1.5, '2'):
+            with self.assertRaises(ValueError):
+                m.generate_cases(count)
+        for seed in (True, 1.5, 'seed'):
+            with self.assertRaises(ValueError):
+                m.generate_cases(2, seed)
+        self.assertEqual(len(m.generate_cases(1)), 1)
+        self.assertEqual(m.generate_cases(0), [])
+
+
 if __name__ == '__main__':
     unittest.main()
