@@ -80,6 +80,11 @@ def _dispose_string(node_id, string, depth):
     if type(string) is not tuple or len(string) != 2:
         raise ValueError("string is not a pair: %r" % (string,))
     text, heap_cap = string
+    # The pair's first slot is the modelled string text: only an
+    # exact str spells it. A bool/int/bytes/None or str-subclass
+    # spelling was accepted and disposed as if it were the text.
+    if type(text) is not str:
+        raise ValueError("string text is not exact text: %r" % (text,))
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
