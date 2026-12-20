@@ -328,5 +328,35 @@ class Evidence(unittest.TestCase):
                 self.assertNotIn(forbidden, text, name)
 
 
+class ExactHelperInputs(unittest.TestCase):
+    CONSTANTS = (-1000000000.0, 1000000000.0, 1000000000000000000.0)
+
+    def test_bool_float_and_shape_spellings_refused(self):
+        # signed(True)/fits(True) aliased the word 1, fits(1.0) accepted
+        # a float product, and scale_spec let a bool value, an int
+        # factor, list/int constants or clamped=1 spell its operands.
+        for call in (lambda: tool.signed(True),
+                     lambda: tool.signed(1.0),
+                     lambda: tool.fits(True),
+                     lambda: tool.fits(1.0),
+                     lambda: tool.scale_spec(True, 1.0, self.CONSTANTS, False),
+                     lambda: tool.scale_spec(100.0, 1.0, self.CONSTANTS, False),
+                     lambda: tool.scale_spec(100, 1, self.CONSTANTS, False),
+                     lambda: tool.scale_spec(100, 1.0, list(self.CONSTANTS), False),
+                     lambda: tool.scale_spec(100, 1.0, (-1, 1, 2), False),
+                     lambda: tool.scale_spec(100, 1.0, self.CONSTANTS, 1)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_helper_inputs_unchanged(self):
+        self.assertEqual(tool.signed(1), 1)
+        self.assertEqual(tool.signed(1 << 63), -(1 << 63))
+        self.assertTrue(tool.fits((1 << 63) - 1))
+        self.assertFalse(tool.fits(1 << 63))
+        self.assertEqual(tool.scale_spec(100, 0.5, self.CONSTANTS, False), 50)
+        self.assertEqual(tool.scale_spec(100, 0.5, self.CONSTANTS, True), 50)
+        self.assertEqual(tool.scale_spec(0x028F5C28F5C28F5D, 0.5, self.CONSTANTS, True),
+                         0x028F5C28F5C28F5D)
+
 if __name__ == "__main__":
     unittest.main()
