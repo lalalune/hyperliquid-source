@@ -219,3 +219,32 @@ def test_exact_outer_chain_and_entry_container_refused():
                 raise AssertionError(f"entry container accepted: {bad!r}")
     # Exact containers and one-shot iterators still report.
     assert report(tuple(entries)) == report(iter(entries))
+
+
+def test_exact_field_keys_required():
+    class SubStr(str):
+        pass
+
+    entries = [{"f10": 38, "e50": 25}]
+    # A str-subclass key hash-equals the field name, so these used
+    # to read as the documented entry/outer records.
+    for bad in ([{SubStr("f10"): 38, "e50": 25}],
+                [{"f10": 38, SubStr("e50"): 25}]):
+        try:
+            sums(bad)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"entry key spelling accepted: {bad!r}")
+    for bad in ({SubStr("member788"): {"sub30": {"entries": entries}}},
+                {"member788": {SubStr("sub30"): {"entries": entries}}},
+                {"member788": {"sub30": {SubStr("entries"): entries}}}):
+        try:
+            run_reporter(bad)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"outer key spelling accepted: {bad!r}")
+    # Exact keys still sum and report as before.
+    assert sums(entries) == (100, 25)
+    assert run_reporter(outer(entries))[0] == 1
