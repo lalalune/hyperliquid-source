@@ -101,6 +101,19 @@ class ExactShapeTests(unittest.TestCase):
         # A height differing only above bit 63 is the same qword.
         self.assertTrue(packet.divisible(10000 + (1 << 64)))
 
+    def test_bind_render_exact_shapes(self):
+        for bad in (bytearray(b''), memoryview(b''), None, 'x'):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                packet.bind(bad)
+
+        class LyingResult(dict):
+            pass
+
+        for bad in ([], None, 'x', 42, LyingResult(a=1)):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
     def test_divisor_rejects_lying_words(self):
         with self.assertRaisesRegex(ValueError, 'divisibility'):
             packet.divisor(True, packet.LIMIT)
