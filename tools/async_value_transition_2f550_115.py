@@ -39,6 +39,11 @@ does not alias a native operand and a float/string/None is
 refused with ValueError instead of crashing on the mask. The
 binary64 at +0x0 is likewise an exact float when the state-0 arm
 reads it. Fields on an arm that never reads them stay unread.
+The environment itself must be an exact Env and the event log an
+exact list: a subclass/duck env can spell fields through
+properties and swallow the state/copy/slot stores, and a list
+subclass can swallow event appends, so the routine would report
+a transition that never landed.
 """
 
 if __package__:
@@ -191,6 +196,15 @@ def transition(env, helper, arg, events, *, on_drop=None):
     helper unmodified and otherwise unread. Returns
     ("returned", 0|1) or ("unwind", guard message).
     """
+    # Exact Env/list only, before any field read or write: a
+    # subclass or duck env can fake the state/value reads and
+    # swallow the copy/slot/state stores, a list subclass can
+    # swallow appends, and a tuple/str log crashed with a raw
+    # AttributeError after the copy write had already landed.
+    if type(env) is not Env:
+        raise ValueError("env must be an exact Env")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     state = _read(env.state, "state", 0xFF)
     if state == 0:
         # The +0x0 field is a binary64: an int/bool spelling
