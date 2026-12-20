@@ -375,3 +375,41 @@ if __name__ == "__main__":
             globals()[name]()
             passed += 1
     print("model tests passed: %d" % passed)
+
+
+def test_exact_obj_pair_link_and_callee_shapes():
+    for build in (lambda: build_message_tag3([b"AB", 2]),
+                  lambda: build_message_tag3((b"AB", 2, 3)),
+                  lambda: build_message_tag3(([65, 66], 2)),
+                  lambda: build_message_tag4(0, ("AB", 2)),
+                  lambda: frame(0x99, 3, "MSG"),
+                  lambda: pick_handler(bytes(13)),
+                  lambda: gate(_obj(), 3.0),
+                  lambda: limit_check(object())):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed operand accepted")
+    # A malformed pair/callee refuses before the handler runs.
+    calls = []
+    for query in (lambda: tag3_query(
+                      _obj(), ("AB", 2),
+                      handler=lambda i: calls.append(i) or 0,
+                      deliver=lambda *a: None),
+                  lambda: tag4_query(
+                      _obj(), None, (b"A", 1),
+                      handler=lambda i: calls.append(i) or 0,
+                      deliver=lambda *a: None)):
+        try:
+            query()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed query operand accepted")
+    assert calls == []
+    # The zero-out arm still never reads handler/deliver.
+    out, framed = tag3_query(_obj(flags18=0x02), (b"A", 1))
+    assert framed is None and out == {"u32": 0, "u16": 0, "qword": 0}
+
