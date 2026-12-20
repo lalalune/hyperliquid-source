@@ -120,6 +120,12 @@ def test_parse_decimal():
           "max u64 parses")
     expect_error(ValueError, lambda: parse_decimal(""),
                  "empty input has no digits")
+    expect_error(ValueError, lambda: parse_decimal("\u0665"),
+                 "arabic-indic digit is no digit to strtoull")
+    expect_error(ValueError, lambda: parse_decimal("\uff14\uff12"),
+                 "fullwidth digits are no digits to strtoull")
+    check(parse_decimal("4\uff12") == 4,
+          "ascii digits stop at the fullwidth digit")
     expect_error(ValueError, lambda: parse_decimal("abc"),
                  "no digits at all")
     expect_error(ValueError, lambda: parse_decimal("  +  "),
