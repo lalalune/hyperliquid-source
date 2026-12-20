@@ -89,7 +89,11 @@ def _double(value, name):
 
 
 def _field(obj, name):
-    if name not in obj:
+    # A str-subclass key hash-equals the field name without being
+    # it, so a plain lookup spells the documented record through a
+    # key nobody modelled. Only an exact str key is the field;
+    # anything else is the missing field already refused here.
+    if not any(type(key) is str and key == name for key in obj):
         raise ValueError("obj is missing field %r" % name)
     return obj[name]
 
