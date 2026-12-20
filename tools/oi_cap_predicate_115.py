@@ -1006,8 +1006,8 @@ class Lcg:
 
 
 def signed(value):
-    if type(value) is not int:
-        raise ValueError("signed requires an exact int word")
+    if type(value) is not int or not 0 <= value <= MASK[8]:
+        raise ValueError("signed requires an exact int qword")
     return value - (1 << 64) if value & SIGN[8] else value
 
 
