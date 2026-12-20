@@ -518,6 +518,34 @@ def test_host_gate_is_null_pointer_and_range_unread_off_probe():
                lambda: (1, 0), 0)
     assert "driver_called" in res.events, res.events
 
+def test_bytes_like_refuses_strided_and_non_exact_spellings():
+    # A strided view gathers bytes that exist nowhere contiguous
+    # in the buffer; hashing them names input the native
+    # pointer/length pair never had.
+    for bad in (memoryview(b"AxBxCxDx")[::2],
+                memoryview(b"ABCD").cast("B", (2, 2))):
+        try:
+            m.hash115(bad, 0)
+        except ValueError:
+            continue
+        raise AssertionError("strided spelling accepted")
+    # A bare array is a buffer-protocol spelling, not an exact
+    # bytes buffer, and refuses the same way.
+    from array import array
+    try:
+        m.hash115(array("B", b"ABCD"), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("array spelling accepted")
+    # Wide-format contiguous views keep the underlying-bytes pin.
+    check("wide-format view hashes underlying bytes",
+          m.hash115(memoryview(array("H", [0x4241])), 0)
+          == m.hash115(b"AB", 0))
+    check("bytearray hashes like bytes",
+          m.hash115(bytearray(b"ABCD"), 0) == m.hash115(b"ABCD", 0))
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
