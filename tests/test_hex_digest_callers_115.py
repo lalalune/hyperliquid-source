@@ -98,5 +98,39 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_exact_site_and_function_addresses(self):
+        # classify/function_of/string_ties take qword addresses:
+        # bool/float/str spellings, negative or past-qword values and
+        # sites outside the 24-byte window were silently filed as
+        # unclassified, aliased a real function, or crashed raw.
+        window = (b'\xbe\x2a\x00\x00\x00\xb9\x14\x00\x00\x00'
+                  + b'\x90' * 11 + b'\x45\x31\xc0')
+        data = window + b'\xff\x15' + b'\x00' * 4
+        # text() is stubbed by the harness only; here classify is
+        # exercised through bind's census, so pin the helpers that
+        # need no image: function_of over a synthetic FDE table.
+        fn = packet.function_of([{'start': 0x1000, 'end': 0x2000}])
+        self.assertEqual(fn(0x1000), 0x1000)
+        self.assertEqual(fn(0x1fff), 0x1000)
+        for bad in (True, 4096.0, '0x1000', -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                fn(bad)
+        for bad_fdes in ({'start': 0x1000, 'end': 0x2000},
+                         [{'start': True, 'end': 0x2000}],
+                         [{'start': 0x1000, 'end': 8192.0}],
+                         [{'start': -1, 'end': 0x2000}]):
+            with self.assertRaises(ValueError):
+                packet.function_of(bad_fdes)
+        with self.assertRaises(ValueError):
+            packet.classify(bytearray(data), [])
+        with self.assertRaises(ValueError):
+            packet.classify(data, {0x1000: None})
+        with self.assertRaises(ValueError):
+            packet.string_ties(data, [{'start': 0x1000, 'end': 0x2000}],
+                               {4096.0})
+        with self.assertRaises(ValueError):
+            packet.string_ties(data, [{'start': 0x1000, 'end': 0x2000}],
+                               {0x3000})
+
 if __name__ == '__main__':
     unittest.main()
