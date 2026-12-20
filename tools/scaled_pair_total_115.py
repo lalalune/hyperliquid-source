@@ -56,9 +56,14 @@ class Subobject:
         return self.slot_fn is None or \
             _exact_qword(self.slot_fn, "slot_fn") == SENTINEL
 
-    def call(self, _arg1, _arg2):
+    def call(self, arg1, arg2):
         if self.is_default:
-            return 0  # contribution unread on the sentinel arm
+            return 0  # contribution and arguments unread here
+        # The window passes rsi/rdx through unchanged: they
+        # are qwords, so a bool/string/float spelling is not
+        # an argument the virtual call ever receives.
+        _exact_qword(arg1, "arg1")
+        _exact_qword(arg2, "arg2")
         return _exact_qword(self.contribution, "contribution")
 
 
@@ -75,6 +80,13 @@ def pair_total(first, second, arg1, arg2):
     for sub in (first, second):
         if type(sub) is not Subobject:
             raise ValueError("subobject is not an exact modelled subobject")
+    # Refuse malformed pass-through arguments before the
+    # first gated call runs, not after its contribution has
+    # already started the total; when both slots are the
+    # sentinel no call fires and the arguments stay unread.
+    if not first.is_default or not second.is_default:
+        _exact_qword(arg1, "arg1")
+        _exact_qword(arg2, "arg2")
     total = 0
     if not first.is_default:
         total = first.call(arg1, arg2)
