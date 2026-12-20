@@ -163,7 +163,11 @@ def parse_decimal(text):
         negative = text[i] == "-"
         i += 1
     start = i
-    while i < len(text) and text[i].isdigit():
+    # strtoull consumes ASCII digits only: str.isdigit()/int()
+    # also accept non-ASCII digits (Arabic-Indic, fullwidth), so
+    # parse_decimal("\uff14\uff12") returned 42 where the native
+    # parser sees no digits and raises invalid_argument.
+    while i < len(text) and "0" <= text[i] <= "9":
         i += 1
     if i == start:
         raise ValueError("invalid_argument: no digits in %r" % text)
