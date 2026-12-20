@@ -76,10 +76,14 @@ HELPERS = {EQ_NOCASE: "eq_ignore_ascii_case", WRAP: "wrap_error", RMP_ERR: "rmp_
 
 
 def S(off):
+    if type(off) is not int:
+        raise ValueError('S requires exact int off')
     return ("stack", off)
 
 
 def sym(v):
+    if type(v) is not int:
+        raise ValueError('sym requires exact int v')
     for base, tag in ((NAME_AT, "name"), (PATH_AT, "clone"), (NORM_AT, "norm")):
         if base <= v < base + REGION:
             return (tag, v - base)
@@ -147,6 +151,8 @@ def all_cases(count=CASES):
 
 # ---------------------------------------------------------------- reconstruction
 def ext_of(norm, mut=frozenset()):
+    if type(norm) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('ext_of requires exact bytes/bytearray norm and exact frozenset mut')
     """Extension rule of steps 4: returns the 3-byte-compare candidate or None when the string is rejected."""
     n = len(norm)
     if n == 2 and norm == b".." and "no_dotdot" not in mut:
@@ -164,6 +170,8 @@ def ext_of(norm, mut=frozenset()):
 
 
 def eq_nocase(a, b, mut=frozenset()):
+    if type(a) not in (bytes, bytearray) or type(b) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('eq_nocase requires exact bytes/bytearray a/b and exact frozenset mut')
     if len(a) != len(b):
         return False
     if "case_sensitive" in mut:

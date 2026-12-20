@@ -118,5 +118,46 @@ class PathLoader115(unittest.TestCase):
             self.assertEqual(a, b)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(tool.S(8), ('stack', 8))
+        self.assertEqual(tool.sym(0), ('abs', 0))
+        self.assertEqual(tool.sym(tool.NAME_AT), ('name', 0))
+        self.assertEqual(tool.ext_of(b'a.rmp'), b'rmp')
+        self.assertIsNone(tool.ext_of(b'..'))
+        self.assertIsNone(tool.ext_of(b'.rmp'))
+        self.assertTrue(tool.eq_nocase(b'RMP', b'rmp'))
+        self.assertFalse(tool.eq_nocase(b'rm', b'rmp'))
+        for fn, args in ((tool.S, (True,)),
+                         (tool.S, (Va(8),)),
+                         (tool.sym, (True,)),
+                         (tool.sym, (Va(0),)),
+                         (tool.ext_of, (Blob(b'a.rmp'),)),
+                         (lambda: tool.ext_of(b'a.rmp', Mut()), ()),
+                         (tool.eq_nocase, (Blob(b'RMP'), b'rmp')),
+                         (tool.eq_nocase, (b'RMP', Blob(b'rmp'))),
+                         (lambda: tool.eq_nocase(b'RMP', b'rmp', Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
