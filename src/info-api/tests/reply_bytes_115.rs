@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 121 replies over 27 arms, interpreted from
+//! selector `0x2f00c30` produces for 129 replies over 28 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -17,7 +17,7 @@ use info_api::response::extended::{
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
     annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
     BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
-    SpotDeployStateSnapshot, SpotDeployTokenState,
+    Aqav2InterestEntry, SpotDeployStateSnapshot, SpotDeployTokenState,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -237,6 +237,22 @@ fn spot_deploy_token(row: &V) -> SpotDeployTokenState {
             .map(|p| (p.list()[0].u(), wire_amount(p.list()[1].f())))
             .collect(),
         blacklist_users: blacklist.list().iter().map(addr20).collect(),
+    }
+}
+
+fn interest_entry(row: &V) -> Aqav2InterestEntry {
+    let [date, supply, rate, interest, active] = row.list() else {
+        panic!("interest row {row:?}")
+    };
+    let [year, month, day] = date.list() else {
+        panic!("calendar date {date:?}")
+    };
+    Aqav2InterestEntry {
+        date: format!("{:04}-{:02}-{:02}", year.u(), month.u(), day.u()),
+        usdc_supply: wire_amount(supply.f()),
+        effective_rate: wire_amount(rate.f()),
+        interest: wire_amount(interest.f()),
+        active: active.u() != 0,
     }
 }
 
@@ -496,6 +512,21 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.status, 200, "{}", reply.body);
             reply.body
         }
+        "aqav2InterestHistory" => {
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            // A present empty map answers [], whereas a missing token answers null.
+            if !matches!(input, V::None) {
+                let rows = a()[1].list().iter().map(interest_entry).collect();
+                snap.aqav2_interest_history.insert(0, rows);
+            }
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"aqav2InterestHistory","token":0}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -527,7 +558,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 121);
+    assert_eq!(rows, 129);
 }
 
 #[test]

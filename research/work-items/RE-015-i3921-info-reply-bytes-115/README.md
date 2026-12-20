@@ -6,12 +6,13 @@
 - Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms, then the reserve and two annotation arms). No reference source for the node code.
 - The `outcomeTemplates` extension uses `08bd5da5dd3d3affc8a5327d39ba2d09901c1b4d` as its base.
 - The `spotDeployState` extension uses `393a0a1a4f5561b5e3948d6cac216c2ea6042150` as its base.
+- The `aqav2InterestHistory` extension uses `d5bfe764d8516b3f1d3116b692d0e7b50c0a3029` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 27 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 121 replies.
-- Scope excluded: the other 28 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 28 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 129 replies.
+- Scope excluded: the other 27 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -27,9 +28,9 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 21 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 23 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
 ```
 
 `verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
@@ -83,10 +84,13 @@ Checks made on every run:
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
 | 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
+| 53 | aqav2InterestHistory | `0x2efbad0` | Optional map of packed calendar days to 32-byte supply records |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 121 replies. Its SHA-256 is
+header key, Content-Type and body for 129 replies. Its SHA-256 is
+`f85cecd7dba7180c9e0a73ebe3f222321d4c35311f3ff4fbbc997a1a2ffa3778`.
+The header and first 121 rows retain their original SHA-256 of
 `b2b68adba9f2d174d00f3eee9247bb14cb80bf83bc22c0018ea365803eec97d9`.
 The header and first 115 rows retain their original SHA-256 of
 `5c1fd674a5e70aca101ae5d3b126cb3a1ac90d1cda1b6cd1cfa7e4c77bd83e26`.
@@ -280,22 +284,70 @@ query, outer tree traversal, input admission and live state remain outside this
 comparison. A separate check could supply the same rows through the outer tree
 iterator at `0x2f07960`.
 
+### Arm 53, aqav2InterestHistory
+
+The Rust snapshot used a millisecond timestamp as the first item of each
+pair. The #115 writer emits a quoted calendar date. For token 0 the old
+fixture emitted `1710000000000` where the replay emits `"2024-03-09"`.
+The supply, rate, interest and active flag match byte for byte. The
+snapshot now supplies the day as text, like `DailyUserVlmEntry::date`.
+The fixture chooses the UTC day containing the old example timestamp.
+The writer does no clock or time-zone conversion.
+
+The [request map](../RE-001-i11361-w20-info-request-evidence/table.md) links
+request 53 to tag 55 at `0x2974a2b`. Slot 53 at `0x64266c` selects
+`0x2f00d1e`, which calls `0x2efbad0`. All addresses are unrebased ELF VAs.
+The [map comparison](../RE-012-info-interest-history-115/) identified
+the key and value writers. For each nonempty history the new check
+requires the interpreter to visit the map writer `0x2eb7720`, key writer
+`0x2eac0b0`, callback `0x2f018c0`, Chrono formatter `0x1628bc0` through
+slot `0x64e1158`, and supply writer `0x2f14150`.
+
+The fixture gives the interpreter a four-byte Chrono 0.4.38 date packed
+from year, ordinal and [year flags](../../../src/node115-base/vendor/chrono-0.4.38/src/naive/internals.rs).
+For March 9, 2024 the bytes are `56 04 fd 00`. The Rust test independently
+formats the input year, month and day and posts the request through
+`InfoApiServer::handle_post`.
+
+- [Lines 123–125](replies.tsv#L123-L125) distinguish an absent map
+  (`2^63 + 1`, JSON `null`) from empty ring and tree maps (both `[]`).
+- [Lines 126–128](replies.tsv#L126-L128) cover the original example and the
+  same four dates in a wrapped ring and tree leaf. The latter two replies
+  are identical. Ring rows have a 40-byte stride with the value at +8.
+- [Line 129](replies.tsv#L129) crosses two leaves and their parent, ending
+  on February 29, 2024. Values start at +0, the parent pointer at +0x160
+  and keys at +0x168 (`0x2eb79a0`, `0x2eb7a60..0x2eb7a75`). Assuming the
+  parent pointer was at +0 caused the interpreter to read outside the
+  mapped data. The 408-byte leaves and 504-byte internal node agree with
+  the [cleanup evidence](../RE-015-i3921-interest-map-unwind/).
+- [Line 130](replies.tsv#L130) verifies zero padding and preservation of
+  supplied iteration order using years 9999 and 0001.
+
+These are synthetic writer inputs. Which days the live query stores,
+their ordering policy and years outside 1–9999 remain untested. The next
+question is how the state reader at `0x2a37270` selects the days.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 121 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 129 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
-`spotDeployState`, `outcomeTemplates` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
+`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
 The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` now rejects all 21 mutations over 121 cases. Shortening
+- `verify.py --check` rejects 23 mutations over 129 cases. Replacing the first
+  date separator at `0x1628d0a` and moving the rate load from +8 to +16 at
+  `0x2f141b7` each change precisely the five populated histories. The Rust
+  controls in [offline.log](offline.log) check the old number, unquoted
+  dates, a wrong separator, missing versus empty, sorting and field swaps.
+- The previous run rejected all 21 mutations over 121 cases. Shortening
   each of the four collection keys changes all four replies with token rows.
   Moving the spots read from +48 to +120 at `0x2f06050` changes the three
   replies with populated vectors. In a scratch Rust build the test caught a
@@ -333,9 +385,9 @@ Controls:
 
 ## Results and limitations
 
-- All 121 reply bodies across 27 of 55 selector arms match the Rust test, including
-  the six new spot deployment cases. This comparison uses exact bytes without masks.
-- Not covered: the other 28 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 129 reply bodies across 28 of 55 selector arms match the Rust test, including
+  the eight new interest history cases. This comparison uses exact bytes without masks.
+- Not covered: the other 27 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

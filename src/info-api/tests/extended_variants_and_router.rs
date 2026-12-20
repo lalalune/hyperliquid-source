@@ -413,7 +413,7 @@ fn populated_extended_server() -> InfoApiServer {
     snap.aqav2_interest_history.insert(
         0,
         vec![Aqav2InterestEntry {
-            timestamp: 1_710_000_000_000,
+            date: "2024-03-09".into(),
             usdc_supply: "5000000.0".into(),
             effective_rate: "0.045".into(),
             interest: "616.43".into(),
@@ -715,7 +715,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // 31. aqav2InterestHistory
     assert_eq!(
         post(r#"{"type":"aqav2InterestHistory","token":0}"#),
-        r#"[[1710000000000,{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]"#
+        r#"[["2024-03-09",{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]"#
     );
     assert_eq!(
         post(r#"{"type":"aqav2InterestHistory","token":999}"#),

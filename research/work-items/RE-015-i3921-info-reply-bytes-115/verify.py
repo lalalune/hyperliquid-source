@@ -22,7 +22,9 @@ That check ties each payload layout used here to the node's own drop code.
 from __future__ import annotations
 
 import argparse
+import calendar
 import collections
+import datetime
 import hashlib
 import struct
 import sys
@@ -86,6 +88,7 @@ ARMS = {
     46: ('tokenAnnotation', 0x2EF81E0),
     52: ('outcomeTemplates', 0x2EF49F0),
     23: ('spotDeployState', 0x2EF89B0),
+    53: ('aqav2InterestHistory', 0x2EFBAD0),
 }
 
 
@@ -204,8 +207,8 @@ class Builder:
             self.m.memory.put_bytes(dst, struct.pack('<3Q', 0, align, 0))
 
 
-# B-tree node layouts (std BTreeMap, capacity 11). Leaf: parent +0x00, keys from +0x08, values,
-# parent_idx u16, len u16; an internal node appends 12 edge pointers at the leaf size.
+# B-tree node layouts (std BTreeMap, capacity 11). Parent and keys normally start at +0 and +8.
+# The leaf ends with parent_idx and len (u16 each). An internal node appends 12 edge pointers.
 #   BTreeSet<[u8; 20]>: leaf 0xe8 (keys 20 B; parent_idx +0xe4, len +0xe6; destructor 0x2f0c9d0).
 #   BTreeMap<String, f64>: leaf 0x170 (keys 24 B, values 8 B from +0x110; parent_idx +0x168,
 #   len +0x16a; edges +0x170 -- the loads in the coinToOiCap writer 0x2eb3470).
@@ -221,6 +224,8 @@ MAP_STR_F64 = dict(leaf=0x170, key=24, val_at=0x110, val=8, pidx=0x168, len=0x16
 SET_STR = dict(leaf=0x118, key=24, val_at=None, val=0, pidx=0x110, len=0x112)
 MAP_STR_STR = dict(leaf=0x220, key=24, val_at=0x110, val=24, pidx=0x218, len=0x21A)
 MAP_STR_HINT = dict(leaf=0x120, key=24, val_at=0x114, val=1, pidx=0x110, len=0x112)
+# 0x2eb79a0, 0x2eb7a60: eleven 32-byte values, parent link, then four-byte NaiveDate keys.
+MAP_DAY_SUPPLY = dict(leaf=0x198, parent=0x160, key_at=0x168, key=4, val_at=0, val=32, pidx=0x194, len=0x196)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -228,6 +233,7 @@ def btree(b: Builder, layout, entries, put):
     Returns (root, height, length). Twelve or more entries use one internal root over leaves of at
     least five keys, so the writers' ascend/descend paths run on #115 code."""
     mem, n = b.m.memory, len(entries)
+    parent = layout.get('parent', 0)
     if not n:
         return 0, 0, 0
 
@@ -235,10 +241,10 @@ def btree(b: Builder, layout, entries, put):
         size = layout['leaf'] + (12 * 8 if internal else 0)
         at = b.heap.take(size)
         mem.put_bytes(at, b'\xa5' * size)
-        mem.write(at, 8, 0)
+        mem.write(at + parent, 8, 0)
         for i, e in enumerate(items):
-            val_at = at + layout['val_at'] + layout['val'] * i if layout['val_at'] else None
-            put(at + 8 + layout['key'] * i, val_at, e)
+            val_at = at + layout['val_at'] + layout['val'] * i if layout['val_at'] is not None else None
+            put(at + layout.get('key_at', 8) + layout['key'] * i, val_at, e)
         mem.write(at + layout['len'], 2, len(items))
         return at
 
@@ -259,7 +265,7 @@ def btree(b: Builder, layout, entries, put):
     root = node(seps, True)
     for k, g in enumerate(groups):
         leaf = node(g, False)
-        mem.write(leaf, 8, root)
+        mem.write(leaf + parent, 8, root)
         mem.write(leaf + layout['pidx'], 2, k)
         mem.write(root + layout['leaf'] + 8 * k, 8, leaf)
     return root, 1, n
@@ -446,6 +452,37 @@ def spot_deploy_state(b: Builder, dst, rows, gas):
         mem.put_bytes(row + 192, struct.pack('<Qdd', token, share, genesis))
 
 
+def interest_history(b: Builder, dst, shape, rows):
+    """0x2eb7720 iterates a map of packed calendar days to 32-byte supply records."""
+    mem = b.m.memory
+
+    def put(key, value, row):
+        ymd, supply, rate, interest, active = row
+        day = datetime.date(*ymd)
+        jan = day.replace(month=1, day=1)
+        # Chrono 0.4.38: year, one-based ordinal, common-year bit and the
+        # preceding weekday (Monday = 7, Tuesday = 1, ..., Sunday = 6).
+        flags = (0 if calendar.isleap(day.year) else 8) | ((jan.weekday() - 1) % 7 or 7)
+        mem.write(key, 4, (day.year << 13) | (((day - jan).days + 1) << 4) | flags)
+        mem.put_bytes(value, struct.pack('<dddB', supply, rate, interest, active))
+
+    if shape == TREE:
+        days = [row[0] for row in rows]
+        need(days == sorted(set(days)), 'sorted unique interest dates')
+        root, height, n = btree(b, MAP_DAY_SUPPLY, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+    else:
+        _, cap, head = shape
+        need(len(rows) <= cap and (0 <= head < cap or head == cap == 0), 'interest ring shape')
+        buf = b.heap.take(40 * cap) if cap else 8
+        if cap:
+            mem.put_bytes(buf, b'\xa5' * (40 * cap))
+        for i, row in enumerate(rows):
+            at = buf + 40 * ((head + i) % cap)
+            put(at, at + 8, row)
+        mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
 def fill(kind, args, b: Builder):
     """Write the reply payload at REPLY+8; return the jump-table index."""
     p = REPLY + 8
@@ -624,6 +661,12 @@ def fill(kind, args, b: Builder):
     if kind == 'outcomeTemplates':
         collect_templates(b, p, args)
         return 52
+    if kind == 'aqav2InterestHistory':
+        if args is None:
+            mem.write(p, 8, (1 << 63) + 1)  # absent map at 0x2efbb32
+        else:
+            interest_history(b, p, *args)
+        return 53
     raise Fail('unknown kind ' + kind)
 
 
@@ -648,6 +691,13 @@ DEPLOY_FULL = (7, b'ABC', 1, 6, None, 0.125, [9, 2], None, 0.0, b'12345678901234
                [(B, 10.5), (A, 0.000001)], [(18, 3.25), (3, 4.0)], [B, C])
 DEPLOY_WIDE = (2**32 + 42, ESC, 0, 8, ESC, 0.0, [2**32 + 5], 0.0, 1.23456789016, b'0',
                [(C, 0.0)], [(2**32 + 7, 0.125)], [A])
+
+INTEREST_DAYS = [
+    ((1969, 12, 31), 1.0, 0.0, -0.0, 0),
+    ((1970, 1, 1), 2.0, 0.125, 0.25, 1),
+    ((2000, 2, 29), 3.0, 0.000001, 1.23456789016, 0),
+    ((2024, 2, 29), 4.0, 0.25, 1.0, 1),
+]
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -732,6 +782,13 @@ CASES = (
         ([], None), ([], GAS), ([DEPLOY_EMPTY], GAS), ([DEPLOY_FULL], None),
         ([DEPLOY_WIDE], GAS), ([DEPLOY_FULL, DEPLOY_EMPTY], (1, 2, 3.0, None, 4.0)),
     )]
+    + [('aqav2InterestHistory', history) for history in (
+        None, (RING(0, 0), []), (TREE, []),
+        (RING(1, 0), [((2024, 3, 9), 5000000.0, 0.045, 616.43, 1)]),
+        (RING(5, 3), INTEREST_DAYS), (TREE, INTEREST_DAYS),
+        (TREE, [((2024, 2, i), float(i), 0.25, i / 4, i % 2) for i in range(17, 30)]),
+        (RING(2, 0), [((9999, 12, 31), 1.0, 0.5, 0.25, 1), ((1, 1, 1), 2.0, 0.25, 0.5, 0)]),
+    )]
 )
 
 
@@ -763,6 +820,9 @@ def run_case(img, kind, args, patches=None):
     payload_blocks = dict(heap.live)
     rax = m.run(SELECTOR, {X.RDI: OUT, X.RSI: REPLY})
     need(rax == OUT, 'selector returned %#x' % rax)
+    if kind == 'aqav2InterestHistory' and args is not None and args[1]:
+        need({0x2EB7720, 0x2EAC0B0, 0x2F018C0, 0x1628BC0, 0x2F14150} <= m.seen,
+             'interest map, date formatter or supply writer not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -812,6 +872,11 @@ def static_checks(img):
                        (0x2EC1280, 0x2EC150E), (0x2F05F60, 0x2F061A8),
                        (0x2F02E80, 0x2F02F43), (0x2EE8750, 0x2EE8812)):
         need(img.exact_fde(start) == (start, end), 'spotDeployState FDE at %#x' % start)
+    for start, end in ((0x2EFBAD0, 0x2EFBF86), (0x2EB7720, 0x2EB81FE),
+                       (0x2EAC0B0, 0x2EAC1E2), (0x2F018C0, 0x2F018CF),
+                       (0x1628BC0, 0x1628DCF), (0x2F14150, 0x2F1429F)):
+        need(img.exact_fde(start) == (start, end), 'aqav2InterestHistory FDE at %#x' % start)
+    need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     off = img.offset(TABLE)
     from x86_115 import decode
     read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
@@ -852,6 +917,8 @@ CONTROLS = [
     ('existingTokenGenesisBalances length 28 -> 27', 'code', 0x2F07230, 27),
     ('blacklistUsers key length 14 -> 13', 'code', 0x2F071B0, 13),
     ('spots vector offset 0x30 -> 0x78', 'code', 0x2F06050, 0x78),
+    ('calendar date separator - -> /', 'code', 0x1628D0A, ord('/')),
+    ('interest rate offset +8 -> +16', 'code', 0x2F141B7, 0x10),
 ]
 
 
@@ -860,7 +927,7 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t'),
                     0x2EE2684: 2, 0x642396: ord('p'), 0x2EE2DA6: 11,
                     0x2F07130: 5, 0x2F07170: 19, 0x2F07230: 28, 0x2F071B0: 14,
-                    0x2F06050: 0x30}
+                    0x2F06050: 0x30, 0x1628D0A: ord('-'), 0x2F141B7: 0x08}
 
 
 def mutated_image(img, kind, at, value):

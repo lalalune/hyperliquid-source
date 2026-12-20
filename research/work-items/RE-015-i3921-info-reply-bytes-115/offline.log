@@ -1,3 +1,85 @@
+# RE-015-i3921-info-reply-bytes-115  aqav2InterestHistory, request 53 / reply arm 53
+# 2026-12-20 UTC  macOS arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
+# Base d5bfe764d8516b3f1d3116b692d0e7b50c0a3029. Only the independently built Rust code ran natively.
+$ sha256sum artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On the base, replace only the expected key 1710000000000 with "2024-03-09"
+# in test 31 of all_32_extended_variants_emit_node115_wire_schemas.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router all_32_extended_variants_emit_node115_wire_schemas -- --exact
+assertion `left == right` failed
+  left: "[[1710000000000,{\"usdcSupply\":\"5000000.0\",\"effectiveRate\":\"0.045\",\"interest\":\"616.43\",\"active\":true}]]"
+ right: "[[\"2024-03-09\",{\"usdcSupply\":\"5000000.0\",\"effectiveRate\":\"0.045\",\"interest\":\"616.43\",\"active\":true}]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+exit 101
+
+# After. Keep the assertion and supply the same example day as calendar text.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router all_32_extended_variants_emit_node115_wire_schemas -- --exact
+test all_32_extended_variants_emit_node115_wire_schemas ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 126, no newline)
+before  [[1710000000000,{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]
+after   [["2024-03-09",{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]
+target  [["2024-03-09",{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]
+after/target sha256  01d1171c3defc1496a9e8f9ac035f7c251ee0792c0d9f0f26f926e144c5ba07a
+
+# First tree layout attempt used parent +0. The interpreted walk stopped with
+# "read outside every mapping" on the four-day leaf. Correct layout uses parent +0x160.
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 129 replies over 28 selector arms interpreted from #115 (0 failed); replies.tsv sha256 f85cecd7dba7180c9e0a73ebe3f222321d4c35311f3ff4fbbc997a1a2ffa3778
+  control selector discriminant bias subq $2 -> $3   changes 123/129 replies
+  control margin table key length 0xb -> 0xa         changes  5/129 replies
+  control f64 text trims "1" instead of "0"          changes 46/129 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 10/129 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/129 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/129 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/129 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/129 replies
+  control role "data" key d -> x (0x45a158)          changes  2/129 replies
+  control abstraction text portfolioMargin p -> q    changes  1/129 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/129 replies
+  control shared key keywords k -> x (0x459368)      changes  9/129 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  3/129 replies
+  control template id key length 2 -> 1              changes  5/129 replies
+  control questionOutcome parent key p -> x          changes  2/129 replies
+  control template shortString length 11 -> 10       changes  2/129 replies
+  control spots key length 5 -> 4                    changes  4/129 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/129 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/129 replies
+  control blacklistUsers key length 14 -> 13         changes  4/129 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/129 replies
+  control calendar date separator - -> /             changes  5/129 replies
+  control interest rate offset +8 -> +16             changes  5/129 replies
+OK: 23/23 mutation controls rejected
+$ head -n 122 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | sha256sum
+b2b68adba9f2d174d00f3eee9247bb14cb80bf83bc22c0018ea365803eec97d9  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+emit old numeric key  exit 101  line 126
+omit date quotes  exit 101  line 126
+replace hyphens with slashes  exit 101  line 126
+absent map becomes []  exit 101  line 123
+sort rows by date  exit 101  line 130
+write effectiveRate in place of interest  exit 101  line 126
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  163 passed, 0 failed
+# Docker Desktop linux/amd64, network disabled, read-only source and fixtures
+# rust:1.95.0-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082
+$ cargo test --offline --locked --manifest-path src/info-api/Cargo.toml
+Linux x86-64  163 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# ---- previous 121-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  spotDeployState, request 22 / reply arm 23
 # 2026-12-19 UTC  macOS arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
 # Base 393a0a1a4f5561b5e3948d6cac216c2ea6042150
