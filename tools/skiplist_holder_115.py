@@ -171,6 +171,25 @@ def _is_null_pointer(value):
                              and value & MASK64 == 0)
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the read path with AttributeError
+    (sometimes after earlier phases had already mutated state)
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 def _text(value, name):
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
@@ -194,11 +213,19 @@ class Record:
         self.b = _exact(b, "record b")
 
     def __eq__(self, other):
-        return (isinstance(other, Record) and self.key == other.key
-                and self.a == other.a and self.b == other.b)
+        return (isinstance(other, Record)
+                and _field(self, "key", "record")
+                == _field(other, "key", "record")
+                and _field(self, "a", "record")
+                == _field(other, "a", "record")
+                and _field(self, "b", "record")
+                == _field(other, "b", "record"))
 
     def __repr__(self):
-        return "Record(key=%r, a=%#x, b=%#x)" % (self.key, self.a, self.b)
+        return "Record(key=%r, a=%#x, b=%#x)" % (
+            _field(self, "key", "record"),
+            _field(self, "a", "record"),
+            _field(self, "b", "record"))
 
 
 def skiplist_record(a):
@@ -222,12 +249,16 @@ class Holder:
         for record in records:
             if not isinstance(record, Record):
                 raise ValueError("records must be Record values")
-            self.records.append(Record(record.key, record.a, record.b))
+            self.records.append(Record(
+                _field(record, "key", "record"),
+                _field(record, "a", "record"),
+                _field(record, "b", "record")))
 
     @property
     def field_0x20(self):
         """The record's `a` field lives at holder+0x20."""
-        return self.records[0].a if self.records else None
+        records = _field(self, "records", "holder")
+        return _field(records[0], "a", "record") if records else None
 
 
 def build_skiplist_holder(a):
@@ -261,14 +292,14 @@ def build_hashlink_holder(value, rsi=0, rdx=0x1000, rcx=1, r8=0x100):
 def _validate_holder(holder):
     if not isinstance(holder, Holder):
         raise ValueError("holder must be a Holder")
-    _exact(holder.vtable, "vtable")
-    _exact(holder.size, "holder size")
-    for record in holder.records:
+    _exact(_field(holder, "vtable", "holder"), "vtable")
+    _exact(_field(holder, "size", "holder"), "holder size")
+    for record in _field(holder, "records", "holder"):
         if not isinstance(record, Record):
             raise ValueError("records must be Record values")
-        _text(record.key, "record key")
-        _exact(record.a, "record a")
-        _exact(record.b, "record b")
+        _text(_field(record, "key", "record"), "record key")
+        _exact(_field(record, "a", "record"), "record a")
+        _exact(_field(record, "b", "record"), "record b")
     return holder
 
 
@@ -298,7 +329,7 @@ class SharedPtrSlot:
     def release_old(self):
         """0x5D350C0 on the old control when non-null (no-op here:
         the model tracks only that the release was invoked)."""
-        if _is_null_pointer(self.control):
+        if _is_null_pointer(_field(self, "control", "slot")):
             return False
         self.control = None
         return True
