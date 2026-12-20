@@ -170,14 +170,15 @@ class PatternEntry:
         if mode in (3, 4):
             body = gap[1:] if gap.startswith("-") else gap
             if mode == 3:
-                if not body or not body.isdigit():
+                if not body or not body.isascii() or not body.isdigit():
                     return -1
             else:  # mode 4
                 if not body or body.count(".") > 1:
                     return -1
-                if not body.replace(".", "").isdigit():
+                if not body.replace(".", "").isascii() \
+                        or not body.replace(".", "").isdigit():
                     return -1
-                if not any(c.isdigit() for c in body):
+                if not any("0" <= c <= "9" for c in body):
                     return -1
         return found + len(element)
 
@@ -218,13 +219,14 @@ class PatternEntry:
             if not body:
                 return False
             if mode == 3:
-                return body.isdigit()
+                return body.isascii() and body.isdigit()
             # Mode 4: dotted digits, at most one '.', at least
             # one digit.
             if body.count(".") > 1:
                 return False
-            return (body.replace(".", "").isdigit()
-                    and any(c.isdigit() for c in body))
+            return (body.replace(".", "").isascii()
+                    and body.replace(".", "").isdigit()
+                    and any("0" <= c <= "9" for c in body))
         return True
 
 
