@@ -229,6 +229,31 @@ def test_exact_shapes_1945():
             check("subclass operand refused", hooks.events == [])
 
 
+def test_exact_key_shape_0815():
+    # A duck-typed/subclass key must not spell the +0x4c9 flag
+    # byte that selects the node shape and insert callee; the
+    # refusal leaves the slot and hooks untouched. The
+    # null-slot report never reads the key, so a duck key
+    # there still reports.
+    class DuckKey:
+        flag_byte = 0
+    class SubKey(Key):
+        pass
+    for bad_key in (DuckKey(), SubKey(0)):
+        hooks = RecordingHooks()
+        slot = [None]
+        try:
+            slot_replace("owner", bad_key, "a", "b", slot, hooks)
+            check("duck/subclass key refused", False)
+        except ValueError:
+            check("duck/subclass key refused",
+                  hooks.events == [] and slot == [None])
+    hooks = RecordingHooks()
+    check("null slot key unread",
+          slot_replace("owner", DuckKey(), "a", "b", None, hooks)
+          == "owner" and len(hooks.events) == 1)
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -239,6 +264,7 @@ def main():
     test_guards()
     test_native_width_exactness()
     test_exact_shapes_1945()
+    test_exact_key_shape_0815()
     print("%d checks pass" % len(CHECKS))
 
 
