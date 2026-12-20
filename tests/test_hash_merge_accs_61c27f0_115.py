@@ -219,6 +219,21 @@ def main():
     check(merge_accs(list(range(8)), CUSTOM_WIN, 7) == base,
           "list accumulators merge identically")
 
+    # A strided secret view is compacted by bytes() into a
+    # 64-byte window nobody supplied contiguously: refuse it,
+    # while a contiguous view merges identically.
+    strided = memoryview(b"X".join(bytes([i]) for i in range(64))
+                         + b"X")[::2]
+    try:
+        merge_accs(list(range(8)), strided, 7)
+    except ValueError:
+        check(True, "strided secret view refused")
+    else:
+        check(False, "strided secret view refused")
+    check(merge_accs(list(range(8)), memoryview(CUSTOM_WIN), 7)
+          == merge_accs(list(range(8)), CUSTOM_WIN, 7),
+          "contiguous secret view merges identically")
+
     print("%d checks pass" % CHECKS[0])
 
 

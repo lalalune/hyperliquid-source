@@ -128,7 +128,10 @@ def merge_accs(acc, secret, start):
     # override __bytes__ so bytes(secret) below reads a secret
     # window that is not the buffer handed in, which the native
     # body's plain 64-byte read at rsi can never do.
-    if type(secret) not in (bytes, bytearray, memoryview):
+    if type(secret) not in (bytes, bytearray, memoryview) or (
+            type(secret) is memoryview and not secret.c_contiguous):
+        # bytes() compacts a strided view into a 64-byte window
+        # that exists nowhere contiguously in the caller buffer.
         raise ValueError("secret must be a bytes-like buffer")
     # Normalize first so a multi-byte-format memoryview reads as
     # its underlying secret bytes, not as oversized elements.
