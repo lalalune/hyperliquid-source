@@ -536,5 +536,23 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactOperandTests(unittest.TestCase):
+    def test_file_offset_and_table_index_require_exact_ints(self):
+        secs = [{'type': 1, 'address': 0, 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                subject.file_offset(secs, va, size, 0x2000)
+        self.assertEqual(subject.file_offset(secs, 0, 1, 0x2000), 0x100)
+        image = object.__new__(subject.Image)
+        image.read = lambda va, size: struct.pack('<i', 0)
+        for index in (True, Va(1)):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                image.table_target(0x1000, index, 0x1000, 0x1010)
+        self.assertEqual(image.table_target(0x1000, 1, 0x1000, 0x1010)[0],
+                         0x1004)
+
+
 if __name__ == '__main__':
     unittest.main()

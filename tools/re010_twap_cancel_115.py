@@ -315,7 +315,9 @@ def verify_digest(data, expected=TARGET):
 
 def file_offset(secs, va, size, data_length):
     """Map a complete VA interval to a unique file-backed section."""
-    demand(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    demand(type(va) is int and type(size) is int and va >= 0 and size > 0,
            'invalid VA interval')
     matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
                and va + size <= s['address'] + s['size']]
@@ -386,7 +388,7 @@ class Image:
         return pointer, length, name
 
     def table_target(self, base, index, lower, upper):
-        demand(isinstance(index, int) and index >= 0, 'invalid table index')
+        demand(type(index) is int and index >= 0, 'invalid table index')
         cell = base + 4 * index
         raw = self.read(cell, 4)
         target = base + struct.unpack('<i', raw)[0]
