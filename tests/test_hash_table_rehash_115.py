@@ -286,6 +286,34 @@ def test_cyclic_list_raises_before_detach():
     assert table.bucket_count == 4
 
 
+
+def test_embedded_flag_must_be_exact_bool():
+    for bad in (1, 0, "false", None, []):
+        table, nodes = table_of([4], embedded=bad)
+        try:
+            rehash(table, 4)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for embedded=%r" % (bad,))
+        # Rejected before detach/install: table untouched.
+        assert table.head is nodes[0] and table.bucket_count == 4
+        assert table.embedded is bad
+
+
+def test_table_must_be_exact():
+    class SubTable(Table):
+        pass
+
+    table = SubTable([None] * 4, 4, Node(4))
+    try:
+        rehash(table, 4)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for Table subclass")
+
+
 def test_packet_checks():
     here = os.path.dirname(__file__)
     packet = os.path.join(here, "..", "research", "work-items",
