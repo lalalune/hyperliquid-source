@@ -286,5 +286,71 @@ class CreateFrame115(unittest.TestCase):
             self.assertIn(f"handler\t{self.t.name(op)}\t{s:#x}\t{e:#x}", "\n".join(rows))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(tool.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(tool.bh_number_hash(1, 2, 3), tool.bh_number_hash(1, 2, 3))
+        self.assertEqual(tool.bh_window(300, 299), 299)
+        self.assertIsNone(tool.bh_window(300, 300))
+        self.assertEqual(tool.bh_window(300, 44), 44)
+        self.assertIsNone(tool.bh_window(300, 43))
+        self.assertEqual(len(tool.bh_provided(1)), 32)
+        self.assertEqual(len(tool.bh_key_bytes(1)), 32)
+        self.assertEqual(tool.bh_ctrl_layout(4, [1, 2, 3, 4])[:4], [1, 2, 3, 4])
+        self.assertEqual(tool.bh_ctrl_layout(4, [1, 2, 3, 4])[16], 1)
+        self.assertEqual(tool.bh_wtag(None), '-')
+        self.assertEqual(tool.bh_wtag(0), '0')
+        self.assertEqual(tool.cr_words32(33), 2)
+        self.assertEqual(tool.cr_sat_add_i64(1, 2), 3)
+        self.assertEqual(tool.cr_sat_add_i64((1 << 63) - 1, 1), (1 << 63) - 1)
+        self.assertEqual(tool.cr_hexs(b'\xab\x01'), 'ab 01')
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', True, 2)),
+                         (tool.bh_number_hash, (True, 2, 3)),
+                         (tool.bh_number_hash, (1, Va(2), 3)),
+                         (lambda: tool.bh_number_hash(1, 2, 3, Mut()), ()),
+                         (tool.bh_window, (Va(300), 299)),
+                         (tool.bh_window, (300, True)),
+                         (lambda: tool.bh_window(300, 299, Mut()), ()),
+                         (tool.bh_provided, (True,)),
+                         (tool.bh_provided, (Va(1),)),
+                         (tool.bh_key_bytes, (True,)),
+                         (lambda: tool.bh_key_bytes(1, Blob(bytes(24))), ()),
+                         (tool.bh_ctrl_layout, (Va(4), [1, 2, 3, 4])),
+                         (tool.bh_ctrl_layout, (4, Keys([1, 2, 3, 4]))),
+                         (tool.bh_wtag, (True,)),
+                         (tool.bh_wtag, (Va(5),)),
+                         (tool.cr_words32, (True,)),
+                         (tool.cr_words32, (Va(33),)),
+                         (tool.cr_sat_add_i64, (True, 2)),
+                         (tool.cr_sat_add_i64, (1, Va(2))),
+                         (tool.cr_hexs, (Blob(b'\xab'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
