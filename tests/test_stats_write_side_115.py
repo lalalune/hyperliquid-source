@@ -76,6 +76,29 @@ check(m.cpu_shard_pick(1, 0) == 0, "APIC 0")
 check(m.cpu_shard_pick(1, 2 << 24) == 2, "APIC 2")
 check(m.cpu_shard_pick(1, 0xFF000000) == 255, "APIC 255")
 check(m.cpu_shard_pick(1, 0x01FFFFFF) == 1, "only EBX[31:24] counts")
+# CPUID registers are dwords: wide spellings wrap, non-exact
+# spellings refuse, and EBX stays unread when leaf 0 reports 0.
+check(m.cpu_shard_pick(2 ** 32, "bogus") == -1,
+      "max leaf wraps at dword width, EBX unread")
+check(m.cpu_shard_pick(2 ** 32 + 1, 2 ** 32 + (2 << 24)) == 2,
+      "wide max leaf and EBX read at dword width")
+check(m.cpu_shard_pick(-1, -1) == 255, "negative dwords wrap")
+
+
+class _DwordSubclass(int):
+    pass
+
+
+for _max_leaf, _ebx in ((False, 0), (0.0, 0), (True, 2 << 24),
+                        (_DwordSubclass(1), 2 << 24),
+                        (1, True), (1, 2.0), (1, "bogus"),
+                        (1, _DwordSubclass(2 << 24))):
+    try:
+        m.cpu_shard_pick(_max_leaf, _ebx)
+    except ValueError:
+        check(True, "non-exact CPUID dword refused")
+    else:
+        check(False, "non-exact CPUID dword refused")
 
 # --- Park-Miller LCG (0x61c4080 fallback) ----------------------------
 seed = m.ThreadSeed(1)
