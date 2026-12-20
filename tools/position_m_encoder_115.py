@@ -83,8 +83,8 @@ KEY_LEA = (0x448afff, 0x7d13c1, b'M')
 
 
 def read_va(data, va, size):
-    if type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+        raise ValueError('read_va requires exact bytes data and exact positive int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -94,8 +94,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
-    if type(va) is not int or type(length) is not int:
-        raise ValueError('rel_target requires exact int va/length')
+    if type(data) is not bytes or type(va) is not int or type(length) is not int or va < 0 or not (length == 2 or length >= 5):
+        raise ValueError('rel_target requires exact bytes data, int va and a rel8/rel32 length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
@@ -188,6 +188,8 @@ def memcpy_slot(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
@@ -210,6 +212,23 @@ def bind(data):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
