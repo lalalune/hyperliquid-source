@@ -646,6 +646,7 @@ def branch_bytes(raw, va, form, expected=None):
             length, disp = 5, struct.unpack_from('<i', raw, 1)[0]
     else:
         raise ValueError('unsupported transfer form')
+    require(va + length <= (1 << 64), 'branch site outside u64 address space')
     target = _exact_target(va + length + disp)
     require(expected is None or target == expected, 'transfer destination mismatch')
     return length, target
@@ -673,7 +674,7 @@ def lsda_rows(data, offset, limit, fde):
     """Read omit-base, optional type-table pointer and ULEB call-site records."""
     require(type(data) is bytes and type(offset) is int and type(limit) is int
             and type(fde) is dict and type(fde.get('start')) is int
-            and type(fde.get('end')) is int and 0 <= fde['start'] < fde['end'],
+            and type(fde.get('end')) is int and 0 <= fde['start'] < fde['end'] <= (1 << 64),
             'LSDA operands must be exact')
     require(0 <= offset < limit <= len(data) and offset + 4 <= limit, 'truncated LSDA')
     require(data[offset] == 0xff and data[offset + 1] in (0xff, 0x9b), 'unsupported LSDA encodings')
@@ -704,7 +705,7 @@ def lsda_rows(data, offset, limit, fde):
                      'end': fde['start'] + relative + size,
                      'landing': None if landing == 0 else fde['start'] + landing,
                      'action': action})
-    require(pos == end and rows, 'empty or malformed LSDA table')
+    require(pos == end and len(rows) > 0, 'empty or malformed LSDA table')
     return rows
 
 
