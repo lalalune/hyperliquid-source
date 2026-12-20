@@ -446,6 +446,48 @@ def main():
     source = Source(counter=1, flag="unread")
     refresh(Dest(), source, hooks)
     check("flag unread on fast path", source.counter == 2)
+    # A modelled field deleted after construction refuses with
+    # ValueError at its read point instead of crashing raw with
+    # AttributeError (possibly after enter/build hooks ran);
+    # the temp flag slot likewise refuses instead of KeyError,
+    # and a bool temp flag does not alias the byte.
+    def deleted(obj, name):
+        delattr(obj, name)
+        return obj
+    for make in (
+            lambda: refresh(Dest(), deleted(Source(counter=5), "counter"),
+                            Hooks()),
+            lambda: refresh(Dest(), deleted(Source(counter=5), "lock"),
+                            Hooks()),
+            lambda: refresh(Dest(),
+                            deleted(Source(counter=0, flag=1), "flag"),
+                            Hooks()),
+            lambda: refresh(Dest(),
+                            deleted(Source(counter=0), "field_d40"),
+                            Hooks()),
+            lambda: refresh(Dest(),
+                            deleted(Source(counter=0, ptr_field="old"),
+                                    "ptr_field"),
+                            Hooks()),
+            lambda: refresh(deleted(Dest(byte0=1), "byte0"),
+                            Source(counter=1), Hooks())):
+        try:
+            make()
+        except ValueError:
+            continue
+        raise AssertionError("deleted refresh field accepted")
+    for bad_value in ("deleted", True):
+        temp = init_temp()
+        if bad_value == "deleted":
+            del temp.fields[0x50]
+        else:
+            temp.fields[0x50] = bad_value
+        try:
+            temp.flag_byte()
+        except ValueError:
+            continue
+        raise AssertionError("malformed temp flag accepted")
+    check("deleted fields refuse", True)
     check_refresh_tables()
     print("%d checks pass" % len(CHECKS))
 
