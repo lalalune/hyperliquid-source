@@ -151,5 +151,23 @@ class Record0FormatterTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+
+class ExactFormatterOperands(unittest.TestCase):
+    def test_aliased_operands_refused(self):
+        # A bytearray spelled the 24-byte descriptor, a short
+        # block crashed with struct.error, and True was
+        # returned as the result byte.
+        descriptor = struct.pack('<QQQ', 11, 22, 33)
+        for bad in (bytearray(descriptor), descriptor[:16], 'x' * 24):
+            with self.assertRaises(ValueError):
+                subject.simulate_formatter(7, bad, lambda *a: 99)
+        with self.assertRaises(ValueError):
+            subject.simulate_formatter(True, descriptor, lambda *a: 99)
+        with self.assertRaises(ValueError):
+            subject.simulate_formatter(7, descriptor, lambda *a: True)
+        self.assertEqual(
+            subject.simulate_formatter(7, descriptor, lambda *a: 99), 99)
+
+
 if __name__=='__main__':
     unittest.main()
