@@ -951,10 +951,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1005,6 +1009,8 @@ OUT_COPIES = ((0x3af0, 0x1fd0, 0x168), (0x3c58, 0x2138, 0x90), (0x0ba0, 0x0ba0, 
 # ---------------------------------------------------------------- reconstruction
 def model(c, mut=frozenset()):
     """Pure reconstruction: output bytes, input bytes after the call, call trace (symbolic) and return value."""
+    if type(c) is not dict or type(mut) is not frozenset:
+        raise ValueError('model requires exact dict c and exact frozenset mut')
     inb = c["in"]
     out = bytearray(c["out"])
     pre = SUB_AT - (0x8 if "prefix_short" in mut else 0)
@@ -1057,6 +1063,8 @@ class TraceMachine(MaterializeMachine):
 
 
 def sym(v):
+    if type(v) is not int:
+        raise ValueError('sym requires exact int v')
     if IN_AT <= v < IN_AT + IN_SIZE:
         return ("in", v - IN_AT)
     if OUT_AT <= v < OUT_AT + OUT_SIZE + OUT_SLACK:
