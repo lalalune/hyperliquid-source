@@ -127,13 +127,20 @@ class LengthError_(ValueError):
 
 
 def _checked_bytes(value, name):
-    # bytes() would compact a strided view, flatten a
-    # multi-dimensional one and reverse a reversed one, storing
-    # bytes that are not adjacent in the caller's buffer.
-    if isinstance(value, memoryview) and (
-            value.ndim != 1 or not value.c_contiguous):
-        raise ValueError(f"{name} must be a contiguous byte buffer")
-    return bytes(value)
+    # Exact byte buffers only, as in the sibling models. bytes()
+    # alone would store spellings that are not a caller's byte
+    # span at all: an int becomes zero-filled bytes, a list or
+    # tuple of ints becomes its elements, and a bytes/bytearray
+    # subclass can spell contents it never held through
+    # __bytes__/__buffer__. A strided view would compact, a
+    # multi-dimensional one flatten and a reversed one reverse,
+    # storing bytes that are not adjacent in the buffer.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous:
+        return value.tobytes()
+    raise ValueError(f"{name} must be a contiguous byte buffer")
 
 
 class Status:
