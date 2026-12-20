@@ -279,5 +279,53 @@ for _raw in (b"12345678",):
           ThreadSeed(memoryview(_raw)).pointer()
           == ThreadSeed(_raw).pointer())
 
+# --- exact-integer scalar gates ---------------------------------------------
+# The block size, bucket/record values and stored seed are native
+# integer fields: bool/int-subclass/float spellings alias 1 (or a
+# fractional bucket) instead of refusing, unlike mersenne_step's seed.
+class _IntSubclass(int):
+    pass
+
+
+def _record_refused(value):
+    hist = Histogram()
+    try:
+        hist.record(value)
+    except ValueError:
+        return hist.count == 0 and hist.sum == 0
+    return False
+
+
+def _store_refused(value):
+    seed = ThreadSeed(b"12345678")
+    seed.store(0x41A7)
+    try:
+        seed.store(value)
+    except ValueError:
+        return seed.pointer() == 0x41A7
+    return False
+
+
+for _make in (lambda: normalize_block_size(True),
+              lambda: normalize_block_size(_IntSubclass(0x2000)),
+              lambda: normalize_block_size(4096.0),
+              lambda: bucket_index(True),
+              lambda: bucket_index(_IntSubclass(2)),
+              lambda: bucket_index(1.5)):
+    try:
+        _make()
+    except ValueError:
+        check("scalar operands exact", True)
+    else:
+        check("scalar operands exact", False)
+check("record bool refused untouched", _record_refused(True))
+check("record int subclass refused untouched",
+      _record_refused(_IntSubclass(5)))
+check("record float refused untouched", _record_refused(5.0))
+check("seed store bool refused untouched", _store_refused(True))
+check("seed store int subclass refused untouched",
+      _store_refused(_IntSubclass(7)))
+check("seed store float refused untouched", _store_refused(7.0))
+
 print("PASSED %d, FAILED %d" % (PASSED, FAILED))
 sys.exit(1 if FAILED else 0)
