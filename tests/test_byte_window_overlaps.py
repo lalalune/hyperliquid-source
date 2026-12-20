@@ -110,8 +110,8 @@ class ByteWindowOverlapsTests(unittest.TestCase):
                               'address': 0x1000, 'size': 0}]}))
         proc = self.run_tool()
         self.assertEqual(proc.returncode, 2)
-        self.assertIn('malformed range', proc.stderr)
-
+        self.assertEqual(proc.stdout, '')
+        self.assertIn('data window empty has malformed address/size', proc.stderr)
 
     def test_malformed_registry_shape_is_not_a_clean_report(self):
         # A "windows" object (or a non-object index/record) used
