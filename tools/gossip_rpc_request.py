@@ -106,8 +106,35 @@ def parameters(data):
             'threshold32': byte(0x5821180), 'threshold64': byte(0x5821280),
             'markerFloor': int.from_bytes(read(data, secs, 0x582118c, 4)[1], 'little')}
 
+def _exact_int(value, hi, name):
+    # Exact native-width spelling only: bool/float/int-subclass values
+    # alias the qword/byte they claim to be (True charges 1, 0.5 charges
+    # a fractional qword), so refuse them like non-ints.
+    need(type(value) is int and 0 <= value <= hi,
+         name + ' is not an exact integer in range')
+    return value
+
 def relation(source, limited, charged, limit, params):
     """Hand-authored native scalar equations, not a machine-code interpreter."""
+    # The source is the exact byte slice the reader walks: a list of
+    # ints spells the same record, and a bytes subclass can spell
+    # different marker/value bytes through __getitem__ than it holds.
+    # charged/limit are qwords and limited is the 0/1 canonical mode
+    # flag from cases().
+    need(type(source) is bytes, 'source is not exact bytes')
+    _exact_int(limited, 1, 'limited')
+    _exact_int(charged, U64, 'charged')
+    _exact_int(limit, U64, 'limit')
+    # params is the exact record parameters() derives: charge and
+    # threshold fields are single image bytes, markerFloor a dword.
+    # A dict subclass can lie about a charge through __getitem__,
+    # and a bool charge aliases 1.
+    need(type(params) is dict and set(params) == {
+        'charge32', 'charge64', 'threshold32', 'threshold64',
+        'markerFloor'}, 'params is not the exact record')
+    for key in ('charge32', 'charge64', 'threshold32', 'threshold64'):
+        _exact_int(params[key], 255, key)
+    _exact_int(params['markerFloor'], (1 << 32) - 1, 'markerFloor')
     position = 0
     def integer(width):
         nonlocal position, charged
@@ -155,6 +182,9 @@ def relation(source, limited, charged, limit, params):
     return (error if error else result)+f'|{position}|{charged}'
 
 def forms(value, width):
+    _exact_int(value, U64, 'value')
+    need(type(width) is int and width in (32, 64),
+         'width is not an exact 32/64')
     result = []
     if value < 251:
         result.append(bytes([value]))
@@ -208,7 +238,7 @@ def corpus(data):
     params=parameters(data)
     rows=[]
     for mode,charged,limit,source in cases():
-        expected=relation(source,mode==1,charged,limit,params)
+        expected=relation(source,mode,charged,limit,params)
         rows.append(f'{mode}\t{charged}\t{limit}\t{source.hex() or "-"}\t{expected}\n')
     return ''.join(rows).encode()
 
