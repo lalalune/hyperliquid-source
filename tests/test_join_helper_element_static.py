@@ -55,6 +55,44 @@ class JoinHelperElementStaticTest(unittest.TestCase):
             with self.assertRaisesRegex(m.PacketError, 'artifact SHA-256 mismatch'):
                 m.generate(flipped, tmp)
 
+    def test_section_bytes_requires_exact_qword_range(self):
+        data = bytes(range(16))
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16}]
+        self.assertEqual(m._section_bytes(data, secs, 0x1002, 0x1006),
+                         data[2:6])
+        self.assertEqual(m._section_bytes(data, secs, 0x1004, 0x1004), b'')
+
+        class Addr(int):
+            pass
+
+        class Sec(dict):
+            pass
+
+        at_zero = [{'type': 1, 'address': 0, 'offset': 0, 'size': 16}]
+        bad = [
+            (data, at_zero, True, 4),                    # bool start
+            (data, secs, 0x1000, Addr(0x1004)),          # int-subclass end
+            (bytearray(data), secs, 0x1000, 0x1004),     # mutable data
+            ('0123456789abcdef', secs, 0x1000, 0x1004),  # text data
+            (data, secs, 0x1008, 0x1004),                # inverted range
+            (data, [{'type': 1, 'address': -16, 'offset': 0, 'size': 32}],
+             -4, 4),                                     # negative start
+            (data, [{'type': 1, 'address': 0, 'offset': 0,
+                     'size': 1 << 65}], 0, (1 << 64) + 4),  # past qword
+            (data, tuple(secs), 0x1000, 0x1004),         # tuple sections
+            (data, [Sec(secs[0])], 0x1000, 0x1004),      # dict subclass
+            (data, [{'type': True, 'address': 0x1000, 'offset': 0,
+                     'size': 16}], 0x1000, 0x1004),      # bool section type
+            (data, [{'type': 1 << 32, 'address': 0x1000, 'offset': 0,
+                     'size': 16}], 0x1000, 0x1004),      # type past dword
+            (data, [{'type': 1, 'address': True, 'offset': 0, 'size': 16}],
+             1, 4),                                      # bool address
+        ]
+        for args in bad:
+            with self.subTest(args=args):
+                with self.assertRaises(AssertionError):
+                    m._section_bytes(*args)
+
     def test_counters(self):
         counters = self.records['counters']
         self.assertEqual(counters, m.EXPECTED)
