@@ -1,6 +1,7 @@
 //! Localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
+mod active_asset_data;
 mod evm_call;
 mod evm_rpc_views;
 mod fee_history;
@@ -27,13 +28,16 @@ use evm_rpc::{
     MethodRouter, PermitOutcome, RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
 use global_constants::ChainName;
-use info_api::handler::{PerpMetaEntry, perp_meta_json};
+use info_api::handler::{
+    PerpMetaEntry, PerpMetaSnapshot, all_perp_metas_json, perp_meta_snapshot_json,
+};
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::L4SnapshotOptions;
 use info_api::response::extended::{
-    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, PerpDexStatusSnapshot, delegations_json,
-    multisig_signers_json, perp_dex_limits_json,
+    ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
+    UserRoleReply, builtin_margin_table, delegations_json, exchange_status_json, extra_agents_json,
+    multisig_signers_json, perp_dex_limits_json, perp_dexs_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
@@ -452,6 +456,37 @@ fn unanswered(wire_name: &str, reason: &str) -> Response {
     (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", error.to_string())
 }
 
+fn has_builtin_main_meta(perps: &crate::perp_ledger::PerpLedger) -> bool {
+    !perps.markets.is_empty()
+        && perps.margin_tables.is_empty()
+        && perps
+            .markets
+            .iter()
+            .all(|market| market.margin_table > 0 && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT)
+}
+
+fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSnapshot {
+    let universe = perps
+        .markets
+        .iter()
+        .map(|market| PerpMetaEntry {
+            name: market.name.clone(),
+            sz_decimals: market.sz_decimals,
+            max_leverage: market.margin_table as u8,
+            margin_table_id: market.margin_table,
+            only_isolated: false,
+            is_delisted: false,
+            ..PerpMetaEntry::default()
+        })
+        .collect();
+    // Main's collateral is USDC, token index zero in this engine.
+    PerpMetaSnapshot {
+        universe,
+        margin_tables: Vec::new(),
+        collateral_token: 0,
+    }
+}
+
 fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
@@ -475,16 +510,12 @@ fn handle_info_request(
     if let InfoRequest::UserRole { user: User(address) } = request
         && let Some(role) = eng.user_role(address)
     {
-        let json = match role {
-            UserRole::Agent { user } => {
-                format!(r#"{{"role":"agent","data":{{"user":"{}"}}}}"#, format_hex_20(&user))
-            }
-            UserRole::Vault => r#"{"role":"vault"}"#.to_owned(),
-            UserRole::SubAccount { master } => {
-                format!(r#"{{"role":"subAccount","data":{{"master":"{}"}}}}"#, format_hex_20(&master))
-            }
+        let reply = match role {
+            UserRole::Agent { user } => UserRoleReply::Agent { user },
+            UserRole::Vault => UserRoleReply::Vault,
+            UserRole::SubAccount { master } => UserRoleReply::SubAccount { master },
         };
-        return (200, "OK", json);
+        return (200, "OK", reply.to_json());
     }
 
     // Only Main has a local clearinghouse. The trading section owns its
@@ -502,10 +533,9 @@ fn handle_info_request(
 
     let wire_name = kind.as_wire_name();
     let payload = match request {
-        // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
-        InfoRequest::ExchangeStatus => {
-            format!("{{\"specialStatuses\":null,\"time\":{}}}", eng.exchange_time_ms())
-        }
+        // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
+        // which this engine does not have.
+        InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
         // A token has a full name, a contract, a fee share and a canonical flag, which the
         // engine does not store. Debug details are another, unknown layout.
         InfoRequest::SpotMeta { include_debug_details: false } if eng.spot_tokens().is_empty() => {
@@ -523,6 +553,15 @@ fn handle_info_request(
         | InfoRequest::FrontendOpenOrders { user: User(user), dex } => {
             let frontend = kind == InfoRequestKind::FrontendOpenOrders;
             match crate::open_orders::json(&eng, user, dex, frontend) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // Arm 12 (`0x2b7ca30` -> `0x2ed5b30`, writer `0x2f13e00`).
+        InfoRequest::ActiveAssetData { user: User(user), coin }
+            if !eng.perps().markets.is_empty() =>
+        {
+            match active_asset_data::json(eng.perps(), *user, coin) {
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, &reason),
             }
@@ -553,77 +592,25 @@ fn handle_info_request(
         // custom table description or the optional asset flags. The row builder
         // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the
         // separate default-leverage clamp at 0x420adb0.
-        InfoRequest::Meta { dex }
-            if dex.is_empty()
-                && !eng.perps().markets.is_empty()
-                && eng.perps().margin_tables.is_empty()
-                && eng.perps().markets.iter().all(|market| {
-                    market.margin_table > 0
-                        && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT
-                }) =>
-        {
-            let universe: Vec<_> = eng
-                .perps()
-                .markets
-                .iter()
-                .map(|market| PerpMetaEntry {
-                    name: market.name.clone(),
-                    sz_decimals: market.sz_decimals,
-                    max_leverage: market.margin_table as u8,
-                    margin_table_id: market.margin_table,
-                    only_isolated: false,
-                    is_delisted: false,
-                    ..PerpMetaEntry::default()
-                })
-                .collect();
-            // Main's collateral is USDC, token index zero in this engine.
-            perp_meta_json(&universe, 0)
+        InfoRequest::Meta { dex } if dex.is_empty() && has_builtin_main_meta(eng.perps()) => {
+            perp_meta_snapshot_json(&main_perp_meta_snapshot(eng.perps()))
         }
         // Arm 36 reads the synchronized DEX rows at 0x2a36cb1 and maps them
         // in order through 0x2f18a60. The response writer at 0x2eb99a0 emits
         // one metadata object per row. This ledger stores only Main; custom
         // tables and non-built-in IDs remain unsupported for the same missing
         // fields as Main meta, without changing that separate request arm.
-        InfoRequest::AllPerpMetas
-            if !eng.perps().markets.is_empty()
-                && eng.perps().margin_tables.is_empty()
-                && eng.perps().markets.iter().all(|market| {
-                    market.margin_table > 0 && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT
-                }) =>
-        {
-            let universe: Vec<_> = eng
-                .perps()
-                .markets
-                .iter()
-                .map(|market| PerpMetaEntry {
-                    name: market.name.clone(),
-                    sz_decimals: market.sz_decimals,
-                    max_leverage: market.margin_table as u8,
-                    margin_table_id: market.margin_table,
-                    only_isolated: false,
-                    is_delisted: false,
-                    ..PerpMetaEntry::default()
-                })
-                .collect();
-            format!("[{}]", perp_meta_json(&universe, 0))
+        InfoRequest::AllPerpMetas if has_builtin_main_meta(eng.perps()) => {
+            all_perp_metas_json(&[main_perp_meta_snapshot(eng.perps())])
         }
         // The local ledger can establish a configured main DEX only. Custom
         // tables lack the description consumed by 0x2f138f0.
         InfoRequest::MarginTable { dex, id }
-            if dex.is_empty() && !eng.perps().markets.is_empty() && *id < BUILTIN_MARGIN_TABLE_ID_LIMIT =>
+            if dex.is_empty()
+                && !eng.perps().markets.is_empty()
+                && *id < FIRST_CUSTOM_MARGIN_TABLE_ID =>
         {
-            // 0x3c43150 returns an empty description. The initializer at
-            // 0x38dfb50 leaves slot zero empty and gives every other built-in
-            // one tier at zero with the ID as leverage.
-            let mut table = MarginTableSnapshot::default();
-            if *id != 0 {
-                table.margin_tiers.push(MarginTierEntry {
-                    lower_bound: crate::spot_state::decimal(0.0),
-                    // The guard keeps the ID below 50, inside the u8 tier field.
-                    max_leverage: u8::try_from(*id).expect("built-in margin table ID below 50"),
-                });
-            }
-            table.to_json()
+            builtin_margin_table(*id).to_json()
         }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
@@ -631,7 +618,17 @@ fn handle_info_request(
             serde_json::json!(rows).to_string()
         }
         InfoRequest::ExtraAgents { user: User(user) } => {
-            serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
+            let rows: Vec<_> = eng
+                .named_agents(user)
+                .into_iter()
+                .map(|agent| ExtraAgentEntry {
+                    name: agent.name,
+                    address: parse_address20(&agent.address)
+                        .expect("formatted 20-byte agent address"),
+                    valid_until: agent.valid_until,
+                })
+                .collect();
+            extra_agents_json(&rows)
         }
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
@@ -734,7 +731,7 @@ fn handle_info_request(
         // PerpLedger::with_exchange registers a single Main clearinghouse
         // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
         // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
-        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => "[null]".to_owned(),
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => perp_dexs_json(&[None]),
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
