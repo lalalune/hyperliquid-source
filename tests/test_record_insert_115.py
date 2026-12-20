@@ -103,6 +103,22 @@ def main():
           "hash32 differs across bytes")
     check(model.hash32(b"a", 0) != model.hash32(b"a", 1),
           "hash32 differs across seeds")
+    # A strided/reversed/multi-dimensional view must not alias
+    # the compact bytes; a contiguous view hashes identically.
+    _data = bytes(range(1, 40))
+    _strided = memoryview(bytes(
+        bytearray(_data[i // 2] if i % 2 == 0 else 0xEE
+                  for i in range(len(_data) * 2))))[::2]
+    for _bad in (_strided, memoryview(_data)[::-1],
+                 memoryview(bytearray(_data[:35])).cast("B", [5, 7])):
+        try:
+            model.hash32(_bad, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("hash32 accepted non-contiguous view")
+    check(model.hash32(memoryview(_data), 7) == model.hash32(_data, 7),
+          "hash32 contiguous view unchanged")
 
     # Key build layout and total formula.
     part1, part2 = b"ABC", b"DE"
