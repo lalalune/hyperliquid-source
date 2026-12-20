@@ -12,6 +12,8 @@ TABLE1_VA,TABLE2_VA=0x46bcaa,0x46be3b
 Reader=Image
 
 def require(ok,message):
+    if type(ok) is not bool:raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:raise ValueError('requirement message must be exact str')
     if not ok:raise ValueError(message)
 
 def days_from_civil(year,month,day):

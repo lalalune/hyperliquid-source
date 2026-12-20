@@ -45,3 +45,21 @@ def test_analyze_exact_bytes_and_bool_reach_target_check():
     # type gate and fail only on the captured-target hash/length check.
     with pytest.raises(ValueError, match="Wrong captured target"):
         tool.analyze(b"x", strict=True)
+
+
+@pytest.mark.parametrize('condition',[1,0,'false','',None,[1]])
+def test_require_rejects_non_bool_condition(condition):
+    with pytest.raises(ValueError,match='exact bool'):
+        tool.require(condition,'checked fact')
+
+
+@pytest.mark.parametrize('message',[123,None,b'x'])
+def test_require_rejects_non_str_message(message):
+    with pytest.raises(ValueError,match='exact str'):
+        tool.require(True,message)
+
+
+def test_require_exact_bool_and_str_unchanged():
+    tool.require(True,'checked fact')
+    with pytest.raises(ValueError,match='checked fact'):
+        tool.require(False,'checked fact')
