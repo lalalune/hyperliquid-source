@@ -215,6 +215,23 @@ def main():
     else:
         check("non-mapping opts refused as ValueError", False)
 
+    # A dict subclass refuses before any field is written: its
+    # update() could mutate-then-raise, half-applying the init.
+    class EvilDict(dict):
+        def update(self, other):
+            dict.update(self, {0x00: 1})
+            raise RuntimeError("update side effect")
+
+    for fn in (model.main_init, model.apply_preset):
+        opts = EvilDict({0x08: 7})
+        try:
+            fn(opts)
+        except ValueError:
+            check("dict-subclass opts refused, unmutated",
+                  dict(opts) == {0x08: 7})
+        else:
+            check("dict-subclass opts refused", False)
+
     print("all %d checks passed" % CHECKS[0])
 
 
