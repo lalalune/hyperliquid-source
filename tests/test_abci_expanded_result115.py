@@ -490,3 +490,27 @@ class ExactTypeExpandedResultTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WindowCoverageRangeTest(unittest.TestCase):
+    def test_covered_by_window_rejects_empty_ranges(self):
+        label, va, raw = evidence.WINDOWS[0]
+        end = va + len(bytes.fromhex(raw))
+        for bad_va, size in [(va, 0), (va, -1), (end, 0), (-1, 4)]:
+            with self.subTest(va=bad_va, size=size), self.assertRaises(ValueError):
+                evidence.covered_by_window(bad_va, size)
+        self.assertTrue(evidence.covered_by_window(va, 1))
+        self.assertFalse(evidence.covered_by_window(end, 1))
+
+
+class SingletonAliasExactBytesTest(unittest.TestCase):
+    def test_singleton_alias_requires_exact_bytes_keys(self):
+        for args in [('a' * 20, 'a' * 20, 'b' * 20),
+                     ([0] * 20, [0] * 20, [1] * 20),
+                     (bytearray(20), bytes(20), bytes(20))]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                evidence.singleton_alias(*args)
+        self.assertEqual(
+            evidence.singleton_alias(b'a' * 20, b'a' * 20, b'b' * 20), b'b' * 20)
+        self.assertEqual(
+            evidence.singleton_alias(b'a' * 20, b'c' * 20, b'b' * 20), b'a' * 20)
