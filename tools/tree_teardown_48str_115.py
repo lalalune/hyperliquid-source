@@ -30,6 +30,24 @@ _DELETED_SIZE = 0x48
 MASK64 = (1 << 64) - 1
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot (capacity on the inline arm) stays unread.
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
@@ -81,11 +99,14 @@ class StringField:
         # Re-read the arm exactly: an inline replaced after
         # construction must not select the inline arm (and
         # leave capacity unread) by truthiness.
-        if type(self.inline) is not bool:
+        inline = _field(self, "inline", "string field")
+        if type(inline) is not bool:
             raise ValueError("inline must be an exact bool")
-        if self.inline:
+        if inline:
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        return (_qword("capacity",
+                       _field(self, "capacity", "string field"))
+                + 1) & MASK64
 
 
 class Node:
@@ -117,9 +138,12 @@ def destroy_chain(head):
         if kind == "emit":
             # 0x5d4d934 calls the child, then 0x5d4d93d loads +0x10
             # before either delete. The root reads +0x10 at 0x5d4dbb7.
-            stack.append(("chain", node.next))
-            events.append(("string", node.name, node.string.dispose_size()))
-            events.append(("node", node.name, _DELETED_SIZE))
+            stack.append(("chain", _field(node, "next", "node")))
+            name = _field(node, "name", "node")
+            events.append(("string", name,
+                           _field(node, "string",
+                                  "node").dispose_size()))
+            events.append(("node", name, _DELETED_SIZE))
             continue
         if node is None:
             continue
@@ -131,14 +155,22 @@ def destroy_chain(head):
         # through one.
         if type(node) is not Node:
             raise ValueError("node must be an exact Node: %r" % (node,))
-        if not isinstance(node.string, StringField):
+        string = _field(node, "string", "node")
+        if not isinstance(string, StringField):
             raise ValueError("string must be a StringField: %r"
-                             % (node.string,))
+                             % (string,))
+        # Refuse deleted modelled slots before any event for
+        # this subtree is emitted; the values themselves are
+        # re-read at emit time, preserving the successor-load
+        # order pinned above.
+        for slot in ("name", "child", "next"):
+            _field(node, slot, "node")
         if id(node) in seen:
-            raise ValueError("cyclic tree: node %r revisited" % node.name)
+            raise ValueError("cyclic tree: node %r revisited"
+                             % _field(node, "name", "node"))
         seen.add(id(node))
         stack.append(("emit", node))
-        stack.append(("chain", node.child))
+        stack.append(("chain", _field(node, "child", "node")))
     return events
 
 

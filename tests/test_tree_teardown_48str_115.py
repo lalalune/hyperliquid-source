@@ -200,6 +200,29 @@ def main():
         lambda: StringField(memoryview(b"abcd").cast("B", [2, 2])),
         "multi-dimensional string data refused")
 
+    # Deleted modelled fields refuse with ValueError instead of
+    # crashing the teardown with AttributeError; a deleted
+    # unread capacity on the inline arm stays unread.
+    for slot in ("name", "string", "child", "next"):
+        node = Node("d")
+        delattr(node, slot)
+        expect_raises(lambda n=node: destroy_chain(n),
+                      "deleted node %s refused" % slot)
+    heap_node = Node("h", string=StringField(b"hi", inline=False,
+                                        capacity=10))
+    del heap_node.string.capacity
+    expect_raises(lambda: destroy_chain(heap_node),
+                  "deleted heap capacity refused")
+    inline_node = Node("i")
+    del inline_node.string.inline
+    expect_raises(lambda: destroy_chain(inline_node),
+                  "deleted inline refused")
+    unread = Node("u")
+    del unread.string.capacity
+    check(destroy_chain(unread) == [("string", "u", None),
+                                    ("node", "u", 0x48)],
+          "deleted unread inline capacity stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
