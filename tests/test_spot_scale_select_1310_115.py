@@ -116,6 +116,41 @@ class SpotScaleSelect1310Tests(unittest.TestCase):
         self.assertEqual(h(0, 5, 0, 3, 0, lookup_found=True, lookup_value=3),
                          ('panic', 'map_bounds'))
 
+    def test_model_fields_are_read_at_native_width(self):
+        # A qword reference spelled -1 is 2**64 - 1 (cascade
+        # 10**15), never the signed-compare result 1; bool/float
+        # spellings refuse instead of aliasing a band.
+        self.assertEqual(subject.cascade_transcribed(-1), 10**15)
+        self.assertEqual(subject.cascade_closed(-1), 10**15)
+        self.assertEqual(subject.cascade_transcribed(2**64 + 123456), 10)
+        for bad in (True, 1.0, '123456'):
+            with self.assertRaises(ValueError):
+                subject.cascade_transcribed(bad)
+        # The byte difference is a u8: 256 is the zero difference.
+        self.assertEqual(subject.pow10_transcribed(256), ('value', 1))
+        self.assertEqual(subject.pow10_transcribed(-1), ('cascade', None))
+        m = subject.subject_model
+        # An override wrapping to 0 does not short-circuit; a bool
+        # override never spells the helper's 1000.
+        self.assertEqual(m(2**64, 123, 0, 0, 5, 0, 0), ('return', 1))
+        with self.assertRaises(ValueError):
+            m(True, 0, 0, 0, 5, 0, 0)
+        # Negative pair entries are huge unsigned indexes.
+        self.assertEqual(m(0, 0, 0, -1, 5, 0, 0), ('panic', 'unwrap_none'))
+        self.assertEqual(m(0, 0, -1, 0, 5, 0, 0), ('panic', 'unwrap_none'))
+        # Table bytes wrap at byte width: 259 is byte 3.
+        self.assertEqual(m(0, 10**9, 0, 0, 5, 0, 259), ('return', 10**3))
+        h = subject.helper_model
+        self.assertEqual(h(-1, 5, 0, 0, 0), ('panic', 'bounds'))
+        with self.assertRaises(ValueError):
+            h(0, 5, 42, True, 42)
+        self.assertEqual(h(0, 5, 0, 2**64, 0), ('return', 0))
+        # A negative lookup value is a huge qword past the tag.
+        self.assertEqual(h(0, 5, 0, 3, 0, lookup_found=True,
+                           lookup_value=-1), ('panic', 'map_bounds'))
+        with self.assertRaises(ValueError):
+            h(0, 5, 0, 3, 0, lookup_found=1, lookup_value=2)
+
     def test_wrong_target(self):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             subject.produce(b'not node115')

@@ -285,8 +285,22 @@ def check_helper_body(body):
     return _anchors(body, HSTART, HELPER_ANCHORS, 'Helper')
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _exact_word(value, bits, name):
+    """Read a native field at exact width: bool/float/str spellings
+    refuse, wide or negative spellings wrap to the field width the
+    binary holds (a qword reference of -1 is 2**64 - 1, whose
+    cascade is 10**15, never the 1 a signed compare yields)."""
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact {bits}-bit integer')
+    return value & ((1 << bits) - 1)
+
+
 def cascade_transcribed(v):
     """Literal transcription of the subject's band cascade on the reference."""
+    v = _exact_word(v, 64, 'reference')
     if v < 10**5:
         return 1
     if v < 10**6:
@@ -321,6 +335,7 @@ def cascade_transcribed(v):
 
 
 def cascade_closed(v):
+    v = _exact_word(v, 64, 'reference')
     digits = len(str(v)) if v else 1
     return 10 ** max(0, digits - 5)
 
@@ -333,6 +348,10 @@ def pow10_transcribed(d):
     result (exponent bits above 2**4 remain, or the 10**16 multiply
     overflows u64, or bits above 2**5 remain after it).
     """
+    # d is the u8 byte difference dl: read it at byte width, so a
+    # spelling of 256 is the zero difference the walk returns 1 for,
+    # not a wider exponent that saturates to the cascade.
+    d = _exact_word(d, 8, 'byte difference')
     rcx = 1
     if d == 0:
         return ('value', rcx)
@@ -376,14 +395,29 @@ def subject_model(override, ref, pair_first, pair_second,
     with the same count, so the subject's own identical bounds exit at
     spot_meta.rs:590:25 is shadowed by it.
     """
+    # The override is the helper's qword return: a spelling that
+    # wraps to 0 (2**64) does not short-circuit, and a bool/float
+    # spelling never spells the 1000. Fields past a nonzero
+    # override stay unread, as in the subject.
+    override = _exact_word(override, 64, 'override')
     if override != 0:
         return ('return', override)
     cascade = cascade_transcribed(ref)
+    # Pair entries and the table count are qwords compared unsigned
+    # (second entry first): a negative entry is a huge index that
+    # takes the unwrap panic, never a small in-range index. The
+    # first entry and the table bytes stay unread on that panic.
+    pair_second = _exact_word(pair_second, 64, 'pair_second')
+    table_count = _exact_word(table_count, 64, 'table_count')
     if pair_second >= table_count:
         return ('panic', 'unwrap_none')
+    pair_first = _exact_word(pair_first, 64, 'pair_first')
     if pair_first >= table_count:
         return ('panic', 'unwrap_none')
-    d = byte_second - byte_first
+    # The table bytes at +0x48/+0x49 are single bytes subtracted as
+    # u8: a spelling of 261 is byte 5, not a saturating difference.
+    d = _exact_word(byte_second, 8, 'byte_second') - \
+        _exact_word(byte_first, 8, 'byte_first')
     if d < 0:
         return ('panic', 'subtract_overflow')
     kind, product = pow10_transcribed(d)
@@ -399,14 +433,29 @@ def helper_model(idx, pair_count, pair_first, tag, tag1_target,
     Returns ('return', 0|1000) or ('panic', 'bounds'|'map_bounds').
     The tag>=2 lookup is modelled by (lookup_found, lookup_value).
     """
+    # idx and the pair count are qwords compared unsigned (jae): a
+    # negative idx is a huge index that takes the bounds panic,
+    # never an in-range entry. The tag is the qword at +0x58, so a
+    # bool spelling never aliases the tag-1 special variant and a
+    # spelling wrapping to 0 is the zero tag. Fields an arm does
+    # not read (pair_first/tag1_target off tag 1, the lookup off
+    # tag >= 2) stay unread.
+    idx = _exact_word(idx, 64, 'idx')
+    pair_count = _exact_word(pair_count, 64, 'pair_count')
     if idx >= pair_count:
         return ('panic', 'bounds')
+    tag = _exact_word(tag, 64, 'tag')
     if tag == 0:
         return ('return', 0)
     if tag == 1:
+        pair_first = _exact_word(pair_first, 64, 'pair_first')
+        tag1_target = _exact_word(tag1_target, 64, 'tag1_target')
         return ('return', 1000 if pair_first == tag1_target else 0)
+    if type(lookup_found) is not bool:
+        raise ValueError('lookup_found must be an exact bool')
     if not lookup_found:
         return ('return', 0)
+    lookup_value = _exact_word(lookup_value, 64, 'lookup_value')
     if lookup_value >= tag:
         return ('panic', 'map_bounds')
     return ('return', 1000)
