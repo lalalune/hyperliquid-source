@@ -50,20 +50,32 @@ _MISSING = object()
 def _attr(record, name, owner):
     # A modelled record whose slot was deleted after
     # construction crashes the walks with a raw AttributeError;
-    # refuse it like the other malformed shapes.
-    value = getattr(record, name, _MISSING)
-    if value is _MISSING:
-        raise ValueError("%s is missing slot %r" % (owner, name))
-    return value
+    # refuse it like the other malformed shapes. Only an exact
+    # str key in the instance dict is the stored slot: getattr
+    # also spelled a deleted slot through a class attribute,
+    # and found a str-subclass dict key through hash equality,
+    # so the walk summed a chain nobody stored.
+    try:
+        state = object.__getattribute__(record, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing slot %r" % (owner, name))
 
 
 def _field(record, name, owner):
     # A payload/record dict missing the qword the walk sums
     # faults raw with KeyError; refuse it with the model's
-    # ValueError instead.
-    if name not in record:
-        raise ValueError("%s is missing field %r" % (owner, name))
-    return record[name]
+    # ValueError instead. The field name is an exact str key:
+    # a str-subclass key hash-equals it without being it, so a
+    # plain lookup summed a qword stored under no such field.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError("%s is missing field %r" % (owner, name))
 
 
 class Node:

@@ -301,6 +301,37 @@ def test_composite_validates_before_g_and_link_refuses_duplicates():
     assert node.next is None
 
 
+def test_exact_stored_slots_and_fields_required():
+    # getattr spelled a deleted slot through a class attribute
+    # and a plain dict lookup found a str-subclass field key
+    # through hash equality, so the walk summed a chain/field
+    # nobody stored.
+    class SubStr(str):
+        pass
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    header = Header()
+    link(header, [Node({SubStr("a70"): 7, "a78": 11})])
+    refuses(lambda: sum_a70(header))
+
+    header = make_list([(7, 11)])
+    stored = header.first
+    del header.first
+    Header.first = stored
+    try:
+        refuses(lambda: sum_a70(header))
+    finally:
+        del Header.first
+
+    # Exact stored slots and fields still sum as before.
+    assert sum_a70(make_list([(7, 11)])) == 7
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
