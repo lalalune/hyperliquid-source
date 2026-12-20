@@ -20,13 +20,23 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 # ---------------------------------------------------------------------------
 
 
+def _exact_int(value, name):
+    # Native scalar fields hold exact integers: a bool or int
+    # subclass aliases the field (True normalizes/records/stores
+    # exactly like 1) instead of refusing, as mersenne_step's
+    # existing seed gate already pins for its operand.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def normalize_block_size(n):
     """Clamp to [0x1000, 0x80000000) then round up to a multiple of 16.
 
     n <= 0x1000 -> 0x1000; n >= 0x80000000 -> 0x1000; otherwise the
     smallest multiple of 16 >= n.
     """
-    n &= (1 << 64) - 1
+    n = _exact_int(n, "block size") & ((1 << 64) - 1)
     if n <= 0x1000:
         return 0x1000
     if n >= 0x80000000:
@@ -98,7 +108,7 @@ class ThreadSeed:
         return self._cached
 
     def store(self, value):
-        self._cached = value & 0xFFFFFFFF
+        self._cached = _exact_int(value, "seed value") & 0xFFFFFFFF
 
 
 def mersenne_step(seed):
@@ -187,6 +197,7 @@ BOUNDARIES = generate_boundaries()
 def bucket_index(value):
     """First index j with BOUNDARIES[j] >= value; values at or above
     the ceiling return count - 1 (std::lower_bound rule, #3371)."""
+    _exact_int(value, "bucket value")
     lo, hi = 0, len(BOUNDARIES)
     while lo < hi:
         mid = (lo + hi) // 2
@@ -210,7 +221,7 @@ class Histogram:
         self.sum_sq = 0
 
     def record(self, value):
-        value &= (1 << 64) - 1
+        value = _exact_int(value, "record value") & ((1 << 64) - 1)
         self.buckets[bucket_index(value)] += 1
         self.min = value if self.min is None else min(self.min, value)
         self.max = value if self.max is None else max(self.max, value)
