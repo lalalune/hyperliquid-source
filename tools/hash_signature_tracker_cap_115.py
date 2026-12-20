@@ -136,8 +136,8 @@ LOCATIONS = {LOC_COUNT: (0x1f, 231, 9), LOC_107: (0x25, 107, 28), LOC_123: (0x25
 
 def call_census(data, targets):
     """One pass over .text: e8 rel32 sites per target."""
-    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
-        raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int or not 0 <= t < 1 << 64 for t in targets):
+        raise ValueError('call census requires exact bytes data and list/tuple of exact qword int targets')
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
