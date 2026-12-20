@@ -26,5 +26,21 @@ class TestSpotMarkCodecCallers(unittest.TestCase):
             module.extract(b'not the pinned artifact')
 
 
+class TestPinnedCensus(unittest.TestCase):
+    def test_expected_census_is_read_only(self):
+        with self.assertRaises(TypeError):
+            module.EXPECTED[0x22e3810] = {}
+        with self.assertRaises(TypeError):
+            module.EXPECTED[0x22e3810]['call_site'] = 0
+        with self.assertRaises(TypeError):
+            module.EXPECTED[0x22e3810]['prefix'] += ((0, '00'),)
+        self.assertIsInstance(module.EXPECTED[0x22e3810]['prefix'], tuple)
+
+    def test_extract_requires_exact_bytes(self):
+        for bad in (bytearray(b'x'), 'x', None, 1):
+            with self.assertRaises(ValueError):
+                module.extract(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
