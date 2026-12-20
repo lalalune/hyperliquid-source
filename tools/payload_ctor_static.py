@@ -171,12 +171,27 @@ EXPECTED_BINDINGS = {
 
 
 def read(data, va, n):
+    # Exact types at native width: a bool/int-subclass va or n
+    # spells an address/length the caller did not pass (True reads
+    # at +1 / one byte), a negative n silently returned an empty
+    # short read instead of refusing, and a bytes subclass could
+    # spell pin bytes through __getitem__ that the capture does
+    # not hold. Addresses are qwords; lengths are non-negative.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    if type(va) is not int or not 0 <= va <= (1 << 64) - 1:
+        raise ValueError(f'va is not a qword: {va!r}')
+    if type(n) is not int or n < 0:
+        raise ValueError(f'n is not a non-negative length: {n!r}')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
             if off + n > s['offset'] + s['size']:
                 break
-            return off, data[off:off + n]
+            chunk = data[off:off + n]
+            if len(chunk) != n:
+                break
+            return off, chunk
     raise ValueError(f'unmapped {va:#x}')
 
 
