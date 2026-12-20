@@ -347,7 +347,7 @@ def stream_references(lines, islands, slots=None):
 
 def relocation_references(data, secs, islands):
     """RELATIVE and IRELATIVE relocations whose addend lies inside an island."""
-    found = []
+    found, seen = [], set()
     for section in secs:
         if section['type'] != SHT_RELA:
             continue
@@ -356,7 +356,15 @@ def relocation_references(data, secs, islands):
         for pos in range(section['offset'], section['offset'] + section['size'], 24):
             slot, info, addend = struct.unpack_from('<QQq', data, pos)
             kind = RELOCATION_KINDS.get(info & 0xffffffff)
-            index = None if kind is None else island_index(islands, addend)
+            if kind is None:
+                continue
+            # analyze() resolves slot reads through {source: pointer},
+            # so a second credited relocation for one slot would
+            # silently decide which target every read of it names.
+            if slot in seen:
+                raise ValueError(f'Duplicate relocation slot: {slot:#x}')
+            seen.add(slot)
+            index = island_index(islands, addend)
             if index is not None:
                 found.append({'source': slot, 'target': addend, 'kind': kind, 'text': section['name'],
                               'island': islands[index]['start']})
