@@ -36,6 +36,10 @@ RODATA_WITNESS = (0x44f07a, bytes.fromhex(
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
