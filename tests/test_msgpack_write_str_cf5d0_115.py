@@ -175,5 +175,69 @@ class TestNativeWidthExactness(unittest.TestCase):
         buf, out = run(bytearray(b"ab"))
         self.assertEqual(buf.bytes(), b"\xa2ab")
 
+class TestExactBufferShapes(unittest.TestCase):
+    def test_contents_longer_than_capacity_refused(self):
+        # The descriptor invariant is data == capacity bytes;
+        # longer contents must refuse, not extend data past
+        # capacity (an assert would vanish under python -O).
+        with self.assertRaises(ValueError):
+            Buffer(capacity=2, contents=b"abc")
+        buf = Buffer(capacity=3, contents=b"abc")
+        self.assertEqual(buf.bytes(), b"abc")
+
+    def test_duck_typed_buffer_refused(self):
+        class Duck:
+            capacity = 8
+            length = 0
+            data = bytearray(8)
+            grow_requests = []
+
+        with self.assertRaises(ValueError):
+            write_str(Duck(), b"a", lambda length, additional: None)
+        with self.assertRaises(ValueError):
+            pinned_growth(Duck())
+
+    def test_non_callable_grow_refused_without_phantom_request(self):
+        buf = Buffer(capacity=0)
+        with self.assertRaises(ValueError):
+            write_str(buf, b"a", None)
+        self.assertEqual(buf.grow_requests, [])
+        self.assertEqual(buf.length, 0)
+        # A non-callable grow stays unread when everything fits.
+        buf = Buffer(capacity=8)
+        self.assertEqual(write_str(buf, b"a", None), (2, 0))
+        self.assertEqual(buf.bytes(), b"\xa1a")
+
+    def test_short_growth_refused_before_store(self):
+        # Growth that leaves capacity below length + additional
+        # breaks the pinned contract: refuse before the store.
+        def stingy(length, additional):
+            pass
+
+        buf = Buffer(capacity=0)
+        with self.assertRaises(ValueError):
+            write_str(buf, b"a", stingy)
+        self.assertEqual(buf.length, 0)
+        self.assertEqual(bytes(buf.data), b"")
+
+    def test_bytes_subclass_payload_refused(self):
+        class Spelling(bytes):
+            pass
+
+        buf = Buffer(capacity=8)
+        with self.assertRaises(ValueError):
+            write_str(buf, Spelling(b"ab"), pinned_growth(buf))
+        self.assertEqual(buf.length, 0)
+
+    def test_buffer_bytes_rereads_descriptor_exactly(self):
+        buf = Buffer(capacity=8, contents=b"ab")
+        buf.length = True
+        with self.assertRaises(ValueError):
+            buf.bytes()
+        buf.length = 99
+        with self.assertRaises(ValueError):
+            buf.bytes()
+
+
 if __name__ == "__main__":
     unittest.main()
