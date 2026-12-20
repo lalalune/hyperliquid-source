@@ -71,9 +71,11 @@ Behavior (one function, end to end)
 """
 
 if __package__:
-    from .hash_table_rehash_115 import HEAD, Table as _Table, rehash as _reference_rehash
+    from .hash_table_rehash_115 import (
+        HEAD, Table as _Table, _NO_SNAPSHOT, rehash as _rehash_exact)
 else:
-    from hash_table_rehash_115 import HEAD, Table as _Table, rehash as _reference_rehash
+    from hash_table_rehash_115 import (
+        HEAD, Table as _Table, _NO_SNAPSHOT, rehash as _rehash_exact)
 
 
 MASK64 = (1 << 64) - 1
@@ -140,6 +142,43 @@ class Table(_Table):
             out.append(cur)
             cur = cur.next
         return out
+
+
+def _reference_rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
+    """Run the sibling rehash callee on this module's table.
+
+    The callee refuses anything but its own exact ``Table`` (a
+    subclass could spell the embedded flag/head through
+    properties), while this module's ``Table`` is a subclass of
+    it carrying the element count -- so handing the table over
+    directly made every default-rehash insert refuse with
+    ``ValueError`` instead of rebuilding. Bridge through an
+    exact-table proxy sharing the modelled fields, then copy
+    the installed state back. On a throw, the two fields the
+    callee can have touched before raising -- the head it
+    detaches before the count-0 division fault and the +0x28
+    field its landing pad restores on allocation failure --
+    are copied back before the exception propagates; the
+    bucket array/count/embedded flag are only installed on
+    success, so they stay as they were.
+    """
+    if type(table) is not Table:
+        return _rehash_exact(table, new_count, saved_field_0x28)
+    proxy = _Table(table.buckets, table.bucket_count, table.head,
+                   embedded=table.embedded,
+                   field_0x28=table.field_0x28)
+    try:
+        result = _rehash_exact(proxy, new_count, saved_field_0x28)
+    except BaseException:
+        table.head = proxy.head
+        table.field_0x28 = proxy.field_0x28
+        raise
+    table.buckets = proxy.buckets
+    table.bucket_count = proxy.bucket_count
+    table.head = proxy.head
+    table.embedded = proxy.embedded
+    table.field_0x28 = proxy.field_0x28
+    return result
 
 
 def _deref(marker, head):
