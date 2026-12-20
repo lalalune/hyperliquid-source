@@ -111,5 +111,19 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_frame_start_entries_exact(self):
+        class Frame(dict):
+            pass
+        self.assertEqual(
+            packet.frame_start([{'start': 0x1000, 'end': 0x2000}], 0x1800),
+            0x1000)
+        for fdes in ([Frame(start=0x1000, end=0x2000)],
+                     [{'start': True, 'end': 2}],
+                     [{'start': 0.0, 'end': 2.0}],
+                     [{'start': 0x1000}],
+                     [{'start': 0x1000, 'end': '0x2000'}]):
+            with self.assertRaisesRegex(ValueError, 'exact dict FDE'):
+                packet.frame_start(fdes, 1)
+
 if __name__ == '__main__':
     unittest.main()
