@@ -55,6 +55,25 @@ class UserValueNamesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data)
 
+    def test_read_va_exact_address_and_size(self):
+        # A negative size used to satisfy the section bound and
+        # silently slice the wrong bytes; bool/subclass spellings
+        # aliased the address/size and floats crashed raw.
+        class I(int):
+            pass
+
+        va = packet.IGNORE[0]
+        for bad_va, bad_size in ((va, -1), (va, -100), (va, True),
+                                 (True, 1), (float(va), 2), (va, 2.0),
+                                 (I(va), 2), (va, I(2))):
+            with self.assertRaises(ValueError):
+                packet.read_va(self.data, bad_va, bad_size)
+            self.assertIsNone(packet.try_read(self.data, bad_va, bad_size))
+        self.assertEqual(packet.read_va(self.data, va, 2),
+                         bytes.fromhex(packet.IGNORE[1]))
+        self.assertEqual(packet.read_va(self.data, va, 0), b'')
+        self.assertIsNone(packet.try_read(self.data, 1 << 62, 2))
+
     def test_length_guard_rejected(self):
         # cmp r12d, 1 -> cmp r12d, 2 (a two-byte key arm)
         self._rejects(self._patch(0x1a21c5c + 3, b'\x02'))
