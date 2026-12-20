@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from rebuild_replace_56120_115 import (
     Dest, NewObject, Ref, Singleton, apply, cleanup_delete, cleanup_full,
-    cleanup_resume,
+    cleanup_resume, release,
 )
 
 
@@ -150,3 +150,24 @@ def test_cleanup_refuses_bad_ref_before_releasing():
     events = []
     _assert_raises(TypeError, lambda: cleanup_full(new, dest, events))
     assert a.owners == 2 and events == []
+
+
+def test_release_refuses_zero_owner_ref():
+    # A second release after the destroying one (owners already
+    # 0) decremented to -1 and recorded a release without ever
+    # destroying. Refuse with count and events untouched, for a
+    # plain Ref and for an installed object alike.
+    ref = Ref("Z", owners=0)
+    events = []
+    _assert_raises(ValueError, lambda: release(ref, events))
+    assert ref.owners == 0 and ref.destroyed is False
+    assert events == []
+    new = NewObject()
+    new.owners = 0
+    _assert_raises(ValueError, lambda: release(new, events))
+    assert new.owners == 0 and events == []
+    # The ordinary final release still destroys at zero.
+    ref = Ref("Y", owners=1)
+    release(ref, events)
+    assert ref.owners == 0 and ref.destroyed is True
+    assert events == [("release", "Y"), ("destroy", "Y")]
