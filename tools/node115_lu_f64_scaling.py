@@ -33,12 +33,37 @@ def _rela_relative(data, secs):
     if len(rela) != 1:
         raise ValueError('Expected exactly one .rela.dyn section')
     sec = rela[0]
+    if sec['size'] % 24:
+        # A trailing partial entry is not a relocation record;
+        # floor-dividing the count would silently drop it.
+        raise ValueError('Truncated .rela.dyn entry')
     out = {}
     for i in range(sec['size'] // 24):
         off, info, add = struct.unpack_from('<QQq', data, sec['offset'] + i * 24)
         if info & 0xFFFFFFFF == 8:
+            if off in out and out[off] != add:
+                # Two RELATIVE records for one slot with
+                # different addends: last-wins would let the
+                # second record spell the Location string the
+                # first one bound.
+                raise ValueError(
+                    f'Conflicting RELATIVE relocations for slot {off:#x}')
             out[off] = add
     return out
+
+
+def _fde_at(fdes, start):
+    """The unique FDE at start, or None; duplicates refuse.
+
+    Building a {start: fde} dict lets a second FDE at a
+    consulted start silently overwrite the first, so the
+    frame/lsda checks below would bind whichever record
+    came last instead of the unique extent.
+    """
+    matches = [f for f in fdes if f['start'] == start]
+    if len(matches) > 1:
+        raise ValueError(f'Duplicate FDE start {start:#x}')
+    return matches[0] if matches else None
 
 
 def _read_cstr(data, secs, va, limit=400):
@@ -118,7 +143,7 @@ def verify(data=None):
         raise ValueError('Record target size changed')
     secs = sections(data)
     _, fdes = eh_frame_records(data, secs)
-    by_start = {f['start']: f for f in fdes}
+    # Consulted FDE starts resolve uniquely via _fde_at.
 
     # Pinned bodies and FDE records.
     hex_for_role = {'conversion': 'conversion.hex', 'caller_context': 'caller.hex',
@@ -126,7 +151,7 @@ def verify(data=None):
     for owner in record['owners']:
         start, end = int(owner['start'], 16), int(owner['end'], 16)
         body = bytes.fromhex((PACKET / hex_for_role[owner['role']]).read_text())
-        fde = by_start.get(start)
+        fde = _fde_at(fdes, start)
         if fde is None or fde['end'] != end:
             raise ValueError(f"Exact FDE changed for {owner['role']}")
         if fde['fde'] != int(owner['frames']['fde']['va'], 16):
@@ -174,7 +199,7 @@ def verify(data=None):
     counts = _e8_counts(data, secs, wanted)
     for member in family:
         start, end = int(member['start'], 16), int(member['end'], 16)
-        fde = by_start.get(start)
+        fde = _fde_at(fdes, start)
         if fde is None or fde['end'] != end:
             raise ValueError(f"Family FDE changed for {member['start']}")
         if fde['fde'] != int(member['fde_va'], 16) or fde['lsda'] != int(member['lsda_va'], 16):
