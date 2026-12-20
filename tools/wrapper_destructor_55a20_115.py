@@ -38,6 +38,16 @@ VTABLE_SLOT = 0x64C9840
 MASK64 = (1 << 64) - 1
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing like every other malformed spelling.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
+
 def _is_derived(slot0):
     # Slot 0 is a qword function pointer compared against the qword at
     # 0x64ed3f0, so only its low 64 bits participate.
@@ -96,25 +106,28 @@ def destroy(wrapper, dispatch_fn):
     # reports; a list subclass could swallow a release record.
     if type(wrapper) is not Wrapper:
         raise ValueError("wrapper must be an exact Wrapper")
-    sub = wrapper.sub
+    sub = _field(wrapper, "sub")
     if type(sub) is not Subobject:
         raise ValueError("sub must be an exact Subobject")
-    if not _is_derived(sub.slot0):
+    if not _is_derived(_field(sub, "slot0")):
         if not callable(dispatch_fn):
             raise ValueError("dispatch_fn is not callable: %r"
                              % (dispatch_fn,))
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
-    if type(wrapper.released) is not list:
+    released = _field(wrapper, "released")
+    if type(released) is not list:
         raise ValueError("released must be an exact list")
-    release_48 = _non_null(sub.field_48)
-    release_38 = _non_null(sub.field_38)
+    field_48 = _field(sub, "field_48")
+    field_38 = _field(sub, "field_38")
+    release_48 = _non_null(field_48)
+    release_38 = _non_null(field_38)
     sub.vptr = DERIVED_TABLE
     if release_48:
-        wrapper.released.append(sub.field_48)
+        released.append(field_48)
     sub.vptr = MIDDLE_TABLE
     if release_38:
-        wrapper.released.append(sub.field_38)
+        released.append(field_38)
     wrapper.base_called_with = sub
     return "inlined"
