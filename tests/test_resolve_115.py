@@ -186,6 +186,43 @@ def main():
     check("zero-arm-lookup-unread", resolve(obj, 0, None), 1)
     check("zero-arm-lookup-unread-slot", obj["slot_0x10"], 5)
 
+    # A str-subclass key hash-equals the documented field
+    # name, so subscripting spelled sub/default from fields
+    # nobody stored under those names, and a respelled cached
+    # slot key kept the stored qword under that spelling.
+    class SubStr(str):
+        pass
+
+    check_raises("respelled-sub", lambda: resolve(
+        {SubStr("sub"): {"default": 1}}, 0, lambda s, i: 1))
+    check_raises("respelled-default-leaf", lambda: default_leaf(
+        {SubStr("default"): 1}))
+    check_raises("respelled-default-arm", lambda: resolve(
+        {"sub": {SubStr("default"): 1}}, 0, lambda s, i: 1))
+    calls = []
+    obj = {"sub": {"default": 1}, SubStr("slot_0x10"): 111}
+    check_raises("respelled-slot-no-lookup", lambda: resolve(
+        obj, 7, lambda s, i: calls.append(i) or 5))
+    check("respelled-slot-lookup-calls", calls, [])
+    check("respelled-slot-no-exact-write",
+          [k for k in obj if type(k) is str], ["sub"])
+
+    def respelling_lookup(sub, obj_id):
+        obj[SubStr("slot_0x38")] = 999
+        return 5
+
+    obj = {"sub": {"default": 1}}
+    check_raises("lookup-respells-slot", lambda: resolve(
+        obj, 7, respelling_lookup))
+    check("lookup-respell-no-exact-write",
+          [k for k in obj if type(k) is str], ["sub"])
+    # Unread arm stays unread: the default field is not loaded
+    # on the nonzero arm, however its key is spelled.
+    obj = {"sub": {SubStr("default"): 1}}
+    check("nonzero-default-unread",
+          resolve(obj, 7, lambda s, i: 5), 1)
+    check("nonzero-default-unread-slot", obj["slot_0x10"], 5)
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 

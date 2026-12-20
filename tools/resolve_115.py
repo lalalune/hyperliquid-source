@@ -56,11 +56,35 @@ def _exact_int(value, field):
     return value
 
 
+def _field(record, name, what):
+    # Only an exact str key is the stored field: a str-subclass
+    # key hash-equals the documented name, so record[name]
+    # spelled the subobject/default from a field nobody stored
+    # under that name. A missing exact field keeps ValueError.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError("missing %s field" % what)
+
+
+def _check_slot_keys(obj):
+    # The wrapper stores at exact slot keys: a pre-existing
+    # str-subclass spelling of slot_0x10/slot_0x38 would keep
+    # the cached qword under a key nobody stored exactly, so
+    # refuse it before any callee and again before the stores
+    # (a lookup can respell a slot while it runs).
+    for key in obj:
+        if key in ("slot_0x10", "slot_0x38") and type(key) is not str:
+            raise ValueError("cached slot key must be an exact string")
+
+
 def default_leaf(subobject):
     """The leaf at 0x5d8ce80: return subobject+0x118."""
-    if type(subobject) is not dict or "default" not in subobject:
+    if type(subobject) is not dict:
         raise ValueError("missing subobject +0x118 field")
-    return _exact_int(subobject["default"], "subobject +0x118 default") & MASK64
+    return _exact_int(_field(subobject, "default",
+                             "subobject +0x118"),
+                      "subobject +0x118 default") & MASK64
 
 
 def resolve(obj, obj_id, value_lookup):
@@ -77,9 +101,10 @@ def resolve(obj, obj_id, value_lookup):
     # __contains__/__getitem__ about the subobject and drop the
     # slot stores through __setitem__, so the cached slots would
     # not hold the resolved qword the wrapper stores.
-    if type(obj) is not dict or "sub" not in obj:
+    if type(obj) is not dict:
         raise ValueError("missing object +0x08 subobject")
-    subobject = obj["sub"]
+    subobject = _field(obj, "sub", "object +0x08 subobject")
+    _check_slot_keys(obj)
     if type(subobject) is not dict:
         raise ValueError("subobject must be an exact dict")
     id_dword = _exact_int(obj_id, "id dword") & MASK32
@@ -98,6 +123,7 @@ def resolve(obj, obj_id, value_lookup):
     # refusal precedes either slot write, so a malformed result
     # leaves the cached slots untouched.
     result &= MASK64
+    _check_slot_keys(obj)
     obj["slot_0x10"] = result
     obj["slot_0x38"] = result
     return 1 if result != 0 else 0
