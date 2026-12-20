@@ -381,6 +381,51 @@ def test_callees_checked_before_any_store_or_call():
         raise AssertionError("lying holder subclass accepted")
 
 
+def test_pointer_slots_refuse_numeric_spellings():
+    # Pointer slots are qwords or object tokens: a float/complex
+    # spelling or an int subclass is neither. 0.0 and an
+    # int-subclass 0 compare as the null qword yet were read as a
+    # live pointer, so the callback subtracted from field10 and
+    # the variant invoked the callback on a null [inner] slot.
+    class Zero(int):
+        pass
+
+    for bad in (0.0, 1.5, Zero(0), Zero(7), 0j, True):
+        obj = {"first": bad, "field20": 0, "field10": 100}
+        seen = []
+        try:
+            callback(obj, 5, lambda o: seen.append("170"),
+                     lambda o: seen.append("delegate"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("numeric first accepted: %r" % (bad,))
+        assert obj["field10"] == 100 and seen == []
+        holder = make_holder(flag10=1, flag11=0,
+                             inner={"first": bad, "field20": 0,
+                                    "field10": 100})
+        calls = []
+        try:
+            variant_init(holder, lazy_init_stub(calls),
+                         lambda inner, arg: calls.append(arg))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("numeric first accepted: %r" % (bad,))
+        assert calls == [] and holder["flag11"] == 0
+    # Exact-int wide-zero and object tokens keep their arms.
+    obj = {"first": 1 << 64, "field20": 0, "field10": 100}
+    seen = []
+    callback(obj, 5, lambda o: seen.append("170"),
+             lambda o: seen.append("delegate"))
+    assert obj["field10"] == 100 and seen == ["delegate"]
+    obj = {"first": object(), "field20": 0, "field10": 100}
+    seen = []
+    callback(obj, 5, lambda o: seen.append("170"),
+             lambda o: seen.append("delegate"))
+    assert obj["field10"] == 95 and seen == ["delegate"]
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
