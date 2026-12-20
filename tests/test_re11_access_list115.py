@@ -148,5 +148,36 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_exact_hash_helpers(self):
+        class Va(int):
+            pass
+        class Blob(bytes):
+            pass
+        class Seeds(list):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertIsInstance(t.bytes_hash(bytes(16), 0, [0] * 6), int)
+        self.assertIsNone(t.bytes_hash(bytes(15), 0, [0] * 6))
+        self.assertEqual(len(t.write_model((0, 0, 0, 0), bytes(32), [0] * 6)), 4)
+        self.assertIsInstance(t.hash_u256(bytes(32), 0, [0] * 6), int)
+        self.assertIsInstance(t.hash_addr(bytes(20), 0, 0), int)
+        self.assertEqual(t.key_limbs(bytes(32)), bytes(32))
+        for fn, args in ((t.bytes_hash, (Blob(bytes(16)), 0, [0] * 6)),
+                         (t.bytes_hash, ([0] * 16, 0, [0] * 6)),
+                         (t.bytes_hash, (bytes(16), True, [0] * 6)),
+                         (t.bytes_hash, (bytes(16), 0, Seeds([0] * 6))),
+                         (t.bytes_hash, (bytes(16), 0, [True] + [0] * 5)),
+                         (lambda: t.bytes_hash(bytes(16), 0, [0] * 6, Mut()), ()),
+                         (t.write_model, ([0, 0, 0, 0], bytes(32), [0] * 6)),
+                         (t.write_model, ((0, 0, 0, True), bytes(32), [0] * 6)),
+                         (t.hash_u256, (bytes(32), Va(0), [0] * 6)),
+                         (t.hash_addr, ([0] * 20, 0, 0)),
+                         (t.hash_addr, (bytes(20), True, 0)),
+                         (t.key_limbs, ([0] * 32,)),
+                         (lambda: t.key_limbs(bytes(32), Mut()), ())):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
