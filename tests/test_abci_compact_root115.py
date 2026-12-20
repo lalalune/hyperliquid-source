@@ -717,3 +717,31 @@ class ExactSectionAndTableRowsTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LsdaOrderWitnessRangeTest(unittest.TestCase):
+
+    def _lsda(self, rows, **fkw):
+        table = b''.join(bytes(r) for r in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        secs = [dict(name='.gcc_except_table', type=1, flags=2, address=0x1000, offset=0, size=len(data))]
+        fde = dict(start=0x2000, end=0x2010, lsda=0x1000, role='r')
+        fde.update(fkw)
+        return data, secs, fde
+
+    def test_lsda_requires_ordered_positive_rows(self):
+        for rows in [[(0, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                subject.parse_lsda(*self._lsda(rows))
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(*self._lsda([(0, 2, 0, 0)], start=(1 << 64) - 8, end=(1 << 64) + 8))
+        self.assertEqual(len(subject.parse_lsda(*self._lsda([(0, 2, 1, 0)]))), 1)
+
+    def test_witness_ranges_stay_in_u64_space(self):
+        row = (0, 0x100, 0x110)
+        for rows, site, length in [([row], (1 << 64) - 2, 10),
+                                   ([(0, 0x100, (1 << 64) + 100)], 0x100, 5)]:
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                subject.callsite_witness(rows, site, length)
+        self.assertEqual(subject.callsite_witness([row], 0x100, 5), row)
