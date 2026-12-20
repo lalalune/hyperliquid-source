@@ -64,7 +64,12 @@ def _exact_bytes(data, name):
     # String contents are raw bytes: a list of ints or a str
     # would spell them through slice assignment/len(), and a
     # bytes subclass through its own dunders.
-    if type(data) not in (bytes, bytearray, memoryview):
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        # A strided/multi-dimensional view would be compacted or
+        # flattened by bytes(), spelling contents the caller
+        # never supplied.
         raise ValueError("%s is not exact bytes: %r" % (name, data))
     return bytes(data)
 
