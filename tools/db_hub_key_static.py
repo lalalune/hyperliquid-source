@@ -75,6 +75,10 @@ def local_scan(p, keys, query):
         # empty key list never touches p, as before.
         if type(p) is not dict:
             raise ValueError('parameters must be an exact dict')
+        if 'continue_comparison' not in p:
+            # A missing pinned operand is a malformed parameter
+            # record, not a raw KeyError escaping the scan.
+            raise ValueError('parameters missing continue_comparison')
         if (comparison & 255) == _u8('continue_comparison',
                                      p['continue_comparison']):
             continue

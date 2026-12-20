@@ -56,6 +56,15 @@ class ExactU8Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.local_scan([('continue_comparison', 1)], [1, 5], 5)
 
+    def test_missing_continue_operand_refused_not_keyerror(self):
+        with self.assertRaisesRegex(ValueError, 'missing continue_comparison'):
+            subject.local_scan({}, [1, 5], 5)
+        with self.assertRaisesRegex(ValueError, 'missing continue_comparison'):
+            subject.local_scan({'root_offset': 0x62}, [1], 1)
+        # Still unread when the key list is empty.
+        self.assertEqual(subject.local_scan({}, [], 7),
+                         {'index': 0, 'equal': False})
+
     def test_empty_keys_never_read_parameters(self):
         self.assertEqual(subject.local_scan(None, [], 7),
                          {'index': 0, 'equal': False})
