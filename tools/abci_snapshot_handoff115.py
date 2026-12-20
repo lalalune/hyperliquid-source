@@ -273,7 +273,7 @@ def unique_section(secs, name):
 
 
 def file_range(secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address range')
     matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
                and va + size <= s['address'] + s['size']]
@@ -410,6 +410,9 @@ def decode_lsda(data, secs, fde):
     end = pos + size
     if end > limit or (type_base is not None and end > type_base):
         raise ValueError('LSDA call-site table outside bounds')
+    if (type(fde['start']) is not int or type(fde['end']) is not int
+            or not 0 <= fde['start'] <= fde['end'] <= (1 << 64)):
+        raise ValueError('LSDA FDE range outside u64 address space')
     rows = []
     previous = fde['start']
     while pos < end:
@@ -421,7 +424,7 @@ def decode_lsda(data, secs, fde):
         start = fde['start'] + relative_start
         stop = start + length
         landing = fde['start'] + relative_landing if relative_landing else None
-        if (start < previous or stop > fde['end'] or
+        if (not length or start < previous or stop > fde['end'] or
                 (landing is not None and not fde['start'] <= landing < fde['end'])):
             raise ValueError('invalid LSDA call-site or landing range')
         rows.append((entry, start, stop, landing, action))
