@@ -317,3 +317,14 @@ class SyntheticModelTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactOffsetTest(unittest.TestCase):
+    def test_va_offset_requires_exact_int_va_and_size(self):
+        sec = {'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16}
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                         (0x1000, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                evidence.va_offset([sec], va, size)
+        self.assertEqual(evidence.va_offset([sec], 0x1000, 1), 0)
