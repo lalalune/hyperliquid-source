@@ -464,5 +464,40 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ModelTransitionExactTest(unittest.TestCase):
+    def test_lying_spellings_refused(self):
+        constants = {'request_value_tag': 0, 'final_first_value_tag': 1,
+                     'final_second_value_tag': 2}
+        a, b = b'A' * 20, b'B' * 20
+
+        class LyingKey(bytes):
+            def __len__(self):
+                return 20
+
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return hash(a)
+
+        class LyingRecords(dict):
+            def copy(self):
+                return {a: (0, b)}
+
+        class LyingPair(tuple):
+            def __getitem__(self, index):
+                return (0, b)[index]
+
+        for actor, records in ((LyingKey(b'x'), {}),
+                               (a, LyingRecords()),
+                               (a, {a: LyingPair((7, b))}),
+                               (a, {LyingKey(b'x'): (0, b)})):
+            with self.assertRaises(ValueError):
+                path.model_transition(constants, 0, actor, b, True, records)
+        status, out = path.model_transition(constants, 0, a, b, True, {})
+        self.assertEqual(status, 'success')
+        self.assertEqual(out, {a: (0, b)})
+
 if __name__ == '__main__':
     unittest.main()
