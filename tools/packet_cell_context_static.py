@@ -509,6 +509,10 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -580,7 +584,7 @@ def slots(data):
     records = {}
     for name, slot in SLOTS.items():
         rows = rela.get(slot)
-        check(rows, f'slot {name} {slot:#x} has no relocation')
+        check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         record = {'slot': hex(slot), 'type': typ,
                   'target': hex(add) if typ == 8 else None}
@@ -796,7 +800,7 @@ def audit_call_site(data, owner_start, owner_end, site, spawn):
     check(len(calls) == 1, f'call site {site:#x} not found')
     prior = [(va, ins) for va, ins in insns
              if va < site and _R9_WRITE.search(ins)]
-    check(prior, f'no r9 write before call at {site:#x}')
+    check(bool(prior), f'no r9 write before call at {site:#x}')
     xor_va, xor_ins = prior[-1]
     check(xor_ins == 'xor %r9d,%r9d',
           f'last r9 write before {site:#x} is {xor_ins!r}')

@@ -192,5 +192,20 @@ class PacketCellContextStaticTest(unittest.TestCase):
             subject.check_pins(bytes(mutated))
 
 
+
+class CheckExactTests(unittest.TestCase):
+    def test_check_exact_bool_and_str(self):
+        import packet_cell_context_static as mod
+        for condition in (1, 0, "false", "", None, [1]):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                mod.check(condition, "checked fact")
+        for message in (123, None, b"x"):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                mod.check(True, message)
+        mod.check(True, "checked fact")
+        with self.assertRaisesRegex(ValueError, "checked fact"):
+            mod.check(False, "checked fact")
+
+
 if __name__ == '__main__':
     unittest.main()
