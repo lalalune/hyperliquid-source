@@ -76,6 +76,20 @@ class UnwindComparison(unittest.TestCase):
         delta, pos = unwind.uleb(blob, 2, len(blob))
         return pos + delta - 4 * (index + 1)
 
+    def test_image_refuses_duplicate_eh_frame_section(self):
+        # Image indexes sections by name; a second .eh_frame must not
+        # silently shadow the first (and hide from eh_frame_records).
+        data = bytearray(self.target.data)
+        secs = unwind.sections(bytes(data))
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        entsize = struct.unpack_from('<H', data, 58)[0]
+        names = next(s for s in secs if s['name'] == '.shstrtab')
+        eh_name = data.index(b'.eh_frame\0', names['offset']) - names['offset']
+        victim = next(i for i, s in enumerate(secs) if s['name'] == '.gcc_except_table')
+        struct.pack_into('<I', data, shoff + victim * entsize, eh_name)
+        with self.assertRaisesRegex(ValueError, 'duplicate section: .eh_frame'):
+            unwind.Image(bytes(data))
+
     def test_every_record_decodes(self):
         frames = [self.target.frame(start) for start in self.target.fdes]
         tables = [f for f in frames if f['lsda']]
