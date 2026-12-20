@@ -178,6 +178,25 @@ def test_decode_rejects_wrong_lengths():
     assert cases == 600
 
 
+def test_decode_refuses_strided_or_multi_dim():
+    # tobytes() compacts a strided memoryview, so a 48-byte
+    # buffer viewed every other byte passes the exact 24-byte
+    # length gate and decodes words nobody supplied as the id;
+    # a multi-dimensional view flattens the same way.
+    data = struct.pack("<QQQ", 1, 2, 3)
+    interleaved = bytearray(48)
+    interleaved[::2] = data
+    for view in (memoryview(bytes(interleaved))[::2],
+                 memoryview(data)[::-1],
+                 memoryview(data).cast("B", [3, 8])):
+        try:
+            m.decode_unique_id_bytes(view, True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("strided/multi-dim id accepted")
+
+
 def test_decode_error_message_bytes():
     binary = BINARY.read_bytes()
     # .rodata file offset == VA for this section.
