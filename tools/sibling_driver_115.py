@@ -87,6 +87,23 @@ def _callable(value, name):
         raise ValueError("%s must be callable" % name)
     return value
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read the field from a key that is not the
+    # field name. Only an exact str key spells the field; a missing
+    # one keeps KeyError, and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot),
+    # including when a callback respells it while it runs.
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
 
 def pre_call(inner, collection, aggregate, hook):
     """List-append pre-step 0x5f127b0.
@@ -100,13 +117,15 @@ def pre_call(inner, collection, aggregate, hook):
     _exact_dict(inner, "inner")
     _callable(aggregate, "aggregate")
     _callable(hook, "hook")
-    counter = _exact(inner["counter"], "inner counter") & MASK64
-    total = _exact(inner["sum"], "inner sum") & MASK64
+    counter = _exact(_field(inner, "counter"), "inner counter") & MASK64
+    total = _exact(_field(inner, "sum"), "inner sum") & MASK64
     # Validate the aggregate before any hook/store, so a refused
     # result leaves the inner object and hook untouched.
     added = _exact(aggregate(collection), "aggregate result") & MASK64
     node = {"collection": collection}
-    hook(node, inner["position"])
+    hook(node, _field(inner, "position"))
+    _check_store_key(inner, "counter")
+    _check_store_key(inner, "sum")
     inner["counter"] = (counter + 1) & MASK64
     inner["sum"] = (total + added) & MASK64
     return node
@@ -134,16 +153,17 @@ def lazy_init(arg, callback):
     or not the callback ran.
     """
     _exact_dict(arg, "lazy arg")
-    inner = arg["inner"]
+    inner = _field(arg, "inner")
     if _is_null_qword(inner):
         return
-    if _flag_byte(arg["flag"], "lazy flag") != 0:
+    if _flag_byte(_field(arg, "flag"), "lazy flag") != 0:
         return
     _exact_dict(inner, "lazy inner")
-    if not _is_null_qword(inner["first"]) or \
-            _exact(inner["field20"], "field20") & MASK64 != 0:
+    if not _is_null_qword(_field(inner, "first")) or \
+            _exact(_field(inner, "field20"), "field20") & MASK64 != 0:
         _callable(callback, "callback")
-        callback(inner, arg["cb_arg"])
+        callback(inner, _field(arg, "cb_arg"))
+    _check_store_key(arg, "flag")
     arg["flag"] = 1
 
 
@@ -166,11 +186,11 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     _callable(wrapper_fn, "wrapper_fn")
     _callable(refresh, "refresh")
     prepare(outer, collection, predicate_arg)
-    inner = outer["inner"]
+    inner = _field(outer, "inner")
     wrapper_fn(inner, collection, predicate_arg)
-    dispatch_object = _exact_dict(collection["dispatch_object"],
+    dispatch_object = _exact_dict(_field(collection, "dispatch_object"),
                                   "dispatch_object")
-    slot = dispatch_object["slot"]
+    slot = _field(dispatch_object, "slot")
     # The slot is the qword at [dispatch_object + 0x50], compared
     # against the .got default 0x5f04d50: an integer spelling of
     # that address (wide bits included) is the default, exactly
@@ -182,13 +202,14 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     if not is_default:
         _callable(dispatch, "dispatch")
         dispatch(dispatch_object)
-    lazy_init(collection["lazy"], callback)
-    outer["counter"] = ((_exact(outer["counter"], "outer counter")
+    lazy_init(_field(collection, "lazy"), callback)
+    outer["counter"] = ((_exact(_field(outer, "counter"), "outer counter")
                          & MASK32) + 1) & MASK32
     # 0x5f14168 only stores +0. The +1 byte is tested after refresh.
-    if outer["counter"] == 1:
+    if _field(outer, "counter") == 1:
+        _check_store_key(outer, "first_flag")
         outer["first_flag"] = 1
     refresh(outer)
-    if _flag_byte(outer["flag"], "outer flag") == 1:
+    if _flag_byte(_field(outer, "flag"), "outer flag") == 1:
         outer["flag"] = 0
     return 1
