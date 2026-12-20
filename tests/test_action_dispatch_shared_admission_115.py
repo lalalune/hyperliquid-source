@@ -104,5 +104,24 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 fn(*args)
 
+    def test_section_record_fields_exact(self):
+        import struct
+        class Text(dict):
+            pass
+        data = b"\xe8" + struct.pack("<i", 0x2000 - 0x1005) + b"\xc6\x00\x0f"
+        text = {"address": 0x1000, "offset": 0, "size": 0x100}
+        T.verify_call(data, text, 0x1000, "direct", 0x2000)
+        T.verify_marker(data, text, 0x1005, b"\xc6\x00\x0f", "0x0f tag")
+        for bad in (Text(text),
+                    {"address": 4096.0, "offset": 0, "size": 0x100},
+                    {"address": 0x1000, "offset": False, "size": 0x100},
+                    {"address": 0x1000, "offset": 0, "size": 256.0},
+                    {"address": 0x1000, "offset": 0}):
+            with self.assertRaisesRegex(ValueError, "section record"):
+                T.verify_call(data, bad, 0x1000, "direct", 0x2000)
+            with self.assertRaisesRegex(ValueError, "section record"):
+                T.verify_marker(data, bad, 0x1005, b"\xc6\x00\x0f",
+                                "0x0f tag")
+
 if __name__ == '__main__':
     unittest.main()
