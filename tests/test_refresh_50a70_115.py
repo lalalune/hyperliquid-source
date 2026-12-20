@@ -425,6 +425,27 @@ def main():
     refresh(Dest(), source, hooks)
     check("preserve R12 across both builds",
           ("exit", EXIT_CALLEE, "original") in hooks.events)
+    # Exact spellings: bool/float counter, flag and dest byte
+    # refuse instead of aliasing the dword/byte fields, a bool
+    # vtable slot is not the relocated global's qword, and a
+    # duck-typed dest/source is not the modelled object. The
+    # flag stays unread on the counter fast path.
+    for make in (lambda: refresh(Dest(), Source(counter=True), Hooks()),
+                 lambda: refresh(Dest(), Source(counter=1.0), Hooks()),
+                 lambda: refresh(Dest(), Source(counter=0, flag=True), Hooks()),
+                 lambda: refresh(Dest(byte0=True), Source(counter=1), Hooks()),
+                 lambda: dispose_pointer("old", Hooks(vtable_map={"old": True})),
+                 lambda: refresh(object(), Source(counter=1), Hooks()),
+                 lambda: refresh(Dest(), object(), Hooks())):
+        try:
+            make()
+        except ValueError:
+            continue
+        raise AssertionError("malformed refresh spelling accepted")
+    hooks = Hooks()
+    source = Source(counter=1, flag="unread")
+    refresh(Dest(), source, hooks)
+    check("flag unread on fast path", source.counter == 2)
     check_refresh_tables()
     print("%d checks pass" % len(CHECKS))
 
