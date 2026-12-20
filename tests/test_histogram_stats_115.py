@@ -354,6 +354,25 @@ def main():
     else:
         check("oversized int percentile refused", False, True)
 
+    # A duck-typed/subclass other that merely answers
+    # "HistogramImpl" must not feed its fields into the merge;
+    # the name-mismatch False arm above stays.
+    class DuckHistogram:
+        def name(self):
+            return "HistogramImpl"
+        min = max = count = sum = sum_sq = 0
+        buckets = [0] * BUCKET_COUNT
+    class SubHistogram(Histogram):
+        pass
+    for bad_other in (DuckHistogram(), SubHistogram()):
+        dest = Histogram(); dest.add(10)
+        try:
+            dest.merge(bad_other)
+        except ValueError:
+            check("duck/subclass merge refused", dest.count, 1)
+        else:
+            check("duck/subclass merge refused", False, True)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
