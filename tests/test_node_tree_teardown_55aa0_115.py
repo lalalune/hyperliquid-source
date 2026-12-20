@@ -251,3 +251,22 @@ def test_exact_slot_keys_required():
     node = Node(payload="p")
     assert _run(node) == [("release", "p"),
                           ("free", node, NODE_SIZE)]
+
+
+def test_null_link_qword_spellings_end_walk():
+    # Root/down/next are qword pointers like the payload: exact-int
+    # spellings masking to zero are the null link, not a non-Node.
+    assert _run(0) == []
+    assert _run(1 << 64) == []
+    node = Node(payload="p", down=0, next=1 << 64)
+    assert _run(node) == [("release", "p"), ("free", node, NODE_SIZE)]
+    # Bool and nonzero spellings still refuse with nothing emitted.
+    for root in (True, 0x1000, Node(payload="p", down=True),
+                 Node(payload="p", next=0x1000)):
+        events = []
+        try:
+            destroy(root, events.append)
+        except ValueError:
+            assert events == [], events
+        else:
+            raise AssertionError("non-null link accepted: %r" % (root,))
