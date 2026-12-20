@@ -257,3 +257,22 @@ def test_ids_read_exactly_and_missing_nodes_refuse():
     refuses(lambda: scan_list(
         {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
          "n1": {"next": "n1", "a": 5, "b": 5, "flag": 0}}, "root"))
+
+
+def test_colliding_qword_spellings_refuse_in_either_order():
+    # 1 and 1 + 2**64 are the same qword id. A None-valued
+    # entry under one spelling must not mask the collision:
+    # refusal cannot depend on dict insertion order, and the
+    # scan must not silently read the second spelling's node.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for colliding ids")
+
+    root = {"next": 1, "a": 0, "b": 0, "flag": 0}
+    refuses(lambda: scan_list({1: None, 1 + (1 << 64): root}, 1))
+    refuses(lambda: scan_list({1 + (1 << 64): root, 1: None}, 1))
+    refuses(lambda: scan_list({1: None}, 1))
+    assert scan_list({1: root}, 1) is None
