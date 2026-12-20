@@ -26,6 +26,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -43,7 +44,7 @@ LOCUS_VISITOR = 0x2fc21d0
 LOCUS_RECORD = 0x6464530
 LOCUS_STR = (0x794eba, b'struct Locus with 16 elements')
 
-FIXED = {
+FIXED = MappingProxyType({
     # Exchange visitor 0x199ce60: expected record, Ok copy to out, stack temp
     0x199d76b: '488d15ae1aa804',        # lea rdx, [rip] -> 0x641f220
     0x32cb87b: '488d157e8f1903',        # lea rdx, [rip] -> 0x6464800 (twin)
@@ -62,9 +63,10 @@ FIXED = {
     0x2fc3297: '8883980b0000',          # mov [rbx+0xb98], al
     0x2fc32a2: '8883990b0000',          # mov [rbx+0xb99], al
     0x2fc32ad: '88839a0b0000',          # mov [rbx+0xb9a], al
-}
-CALLERS = {0x199ce60: [0x1b45512, 0x1b4587b], 0x32caf70: [0x3266b02, 0x3266e6b],
-           0x49da420: [0x4bad4c2, 0x4bad82b]}
+})
+CALLERS = MappingProxyType({0x199ce60: (0x1b45512, 0x1b4587b),
+                            0x32caf70: (0x3266b02, 0x3266e6b),
+                            0x49da420: (0x4bad4c2, 0x4bad82b)})
 
 
 def bind(data, fdes):
@@ -86,7 +88,7 @@ def bind(data, fdes):
     calls = {}
     for fn, want in CALLERS.items():
         got = direct_calls(data, fn)
-        if got != want:
+        if got != list(want):
             raise ValueError(f'call census of {fn:#x} changed: {[hex(v) for v in got]}')
         calls[hex(fn)] = [hex(v) for v in got]
     if direct_calls(data, LOCUS_VISITOR) == []:
@@ -125,9 +127,36 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/None leaves.
+    # Anything else (tuple, int key, float/NaN, bytes, subclass) would
+    # be silently rewritten by json.dumps or emitted as invalid JSON.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
