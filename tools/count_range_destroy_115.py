@@ -50,7 +50,11 @@ The model raises ValueError on a missing field, a cyclic tree,
 a dangling (unknown) node reference, a counted collection whose
 element list length differs from its count, a nonzero count with
 no counted base, or a nonzero range with no range begin; the
-binary would dereference or loop on such inputs instead.
+binary would dereference or loop on such inputs instead. It also
+refuses an element slot or heap string field that appears twice
+(across the two collections, two offsets, or a node's two strings):
+one modelled slot/allocation cannot be destroyed twice. Inline
+fields own no allocation, so sharing one stays a no-op.
 """
 
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
@@ -100,13 +104,19 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
-def _check_string(field):
+def _check_string(field, seen_heap):
     if type(field) is not StringField:
         raise ValueError("bad string field %r" % (field,))
-    field.delete_size()
+    if field.delete_size() is not None:
+        # A heap field is one allocation: the same field object at
+        # two offsets (or as a node's strings A and B) would emit
+        # its sized delete twice. Inline fields delete nothing.
+        if id(field) in seen_heap:
+            raise ValueError("heap string field destroyed twice")
+        seen_heap.add(id(field))
 
 
-def _check_list(head, seen):
+def _check_list(head, seen, seen_heap):
     node = head
     while node is not None:
         if type(node) is not Node:
@@ -116,15 +126,21 @@ def _check_list(head, seen):
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(node.child, seen)
-        _check_string(node.str_b)
-        _check_string(node.str_a)
+        _check_list(node.child, seen, seen_heap)
+        _check_string(node.str_b, seen_heap)
+        _check_string(node.str_a, seen_heap)
         node = node.next
 
 
-def _check_element(element, seen):
+def _check_element(element, seen, seen_elements, seen_heap):
     if type(element) is not dict or set(element) != {"trees", "strings"}:
         raise ValueError("element must carry 'trees' and 'strings'")
+    # One element dict is one 0x3f0 slot: filing the same slot in
+    # both collections (or twice in one) destroys it twice, and
+    # with node-free trees nothing else in the census notices.
+    if id(element) in seen_elements:
+        raise ValueError("element destroyed twice")
+    seen_elements.add(id(element))
     if type(element["trees"]) is not dict or \
             set(element["trees"]) != set(TREE_OFFSETS) or \
             any(type(offset) is not int for offset in element["trees"]):
@@ -135,9 +151,9 @@ def _check_element(element, seen):
         raise ValueError("strings must carry exactly the eighteen "
                          "string fields")
     for offset in STRING_OFFSETS:
-        _check_string(element["strings"][offset])
+        _check_string(element["strings"][offset], seen_heap)
     for offset in TREE_OFFSETS:
-        _check_list(element["trees"][offset], seen)
+        _check_list(element["trees"][offset], seen, seen_heap)
 
 
 def _destroy_list(head, deletes, seen):
@@ -207,10 +223,12 @@ def destroy_counted_and_range(obj):
     if ranged and not obj["range_begin_present"]:
         raise ValueError("nonzero range with no range begin")
     seen = set()
+    seen_elements = set()
+    seen_heap = set()
     for element in counted:
-        _check_element(element, seen)
+        _check_element(element, seen, seen_elements, seen_heap)
     for element in ranged:
-        _check_element(element, seen)
+        _check_element(element, seen, seen_elements, seen_heap)
     deletes = []
     seen = set()
     for index in range(count - 1, -1, -1):
