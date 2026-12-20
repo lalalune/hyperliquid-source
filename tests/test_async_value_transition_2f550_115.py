@@ -255,6 +255,66 @@ def test_read_fields_must_be_exact_ints():
           outcome == ("unwind", GUARD_MESSAGE_COMPLETION))
 
 
+def test_env_and_events_must_be_exact():
+    # A subclass/duck env can fake field reads and swallow the
+    # state/copy stores; a list subclass can swallow appends.
+    # Both must refuse before any write or helper call, and a
+    # tuple/str log must not crash after the copy write.
+    class SneakyEnv(Env):
+        @property
+        def state(self):
+            return 0
+
+        @state.setter
+        def state(self, value):
+            pass
+
+    class Duck:
+        value = 0.0
+        copy = None
+        slot = None
+        flag = 0
+        arc_count = 1
+        tag = 0
+        state = 0
+
+    class SneakyEvents(list):
+        def append(self, item):
+            pass
+
+    calls = []
+
+    def helper(env, arg, events):
+        calls.append(arg)
+        return 1
+
+    for bad_env in (SneakyEnv(value=0.0), Duck(), None, "env"):
+        try:
+            transition(bad_env, helper, "ctx", [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("env %r accepted" % (bad_env,))
+    check("non-exact env refused", calls == [])
+    for bad_events in (SneakyEvents(), (), "x", None):
+        env = Env(value=0.0)
+        try:
+            transition(env, helper, "ctx", bad_events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("events %r accepted" % (bad_events,))
+        check("non-exact events refused unwritten",
+              env.state == 0 and env.copy is None
+              and env.slot is None)
+    check("non-exact events refused before helper", calls == [])
+    env = Env(value=0.0)
+    outcome, events = run(env, helper_true)
+    check("exact env/events still transition",
+          outcome == ("returned", 0) and env.state == 1
+          and env.copy == 0.0 and len(events) == 2)
+
+
 def main():
     check("routine address", ROUTINE == 0x5A2F550)
     check("jump table", JUMP_TABLE == 0x938F54)
@@ -438,6 +498,7 @@ def main():
           env.arc_count == (1 << 64) - 1)
 
     test_read_fields_must_be_exact_ints()
+    test_env_and_events_must_be_exact()
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
