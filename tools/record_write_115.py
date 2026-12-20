@@ -169,6 +169,16 @@ def parse_key_length(buf, pos):
     return (value, pos + consumed)
 
 
+def _refuse_strided(value, name):
+    # bytes() would compact a strided view, flatten a
+    # multi-dimensional one and reverse a reversed one, so the
+    # built key / options fold would run over bytes that are not
+    # adjacent in the caller's buffer.
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or not value.c_contiguous):
+        raise ValueError("%s must be a contiguous byte buffer" % name)
+
+
 def build_internal_key(key, tag, second=b""):
     """The 0x5eab0c0 builder. Returns a dict with the built
     bytes, whether the buffer is inline, and the varint
@@ -180,6 +190,8 @@ def build_internal_key(key, tag, second=b""):
     (the window compares len + 13 against 0xc8, heap-allocating
     with operator new above it).
     """
+    _refuse_strided(key, "key")
+    _refuse_strided(second, "second")
     prefix = encode_varint32(len(key) + 8)
     trailer = ((tag << 8) | TRAILER_TYPE) & MASK64
     buf = prefix + bytes(key) + bytes(second) + trailer.to_bytes(8, "little")
@@ -357,6 +369,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     events = []
     if len(out) != 16:
         raise ValueError("out status must be 16 bytes")
+    _refuse_strided(key, "key")
+    _refuse_strided(options, "options")
     find_a50 = virt["find_a50"]
     check_a10 = virt["check_a10"]
     bucket_for = virt["bucket_for"]
