@@ -45,9 +45,12 @@ def _check_record(name, value):
     # memoryview of 8 elements is the 16-byte record). A bytes
     # subclass can lie about the buffer it spells; lists refuse.
     if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and not value.c_contiguous):
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
         # bytes() compacts a strided view into a 16-byte record
-        # that exists nowhere contiguously in the caller buffer.
+        # that exists nowhere contiguously in the caller buffer,
+        # and flattens a multi-dimensional (or 0-d) C-contiguous
+        # view into the same record.
         raise ValueError("%s record must be exactly %d bytes"
                          % (name, RECORD_BYTES))
     data = bytes(value)
