@@ -29,8 +29,9 @@ def superseded(window, packet="RE-007-node115-margin-folds"):
 def can_rebuild():
     if not shutil.which("rustc") or not shutil.which("readelf"):
         return False
-    probe = subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=False)
-    return probe.returncode == 0 and probe.stdout.startswith("rustc 1.95.0 ")
+    probe = subprocess.run(["rustc", "+1.95.0", "-vV"], capture_output=True, text=True, check=False)
+    return (probe.returncode == 0 and probe.stdout.startswith("rustc 1.95.0 ")
+            and "host: x86_64-unknown-linux-gnu" in probe.stdout.splitlines())
 
 
 class AvailableMargin115Test(unittest.TestCase):
@@ -39,10 +40,12 @@ class AvailableMargin115Test(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn(EXPECTED, proc.stdout)
 
-    @unittest.skipUnless(can_rebuild(), "rustc 1.95.0 unavailable")
+    @unittest.skipUnless(can_rebuild(), "requires Linux x86-64 rustc 1.95.0 and readelf")
     def test_rebuild_is_identical(self):
         proc = run("--rebuild")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("Pre-#12995 and archived builds agree on 4936 bytes.", proc.stdout)
+        self.assertIn("Current build verified separately (4938 bytes).", proc.stdout)
         self.assertIn(EXPECTED + ", rebuilt twice identical", proc.stdout)
 
     def test_record_is_partial_not_credited(self):
@@ -110,9 +113,11 @@ class AvailableMargin115Test(unittest.TestCase):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_bytes((ROOT / name).read_bytes())
             for name in [*pins, verify["OWNED"]]:
-                # Mutate inserted lines too. They must be checked before removal.
+                # Authenticate even those lines that are absent from the archived build.
                 data = (root / name).read_bytes()
                 spans = verify["INSERTIONS"].get(name, (None, [(1, 1)]))[1]
+                if name == verify["AM"]:
+                    spans = [(110, 110), (179, 179)]
                 for start, _ in spans:
                     with self.subTest(name=name, start=start):
                         lines = data.splitlines(keepends=True)
@@ -123,13 +128,19 @@ class AvailableMargin115Test(unittest.TestCase):
                         (root / name).write_bytes(data)
 
     def test_corrupted_body_is_rejected(self):
-        bodies = PACKET / "bodies.bin"
-        original = bodies.read_bytes()
-        try:
+        # Keep the committed evidence immutable, even during a parallel manifest check.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("artifacts", "tools", "src"):
+                (root / name).symlink_to(ROOT / name, target_is_directory=True)
+            copy = shutil.copytree(PACKET, root / PACKET.relative_to(ROOT))
+            bodies = copy / "bodies.bin"
+            original = bodies.read_bytes()
             bodies.write_bytes(bytes([original[0] ^ 1]) + original[1:])
-            self.assertNotEqual(run().returncode, 0)
-        finally:
-            bodies.write_bytes(original)
+            proc = subprocess.run([sys.executable, str(copy / "verify.py")], cwd=root,
+                                  capture_output=True, text=True, check=False)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("ValueError: digests", proc.stderr)
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
