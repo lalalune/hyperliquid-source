@@ -83,6 +83,27 @@ class SharedDDecoderTests(unittest.TestCase):
         # cmove -> cmovne for field c
         self._rejects(self._patch(self.data, 0x3243454, b'\x45'), 'c is 0 when not seen')
 
+    def test_exact_types_required(self):
+        # The pinned image is exact bytes (a bytearray/memoryview
+        # copy is not it), va/size are exact ints (a bool size
+        # must not read one byte), and render takes the exact
+        # dict bind() returns, as in user_state_items_115.
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.bind(bytearray(self.data))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.bind(memoryview(self.data))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.read_va(bytearray(self.data), packet.DATE, 4)
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.read_va(self.data, packet.DATE, True)
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.read_va(self.data, float(packet.DATE), 4)
+        for bad in ([], 'x', 1, None):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(bad)
+        self.assertEqual(packet.read_va(self.data, packet.DATE, 4), b'Date')
+        self.assertEqual(packet.render(self.result), PACKET.read_bytes())
+
     def test_holder_rejected(self):
         saved = packet.HOLDER
         packet.HOLDER = dict(saved)

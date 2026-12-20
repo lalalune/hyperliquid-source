@@ -136,6 +136,13 @@ HOLDER = {
 
 
 def read_va(data, va, size):
+    # The pinned image is exact bytes and va/size are exact ints:
+    # a bytearray/memoryview spelling is a mutable copy, not the
+    # image bind() pins, and a bool size reads one byte where a
+    # dword/qword field width was asked for (sibling
+    # user_state_items_115.read_va reads its image the same way).
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -201,6 +208,8 @@ def holders(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
     slots = {hex(s): slot_call(data, s) for s in SLOT_CALLS}
@@ -240,6 +249,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
