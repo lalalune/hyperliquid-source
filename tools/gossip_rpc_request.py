@@ -128,10 +128,13 @@ def relation(source, limited, charged, limit, params):
     # params is the exact record parameters() derives: charge and
     # threshold fields are single image bytes, markerFloor a dword.
     # A dict subclass can lie about a charge through __getitem__,
-    # and a bool charge aliases 1.
+    # a bool charge aliases 1, and a str-subclass key hash-equals
+    # the field name without being it, so set equality alone
+    # spelled a parameter nobody derived.
     need(type(params) is dict and set(params) == {
         'charge32', 'charge64', 'threshold32', 'threshold64',
-        'markerFloor'}, 'params is not the exact record')
+        'markerFloor'} and all(type(key) is str for key in params),
+        'params is not the exact record')
     for key in ('charge32', 'charge64', 'threshold32', 'threshold64'):
         _exact_int(params[key], 255, key)
     _exact_int(params['markerFloor'], (1 << 32) - 1, 'markerFloor')
