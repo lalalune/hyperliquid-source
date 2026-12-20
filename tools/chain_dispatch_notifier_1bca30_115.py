@@ -113,9 +113,13 @@ def _bytes_like(value, name):
     # The tag/message is a byte string: a str/list spelling crashed
     # raw in the join, and a wider-element memoryview would be
     # flattened into a different byte string than it spells.
-    # bytes/bytearray subclasses keep the pinned length behaviour.
-    if isinstance(value, (bytes, bytearray)):
-        return value
+    # Exact buffers only: a bytes/bytearray subclass can spell a
+    # length its buffer never held through __len__ (the length
+    # prefix would name bytes the join never writes) or spell the
+    # contents through __buffer__, so snapshot exact buffers to
+    # plain bytes the prefix and the join both measure.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
     if type(value) is memoryview and value.ndim == 1 \
             and value.format in (None, "B", "b", "c"):
         try:
