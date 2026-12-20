@@ -272,6 +272,42 @@ def test_lying_memory_and_events_refused():
         raise AssertionError("lying memory accepted by predicate")
 
 
+
+def test_exact_memory_and_owner_keys():
+    class SubStr(str):
+        pass
+
+    owner = make_owner(0x1000, 0x2000, 0x3000)
+    memory = {0x1000 - 0x18: 0x4000, 0x4000: 0x5000,
+              0x5000 + 0x58: 0}
+    assert guarded_convert(owner, dict(memory)) is not None
+    # Bool/float keys hash-equal address 1: the qword at that
+    # address must not be spelled by a non-address key.
+    for bad_key in (True, 1.0):
+        bad_memory = dict(memory)
+        bad_memory[bad_key] = 7
+        for call in (lambda: predicate_value(bad_memory, 0x1000 - 0x18),
+                     lambda: guarded_convert(owner, bad_memory)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "non-exact memory key accepted: %r" % (bad_key,))
+    # A str-subclass key spells the owner field by hash equality.
+    for field in ("mutex_0x9c8", "slot_0xb50", "slot_0xb58",
+                  "slot_0xb68"):
+        bad_owner = dict(owner)
+        bad_owner[SubStr(field)] = bad_owner.pop(field)
+        try:
+            guarded_convert(bad_owner, dict(memory))
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(
+                "non-exact owner key accepted: %r" % (field,))
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -290,6 +326,7 @@ if __name__ == "__main__":
         test_release_is_last_even_when_flag_clear,
         test_native_width_exactness,
         test_lying_memory_and_events_refused,
+        test_exact_memory_and_owner_keys,
     ]
     for test in tests:
         test()

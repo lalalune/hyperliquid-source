@@ -70,6 +70,30 @@ class _UnmappedAddress(ValueError):
     """A missing input qword stops the trace at that read."""
 
 
+def _exact_memory(memory):
+    # The memory map is keyed by native addresses: a bool/float
+    # key (True, 1.0) hash-equals address 1 and would spell the
+    # qword stored there, and a dict subclass can lie through
+    # __getitem__ about every qword the reads below fetch.
+    if type(memory) is not dict or any(type(key) is not int
+                                       for key in memory):
+        raise ValueError("memory must be an exact dict with exact "
+                         "int address keys")
+    return memory
+
+
+def _owner_field(owner, name):
+    # A str-subclass key hash-equals the field name without being
+    # it, so a plain lookup spells the owner record through a key
+    # nobody modelled. The owner dict subclass itself stays
+    # readable (the pinned load-order test traces reads through
+    # one); only the key must be the exact field name, and a
+    # missing/non-exact key keeps the plain lookup's KeyError.
+    if not any(type(key) is str and key == name for key in owner):
+        raise KeyError(name)
+    return owner[name]
+
+
 def _load(memory, address):
     try:
         return _exact(memory[address], "memory qword") & MASK64
@@ -82,8 +106,7 @@ def predicate_value(memory, element_pointer):
     # Exact memory only: a dict subclass lying through
     # __getitem__ could spell the target Q or its +0x58 field,
     # so the predicate bit would not be the stored qwords'.
-    if type(memory) is not dict:
-        raise ValueError("memory must be an exact dict")
+    _exact_memory(memory)
     # The element pointer, the target Q and the +0x58 field are
     # all qwords, so read each at 64-bit width: a field value of
     # 2**64 is the qword 0 (flag set), and bits above bit 63 of
@@ -117,20 +140,19 @@ def guarded_convert(owner, memory, events=None):
     # swallow the acquire/convert/release trace. The owner
     # itself stays readable through a subclass, as the pinned
     # load-order test reads it through one.
-    if type(memory) is not dict:
-        raise ValueError("memory must be an exact dict")
+    _exact_memory(memory)
     if events is not None and type(events) is not list:
         raise ValueError("events must be an exact list")
-    mutex = owner["mutex_0x9c8"]
+    mutex = _owner_field(owner, "mutex_0x9c8")
     if events is not None:
         events.append(("acquire", mutex))
     # The +0xb50/+0xb58/+0xb68 slots hold qwords, so compare
     # and do the address arithmetic at 64-bit width: slot
     # values that differ only above bit 63 are the same qword
     # and take the equal branch.
-    first = _exact(owner["slot_0xb50"], "slot 0xb50") & MASK64
-    end = _exact(owner["slot_0xb68"], "slot 0xb68") & MASK64
-    second = _exact(owner["slot_0xb58"], "slot 0xb58") & MASK64
+    first = _exact(_owner_field(owner, "slot_0xb50"), "slot 0xb50") & MASK64
+    end = _exact(_owner_field(owner, "slot_0xb68"), "slot 0xb68") & MASK64
+    second = _exact(_owner_field(owner, "slot_0xb58"), "slot 0xb58") & MASK64
     if first == second:
         first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
     element_pointer = _load(memory, first - 24 & MASK64) & MASK64
