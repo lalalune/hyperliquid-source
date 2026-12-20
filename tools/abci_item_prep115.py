@@ -475,7 +475,11 @@ def decode_transfer(raw, site):
     if len(raw) < length:
         raise ValueError('truncated selected transfer')
     displacement = int.from_bytes(raw[length - (1 if length == 2 else 4):length], 'little', signed=True)
-    return kind, raw[:length], site + length + displacement
+    target = site + length + displacement
+    if (type(site) is not int or not 0 <= site < (1 << 64)
+            or site + length > (1 << 64) or not 0 <= target < (1 << 64)):
+        raise ValueError('transfer target outside u64 address space')
+    return kind, raw[:length], target
 
 
 def ensure_target(decoded, expected):
@@ -562,15 +566,19 @@ def lsda_rows(data, secs, fde):
     end = pos + length
     if end > limit or end > type_base:
         raise ValueError('truncated LSDA call-site table')
-    result = []
+    if (type(fde['start']) is not int or type(fde['end']) is not int
+            or not 0 <= fde['start'] <= fde['end'] <= (1 << 64)):
+        raise ValueError('LSDA FDE range outside u64 address space')
+    result, previous_end = [], 0
     while pos < end:
         entry = pos
         start, pos = uleb(data, pos, end)
         length, pos = uleb(data, pos, end)
         landing, pos = uleb(data, pos, end)
         action, pos = uleb(data, pos, end)
-        if start + length > fde['end'] - fde['start']:
-            raise ValueError('LSDA range exceeds FDE')
+        if not length or start < previous_end or start + length > fde['end'] - fde['start']:
+            raise ValueError('LSDA range exceeds FDE or overlaps')
+        previous_end = start + length
         if landing and landing >= fde['end'] - fde['start']:
             raise ValueError('LSDA landing exceeds FDE')
         result.append(dict(role=fde['role'], lsda=va, file_offset=entry,
