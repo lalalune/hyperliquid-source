@@ -64,6 +64,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -71,7 +72,7 @@ PACKET = ROOT / 'research/work-items/RE-005-node115-cfg-byte-consumers'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
 
-BODIES = {
+BODIES = MappingProxyType({
     'driver_ctor': (0x5ce01f0, 0x5ce084b),
     'builder': (0x5cf9600, 0x5cfa8b1),
     'cfg_ctor': (0x5cf93f0, 0x5cf959f),
@@ -80,18 +81,18 @@ BODIES = {
     'cfg_drop': (0x5cf1af0, 0x5cf1cd2),
     'wrapper_a': (0x15d6fd0, 0x15d8447),
     'wrapper_b': (0x2ae1690, 0x2ae27b2),
-}
+})
 
 # Body digests already published by the tag-3 supply packet
 # (#2950); this packet re-derives them and cross-pins the overlap.
-PRIOR_PINS = {
+PRIOR_PINS = MappingProxyType({
     'driver_ctor': '90919826d6842d84b3b1229420978c82d49b767f5c609650b17c3785a73e0cba',
     'builder': '12813161d76cb5aa11039d12cbbf45d6f170b2aa53da586df8e03b579e02d13b',
     'cfg_ctor': '9736d15280792f960bb0b52a53ff015185c0ac78b5f3a7f4daaf0387ead23680',
     'builder_precall': '59b3791ae5ccc42304f0f0c45734387c46d1f782722f398cef3bb146abb9d3f0',
     'wrapper_a': '0a33a4e33944ad1377a8544831780bcc081401ce3f7d5e86c33606c88ff44d8c',
     'wrapper_b': '6ca0595c13836bca0cb0173bd591a09d6da6791532e23a5a71c63715380727d9',
-}
+})
 
 DRIVER_CTOR = 0x5ce01f0
 BUILDER = 0x5cf9600
@@ -100,7 +101,7 @@ PRECALL = 0x5cf5db0
 PAIR_HELPER = 0x5cf3d00
 CFG_DROP = 0x5cf1af0
 
-EXCERPTS = {
+EXCERPTS = MappingProxyType({
     'builder_head': (0x5cf9600, 0x5cf9715),
     'driver_ctor_head': (0x5ce01f0, 0x5ce0332),
     'driver_ctor_install': (0x5ce0332, 0x5ce04b0),
@@ -109,7 +110,7 @@ EXCERPTS = {
     'wrapper_b_head': (0x2ae1690, 0x2ae1710),
     'pair_helper_head': (0x5cf3d00, 0x5cf3e30),
     'cfg_drop': (0x5cf1af0, 0x5cf1cd2),
-}
+})
 
 LINE = re.compile(
     r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$')
@@ -121,11 +122,55 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _exact_data(data):
+    # The pinned image is exact bytes (bytearray for mutation
+    # tests): a list of ints or a bytes subclass spelling the
+    # same bytes is not the image the digests pin.
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
+    return data
+
+
+def _qword(name, value):
+    # Native addresses/lengths are qwords: bool, float and
+    # int-subclass spellings refuse, as do negative or
+    # wider-than-qword values (a negative length previously
+    # sliced almost the whole segment).
+    if type(value) is not int or not 0 <= value < (1 << 64):
+        raise ValueError('%s must be an exact qword' % name)
+    return value
+
+
+def _checked_segments(segs):
+    if type(segs) is not list:
+        raise ValueError('segments must be an exact list')
+    checked = []
+    for seg in segs:
+        if type(seg) is not tuple or len(seg) != 3:
+            raise ValueError(
+                'segment must be an exact (vaddr, offset, filesz) '
+                'tuple')
+        vaddr, offset, filesz = (
+            _qword('segment vaddr', seg[0]),
+            _qword('segment offset', seg[1]),
+            _qword('segment filesz', seg[2]))
+        if vaddr + filesz > (1 << 64):
+            raise ValueError('segment wraps the address space')
+        checked.append((vaddr, offset, filesz))
+    return checked
+
+
 def segments(data):
-    require(data[:4] == b'\x7fELF', 'target is not ELF')
+    _exact_data(data)
+    require(len(data) >= 64 and data[:4] == b'\x7fELF',
+            'target is not ELF')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
+    require(phnum == 0 or phentsize >= 56,
+            'program header entry is truncated')
+    require(phoff + phnum * phentsize <= len(data),
+            'program header table is truncated')
     segs = []
     for i in range(phnum):
         off = phoff + i * phentsize
@@ -134,14 +179,30 @@ def segments(data):
             continue
         p_offset, p_vaddr, _p, p_filesz = struct.unpack_from(
             '<QQQQ', data, off + 8)
+        require(p_vaddr + p_filesz <= (1 << 64)
+                and p_offset + p_filesz <= len(data),
+                'load segment extends past the image')
         segs.append((p_vaddr, p_offset, p_filesz))
     return segs
 
 
 def read(data, segs, va, n):
-    for vaddr, offset, filesz in segs:
+    _exact_data(data)
+    va = _qword('va', va)
+    n = _qword('length', n)
+    if va + n > (1 << 64):
+        raise ValueError('read wraps the address space')
+    for vaddr, offset, filesz in _checked_segments(segs):
         if vaddr <= va < vaddr + filesz:
-            return data[offset + va - vaddr: offset + va - vaddr + n]
+            # The whole read must stay inside the segment and
+            # the image: crossing either end previously
+            # returned a silently short slice.
+            require(va + n <= vaddr + filesz,
+                    'read crosses segment end at %#x' % va)
+            start = offset + va - vaddr
+            require(start + n <= len(data),
+                    'read crosses image end at %#x' % va)
+            return bytes(data[start:start + n])
     raise ValueError('unmapped va %#x' % va)
 
 
@@ -277,6 +338,7 @@ def census_tuples(rows):
 
 
 def analyze(data):
+    _exact_data(data)
     require(len(data) == SIZE, 'target size is not the pinned size')
     segs = segments(data)
     with tempfile.NamedTemporaryFile(suffix='.bin') as tmp:

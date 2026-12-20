@@ -1,5 +1,6 @@
 import hashlib
 import json
+import struct
 from pathlib import Path
 import sys
 import tempfile
@@ -9,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from evidence_exports import comparable_export
 from cfg_byte_consumers_static import (BODIES, EXCERPTS, PACKET,
                                        PRIOR_PINS, SHA, SIZE, TARGET,
-                                       analyze, generate)
+                                       analyze, generate, read,
+                                       segments)
 from elf_index import sections
 
 
@@ -180,6 +182,77 @@ class CfgByteConsumersStaticTest(unittest.TestCase):
                 ValueError, 'cfg_ctor zero dword at \\+0xe5'):
             analyze(data)
 
+
+class ExactShapeTests(unittest.TestCase):
+    # No materialised binary needed: read/segments are exercised
+    # against a synthetic segment table / ELF header.
+    def setUp(self):
+        self.data = bytes(range(256))
+        self.segs = [(0x1000, 0, 0x100)]
+
+    def test_read_genuine_bytes_and_bytearray(self):
+        self.assertEqual(read(self.data, self.segs, 0x1000, 4),
+                         b'\x00\x01\x02\x03')
+        result = read(bytearray(self.data), self.segs, 0x1000, 4)
+        self.assertEqual(result, b'\x00\x01\x02\x03')
+        self.assertIs(type(result), bytes)
+
+    def test_read_rejects_wrong_width_and_shape(self):
+        class Sub(bytes):
+            pass
+
+        class Lying(int):
+            pass
+
+        for args in [(self.data, self.segs, 0x1000, True),
+                     (self.data, self.segs, 0x1000, -1),
+                     (self.data, self.segs, 0x1000, 1.0),
+                     (self.data, self.segs, True, 4),
+                     (self.data, self.segs, Lying(0x1000), 4),
+                     (self.data, self.segs, 0x1000, Lying(4)),
+                     (self.data, self.segs, (1 << 64) - 1, 2),
+                     (list(self.data), self.segs, 0x1000, 4),
+                     (Sub(self.data), self.segs, 0x1000, 4),
+                     (self.data, tuple(self.segs), 0x1000, 4),
+                     (self.data, [(True, 0, 0x100)], 0x1000, 4),
+                     (self.data, [[0x1000, 0, 0x100]], 0x1000, 4)]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    read(*args)
+
+    def test_read_rejects_crossing_segment_or_image_end(self):
+        with self.assertRaises(ValueError):
+            read(self.data, self.segs, 0x10fe, 16)
+        with self.assertRaises(ValueError):
+            read(self.data, [(0x1000, 250, 0x100)], 0x1000, 16)
+
+    def test_segments_exact_shape_and_bounds(self):
+        image = bytearray(64 + 56)
+        image[:4] = b'\x7fELF'
+        struct.pack_into('<Q', image, 0x20, 64)
+        struct.pack_into('<H', image, 0x36, 56)
+        struct.pack_into('<H', image, 0x38, 1)
+        struct.pack_into('<I', image, 64, 1)
+        struct.pack_into('<QQQQ', image, 72, 0, 0x1000, 0x1000, 0x40)
+        self.assertEqual(segments(bytes(image)), [(0x1000, 0, 0x40)])
+        self.assertEqual(segments(image), [(0x1000, 0, 0x40)])
+        for bad in (b'\x7fELF', list(bytes(image))):
+            with self.assertRaises(ValueError):
+                segments(bad)
+        truncated = bytearray(image)
+        struct.pack_into('<H', truncated, 0x38, 2)
+        with self.assertRaises(ValueError):
+            segments(bytes(truncated))
+
+    def test_analyze_rejects_non_image(self):
+        for bad in ([], 'image', 123):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                analyze(bad)
+
+    def test_pinned_tables_read_only(self):
+        for table in (BODIES, EXCERPTS, PRIOR_PINS):
+            with self.assertRaises(TypeError):
+                table['x'] = (0, 1)
 
 if __name__ == '__main__':
     unittest.main()
