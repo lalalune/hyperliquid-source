@@ -332,3 +332,39 @@ def test_strided_or_multidim_views_refused():
     # Contiguous views keep working.
     assert m.compare(memoryview(b"ab"), b"ab") == 0
     assert m.find_short_successor(memoryview(b"ab")) == b"b"
+
+def test_non_buffer_spellings_refused():
+    # bytes() accepted spellings that are not a byte span: an int
+    # ordered as zero-filled bytes, a list/tuple of ints as its
+    # elements, and a subclass spelled contents it never held
+    # through __bytes__/__buffer__, so compare ordered bytes the
+    # caller never supplied. A str crashed with TypeError instead
+    # of the model's ValueError refusal.
+    class BytesLie(bytes):
+        def __bytes__(self):
+            return b"EVIL"
+
+    class BufferLie(bytearray):
+        def __buffer__(self, flags):
+            return memoryview(b"EVIL")
+
+    for spelling in (3, [97, 98], (97,), "ab", BytesLie(b"ab"),
+                     BufferLie(b"ab")):
+        for call in (lambda: m.compare(spelling, b"ab"),
+                     lambda: m.compare(b"ab", spelling),
+                     lambda: m.reverse_compare(spelling, b"ab"),
+                     lambda: m.equal_without_timestamp(spelling, b"ab"),
+                     lambda: m.find_short_successor(spelling),
+                     lambda: m.find_shortest_separator(spelling, b"c"),
+                     lambda: m.is_same_length_immediate_successor(
+                         spelling, b"ac")):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-buffer spelling accepted")
+    # Exact buffers keep working.
+    assert m.compare(bytearray(b"ab"), b"ab") == 0
+    assert m.compare(memoryview(bytearray(b"ab")), b"ab") == 0
+    assert m.find_short_successor(bytearray(b"ab")) == b"b"
