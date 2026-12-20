@@ -157,5 +157,37 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact"):
             tool.Image(b"\x00", secs=(), fdes={})
 
+    def test_serialize_tag_words_exact_u64(self):
+        # The tag is one exact u64 first word on both sides of
+        # the dispatch: bool/subclass/negative/wider spellings
+        # refuse instead of naming the default/Noop arm or
+        # outside-table, before any spec/copy field is read.
+        class Tag(int):
+            pass
+        class Copy(dict):
+            pass
+        spec = tool.default_spec()
+        copy = {"base": 0x86, "default": 0, "entries": [0x1000],
+                "arms": {0x1000: ((("Action", "Noop", "type", "noop"),
+                                   "-", "NoopAction", 0x2000), [])}}
+        self.assertEqual(tool.byte_serialize(None, copy, 0x86),
+                         (0, "Action", "Noop", "type", "noop", "-", "NoopAction"))
+        self.assertEqual(tool.byte_serialize(None, copy, 0)[2], "Noop")
+        self.assertEqual(tool.byte_serialize(None, copy, 0x87), ("outside-table",))
+        self.assertEqual(tool.spec_serialize(spec, 0)[2], "VoteGlobal")
+        self.assertEqual(tool.spec_serialize(spec, tool.U64), ("outside-table",))
+        for bad in (True, Tag(0x86), 134.0, "134", -1, 1 << 64, (1 << 64) + 0x86):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                tool.byte_serialize(None, copy, bad)
+            with self.assertRaisesRegex(ValueError, "exact"):
+                tool.spec_serialize(spec, bad)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.byte_serialize(None, Copy(copy), 0x86)
+        # A bad tag refuses before the spec/copy is read at all.
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.byte_serialize(None, {}, -1)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.spec_serialize({}, -1)
+
 if __name__ == '__main__':
     unittest.main()
