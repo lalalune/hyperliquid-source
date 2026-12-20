@@ -147,6 +147,36 @@ FUNCTIONS = [
 KSECRET_VA = 0x97EC80
 
 
+def _exact_bytes(value, name):
+    # The native arguments are std::string& / (data, len) byte spans:
+    # a str session crashed raw in the digit compares, a list of byte
+    # values aliased the span, and a bytes subclass could spell
+    # different bytes through __getitem__ than it holds. Exact bytes
+    # only, as in the sibling #115 models.
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % name)
+    return value
+
+
+def _exact_qword(value, name):
+    # file_number / seed are unsigned-long (qword) registers: bool
+    # True aliased file number 1, a float crashed raw on the mask,
+    # and an int subclass could spell a different qword through
+    # __and__ than its face value.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & M64
+
+
+def _exact_bool(value, name):
+    # write_third_word / lenient are native bool arguments: any
+    # truthy object (2, "yes", a non-empty list) selected the arm
+    # instead of the flag byte the caller passed.
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
 def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
@@ -416,6 +446,7 @@ def decode_session_id(data):
     the two words are None and the message is the .rodata text the
     binary builds; the Status code is always 3 (kNotSupported).
     """
+    data = _exact_bytes(data, "db_session_id")
     n = len(data)
     if n == 0:
         return False, None, None, DECODE_ERRORS["empty"]
@@ -451,6 +482,7 @@ def decode_session_id_model(data):
     int(s, 36) conversion cannot accept anything the binary would
     reject (Python's int() would also take signs and whitespace).
     """
+    data = _exact_bytes(data, "db_session_id")
     n = len(data)
     if n == 0:
         return False, None, None, DECODE_ERRORS["empty"]
@@ -482,19 +514,23 @@ def hash2x64(data, seed=None):
     Unseeded runs with seed 0. Lengths above 128 are out of scope
     (the one-shot delegates to the len_129to240 / hashLong helpers).
     """
+    data = _exact_bytes(data, "data")
     if seed is None:
         low, high = xxh3_128bits(data)
     else:
-        low, high = xxh3_128bits_with_seed(data, seed & M64)
+        low, high = xxh3_128bits_with_seed(
+            data, _exact_qword(seed, "seed"))
     return high, low
 
 
 def hash2x64_model(data, seed=None):
     """Independent model of the Hash2x64 wrappers."""
+    data = _exact_bytes(data, "data")
     if seed is None:
         low, high = ref_128bits(data)
     else:
-        low, high = ref_128bits_with_seed(data, seed & M64)
+        low, high = ref_128bits_with_seed(
+            data, _exact_qword(seed, "seed"))
     return high, low
 
 
@@ -531,7 +567,12 @@ def get_sst_internal_unique_id(db_id, db_session_id, file_number,
     third word in that case. out0/out1 are None on error: the binary
     returns before writing anything to the out buffer.
     """
-    file_number &= M64
+    db_id = _exact_bytes(db_id, "db_id")
+    db_session_id = _exact_bytes(db_session_id, "db_session_id")
+    file_number = _exact_qword(file_number, "file_number")
+    write_third_word = _exact_bool(
+        write_third_word, "write_third_word")
+    lenient = _exact_bool(lenient, "lenient")
     if not lenient:
         if len(db_id) == 0:
             return {"status_code": STATUS_NOT_SUPPORTED,
@@ -573,7 +614,12 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
     Same branch structure, written against the model helpers so a
     misread of one register flow shows up as a mismatch.
     """
-    file_number &= M64
+    db_id = _exact_bytes(db_id, "db_id")
+    db_session_id = _exact_bytes(db_session_id, "db_session_id")
+    file_number = _exact_qword(file_number, "file_number")
+    write_third_word = _exact_bool(
+        write_third_word, "write_third_word")
+    lenient = _exact_bool(lenient, "lenient")
     if not lenient:
         if len(db_id) == 0:
             return {"status_code": STATUS_NOT_SUPPORTED,
