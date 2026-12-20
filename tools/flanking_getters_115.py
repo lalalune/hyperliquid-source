@@ -81,6 +81,20 @@ def _exact_dict(value, name):
     return value
 
 
+def _field(record, name):
+    # Only an exact str key is the stored field: a str-subclass
+    # key hash-equals the documented name, so record[name]
+    # spelled the vptr/slot/member/refresh field from a field
+    # nobody stored under that name. A missing exact field
+    # keeps the documented KeyError fault mirroring.
+    if type(record) is not dict:
+        raise ValueError("record must be an exact dict")
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise KeyError(name)
+
+
 def _callable(value, name):
     if not callable(value):
         raise ValueError("%s must be callable" % name)
@@ -90,8 +104,7 @@ def _callable(value, name):
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
     _check_out(out)
-    _exact_dict(obj, "obj")
-    slot = _callable(_exact_dict(obj["vptr"], "vptr")["slot478"],
+    slot = _callable(_field(_field(obj, "vptr"), "slot478"),
                      "slot478")
     result = _exact_int(slot(obj), "slot478 result") & 0xFF
     # The slot may have mutated `out` (cleared/appended): re-check
@@ -106,9 +119,8 @@ def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
     _check_out(out)
     _callable(target, "target")
-    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
-                         "member")
-    result = _u64(target(member["field28"]))
+    member = _field(outer, "field788")
+    result = _u64(target(_field(member, "field28")))
     _check_out(out)  # target may have resized `out`; see above
     out[0] = result
     return 1
@@ -118,14 +130,15 @@ def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
     _check_out(out)
     _callable(refresh, "refresh")
-    _exact_dict(obj, "obj")
-    # Both fields must exist before refresh runs; the +0x1440
-    # value itself is still read (and validated) after refresh,
-    # preserving the native refresh-then-read order.
-    refresh_arg = obj["field700"]
-    obj["field1440"]
+    # Both fields must exist under their exact keys before
+    # refresh runs; the +0x1440 value itself is still read
+    # (and validated) after refresh, preserving the native
+    # refresh-then-read order -- a refresh that respells the
+    # field key leaves no exact field to read.
+    refresh_arg = _field(obj, "field700")
+    _field(obj, "field1440")
     refresh(refresh_arg)
-    result = _signed32(obj["field1440"])
+    result = _signed32(_field(obj, "field1440"))
     _check_out(out)  # refresh may have resized `out`; see above
     out[0] = result
     return 1
