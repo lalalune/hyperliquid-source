@@ -123,6 +123,28 @@ class Mem:
         self.buf[i:i + 4] = value.to_bytes(4, "little")
 
 
+def _lock_fail_map(lock_fail):
+    # The injected errno map is keyed by mutex address (a
+    # qword): a falsy non-dict ("", [], 0, False) must not read
+    # as "no failures", a bool/float key must not alias the
+    # address it hash-equals, and a wide key spelling must land
+    # on the masked address the lock actually takes instead of
+    # being silently missed. Errno values stay unread until
+    # their mutex is locked.
+    if lock_fail is None:
+        return {}
+    if type(lock_fail) is not dict:
+        raise ValueError("lock_fail must be an exact dict or None")
+    out = {}
+    for addr, errno in lock_fail.items():
+        addr = _exact(addr, "lock-fail mutex address")
+        if addr in out:
+            raise ValueError(
+                "duplicate lock-fail mutex address %#x" % addr)
+        out[addr] = errno
+    return out
+
+
 def _lock(log, lock_fail, addr):
     addr = _exact(addr, "mutex address")
     rc = _exact(lock_fail.get(addr, 0), "lock errno", 0xFFFFFFFF)
@@ -152,7 +174,7 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     # this/size are qwords, validated before the outer lock.
     this = _exact(this, "this")
     size = _exact(size, "size")
-    lock_fail = lock_fail or {}
+    lock_fail = _lock_fail_map(lock_fail)
     if chain_call is None:
         def chain_call(fn, out, obj, total):
             return None
@@ -216,7 +238,6 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
     """
     this = _exact(this, "this")
     local_head = _exact(local_head, "local head")
-    lock_fail = lock_fail or {}
     if notify_call is None:
         def notify_call(fn, elem):
             return None
@@ -227,6 +248,9 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
         return "gated_flag"
     if mem.q(this + 0x10) >= mem.q(this + 0x00):
         return "gated_total"
+    # Validated only once the gates pass and a lock is actually
+    # taken: a gated return never reads the map.
+    lock_fail = _lock_fail_map(lock_fail)
     mutex = this + 0x70
     rc = _lock(log, lock_fail, mutex)
     if rc != 0:
