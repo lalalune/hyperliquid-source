@@ -963,6 +963,8 @@ class Machine:
 
 
 def fdiv(left, right):
+    if type(left) is not float or type(right) is not float:
+        raise ValueError("fdiv requires exact float operands")
     if right == 0:
         if left == 0 or left != left:
             return math.nan
@@ -1035,14 +1037,20 @@ class Div:
 
 
 def low(value):
+    if type(value) is not int:
+        raise ValueError("low requires an exact int word")
     return value & TOP
 
 
 def high(value):
+    if type(value) is not int:
+        raise ValueError("high requires an exact int word")
     return value >> 64
 
 
 def ceil_total(a, ia, div, m):
+    if type(a) is not int or type(ia) is not int or type(m) is not frozenset or not callable(div):
+        raise ValueError("ceil_total requires exact int words, a callable div and a frozenset variant set")
     product = a * ia
     q = div(product, E14)
     rem = (product - q * E14) & TOP128
