@@ -2,6 +2,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -77,6 +78,44 @@ class ClearinghouseFieldsTests(unittest.TestCase):
     def test_perp_meta_name_rejected(self):
         # collateralToken -> CollateralToken
         self._rejects(self._patch(0x7bbf0d, b'C'))
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Text(str):
+            pass
+        class Len(int):
+            pass
+        class Map(dict):
+            pass
+        import struct as _s
+        buf = bytearray(64)
+        buf[0:3] = b'\x48\x8d\x35'
+        buf[3:7] = _s.pack('<i', 10)
+        buf[7] = 0xba
+        buf[8:12] = _s.pack('<I', 4)
+        buf[17:21] = b'meta'
+        data = bytes(buf)
+        # These synthetic addresses index a flat buffer. The packet tests cover ELF mapping.
+        with patch.object(packet, 'read_va', lambda buf_, va, n: buf_[va:va+n]):
+            self.assertIsNone(packet.fixed(data, 17, '6d657461'))
+            self.assertEqual(packet.name_at(data, 0, 4), (17, 'meta'))
+            # A str-subclass expectation spells the bytes it checks,
+            # a bytes expectation crashed raw in fromhex, and an
+            # empty expectation checked nothing.
+            for expect in (Text('6d657461'), b'6d657461', ''):
+                with self.assertRaisesRegex(ValueError, 'exact|non-empty'):
+                    packet.fixed(data, 17, expect)
+            # The name length is a mov edx, imm32: bool True aliases
+            # length 1, and float/negative/wider-than-dword lengths
+            # crashed raw in struct.pack.
+            for length in (True, Len(4), 4.0, 0, -1, 1 << 32):
+                with self.assertRaisesRegex(ValueError, 'exact dword'):
+                    packet.name_at(data, 0, length)
+        self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
+        for result in (Map({'b': 1}), [('b', 1)], 'meta'):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(result)
 
 
 if __name__ == '__main__':
