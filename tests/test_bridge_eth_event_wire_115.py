@@ -163,5 +163,21 @@ class BridgeEthEventWire115(unittest.TestCase):
         self.assertEqual(evidence['sha256'], wire.SHA256)
 
 
+
+class ExactWrapShapesTest(unittest.TestCase):
+    def test_wrap_requires_exact_plain_shapes(self):
+        class Text(str): pass
+        class Word(int): pass
+        class Seq(list): pass
+        class Map(dict): pass
+        for value in (Text("x"), Word(1), Seq([1]), Map(a=1),
+                      [Word(1)], {"a": Text("x")}):
+            with self.subTest(value=value), self.assertRaises(wire.EvidenceError):
+                wire.wrap(value)
+        self.assertEqual(wire.wrap("x").value, "x")
+        self.assertEqual(wire.wrap(1).value, 1)
+        self.assertIs(wire.wrap(True).value, True)
+        self.assertEqual(wire.wrap([1]).value[0].value, 1)
+
 if __name__ == '__main__':
     unittest.main()
