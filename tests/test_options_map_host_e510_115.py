@@ -287,3 +287,28 @@ def test_exact_obj_key_set():
     assert configure_host("", OPTS, obj(extra=1), {"a": "1"}, DEFAULT,
                           serialize_ok, parse_kv_text) == (
         OK, "", {}, EMPTY_PATH)
+
+
+def test_merge_refuses_non_exact_string_maps():
+    # Both native maps are std::map<std::string, std::string>: a
+    # dict subclass spelling phantom items() and non-string
+    # keys/values must refuse on both merge paths.
+    class LyingDict(dict):
+        def items(self):
+            return [("phantom", "x")]
+
+    for fn in (merge_maps, merge_maps_hash_path):
+        for caller, parsed in (
+                ({"a": "1"}, LyingDict()),
+                (LyingDict(), {"b": "2"}),
+                ({"a": "1"}, {1: "2"}),
+                ({"a": "1"}, {"b": True}),
+                ({True: "1"}, {"b": "2"})):
+            try:
+                fn(caller, parsed)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact string map accepted")
+    assert merge_maps({"a": "old"}, {"a": "new", "b": "2"}) == (
+        {"a": "old", "b": "2"}, ["b"])
