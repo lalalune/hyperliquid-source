@@ -177,13 +177,43 @@ def get_file_checksum(writer, gen_checksum=None, canary_ok=True,
     canary (either path) and GeneratorThrew when the generator's
     GetChecksum throws (before any canary check).
     """
+    # Exact shapes only: the writer/generator are plain dicts, the
+    # generator name and the returned checksum are plain strings
+    # (the native std::string), and the canary/throw flags are
+    # plain bools. Without these gates a dict/str subclass can
+    # spell the generator or checksum through its own accessors,
+    # bytes/int/None is returned as the "checksum", and 0/1 alias
+    # the canary and throw flags.
+    if type(writer) is not dict or \
+            set(writer) != {"checksum_generator"}:
+        raise ValueError("writer must be an exact dict with only "
+                         "checksum_generator: %r" % (writer,))
     gen = writer["checksum_generator"]
+    if gen is not None and (type(gen) is not dict or
+                            set(gen) != {"name"} or
+                            type(gen["name"]) is not str):
+        raise ValueError("checksum_generator must be None or an "
+                         "exact dict with an exact str name: %r"
+                         % (gen,))
+    if type(gen_throws) is not bool:
+        raise ValueError("gen_throws must be an exact bool: %r"
+                         % (gen_throws,))
     if gen is None:
+        if gen_checksum is not None and \
+                type(gen_checksum) is not str:
+            raise ValueError("gen_checksum must be an exact str "
+                             "or None: %r" % (gen_checksum,))
         checksum = ""
     else:
         if gen_throws:
             raise GeneratorThrew(gen["name"])
+        if type(gen_checksum) is not str:
+            raise ValueError("gen_checksum must be an exact str: "
+                             "%r" % (gen_checksum,))
         checksum = gen_checksum
+    if type(canary_ok) is not bool:
+        raise ValueError("canary_ok must be an exact bool: %r"
+                         % (canary_ok,))
     if not canary_ok:
         raise StackCheckFailed()
     return {"checksum": checksum}
