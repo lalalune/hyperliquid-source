@@ -72,9 +72,12 @@ def release(ref, events):
         raise ValueError("ref must be an exact RefCounted")
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
-    if ref.low == 0 and ref.high == 0:
+    low, high = _dword("low", ref.low), _dword("high", ref.high)
+    if low == 0 and high == 0:
+        # Refuse before writing the masked halves back: a
+        # refused release must leave the target untouched.
         raise ValueError(f"{ref.name}: release of a zero-count target")
+    ref.low, ref.high = low, high
     if (ref.high << 32) | ref.low == SENTINEL:
         ref.low = 0
         ref.high = 0
@@ -108,6 +111,17 @@ def teardown(holder):
         if ref is not None and (type(ref) is not RefCounted
                                 or type(ref.name) is not str):
             raise ValueError("holder fields must be exact RefCounted")
+        if ref is not None:
+            # Validate the count halves too, not just the shape:
+            # a bool/zero-count later field otherwise refused
+            # only after the earlier fields had already been
+            # released (destructor/deleter events emitted and
+            # counts decremented) behind the refusal.
+            low = _dword("low", ref.low)
+            high = _dword("high", ref.high)
+            if low == 0 and high == 0:
+                raise ValueError(
+                    f"{ref.name}: release of a zero-count target")
     events = []
     for field in FIELDS:
         ref = holder[field]

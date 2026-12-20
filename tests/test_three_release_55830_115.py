@@ -219,3 +219,21 @@ def test_lying_subclasses_refused_before_any_release():
     else:
         raise AssertionError("swallowing events accepted")
     assert (ref.low, ref.high) == (1, 1)
+
+
+def test_malformed_later_count_refused_before_any_release():
+    # A bool or zero count in a later field must refuse the
+    # whole teardown before the first field is released.
+    for bad in (RefCounted("b", True, 1), RefCounted("b", 0, 0),
+                RefCounted("b", 1.0, 1)):
+        first = RefCounted("a", 1, 1)
+        holder = empty_holder()
+        holder["+0x28"] = first
+        holder["+0x18"] = bad
+        try:
+            run_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed later count accepted")
+        assert (first.low, first.high) == (1, 1)
