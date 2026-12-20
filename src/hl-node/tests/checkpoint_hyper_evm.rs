@@ -153,19 +153,21 @@ fn expected_empty_hyper_evm() -> ReductionNode {
 #[test]
 fn zero_image_keeps_slot_31_missing_until_sealed_headers_are_initialized() {
     let empty = BTreeMap::new();
-    // Raw all-zero compact image has uninitialized OnceLock (+0x300 == 0 != 2).
+    // Raw all-zero compact image has uninitialized OnceLock (+0x300 == 0 != 2),
+    // while slot 0 locus is complete across all 16/16 children.
     let raw = report(&compact_image(), &empty);
     assert!(raw.slots().nth(31).unwrap().capture.is_none());
     let missing_raw: Vec<_> = raw.missing_slots().map(|s| s.field).collect();
-    assert_eq!(missing_raw, ["locus", "hyper_evm"]);
+    assert_eq!(missing_raw, ["hyper_evm"]);
 
     // Initializing [1] +0x300 = 2 and setting [2.2]/[3.2] to None (tag 2)
-    // supplies slot 31 -> 58/59 Exchange root slots known!
+    // supplies slot 31 -> all 59/59 Exchange root slots known!
     let sealed = sealed_empty_image();
     let rep = report(&sealed, &empty);
     let missing: Vec<_> = rep.missing_slots().map(|s| s.field).collect();
-    assert_eq!(missing, ["locus"]);
-    assert!(rep.to_string().contains("missing 1/59 slots [0] locus"));
+    assert!(missing.is_empty());
+    assert!(rep.to_string().contains("59/59 slots present"));
+    assert!(rep.compute_state_root().is_ok());
     assert_eq!(slot31(&sealed, &empty), Some(expected_empty_hyper_evm()));
 
     // Uninitializing any one of [1], [2.2], or [3.2] leaves slot 31 unknown.
@@ -818,6 +820,6 @@ fn local_admission_rejects_uninitialized_caches_and_corrupt_containers() {
         let rep = report(&img, &a);
         assert!(rep.slots().nth(31).unwrap().capture.is_none(), "{name}");
         let missing: Vec<_> = rep.missing_slots().map(|s| s.field).collect();
-        assert_eq!(missing, ["locus", "hyper_evm"], "{name}");
+        assert_eq!(missing, ["hyper_evm"], "{name}");
     }
 }

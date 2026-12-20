@@ -5,8 +5,8 @@
 //! the start of the compact image. A child without an established reader is
 //! unknown (`None`), and slot 0 is published only when all sixteen are known.
 use super::{
-    address_sets, clocks::clock, locus_blp, locus_cls, locus_ctr, locus_ftr, locus_msc, locus_uac,
-    locus_uar, locus_ust, locus_vlt, word_leaf,
+    address_sets, clocks::clock, locus_blp, locus_cls, locus_ctr, locus_ftr, locus_msc, locus_scl,
+    locus_uac, locus_uar, locus_ust, locus_vlt, word_leaf,
 };
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use node115_locus_scalar_root::LocusScalars;
@@ -83,12 +83,11 @@ fn context(image: &[u8]) -> Option<ReductionNode> {
     ]))
 }
 
-/// Read the Locus children with established compact readers: ctx (0), cls
-/// (1, complete only for an empty vector), the
-/// four scalars chn, pdl, hcm and pmu (5, 6, 13, 14), ftr (3), the ust table (4), the
-/// uaR map (7), blp (8), the qus set (9), ctr (10), the uac table (11), the vlt map
-/// (12) and msc (15). `nodes` holds Address set
-/// nodes; `allocations` holds map buffers and their set nodes.
+/// Read all sixteen Locus children with established compact readers: ctx (0),
+/// cls (1, complete only for an empty vector), scl (2), ftr (3), ust (4), the
+/// four scalars chn, pdl, hcm and pmu (5, 6, 13, 14), uaR (7), blp (8), qus
+/// (9), ctr (10), uac (11), vlt (12) and msc (15). `nodes` holds Address set
+/// nodes; `allocations` holds map, vector, table, string and set buffers.
 pub(super) fn children(
     image: &[u8],
     nodes: &BTreeMap<u64, &[u8]>,
@@ -103,6 +102,11 @@ pub(super) fn children(
     }
     children[1] = locus_cls::subtree(
         &image[locus_cls::CLS..locus_cls::CLS + locus_cls::CLS_LEN],
+        allocations,
+    );
+    children[2] = locus_scl::subtree(
+        &image[locus_scl::SCL..locus_scl::SCL + locus_scl::SCL_LEN],
+        nodes,
         allocations,
     );
     children[3] = locus_ftr::subtree(

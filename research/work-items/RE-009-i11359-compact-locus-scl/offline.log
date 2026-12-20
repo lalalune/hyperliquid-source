@@ -1,0 +1,10 @@
+PASS: authenticated node #115 (105896032 bytes, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+  [upstream] PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+  [upstream] PASS: 16 ordered Locus capture pairs, 13 ordered Context children and both constructors
+  [upstream] PASS: checkpoint keys; Context height, hardfork height and round use distinct paths
+  [upstream] PASS: native qword leaf width, scalar thunk bindings and normal child-loop guard
+PASS: captures.tsv row 0.2 -> key=scl offset=0x80 desc=0x64793d0 visit=0x3bca370 create=0x3bca2d0
+PASS: static #115 checks (206 exact FDEs, 148 descriptors, 2 option tag tuples, clock thunk 0x3d5e950 -> 0x141b1e0, 5-arm table 0x7b1ea8, 7-arm table 0x7d040c)
+PASS: executed full #115 scl graph end-to-end (0x3bca2d0 + 0x3bca370, all 14 children, all 21 maps, all 9 tables): zero (10209 steps, 52 leaves, BLAKE3 27dec27b80b8333dd8726c83bf607c4b7b470444b4f3271025388556f1019c57), populated rings (39457 steps, 236 leaves, BLAKE3 187827268e0cfdc5f9b26cae9755a4c8b5257eddf333584d6a4e0aa200755707), populated trees (40346 steps, 19 unique iterators), and unread-gap invariance
+PASS: Rust implementation constants, 7 table layouts, 19 map slot tuples, locus.rs child-2 wiring, and zero+populated scl BLAKE3 roots match #115
+PASS: mutation controls rejected 43/43 (12 relocation, 14 executed ELF, 17 Rust source)
