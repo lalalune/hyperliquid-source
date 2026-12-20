@@ -2,10 +2,12 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use global_constants::ChainName;
 use info_api::handler::{
-    InfoApiServer, InfoStateSnapshot, OpenOrderSummary, PerpClearinghouseSummary, PerpMetaEntry,
+    InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary, PerpMetaEntry,
 };
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
-use info_api::response::extended::MarginSummaryReply;
+use info_api::response::extended::{
+    FrontendOpenOrderSnapshot, MarginSummaryReply, OrderSide, OrderTif,
+};
 use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::DelegatorSummary;
 use info_api::router::HANDLE_REQUEST_RATE_LIMITER;
@@ -58,13 +60,23 @@ fn seeded_info_server() -> InfoApiServer {
     );
     snap.open_orders.insert(
         user,
-        vec![OpenOrderSummary {
+        vec![FrontendOpenOrderSnapshot {
             coin: "BTC".to_string(),
-            side: "B".to_string(),
-            limit_px: "90000.0".to_string(),
-            sz: "0.25".to_string(),
+            side: OrderSide::Buy,
+            limit_px: 90000.0,
+            sz: 0.25,
             oid: 99,
             timestamp: 1_700_000_000_000,
+            trigger_condition: "N/A".to_string(),
+            is_trigger: false,
+            trigger_px: 0.0,
+            children: vec![],
+            is_position_tpsl: false,
+            reduce_only: false,
+            order_type: "Limit".to_string(),
+            orig_sz: 0.5,
+            tif: Some(OrderTif::Gtc),
+            cloid: None,
         }],
     );
     snap.delegator_summaries.insert(
@@ -183,7 +195,20 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
         format!(r#"{{"type":"openOrders","user":"{user_hex}"}}"#).as_bytes(),
         0.002,
     );
-    assert!(orders.body.contains(r#""oid":99"#));
+    assert_eq!(
+        orders.body,
+        r#"[{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"origSz":"0.5"}]"#
+    );
+
+    let fe_orders = srv.handle_post(
+        loopback,
+        format!(r#"{{"type":"frontendOpenOrders","user":"{user_hex}"}}"#).as_bytes(),
+        0.002,
+    );
+    assert_eq!(
+        fe_orders.body,
+        r#"[{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"triggerCondition":"N/A","isTrigger":false,"triggerPx":"0.0","children":[],"isPositionTpsl":false,"reduceOnly":false,"orderType":"Limit","origSz":"0.5","tif":"Gtc","cloid":null}]"#
+    );
 
     let del = srv.handle_post(
         loopback,

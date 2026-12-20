@@ -1,3 +1,129 @@
+# RE-015-i3921-info-reply-bytes-115  openOrders (arm 10) and frontendOpenOrders (arm 12)
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base 5dd05729a9e4951566fdc9cc300ab252e5f6b417. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On base 5dd05729a9, InfoApiServer::handle_post produces these bodies:
+# 1) openOrders omits origSz, reduceOnly, and cloid (6-field OpenOrderSummary loop):
+open_170 200 [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000}]
+# 2) frontendOpenOrders collapses into openOrders, missing all 10 frontend fields:
+fe_177   200 [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000}]
+# 3) json_quote emits \u0008/\u000c instead of \b/\f and raw String prices/sizes pass "-0.0"/"1.23456789016" unformatted:
+open_esc 200 [{"coin":"q\"b\\s/ \u0008\u000c\n\r\t\u0001\u001f é€","side":"A","limitPx":"-0.0","sz":"1.23456789016","oid":1234567890123,"timestamp":1700000000002}]
+
+# After. Both arms match #115 byte-for-byte across all 182 replies.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 170 and line 177, no newline)
+before  (line 170)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000}]
+after   (line 170)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"origSz":"0.5"}]
+target  (line 170)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"origSz":"0.5"}]
+before sha256        (line 170)  d0fefbd03a2d07cc644ea3987275f57a5d16d3799d9d0d062f3384791d01fe27
+after/target sha256  (line 170)  65672c672660ab5541995ab81c51f3b29c1f0860c920781e08987153716a168a
+before  (line 177)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000}]
+after   (line 177)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"triggerCondition":"N/A","isTrigger":false,"triggerPx":"0.0","children":[],"isPositionTpsl":false,"reduceOnly":false,"orderType":"Limit","origSz":"0.5","tif":"Gtc","cloid":null}]
+target  (line 177)  [{"coin":"BTC","side":"B","limitPx":"90000.0","sz":"0.25","oid":99,"timestamp":1700000000000,"triggerCondition":"N/A","isTrigger":false,"triggerPx":"0.0","children":[],"isPositionTpsl":false,"reduceOnly":false,"orderType":"Limit","origSz":"0.5","tif":"Gtc","cloid":null}]
+before sha256        (line 177)  d0fefbd03a2d07cc644ea3987275f57a5d16d3799d9d0d062f3384791d01fe27
+after/target sha256  (line 177)  1f0f459b8df08c8c2f48af531604a44158b06070717b1a8dbb40a073f0f44d24
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 182 replies over 35 selector arms interpreted from #115 (0 failed); replies.tsv sha256 32c25b807232b28bc334e669c903a83efbe35da40364a5ee73087169645ab491
+  control selector discriminant bias subq $2 -> $3   changes 176/182 replies
+  control margin table key length 0xb -> 0xa         changes  5/182 replies
+  control f64 text trims "1" instead of "0"          changes 79/182 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 15/182 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/182 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/182 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/182 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/182 replies
+  control role "data" key d -> x (0x45a158)          changes  2/182 replies
+  control abstraction text portfolioMargin p -> q    changes  1/182 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/182 replies
+  control shared key keywords k -> x (0x459368)      changes  9/182 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/182 replies
+  control template id key length 2 -> 1              changes  5/182 replies
+  control questionOutcome parent key p -> x          changes  2/182 replies
+  control template shortString length 11 -> 10       changes  2/182 replies
+  control spots key length 5 -> 4                    changes  4/182 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/182 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/182 replies
+  control blacklistUsers key length 14 -> 13         changes  4/182 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/182 replies
+  control calendar date separator - -> /             changes  5/182 replies
+  control interest rate offset +8 -> +16             changes  5/182 replies
+  control gossipPriority null len 4 -> 3             changes  1/182 replies
+  control gossipPriority slot null n -> x            changes  2/182 replies
+  control ipv4 dot separator . -> :                  changes  2/182 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/182 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/182 replies
+  control settledOutcome null literal n -> x         changes  1/182 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/182 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/182 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes  7/182 replies
+  control settledOutcome active key a -> x           changes  3/182 replies
+  control settledOutcome settled key s -> x          changes  2/182 replies
+  control settledQuestion null literal n -> x        changes  1/182 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/182 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/182 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  2/182 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/182 replies
+  control borrowLendUserState health null n -> x     changes  2/182 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/182 replies
+  control borrowLendUserState amount null n -> x     changes  4/182 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/182 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/182 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/182 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/182 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/182 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/182 replies
+  control openOrders origSz len 6 -> 5               changes  6/182 replies
+  control openOrders reduceOnly off 0x41 -> 0x40     changes  3/182 replies
+  control openOrders cloid tag off 0x42 -> 0x41      changes  3/182 replies
+  control order side A -> X (0x6422f7)               changes 11/182 replies
+  control order cloid len 16 -> 15                   changes 10/182 replies
+  control frontendOpenOrders trigCond len 16 -> 15   changes  7/182 replies
+  control frontendOpenOrders children step 0xa8->0   changes  1/182 replies
+  control frontendOpenOrders tif null n -> x         changes  4/182 replies
+  control frontendOpenOrders LiqMarket L -> X        changes  2/182 replies
+  control frontendOpenOrders cloid null n -> x       changes  6/182 replies
+OK: 58/58 mutation controls rejected
+$ head -n 168 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+add5e755932f8f983c93b0ba3c8d7cc79dbc16a415f1d06214acbcf56389dd19  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+emit "reduceOnly":false in arm 10  exit 101  line 170
+omit origSz in arm 10  exit 101  line 170
+emit "cloid":null in arm 10  exit 101  line 170
+swap "B" and "A" in OrderSide  exit 101  line 170
+emit uppercase hex in write_0x_cloid  exit 101  line 172
+emit unpadded hex in write_0x_cloid  exit 101  line 172
+format limitPx with Display instead of wire_amount in arm 10  exit 101  line 170
+omit "reduceOnly":false in arm 12  exit 101  line 177
+skip children recursion in arm 12  exit 101  line 182
+omit "tif":null in arm 12  exit 101  line 178
+misspell LiquidationMarket in OrderTif  exit 101  line 179
+omit "cloid":null in arm 12  exit 101  line 177
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  166 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml --tests
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# ---- previous 167-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  borrowLendUserState (arm 39) and allBorrowLendReserveStates (arm 41)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base d94b92e9174b92c7e3ea711156809ea5e48cef6c. Only the independently built Rust code ran natively.

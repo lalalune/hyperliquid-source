@@ -31,7 +31,8 @@ use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
     clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
-    gossip_priority_auction_status_json, multisig_signers_json, outcome_templates_json,
+    frontend_open_orders_json, gossip_priority_auction_status_json, multisig_signers_json,
+    open_orders_json, outcome_templates_json,
     perp_categories_json,
     perps_at_open_interest_cap_json, UserRoleReply,
     perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
@@ -39,6 +40,7 @@ use crate::response::extended::{
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
     Aqav2InterestEntry, AssetAnnotationSnapshot, AssetPositionSnapshot, BorrowLendReserveStateSnapshot,
     BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot,
+    FrontendOpenOrderSnapshot, OpenOrderSnapshot,
     builtin_margin_table, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginTableSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
@@ -62,17 +64,6 @@ pub struct PerpMetaEntry {
     pub margin_table_id: u32,
     pub only_isolated: bool,
     pub is_delisted: bool,
-}
-
-/// Per-user open order summary served by `openOrders` / `frontendOpenOrders`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct OpenOrderSummary {
-    pub coin: String,
-    pub side: String,
-    pub limit_px: String,
-    pub sz: String,
-    pub oid: u64,
-    pub timestamp: u64,
 }
 
 /// Per-user perp clearinghouse state served by `clearinghouseState`: every member of the
@@ -273,7 +264,10 @@ pub struct InfoStateSnapshot {
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
     /// `{"balances":[]}`.
     pub spot_states: BTreeMap<[u8; 20], SpotStateReply>,
-    pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
+    /// Open orders per user; `openOrders` projects each row to the arm-10 layout (`#115` `0x2f143b0`)
+    /// via [`FrontendOpenOrderSnapshot::to_open_order`], and `frontendOpenOrders` emits the full
+    /// 16-field arm-12 row (`0x2f15790`).
+    pub open_orders: BTreeMap<[u8; 20], Vec<FrontendOpenOrderSnapshot>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
     pub extra_agents: BTreeMap<[u8; 20], Vec<ExtraAgentSnapshot>>,
@@ -729,7 +723,7 @@ impl InfoApiServer {
                     body,
                 }
             }
-            InfoRequestKind::OpenOrders | InfoRequestKind::FrontendOpenOrders => {
+            InfoRequestKind::OpenOrders => {
                 let user = match extract_required_user_address(body) {
                     Ok(u) => u,
                     Err(resp) => return resp,
@@ -737,28 +731,38 @@ impl InfoApiServer {
                 if let Err(resp) = extract_optional_string_field(body, "dex") {
                     return resp;
                 }
-                let mut arr = String::from("[");
-                if let Some(orders) = self.snapshot.open_orders.get(&user) {
-                    for (i, o) in orders.iter().enumerate() {
-                        if i != 0 {
-                            arr.push(',');
-                        }
-                        let _ = write!(
-                            arr,
-                            r#"{{"coin":{},"side":{},"limitPx":{},"sz":{},"oid":{},"timestamp":{}}}"#,
-                            json_quote(&o.coin),
-                            json_quote(&o.side),
-                            json_quote(&o.limit_px),
-                            json_quote(&o.sz),
-                            o.oid,
-                            o.timestamp,
-                        );
-                    }
-                }
-                arr.push(']');
+                let projected: Vec<OpenOrderSnapshot> = self
+                    .snapshot
+                    .open_orders
+                    .get(&user)
+                    .map(|rows| {
+                        rows.iter()
+                            .map(FrontendOpenOrderSnapshot::to_open_order)
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: arr,
+                    body: open_orders_json(&projected),
+                }
+            }
+            InfoRequestKind::FrontendOpenOrders => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
+                let rows = self
+                    .snapshot
+                    .open_orders
+                    .get(&user)
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[]);
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: frontend_open_orders_json(rows),
                 }
             }
             InfoRequestKind::DelegatorSummary => {
