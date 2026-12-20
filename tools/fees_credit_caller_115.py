@@ -2256,6 +2256,10 @@ def render(event):
     parts = []
     for item in event:
         if isinstance(item, (bytes, bytearray)):
+            # Read through the buffer protocol: a subclass can
+            # override __getitem__/__len__/hex and spell a
+            # different event than the buffer it holds.
+            item = memoryview(item).tobytes()
             parts.append(item[:6].hex() + ("+%d" % (len(item) - 6) if len(item) > 6 else ""))
         elif isinstance(item, bool) or item is None:
             parts.append(str(item))
