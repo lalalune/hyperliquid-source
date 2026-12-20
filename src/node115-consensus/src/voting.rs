@@ -14,6 +14,7 @@ pub mod proposal_ring;
 mod proposal_time;
 pub mod register;
 pub mod request;
+pub mod size_stats;
 use proposal_order::ProposalBatch;
 
 use std::collections::{BTreeMap, BTreeSet};

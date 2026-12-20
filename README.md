@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 41 of 102 | **40%** |
-| Node code matched | 20.1 of 24.7 MB | **81%** |
+| Node code matched | 20.1 of 24.8 MB | **81%** |
 | All code matched, including libraries | 69.4 of 83.7 MB | 83% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -84,7 +84,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 156 of 173 | 278 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **54%** | 561 of 654 | 486 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **49%** | 901 of 1,209 | 2,629 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **47%** | 709 of 794 | 625 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **47%** | 710 of 795 | 626 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **31%** | 676 of 916 | 1,276 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
