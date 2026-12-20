@@ -258,7 +258,9 @@ def section_by_name(secs, name):
 
 
 def mapping(secs, va, size, *, executable=False):
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    # Exact ints only: bool/int subclasses spell an address/size
+    # (size=True reads one byte) the caller never named as ints.
+    require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or size')
     found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
              and (not executable or s['flags'] & 4)
