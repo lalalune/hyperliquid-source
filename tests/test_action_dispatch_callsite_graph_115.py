@@ -85,5 +85,15 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fn(*args)
 
+class PinnedCensusTests(unittest.TestCase):
+    def test_focal_and_expected_census_read_only(self):
+        from tools.action_dispatch_callsite_graph_115 import EXPECTED, FOCAL
+        with self.assertRaises(TypeError):
+            FOCAL["action_decoder"] = 0
+        with self.assertRaises(TypeError):
+            EXPECTED[0x2B817D0] = ()
+        self.assertEqual(FOCAL["action_decoder"], 0x2B817D0)
+
+
 if __name__ == "__main__":
     unittest.main()
