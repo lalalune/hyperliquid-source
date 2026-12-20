@@ -425,3 +425,16 @@ class LsdaOrderRangeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.lsda_rows(*self._lsda([(0, 2, 0, 0)], start=-0x100, end=0x10))
         self.assertEqual(len(packet.lsda_rows(*self._lsda([(0, 2, 1, 0)]))), 1)
+
+class ExactOffsetTest(unittest.TestCase):
+    def test_file_offset_requires_exact_int_va_and_size(self):
+        data = bytes(range(16))
+        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0,
+               'size': len(data)}
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                         (0x1000, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                packet.file_offset(data, [sec], va, size, True)
+        self.assertEqual(packet.file_offset(data, [sec], 0x1000, 1, True), 0)
