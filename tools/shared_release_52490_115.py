@@ -188,10 +188,22 @@ def release(cell, events, fail=None):
     from a main-path step propagates after its cleanup pad has
     run; a raise inside a cleanup pad raises CleanupPanic.
     """
-    if isinstance(fail, str):
+    # The cell/events are the modelled cell and event list, and
+    # fail names one injected raise (or a set of them): an
+    # unknown or container-aliased name would silently spell a
+    # successful release no step ever raised in.
+    if type(cell) is not Cell or type(events) is not list:
+        raise ValueError("release needs an exact Cell and events list")
+    if fail is None:
+        fails = set()
+    elif type(fail) is str:
         fails = {fail}
+    elif type(fail) in (set, frozenset):
+        fails = set(fail)
     else:
-        fails = set(fail or [])
+        raise ValueError("fail must be a name or a set of names")
+    if not fails <= {"first", "destructor", "callback"}:
+        raise ValueError("unknown fail name: %r" % (fails,))
     # State is the +0x00 dword. The released arm touches nothing
     # else; on the live arm validate refcount/callback fields
     # before the first callee event or any decrement.
