@@ -37,11 +37,16 @@ def _qword(name, value):
     return value & MASK64
 
 
-
 def teardown(holder):
     """Simulate the routine and return the ordered list of frees."""
-    if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+    if type(holder) is not dict or set(holder) != set(VECTORS) or any(
+            type(key) is not str for key in holder):
+        # The holder carries exactly the A/B/C vector fields: a
+        # dropped field is a deleted modelled field (refuse with
+        # ValueError, not a raw KeyError part-way through the frees),
+        # an extra field would be a vector silently never freed, and
+        # a str-subclass key aliases the field it equals.
+        raise ValueError("holder is not an exact A/B/C map: %r" % (holder,))
     frees = []
     for name in VECTORS:
         vector = holder[name]
