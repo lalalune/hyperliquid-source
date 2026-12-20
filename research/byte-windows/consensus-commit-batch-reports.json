@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-commit-report-25f2170",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39788912,
+      "end": 39789864,
+      "label": "Clocked JSON report for dropping pending blocks after commit",
+      "target_body_sha256": "5b73b1ca47e9a51639870415a5fb0de5c3c13877ebe0983eb00523f1d120afd9",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 952,
+        "body_sha256": "5d1258fa43fbf3d6ead87dcca9d131c43d6c1dec580932b19bec7c2e44c341d7"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-commit-report-25f3940",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39795008,
+      "end": 39797089,
+      "label": "Clocked JSON report for committed block sizes and weights",
+      "target_body_sha256": "6256c9d3cf5862e527b42cefac0296938eac3071ffb822fa42ae82b20a6e4ca1",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 952,
+        "length": 2081,
+        "body_sha256": "95217ce4ff88e7d46b4282f27e1e5ba9eb0b3650545c51cca60f161c6fafadce"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-commit-report-25f0ae0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39783136,
+      "end": 39785271,
+      "label": "Clocked JSON report for expired transactions with arrival times",
+      "target_body_sha256": "444b5853929d415c71585c2b3391381810ce622dd1e571a69aa886440d23e958",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 3033,
+        "length": 2135,
+        "body_sha256": "3a1f5699e8a7da863bca910f6bd0a73a63c5edc9135ab0741cb65c800ac9e7b3"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-commit-report-2609fe0",
+      "target": "node115",
+      "component": "foundation",
+      "start": 39886816,
+      "end": 39887340,
+      "label": "Compact sequence element for the list of block hashes",
+      "target_body_sha256": "20dae6b21b3d0b033ef27cbe23fdc54ea20c4916756bc56e0ba2ef8e814d4f2a",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/bodies.bin",
+        "encoding": "binary",
+        "offset": 5168,
+        "length": 524,
+        "body_sha256": "544f85b23ed768059a10fc9fb0c26a53c3318ffd8886d86781efedd8c25fe7b3"
+      },
+      "source_kind": "Rust 1.95.0 serde_json 1.0.154 SerializeTuple::serialize_element with block hashes",
+      "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of commit records",
+      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-re008-commit-report-25f31e0",
+      "target": "node115",
+      "component": "foundation",
+      "comparison_mode": "extent-mismatch",
+      "start": 39793120,
+      "end": 39794996,
+      "label": "Clocked JSON report for committed blocks and their transaction keys",
+      "target_body_sha256": "d2e328553fc781454752ec400ebf1ea97c6097de131dd827c5adff0e730947a3",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-batch-reports/long_tuple.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1875,
+        "body_sha256": "3e08f31daabad2619c57e219cedeba4373bb3c5a2a3ec61a620d6749ee90b651"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
+      "boundary_basis": "Complete #115 .text FDE, verified caller and complete linked STT_FUNC with a different extent",
+      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json"
+    }
+  ]
+}
