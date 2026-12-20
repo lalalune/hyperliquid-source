@@ -18,7 +18,7 @@ Independently authored Rust reconstruction of the `evm` component
     transient storage (`TLOAD`/`TSTORE`), and EIP-6780 `CREATE`/`SELFDESTRUCT`.
   - Checkpoint `LtHash` (`0x810` bytes, 1024 wrapping big-endian `u16` lanes + saturating
     `n_elements`/`n_bytes`) and `lt_hashes.json` serialization (`0x38c2580`, `0x38c2690`, `0x3915d30`).
-- **EVM Bytecode Interpreter & Dual-Block Executor (`u256.rs`, `field256.rs`, `ecrecover.rs`, `bn254.rs`, `sha256.rs`, `ripemd160.rs`, `modexp.rs`, `blake2f.rs`, `interpreter.rs`, `executor.rs`, `system_contracts.rs`)**:
+- **EVM Bytecode Interpreter & Dual-Block Executor (`u256.rs`, `field256.rs`, `ecrecover.rs`, `bn254.rs`, `bn254_pairing.rs`, `sha256.rs`, `ripemd160.rs`, `modexp.rs`, `blake2f.rs`, `interpreter.rs`, `executor.rs`, `system_contracts.rs`)**:
   - Independently authored Cancun/Prague/Osaka EVM bytecode interpreter (`Machine`) with
     63/64 gas forwarding, memory expansion, `CALL`/`CALLCODE`/`DELEGATECALL`/`STATICCALL`,
     `CREATE`/`CREATE2`, `LOG0..LOG4`, `TLOAD`/`TSTORE`, `MCOPY`, `PUSH0`, `SSTORE` gas/refunds,
@@ -37,16 +37,18 @@ Independently authored Rust reconstruction of the `evm` component
 - **Precompiles, Gas, Address Reads & Micro-Crates (`precompiles.rs`, `address_reads.rs`, `gas.rs`, `deposit_logs.rs`, `system.rs`, `archive.rs`)**:
   - All 21 HyperEVM read precompiles (`0x0800..=0x0814`) with exact node #115 gas formula
     (`input.len() <= 2000`, `1000 + 33 * (in + out)`), `0x0809` (`L1BlockNumber`, `0x38e3b40`),
-    spot/lending/position snapshot readers, and standard `0x01` (`ecrecover`, `0x5c3b530` /
-    `0x5bed5e0` / `0x5c1e640`), `0x02` (SHA-256), `0x03` (RIPEMD-160, `0x5c3b150`), `0x04`
-    (Identity), `0x05` (MODEXP — EIP-2565 `0x5c09890` pre-Osaka, EIP-7823+EIP-7883 `0x5c0b080`
-    on Osaka+ and when scaled), `0x06` (BN254 `ecAdd`, `0x46e8790 -> 0x5c15e20 -> 0x5beb3d0`),
-    `0x07` (BN254 `ecMul`, `0x46e7fe0 -> 0x5c16080 -> 0x5beb600`), and `0x09` (BLAKE2F, EIP-152
+    spot/lending/position snapshot readers, and all nine classic Ethereum standard precompiles
+    `0x01` (`ecrecover`, `0x5c3b530` / `0x5bed5e0` / `0x5c1e640`), `0x02` (SHA-256), `0x03`
+    (RIPEMD-160, `0x5c3b150`), `0x04` (Identity), `0x05` (MODEXP — EIP-2565 `0x5c09890`
+    pre-Osaka, EIP-7823+EIP-7883 `0x5c0b080` on Osaka+ and when scaled), `0x06` (BN254
+    `ecAdd`, `0x46e8790 -> 0x5c15e20 -> 0x5beb3d0`), `0x07` (BN254 `ecMul`,
+    `0x46e7fe0 -> 0x5c16080 -> 0x5beb600`), `0x08` (BN254 `ecPairing`,
+    `0x46e87a0 -> 0x5c162b0 -> 0x5bec910`), and `0x09` (BLAKE2F, EIP-152
     `0x5c16650` / `0x5c38870`).
   - All 7 scaled standard Ethereum precompile divisors (`0x01 /5`, `0x05..=0x09 /10`,
     `0x0a /40`, `0x46a0eb0`) with saturating output scaling (`0x2a6b6e6`), activation
     predicate (`0x433dc40`), and live scaled dispatch on `0x01` / `0x05` / `0x06` / `0x07` /
-    `0x09` via `ScaledHyperEvmPrecompiles`.
+    `0x08` / `0x09` via `ScaledHyperEvmPrecompiles`.
   - Links six verified node #115 EVM micro-crates (`node115-evm-precompile-outcome-names`,
     `node115-evm-tx-type-names`, `node115-read-precompile-result`, `node115-child-reserve-fold`,
     `node115-sstore-warm`, `node115-transient-rollback-branches`) plus `node115-token-id`
@@ -65,8 +67,8 @@ belong in `evm` by binary entrypoint and call-site provenance in node #115:
 
 ## Explicit Non-Claims & Remaining Unknowns
 
-- Cryptographic pairing/BLS/KZG precompiles `0x08` (BN254 `ecPairing`), `0x0a` (KZG), and
-  `0x0b..=0x11` (BLS12-381) are not implemented inline; calling them returns
+- Cryptographic KZG/BLS precompiles `0x0a` (KZG point evaluation) and `0x0b..=0x11`
+  (BLS12-381) are not implemented inline; calling them returns
   `Fatal::UnimplementedPrecompile` and rolls back the block atomically rather than silently
   succeeding.
 - EIP-7702 authorization-list execution, persisted RocksDB `Ea`/`Ec`/`Es` value wire encoding,
