@@ -136,12 +136,29 @@ class JsonU64Reader115(unittest.TestCase):
         # from the end while the harness packs it as a huge u64
         # offset; float idx/positive and str data crashed raw.
         # Inexact spellings refuse with ToolError instead.
+        # A bytes/bytearray subclass spells the case data through
+        # __bytes__: bytes() returns the spelled bytes, so a b"42,"
+        # subclass spelling b"999," parsed as 999, digit bytes
+        # that are not the case data the caller supplied.
         # Positive control: the stubbed 0x3ef2440 result is the
         # case's pn pair, so an exact pn=(1, 42) yields int rdx 42
         # (the helper's default pn=(1, 7) would yield 7).
         good = tool.expect(case("reader", b"42,", pn=(1, 42)))["rdx"]
         self.assertIs(type(good), int)
         self.assertEqual(good, 42)
+        # Exact bytearray/memoryview buffers keep parsing as before.
+        self.assertEqual(
+            tool.expect(case("reader", bytearray(b"42,"), pn=(1, 42)))["rdx"], 42)
+        self.assertEqual(
+            tool.expect(case("reader", memoryview(b"42,"), pn=(1, 42)))["rdx"], 42)
+
+        class SpelledBytes(bytes):
+            def __bytes__(self):
+                return b"999,"
+
+        class SpelledBytearray(bytearray):
+            def __bytes__(self):
+                return b"999,"
         for bad in (case("reader", b"42,", idx=True),
                     case("reader", b"42,", idx=1.0),
                     case("reader", b"42", idx=-1),
@@ -156,7 +173,9 @@ class JsonU64Reader115(unittest.TestCase):
                     case("reader",
                          memoryview(bytearray(b"42,")).cast("B", [1, 3])),
                     case("reader",
-                         memoryview(bytearray(b"4x2x,x"))[::2])):
+                         memoryview(bytearray(b"4x2x,x"))[::2]),
+                    case("reader", SpelledBytes(b"42,")),
+                    case("reader", SpelledBytearray(b"42,"))):
             with self.assertRaises(tool.ToolError):
                 tool.expect(bad)
 
