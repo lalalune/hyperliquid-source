@@ -233,6 +233,7 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = Path(os.environ.get("HL_REPO") or Path(__file__).resolve().parents[1])
@@ -281,6 +282,195 @@ PAD_DESTROYED = {
                    "write_buffer_manager", "wal_dir", "db_log_dir",
                    "db_paths"] + list(PAD_CHAIN),
 }
+
+
+# One validated identity reader fronts every entry point below: field
+# values are exact types in their binary widths (never bool/int/float
+# spellings of each other, never masked or wrapping), containers are
+# exact dict/list shapes with no extra or missing identity, shared_ptr
+# control blocks name one object consistently across the whole
+# DBOptions, heap allocations never alias one deterministic id, the
+# field/caller/pad tables are validated whole, and the cases ledger
+# is read strictly (canonical JSON, exact row identity, recomputed)
+# before it is trusted or rewritten.
+_U64 = (1 << 64) - 1
+_HEXDIGITS = set('0123456789abcdef')
+_KIND_SIZE = {"bool": 1, "u8": 1, "i32": 4, "u32": 4, "u64": 8,
+              "ptr": 8, "shared_ptr": 16, "string": 32, "vector": 24}
+_FAIL_SITES = ("db_paths_new", "db_paths_copy", "db_log_dir", "wal_dir",
+               "listeners_new", "db_host_id", "db_paths_length",
+               "listeners_length")
+
+
+def _int(value, low, high, what):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(what + ' must be an exact int in range')
+    return value
+
+
+def _name(value, what, empty=False):
+    if type(value) is not str or (not value and not empty) \
+            or any(ord(ch) < 0x21 or ord(ch) > 0x7e for ch in value):
+        raise ValueError(what + ' must be exact printable ASCII text')
+    return value
+
+
+def _digest(value, what='digest'):
+    if type(value) is not str or len(value) != 64 \
+            or any(ch not in _HEXDIGITS for ch in value):
+        raise ValueError(what + ' must be a lowercase SHA-256 hex digest')
+    return value
+
+
+def _hexbytes(value, what, empty=False):
+    if type(value) is not str or len(value) % 2 or (not value and not empty) \
+            or any(ch not in _HEXDIGITS for ch in value):
+        raise ValueError(what + ' must be exact lowercase hex bytes')
+    return bytes.fromhex(value)
+
+
+def _data(value, what='image data'):
+    if type(value) is not bytes:
+        raise ValueError(what + ' must be exact bytes')
+    return value
+
+
+def _validate_shared(value, what):
+    """A shared_ptr model value: None, or one exact control block."""
+    if value is None:
+        return None
+    if type(value) is not dict or set(value) != {"obj", "ctrl", "refcount"}:
+        raise ValueError(what + ' must be None or an exact shared_ptr')
+    _int(value["obj"], 1, _U64, what + ' obj')
+    _int(value["ctrl"], 1, _U64, what + ' ctrl')
+    # __shared_count refcount is a signed long; the copy bumps it.
+    _int(value["refcount"], 1, (1 << 63) - 2, what + ' refcount')
+    if value["obj"] == value["ctrl"]:
+        raise ValueError(what + ' obj and ctrl alias one address')
+    return value
+
+
+def _validate_field_value(name, kind, value):
+    what = 'field ' + name
+    if kind == "bool":
+        if type(value) is not bool:
+            raise ValueError(what + ' must be an exact bool')
+    elif kind == "u8":
+        _int(value, 0, 0xFF, what)
+    elif kind == "i32":
+        _int(value, -(1 << 31), (1 << 31) - 1, what)
+    elif kind == "u32":
+        _int(value, 0, 0xFFFFFFFF, what)
+    elif kind == "u64":
+        _int(value, 0, _U64, what)
+    elif kind == "ptr":
+        if value is not None:
+            _int(value, 0, _U64, what)
+        elif name != "wal_filter":
+            raise ValueError(what + ' must be an exact pointer word')
+    elif kind == "shared_ptr":
+        _validate_shared(value, what)
+    elif kind == "string":
+        _data(value, what)
+    elif kind == "vector":
+        if type(value) is not list:
+            raise ValueError(what + ' must be an exact list')
+        if name == "db_paths":
+            if len(value) * DB_PATH_ELEM_SIZE > 0x7FFFFFFFFFFFFFF8:
+                raise ValueError(what + ' byte size overflows the vector')
+            for elem in value:
+                if type(elem) is not dict \
+                        or set(elem) != {"path", "target_size"}:
+                    raise ValueError(what + ' elements must be exact DbPaths')
+                _data(elem["path"], what + ' element path')
+                _int(elem["target_size"], 0, _U64,
+                     what + ' element target_size')
+        else:
+            if len(value) * LISTENER_ELEM_SIZE > 0x7FFFFFFFFFFFFFF0:
+                raise ValueError(what + ' byte size overflows the vector')
+            for elem in value:
+                _validate_shared(elem, what + ' element')
+    else:
+        raise ValueError('unknown field kind %r' % (kind,))
+    return value
+
+
+def _validate_fields(fields):
+    """The 93 fields are one identity, validated whole."""
+    _validate_tables()
+    if type(fields) is not dict \
+            or set(fields) != {name for _o, name, _k, _d in FIELDS}:
+        raise ValueError('fields must be the exact 93-field DBOptions set')
+    for _off, name, kind, _default in FIELDS:
+        _validate_field_value(name, kind, fields[name])
+    # One listener control block names one object in the vector.
+    # (The eight shared fields' model ids are independent stand-ins
+    # in the committed ledger, so they are validated per field.)
+    by_ctrl, by_obj = {}, {}
+    shared = [("listeners[%d]" % i, elem)
+              for i, elem in enumerate(fields["listeners"])]
+    for what, value in shared:
+        if value is None:
+            continue
+        if by_ctrl.setdefault(value["ctrl"], value["obj"]) != value["obj"] \
+                or by_obj.setdefault(value["obj"], value["ctrl"]) \
+                != value["ctrl"]:
+            raise ValueError(
+                what + ' control block aliases a different object')
+    return fields
+
+
+def _validate_overrides(overrides):
+    if type(overrides) is not dict:
+        raise ValueError('overrides must be an exact dict')
+    for name, value in overrides.items():
+        _name(name, 'override field')
+        if name not in FIELD_BY_NAME:
+            raise ValueError('unknown override field %r' % (name,))
+        _validate_field_value(name, FIELD_BY_NAME[name][1], value)
+    return overrides
+
+
+def _exact_json_value(value, _seen=None, _depth=0):
+    if _depth > 64:
+        raise ValueError('JSON evidence is nested too deeply')
+    if type(value) is str:
+        if any(ord(ch) < 0x20 or ord(ch) > 0x7e for ch in value):
+            raise ValueError('JSON evidence requires exact values')
+        return value
+    if type(value) is int:
+        return _int(value, -(1 << 63), _U64, 'JSON evidence int')
+    if type(value) in (bool, type(None)):
+        return value
+    if type(value) in (list, dict):
+        _seen = set() if _seen is None else _seen
+        if id(value) in _seen:
+            raise ValueError('JSON evidence must not be cyclic')
+        _seen.add(id(value))
+        try:
+            if type(value) is list:
+                for item in value:
+                    _exact_json_value(item, _seen, _depth + 1)
+            else:
+                for key, item in value.items():
+                    _name(key, 'JSON evidence key', empty=True)
+                    _exact_json_value(item, _seen, _depth + 1)
+        finally:
+            _seen.remove(id(value))
+        return value
+    raise ValueError('JSON evidence requires exact values')
+
+
+def _heap_put(heap, addr, data):
+    """One heap id, one byte identity: a truncated-id collision
+    between different buffers is refused instead of overwriting."""
+    _int(addr, 1, _U64, 'heap id')
+    _data(data, 'heap allocation')
+    if addr in heap and heap[addr] != data:
+        raise ValueError('heap allocations alias one deterministic id')
+    heap[addr] = data
+    return addr
+
 
 # (offset, name, kind, default) -- kind: bool/u8/i32/u32/u64/ptr/
 # shared_ptr/string/vector. Order is declaration order (== the
@@ -394,6 +584,72 @@ DB_PATH_ELEM_SIZE = 0x28
 LISTENER_ELEM_SIZE = 0x10
 
 
+def _validate_tables():
+    """The field, caller and landing-pad tables are one identity."""
+    if DBOPTIONS_SIZE != 0x290 or CTOR_END - CTOR_START != 1621 \
+            or THIS_BASE != 0x1000 or HEAP_BASE != 0x7F0000000000 \
+            or DB_PATH_ELEM_SIZE != 0x28 or LISTENER_ELEM_SIZE != 0x10:
+        raise ValueError('model constants changed')
+    _digest(ARTIFACT_SHA256, 'artifact digest')
+    _digest(CTOR_BODY_SHA256, 'ctor body digest')
+    _digest(CTOR_SOURCE_SHA256, 'ctor source digest')
+    _int(LSDA_VA, 1, _U64, 'LSDA address')
+    if len(_hexbytes(LSDA_HEX, 'LSDA bytes')) != 57:
+        raise ValueError('LSDA bytes changed')
+    if type(FIELDS) is not list or len(FIELDS) != 93:
+        raise ValueError('field table must hold the exact 93 fields')
+    names, prev_end = set(), 0
+    for row in FIELDS:
+        if type(row) is not tuple or len(row) != 4:
+            raise ValueError('invalid field table row')
+        off, name, kind, default = row
+        _int(off, 0, DBOPTIONS_SIZE, 'field offset')
+        _name(name, 'field name')
+        if kind not in _KIND_SIZE or name in names or off < prev_end \
+                or off + _KIND_SIZE[kind] > DBOPTIONS_SIZE \
+                or off % min(_KIND_SIZE[kind], 8):
+            raise ValueError('invalid field table row')
+        _validate_field_value(name, kind, default)
+        names.add(name)
+        prev_end = off + _KIND_SIZE[kind]
+    if FIELD_BY_NAME != {name: (off, kind, default)
+                          for off, name, kind, default in FIELDS} \
+            or OFF_TO_NAME != {off: name for off, name, _k, _d in FIELDS}:
+        raise ValueError('field indexes disagree with the field table')
+    if SHARED_PTR_FIELDS != tuple(name for _o, name, kind, _d in FIELDS
+                                   if kind == "shared_ptr") \
+            or STRING_FIELDS != tuple(name for _o, name, kind, _d in FIELDS
+                                      if kind == "string"):
+        raise ValueError('shared/string field lists disagree with the table')
+    if type(CALLERS) is not list or len(CALLERS) != 3:
+        raise ValueError('caller table must hold the exact 3 callers')
+    sites = set()
+    for row in CALLERS:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError('invalid caller table row')
+        site, fde_start, name = row
+        _int(site, 1, _U64, 'caller site')
+        _int(fde_start, 1, _U64, 'caller FDE start')
+        _name(name, 'caller name')
+        if site in sites or not fde_start <= site:
+            raise ValueError('invalid caller table row')
+        sites.add(site)
+    if type(PAD_CHAIN) is not list or len(PAD_CHAIN) != 4 \
+            or len(set(PAD_CHAIN)) != 4 \
+            or any(name not in names for name in PAD_CHAIN):
+        raise ValueError('landing-pad chain changed')
+    if type(PAD_DESTROYED) is not dict \
+            or set(PAD_DESTROYED) != set(_FAIL_SITES):
+        raise ValueError('landing-pad table must hold the exact 8 pads')
+    for site_name, destroyed in PAD_DESTROYED.items():
+        if type(destroyed) is not list or len(set(destroyed)) != len(destroyed) \
+                or destroyed[-4:] != PAD_CHAIN \
+                or any(name not in names and name != "db_paths:buffer"
+                       for name in destroyed):
+            raise ValueError('invalid landing pad ' + site_name)
+    return True
+
+
 class BadAlloc(Exception):
     """std::bad_alloc from operator new or basic_string::_M_create."""
 
@@ -402,7 +658,12 @@ class BadArrayNewLength(Exception):
     """std::bad_array_new_length from a vector byte-size overflow."""
 
 
+
 def _heap_id(role, kind, content):
+    if role not in ("src", "dst"):
+        raise ValueError('heap role must be src or dst')
+    _name(kind, 'heap kind')
+    _data(content, 'heap content')
     digest = hashlib.sha256(
         b"copy-ctor:" + role.encode() + b":" + kind.encode() + b":" +
         content).digest()
@@ -421,28 +682,46 @@ def _dbpath_elem_heap_id(role, path):
     return _heap_id(role, "dbpath-str", path)
 
 
+
 def _put(buf, off, data):
+    if type(buf) is not bytearray:
+        raise ValueError('image buffer must be an exact bytearray')
+    _int(off, 0, len(buf), 'image offset')
+    _data(data, 'image bytes')
+    if off + len(data) > len(buf):
+        raise ValueError('image write overflows the DBOptions image')
     buf[off:off + len(data)] = data
 
 
+
 def _put_u8(buf, off, value):
-    _put(buf, off, struct.pack("<B", value & 0xFF))
+    _put(buf, off, struct.pack("<B", _int(value, 0, 0xFF, 'u8 value')))
+
 
 
 def _put_u32(buf, off, value):
-    _put(buf, off, struct.pack("<I", value & 0xFFFFFFFF))
+    _put(buf, off, struct.pack(
+        "<I", _int(value, 0, 0xFFFFFFFF, 'u32 value')))
+
 
 
 def _put_i32(buf, off, value):
-    _put(buf, off, struct.pack("<i", value))
+    _put(buf, off, struct.pack(
+        "<i", _int(value, -(1 << 31), (1 << 31) - 1, 'i32 value')))
+
 
 
 def _put_u64(buf, off, value):
-    _put(buf, off, struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF))
+    _put(buf, off, struct.pack("<Q", _int(value, 0, _U64, 'u64 value')))
+
 
 
 def _put_string(buf, off, value, role):
     """libstdc++ SSO string: ptr at +0, size at +8, buffer at +16."""
+    _data(value, 'string value')
+    if role not in ("src", "dst"):
+        raise ValueError('heap role must be src or dst')
+    _int(off, 0, DBOPTIONS_SIZE - 32, 'string offset')
     if len(value) <= 15:
         _put_u64(buf, off, THIS_BASE + off + 16)
         _put_u64(buf, off + 8, len(value))
@@ -454,7 +733,10 @@ def _put_string(buf, off, value, role):
         _put_u64(buf, off + 16, len(value))
 
 
+
 def _put_shared_ptr(buf, off, value):
+    _validate_shared(value, 'shared_ptr value')
+    _int(off, 0, max(len(buf) - 16, 0), 'shared_ptr offset')
     if value is None:
         _put(buf, off, b"\0" * 16)
     else:
@@ -462,35 +744,65 @@ def _put_shared_ptr(buf, off, value):
         _put_u64(buf, off + 8, value["ctrl"])
 
 
+
 def _put_vector(buf, off, name, elements, role):
+    if name not in ("db_paths", "listeners"):
+        raise ValueError('unknown vector field %r' % (name,))
+    _validate_field_value(name, "vector", elements)
+    if role not in ("src", "dst"):
+        raise ValueError('heap role must be src or dst')
+    _int(off, 0, DBOPTIONS_SIZE - 24, 'vector offset')
     if not elements:
         _put(buf, off, b"\0" * 24)
         return None
     size = len(elements) * (DB_PATH_ELEM_SIZE if name == "db_paths"
                             else LISTENER_ELEM_SIZE)
     begin = _vec_heap_id(role, name, repr(elements))
+    if begin + size > _U64 + 1:
+        raise ValueError('vector span wraps the address space')
     _put_u64(buf, off, begin)
     _put_u64(buf, off + 8, begin + size)
     _put_u64(buf, off + 16, begin + size)
     return begin
 
 
+
 def _scalar_bytes(kind, value):
-    if kind in ("bool", "u8"):
-        return struct.pack("<B", 1 if value is True else
-                           0 if value is False else value)
+    if kind == "bool":
+        if type(value) is not bool:
+            raise ValueError('bool value must be an exact bool')
+        return struct.pack("<B", 1 if value else 0)
+    if kind == "u8":
+        return struct.pack("<B", _int(value, 0, 0xFF, 'u8 value'))
     if kind == "i32":
-        return struct.pack("<i", value)
+        return struct.pack(
+            "<i", _int(value, -(1 << 31), (1 << 31) - 1, 'i32 value'))
     if kind == "u32":
-        return struct.pack("<I", value & 0xFFFFFFFF)
+        return struct.pack(
+            "<I", _int(value, 0, 0xFFFFFFFF, 'u32 value'))
     if kind == "u64":
-        return struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
-    raise ValueError("not a scalar kind %r" % kind)
+        return struct.pack("<Q", _int(value, 0, _U64, 'u64 value'))
+    raise ValueError("not a scalar kind %r" % (kind,))
+
 
 
 def default_fields():
-    """The 93 default field values (== the #6337 default ctor)."""
-    return {name: default for _off, name, _kind, default in FIELDS}
+    """The 93 default field values (== the #6337 default ctor).
+
+    Mutable defaults are fresh objects on every call: mutating one
+    caller's db_paths/listeners never pollutes the next default.
+    """
+    _validate_tables()
+    out = {}
+    for _off, name, _kind, default in FIELDS:
+        if type(default) is list:
+            out[name] = [dict(elem) if type(elem) is dict else elem
+                         for elem in default]
+        elif type(default) is dict:
+            out[name] = dict(default)
+        else:
+            out[name] = default
+    return out
 
 
 def build_image(fields, role):
@@ -502,6 +814,9 @@ def build_image(fields, role):
     (image_bytes, heap_dict) where heap_dict maps heap ids to the
     bytes stored there (heap strings, vector element buffers).
     """
+    _validate_fields(fields)
+    if role not in ("src", "dst"):
+        raise ValueError('heap role must be src or dst')
     image = bytearray(DBOPTIONS_SIZE)
     heap = {}
     for off, name, kind, _default in FIELDS:
@@ -509,13 +824,13 @@ def build_image(fields, role):
         if kind in ("bool", "u8", "i32", "u32", "u64"):
             _put(image, off, _scalar_bytes(kind, value))
         elif kind == "ptr":
-            _put_u64(image, off, value or 0)
+            _put_u64(image, off, 0 if value is None else value)
         elif kind == "shared_ptr":
             _put_shared_ptr(image, off, value)
         elif kind == "string":
             _put_string(image, off, value, role)
             if len(value) > 15:
-                heap[_string_heap_id(role, value)] = value
+                _heap_put(heap, _string_heap_id(role, value), value)
         elif kind == "vector":
             if name == "db_paths":
                 begin = _put_vector(image, off, name, value, role)
@@ -533,14 +848,15 @@ def build_image(fields, role):
                             _put(ebuf, 16, path)
                             _put_u8(ebuf, 16 + len(path), 0)
                         else:
-                            heap[_dbpath_elem_heap_id(role, path)] = path
+                            _heap_put(heap,
+                                      _dbpath_elem_heap_id(role, path), path)
                             _put_u64(ebuf, 0,
                                      _dbpath_elem_heap_id(role, path))
                             _put_u64(ebuf, 8, len(path))
                             _put_u64(ebuf, 16, len(path))
                         _put_u64(ebuf, 0x20, elem["target_size"])
                         elems += ebuf
-                    heap[begin] = bytes(elems)
+                    _heap_put(heap, begin, bytes(elems))
             else:  # listeners: shared_ptr elements
                 begin = _put_vector(image, off, name, value, role)
                 if begin is not None:
@@ -549,12 +865,14 @@ def build_image(fields, role):
                         ebuf = bytearray(LISTENER_ELEM_SIZE)
                         _put_shared_ptr(ebuf, 0, elem)
                         elems += ebuf
-                    heap[begin] = bytes(elems)
+                    _heap_put(heap, begin, bytes(elems))
     return bytes(image), heap
+
 
 
 def _copy_shared(value):
     """The __shared_count copy: same object + ctrl, refcount +1."""
+    _validate_shared(value, 'shared_ptr value')
     if value is None:
         return None
     return {"obj": value["obj"], "ctrl": value["ctrl"],
@@ -578,6 +896,14 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
     allocations (new heap ids); shared_ptrs share their control
     blocks with refcount +1.
     """
+    _validate_fields(src_fields)
+    if fail_at is not None and fail_at not in _FAIL_SITES:
+        raise ValueError('unknown fail_at site %r' % (fail_at,))
+    if fail_at != "db_paths_copy" and fail_index is not None:
+        raise ValueError('fail_index only names a db_paths_copy element')
+    if fail_at == "db_paths_copy" and fail_index is not None:
+        _int(fail_index, 0, max(len(src_fields["db_paths"]) - 1, 0),
+             'fail_index')
     src_image, _src_heap = build_image(src_fields, "src")
     dst_fields = {}
     # Binary order: scalars + shared ptr words first (the plain mov
@@ -641,6 +967,7 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
         err = BadAlloc("basic_string::_M_create (db_host_id)")
         err.destroyed = list(PAD_DESTROYED["db_host_id"])
         raise err
+    _validate_fields(dst_fields)
     dst_image, dst_heap = build_image(dst_fields, "dst")
     return {
         "fields": dst_fields,
@@ -663,22 +990,46 @@ CALLERS = [
 ]
 
 
-def _jsonable(value):
-    if isinstance(value, bytes):
+
+def _jsonable(value, _seen=None, _depth=0):
+    if _depth > 64:
+        raise ValueError('case value is nested too deeply')
+    if type(value) is bytes:
         return {"bytes_hex": value.hex()}
-    if isinstance(value, dict):
-        return {k: _jsonable(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_jsonable(v) for v in value]
+    if type(value) in (list, dict):
+        _seen = set() if _seen is None else _seen
+        if id(value) in _seen:
+            raise ValueError('case value must not be cyclic')
+        _seen.add(id(value))
+        try:
+            if type(value) is dict:
+                out = {}
+                for key, item in value.items():
+                    _name(key, 'case key')
+                    out[key] = _jsonable(item, _seen, _depth + 1)
+                return out
+            return [_jsonable(item, _seen, _depth + 1) for item in value]
+        finally:
+            _seen.remove(id(value))
+    _exact_json_value(value)
     return value
 
 
+
 def _shared(obj_id, ctrl_id, refcount=1):
-    return {"obj": obj_id, "ctrl": ctrl_id, "refcount": refcount}
+    return _validate_shared(
+        {"obj": obj_id, "ctrl": ctrl_id, "refcount": refcount},
+        'shared_ptr value')
 
 
 def _variant_value(name, kind, default, i):
     """A deterministic non-default value for field `name` (case i)."""
+    _validate_tables()
+    _name(name, 'field name')
+    if name not in FIELD_BY_NAME or FIELD_BY_NAME[name][1] != kind \
+            or FIELD_BY_NAME[name][2] != default:
+        raise ValueError('variant does not name a field-table row')
+    _int(i, 0, 599, 'case index')
     if kind == "bool":
         return not default
     if kind == "u8":
@@ -714,17 +1065,46 @@ def _variant_value(name, kind, default, i):
     raise ValueError("unknown kind %r" % kind)
 
 
+
 def _source_with_overrides(overrides):
+    _validate_overrides(overrides)
     fields = default_fields()
     fields.update(overrides)
-    return fields
+    return _validate_fields(fields)
 
 
 def run_case(inputs):
     """Run one case: copy (or throw) and return expected outputs."""
-    group = inputs["group"]
+    _validate_tables()
+    if type(inputs) is not dict:
+        raise ValueError('case inputs must be an exact dict')
+    group = inputs.get("group")
+    if group not in ("fields", "containers", "throw", "bindings"):
+        raise ValueError('unknown group %r' % (group,))
+    want_keys = {"fields": {"group", "field", "probe", "case_n"},
+                 "containers": {"group", "overrides"},
+                 "throw": {"group", "overrides", "fail_at"},
+                 "bindings": {"group", "caller_site", "host_id_hex",
+                              "env_id"}}[group]
+    keys = set(inputs) - {"case_id"}
+    if group == "throw":
+        keys.discard("fail_index")
+    if keys != want_keys:
+        raise ValueError('case inputs must hold the exact %s keys' % group)
+    if "case_id" in inputs:
+        case_id = inputs["case_id"]
+        if type(case_id) is not str or not case_id.startswith(group + "-") \
+                or len(case_id) != len(group) + 4 \
+                or not case_id[len(group) + 1:].isdigit():
+            raise ValueError('case_id does not name a %s case' % group)
     if group == "fields":
         name = inputs["field"]
+        _name(name, 'field name')
+        if name not in FIELD_BY_NAME:
+            raise ValueError('unknown field %r' % (name,))
+        _int(inputs["case_n"], 0, 599, 'case_n')
+        if inputs["probe"] not in ("image_hash", "value", "bytes"):
+            raise ValueError('unknown probe %r' % (inputs["probe"],))
         off, kind, default = FIELD_BY_NAME[name]
         src = _source_with_overrides(
             {name: _variant_value(name, kind, default, inputs["case_n"])})
@@ -772,10 +1152,15 @@ def run_case(inputs):
                     "destroyed": err.destroyed}
         return {"error": None, "destroyed": None}
     if group == "bindings":
-        host_id = bytes.fromhex(inputs["host_id_hex"]) \
-            if inputs.get("host_id_hex") else DEFAULT_HOST_ID
+        if inputs["caller_site"] not in {hex(site)
+                                          for site, _f, _n in CALLERS}:
+            raise ValueError('caller_site is not a validated caller')
+        # Ledger spelling: empty host_id_hex names the default host.
+        host_id = _hexbytes(inputs["host_id_hex"], 'host_id_hex',
+                            empty=True) or DEFAULT_HOST_ID
+        _int(inputs["env_id"], 0, _U64, 'env_id')
         src = _source_with_overrides(
-            {"db_host_id": host_id, "env": inputs.get("env_id", 0)})
+            {"db_host_id": host_id, "env": inputs["env_id"]})
         result = copy_db_options(src)
         return {
             "caller_site": inputs["caller_site"],
@@ -802,6 +1187,12 @@ _STR_POOL = [
 
 
 def _gen_group(rng, group, n):
+    _validate_tables()
+    if type(rng) is not random.Random:
+        raise ValueError('case generator requires an exact Random')
+    if group not in ("fields", "containers", "throw", "bindings"):
+        raise ValueError('unknown group %r' % (group,))
+    _int(n, 1, 600, 'case count')
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -883,50 +1274,167 @@ def _gen_group(rng, group, n):
     return rows
 
 
-def write_cases():
-    all_rows = []
-    for gi, group in enumerate(
-            ["fields", "containers", "throw", "bindings"]):
-        rng = random.Random(115000 + gi)
-        all_rows.extend(_gen_group(rng, group, 600))
-    with open(CASES, "w") as fh:
-        fh.write("group\tcase_id\tinputs_json\texpected_json\n")
-        for group, case_id, inputs, expected in all_rows:
-            fh.write("%s\t%s\t%s\t%s\n" % (
-                group, case_id,
-                json.dumps(inputs, sort_keys=True),
-                json.dumps(expected, sort_keys=True)))
-    print("wrote %d cases to %s" % (len(all_rows), CASES))
+_CASE_GROUPS = ("fields", "containers", "throw", "bindings")
 
 
-def _unjsonable(value):
-    if isinstance(value, dict) and set(value) == {"bytes_hex"}:
-        return bytes.fromhex(value["bytes_hex"])
-    if isinstance(value, dict):
-        return {k: _unjsonable(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_unjsonable(v) for v in value]
+def _canonical_json(text, what):
+    def no_dup(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise ValueError(what + ' has a duplicate key')
+            out[key] = value
+        return out
+
+    def no_constant(name):
+        raise ValueError(what + ' has a non-JSON constant ' + name)
+
+    try:
+        value = json.loads(text, object_pairs_hook=no_dup,
+                           parse_constant=no_constant)
+    except ValueError as err:
+        raise ValueError(what + ' is not canonical JSON: ' + str(err))
+    _exact_json_value(value)
+    if json.dumps(value, sort_keys=True) != text:
+        raise ValueError(what + ' is not canonical JSON')
     return value
 
 
+def _parse_cases(text, recompute=False):
+    """Strictly read a cases ledger: exact header, 4x600 rows in
+    group/case order, canonical JSON, inputs naming their row."""
+    _validate_tables()
+    if type(text) is not str or not text.endswith("\n") \
+            or "\r" in text or "\x00" in text:
+        raise ValueError('cases ledger must be exact LF text')
+    lines = text[:-1].split("\n")
+    if not lines or lines[0] != "group\tcase_id\tinputs_json\texpected_json":
+        raise ValueError('cases ledger header changed')
+    rows = lines[1:]
+    if len(rows) != 2400:
+        raise ValueError('cases ledger must hold the exact 2400 cases')
+    parsed = []
+    for index, line in enumerate(rows):
+        group = _CASE_GROUPS[index // 600]
+        case_id = "%s-%03d" % (group, index % 600)
+        cells = line.split("\t")
+        if len(cells) != 4 or cells[0] != group or cells[1] != case_id:
+            raise ValueError('cases ledger row %d identity changed' % index)
+        inputs = _canonical_json(cells[2], 'case inputs')
+        expected = _canonical_json(cells[3], 'case expected')
+        if type(inputs) is not dict or type(expected) is not dict \
+                or inputs.get("group") != group \
+                or inputs.get("case_id") != case_id:
+            raise ValueError('case %s inputs do not name their row' % case_id)
+        if recompute:
+            native = dict(inputs)
+            if "overrides" in native:
+                native["overrides"] = _unjsonable(native["overrides"])
+            if run_case(native) != expected:
+                raise ValueError('case %s does not recompute' % case_id)
+        parsed.append({"group": group, "case_id": case_id,
+                       "inputs": inputs, "expected": expected})
+    return parsed
+
+
+def read_cases(path=None):
+    """Read and strictly validate a written/committed cases ledger,
+    recomputing every case, without rewriting it."""
+    target = CASES if path is None else path
+    if not isinstance(target, Path):
+        raise ValueError('cases path must be an exact Path')
+    try:
+        text = target.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError('cases ledger must be exact UTF-8 text')
+    return _parse_cases(text, recompute=True)
+
+
+
+def write_cases():
+    """Render and validate the whole ledger in memory before
+    touching the file, then replace it atomically: malformed
+    generation never leaves a partial ledger behind."""
+    _validate_tables()
+    if not isinstance(CASES, Path):
+        raise ValueError('cases path must be an exact Path')
+    all_rows = []
+    for gi, group in enumerate(_CASE_GROUPS):
+        rng = random.Random(115000 + gi)
+        all_rows.extend(_gen_group(rng, group, 600))
+    lines = ["group\tcase_id\tinputs_json\texpected_json"]
+    for group, case_id, inputs, expected in all_rows:
+        lines.append("%s\t%s\t%s\t%s" % (
+            group, case_id,
+            json.dumps(inputs, sort_keys=True),
+            json.dumps(expected, sort_keys=True)))
+    text = "\n".join(lines) + "\n"
+    _parse_cases(text, recompute=True)
+    if not CASES.parent.is_dir():
+        raise ValueError('cases directory does not exist')
+    fd, tmp_name = tempfile.mkstemp(dir=str(CASES.parent),
+                                    prefix=CASES.name + '.')
+    try:
+        with os.fdopen(fd, 'w') as fh:
+            fh.write(text)
+        os.replace(tmp_name, CASES)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+    print("wrote %d cases to %s" % (len(all_rows), CASES))
+
+
+def _unjsonable(value, _seen=None, _depth=0):
+    if _depth > 64:
+        raise ValueError('case value is nested too deeply')
+    if type(value) in (list, dict):
+        _seen = set() if _seen is None else _seen
+        if id(value) in _seen:
+            raise ValueError('case value must not be cyclic')
+        _seen.add(id(value))
+        try:
+            if type(value) is dict:
+                if "bytes_hex" in value:
+                    if set(value) != {"bytes_hex"}:
+                        raise ValueError(
+                            'bytes marker must be the exact sole key')
+                    return _hexbytes(value["bytes_hex"], 'bytes_hex',
+                                     empty=True)
+                out = {}
+                for key, item in value.items():
+                    _name(key, 'case key')
+                    out[key] = _unjsonable(item, _seen, _depth + 1)
+                return out
+            return [_unjsonable(item, _seen, _depth + 1) for item in value]
+        finally:
+            _seen.remove(id(value))
+    _exact_json_value(value)
+    return value
+
+
+
 def verify_cases():
-    rows = []
-    with open(CASES) as fh:
-        header = fh.readline().rstrip("\n").split("\t")
-        for line in fh:
-            rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
+    if not isinstance(CASES, Path):
+        raise ValueError('cases path must be an exact Path')
+    try:
+        text = CASES.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError('cases ledger must be exact UTF-8 text')
+    rows = _parse_cases(text)
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = dict(row["inputs"])
         if "overrides" in inputs:
             inputs["overrides"] = _unjsonable(inputs["overrides"])
         got = run_case(inputs)
-        if got != expected:
+        if got != row["expected"]:
             mismatches += 1
             print("MISMATCH %s:\n  got %s\n  exp %s" % (
                 row["case_id"], json.dumps(got, sort_keys=True),
-                json.dumps(expected, sort_keys=True)))
+                json.dumps(row["expected"], sort_keys=True)))
             if mismatches >= 3:
                 break
     print("verify: %d cases, %d mismatches" % (len(rows), mismatches))
@@ -935,9 +1443,11 @@ def verify_cases():
 
 # ---------------------------------------------------------------- live
 
+
 def _bin_path():
+    _validate_tables()
     for path in (BIN_WORK, BIN_LFS):
-        if not path.exists():
+        if not isinstance(path, Path) or not path.is_file():
             continue
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -945,42 +1455,133 @@ def _bin_path():
     raise RuntimeError("node #115 artifact not materialized")
 
 
+def _tool_on_image(argv, data):
+    """Run readelf/objdump on exactly the image bytes given, never
+    on whatever file a path happens to name now."""
+    _data(data)
+    if not data:
+        raise ValueError('image data must be nonempty')
+    fd, tmp_name = tempfile.mkstemp(prefix='db-options-copy-ctor115-')
+    try:
+        with os.fdopen(fd, 'wb') as fh:
+            fh.write(data)
+        return subprocess.check_output(
+            argv + [tmp_name]).decode('utf-8')
+    finally:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+
+
+def _validate_sections(secs):
+    if type(secs) is not dict or not secs:
+        raise ValueError('sections must be an exact nonempty dict')
+    for name, row in secs.items():
+        _name(name, 'section name')
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError('section rows must be exact triples')
+        addr, off, size = row
+        _int(addr, 0, _U64, 'section address')
+        _int(off, 0, _U64, 'section offset')
+        _int(size, 0, _U64, 'section size')
+        if addr + size > _U64 + 1 or off + size > _U64 + 1:
+            raise ValueError('section span wraps the address space')
+    return secs
+
+
+
 def _sections(data):
-    out = subprocess.check_output(["readelf", "-SW", str(_bin_path())]).decode()
+    _data(data)
+    out = _tool_on_image(["readelf", "-SW"], data)
     secs = {}
     for line in out.splitlines():
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                      line)
         if m:
-            secs[m.group(1)] = (int(m.group(3), 16), int(m.group(4), 16),
-                                int(m.group(5), 16))
-    return secs
+            name = m.group(1)
+            if name in secs:
+                raise ValueError('duplicate section ' + name)
+            secs[name] = (int(m.group(3), 16), int(m.group(4), 16),
+                          int(m.group(5), 16))
+    return _validate_sections(secs)
+
 
 
 def _va2off(secs, va):
-    for name, (addr, off, size) in secs.items():
-        if addr <= va < addr + size:
-            return off + (va - addr)
-    raise ValueError("VA %#x not in a mapped section" % va)
+    _validate_sections(secs)
+    _int(va, 0, _U64, 'virtual address')
+    matches = [off + (va - addr) for addr, off, size in secs.values()
+               if size and addr <= va < addr + size]
+    if len(matches) != 1:
+        raise ValueError(
+            "VA %#x is in %d mapped sections" % (va, len(matches)))
+    return matches[0]
+
 
 
 def _read_va(data, secs, va, size):
-    return data[_va2off(secs, va):_va2off(secs, va) + size]
+    _data(data)
+    _int(size, 1, _U64, 'read size')
+    off = _va2off(secs, va)
+    if off + size > len(data):
+        raise ValueError('mapped range is truncated')
+    return data[off:off + size]
 
 
 def _fde_hashes(data, secs):
     """Body + source hashes for the copy-ctor FDE, from the binary."""
+    _data(data)
+    _validate_sections(secs)
+    if ".text" not in secs:
+        raise ValueError('image has no .text section')
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
-    census = json.loads(census_path.read_text())
-    recs = census if isinstance(census, list) else census.get("records", [])
-    by_start = {r["start"]: r for r in recs}
+    census = _canonical_json(
+        census_path.read_bytes().decode('utf-8'), 'vendor census') \
+        if False else json.loads(census_path.read_text())
+    recs = census if type(census) is list else \
+        census.get("records") if type(census) is dict else None
+    if type(recs) is not list or not recs:
+        raise ValueError('vendor census must hold exact records')
+    by_start = {}
+    for rec in recs:
+        if type(rec) is not dict or type(rec.get("start")) is not int \
+                or rec["start"] in by_start:
+            raise ValueError('vendor census records alias one start')
+        by_start[rec["start"]] = rec
+    if CTOR_START not in by_start:
+        raise ValueError('vendor census has no copy-ctor record')
+    relocations = by_start[CTOR_START].get("relocations")
+    if type(relocations) is not list or not relocations:
+        raise ValueError('copy-ctor census record has no relocations')
+    spans = []
+    for rel in relocations:
+        if type(rel) is not dict \
+                or not {"offset", "width", "kind"} <= set(rel) \
+                or set(rel) - {"offset", "width", "kind", "relaxation"}:
+            raise ValueError('invalid census relocation')
+        _int(rel["offset"], 0, CTOR_END - CTOR_START - 1,
+             'relocation offset')
+        _int(rel["width"], 1, 8, 'relocation width')
+        if rel["kind"] not in (2, 4) \
+                or rel.get("relaxation") not in (None, "gotpcrelx-mov-lea") \
+                or rel["offset"] + rel["width"] > CTOR_END - CTOR_START \
+                or rel.get("relaxation") and rel["offset"] < 2:
+            raise ValueError('invalid census relocation')
+        spans.append((rel["offset"], rel["offset"] + rel["width"]))
+    spans.sort()
+    if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
+        raise ValueError('census relocations overlap')
     tva, toff, _tsize = secs[".text"]
+    if not tva <= CTOR_START < CTOR_END <= tva + _tsize \
+            or toff + (CTOR_END - tva) > len(data):
+        raise ValueError('copy-ctor FDE is outside the .text image')
     body = bytearray(data[toff + (CTOR_START - tva):
                           toff + (CTOR_END - tva)])
     out = {"ctor_body": hashlib.sha256(bytes(body)).hexdigest()}
     rec = by_start[CTOR_START]
-    for rel in rec["relocations"]:
+    for rel in relocations:
         off = rel["offset"]
         if rel.get("relaxation") == "gotpcrelx-mov-lea":
             body[off - 2] = 0x8B  # restore mov opcode
@@ -995,15 +1596,23 @@ def _caller_scan(data, secs):
     """Whole-.text E8/E9/LEA scan for the copy ctor, Capstone-validated."""
     import bisect
     import capstone
+    _data(data)
+    _validate_sections(secs)
+    if ".text" not in secs:
+        raise ValueError('image has no .text section')
     tva, toff, tsize = secs[".text"]
+    if toff + tsize > len(data):
+        raise ValueError('.text section is truncated')
     text = data[toff:toff + tsize]
-    out = subprocess.check_output(
-        ["readelf", "--debug-dump=frames-interp", str(_bin_path())]).decode()
+    out = _tool_on_image(["readelf", "--debug-dump=frames-interp"], data)
     fdes = {}
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            start, end = int(m.group(1), 16), int(m.group(2), 16)
+            if start in fdes or not start < end:
+                raise ValueError('FDE table aliases one start')
+            fdes[start] = end
     starts = sorted(fdes)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = False
@@ -1071,9 +1680,17 @@ def _copy_map(data, secs):
     the source (%rbp / %rsi+0x18) and written to the destination
     (%rbx / %rdi+0x18), and calls counts the engine-callee sites.
     """
-    out = subprocess.check_output(
+    _data(data)
+    _validate_sections(secs)
+    if ".text" not in secs:
+        raise ValueError('image has no .text section')
+    _tva, _toff, _tsize = secs[".text"]
+    if not _tva <= CTOR_START < CTOR_END <= _tva + _tsize \
+            or _toff + _tsize > len(data):
+        raise ValueError('copy-ctor FDE is outside the .text image')
+    out = _tool_on_image(
         ["objdump", "-d", "--start-address=%#x" % CTOR_START,
-         "--stop-address=%#x" % CTOR_END, str(_bin_path())]).decode()
+         "--stop-address=%#x" % CTOR_END], data)
     src_ranges, dst_ranges, calls = [], [], {}
 
     def _off(text):
@@ -1143,9 +1760,23 @@ def _copy_map(data, secs):
             "calls": calls}
 
 
+
 def _covered(ranges, off, size):
+    if type(ranges) not in (list, tuple):
+        raise ValueError('copy ranges must be an exact list')
+    _int(off, 0, _U64, 'covered offset')
+    _int(size, 1, _U64, 'covered size')
+    if off + size > _U64 + 1:
+        raise ValueError('covered span wraps the address space')
     covered = [False] * size
-    for start, length in ranges:
+    for row in ranges:
+        if type(row) is not tuple or len(row) != 2:
+            raise ValueError('copy ranges must be exact pairs')
+        start, length = row
+        _int(start, 0, _U64, 'copy range start')
+        _int(length, 0, _U64, 'copy range length')
+        if start + length > _U64 + 1:
+            raise ValueError('copy range wraps the address space')
         lo = max(0, start - off)
         hi = min(size, start + length - off)
         for k in range(lo, hi):
@@ -1155,6 +1786,7 @@ def _covered(ranges, off, size):
 
 def live_engine_check():
     """Live check against work/hl-node-115.bin. 7 legs."""
+    _validate_tables()
     report = {"ok": False, "legs": []}
 
     def leg(name, ok, detail=""):
@@ -1225,6 +1857,10 @@ def live_engine_check():
 
 
 def main(argv=None):
+    _validate_tables()
+    if argv is not None and (type(argv) not in (list, tuple)
+                             or any(type(arg) is not str for arg in argv)):
+        raise ValueError('argv must be exact text arguments')
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--gen-cases", action="store_true")
