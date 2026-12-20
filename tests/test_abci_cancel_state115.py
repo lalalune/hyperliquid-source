@@ -601,3 +601,29 @@ class ExactEvidenceScopeTest(unittest.TestCase):
                 study.evidence_scope(va, length)
         self.assertEqual(study.evidence_scope(start, 4), 'new')
         self.assertEqual(study.evidence_scope(0, 4), 'prior-boundary')
+
+
+class EvidenceScopeRangeTest(unittest.TestCase):
+    def test_evidence_scope_rejects_empty_and_out_of_range_windows(self):
+        start = 0x3c741e0
+        for va, length in [(start, 0), (start, -3), (-1, 4),
+                           (1 << 64, 4), (start, 1 << 64)]:
+            with self.subTest(va=va, length=length), self.assertRaises(ValueError):
+                study.evidence_scope(va, length)
+        self.assertEqual(study.evidence_scope(start, 4), 'new')
+        self.assertEqual(study.evidence_scope(0, 4), 'prior-boundary')
+
+
+class MarkerKindThresholdOrderTest(unittest.TestCase):
+    def test_marker_kind_rejects_unordered_thresholds_and_mask(self):
+        for args in [(0x90, 0xa0, 0x80, 0xc0, 15), (0x90, -1, 0xa0, 0xc0, 15),
+                     (0x90, 0x80, 0xa0, 0x101, 15), (0x90, 0x80, 0xa0, 0xc0, -1),
+                     (0x90, 0x80, 0xa0, 0xc0, 256)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                study.marker_kind(*args)
+        self.assertEqual(study.marker_kind(0x85, 0x80, 0x90, 0xa0, 15),
+                         ('fixed-map', 5))
+        self.assertEqual(study.marker_kind(0x95, 0x80, 0x90, 0xa0, 15),
+                         ('fixed-array', 5))
+        self.assertEqual(study.marker_kind(0xa5, 0x80, 0x90, 0xa0, 15),
+                         ('other', None))
