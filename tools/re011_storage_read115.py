@@ -380,7 +380,9 @@ def named_section(secs, name):
 
 
 def va_offset(secs, va, size, executable=False):
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or size')
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
                and s['address'] <= va and va + size <= s['address'] + s['size']
@@ -624,7 +626,7 @@ def guard_constants(image):
 
 def guard_acquire(old, cas_matches, constants):
     """Model only the selected fast gate and comparison-exchange outcome."""
-    require(isinstance(old, int) and 0 <= old < 1 << 64 and isinstance(cas_matches, bool),
+    require(type(old) is int and 0 <= old < 1 << 64 and type(cas_matches) is bool,
             'invalid guard input')
     _, gate, bound, delta, _, _, _ = constants
     if old & gate or old >= bound:
@@ -636,7 +638,7 @@ def guard_acquire(old, cas_matches, constants):
 
 def guard_release(old, constants):
     """Model the selected xadd and subsequent wake-helper condition."""
-    require(isinstance(old, int) and 0 <= old < 1 << 64, 'invalid guard input')
+    require(type(old) is int and 0 <= old < 1 << 64, 'invalid guard input')
     _, _, _, _, release_delta, mask, test = constants
     return (old + release_delta) % (1 << 64), bool(old & mask == test)
 
@@ -648,7 +650,7 @@ def key_suffix(address, limbs, sizes):
     require(isinstance(address, bytes) and len(address) == sizes['address_bytes'],
             'address size mismatch')
     require(len(limbs) * 8 == sizes['slot_bytes'], 'limb count mismatch')
-    require(all(isinstance(n, int) and 0 <= n < 1 << 64 for n in limbs),
+    require(all(type(n) is int and 0 <= n < 1 << 64 for n in limbs),
             'limb out of unsigned 64-bit range')
     return address + b''.join(n.to_bytes(8, 'big') for n in reversed(limbs))
 
@@ -742,7 +744,7 @@ def simd_constants(image):
 
 
 def hex_invalid_simd(byte, constants):
-    require(isinstance(byte, int) and 0 <= byte < 256, 'invalid byte')
+    require(type(byte) is int and 0 <= byte < 256, 'invalid byte')
     c0, c1, c2, c3, c4 = constants
     return ((byte + c0) & 255) <= c1 and (((byte & c2) + c3) & 255) <= c4
 
