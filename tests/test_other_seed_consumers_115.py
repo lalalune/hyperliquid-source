@@ -112,6 +112,18 @@ class TestMersenneStep(unittest.TestCase):
         self.assertEqual(mersenne_step(123456789), mersenne_step(123456789))
 
 
+    def test_multidimensional_memoryview_refused(self):
+        import other_seed_consumers_115 as _mod
+        flat = bytes(range(64))
+        for view in (memoryview(flat).cast('B', shape=[8, 8]),
+                     memoryview(flat).cast('B', shape=[64, 1]),
+                     memoryview(b'a').cast('B', shape=[])):
+            with self.assertRaisesRegex(ValueError, 'contiguous'):
+                _mod._bytes(view, 'buffer')
+        self.assertEqual(_mod._bytes(memoryview(flat), 'buffer'), flat)
+        self.assertEqual(
+            _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer'), b'abcd')
+
 class TestSeedInit(unittest.TestCase):
     def test_init_is_nonzero_and_in_range(self):
         for tid in (b"\x01\x00\x00\x00\x00\x00\x00\x00",
