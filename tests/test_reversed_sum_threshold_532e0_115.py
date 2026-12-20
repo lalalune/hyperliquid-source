@@ -274,5 +274,45 @@ class TestExactShapes(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(holder)
 
+class TestNullPairFlagUnread(unittest.TestCase):
+    def test_malformed_flag_ignored_on_globals_path(self):
+        # The flag byte is never read when the range pointer is
+        # null: a flag rewritten to a bool/float after
+        # construction is handed back untouched, not refused.
+        for bad_flag in (True, 1.0, "1"):
+            holder = Holder(None, flag=1)
+            holder.flag = bad_flag
+            elems, flag_after, result = check(
+                holder, global_pair=[el(0, 0x8000)])
+            self.assertIsNone(elems)
+            self.assertIs(flag_after, bad_flag)
+            self.assertTrue(result)
+            self.assertIs(holder.flag, bad_flag)
+
+    def test_deleted_flag_ignored_on_globals_path(self):
+        holder = Holder(None, flag=1)
+        del holder.flag
+        elems, flag_after, result = check(
+            holder, global_pair=[el(0, 0x8000)])
+        self.assertIsNone(elems)
+        self.assertIsNone(flag_after)
+        self.assertTrue(result)
+
+    def test_malformed_flag_still_refused_with_range(self):
+        holder = Holder([el(0, 0x8000)], flag=0)
+        holder.flag = True
+        with self.assertRaises(ValueError):
+            check(holder)
+
+    def test_reverse_refuses_non_pair_elements(self):
+        for bad in (b"ab", [0, 5], {0: 5, 1: 6}, (0, 5, 6)):
+            with self.assertRaises(ValueError):
+                reverse_in_place([el(1, 2), bad])
+        # The fields stay unread: only the pair shape is read.
+        self.assertEqual(
+            reverse_in_place([el("unread", "unread"), el(2, 3)]),
+            [el(2, 3), el("unread", "unread")])
+
+
 if __name__ == "__main__":
     unittest.main()
