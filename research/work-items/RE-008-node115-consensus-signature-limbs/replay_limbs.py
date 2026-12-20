@@ -15,8 +15,11 @@ HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.parent / "RE-008-node115-consensus-array-fields"
 sys.path.insert(0, str(PREVIOUS))
 from replay_arrays import (ROOT, SHA, MD, Target, Object, sha, table, check, check_operand,
-                           load_registry, compare, prior_results, incoming)
+                           compare, prior_results, incoming)
 from verify import X86_OP_IMM
+
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry as byte_registry
 
 TYPES = HERE.parent / "RE-005-node115-bincode-fork-cross-cgu-identity/verify.py"
 CRATE = "bincode-2.0.1"
@@ -33,11 +36,18 @@ SOURCES = {
 FLAGS = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes"]
 
 
-def prepare(dest, archive):
-    check(sha(TYPES.read_bytes()) == "0b8f69fcb203f7fb40f50a6f3f35d8452785339ac71b07490e4469c6685ccbf4",
-          "RE-005 comparison types")
-    code, = [ast.literal_eval(n.value) for n in ast.parse(TYPES.read_text()).body
+def comparison_types(data):
+    # Only the Rust literal is consumed. The enclosing verifier also
+    # contains a registry census which changes independently of the type.
+    code, = [ast.literal_eval(n.value) for n in ast.parse(data).body
              if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "BINCODE_FORK_LIB_RS"]
+    check(sha(code.encode()) == "7e557bb21555aa45e172148c6cd1301b9365ec900c441c7fd2b7d3d708707ac9",
+          "RE-005 comparison types")
+    return code
+
+
+def prepare(dest, archive):
+    code = comparison_types(TYPES.read_bytes())
     (dest/"fork.rs").write_text(code)
     check(sha(archive.read_bytes()) == ARCHIVE, "cached MIT bincode archive")
     with tarfile.open(archive, "r:gz") as tar:
@@ -72,15 +82,45 @@ def compile_body(dest, upstream, model="pie"):
     return Object(obj)
 
 
+def load_registry(addresses):
+    doc = byte_registry(ROOT)
+    scalars = {case[2] for case in CASES}
+    registry = {}
+    for row in doc["windows"]:
+        va = row["start"]
+        if row["target"] != "node115" or va not in addresses:
+            continue
+        check(va not in registry, "ambiguous window")
+        # The PIC comparison consumes the original unlinked scalars. Both
+        # were subsequently placed and retain their original candidates.
+        if va in scalars and not row.get("relocations"):
+            prior = row["prior_candidate"]
+            check(all(row[k] == prior[k] for k in ("target", "start", "end", "target_body_sha256")),
+                  "scalar span")
+            row = prior
+        ref = row.get("relocations")
+        fields = []
+        if ref:
+            data = (ROOT/ref["path"]).read_bytes()
+            check(sha(data) == doc["evidence_sha256"][ref["path"]], "relocation record")
+            fields = json.loads(data)
+            for key in ref["pointer"]:
+                fields = fields[key]
+        check(va not in scalars or fields, "unlinked scalar fields")
+        registry[va] = dict(row, fields=fields)
+    check(registry.keys() == addresses, "missing binding")
+    return registry
+
+
 def registered_body(registry, target, va):
     row = registry[va]
-    source, record = row["source"], row["source_record"]
+    source = row["source"]
     check(source["encoding"] == "binary" and target.ends[va] == row["end"] and
           row["target_body_sha256"] == sha(target.body(va)), "registered bounds and body")
     pos = source["offset"]
     code = (ROOT/source["path"]).read_bytes()[pos:pos+row["end"]-va]
     check(sha(code) == source["body_sha256"] and
-          compare(code, target.body(va), record["relocations"])["relocation_qualified"],
+          compare(code, target.body(va), row["fields"])["relocation_qualified"],
           "registered source")
     return code
 

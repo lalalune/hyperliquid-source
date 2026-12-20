@@ -1,0 +1,123 @@
+# RE-005 #3907 on Linux x86-64, python 3.12.3, rustc +1.95.0
+# These condensed logs omit build paths and compiler warnings.
+
+$ python3 -B research/work-items/RE-005-i3907-codec-unwind-replay/verify.py
+RE-005 #3907 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+94920a0358d2f8dc05b7140d7e416c0d9ad81d21c890699b88a247aac43715a0 compiler.jsonl
+767257d48d375dcbf6a8f1ed92f1ed70a795d4dbbd66557635e56ff9d46155bd frames.tsv
+4adf4b6dfa3a411f0176328c0904dd697c6bc11ae9cccc02db7b0f5890776277 call-sites.tsv
+{'object_padding': 34, 'previous_five': 190, 'functions': 247, 'text_bytes': 123263, 'cfa_bytes': 10697, 'fde_bytes': 15236, 'fresh': 64, 'lsdas': 85, 'lsda_bytes': 2486, 'sites': 363, 'protected': 181, 'negative_filters': 27, 'fresh_raw_equal': 46435, 'fresh_fixed_equal': 46172, 'fresh_text': 48828, 'fresh_fields': 664, 'prior_prefixes': 22}
+
+$ CARGO_NET_OFFLINE=true python3 -B -u research/work-items/RE-005-i3907-codec-unwind-replay/verify.py --build
+120 appends and codec checks passed, spare 0..4: [24, 24, 24, 24, 24]
+RE-005 #3907 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+94920a0358d2f8dc05b7140d7e416c0d9ad81d21c890699b88a247aac43715a0 compiler.jsonl
+767257d48d375dcbf6a8f1ed92f1ed70a795d4dbbd66557635e56ff9d46155bd frames.tsv
+4adf4b6dfa3a411f0176328c0904dd697c6bc11ae9cccc02db7b0f5890776277 call-sites.tsv
+{'object_padding': 34, 'previous_five': 190, 'functions': 247, 'text_bytes': 123263, 'cfa_bytes': 10697, 'fde_bytes': 15236, 'fresh': 64, 'lsdas': 85, 'lsda_bytes': 2486, 'sites': 363, 'protected': 181, 'negative_filters': 27, 'fresh_raw_equal': 46435, 'fresh_fixed_equal': 46172, 'fresh_text': 48828, 'fresh_fields': 664, 'prior_prefixes': 22}
+
+# Original scalar rebuild failure at the reference
+ValueError: RE-005 comparison types
+KeyError: 47020080
+# Rebuilt the original artifacts after pinning the consumed source and following the retained PIC inputs.
+$ python3 -B research/work-items/RE-008-node115-consensus-signature-limbs/replay_limbs.py
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+records.json 6a8f527d6dc6dff59309d74acfa505fac9c4c39308c27d6a8c402e763085001c
+bodies.bin b1f363371761cfdaee2b3e43940bf86bcfe0741fc6694f82110e5a38af21e00b
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cd7d90 8 RELAs {'bytes': 540, 'raw_equal_bytes': 508, 'equal_non_relocation_bytes': 508}
+0x5821540 8 RELAs {'bytes': 479, 'raw_equal_bytes': 451, 'equal_non_relocation_bytes': 447}
+PASS scalar, mode, displacement, source anchor and path pointer controls
+{'total': 300, 'matched': 272, 'total_bytes': 121063, 'matched_bytes': 100976}
+
+$ CARGO_NET_OFFLINE=true python3 -B -u research/work-items/RE-005-i3907-codec-unwind-replay/earlier.py
+RE-005-node115-bincode-fork-unwind-records 65 compiler records reproduced
+RE-005-node115-bincode-fork-container-unwind-records 25 compiler records reproduced
+RE-005-node115-serialization-unwind-wave1 48 compiler records reproduced
+RE-005-node115-serialization-unwind-wave2 51 compiler records reproduced
+RE-005-node115-serialization-unwind-wave3 13 compiler records reproduced
+
+$ GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_codec_unwind_replay_115.py test_bincode_fork_unwind_records_115.py test_bincode_fork_container_unwind_records_115.py test_serialization_unwind_wave1_115.py test_serialization_unwind_wave2_115.py test_serialization_unwind_wave3_115.py
+
+[1/6] test_bincode_fork_container_unwind_records_115.py
+test_every_record_is_equal (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_every_record_is_equal) ... ok
+test_leading_row_separates_the_two_groups (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_leading_row_separates_the_two_groups)
+The u64 decoder call lies in an explicit row without landing pad only where its unit was separate. ... ok
+test_padding_rule_needs_the_last_fde (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_padding_rule_needs_the_last_fde) ... ok
+test_tables_of_the_first_builds_are_rejected (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_tables_of_the_first_builds_are_rejected) ... ok
+test_windows_are_registered_once (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_windows_are_registered_once) ... ok
+test_wrong_records_are_rejected (test_bincode_fork_container_unwind_records_115.ContainerUnwindRecords.test_wrong_records_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.632s
+
+OK
+
+[2/6] test_bincode_fork_unwind_records_115.py
+test_a_changed_program_is_rejected (test_bincode_fork_unwind_records_115.UnwindRecords.test_a_changed_program_is_rejected) ... ok
+test_controls_are_rejected (test_bincode_fork_unwind_records_115.UnwindRecords.test_controls_are_rejected) ... ok
+test_every_record_equals_the_target (test_bincode_fork_unwind_records_115.UnwindRecords.test_every_record_equals_the_target) ... ok
+test_one_shared_cie (test_bincode_fork_unwind_records_115.UnwindRecords.test_one_shared_cie) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.255s
+
+OK
+
+[3/6] test_codec_unwind_replay_115.py
+test_active_scope_matches_all_fields (test_codec_unwind_replay_115.CodecFrames115.test_active_scope_matches_all_fields) ... ok
+test_cfa_table_and_range_corruption (test_codec_unwind_replay_115.CodecFrames115.test_cfa_table_and_range_corruption) ... ok
+test_manifests (test_codec_unwind_replay_115.CodecFrames115.test_manifests) ... ok
+test_pin_the_rust_source_and_preserve_pic_bindings (test_codec_unwind_replay_115.CodecFrames115.test_pin_the_rust_source_and_preserve_pic_bindings) ... ok
+test_recompile_two_types_of_table (test_codec_unwind_replay_115.CodecFrames115.test_recompile_two_types_of_table) ... ok
+test_same_pad_set_different_routes (test_codec_unwind_replay_115.CodecFrames115.test_same_pad_set_different_routes) ... ok
+test_terminal_specification_is_not_alignment (test_codec_unwind_replay_115.CodecFrames115.test_terminal_specification_is_not_alignment) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.575s
+
+OK
+
+[4/6] test_serialization_unwind_wave1_115.py
+test_committed_unwind_and_lsda_records_match_target_and_reject_controls (test_serialization_unwind_wave1_115.SerializationUnwindWave1115.test_committed_unwind_and_lsda_records_match_target_and_reject_controls) ... ok
+test_manifest_hashes (test_serialization_unwind_wave1_115.SerializationUnwindWave1115.test_manifest_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.244s
+
+OK
+
+[5/6] test_serialization_unwind_wave2_115.py
+test_committed_unwind_and_lsda_records_match_target_and_reject_controls (test_serialization_unwind_wave2_115.SerializationUnwindWave2115.test_committed_unwind_and_lsda_records_match_target_and_reject_controls) ... ok
+test_disjoint_from_prior_serialization_unwind_packets (test_serialization_unwind_wave2_115.SerializationUnwindWave2115.test_disjoint_from_prior_serialization_unwind_packets) ... ok
+test_manifest_hashes (test_serialization_unwind_wave2_115.SerializationUnwindWave2115.test_manifest_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.256s
+
+OK
+
+[6/6] test_serialization_unwind_wave3_115.py
+test_committed_unwind_and_lsda_records_match_target_and_reject_controls (test_serialization_unwind_wave3_115.SerializationUnwindWave3115.test_committed_unwind_and_lsda_records_match_target_and_reject_controls) ... ok
+test_disjoint_from_prior_serialization_unwind_packets (test_serialization_unwind_wave3_115.SerializationUnwindWave3115.test_disjoint_from_prior_serialization_unwind_packets) ... ok
+test_manifest_hashes (test_serialization_unwind_wave3_115.SerializationUnwindWave3115.test_manifest_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.279s
+
+OK
+
+Isolated unittest discovery: 6 files attempted; 0 failed.
