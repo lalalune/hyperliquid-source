@@ -52,7 +52,7 @@ def test_header_row_priority():
 def test_column_keys():
     # 20 pair-map columns after the label: keys 1, 3..21.  Key 2 is
     # never read by the formatter, so it is absent by construction.
-    assert m.COLUMN_KEYS == [1] + list(range(3, 22))
+    assert list(m.COLUMN_KEYS) == [1] + list(range(3, 22))
     assert 2 not in m.COLUMN_KEYS
     cols = m.header_row("Level").rstrip("\n").split(" ")
     cols = [c for c in cols if c]
@@ -243,6 +243,33 @@ def test_c_strings_and_pair_map_are_exact():
             == m.format_header("default", "Level"))
 
 
+def test_pinned_tables_and_missing_key_are_exact():
+    # SECOND/COLUMN_KEYS are fixed by the binary (static initializer
+    # 0x5efbd80; key 2 never read): rewriting them must not change a
+    # later default render, and header_row's map::at lookups must
+    # raise MissingKeyError like format_header's, not a raw KeyError.
+    for mutate in (lambda: m.SECOND.__setitem__(1, "Forged"),
+                   lambda: m.SECOND.__delitem__(1),
+                   lambda: m.COLUMN_KEYS.append(2),
+                   lambda: m.COLUMN_KEYS.__setitem__(0, 2)):
+        try:
+            mutate()
+        except (TypeError, AttributeError):
+            pass
+        else:
+            raise AssertionError("pinned table was mutable")
+    assert m.header_row("Level") == EXPECTED_ROW_LEVEL
+    for key in m.COLUMN_KEYS:
+        second = dict(m.SECOND)
+        del second[key]
+        try:
+            m.header_row("Level", second)
+        except m.MissingKeyError as exc:
+            assert exc.args[0] == key
+        else:
+            raise AssertionError("key %d did not throw" % key)
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -251,7 +278,8 @@ def main():
              test_empty_name_and_label, test_percent_in_name_is_literal,
              test_snprintf_cross_check, test_long_name_truncation,
              test_row_format_literals_match_binary,
-             test_c_strings_and_pair_map_are_exact]
+             test_c_strings_and_pair_map_are_exact,
+             test_pinned_tables_and_missing_key_are_exact]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
