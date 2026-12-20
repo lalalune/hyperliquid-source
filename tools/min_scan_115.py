@@ -35,8 +35,13 @@ def _qword(value, label):
 
 
 def _need(obj, cls, label):
-    if not isinstance(obj, cls):
-        raise ValueError("%s must be a %s" % (label, cls.__name__))
+    # Exact modelled objects only: a subclass can spell
+    # value_c38/key_id/head/nxt/key through properties that
+    # answer differently at the match read and the value
+    # read, so the scan would keep a minimum (or a match)
+    # the stored fields never held.
+    if type(obj) is not cls:
+        raise ValueError("%s must be an exact %s" % (label, cls.__name__))
     return obj
 
 
@@ -106,6 +111,7 @@ def value_of(key_record):
 def match_linear(node, query):
     """Linear mode (query + 0x18 == 0): True iff some chain entry's
     + 0x08 field equals the node's key record."""
+    _need(query, LinearQuery, "linear query")
     entry = query.head
     while entry is not None:
         _need(entry, ChainEntry, "chain entry")
@@ -129,6 +135,7 @@ def match_hash(node, query):
     """
     # Re-read the divisor, key, and bucket array at their native
     # shapes so post-construction mutation cannot alias them.
+    _need(query, HashQuery, "hash query")
     divisor = _qword(query.divisor, "divisor")
     if divisor == 0:
         raise ValueError(
@@ -172,9 +179,9 @@ def scan(nodes, query):
         _need(node, KeyRecord, "node")
         if query is None:
             matched = False
-        elif isinstance(query, LinearQuery):
+        elif type(query) is LinearQuery:
             matched = match_linear(node, query)
-        elif isinstance(query, HashQuery):
+        elif type(query) is HashQuery:
             matched = match_hash(node, query)
         else:
             raise ValueError("unknown query shape")

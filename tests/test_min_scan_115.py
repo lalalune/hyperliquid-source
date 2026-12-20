@@ -268,6 +268,30 @@ def test_inexact_shapes_refuse():
     refuses(lambda: caller_min(1.5, 42, [KeyRecord(5, 1)], 7))
     refuses(lambda: caller_min(LyingInt(256), 42, None, None))
     refuses(lambda: caller_min(True, 9, [KeyRecord(5, 1)], 3.5))
+    # Subclass spellings of the modelled objects refuse: a
+    # property value_c38/head could answer differently at the
+    # match read and the minimum read.
+    class SubRecord(KeyRecord):
+        pass
+    class SubEntry(ChainEntry):
+        pass
+    class SubLinear(LinearQuery):
+        pass
+    class SubHash(HashQuery):
+        pass
+    class SubBucket(HashBucket):
+        pass
+    refuses(lambda: scan([SubRecord(5, 1)], None))
+    refuses(lambda: scan([KeyRecord(5, 1)],
+                         LinearQuery(SubEntry(KeyRecord(0, 9)))))
+    refuses(lambda: scan([KeyRecord(5, 1)], SubLinear(None)))
+    refuses(lambda: scan([KeyRecord(3, 6)],
+                         SubHash(4, [None] * 4)))
+    refuses(lambda: scan([KeyRecord(3, 6)],
+                         HashQuery(4, [None, None,
+                                       SubBucket(ChainEntry(
+                                           KeyRecord(0, 6))),
+                                       None])))
     assert caller_min(False, 42, None, None) == 42
     assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
 
