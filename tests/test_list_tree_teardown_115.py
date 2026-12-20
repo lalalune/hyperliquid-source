@@ -135,6 +135,21 @@ def main():
                  lambda: destroy_list(
                      0x1000, {(1 << 64) + 0x1000: {"next": 0,
                                                    "child": 0}}))
+    # Node fields are exactly next/child: an extra field, or a
+    # str-subclass key spelling "next", is not the modelled node.
+    expect_raise("extra node field refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {"next": 0, "child": 0, "payload": 9}}))
+
+    class S(str):
+        pass
+
+    expect_raise("str-subclass field key refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {S("next"): 0, "child": 0}}))
+    check("exact node still destroys",
+          destroy_list(0x1000, {0x1000: {"next": 0, "child": 0}}),
+          [(0x1000, 0x30)])
     # Unread keys stay unread, and a null head reads no map.
     check("unread bool key ignored",
           destroy_list(0x1000, {0x1000: {"next": 0, "child": 0},
