@@ -197,5 +197,24 @@ class NegativeControlTests(Base):
         self.assertNotEqual(first[:2], second[:2])
 
 
+
+class ExactHashCellInputs(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        flags = t.Flags()
+        src = b"\x01\x02\x03\x04\x05\x06\x07\x08"
+        self.assertLess(t.hash_cell(t.SMALL, src, 0, flags), 4096)
+        strided = memoryview(bytes(bytearray(
+            x for byte in src for x in (byte, 0))))[::2]
+        for kind, data, at in ((t.SMALL, list(src), 0),
+                               (t.SMALL, Blob(src), 0),
+                               (t.SMALL, strided, 0),
+                               (t.SMALL, src, True),
+                               (12345, src, 0)):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                t.hash_cell(kind, data, at, flags)
+
+
 if __name__ == "__main__":
     unittest.main()

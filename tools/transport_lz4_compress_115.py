@@ -1182,6 +1182,8 @@ class Flags:
 
 
 def hash_cell(kind, src, at, flags):
+    if type(kind) is not int or kind not in (SMALL, LARGE) or type(src) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('hash_cell requires exact int kind (SMALL/LARGE), exact bytes/bytearray src and exact int at')
     if kind == SMALL:
         word = int.from_bytes(src[at:at + 4], "little")
         return ((word * flags.hash_mul[SMALL]) & 0xFFFFFFFF) >> flags.shift
