@@ -150,5 +150,25 @@ class TimedRouterTests(unittest.TestCase):
         self.assertEqual([a.next(100) for _ in range(5)], [b.next(100) for _ in range(5)])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        self.assertEqual(tr.le(0x1A2, 2), b"\xa2\x01")
+        self.assertEqual(tr.fill_bytes(1, 2, 3, 4, True)[:2], bytearray([0xA2, 1]))
+        self.assertEqual(tr.norm(tr.F0 + 0x70, tr.F0), "F+70")
+        self.assertEqual(tr.find_all(b"abab", b"ab", 0, 4), [0, 2])
+        for fn, args in ((tr.le, (True, 2)), (tr.le, (1, True)),
+                         (tr.fill_bytes, (True, 2, 3, 4, True)),
+                         (tr.fill_bytes, (1, 2, 3, True, False)),
+                         (tr.fill_bytes, (1, 2, 3, 4, 1)),
+                         (tr.norm, (True, 0)), (tr.norm, (1, True)),
+                         (tr.find_all, (bytearray(b"abab"), b"ab", 0, 4)),
+                         (tr.find_all, (b"abab", Blob(b"ab"), 0, 4)),
+                         (tr.find_all, (b"abab", b"ab", True, 4))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
