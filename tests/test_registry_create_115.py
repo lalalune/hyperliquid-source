@@ -394,6 +394,23 @@ check("contiguous view hash", hash_bytes(memoryview(b"hello")),
       hash_bytes(b"hello"))
 
 
+class _Blob(bytes):
+    pass
+
+
+for _bad in ([104, 101, 108, 108, 111], _Blob(b"hello")):
+    try:
+        hash_bytes(_bad)
+        check("non-exact data refused", False, True)
+    except ValueError:
+        check("non-exact data refused", True, True)
+try:
+    hash_bytes(b"hello", True)
+    check("bool seed refused", False, True)
+except ValueError:
+    check("bool seed refused", True, True)
+
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)
