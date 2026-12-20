@@ -39,6 +39,10 @@ SENTINEL = 0x8000000000000000
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise AssertionError('check requires exact bool condition and str message')
     if not condition:
         raise AssertionError(message)
 
