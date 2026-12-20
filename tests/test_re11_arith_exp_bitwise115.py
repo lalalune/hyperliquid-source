@@ -641,5 +641,69 @@ class ExpBitwise115(unittest.TestCase):
                     self.assertTrue(self.detected(run, cases, override={va: byte}))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.signed(1), 1)
+        self.assertEqual(t.signed(1 << 255), -(1 << 255))
+        self.assertEqual(len(t.stack_bytes([1], 1)), 32)
+        self.assertEqual(t.stack_bytes([], 1)[0], 0x7c)
+        self.assertEqual(t.wtag(None), '-')
+        self.assertEqual(t.wtag(5), '0x5')
+        self.assertEqual(t.limbs(0), 0)
+        self.assertEqual(t.limbs(1 << 64), 2)
+        self.assertEqual(t.ar_signextend(0, 0x80), (1 << 256) - 128)
+        self.assertEqual(t.ar_signextend(31, 5), 5)
+        self.assertEqual(t.dv_divrem(7, 2), (3, 1))
+        self.assertEqual(t.md_divrem(7, 2), (3, 1))
+        self.assertEqual(t.ex_exp_bytes(255), 1)
+        self.assertEqual(t.ex_exp_bytes(256), 2)
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), True, 2, 1)),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', 0, Va(2))),
+                         (t.signed, (True,)),
+                         (t.signed, (Va(1),)),
+                         (t.stack_bytes, (Keys([1]), 1)),
+                         (t.stack_bytes, ([1], Va(1))),
+                         (t.wtag, (True,)),
+                         (t.wtag, (Va(5),)),
+                         (t.limbs, (True,)),
+                         (t.limbs, (Va(1),)),
+                         (t.ar_signextend, (True, 0x80)),
+                         (t.ar_signextend, (0, Va(0x80))),
+                         (lambda: t.ar_signextend(0, 0x80, Mut()), ()),
+                         (t.dv_divrem, (True, 2)),
+                         (t.dv_divrem, (7, Va(2))),
+                         (lambda: t.dv_divrem(7, 2, Mut()), ()),
+                         (t.md_divrem, (True, 2)),
+                         (t.md_divrem, (7, Va(2))),
+                         (t.ex_exp_bytes, (True,)),
+                         (lambda: t.ex_exp_bytes(255, Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
