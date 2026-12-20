@@ -106,19 +106,29 @@ FREEZE_SOURCE = MappingProxyType({0x5443930: '+0x10e8', 0x59ec200: '+0x10e8', 0x
 NAME = b'visor_abci_state'
 
 
+MASK64 = (1 << 64) - 1
+
+
 def location(data, rel, va):
-    if type(data) is not bytes or type(rel) is not dict or type(va) is not int or va < 0:
-        raise ValueError('location requires exact bytes, an exact relocation dict and an int va')
+    # va and the relocated pointer are native qwords: a value past
+    # the qword width is not an address the binary can name, even
+    # when a relocation dict spells it as a key/value.
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int \
+            or not 0 <= va <= MASK64:
+        raise ValueError('location requires exact bytes, an exact relocation dict and a qword va')
     ptr = rel[va]
-    if type(ptr) is not int or ptr < 0:
-        raise ValueError('location pointer must be an exact non-negative int')
+    if type(ptr) is not int or not 0 <= ptr <= MASK64:
+        raise ValueError('location pointer must be an exact qword int')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return '%s:%d:%d' % (read_va(data, ptr, length).decode(), line, col)
 
 
 def bind(data, fdes):
-    if type(data) is not bytes:
-        raise ValueError('bind requires exact bytes data')
+    # fdes is the exact list fde_extents returns; any other spelling
+    # means the caller never ran the extent pass this bind is paired
+    # with, so refuse instead of silently ignoring the argument.
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and an exact fdes list')
     for table in (FIELD_OFFSET_INSNS, LENGTH_INSNS, CALLER_FILL):
         for va, expect in table.items():
             fixed(data, va, expect)
@@ -175,8 +185,20 @@ def bind(data, fdes):
     }
 
 
+def _exact_json(value):
+    """The evidence tree bind builds: exact dicts with exact str
+    keys, exact lists, and exact str/int/bool/None leaves. json
+    would otherwise silently respell int keys as strings, tuples
+    as arrays, and subclass leaves as their base values."""
+    if type(value) is dict:
+        return all(type(k) is str and _exact_json(v) for k, v in value.items())
+    if type(value) is list:
+        return all(_exact_json(v) for v in value)
+    return value is None or type(value) in (str, int, bool)
+
+
 def render(result):
-    if type(result) is not dict:
+    if type(result) is not dict or not _exact_json(result):
         raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 

@@ -69,6 +69,42 @@ class VisorAbciStateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.location(self.data, Result(), 0x1000)
 
+    def test_exact_operand_spellings(self):
+        # fdes must be the exact list fde_extents returns.
+        for fdes in (None, 'fdes', (), {}):
+            with self.assertRaises(ValueError):
+                packet.bind(self.data, fdes)
+        # Location va / relocated pointer are native qwords.
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {1 << 64: 0x2000}, 1 << 64)
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {0x1000: 1 << 64}, 0x1000)
+        # Render takes only the exact JSON tree bind builds: no int
+        # keys respelled as strings, tuples as arrays, floats, or
+        # subclass containers/leaves.
+        class DictSubclass(dict):
+            pass
+
+        class ListSubclass(list):
+            pass
+
+        class StrSubclass(str):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        for result in ({1: 'x'}, {'a': ('x',)}, {'a': 1.5},
+                       {'a': DictSubclass(b='x')},
+                       {'a': ListSubclass(['x'])},
+                       {'a': StrSubclass('x')},
+                       {'a': IntSubclass(3)}):
+            with self.assertRaises(ValueError):
+                packet.render(result)
+        self.assertEqual(packet.render({'a': ['x', False, 1, None]}),
+                         b'{\n  "a": [\n    "x",\n    false,\n    1,\n'
+                         b'    null\n  ]\n}\n')
+
     def test_field_name_rejected(self):
         # height -> heighT
         self._rejects(self._patch(0x91f97d + 5, b'T'))
