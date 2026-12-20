@@ -117,19 +117,48 @@ class Record:
             if type(byte) is not int or not 0 <= byte <= 0xFF:
                 raise ValueError("mem byte must be an exact byte")
 
-    def _resolve(self, value):
-        if isinstance(value, tuple):
-            return (self.base + value[1]) & MASK64
-        return value
+    def _resolve(self, value, width):
+        # A self-pointer is the exact ("self", offset) pair and a
+        # scalar is an exact int that fits its field: a tuple
+        # subclass can spell a target through __getitem__, a float
+        # target crashes raw mid-init, and a value wider than its
+        # field would silently truncate into bytes never pinned.
+        if type(value) is tuple:
+            if len(value) != 2 or value[0] != "self":
+                raise ValueError("write value is not a self-pointer pair")
+            resolved = (self.base + _offset(value[1], "self offset")) & MASK64
+        elif type(value) is int:
+            resolved = value
+        else:
+            raise ValueError("write value must be an exact int or self pair")
+        if not 0 <= resolved < (1 << (8 * width)):
+            raise ValueError("write value does not fit its field width")
+        return resolved
 
     def init(self):
         """Apply exactly the writes of 0x5d515b0; return nothing."""
         self._check_state()
-        for offset, width, value in SCALAR_WRITES:
-            resolved = self._resolve(value)
+        # Re-read the write tables before any byte lands, as
+        # _check_state re-reads base/mem: a mutated entry (bool
+        # offset, negative width, float value) otherwise spells
+        # writes the routine never made, or crashes after a
+        # partial write.
+        if type(SCALAR_WRITES) is not list or type(ZERO_BLOCKS) is not list:
+            raise ValueError("write tables must be exact lists")
+        writes = []
+        for entry in SCALAR_WRITES:
+            if type(entry) is not tuple or len(entry) != 3:
+                raise ValueError("scalar write is not an exact triple")
+            offset, width, value = entry
+            offset = _offset(offset, "write offset")
+            if type(width) is not int or width <= 0:
+                raise ValueError("write width must be an exact positive integer")
+            writes.append((offset, width, self._resolve(value, width)))
+        zero_blocks = [_offset(base, "zero block") for base in ZERO_BLOCKS]
+        for offset, width, resolved in writes:
             for i in range(width):
                 self.mem[offset + i] = (resolved >> (8 * i)) & 0xFF
-        for base in ZERO_BLOCKS:
+        for base in zero_blocks:
             for i in range(16):
                 self.mem[base + i] = 0
         return None

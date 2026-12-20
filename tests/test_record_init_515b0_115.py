@@ -178,3 +178,31 @@ def test_exact_base_mem_and_read_shapes_refuse():
         pass
     else:
         raise AssertionError("mutated float base accepted")
+
+def _mutated_table_refused(entry, label):
+    saved = SCALAR_WRITES[1]
+    SCALAR_WRITES[1] = entry
+    try:
+        record = Record(base=0x100000)
+        try:
+            record.init()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label + " accepted")
+        assert record.mem == {}, label + ": refused init wrote bytes"
+    finally:
+        SCALAR_WRITES[1] = saved
+
+
+class _LyingSelf(tuple):
+    def __getitem__(self, index):
+        return ("self", 0x999)[index]
+
+
+_mutated_table_refused((0x08, 8, _LyingSelf(("self", 0x18))), "lying self pair")
+_mutated_table_refused((0x08, 8, ("self", 1.5)), "float self target")
+_mutated_table_refused((0x08, -1, 0), "negative width")
+_mutated_table_refused((True, 8, 0), "bool offset")
+_mutated_table_refused((0x08, 4, 1 << 40), "value wider than field")
+
