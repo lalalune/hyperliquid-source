@@ -274,6 +274,39 @@ def test_exact_state_object_slot_dicts():
     assert state["object"]["field30"] == 0xAAAA
 
 
+def test_documented_key_sets_exact():
+    # A foreign key beside the documented state/object/slot
+    # shape (or a str-subclass field spelling) refuses
+    # instead of exchanging over a record that is not the
+    # modelled one, and a refused acquire leaves field30
+    # untouched.
+    class Key(str):
+        pass
+
+    state = make_state()
+    for fn in (lambda: gated_object(dict(make_state(), extra=1)),
+               lambda: guard_exchange(dict(make_state(), extra=1), 9),
+               lambda: exchange(
+                   {"gate": GATE,
+                    "object": {"flag": 1, "field30": 0xAAAA,
+                               "extra": 1}}, 9),
+               lambda: exchange(
+                   {"gate": GATE,
+                    "object": {Key("flag"): 1, "field30": 0xAAAA}}, 9),
+               lambda: acquire(state, {"value": 1, "extra": 2}, 9),
+               lambda: release(make_state(), {"value": 1, "extra": 2})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign key accepted")
+    assert state["object"]["field30"] == 0xAAAA
+    # Unread arms stay unread: a closed gate never reads the
+    # object record, however it is spelled.
+    assert guard_exchange({"gate": 0, "object": {"extra": 1}}, 9) == 0
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
@@ -288,6 +321,7 @@ TESTS = [
     test_int_subclass_fields_refused,
     test_records,
     test_exact_state_object_slot_dicts,
+    test_documented_key_sets_exact,
 ]
 
 
