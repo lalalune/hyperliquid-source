@@ -282,7 +282,36 @@ def bind(data):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+
+    def check(value):
+        # Exact evidence values only, as in the sibling
+        # visor_abci_states_log_115 render: json.dumps would
+        # otherwise coerce int keys to text, tuples to lists and
+        # str/int/dict subclasses through their spellings, emit
+        # the non-JSON NaN/Infinity tokens, and crash raw with
+        # TypeError on bytes/set values. The one float in the
+        # packet (timeout_seconds 5.0) stays exact and finite.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is float:
+            if value != value or value in (float('inf'), float('-inf')):
+                raise ValueError('render requires finite evidence values')
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
+    return (json.dumps(result, indent=2, sort_keys=True,
+                       allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
