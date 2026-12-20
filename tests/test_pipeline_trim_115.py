@@ -153,9 +153,42 @@ def test_packet():
           ["pipeline", "trim"])
 
 
+def test_exact_group_shapes():
+    # A dict/str/bytes container spells the group list with its
+    # keys/characters/byte values, and a bytes/list/dict entry
+    # spells begin/end by unpacking: all refuse on the arm
+    # that reads them.
+    for bad in ({0: E, 1: (0, 8)}, "ab", b"ab", None):
+        expect_error("groups container shape %r" % (bad,),
+                     lambda bad=bad: trim_trailing_empty_groups(2, bad))
+    for bad in (b"\x00\x08", [0, 8], {0: 8, 8: 0}, (0, 8, 0)):
+        expect_error("group entry shape %r" % (bad,),
+                     lambda bad=bad: trim_trailing_empty_groups(
+                         1, [bad]))
+    check("tuple groups accepted",
+          trim_trailing_empty_groups(2, ((0, 8), E)), 1)
+    # Entries the scan never reaches stay unread: the last
+    # group is non-empty, so the malformed first entry is
+    # never consulted.
+    check("unreached entry unread",
+          trim_trailing_empty_groups(2, ["unread", (0, 8)]), 2)
+    # A non-positive count never reads the group list at all.
+    check("negative count leaves groups unread",
+          trim_trailing_empty_groups(-2, "unread"), -2)
+    check("zero count leaves groups unread",
+          trim_trailing_empty_groups(0, None), 0)
+    # The step record must be an exact list before any call is
+    # recorded into it.
+    for bad_steps in ((), "steps", {}):
+        expect_error("steps shape %r" % (bad_steps,),
+                     lambda bad_steps=bad_steps: pipeline_prologue(
+                         1, [(0, 8)], 0, steps=bad_steps))
+
+
 def main():
     test_trim()
     test_pipeline()
+    test_exact_group_shapes()
     test_packet()
     print("ALL MODEL TESTS PASSED")
 
