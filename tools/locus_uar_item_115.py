@@ -101,6 +101,12 @@ HOLDERS = {
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # va/size are native qwords: a negative size is not a short read,
+    # it makes the slice below widen (data[off:off-100] returns most
+    # of the image), and va+size must not wrap past 2**64.
+    if not 0 <= va <= 0xFFFFFFFFFFFFFFFF or not 0 <= size \
+            or va + size > 0x10000000000000000:
+        raise ValueError('read va/size out of qword range')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -112,6 +118,11 @@ def read_va(data, va, size):
 def rel_target(data, va, length):
     if type(data) is not bytes or type(va) is not int or type(length) is not int:
         raise ValueError('rel target requires exact bytes data and int va/length')
+    # The rel32 field is the last 4 bytes of the instruction: a
+    # length under 4 (or negative) reads bytes before the site and
+    # fabricates a target the instruction never encodes.
+    if length < 4:
+        raise ValueError('rel target length must cover the rel32 field')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
