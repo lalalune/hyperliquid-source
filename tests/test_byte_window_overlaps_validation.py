@@ -19,8 +19,10 @@ def data(wid, address, size, **extra):
 class ByteWindowOverlapsValidation(unittest.TestCase):
     def run_tool(self, files):
         with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
             for path, content in files.items():
-                target = Path(tmp, path)
+                target = root / path
+                self.assertTrue(target.resolve().is_relative_to(root), path)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content if isinstance(content, str)
                                   else json.dumps(content))
@@ -32,11 +34,13 @@ class ByteWindowOverlapsValidation(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (0, ""),
                          result.stderr)
 
-    def refused(self, files):
+    def refused(self, files, reason=None):
         result = self.run_tool(files)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertEqual(result.stdout, "")
         self.assertIn("byte_window_overlaps:", result.stderr)
+        if reason is not None:
+            self.assertIn(reason, result.stderr)
 
     def test_data_registry_shards_are_checked(self):
         # The companion lists its own shards; reading only the companion
@@ -95,16 +99,18 @@ class ByteWindowOverlapsValidation(unittest.TestCase):
         self.refused({REG: {"windows": [], "shards": ["s.json"]},
                       "s.json": {"windows": [], "shards": ["t.json"]},
                       "t.json": {"windows": [code("a", 0, 8)]}})
-        self.refused({REG: {"windows": [], "shards": ["missing.json"]}})
+        self.refused({REG: {"windows": [], "shards": ["missing.json"]}},
+                     "missing.json listed but not readable")
         self.refused({REG: {"windows": []}, DATA_REG: ["not", "an", "object"]})
 
     def test_shard_paths_are_contained_and_listed_once(self):
         for shard in ("../outside.json", "/abs.json", "a/../../x.json", "",
                       REG, DATA_REG, "a\\b.json", "C:/x.json"):
-            files = {REG: {"windows": [], "shards": [shard]}}
-            if shard not in ("", REG, DATA_REG):
-                files[shard] = {"windows": [code("x", 0, 8)]}
-            self.refused(files)
+            # Invalid names are registry inputs. Materializing them as
+            # fixture files can write outside the temporary directory.
+            with self.subTest(shard=shard):
+                self.refused({REG: {"windows": [], "shards": [shard]}},
+                             f"shard path escapes the repository: {shard!r}")
         # A repeated shard was silently deduplicated; the same shard
         # listed by both indexes would double-count its windows.
         self.refused({REG: {"windows": [], "shards": ["s.json", "s.json"]},
