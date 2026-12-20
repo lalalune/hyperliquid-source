@@ -142,6 +142,21 @@ class BijectiveHash2x64Tests(unittest.TestCase):
 
 
 class ExactTypeControls(unittest.TestCase):
+    def test_avalanche_reads_native_width(self):
+        # The avalanche stage holds one u64 register: a wide or
+        # negative exact int spells its low 64 bits, as in
+        # _bswap64 and both hash bodies. Before the mask,
+        # _avalanche(1 << 64) was nonzero and _avalanche(-1)
+        # collapsed to 0.
+        self.assertEqual(m._avalanche(1 << 64), m._avalanche(0))
+        self.assertEqual(m._avalanche((1 << 64) | 1), m._avalanche(1))
+        self.assertEqual(m._avalanche(-(1 << 64)), m._avalanche(0))
+        self.assertEqual(m._avalanche(-1), m._avalanche(m.MASK64))
+        self.assertNotEqual(m._avalanche(-1), 0)
+        # Inexact spellings still refuse.
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            m._avalanche(True)
+
     def test_exact_operands(self):
         class Va(int):
             pass

@@ -158,6 +158,13 @@ def _avalanche(h):
     if type(h) is not int:
         raise ValueError('avalanche requires exact int h')
     """XXH3_avalanche: xorshift 37, * 0x165667919E3779F9, xorshift 32."""
+    # The native stage avalanches one u64 register, so read the
+    # argument at native width first, as _bswap64 and both hash
+    # bodies already do. Without the mask a wide spelling such as
+    # 1 << 64 avalanches to a nonzero value instead of wrapping
+    # to 0, and -1 collapses to 0 instead of avalanching the
+    # all-ones qword it spells.
+    h &= MASK64
     h ^= h >> 37
     h = (h * AVALANCHE_MULT) & MASK64
     h ^= h >> 32
