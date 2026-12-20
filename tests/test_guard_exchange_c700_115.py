@@ -307,6 +307,32 @@ def test_documented_key_sets_exact():
     assert guard_exchange({"gate": 0, "object": {"extra": 1}}, 9) == 0
 
 
+def test_missing_read_fields_refuse():
+    # A field the taken arm reads but the record lacks refuses
+    # with ValueError like every other malformed shape here,
+    # not a raw KeyError, and a refused exchange writes nothing.
+    for fn in (lambda: gated_object({"gate": GATE}),
+               lambda: guard_exchange({"object": None}, 9),
+               lambda: gated_object(
+                   {"gate": GATE, "object": {"field30": 1}}),
+               lambda: exchange(
+                   {"gate": GATE, "object": {"flag": 1}}, 9),
+               lambda: release(make_state(), {})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing read field accepted")
+    # Unread arms stay unread: a closed gate never reads the
+    # slot value, so a missing one returns 0 exactly like a
+    # malformed one; a closed flag never reads field30; the
+    # getter never reads the gate.
+    assert release(make_state(gate=0), {}) == 0
+    assert exchange({"gate": GATE, "object": {"flag": 0}}, 9) == 0
+    assert gated_object({"object": None}) is None
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
@@ -322,6 +348,7 @@ TESTS = [
     test_records,
     test_exact_state_object_slot_dicts,
     test_documented_key_sets_exact,
+    test_missing_read_fields_refuse,
 ]
 
 

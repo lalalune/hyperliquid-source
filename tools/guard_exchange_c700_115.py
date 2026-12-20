@@ -68,6 +68,18 @@ def _exact_dict(value, name, allowed):
     return value
 
 
+def _field(record, name, owner):
+    # A field the taken arm actually reads must be present: a
+    # missing one is a malformed record refusing with ValueError
+    # like every other shape refusal here, not a raw KeyError.
+    # Fields on unread arms are never fetched through here, so
+    # they stay unread (a closed gate never reads the object,
+    # a closed flag never reads field30).
+    if name not in record:
+        raise ValueError("%s is missing field %r" % (owner, name))
+    return record[name]
+
+
 def gated_object(state):
     """Gated TLS-object getter 0x6078650.
 
@@ -76,11 +88,11 @@ def gated_object(state):
     writes nothing else.
     """
     _exact_dict(state, "state", {"gate", "object"})
-    obj = state["object"]
+    obj = _field(state, "object", "state")
     if _is_null_pointer(obj):
         return None
     _exact_dict(obj, "object", {"flag", "field30"})
-    if _flag(obj["flag"]) == 0:
+    if _flag(_field(obj, "flag", "object")) == 0:
         return None
     return obj
 
@@ -101,7 +113,7 @@ def exchange(state, value):
         # No object: the value dword is never read.
         return 0
     value = _u32(value)
-    old = _u32(obj["field30"], "field30")
+    old = _u32(_field(obj, "field30", "object"), "field30")
     obj["field30"] = value
     return old
 
@@ -115,7 +127,7 @@ def guard_exchange(state, value):
     argument, which the exchange never dereferences.
     """
     _exact_dict(state, "state", {"gate", "object"})
-    if not (_exact(state["gate"], "gate") & MASK64):
+    if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
     return exchange(state, value)
@@ -146,4 +158,12 @@ def release(state, slot):
     or continues with unrelated state).
     """
     _exact_dict(slot, "slot", {"value"})
-    return guard_exchange(state, slot["value"])
+    # The slot dword is unread when the gate qword is closed
+    # (a malformed value there already returns 0), so do not
+    # fetch it before the gate test: a missing value on that
+    # arm stays unread instead of crashing, and on the open
+    # arm a missing value refuses with ValueError.
+    _exact_dict(state, "state", {"gate", "object"})
+    if not (_exact(_field(state, "gate", "state"), "gate") & MASK64):
+        return 0
+    return guard_exchange(state, _field(slot, "value", "slot"))
