@@ -80,6 +80,16 @@ VECTOR_TAG = 20
 FIRST_PAIR_TAG = 0x15
 
 
+def _field(obj, name):
+    # A deleted modelled field crashed raw with AttributeError
+    # instead of refusing like every other malformed spelling.
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
+
 class Value:
     """A 32-byte tagged value, as the four words the drop reads."""
 
@@ -147,7 +157,10 @@ def drop(value, heap, emit=None):
     # Snapshot the four words at entry: an emit callback that
     # mutates the record mid-drop must not rewrite the arm, the
     # element count, or the deallocation the binary already read.
-    tag, a, b, c = value.tag, value.a, value.b, value.c
+    tag = _field(value, "tag")
+    a = _field(value, "a")
+    b = _field(value, "b")
+    c = _field(value, "c")
     for name, word in (("tag", tag), ("a", a), ("b", b), ("c", c)):
         if type(word) is not int:
             raise ValueError(
