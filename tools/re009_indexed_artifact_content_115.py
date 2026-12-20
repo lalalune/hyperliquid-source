@@ -67,33 +67,367 @@ UNEXPECTED_FILL = 0x71
 class Reject(Exception):
     pass
 
+# ---------------------------------------------------------------- identity reader
+# One validated identity reader fronts every entry point below.  Exact
+# types only: bool is not an int, a float/str spelling of a word is not the
+# word, a name is bytes, a family is 1 or 2, an arm outcome is one of the
+# three recorded spellings, and tables/rows/cases carry exactly the fields
+# their shape claims.  Preserved spellings: bytearray text (read as bytes),
+# list-or-tuple rows/entries/shapes, set-or-frozenset relocation wants,
+# masking in u64/sx/put (the semantics those helpers exist for), and
+# stub-less Machine construction (stubs installed before run).
+
+_OPS = frozenset(('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
+                  'lea', 'setb', 'imul', 'cmovs', 'movsxd', 'movzx8', 'movzx16',
+                  'movups_load', 'movups_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
+                  'neg', 'bt', 'inc', 'dec', 'je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle',
+                  'jg', 'jmp', 'jmpind', 'push', 'pop', 'call', 'callslot', 'ret'))
+_SIZES = (1, 2, 4, 8, 16)
+_OUTCOMES = ('ok0', 'ok1', 'err')
+
+
+def _int(value, what, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise Reject('%s is not an exact int in [%d, %d]: %r' % (what, lo, hi, value))
+    return value
+
+
+def _u64(value, what='word'):
+    return _int(value, what, 0, MASK)
+
+
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise Reject('%s is not an exact int: %r' % (what, value))
+    return value
+
+
+def _bytes(value, what='text'):
+    if type(value) is bytes:
+        return value
+    if type(value) is bytearray:
+        return bytes(value)
+    raise Reject('%s is not exact bytes: %r' % (what, value))
+
+
+def _data(value):
+    if type(value) is not bytes:
+        raise Reject('image data is not exact bytes: %r' % (value,))
+    return value
+
+
+def _fam(value):
+    if type(value) is not int or value not in (1, 2):
+        raise Reject('family is not exactly 1 or 2: %r' % (value,))
+    return value
+
+
+def _outcome(value):
+    if value not in _OUTCOMES:
+        raise Reject('arm outcome is not ok0/ok1/err: %r' % (value,))
+    return value
+
+
+def _seq(value, what):
+    if type(value) not in (list, tuple):
+        raise Reject('%s is not a list/tuple: %r' % (what, value))
+    return value
+
+
+def _callable(value, what):
+    if not callable(value):
+        raise Reject('%s is not callable: %r' % (what, value))
+    return value
+
+
+def _image(value):
+    if not isinstance(value, Image):
+        raise Reject('image is not an Image: %r' % (value,))
+    return value
+
+
+def _machine(value):
+    if not isinstance(value, Machine):
+        raise Reject('machine is not a Machine: %r' % (value,))
+    return value
+
+
+def _rm(value):
+    if type(value) not in (list, tuple) or not value:
+        raise Reject('operand is not a reg/mem tuple: %r' % (value,))
+    if value[0] == 'reg':
+        if len(value) != 2:
+            raise Reject('reg operand is not a pair: %r' % (value,))
+        return ('reg', _int(value[1], 'register', 0, 15))
+    if value[0] == 'mem':
+        if len(value) != 6:
+            raise Reject('mem operand is not a 6-tuple: %r' % (value,))
+        _, base, index, scale, disp, riprel = value
+        for reg in (base, index):
+            if reg is not None:
+                _int(reg, 'register', 0, 15)
+        if scale not in (1, 2, 4, 8) or type(scale) is not int:
+            raise Reject('mem scale is not 1/2/4/8: %r' % (scale,))
+        if type(riprel) is not bool:
+            raise Reject('mem riprel is not an exact bool: %r' % (riprel,))
+        if riprel:
+            if base is not None or index is not None or scale != 1:
+                raise Reject('rip-relative operand carries base/index/scale: %r' % (value,))
+            _u64(disp, 'rip-relative target')
+        else:
+            _int(disp, 'displacement', -(1 << 31), (1 << 31) - 1)
+        return ('mem', base, index, scale, disp, riprel)
+    raise Reject('operand kind is not reg/mem: %r' % (value,))
+
+
+def _check_insn(ins, va=None):
+    if not isinstance(ins, Insn):
+        raise Reject('cached instruction is not an Insn: %r' % (ins,))
+    _u64(ins.va, 'instruction va')
+    if va is not None and ins.va != va:
+        raise Reject('cached instruction va 0x%x does not name 0x%x' % (ins.va, va))
+    _int(ins.length, 'instruction length', 1, 15)
+    if type(ins.raw) is not bytes or len(ins.raw) != ins.length:
+        raise Reject('instruction raw bytes do not match its length: %r' % (ins.raw,))
+    if ins.op not in _OPS:
+        raise Reject('instruction op is not in the decoded subset: %r' % (ins.op,))
+    if type(ins.w) is not bool:
+        raise Reject('instruction w is not an exact bool: %r' % (ins.w,))
+    if ins.size not in _SIZES or type(ins.size) is not int:
+        raise Reject('instruction size is not 1/2/4/8/16: %r' % (ins.size,))
+    if ins.reg is not None:
+        _int(ins.reg, 'register', 0, 15)
+    if ins.rm is not None:
+        _rm(ins.rm)
+    if ins.imm is not None:
+        _int(ins.imm, 'immediate', -(1 << 63), MASK)
+    if ins.target is not None:
+        _u64(ins.target, 'instruction target')
+    if ins.ext not in (None, 'imm', 'to_reg', 'to_rm'):
+        raise Reject('instruction ext is not imm/to_reg/to_rm: %r' % (ins.ext,))
+    return ins
+
+
+def _calls(value):
+    _seq(value, 'calls')
+    for row in value:
+        _seq(row, 'call row')
+        if not row or type(row[0]) is not str:
+            raise Reject('call row does not start with a name: %r' % (row,))
+        for cell in row[1:]:
+            if type(cell) not in (str, int):
+                raise Reject('call cell is not exact str/int: %r' % (cell,))
+    return [tuple(row) for row in value]
+
+
+def _hexword(value, what):
+    if type(value) is not str or not value.startswith('0x') or len(value) < 3:
+        raise Reject('%s is not a 0x word: %r' % (what, value))
+    try:
+        n = int(value[2:], 16)
+    except ValueError:
+        raise Reject('%s is not a 0x word: %r' % (what, value))
+    if value != '0x%x' % n or n > MASK:
+        raise Reject('%s is not a canonical u64 word: %r' % (what, value))
+    return value
+
+
+def _ident_result(pair):
+    _seq(pair, 'ident result')
+    if len(pair) != 2:
+        raise Reject('ident result is not a pair: %r' % (pair,))
+    res, calls = pair
+    _seq(res, 'ident verdict')
+    if len(res) != 2 or res[0] not in ('ok', 'err'):
+        raise Reject('ident verdict is not ok/err: %r' % (res,))
+    if res[0] == 'ok':
+        _int(res[1], 'variant index', 0, 4)
+    else:
+        _hexword(res[1], 'ident error')
+    return tuple(res), _calls(calls)
+
+
+def _seed_result(pair):
+    _seq(pair, 'seed result')
+    if len(pair) != 2:
+        raise Reject('seed result is not a pair: %r' % (pair,))
+    res, calls = pair
+    _seq(res, 'seed verdict')
+    if len(res) != 3 or res[0] not in ('ok', 'err'):
+        raise Reject('seed verdict is not ok/err: %r' % (res,))
+    if res[0] == 'ok':
+        _int(res[1], 'variant index', 0, 4)
+        if res[2] != 'value':
+            raise Reject('seed ok verdict does not carry the value: %r' % (res,))
+    else:
+        _hexword(res[1], 'seed error')
+        _hexword(res[2], 'seed error niche')
+    return tuple(res), _calls(calls)
+
+
+def _out_result(pair):
+    _seq(pair, 'enum result')
+    if len(pair) != 2:
+        raise Reject('enum result is not a pair: %r' % (pair,))
+    out, calls = pair
+    if type(out) is not bytes or len(out) != OUT_SIZE:
+        raise Reject('enum output is not exactly %d bytes: %r' % (OUT_SIZE, out))
+    return out, _calls(calls)
+
+
+def _names(value):
+    _seq(value, 'variant names')
+    names = tuple(_bytes(n, 'variant name') for n in value)
+    if not names or len(set(names)) != len(names) or any(not n for n in names):
+        raise Reject('variant names are empty or duplicated: %r' % (value,))
+    return names
+
+
+def _shapes(value):
+    _seq(value, 'arm shapes')
+    if len(value) != 5:
+        raise Reject('arm shapes do not name five arms: %r' % (value,))
+    out = []
+    for row in value:
+        _seq(row, 'arm shape')
+        if len(row) != 5:
+            raise Reject('arm shape is not a 5-tuple: %r' % (row,))
+        shape, tag, dst, src, n = row
+        if shape not in ('flag', 'word'):
+            raise Reject('arm shape kind is not flag/word: %r' % (shape,))
+        if tag is not None:
+            _u64(tag, 'arm tag')
+        _int(dst, 'arm dst', 0, OUT_SIZE)
+        _int(src, 'arm src', 0, 0xb0)
+        _int(n, 'arm length', 0, OUT_SIZE)
+        if dst + n > OUT_SIZE or src + n > 0xb0:
+            raise Reject('arm move leaves its buffers: %r' % (row,))
+        out.append((shape, tag, dst, src, n))
+    return tuple(out)
+
+
+def _entries(value):
+    _seq(value, 'map entries')
+    out = []
+    for row in value:
+        _seq(row, 'map entry')
+        if len(row) != 3:
+            raise Reject('map entry is not (text, cap, value): %r' % (row,))
+        out.append((_bytes(row[0], 'entry key'), _u64(row[1], 'entry cap'),
+                    _u64(row[2], 'entry value')))
+    return tuple(out)
+
+
+def _object_case(value):
+    _seq(value, 'object case')
+    if len(value) != 3:
+        raise Reject('object case is not (entries, mask, outcome): %r' % (value,))
+    return _entries(value[0]), _u64(value[1], 'bucket mask'), _outcome(value[2])
+
+
+def _entry_case(word, text):
+    """Validate an entry input against its Value kind; return (kind, payload)."""
+    kind = value_kind(_u64(word, 'value word'))
+    if kind == 5:
+        return kind, _object_case(text)
+    return kind, _bytes(text, 'entry text')
+
+
+def _validate_tables(families=None, shapes=None):
+    if families is None:
+        families = FAMILIES
+    if shapes is None:
+        shapes = ARM_SHAPE
+    _shapes(shapes)
+    if type(families) is not dict or set(families) != {1, 2}:
+        raise Reject('families do not name exactly families 1 and 2')
+    keys = {'entry', 'enum', 'seed', 'ident', 'map', 'entry_drop', 'seed_drop', 'unknown',
+            'arms', 'iter_drop', 'panic_locs', 'pool', 'type_name', 'field_pools'}
+    for fam, f in families.items():
+        _fam(fam)
+        if type(f) is not dict or set(f) != keys:
+            raise Reject('family %r does not carry exactly its recorded fields' % (fam,))
+        vas = []
+        for role in ('entry', 'enum', 'seed', 'ident', 'map', 'entry_drop', 'seed_drop',
+                     'unknown', 'iter_drop', 'pool', 'type_name'):
+            vas.append(_u64(f[role], 'family %s' % role))
+        _seq(f['arms'], 'family arms')
+        if len(f['arms']) != 5:
+            raise Reject('family arms do not name five arms')
+        vas += [_u64(va, 'arm va') for va in f['arms']]
+        _seq(f['panic_locs'], 'panic locations')
+        if len(f['panic_locs']) != 2:
+            raise Reject('panic locations do not name two sites')
+        vas += [_u64(va, 'panic location') for va in f['panic_locs']]
+        if len(set(vas)) != len(vas):
+            raise Reject('family %r reuses a recorded address' % (fam,))
+        pools = f['field_pools']
+        if pools is not None:
+            _seq(pools, 'field pools')
+            if len(pools) != 5:
+                raise Reject('field pools do not name five arms')
+            for row in pools:
+                _seq(row, 'field pool')
+                if len(row) != 2:
+                    raise Reject('field pool is not (va, count): %r' % (row,))
+                _u64(row[0], 'field pool va')
+                _int(row[1], 'field pool count', 1, 1024)
+    return True
+
+
+def _stubs(value):
+    if value is None:
+        return None
+    if type(value) is not dict:
+        raise Reject('stubs are not a dict: %r' % (value,))
+    for key, fn in value.items():
+        if type(key) is tuple:
+            if len(key) != 2 or key[0] != 'slot':
+                raise Reject('stub key is not a va or slot: %r' % (key,))
+            _u64(key[1], 'stub slot')
+        else:
+            _u64(key, 'stub va')
+        _callable(fn, 'stub')
+    return value
+
 
 def u64(x):
-    return x & MASK
+    return _exact_int(x, 'u64 input') & MASK
 
 
 def sx(value, bits):
-    value &= (1 << bits) - 1
+    if bits not in (8, 16, 32, 64) or type(bits) is not int:
+        raise Reject('sign-extension width is not 8/16/32/64: %r' % (bits,))
+    value = _exact_int(value, 'sign-extension input') & ((1 << bits) - 1)
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
-        self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
-        rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
+        self.data = _data(data)
+        try:
+            sections = elf_index.sections(data)
+        except ValueError as e:
+            raise Reject(str(e))
+        self.secs = [s for s in sections if s['type'] != 8 and s['address']]
+        rela = [s for s in sections if s['type'] == 4 and s['name'] == '.rela.dyn']
         if len(rela) != 1:
             raise Reject('expected one .rela.dyn')
         self.rela = rela[0]
+        if self.rela['size'] % 24 or self.rela['offset'] + self.rela['size'] > len(data):
+            raise Reject('.rela.dyn is not a whole number of 24-byte entries in the file')
         self.cache = {}
 
     def section_of(self, va):
+        va = _u64(va, 'va')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        va = _u64(va, 'va')
+        n = _int(n, 'read length', 1, len(self.data))
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -101,6 +435,9 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        if type(wanted) not in (set, frozenset):
+            raise Reject('wanted relocations are not a set: %r' % (wanted,))
+        wanted = frozenset(_u64(va, 'relocation slot') for va in wanted)
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -108,7 +445,7 @@ class Image:
             if r_off in wanted and (r_info & 0xffffffff) == 8:
                 if r_off in out:
                     raise Reject('duplicate relocation at 0x%x' % r_off)
-                out[r_off] = (pos, r_add)
+                out[r_off] = (pos, _u64(r_add, 'relocation addend'))
         return out
 
 
@@ -116,8 +453,17 @@ class Insn:
     __slots__ = ('va', 'length', 'raw', 'op', 'w', 'size', 'reg', 'rm', 'imm', 'target', 'ext')
 
     def __init__(self, **kw):
+        unknown = set(kw) - set(self.__slots__)
+        if unknown:
+            raise Reject('instruction carries unknown fields: %r' % (sorted(unknown),))
+        missing = [k for k in ('va', 'length', 'raw', 'op', 'w', 'size') if k not in kw]
+        if missing:
+            raise Reject('instruction is missing fields: %r' % (missing,))
         for k in self.__slots__:
             setattr(self, k, kw.get(k))
+        if self.rm is not None:
+            self.rm = _rm(self.rm)
+        _check_insn(self)
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
@@ -128,17 +474,27 @@ JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe'
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    image = _image(image)
+    va = _u64(va, 'va')
+    if type(image.cache) is not dict:
+        raise Reject('instruction cache is not a dict: %r' % (image.cache,))
     if va in image.cache:
-        return image.cache[va]
+        return _check_insn(image.cache[va], va)
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
-    while raw[i] in (0x66, 0xf3):
+    while i < len(raw) and raw[i] in (0x66, 0xf3):
         if raw[i] == 0x66:
+            if opsize16 or rep:
+                raise Reject('duplicate/mixed prefix at 0x%x' % va)
             opsize16 = True
         else:
+            if rep or opsize16:
+                raise Reject('duplicate/mixed prefix at 0x%x' % va)
             rep = True
         i += 1
+    if i >= len(raw):
+        raise Reject('prefix-only instruction at 0x%x' % va)
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
         rex = raw[i]
@@ -156,6 +512,8 @@ def decode(image, va):
 
     def modrm():
         nonlocal i
+        if i >= len(raw):
+            raise Reject('truncated ModRM at 0x%x' % va)
         m = raw[i]
         i += 1
         mod, reg, rm = m >> 6, ((m >> 3) & 7) | (rex_r << 3), m & 7
@@ -166,6 +524,8 @@ def decode(image, va):
         disp = 0
         riprel = False
         if rm == 4:
+            if i >= len(raw):
+                raise Reject('truncated SIB at 0x%x' % va)
             sib = raw[i]
             i += 1
             scale = 1 << (sib >> 6)
@@ -173,26 +533,36 @@ def decode(image, va):
             index = None if idx == 4 else idx
             b = sib & 7
             if b == 5 and mod == 0:
+                if i + 4 > len(raw):
+                    raise Reject('truncated displacement at 0x%x' % va)
                 disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
                 i += 4
             else:
                 base = b | (rex_b << 3)
         elif rm == 5 and mod == 0:
             riprel = True
+            if i + 4 > len(raw):
+                raise Reject('truncated displacement at 0x%x' % va)
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
         else:
             base = rm | (rex_b << 3)
         if mod == 1:
+            if i >= len(raw):
+                raise Reject('truncated displacement at 0x%x' % va)
             disp = sx(raw[i], 8)
             i += 1
         elif mod == 2:
+            if i + 4 > len(raw):
+                raise Reject('truncated displacement at 0x%x' % va)
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
         return reg, ('mem', base, index, scale, disp, riprel), (m >> 3) & 7
 
     def imm(n):
         nonlocal i
+        if i + n > len(raw):
+            raise Reject('truncated immediate at 0x%x' % va)
         v = int.from_bytes(raw[i:i + n], 'little')
         i += n
         return v
@@ -330,6 +700,8 @@ def decode(image, va):
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
+    if i > 15:
+        raise Reject('instruction longer than 15 bytes at 0x%x' % va)
     kw['length'] = i
     kw['raw'] = bytes(raw[:i])
     if kw.get('rm') and kw['rm'][0] == 'mem' and kw['rm'][5]:
@@ -343,9 +715,10 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
 
     def __init__(self, image, stubs, inline=()):
-        self.image = image
-        self.stubs = stubs
-        self.inline = frozenset(inline)  # direct-call targets executed for real
+        self.image = _image(image)
+        self.stubs = _stubs(stubs)
+        _seq(inline, 'inline targets') if type(inline) not in (set, frozenset) else None
+        self.inline = frozenset(_u64(va, 'inline target') for va in inline)
         self.entered = []
         self.regs = {n: 0 for n in range(16)}
         self.xmm = {n: 0 for n in range(16)}
@@ -355,6 +728,9 @@ class Machine:
         self.trace = []
 
     def load(self, addr, n):
+        addr = _u64(addr, 'load address')
+        if n not in _SIZES or type(n) is not int or addr + n > (1 << 64):
+            raise Reject('load width is not 1/2/4/8/16 in range: %r' % (n,))
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -369,12 +745,19 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        addr = _u64(addr, 'store address')
+        if n not in _SIZES or type(n) is not int:
+            raise Reject('store width is not 1/2/4/8/16: %r' % (n,))
+        _int(value, 'store value', 0, (1 << (8 * n)) - 1)
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
             self.mem[addr + k] = b
 
     def ea(self, rm):
+        rm = _rm(rm)
+        if rm[0] != 'mem':
+            raise Reject('effective address of a register operand: %r' % (rm,))
         _, base, index, scale, disp, riprel = rm
         if riprel:
             return disp
@@ -386,11 +769,20 @@ class Machine:
         return u64(a)
 
     def get(self, rm, size):
+        rm = _rm(rm)
+        if size not in (1, 2, 4, 8) or type(size) is not int:
+            raise Reject('operand size is not 1/2/4/8: %r' % (size,))
         if rm[0] == 'reg':
             return self.regs[rm[1]] & ((1 << (8 * size)) - 1)
         return self.load(self.ea(rm), size)
 
     def put(self, rm, value, size):
+        rm = _rm(rm)
+        if size not in (1, 2, 4, 8) or type(size) is not int:
+            raise Reject('operand size is not 1/2/4/8: %r' % (size,))
+        value = _exact_int(value, 'operand value')
+        if value < 0:
+            raise Reject('operand value is negative: %r' % (value,))
         value &= (1 << (8 * size)) - 1
         if rm[0] == 'reg':
             r = rm[1]
@@ -403,18 +795,55 @@ class Machine:
             self.store(self.ea(rm), value, size)
 
     def xget(self, rm):
+        rm = _rm(rm)
         if rm[0] == 'reg':
             return self.xmm[rm[1]]
         return self.load(self.ea(rm), 16)
 
     def setflags(self, result, size, cf=False, of=False):
+        result = _exact_int(result, 'flag result')
+        if result < 0 or size not in (1, 2, 4, 8) or type(size) is not int:
+            raise Reject('flag result/size is not exact: %r/%r' % (result, size))
+        if type(cf) is not bool or type(of) is not bool:
+            raise Reject('flags are not exact bools: %r/%r' % (cf, of))
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.sf = bool((result >> (8 * size - 1)) & 1)
         self.cf = cf
         self.of = of
 
+    def _state(self):
+        _image(self.image)
+        if _stubs(self.stubs) is None:
+            raise Reject('machine has no stubs installed')
+        if type(self.inline) not in (set, frozenset):
+            raise Reject('inline targets are not a set: %r' % (self.inline,))
+        for va in self.inline:
+            _u64(va, 'inline target')
+        if type(self.regs) is not dict or set(self.regs) != set(range(16)):
+            raise Reject('registers do not name exactly r0..r15')
+        for v in self.regs.values():
+            _u64(v, 'register value')
+        if type(self.xmm) is not dict or set(self.xmm) != set(range(16)):
+            raise Reject('xmm registers do not name exactly xmm0..xmm15')
+        for v in self.xmm.values():
+            _int(v, 'xmm value', 0, (1 << 128) - 1)
+        if type(self.mem) is not dict:
+            raise Reject('scratch memory is not a dict')
+        for a, b in self.mem.items():
+            _u64(a, 'scratch address')
+            _int(b, 'scratch byte', 0, 255)
+        for flag in (self.zf, self.cf, self.sf, self.of):
+            if type(flag) is not bool:
+                raise Reject('machine flag is not an exact bool: %r' % (flag,))
+        for rows in (self.calls, self.trace, self.entered):
+            if type(rows) is not list:
+                raise Reject('machine log is not a list: %r' % (rows,))
+
     def run(self, entry, limit=600):
+        entry = _u64(entry, 'entry va')
+        limit = _int(limit, 'step limit', 1, 1 << 31)
+        self._state()
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
         pc = entry
@@ -545,7 +974,8 @@ class Machine:
                     raise Reject('call to unmodelled target %s at 0x%x' % (key, pc))
                 args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
                 self.calls.append((pc, key, args))
-                self.regs[0] = self.stubs[key](self, args)
+                self.regs[0] = _u64(self.stubs[key](self, args), 'stub return')
+                self._state()
                 for r in (1, 2, 6, 7, 8, 9, 10, 11):
                     self.regs[r] = CLOBBER  # caller-saved clobber
             elif op == 'ret':
@@ -563,6 +993,11 @@ class Machine:
 
 
 def linear(image, entry, end):
+    image = _image(image)
+    entry = _u64(entry, 'entry va')
+    end = _u64(end, 'end va')
+    if entry >= end:
+        raise Reject('linear range is empty or reversed: 0x%x..0x%x' % (entry, end))
     rows = []
     pc = entry
     while pc < end:
@@ -625,14 +1060,19 @@ ARM_SHAPE = (
     ('flag', 6, 8, 1, 0x21),     # PublisherBinaryMetadata
 )
 ERR_TAG = 7
+_validate_tables()
 
 
 def pattern(seed, n):
+    seed = _int(seed, 'pattern seed', 0, 255)
+    n = _int(n, 'pattern length', 0, 1 << 24)
     return bytes(((seed * 37 + k * 11 + 3) & 0xff) for k in range(n))
 
 
 def arm_result(idx, outcome):
     """Bytes a stubbed struct-variant callee writes for one outcome."""
+    idx = _int(idx, 'arm index', 0, 4)
+    outcome = _outcome(outcome)
     shape = ARM_SHAPE[idx][0]
     body = bytearray(pattern(idx + 1, 0xb0))
     if shape == 'flag':
@@ -651,14 +1091,23 @@ BORROWED_NONE = 1 << 63  # Option<(String, Value)>::None niche in the key capaci
 
 class Log:
     def __init__(self, machine):
-        self.m = machine
+        self.m = _machine(machine)
         self.rows = []
 
     def text(self, ptr, n):
+        ptr = _u64(ptr, 'text pointer')
+        n = _int(n, 'text length', 0, 1 << 31)
         return bytes(self.m.load(ptr + k, 1) for k in range(n))
 
 
 def make_stubs(fam, log, case):
+    fam = _fam(fam)
+    if not isinstance(log, Log):
+        raise Reject('log is not a Log: %r' % (log,))
+    if type(case) is not dict or set(case) - {'outcome'}:
+        raise Reject('stub case carries unknown fields: %r' % (case,))
+    if 'outcome' in case:
+        _outcome(case['outcome'])
     f = FAMILIES[fam]
 
     def unknown(m, a):
@@ -731,6 +1180,9 @@ def make_stubs(fam, log, case):
 
 def r_ident(text, fam, names=NAMES):
     """visit_str: exact byte match; Ok(index) or Err(unknown_variant(text, pool, 5))."""
+    text = _bytes(text)
+    fam = _fam(fam)
+    names = _names(names)
     if text in names:
         return ('ok', names.index(text)), []
     return ('err', '0x%x' % ERR_UNKNOWN), [('unknown_variant', text.hex(), '0x%x' % FAMILIES[fam]['pool'], 5)]
@@ -738,7 +1190,11 @@ def r_ident(text, fam, names=NAMES):
 
 def r_seed(text, cap, value_word, fam, ident=r_ident):
     """variant_seed: identify, free an owned name buffer, drop the value on error."""
-    res, calls = ident(text, fam)
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value_word = _u64(value_word, 'value word')
+    fam = _fam(fam)
+    res, calls = _ident_result(_callable(ident, 'ident model')(text, fam))
     if cap:
         calls = calls + [('dealloc', '0x%x' % IN_BASE, cap, 0)]
     if res[0] == 'err':
@@ -750,7 +1206,13 @@ def r_seed(text, cap, value_word, fam, ident=r_ident):
 
 def r_enum(text, cap, value_word, outcome, fam, seed=r_seed, shapes=ARM_SHAPE):
     """visit_enum: seed, unit-variant rejection, struct arm, arm result layout."""
-    res, calls = seed(text, cap, value_word, fam)
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value_word = _u64(value_word, 'value word')
+    outcome = _outcome(outcome)
+    fam = _fam(fam)
+    shapes = _shapes(shapes)
+    res, calls = _seed_result(_callable(seed, 'seed model')(text, cap, value_word, fam))
     out = bytearray([OUT_FILL]) * OUT_SIZE
     if res[0] == 'err':
         out[0:16] = struct.pack('<QQ', ERR_TAG, ERR_UNKNOWN)
@@ -779,11 +1241,13 @@ def r_enum(text, cap, value_word, outcome, fam, seed=r_seed, shapes=ARM_SHAPE):
 
 def value_kind(word):
     """serde_json Value discriminant from word 0 (Object is the dataful niche)."""
+    word = _u64(word, 'value word')
     return word ^ (1 << 63) if word >> 63 else 5
 
 
 def r_table_free(mask):
     """IndexMap index table (hashbrown RawTable<usize>) release before iteration."""
+    mask = _u64(mask, 'bucket mask')
     if mask == 0:
         return []
     if mask == MASK:
@@ -799,6 +1263,11 @@ def r_table_free(mask):
 
 def r_object(entries, mask, outcome, fam, enum=r_enum):
     """Value::Object: exactly one (key, value) entry selects the variant, else invalid_value(Map)."""
+    entries = _entries(entries)
+    mask = _u64(mask, 'bucket mask')
+    outcome = _outcome(outcome)
+    fam = _fam(fam)
+    _callable(enum, 'enum model')
     out = bytearray([OUT_FILL]) * OUT_SIZE
     calls = r_table_free(mask)
     if calls and calls[-1][0] == 'panic':
@@ -809,7 +1278,7 @@ def r_object(entries, mask, outcome, fam, enum=r_enum):
         return bytes(out), calls + [('invalid_value', '0x%02x' % UNEXPECTED_MAP), ('drop_iter', max(len(live) - 1, 0))]
     text, cap, value = live[0]
     if len(live) == 1 or live[1][1] == BORROWED_NONE:
-        got, inner = enum(text, cap, value, outcome, fam)
+        got, inner = _out_result(enum(text, cap, value, outcome, fam))
         return got, calls + inner + [('drop_iter', max(len(live) - 2, 0) if len(live) > 1 else 0)]
     text2, cap2, value2 = live[1]
     if cap2:
@@ -824,9 +1293,12 @@ def r_object(entries, mask, outcome, fam, enum=r_enum):
 
 def r_entry(word, text, fam, enum=r_enum):
     """deserialize_enum on a Value: String -> unit access, Object -> map access."""
-    kind = value_kind(word)
+    word = _u64(word, 'value word')
+    fam = _fam(fam)
+    _callable(enum, 'enum model')
+    kind, text = _entry_case(word, text)
     if kind == 3:
-        return enum(text, len(text) + 5, NONE_VALUE, 'ok0', fam)
+        return _out_result(enum(text, len(text) + 5, NONE_VALUE, 'ok0', fam))
     if kind == 5:
         entries, mask, outcome = text
         return r_object(entries, mask, outcome, fam, enum=enum)
@@ -839,6 +1311,8 @@ def r_entry(word, text, fam, enum=r_enum):
 # ---------------------------------------------------------------- interpretation
 
 def new_machine(image, fam, case, inline):
+    image = _image(image)
+    fam = _fam(fam)
     m = Machine(image, None, inline)
     log = Log(m)
     m.stubs = make_stubs(fam, log, case)
@@ -848,11 +1322,22 @@ def new_machine(image, fam, case, inline):
 
 
 def put_text(m, text):
+    m = _machine(m)
+    text = _bytes(text)
+    if len(text) >= KEY_STRIDE:
+        raise Reject('text leaves its key stride: %d bytes' % len(text))
     for k, b in enumerate(text):
         m.store(IN_BASE + k, b, 1)
 
 
 def put_access(m, base, text, cap, value_word):
+    m = _machine(m)
+    base = _u64(base, 'access base')
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value_word = _u64(value_word, 'value word')
+    if not (0x1000_0000 <= base and base + 0x60 <= 0x8000_0000):
+        raise Reject('access record leaves scratch memory at 0x%x' % base)
     put_text(m, text)
     m.store(base, cap, 8)
     m.store(base + 8, IN_BASE, 8)
@@ -863,6 +1348,9 @@ def put_access(m, base, text, cap, value_word):
 
 
 def run_ident(image, fam, text):
+    image = _image(image)
+    fam = _fam(fam)
+    text = _bytes(text)
     f = FAMILIES[fam]
     m, log = new_machine(image, fam, {}, ())
     put_text(m, text)
@@ -879,6 +1367,11 @@ def run_ident(image, fam, text):
 
 
 def run_seed(image, fam, text, cap, value_word):
+    image = _image(image)
+    fam = _fam(fam)
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value_word = _u64(value_word, 'value word')
     f = FAMILIES[fam]
     m, log = new_machine(image, fam, {}, (f['ident'],))
     put_access(m, VALUE_BASE, text, cap, value_word)
@@ -894,6 +1387,12 @@ def run_seed(image, fam, text, cap, value_word):
 
 
 def run_enum(image, fam, text, cap, value_word, outcome):
+    image = _image(image)
+    fam = _fam(fam)
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value_word = _u64(value_word, 'value word')
+    outcome = _outcome(outcome)
     f = FAMILIES[fam]
     m, log = new_machine(image, fam, {'outcome': outcome}, (f['seed'], f['ident']))
     put_access(m, VALUE_BASE, text, cap, value_word)
@@ -903,11 +1402,19 @@ def run_enum(image, fam, text, cap, value_word, outcome):
 
 
 def run_entry(image, fam, word, text):
+    image = _image(image)
+    fam = _fam(fam)
+    word = _u64(word, 'value word')
+    kind, text = _entry_case(word, text)
+    if kind == 5:
+        entries = text[0]
+        if len(entries) >= 0x1000 or any(len(key) >= KEY_STRIDE for key, _, _ in entries):
+            raise Reject('map entries leave their key/bucket layout')
     f = FAMILIES[fam]
-    outcome = text[2] if value_kind(word) == 5 else 'ok0'
+    outcome = text[2] if kind == 5 else 'ok0'
     m, log = new_machine(image, fam, {'outcome': outcome}, (f['map'], f['enum'], f['seed'], f['ident']))
     m.store(VALUE_BASE, word, 8)
-    if value_kind(word) == 5:
+    if kind == 5:
         entries, mask, _ = text
         m.store(VALUE_BASE + 8, BUCKETS_BASE, 8)
         m.store(VALUE_BASE + 16, len(entries), 8)
@@ -937,7 +1444,7 @@ def run_entry(image, fam, word, text):
 
 
 def norm(rows):
-    return [tuple(r) for r in rows]
+    return _calls(rows)
 
 
 # ---------------------------------------------------------------- inputs
@@ -1030,9 +1537,9 @@ def entry_inputs():
 
 
 def describe(case):
-    if isinstance(case, bytes):
+    if type(case) in (bytes, bytearray):
         return esc(case)
-    entries, mask, outcome = case
+    entries, mask, outcome = _object_case(case)
     keys = ','.join('%s:%s:%s' % (esc(t), 'none' if c == BORROWED_NONE else c, '0x%x' % v) for t, c, v in entries)
     return 'map[%s] mask=0x%x arm=%s' % (keys or '-', mask, outcome)
 
@@ -1040,15 +1547,38 @@ def describe(case):
 # ---------------------------------------------------------------- evidence
 
 def esc(b):
+    b = _bytes(b, 'escaped bytes')
     return b.hex() if b else '-'
 
 
 def fde_map(data):
-    _, fdes, _ = fde_extents.fde_extents(data)
-    return {f['start']: f['end'] for f in fdes}
+    data = _data(data)
+    try:
+        _, fdes, _ = fde_extents.fde_extents(data)
+    except ValueError as e:
+        raise Reject(str(e))
+    if type(fdes) is not list:
+        raise Reject('FDE extents are not a list: %r' % (fdes,))
+    out = {}
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or 'end' not in f:
+            raise Reject('FDE extent does not carry start/end: %r' % (f,))
+        start = _u64(f['start'], 'FDE start')
+        end = _u64(f['end'], 'FDE end')
+        if start >= end:
+            raise Reject('FDE extent is empty or reversed: 0x%x..0x%x' % (start, end))
+        if start in out:
+            raise Reject('duplicate FDE start 0x%x' % start)
+        out[start] = end
+    return out
 
 
 def decode_pool(image, pool, count):
+    image = _image(image)
+    pool = _u64(pool, 'pool va')
+    count = _int(count, 'pool count', 1, 1024)
+    if pool + 16 * count > MASK:
+        raise Reject('pool leaves the address space')
     va = list(range(pool, pool + 16 * count, 16))
     rel = image.relative_addends(set(va))
     out = []
@@ -1056,20 +1586,30 @@ def decode_pool(image, pool, count):
         if a not in rel:
             raise Reject('pool slot 0x%x has no RELATIVE relocation' % a)
         n = struct.unpack('<Q', image.read(a + 8, 8))[0]
+        if n < 1 or n > len(image.data):
+            raise Reject('pool literal length is not in the image: %d' % n)
         out.append((a, rel[a][1], image.read(rel[a][1], n)))
     return out
 
 
 def jump_table(image, rows):
     """(table va, entries) from the `lea; movsxd [t+i*4]; add; jmp` shape."""
+    image = _image(image)
+    _seq(rows, 'instruction rows')
+    rows = [_check_insn(r) for r in rows]
+    for prev, cur in zip(rows, rows[1:]):
+        if prev.va + prev.length != cur.va:
+            raise Reject('instruction rows are not consecutive at 0x%x' % cur.va)
     for k in range(len(rows) - 3):
         a, b, c, d = rows[k:k + 4]
-        if a.op == 'lea' and a.rm[5] and b.op == 'movsxd' and c.op == 'add' and d.op == 'jmpind':
+        if (a.op == 'lea' and a.rm is not None and a.rm[0] == 'mem' and a.rm[5]
+                and b.op == 'movsxd' and c.op == 'add' and d.op == 'jmpind'):
             return a.rm[4]
     raise Reject('no jump table shape')
 
 
 def build(data):
+    data = _data(data)
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not the node #115 capture')
     image = Image(data)
@@ -1164,6 +1704,8 @@ def build(data):
 # ---------------------------------------------------------------- negative controls
 
 def wrong_ident_casefold(text, fam):
+    text = _bytes(text)
+    fam = _fam(fam)
     for k, n in enumerate(NAMES):
         if text.lower() == n.lower():
             return ('ok', k), []
@@ -1171,6 +1713,8 @@ def wrong_ident_casefold(text, fam):
 
 
 def wrong_ident_prefix(text, fam):
+    text = _bytes(text)
+    fam = _fam(fam)
     for k, n in enumerate(NAMES):
         if len(text) >= 4 and n.startswith(text):
             return ('ok', k), []
@@ -1178,60 +1722,86 @@ def wrong_ident_prefix(text, fam):
 
 
 def wrong_ident_order(text, fam):
-    return r_ident(text, fam, names=tuple(sorted(NAMES)))
+    return r_ident(_bytes(text), _fam(fam), names=tuple(sorted(NAMES)))
 
 
 def wrong_seed_no_free(text, cap, value, fam):
-    res, calls = r_seed(text, cap, value, fam)
+    res, calls = r_seed(_bytes(text), _u64(cap, 'name cap'), _u64(value, 'value word'), _fam(fam))
     return res, [c for c in calls if c[0] != 'dealloc']
 
 
 def wrong_seed_no_drop(text, cap, value, fam):
-    res, calls = r_seed(text, cap, value, fam)
+    res, calls = r_seed(_bytes(text), _u64(cap, 'name cap'), _u64(value, 'value word'), _fam(fam))
     return res, [c for c in calls if c[0] != 'drop_value']
 
 
 def wrong_enum_unit_ok(text, cap, value, outcome, fam):
-    return r_enum(text, cap, 0x8000000000000001 if value == NONE_VALUE else value, outcome, fam)
+    value = _u64(value, 'value word')
+    return r_enum(_bytes(text), _u64(cap, 'name cap'),
+                  0x8000000000000001 if value == NONE_VALUE else value, _outcome(outcome), _fam(fam))
 
 
 def wrong_enum_visor_tag(text, cap, value, outcome, fam):
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value = _u64(value, 'value word')
+    outcome = _outcome(outcome)
+    fam = _fam(fam)
     shapes = list(ARM_SHAPE)
     shapes[1] = ('flag', 4, 8, 1, 0x20)
     return r_enum(text, cap, value, outcome, fam, shapes=tuple(shapes))
 
 
 def wrong_enum_publisher_len(text, cap, value, outcome, fam):
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value = _u64(value, 'value word')
+    outcome = _outcome(outcome)
+    fam = _fam(fam)
     shapes = list(ARM_SHAPE)
     shapes[4] = ('flag', 6, 8, 1, 0x20)
     return r_enum(text, cap, value, outcome, fam, shapes=tuple(shapes))
 
 
 def wrong_enum_hotfix_tagged(text, cap, value, outcome, fam):
+    text = _bytes(text)
+    cap = _u64(cap, 'name cap')
+    value = _u64(value, 'value word')
+    outcome = _outcome(outcome)
+    fam = _fam(fam)
     shapes = list(ARM_SHAPE)
     shapes[2] = ('word', 4, 8, 0, 0xa8)
     return r_enum(text, cap, value, outcome, fam, shapes=tuple(shapes))
 
 
 def wrong_entry_array(word, text, fam):
+    word = _u64(word, 'value word')
+    fam = _fam(fam)
+    _entry_case(word, text)
     if value_kind(word) == 4:
         return r_entry((1 << 63) | 3, text, fam)
     return r_entry(word, text, fam)
 
 
 def wrong_entry_no_drop(word, text, fam):
-    out, calls = r_entry(word, text, fam)
+    out, calls = r_entry(_u64(word, 'value word'), text, _fam(fam))
     return out, [c for c in calls if c[0] != 'drop_input']
 
 
 def wrong_map_first_key_wins(word, text, fam):
-    if value_kind(word) == 5 and len(text[0]) > 1 and text[0][1][1] != BORROWED_NONE:
+    word = _u64(word, 'value word')
+    fam = _fam(fam)
+    kind, text = _entry_case(word, text)
+    if kind == 5 and len(text[0]) > 1 and text[0][1][1] != BORROWED_NONE:
         return r_entry(word, (text[0][:1], text[1], text[2]), fam)
     return r_entry(word, text, fam)
 
 
 def wrong_map_unrounded_table(word, text, fam):
-    if value_kind(word) == 5:
+    word = _u64(word, 'value word')
+    fam = _fam(fam)
+    kind, text = _entry_case(word, text)
+    if kind == 5:
         out, calls = r_entry(word, text, fam)
         mask = text[1]
         if mask and mask < 0xffffffffffffffef and calls and calls[0][0] == 'dealloc':
@@ -1242,7 +1812,10 @@ def wrong_map_unrounded_table(word, text, fam):
 
 
 def wrong_map_no_overflow_panic(word, text, fam):
-    if value_kind(word) == 5 and text[1] == 0xffffffffffffffef:
+    word = _u64(word, 'value word')
+    fam = _fam(fam)
+    kind, text = _entry_case(word, text)
+    if kind == 5 and text[1] == 0xffffffffffffffef:
         return r_entry(word, (text[0], 0xffffffffffffffee, text[2]), fam)
     return r_entry(word, text, fam)
 
@@ -1266,6 +1839,7 @@ NEGATIVES = (
 
 
 def run_negatives(image):
+    image = _image(image)
     texts = name_inputs()
     out = []
     for level, label, fn in NEGATIVES:
@@ -1296,10 +1870,90 @@ def run_negatives(image):
 # ---------------------------------------------------------------- output
 
 def tsv(header, rows):
-    return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
+    _seq(header, 'tsv header')
+    if not header or len(set(header)) != len(header):
+        raise Reject('tsv header is empty or duplicated: %r' % (header,))
+    for cell in header:
+        if type(cell) is not str or not cell or '\t' in cell or '\n' in cell or '\r' in cell:
+            raise Reject('tsv header cell is not a clean name: %r' % (cell,))
+    _seq(rows, 'tsv rows')
+    lines = ['\t'.join(header)]
+    for row in rows:
+        _seq(row, 'tsv row')
+        if len(row) != len(header):
+            raise Reject('tsv row does not match its header: %r' % (row,))
+        cells = []
+        for cell in row:
+            if type(cell) is int:
+                cells.append(str(cell))
+            elif type(cell) is str and '\t' not in cell and '\n' not in cell and '\r' not in cell:
+                cells.append(cell)
+            else:
+                raise Reject('tsv cell is not exact str/int: %r' % (cell,))
+        lines.append('\t'.join(cells))
+    return '\n'.join(lines) + '\n'
+
+
+_RENDER_ROWS = {
+    'functions': ('family', 'role', 'entry', 'fde_bytes'),
+    'instructions': ('family', 'role', 'va', 'bytes', 'op', 'target'),
+    'pools': ('family', 'pool_kind', 'pool', 'index', 'literal', 'text'),
+    'tables': ('family', 'role', 'table', 'index', 'target'),
+    'callees': ('family', 'role', 'site', 'kind', 'target'),
+    'ident': ('family', 'text_hex', 'len', 'status', 'value', 'verdict'),
+    'seed': ('family', 'text_hex', 'cap', 'value_word', 'status', 'value', 'calls', 'verdict'),
+    'enum': ('family', 'text_hex', 'cap', 'value_word', 'arm_outcome', 'out_tag', 'out_sha256_16',
+             'calls', 'verdict'),
+    'entry': ('family', 'value_word', 'value_kind', 'input', 'out_tag', 'out_sha256_16', 'calls',
+              'verdict'),
+    'negatives': ('level', 'wrong_reconstruction', 'cases_caught', 'verdict'),
+}
+
+
+def _summary(value):
+    if type(value) is not dict:
+        raise Reject('summary is not a dict: %r' % (value,))
+    keys = {'target_sha256', 'names', 'type_name', 'functions', 'instructions', 'ident_cases',
+            'seed_cases', 'enum_cases', 'entry_cases', 'mismatches', 'negative_controls',
+            'negatives_caught', 'arm_shapes'}
+    if set(value) != keys:
+        raise Reject('summary does not carry exactly its recorded fields')
+    if value['target_sha256'] != SHA115 or value['names'] != [n.decode() for n in NAMES] \
+            or value['type_name'] != TYPE_NAME.decode():
+        raise Reject('summary does not name the recorded capture/variants')
+    for key in keys - {'target_sha256', 'names', 'type_name', 'arm_shapes'}:
+        _int(value[key], 'summary ' + key, 0, 1 << 31)
+    shapes = value['arm_shapes']
+    if type(shapes) is not list or len(shapes) != 5:
+        raise Reject('summary arm shapes do not name five arms')
+    for k, row in enumerate(shapes):
+        want = dict(zip(('variant', 'shape', 'tag', 'dst', 'src', 'len'),
+                        (NAMES[k].decode(),) + ARM_SHAPE[k]))
+        if row != want:
+            raise Reject('summary arm shape %d differs from the table' % k)
+    return value
 
 
 def render(result):
+    if type(result) is not dict or set(result) != set(_RENDER_ROWS) | {'summary', 'mismatches'}:
+        raise Reject('result does not carry exactly its recorded sections')
+    _summary(result['summary'])
+    _seq(result['mismatches'], 'mismatches')
+    summary = result['summary']
+    counts = {'functions': summary['functions'], 'instructions': summary['instructions'],
+              'ident': summary['ident_cases'], 'seed': summary['seed_cases'],
+              'enum': summary['enum_cases'], 'entry': summary['entry_cases'],
+              'negatives': summary['negative_controls']}
+    for key, count in counts.items():
+        _seq(result[key], key + ' rows')
+        if len(result[key]) != count:
+            raise Reject('summary %s count does not match its rows' % key)
+    if summary['mismatches'] != len(result['mismatches']):
+        raise Reject('summary mismatch count does not match its rows')
+    caught = sum(1 for row in result['negatives']
+                 if type(row) in (list, tuple) and len(row) == 4 and row[-1] == 'caught')
+    if summary['negatives_caught'] != caught:
+        raise Reject('summary negatives_caught does not match its rows')
     return {
         'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
         'functions.tsv': tsv(('family', 'role', 'entry', 'fde_bytes'), result['functions']),
@@ -1319,11 +1973,24 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None:
+        _seq(argv, 'argv')
+        for arg in argv:
+            if type(arg) is not str:
+                raise Reject('argv entry is not an exact str: %r' % (arg,))
+        argv = list(argv)
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args(argv)
-    data = Path(args.binary).read_bytes()
+    if not args.out or not args.binary:
+        raise Reject('--out/--binary must not be empty')
+    binary = Path(args.binary)
+    if not binary.is_file():
+        raise Reject('binary is not an exact regular file: %s' % args.binary)
+    if Path(args.out).exists() and not Path(args.out).is_dir():
+        raise Reject('--out exists and is not a directory: %s' % args.out)
+    data = binary.read_bytes()
     result = build(data)
     if result['mismatches']:
         for m in result['mismatches'][:20]:
