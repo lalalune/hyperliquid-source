@@ -88,12 +88,16 @@ class Machine(base.TraceMachine):
 
 # ---------------------------------------------------------------- reconstruction
 def inc_traps(old):
+    if type(old) is not int:
+        raise ValueError('inc_traps requires exact int old')
     """`lock inc` then `jle ud2`: taken when the result is zero or negative without signed overflow."""
     new = (old + 1) & M64
     return new == 0 or (new >> 63 == 1 and old != 0x7fff_ffff_ffff_ffff)
 
 
 def probe(ctrl, mask, hsh, mut):
+    if type(ctrl) not in (bytes, bytearray, list) or type(mask) is not int or type(hsh) is not int or type(mut) is not frozenset:
+        raise ValueError('probe requires exact bytes/bytearray/list ctrl, exact int mask/hsh and exact frozenset mut')
     """hashbrown find_insert_slot over a control array that carries the 16-byte mirrored tail."""
     pos, stride = hsh & mask, 0
     while True:
@@ -109,6 +113,8 @@ def probe(ctrl, mask, hsh, mut):
 
 
 def key_hash(key, secret, seed):
+    if type(key) not in (bytes, bytearray) or type(secret) is not int or type(seed) is not int:
+        raise ValueError('key_hash requires exact bytes/bytearray key and exact int secret/seed')
     """Folded two-multiply hash of the 32-byte code hash used by the code map entry function 0x4ef7e50."""
     k = [int.from_bytes(key[8 * i:8 * i + 8], "little") for i in range(4)]
     m = (k[1] ^ seed) * (k[0] ^ secret)
@@ -118,6 +124,8 @@ def key_hash(key, secret, seed):
 
 
 def set_ctrl(ctrl, mask, idx, v):
+    if type(ctrl) not in (bytearray, list) or type(mask) is not int or type(idx) is not int or type(v) is not int:
+        raise ValueError('set_ctrl requires exact bytearray/list ctrl and exact int mask/idx/v')
     ctrl[idx] = v
     ctrl[((idx - 16) & mask) + 16] = v
 
@@ -258,6 +266,8 @@ def model_twin_lookup(s, c, mut):
 
 
 def hsh_hex(h):
+    if type(h) not in (bytes, bytearray):
+        raise ValueError('hsh_hex requires exact bytes/bytearray h')
     return h.hex()
 
 
@@ -269,6 +279,8 @@ def finish(s, outcome):
 
 # ---------------------------------------------------------------- fixture + evaluation
 def table_layout(cap):
+    if type(cap) is not int:
+        raise ValueError('table_layout requires exact int cap')
     return (cap * BUCKET + 15) & ~15
 
 
