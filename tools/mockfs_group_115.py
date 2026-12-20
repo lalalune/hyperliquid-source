@@ -109,7 +109,9 @@ class GroupVector:
         # generator crashed len(), and register grew capacity
         # before append failed on a tuple/string, leaving the
         # triple mutated by a refused registration.
-        if type(self.groups) is not list:
+        if type(self.groups) is not list or any(
+                type(existing) is not OptionGroup
+                for existing in self.groups):
             raise ValueError("groups must be a list of OptionGroup")
         return self.groups
 
@@ -133,13 +135,16 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         groups = self._check_groups()
+        size = len(groups)
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         capacity = _exact(self.capacity, 64, "capacity")
-        if capacity < self.size:
+        if capacity > MAX_SIZE:
+            raise ValueError("capacity above MAX_SIZE: vector triple broken")
+        if capacity < size:
             raise ValueError("capacity below size: vector triple broken")
-        if self.size == capacity:
+        if size == capacity:
             capacity = 1 if capacity == 0 else min(
-                2 * self.size, MAX_SIZE)
+                2 * size, MAX_SIZE)
         self.capacity = capacity
         groups.append(group)
         return group
