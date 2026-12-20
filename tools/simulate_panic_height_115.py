@@ -96,6 +96,8 @@ REFERENCES = (
 
 def location_refs(data):
     """Every RIP-relative lea (48 8d /r, mod=00 rm=101) in .text that targets the Location."""
+    if type(data) is not bytes:
+        raise ValueError('location refs require exact bytes data')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\x48\x8d', code):
@@ -109,6 +111,8 @@ def location_refs(data):
 
 def field_stores(data, disp):
     """mov [base+disp32], r/imm (88/89/c6/c7, mod=10) with or without SIB, excluding rsp/rbp bases."""
+    if type(data) is not bytes or type(disp) is not int or not 0 <= disp <= 0xffffffff:
+        raise ValueError('field stores require exact bytes data and exact int disp32')
     base, code = text(data)
     hits = set()
     needle = struct.pack('<I', disp)
@@ -138,6 +142,8 @@ def field_stores(data, disp):
 
 def immediate_compares(data, disp):
     """cmp byte [base+disp32], imm8 (80 /7, mod=10, no SIB or SIB), non-rsp base: immediate -> count."""
+    if type(data) is not bytes or type(disp) is not int or not 0 <= disp <= 0xffffffff:
+        raise ValueError('immediate compares require exact bytes data and exact int disp32')
     base, code = text(data)
     counts = {}
     for m in re.finditer(re.escape(struct.pack('<I', disp)), code):
@@ -159,6 +165,8 @@ def immediate_compares(data, disp):
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location requires exact bytes data and int va')
     raw = read_va(data, va, 24)
     rel = relative_relocations(data)
     ptr = rel.get(va, struct.unpack_from('<Q', raw, 0)[0])
@@ -167,6 +175,8 @@ def location(data, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -218,6 +228,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
