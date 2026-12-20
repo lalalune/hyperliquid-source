@@ -661,5 +661,59 @@ class ExactMapCopyTest(unittest.TestCase):
         self.assertEqual(subject.map_copy(0xf8, 0x80, 0, 0xb8, 8), 0x78)
 
 
+
+class ExactSectionAndTableRowsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    def test_mapping_rows_and_offsets(self):
+        data = bytes(range(256)) * 2
+        self.assertEqual(subject.read_va(data, [self._sec()], 0x1004, 4), data[4:8])
+        for rows in ([self._sec(typ='1')], [self._sec(off=-4)], [{'name': '.text'}]):
+            with self.assertRaises(ValueError):
+                subject.read_va(data, rows, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            subject.mapping([self._sec()], 0x1000, 4, 1)
+
+    def test_relocation_wanted_and_descriptor_raw(self):
+        blob = struct.pack('<QQq', 1, 8, 0x1000) + bytes(64)
+        secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]
+        with self.assertRaises(ValueError):
+            subject.relative_relocations(blob, secs, [True])
+        stores = b''.join(b'\x4c\x89\xa0' + struct.pack('<i', 24 * i) for i in range(59))
+        self.assertEqual(len(subject.parse_descriptor_stores(stores)), 59)
+        with self.assertRaises(ValueError):
+            subject.parse_descriptor_stores(bytearray(stores))
+
+    def test_fde_and_callsite_rows(self):
+        with self.assertRaises(ValueError):
+            subject.ensure_no_fde_overlap({'start': 50, 'end': 40}, [{'start': 0, 'end': 30}])
+        with self.assertRaises(ValueError):
+            subject.callsite_witness([(0, 0.5, 100, None, 0, b'')], 10, 4)
+        with self.assertRaises(ValueError):
+            subject.callsite_witness([(0, 1)], 10, 4)
+
+    def test_tsv_hex_and_targets(self):
+        self.assertEqual(subject.tsv(['a', 'b'], [('x', 1)]), b'a\tb\nx\t1\n')
+        for header, rows in (('ab', [('x', 'y')]), (['a'], [{'a': 1}]), (['a'], [(True,)])):
+            with self.assertRaises(ValueError):
+                subject.tsv(header, rows)
+        self.assertEqual(subject.as_hex(16), '0x10')
+        for bad in (True, -3, 1.5):
+            with self.assertRaises(ValueError):
+                subject.as_hex(bad)
+        with self.assertRaises(ValueError):
+            subject.rip_target(lambda a, n: b'\xe8' + struct.pack('<i', -0x2000), 0x1000, b'\xe8')
+        with self.assertRaises(ValueError):
+            subject.rip_target(lambda a, n: b'\xe8\x01', 0x1000, b'\xe8')
+        with self.assertRaises(ValueError):
+            subject.immediate(lambda a, n: bytes(8), 0x1000, b'\x00', 'z')
+        with self.assertRaises(ValueError):
+            subject.track_projection({}, 0, 0, 0, 0, 8, 'x')
+        with self.assertRaises(ValueError):
+            subject.check_write_capture({})
+
 if __name__ == '__main__':
     unittest.main()

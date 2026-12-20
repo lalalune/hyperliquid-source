@@ -192,6 +192,54 @@ RELOCS = [
 ]
 
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
+
+def _exact_fde_rows(fdes):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('invalid FDE rows')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int \
+                or type(fde.get('end')) is not int or not 0 <= fde['start'] < fde['end']:
+            raise ValueError('invalid FDE rows')
+    return fdes
+
+
+def _exact_read(read, addr, size):
+    raw = read(addr, size)
+    if type(raw) is not bytes or len(raw) != size:
+        raise ValueError('read result must be exact bytes of the requested length')
+    return raw
+
+
+def _exact_target(target):
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target is outside the address space')
+    return target
+
+
 def verify_digest(data, expected=TARGET):
     if type(data) is not bytes or type(expected) is not str:
         raise ValueError('artifact SHA-256 mismatch')
@@ -200,7 +248,9 @@ def verify_digest(data, expected=TARGET):
 
 
 def mapping(secs, address, length, executable=False):
-    if type(address) is not int or type(length) is not int or address < 0 or length <= 0:
+    _exact_section_rows(secs)
+    if type(address) is not int or type(length) is not int or type(executable) is not bool \
+            or address < 0 or length <= 0:
         raise ValueError('invalid file mapping request')
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
@@ -212,11 +262,9 @@ def mapping(secs, address, length, executable=False):
 
 
 def ensure_no_fde_overlap(fde, all_fdes):
-    if type(fde['start']) is not int or type(fde['end']) is not int:
-        raise ValueError('FDE range must be exact int')
+    _exact_fde_rows([fde])
+    _exact_fde_rows(all_fdes)
     for other in all_fdes:
-        if type(other['start']) is not int or type(other['end']) is not int:
-            raise ValueError('FDE range must be exact int')
         if other is not fde and fde['start'] < other['end'] and other['start'] < fde['end']:
             raise ValueError('selected unwind range overlaps another FDE')
 
@@ -225,7 +273,7 @@ def read_va(data, secs, address, length, executable=False):
     if type(data) is not bytes:
         raise ValueError('file-backed range input must be exact bytes')
     _, off = mapping(secs, address, length, executable)
-    if off + length > len(data):
+    if off < 0 or off + length > len(data):
         raise ValueError('mapping extends beyond file')
     return data[off:off + length]
 
@@ -244,20 +292,22 @@ def require_bytes(read, addr, expected):
 def direct_transfer(read, addr):
     if type(addr) is not int:
         raise ValueError('direct transfer address must be exact int')
-    op = read(addr, 1)[0]
+    op = _exact_read(read, addr, 1)[0]
     names = {0x70: 'jo', 0x71: 'jno', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
              0x79: 'jns', 0x7c: 'jl', 0x7d: 'jge', 0x7e: 'jle', 0x7f: 'jg'}
     if op in (0xe8, 0xe9):
-        raw = read(addr, 5)
-        return ('call' if op == 0xe8 else 'jmp', addr + 5 + struct.unpack_from('<i', raw, 1)[0], raw)
+        raw = _exact_read(read, addr, 5)
+        return ('call' if op == 0xe8 else 'jmp',
+                _exact_target(addr + 5 + struct.unpack_from('<i', raw, 1)[0]), raw)
     if op in names:
-        raw = read(addr, 2)
-        return names[op], addr + 2 + struct.unpack_from('<b', raw, 1)[0], raw
+        raw = _exact_read(read, addr, 2)
+        return names[op], _exact_target(addr + 2 + struct.unpack_from('<b', raw, 1)[0]), raw
     if op == 0x0f:
-        raw = read(addr, 6)
+        raw = _exact_read(read, addr, 6)
         if raw[1] - 0x10 in names:
-            return names[raw[1] - 0x10], addr + 6 + struct.unpack_from('<i', raw, 2)[0], raw
+            return names[raw[1] - 0x10], \
+                _exact_target(addr + 6 + struct.unpack_from('<i', raw, 2)[0]), raw
     raise ValueError('unsupported direct transfer')
 
 
@@ -273,6 +323,10 @@ def checked_transfer(read, site, expected_op, expected_target):
 def relative_relocations(data, secs, wanted):
     if type(data) is not bytes:
         raise ValueError('relocation data must be exact bytes')
+    _exact_section_rows(secs)
+    if type(wanted) not in (list, tuple, set) or any(
+            type(slot) is not int or not 0 <= slot <= (1 << 64) - 1 for slot in wanted):
+        raise ValueError('wanted relocation slots must be exact addresses')
     candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(candidates) != 1 or candidates[0]['size'] % 24:
         raise ValueError('invalid relocation section')
@@ -323,8 +377,8 @@ def parse_captures(raw, start=0x4e34d06):
 
 def parse_descriptor_stores(raw, start=0x4e35173):
     """Decode the bounded unrolled stores of the same descriptor tag."""
-    if type(start) is not int:
-        raise ValueError('descriptor store start must be exact int')
+    if type(raw) is not bytes or type(start) is not int:
+        raise ValueError('descriptor stores must be exact bytes and int start')
     rows, pos = [], 0
     while pos < len(raw):
         if raw[pos:pos + 3] == b'\x4c\x89\x20':
@@ -348,6 +402,10 @@ def parse_lsda(data, secs, fde):
     """Read selected call-site records, without interpreting their action tables."""
     if type(data) is not bytes:
         raise ValueError('LSDA data must be exact bytes')
+    _exact_section_rows(secs)
+    _exact_fde_rows([fde])
+    if fde.get('lsda') is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
+        raise ValueError('LSDA pointer must be an exact address')
     if fde['lsda'] is None:
         return []
     matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
@@ -390,6 +448,11 @@ def parse_lsda(data, secs, fde):
 def callsite_witness(rows, site, length):
     if type(site) is not int or type(length) is not int or site < 0 or length <= 0:
         raise ValueError('invalid call length')
+    if type(rows) not in (list, tuple) or any(
+            type(row) not in (list, tuple) or len(row) < 3
+            or type(row[1]) is not int or type(row[2]) is not int
+            or not 0 <= row[1] < row[2] for row in rows):
+        raise ValueError('call-site rows must carry exact non-empty ranges')
     partial = [r for r in rows if site < r[2] and r[1] < site + length
                and not (r[1] <= site and site + length <= r[2])]
     if partial:
@@ -409,6 +472,7 @@ def map_copy(position, source, destination, size, width):
 
 
 def tsv(header, rows):
+    _exact_tsv(header, rows)
     result = io.StringIO(newline='')
     writer = csv.writer(result, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -417,7 +481,11 @@ def tsv(header, rows):
 
 
 def as_hex(value):
-    return '' if value is None else hex(value)
+    if value is None:
+        return ''
+    if type(value) is not int or value < 0:
+        raise ValueError('hex value must be an exact non-negative int')
+    return hex(value)
 
 
 def validate_historical(data):
@@ -458,17 +526,21 @@ def validate_historical(data):
 def rip_target(read, site, opcode):
     if type(site) is not int or type(opcode) is not bytes or not opcode:
         raise ValueError('RIP-relative site/opcode must be exact int/non-empty bytes')
-    raw = read(site, len(opcode) + 4)
+    raw = _exact_read(read, site, len(opcode) + 4)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
-    return site + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0], raw
+    return _exact_target(site + len(raw)
+                         + struct.unpack_from('<i', raw, len(opcode))[0]), raw
 
 
 def immediate(read, site, opcode, fmt):
     if type(site) is not int or type(opcode) is not bytes or not opcode or type(fmt) is not str:
         raise ValueError('immediate site/opcode/fmt must be exact int/non-empty bytes/str')
-    count = struct.calcsize(fmt)
-    raw = read(site, len(opcode) + count)
+    try:
+        count = struct.calcsize(fmt)
+    except (struct.error, TypeError):
+        raise ValueError('immediate fmt is not a valid struct format')
+    raw = _exact_read(read, site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected immediate encoding')
     values = struct.unpack_from(fmt, raw, len(opcode))
@@ -517,6 +589,23 @@ def selected_copies(read):
     return result
 
 
+def _exact_copy_row(copies, name):
+    if type(copies) is not dict or name not in copies:
+        raise ValueError('projection copies must be an exact dict of copy rows')
+    row = copies[name]
+    if type(row) not in (list, tuple) or len(row) < 3 or any(
+            type(v) is not int for v in row[:3]):
+        raise ValueError('projection copy rows must carry exact int geometry')
+    return row[0], row[1], row[2]
+
+
+def _exact_fields(fields, keys):
+    if type(fields) is not dict or any(
+            type(fields.get(key)) is not int for key in keys):
+        raise ValueError('projection fields must be exact int')
+    return fields
+
+
 def track_projection(copies, gate_base, wrapper_base, callback_base, result_offset, width, suffix):
     """Join a result slice through three return copies to the 40-byte queue input."""
     if (any(type(v) is not int for v in
@@ -525,27 +614,28 @@ def track_projection(copies, gate_base, wrapper_base, callback_base, result_offs
         raise ValueError('projection geometry must be exact int and suffix exact str')
     position = gate_base + result_offset
     for name in ('gate_' + suffix, 'gate_out_' + suffix):
-        source, destination, size = copies[name][:3]
+        source, destination, size = _exact_copy_row(copies, name)
         position = map_copy(position, source, destination, size, width)
     if position != result_offset:
         raise ValueError('gate output projection mismatch')
     position += wrapper_base
-    source, destination, size = copies['wrapper_out_' + suffix][:3]
+    source, destination, size = _exact_copy_row(copies, 'wrapper_out_' + suffix)
     position = map_copy(position, source, destination, size, width)
     if position != result_offset:
         raise ValueError('wrapper output projection mismatch')
     position += callback_base
-    source, destination, size = copies['callback_' + suffix][:3]
+    source, destination, size = _exact_copy_row(copies, 'callback_' + suffix)
     position = map_copy(position, source, destination, size, width)
     record_name = 'record_height' if suffix == 'height_chunk' else 'record_' + suffix
-    source, destination, size = copies[record_name][:3]
+    source, destination, size = _exact_copy_row(copies, record_name)
     return map_copy(position, source, destination, size, width) - callback_base
 
 
 def queue_geometry(read, mask, block_group_offset):
     if type(mask) is not int or type(block_group_offset) is not int:
         raise ValueError('queue geometry must be exact int')
-    lea, store = read(0x581a680, 4), read(0x581a688, 5)
+    lea = _exact_read(read, 0x581a680, 4)
+    store = _exact_read(read, 0x581a688, 5)
     if lea[:3] != bytes.fromhex('488d04') or lea[3] & 0x3f != 0x1b:
         raise ValueError('queue index multiplication differs')
     if store[:3] != bytes.fromhex('48894c') or store[3] & 0x3f != 0x02:
@@ -574,9 +664,8 @@ def check_apply_projection(fields, context):
                   'apply_wrapper_owner_input', 'gate_compact_pointer_slot')
     context_keys = ('existing_owner_context', 'existing_context_state_slot',
                     'existing_owner_input')
-    if (any(type(fields[k]) is not int for k in field_keys)
-            or any(type(context[k]) is not int for k in context_keys)):
-        raise ValueError('apply projection fields must be exact int')
+    _exact_fields(fields, field_keys)
+    _exact_fields(context, context_keys)
     callback_input = fields['apply_callback_body_stack'] - fields['apply_callback_input_stack']
     forwarded_input = fields['apply_wrapper_owner_stack'] - fields['apply_dispatch_input_stack']
     state_slot = context['existing_owner_context'] + context['existing_context_state_slot']
@@ -596,7 +685,7 @@ def check_write_projection(copies, result_stack, callback_input_stack):
     for name, offset, width in [('first', 0, 16), ('second', 16, 16), ('last', 32, 8)]:
         position = result_stack + offset
         for label in ('write_callback_' + name, 'write_stage_' + name, 'write_store_' + name):
-            source, destination, size = copies[label][:3]
+            source, destination, size = _exact_copy_row(copies, label)
             position = map_copy(position, source, destination, size, width)
             if label.startswith('write_callback_'):
                 position -= callback_input_stack
@@ -612,8 +701,7 @@ def check_write_capture(fields):
             'constructor_write_arg_load', 'callback_write_body_stack',
             'callback_write_input_stack', 'callback_write_owner_slot',
             'write_owner_body_input')
-    if any(type(fields[k]) is not int for k in keys):
-        raise ValueError('write capture fields must be exact int')
+    _exact_fields(fields, keys)
     closure_offset = map_copy(fields['constructor_write_capture_stack'],
                               fields['constructor_copy_source_stack'], 0,
                               fields['constructor_copy_length'], 8)
@@ -631,8 +719,7 @@ def project_parent_owner(fields):
             + ['parent_copy_' + kind + '_' + str(i)
                for i in range(1, 5)
                for kind in ('source', 'destination', 'size')])
-    if any(type(fields[k]) is not int for k in keys):
-        raise ValueError('parent owner fields must be exact int')
+    _exact_fields(fields, keys)
     if fields['parent_return_saved_stack'] != fields['parent_return_load_stack']:
         raise ValueError('parent saved return slot does not join')
     position = fields['parent_pointer_stage_stack']
