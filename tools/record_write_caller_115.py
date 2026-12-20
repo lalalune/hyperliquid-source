@@ -139,7 +139,13 @@ def produce_request_init():
 def strdup_into(slot, value):
     """Strdup helper 0x61cf610: allocate a copy of the string and
     store its pointer in slot[0]; returns the slot."""
-    slot[0] = bytes(value) if isinstance(value, (bytes, bytearray)) else value
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute a different string than
+    # the buffer it was constructed with.
+    if isinstance(value, (bytes, bytearray)) \
+            and type(value) not in (bytes, bytearray):
+        raise ValueError("strdup value must be exact bytes/bytearray")
+    slot[0] = bytes(value) if type(value) in (bytes, bytearray) else value
     return slot
 
 
