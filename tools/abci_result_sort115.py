@@ -338,6 +338,8 @@ def checked_fdes(data, secs):
 
 
 def decode_transfer(data, secs, va, opcode):
+    if type(va) is not int:
+        raise ValueError('transfer address must be exact')
     op = bytes.fromhex(opcode)
     if opcode in ('e8', 'e9'):
         length, disp_at, disp_fmt = 5, 1, '<i'
@@ -353,7 +355,10 @@ def decode_transfer(data, secs, va, opcode):
     if not raw.startswith(op):
         raise ValueError('selected transfer opcode mismatch at ' + hex(va))
     disp = struct.unpack_from(disp_fmt, raw, disp_at)[0]
-    return va + length + disp, raw
+    target = va + length + disp
+    if not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return target, raw
 
 
 def check_transfers(data, secs):
