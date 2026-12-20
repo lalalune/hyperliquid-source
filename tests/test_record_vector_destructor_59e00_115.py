@@ -133,3 +133,39 @@ def test_exact_shapes_refused():
     refused(lambda: destroy_vector((empty_record(),), 0x300))
     assert destroy_vector([{"malformed": True}], None) == []
     assert string_vector([{"inline": True, "capacity": True}], None) == []
+
+
+def test_aliased_record_and_heap_element_refused():
+    # One record dict is one 0x300-byte slot: filing it twice
+    # would run every phase and free twice.
+    rec = empty_record()
+    rec["strings"] = ([{"inline": False, "capacity": 7}], 0x28)
+    for fn in (lambda: destroy_vector([rec, rec], 0x600),
+               lambda: string_vector(
+                   [rec["strings"][0][0], rec["strings"][0][0]], None)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased slot accepted")
+    # The same heap element across two distinct records is the
+    # same double free.
+    other = empty_record()
+    other["strings"] = (rec["strings"][0], 0x28)
+    try:
+        destroy_vector([rec, other], 0x600)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cross-record heap alias accepted")
+    # Distinct equal records/elements still free twice, and a
+    # shared inline element (no allocation) stays a no-op.
+    twin = empty_record()
+    twin["strings"] = ([{"inline": False, "capacity": 7}], 0x28)
+    assert destroy_vector([rec, twin], 0x600) == [
+        ("free_string", 8), ("free_buffer", 0x28),
+        ("free_string", 8), ("free_buffer", 0x28),
+        ("free_outer_buffer", 0x600)]
+    inline_el = {"inline": True, "capacity": 15}
+    assert string_vector([inline_el, inline_el], None) == []
