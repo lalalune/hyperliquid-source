@@ -131,3 +131,24 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_holder_must_carry_exactly_a_b_c_fields():
+    class S(str):
+        pass
+
+    missing = empty_holder()
+    del missing["C"]
+    extra = empty_holder()
+    extra["D"] = (True, [], 999)
+    aliased = {S("A"): (False, [], 0), "B": (False, [], 0),
+               "C": (False, [], 0)}
+    for holder, label in [(missing, "missing C"), (extra, "extra D"),
+                          (aliased, "str-subclass key")]:
+        try:
+            run_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label + " did not raise")
+    assert run_teardown(empty_holder()) == []
