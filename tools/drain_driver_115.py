@@ -107,15 +107,19 @@ def refresh(outer, aggregate):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
         value &= 0xffffffffffffffff
-    outer["agg"] = value
     # 0x5f13465 reloads the pointer after calling aggregate. The
     # reloaded inner/list are read here, so they take the same
     # exact shapes: a string/dict list spelled nonempty through
     # truthiness, and a list subclass through __bool__/__len__.
+    # Validate the reload before either store lands: storing
+    # agg first left a half-refreshed outer (new agg, stale
+    # nonempty) behind the refusal.
     inner = _exact_dict(outer["inner"], "inner", ("list",))
     if type(inner["list"]) is not list:
         raise ValueError("inner list must be an exact list")
-    outer["nonempty"] = 1 if inner["list"] else 0
+    nonempty = 1 if inner["list"] else 0
+    outer["agg"] = value
+    outer["nonempty"] = nonempty
 
 
 def _flag_byte(value):
