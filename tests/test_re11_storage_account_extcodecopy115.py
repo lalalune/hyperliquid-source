@@ -365,5 +365,48 @@ class Packet(unittest.TestCase):
             self.assertEqual(t.control_counts(p), (2, 1))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.ec_ceil_words(0), 0)
+        self.assertEqual(t.ec_ceil_words(33), 2)
+        self.assertEqual(t.ar_hexs(b'\xab\x01'), 'ab 01')
+        self.assertEqual(t.ec_hexs(b'\xab\x01'), 'ab 01')
+        self.assertEqual(t.sl_wtag(None), '-')
+        self.assertEqual(t.sl_wtag(0), '0')
+        self.assertEqual(t.sl_wtag(5), '0x5')
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', True, 2)),
+                         (t.ec_ceil_words, (True,)),
+                         (t.ec_ceil_words, (Va(33),)),
+                         (t.ar_hexs, (Blob(b'\xab'),)),
+                         (t.ec_hexs, (Blob(b'\xab'),)),
+                         (t.sl_wtag, (True,)),
+                         (t.sl_wtag, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
