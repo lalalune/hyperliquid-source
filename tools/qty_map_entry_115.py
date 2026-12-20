@@ -1544,9 +1544,13 @@ def classify_equivalent(row, following):
 
 def spec_debit(book, key, amount, bug=None):
     """New book (key -> (limit, total)) after subtracting amount from the total of key, or the string 'panic' on underflow."""
+    if type(amount) is not int or not 0 <= amount <= U64:
+        raise ValueError("amount must be an exact u64")
     if key not in book:
         return dict(book)
     limit, total = book[key]
+    if type(limit) is not int or type(total) is not int or not 0 <= limit <= U64 or not 0 <= total <= U64:
+        raise ValueError("limit and total must be exact u64 values")
     if total < amount:
         if bug == "saturate":
             total = amount
