@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-rpc-store-statistics-50e3570",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84817264,
+      "end": 84818393,
+      "label": "RPC store statistics JSON line writer (0x50e3570)",
+      "target_body_sha256": "97e1129d5c971dbb6dc5690d80995b4bc8b2b948b4b4d96caca0ed113b959d59",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1129,
+        "body_sha256": "0198de54ce5f24c3f6476da9fba3d755f50dd17902555320ab978dd9e2cf0c9f"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC store statistics writer",
+      "boundary_basis": "Full #115 .text FDE, clocked caller and nested pair edges, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-rpc-store-statistics-5113a50",
+      "target": "node115",
+      "component": "foundation",
+      "start": 85015120,
+      "end": 85015702,
+      "label": "serde_json 1.0.154 SerializeTuple::serialize_element for a label and counter (0x5113a50)",
+      "target_body_sha256": "5311b3577a0517e2e6787d922c2b4dca5fa3b7e2b1214b62c5a348848a6fc47c",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/bodies.bin",
+        "encoding": "binary",
+        "offset": 1129,
+        "length": 582,
+        "body_sha256": "c4b155b38727dc3c6d1519556e5c03f7701f25009300f28d616ed73d194298d1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC store statistics writer",
+      "boundary_basis": "Full #115 .text FDE, clocked caller and nested pair edges, whole STT_FUNC, frame and linked test replay",
+      "evidence": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-rpc-statistics-writer/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}
