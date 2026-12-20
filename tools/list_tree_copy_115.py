@@ -97,8 +97,12 @@ def _check_source(nodes, address):
     _exact_keys(entry, {"w0", "tail", "next", "child"}, "node entry")
     word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
+    # A multi-dimensional (or 0-d) tail view is C-contiguous
+    # yet bytes() flattens it into a 16-byte tail nobody
+    # stored flat, like the strided view compacts.
     if type(tail) not in (bytes, bytearray, memoryview) or (
-            type(tail) is memoryview and not tail.c_contiguous):
+            type(tail) is memoryview and (tail.ndim != 1
+                                          or not tail.c_contiguous)):
         raise ValueError("tail of %#x must be 16 bytes" % address)
     # Convert before measuring: len() on a multi-byte-format
     # memoryview counts elements, not the raw tail bytes.
