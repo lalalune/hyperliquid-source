@@ -427,12 +427,33 @@ class CompositeEnvWrapper(CompositeEnv):
         0x60971c0) to `out`. `serialize_wrapped` is the helper
         by contract: wrapped env -> serialized string. Returns
         the output string."""
+        # Validate every operand before appending anything: a
+        # list-subclass `out`, a fake env, or a non-string
+        # helper result otherwise left `out` half-mutated
+        # (base/prefix already appended) when the join crashed.
+        if type(out) is not list or any(type(v) is not str for v in out):
+            raise ValueError("out must be an exact list of exact strings")
+        if type(env) is not Env:
+            raise ValueError("env must be an exact Env")
+        wrapped = env.wrapped
+        if wrapped is not None and type(wrapped) is not Env:
+            raise ValueError("wrapped env must be an exact Env or None")
+        text = None
+        if wrapped is not None:
+            if type(wrapped.is_default_holder) is not bool:
+                raise ValueError("is_default_holder must be an exact bool")
+            if not wrapped.is_default_holder:
+                if not callable(serialize_wrapped):
+                    raise ValueError("serialize_wrapped must be callable")
+                text = serialize_wrapped(wrapped, options)
+                if type(text) is not str:
+                    raise ValueError(
+                        "wrapped serialization must be an exact string")
         base = "base-serialization"
         out.append(base)
-        wrapped = env.wrapped
-        if wrapped is not None and not wrapped.is_default_holder:
+        if text is not None:
             out.append(TARGET_PREFIX)
-            out.append(serialize_wrapped(wrapped, options))
+            out.append(text)
         return "".join(out)
 
     def name(self):
@@ -443,6 +464,10 @@ class CompositeEnvWrapper(CompositeEnv):
         """Slot 16 IsInstanceOf 0x5fd6240: returns 1 iff the arg
         string has length 12 and equals "CompositeEnv"; else
         falls back to the base 0x5d2e770 (modelled as 0)."""
+        # The argument is a native string: a str subclass
+        # spelled the name through __eq__ without being it.
+        if type(arg) is not str:
+            raise ValueError("arg must be an exact string")
         if len(arg) == 12 and arg == NAME_STRING:
             return 1
         return 0  # base 0x5d2e770 fallback
