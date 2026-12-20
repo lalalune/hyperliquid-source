@@ -521,6 +521,60 @@ def test_forged_header_sentinel_refused():
           and node.fields == {OUT1_OFFSET: 10})
 
 
+def test_fields_read_from_exact_stored_slots():
+    # A deleted slot spelled by a class attribute, or respelled
+    # as a str-subclass instance-dict key, is not the stored
+    # field: refuse before the walk searches it.
+    class SubStr(str):
+        pass
+
+    node = Node(Key(TreeNode(10)))
+    del node.key
+    Node.key = Key(TreeNode(10))
+    hooks = RecordingHooks()
+    try:
+        finalize_6c680(node, 5, 20, hooks)
+    except ValueError:
+        check("class-attribute key slot refused", True)
+    else:
+        check("class-attribute key slot refused", False)
+    finally:
+        del Node.key
+    check("class-attribute refusal calls nothing",
+          hooks.events == [])
+
+    node = Node(Key(TreeNode(10)))
+    state = node.key.__dict__
+    state[SubStr("root")] = state.pop("root")
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(node.key, 5, 20, node, hooks)
+    except ValueError:
+        check("str-subclass root slot refused", True)
+    else:
+        check("str-subclass root slot refused", False)
+    check("str-subclass refusal calls nothing", hooks.events == [])
+
+    node = Node(Key(TreeNode(10)))
+    del node.key.root.key
+    TreeNode.key = 10
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(node.key, 5, 20, node, hooks)
+    except ValueError:
+        check("class-attribute tree key refused", True)
+    else:
+        check("class-attribute tree key refused", False)
+    finally:
+        del TreeNode.key
+    check("tree refusal still releases aux once",
+          [event[0] for event in hooks.events]
+          == ["aux_lookup", "aux_release"])
+    check("exact stored slots still finalize",
+          finalize_6c680(Node(Key(TreeNode(10))), 5, 20,
+                         RecordingHooks()) == 1)
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -546,6 +600,7 @@ def main():
     test_cyclic_tree_walk_refused_and_releases()
     test_deleted_modelled_fields_refused()
     test_forged_header_sentinel_refused()
+    test_fields_read_from_exact_stored_slots()
     print("%d checks pass" % len(CHECKS))
 
 
