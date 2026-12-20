@@ -13,7 +13,7 @@ def s(im,a,n):
 def changed_relation(data,va,new,fn):
     image=verify.Image(data)
     altered=bytearray(data);altered[image.off(va)]=new
-    before,after=fn(data),fn(altered)
+    before,after=fn(data),fn(bytes(altered))
     verify.require(before!=after,'surviving relation counterfactual')
     return {'va':hex(va),'new_byte':new,'original':verify.json.loads(verify.encoded(before)),'mutated':verify.json.loads(verify.encoded(after))}
 
