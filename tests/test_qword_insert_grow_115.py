@@ -153,6 +153,7 @@ def main():
     test_group_refcount_is_a_dword()
     test_container_shapes()
     test_size_read_at_qword_width()
+    test_group_capacity_bounds()
     print("%d checks passed" % len(CHECKS))
 
 
@@ -266,6 +267,36 @@ def test_container_shapes():
     check("exact shapes still insert",
           insert_grow([10, 20], 2, 30) == ([10, 20, 30], 4, True))
 
+
+
+def test_group_capacity_bounds():
+    # Capacity is (capacity_end - begin) >> 3 over at most
+    # 0x7ffffffffffffff8 bytes: it cannot exceed MAX_ELEMENTS, and
+    # end never passes capacity end, so it cannot be below size.
+    # Refused before any mutation; genuine bounds still append.
+    for groups, caps in (([[10, 20]], [1]),
+                         ([[10]], [1 << 60]),
+                         ([[10]], [-1]),
+                         ([[10]], [0x0FFFFFFFFFFFFFFF + 1])):
+        refs = {}
+        try:
+            append_group_element(groups, caps, 0, 99, refs)
+        except QwordInsertGrowError:
+            pass
+        else:
+            raise AssertionError("out-of-bounds capacity accepted")
+        check("bad capacity group unchanged",
+              groups in ([[10, 20]], [[10]]))
+        check("bad capacity refcount unchanged", refs == {})
+    groups, caps, refs = [[10]], [0x0FFFFFFFFFFFFFFF], {}
+    arm, cap = append_group_element(groups, caps, 0, 99, refs)
+    check("maximum capacity inplace",
+          arm == "inplace" and cap == 0x0FFFFFFFFFFFFFFF
+          and groups == [[10, 99]])
+    groups, caps, refs = [[10, 20]], [2], {}
+    arm, cap = append_group_element(groups, caps, 0, 99, refs)
+    check("full capacity grows", arm == "grow" and cap == 4
+          and groups == [[10, 20, 99]])
 
 if __name__ == "__main__":
     main()
