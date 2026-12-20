@@ -180,6 +180,38 @@ def test_callees_not_run_for_malformed_out_or_missing_field():
     assert virtual_getter(out, slot_obj) == 1 and out == [7]
 
 
+def test_out_resized_by_callee_refused_before_store():
+    # `out` is validated before the callee runs, but the callee
+    # itself can clear/append it: the store must then refuse with
+    # ValueError, not crash raw (IndexError) or land in a
+    # two-element list.
+    for mutate in (lambda out: out.clear(),
+                   lambda out: out.append("x")):
+        out = [None]
+        slot_obj = {"vptr": {"slot478":
+                             lambda o, m=mutate, out=out: m(out) or 7}}
+        outer = {"field788": {"field28": {}}}
+        for run in (lambda out=out, slot_obj=slot_obj:
+                    virtual_getter(out, slot_obj),
+                    lambda out=out, outer=outer, m=mutate:
+                    delegating_getter(outer, out,
+                                      lambda sub: m(out) or 7),
+                    lambda out=out, m=mutate: refresh_field_getter(
+                        out, {"field700": None, "field1440": 5},
+                        lambda arg: m(out))):
+            # Fresh one-element sink per getter: the previous
+            # callee already resized the shared one.
+            out[:] = [None]
+            try:
+                run()
+            except ValueError:
+                continue
+            raise AssertionError("callee-resized out accepted")
+    out = [None]
+    assert virtual_getter(
+        out, {"vptr": {"slot478": lambda o: 7}}) == 1 and out == [7]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
