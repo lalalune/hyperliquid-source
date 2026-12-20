@@ -77,7 +77,11 @@ def model(count, source, cursor=0):
     cursor &= (1 << 64) - 1
     if count > 1023:
         return {'al': 45, 'rax': (count & ~255) | 45, 'count': count, 'cursor': cursor, 'slot': None}
-    if len(source) != 8:
+    # The native load reads exactly eight bytes at [rdi+0x118]: a
+    # bytearray/memoryview/list spelling also has length 8 and feeds
+    # int.from_bytes, but none of them is the modelled byte string.
+    # Checked only on this success arm; count > 1023 never reads source.
+    if type(source) is not bytes or len(source) != 8:
         raise ValueError('success requires exactly eight source bytes')
     return {'al': 0, 'rax': 0, 'count': count+1, 'cursor': (cursor+8) % (1 << 64),
             'slot': (int.from_bytes(source, 'big').to_bytes(8, 'little') + bytes(24)).hex()}
