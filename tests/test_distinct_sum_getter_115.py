@@ -248,6 +248,44 @@ def test_inexact_shapes_refuse():
         else:
             raise AssertionError("inexact shape accepted")
 
+
+def test_respelled_field_keys_refuse_and_skipped_groups_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    cases = [
+        lambda: distinct_sum(respell({"chain": []}, "chain")),
+        lambda: distinct_sum({"chain": [
+            respell(node(1, [[(7, 10)]]), "count")]}),
+        lambda: distinct_sum({"chain": [
+            respell(node(1, [[(7, 10)]]), "groups")]}),
+        lambda: forwarding_stub(respell({"field28": {"chain": []}},
+                                        "field28")),
+    ]
+    for bad in cases:
+        try:
+            bad()
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+    out = [None]
+    try:
+        distinct_sum_getter(respell({"field788": {"field28":
+                                                  {"chain": []}}},
+                                    "field788"), out)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("respelled field788 accepted")
+    assert out == [None]
+    # A skipped node's groups stay unread, respelled or not.
+    head = {"chain": [respell(node(0, [[(1, 100)]]), "groups"),
+                      node(1, [[(3, 4)]])]}
+    assert distinct_sum(head) == 4
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
