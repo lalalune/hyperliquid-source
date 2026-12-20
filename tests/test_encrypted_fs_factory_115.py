@@ -342,5 +342,54 @@ class TestNullQwordPointers(unittest.TestCase):
             self.assertIs(slot.current, obj)
 
 
+class TestDeletedModelledFields(unittest.TestCase):
+    def test_deleted_modelled_fields_refuse_cleanly(self):
+        # A field deleted after construction crashed raw with
+        # AttributeError instead of refusing like every other
+        # malformed spelling. Unread arms stay unread.
+        for name in ("use_count", "weak_count"):
+            control = ControlBlock()
+            delattr(control, name)
+            with self.assertRaises(ValueError):
+                control.bump_use()
+            control = ControlBlock()
+            delattr(control, name)
+            with self.assertRaises(ValueError):
+                control.release()
+        ptr = SharedPtr()
+        del ptr.ptr
+        with self.assertRaises(ValueError):
+            ptr.is_null()
+        ptr = SharedPtr()
+        del ptr.control
+        with self.assertRaises(ValueError):
+            ptr.copy()
+        for name in ("offset", "flags", "verification", "type"):
+            record = build_target_record()
+            delattr(record, name)
+            with self.assertRaises(ValueError):
+                record.pack()
+        record = build_target_record()
+        del record.callbacks
+        self.assertEqual(record.pack(), build_target_record().pack())
+        slot = OutSlot()
+        del slot.current
+        with self.assertRaises(ValueError):
+            slot.store(None)
+        for name in ("destroy_log", "cipher", "wrapped_fs"):
+            obj = EncryptedFileSystemImpl(SharedPtr(), SharedPtr())
+            delattr(obj, name)
+            with self.assertRaises(ValueError):
+                obj.destroy()
+        # groups is write-only in destroy, and ptr is unread in
+        # release: deleting either stays harmless there.
+        obj = EncryptedFileSystemImpl(SharedPtr(), SharedPtr())
+        del obj.groups
+        obj.destroy()
+        ptr = SharedPtr("x", None)
+        del ptr.ptr
+        self.assertFalse(ptr.release())
+
+
 if __name__ == "__main__":
     unittest.main()

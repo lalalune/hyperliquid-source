@@ -87,6 +87,17 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     return value & mask
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                                  % (type(obj).__name__, name))
+
+
 class ControlBlock:
     """A shared_ptr control block: use/weak counts."""
 
@@ -101,14 +112,14 @@ class ControlBlock:
         # Plain addl when __libc_single_threaded, else lock addl;
         # the outcome is the same either way. The count is a dword:
         # validate before bumping.
-        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
-        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
+        weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
         self.weak_count = weak
         self.use_count = (use + 1) & 0xFFFFFFFF
 
     def release(self):
-        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
-        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
+        weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
         self.weak_count = weak
         self.use_count = (use - 1) & 0xFFFFFFFF
         if self.use_count == 0:
@@ -125,18 +136,20 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return (_is_null_pointer(self.ptr)
-                and _is_null_pointer(self.control))
+        return (_is_null_pointer(_field(self, "ptr"))
+                and _is_null_pointer(_field(self, "control")))
 
     def copy(self):
-        if not _is_null_pointer(self.control):
-            self.control.bump_use()
-        return SharedPtr(self.ptr, self.control)
+        control = _field(self, "control")
+        if not _is_null_pointer(control):
+            control.bump_use()
+        return SharedPtr(_field(self, "ptr"),
+                         _field(self, "control"))
 
     def release(self):
-        if _is_null_pointer(self.control):
+        if _is_null_pointer(_field(self, "control")):
             return False
-        return self.control.release()
+        return _field(self, "control").release()
 
 
 class OptionRecord:
@@ -155,11 +168,12 @@ class OptionRecord:
     def pack(self):
         # Re-read every dword field, so post-construction mutation
         # to a bool/float spelling refuses here too.
-        _exact(self.offset, "offset", 0xFFFFFFFF)
-        _exact(self.flags, "flags", 0xFFFFFFFF)
-        return ((_exact(self.verification, "verification", 0xFFFFFFFF)
+        _exact(_field(self, "offset"), "offset", 0xFFFFFFFF)
+        _exact(_field(self, "flags"), "flags", 0xFFFFFFFF)
+        return ((_exact(_field(self, "verification"),
+                        "verification", 0xFFFFFFFF)
                  << 32)
-                | _exact(self.type, "type", 0xFFFFFFFF))
+                | _exact(_field(self, "type"), "type", 0xFFFFFFFF))
 
 
 def build_target_record():
@@ -210,22 +224,24 @@ class EncryptedFileSystemImpl(FileSystemWrapper):
 
     def destroy(self):
         """The complete dtor 0x5ff3000: release order is cipher first."""
-        self.destroy_log.append("reset vtable to impl")
-        if not _is_null_pointer(self.cipher.control):
-            self.destroy_log.append("release cipher")
-            self.cipher.release()
-        self.destroy_log.append("reset vtable to wrapper")
-        if not _is_null_pointer(self.wrapped_fs.control):
-            self.destroy_log.append("release wrapped fs")
-            self.wrapped_fs.release()
-        self.destroy_log.append("group dtor")
+        _field(self, "destroy_log").append("reset vtable to impl")
+        cipher = _field(self, "cipher")
+        if not _is_null_pointer(_field(cipher, "control")):
+            _field(self, "destroy_log").append("release cipher")
+            cipher.release()
+        _field(self, "destroy_log").append("reset vtable to wrapper")
+        wrapped = _field(self, "wrapped_fs")
+        if not _is_null_pointer(_field(wrapped, "control")):
+            _field(self, "destroy_log").append("release wrapped fs")
+            wrapped.release()
+        _field(self, "destroy_log").append("group dtor")
         self.groups = []
         self.destroyed = True
 
     def deleting_destroy(self):
         """The deleting dtor 0x5ff3050: destroy, then sized delete."""
         self.destroy()
-        self.destroy_log.append(f"sized delete {OBJECT_SIZE:#x}")
+        _field(self, "destroy_log").append(f"sized delete {OBJECT_SIZE:#x}")
         return OBJECT_SIZE
 
 
@@ -237,7 +253,7 @@ class OutSlot:
 
     def store(self, new):
         """Store the new object, destroying the old via vtable slot 1."""
-        old = self.current
+        old = _field(self, "current")
         self.current = new
         if not _is_null_pointer(old):
             old.deleting_destroy()
