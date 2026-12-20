@@ -94,6 +94,13 @@ def _bytes_like(value, name):
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
     if isinstance(value, memoryview):
+        # tobytes() compacts a strided view, so an interleaved
+        # 48-byte buffer passes the exact 24-byte length gate
+        # and decodes words nobody supplied as the id, and
+        # flattens a multi-dimensional one; only a contiguous
+        # 1-D view spells the id bytes.
+        if value.ndim != 1 or not value.c_contiguous:
+            raise ValueError("%s must be a bytes-like buffer" % name)
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
