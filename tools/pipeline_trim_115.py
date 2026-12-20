@@ -103,11 +103,26 @@ def trim_trailing_empty_groups(count, groups):
     if count < 0:
         # 0x5f6bc3d uses 24 * (sign_extend(count) - 1) even on overflow.
         raise PipelineTrimError("INT32_MIN would read before the group list")
+    # The group entries are an exact list/tuple of (begin, end)
+    # pairs, checked only on the arm that reads them (a
+    # non-positive count returns above without touching the
+    # list). len()/unpacking alone lets a dict spell the list
+    # with its keys, a str with its characters, and a
+    # bytes/list/dict entry spell begin/end by unpacking.
+    # Entries the downward scan never reaches stay unread.
+    if type(groups) not in (list, tuple):
+        raise PipelineTrimError(
+            "groups is not an exact list/tuple: %r" % (groups,))
     if len(groups) < count:
         raise PipelineTrimError(
             "group list shorter than count: %d < %d" % (len(groups), count))
     while True:
-        begin, end = groups[index]
+        entry = groups[index]
+        if type(entry) is not tuple or len(entry) != 2:
+            raise PipelineTrimError(
+                "group entry is not an exact (begin, end) pair: %r"
+                % (entry,))
+        begin, end = entry
         begin = _u64(begin)
         end = _u64(end)
         if begin == end:
@@ -132,6 +147,13 @@ def pipeline_prologue(count, groups, flag, steps=None):
     """
     if type(flag) is not int:
         raise PipelineTrimError("flag is not an integer: %r" % (flag,))
+    # The step record is a plain list the model appends to: a
+    # tuple/str/dict or a list subclass spelling append would
+    # crash raw (or record a sequence nobody modelled) after
+    # the first native call was already recorded.
+    if steps is not None and type(steps) is not list:
+        raise PipelineTrimError(
+            "steps is not an exact list: %r" % (steps,))
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)
