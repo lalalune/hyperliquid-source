@@ -67,6 +67,10 @@ INPUT_BINDINGS = {0x36a265e: '660f28842400010000', 0x36a2667: '660f15c0', 0x36a2
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not ok:
         raise ValueError(message)
 
