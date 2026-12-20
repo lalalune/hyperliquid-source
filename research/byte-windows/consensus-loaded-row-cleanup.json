@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-loaded-pending-57dbf80",
+      "target": "node115",
+      "component": "consensus",
+      "start": 92127104,
+      "end": 92127408,
+      "label": "Consensus RPC response, drop pending Loaded row during vector growth unwind",
+      "target_body_sha256": "6802cdfef960c06b829e3e00d023bc4f80eec5b929c16f55230c1e9fa648ed8f",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-loaded-row-cleanup/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 304,
+        "body_sha256": "6802cdfef960c06b829e3e00d023bc4f80eec5b929c16f55230c1e9fa648ed8f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE and unwind table, typed row reached from the 400-byte decoder through its growth landing pad. Nine PC-relative fields placed at observed VAs.",
+      "evidence": "research/work-items/RE-008-i3926-loaded-row-cleanup/records.json",
+      "relocations": null
+    }
+  ]
+}
