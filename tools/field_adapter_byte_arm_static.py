@@ -116,11 +116,25 @@ def byte_arm(flag_set,indent_al,byte):
     flag_set, because the call happens only on that arm.
     byte: the ESI value; only its equality with 0x0a is observed.
     """
-    if flag_set and indent_al!=0:
-        return {'indent_call':True,'flag_written':False,'flag_value':None,
-                'outcome':'early_return_al_1'}
-    return {'indent_call':bool(flag_set),'flag_written':True,
-            'flag_value':byte==LF,'outcome':'tail_byte_call'}
+    if type(flag_set) is not bool:
+        raise ValueError('byte-arm flag_set must be an exact bool')
+    if flag_set:
+        # AL is one byte (test al,al at 0x1686ba8): bits above the
+        # byte never reach the test, so 0x100 is the success byte 0.
+        # A float/bool spelling is not that byte. Unconsulted when
+        # the flag is clear, exactly as the call itself is skipped.
+        if type(indent_al) is not int:
+            raise ValueError('byte-arm indent_al must be an exact int')
+        if indent_al&0xff!=0:
+            return {'indent_call':True,'flag_written':False,'flag_value':None,
+                    'outcome':'early_return_al_1'}
+    # The compare is cmp esi,0x0a (83 fe 0a at 0x1686bb7), a dword
+    # compare: bits above ESI never participate, so (1<<32)|0x0a
+    # still writes the flag. A float/bool spelling is not ESI.
+    if type(byte) is not int:
+        raise ValueError('byte-arm byte must be an exact int')
+    return {'indent_call':flag_set,'flag_written':True,
+            'flag_value':byte&0xffffffff==LF,'outcome':'tail_byte_call'}
 
 
 def truth_table():
