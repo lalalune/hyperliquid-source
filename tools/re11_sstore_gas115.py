@@ -836,10 +836,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -878,15 +882,21 @@ I64_MIN, I64_MAX = -(1 << 63), (1 << 63) - 1
 
 
 def s64(x):
+    if type(x) is not int:
+        raise ValueError('s64 requires exact int x')
     x &= M64
     return x - (1 << 64) if x >> 63 else x
 
 
 def sat_add_i64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat_add_i64 requires exact int a/b')
     return max(I64_MIN, min(I64_MAX, s64(a) + s64(b))) & M64
 
 
 def sat_sub_i64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat_sub_i64 requires exact int a/b')
     return max(I64_MIN, min(I64_MAX, s64(a) - s64(b))) & M64
 
 
@@ -1323,6 +1333,8 @@ def controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def wtag(x):
+    if type(x) is not int:
+        raise ValueError('wtag requires exact int x')
     if x == 0:
         return "0"
     if x < 1 << 64:
