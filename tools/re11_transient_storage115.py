@@ -844,10 +844,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -890,6 +894,8 @@ R_OK, R_STATIC, R_NOT_ACTIVATED, R_UNDERFLOW = 0x00, 0x28, 0x2b, 0x2c
 
 # ---------------------------------------------------------------- reconstruction
 def addr_hash(addr, secret, seed, mut=frozenset()):
+    if type(addr) not in (bytes, bytearray) or type(secret) is not int or type(seed) is not int or type(mut) is not frozenset:
+        raise ValueError('addr_hash requires exact bytes/bytearray addr, exact int secret/seed and exact frozenset mut')
     """Outer key hash of a 20-byte address (same folded multiply as the SLOAD account map)."""
     a0, a1, a2 = (int.from_bytes(addr[0:8], "little"), int.from_bytes(addr[8:16], "little"),
                   int.from_bytes(addr[16:20], "little"))
@@ -900,6 +906,8 @@ def addr_hash(addr, secret, seed, mut=frozenset()):
 
 
 def key_hash(key, secret, seed, mut=frozenset()):
+    if type(key) is not int or type(secret) is not int or type(seed) is not int or type(mut) is not frozenset:
+        raise ValueError('key_hash requires exact int key/secret/seed and exact frozenset mut')
     """Inner key hash of a 256-bit slot (four little-endian limbs) with the per-address secret."""
     k = [(key >> (64 * i)) & M64 for i in range(4)]
     p = (k[0] ^ secret) * (k[1] ^ seed)
@@ -1389,6 +1397,8 @@ def controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('wtag requires exact int/None x')
     if x is None:
         return "-"
     if x == 0:
