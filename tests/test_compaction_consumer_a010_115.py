@@ -126,6 +126,41 @@ def test_format_f_against_libc():
         assert c_printf_f(neg_nan) == "-nan"
 
 
+def test_exact_operands():
+    # bool/int-subclass/float operands aliased the native words
+    # (True -> "1"/1.0/"1.000000"); format_f took int/bool too.
+    class I(int):
+        pass
+
+    class F(float):
+        pass
+
+    for bad in (True, I(42), 1.0, "42"):
+        for fn in (to_decimal, u64_to_double, digit_count):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError((fn.__name__, bad))
+    for bad in (-1, 2**64):
+        try:
+            digit_count(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(bad)
+    for bad in (True, 1, F(1.5), "1.5"):
+        try:
+            format_f(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(bad)
+    assert to_decimal(42) == "42"
+    assert format_f(1.5) == "1.500000"
+
+
 def test_pair_table():
     assert len(PAIR_TABLE) == 21
     assert [k for k, _, _ in PAIR_TABLE] == list(range(1, 22))
@@ -392,7 +427,7 @@ def main():
              test_snapshot_add, test_sum_ratio, test_fill_outer,
              test_label_for, test_emit_compaction_stats,
              test_tag_index_and_names, test_final_summary,
-             test_build_map, test_insert_or_assign]
+             test_build_map, test_insert_or_assign, test_exact_operands]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

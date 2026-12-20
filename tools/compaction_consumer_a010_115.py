@@ -105,6 +105,15 @@ def div100(v):
     return q, rem
 
 
+def _exact_int(v, name):
+    # The modelled operands are native words/doubles: bool, an int
+    # subclass or a float must not alias the qword (True formatted
+    # as "1", 1.0 crashed raw on the mask) any more than a str may.
+    if type(v) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return v
+
+
 def digit_count(v):
     """Literal emulation of the binary's digit-count dispatch.
 
@@ -112,6 +121,9 @@ def digit_count(v):
     (magic 0x346dc5d63886594b, >> 75) adding 4 per step, with the
     999999/9999999/99999999 cut-offs adding 5/6/7 to the running count.
     """
+    v = _exact_int(v, "value")
+    if not 0 <= v <= MASK64:
+        raise ValueError("value must be an unsigned 64-bit integer")
     if v <= 9:
         return 1
     if v <= 99:
@@ -146,7 +158,7 @@ def to_decimal(v):
     writing digit pairs from the end of the buffer backwards, then the
     leading one or two digits.
     """
-    v &= MASK64
+    v = _exact_int(v, "value") & MASK64
     if v <= 9:
         return chr(ord("0") + v)
     if v <= 99:
@@ -179,7 +191,7 @@ def u64_to_double(v):
     signed: the standard fixup (t = (v >> 1) | (v & 1), convert t,
     double it).  Both paths equal float(v) on their own domain.
     """
-    v &= MASK64
+    v = _exact_int(v, "value") & MASK64
     if v < (1 << 63):
         return float(v)
     t = (v >> 1) | (v & 1)
@@ -193,6 +205,8 @@ def format_f(x):
     negative (sign-bit-set) QNaN that x86 DIVSD produces, while Python
     prints "nan" for any NaN.
     """
+    if type(x) is not float:
+        raise ValueError("value must be an exact float")
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
