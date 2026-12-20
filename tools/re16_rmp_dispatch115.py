@@ -109,6 +109,8 @@ def call_sites(img, rows):
 
 # ------------------------------------------------------------------ the rebuilt front end
 def be(data, off, w):
+    if type(data) not in (bytes, bytearray) or type(off) is not int or type(w) is not int:
+        raise ValueError('be requires exact bytes/bytearray data and exact int off/w')
     return int.from_bytes(data[off:off + w], "big")
 
 
@@ -116,6 +118,8 @@ FIX_FAST = {}   # filled lazily: unused, kept for readability of `normalise`
 
 
 def normalise(b):
+    if type(b) is not int:
+        raise ValueError('normalise requires exact int b')
     """Marker byte -> (cached tag, payload).  Fix families keep the family tag and their value."""
     if b < 0x80:
         return 0x00, b
@@ -137,6 +141,8 @@ WIDTH = {0xC4: 1, 0xC5: 2, 0xC6: 4, 0xD9: 1, 0xDA: 2, 0xDB: 4, 0xDC: 2, 0xDD: 4,
 
 
 def out_bytes(kind, tail):
+    if type(kind) is not str or type(tail) not in (int, tuple):
+        raise ValueError('out_bytes requires exact str kind and exact int/tuple tail')
     if kind == "eof0":
         return bytes([0]) + bytes(7) + struct.pack("<Q", EOF_PTR)
     if kind == "eof1":
@@ -151,6 +157,8 @@ def out_bytes(kind, tail):
 
 
 def model(tag, aux, data, table, mut=frozenset()):
+    if type(tag) is not int or type(aux) is not int or type(data) not in (bytes, bytearray) or type(table) not in (list, tuple) or type(mut) is not frozenset:
+        raise ValueError('model requires exact int tag/aux, exact bytes/bytearray data, exact list/tuple table and exact frozenset mut')
     """Expected observable outcome of one front-end run: a call (callee, regs) or a return, plus reader state."""
     n = len(data)
     off, rem = 0, n
@@ -260,6 +268,8 @@ def observed(rig, tag, aux, data):
 
 
 def expected(table, tag, aux, data, mut=frozenset()):
+    if type(table) not in (list, tuple) or type(tag) is not int or type(aux) is not int or type(data) not in (bytes, bytearray) or type(mut) is not frozenset:
+        raise ValueError('expected requires exact list/tuple table, exact int tag/aux, exact bytes/bytearray data and exact frozenset mut')
     e = model(tag, aux, data, table, mut)
     if e[0] == "call":
         base_ = e[:9]
