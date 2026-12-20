@@ -7,56 +7,19 @@
 //! replayed with `standard()`, order 1 with `standard().with_big_endian()`. This file has one test, so
 //! the allocator sees only its requests.
 //!
-//! Where #115 calls the allocation-error handler 0x141e264, bincode-fork returns an error; the vector
-//! left behind must still be the target's.
+//! For 0x141e264 compare the prefix and request trace before refusing growth.
+//! The default writer returns an error. The node writer must abort in a child.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+#[path = "support/growth.rs"]
+pub mod growth;
 
-use bincode_fork::{EncodeError, EncoderImpl, VecWriter, Writer, standard};
+use bincode_fork::standard;
 
 const ROWS: &str =
     include_str!("../../../research/work-items/RE-005-i3907-ordered-varint-emulation/vectors.tsv");
 
-struct Counting;
-
-static RECORD: AtomicBool = AtomicBool::new(false);
-static REFUSE: AtomicUsize = AtomicUsize::new(0);
-static COUNT: AtomicUsize = AtomicUsize::new(0);
-static SIZES: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
-
-/// Record a request; true when this request is the one to refuse.
-fn note(size: usize) -> bool {
-    if !RECORD.load(Ordering::SeqCst) {
-        return false;
-    }
-    let at = COUNT.fetch_add(1, Ordering::SeqCst);
-    SIZES[at].store(size, Ordering::SeqCst);
-    at + 1 == REFUSE.load(Ordering::SeqCst)
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if note(layout.size()) {
-            return std::ptr::null_mut();
-        }
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        if note(new_size) {
-            return std::ptr::null_mut();
-        }
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-}
-
-#[global_allocator]
-static GLOBAL: Counting = Counting;
-
-fn row(f: &[&str]) {
+fn vec_row(row: &growth::Row<'_>) {
+    let f = &row.fields;
     let value: u64 = f[1].parse().unwrap();
     let config = match f[2] {
         "0" => standard(),
@@ -65,45 +28,11 @@ fn row(f: &[&str]) {
     };
     let prefill: usize = f[3].parse().unwrap();
     let free: usize = f[4].parse().unwrap();
-    let refuse: usize = f[5].parse().unwrap();
-    let mut writer = VecWriter::with_capacity(prefill + free);
-    let fill: Vec<u8> = (0..prefill).map(|i| 0xA0 + i as u8).collect();
-    writer.write(&fill).unwrap();
-    let mut enc = EncoderImpl::new(writer, config);
-
-    COUNT.store(0, Ordering::SeqCst);
-    REFUSE.store(refuse, Ordering::SeqCst);
-    RECORD.store(true, Ordering::SeqCst);
-    let got = match f[0] {
+    row.encode(prefill, free, 5, config, |enc| match f[0] {
         "u64" => enc.write_u64(value),
         "u32" => enc.write_u32(u32::try_from(value).unwrap()),
         other => panic!("unknown row kind {other}"),
-    };
-    RECORD.store(false, Ordering::SeqCst);
-
-    match f[6] {
-        "ok" => assert!(got.is_ok(), "{f:?}"),
-        // #115 reaches 0x141e264(1, size) and does not return; bincode-fork reports it.
-        "refused" => assert!(
-            matches!(got, Err(EncodeError::Other("allocation failed"))),
-            "{f:?}"
-        ),
-        other => panic!("unexpected outcome {other}"),
-    }
-    let requests: Vec<String> = (0..COUNT.load(Ordering::SeqCst))
-        .map(|i| SIZES[i].load(Ordering::SeqCst).to_string())
-        .collect();
-    let out = enc.into_writer().into_inner();
-    let hex: String = out.iter().map(|b| format!("{b:02x}")).collect();
-    assert_eq!(if hex.is_empty() { "-" } else { &hex }, f[9], "bytes {f:?}");
-    assert_eq!(out.len().to_string(), f[8], "length {f:?}");
-    assert_eq!(out.capacity().to_string(), f[7], "capacity {f:?}");
-    let joined = requests.join(",");
-    assert_eq!(
-        if joined.is_empty() { "-" } else { &joined },
-        f[10],
-        "allocations {f:?}"
-    );
+    });
 }
 
 #[test]
@@ -114,10 +43,10 @@ fn ordered_varint_writers_match_node115_in_both_byte_orders() {
         "fn\tvalue\torder\tprefill\tfree\trefuse\toutcome\tcap\tlen\tbytes\trequests"
     );
     let mut seen = std::collections::BTreeMap::<String, usize>::new();
-    for line in lines {
-        let f: Vec<&str> = line.split('\t').collect();
-        assert_eq!(f.len(), 11, "{line}");
-        row(&f);
+    for row in growth::rows(lines) {
+        let f = &row.fields;
+        assert_eq!(f.len(), 11, "{f:?}");
+        vec_row(&row);
         *seen
             .entry(format!("{}/{}:{}", f[0], f[2], f[6]))
             .or_default() += 1;

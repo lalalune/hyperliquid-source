@@ -1,3 +1,6 @@
+#[path = "support/size.rs"]
+mod size;
+
 use bincode_fork::de::BlockSignature;
 use bincode_fork::{
     Encode, EncodeError, EncoderImpl, SizeWriter, SliceWriter, encode_size, encode_to_vec, standard,
@@ -52,10 +55,7 @@ fn size_overflow_retains_only_complete_writes() {
         for spare in 0..step {
             let start = u64::MAX - used - spare;
             let mut e = EncoderImpl::new(SizeWriter::with_initial(start), standard());
-            assert!(matches!(
-                rows.encode(&mut e),
-                Err(EncodeError::Other("size overflow"))
-            ));
+            size::check("overflow", || rows.encode(&mut e));
             assert_eq!(e.into_writer().bytes_written, start + used);
         }
         used += step;
@@ -80,10 +80,7 @@ fn short_address_and_long_length_prefix() {
 
     let rows: VecDeque<_> = (0..251).map(|_| row(0)).collect();
     let mut e = EncoderImpl::new(SizeWriter::with_initial(u64::MAX - 1), standard());
-    assert!(matches!(
-        rows.encode(&mut e),
-        Err(EncodeError::Other("size overflow"))
-    ));
+    size::check("overflow", || rows.encode(&mut e));
     assert_eq!(e.into_writer().bytes_written, u64::MAX);
     assert_eq!(
         &encode_to_vec(&rows, standard()).unwrap()[..3],
