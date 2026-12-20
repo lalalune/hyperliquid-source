@@ -394,6 +394,8 @@ def tree_search(height, keys, children, key):
 
 
 def trunc_signed(v):
+    if type(v) is not float:
+        raise ValueError('trunc_signed requires an exact float operand')
     if v != v or not -(2.0 ** 63) <= v < 2.0 ** 63:
         return 1 << 63
     return int(v) & U64
@@ -401,6 +403,9 @@ def trunc_signed(v):
 
 def saturate(x, consts):
     """The double-to-u64 conversion at the end of the level-count formula."""
+    if (type(x) is not float or type(consts) is not tuple or len(consts) != 3
+            or any(type(item) is not float for item in consts)):
+        raise ValueError('saturate requires an exact float value and a tuple of three float constants')
     cmax, c63, csat = consts
     bits = struct.unpack("<Q", struct.pack("<d", x))[0]
     if bits & 0x7fff_ffff_ffff_ffff > 0x7fef_ffff_ffff_ffff:
