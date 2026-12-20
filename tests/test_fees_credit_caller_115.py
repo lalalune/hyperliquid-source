@@ -215,5 +215,25 @@ class CallerTests(unittest.TestCase):
         self.assertEqual(len(digest), 64)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_hash_operands(self):
+        class Blob(bytes):
+            pass
+        class Va(int):
+            pass
+        self.assertEqual(T.mask64(1), 1)
+        self.assertEqual(T.crc_hash(b"a", 1, bytearray(b"b")), T.crc_hash(b"a", 1, b"b"))
+        self.assertEqual(T.siphash13_u64(1, 2, 3), T.siphash13_u64(1, 2, 3))
+        for fn, args in ((T.mask64, (True,)), (T.mask64, (Va(1),)),
+                         (T.crc_hash, (Blob(b"a"),)), (T.crc_hash, (True,)),
+                         (T.crc_hash, (1.9,)), (T.crc_hash, ("5",)),
+                         (T.crc_hash, (Va(1),)),
+                         (T.siphash13_u64, (True, 2, 3)),
+                         (T.siphash13_u64, (1, Va(2), 3)),
+                         (T.siphash13_u64, (1, 2, True))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
