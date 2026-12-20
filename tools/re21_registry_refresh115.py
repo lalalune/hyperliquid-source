@@ -215,10 +215,14 @@ class Image:
 
 
 def hx(n):
+    if type(n) is not int:
+        raise ValueError('hx requires exact int n')
     return hex(n)
 
 
 def signed_byte(n):
+    if type(n) is not int:
+        raise ValueError('signed_byte requires exact int n')
     return n - 256 if n >= 128 else n
 
 
@@ -358,6 +362,8 @@ def correlate_calls(edges, copies, rows):
 
 
 def small_key(key, limit):
+    if type(key) not in (bytes, bytearray) or type(limit) is not int:
+        raise ValueError('small_key requires exact bytes/bytearray key and exact int limit')
     """Model only the selected 20-byte zero-prefix and unsigned limit test."""
     if len(key) != 20 or not 0 <= limit <= 65536:
         fail('invalid projection input')
@@ -368,6 +374,8 @@ def small_key(key, limit):
 
 
 def fold64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('fold64 requires exact int a/b')
     if not (0 <= a < 1 << 64 and 0 <= b < 1 << 64):
         fail('hash word out of range')
     product = a * b
@@ -375,6 +383,8 @@ def fold64(a, b):
 
 
 def hash20(key, seed, secret):
+    if type(key) not in (bytes, bytearray) or type(seed) is not int or type(secret) is not int:
+        raise ValueError('hash20 requires exact bytes/bytearray key and exact int seed/secret')
     if len(key) != 20:
         fail('key is not 20 bytes')
     a, b, c = struct.unpack('<QQI', key)
@@ -382,6 +392,8 @@ def hash20(key, seed, secret):
 
 
 def probe20(controls, keys, value, key):
+    if type(controls) not in (list, tuple) or type(keys) not in (list, tuple) or type(value) is not int or type(key) not in (bytes, bytearray):
+        raise ValueError('probe20 requires exact list/tuple controls/keys, exact int value and exact bytes/bytearray key')
     """A bounded model of the observed 16-control candidate/empty scan."""
     count = len(controls)
     if (count < 16 or count & (count - 1) or len(keys) != count or len(key) != 20
@@ -407,6 +419,8 @@ def probe20(controls, keys, value, key):
 
 
 def nested_key32(key):
+    if type(key) not in (bytes, bytearray):
+        raise ValueError('nested_key32 requires exact bytes/bytearray key')
     """Model the selected four-word byte swap and reverse-word stores."""
     if len(key) != 32:
         fail('nested key is not 32 bytes')
@@ -415,6 +429,8 @@ def nested_key32(key):
 
 
 def model_reserve(mask, count, additional):
+    if type(mask) is not int or type(count) is not int or type(additional) is not int:
+        raise ValueError('model_reserve requires exact int mask/count/additional')
     """Model the selected reserve arithmetic for valid synthetic table masks."""
     maximum = (1 << 64) - 1
     if (not 0 <= mask < maximum or not 0 <= count <= maximum
@@ -451,6 +467,8 @@ def model_reserve(mask, count, additional):
 
 
 def refresh_decision(old, new, occupied):
+    if type(old) is not int or type(new) is not int or type(occupied) is not int:
+        raise ValueError('refresh_decision requires exact int old/new/occupied')
     if not (0 <= old <= 255 and 0 <= new <= 255 and occupied >= 0):
         fail('invalid synthetic selector input')
     return {'old': old, 'new': new, 'context_word': occupied,
