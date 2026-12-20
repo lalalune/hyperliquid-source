@@ -228,5 +228,62 @@ class LogEmitTest(unittest.TestCase):
         self.assertEqual(t.lg_topic_bytes(1 << 255)[0], 0x80)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.rd_le(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.rd_be(b'\x34\x12', 0, 2), 0x3412)
+        self.assertEqual(t.rd_sat64(5), 5)
+        self.assertEqual(t.rd_sat64(1 << 64), (1 << 64) - 1)
+        self.assertEqual(t.rd_wtag(None), '-')
+        self.assertEqual(t.rd_wtag(5), '0x5')
+        self.assertEqual(t.mr_words_of(33), 2)
+        self.assertEqual(t.mr_sat_mul(3, 4), 12)
+        self.assertEqual(t.mr_hexs(b'\xab\x01'), 'ab 01')
+        self.assertEqual(t.lg_le(b'\x34\x12', 0, 2), 0x1234)
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', True, 2)),
+                         (t.rd_le, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.rd_le, (b'\x34\x12', 0, Va(2))),
+                         (t.rd_be, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.rd_be, (b'\x34\x12', Va(0), 2)),
+                         (t.rd_sat64, (True,)),
+                         (lambda: t.rd_sat64(5, Mut()), ()),
+                         (t.rd_wtag, (True,)),
+                         (t.rd_wtag, (Va(5),)),
+                         (t.mr_words_of, (True,)),
+                         (t.mr_words_of, (Va(33),)),
+                         (t.mr_sat_mul, (True, 4)),
+                         (t.mr_sat_mul, (3, Va(4))),
+                         (t.mr_hexs, (Blob(b'\xab'),)),
+                         (t.lg_le, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.lg_le, (b'\x34\x12', 0, Va(2)))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
