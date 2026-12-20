@@ -195,6 +195,28 @@ def main():
         aliased[Key(key)] = aliased.pop(key)
         expect_raises("subclass-field-" + key, lambda: destroy_object(aliased))
 
+    # One heap field in two slots is one buffer deleted twice:
+    # across offsets, across a node's strings A/B, and across
+    # an offset and a node. Distinct equal fields still delete
+    # twice; a shared inline field frees nothing.
+    shared_heap = heap(5)
+    expect_raises("heap-alias-offsets",
+                  lambda: destroy_object(obj(
+                      strings={0x3B8: shared_heap, 0x00: shared_heap})))
+    expect_raises("heap-alias-node-ab",
+                  lambda: destroy_object(obj(t318=Node(
+                      "n", str_a=shared_heap, str_b=shared_heap))))
+    expect_raises("heap-alias-offset-node",
+                  lambda: destroy_object(obj(
+                      t318=Node("n", str_a=shared_heap),
+                      strings={0x00: shared_heap})))
+    check("distinct-heap-fields",
+          destroy_object(obj(strings={0x3B8: heap(5), 0x00: heap(5)})),
+          [("delete-string", "0x3b8", 6), ("delete-string", "0x0", 6)])
+    shared_inline = inline()
+    check("shared-inline-field",
+          destroy_object(obj(strings={0x3B8: shared_inline,
+                                      0x00: shared_inline})), [])
     print("checks pass (%d checks)" % len(CHECKS))
 
 
