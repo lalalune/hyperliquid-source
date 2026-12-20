@@ -89,14 +89,20 @@ class Machine(TraceMachine):
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
 def bswap(x):
+    if type(x) is not int:
+        raise ValueError('bswap requires exact int x')
     return int.from_bytes(x.to_bytes(8, "little"), "big")
 
 
@@ -127,6 +133,8 @@ def keccak_f(lanes):
 
 
 def keccak256(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('keccak256 requires exact bytes/bytearray data')
     rate, st = 136, [0] * 25
     buf = bytearray(data) + b"\x01"
     buf += bytes((-len(buf)) % rate)
@@ -431,6 +439,8 @@ def sd_regions(c):
 
 # ---------------------------------------------------------------- SELFDESTRUCT: reconstruction
 def satadd(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('satadd requires exact int a/b')
     """Signed 64-bit add that saturates (add; cmovo with 0x8000.. xor sign)."""
     s = ((a + b) & M64)
     sa, sb = a - (1 << 64) if a >> 63 else a, b - (1 << 64) if b >> 63 else b
@@ -1141,6 +1151,8 @@ KS = {}
 
 
 def tag(x):
+    if type(x) is not int:
+        raise ValueError('tag requires exact int x')
     return f"{x:#x}" if x < 1 << 20 else (f"2^{x.bit_length() - 1}" if x & (x - 1) == 0 else "w" + hashlib.sha256(
         x.to_bytes(32, "little")).hexdigest()[:6])
 
