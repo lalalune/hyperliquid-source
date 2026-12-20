@@ -106,7 +106,6 @@ class NegativeControls(unittest.TestCase):
             m.call(0, h.ENTRY + 2)
 
 
-
 class ExactTypeControls(unittest.TestCase):
     def test_exact_operands(self):
         class Va(int):
@@ -138,6 +137,32 @@ class ExactTypeControls(unittest.TestCase):
                          (h.check_digest, (bytearray(b'x'),))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+
+
+class ExactConvertInputs(unittest.TestCase):
+    CONSTS = (10.0, 2.0 ** 63, 8.0)
+
+    def test_int_bool_and_shape_spellings_refused(self):
+        # trunc_signed(1)/trunc_signed(True) let an int/bool spell the
+        # double, and saturate read an int value, list constants or
+        # int constants as its f64 conversion operands.
+        for call in (lambda: h.trunc_signed(1),
+                     lambda: h.trunc_signed(True),
+                     lambda: h.saturate(1, self.CONSTS),
+                     lambda: h.saturate(True, self.CONSTS),
+                     lambda: h.saturate(1.0, list(self.CONSTS)),
+                     lambda: h.saturate(1.0, (10, 2.0 ** 63, 8.0))):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_convert_inputs_unchanged(self):
+        self.assertEqual(h.trunc_signed(1.9), 1)
+        self.assertEqual(h.trunc_signed(-1.9), (-1) & h.U64)
+        self.assertEqual(h.trunc_signed(float("nan")), 1 << 63)
+        self.assertEqual(h.trunc_signed(2.0 ** 63), 1 << 63)
+        self.assertEqual(h.saturate(5.0, self.CONSTS), 5)
+        self.assertEqual(h.saturate(-1.0, self.CONSTS), 0)
+        self.assertEqual(h.saturate(25.0, self.CONSTS), h.U64)
 
 if __name__ == "__main__":
     unittest.main()
