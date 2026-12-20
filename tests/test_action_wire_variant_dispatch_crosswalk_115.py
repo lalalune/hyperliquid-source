@@ -42,6 +42,29 @@ class ActionWireVariantDispatchCrosswalkTests(unittest.TestCase):
         with self.assertRaisesRegex(packet.EvidenceError, "VoteGlobal default row"):
             packet.check_image(self.image, mutated)
 
+    def test_non_canonical_variant_rows_are_rejected(self):
+        # variants.tsv spells index/tag_word canonically and every
+        # field is an exact string; padded/leading-zero/underscore
+        # spellings, non-string names and extra columns are not
+        # that evidence and must not join to a dispatch arm.
+        mutations = [
+            lambda rows: rows[1].update(index=" 1"),
+            lambda rows: rows[1].update(index="01"),
+            lambda rows: rows[1].update(rust_variant=123),
+            lambda rows: rows[1].update(wire_name=b"approveAgent"),
+            lambda rows: rows[1].update(tag_word="0X87"),
+            lambda rows: rows[1].update(tag_word=" 0x87 "),
+            lambda rows: rows[1].update(tag_word="0x8_7"),
+            lambda rows: rows[1].update(extra="x"),
+        ]
+        for mutate in mutations:
+            mutated = [dict(row) for row in self.variants]
+            mutate(mutated)
+            with self.assertRaises(packet.EvidenceError):
+                packet.check_image(self.image, mutated)
+        with self.assertRaises(packet.EvidenceError):
+            packet.check_image(self.image, tuple(self.variants))
+
     def test_changed_table_entry_is_rejected(self):
         data = bytearray(self.image.data)
         offset = self.image.offset(packet.TABLE_BASE + 20 * 4, 4)
