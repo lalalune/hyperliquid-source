@@ -61,6 +61,12 @@ def _chain(node):
 def _select(nodes):
     expected = EXPECTED_SLOT
     for index, node in enumerate(nodes):
+        # Each touched link is a modelled chain node: a duck
+        # node spelling slot/next_node fed the walk a slot the
+        # chain never linked.  Links past the selected node
+        # stay unadvanced/unread.
+        if type(node) is not Node:
+            raise ValueError("chain node must be an exact Node")
         slot = _qword(node.slot)
         # 0x5d556f4 compares slot 3. Only its equality edge loads
         # the last link at 0x5d556fd and calls slot 4 directly.
@@ -80,8 +86,12 @@ def resolve_value(holder, resolver, events):
     """Return r13 per the resolver phase of the routine."""
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     slot = _qword(holder.inner_slot)
     if slot != RESOLVER_SLOT:
+        if not callable(resolver):
+            raise ValueError("resolver must be callable")
         events.append(("resolver_call", slot))
         return _qword(resolver(holder))
     return _qword(holder.fallback_value)
@@ -102,6 +112,15 @@ def insert(holder, producer, resolver, consumer, events):
     # tuple/dict sink cannot crash after the producer ran.
     if type(events) is not list:
         raise ValueError("events must be an exact list")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
+    # Refuse non-callable producer/consumer before the walk:
+    # either crashed raw only after the producer event (or the
+    # lock landing pad) had already been recorded.
+    for callee, name in ((producer, "producer"),
+                         (consumer, "consumer")):
+        if not callable(callee):
+            raise ValueError("%s must be callable" % name)
     index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
     produced = producer(node)
@@ -135,6 +154,8 @@ def insert(holder, producer, resolver, consumer, events):
         raise ValueError("consumer result must be an exact integer")
     result &= 0xFF
     if result == 0:
+        if type(holder.component) is not str:
+            raise ValueError("component must be an exact string")
         events.append(("log", LOG_FILE, LOG_FORMAT,
                        holder.component, r13, length))
     return result
