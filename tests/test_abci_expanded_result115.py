@@ -514,3 +514,34 @@ class SingletonAliasExactBytesTest(unittest.TestCase):
             evidence.singleton_alias(b'a' * 20, b'a' * 20, b'b' * 20), b'b' * 20)
         self.assertEqual(
             evidence.singleton_alias(b'a' * 20, b'c' * 20, b'b' * 20), b'a' * 20)
+
+
+class LsdaOrderTransferRangeTest(unittest.TestCase):
+
+    def _lsda(self, rows, **fkw):
+        table = b''.join(bytes(r) for r in rows)
+        data = bytes([0xff, 0xff, 1, len(table)]) + table
+        secs = [dict(name='.gcc_except_table', type=1, flags=2, address=0x1000, offset=0, size=len(data))]
+        fde = dict(start=0x2000, end=0x2010, lsda=0x1000, role='r')
+        fde.update(fkw)
+        return data, secs, fde
+
+    def test_lsda_requires_ordered_positive_rows(self):
+        for rows in [[(0, 0, 0, 0)], [(16, 0, 0, 0)], [(0, 4, 0, 0), (2, 2, 0, 0)],
+                     [(4, 2, 0, 0), (0, 2, 0, 0)]]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                evidence.lsda_rows(*self._lsda(rows))
+        for fkw in [dict(start=-0x100, end=0x10), dict(start=(1 << 64) - 8, end=(1 << 64) + 8)]:
+            with self.subTest(fkw=fkw), self.assertRaises(ValueError):
+                evidence.lsda_rows(*self._lsda([(0, 2, 0, 0)], **fkw))
+        self.assertEqual(len(evidence.lsda_rows(*self._lsda([(0, 2, 0, 0), (2, 2, 0, 0)]))), 2)
+
+    def test_transfer_targets_stay_in_u64_space(self):
+        import struct as _s
+        for va, raw in [(-100, b'\xe8\x00\x00\x00\x00'),
+                        (0x100, b'\xe8' + _s.pack('<i', -0x1000)),
+                        ((1 << 64) - 2, b'\xe8\x00\x00\x00\x00'),
+                        (True, b'\xe8\x00\x00\x00\x00')]:
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                evidence.decode_transfer(va, raw)
+        self.assertEqual(evidence.decode_transfer(0x1000, b'\xe8\x00\x00\x00\x00'), ('rel', 0x1005))
