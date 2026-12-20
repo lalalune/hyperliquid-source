@@ -18,6 +18,11 @@ class Machine(cpu.Machine):
 def put(m,a,v,n=8):
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def evaluate(image,which,value,count,flag=0):
+ # The site selector and the value/count/flag operands are exact
+ # integers: which=-1 silently evaluated the last ABI site,
+ # which=True aliased site 1, bool operands aliased 1, and a
+ # float value crashed in put instead of refusing.
+ if any(type(v) is not int for v in (which,value,count,flag)) or not 0<=which<len(SITES):raise ValueError('domain')
  a,b,width,abi=SITES[which]
  if not 0<=value<1<<width or not 0<=count<=cpu.U64 or not 0<=flag<=255:raise ValueError('domain')
  m=Machine(image);m.counter=RECORD+0x10 if abi=='inline' else COUNTER
