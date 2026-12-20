@@ -118,5 +118,21 @@ class ScratchPairTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class PairForTagByteWidthTests(unittest.TestCase):
+    # The tag is the byte at config+0x48: exact ints wrap at
+    # byte width and bool/float/str/int-subclass spellings
+    # are refused instead of aliasing that byte.
+    def test_byte_width_and_exact_int_spelling(self):
+        self.assertEqual(subject.pair_for_tag(62),(2,False))
+        self.assertEqual(subject.pair_for_tag(256+62),(2,False))
+        self.assertEqual(subject.pair_for_tag(-194),(2,False))
+        self.assertEqual(subject.pair_for_tag(0),(2,True))
+        class Sub(int):
+            pass
+        for tag in (True,62.0,'62',Sub(62),None):
+            with self.assertRaisesRegex(ValueError,'exact integer'):
+                subject.pair_for_tag(tag)
+
+
 if __name__=='__main__':
     unittest.main()
