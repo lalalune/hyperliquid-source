@@ -1,0 +1,102 @@
+$ CARGO_NET_OFFLINE=true python3 -B research/work-items/RE-005-i3907-serialization-diagnostic-objects/verify.py --build
+
+running 3 tests
+test tests::count_overflow - should panic ... ok
+test tests::count_refund_and_consume ... ok
+test tests::refund_underflow - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-005 #3907 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4bd699dea2da62259701d5b93c16a83e0f1e6f3fb99927fd573c913a40d89bfc compiler.json
+ed148cde77bed3bf2f6a2f52c4a5fec501747d1f0a38603fbeeaadc74303e230 owners.bin
+60f86cf2e390f1bbbcc91939f29cc74ceec5613b8a7f1e80547ee1a9db5cef00 records.json
+b8e9b44bb807ac9bc5b9648512e7cbdf94df7f43c615afc9540bcb87e3b0afa9 placed.bin
+0x434850 file refund 38 bytes, 0 direct refs, 0 slots, serialization
+0x437b43 file words 36 bytes, 0 direct refs, 0 slots, serialization
+0x439c31 file count 37 bytes, 0 direct refs, 0 slots, serialization
+0x43a956 file navigate 95 bytes, 0 direct refs, 0 slots, rust-alloc
+0x43b857 diagnostic literal 2 bytes, 1 direct refs, 0 slots, serialization
+0x444056 file consumed 31 bytes, 0 direct refs, 0 slots, serialization
+0x448063 diagnostic literal 30 bytes, 2 direct refs, 0 slots, serialization
+0x4553c0 diagnostic literal 16 bytes, 2 direct refs, 0 slots, serialization
+0x4561f0 diagnostic literal 16 bytes, 1 direct refs, 0 slots, serialization
+0x458f10 diagnostic literal 8 bytes, 1 direct refs, 0 slots, serialization
+0x4592a8 diagnostic literal 8 bytes, 1 direct refs, 0 slots, serialization
+0x459870 diagnostic literal 8 bytes, 1 direct refs, 0 slots, serialization
+0x459990 diagnostic literal 8 bytes, 1 direct refs, 0 slots, serialization
+0x459f4c diagnostic literal 4 bytes, 1 direct refs, 0 slots, serialization
+0x45a178 diagnostic literal 4 bytes, 1 direct refs, 0 slots, serialization
+0x46e7c2 diagnostic literal 2 bytes, 2 direct refs, 0 slots, rust-core
+0x46e7c4 diagnostic literal 1 bytes, 6 direct refs, 0 slots, rust-core
+0x46e7c5 diagnostic literal 2 bytes, 6 direct refs, 0 slots, rust-core
+0x46e84c diagnostic literal 1 bytes, 2 direct refs, 0 slots, rust-core
+0x46e84d diagnostic literal 1 bytes, 2 direct refs, 0 slots, rust-core
+0x46e92e diagnostic literal 2 bytes, 2 direct refs, 0 slots, rust-core
+0x5eb093 diagnostic literal 50 bytes, 1 direct refs, 0 slots, serialization
+0x5eb108 diagnostic literal 72 bytes, 1 direct refs, 0 slots, serialization
+0x5eb150 diagnostic literal 101 bytes, 1 direct refs, 0 slots, serialization
+0x5eb1b5 diagnostic literal 64 bytes, 1 direct refs, 0 slots, serialization
+0x5eb225 diagnostic literal 52 bytes, 1 direct refs, 0 slots, serialization
+0x5f430e diagnostic literal 6 bytes, 1 direct refs, 0 slots, serialization
+0x5f7356 diagnostic literal 156 bytes, 1 direct refs, 0 slots, serialization
+0x60f7b7 diagnostic literal 12 bytes, 1 direct refs, 0 slots, serialization
+0x60f7f5 diagnostic literal 11 bytes, 1 direct refs, 0 slots, serialization
+0x618058 diagnostic literal 17 bytes, 1 direct refs, 0 slots, serialization
+0x9173df diagnostic literal 50 bytes, 1 direct refs, 0 slots, serialization
+0x917411 diagnostic literal 64 bytes, 1 direct refs, 0 slots, serialization
+0x919611 diagnostic literal 19 bytes, 1 direct refs, 0 slots, serialization
+0x936686 diagnostic literal 12 bytes, 1 direct refs, 0 slots, serialization
+0x938568 diagnostic literal 9 bytes, 1 direct refs, 0 slots, serialization
+0x938666 diagnostic literal 11 bytes, 1 direct refs, 0 slots, serialization
+0x93a9f1 diagnostic literal 6 bytes, 1 direct refs, 0 slots, serialization
+0x64078f8 PadAdapter 48 bytes, 6 direct refs, 3 slots, rust-core
+0x642dbd0 Location count 24 bytes, 1 direct refs, 1 slots, serialization
+0x642e2a0 Location refund 24 bytes, 13 direct refs, 1 slots, serialization
+0x643b688 Location count 24 bytes, 4 direct refs, 1 slots, serialization
+0x6440bd8 Location count 24 bytes, 2 direct refs, 1 slots, serialization
+0x644f218 Location words 24 bytes, 1 direct refs, 1 slots, serialization
+0x644f3a0 Location refund 24 bytes, 1 direct refs, 1 slots, serialization
+0x64a3718 Location navigate 24 bytes, 1 direct refs, 1 slots, rust-alloc
+0x64b0ef0 Location count 24 bytes, 18 direct refs, 1 slots, serialization
+0x64b0f08 Location words 24 bytes, 1 direct refs, 1 slots, serialization
+0x64b0f20 Location consumed 24 bytes, 3 direct refs, 1 slots, serialization
+0x64b0ff0 Location refund 24 bytes, 11 direct refs, 1 slots, serialization
+0x64bcb78 Location count 24 bytes, 8 direct refs, 1 slots, serialization
+Earlier EvmKvs probe has bincode_fork/src/lib.rs 245:22, target z_forks/bincode-fork/src/lib.rs 171:22
+{'users': 74, 'references': 119, 'location_uses': 64, 'data_objects': 51, 'raw_bytes': 1398, 'relative_slots': 15, 'bytes_by_owner': {'serialization': 1222, 'rust-alloc': 119, 'rust-core': 57}, 'support_functions': 23, 'support_bytes': 21097, 'unplaced_equal': 19912, 'non_field_equal': 19853}
+
+$ python3 -B tools/run_tests.py tests --only test_serialization_diagnostic_objects_115.py
+
+[1/1] test_serialization_diagnostic_objects_115.py
+test_all_callers_and_scoped_ownership (test_serialization_diagnostic_objects_115.DiagnosticObjects115.test_all_callers_and_scoped_ownership) ... ok
+test_corrupt_every_file_byte (test_serialization_diagnostic_objects_115.DiagnosticObjects115.test_corrupt_every_file_byte) ... ok
+test_registration_and_raw_replay (test_serialization_diagnostic_objects_115.DiagnosticObjects115.test_registration_and_raw_replay) ... ok
+test_reject_misdirected_or_missing_relative_words (test_serialization_diagnostic_objects_115.DiagnosticObjects115.test_reject_misdirected_or_missing_relative_words) ... ok
+test_two_upstream_layouts (test_serialization_diagnostic_objects_115.DiagnosticObjects115.test_two_upstream_layouts) ... z_forks/bincode-fork/src/de/mod.rs:163:24: warning: hiding a lifetime that's elided elsewhere is confusing: the lifetime is elided here, the same lifetime is hidden here
+warning: 1 warning emitted
+z_forks/bincode-fork/src/de/mod.rs:163:24: warning: hiding a lifetime that's elided elsewhere is confusing: the lifetime is elided here, the same lifetime is hidden here
+warning: 1 warning emitted
+
+running 3 tests
+test tests::count_overflow - should panic ... ok
+test tests::count_refund_and_consume ... ok
+test tests::refund_underflow - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.804s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 -B research/work-items/RE-005-node115-serialization-data-references/refs.py
+192 windows, 205 distinct RIP-relative destinations
+  .data.rel.ro   covered      27
+  .got           not covered  44
+  .rodata        covered      113
+  .text          not covered  21

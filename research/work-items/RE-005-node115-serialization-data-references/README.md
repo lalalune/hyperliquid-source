@@ -18,8 +18,8 @@ Observations ([offline.log](offline.log))
 
 | Section | Destinations | Covered by a registered data window |
 | --- | ---: | ---: |
-| `.rodata` | 113 (58 start with printable text, 55 do not) | 80 |
-| `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 14 |
+| `.rodata` | 113 (58 start with printable text, 55 do not) | 113 |
+| `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 27 |
 | `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 |
 | `.text` | 21 (function addresses taken with `lea`) | code windows, not data |
 
@@ -27,10 +27,13 @@ The original [offline log](offline.log) predates the data registrations.
 The [fork CGU comparison](../RE-005-node115-serialization-fork-cgu-data/)
 covered 30 read-only and 14 .data.rel.ro destinations. The
 [dispatch comparison](../RE-005-i3907-serialization-dispatch-tables/)
-added 24 tables and 26 other read-only objects. Both updates used
+added 24 tables and 26 other read-only objects. The
+[diagnostic comparison](../RE-005-i3907-serialization-diagnostic-objects/)
+covers the remaining 33 read-only destinations, 12 panic Locations
+and the 48-byte PadAdapter vtable. All three updates used
 `refs.py --write` to refresh only the `covered_by` column.
 
-Inferences (not checked byte by byte here)
+Inferences at the initial inventory
 ------------------------------------------
 
 - The vtable-shaped `.data.rel.ro` objects have no drop pointer, size and align 8 (one 16/8, one 1/1) and a
@@ -40,10 +43,10 @@ Inferences (not checked byte by byte here)
 - The text destinations include fork error variant and field names (`UnexpectedVariant`, `LimitExceeded`,
   `InvalidCharEncoding`) and type_name strings such as `core::option::Option<node::gossip_rpc::GossipSta...`.
 
-Unknowns and next step
+Limits of the inventory
 ----------------------
 
-- Object extents in `.rodata` are not decided: a destination is a start, not a size.
+- A reference supplies an address. The linked comparison packets establish the measured extents.
 - No data window is registered by this packet. Each object needs a compiled source (a rustc object holding
   the same literal, vtable or Location) before it can be compared; the 21 `.text` and 44 `.got`
   destinations depend on the linker, not on serialization source.
