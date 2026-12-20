@@ -141,7 +141,9 @@ class Image:
         self._relocations = None
 
     def locate(self, va, size):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+        # Exact ints only: bool/int subclasses spell a VA/size
+        # (size=True reads one byte) the caller never named as ints.
+        if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             fail('invalid file-backed range')
         hits = [s for s in self.sections if s['type'] != 8 and s['address'] <= va
                 and va + size <= s['address'] + s['size']]
@@ -398,7 +400,7 @@ def probe20(controls, keys, value, key):
     count = len(controls)
     if (count < 16 or count & (count - 1) or len(keys) != count or len(key) != 20
             or not 0 <= value < 1 << 64
-            or any(not isinstance(c, int) or not 0 <= c <= 255 for c in controls)):
+            or any(type(c) is not int or not 0 <= c <= 255 for c in controls)):
         fail('invalid synthetic table')
     if any(k is not None and len(k) != 20 for k in keys):
         fail('invalid synthetic key')
