@@ -132,7 +132,25 @@ def _count(control, name):
     (bool refused), wide spellings wrap as the dword does. A
     bool or int subclass assigned after construction would
     otherwise spell the count the release arms compare."""
-    value = getattr(control, name)
+    # Only an exact str key in the instance dict is the stored
+    # count: getattr also spelled a deleted count through a
+    # class attribute, and found a str-subclass dict key
+    # through hash equality, so the release arms compared a
+    # count nobody stored.
+    try:
+        state = object.__getattribute__(control, "__dict__")
+    except AttributeError:
+        state = None
+    value = None
+    found = False
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                value = state[key]
+                found = True
+                break
+    if not found:
+        raise ValueError("%s count is missing" % name)
     if type(value) is not int:
         raise ValueError("%s count must be an exact integer" % name)
     return value & MASK32
