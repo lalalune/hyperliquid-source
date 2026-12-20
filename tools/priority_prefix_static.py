@@ -66,6 +66,12 @@ def numeric_certificate(prefix):
 
 
 def transfer_certificate(prefix):
+    # The certificate reads fixed offsets up to 0x165+4: a
+    # bytearray/subclass spelling aliases the captured prefix
+    # bytes, and a short prefix crashed with IndexError instead
+    # of refusing (cf. numeric_certificate above).
+    if type(prefix) is not bytes or len(prefix) < PREFIX_SIZE:
+        raise ValueError('transfer certificate requires an exact bytes prefix')
     edges = {}
     for site, (opcode, _) in BRANCHES.items():
         raw = prefix[site:site+6]
