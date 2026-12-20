@@ -63,6 +63,12 @@ def _bytes_like(value, name):
     if type(value) in (bytes, bytearray):
         return bytes(value)
     if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            # tobytes() would compact a strided view or flatten a
+            # multi-dimensional one, spelling a span (e.g. a
+            # fabricated ".id" suffix) that exists nowhere
+            # contiguous in the buffer the caller supplied.
+            raise ValueError("%s must be a contiguous bytes-like buffer" % name)
         return value.tobytes()
     raise ValueError("%s must be text or a bytes-like buffer" % name)
 

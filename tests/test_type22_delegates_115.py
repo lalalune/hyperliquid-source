@@ -248,6 +248,17 @@ def test_exact_span_shapes_and_nested_options_refused():
         with pytest.raises(ValueError):
             make()
     assert ends_with(memoryview(b"x.id"), ".id") is True
+    # A strided view compacts to a ".id" suffix that exists
+    # nowhere contiguous; a multi-dimensional view flattens
+    # the same way. Both refuse instead of fabricating a hit,
+    # while a contiguous view still spells its span.
+    with pytest.raises(ValueError):
+        ends_with(memoryview(b"x\x00.\x00i\x00d\x00")[::2], ".id")
+    with pytest.raises(ValueError):
+        string_compare(memoryview(b"a\x00b\x00")[::2], b"ab")
+    with pytest.raises(ValueError):
+        ends_with(memoryview(b"x.id\x00\x00\x00\x00").cast("B", [2, 4]), ".id")
+    assert ends_with(memoryview(b"x.id"), memoryview(b".id")) is True
     # A falsy non-text nested spelling cannot take the bare arm
     # when the long emission is otherwise selected...
     for bad in (0, [], None, False):
