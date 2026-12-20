@@ -250,5 +250,20 @@ class Evidence(unittest.TestCase):
             tool.main(["--no-such-option"])
 
 
+
+class ExactHashInputs(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        self.assertEqual(tool.u64(b"\x01" + bytes(7), 0), 1)
+        self.assertEqual(len(tool.hash_of(1)), 32)
+        for fn, args in ((tool.u64, (Blob(bytes(8)), 0)),
+                         (tool.u64, (bytes(8), True)),
+                         (tool.hash_of, (True,)),
+                         (tool.rel_of, (True,))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
+
 if __name__ == "__main__":
     unittest.main()

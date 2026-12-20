@@ -1643,15 +1643,21 @@ GARB = bytes([FILL]) * 0x48
 
 
 def u64(data, at):
+    if type(data) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('u64 requires exact bytes/bytearray data and exact int offset')
     return struct.unpack_from("<Q", data, at)[0]
 
 
 def hash_of(value):
+    if type(value) is not int:
+        raise ValueError('hash_of requires exact int value')
     """A 32 byte hash ordered like its integer: 4 big-endian bytes then a sha256 tail."""
     return value.to_bytes(4, "big") + hashlib.sha256(b"h%d" % value).digest()[:K32 - 4]
 
 
 def rel_of(value):
+    if type(value) is not int:
+        raise ValueError('rel_of requires exact int value')
     if STACK_TOP - STACK_SIZE <= value < STACK_TOP:
         return "stack"
     return value - HEAP_BASE if HEAP_BASE <= value < HEAP_BASE + HEAP_SIZE else value
