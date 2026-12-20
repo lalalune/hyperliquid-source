@@ -83,5 +83,54 @@ class BlockStepSamplerItemsTests(unittest.TestCase):
         self._rejects(self._patch(0x5b2a41b + 2, b'\x68'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with self.assertRaises(ValueError):
+            packet.read_va(bytearray(64), 0, 1)
+        with self.assertRaises(ValueError):
+            packet.read_va(bytes(64), True, 1)
+        with self.assertRaises(ValueError):
+            packet.fixed(bytes(64), 0, b'00')
+        with self.assertRaises(ValueError):
+            packet.call_target(bytearray(64), 0)
+        with self.assertRaises(ValueError):
+            packet.relative_relocations(bytearray(64))
+        with self.assertRaises(ValueError):
+            packet.text(bytearray(64))
+        with self.assertRaises(ValueError):
+            packet.frame_starts(FdesList())
+        with self.assertRaises(ValueError):
+            packet.direct_calls(bytes(64), True)
+        with self.assertRaises(ValueError):
+            packet.minute_of_day(True)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(64), [])
+        with self.assertRaises(ValueError):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
+class FrameEntryExactTypeControls(unittest.TestCase):
+    def test_frame_starts_entries_and_va_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.frame_starts([{'start': 0, 'end': 16}])(5), 0)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_starts([EntryDict(start=0, end=16)])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_starts([{'start': True, 'end': 16}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_starts([{'start': 0, 'end': True}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_starts([{'start': 0, 'end': 16}])(True)
+
 if __name__ == '__main__':
     unittest.main()
