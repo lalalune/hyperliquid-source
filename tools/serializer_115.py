@@ -267,8 +267,10 @@ def escape_letter(byte):
 
 def escape_copy(data):
     """0x61d0f30: backslash-escape a (ptr, len) value into a string."""
+    if type(data) is not bytes:
+        raise ValueError('exact bytes data required')
     out = bytearray()
-    for byte in bytes(data):
+    for byte in data:
         if escape_predicate(byte):
             out.append(0x5C)
             out.append(escape_letter(byte))
@@ -297,7 +299,8 @@ def hex_encode(data, uppercase_flag):
     per byte). With flag 0 the helper replaces out with the raw
     input bytes instead -- modelled and tested, never taken here.
     """
-    data = bytes(data)
+    if type(data) is not bytes or type(uppercase_flag) is not int:
+        raise ValueError('exact bytes data and exact int flag required')
     if not uppercase_flag:
         return data
     out = bytearray()
@@ -312,8 +315,8 @@ def hex_encode(data, uppercase_flag):
 
 def format_double(value):
     """Kind 10: "%f" via vsnprintf into a 328-byte buffer."""
-    if not isinstance(value, float):
-        raise ValueError("double kind needs a float: %r" % (value,))
+    if type(value) is not float:
+        raise ValueError("double kind needs an exact float: %r" % (value,))
     text = "%f" % value
     if len(text) >= DOUBLE_FORMAT_BUFFER:
         raise ValueError("%%f output exceeds the 328-byte buffer")
@@ -332,6 +335,10 @@ class EnumMap:
     """
 
     def __init__(self, entries):
+        if type(entries) is not dict or any(
+                type(k) is not int or type(v) is not str
+                for k, v in entries.items()):
+            raise ValueError('exact dict of exact int keys/str names required')
         self.entries = dict(entries)
 
     def lookup(self, key):
@@ -352,6 +359,8 @@ def serialize(kind, value, enum_maps=None):
     """
     if enum_maps is None:
         enum_maps = {}
+    if type(enum_maps) is not dict:
+        raise ValueError('exact dict enum_maps required')
     kind = _exact_int(kind, "kind") & UINT32_MAX
     if not 0 <= kind <= KIND_MAX or kind in UNSUPPORTED_KINDS:
         return (False, None)

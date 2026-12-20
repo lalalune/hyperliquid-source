@@ -213,5 +213,37 @@ def main():
     return 1 if bad else 0
 
 
+
+def test_exact_operands():
+    class Blob(bytes):
+        pass
+    class Va(int):
+        pass
+    class Fl(float):
+        pass
+    class Mp(dict):
+        pass
+    check("exact escape", m.escape_copy(b"a#b"), b"a\\#b")
+    check("exact hex", m.hex_encode(b"\x00\xff", 1), b"00FF")
+    check("exact double", m.format_double(1.5), "1.500000")
+    for fn, args in ((m.escape_copy, (bytearray(b"a"),)),
+                     (m.escape_copy, (Blob(b"a"),)),
+                     (m.escape_copy, ([97],)),
+                     (m.hex_encode, (bytearray(b"a"), 1)),
+                     (m.hex_encode, (b"a", True)),
+                     (m.hex_encode, (b"a", Va(1))),
+                     (m.format_double, (Fl(1.5),)),
+                     (m.EnumMap, (Mp({1: "one"}),)),
+                     (m.EnumMap, ({True: "one"},)),
+                     (m.serialize, (11, 1, Mp()))):
+        try:
+            fn(*args)
+        except ValueError:
+            check("exact refuse %r" % (args,), True, True)
+        else:
+            check("exact refuse %r" % (args,), False, True)
+
+test_exact_operands()
+
 if __name__ == "__main__":
     sys.exit(main())
