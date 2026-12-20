@@ -293,5 +293,72 @@ class TestIdentities(unittest.TestCase):
         self.assertEqual(len(TYPE_ENCRYPTION_PROVIDER), 18)
 
 
+class DeletedModelledFieldsTest(unittest.TestCase):
+    """A field deleted after construction refuses with ValueError
+    on every read path, not a raw AttributeError."""
+
+    def assertDeletedRefuses(self, obj, field, fn):
+        delattr(obj, field)
+        with self.assertRaises(ValueError):
+            fn()
+
+    def test_status_and_record(self):
+        for field in ("code", "message"):
+            status = Status(1, "x")
+            self.assertDeletedRefuses(
+                status, field, lambda: status == Status(1, "x"))
+            status = Status(1, "x")
+            self.assertDeletedRefuses(status, field, lambda: repr(status))
+        for field in ("manager", "invoker", "functor"):
+            record = FactoryRecord(0x5FEFA50, 0x5FF6D60)
+            self.assertDeletedRefuses(record, field, record.clone)
+            record = FactoryRecord(0x5FEFA50, 0x5FF6D60)
+            self.assertDeletedRefuses(
+                record, field,
+                lambda: record == FactoryRecord(0x5FEFA50, 0x5FF6D60))
+
+    def test_slot_and_control(self):
+        slot = SharedSlot()
+        self.assertDeletedRefuses(slot, "control", slot.release)
+        slot = SharedSlot()
+        self.assertDeletedRefuses(
+            slot, "control", lambda: slot.store("o", ControlBlock("o")))
+        for field in ("vtable", "use_count", "weak_count", "object"):
+            control = ControlBlock("o")
+            self.assertDeletedRefuses(control, field, lambda: repr(control))
+        for field in ("use_count", "weak_count"):
+            slot = SharedSlot()
+            control = ControlBlock("o")
+            slot.store("o", control)
+            self.assertDeletedRefuses(control, field, slot.release)
+
+    def test_registry_walk(self):
+        registry = ObjectRegistry()
+        self.assertDeletedRefuses(
+            registry, "libraries", lambda: lookup(registry, "ROT13:32"))
+        registry = ObjectRegistry()
+        registry.add_library(encryption_library())
+        self.assertDeletedRefuses(
+            registry, "parent", lambda: lookup(registry, "NOPE"))
+        library = encryption_library()
+        self.assertDeletedRefuses(
+            library, "entries", lambda: library.map_get(TYPE_BLOCK_CIPHER))
+        for field in ("pattern", "elements"):
+            entry = encryption_library().entries[TYPE_BLOCK_CIPHER][2]
+            self.assertDeletedRefuses(
+                entry, field, lambda: entry.matches("ROT13:32"))
+        entry = encryption_library().entries[TYPE_BLOCK_CIPHER][2]
+        library = ObjectLibrary("encryption")
+        library.entries[TYPE_BLOCK_CIPHER] = [entry]
+        registry = ObjectRegistry()
+        registry.add_library(library)
+        self.assertDeletedRefuses(
+            entry, "record", lambda: lookup(registry, "ROT13:32"))
+        registry = ObjectRegistry()
+        self.assertDeletedRefuses(
+            registry, "libraries",
+            lambda: registry.add_library(encryption_library()))
+
+
 if __name__ == "__main__":
     unittest.main()
