@@ -143,5 +143,28 @@ class OiCapPredicateTests(unittest.TestCase):
         self.assertIn("measure.json", files)
 
 
+class ExactHelperInputs(unittest.TestCase):
+    def test_bool_float_and_bug_spellings_refused(self):
+        # signed(True) returned True itself and threshold(True) aliased
+        # threshold(1); threshold(100.0) spelled the i64 cap as a float,
+        # and a bytes/int bug silently selected the default 0.9 factor.
+        for call in (lambda: tool.signed(True),
+                     lambda: tool.signed(1.0),
+                     lambda: tool.threshold(True),
+                     lambda: tool.threshold(100.0),
+                     lambda: tool.threshold(100, b"cap_factor_low"),
+                     lambda: tool.threshold(100, 1)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_helper_inputs_unchanged(self):
+        self.assertEqual(tool.signed(1), 1)
+        self.assertEqual(tool.signed(1 << 63), -(1 << 63))
+        self.assertEqual(tool.signed((1 << 64) - 1), -1)
+        self.assertEqual(tool.threshold(1000), 900)
+        self.assertEqual(tool.threshold(10), 9)
+        self.assertEqual(tool.threshold(100, "cap_factor_low"), 80)
+        self.assertEqual(tool.threshold(101, "ceil_cap"), 91)
+
 if __name__ == "__main__":
     unittest.main()
