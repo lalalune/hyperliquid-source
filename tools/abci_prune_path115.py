@@ -512,15 +512,21 @@ def lsda_rows(data, secs, fde):
     length, pos = uleb(data, pos + 1, limit)
     stop = pos + length
     require(stop <= min(limit, type_base), 'truncated LSDA call-site table')
-    rows = []
+    require(type(fde['start']) is int and type(fde['end']) is int
+            and 0 <= fde['start'] <= fde['end'] <= (1 << 64),
+            'LSDA FDE range outside u64 address space')
+    rows, previous_end = [], 0
     while pos < stop:
         first = pos
         start, pos = uleb(data, pos, stop)
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(start + size <= fde['end'] - fde['start'], 'LSDA range outside FDE')
+        require(size and start >= previous_end
+                and start + size <= fde['end'] - fde['start'],
+                'LSDA range outside FDE or overlaps')
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
+        previous_end = start + size
         rows.append({'entry_file_offset': hex(first), 'start_va': hex(fde['start'] + start),
                      'end_va_exclusive': hex(fde['start'] + start + size),
                      'landing_va': hex(fde['start'] + landing) if landing else '-',
@@ -729,6 +735,7 @@ def deduplicate_adjacent(rows, compare_flag):
 
 
 def sort_small(values, cutoff=21):
+    require(type(values) in (list, tuple), 'sort values must be a list or tuple')
     require(type(cutoff) is int, 'cutoff must be exact int')
     require(2 <= len(values) < cutoff, 'not the selected small-sort route')
     require(all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
@@ -744,6 +751,7 @@ def sort_small(values, cutoff=21):
 
 
 def monotone_sort_route(values):
+    require(type(values) in (list, tuple), 'sort values must be a list or tuple')
     require(all(type(v) is int and 0 <= v < 1 << 64 for v in values), 'not unsigned 64-bit values')
     if len(values) < 2:
         return 'short', list(values)
@@ -756,6 +764,7 @@ def monotone_sort_route(values):
 
 def heap_fallback(values):
     """Model the unsigned heap fallback for a valid finite numeric slice."""
+    require(type(values) in (list, tuple), 'sort values must be a list or tuple')
     require(all(type(v) is int and 0 <= v < 1 << 64 for v in values),
             'not unsigned 64-bit values')
     result = list(values)
