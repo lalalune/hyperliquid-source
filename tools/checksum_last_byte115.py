@@ -122,14 +122,41 @@ def file_offset(secs, va, size):
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
+def _exact_u32(value, name):
+    # Native u32 operand (eax/state): refuse bool and int subclasses,
+    # read genuine integers at u32 width.
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value & 0xFFFFFFFF
+
+
+def _exact_bytes(data, name='data'):
+    # The arm reads a byte buffer of length n: a list of ints (e.g.
+    # [256]) or a str is not that buffer and would fold non-byte
+    # values into the CRC.
+    if type(data) is not bytes:
+        raise ValueError('%s must be exact bytes' % name)
+    return data
+
+
+def _exact_table(table):
+    if type(table) is not list or len(table) != 256 or any(
+            type(entry) is not int or not 0 <= entry <= 0xFFFFFFFF
+            for entry in table):
+        raise ValueError('table must be a list of 256 exact u32 entries')
+    return table
+
+
 def step(state):
     """One reflected CRC32C bit step."""
+    state = _exact_u32(state, "state")
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
-    crc ^= 0xFFFFFFFF
+    crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
+    data = _exact_bytes(data)
     for byte in data:
         crc ^= byte
         for _ in range(8):
@@ -150,7 +177,9 @@ def build_table():
 
 def extend_table(crc, data, table):
     """Stored-form CRC32C extend, table-driven (independent algorithm)."""
-    crc ^= 0xFFFFFFFF
+    crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
+    data = _exact_bytes(data)
+    table = _exact_table(table)
     for byte in data:
         crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
@@ -158,6 +187,7 @@ def extend_table(crc, data, table):
 
 def mask(crc):
     """rocksdb::crc32c::Mask: ror32(crc, 15) + 0xa282ead8 (mod 2**32)."""
+    crc = _exact_u32(crc, "crc")
     rotated = ((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) & 0xFFFFFFFF
     return (rotated + MASK_CONST) & 0xFFFFFFFF
 
@@ -255,6 +285,10 @@ def verify(data):
 
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
+    if type(count) is not int or count < 0:
+        raise ValueError('count must be a non-negative exact integer')
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
     """Deterministic (data, last_byte) cases: boundary lengths, then random.
 
     Data lengths are capped at 64 bytes so every sampled case fits in
@@ -287,6 +321,9 @@ def run_cases(cases, table):
 def case_aggregate(rows):
     hasher = hashlib.sha256()
     for data, last_byte, out in rows:
+        data = _exact_bytes(data)
+        if type(out) is not int or not 0 <= out <= 0xFFFFFFFF:
+            raise ValueError('out must be an exact u32')
         hasher.update(struct.pack('<Q', len(data)))
         hasher.update(data)
         hasher.update(bytes((_last_byte(last_byte),)))
