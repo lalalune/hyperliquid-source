@@ -101,6 +101,24 @@ class FieldAdapterByteArmTests(unittest.TestCase):
                                  {'indent_call':True,'flag_written':False,
                                   'flag_value':None,'outcome':'early_return_al_1'})
 
+    def test_model_native_widths_and_exact_spellings(self):
+        # AL is one byte: 0x100 is the success byte 0, not an error.
+        self.assertEqual(subject.byte_arm(True,0x100,0x0a),
+                         {'indent_call':True,'flag_written':True,
+                          'flag_value':True,'outcome':'tail_byte_call'})
+        # cmp esi,0x0a is a dword compare: bits above ESI are unseen.
+        self.assertTrue(subject.byte_arm(False,0,(1<<32)|0x0a)['flag_value'])
+        self.assertFalse(subject.byte_arm(False,0,(1<<32)|0x61)['flag_value'])
+        # Float/bool/int spellings are not the pinned bool/AL/ESI.
+        for args in [(1,0,0x0a),(True,0.0,0x0a),(True,True,0x0a),
+                     (False,0,10.0),(False,0,True)]:
+            with self.subTest(args=args):
+                with self.assertRaisesRegex(ValueError,'byte-arm'):
+                    subject.byte_arm(*args)
+        # indent_al stays unconsulted when the flag is clear.
+        self.assertEqual(subject.byte_arm(False,None,0x0a)['outcome'],
+                         'tail_byte_call')
+
     def test_actual_byte_counterfactuals(self):
         cases=[(0x1686b70,'prologue'),(0x1686b7e,'state flag field'),
                (0x1686b8b,'flag branch'),(0x1686b8f,'indent literal reference'),
