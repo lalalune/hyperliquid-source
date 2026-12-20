@@ -322,6 +322,15 @@ class XXH32StreamingState:
             # 0x61daac4..0x61daac7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
+        # bytes() would compact a strided view, flatten a
+        # multi-dimensional one and reverse a reversed one,
+        # hashing bytes that are not adjacent in the caller's
+        # buffer; refuse those spellings before any state moves.
+        # Contiguous views (wide-format included) hash as their
+        # underlying bytes, as before.
+        if isinstance(data, memoryview) and (
+                data.ndim != 1 or not data.c_contiguous):
+            raise ValueError('data must be a contiguous byte buffer')
         data = bytes(data)
         n = len(data)
         # 0x61daae4..0x61dab00: total_len += n (u32 wrap); large_len is
