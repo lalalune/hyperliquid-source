@@ -108,6 +108,28 @@ class PointerFormatterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'not pinned'):
             subject.simulate_formatter(4,descriptor,lambda *a: 0)
 
+    def test_formatter_model_exact_flag_and_descriptor(self):
+        # The native index is the flag group's first byte: bool
+        # and float spellings must not alias a pinned index
+        # through dict hash/equality, and the descriptor is the
+        # documented exact 24-byte block.
+        descriptor=struct.pack('<QQIHH',0x1111,0x2222,0,0,0)
+        for flag in (True,False,0.0,1.0):
+            with self.subTest(flag=repr(flag)):
+                with self.assertRaisesRegex(ValueError,'not pinned'):
+                    subject.selection(flag)
+                with self.assertRaisesRegex(ValueError,'not pinned'):
+                    subject.simulate_formatter(flag,descriptor,lambda *a: 0)
+        for bad in (bytearray(descriptor),descriptor+b'X',descriptor[:16]):
+            with self.subTest(descriptor=type(bad).__name__,length=len(bad)):
+                with self.assertRaisesRegex(ValueError,'24-byte'):
+                    subject.simulate_formatter(1,bad,lambda *a: 0)
+        with self.assertRaisesRegex(ValueError,'not callable'):
+            subject.simulate_formatter(1,descriptor,42)
+        # Genuine spellings still select and forward unchanged.
+        self.assertEqual(subject.selection(1),subject.SELECTIONS[1])
+        self.assertEqual(subject.simulate_formatter(1,descriptor,lambda *a: 0),0)
+
     def test_chain_method_binding_counterfactual(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
