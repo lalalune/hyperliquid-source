@@ -451,5 +451,58 @@ class StorageReadEvidenceTests(unittest.TestCase):
         self.assertNotIn(b'\r\n', output['field-vectors.tsv'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _names = (b'address', b'index', b'blockNumber', b'block_number')
+        self.assertEqual(subject.classify_field(b'index', _names), 'index')
+        self.assertEqual(subject.classify_field(b'address', _names), 'address')
+        self.assertEqual(subject.named_flow([b'address', b'index'], _names), 'complete_block_absent')
+        self.assertEqual(subject.key_suffix(b'\x01' * 20, [1, 2, 3, 4], {'address_bytes': 20, 'slot_bytes': 32})[-8:], b'\x00' * 7 + b'\x01')
+        self.assertEqual(subject.index_limbs(1, bytes(range(32)))[0], 506097522914230528)
+        self.assertEqual(subject.result_word(1, 1, bytes(range(32)))[:4], b'\x1f\x1e\x1d\x1c')
+        self.assertEqual(subject.power2_parse(b'ff', 16, 256), ('ok', 255))
+        self.assertEqual(subject.decimal_parse(b'123', 256, 19), ('ok', 123))
+        self.assertEqual(subject.tsv(['a'], [('1',)]), b'a\n1\n')
+        self.assertEqual(subject.hx(5), '0x5')
+        self.assertEqual(subject.hx(None), '')
+        for fn, args in ((subject.classify_field, (Blob(b'index'), (b'address', b'index', b'blockNumber', b'block_number'))),
+                         (subject.classify_field, (b'index', Got((b'address', b'index', b'blockNumber', b'block_number')))),
+                         (subject.named_flow, (Keys([b'address', b'index']), (b'address', b'index', b'blockNumber', b'block_number'))),
+                         (subject.key_suffix, (Blob(b'\x01' * 20), [1, 2, 3, 4], {'address_bytes': 20, 'slot_bytes': 32})),
+                         (subject.key_suffix, (b'\x01' * 20, Keys([1, 2, 3, 4]), {'address_bytes': 20, 'slot_bytes': 32})),
+                         (subject.key_suffix, (b'\x01' * 20, [1, 2, 3, 4], Map({'address_bytes': 20, 'slot_bytes': 32}))),
+                         (subject.index_limbs, (True, bytes(range(32)))),
+                         (subject.index_limbs, (1, Blob(bytes(range(32))))),
+                         (subject.result_word, (True, 1, bytes(range(32)))),
+                         (subject.result_word, (1, 1, Blob(bytes(range(32))))),
+                         (subject.power2_parse, (Blob(b'ff'), 16, 256)),
+                         (subject.power2_parse, (b'ff', Va(16), 256)),
+                         (subject.power2_parse, (b'ff', 16, Va(256))),
+                         (subject.decimal_parse, (Blob(b'123'), 256, 19)),
+                         (subject.decimal_parse, (b'123', Va(256), 19)),
+                         (subject.tsv, (Keys(['a']), [('1',)])),
+                         (subject.tsv, (['a'], Got([('1',)]))),
+                         (subject.hx, (True,)),
+                         (subject.hx, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
