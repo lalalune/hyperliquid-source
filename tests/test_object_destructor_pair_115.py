@@ -191,6 +191,20 @@ def test_exact_object_refuses_lying_subclass():
             pass
         assert events == []
 
+def test_deleted_modelled_fields_refuse_before_effects():
+    for fn in (destroy, deleting_destroy):
+        for name in ("array", "member"):
+            obj = Object(array="arr", member="m")
+            delattr(obj, name)
+            events = []
+            try:
+                fn(obj, events, _member_stub)
+                raise AssertionError("deleted field did not raise")
+            except ValueError:
+                pass
+            assert events == [] and obj.vptr is None
+            assert obj.array_deleted is False and obj.freed is False
+
 
 def _run():
     tests = [
@@ -207,6 +221,7 @@ def _run():
         test_returns_none,
         test_array_pointer_read_at_qword_width,
         test_exact_object_refuses_lying_subclass,
+        test_deleted_modelled_fields_refuse_before_effects,
     ]
     for fn in tests:
         fn()
