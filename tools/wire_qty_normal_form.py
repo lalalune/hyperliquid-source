@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import tempfile
@@ -35,16 +36,82 @@ TEST_BRANCHES=[0x41c587d,0x41c58be,0x41c5907,0x41c594d,0x41c5999,0x41c59e6,0x41c
 BINDINGS={0x64e95c8:0x5c449c0,0x64df6a0:0x1680c30,0x64df4a0:0x635de30,0x6482050:0x43e2bd}
 
 
-def read(data,va,n):
-    rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
-    if len(rows)!=1:
-        raise ValueError('expected one file-backed mapping')
+# One validated identity reader for every fact this module attests.
+# Sections, instruction immediates, relocation records, scalar domains
+# and the parameter table were each read ad hoc: a non-allocated debug
+# section answered VA reads, bool/float/negative spellings slipped
+# through the scalar proofs, a duplicate or truncated .rela.dyn was
+# folded last-wins or crashed, and limb_relation trusted any mapping
+# shaped roughly like parameters(). Everything below goes through the
+# exact readers here, so a fact is only attested under the identity it
+# claims.
+_SHF_ALLOC=2
+_SHT_NULL=0
+_SHT_RELA=4
+_SHT_NOBITS=8
+
+
+def _require(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+
+def _exact(value,name,low,high):
+    _require(type(value) is int and low<=value<=high,
+             f'{name} must be an exact integer in [{low}, {high}]')
+    return value
+
+
+def _read(secs,data,va,n):
+    """Read n bytes at va through its one allocated file-backed mapping."""
+    va=_exact(va,'virtual address',0,U64)
+    n=_exact(n,'read size',1,len(data))
+    rows=[s for s in secs if s['type'] not in (_SHT_NULL,_SHT_NOBITS)
+          and s['flags']&_SHF_ALLOC
+          and s['address']<=va and va+n<=s['address']+s['size']]
+    _require(len(rows)==1,'expected one allocated file-backed mapping')
     s=rows[0];off=s['offset']+va-s['address']
-    return off,bytes(data[off:off+n])
+    raw=bytes(data[off:off+n])
+    _require(len(raw)==n,'mapped read is truncated')
+    return off,raw
+
+
+def read(data,va,n):
+    return _read(sections(data),data,va,n)
+
+
+def _rela_records(secs,data):
+    """The one .rela.dyn, as exact records keyed by slot.
+
+    A duplicate section silently first-won, a missing one raised
+    StopIteration, a non-RELA or non-allocated section was read as
+    records, a truncated tail crashed in iter_unpack, and duplicate
+    slots resolved last-wins in the dict fold.
+    """
+    rows=[s for s in secs if s['name']=='.rela.dyn']
+    _require(len(rows)==1,'expected exactly one .rela.dyn section')
+    sec=rows[0]
+    _require(sec['type']==_SHT_RELA and sec['flags']&_SHF_ALLOC,
+             '.rela.dyn is not an allocated RELA section')
+    _require(sec['size']%24==0,'.rela.dyn is not whole RELA records')
+    records={}
+    for slot,info,addend in struct.iter_unpack(
+            '<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+        _require(slot%8==0,'relocation slot is not cell-aligned')
+        _require(slot not in records,'duplicate relocation slot')
+        if info&0xffffffff==8:  # R_X86_64_RELATIVE names its target
+            _require(info>>32==0 and addend>=0,
+                     'RELATIVE relocation carries a symbol or negative target')
+        records[slot]=(info,addend)
+    return records
 
 
 def reciprocal(c,shift,d,maximum):
     """Two-endpoint proof for all n in [0,N], not a sampled input test."""
+    c=_exact(c,'multiplier',1,U64)
+    shift=_exact(shift,'shift',0,128)
+    d=_exact(d,'divisor',1,U64)
+    maximum=_exact(maximum,'maximum input',0,U64)
     scale=1<<shift;error=c*d-scale
     if c<=0 or error<0:
         raise ValueError('reciprocal rounds downward')
@@ -60,21 +127,87 @@ def reciprocal(c,shift,d,maximum):
             'complete_integer_domain':True}
 
 
-def parameters(data):
+def _parameters(secs,data):
     high=[]
     for site,offset,shift_site,d,pre in HIGH:
-        c=struct.unpack('<I',read(data,site+offset,4)[1])[0]
-        shift=read(data,shift_site+3,1)[1][0]
-        if pre and read(data,0x41c59a8,1)[1]!=bytes([pre]):
-            raise ValueError('high-limb preshift changed')
+        # The immediate is only the multiplier of the instruction that
+        # carries it: mov r8d,imm32 or imul r8,r9/r15,imm32, followed
+        # by shr r8,imm8. Reading the bytes without their opcode would
+        # attest any instruction that happens to embed the same word.
+        prefix=_read(secs,data,site,offset)[1]
+        _require(prefix in (b'\x41\xb8',b'\x4d\x69\xc1',b'\x4d\x69\xc7'),
+                 'high-limb multiplier instruction changed')
+        c=struct.unpack('<I',_read(secs,data,site+offset,4)[1])[0]
+        shr=_read(secs,data,shift_site,4)[1]
+        _require(shr[:3]==b'\x49\xc1\xe8','high-limb shift instruction changed')
+        shift=shr[3]
+        _require(0<shift<64,'high-limb shift is outside the u64 domain')
+        if pre:
+            _require(_read(secs,data,0x41c59a5,4)[1]==b'\x41\xc1\xef'+bytes([pre]),
+                     'high-limb preshift changed')
         high.append({'multiplier':c,'shift':shift,'divisor':d,'preshift':pre})
-    return {'high':high,'low_multiplier':struct.unpack('<Q',read(data,0x41c5851,8)[1])[0],
-            'inverse_five':struct.unpack('<Q',read(data,0x41c5861,8)[1])[0],
-            'divisibility_bound':struct.unpack('<Q',read(data,0x41c5872,8)[1])[0]}
+    movabs={}
+    for name,site,prefix in (('low_multiplier',0x41c584f,b'\x49\xba'),
+                             ('inverse_five',0x41c585f,b'\x49\xbb'),
+                             ('divisibility_bound',0x41c5870,b'\x49\xbe')):
+        _require(_read(secs,data,site,2)[1]==prefix,
+                 f'{name} movabs instruction changed')
+        movabs[name]=struct.unpack('<Q',_read(secs,data,site+2,8)[1])[0]
+    return {'high':high,**movabs}
+
+
+def parameters(data):
+    return _parameters(sections(data),data)
+
+
+def _validated_params(params,certificates=False):
+    """The parameter table limb_relation may trust, certificates included.
+
+    Any roughly-shaped mapping used to be read field by field: a bool
+    multiplier, a negative or 999 preshift, a wrong divisor, extra rows
+    and a missing key each produced a result (or a raw
+    KeyError/IndexError) instead of a refusal, and n=0 returned
+    without looking at the table at all. Shape and domains are always
+    checked; the reciprocal/modular certificates only when attesting
+    (analyze), because limb_relation is also the counterfactual oracle
+    for mutated operands, whose whole point is a table that no longer
+    certifies.
+    """
+    _require(type(params) is dict and set(params)=={
+        'high','low_multiplier','inverse_five','divisibility_bound'},
+        'parameters must be the exact parameter table')
+    high=params['high']
+    _require(type(high) is list and len(high)==len(HIGH),
+             'parameters must carry the eight high-limb rows')
+    rows=[]
+    for row,(_,_,_,divisor,preshift) in zip(high,HIGH):
+        _require(type(row) is dict and set(row)=={
+            'multiplier','shift','divisor','preshift'},
+            'high-limb row must be the exact parameter record')
+        multiplier=_exact(row['multiplier'],'high-limb multiplier',1,U32)
+        shift=_exact(row['shift'],'high-limb shift',1,63)
+        _require(row['divisor']==divisor and row['preshift']==preshift,
+                 'high-limb divisor/preshift identity changed')
+        if certificates:
+            reciprocal(multiplier,shift,divisor>>preshift,HMAX>>preshift)
+        rows.append({'multiplier':multiplier,'shift':shift,
+                     'divisor':divisor,'preshift':preshift})
+    low=_exact(params['low_multiplier'],'low multiplier',1,U64)
+    inverse=_exact(params['inverse_five'],'inverse of five',0,U64)
+    bound=_exact(params['divisibility_bound'],'divisibility bound',0,U64)
+    if certificates:
+        reciprocal(low,64,10,10*(1<<32)-1)
+        _require((inverse*5)&U64==1 and bound==U64//10,
+                 'modular divisibility certificate changed')
+    return {'high':rows,'low_multiplier':low,'inverse_five':inverse,
+            'divisibility_bound':bound}
 
 
 def divisible_ten(x,inverse,bound):
     """Closed modular predicate extracted from IMUL/ROR/CMP, no CPU interpreter."""
+    x=_exact(x,'divisibility input',0,U64)
+    inverse=_exact(inverse,'inverse of five',0,U64)
+    bound=_exact(bound,'divisibility bound',0,U64)
     product=(x*inverse)&U64
     rotated=(product>>1)|((product&1)<<63)
     return rotated<=bound
@@ -105,6 +238,7 @@ def normal_form(n):
 def limb_relation(n,params):
     """Algebraic split-limb recurrence used only to check the preparation theorem."""
     n=_exact_domain(n,'limb-relation')
+    params=_validated_params(params)
     if n==0:
         return 0,0
     high0=n>>32;low=n&U32
@@ -121,7 +255,7 @@ def analyze(data):
     _,fs,_=fde_extents(data);f=next((f for f in fs if (f['start'],f['end'])==(START,END)),None)
     if f is None:
         raise ValueError('WireQty preparation FDE changed')
-    p=parameters(data);proofs=[]
+    secs=sections(data);p=_validated_params(_parameters(secs,data),certificates=True);proofs=[]
     for row in p['high']:
         d=row['divisor']>>row['preshift'];n=HMAX>>row['preshift']
         if row['multiplier']*n>U64:
@@ -131,12 +265,20 @@ def analyze(data):
     if (p['inverse_five']*5)&U64!=1 or p['divisibility_bound']!=U64//10:
         raise ValueError('modular divisibility certificate changed')
     for site,shift_site in REM:
-        c=struct.unpack('<I',read(data,site+3,4)[1])[0];shift=read(data,shift_site+3,1)[1][0]
-        proofs.append(reciprocal(c,shift,10,HMAX//10))
+        _require(_read(secs,data,site,3)[1] in (b'\x48\x69\xc0',b'\x49\x69\xc0'),
+                 'remainder multiplier instruction changed')
+        c=struct.unpack('<I',_read(secs,data,site+3,4)[1])[0]
+        shr=_read(secs,data,shift_site,4)[1]
+        _require(shr[:3]==b'\x48\xc1\xe8','remainder shift instruction changed')
+        proofs.append(reciprocal(c,shr[3],10,HMAX//10))
     for site,shift_site,mask_site,n,mask in SMALL:
-        c=struct.unpack('<I',read(data,site+3,4)[1])[0];shift=read(data,shift_site+2,1)[1][0]
-        proofs.append(reciprocal(c,shift,5,n))
-        if read(data,mask_site+2,1)[1]!=bytes([mask]) or n*c>U32:
+        _require(_read(secs,data,site,3)[1]==b'\x41\x69\xc0',
+                 'small-limb multiplier instruction changed')
+        c=struct.unpack('<I',_read(secs,data,site+3,4)[1])[0]
+        shr=_read(secs,data,shift_site,3)[1]
+        _require(shr[:2]==b'\xc1\xe8','small-limb shift instruction changed')
+        proofs.append(reciprocal(c,shr[2],5,n))
+        if _read(secs,data,mask_site,3)[1]!=b'\x83\xe0'+bytes([mask]) or n*c>U32:
             raise ValueError('small-limb mask/product certificate changed')
         # Exhaustive bounded high-word subdomains, at most 21475 values.
         for h in range(n+1):
@@ -145,30 +287,31 @@ def analyze(data):
             if twice*5!=10*(h//10) or not 0<=h-twice*5<10:
                 raise ValueError('small-limb remainder certificate failed')
     for k,site in enumerate(FLAGS):
-        code=read(data,site,5)[1]
+        code=_read(secs,data,site,5)[1]
         if code[0]!=0xbf or struct.unpack_from('<I',code,1)[0]!=(8-k)<<16:
             raise ValueError('scale-selection immediate changed')
     for site in TEST_BRANCHES:
-        if read(data,site,1)[1]!=b'\x76':
+        branch=_read(secs,data,site,2)[1]
+        if branch[0]!=0x76 or not 0<branch[1]<0x80:
             raise ValueError('divisibility JBE polarity changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=_rela_records(secs,data)
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('WireQty code/source relocation changed')
     path=b'l1/src/wire_qty.rs'
-    if read(data,0x43e2bd,len(path))[1]!=path or read(data,0x6482058,16)[1]!=struct.pack('<QII',len(path),29,48):
+    if _read(secs,data,0x43e2bd,len(path))[1]!=path or _read(secs,data,0x6482058,16)[1]!=struct.pack('<QII',len(path),29,48):
         raise ValueError('WireQty source Location changed')
     for a,text in [(0x7c66fd,b'called `Result::unwrap()` on an `Err` value'),(0x7c66c0,b'a Display implementation returned an error unexpectedly')]:
-        if read(data,a,len(text))[1]!=text:
+        if _read(secs,data,a,len(text))[1]!=text:
             raise ValueError('WireQty diagnostic changed')
     proofs=list({json.dumps(row,sort_keys=True):row for row in proofs}.values())
-    off,body=read(data,START,END-START)
+    off,body=_read(secs,data,START,END-START)
     if hashlib.sha256(body).hexdigest()!=BODY_SHA:
         raise ValueError('WireQty preparation instruction dataflow changed')
     rawframes={}
     for kind in ['fde','cie']:
-        va=f[kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-        rawframes[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
+        va=f[kind];n=struct.unpack('<I',_read(secs,data,va,4)[1])[0]+4
+        _require(n>=8 and n%4==0,'unwind frame length is not a whole record')
+        rawframes[kind]={'va':hex(va),'bytes_hex':_read(secs,data,va,n)[1].hex()}
     return {'target_sha256':SHA,'start':hex(START),'end':hex(END),'bytes':END-START,'instructions':237,
             'file_offset':hex(off),'body_sha256':BODY_SHA,'frames':rawframes,
             'parameters':p,'reciprocal_certificates':proofs,
@@ -181,6 +324,10 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _require(isinstance(binary,Path) and isinstance(output,Path),
+             'binary and output must be paths')
+    _require(not output.exists() or output.is_dir(),
+             'output exists and is not a directory')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
@@ -189,9 +336,14 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
-        if len(rows)!=1:
+        frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
+        if len(rows)!=1 or re.fullmatch(
+                rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
+                rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
             raise ValueError('native WireQty FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
+        if f'{snapshot}:     file format elf64-x86-64' not in asm.splitlines():
+            raise ValueError('native disassembly does not name the snapshot')
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
         required={a for a,_,s,_,_ in HIGH}|{s for a,_,s,_,_ in HIGH}|set(FLAGS)|set(TEST_BRANCHES)|{0x41c584f,0x41c585f,0x41c5870,0x41c5a92,0x41c5a96,0x41c5a9e,0x41c5aa2,0x41c5aeb,0x41c5b4a}
         if len(ins)!=237 or not required<=set(ins):
