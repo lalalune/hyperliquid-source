@@ -489,4 +489,39 @@ holder_env = Env(sp_b=SharedPtr("hb", ControlBlock(1, 1)))
 check(holder_accessor(holder_env) is holder_env.sp_b,
       "accessor returns arg+0x38")
 
+# Exact serialize/is-instance operands: a str subclass spelled
+# the name, a list-subclass out / fake env / non-string helper
+# result left `out` half-mutated when the join crashed.
+class _S(str):
+    pass
+
+
+class _L(list):
+    pass
+
+
+def _raises(fn, label):
+    try:
+        fn()
+    except ValueError:
+        check(True, label)
+    else:
+        check(False, label)
+
+
+_w = CompositeEnvWrapper()
+_raises(lambda: _w.is_instance_of(_S("CompositeEnv")),
+        "slot 16 refuses a str subclass")
+_raises(lambda: _w.serialize_options(_L(), Env(), None,
+                                      lambda e, o: "x"),
+        "slot 12 refuses a list-subclass out")
+_out = []
+_raises(lambda: _w.serialize_options(
+            _out, Env(wrapped=Env()), None, lambda e, o: 123),
+        "slot 12 refuses a non-string wrapped serialization")
+eq(_out, [], "slot 12 leaves out untouched on refusal")
+eq(_w.serialize_options([], Env(wrapped=Env(tag="x")), None,
+                        lambda e, o: "<%s>" % e.tag),
+   "base-serializationtarget=<x>", "slot 12 exact operands still work")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)
