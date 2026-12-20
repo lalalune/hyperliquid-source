@@ -194,3 +194,34 @@ def test_exact_wrapper_subobject_released_shapes():
     except ValueError:
         pass
     assert bad.sub.vptr is None and bad.base_called_with is None
+
+
+def test_deleted_modelled_fields_refuse_before_effects():
+    fn = _dispatched()
+    cases = []
+    w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a"))
+    del w.sub; cases.append(w)
+    w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a"))
+    del w.sub.slot0; cases.append(w)
+    for name in ("field_48", "field_38"):
+        w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                              field_48="a", field_38="b"))
+        delattr(w.sub, name); cases.append(w)
+    w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a"))
+    del w.released; cases.append(w)
+    for wrapper in cases:
+        try:
+            destroy(wrapper, fn)
+            raise AssertionError("deleted field did not raise")
+        except ValueError:
+            pass
+        sub = getattr(wrapper, "sub", None)
+        if sub is not None:
+            assert sub.vptr is None
+        assert getattr(wrapper, "released", []) == []
+        assert wrapper.base_called_with is None
+    assert fn.calls == []
+    # Fields the dispatch arm never reads stay unread there.
+    w = Wrapper(Subobject(slot0=0x5D492E0, field_48="a"))
+    del w.sub.field_48; del w.released
+    assert destroy(w, fn) == "dispatched"
