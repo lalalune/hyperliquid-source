@@ -183,11 +183,11 @@ fn zero_image_supplies_all_sixteen_children_and_publishes_slot_zero() {
     let missing: Vec<_> = report.missing_locus_children().map(|c| c.field).collect();
     assert!(missing.is_empty());
     assert!(report.slots().next().unwrap().capture.is_some());
-    // Raw all-zero compact image still misses slot 31 hyper_evm (uninitialized OnceLock).
-    assert!(report.compute_state_root().is_err());
+    // Raw all-zero compact image now completes all 59/59 Exchange slots (including slot 31 hyper_evm via Header::hash_slow).
+    assert!(report.compute_state_root().is_ok());
     let text = report.to_string();
-    assert!(text.contains("missing 1/59 slots [31] hyper_evm"));
-    assert!(!text.contains("locus missing"));
+    assert!(text.contains("59/59 slots present"));
+    assert!(!text.contains("missing"));
     // Zero Context: absent tx_index keeps only child 1, hashing LE64 zero.
     assert_eq!(child(&report, 0), Some(expected_context(&compact_image())));
 }
