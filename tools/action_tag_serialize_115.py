@@ -105,8 +105,13 @@ def default_spec():
 
 def spec_serialize(spec, tag, copy=None):
     """Reconstructed behaviour for one tag word in one copy: which arm runs and what it hands on."""
-    if type(spec) is not dict or type(tag) is not int or (copy is not None and type(copy) is not int):
-        raise ValueError('spec serialize requires exact dict spec, int tag and int copy')
+    # The tag is the first word of the Action: one exact u64.  A
+    # negative or wider int is no first word at all, yet spelled
+    # the dataful arm or outside-table (2**64 + 0x86 truncates
+    # to the Noop word in the native register).
+    if type(spec) is not dict or type(tag) is not int or not 0 <= tag <= U64 \
+            or (copy is not None and type(copy) is not int):
+        raise ValueError('spec serialize requires exact dict spec, u64 int tag and int copy')
     variants = spec['variants']
     index = tag - spec['niche_base'] if tag >= spec['niche_base'] else variants.index(spec['dataful'])
     if index >= len(variants):
@@ -372,6 +377,13 @@ def decode_copy(img, start):
 
 def byte_serialize(img, copy, tag):
     """Evaluate the decoded prologue arithmetic (sub, cmovae) and the selected arm for one tag word."""
+    # Same exact u64 first word as spec_serialize, refused
+    # before any copy field is read: bool, an int subclass, a
+    # negative or a wider int spelled the default/Noop arm or
+    # outside-table, and a dict subclass could spell the copy
+    # fields (base/default/entries/arms) through __getitem__.
+    if type(copy) is not dict or type(tag) is not int or not 0 <= tag <= U64:
+        raise ValueError('byte serialize requires exact dict copy and u64 int tag')
     raw = (tag - copy['base']) & U64
     index = raw if tag >= copy['base'] else copy['default']
     if index >= len(copy['entries']):
