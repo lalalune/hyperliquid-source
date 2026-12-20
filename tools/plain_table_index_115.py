@@ -87,7 +87,12 @@ def hex_encode(data, flag):
     # silently spell b"ab"), a bytes subclass can lie about its
     # contents, and True/0.0/"0" must not choose the arm by
     # equality with 0/1.
-    if type(data) not in (bytes, bytearray, memoryview):
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        # bytes() compacts a strided view (or flattens a
+        # multi-dimensional one) into a slice that exists
+        # nowhere contiguously in the caller's buffer.
         raise ValueError("data must be an exact bytes-like slice")
     if type(flag) is not int:
         raise ValueError("flag must be an exact integer")

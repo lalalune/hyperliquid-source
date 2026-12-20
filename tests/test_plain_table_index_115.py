@@ -198,7 +198,13 @@ def test_hex_encode_reads_slice_and_flag_exactly():
     class LyingBytes(bytes):
         pass
 
+    # A strided view is compacted by bytes() into b"ab", and a
+    # two-dimensional view flattened into it: neither slice was
+    # supplied contiguously, so both refuse on either arm.
     for data, flag in (([97, 98], 0), ("ab", 1), (LyingBytes(b"ab"), 1),
+                       (memoryview(b"aXbX")[::2], 0),
+                       (memoryview(b"aXbX")[::2], 1),
+                       (memoryview(b"ab").cast("B", [1, 2]), 1),
                        (b"ab", True), (b"ab", 0.0), (b"ab", "0")):
         with pytest.raises(ValueError):
             hex_encode(data, flag)
