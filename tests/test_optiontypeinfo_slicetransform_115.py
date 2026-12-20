@@ -496,6 +496,20 @@ def main():
             check('multi-dimensional memoryview refused', False)
     check('plain 1-D memoryview still reads', _mod._bytes(memoryview(_flat), 'buffer') == _flat)
     check('wide-format 1-D memoryview still reads', _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd')
+    class _LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+    class _LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+    for _bad in (_LyingBytes(b"\x00" * 16), _LyingBytearray(16)):
+        try:
+            m.find_registry(m.Registry(), _bad)
+        except ValueError:
+            check('buffer subclass spelling refused', True)
+        else:
+            check('buffer subclass spelling refused', False)
+    check('exact bytearray still reads', m.find_registry(m.Registry(), bytearray(b'SliceTransform')) is None)
 
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
