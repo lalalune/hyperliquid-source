@@ -54,6 +54,39 @@ fn write_0x_cloid(out: &mut String, cloid: &[u8; 16]) {
     out.push('"');
 }
 
+fn write_opt_0x_addr(out: &mut String, opt: Option<&[u8; 20]>) {
+    match opt {
+        Some(addr) => write_0x_addr(out, addr),
+        None => out.push_str("null"),
+    }
+}
+
+fn write_addr_set(out: &mut String, addrs: &std::collections::BTreeSet<[u8; 20]>) {
+    out.push('[');
+    for (i, addr) in addrs.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        write_0x_addr(out, addr);
+    }
+    out.push(']');
+}
+
+fn write_str_f64_pairs(out: &mut String, pairs: &[(String, f64)]) {
+    out.push('[');
+    for (i, (k, v)) in pairs.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('[');
+        write_json_str(out, k);
+        out.push_str(",\"");
+        out.push_str(&super::wire_amount(*v));
+        out.push_str("\"]");
+    }
+    out.push(']');
+}
+
 fn write_str_slice(out: &mut String, items: &[String]) {
     out.push('[');
     for (i, item) in items.iter().enumerate() {
@@ -2267,6 +2300,192 @@ pub fn frontend_open_orders_json(rows: &[FrontendOpenOrderSnapshot]) -> String {
             out.push(',');
         }
         row.write_json(&mut out);
+    }
+    out.push(']');
+    out
+}
+
+// ============================================================================
+// 35. ExchangeStatus (`jt[11]`, `0x2eff8a0` -> `0x2f06da0`, drop `0x2f03140`)
+// ============================================================================
+
+/// Exchange status payload matching node #115 arm 11 (`0x2f06da0`, `0x20` B).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ExchangeStatusSnapshot {
+    pub special_statuses: Option<Vec<String>>,
+    pub time: u64,
+}
+
+fn write_exchange_status(out: &mut String, special_statuses: Option<&[String]>, time: u64) {
+    out.push_str(r#"{"specialStatuses":"#);
+    match special_statuses {
+        Some(items) => write_str_slice(out, items),
+        None => out.push_str("null"),
+    }
+    let _ = write!(out, r#","time":{}}}"#, time);
+}
+
+impl ExchangeStatusSnapshot {
+    pub fn write_json(&self, out: &mut String) {
+        write_exchange_status(out, self.special_statuses.as_deref(), self.time);
+    }
+
+    pub fn to_json(&self) -> String {
+        let mut out = String::new();
+        self.write_json(&mut out);
+        out
+    }
+}
+
+pub fn exchange_status_json(special_statuses: Option<&[String]>, time: u64) -> String {
+    let mut out = String::new();
+    write_exchange_status(&mut out, special_statuses, time);
+    out
+}
+
+// ============================================================================
+// 36. PerpDexs (`jt[35]`, `0x2ef5530` -> `0x2eb4e10` -> `0x2f151b0`)
+// ============================================================================
+
+/// Inner `hip3Star` sub-deployer permission tag (`#115` `0x2edf260`, tags `0..=7`,
+/// inner jump table `0x641fcc`), serialized as `{"hip3Star":"<variant>"}`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Hip3StarSubDeployerVariant {
+    ModifyApproval,
+    ModifyBackstopLiquidatorApproval,
+    SetReduceOnly,
+    Cancel,
+    CancelAll,
+    Order,
+    SendAsset,
+    SetOracle,
+}
+
+impl Hip3StarSubDeployerVariant {
+    pub const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::ModifyApproval => "modifyApproval",
+            Self::ModifyBackstopLiquidatorApproval => "modifyBackstopLiquidatorApproval",
+            Self::SetReduceOnly => "setReduceOnly",
+            Self::Cancel => "cancel",
+            Self::CancelAll => "cancelAll",
+            Self::Order => "order",
+            Self::SendAsset => "sendAsset",
+            Self::SetOracle => "setOracle",
+        }
+    }
+}
+
+/// Sub-deployer permission variant (`#115` `0x2edf260`, 23 tags `0..=22`:
+/// `0..=7` emit `{"hip3Star":"..."}` via inner jump table `0x641fcc`;
+/// `8..=22` emit plain JSON strings via outer jump table `0x641f8c`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SubDeployerVariant {
+    Hip3Star(Hip3StarSubDeployerVariant),
+    RegisterAsset,
+    SetOracle,
+    InsertMarginTable,
+    SetFeeRecipient,
+    HaltTrading,
+    SetMarginTableIds,
+    SetOpenInterestCaps,
+    SetFundingMultipliers,
+    SetMarginModes,
+    SetDeployerFees,
+    SetFundingInterestRates,
+    DisableDex,
+    SetPerpAnnotation,
+    MigrateDexQuoteToken,
+    SetFundingClamps,
+}
+
+impl SubDeployerVariant {
+    pub fn write_json(self, out: &mut String) {
+        match self {
+            Self::Hip3Star(inner) => {
+                out.push_str(r#"{"hip3Star":""#);
+                out.push_str(inner.as_wire_str());
+                out.push_str(r#""}"#);
+            }
+            Self::RegisterAsset => out.push_str(r#""registerAsset""#),
+            Self::SetOracle => out.push_str(r#""setOracle""#),
+            Self::InsertMarginTable => out.push_str(r#""insertMarginTable""#),
+            Self::SetFeeRecipient => out.push_str(r#""setFeeRecipient""#),
+            Self::HaltTrading => out.push_str(r#""haltTrading""#),
+            Self::SetMarginTableIds => out.push_str(r#""setMarginTableIds""#),
+            Self::SetOpenInterestCaps => out.push_str(r#""setOpenInterestCaps""#),
+            Self::SetFundingMultipliers => out.push_str(r#""setFundingMultipliers""#),
+            Self::SetMarginModes => out.push_str(r#""setMarginModes""#),
+            Self::SetDeployerFees => out.push_str(r#""setDeployerFees""#),
+            Self::SetFundingInterestRates => out.push_str(r#""setFundingInterestRates""#),
+            Self::DisableDex => out.push_str(r#""disableDex""#),
+            Self::SetPerpAnnotation => out.push_str(r#""setPerpAnnotation""#),
+            Self::MigrateDexQuoteToken => out.push_str(r#""migrateDexQuoteToken""#),
+            Self::SetFundingClamps => out.push_str(r#""setFundingClamps""#),
+        }
+    }
+}
+
+/// Perpetual DEX schema row matching node #115 arm 35 (`0x2f151b0`, `0x110` B).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PerpDexSnapshot {
+    pub name: String,
+    pub full_name: String,
+    pub deployer: [u8; 20],
+    pub oracle_updater: Option<[u8; 20]>,
+    pub fee_recipient: Option<[u8; 20]>,
+    pub asset_to_streaming_oi_cap: Vec<(String, f64)>,
+    pub sub_deployers: Vec<(SubDeployerVariant, std::collections::BTreeSet<[u8; 20]>)>,
+    pub asset_to_funding_multiplier: Vec<(String, f64)>,
+    pub asset_to_funding_interest_rate: Vec<(String, f64)>,
+    pub asset_to_funding_clamp: Vec<(String, f64)>,
+}
+
+impl PerpDexSnapshot {
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"name":"#);
+        write_json_str(out, &self.name);
+        out.push_str(r#","fullName":"#);
+        write_json_str(out, &self.full_name);
+        out.push_str(r#","deployer":"#);
+        write_0x_addr(out, &self.deployer);
+        out.push_str(r#","oracleUpdater":"#);
+        write_opt_0x_addr(out, self.oracle_updater.as_ref());
+        out.push_str(r#","feeRecipient":"#);
+        write_opt_0x_addr(out, self.fee_recipient.as_ref());
+        out.push_str(r#","assetToStreamingOiCap":"#);
+        write_str_f64_pairs(out, &self.asset_to_streaming_oi_cap);
+        out.push_str(r#","subDeployers":["#);
+        for (i, (variant, addrs)) in self.sub_deployers.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push('[');
+            variant.write_json(out);
+            out.push(',');
+            write_addr_set(out, addrs);
+            out.push(']');
+        }
+        out.push_str(r#"],"assetToFundingMultiplier":"#);
+        write_str_f64_pairs(out, &self.asset_to_funding_multiplier);
+        out.push_str(r#","assetToFundingInterestRate":"#);
+        write_str_f64_pairs(out, &self.asset_to_funding_interest_rate);
+        out.push_str(r#","assetToFundingClamp":"#);
+        write_str_f64_pairs(out, &self.asset_to_funding_clamp);
+        out.push('}');
+    }
+}
+
+pub fn perp_dexs_json(rows: &[Option<PerpDexSnapshot>]) -> String {
+    let mut out = String::from("[");
+    for (i, opt) in rows.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        match opt {
+            Some(row) => row.write_json(&mut out),
+            None => out.push_str("null"),
+        }
     }
     out.push(']');
     out

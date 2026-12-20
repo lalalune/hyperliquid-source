@@ -6,7 +6,7 @@ use info_api::handler::{
 };
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
 use info_api::response::extended::{
-    FrontendOpenOrderSnapshot, MarginSummaryReply, OrderSide, OrderTif,
+    FrontendOpenOrderSnapshot, MarginSummaryReply, OrderSide, OrderTif, PerpDexSnapshot,
 };
 use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::DelegatorSummary;
@@ -233,6 +233,30 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
         0.001,
     );
     assert_eq!(role.body, r#"{"role":"user"}"#);
+
+    srv.snapshot.exchange_special_statuses = Some(vec!["maintenance".to_string()]);
+    let ex_status = srv.handle_post(loopback, br#"{"type":"exchangeStatus"}"#, 0.001);
+    assert_eq!(
+        ex_status.body,
+        r#"{"specialStatuses":["maintenance"],"time":1700000000000}"#
+    );
+
+    srv.snapshot.perp_dex_entries = vec![
+        None,
+        Some(PerpDexSnapshot {
+            name: "xyz".to_string(),
+            full_name: "XYZ Exchange".to_string(),
+            deployer: [0x22; 20],
+            ..PerpDexSnapshot::default()
+        }),
+    ];
+    let dexs = srv.handle_post(loopback, br#"{"type":"perpDexs"}"#, 0.001);
+    assert_eq!(
+        dexs.body,
+        format!(
+            r#"[null,{{"name":"xyz","fullName":"XYZ Exchange","deployer":"{builder_hex}","oracleUpdater":null,"feeRecipient":null,"assetToStreamingOiCap":[],"subDeployers":[],"assetToFundingMultiplier":[],"assetToFundingInterestRate":[],"assetToFundingClamp":[]}}]"#
+        )
+    );
 }
 
 #[test]

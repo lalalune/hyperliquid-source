@@ -31,11 +31,11 @@ use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
     clearinghouse_state_json, ClearinghouseStateReply, MarginSummaryReply,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
-    frontend_open_orders_json, gossip_priority_auction_status_json, multisig_signers_json,
-    open_orders_json, outcome_templates_json,
+    exchange_status_json, frontend_open_orders_json, gossip_priority_auction_status_json,
+    multisig_signers_json, open_orders_json, outcome_templates_json,
     perp_categories_json,
     perps_at_open_interest_cap_json, UserRoleReply,
-    perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
+    perp_concise_annotations_json, perp_dex_limits_json, perp_dexs_json, settled_outcome_json,
     settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
     Aqav2InterestEntry, AssetAnnotationSnapshot, AssetPositionSnapshot, BorrowLendReserveStateSnapshot,
@@ -44,7 +44,8 @@ use crate::response::extended::{
     builtin_margin_table, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginTableSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
-    OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeSnapshot,
+    OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexSnapshot, PerpDexStatusSnapshot,
+    SettledOutcomeSnapshot,
     SettledQuestionSnapshot, SpotDeployStateSnapshot, SubAccount2Entry, SubAccountEntry,
     UserFeesSnapshot, UserRateLimitSnapshot, UserStarStateSnapshot, UserVaultEquityEntry,
     ValidatorL1VoteEntry,
@@ -247,6 +248,8 @@ pub struct InfoStateSnapshot {
     pub chain: ChainName,
     pub height: u64,
     pub exchange_time_ms: u64,
+    /// Special statuses served by `exchangeStatus` (`#115` arm 11, `0x2f06da0`, `Option<Vec<String>>`).
+    pub exchange_special_statuses: Option<Vec<String>>,
     pub perp_universe: Vec<PerpMetaEntry>,
     /// Unsigned token index serialized at #115 PerpMeta +0x38.
     pub perp_collateral_token: u64,
@@ -274,6 +277,9 @@ pub struct InfoStateSnapshot {
     pub abstraction: AbstractionState,
     pub user_roles: BTreeMap<[u8; 20], UserRoleReply>,
     pub perp_dexs: Vec<String>,
+    /// Full perpetual DEX schemas served by `perpDexs` (`#115` arm 35, `0x2eb4e10` -> `0x2f151b0`).
+    /// `None` represents the main DEX (`null`); `Some(...)` emits the full 10-field object.
+    pub perp_dex_entries: Vec<Option<PerpDexSnapshot>>,
     pub perps_at_oi_cap: std::collections::BTreeSet<String>,
     /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
@@ -322,6 +328,7 @@ impl InfoStateSnapshot {
             chain,
             height,
             exchange_time_ms,
+            exchange_special_statuses: None,
             perp_universe: Vec::new(),
             perp_collateral_token: 0,
             vaults: None,
@@ -339,6 +346,7 @@ impl InfoStateSnapshot {
             abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
+            perp_dex_entries: vec![None],
             perps_at_oi_cap: std::collections::BTreeSet::new(),
             approved_builders: Vec::new(),
             outcome_meta: OutcomeMetaSnapshot::default(),
@@ -661,9 +669,9 @@ impl InfoApiServer {
             }
             InfoRequestKind::ExchangeStatus => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
-                body: format!(
-                    r#"{{"specialStatuses":null,"time":{}}}"#,
-                    self.snapshot.exchange_time_ms
+                body: exchange_status_json(
+                    self.snapshot.exchange_special_statuses.as_deref(),
+                    self.snapshot.exchange_time_ms,
                 ),
             },
             InfoRequestKind::ClearinghouseState => {
@@ -830,24 +838,10 @@ impl InfoApiServer {
                     body: role.to_json(),
                 }
             }
-            InfoRequestKind::PerpDexs => {
-                let mut arr = String::from("[");
-                for (i, d) in self.snapshot.perp_dexs.iter().enumerate() {
-                    if i != 0 {
-                        arr.push(',');
-                    }
-                    if d.is_empty() {
-                        arr.push_str("null");
-                    } else {
-                        let _ = write!(arr, r#"{{"name":{}}}"#, json_quote(d));
-                    }
-                }
-                arr.push(']');
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: arr,
-                }
-            }
+            InfoRequestKind::PerpDexs => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: perp_dexs_json(&self.snapshot.perp_dex_entries),
+            },
             InfoRequestKind::PerpsAtOpenInterestCap => {
                 if let Err(resp) = extract_optional_string_field(body, "dex") {
                     return resp;

@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 182 replies over 35 arms, interpreted from
+//! selector `0x2f00c30` produces for 196 replies over 37 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -24,6 +24,8 @@ use info_api::response::extended::{
     SpotDeployStateSnapshot, SpotDeployTokenState, settled_outcome_json, settled_question_json,
     frontend_open_orders_json, open_orders_json, FrontendOpenOrderSnapshot, OpenOrderSnapshot,
     OrderSide, OrderTif,
+    exchange_status_json, perp_dexs_json, ExchangeStatusSnapshot, Hip3StarSubDeployerVariant,
+    PerpDexSnapshot, SubDeployerVariant,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -812,6 +814,72 @@ fn rust_body(kind: &str, input: &V) -> String {
             assert_eq!(reply.body, writer_body);
             writer_body
         }
+        "exchangeStatus" => {
+            let [statuses, time] = a() else {
+                panic!("exchangeStatus {input:?}")
+            };
+            let special_statuses: Option<Vec<String>> = match statuses {
+                V::None => None,
+                V::List(items) => Some(items.iter().map(text).collect()),
+                other => panic!("specialStatuses {other:?}"),
+            };
+            let time_ms = time.u();
+            let snap_val = ExchangeStatusSnapshot {
+                special_statuses: special_statuses.clone(),
+                time: time_ms,
+            };
+            let writer_body = exchange_status_json(special_statuses.as_deref(), time_ms);
+            assert_eq!(snap_val.to_json(), writer_body);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, time_ms);
+            snap.exchange_special_statuses = special_statuses;
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"exchangeStatus"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "perpDexs" => {
+            let rows: Vec<Option<PerpDexSnapshot>> = a()
+                .iter()
+                .map(|item| match item {
+                    V::None => None,
+                    V::List(fields) => {
+                        let [name, full_name, deployer, oracle_updater, fee_recipient, oi_cap, sub_dep, fund_mult, fund_rate, fund_clamp] =
+                            fields.as_slice()
+                        else {
+                            panic!("perpDexs row {item:?}")
+                        };
+                        Some(PerpDexSnapshot {
+                            name: text(name),
+                            full_name: text(full_name),
+                            deployer: addr20(deployer),
+                            oracle_updater: opt_addr(oracle_updater),
+                            fee_recipient: opt_addr(fee_recipient),
+                            asset_to_streaming_oi_cap: str_f64_map(oi_cap),
+                            sub_deployers: sub_deployers_vec(sub_dep),
+                            asset_to_funding_multiplier: str_f64_map(fund_mult),
+                            asset_to_funding_interest_rate: str_f64_map(fund_rate),
+                            asset_to_funding_clamp: str_f64_map(fund_clamp),
+                        })
+                    }
+                    other => panic!("perpDexs item {other:?}"),
+                })
+                .collect();
+            let writer_body = perp_dexs_json(&rows);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.perp_dex_entries = rows;
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"perpDexs"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -874,6 +942,77 @@ fn opt_cloid(v: &V) -> Option<[u8; 16]> {
     }
 }
 
+fn opt_addr(v: &V) -> Option<[u8; 20]> {
+    match v {
+        V::None => None,
+        other => Some(addr20(other)),
+    }
+}
+
+fn str_f64_map(v: &V) -> Vec<(String, f64)> {
+    let [_shape, pairs] = v.list() else {
+        panic!("L1Map<String, f64> {v:?}")
+    };
+    pairs
+        .list()
+        .iter()
+        .map(|pair| {
+            let [k, val] = pair.list() else {
+                panic!("str_f64 pair {pair:?}")
+            };
+            (text(k), val.f())
+        })
+        .collect()
+}
+
+fn sub_deployer_variant(tag: u64) -> SubDeployerVariant {
+    match tag {
+        0 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::ModifyApproval),
+        1 => SubDeployerVariant::Hip3Star(
+            Hip3StarSubDeployerVariant::ModifyBackstopLiquidatorApproval,
+        ),
+        2 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::SetReduceOnly),
+        3 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::Cancel),
+        4 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::CancelAll),
+        5 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::Order),
+        6 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::SendAsset),
+        7 => SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::SetOracle),
+        8 => SubDeployerVariant::RegisterAsset,
+        9 => SubDeployerVariant::SetOracle,
+        10 => SubDeployerVariant::InsertMarginTable,
+        11 => SubDeployerVariant::SetFeeRecipient,
+        12 => SubDeployerVariant::HaltTrading,
+        13 => SubDeployerVariant::SetMarginTableIds,
+        14 => SubDeployerVariant::SetOpenInterestCaps,
+        15 => SubDeployerVariant::SetFundingMultipliers,
+        16 => SubDeployerVariant::SetMarginModes,
+        17 => SubDeployerVariant::SetDeployerFees,
+        18 => SubDeployerVariant::SetFundingInterestRates,
+        19 => SubDeployerVariant::DisableDex,
+        20 => SubDeployerVariant::SetPerpAnnotation,
+        21 => SubDeployerVariant::MigrateDexQuoteToken,
+        22 => SubDeployerVariant::SetFundingClamps,
+        other => panic!("subDeployer tag {other}"),
+    }
+}
+
+fn sub_deployers_vec(v: &V) -> Vec<(SubDeployerVariant, std::collections::BTreeSet<[u8; 20]>)> {
+    let [_shape, pairs] = v.list() else {
+        panic!("subDeployers {v:?}")
+    };
+    pairs
+        .list()
+        .iter()
+        .map(|pair| {
+            let [tag, addrs] = pair.list() else {
+                panic!("subDeployers pair {pair:?}")
+            };
+            let set = addrs.list().iter().map(addr20).collect();
+            (sub_deployer_variant(tag.u()), set)
+        })
+        .collect()
+}
+
 fn frontend_order(v: &V) -> FrontendOpenOrderSnapshot {
     let [coin, side, limit_px, sz, oid, ts, trig_cond, is_trig, trig_px, children, is_pos_tpsl, reduce_only, order_type, orig_sz, tif, cloid] =
         v.list()
@@ -926,7 +1065,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 182);
+    assert_eq!(rows, 196);
 }
 
 #[test]
@@ -1314,4 +1453,133 @@ fn open_orders_and_frontend_open_orders_edge_cases() {
             "tif={tif:?}: {out}"
         );
     }
+}
+
+#[test]
+fn exchange_status_and_perp_dexs_edge_cases() {
+    // Default snapshot emits specialStatuses:null for exchangeStatus and [null] for perpDexs.
+    let default_snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1_700_000_000_000);
+    let mut default_srv = InfoApiServer::new(default_snap);
+    let r_ex_default = default_srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"exchangeStatus"}"#,
+        0.001,
+    );
+    assert_eq!(r_ex_default.status, 200);
+    assert_eq!(
+        r_ex_default.body,
+        r#"{"specialStatuses":null,"time":1700000000000}"#
+    );
+    let r_pd_default = default_srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"perpDexs"}"#,
+        0.001,
+    );
+    assert_eq!(r_pd_default.status, 200);
+    assert_eq!(r_pd_default.body, "[null]");
+
+    // exchangeStatus supports Some([]), Some([...]) with \b/\f escaping, and u64::MAX time.
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, u64::MAX);
+    snap.exchange_special_statuses = Some(vec![]);
+    let r_ex_empty = InfoApiServer::new(snap.clone()).handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"exchangeStatus"}"#,
+        0.001,
+    );
+    assert_eq!(r_ex_empty.status, 200);
+    assert_eq!(
+        r_ex_empty.body,
+        r#"{"specialStatuses":[],"time":18446744073709551615}"#
+    );
+    snap.exchange_special_statuses = Some(vec!["a\u{8}\u{c}".into(), "ok".into()]);
+    let r_ex_esc = InfoApiServer::new(snap).handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"exchangeStatus"}"#,
+        0.001,
+    );
+    assert_eq!(r_ex_esc.status, 200);
+    assert_eq!(
+        r_ex_esc.body,
+        r#"{"specialStatuses":["a\b\f","ok"],"time":18446744073709551615}"#
+    );
+
+    // Every SubDeployerVariant tag 0..=22 matches its exact #115 wire representation.
+    let expected_variants = [
+        (0, r#"{"hip3Star":"modifyApproval"}"#),
+        (1, r#"{"hip3Star":"modifyBackstopLiquidatorApproval"}"#),
+        (2, r#"{"hip3Star":"setReduceOnly"}"#),
+        (3, r#"{"hip3Star":"cancel"}"#),
+        (4, r#"{"hip3Star":"cancelAll"}"#),
+        (5, r#"{"hip3Star":"order"}"#),
+        (6, r#"{"hip3Star":"sendAsset"}"#),
+        (7, r#"{"hip3Star":"setOracle"}"#),
+        (8, r#""registerAsset""#),
+        (9, r#""setOracle""#),
+        (10, r#""insertMarginTable""#),
+        (11, r#""setFeeRecipient""#),
+        (12, r#""haltTrading""#),
+        (13, r#""setMarginTableIds""#),
+        (14, r#""setOpenInterestCaps""#),
+        (15, r#""setFundingMultipliers""#),
+        (16, r#""setMarginModes""#),
+        (17, r#""setDeployerFees""#),
+        (18, r#""setFundingInterestRates""#),
+        (19, r#""disableDex""#),
+        (20, r#""setPerpAnnotation""#),
+        (21, r#""migrateDexQuoteToken""#),
+        (22, r#""setFundingClamps""#),
+    ];
+    for (tag, want) in expected_variants {
+        let mut s = String::new();
+        sub_deployer_variant(tag).write_json(&mut s);
+        assert_eq!(s, want, "tag={tag}");
+    }
+
+    // perpDexs sorts/deduplicates BTreeSet<[u8; 20]> addresses, preserves leading zeros, formats
+    // f64 boundaries via wire_amount, escapes \b/\f, and leaves dex_name_refused compatible.
+    let addr_hi = [0xff; 20];
+    let addr_lo = [0x00; 20];
+    let mut addrs = std::collections::BTreeSet::new();
+    addrs.insert(addr_hi);
+    addrs.insert(addr_lo);
+    addrs.insert(addr_hi);
+    let dex = PerpDexSnapshot {
+        name: "x\u{8}\u{c}".into(),
+        full_name: "Full\u{8}\u{c}".into(),
+        deployer: addr_lo,
+        oracle_updater: Some(addr_hi),
+        fee_recipient: None,
+        asset_to_streaming_oi_cap: vec![("c".into(), -0.0)],
+        sub_deployers: vec![(
+            SubDeployerVariant::Hip3Star(Hip3StarSubDeployerVariant::Order),
+            addrs,
+        )],
+        asset_to_funding_multiplier: vec![("c".into(), f64::NAN)],
+        asset_to_funding_interest_rate: vec![("c".into(), f64::INFINITY)],
+        asset_to_funding_clamp: vec![("c".into(), f64::NEG_INFINITY)],
+    };
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snap.perp_dexs = vec![String::new(), "xyz".into()];
+    snap.perp_dex_entries = vec![None, Some(dex)];
+    let mut srv = InfoApiServer::new(snap);
+    let r_pd = srv.handle_post(Ipv4Addr::LOCALHOST.into(), br#"{"type":"perpDexs"}"#, 0.001);
+    assert_eq!(r_pd.status, 200);
+    assert_eq!(
+        r_pd.body,
+        r#"[null,{"name":"x\b\f","fullName":"Full\b\f","deployer":"0x0000000000000000000000000000000000000000","oracleUpdater":"0xffffffffffffffffffffffffffffffffffffffff","feeRecipient":null,"assetToStreamingOiCap":[["c","0.0"]],"subDeployers":[[{"hip3Star":"order"},["0x0000000000000000000000000000000000000000","0xffffffffffffffffffffffffffffffffffffffff"]]],"assetToFundingMultiplier":[["c","NaN"]],"assetToFundingInterestRate":[["c","inf"]],"assetToFundingClamp":[["c","-inf"]]}]"#
+    );
+    // Existing dex_name_refused still consults snap.perp_dexs cleanly (registered "xyz" passes,
+    // unknown "nope" returns 500).
+    let r_ok_dex = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"clearinghouseState","user":"0x1111111111111111111111111111111111111111","dex":"xyz"}"#,
+        0.001,
+    );
+    assert_eq!(r_ok_dex.status, 200);
+    let r_bad_dex = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"clearinghouseState","user":"0x1111111111111111111111111111111111111111","dex":"nope"}"#,
+        0.001,
+    );
+    assert_eq!(r_bad_dex.status, 500);
 }
