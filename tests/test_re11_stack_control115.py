@@ -304,5 +304,42 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_exact_cf_helpers(self):
+        class Va(int):
+            pass
+        class Map(dict):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(t.ps_window({"len": 25}), (5, 27))
+        img = t.ps_stack_image({0: 1}, 0, 1)
+        self.assertEqual(len(img), 32)
+        self.assertEqual(img[0], 1)
+        code = bytearray(0x40)
+        code[t.CF_C_BITLEN:t.CF_C_BITLEN + 8] = (8).to_bytes(8, "little")
+        self.assertTrue(t.cf_is_jumpdest({"code": bytes(code), "bitmap": bytes([1])}, 0))
+        self.assertFalse(t.cf_is_jumpdest({"code": bytes(code), "bitmap": bytes([1])}, 1))
+        self.assertEqual(t.cf_decode_single(0), 0x91)
+        self.assertIsNone(t.cf_decode_single(0x5b))
+        self.assertEqual(t.cf_decode_pair(0), (8, 16))
+        self.assertEqual(t.cf_depth(0xe6), 0xf0)
+        self.assertEqual(t.cf_depth(0x56), 2)
+        self.assertEqual(t.cf_window({"n": 3, "op": 0x56}), (1, 4))
+        self.assertEqual(len(t.cf_stack_image({"n": 1, "op": 0x56, "words": {0: 1}})), 96)
+        for fn, args in ((t.ps_window, (Map(len=25),)),
+                         (t.ps_window, ({"len": True},)),
+                         (t.ps_stack_image, (Map({0: 1}), 0, 1)),
+                         (t.ps_stack_image, ({0: True}, 0, 1)),
+                         (t.cf_is_jumpdest, ({"code": bytes(code), "bitmap": [1]}, 0)),
+                         (t.cf_is_jumpdest, ({"code": bytes(code), "bitmap": bytes([1])}, True)),
+                         (t.cf_decode_single, (True,)),
+                         (lambda: t.cf_decode_single(0, Mut()), ()),
+                         (t.cf_decode_pair, (False,)),
+                         (t.cf_depth, (Va(0xe6),)),
+                         (t.cf_window, ({"n": 3, "op": True},)),
+                         (t.cf_stack_image, ({"n": 1, "op": 0x56, "words": Map({0: 1})},))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
