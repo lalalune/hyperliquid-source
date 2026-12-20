@@ -134,7 +134,11 @@ def eh_frame_records(data, secs=None):
     if len(frames) > 1:
         raise ValueError('Duplicate section: .eh_frame')
     frame = frames[0] if frames else None
-    if frame is None or frame['type'] == 8:
+    # The unwind image is the loaded PROGBITS section its name claims
+    # (elf_index._is_alloc_progbits): a NOTE or non-alloc section
+    # answering for .eh_frame is not the unwind image, and direct
+    # readers of this function never pass through unwind_index.
+    if frame is None or frame['type'] != 1 or not frame['flags'] & 2:
         raise ValueError('No .eh_frame contents')
     base, limit, va = frame['offset'], frame['offset'] + frame['size'], frame['address']
     cies, fdes, pos, terminated = {}, [], base, False
