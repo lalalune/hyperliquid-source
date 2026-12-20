@@ -120,5 +120,17 @@ class RateLimitCoordinatesTests(unittest.TestCase):
         self.assertEqual(native, self.native)
 
 
+    def test_region_index_and_range_operands_must_be_exact_ints(self):
+        second = self.native[f'native-{proof.STARTS[1]:x}.txt']
+        with self.assertRaisesRegex(ValueError, 'native region index'):
+            proof.check_native(self.elf, True, second)
+        for call in (lambda: self.elf.bytes(True, 1),
+                     lambda: self.elf.bytes(0, True),
+                     lambda: self.elf.offset(proof.LOCATION, True)):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(self.elf.bytes(0, 4), self.data[:4])
+
+
 if __name__ == '__main__':
     unittest.main()
