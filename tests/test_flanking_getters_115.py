@@ -212,6 +212,45 @@ def test_out_resized_by_callee_refused_before_store():
         out, {"vptr": {"slot478": lambda o: 7}}) == 1 and out == [7]
 
 
+def test_fields_read_from_exact_stored_keys():
+    # A str-subclass key hash-equals the documented field name,
+    # so subscripting spelled vptr/slot478/field788/field28/
+    # field700/field1440 from fields nobody stored under those
+    # names, running callees on invented arguments.
+    class SubStr(str):
+        pass
+
+    calls = []
+    for run in (
+            lambda: virtual_getter(
+                [None], {SubStr("vptr"): {"slot478": lambda o: 7}}),
+            lambda: virtual_getter(
+                [None], {"vptr": {SubStr("slot478"): lambda o: 7}}),
+            lambda: delegating_getter(
+                {SubStr("field788"): {"field28": 1}}, [None],
+                lambda sub: calls.append(1) or 7),
+            lambda: delegating_getter(
+                {"field788": {SubStr("field28"): 1}}, [None],
+                lambda sub: calls.append(1) or 7),
+            lambda: refresh_field_getter(
+                [None], {SubStr("field700"): None, "field1440": 3},
+                lambda arg: calls.append(1)),
+            lambda: refresh_field_getter(
+                [None], {"field700": None, SubStr("field1440"): 3},
+                lambda arg: calls.append(1))):
+        try:
+            run()
+        except KeyError:
+            continue
+        raise AssertionError("str-subclass field key accepted")
+    assert calls == []
+    out = [None]
+    assert refresh_field_getter(
+        out, {"field700": None, "field1440": -1},
+        lambda arg: None) == 1
+    assert out == [-1]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
