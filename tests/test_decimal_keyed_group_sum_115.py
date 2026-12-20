@@ -194,7 +194,7 @@ def test_parse_bytes_like_views():
     assert parse_decimal_u64(bytearray(b"12x")) == (True, 12, b"x")
     # A non-bytes-like spelling refuses instead of iterating
     # element-wise into a misleading no-digit result.
-    for bad in ("12", 12, None, [0x31, 0x32]):
+    for bad in ("12", 12, None, [0x31, 0x32], memoryview(b"1x2x")[::2]):
         try:
             parse_decimal_u64(bad)
         except TypeError:

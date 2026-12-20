@@ -70,7 +70,8 @@ def parse_decimal_u64(text):
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
-    if type(text) not in (bytes, bytearray, memoryview):
+    if type(text) not in (bytes, bytearray, memoryview) or (
+            type(text) is memoryview and not text.c_contiguous):
         raise TypeError("text must be bytes-like")
     text = bytes(text)
     if not text:
