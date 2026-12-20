@@ -201,6 +201,19 @@ EXPECTED_BINDINGS = {
 
 
 def read(data, va, n):
+    # Exact operands only: a bytearray/bytes subclass is not the
+    # pinned capture, bool/int-subclass/float va or n aliases a
+    # qword address/length (float va crashes raw in the slice),
+    # and a negative n slices back from the buffer end instead of
+    # reading n bytes at va.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    if type(va) is not int or not 0 <= va <= (1 << 64) - 1:
+        raise ValueError('va must be an exact qword integer')
+    if type(n) is not int or not 0 <= n <= (1 << 64) - 1:
+        raise ValueError('n must be an exact qword integer')
+    if va + n > 1 << 64:
+        raise ValueError('read wraps the address space')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
