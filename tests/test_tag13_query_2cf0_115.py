@@ -324,6 +324,30 @@ def test_pick_handler_reads_slot_qwords():
         raise AssertionError("bool handler slot accepted")
 
 
+def test_pick_handler_requires_exact_list():
+    assert pick_handler([WALKER] * 10) == 9
+
+    class Lying(list):
+        def __len__(self):
+            return 10
+
+        def __getitem__(self, index):
+            return 0x1111
+
+    for bad in (tuple([WALKER] * 10),
+                {i: WALKER for i in range(10)},
+                bytes(10),
+                Lying([WALKER] * 10),
+                (link for link in [WALKER] * 10),
+                None):
+        try:
+            pick_handler(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact handler links accepted")
+
+
 def test_build_and_frame_reject_bool_fields():
     assert build_s2([lambda: 2 ** 64 + 7]) == struct.pack("<I", 7)
     assert frame(2 ** 64 + 0x99, 0x100 + 13, b"MSG") == frame(
