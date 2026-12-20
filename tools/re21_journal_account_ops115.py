@@ -117,14 +117,20 @@ class Mach(ev.TraceMachine):
 
 
 def le(n, k):
+    if type(n) is not int or type(k) is not int:
+        raise ValueError('le requires exact int n/k')
     return (n & ((1 << (8 * k)) - 1)).to_bytes(k, "little")
 
 
 def balance_of(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('balance_of requires exact bytes/bytearray b')
     return int.from_bytes(b[B_BAL:B_BAL + 32], "little")
 
 
 def put_balance(b, v):
+    if type(b) is not bytearray or type(v) is not int:
+        raise ValueError('put_balance requires exact bytearray b and exact int v')
     b[B_BAL:B_BAL + 32] = v.to_bytes(32, "little")
 
 
@@ -341,6 +347,8 @@ def m_revert(st, cp, consts):
 
 # ---------------------------------------------------------------- memory image of one case
 def round16(n):
+    if type(n) is not int:
+        raise ValueError('round16 requires exact int n')
     return (n + 15) & ~15
 
 
@@ -575,6 +583,8 @@ def model(c, mut, consts):
 
 
 def compare(want, got):
+    if type(want) is not dict or type(got) is not dict:
+        raise ValueError('compare requires exact dict want/got')
     keys = ("boundary", "events", "j", "journal", "logs", "slots", "blocks", "arcs", "inputs_ok", "out")
     if any(want[k] != got[k] for k in keys):
         return False
@@ -635,6 +645,8 @@ def make_world(s, shape):
 
 
 def bucket_of(world, addr):
+    if type(world) is not dict or type(addr) not in (bytes, bytearray):
+        raise ValueError('bucket_of requires exact dict world and exact bytes/bytearray addr')
     return next((i, b) for i, b in world["slots"].items() if bytes(b[:20]) == addr)
 
 
