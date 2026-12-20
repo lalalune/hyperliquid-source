@@ -89,6 +89,17 @@ def _byte(value, label):
     return value & 0xFF
 
 
+def _field(obj, name):
+    """Read a modelled field, refusing a deleted one cleanly."""
+    # A field deleted after construction is a malformed spelling
+    # like any other the model checks, not a raw AttributeError.
+    try:
+        return obj.__dict__[name]
+    except (KeyError, AttributeError, TypeError):
+        raise ValueError("%s is missing field %r"
+                                  % (type(obj).__name__, name))
+
+
 class Status:
     """A 16-byte Status: code + message."""
 
@@ -99,9 +110,12 @@ class Status:
     def is_ok(self):
         # A Status subclass spells the code through a property,
         # and a bool/float code aliases kOk/kNotFound.
-        if type(self) is not Status or type(self.code) is not int:
+        if type(self) is not Status:
             raise ValueError("status code must be an exact integer")
-        return self.code == K_OK
+        code = _field(self, "code")
+        if type(code) is not int:
+            raise ValueError("status code must be an exact integer")
+        return code == K_OK
 
 
 class ControlBlock:
@@ -116,7 +130,7 @@ class ControlBlock:
     def release(self):
         if type(self) is not ControlBlock:
             raise ValueError("control must be an exact ControlBlock")
-        self.use_count -= 1
+        self.use_count = _field(self, "use_count") - 1
         if self.use_count == 0:
             self.destroyed = True
             return True
@@ -143,7 +157,7 @@ class SharedPtr:
         # A SharedPtr subclass spells the ptr it reports null.
         if type(self) is not SharedPtr:
             raise ValueError("cipher must be an exact SharedPtr")
-        return _is_null_pointer(self.ptr)
+        return _is_null_pointer(_field(self, "ptr"))
 
 
 class ROT13BlockCipher:
@@ -157,7 +171,7 @@ class ROT13BlockCipher:
         self.groups_registered = []
 
     def register_group(self, name, options_map):
-        self.groups_registered.append((name, options_map))
+        _field(self, "groups_registered").append((name, options_map))
 
 
 class Holder:
@@ -175,10 +189,10 @@ class Holder:
         # crashed raw on release instead of refusing.
         if type(self) is not Holder or type(new) is not SharedPtr:
             raise ValueError("holder/cipher must be exact shapes")
-        old = self.cipher
+        old = _field(self, "cipher")
         if type(old) is not SharedPtr:
             raise ValueError("cipher must be an exact SharedPtr")
-        control = old.control
+        control = _field(old, "control")
         if not _is_null_pointer(control) \
                 and type(control) is not ControlBlock:
             raise ValueError("control must be an exact ControlBlock")
@@ -195,9 +209,12 @@ def dispatch(name, block_size, holder):
     "delegate". On the ROT13 path the holder receives the new cipher and
     the outcome carries the cipher and its control block.
     """
-    if type(holder) is not Holder or type(holder.cipher) is not SharedPtr:
+    if type(holder) is not Holder:
         raise ValueError("holder must be an exact Holder")
-    if not holder.cipher.is_null():
+    cipher = _field(holder, "cipher")
+    if type(cipher) is not SharedPtr:
+        raise ValueError("holder must be an exact Holder")
+    if not cipher.is_null():
         return (Status(K_NOT_SUPPORTED, GATE_MESSAGE), "gate-error")
     # The name is read only past the gate: a str subclass spells
     # "ROT13" through __eq__, and bytes/list never equal it.
@@ -228,7 +245,7 @@ class ConfigOptions:
         self.byte_0x01 = 0x01  # second byte of the flags word
 
     def byte_01(self):
-        return self.byte_0x01
+        return _field(self, "byte_0x01")
 
 
 def string_from_cstr(text):
