@@ -59,10 +59,20 @@ def _field(obj, name, label):
     other malformed spelling gets. Only the field actually read
     is checked, so an unread deleted slot stays unread.
     """
+    # Only an exact str key in the instance dict is the stored
+    # field: __getattribute__ also spelled a deleted slot through
+    # a class attribute and found a str-subclass dict key through
+    # hash equality, so destruct() traced releases/frees for a
+    # member nobody stored under that name.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (label, name))
 
 
 def _check_member(name, value):
