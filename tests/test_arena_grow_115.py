@@ -419,6 +419,48 @@ def test_duck_qwords_and_missing_slots_refuse_before_mutation():
         raise AssertionError("missing finish_cur slot not refused")
 
 
+def test_exact_stored_slots_required():
+    # getattr spelled a deleted slot through a class attribute
+    # and found a str-subclass instance-dict key through hash
+    # equality, so grow appended against a field nobody stored.
+    class SubStr(str):
+        pass
+
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    state = arena.__dict__
+    state[SubStr("finish_cur")] = state.pop("finish_cur")
+    try:
+        arena.grow(0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled finish_cur slot accepted")
+    assert arena.used == 100
+
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    stored = arena.finish_cur
+    del arena.finish_cur
+    ArenaGrow.finish_cur = stored
+    try:
+        try:
+            arena.grow(0x2000)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "class-attribute finish_cur slot accepted")
+    finally:
+        del ArenaGrow.finish_cur
+    assert arena.used == 100
+
+    # Exact stored slots still grow as before.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    assert arena.grow(0x2000) == REGION
+    assert arena.used == 100 + 0x2000
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

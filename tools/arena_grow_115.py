@@ -131,11 +131,23 @@ def _qword(value, name):
 def _slot(obj, name):
     """Read a modelled field slot; a slot deleted after
     construction is a clean refusal, not a raw AttributeError
-    after the append already landed."""
+    after the append already landed.
+
+    Only an exact str key in the instance dict is the stored
+    slot: getattr also spelled a deleted slot through a class
+    attribute or a subclass property, and found a str-subclass
+    dict key through hash equality, so grow appended against
+    a field nobody stored."""
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
         raise ValueError("missing slot %r" % name)
+    if type(state) is not dict:
+        raise ValueError("missing slot %r" % name)
+    for key in state:
+        if type(key) is str and key == name:
+            return state[key]
+    raise ValueError("missing slot %r" % name)
 
 
 def _hook(hooks, name):
