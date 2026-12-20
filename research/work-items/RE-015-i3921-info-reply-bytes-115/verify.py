@@ -92,6 +92,8 @@ ARMS = {
     51: ('gossipPriorityAuctionStatus', 0x2F003B0),
     48: ('settledOutcome', 0x2EF4DA0),
     49: ('settledQuestion', 0x2EF7DF0),
+    39: ('borrowLendUserState', 0x2EF5180),
+    41: ('allBorrowLendReserveStates', 0x2EF94C0),
 }
 
 
@@ -232,6 +234,15 @@ MAP_DAY_SUPPLY = dict(leaf=0x198, parent=0x160, key_at=0x168, key=4, val_at=0, v
 # BTreeSet<u64> (namedOutcomes writer 0x2ec5f70, drop 0x2f0cfc0): leaf 0x68 (parent +0, 11 u64 keys
 # from +8, parent_idx +0x60, len +0x62), internal 0xc8 (12 edges from +0x68).
 SET_U64 = dict(leaf=0x68, key=8, val_at=None, val=0, pidx=0x60, len=0x62)
+# BTreeMap<u64, BorrowLendTokenState> (arm 39 writer 0x2eae410, drop 0x2f0e190): leaf 0x278 (11 48-B
+# values from +0, parent +0x210, 11 u64 keys from +0x218, parent_idx +0x270, len +0x272), internal 0x2d8.
+MAP_U64_TOKEN_STATE = dict(leaf=0x278, parent=0x210, key_at=0x218, key=8, val_at=0, val=0x30,
+                           pidx=0x270, len=0x272)
+# BTreeMap<u64, Option<BorrowLendReserveState>> (arm 41 writer 0x2eb1f00, drop 0x2f0d460): leaf 0x488
+# (11 96-B values from +0, parent +0x420, 11 u64 keys from +0x428, parent_idx +0x480, len +0x482),
+# internal 0x4e8.
+MAP_U64_OPT_RESERVE = dict(leaf=0x488, parent=0x420, key_at=0x428, key=8, val_at=0, val=0x60,
+                           pidx=0x480, len=0x482)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -510,6 +521,95 @@ def settled_question(b: Builder, dst, args):
     mem.put_bytes(dst + 0x40, struct.pack('<3Q', root, height, n))
 
 
+def _opt_borrow_lend_amount(amount) -> bytes:
+    """Option<BorrowLendAmount> (24 B, field writer 0x2ebef70 -> 0x2f0fc70): u8 tag at +0, f64 basis +8, value +0x10."""
+    if amount is None:
+        return b'\x00' + b'\xa5' * 23
+    basis, value = amount
+    return b'\x01' + b'\xa5' * 7 + struct.pack('<2d', basis, value)
+
+
+def _opt_reserve_state_bytes(res) -> bytes:
+    """Option<BorrowLendReserveState> (0x60 B): u32 tag 2 at +0 is None (0x2eb245f/0x2eb2859);
+    Some holds four Option<f64> (utilization +0, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30)
+    and four f64 (borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58)."""
+    if res is None:
+        return struct.pack('<I', 2) + b'\xa5' * 0x5C
+    util, oracle, supplied, borrowed, borrow_rate, supply_rate, balance, ltv = res
+    parts = [
+        struct.pack('<I', 0) + b'\xa5' * 12 if v is None
+        else struct.pack('<I', 1) + b'\xa5' * 4 + struct.pack('<d', v)
+        for v in (util, oracle, supplied, borrowed)
+    ]
+    parts.append(struct.pack('<4d', borrow_rate, supply_rate, balance, ltv))
+    return b''.join(parts)
+
+
+def borrow_lend_user_state(b: Builder, dst, args):
+    """BorrowLendUserState (0x38 B, arm 39, ctor 0x2ef5180, writer 0x2f0fd90, drop 0x2f02b40):
+    healthFactor Option<f64> +0x00 (16 B, 0x2ec4170), tokenToState L1Map<u64, BorrowLendTokenState>
+    +0x10 (32 B, 0x2ebf8b0 -> 0x2eae410), health Option<BorrowLendHealth> +0x30 (1 B, 0x2ebed90 -> 0x2edeef0)."""
+    mem = b.m.memory
+    mem.put_bytes(dst, b'\xa5' * 0x38)
+    shape, rows, health, health_factor = args
+    need(0 <= health <= 4, 'borrowLend health tag %r' % (health,))
+    if health_factor is None:
+        mem.put_bytes(dst, b'\x00' + b'\xa5' * 15)
+    else:
+        mem.put_bytes(dst, b'\x01' + b'\xa5' * 7 + struct.pack('<d', health_factor))
+    if shape == TREE:
+        need([k for k, _, _ in rows] == sorted(set(k for k, _, _ in rows)), 'sorted unique borrowLend tokens')
+
+        def put(k_at, v_at, row):
+            tok, borrow, supply = row
+            mem.write(k_at, 8, tok)
+            mem.put_bytes(v_at, _opt_borrow_lend_amount(borrow) + _opt_borrow_lend_amount(supply))
+        root, height, n = btree(b, MAP_U64_TOKEN_STATE, rows, put)
+        mem.put_bytes(dst + 0x10, struct.pack('<4Q', 1 << 63, root, height, n))
+    else:
+        _, cap, head = shape
+        need(len(rows) <= cap and (cap == 0 or head < cap), 'borrowLendUserState ring shape')
+        if cap == 0:
+            mem.put_bytes(dst + 0x10, struct.pack('<4Q', 0, 8, 0, 0))
+        else:
+            buf = b.heap.take(0x38 * cap)
+            mem.put_bytes(buf, b'\xa5' * (0x38 * cap))
+            for i, (tok, borrow, supply) in enumerate(rows):
+                row_at = buf + 0x38 * ((head + i) % cap)
+                mem.write(row_at, 8, tok)
+                mem.put_bytes(row_at + 8, _opt_borrow_lend_amount(borrow) + _opt_borrow_lend_amount(supply))
+            mem.put_bytes(dst + 0x10, struct.pack('<4Q', cap, buf, head, len(rows)))
+    mem.put_bytes(dst + 0x30, bytes([health]) + b'\xa5' * 7)
+
+
+def all_borrow_lend_reserve_states(b: Builder, dst, args):
+    """L1Map<u64, Option<BorrowLendReserveState>> (32 B, arm 41, ctor 0x2ef94c0, writer 0x2eb1f00, drop 0x2f02740)."""
+    mem = b.m.memory
+    shape, rows = args
+    if shape == TREE:
+        need([k for k, _ in rows] == sorted(set(k for k, _ in rows)), 'sorted unique reserve tokens')
+
+        def put(k_at, v_at, row):
+            tok, res = row
+            mem.write(k_at, 8, tok)
+            mem.put_bytes(v_at, _opt_reserve_state_bytes(res))
+        root, height, n = btree(b, MAP_U64_OPT_RESERVE, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(rows) <= cap and (cap == 0 or head < cap), 'allBorrowLendReserveStates ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(0x68 * cap)
+    mem.put_bytes(buf, b'\xa5' * (0x68 * cap))
+    for i, (tok, res) in enumerate(rows):
+        row_at = buf + 0x68 * ((head + i) % cap)
+        mem.write(row_at, 8, tok)
+        mem.put_bytes(row_at + 8, _opt_reserve_state_bytes(res))
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
 def spot_deploy_state(b: Builder, dst, rows, gas):
     """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
     mem = b.m.memory
@@ -759,6 +859,12 @@ def fill(kind, args, b: Builder):
     if kind == 'settledQuestion':
         settled_question(b, p, args)
         return 49
+    if kind == 'borrowLendUserState':
+        borrow_lend_user_state(b, p, args)
+        return 39
+    if kind == 'allBorrowLendReserveStates':
+        all_borrow_lend_reserve_states(b, p, args)
+        return 41
     raise Fail('unknown kind ' + kind)
 
 
@@ -790,6 +896,11 @@ INTEREST_DAYS = [
     ((2000, 2, 29), 3.0, 0.000001, 1.23456789016, 0),
     ((2024, 2, 29), 4.0, 0.25, 1.0, 1),
 ]
+
+RES_FIXTURE = (0.65, 1.0, 2000000.0, 1300000.0, 0.08, 0.05, 1000000.0, 0.8)
+RES_ZERO = (None, None, None, None, 0.0, 0.0, 0.0, 0.0)
+RES_EDGE = (0.5, 1.23456789016, 1e21, -0.0, 0.05, 0.0123456789, 2.0 ** 70, 0.8)
+RES_SPECIAL = (None, float('nan'), None, float('inf'), -6e-11, 5e-11, 999.99999999999, 1.0)
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -922,6 +1033,48 @@ CASES = (
         (200, b'Tree24', b'height-1 three leaves', 2 ** 64 - 1,
          [i * 1000000007 for i in range(24)]),
     )]
+    + [('borrowLendUserState', item) for item in (
+        (RING(0, 0), [], 4, None),
+        (TREE, [], 3, 4.99),
+        (RING(1, 0), [(0, (100.0, 101.2), (500.0, 505.5))], 3, 4.99),
+        (TREE, [(0, None, (500.0, 505.5)), (1, (25.5, 26.0), None), (2, None, None)], 2, 1.25),
+        (RING(4, 3), [
+            (2 ** 64 - 1, (1.23456789016, -0.0), None),
+            (7, None, (2.0 ** 70, 1e21)),
+            (2 ** 32 + 9, (-6e-11, 5e-11), (0.0, 999.99999999999)),
+        ], 1, -0.0),
+        (TREE, [(10, (float('nan'), float('inf')), (float('-inf'), 1.0 / 2048.0))], 0, float('inf')),
+        (TREE, [
+            (i * 100,
+             (float(i), float(i) + 0.5) if i % 2 == 0 else None,
+             (float(i) * 10.0, float(i) * 10.25) if i % 3 != 0 else None)
+            for i in range(1, 15)
+        ], 3, float('nan')),
+        (TREE, [
+            (i * 1000000007,
+             (float(i), float(i) * 1.1) if i % 3 == 0 else None,
+             None if i % 4 == 0 else (float(i) * 2.0, float(i) * 2.5))
+            for i in range(24)
+        ], 4, 2.0 ** 70),
+    )]
+    + [('allBorrowLendReserveStates', item) for item in (
+        (RING(0, 0), []),
+        (TREE, []),
+        (TREE, [(0, RES_FIXTURE)]),
+        (TREE, [(0, None), (2 ** 32 + 7, RES_ZERO), (2 ** 64 - 1, None)]),
+        (RING(4, 3), [(2 ** 64 - 1, RES_EDGE), (2, None), (2 ** 32 + 5, RES_SPECIAL)]),
+        (TREE, [
+            (i * 10,
+             None if i % 3 == 0 else (0.1 * i, float(i), float(i) * 100.0, float(i) * 10.0,
+                                      0.05, 0.02, float(i) * 50.0, 0.75))
+            for i in range(1, 15)
+        ]),
+        (TREE, [
+            (i * 1000000007,
+             None if i % 4 == 0 else (None, float(i), None, -0.0, 0.0, 0.0, float(i), 0.5))
+            for i in range(24)
+        ]),
+    )]
 )
 
 
@@ -981,6 +1134,30 @@ def run_case(img, kind, args, patches=None):
         if args is not None:
             need({0x2F16880, 0x2EBB830, 0x2EBC990, 0x2EC5F70, 0x2F0CFC0} <= m.seen,
                  'settledQuestion writer or BTreeSet drop not reached')
+    if kind == 'borrowLendUserState':
+        need({0x2F02B40, 0x2F0FD90, 0x2EBF8B0, 0x2EAE410, 0x2EBED90, 0x2EC4170} <= m.seen,
+             'borrowLendUserState writer or drop not reached')
+        shape, rows, health, _ = args
+        if shape == TREE and rows:
+            need(0x2F0E190 in m.seen, 'borrowLendUserState BTreeMap drop not reached')
+        if rows:
+            need({0x2F0F940, 0x2EBEF70, 0x2EE1EE0} <= m.seen,
+                 'borrowLendUserState token row writer not reached')
+            if any(br is not None or sp is not None for _, br, sp in rows):
+                need({0x2F0FC70, 0x2EBFD30, 0x2EDF980} <= m.seen,
+                     'borrowLendUserState amount writer not reached')
+        if health < 4:
+            need(0x2EDEEF0 in m.seen, 'borrowLendUserState health enum writer not reached')
+    if kind == 'allBorrowLendReserveStates':
+        need({0x2F02740, 0x2EB1F00} <= m.seen,
+             'allBorrowLendReserveStates writer or drop not reached')
+        shape, rows = args
+        if shape == TREE and rows:
+            need(0x2F0D460 in m.seen, 'allBorrowLendReserveStates BTreeMap drop not reached')
+        if rows:
+            need(0x2EE1EE0 in m.seen, 'allBorrowLendReserveStates u64 key writer not reached')
+            if any(res is not None for _, res in rows):
+                need(0x2F0FA60 in m.seen, 'allBorrowLendReserveStates reserve writer not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -1054,6 +1231,17 @@ def static_checks(img):
                        (0x2EBB830, 0x2EBB9B3), (0x2EE1EE0, 0x2EE2092),
                        (0x2EC5F70, 0x2EC646D)):
         need(img.exact_fde(start) == (start, end), 'settledQuestion FDE at %#x' % start)
+    for start, end in ((0x2EF5180, 0x2EF552B), (0x2F02B40, 0x2F02B68),
+                       (0x2F0E190, 0x2F0E4E1), (0x2F0FD90, 0x2F0FED3),
+                       (0x2EBF8B0, 0x2EBFAE9), (0x2EAE410, 0x2EAEE9A),
+                       (0x2F0F940, 0x2F0FA5C), (0x2EBEF70, 0x2EBF14E),
+                       (0x2F0FC70, 0x2F0FD8C), (0x2EBED90, 0x2EBEF6A),
+                       (0x2EDEEF0, 0x2EDF07F), (0x2EC4170, 0x2EC434E)):
+        need(img.exact_fde(start) == (start, end), 'borrowLendUserState FDE at %#x' % start)
+    for start, end in ((0x2EF94C0, 0x2EF993C), (0x2F02740, 0x2F02767),
+                       (0x2F0D460, 0x2F0D7B1), (0x2EB1F00, 0x2EB29A8),
+                       (0x2F0FA60, 0x2F0FC67)):
+        need(img.exact_fde(start) == (start, end), 'allBorrowLendReserveStates FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     off = img.offset(TABLE)
     from x86_115 import decode
@@ -1112,6 +1300,16 @@ CONTROLS = [
     ('settledQuestion fallbackOutcome len 15->14', 'code', 0x2F1694D, 14),
     ('settledQuestion namedOutcomes len 13 -> 12', 'code', 0x2F16973, 12),
     ('settledQuestion btree edge off 0x70 -> 0x68', 'code', 0x2EC61A4, 0x68),
+    ('borrowLendUserState tokenToState len 12->11', 'code', 0x2F0FDD8, 11),
+    ('borrowLendUserState health null n -> x', 'code', 0x2EBEE59, ord('x')),
+    ('borrowLendUserState partialLiq p -> x', 'data', 0x642170, ord('x')),
+    ('borrowLendUserState amount null n -> x', 'code', 0x2EBF04F, ord('x')),
+    ('borrowLendUserState supply off 0x18 -> 0', 'code', 0x2F0F99F, 0x00),
+    ('borrowLendUserState value off 0x08 -> 0', 'code', 0x2F0FCCF, 0x00),
+    ('borrowLendUserState btree edge 0x280->0x278', 'code', 0x2EAEB38, 0x78),
+    ('allBorrowLendReserveStates null n -> x', 'code', 0x2EB259F, ord('x')),
+    ('allBorrowLendReserveStates ring stride 0x68->0', 'code', 0x2EB263F, 0x00),
+    ('allBorrowLendReserveStates btree 0x490->0x488', 'code', 0x2EB2738, 0x88),
 ]
 
 
@@ -1125,7 +1323,10 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EDE654: 9, 0x2EBA7F6: 0x38,
                     0x2EF4DF8: ord('n'), 0x2F16798: 14, 0x2F167D3: 2, 0x2F01C9F: 0x18,
                     0x644474: ord('a'), 0x64447A: ord('s'),
-                    0x2EF7E49: ord('n'), 0x2F1694D: 15, 0x2F16973: 13, 0x2EC61A4: 0x70}
+                    0x2EF7E49: ord('n'), 0x2F1694D: 15, 0x2F16973: 13, 0x2EC61A4: 0x70,
+                    0x2F0FDD8: 12, 0x2EBEE59: ord('n'), 0x642170: ord('p'), 0x2EBF04F: ord('n'),
+                    0x2F0F99F: 0x18, 0x2F0FCCF: 0x08, 0x2EAEB38: 0x80,
+                    0x2EB259F: ord('n'), 0x2EB263F: 0x68, 0x2EB2738: 0x90}
 
 
 def mutated_image(img, kind, at, value):

@@ -9,12 +9,13 @@
 - The `aqav2InterestHistory` extension uses `d5bfe764d8516b3f1d3116b692d0e7b50c0a3029` as its base.
 - The `gossipPriorityAuctionStatus` extension uses `70dd2ba631accd778939fc54ad7ac24730291a67` as its base.
 - The `settledOutcome` and `settledQuestion` extension uses `d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de` as its base.
+- The `borrowLendUserState` and `allBorrowLendReserveStates` extension uses `d94b92e9174b92c7e3ea711156809ea5e48cef6c` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 31 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 152 replies.
-- Scope excluded: the other 24 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 33 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 167 replies.
+- Scope excluded: the other 22 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -30,7 +31,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 38 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 48 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
 ```
@@ -82,7 +83,9 @@ Checks made on every run:
 | 37 | userDexAbstraction | `0x2ef7ac0` | Option<bool> byte, passed in `%sil`: 0 false, 1 true, 2 None |
 | 42 | userAbstraction | `0x2ef6bd0` | tag byte (writer `0x2ede720`) |
 | 44 | perpCategories | `0x2ef9940` | i64::MIN then BTreeMap<String, String> (leaf 0x220 B: keys from +8, values from +0x110, parent_idx +0x218, len +0x21a; internal 0x280 B), else VecDeque<(String, String)> {cap, ptr, head, len} of 48-B rows |
+| 39 | borrowLendUserState | `0x2ef5180` | `0x38` B: healthFactor Option<f64> +0x00, tokenToState L1Map<u64, BorrowLendTokenState> +0x10 (BTreeMap leaf 0x278 B / internal 0x2d8 B or VecDeque stride 0x38; BorrowLendTokenState 0x30 B = Option<BorrowLendAmount> borrow +0x00, supply +0x18), health Option<BorrowLendHealth> byte +0x30 (0..=3, 4 = null) (writer `0x2f0fd90`, drop `0x2f02b40` -> `0x2f0e190`) |
 | 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
+| 41 | allBorrowLendReserveStates | `0x2ef94c0` | L1Map<u64, Option<BorrowLendReserveState>> (32 B): i64::MIN then BTreeMap (leaf 0x488 B / internal 0x4e8 B: values +0x00 stride 0x60, parent +0x420, u64 keys +0x428, parent_idx +0x480, len +0x482, edges +0x488), else VecDeque stride 0x68 (u64 key +0x00, Option<Reserve> +0x08 with tag 2 = null) (writer `0x2eb1f00`, drop `0x2f02740` -> `0x2f0d460`) |
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
 | 48 | settledOutcome | `0x2ef4da0` | Option (None = tag 3 at +0, `0x2ef4dec`, 0x100 B): question Option<SettledOutcomeQuestionRef> +0x00 (tag 2 None = omitted; tag 0 `active` / tag 1 `settled` u64 +0x08, name +0x10, description +0x28; writer `0x2f16fa0` -> `0x2f162c0`), spec OutcomeSpec +0x40 (writer `0x2f16d90`: u64 outcome +0x90, `[SideSpec; 2]` +0x30 via `0x2f01c60` -> `0x2f16640`, Option<String> venue +0x78, f64 deployerFeeScale +0x98), details String +0xe0, f64 settleFraction +0xf8 (writer `0x2f16720`, drop `0x2f02240`) |
 | 49 | settledQuestion | `0x2ef7df0` | Option (None = i64::MIN at +0, `0x2ef7e3e`, 0x58 B): name String +0x00, description String +0x18, u64 question +0x30, u64 fallbackOutcome +0x38, BTreeSet<u64> namedOutcomes +0x40 (leaf 0x68 B, internal 0xc8 B; writer `0x2f16880` -> `0x2ec5f70`, drop `0x2f02350` -> `0x2f0cfc0`) |
@@ -93,7 +96,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 152 replies. Its SHA-256 is
+header key, Content-Type and body for 167 replies. Its SHA-256 is
+`add5e755932f8f983c93b0ba3c8d7cc79dbc16a415f1d06214acbcf56389dd19`.
+The header and first 152 rows retain their original SHA-256 of
 `74ffb3bb13a976528001c088087972b16ebac720db9aaebb8dd5574821dc4cef`.
 The header and first 137 rows retain their original SHA-256 of
 `25579941e3b647e7b0753d9f3577dccc473624af49b48665236d9fd251fd6e7b`.
@@ -464,23 +469,127 @@ These are synthetic writer inputs; the `settledOutcome` inline future (`0x29698d
 `settledQuestion` state query (`0x2a3a2c0`) that load live or RocksDB records remain out of
 scope here.
 
+### Arm 39, borrowLendUserState
+
+Jump-table slot `0x642634` (discriminant `41 = 39 + 2`, request 39) jumps to arm
+`0x2f0139b`, which copies `0x38` bytes from `payload+8` onto the stack, calls constructor
+`0x2ef5180..0x2ef552b`, and drops the payload via `0x2f02b40..0x2f02b68`. All VA ranges below
+are exact instruction-aligned half-open `[start, end)` FDE spans verified against GNU `objdump`.
+
+- **Field order and memory layout (`0x2f0fd90..0x2f0fed3`).** In memory the `0x38`-byte struct
+  stores `healthFactor: Option<f64>` at `+0x00` (16 B: `u8` tag `+0x00`, `f64` `+0x08`),
+  `tokenToState: L1Map<u64, BorrowLendTokenState>` at `+0x10` (32 B), and
+  `health: Option<BorrowLendHealth>` at `+0x30` (1 B). The writer emits `"tokenToState"`
+  (`0x643e4e`, len 12 at `0x2f0fdd7`, via `0x2ebf8b0..0x2ebfae9` -> `0x2eae410..0x2eaee9a`),
+  `"health"` (`0x643e5a`, len 6, via `0x2ebed90..0x2ebef6a` -> `0x2edeef0..0x2edf07f`), and
+  `"healthFactor"` (`0x643e60`, len 12, via `0x2ec4170..0x2ec434e` -> `0x2edf980..0x2edfa63`).
+- **`tokenToState` is `L1Map<u64, BorrowLendTokenState>` with optional `borrow` and `supply`.**
+  `0x2ebf95f` (`neg %rcx; jno 0x2ebf988`) tests `i64::MIN` at `+0x10`: `i64::MIN` selects a
+  `BTreeMap<u64, BorrowLendTokenState>` (`leaf` `0x278` B with eleven `0x30`-B values from
+  `+0x00`, parent `+0x210`, eleven `u64` keys from `+0x218`, `parent_idx` `+0x270`, `len`
+  `+0x272`; `internal` `0x2d8` B with twelve child edges from `+0x278`, edge step
+  `add $0x280, %rcx` at `0x2eaeb35`; freed by `0x2f0e190..0x2f0e4e1`); any other first word
+  selects a `VecDeque` of `0x38`-byte rows (`u64` token `+0x00` via `0x2ee1ee0..0x2ee2092`,
+  `BorrowLendTokenState` `+0x08`, freed with `cap * 0x38` by `0x2f02b40`). Each token state
+  (`0x2f0f940..0x2f0fa5c`) passes `"borrow"` (`+0x00`, `0x643e0c`) and `"supply"` (`+0x18`,
+  `add $0x18, %rbx` at `0x2f0f99c`, `0x643e12`) to `0x2ebef70..0x2ebf14e`: `cmpb $0x0, (%rbx)`
+  at `0x2ebf016` emits literal `null` (`0x6c6c756e` at `0x2ebf04c`), while nonzero calls
+  `BorrowLendAmount` writer `0x2f0fc70..0x2f0fd8c` on `+0x08` (`"basis"` `+0x00` at `0x643e44`
+  and `"value"` `+0x08` at `0x643e49`, `add $0x8, %rbx` at `0x2f0fccc`, both through
+  `0x2ebfd30..0x2ebfeb0` -> `0x2edf980..0x2edfa63`).
+- **`health` (`0..=4`) and `healthFactor` (`Option<f64>`).** `0x2ebee36` (`cmpb $0x4, (%rbx)`)
+  writes literal `null` at `0x2ebee56` for tag `4`, else `0x2edeef0..0x2edf07f` switches via
+  table `0x641f68` on `0..=3` to `"fullLiquidatable"` (`0x455890`), `"partialLiquidatable"`
+  (`0x642170`), `"atRisk"` (`0x642183`), and `"healthy"` (`0x642189`). `0x2ec4216` tests the
+  `healthFactor` tag byte (`0` -> `null` at `0x2ec424c`, nonzero -> `0x2edf980..0x2edfa63` on
+  `+0x08`).
+- **Rust fixes (`src/info-api/src/response/extended.rs`).** On base `d94b92e917`, (1)
+  `BorrowLendTokenState::{borrow, supply}` were non-optional `BorrowLendAmount` (defaulting to
+  `{"basis":"0.0","value":"0.0"}` and unable to emit `null`), (2) `token_to_state` held `u32`
+  token keys instead of `u64`, and (3) `BorrowLendAmount::{basis, value}` and `health_factor`
+  held raw `String` / `Option<String>` instead of `f64` / `Option<f64>` formatted through
+  `wire_amount`. Corrected all three.
+- [Lines 154–161](replies.tsv#L154-L161) cover empty ring with `health: null` / `healthFactor: null`,
+  empty tree with `healthy` / `4.99`, the populated router fixture (ring), `BTreeMap` leaf with
+  `borrow: null` / `supply: null` / both `null` and `atRisk`, wrapped ring (`cap=4, head=3`)
+  with `u64::MAX` / `2^32 + 9` tokens, `partialLiquidatable` and boundary `f64` values (`-0.0`,
+  `1.23456789016`, `2^70`, `1e21`, `-6e-11`, `5e-11`, `999.99999999999`), `fullLiquidatable`
+  with `NaN`/`±inf`/`2^-11`, a 14-key height-1 tree (2 leaves), and a 24-key height-1 tree
+  (3 leaves), with every node and ring buffer freed at exact size.
+
+### Arm 41, allBorrowLendReserveStates (and Arm 40 `u64` map key)
+
+Jump-table slot `0x64263c` (discriminant `43 = 41 + 2`, request 41) jumps to arm
+`0x2f01138`, which passes `payload+8` to constructor `0x2ef94c0..0x2ef993c` and drops the
+payload via `0x2f02740..0x2f02767`.
+
+- **`L1Map<u64, Option<BorrowLendReserveState>>` (`0x2eb1f00..0x2eb29a8`).** `0x2ef9518`
+  (`neg %rcx; jno 0x2ef9541`) tests `i64::MIN`: `i64::MIN` selects a `BTreeMap` (`leaf` `0x488` B
+  with eleven `0x60`-B values from `+0x00`, parent `+0x420`, eleven `u64` keys from `+0x428`,
+  `parent_idx` `+0x480`, `len` `+0x482`; `internal` `0x4e8` B with twelve edges from `+0x488`,
+  edge step `add $0x490, %rcx` at `0x2eb2735`; freed by `0x2f0d460..0x2f0d7b1`); any other first
+  word selects a `VecDeque` of `0x68`-byte rows (`lea 0x68(%rbx), %rbp` at `0x2eb263c`: `u64`
+  token `+0x00` via `0x2ee1ee0..0x2ee2092`, `Option<BorrowLendReserveState>` `+0x08`; freed with
+  `cap * 0x68` by `0x2f02740`).
+- **Per-entry `Option` niche (`tag == 2` -> `[tok,null]`).** Both the `VecDeque` (`0x2eb245f`)
+  and `BTreeMap` (`0x2eb2859`) paths run `cmpl $0x2` on the value's first dword: tag `2` jumps
+  to `0x2eb2581` and writes literal `null` (`0x6c6c756e` at `0x2eb259c`), producing `[tok,null]`;
+  any other tag calls the Arm 40 reserve writer `0x2f0fa60..0x2f0fc67`.
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On
+  base `d94b92e917`, (1) `all_borrow_lend_reserve_states_json` accepted only non-optional
+  `(u32, &BorrowLendReserveStateSnapshot)` and could not emit `[tok,null]` or `u64` keys above
+  `u32::MAX`, and (2) `InfoStateSnapshot::borrow_lend_reserve_states` was keyed by `u32` (so
+  Arm 40 `borrowLendReserveState` also dropped tokens `> u32::MAX` even though the handler
+  parsed `u64`). Widened `all_borrow_lend_reserve_states_json` to
+  `(u64, Option<&BorrowLendReserveStateSnapshot>)` and `InfoStateSnapshot::borrow_lend_reserve_states`
+  to `BTreeMap<u64, Option<BorrowLendReserveStateSnapshot>>`, updating both Arm 40 and Arm 41
+  handler arms.
+- [Lines 162–168](replies.tsv#L162-L168) cover empty ring, empty tree, the single-reserve router
+  fixture, a tree leaf mixing `None` `[0,null]` / `[u64::MAX,null]` with wide `2^32 + 7` zero
+  reserve, a wrapped ring (`cap=4, head=3`) preserving unsorted ring order (`u64::MAX`, `2 -> null`,
+  `2^32 + 5`) and edge `f64` values, a 14-key height-1 tree (2 leaves), and a 24-key height-1
+  tree (3 leaves), with every node and ring buffer freed at exact size.
+
+These are synthetic writer inputs; the live state queries that populate `borrowLendUserState`
+and `allBorrowLendReserveStates` remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 152 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 167 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
-`approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
-`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
-`settledOutcome`, `settledQuestion` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
-The test requires the
+`approved_builders_response`, `borrow_lend_reserve_state_json`, `all_borrow_lend_reserve_states_json`,
+`annotation_opt_json`, and the handler for `spotDeployState`, `outcomeTemplates`,
+`aqav2InterestHistory`, `gossipPriorityAuctionStatus`, `settledOutcome`, `settledQuestion`,
+`borrowLendUserState`, `allBorrowLendReserveStates` (tree cases) and the two abstraction replies).
+`maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
-pin the backspace/form-feed escape and `settledOutcome`/`settledQuestion` boundary cases.
+pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases, and
+`borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 38 mutations over 152 cases. The ten new arm-48 and arm-49
+- `verify.py --check` rejects 48 mutations over 167 cases. The ten new arm-39 and arm-41
+  controls are:
+  - arm 39 `tokenToState` key length `12 -> 11` at `0x2f0fdd8` (8/167, lines 154–161);
+  - arm 39 `health` `null` literal `'n' -> 'x'` at `0x2ebee59` (2/167, lines 154 and 161);
+  - arm 39 `partialLiquidatable` byte `'p' -> 'x'` at `0x642170` (1/167, line 158);
+  - arm 39 `Option<BorrowLendAmount>` `null` literal `'n' -> 'x'` at `0x2ebf04f` (4/167, lines 157, 158, 160 and 161);
+  - arm 39 `supply` offset `0x18 -> 0x00` at `0x2f0f99f` (6/167, lines 156–161);
+  - arm 39 `value` offset `0x08 -> 0x00` at `0x2f0fccf` (6/167, lines 156–161);
+  - arm 39 `tokenToState` B-tree internal edge offset `0x280 -> 0x278` at `0x2eaeb38` (2/167, lines 160 and 161);
+  - arm 41 `Option<BorrowLendReserveState>` `null` literal `'n' -> 'x'` at `0x2eb259f` (4/167, lines 165–168);
+  - arm 41 `VecDeque` ring stride `0x68 -> 0x00` at `0x2eb263f` (1/167, line 166);
+  - arm 41 B-tree internal edge offset `0x490 -> 0x488` at `0x2eb2738` (2/167, lines 167 and 168).
+  Eleven separate scratch mutations in `src/info-api/src/response/extended.rs` (emitting zero
+  `borrow` or `supply` objects when `None`, swapping `borrow`/`supply`, swapping `basis`/`value`,
+  `Display` formatting for `BorrowLendAmount` or `healthFactor`, narrowing `tokenToState` keys to
+  `u32`, misspelling `partialLiquidatable`, skipping `None` reserve entries, narrowing
+  `allBorrowLendReserveStates` keys to `u32`, and reversing reserve row order) all failed
+  `reply_bytes_115`; see [offline.log](offline.log).
+- The previous 152-case run rejected 38 mutations. The ten arm-48 and arm-49
   controls are:
   - arm 48 `settledOutcome` outer `null` literal `'n' -> 'x'` at `0x2ef4df8` (1/152, line 139);
   - arm 48 `settleFraction` key length `14 -> 13` at `0x2f16798` (7/152, lines 140–146);
@@ -554,10 +663,10 @@ Controls:
 
 ## Results and limitations
 
-- All 152 reply bodies across 31 of 55 selector arms match the Rust test, including
-  the eight new `settledOutcome` and seven new `settledQuestion` cases. This comparison uses exact bytes
+- All 167 reply bodies across 33 of 55 selector arms match the Rust test, including
+  the eight new `borrowLendUserState` and seven new `allBorrowLendReserveStates` cases. This comparison uses exact bytes
   without masks.
-- Not covered: the other 24 arms (most need nested maps, sets or `Arc` payloads), the request
+- Not covered: the other 22 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

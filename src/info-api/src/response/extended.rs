@@ -1426,7 +1426,7 @@ impl PerpDexStatusSnapshot {
 }
 
 // ============================================================================
-// 19. BorrowLendUserState (`jt[39]`, `0x2f0fd90` + `0x2f0f940` + `0x2edeef0`)
+// 19. BorrowLendUserState (`jt[39]`, `0x2ef5180` -> `0x2f0fd90` + `0x2eae410` + `0x2f0f940` + `0x2ebef70` + `0x2f0fc70` + `0x2ebed90` + `0x2edeef0` + `0x2ec4170`)
 // ============================================================================
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1448,32 +1448,49 @@ impl BorrowLendHealth {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BorrowLendAmount {
-    pub basis: String,
-    pub value: String,
+    pub basis: f64,
+    pub value: f64,
 }
 
-impl Default for BorrowLendAmount {
-    fn default() -> Self {
-        Self {
-            basis: "0.0".to_string(),
-            value: "0.0".to_string(),
-        }
+impl BorrowLendAmount {
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"basis":"#);
+        write_json_str(out, &super::wire_amount(self.basis));
+        out.push_str(r#","value":"#);
+        write_json_str(out, &super::wire_amount(self.value));
+        out.push('}');
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BorrowLendTokenState {
-    pub borrow: BorrowLendAmount,
-    pub supply: BorrowLendAmount,
+    pub borrow: Option<BorrowLendAmount>,
+    pub supply: Option<BorrowLendAmount>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+impl BorrowLendTokenState {
+    pub fn write_json(&self, out: &mut String) {
+        out.push_str(r#"{"borrow":"#);
+        match &self.borrow {
+            Some(amount) => amount.write_json(out),
+            None => out.push_str("null"),
+        }
+        out.push_str(r#","supply":"#);
+        match &self.supply {
+            Some(amount) => amount.write_json(out),
+            None => out.push_str("null"),
+        }
+        out.push('}');
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct BorrowLendUserStateSnapshot {
-    pub token_to_state: Vec<(u32, BorrowLendTokenState)>,
+    pub token_to_state: Vec<(u64, BorrowLendTokenState)>,
     pub health: Option<BorrowLendHealth>,
-    pub health_factor: Option<String>,
+    pub health_factor: Option<f64>,
 }
 
 impl BorrowLendUserStateSnapshot {
@@ -1483,15 +1500,9 @@ impl BorrowLendUserStateSnapshot {
             if i != 0 {
                 out.push(',');
             }
-            let _ = write!(out, r#"[{tok},{{"borrow":{{"basis":"#);
-            write_json_str(&mut out, &st.borrow.basis);
-            out.push_str(r#","value":"#);
-            write_json_str(&mut out, &st.borrow.value);
-            out.push_str(r#"},"supply":{"basis":"#);
-            write_json_str(&mut out, &st.supply.basis);
-            out.push_str(r#","value":"#);
-            write_json_str(&mut out, &st.supply.value);
-            out.push_str("}}]");
+            let _ = write!(out, "[{tok},");
+            st.write_json(&mut out);
+            out.push(']');
         }
         out.push_str(r#"],"health":"#);
         match self.health {
@@ -1499,14 +1510,17 @@ impl BorrowLendUserStateSnapshot {
             None => out.push_str("null"),
         }
         out.push_str(r#","healthFactor":"#);
-        write_opt_str(&mut out, self.health_factor.as_deref());
+        write_opt_str(
+            &mut out,
+            self.health_factor.map(super::wire_amount).as_deref(),
+        );
         out.push('}');
         out
     }
 }
 
 // ============================================================================
-// 20 & 21. BorrowLendReserveState (`0x2f0fa60`) & AllBorrowLendReserveStates (`0x2eb1f00`)
+// 20 & 21. BorrowLendReserveState (`jt[40]`, `0x2ef85d0` -> `0x2f0fa60`) & AllBorrowLendReserveStates (`jt[41]`, `0x2ef94c0` -> `0x2eb1f00`)
 // ============================================================================
 
 /// Matches `BoleReserveInfo` (`0x2f0fa60`, `RE-011-i3921-info-api-json-serializers-wave1-115`).
@@ -1556,7 +1570,7 @@ pub fn borrow_lend_reserve_state_json(opt: Option<&BorrowLendReserveStateSnapsho
 }
 
 pub fn all_borrow_lend_reserve_states_json<'a>(
-    rows: impl IntoIterator<Item = (u32, &'a BorrowLendReserveStateSnapshot)>,
+    rows: impl IntoIterator<Item = (u64, Option<&'a BorrowLendReserveStateSnapshot>)>,
 ) -> String {
     let mut out = String::from("[");
     for (i, (tok, r)) in rows.into_iter().enumerate() {
@@ -1564,7 +1578,10 @@ pub fn all_borrow_lend_reserve_states_json<'a>(
             out.push(',');
         }
         let _ = write!(out, "[{tok},");
-        r.write_json(&mut out);
+        match r {
+            Some(r) => r.write_json(&mut out),
+            None => out.push_str("null"),
+        }
         out.push(']');
     }
     out.push(']');

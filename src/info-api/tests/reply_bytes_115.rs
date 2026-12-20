@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 152 replies over 31 arms, interpreted from
+//! selector `0x2f00c30` produces for 167 replies over 33 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -9,18 +9,19 @@
 //! allocator and libc memory calls were served. Each row is rebuilt here from
 //! the same input and written by the crate's writer for that reply.
 use info_api::response::extended::{
-    delegations_json, deploy_auction_status_json, multisig_signers_json, user_vault_equities_json,
-    votes_json, DelegationEntry, DeployAuctionStatusSnapshot, GovernanceVoteEntry,
-    perp_dex_limits_json, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot,
-    OutcomeDeployerLimitsSnapshot, PerpDexLimitsSnapshot, PerpDexStatusSnapshot,
-    validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
-    perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
-    annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
-    BorrowLendReserveStateSnapshot, OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole,
-    Aqav2InterestEntry, GossipPriorityAuctionStatusSnapshot, OutcomeSideSpec,
-    SettledOutcomeQuestionId, SettledOutcomeQuestionRef, SettledOutcomeSnapshot,
-    SettledOutcomeSpec, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
-    settled_outcome_json, settled_question_json,
+    all_borrow_lend_reserve_states_json, delegations_json, deploy_auction_status_json,
+    multisig_signers_json, user_vault_equities_json, votes_json, BorrowLendAmount,
+    BorrowLendHealth, BorrowLendTokenState, BorrowLendUserStateSnapshot, DelegationEntry,
+    DeployAuctionStatusSnapshot, GovernanceVoteEntry, perp_dex_limits_json, MarginTableSnapshot,
+    MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, PerpDexLimitsSnapshot,
+    PerpDexStatusSnapshot, validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry,
+    UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice, perp_categories_json,
+    perps_at_open_interest_cap_json, UserRoleReply, annotation_opt_json,
+    borrow_lend_reserve_state_json, AssetAnnotationSnapshot, BorrowLendReserveStateSnapshot,
+    OutcomeTemplateEntry, OutcomeTemplateHint, OutcomeTemplateRole, Aqav2InterestEntry,
+    GossipPriorityAuctionStatusSnapshot, OutcomeSideSpec, SettledOutcomeQuestionId,
+    SettledOutcomeQuestionRef, SettledOutcomeSnapshot, SettledOutcomeSpec, SettledQuestionSnapshot,
+    SpotDeployStateSnapshot, SpotDeployTokenState, settled_outcome_json, settled_question_json,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -532,18 +533,92 @@ fn rust_body(kind: &str, input: &V) -> String {
         }
         "borrowLendReserveState" => match input {
             V::None => borrow_lend_reserve_state_json(None),
-            V::List(r) => borrow_lend_reserve_state_json(Some(&BorrowLendReserveStateSnapshot {
-                utilization: r[0].opt_f().map(wire_amount),
-                oracle_px: r[1].opt_f().map(wire_amount),
-                total_supplied: r[2].opt_f().map(wire_amount),
-                total_borrowed: r[3].opt_f().map(wire_amount),
-                borrow_yearly_rate: wire_amount(r[4].f()),
-                supply_yearly_rate: wire_amount(r[5].f()),
-                balance: wire_amount(r[6].f()),
-                ltv: wire_amount(r[7].f()),
-            })),
+            V::List(r) => borrow_lend_reserve_state_json(Some(&reserve_state_snapshot(r))),
             other => panic!("reserve {other:?}"),
         },
+        "borrowLendUserState" => {
+            let [_, rows, health, health_factor] = a() else {
+                panic!("borrowLendUserState {input:?}")
+            };
+            let token_to_state = rows
+                .list()
+                .iter()
+                .map(|row| {
+                    let [tok, borrow, supply] = row.list() else {
+                        panic!("borrowLendUserState row {row:?}")
+                    };
+                    (
+                        tok.u(),
+                        BorrowLendTokenState {
+                            borrow: opt_borrow_lend_amount(borrow),
+                            supply: opt_borrow_lend_amount(supply),
+                        },
+                    )
+                })
+                .collect();
+            let health = match health.u() {
+                0 => Some(BorrowLendHealth::FullLiquidatable),
+                1 => Some(BorrowLendHealth::PartialLiquidatable),
+                2 => Some(BorrowLendHealth::AtRisk),
+                3 => Some(BorrowLendHealth::Healthy),
+                4 => None,
+                other => panic!("borrowLend health tag {other}"),
+            };
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.borrow_lend_user_states.insert(
+                [0x11; 20],
+                BorrowLendUserStateSnapshot {
+                    token_to_state,
+                    health,
+                    health_factor: health_factor.opt_f(),
+                },
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"borrowLendUserState","user":"0x1111111111111111111111111111111111111111"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            reply.body
+        }
+        "allBorrowLendReserveStates" => {
+            let [shape, rows] = a() else {
+                panic!("allBorrowLendReserveStates {input:?}")
+            };
+            let parsed: Vec<(u64, Option<BorrowLendReserveStateSnapshot>)> = rows
+                .list()
+                .iter()
+                .map(|row| {
+                    let [tok, res] = row.list() else {
+                        panic!("allBorrowLendReserveStates row {row:?}")
+                    };
+                    let opt = match res {
+                        V::None => None,
+                        V::List(r) => Some(reserve_state_snapshot(r)),
+                        other => panic!("reserve entry {other:?}"),
+                    };
+                    (tok.u(), opt)
+                })
+                .collect();
+            let writer_body = all_borrow_lend_reserve_states_json(
+                parsed.iter().map(|(tok, opt)| (*tok, opt.as_ref())),
+            );
+            // BTreeMap-shaped cases (shape tag 0) also match the HTTP handler end-to-end.
+            if shape.list()[0].u() == 0 {
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+                for (tok, opt) in parsed {
+                    snap.borrow_lend_reserve_states.insert(tok, opt);
+                }
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    br#"{"type":"allBorrowLendReserveStates"}"#,
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, writer_body);
+            }
+            writer_body
+        }
         "perpAnnotation" | "tokenAnnotation" => match input {
             V::None => annotation_opt_json(None),
             V::List(r) => annotation_opt_json(Some(&AssetAnnotationSnapshot {
@@ -676,6 +751,35 @@ fn rust_body(kind: &str, input: &V) -> String {
 }
 
 /// Answer one abstraction request through the handler for a user stored with `mode`.
+fn reserve_state_snapshot(r: &[V]) -> BorrowLendReserveStateSnapshot {
+    BorrowLendReserveStateSnapshot {
+        utilization: r[0].opt_f().map(wire_amount),
+        oracle_px: r[1].opt_f().map(wire_amount),
+        total_supplied: r[2].opt_f().map(wire_amount),
+        total_borrowed: r[3].opt_f().map(wire_amount),
+        borrow_yearly_rate: wire_amount(r[4].f()),
+        supply_yearly_rate: wire_amount(r[5].f()),
+        balance: wire_amount(r[6].f()),
+        ltv: wire_amount(r[7].f()),
+    }
+}
+
+fn opt_borrow_lend_amount(v: &V) -> Option<BorrowLendAmount> {
+    match v {
+        V::None => None,
+        V::List(p) => {
+            let [basis, value] = p.as_slice() else {
+                panic!("BorrowLendAmount {v:?}")
+            };
+            Some(BorrowLendAmount {
+                basis: basis.f(),
+                value: value.f(),
+            })
+        }
+        other => panic!("BorrowLendAmount {other:?}"),
+    }
+}
+
 fn abstraction_reply(kind: &str, mode: UserAbstraction) -> String {
     let user = [0x11; 20];
     let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
@@ -702,7 +806,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 152);
+    assert_eq!(rows, 167);
 }
 
 #[test]
@@ -782,5 +886,170 @@ fn settled_outcome_and_question_edge_cases() {
     assert_eq!(
         sq,
         r#"{"question":18446744073709551615,"name":"Q","description":"D","fallbackOutcome":4294967303,"namedOutcomes":[0,5,4294967303,18446744073709551615]}"#
+    );
+}
+
+#[test]
+fn borrow_lend_user_and_reserve_edge_cases() {
+    // Missing user defaults to empty tokenToState and null health / healthFactor.
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    let missing_user = InfoApiServer::new(snap.clone()).handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"borrowLendUserState","user":"0x2222222222222222222222222222222222222222"}"#,
+        0.001,
+    );
+    assert_eq!(missing_user.status, 200);
+    assert_eq!(
+        missing_user.body,
+        r#"{"tokenToState":[],"health":null,"healthFactor":null}"#
+    );
+
+    // Arm 39: Option<BorrowLendAmount> nulls, u64 tokens > u32::MAX, ring order preserved,
+    // all 4 health variants + None, and f64 wire_amount formatting (-0.0, 1.23456789016, NaN, +/-inf, 2^70).
+    let wide_tok = (1u64 << 32) + 9;
+    let user_state = BorrowLendUserStateSnapshot {
+        token_to_state: vec![
+            (
+                u64::MAX,
+                BorrowLendTokenState {
+                    borrow: Some(BorrowLendAmount {
+                        basis: -0.0,
+                        value: 1.23456789016,
+                    }),
+                    supply: None,
+                },
+            ),
+            (
+                wide_tok,
+                BorrowLendTokenState {
+                    borrow: None,
+                    supply: Some(BorrowLendAmount {
+                        basis: f64::NAN,
+                        value: f64::NEG_INFINITY,
+                    }),
+                },
+            ),
+            (
+                0,
+                BorrowLendTokenState {
+                    borrow: None,
+                    supply: None,
+                },
+            ),
+        ],
+        health: Some(BorrowLendHealth::PartialLiquidatable),
+        health_factor: Some(-0.0),
+    };
+    assert_eq!(
+        user_state.to_json(),
+        r#"{"tokenToState":[[18446744073709551615,{"borrow":{"basis":"0.0","value":"1.2345678902"},"supply":null}],[4294967305,{"borrow":null,"supply":{"basis":"NaN","value":"-inf"}}],[0,{"borrow":null,"supply":null}]],"health":"partialLiquidatable","healthFactor":"0.0"}"#
+    );
+
+    for (h, want) in [
+        (Some(BorrowLendHealth::FullLiquidatable), r#""fullLiquidatable""#),
+        (Some(BorrowLendHealth::PartialLiquidatable), r#""partialLiquidatable""#),
+        (Some(BorrowLendHealth::AtRisk), r#""atRisk""#),
+        (Some(BorrowLendHealth::Healthy), r#""healthy""#),
+        (None, "null"),
+    ] {
+        let s = BorrowLendUserStateSnapshot {
+            token_to_state: vec![],
+            health: h,
+            health_factor: Some(f64::INFINITY),
+        };
+        assert_eq!(
+            s.to_json(),
+            format!(r#"{{"tokenToState":[],"health":{want},"healthFactor":"inf"}}"#)
+        );
+    }
+
+    assert_eq!(
+        BorrowLendUserStateSnapshot {
+            token_to_state: vec![(
+                7,
+                BorrowLendTokenState {
+                    borrow: None,
+                    supply: Some(BorrowLendAmount {
+                        basis: 2.0_f64.powi(70),
+                        value: 1e21,
+                    }),
+                },
+            )],
+            health: None,
+            health_factor: Some(2.0_f64.powi(70)),
+        }
+        .to_json(),
+        r#"{"tokenToState":[[7,{"borrow":null,"supply":{"basis":"1180591620717411303424.0","value":"1000000000000000000000.0"}}]],"health":null,"healthFactor":"1180591620717411303424.0"}"#
+    );
+
+    // Arm 40 & Arm 41: full u64 token keys (> u32::MAX) and Option<Reserve> None -> [tok,null].
+    let sample = BorrowLendReserveStateSnapshot {
+        borrow_yearly_rate: "0.08".into(),
+        supply_yearly_rate: "0.05".into(),
+        balance: "1000000.0".into(),
+        utilization: Some("0.65".into()),
+        oracle_px: None,
+        ltv: "0.8".into(),
+        total_supplied: Some("2000000.0".into()),
+        total_borrowed: None,
+    };
+    snap.borrow_lend_reserve_states.insert(0, None);
+    snap.borrow_lend_reserve_states
+        .insert(wide_tok, Some(sample.clone()));
+    snap.borrow_lend_reserve_states.insert(u64::MAX, None);
+    let mut server = InfoApiServer::new(snap);
+
+    // Single-token Arm 40 lookup: wide u64 Some returns object, stored None and absent return null.
+    let r_wide = server.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"borrowLendReserveState","token":{wide_tok}}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_wide.status, 200);
+    assert_eq!(r_wide.body, borrow_lend_reserve_state_json(Some(&sample)));
+
+    let r_none_entry = server.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"borrowLendReserveState","token":0}"#,
+        0.001,
+    );
+    assert_eq!(r_none_entry.status, 200);
+    assert_eq!(r_none_entry.body, "null");
+
+    let r_missing = server.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"borrowLendReserveState","token":42}"#,
+        0.001,
+    );
+    assert_eq!(r_missing.status, 200);
+    assert_eq!(r_missing.body, "null");
+
+    // Arm 41 through handler: sorted u64 keys with [tok,null] preserved.
+    let r_all = server.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"allBorrowLendReserveStates"}"#,
+        0.001,
+    );
+    assert_eq!(r_all.status, 200);
+    assert_eq!(
+        r_all.body,
+        format!(
+            "[[0,null],[{wide_tok},{}],[18446744073709551615,null]]",
+            borrow_lend_reserve_state_json(Some(&sample))
+        )
+    );
+
+    // Arm 41 writer directly preserves unsorted VecDeque ring order as well.
+    let ring_body = all_borrow_lend_reserve_states_json([
+        (u64::MAX, Some(&sample)),
+        (2, None),
+        (wide_tok, None),
+    ]);
+    assert_eq!(
+        ring_body,
+        format!(
+            "[[18446744073709551615,{}],[2,null],[{wide_tok},null]]",
+            borrow_lend_reserve_state_json(Some(&sample))
+        )
     );
 }

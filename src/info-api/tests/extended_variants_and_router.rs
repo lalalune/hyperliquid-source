@@ -300,24 +300,24 @@ fn populated_extended_server() -> InfoApiServer {
             token_to_state: vec![(
                 0,
                 BorrowLendTokenState {
-                    borrow: BorrowLendAmount {
-                        basis: "100.0".into(),
-                        value: "101.2".into(),
-                    },
-                    supply: BorrowLendAmount {
-                        basis: "500.0".into(),
-                        value: "505.5".into(),
-                    },
+                    borrow: Some(BorrowLendAmount {
+                        basis: 100.0,
+                        value: 101.2,
+                    }),
+                    supply: Some(BorrowLendAmount {
+                        basis: 500.0,
+                        value: 505.5,
+                    }),
                 },
             )],
             health: Some(BorrowLendHealth::Healthy),
-            health_factor: Some("4.99".into()),
+            health_factor: Some(4.99),
         },
     );
 
     snap.borrow_lend_reserve_states.insert(
         0,
-        BorrowLendReserveStateSnapshot {
+        Some(BorrowLendReserveStateSnapshot {
             borrow_yearly_rate: "0.08".into(),
             supply_yearly_rate: "0.05".into(),
             balance: "1000000.0".into(),
@@ -326,7 +326,7 @@ fn populated_extended_server() -> InfoApiServer {
             ltv: "0.8".into(),
             total_supplied: Some("2000000.0".into()),
             total_borrowed: Some("1300000.0".into()),
-        },
+        }),
     );
 
     // #115 answers perpAnnotation only for a registered coin (RE-015-i3921-perp-annotation-115).
