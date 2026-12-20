@@ -353,5 +353,22 @@ class ExactFactsTest(unittest.TestCase):
             m.lea_target(0x100, negative)
         self.assertEqual(m.lea_target(0x1000, raw), 0x1008)
 
+
+
+class TransferRangeTest(unittest.TestCase):
+
+    def test_transfer_targets_stay_in_u64_space(self):
+        for va, raw in [(0x100, b'\xe8' + struct.pack('<i', -0x1000)),
+                        ((1 << 64) - 2, b'\xe8' + struct.pack('<i', 10)),
+                        ((1 << 64) - 2, b'\xe8' + struct.pack('<i', -10)),
+                        (-0x1000, b'\xe8' + struct.pack('<i', 0x2000)),
+                        (True, b'\xeb\xfe'),
+                        ((1 << 64) + 0x100, b'\xeb\x00')]:
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                m.decode_transfer(va, raw)
+        self.assertEqual(m.decode_transfer(0x100, bytes.fromhex('ebfe')), ('jump', 0x100))
+        self.assertEqual(m.decode_transfer((1 << 64) - 5, b'\xe8' + struct.pack('<i', -5)),
+                         ('call', (1 << 64) - 5))
+
 if __name__ == '__main__':
     unittest.main()
