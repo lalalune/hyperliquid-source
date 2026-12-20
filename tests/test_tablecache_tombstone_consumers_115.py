@@ -311,6 +311,38 @@ except ValueError:
     check("mutated unsorted seqnums raise on seek", True)
 
 
+# --- exact fragment/state/iterator shapes, aligned index ---
+for _make in (lambda: Fragment(0, 100, [50], "e"),
+              lambda: Fragment(0, 100, "50", [b"e"]),
+              lambda: Fragment(100, 0, [], []),
+              lambda: FragmentedTombstoneIterator([object()], 100),
+              lambda: CachedTombstoneState(0, "old"),
+              lambda: build_iterator(42, object(), None),
+              lambda: covering_key_index(0x1004, 0x1000)):
+    try:
+        _make()
+        check("malformed tablecache shape raises", False)
+    except ValueError:
+        check("malformed tablecache shape raises", True)
+_st = CachedTombstoneState(max_seqnum=10, covering_key=b"old")
+try:
+    _st.raise_max(20, "new")
+    check("malformed covering entry raises", False)
+except ValueError:
+    check("malformed covering entry leaves max",
+          _st.max_seqnum == 10 and _st.covering_key == b"old")
+# A malformed level refuses before the iterator is built.
+_builder = real_builder([Fragment(0, 100, [90], [b"e90"])], 100)
+try:
+    update_range_tombstone_seqnums(
+        [(0, CachedTombstoneState(0, b"a"), 10), (64, object(), 10)],
+        0, _builder, object(), None)
+    check("malformed level raises", False)
+except ValueError:
+    check("malformed level refuses before build",
+          _builder.calls["n"] == 0)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("%d checks, %d passed, %d failed"

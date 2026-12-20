@@ -43,6 +43,18 @@ class Fragment:
     parallel key array."""
 
     def __init__(self, start_key, end_key, seqnums, key_entries):
+        # Keys are exact integers in this model, seqnums/key_entries
+        # plain sequences and each key entry a Slice (bytes): a str
+        # key_entries was walked as its characters, so the covering
+        # entry came back as one character of the spelling.
+        if type(start_key) is not int or type(end_key) is not int \
+                or start_key > end_key:
+            raise ValueError("fragment keys must be ordered integers")
+        if type(seqnums) not in (list, tuple) \
+                or type(key_entries) not in (list, tuple) \
+                or any(type(entry) is not bytes for entry in key_entries):
+            raise ValueError("fragment arrays must be plain sequences "
+                             "of seqnums and Slice entries")
         self.start_key = start_key
         self.end_key = end_key
         self.seqnums = list(seqnums)  # descending
@@ -56,6 +68,14 @@ class Fragment:
         # the parallel key array: an unsorted or short parallel
         # array would report a non-max seqnum or index past the
         # key entries instead of refusing.
+        if type(self.start_key) is not int \
+                or type(self.end_key) is not int \
+                or self.start_key > self.end_key \
+                or type(self.seqnums) is not list \
+                or type(self.key_entries) is not list \
+                or any(type(entry) is not bytes
+                       for entry in self.key_entries):
+            raise ValueError("fragment shape is not the modelled one")
         if len(self.key_entries) != len(self.seqnums):
             raise ValueError(
                 "fragment key entries must parallel its seqnums")
@@ -74,6 +94,9 @@ class FragmentedTombstoneIterator:
     (+0x70) is fixed at construction; each call re-seeks."""
 
     def __init__(self, fragments, read_seq):
+        if type(fragments) not in (list, tuple) or any(
+                type(frag) is not Fragment for frag in fragments):
+            raise ValueError("fragments must be exact Fragment records")
         self.fragments = list(fragments)
         self.read_seq = read_seq
         self.seq_index = None  # index into the covering fragment's seqnums
@@ -86,6 +109,11 @@ class FragmentedTombstoneIterator:
         covering fragment is above the read seq, or when the fragment
         start key is greater than the key.
         """
+        if type(user_key) is not int:
+            raise ValueError("user_key must be an exact integer")
+        if type(self.fragments) is not list or any(
+                type(frag) is not Fragment for frag in self.fragments):
+            raise ValueError("fragments must be exact Fragment records")
         self.fragment = None
         self.seq_index = None
         for frag in self.fragments:
@@ -113,6 +141,11 @@ class FragmentedTombstoneIterator:
         iterator is not positioned."""
         if self.fragment is None or self.seq_index is None:
             return None
+        if type(self.fragment) is not Fragment \
+                or type(self.seq_index) is not int \
+                or not 0 <= self.seq_index < len(
+                    self.fragment.key_entries):
+            raise ValueError("iterator is not positioned on an entry")
         return self.fragment.key_entries[self.seq_index]
 
 
@@ -123,6 +156,8 @@ class CachedTombstoneState:
     null) and the has-covering-key flag byte (+0x198)."""
 
     def __init__(self, max_seqnum=0, covering_key=None):
+        if covering_key is not None and type(covering_key) is not bytes:
+            raise ValueError("covering_key must be bytes or None")
         self.max_seqnum = _qword(max_seqnum, "max_seqnum")
         self.covering_key = covering_key  # None models a null string slot
         self.has_covering_key = False
@@ -135,6 +170,16 @@ class CachedTombstoneState:
         self.max_seqnum = _qword(self.max_seqnum, "max_seqnum")
         if new_max <= self.max_seqnum:
             return False
+        # Validate the refresh operands before the max store, so a
+        # malformed entry cannot leave a raised max behind it.
+        if covering_entry is not None \
+                and type(covering_entry) is not bytes:
+            raise ValueError("covering_entry must be bytes or None")
+        if self.covering_key is not None \
+                and type(self.covering_key) is not bytes:
+            raise ValueError("covering_key must be bytes or None")
+        if type(self.has_covering_key) is not bool:
+            raise ValueError("has_covering_key must be an exact bool")
         self.max_seqnum = new_max
         if self.covering_key is not None and covering_entry is not None:
             self.covering_key = covering_entry
@@ -146,9 +191,15 @@ def build_iterator(slot_0x18, receiver, options):
     """The slot-0x18 iterator build both consumers use. When the
     slot is the null canonical, no iterator exists (the stub returns
     null); otherwise the slot's implementation builds one."""
-    if slot_0x18 == NULL_STUB:
+    if type(slot_0x18) is str and slot_0x18 == NULL_STUB:
         return None
-    return slot_0x18(receiver, options)
+    if not callable(slot_0x18):
+        raise ValueError("slot 0x18 must be the null stub or a builder")
+    iterator = slot_0x18(receiver, options)
+    if iterator is not None \
+            and type(iterator) is not FragmentedTombstoneIterator:
+        raise ValueError("builder must return an exact iterator or None")
+    return iterator
 
 
 def update_range_tombstone_seqnums(levels, skip_mask, slot_0x18,
@@ -162,16 +213,31 @@ def update_range_tombstone_seqnums(levels, skip_mask, slot_0x18,
     with that level's key Slice, and is released via slot 0x8 at
     the end. Returns (levels_updated, iterator_built).
     """
-    if slot_0x18 == NULL_STUB:
+    if type(slot_0x18) is str and slot_0x18 == NULL_STUB:
         return (0, False)
-    iterator = slot_0x18(receiver, options)
+    # Validate the mask and level records before building the
+    # iterator, so a malformed level cannot strand the build (or
+    # an earlier level's raise) behind its refusal.
+    skip_mask = _qword(skip_mask, "skip_mask")
+    if type(levels) not in (list, tuple):
+        raise ValueError("levels must be a plain sequence of records")
+    for level in levels:
+        if type(level) is not tuple or len(level) != 3:
+            raise ValueError("level must be an exact "
+                             "(index, state, key) record")
+        level_index, state, level_key = level
+        if type(level_index) is not int \
+                or not 0 <= level_index < 64:
+            raise ValueError("level_index must name a mask bit")
+        if type(state) is not CachedTombstoneState:
+            raise ValueError("level state must be exact cached state")
+        if type(level_key) is not int:
+            raise ValueError("level_key must be an exact integer")
+    iterator = build_iterator(slot_0x18, receiver, options)
     if iterator is None:
         return (0, False)
-    skip_mask = _qword(skip_mask, "skip_mask")
     updated = 0
     for level_index, state, level_key in levels:
-        if type(level_index) is not int or level_index < 0:
-            raise ValueError("level_index must be an exact unsigned integer")
         if (skip_mask >> level_index) & 1:
             continue
         max_seq, _, _ = iterator.max_covering_seqnum(level_key)
@@ -198,13 +264,15 @@ def table_cache_get_tombstone_gate(state, user_key, skip_tombstones,
     """
     if state is None:
         return (False, False)
-    if not isinstance(skip_tombstones, int):
+    if type(state) is not CachedTombstoneState:
+        raise ValueError("state must be exact cached state or None")
+    # The +0x35 flag is a byte: exact int/bool spellings read at
+    # byte width, an int subclass cannot alias it through __and__.
+    if type(skip_tombstones) not in (int, bool):
         raise ValueError("skip flag must be an exact integer")
     if skip_tombstones & 0xFF:
         return (False, False)
-    if slot_0x18 == NULL_STUB:
-        return (False, False)
-    iterator = slot_0x18(receiver, options)
+    iterator = build_iterator(slot_0x18, receiver, options)
     if iterator is None:
         return (False, False)
     max_seq, _, _ = iterator.max_covering_seqnum(user_key)
@@ -221,4 +289,8 @@ def covering_key_index(seq_ptr_offset, seq_base_offset):
     seq_base_offset = _qword(seq_base_offset, "seq_base_offset")
     if seq_ptr_offset < seq_base_offset:
         raise ValueError("seq pointer is below the seqnum base")
+    if (seq_ptr_offset - seq_base_offset) % 8:
+        # The pointer walks 8-byte seqnums: an unaligned offset
+        # truncated into the previous entry's index.
+        raise ValueError("seq pointer is not seqnum-aligned")
     return (seq_ptr_offset - seq_base_offset) >> 3
