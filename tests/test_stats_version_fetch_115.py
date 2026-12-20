@@ -78,7 +78,7 @@ def test_addresses_and_constants():
     check(CANONICAL_PRODUCE_F0 == 0x5D2D0E0, "canonical f0")
     check(len(SLOT_E8_VTABLES) == 6, "six slot-0xe8 vtables")
     check(SLOT_E8_VTABLES[0] == 0x64C82C0, "first e8 vtable")
-    check(SLOT_F0_VTABLES == [0x64C82C0], "one slot-0xf0 vtable")
+    check(SLOT_F0_VTABLES == (0x64C82C0,), "one slot-0xf0 vtable")
     check(FORMAT_VERSION_KEY
           == b"__persistent_stats_format_version__", "format key")
     check(len(FORMAT_VERSION_KEY) == 35, "format key length")
@@ -465,6 +465,45 @@ def test_exactness_hardening():
         check(False, "cyclic forwarder refused")
 
 
+def test_exact_shapes_0845():
+    # Subclass/duck spellings must not select the version key,
+    # spell the parsed value, or drive the result/chain/gate
+    # arms; the pinned tables cannot be rewritten either.
+    class SubInt(int):
+        def __and__(self, other):
+            return 1
+    key, error = select_key(SubInt(99))
+    check(key is None and error.code == INVALID_ARGUMENT,
+          "int-subclass mode is InvalidArgument, not format key")
+    class SubStr(str):
+        def encode(self, *args):
+            return b"42"
+    class SubBytes(bytes):
+        pass
+    class SubResult(ProduceResult):
+        pass
+    class SubStatus(Status):
+        pass
+    class SubNode(ChainNode):
+        pass
+    for make in (lambda: parse_u64(SubStr("7")),
+                 lambda: parse_u64(SubBytes(b"42")),
+                 lambda: build_status_message(SubBytes(b"x"), b""),
+                 lambda: apply_produce_result(SubResult(value=b"42")),
+                 lambda: caller_gate(SubStatus(), Status()),
+                 lambda: status_to_string(SubStatus()),
+                 lambda: chain_destroy(SubNode()),
+                 lambda: ChainNode(next_node=SubNode())):
+        try:
+            make()
+        except ValueError:
+            check(True, "subclass spelling refused 0845")
+        else:
+            check(False, "subclass spelling refused 0845")
+    check(parse_u64("1K") == 1024, "suffix shift still pinned")
+    check(select_key(1)[0] == FORMAT_VERSION_KEY,
+          "exact mode still selects format key")
+
 def main():
     test_addresses_and_constants()
     test_mode_table()
@@ -479,6 +518,7 @@ def main():
     test_fetch_end_to_end()
     test_caller()
     test_exactness_hardening()
+    test_exact_shapes_0845()
     print("%d checks passed" % CHECKS[0])
 
 
