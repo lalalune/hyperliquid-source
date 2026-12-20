@@ -160,7 +160,14 @@ def consumer_flag_trace(data):
 
 def pair_for_tag(tag):
     """Observed accessor result: constant 2, and (tag & 0x7e) != 62 as the flag."""
-    return (2,(tag & 0x7e)!=62)
+    # The tag is the single byte at config+0x48 (movzx at
+    # 0x1568d93): read an exact int at byte width, so bits
+    # above bit 7 never participate and a bool/float/str or
+    # int-subclass spelling is refused instead of aliasing
+    # (or crashing raw on) the byte the accessor loads.
+    if type(tag) is not int:
+        raise ValueError('tag must be an exact integer: %r' % (tag,))
+    return (2,((tag & 0xff) & 0x7e)!=62)
 
 
 def descriptor_entries(data,by_offset):
