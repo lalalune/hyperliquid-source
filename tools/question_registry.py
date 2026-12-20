@@ -194,7 +194,8 @@ def validate_ownership_snapshot(data):
         if not isinstance(entries, dict):
             raise ValueError(f"ownership snapshot {section} is not an object")
         for number, entry in entries.items():
-            if not isinstance(number, str) or not number.isdigit() \
+            if not isinstance(number, str) or not number.isascii() \
+                    or not number.isdigit() \
                     or str(int(number)) != number or int(number) < 1:
                 raise ValueError(
                     f"ownership snapshot {section} key {number!r} is not a number")
