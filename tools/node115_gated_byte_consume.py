@@ -72,6 +72,9 @@ def read_va(data, section, va, n):
 
 
 def decode_body(body):
+    # The instruction body is exact bytes: a bytearray spelling
+    # slices equal to every pinned encoding and used to decode.
+    require(type(body) is bytes, 'instruction body must be exact bytes')
     rows, p = [], 0
     for encoded, instruction in GRAMMAR:
         raw = bytes.fromhex(encoded)
@@ -126,6 +129,10 @@ def scan_calls(data, text):
 
 
 def extract(data, authenticate=True):
+    # Only an exact bool may gate the #115 digest check: a falsy
+    # non-bool (0, '', None, []) would silently skip authentication,
+    # and a truthy non-bool (1, 'yes') is not the caller's boolean.
+    require(type(authenticate) is bool, 'authenticate must be an exact bool')
     if authenticate:
         require(hashlib.sha256(data).hexdigest() == DIGEST, 'node #115 digest mismatch')
     sec = sections(data)
