@@ -36,6 +36,7 @@ as the binary never does on the paths that reach them.
 """
 
 HEADER = "header"
+_MISSING = object()
 
 def _exact(value, name):
     if type(value) is not int:
@@ -96,40 +97,68 @@ class Tree:
         return node
 
 
-def _exact_node(node, name, allow_none=False):
+def _exact_node(node, name, allow_none=False, allow_header=False):
     # Tree links hold exact Node objects (or None for a null
     # link): a namespace/dict spelling with key/left/right
-    # attributes is not a node in this tree.
+    # attributes is not a node in this tree. The header sentinel
+    # (marked is_header exactly True) is likewise not a real
+    # node: it must never appear as root or in a tree link, and
+    # a lying marker spelling (1, "yes", ...) is not a node
+    # either.
     if node is None and allow_none:
         return node
     if type(node) is not Node:
         raise ValueError("%s must be an exact Node" % name)
+    marker = getattr(node, "is_header", False)
+    if allow_header:
+        if marker is not True:
+            raise ValueError("header must be the marked sentinel")
+    elif marker is not False:
+        raise ValueError("%s must not be the header sentinel" % name)
     return node
 
 
 def _exact_tree(tree):
     if type(tree) is not Tree:
         raise ValueError("tree must be an exact Tree")
-    _exact_node(tree.header, "header")
+    _exact_node(getattr(tree, "header", None), "header",
+                allow_header=True)
+    if not hasattr(tree, "root"):
+        raise ValueError("root must be present")
     _exact_node(tree.root, "root", allow_none=True)
+    # Validate the whole shape up front: the header never sits
+    # in the tree, and every parent link points back at the
+    # node that links to it, so the successor/predecessor
+    # walks cannot escape into a detached foreign node and
+    # return it as an insert parent.
+    _tree_nodes(tree)
     return tree
 
 
 def _tree_nodes(tree):
     # Every node reachable from the root, refusing foreign
-    # links and cycles instead of looping on them forever.
+    # links, the header sentinel in a link, parent links that
+    # do not point back at the linking node (the root's parent
+    # is None in this model), and cycles instead of looping
+    # on them forever.
     nodes = []
     seen = set()
-    stack = [tree.root] if tree.root is not None else []
+    stack = [(tree.root, None)] if tree.root is not None else []
     while stack:
-        node = _exact_node(stack.pop(), "tree link")
+        node, parent = stack.pop()
+        _exact_node(node, "tree link")
+        if node is tree.header:
+            raise ValueError("header must not sit in the tree")
+        if getattr(node, "parent", _MISSING) is not parent:
+            raise ValueError("parent link does not match tree")
         if id(node) in seen:
             raise ValueError("tree links cycle")
         seen.add(id(node))
         nodes.append(node)
-        for link in (node.left, node.right):
+        for link in (getattr(node, "left", _MISSING),
+                     getattr(node, "right", _MISSING)):
             if link is not None:
-                stack.append(link)
+                stack.append((link, node))
     return nodes
 
 
@@ -193,7 +222,7 @@ def _key_byte(key):
 def _node_key(node):
     # Re-read a stored node key at byte width (it may have been
     # mutated past the constructor).
-    return _exact(node.key, "node key") & 0xFF
+    return _exact(getattr(node, "key", None), "node key") & 0xFF
 
 
 def get_insert_unique_pos(tree, key):
@@ -236,7 +265,8 @@ def get_insert_hint_unique_pos(tree, hint, key):
             raise ValueError("hint is not a node of this tree")
     if hint is tree.header:
         # Node count is the qword at tree +0x28.
-        count = _exact(tree.count, "node count") & ((1 << 64) - 1)
+        count = _exact(getattr(tree, "count", None),
+                       "node count") & ((1 << 64) - 1)
         if count > 0 and _node_key(tree.rightmost) < key:
             return (None, tree.rightmost)
         # The hinted routine inlines this same descent here; the
