@@ -40,6 +40,29 @@ class Crc32cCombineTests(unittest.TestCase):
         self.assertEqual(self.table[62], 0)
         self.assertEqual(self.table[63], 0)
 
+    def test_table_must_be_exact_64_u32_entries(self):
+        # read_table returns a list of exactly 64 u32 entries. Spellings
+        # that merely compare/mask equal -- an ignored 65th entry, bool
+        # padding, an int subclass, a value above u32 that mul_loop masks
+        # down, a tuple, or a short table a small len never indexes --
+        # must not certify or drive the combine.
+        class Entry(int):
+            pass
+
+        cases = [
+            self.table + [0xDEADBEEF],
+            self.table[:62] + [False, False],
+            self.table[:62] + [Entry(0), 0],
+            [self.table[0] | (1 << 32)] + self.table[1:],
+            tuple(self.table),
+            self.table[:10],
+        ]
+        for bad in cases:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                m.check_table(bad)
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                m.crc32c_combine(0xFFFFFFFF, 0, 9, bad)
+
     def test_check_values(self):
         self.assertEqual(m.crc32c_combine(0, 0, 0, self.table), 0)
         for crc1, crc2 in ((0, 0), (1, 2), (0xFFFFFFFF, 0x12345678)):

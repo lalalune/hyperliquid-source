@@ -184,9 +184,23 @@ def read_table(data, secs):
     return list(struct.unpack_from('<64I', data, off))
 
 
+def _exact_table(table):
+    """Require the exact table read_table returns: a list of 64 u32s.
+
+    Without this, an ignored extra entry, bool/subclass padding, or an
+    entry above u32 that mul_loop masks down could certify a different
+    inventory, and a short table could drive a small-len combine.
+    """
+    if type(table) is not list or len(table) != 64 or any(
+            type(entry) is not int or not 0 <= entry <= 0xFFFFFFFF
+            for entry in table):
+        raise ValueError('table must be exact: a list of 64 u32 ints')
+    return table
+
+
 def table_factors(table):
     """Effective advance factor of each entry: mul_loop(1, entry)."""
-    return [mul_loop(1, entry) for entry in table]
+    return [mul_loop(1, entry) for entry in _exact_table(table)]
 
 
 def check_table(table):
@@ -218,6 +232,7 @@ def crc32c_combine(crc1, crc2, n, table):
         raise ValueError('crc1/crc2 must be exact u32 ints')
     if type(n) is not int:
         raise ValueError('len must be a usize')
+    _exact_table(table)
     n &= (1 << 64) - 1
     state = crc1 & 0xFFFFFFFF
     if n & 3:
