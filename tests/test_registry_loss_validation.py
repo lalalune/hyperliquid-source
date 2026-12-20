@@ -109,5 +109,23 @@ class RegistryLossValidation(unittest.TestCase):
         self.assertEqual(windows({rl.REG: {"schema_version": 1, "windows": []}}), {})
 
 
+
+class ExactRegistryLossSpellingsTest(unittest.TestCase):
+    def test_registry_shapes_require_exact_types(self):
+        class Text(str): pass
+        class Rows(list): pass
+        class Map(dict): pass
+        for registries in (
+                {rl.REG: Map(windows=[])},
+                {rl.REG: {"windows": Rows()}},
+                {rl.REG: {"windows": [], "shards": [Text("research/s.json")]}},
+                {rl.REG: {"windows": [{"id": Text("a")}]}},
+                {rl.REG: {"windows": [Map(id="a")]}}):
+            with self.subTest(registries=str(registries)[:60]):
+                with self.assertRaises(SystemExit):
+                    windows(registries)
+        self.assertEqual(windows({rl.REG: {"windows": [{"id": "a"}]}}),
+                         {"a": {"id": "a"}})
+
 if __name__ == "__main__":
     unittest.main()
