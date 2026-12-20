@@ -152,7 +152,11 @@ class JsonU64Reader115(unittest.TestCase):
                     case("reader", b"42,", pn=(1, True)),
                     case("number", b"18446744073709551616", long=(0.0, 5)),
                     case("reader", "42,"),
-                    case("reader", [52, 50, 44])):
+                    case("reader", [52, 50, 44]),
+                    case("reader",
+                         memoryview(bytearray(b"42,")).cast("B", [1, 3])),
+                    case("reader",
+                         memoryview(bytearray(b"4x2x,x"))[::2])):
             with self.assertRaises(tool.ToolError):
                 tool.expect(bad)
 

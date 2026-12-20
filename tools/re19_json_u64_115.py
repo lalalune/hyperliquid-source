@@ -91,6 +91,13 @@ def _exact_index(value):
 def _exact_data(data):
     if not isinstance(data, (bytes, bytearray, memoryview)):
         raise ToolError("case data must be bytes-like")
+    if isinstance(data, memoryview) and (data.ndim != 1
+                                         or not data.c_contiguous):
+        # bytes() would compact a strided view (every other byte)
+        # or flatten a multi-dimensional one, so the model would
+        # parse digit bytes that exist nowhere contiguous in the
+        # case data the caller supplied; refuse instead.
+        raise ToolError("case data must be bytes-like")
     return bytes(data)
 
 
