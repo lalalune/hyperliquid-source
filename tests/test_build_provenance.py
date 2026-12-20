@@ -337,3 +337,12 @@ class RecordTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactDynamicStringTest(unittest.TestCase):
+    def test_dynamic_string_requires_exact_int_offset(self):
+        class Offset(int):
+            pass
+        for offset in (True, Offset(1)):
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                bp.dynamic_string(b'\0abc\0', offset, 'test')
+        self.assertEqual(bp.dynamic_string(b'\0abc\0', 1, 'test'), 'abc')

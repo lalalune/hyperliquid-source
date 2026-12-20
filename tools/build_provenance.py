@@ -104,7 +104,9 @@ def _exact_text(raw, context):
 
 def dynamic_string(table, offset, context):
     """Read one DT_* string that must be NUL-terminated inside .dynstr."""
-    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0 or offset >= len(table):
+    # Exact int only: an int subclass spells a .dynstr offset
+    # the caller never named as an int (bool was already refused).
+    if type(offset) is not int or offset < 0 or offset >= len(table):
         raise ValueError(f'{context} string offset is outside .dynstr')
     end = table.find(b'\0', offset)
     if end < 0:
