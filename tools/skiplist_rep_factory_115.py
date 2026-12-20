@@ -201,6 +201,18 @@ TYPEINFO_BASE_POINTERS = {
 
 # --- Simulated memory -------------------------------------------------------
 
+
+def _field(obj, name):
+    # A modelled field deleted after construction crashed raw
+    # with AttributeError (for Memory._bytes, after _next had
+    # already advanced; for ArenaAllocator.calls, after the
+    # allocation) instead of refusing before any state moves.
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r"
+                         % (type(obj).__name__, name)) from None
+
 class Memory:
     """A flat byte-addressable stand-in for the target's memory."""
 
@@ -209,39 +221,49 @@ class Memory:
         self._next = 0x100000000
 
     def alloc(self, size, addr=None):
+        # Validate the byte store before _next advances, so a
+        # refused alloc moves no state; an explicit address
+        # never reads _next, so it stays unread on that arm.
+        store = _field(self, "_bytes")
         if addr is None:
-            addr = self._next
-            self._next += max(size, 0x1000)
+            addr = _field(self, "_next")
+            self._next = addr + max(size, 0x1000)
         for i in range(size):
-            self._bytes.setdefault(addr + i, 0)
+            store.setdefault(addr + i, 0)
         return addr
 
     def write_qword(self, addr, value):
+        store = _field(self, "_bytes")
         for i in range(8):
-            self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
+            store[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_u16(self, addr, value):
-        self._bytes[addr] = value & 0xFF
-        self._bytes[addr + 1] = (value >> 8) & 0xFF
+        store = _field(self, "_bytes")
+        store[addr] = value & 0xFF
+        store[addr + 1] = (value >> 8) & 0xFF
 
     def write_u32(self, addr, value):
+        store = _field(self, "_bytes")
         for i in range(4):
-            self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
+            store[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_byte(self, addr, value):
-        self._bytes[addr] = value & 0xFF
+        _field(self, "_bytes")[addr] = value & 0xFF
 
     def read_qword(self, addr):
-        return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(8))
+        store = _field(self, "_bytes")
+        return sum(store.get(addr + i, 0) << (8 * i) for i in range(8))
 
     def read_u16(self, addr):
-        return self._bytes.get(addr, 0) | (self._bytes.get(addr + 1, 0) << 8)
+        store = _field(self, "_bytes")
+        return store.get(addr, 0) | (store.get(addr + 1, 0) << 8)
 
     def read_u32(self, addr):
-        return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(4))
+        store = _field(self, "_bytes")
+        return sum(store.get(addr + i, 0) << (8 * i) for i in range(4))
 
     def read_byte(self, addr):
-        return self._bytes.get(addr, 0)
+        return _field(self, "_bytes").get(addr, 0)
 
 
 class ArenaAllocator:
@@ -256,9 +278,13 @@ class ArenaAllocator:
         self.calls = []
 
     def allocate_aligned(self, arena, size):
+        # Both fields validate before allocating, so a refused
+        # call allocates nothing and records nothing.
+        mem = _field(self, "mem")
+        calls = _field(self, "calls")
         rounded = (size + 7) & ~7
-        addr = self.mem.alloc(rounded)
-        self.calls.append((arena, size, rounded, addr))
+        addr = mem.alloc(rounded)
+        calls.append((arena, size, rounded, addr))
         return addr
 
 
