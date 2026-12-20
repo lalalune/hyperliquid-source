@@ -1278,6 +1278,27 @@ def test_host_addresses_pinned():
     assert MSG_IS_NOT_SUPPORTED == " is not supported"
     assert MSG_EQUALS == "="
 
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+def test_hash_strided_view():
+    for raw in (b"hello", b"hello world hello!"):
+        for view in (_spaced(raw), memoryview(raw)[::-1],
+                     memoryview(bytearray(raw * 2)).cast(
+                         "B", (2, len(raw)))):
+            try:
+                hash_bytes(view)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided view hashed: %r" % (view,))
+    assert hash_bytes(memoryview(b"hello")) == hash_bytes(b"hello")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
