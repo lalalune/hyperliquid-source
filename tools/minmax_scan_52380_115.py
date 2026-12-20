@@ -56,6 +56,9 @@ def _token_eq(a, b):
     return _canon(a) == _canon(b)
 
 
+_MISSING = object()
+
+
 def _node(nodes, node_id):
     # Resolve only the reached id: exact int/str/bytes keys match
     # by value at qword width, opaque keys by identity, and two
@@ -63,13 +66,18 @@ def _node(nodes, node_id):
     # refused model input, not a raw KeyError, and an unhashable
     # or aliasing id never reaches the map read.
     token = _token(node_id)
-    found = None
+    # A dedicated sentinel, not None: a None-valued entry under
+    # one qword spelling (1) must not mask a second spelling
+    # (1 + 2**64) of the same id, or whether the collision
+    # refuses depends on dict insertion order and the scan
+    # silently reads the second spelling's node.
+    found = _MISSING
     for key, value in nodes.items():
         if _canon(key) == _canon(token):
-            if found is not None:
+            if found is not _MISSING:
                 raise ValueError("node ids collide at %r" % (token,))
             found = value
-    if found is None:
+    if found is _MISSING:
         raise ValueError("missing node %r" % (token,))
     return _exact_dict(found, "node")
 
