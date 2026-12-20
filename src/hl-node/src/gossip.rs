@@ -213,3 +213,23 @@ pub fn verify_execution(
         &ExecutionProposers(state),
     )
 }
+
+/// Strictly decode a `#115` `GossipRpcResponse::ClientBlocks` wire payload
+/// (`0x5aac7c0` / `0x5824f20` + `0x4de6470`/`0x4dbf950` voter normalization)
+/// and verify its Quorum Certificates, proposer signatures, attachments, and
+/// `CommitProof` against `state` before any execution.
+pub fn decode_and_verify_client_blocks(
+    wire_reply: &[u8],
+    limit: u64,
+    last_send_round: u64,
+    state: &peer_sync::NvExecution<peer_sync::NvProposers>,
+) -> Result<Vec<Client>, crate::client_block_sync::ClientBlockSyncError> {
+    crate::client_block_sync::verify_client_blocks_wire(
+        wire_reply,
+        limit,
+        last_send_round,
+        None,
+        state,
+    )
+    .map(|(clients, _)| clients)
+}

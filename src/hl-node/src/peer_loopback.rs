@@ -11,10 +11,10 @@ use net_utils::{
 use node_runtime::cli::Chain;
 use node_runtime::error::NodeError;
 use node_runtime::gossip_config::GossipConfigInner;
-use node_runtime::gossip_rpc::MAX_CLIENT_BLOCK_ROUNDS;
+use node_runtime::gossip_rpc::{GossipRpc, MAX_CLIENT_BLOCK_ROUNDS};
 use node_runtime::peer_sync::{
-    MemoryBlockStore, PeerTable, discover_peers_from, query_gossip_status, serve_one_gossip_rpc,
-    sync_client_blocks,
+    MemoryBlockStore, NvExecution, NvProposers, PeerTable, discover_peers_from,
+    query_gossip_status, serve_one_gossip_rpc, sync_client_blocks,
 };
 use node_runtime::stream_msg::{
     exchange_abci_stream_greeting, recv_evm_kvs_stream, serve_abci_stream_greeting,
@@ -22,6 +22,7 @@ use node_runtime::stream_msg::{
 };
 
 use crate::engine::{NodeEngine, StrictConsensusHook};
+use crate::loopback_sync::fetch_verified_client_blocks;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LoopbackSyncReport {
@@ -160,6 +161,145 @@ pub fn run_loopback_peer_sync(
     };
 
     // EvmKvs batches contain only key/value pairs. Associate them with the height in the greeting.
+    let evm_kvs_synced = if greeting_height == follower.latest_height() {
+        sync_loopback_evm_snapshot(seed, follower)?
+    } else {
+        0
+    };
+
+    Ok(LoopbackSyncReport {
+        discovered_peers,
+        remote_status,
+        greeting_height,
+        evm_kvs_synced,
+        blocks_synced,
+        follower_height: follower.latest_height(),
+        follower_abci_root: follower.abci_state_root(),
+    })
+}
+
+/// Runs a full loopback TCP sync from `seed` to `follower` speaking the real
+/// `#115` `GossipRpc` `ClientBlocks` wire format (`node115-replay-wire-encoder`
+/// and `node115-client-block-success`) while enforcing pre-execution Quorum
+/// Certificate verification (`gossip::verify_execution`) BEFORE applying any
+/// block to `follower`.
+pub fn run_verified_client_block_sync(
+    seed: &NodeEngine,
+    follower: &mut NodeEngine,
+    consensus: &NvExecution<NvProposers>,
+) -> Result<LoopbackSyncReport, NodeError> {
+    let seed_height = seed.latest_height();
+    let seed_round = seed.latest_round();
+    let follower_round = follower.latest_round();
+    let seed_root = seed.abci_state_root();
+
+    let mut rpc = GossipRpc::default();
+    let seed_peers = vec![PeerEntry {
+        ip: Ipv4Addr::new(10, 0, 0, 115),
+        is_validator: true,
+        value: seed_round,
+    }];
+    let seed_status = GossipStatus {
+        hardfork_height: 0,
+        latest_height: seed_height,
+        hardfork: Hardfork {
+            version: 115,
+            round: seed_round,
+        },
+        latest_consensus_round: Some(seed_round),
+    };
+    rpc.replace_peers(seed_peers);
+    rpc.set_status(Some(seed_status));
+    for client in seed.verified_clients().values() {
+        rpc.retain_client(client.clone());
+    }
+
+    let gossip_listener = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(
+        Ipv4Addr::LOCALHOST,
+        0,
+    )))
+    .map_err(|e| NodeError::GossipRpc(e.to_string()))?;
+    let gossip_addr = match gossip_listener
+        .local_addr()
+        .map_err(|e| NodeError::GossipRpc(e.to_string()))?
+    {
+        SocketAddr::V4(v4) => v4,
+        SocketAddr::V6(_) => unreachable!("bound to IPv4 localhost"),
+    };
+
+    let expected_requests: usize = 2 + block_ranges(follower_round, seed_round).count();
+    let gossip_server = thread::spawn(move || -> Result<(), NodeError> {
+        for _ in 0..expected_requests {
+            rpc.serve_one(&gossip_listener)?;
+        }
+        Ok(())
+    });
+
+    let mut cfg = GossipConfigInner::default_for_chain(Chain::Mainnet, vec![Ipv4Addr::LOCALHOST])?;
+    cfg.try_new_peers = true;
+    cfg.n_gossip_peers = Some(16);
+    let mut peer_table = PeerTable::from_config(&cfg);
+    let discovered_peers = discover_peers_from(gossip_addr, &mut peer_table)?;
+    let remote_status = query_gossip_status(gossip_addr)?;
+
+    let blocks_synced = if seed_round > follower_round {
+        let verified_clients = fetch_verified_client_blocks(
+            gossip_addr,
+            follower_round,
+            seed_round,
+            follower.last_verified_block_digest(),
+            consensus,
+        )
+        .map_err(|e| NodeError::QueryClientBlocks(e.to_string()))?;
+        let summary = follower
+            .apply_verified_clients(verified_clients, consensus)
+            .map_err(|e| NodeError::QueryClientBlocks(e.to_string()))?;
+        summary.blocks_applied
+    } else {
+        0
+    };
+    gossip_server
+        .join()
+        .map_err(|_| NodeError::GossipRpc("gossip server thread panicked".to_string()))??;
+
+    let abci_listener = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(
+        Ipv4Addr::LOCALHOST,
+        0,
+    )))
+    .map_err(|e| NodeError::Gossip(e.to_string()))?;
+    let abci_addr = match abci_listener
+        .local_addr()
+        .map_err(|e| NodeError::Gossip(e.to_string()))?
+    {
+        SocketAddr::V4(v4) => v4,
+        SocketAddr::V6(_) => unreachable!("bound to IPv4 localhost"),
+    };
+
+    let server_greeting = AbciStreamGreeting::Kind0 {
+        blob: ByteVec(seed_root.to_vec()),
+        height: seed_height,
+        hash: Box::new(GreetingHash::Signatures {
+            first: seed_root,
+            left: Vec::new(),
+            right: Vec::new(),
+            last: seed_root,
+        }),
+    };
+    let client_greeting = server_greeting.clone();
+    let abci_server = thread::spawn(move || {
+        serve_abci_stream_greeting(&abci_listener, &server_greeting, |peer| {
+            matches!(peer, AbciStreamGreeting::Kind0 { height, .. } if *height == seed_height)
+        })
+    });
+    let ack = exchange_abci_stream_greeting(abci_addr, &client_greeting)?;
+    abci_server
+        .join()
+        .map_err(|_| NodeError::Gossip("abci stream thread panicked".to_string()))??;
+    let greeting_height = match ack {
+        AbciStreamGreeting::Kind0 { height, .. } => height,
+        _ => return Err(NodeError::PeerInconsistentGreeting),
+    };
+
     let evm_kvs_synced = if greeting_height == follower.latest_height() {
         sync_loopback_evm_snapshot(seed, follower)?
     } else {

@@ -10,9 +10,12 @@
 //! which changes only after the new checkpoint is stored.
 
 use std::collections::BTreeMap;
+use std::fmt;
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
-use std::sync::{Arc, RwLock};
-use std::thread;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use bincode_fork::{ByteVec, encode_to_vec, standard};
@@ -22,8 +25,14 @@ use net_utils::{
 };
 use node_runtime::gossip_rpc::{GossipLimits, REQUEST_LIMIT};
 use node_runtime::node_port::NodePort;
-use node_runtime::peer_sync::{BlockSink, ConsensusHook};
+use node_runtime::peer_sync::{BlockSink, ConsensusHook, NvExecution, NvProposers};
+use node115_client_block_success::Client;
 
+use crate::client_block_sync::{
+    MAX_UNCONFIRMED_CLIENTS, client_block_digest, client_block_round, client_parent_hash,
+    client_parent_round, decode_client_blocks_reply_exact, encode_client_blocks_reply,
+    verify_client_batch_with_link,
+};
 use crate::engine::{MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32};
 use crate::peer_loopback::block_ranges;
 
@@ -33,6 +42,12 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_CONNECTIONS: usize = 16;
 /// Requests and greetings are fixed records far below this size.
 const SMALL_MESSAGE: u64 = 4096;
+/// Maximum consecutive empty `ClientBlocks` chunks tolerated across a timeout skip
+/// before refusing a hostile peer advertising an inflated `target_round`.
+const MAX_CONSECUTIVE_EMPTY_CHUNKS: usize = 1;
+/// Per-request byte floor charged against `MAX_CHECKPOINT_BYTES` so tiny empty/stub
+/// replies cannot amplify sequential TCP round-trips.
+const MIN_BYTES_PER_CLIENT_BLOCKS_CHUNK: u64 = 4096;
 
 type SharedEngine = Arc<RwLock<NodeEngine>>;
 
@@ -325,6 +340,561 @@ impl Follower {
             Err(Refusal::Blocks(error)) => {
                 let state = format!("refused: {error}");
                 self.refused.insert(ip, (claim, state.clone()));
+                Ok(state)
+            }
+            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+        }
+    }
+}
+
+/// Loopback TCP endpoints of a peer serving real `#115` `ClientBlocks` and
+/// `AbciStream` greetings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ClientBlocksPeer {
+    pub gossip_rpc: SocketAddrV4,
+    pub abci_stream: SocketAddrV4,
+}
+
+impl ClientBlocksPeer {
+    /// Standard `#115` ports (`GossipRpc` 4002, `AbciStream` 3999) on loopback `ip`.
+    pub fn standard(ip: Ipv4Addr) -> Self {
+        Self {
+            gossip_rpc: SocketAddrV4::new(ip, NodePort::GossipRpc.port()),
+            abci_stream: SocketAddrV4::new(ip, NodePort::AbciStream.port()),
+        }
+    }
+}
+
+/// Background loopback server speaking real `#115` `GossipRpc` (`ClientBlocks`
+/// encoded by `node115-replay-wire-encoder` `0x5aaa810 -> 0x4fb65f0`) and
+/// `AbciStream` greetings backed by `NodeEngine::verified_clients`.
+pub struct ClientBlocksServer {
+    peer: ClientBlocksPeer,
+    stop: Arc<AtomicBool>,
+    threads: Vec<JoinHandle<()>>,
+}
+
+impl ClientBlocksServer {
+    /// Bind both listeners on IPv4 loopback addresses (port `0` selects an
+    /// ephemeral port on macOS and Linux).
+    pub fn bind(
+        gossip_addr: SocketAddrV4,
+        abci_addr: SocketAddrV4,
+        engine: &SharedEngine,
+    ) -> Result<Self, String> {
+        if !gossip_addr.ip().is_loopback() || !abci_addr.ip().is_loopback() {
+            return Err(format!(
+                "{gossip_addr} / {abci_addr} must be IPv4 loopback addresses"
+            ));
+        }
+        let gossip_listener = TcpListener::bind(gossip_addr)
+            .map_err(|e| format!("cannot listen on {gossip_addr}: {e}"))?;
+        let abci_listener = TcpListener::bind(abci_addr)
+            .map_err(|e| format!("cannot listen on {abci_addr}: {e}"))?;
+        let bound_gossip = match gossip_listener.local_addr().map_err(|e| e.to_string())? {
+            SocketAddr::V4(v4) => v4,
+            SocketAddr::V6(_) => unreachable!("bound to IPv4 loopback"),
+        };
+        let bound_abci = match abci_listener.local_addr().map_err(|e| e.to_string())? {
+            SocketAddr::V4(v4) => v4,
+            SocketAddr::V6(_) => unreachable!("bound to IPv4 loopback"),
+        };
+        gossip_listener
+            .set_nonblocking(true)
+            .map_err(|e| format!("cannot set nonblocking on {bound_gossip}: {e}"))?;
+        abci_listener
+            .set_nonblocking(true)
+            .map_err(|e| format!("cannot set nonblocking on {bound_abci}: {e}"))?;
+
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut threads = Vec::with_capacity(2);
+        for (listener, is_rpc) in [(gossip_listener, true), (abci_listener, false)] {
+            let engine = Arc::clone(engine);
+            let stop = Arc::clone(&stop);
+            let rpc = is_rpc.then(|| Arc::new(GossipLimits::default()));
+            let slots = IpSemaphore::new("loopback_client_blocks", MAX_CONNECTIONS, MAX_CONNECTIONS);
+            threads.push(thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    match listener.accept() {
+                        Ok((stream, from)) => {
+                            let SocketAddr::V4(remote) = from else {
+                                continue;
+                            };
+                            if stream.set_nonblocking(false).is_err() {
+                                continue;
+                            }
+                            let peer = *remote.ip();
+                            let permit = match &rpc {
+                                Some(limits) => limits.admit_connection(peer).ok(),
+                                None => slots.try_acquire(from.ip()).ok(),
+                            };
+                            let Some(permit) = permit else { continue };
+                            let engine = Arc::clone(&engine);
+                            let rpc = rpc.clone();
+                            let _ = thread::Builder::new().spawn(move || {
+                                let _permit = permit;
+                                if let Some(limits) = rpc {
+                                    framed(stream, REQUEST_LIMIT)
+                                        .map_err(|e| e.to_string())
+                                        .and_then(|s| answer_client_blocks_rpc(s, &engine, &limits, peer))
+                                } else {
+                                    framed(stream, SMALL_MESSAGE)
+                                        .map_err(|e| e.to_string())
+                                        .and_then(|s| answer_greeting(s, &engine))
+                                }
+                            });
+                        }
+                        Err(err) if err.kind() == ErrorKind::WouldBlock => {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        Err(_) => {
+                            thread::sleep(Duration::from_millis(50));
+                        }
+                    }
+                }
+            }));
+        }
+        Ok(Self {
+            peer: ClientBlocksPeer {
+                gossip_rpc: bound_gossip,
+                abci_stream: bound_abci,
+            },
+            stop,
+            threads,
+        })
+    }
+
+    pub fn peer(&self) -> ClientBlocksPeer {
+        self.peer
+    }
+}
+
+impl Drop for ClientBlocksServer {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        for handle in self.threads.drain(..) {
+            let _ = handle.join();
+        }
+    }
+}
+
+/// Serve this node's verified `#115` `Client` blocks and state root on the
+/// standard `#115` loopback ports (`4002` / `3999`) of `ip`.
+pub fn serve_client_blocks(ip: Ipv4Addr, engine: &SharedEngine) -> Result<ClientBlocksServer, String> {
+    let peer = ClientBlocksPeer::standard(ip);
+    ClientBlocksServer::bind(peer.gossip_rpc, peer.abci_stream, engine)
+}
+
+fn answer_client_blocks_rpc(
+    mut stream: FramedTcpStream,
+    engine: &SharedEngine,
+    limits: &GossipLimits,
+    ip: Ipv4Addr,
+) -> Result<(), String> {
+    let request: GossipRpcRequest = stream
+        .recv_limited_bincode(REQUEST_LIMIT)
+        .map_err(|e| e.to_string())?;
+    let body = {
+        let engine = engine.read().unwrap();
+        match request {
+            GossipRpcRequest::Peers => {
+                encode_to_vec(GossipRpcResponse::Peers(Vec::new()), standard())
+                    .map_err(|e| e.to_string())?
+            }
+            GossipRpcRequest::Status => encode_to_vec(
+                GossipRpcResponse::GossipStatus(Some(GossipStatus {
+                    hardfork_height: 0,
+                    latest_height: engine.latest_height(),
+                    hardfork: Hardfork {
+                        version: 115,
+                        round: engine.latest_round(),
+                    },
+                    latest_consensus_round: Some(engine.latest_round()),
+                })),
+                standard(),
+            )
+            .map_err(|e| e.to_string())?,
+            GossipRpcRequest::ClientBlocks {
+                start_height,
+                end_height,
+            } => {
+                match limits.range(ip, false, start_height, end_height, || {
+                    engine.verified_client_bounds()
+                }) {
+                    Ok(range) => {
+                        let clients = engine.verified_client_range(*range.start(), *range.end());
+                        encode_client_blocks_reply(&clients).map_err(|e| e.to_string())?
+                    }
+                    Err(err) => encode_to_vec(GossipRpcResponse::ClientBlocks(Err(err)), standard())
+                        .map_err(|e| e.to_string())?,
+                }
+            }
+        }
+    };
+    stream
+        .send_bytes(&body, None, None)
+        .map_err(|e| e.to_string())
+}
+
+fn dial_addr(addr: SocketAddrV4, limit: u64) -> Result<FramedTcpStream, String> {
+    TcpStream::connect_timeout(&SocketAddr::V4(addr), CONNECT_TIMEOUT)
+        .and_then(|stream| framed(stream, limit))
+        .map_err(|e| format!("cannot connect to {addr}: {e}"))
+}
+
+fn query_status_addr(addr: SocketAddrV4) -> Result<GossipStatus, String> {
+    let request = GossipRpcRequest::Status;
+    let limit = request.response_limit();
+    let mut stream = dial_addr(addr, limit)?;
+    stream.send_bincode(request).map_err(|e| e.to_string())?;
+    match stream
+        .recv_limited_bincode(limit)
+        .map_err(|e| e.to_string())?
+    {
+        GossipRpcResponse::GossipStatus(Some(status)) => Ok(status),
+        GossipRpcResponse::GossipStatus(None) => Err("peer has no gossip status".into()),
+        _ => Err("unexpected reply to Status".into()),
+    }
+}
+
+fn query_claim_addr(addr: SocketAddrV4, own: AbciStreamGreeting) -> Result<Claim, String> {
+    let mut stream = dial_addr(addr, SMALL_MESSAGE)?;
+    stream.send_bincode(own).map_err(|e| e.to_string())?;
+    match stream
+        .recv_limited_bincode(SMALL_MESSAGE)
+        .map_err(|e| e.to_string())?
+    {
+        AbciStreamGreeting::Kind0 { blob, height, .. } => {
+            let root = blob.0.try_into().map_err(|_| "greeting has no state root")?;
+            Ok((height, root))
+        }
+        _ => Err("unexpected greeting".into()),
+    }
+}
+
+/// Failure category when fetching and verifying real `#115` `ClientBlocks`.
+#[derive(Debug)]
+pub enum FetchClientBlocksError {
+    /// Network, timeout, framing, or peer-side `ClientBlocksError`.
+    Transport(String),
+    /// Malformed `#115` wire payload, failed QC/signature/quorum verification,
+    /// or truncated round coverage.
+    Refused(String),
+}
+
+impl fmt::Display for FetchClientBlocksError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Transport(msg) | Self::Refused(msg) => f.write_str(msg),
+        }
+    }
+}
+
+impl std::error::Error for FetchClientBlocksError {}
+
+/// Fetch `own_round + 1..=target_round` from `addr` in real `#115` `ClientBlocks`
+/// wire format, decode every chunk strictly (`0x5aac7c0` / `0x5824f20` +
+/// `0x4de6470`/`0x4dbf950`), and verify all Quorum Certificates, proposer
+/// signatures, parent links, attachments, and `CommitProof`s BEFORE returning.
+pub fn fetch_verified_client_blocks(
+    addr: SocketAddrV4,
+    own_round: u64,
+    target_round: u64,
+    expected_parent_hash: Option<[u8; 32]>,
+    consensus: &NvExecution<NvProposers>,
+) -> Result<Vec<Client>, FetchClientBlocksError> {
+    if target_round <= own_round {
+        return Err(FetchClientBlocksError::Refused(format!(
+            "target round {target_round} must exceed own round {own_round}"
+        )));
+    }
+    let mut clients = Vec::new();
+    let mut bytes = 0u64;
+    let mut empty_chunks = 0usize;
+    let mut expected_parent_round = own_round;
+    let mut expected_next_parent_hash = expected_parent_hash;
+    let mut batch_start_idx = 0usize;
+    let mut batch_parent_round = own_round;
+    let mut batch_parent_hash = expected_parent_hash;
+
+    for (start_height, end_height) in block_ranges(own_round, target_round) {
+        let request = GossipRpcRequest::ClientBlocks {
+            start_height,
+            end_height,
+        };
+        let limit = request.response_limit().min(MAX_CHECKPOINT_BYTES);
+        let mut stream =
+            dial_addr(addr, limit).map_err(FetchClientBlocksError::Transport)?;
+        stream
+            .send_bincode(request)
+            .map_err(|e| FetchClientBlocksError::Transport(e.to_string()))?;
+        let raw = stream
+            .recv_bytes(None, None)
+            .map_err(|e| FetchClientBlocksError::Transport(e.to_string()))?;
+        bytes = bytes.saturating_add((raw.len() as u64).max(MIN_BYTES_PER_CLIENT_BLOCKS_CHUNK));
+        if bytes > MAX_CHECKPOINT_BYTES {
+            return Err(FetchClientBlocksError::Refused(format!(
+                "client blocks exceed checkpoint limit of {MAX_CHECKPOINT_BYTES} bytes"
+            )));
+        }
+        let decoded = decode_client_blocks_reply_exact(&raw, limit)
+            .map_err(|e| FetchClientBlocksError::Refused(e.to_string()))?;
+        let batch = match decoded {
+            Ok(batch) => batch,
+            Err(peer_err) => {
+                return Err(FetchClientBlocksError::Transport(peer_err.to_string()));
+            }
+        };
+        if batch.is_empty() {
+            if end_height == target_round {
+                return Err(FetchClientBlocksError::Refused(format!(
+                    "peer returned empty final ClientBlocks chunk for {start_height}..={end_height}"
+                )));
+            }
+            empty_chunks += 1;
+            if empty_chunks > MAX_CONSECUTIVE_EMPTY_CHUNKS {
+                return Err(FetchClientBlocksError::Refused(format!(
+                    "peer returned {empty_chunks} consecutive empty ClientBlocks chunks before round {target_round}"
+                )));
+            }
+            continue;
+        }
+        empty_chunks = 0;
+
+        for client in batch {
+            let round = client_block_round(&client.block.header.parent);
+            if round < start_height || round > end_height {
+                return Err(FetchClientBlocksError::Refused(format!(
+                    "peer returned Client block for round {round} outside requested {start_height}..={end_height}"
+                )));
+            }
+            let parent_round = client_parent_round(&client.block.header.parent);
+            if parent_round != expected_parent_round || round <= expected_parent_round {
+                return Err(FetchClientBlocksError::Refused(format!(
+                    "Client block parent round mismatch: expected {expected_parent_round}, got parent {parent_round} -> round {round}"
+                )));
+            }
+            if let Some(exp_hash) = expected_next_parent_hash {
+                let found_hash = client_parent_hash(&client.block.header.parent);
+                if found_hash != exp_hash {
+                    return Err(FetchClientBlocksError::Refused(format!(
+                        "parent block digest mismatch: expected {}, got {}",
+                        format_hex_32(&exp_hash),
+                        format_hex_32(&found_hash),
+                    )));
+                }
+            }
+            let digest = client_block_digest(&client.block.header);
+            let has_commit_proof = client.block.commit_proof.is_some();
+            clients.push(client);
+            expected_parent_round = round;
+            expected_next_parent_hash = Some(digest);
+
+            if !has_commit_proof {
+                if clients.len() - batch_start_idx > MAX_UNCONFIRMED_CLIENTS {
+                    return Err(FetchClientBlocksError::Refused(format!(
+                        "too many unconfirmed client blocks before CommitProof: {}",
+                        clients.len() - batch_start_idx
+                    )));
+                }
+                continue;
+            }
+            let verified = verify_client_batch_with_link(
+                &clients[batch_start_idx..],
+                batch_parent_round,
+                batch_parent_hash,
+                consensus,
+            )
+            .map_err(|e| FetchClientBlocksError::Refused(e.to_string()))?;
+            batch_start_idx = clients.len();
+            batch_parent_round = verified.end_round;
+            batch_parent_hash = Some(verified.last_block_digest);
+        }
+    }
+
+    if clients.is_empty() {
+        return Err(FetchClientBlocksError::Refused(
+            "empty ClientBlocks batch".into(),
+        ));
+    }
+    if batch_start_idx != clients.len() {
+        return Err(FetchClientBlocksError::Refused(
+            "unconfirmed client blocks missing closing CommitProof".into(),
+        ));
+    }
+    if expected_parent_round != target_round {
+        return Err(FetchClientBlocksError::Refused(format!(
+            "verified ClientBlocks ended at round {expected_parent_round}, expected {target_round}"
+        )));
+    }
+    Ok(clients)
+}
+
+type QcClaim = (u64, u64, [u8; 32]);
+
+/// Follows loopback peers speaking real `#115` `ClientBlocks`, verifying every
+/// Quorum Certificate and `CommitProof` BEFORE executing or checkpointing.
+pub struct QcFollower {
+    engine: SharedEngine,
+    consensus: Arc<Mutex<NvExecution<NvProposers>>>,
+    peers: Vec<ClientBlocksPeer>,
+    reported: BTreeMap<ClientBlocksPeer, String>,
+    refused: BTreeMap<ClientBlocksPeer, (QcClaim, String)>,
+}
+
+impl QcFollower {
+    pub fn new(
+        engine: SharedEngine,
+        consensus: Arc<Mutex<NvExecution<NvProposers>>>,
+        peers: Vec<ClientBlocksPeer>,
+    ) -> Self {
+        Self {
+            engine,
+            consensus,
+            peers,
+            reported: BTreeMap::new(),
+            refused: BTreeMap::new(),
+        }
+    }
+
+    /// Last observed status string per peer.
+    pub fn reported_states(&self) -> &BTreeMap<ClientBlocksPeer, String> {
+        &self.reported
+    }
+
+    /// Ask every peer once. Hostile/unverified peers are refused fail-closed
+    /// without mutating engine state or blocking honest peers.
+    pub fn poll(&mut self) -> Result<(), String> {
+        for peer in self.peers.clone() {
+            let state = self.sync_from(peer)?;
+            self.reported.insert(peer, state);
+        }
+        Ok(())
+    }
+
+    fn sync_from(&mut self, peer: ClientBlocksPeer) -> Result<String, String> {
+        let (own_height, own_round, own_root, own_digest, own_greeting) = {
+            let engine = self.engine.read().unwrap();
+            (
+                engine.latest_height(),
+                engine.latest_round(),
+                engine.abci_state_root(),
+                engine.last_verified_block_digest(),
+                greeting(&engine),
+            )
+        };
+        let status = match query_status_addr(peer.gossip_rpc) {
+            Ok(status) => status,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        let (target_height, target_root) = match query_claim_addr(peer.abci_stream, own_greeting) {
+            Ok(claim) => claim,
+            Err(error) => return Ok(format!("unavailable: {error}")),
+        };
+        let target_round = status
+            .latest_consensus_round
+            .unwrap_or(status.hardfork.round);
+        if target_round < own_round {
+            return Ok("behind".into());
+        }
+        if target_round == own_round {
+            let same = target_height == own_height && target_root == own_root;
+            return Ok(if same {
+                "in sync"
+            } else {
+                "diverged at the same round"
+            }
+            .into());
+        }
+        let claim = (target_height, target_round, target_root);
+        if let Some((refused, state)) = self.refused.get(&peer)
+            && *refused == claim
+        {
+            return Ok(state.clone());
+        }
+        if target_height <= own_height {
+            let state = format!(
+                "refused: peer advanced round ({own_round} -> {target_round}) without advancing height ({target_height} <= {own_height})"
+            );
+            self.refused.insert(peer, (claim, state.clone()));
+            return Ok(state);
+        }
+        let delta_height = target_height - own_height;
+        let delta_round = target_round - own_round;
+        if delta_height > delta_round {
+            let state = format!(
+                "refused: impossible peer claim: height advance {delta_height} exceeds round advance {delta_round}"
+            );
+            self.refused.insert(peer, (claim, state.clone()));
+            return Ok(state);
+        }
+
+        // Pre-execution decode + full #115 QC & CommitProof verification runs
+        // BEFORE constructing a detached engine or applying a single block.
+        let clients = {
+            let consensus = self
+                .consensus
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner());
+            match fetch_verified_client_blocks(
+                peer.gossip_rpc,
+                own_round,
+                target_round,
+                own_digest,
+                &consensus,
+            ) {
+                Ok(clients) => clients,
+                Err(FetchClientBlocksError::Transport(error)) => {
+                    return Ok(format!("unavailable: {error}"));
+                }
+                Err(FetchClientBlocksError::Refused(error)) => {
+                    let state = format!("refused: {error}");
+                    self.refused.insert(peer, (claim, state.clone()));
+                    return Ok(state);
+                }
+            }
+        };
+
+        let detached = self.engine.read().unwrap().detached();
+        let replayed = detached
+            .map_err(|e| Refusal::Storage(e.to_string()))
+            .and_then(|mut next| {
+                let consensus = self
+                    .consensus
+                    .lock()
+                    .unwrap_or_else(|poison| poison.into_inner());
+                next.apply_verified_clients(clients, &consensus)
+                    .map_err(|e| Refusal::Blocks(e.to_string()))?;
+                if next.latest_height() != target_height {
+                    return Err(Refusal::Blocks(format!(
+                        "blocks give height {}, not the stated {target_height}",
+                        next.latest_height()
+                    )));
+                }
+                if next.abci_state_root() != target_root {
+                    return Err(Refusal::Blocks(format!(
+                        "blocks give state root {}, not the stated {}",
+                        next.abci_state_root_hex(),
+                        format_hex_32(&target_root)
+                    )));
+                }
+                next.persist_checkpoint()
+                    .map_err(|e| Refusal::Storage(e.to_string()))?;
+                Ok(next)
+            });
+
+        match replayed {
+            Ok(next) => {
+                self.engine
+                    .write()
+                    .unwrap()
+                    .adopt(next)
+                    .map_err(|e| format!("cannot update the live store: {e}"))?;
+                Ok("in sync".into())
+            }
+            Err(Refusal::Blocks(error)) => {
+                let state = format!("refused: {error}");
+                self.refused.insert(peer, (claim, state.clone()));
                 Ok(state)
             }
             Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
