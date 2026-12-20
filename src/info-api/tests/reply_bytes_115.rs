@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 214 replies over 41 arms, interpreted from
+//! selector `0x2f00c30` produces for 242 replies over 46 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -27,16 +27,23 @@ use info_api::response::extended::{
     exchange_status_json, perp_dexs_json, ExchangeStatusSnapshot, Hip3StarSubDeployerVariant,
     PerpDexSnapshot, SubDeployerVariant,
     extra_agents_json, leading_vaults_json, outcome_meta_json, user_star_state_json,
+    perp_concise_annotations_json, token_concise_annotations_json,
     ExtraAgentEntry, LeadingVaultEntry, OutcomeDeployerEntry, OutcomeMetaSnapshot,
     OutcomeQuestionEntry, OutcomeSpecEntry, OutcomeSubDeployerVariant, UserStarDexState,
     UserStarStateSnapshot,
 };
 use info_api::handler::{
-    approved_builders_response, AbstractionState, ExtraAgentSnapshot, InfoApiServer,
-    InfoStateSnapshot, UserAbstraction, VaultSnapshot,
+    all_perp_metas_json, approved_builders_response, perp_meta_json, perp_meta_snapshot_json,
+    AbstractionState, ExtraAgentSnapshot, InfoApiServer, InfoStateSnapshot, PerpGrowthMode,
+    PerpMarginMode, PerpMetaEntry, PerpMetaSnapshot, UserAbstraction, VaultSnapshot,
+};
+use info_api::response::spot_meta::{
+    EvmContract, SpotMarketSnapshot, SpotMetaSnapshot, SpotTokenDebugDetails, SpotTokenSnapshot,
 };
 use info_api::response::vault_summaries::VaultRelationship;
-use info_api::response::{max_market_order_ntls_rows_json, wire_amount, DelegatorSummary};
+use info_api::response::{
+    max_market_order_ntls_rows_json, wire_amount, DelegatorSummary, WireDateTime,
+};
 use global_constants::ChainName;
 use std::net::{IpAddr, Ipv4Addr};
 
@@ -44,7 +51,7 @@ const REPLIES: &str =
     include_str!("../../../research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv");
 
 /// One value of the packet's input notation: `[..]` list, `f<16 hex>` f64
-/// bits, `h<hex>` bytes, `a<hex>` address or id, `-` none, else an unsigned integer.
+/// bits, `h<hex>` bytes, `a<hex>` address or id, `-` none, else a signed or unsigned integer.
 #[derive(Clone, Debug)]
 enum V {
     List(Vec<V>),
@@ -52,6 +59,7 @@ enum V {
     Bytes(Vec<u8>),
     Addr(Vec<u8>),
     None,
+    I(i64),
     U(u64),
 }
 
@@ -85,7 +93,8 @@ fn parse(s: &str, i: &mut usize) -> V {
         b'f' => V::F(f64::from_bits(u64::from_str_radix(&tok[1..], 16).unwrap())),
         b'h' => V::Bytes(hex(&tok[1..])),
         b'a' => V::Addr(hex(&tok[1..])),
-        b'-' => V::None,
+        b'-' if tok.len() == 1 => V::None,
+        b'-' => V::I(tok.parse().unwrap()),
         _ => V::U(tok.parse().unwrap()),
     }
 }
@@ -107,6 +116,13 @@ impl V {
         match self {
             V::U(v) => *v,
             other => panic!("not u64: {other:?}"),
+        }
+    }
+    fn i(&self) -> i64 {
+        match self {
+            V::I(v) => *v,
+            V::U(v) => i64::try_from(*v).unwrap(),
+            other => panic!("not i64: {other:?}"),
         }
     }
     fn opt_f(&self) -> Option<f64> {
@@ -1089,6 +1105,123 @@ fn rust_body(kind: &str, input: &V) -> String {
             }
             writer_body
         }
+        "meta" => {
+            let meta = perp_meta_snapshot(input);
+            let writer_body = perp_meta_snapshot_json(&meta);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.perp_universe = meta.universe;
+            snap.perp_margin_tables = meta.margin_tables;
+            snap.perp_collateral_token = meta.collateral_token;
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"meta"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "allPerpMetas" => {
+            let metas: Vec<PerpMetaSnapshot> = a().iter().map(perp_meta_snapshot).collect();
+            let writer_body = all_perp_metas_json(&metas);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.all_perp_metas = Some(metas);
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"allPerpMetas"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "spotMeta" => {
+            let spot = spot_meta_snapshot(input);
+            let writer_body = spot.to_json(true);
+            let stripped_body = spot.to_json(false);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.spot_meta = Some(spot);
+            let mut srv = InfoApiServer::new(snap);
+            let reply_with_debug = srv.handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"spotMeta","includeDebugDetails":true}"#,
+                0.001,
+            );
+            assert_eq!(reply_with_debug.status, 200, "{}", reply_with_debug.body);
+            assert_eq!(reply_with_debug.body, writer_body);
+            let reply_default = srv.handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"spotMeta"}"#,
+                0.001,
+            );
+            assert_eq!(reply_default.status, 200, "{}", reply_default.body);
+            assert_eq!(reply_default.body, stripped_body);
+            writer_body
+        }
+        "perpConciseAnnotations" => {
+            let [shape, rows] = a() else {
+                panic!("perpConciseAnnotations {input:?}")
+            };
+            let parsed: Vec<(String, AssetAnnotationSnapshot)> = rows
+                .list()
+                .iter()
+                .map(|pair| {
+                    let [coin, ann] = pair.list() else {
+                        panic!("perpConciseAnnotations pair {pair:?}")
+                    };
+                    (text(coin), concise_annotation_snapshot(ann))
+                })
+                .collect();
+            let writer_body = perp_concise_annotations_json(
+                parsed.iter().map(|(c, a)| (c.as_str(), a)),
+            );
+            if shape.list()[0].u() == 0 {
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+                for (coin, ann) in parsed {
+                    snap.perp_annotations.insert(coin, ann);
+                }
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    br#"{"type":"perpConciseAnnotations"}"#,
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, writer_body);
+            }
+            writer_body
+        }
+        "tokenConciseAnnotations" => {
+            let [shape, rows] = a() else {
+                panic!("tokenConciseAnnotations {input:?}")
+            };
+            let parsed: Vec<(u64, AssetAnnotationSnapshot)> = rows
+                .list()
+                .iter()
+                .map(|pair| {
+                    let [tok, ann] = pair.list() else {
+                        panic!("tokenConciseAnnotations pair {pair:?}")
+                    };
+                    (tok.u(), concise_annotation_snapshot(ann))
+                })
+                .collect();
+            let writer_body = token_concise_annotations_json(
+                parsed.iter().map(|(t, a)| (*t, a)),
+            );
+            if shape.list()[0].u() == 0 {
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+                for (tok, ann) in parsed {
+                    snap.token_annotations.insert(tok, ann);
+                }
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    br#"{"type":"tokenConciseAnnotations"}"#,
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, writer_body);
+            }
+            writer_body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -1328,6 +1461,193 @@ fn abstraction_reply(kind: &str, mode: UserAbstraction) -> String {
     reply.body
 }
 
+fn wire_datetime(v: &V) -> WireDateTime {
+    let [y, mo, d, h, mi, s, ns] = v.list() else {
+        panic!("WireDateTime {v:?}")
+    };
+    WireDateTime::new(
+        i32::try_from(y.i()).unwrap(),
+        u8::try_from(mo.u()).unwrap(),
+        u8::try_from(d.u()).unwrap(),
+        u8::try_from(h.u()).unwrap(),
+        u8::try_from(mi.u()).unwrap(),
+        u8::try_from(s.u()).unwrap(),
+        u32::try_from(ns.u()).unwrap(),
+    )
+}
+
+fn perp_meta_snapshot(v: &V) -> PerpMetaSnapshot {
+    let [universe_v, mt_map_v, collateral_v] = v.list() else {
+        panic!("PerpMetaSnapshot {v:?}")
+    };
+    let universe = universe_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [sz_dec, name, max_lev, mt_id, only_iso, delisted, margin_mode, growth_mode, last_change, fee_scale] =
+                row.list()
+            else {
+                panic!("PerpMetaEntry {row:?}")
+            };
+            PerpMetaEntry {
+                name: text(name),
+                sz_decimals: u8::try_from(sz_dec.u()).unwrap(),
+                max_leverage: u8::try_from(max_lev.u()).unwrap(),
+                margin_table_id: u32::try_from(mt_id.u()).unwrap(),
+                only_isolated: only_iso.u() != 0,
+                is_delisted: delisted.u() != 0,
+                margin_mode: match margin_mode.u() {
+                    0 => PerpMarginMode::Normal,
+                    1 => PerpMarginMode::NoCross,
+                    2 => PerpMarginMode::StrictIsolated,
+                    other => panic!("PerpMarginMode {other}"),
+                },
+                growth_mode: match growth_mode.u() {
+                    0 => PerpGrowthMode::Enabled,
+                    1 => PerpGrowthMode::Disabled,
+                    2 => PerpGrowthMode::Blocked,
+                    other => panic!("PerpGrowthMode {other}"),
+                },
+                last_fee_scale_change_time: match last_change {
+                    V::None => None,
+                    dt => Some(wire_datetime(dt)),
+                },
+                deployer_fee_scale: fee_scale.opt_f(),
+            }
+        })
+        .collect();
+    let [_shape, mt_rows_v] = mt_map_v.list() else {
+        panic!("marginTables {mt_map_v:?}")
+    };
+    let margin_tables = mt_rows_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [tid, desc, tiers] = row.list() else {
+                panic!("marginTable row {row:?}")
+            };
+            (
+                u32::try_from(tid.u()).unwrap(),
+                MarginTableSnapshot {
+                    description: text(desc),
+                    margin_tiers: tiers
+                        .list()
+                        .iter()
+                        .map(|t| MarginTierEntry {
+                            lower_bound: wire_amount(t.list()[0].f()),
+                            max_leverage: u8::try_from(t.list()[1].u()).unwrap(),
+                        })
+                        .collect(),
+                },
+            )
+        })
+        .collect();
+    PerpMetaSnapshot {
+        universe,
+        margin_tables,
+        collateral_token: collateral_v.u(),
+    }
+}
+
+fn spot_meta_snapshot(v: &V) -> SpotMetaSnapshot {
+    let [universe_v, tokens_v] = v.list() else {
+        panic!("SpotMetaSnapshot {v:?}")
+    };
+    let universe = universe_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [tok_pair, name, idx, is_canon] = row.list() else {
+                panic!("SpotMarket {row:?}")
+            };
+            let [t0, t1] = tok_pair.list() else {
+                panic!("SpotMarket tokens {tok_pair:?}")
+            };
+            SpotMarketSnapshot {
+                tokens: [t0.u(), t1.u()],
+                name: text(name),
+                index: idx.u(),
+                is_canonical: is_canon.u() != 0,
+            }
+        })
+        .collect();
+    let tokens = tokens_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [name, sz_dec, wei_dec, idx, token_id, is_canon, evm_contract, full_name, fee_share, deployer_label, debug_details] =
+                row.list()
+            else {
+                panic!("SpotToken {row:?}")
+            };
+            let V::Bytes(tid) = token_id else {
+                panic!("tokenId {token_id:?}")
+            };
+            let evm_contract = match evm_contract {
+                V::None => None,
+                V::List(ec) => {
+                    let [ec_addr, extra_wei] = ec.as_slice() else {
+                        panic!("EvmContract {evm_contract:?}")
+                    };
+                    Some(EvmContract {
+                        address: addr20(ec_addr),
+                        extra_wei_decimals: i8::try_from(extra_wei.i()).unwrap(),
+                    })
+                }
+                other => panic!("EvmContract {other:?}"),
+            };
+            let debug_details = match debug_details {
+                V::None => None,
+                V::List(dd) => {
+                    let [deployer, deploy_time] = dd.as_slice() else {
+                        panic!("SpotTokenDebugDetails {debug_details:?}")
+                    };
+                    Some(SpotTokenDebugDetails {
+                        deployer: opt_addr(deployer),
+                        deploy_time: wire_datetime(deploy_time),
+                    })
+                }
+                other => panic!("SpotTokenDebugDetails {other:?}"),
+            };
+            SpotTokenSnapshot {
+                name: text(name),
+                sz_decimals: u8::try_from(sz_dec.u()).unwrap(),
+                wei_decimals: u8::try_from(wei_dec.u()).unwrap(),
+                index: idx.u(),
+                token_id: tid.as_slice().try_into().unwrap(),
+                is_canonical: is_canon.u() != 0,
+                evm_contract,
+                full_name: match full_name {
+                    V::None => None,
+                    s => Some(text(s)),
+                },
+                deployer_trading_fee_share: fee_share.f(),
+                deployer_label: match deployer_label {
+                    V::None => None,
+                    s => Some(text(s)),
+                },
+                debug_details,
+            }
+        })
+        .collect();
+    SpotMetaSnapshot { universe, tokens }
+}
+
+fn concise_annotation_snapshot(v: &V) -> AssetAnnotationSnapshot {
+    let [category, display_name, keywords] = v.list() else {
+        panic!("ConciseAnnotation {v:?}")
+    };
+    AssetAnnotationSnapshot {
+        category: text(category),
+        description: String::new(),
+        display_name: match display_name {
+            V::None => None,
+            s => Some(text(s)),
+        },
+        keywords: keywords.list().iter().map(text).collect(),
+    }
+}
+
 #[test]
 fn node115_reply_bodies_match_the_writers() {
     let mut rows = 0;
@@ -1342,7 +1662,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 214);
+    assert_eq!(rows, 242);
 }
 
 #[test]
@@ -2067,4 +2387,222 @@ fn outcome_meta_star_vaults_agents_edge_cases() {
         r_ea.body,
         r#"[{"name":"bot\b\f","address":"0x0000000000000000000000000000000000000000","validUntil":1234},{"name":"none","address":"0xffffffffffffffffffffffffffffffffffffffff","validUntil":null}]"#
     );
+}
+
+#[test]
+fn meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases() {
+    // 1. WireDateTime matches #115 chrono::NaiveDateTime formatting across year ranges, fractions, and leap seconds.
+    assert_eq!(WireDateTime::from_ymd_hms(2025, 3, 15, 12, 34, 56).to_string(), "2025-03-15T12:34:56");
+    assert_eq!(WireDateTime::new(2024, 2, 29, 0, 0, 0, 123_000_000).format_iso(), "2024-02-29T00:00:00.123");
+    assert_eq!(WireDateTime::new(0, 1, 1, 0, 0, 0, 456_000).format_iso(), "0000-01-01T00:00:00.000456");
+    assert_eq!(WireDateTime::new(-1, 12, 31, 23, 59, 59, 789).format_iso(), "-0001-12-31T23:59:59.000000789");
+    assert_eq!(WireDateTime::new(10000, 6, 15, 8, 9, 10, 1_000_000_000).format_iso(), "+10000-06-15T08:09:11");
+    assert_eq!(WireDateTime::new(2026, 12, 31, 23, 59, 59, 1_500_000_000).format_iso(), "2026-12-31T23:59:60.500");
+
+    // 2. meta & allPerpMetas: backwards-compatible perp_meta_json, \b/\f escaping via json_quote,
+    //    all_perp_metas=None falls back to [primary], Some(vec) serves multi-DEX snapshots.
+    let entry = PerpMetaEntry {
+        name: "A\u{8}\u{c}".into(),
+        sz_decimals: 3,
+        max_leverage: 20,
+        margin_table_id: 9,
+        only_isolated: true,
+        is_delisted: false,
+        margin_mode: PerpMarginMode::NoCross,
+        growth_mode: PerpGrowthMode::Enabled,
+        last_fee_scale_change_time: Some(WireDateTime::from_ymd_hms(2025, 1, 2, 3, 4, 5)),
+        deployer_fee_scale: Some(-0.0),
+    };
+    assert_eq!(
+        perp_meta_json(std::slice::from_ref(&entry), 7),
+        r#"{"universe":[{"szDecimals":3,"name":"A\b\f","maxLeverage":20,"marginTableId":9,"onlyIsolated":true,"marginMode":"noCross","growthMode":"enabled","lastFeeScaleChangeTime":"2025-01-02T03:04:05","deployerFeeScale":"0.0"}],"collateralToken":7}"#
+    );
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snap.perp_universe = vec![entry];
+    snap.perp_collateral_token = 7;
+    let mut srv = InfoApiServer::new(snap);
+    let r_all_fallback = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"allPerpMetas"}"#,
+        0.001,
+    );
+    assert_eq!(r_all_fallback.status, 200);
+    assert_eq!(
+        r_all_fallback.body,
+        r#"[{"universe":[{"szDecimals":3,"name":"A\b\f","maxLeverage":20,"marginTableId":9,"onlyIsolated":true,"marginMode":"noCross","growthMode":"enabled","lastFeeScaleChangeTime":"2025-01-02T03:04:05","deployerFeeScale":"0.0"}],"collateralToken":7}]"#
+    );
+    srv.snapshot.all_perp_metas = Some(Vec::new());
+    let r_all_empty = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"allPerpMetas"}"#,
+        0.001,
+    );
+    assert_eq!((r_all_empty.status, r_all_empty.body.as_str()), (200, "[]"));
+    srv.snapshot.all_perp_metas = Some(vec![
+        PerpMetaSnapshot {
+            universe: Vec::new(),
+            margin_tables: Vec::new(),
+            collateral_token: 0,
+        },
+        PerpMetaSnapshot {
+            universe: vec![PerpMetaEntry {
+                name: "xyz:SOL".into(),
+                sz_decimals: 2,
+                max_leverage: 10,
+                margin_table_id: 4,
+                margin_mode: PerpMarginMode::StrictIsolated,
+                growth_mode: PerpGrowthMode::Blocked,
+                ..PerpMetaEntry::default()
+            }],
+            margin_tables: vec![(
+                4,
+                MarginTableSnapshot {
+                    description: "iso".into(),
+                    margin_tiers: vec![MarginTierEntry {
+                        lower_bound: "0.0".into(),
+                        max_leverage: 10,
+                    }],
+                },
+            )],
+            collateral_token: (1u64 << 32) + 1,
+        },
+    ]);
+    let r_all_multi = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"allPerpMetas"}"#,
+        0.001,
+    );
+    assert_eq!(r_all_multi.status, 200);
+    assert_eq!(
+        r_all_multi.body,
+        r#"[{"universe":[],"collateralToken":0},{"universe":[{"szDecimals":2,"name":"xyz:SOL","maxLeverage":10,"marginTableId":4,"marginMode":"strictIsolated","growthMode":"blocked"}],"marginTables":[[4,{"description":"iso","marginTiers":[{"lowerBound":"0.0","maxLeverage":10}]}]],"collateralToken":4294967297}]"#
+    );
+
+    // 3. spotMeta: includeDebugDetails false/null/absent strips debugDetails; true includes it;
+    //    mistyped includeDebugDetails returns 422; None snapshot falls back to spot_meta_json.
+    srv.snapshot.spot_meta_json = r#"{"universe":[],"tokens":[]}"#.into();
+    let r_spot_fallback = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"spotMeta"}"#,
+        0.001,
+    );
+    assert_eq!(
+        (r_spot_fallback.status, r_spot_fallback.body.as_str()),
+        (200, r#"{"universe":[],"tokens":[]}"#)
+    );
+    srv.snapshot.spot_meta = Some(SpotMetaSnapshot {
+        universe: vec![SpotMarketSnapshot {
+            tokens: [1, 0],
+            name: "P\u{8}\u{c}/USDC".into(),
+            index: 0,
+            is_canonical: true,
+        }],
+        tokens: vec![SpotTokenSnapshot {
+            name: "T\u{8}\u{c}".into(),
+            sz_decimals: 2,
+            wei_decimals: 6,
+            index: (1u64 << 32) + 5,
+            token_id: [0x01; 16],
+            is_canonical: false,
+            evm_contract: Some(EvmContract {
+                address: [0xaa; 20],
+                extra_wei_decimals: -12,
+            }),
+            full_name: Some("Full\u{8}\u{c}".into()),
+            deployer_trading_fee_share: 0.25,
+            deployer_label: Some("lbl\u{8}\u{c}".into()),
+            debug_details: Some(SpotTokenDebugDetails {
+                deployer: Some([0xbb; 20]),
+                deploy_time: WireDateTime::new(2025, 4, 5, 6, 7, 8, 500_000_000),
+            }),
+        }],
+    });
+    for req in [
+        br#"{"type":"spotMeta"}"#.as_slice(),
+        br#"{"type":"spotMeta","includeDebugDetails":false}"#.as_slice(),
+        br#"{"type":"spotMeta","includeDebugDetails":null}"#.as_slice(),
+    ] {
+        let r = srv.handle_post(Ipv4Addr::LOCALHOST.into(), req, 0.001);
+        assert_eq!(r.status, 200);
+        assert!(!r.body.contains("debugDetails"), "{}", r.body);
+        assert!(r.body.contains(r#""evm_extra_wei_decimals":-12"#), "{}", r.body);
+        assert!(r.body.contains(r#""deployerLabel":"lbl\b\f""#), "{}", r.body);
+    }
+    let r_spot_debug = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"spotMeta","includeDebugDetails":true}"#,
+        0.001,
+    );
+    assert_eq!(r_spot_debug.status, 200);
+    assert!(
+        r_spot_debug.body.contains(
+            r#""debugDetails":{"deployer":"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","deployTime":"2025-04-05T06:07:08.500"}"#
+        ),
+        "{}",
+        r_spot_debug.body
+    );
+    let r_spot_bad = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"spotMeta","includeDebugDetails":"yes"}"#,
+        0.001,
+    );
+    assert_eq!(r_spot_bad.status, 422);
+
+    // 4. tokenConciseAnnotations & tokenAnnotation preserve u64 keys > u32::MAX and hidden_tokens filtering.
+    let wide_keep = (1u64 << 32) + 7;
+    let wide_hide = (1u64 << 32) + 8;
+    srv.snapshot.token_annotations.insert(
+        wide_keep,
+        AssetAnnotationSnapshot {
+            category: "c\u{8}\u{c}".into(),
+            description: "d\u{8}\u{c}".into(),
+            display_name: Some("Wide\u{8}\u{c}".into()),
+            keywords: vec!["k\u{8}\u{c}".into()],
+        },
+    );
+    srv.snapshot.token_annotations.insert(
+        wide_hide,
+        AssetAnnotationSnapshot {
+            category: "hidden".into(),
+            description: "hidden".into(),
+            display_name: None,
+            keywords: Vec::new(),
+        },
+    );
+    srv.snapshot.token_annotations.insert(
+        u64::MAX,
+        AssetAnnotationSnapshot {
+            category: "max".into(),
+            description: String::new(),
+            display_name: None,
+            keywords: Vec::new(),
+        },
+    );
+    srv.snapshot.hidden_tokens.insert(wide_hide);
+    let r_tca = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"tokenConciseAnnotations"}"#,
+        0.001,
+    );
+    assert_eq!(r_tca.status, 200);
+    assert_eq!(
+        r_tca.body,
+        r#"[[4294967303,{"category":"c\b\f","displayName":"Wide\b\f","keywords":["k\b\f"]}],[18446744073709551615,{"category":"max"}]]"#
+    );
+    let r_ta_keep = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"tokenAnnotation","token":{wide_keep}}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!(r_ta_keep.status, 200);
+    assert_eq!(
+        r_ta_keep.body,
+        r#"{"category":"c\b\f","description":"d\b\f","displayName":"Wide\b\f","keywords":["k\b\f"]}"#
+    );
+    let r_ta_hide = srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        format!(r#"{{"type":"tokenAnnotation","token":{wide_hide}}}"#).as_bytes(),
+        0.001,
+    );
+    assert_eq!((r_ta_hide.status, r_ta_hide.body.as_str()), (200, "null"));
 }

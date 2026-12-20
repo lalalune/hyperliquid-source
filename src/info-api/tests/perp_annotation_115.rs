@@ -41,6 +41,7 @@ fn perp(name: &str) -> PerpMetaEntry {
         margin_table_id: 1,
         only_isolated: false,
         is_delisted: false,
+        ..PerpMetaEntry::default()
     }
 }
 

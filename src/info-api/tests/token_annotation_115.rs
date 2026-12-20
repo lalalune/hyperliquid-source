@@ -32,7 +32,7 @@ fn annotation(
 }
 
 /// The tokens whose class replay.py's state makes non-zero (excluded or outcome-linked).
-fn hidden(state: &str) -> BTreeSet<u32> {
+fn hidden(state: &str) -> BTreeSet<u64> {
     match state {
         "plain" | "timed, lag threshold 0" | "timed, lag threshold 5" => BTreeSet::new(),
         "excluded leaf {1,3}" => [1, 3].into(),
@@ -87,7 +87,7 @@ fn node115_token_annotation_vectors_match_handler() {
             r => panic!("result {r}"),
         }
         let token: u64 = f[1].parse().unwrap();
-        if token < 4 && hidden(f[0]).contains(&(token as u32)) {
+        if token < 4 && hidden(f[0]).contains(&token) {
             hidden_annotated += 1;
         }
     }

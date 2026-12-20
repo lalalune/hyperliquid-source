@@ -23,6 +23,7 @@ fn seeded_info_server() -> InfoApiServer {
         margin_table_id: 7,
         only_isolated: false,
         is_delisted: false,
+        ..PerpMetaEntry::default()
     });
     let user = [0x11; 20];
     let builder = [0x22; 20];
@@ -311,6 +312,7 @@ fn perp_universe_preserves_unsigned_widths_and_independent_flags() {
         margin_table_id: u32::MAX,
         only_isolated: false,
         is_delisted: false,
+        ..PerpMetaEntry::default()
     });
     for (isolated, delisted, suffix) in [
         (false, false, ""),

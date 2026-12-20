@@ -102,6 +102,11 @@ ARMS = {
     54: ('userStarState', 0x2F00880),
     17: ('leadingVaults', 0x2EFA530),
     18: ('extraAgents', 0x2EFB080),
+    3: ('meta', 0x2EFDA40),
+    4: ('allPerpMetas', 0x2EFA8E0),
+    5: ('spotMeta', 0x2EF5C90),
+    45: ('perpConciseAnnotations', 0x2EFD200),
+    47: ('tokenConciseAnnotations', 0x2EFF060),
 }
 
 
@@ -260,6 +265,21 @@ MAP_SUB_DEPLOYERS = dict(leaf=0x120, parent=0, key_at=0x114, key=1, val_at=0x8, 
 # 0x2f0b3a0): leaf 0x130 (parent +0, 11 24-B String keys from +8, parent_idx +0x110, len +0x112,
 # 11 2-B Option<UserStarDexState> values from +0x114, 6 B pad), internal 0x190 (12 edges from +0x130).
 MAP_STR_OPT_STAR = dict(leaf=0x130, key=24, val_at=0x114, val=2, pidx=0x110, len=0x112)
+# BTreeMap<u32, MarginTable> (arm 3/4 writer 0x2eb8dd0, drop 0x2f0d370 -> 0x2f0a4d0): leaf 0x248
+# (11 48-B MarginTable values from +0, parent +0x210, 11 u32 keys from +0x218, parent_idx +0x244,
+# len +0x246), internal 0x2a8 (12 edges from +0x248).
+MAP_U32_MARGIN_TABLE = dict(leaf=0x248, parent=0x210, key_at=0x218, key=4, val_at=0, val=0x30,
+                            pidx=0x244, len=0x246)
+# BTreeMap<String, ConciseAnnotation> (arm 45 writer 0x2eb9be0, drop 0x2f0df30 -> 0x2f09250):
+# leaf 0x430 (parent +0, 11 24-B String keys from +8, 11 72-B ConciseAnnotation values from +0x110,
+# parent_idx +0x428, len +0x42a), internal 0x490 (12 edges from +0x430).
+MAP_STR_CONCISE = dict(leaf=0x430, parent=0, key_at=0x8, key=24, val_at=0x110, val=0x48,
+                       pidx=0x428, len=0x42A)
+# BTreeMap<u64, ConciseAnnotation> (arm 47 writer 0x2eb8340, drop 0x2f0de70 -> 0x2f09d70):
+# leaf 0x380 (parent +0, 11 u64 keys from +8, 11 72-B ConciseAnnotation values from +0x60,
+# parent_idx +0x378, len +0x37a), internal 0x3e0 (12 edges from +0x380).
+MAP_U64_CONCISE = dict(leaf=0x380, parent=0, key_at=0x8, key=8, val_at=0x60, val=0x48,
+                       pidx=0x378, len=0x37A)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -885,6 +905,244 @@ def extra_agents(b: Builder, dst, rows):
         mem.put_bytes(row + 0x28, addr(address))
 
 
+def _days_from_civil(year: int, month: int, day: int) -> int:
+    """Proleptic Gregorian days since 1970-01-01 (works for negative and >9999 years)."""
+    y0 = year - (1 if month <= 2 else 0)
+    era = y0 // 400
+    yoe = y0 - era * 400
+    doy = (153 * (month + (9 if month <= 2 else -3)) + 2) // 5 + day - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def _packed_naive_datetime(dt) -> bytes:
+    """chrono 0.4.38 NaiveDateTime (12 B): packed i32 yof + u32 secs + u32 frac.
+    Formatted by 0x2eabf70 -> 0x2f06ec0 (0x1628bc0 NaiveDate::fmt, 'T', 0x162a760 NaiveTime::fmt)."""
+    year, month, day, hour, minute, second, nano = dt
+    is_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    mdays = (0, 31, 29 if is_leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    need(1 <= month <= 12 and 1 <= day <= mdays[month], 'invalid date %r' % (dt,))
+    need(0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59, 'invalid time %r' % (dt,))
+    need(0 <= nano <= 1_999_999_999, 'invalid nano %r' % (dt,))
+    ordinal = sum(mdays[1:month]) + day
+    # 1970-01-01 was Thursday (Python weekday 3). Chrono stores preceding weekday (Mon=7, Tue=1..Sun=6).
+    jan1_wd = (_days_from_civil(year, 1, 1) + 3) % 7
+    flags = (0 if is_leap else 8) | ((jan1_wd - 1) % 7 or 7)
+    yof = ((year << 13) | (ordinal << 4) | flags) & 0xFFFFFFFF
+    secs = hour * 3600 + minute * 60 + second
+    return struct.pack('<3I', yof, secs, nano)
+
+
+def _margin_table_into(b: Builder, dst, desc: bytes, tiers):
+    """MarginTable (0x30 B, writer 0x2f13b90): description String +0x00, marginTiers Vec<16B> +0x18."""
+    b.string(dst, desc)
+    b.vec(dst + 0x18, [struct.pack('<dB', lb, lev) + b'\xa5' * 7 for lb, lev in tiers], 16)
+
+
+def _margin_tables_map(b: Builder, dst, shape, rows):
+    """L1Map<u32, MarginTable> (32 B, writer 0x2ec6470 -> 0x2eb8dd0, drops 0x2f0d370 / 0x2ee1bb0)."""
+    mem = b.m.memory
+    if shape == TREE:
+        need([k for k, _, _ in rows] == sorted(set(k for k, _, _ in rows)), 'sorted unique marginTable ids')
+
+        def put(k_at, v_at, row):
+            tid, desc, tiers = row
+            need(0 <= tid <= 0xFFFFFFFF, 'marginTable id u32')
+            mem.write(k_at, 4, tid)
+            _margin_table_into(b, v_at, desc, tiers)
+
+        root, height, n = btree(b, MAP_U32_MARGIN_TABLE, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(rows) <= cap and (cap == 0 or head < cap), 'marginTables ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(0x38 * cap)
+    mem.put_bytes(buf, b'\xa5' * (0x38 * cap))
+    for i, (tid, desc, tiers) in enumerate(rows):
+        need(0 <= tid <= 0xFFFFFFFF, 'marginTable id u32')
+        row_at = buf + 0x38 * ((head + i) % cap)
+        mem.write(row_at, 4, tid)
+        _margin_table_into(b, row_at + 8, desc, tiers)
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
+def perp_meta(b: Builder, dst, args):
+    """PerpMeta (0x40 B, arm 3 ctor 0x2efda40, writer 0x2f18910, drop 0x2f02b70; reused by arm 4):
+    universe Vec<0x40 B> +0x00, marginTables L1Map<u32, MarginTable> +0x18 (omitted when len==0),
+    collateralToken u64 +0x38.
+    PerpMetaEntry (0x40 B, writer 0x2f186b0): deployerFeeScale Option<f64> +0x00, name String +0x10,
+    marginTableId u32 +0x28, lastFeeScaleChangeTime Option<NaiveDateTime> +0x2c (0 = None),
+    onlyIsolated bool +0x38, isDelisted bool +0x39, marginMode u8 +0x3a (0=Normal/skip, 1=noCross,
+    2=strictIsolated), growthMode u8 +0x3b (0=enabled, 1=Disabled/skip, 2=blocked), maxLeverage u8
+    +0x3c, szDecimals u8 +0x3d."""
+    mem = b.m.memory
+    universe, margin_tables, collateral_token = args
+    b.vec(dst, [b'\xa5' * 0x40] * len(universe), 0x40)
+    buf = mem.read(dst + 8, 8)
+    for i, entry in enumerate(universe):
+        (sz_dec, name, max_lev, mt_id, only_iso, delisted,
+         margin_mode, growth_mode, last_change, fee_scale) = entry
+        need(only_iso in (0, 1) and delisted in (0, 1), 'perpMetaEntry bools')
+        need(0 <= margin_mode <= 2 and 0 <= growth_mode <= 2, 'perpMetaEntry modes')
+        need(0 <= sz_dec <= 255 and 0 <= max_lev <= 255 and 0 <= mt_id <= 0xFFFFFFFF, 'perpMetaEntry ints')
+        row = buf + 0x40 * i
+        if fee_scale is None:
+            mem.put_bytes(row, struct.pack('<Q', 0) + b'\xa5' * 8)
+        else:
+            mem.put_bytes(row, struct.pack('<Qd', 1, fee_scale))
+        b.string(row + 0x10, name)
+        mem.write(row + 0x28, 4, mt_id)
+        if last_change is None:
+            mem.put_bytes(row + 0x2C, struct.pack('<I', 0) + b'\xa5' * 8)
+        else:
+            mem.put_bytes(row + 0x2C, _packed_naive_datetime(last_change))
+        mem.put_bytes(row + 0x38, bytes([only_iso, delisted, margin_mode, growth_mode, max_lev, sz_dec]) + b'\xa5' * 2)
+    _margin_tables_map(b, dst + 0x18, *margin_tables)
+    mem.write(dst + 0x38, 8, collateral_token)
+
+
+def all_perp_metas(b: Builder, dst, metas):
+    """Vec<PerpMeta> (arm 4, ctor 0x2efa8e0, vec writer 0x2eb99a0, drop 0x2f03b00 -> 0x2ee7e50)."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x40] * len(metas), 0x40)
+    buf = mem.read(dst + 8, 8)
+    for i, meta in enumerate(metas):
+        perp_meta(b, buf + 0x40 * i, meta)
+
+
+def spot_meta(b: Builder, dst, args):
+    """SpotMeta (0x30 B, arm 5, ctor 0x2ef5c90, writer 0x2f190f0, drop 0x2f02c50):
+    universe Vec<SpotMarket 0x38 B> +0x00, tokens Vec<SpotToken 0xa8 B> +0x18."""
+    mem = b.m.memory
+    universe, tokens = args
+    # SpotMarket (0x38 B, writer 0x2f18fa0): name +0x00, tokens [u64; 2] +0x18, index u64 +0x28, isCanonical +0x30.
+    b.vec(dst, [b'\xa5' * 0x38] * len(universe), 0x38)
+    ubuf = mem.read(dst + 8, 8)
+    for i, (tok_pair, name, idx, is_canon) in enumerate(universe):
+        need(len(tok_pair) == 2 and is_canon in (0, 1), 'spotMarket fields')
+        row = ubuf + 0x38 * i
+        b.string(row + 0x00, name)
+        mem.put_bytes(row + 0x18, struct.pack('<3QB', tok_pair[0], tok_pair[1], idx, is_canon) + b'\xa5' * 7)
+    # SpotToken (0xa8 B, writer 0x2f18c00): name +0x00, fullName Option<String> +0x18 (niche i64::MIN -> null),
+    # deployerLabel Option<String> +0x30 (niche i64::MIN -> skipped), index u64 +0x48, tokenId [u8; 16] +0x50,
+    # deployerTradingFeeShare f64 +0x60, debugDetails Option<SpotTokenDebugDetails> +0x68 (niche byte 2 at +0x74 ->
+    # skipped; Some: deployTime NaiveDateTime +0x68..+0x74, deployer Option<[u8; 20]> +0x74..+0x89),
+    # evmContract Option<EvmContract> +0x8c (tag 0 -> null; tag 1 + [u8; 20] + i8), isCanonical +0xa2,
+    # szDecimals +0xa3, weiDecimals +0xa4.
+    b.vec(dst + 0x18, [b'\xa5' * 0xA8] * len(tokens), 0xA8)
+    tbuf = mem.read(dst + 0x20, 8)
+    for i, tok in enumerate(tokens):
+        (name, sz_dec, wei_dec, idx, token_id, is_canon,
+         evm_contract, full_name, fee_share, deployer_label, debug_details) = tok
+        need(len(token_id) == 16 and is_canon in (0, 1), 'spotToken fields')
+        need(0 <= sz_dec <= 255 and 0 <= wei_dec <= 255, 'spotToken decimals')
+        row = tbuf + 0xA8 * i
+        b.string(row + 0x00, name)
+        if full_name is None:
+            mem.write(row + 0x18, 8, 1 << 63)
+        else:
+            b.string(row + 0x18, full_name)
+        if deployer_label is None:
+            mem.write(row + 0x30, 8, 1 << 63)
+        else:
+            b.string(row + 0x30, deployer_label)
+        mem.write(row + 0x48, 8, idx)
+        mem.put_bytes(row + 0x50, token_id)
+        mem.write(row + 0x60, 8, f64(fee_share))
+        if debug_details is None:
+            mem.write(row + 0x74, 1, 2)
+        else:
+            deployer, deploy_time = debug_details
+            mem.put_bytes(row + 0x68, _packed_naive_datetime(deploy_time))
+            mem.put_bytes(row + 0x74, _opt_addr_bytes(deployer))
+        if evm_contract is None:
+            mem.write(row + 0x8C, 1, 0)
+        else:
+            evm_addr, extra_wei = evm_contract
+            need(-128 <= extra_wei <= 127, 'evm_extra_wei_decimals i8')
+            mem.put_bytes(row + 0x8C, b'\x01' + addr(evm_addr) + struct.pack('<b', extra_wei))
+        mem.put_bytes(row + 0xA2, bytes([is_canon, sz_dec, wei_dec]) + b'\xa5' * 3)
+
+
+def _concise_annotation_into(b: Builder, dst, ann):
+    """ConciseAnnotation (0x48 B, writer 0x2f05440, drop 0x2edffd0 / 0x2f08bf0):
+    category String +0x00, keywords Vec<String> +0x18 (omitted when empty),
+    displayName Option<String> +0x30 (niche i64::MIN -> omitted)."""
+    mem = b.m.memory
+    category, display_name, keywords = ann
+    b.string(dst + 0x00, category)
+    if keywords:
+        buf = b.heap.take(24 * len(keywords))
+        for i, kw in enumerate(keywords):
+            b.string(buf + 24 * i, kw)
+        mem.put_bytes(dst + 0x18, struct.pack('<3Q', len(keywords), buf, len(keywords)))
+    else:
+        mem.put_bytes(dst + 0x18, struct.pack('<3Q', 0, 8, 0))
+    if display_name is None:
+        mem.put_bytes(dst + 0x30, struct.pack('<3Q', 1 << 63, 0, 0))
+    else:
+        b.string(dst + 0x30, display_name)
+
+
+def perp_concise_annotations(b: Builder, dst, args):
+    """L1Map<String, ConciseAnnotation> (32 B, arm 45 ctor 0x2efd200, writer 0x2eb9be0, drop 0x2f032b0)."""
+    mem = b.m.memory
+    shape, rows = args
+    if shape == TREE:
+        need([k for k, _ in rows] == sorted(set(k for k, _ in rows)), 'sorted unique perp coins')
+
+        def put(k_at, v_at, row):
+            b.string(k_at, row[0])
+            _concise_annotation_into(b, v_at, row[1])
+
+        root, height, n = btree(b, MAP_STR_CONCISE, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(rows) <= cap and (cap == 0 or head < cap), 'perpConciseAnnotations ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(0x60 * cap)
+    mem.put_bytes(buf, b'\xa5' * (0x60 * cap))
+    for i, (coin, ann) in enumerate(rows):
+        row = buf + 0x60 * ((head + i) % cap)
+        b.string(row, coin)
+        _concise_annotation_into(b, row + 0x18, ann)
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
+def token_concise_annotations(b: Builder, dst, args):
+    """L1Map<u64, ConciseAnnotation> (32 B, arm 47 ctor 0x2eff060, writer 0x2eb8340, drop 0x2f03320)."""
+    mem = b.m.memory
+    shape, rows = args
+    if shape == TREE:
+        need([k for k, _ in rows] == sorted(set(k for k, _ in rows)), 'sorted unique token ids')
+
+        def put(k_at, v_at, row):
+            mem.write(k_at, 8, row[0])
+            _concise_annotation_into(b, v_at, row[1])
+
+        root, height, n = btree(b, MAP_U64_CONCISE, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(rows) <= cap and (cap == 0 or head < cap), 'tokenConciseAnnotations ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(0x50 * cap)
+    mem.put_bytes(buf, b'\xa5' * (0x50 * cap))
+    for i, (tok, ann) in enumerate(rows):
+        row = buf + 0x50 * ((head + i) % cap)
+        mem.write(row, 8, tok)
+        _concise_annotation_into(b, row + 8, ann)
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
 def spot_deploy_state(b: Builder, dst, rows, gas):
     """0x2f05e40 reads the state vector at +56. Each 216-byte row is dropped by 0x2ee8750."""
     mem = b.m.memory
@@ -1164,6 +1422,21 @@ def fill(kind, args, b: Builder):
     if kind == 'extraAgents':
         extra_agents(b, p, args)
         return 18
+    if kind == 'meta':
+        perp_meta(b, p, args)
+        return 3
+    if kind == 'allPerpMetas':
+        all_perp_metas(b, p, args)
+        return 4
+    if kind == 'spotMeta':
+        spot_meta(b, p, args)
+        return 5
+    if kind == 'perpConciseAnnotations':
+        perp_concise_annotations(b, p, args)
+        return 45
+    if kind == 'tokenConciseAnnotations':
+        token_concise_annotations(b, p, args)
+        return 47
     raise Fail('unknown kind ' + kind)
 
 
@@ -1611,6 +1884,158 @@ CASES = (
         [(b'epoch', B, 0), (b'max', C, (1 << 64) - 1)],
         [(ORDER_ESCAPED, B, 42), (b'none-agent', A, None)],
     )]
+    + [('meta', x) for x in (
+        ([], EMPTY_MAP, 0),
+        ([], (TREE, []), (1 << 64) - 1),
+        (
+            [
+                (5, b'BTC', 50, 7, 0, 0, 0, 1, None, None),
+                (0, b'ALT', 255, (1 << 32) - 1, 0, 0, 0, 1, None, None),
+            ],
+            (RING(3, 2), [
+                ((1 << 32) - 1, b'max table', [(0.0, 255), (100000.5, 10)]),
+                (7, b'tiered 50x', [(0.0, 50)]),
+            ]),
+            0,
+        ),
+        (
+            [
+                (4, b'ETH', 40, 1, 1, 0, 1, 0, (2025, 3, 15, 12, 34, 56, 0), 0.5),
+                (2, b'SOL', 20, 2, 0, 1, 2, 2, (2024, 2, 29, 0, 0, 0, 123_000_000), -0.0),
+                (3, b'DOGE', 10, 3, 1, 1, 0, 1, (2026, 12, 31, 23, 59, 59, 1_500_000_000), 1.23456789016),
+            ],
+            (TREE, [(1, b'', []), (2, b'two', [(0.0, 20), (5e-11, 5)])]),
+            150,
+        ),
+        (
+            [
+                (1, ESC, 5, 0, 0, 0, 1, 2, (0, 1, 1, 0, 0, 0, 456_000), float('nan')),
+                (2, b'NEG_YR', 10, 1, 0, 0, 2, 0, (-1, 12, 31, 23, 59, 59, 789), float('inf')),
+                (3, b'HI_YR', 15, 2, 0, 0, 0, 1, (10000, 6, 15, 8, 9, 10, 1_000_000_000), float('-inf')),
+            ],
+            (RING(2, 1), [(0, ESC, [(1.0 / 2048.0, 1)])]),
+            (1 << 32) + 7,
+        ),
+        (
+            [(4, b'TREE_ASSET', 25, 13, 0, 0, 1, 0, None, 0.25)],
+            (TREE, [(i, b'mt%02d' % i, [(0.0, i * 2), (float(i) * 1000.0, i)]) for i in range(1, 14)]),
+            0,
+        ),
+        (
+            [(0, b'', 0, 0, 1, 0, 0, 1, (1970, 1, 1, 0, 0, 0, 0), 0.0)],
+            (TREE, [(0, b'', []), (42, b'mid', [(0.0, 42)]), ((1 << 32) - 1, b'top', [])]),
+            (1 << 32) + 9,
+        ),
+    )]
+    + [('allPerpMetas', x) for x in (
+        [],
+        [([(5, b'BTC', 50, 7, 0, 0, 0, 1, None, None)], (RING(1, 0), [(7, b't7', [(0.0, 50)])]), 0)],
+        [
+            ([(5, b'BTC', 50, 1, 0, 0, 0, 1, None, None)], EMPTY_MAP, 0),
+            (
+                [(3, b'xyz:NVDA', 10, 2, 1, 0, 2, 0, (2025, 6, 1, 14, 30, 0, 250_000_000), 0.75)],
+                (RING(3, 2), [(2, b'iso', [(0.0, 10)]), (99, ESC, [(100.0, 5)])]),
+                (1 << 32) + 5,
+            ),
+            (
+                [],
+                (TREE, [(1, b'one', [(0.0, 25)]), (10, b'ten', [])]),
+                (1 << 64) - 1,
+            ),
+        ],
+    )]
+    + [('spotMeta', x) for x in (
+        ([], []),
+        (
+            [((1, 0), b'PURR/USDC', 0, 1), ((2, 0), b'@1', 1, 0)],
+            [
+                (b'USDC', 8, 8, 0, CLOID_ZERO, 1, None, None, 0.0, None, None),
+                (b'PURR', 0, 5, 1, CLOID_SEQ, 1, None, b'Purr', 0.5, None, None),
+            ],
+        ),
+        (
+            [((10, 0), b'@10', 10, 0)],
+            [
+                (b'T1', 2, 6, 10, CLOID_HEX, 1, (A, 12), b'Token One', 0.25, b'',
+                 (None, (2025, 1, 2, 3, 4, 5, 0))),
+                (b'T2', 4, 8, 11, CLOID_SEQ, 0, (B, -6), None, 1.0, b'team',
+                 (B, (2024, 2, 29, 23, 59, 59, 1_000_000_000))),
+                (b'MIN', 0, 0, 12, CLOID_ZERO, 0, (ADDR_ZERO, -128), b'', 0.0, None, None),
+                (b'MAX', 255, 255, 13, CLOID_HEX, 1, (C, 127), b'Max', 0.125, b'lbl',
+                 (C, (2026, 7, 8, 9, 10, 11, 500_000_000))),
+            ],
+        ),
+        (
+            [],
+            [
+                (b'US', 1, 6, 1, CLOID_SEQ, 1, None, None, 0.0, None, (A, (2025, 5, 6, 7, 8, 9, 123_456_000))),
+                (b'NS', 2, 6, 2, CLOID_HEX, 0, None, None, 0.0, None, (None, (2025, 5, 6, 7, 8, 9, 1))),
+                (b'NEG', 3, 6, 3, CLOID_ZERO, 1, None, None, 0.0, None, (ADDR_ZERO, (-1, 1, 1, 0, 0, 0, 0))),
+                (b'HI', 4, 6, 4, CLOID_SEQ, 1, None, None, 0.0, None, (B, (10000, 12, 31, 23, 59, 59, 1_000_000_001))),
+            ],
+        ),
+        (
+            [(((1 << 64) - 1, (1 << 32) + 7), ESC, (1 << 64) - 1, 1)],
+            [
+                (ESC, 0, 18, (1 << 64) - 1, CLOID_HEX, 0, (B, 0), ESC, 0.0, ESC, None),
+            ],
+        ),
+        (
+            [],
+            [
+                (b'F1', 1, 8, 0, CLOID_ZERO, 1, None, None, -0.0, None, None),
+                (b'F2', 2, 8, 1, CLOID_SEQ, 0, None, None, 1.23456789016, None, None),
+                (b'F3', 3, 8, 2, CLOID_HEX, 1, None, None, 2.0 ** 70, None, None),
+                (b'F4', 4, 8, 3, CLOID_ZERO, 0, None, None, float('nan'), None, None),
+                (b'F5', 5, 8, 4, CLOID_SEQ, 1, None, None, float('inf'), None, None),
+                (b'F6', 6, 8, 5, CLOID_HEX, 0, None, None, float('-inf'), None, None),
+            ],
+        ),
+    )]
+    + [('perpConciseAnnotations', x) for x in (
+        (RING(0, 0), []),
+        (TREE, []),
+        (TREE, [(b'BTC', (b'crypto', None, []))]),
+        (RING(5, 3), [
+            (b'zz', (b'meme', None, [])),
+            (b'AA', (b'l1', b'', [])),
+            (b'BTC', (b'crypto', b'Bitcoin', [b'btc', b'l1'])),
+            (b'ETH', (b'crypto', None, [b'eth'])),
+        ]),
+        (TREE, [(ESC, (ESC, ESC, [b'k1', ESC])), (b'z', (b'', b'', [b'']))]),
+        (TREE, [
+            (b'C%02d' % i, (
+                b'cat%d' % (i % 3),
+                None if i % 2 == 0 else b'Name %d' % i,
+                [] if i % 3 == 0 else [b'kw%d' % i, b'tag%d' % (i % 4)],
+            ))
+            for i in range(13)
+        ]),
+    )]
+    + [('tokenConciseAnnotations', x) for x in (
+        (RING(0, 0), []),
+        (TREE, []),
+        (TREE, [
+            (0, (b'Stablecoin', b'USDC', [b'usd', b'stable'])),
+            (1, (b'', None, [])),
+            (2, (b'x', b'', [])),
+            (3, (b'AI', None, [b'k1'])),
+        ]),
+        (RING(4, 3), [
+            ((1 << 64) - 1, (b'max', b'Max Token', [b'u64'])),
+            (0, (b'zero', None, [])),
+            ((1 << 32) + 7, (b'wide', b'', [b'w1', b'w2'])),
+        ]),
+        (TREE, [((1 << 32) + 99, (ESC, ESC, [ESC, b'ok']))]),
+        (TREE, [
+            (i * 1000000007 if i < 13 else (1 << 64) - 1, (
+                b'cat%d' % (i % 4),
+                None if i % 2 == 0 else b'Tok %d' % i,
+                [] if i % 3 == 0 else [b't%d' % i],
+            ))
+            for i in range(14)
+        ]),
+    )]
 )
 
 
@@ -1794,6 +2219,81 @@ def run_case(img, kind, args, patches=None):
                  'extraAgents row writer not reached')
             if any(vu is not None for _, _, vu in args):
                 need(0x2EAC1F0 in m.seen, 'extraAgents u64 writer not reached')
+    if kind == 'meta':
+        need({0x2F18910, 0x2EC9BD0, 0x2F02B70, 0x2EBB830} <= m.seen,
+             'meta writer or drop not reached')
+        universe, (mt_shape, mt_rows), _ = args
+        if universe:
+            need({0x2F186B0, 0x2EC7750, 0x2EC25A0, 0x2EC0710, 0x2EC2190, 0x2EDE440} <= m.seen,
+                 'meta entry writer chain not reached')
+            if any(e[4] or e[5] for e in universe):
+                need(0x2EBC090 in m.seen, 'meta bool flag writer not reached')
+            if any(e[6] != 0 for e in universe):
+                need({0x2F19810, 0x2EC8930, 0x2EDFBB0} <= m.seen, 'meta marginMode writer not reached')
+            if any(e[7] != 1 for e in universe):
+                need({0x2F19850, 0x2EC3BE0, 0x2EDFA70} <= m.seen, 'meta growthMode writer not reached')
+            if any(e[8] is not None for e in universe):
+                need({0x2F19890, 0x2EC99E0, 0x2EABF70, 0x2F06EC0, 0x1628BC0, 0x162A760} <= m.seen,
+                     'meta lastFeeScaleChangeTime formatter chain not reached')
+            if any(e[9] is not None for e in universe):
+                need({0x2F19910, 0x2EC4170} <= m.seen, 'meta deployerFeeScale writer not reached')
+        if mt_rows:
+            need({0x2EC6470, 0x2EB8DD0, 0x2EDE440, 0x2F13B90} <= m.seen,
+                 'meta marginTables writer not reached')
+            if mt_shape == TREE:
+                need({0x2F0D370, 0x2F0A4D0} <= m.seen, 'meta marginTables BTreeMap drop not reached')
+            else:
+                need(0x2EE1BB0 in m.seen, 'meta marginTables ring drop not reached')
+    if kind == 'allPerpMetas':
+        need({0x2EB99A0, 0x2F03B00} <= m.seen, 'allPerpMetas vec writer or drop not reached')
+        if args:
+            need({0x2F18910, 0x2EE7E50} <= m.seen, 'allPerpMetas elem writer or drop not reached')
+    if kind == 'spotMeta':
+        need({0x2F190F0, 0x2EC8EC0, 0x2EC4B50, 0x2F02C50} <= m.seen,
+             'spotMeta writer or drop not reached')
+        universe, tokens = args
+        if universe:
+            need({0x2F18FA0, 0x2EC3260, 0x2F01D50, 0x2EC25A0, 0x2EBF720, 0x2EBC090} <= m.seen,
+                 'spotMeta market writer not reached')
+        if tokens:
+            need({0x2F18C00, 0x2EC7750, 0x2EBF720, 0x2F198D0, 0x2EC5830, 0x2EDE1B0,
+                  0x2EBC090, 0x2F199D0, 0x2EC6C10, 0x2EBB1B0, 0x2EBFD30} <= m.seen,
+                 'spotMeta token writer chain not reached')
+            if any(t[6] is not None for t in tokens):
+                need({0x2EE3E00, 0x2EC45D0, 0x2EC4900} <= m.seen, 'spotMeta evmContract writer not reached')
+            if any(t[10] is not None for t in tokens):
+                need({0x2F19990, 0x2EBAFD0, 0x2F18E80, 0x2EBBC50, 0x2EBACB0,
+                      0x2EABF70, 0x2F06EC0, 0x1628BC0, 0x162A760} <= m.seen,
+                     'spotMeta debugDetails writer chain not reached')
+    if kind == 'perpConciseAnnotations':
+        need({0x2EB9BE0, 0x2F032B0} <= m.seen, 'perpConciseAnnotations writer or drop not reached')
+        shape, rows = args
+        if rows:
+            need({0x2F05440, 0x2EBC990} <= m.seen, 'perpConciseAnnotations entry writer not reached')
+            if any(ann[1] is not None for _, ann in rows):
+                need(0x2EBB1B0 in m.seen, 'perpConciseAnnotations displayName writer not reached')
+            if any(ann[2] for _, ann in rows):
+                need(0x2EC2F40 in m.seen, 'perpConciseAnnotations keywords writer not reached')
+            if shape == TREE:
+                need({0x2F0DF30, 0x2F09250, 0x2F08BF0} <= m.seen,
+                     'perpConciseAnnotations BTreeMap drop not reached')
+            else:
+                need({0x2EE1CC0, 0x2EDFFD0} <= m.seen, 'perpConciseAnnotations ring drop not reached')
+    if kind == 'tokenConciseAnnotations':
+        need({0x2EB8340, 0x2F03320} <= m.seen, 'tokenConciseAnnotations writer or drop not reached')
+        shape, rows = args
+        if rows:
+            need({0x2EE1EE0, 0x2F05440, 0x2EBC990} <= m.seen,
+                 'tokenConciseAnnotations entry writer not reached')
+            if any(ann[1] is not None for _, ann in rows):
+                need(0x2EBB1B0 in m.seen, 'tokenConciseAnnotations displayName writer not reached')
+            if any(ann[2] for _, ann in rows):
+                need(0x2EC2F40 in m.seen, 'tokenConciseAnnotations keywords writer not reached')
+            if shape == TREE:
+                need({0x2F0DE70, 0x2F09D70, 0x2F08BF0} <= m.seen,
+                     'tokenConciseAnnotations BTreeMap drop not reached')
+            else:
+                need({0x2EE1B00, 0x2EDFFD0} <= m.seen, 'tokenConciseAnnotations ring drop not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -1927,7 +2427,47 @@ def static_checks(img):
                        (0x2EB9AC0, 0x2EB9BDD), (0x2ED7770, 0x2ED78B3),
                        (0x2EC8740, 0x2EC8923), (0x2EAC1F0, 0x2EAC3A2)):
         need(img.exact_fde(start) == (start, end), 'extraAgents FDE at %#x' % start)
+    for start, end in ((0x2EFDA40, 0x2EFDDEB), (0x2F02B70, 0x2F02C47),
+                       (0x2F18910, 0x2F18A5D), (0x2EC9BD0, 0x2EC9E58),
+                       (0x2F186B0, 0x2F1890C), (0x2EC6470, 0x2EC66A9),
+                       (0x2EB8DD0, 0x2EB9873), (0x2F0D370, 0x2F0D45F),
+                       (0x2F0A4D0, 0x2F0A88E), (0x2EE1BB0, 0x2EE1CB7),
+                       (0x2F13B90, 0x2F13CAC), (0x2EDE440, 0x2EDE5EB),
+                       (0x2EC2190, 0x2EC2310), (0x2F19910, 0x2F19947),
+                       (0x2F19890, 0x2F198C7), (0x2EC99E0, 0x2EC9BCE),
+                       (0x2EABF70, 0x2EAC0A2), (0x2F06EC0, 0x2F06F11),
+                       (0x162A760, 0x162A996), (0x2F19810, 0x2F19847),
+                       (0x2EC8930, 0x2EC8AB0), (0x2EDFBB0, 0x2EDFCE7),
+                       (0x2F19850, 0x2F19887), (0x2EC3BE0, 0x2EC3D60),
+                       (0x2EDFA70, 0x2EDFBA2), (0x2EC0710, 0x2EC0941),
+                       (0x2EC7750, 0x2EC7986)):
+        need(img.exact_fde(start) == (start, end), 'meta FDE at %#x' % start)
+    for start, end in ((0x2EFA8E0, 0x2EFAC8B), (0x2F03B00, 0x2F03BAC),
+                       (0x2EE7E50, 0x2EE7F27), (0x2EB99A0, 0x2EB9ABD)):
+        need(img.exact_fde(start) == (start, end), 'allPerpMetas FDE at %#x' % start)
+    for start, end in ((0x2EF5C90, 0x2EF603B), (0x2F02C50, 0x2F02D63),
+                       (0x2F190F0, 0x2F1920C), (0x2EC8EC0, 0x2EC9148),
+                       (0x2F18FA0, 0x2F190EF), (0x2EC3260, 0x2EC33E0),
+                       (0x2F01D50, 0x2F01E1D), (0x2EC4B50, 0x2EC4DDE),
+                       (0x2F18C00, 0x2F18E75), (0x2F198D0, 0x2F19907),
+                       (0x2EC5830, 0x2EC59D4), (0x2F19990, 0x2F199C7),
+                       (0x2EBAFD0, 0x2EBB1AB), (0x2F18E80, 0x2F18F99),
+                       (0x2EBACB0, 0x2EBAE45), (0x2F199D0, 0x2F19A07),
+                       (0x2EC6C10, 0x2EC6DED), (0x2EE3E00, 0x2EE3F1C),
+                       (0x2EC4900, 0x2EC4B4B)):
+        need(img.exact_fde(start) == (start, end), 'spotMeta FDE at %#x' % start)
+    for start, end in ((0x2EFD200, 0x2EFD688), (0x2F032B0, 0x2F0331E),
+                       (0x2EB9BE0, 0x2EBA792), (0x2F05440, 0x2F055A8),
+                       (0x2EC2F40, 0x2EC30D7), (0x2F0DF30, 0x2F0E02A),
+                       (0x2F09250, 0x2F095FA), (0x2EE1CC0, 0x2EE1DB9),
+                       (0x2EDFFD0, 0x2EE007D), (0x2F08BF0, 0x2F08CA0)):
+        need(img.exact_fde(start) == (start, end), 'perpConciseAnnotations FDE at %#x' % start)
+    for start, end in ((0x2EFF060, 0x2EFF4E8), (0x2F03320, 0x2F0338E),
+                       (0x2EB8340, 0x2EB8DC5), (0x2F0DE70, 0x2F0DF23),
+                       (0x2F09D70, 0x2F0A11A), (0x2EE1B00, 0x2EE1BB0)):
+        need(img.exact_fde(start) == (start, end), 'tokenConciseAnnotations FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
+    need(img.relative().get(0x64E1160) == 0x162A760, 'NaiveTime formatter slot')
     need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
     need(img.relative().get(0x64E5F88) == 0x2EE4040, 'Arc<OutcomeMeta>::drop_slow slot')
     off = img.offset(TABLE)
@@ -2029,6 +2569,26 @@ CONTROLS = [
     ('leadingVaults address key len 7 -> 6', 'code', 0x2ED8B58, 6),
     ('extraAgents validUntil key len 10 -> 9', 'code', 0x2ED7804, 9),
     ('extraAgents validUntil null n -> x', 'code', 0x2EC8818, ord('x')),
+    ('meta universe key len 8 -> 7', 'code', 0x2F18957, 7),
+    ('meta marginTables key len 12 -> 11', 'code', 0x2F1898E, 11),
+    ('meta collateralToken key len 15 -> 14', 'code', 0x2F189B1, 14),
+    ('meta marginMode noCross n -> x', 'data', 0x6422E1, ord('x')),
+    ('meta marginMode strictIsolated s -> x', 'data', 0x6422E8, ord('x')),
+    ('meta growthMode enabled e -> x', 'data', 0x6422CD, ord('x')),
+    ('meta growthMode blocked b -> x', 'data', 0x6422D4, ord('x')),
+    ('meta growthMode skip tag 1 -> 0', 'code', 0x2F18840, 0),
+    ('meta deployerFeeScale key len 16 -> 15', 'code', 0x2F19920, 15),
+    ('datetime T separator T -> _', 'code', 0x2F06EE5, ord('_')),
+    ('meta marginTables btree edge 0x250->0x248', 'code', 0x2EB94E8, 0x48),
+    ('allPerpMetas stride 0x40 -> 0', 'code', 0x2EB99F6, 0x00),
+    ('spotMeta market tokens key len 6 -> 5', 'code', 0x2F18FE8, 5),
+    ('spotMeta evm_extra_wei_decimals 22 -> 21', 'code', 0x2EE3E6D, 21),
+    ('spotMeta deployerTradingFeeShare 23 -> 22', 'code', 0x2F18DA0, 22),
+    ('spotMeta debugDetails niche 2 -> 3', 'code', 0x2F18DE0, 3),
+    ('spotMeta deployTime key len 10 -> 9', 'code', 0x2F18EEA, 9),
+    ('conciseAnnotation displayName len 11->10', 'code', 0x2F054D0, 10),
+    ('perpConcise btree edge 0x438 -> 0x430', 'code', 0x2EBA345, 0x30),
+    ('tokenConcise btree edge 0x388 -> 0x380', 'code', 0x2EB8A65, 0x80),
 ]
 
 
@@ -2056,7 +2616,15 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2F16A66: 8, 0x2F16AEC: 8, 0x2F19960: 13, 0x2F165AE: 20,
                     0x2F16213: 11, 0x642155: ord('s'),
                     0x2F1811D: 10, 0x2EB643F: ord('n'), 0x2EB5E93: 0x30,
-                    0x2ED8B58: 7, 0x2ED7804: 10, 0x2EC8818: ord('n')}
+                    0x2ED8B58: 7, 0x2ED7804: 10, 0x2EC8818: ord('n'),
+                    0x2F18957: 8, 0x2F1898E: 12, 0x2F189B1: 15,
+                    0x6422E1: ord('n'), 0x6422E8: ord('s'),
+                    0x6422CD: ord('e'), 0x6422D4: ord('b'),
+                    0x2F18840: 1, 0x2F19920: 16, 0x2F06EE5: ord('T'),
+                    0x2EB94E8: 0x50, 0x2EB99F6: 0x40,
+                    0x2F18FE8: 6, 0x2EE3E6D: 22, 0x2F18DA0: 23,
+                    0x2F18DE0: 2, 0x2F18EEA: 10,
+                    0x2F054D0: 11, 0x2EBA345: 0x38, 0x2EB8A65: 0x88}
 
 
 def mutated_image(img, kind, at, value):

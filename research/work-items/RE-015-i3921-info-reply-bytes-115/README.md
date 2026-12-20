@@ -13,12 +13,13 @@
 - The `openOrders` and `frontendOpenOrders` extension uses `5dd05729a9e4951566fdc9cc300ab252e5f6b417` as its base.
 - The `exchangeStatus` and `perpDexs` extension uses `8f33706892fae5ac857ef2e940b6c8e40304b84a` as its base.
 - The `outcomeMeta`, `userStarState`, `leadingVaults` and `extraAgents` extension uses `b46ee89f9b3721e3a8367bbc5e477b2ced093480` as its base.
+- The `meta`, `allPerpMetas`, `spotMeta`, `perpConciseAnnotations` and `tokenConciseAnnotations` extension uses `894bac0ac4e597c3db623e52230d71c2e98ede13` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 41 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 214 replies.
-- Scope excluded: the other 14 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 46 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 242 replies.
+- Scope excluded: the other 9 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -34,9 +35,9 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 80 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 100 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115 --test perp_annotation_115 --test token_annotation_115 --test token_concise_annotations_115
 ```
 
 `verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
@@ -83,6 +84,9 @@ Checks made on every run:
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
 | 33 | validatorL1Votes | `0x2ef9dd0` (-> `0x2eb6900`) | Vec of 0xe0-B rows: voters Option tag u64 +0, BTreeSet<[u8;20]> +8; action +0x20 (below); expireTime u64 +0xd0; quorumReached u8 +0xd8 (row writer `0x2ed6430`) |
 | 0 | fileSnapshot | `0x2efb430` | unit; the constructor stores `null` (`movl $0x6c6c756e` at `0x2efb454`) |
+| 3 | meta | `0x2efda40` | `0x40` B: `universe` Vec of `0x40`-B `PerpMetaEntry` rows +0x00 (`deployerFeeScale` Option<f64> +0x00, `name` String +0x10, `marginTableId` u32 +0x28, `lastFeeScaleChangeTime` Option<NaiveDateTime> +0x2c niche 0, `onlyIsolated` +0x38, `isDelisted` +0x39, `marginMode` u8 +0x3a skip 0, `growthMode` u8 +0x3b skip 1, `maxLeverage` u8 +0x3c, `szDecimals` u8 +0x3d), `marginTables` `L1Map<u32, MarginTable>` +0x18 (omitted when len==0; BTreeMap leaf `0x248` B / internal `0x2a8` B or VecDeque stride `0x38`), `collateralToken` u64 +0x38 (writer `0x2f18910` -> `0x2f186b0` / `0x2eb8dd0`, drop `0x2f02b70` -> `0x2f0d370` / `0x2ee1bb0`) |
+| 4 | allPerpMetas | `0x2efa8e0` | Vec of `0x40`-B `PerpMeta` elements (identical to arm 3; vec writer `0x2eb99a0` -> `0x2f18910`, drop `0x2f03b00` -> `0x2ee7e50`) |
+| 5 | spotMeta | `0x2ef5c90` | `0x30` B: `universe` Vec of `0x38`-B `SpotMarket` rows +0x00 (`name` +0x00, `tokens` `[u64; 2]` +0x18, `index` u64 +0x28, `isCanonical` +0x30), `tokens` Vec of `0xa8`-B `SpotToken` rows +0x18 (`name` +0x00, `fullName` Option<String> +0x18 null, `deployerLabel` Option<String> +0x30 skip, `index` u64 +0x48, `tokenId` `[u8; 16]` +0x50, `deployerTradingFeeShare` f64 +0x60, `debugDetails` Option<SpotTokenDebugDetails> +0x68 niche byte `2` at +0x74 skip, `evmContract` Option<EvmContract> +0x8c tag 0 null / tag 1 + `[u8; 20]` + `i8`, `isCanonical` +0xa2, `szDecimals` +0xa3, `weiDecimals` +0xa4; writer `0x2f190f0`, drop `0x2f02c50`) |
 | 10 | openOrders | `0x2efe900` | Vec of `0x58`-B rows: coin String +0, f64 limitPx +0x18, f64 sz +0x20, u64 oid +0x28, u64 timestamp +0x30, f64 origSz +0x38, u8 side +0x40 (0 `B`, 1 `A`), bool reduceOnly +0x41 (omitted when false), Option<[u8;16]> cloid +0x42..+0x53 (omitted when None) (vec writer `0x2eaeea0`, row writer `0x2f143b0`, drop `0x2f039b0`) |
 | 11 | exchangeStatus | `0x2eff8a0` | `0x20` B: specialStatuses Option<Vec<String>> +0x00 (niche `i64::MIN` at +0 = `null`, else `0x2eca910`), u64 time +0x18 (writer `0x2f06da0`, drop `0x2f03140`) |
 | 12 | frontendOpenOrders | `0x2efc340` | Vec of `0xa8`-B rows: coin +0x00, triggerCondition +0x18, recursive children Vec<Self> +0x30, orderType +0x48, f64 limitPx/sz +0x60/+0x68, u64 oid/timestamp +0x70/+0x78, f64 triggerPx/origSz +0x80/+0x88, u8 side +0x90, bools isTrigger/isPositionTpsl/reduceOnly +0x91..+0x93, Option<[u8;16]> cloid +0x94..+0xa5 (null when None), Option<Tif> tif +0xa5 (0..=4 or 5=null) (vec writer `0x2ead460`, row writer `0x2f15790`, drop `0x2f02e20` -> `0x2eea880` -> `0x2ee7a10`) |
@@ -96,6 +100,8 @@ Checks made on every run:
 | 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
 | 41 | allBorrowLendReserveStates | `0x2ef94c0` | L1Map<u64, Option<BorrowLendReserveState>> (32 B): i64::MIN then BTreeMap (leaf 0x488 B / internal 0x4e8 B: values +0x00 stride 0x60, parent +0x420, u64 keys +0x428, parent_idx +0x480, len +0x482, edges +0x488), else VecDeque stride 0x68 (u64 key +0x00, Option<Reserve> +0x08 with tag 2 = null) (writer `0x2eb1f00`, drop `0x2f02740` -> `0x2f0d460`) |
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
+| 45 | perpConciseAnnotations | `0x2efd200` | `L1Map<String, ConciseAnnotation>` (32 B): `i64::MIN` then BTreeMap (leaf `0x430` B / internal `0x490` B: parent +0, String keys +0x08, `0x48`-B values +0x110, parent_idx +0x428, len +0x42a, edges +0x430), else VecDeque stride `0x60` (String +0x00, `ConciseAnnotation` +0x18: `category` +0x00, `keywords` Vec<String> +0x18 skip empty, `displayName` Option<String> +0x30 skip None; writer `0x2eb9be0` -> `0x2f05440`, drop `0x2f032b0` -> `0x2f0df30` / `0x2ee1cc0`) |
+| 47 | tokenConciseAnnotations | `0x2eff060` | `L1Map<u64, ConciseAnnotation>` (32 B): `i64::MIN` then BTreeMap (leaf `0x380` B / internal `0x3e0` B: parent +0, `u64` keys +0x08, `0x48`-B values +0x60, parent_idx +0x378, len +0x37a, edges +0x380), else VecDeque stride `0x50` (`u64` +0x00, `ConciseAnnotation` +0x08; writer `0x2eb8340` -> `0x2ee1ee0` / `0x2f05440`, drop `0x2f03320` -> `0x2f0de70` / `0x2ee1b00`) |
 | 48 | settledOutcome | `0x2ef4da0` | Option (None = tag 3 at +0, `0x2ef4dec`, 0x100 B): question Option<SettledOutcomeQuestionRef> +0x00 (tag 2 None = omitted; tag 0 `active` / tag 1 `settled` u64 +0x08, name +0x10, description +0x28; writer `0x2f16fa0` -> `0x2f162c0`), spec OutcomeSpec +0x40 (writer `0x2f16d90`: u64 outcome +0x90, `[SideSpec; 2]` +0x30 via `0x2f01c60` -> `0x2f16640`, Option<String> venue +0x78, f64 deployerFeeScale +0x98), details String +0xe0, f64 settleFraction +0xf8 (writer `0x2f16720`, drop `0x2f02240`) |
 | 49 | settledQuestion | `0x2ef7df0` | Option (None = i64::MIN at +0, `0x2ef7e3e`, 0x58 B): name String +0x00, description String +0x18, u64 question +0x30, u64 fallbackOutcome +0x38, BTreeSet<u64> namedOutcomes +0x40 (leaf 0x68 B, internal 0xc8 B; writer `0x2f16880` -> `0x2ec5f70`, drop `0x2f02350` -> `0x2f0cfc0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
@@ -107,7 +113,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 214 replies. Its SHA-256 is
+header key, Content-Type and body for 242 replies. Its SHA-256 is
+`2f47451cf2691d88d3bc72d5768f7f0929de93c66924cebbacd7e37513457528`.
+The header and first 214 rows retain their original SHA-256 of
 `919ee85ee2bac597b8f19c6e469190e92f50a499067d02da2632fbe14effc7ec`.
 The header and first 196 rows retain their original SHA-256 of
 `7bfcbf5a9e887dcd059e858bd952237170c2eb230cd06f53c5523f632514c555`.
@@ -896,9 +904,145 @@ via `0x2f03930..0x2f039a8` at `0x2f01278` (freeing each row's `name` String at `
 These are synthetic writer inputs; the live exchange queries that populate `outcomeMeta`,
 `userStarState`, `leadingVaults` and `extraAgents` remain out of scope here.
 
+### Arm 3, meta
+
+Jump-table slot `0x6425a4` (discriminant `5 = 3 + 2`, request 3) jumps to arm `0x2f01075`, which
+copies the `0x40`-byte `PerpMeta` payload from `payload+8` to the stack, calls constructor
+`0x2efda40..0x2efddeb` at `0x2f010a6`, and drops the payload via `0x2f02b70..0x2f02c47` at
+`0x2f010ae`.
+
+- **Top-level layout (`0x2f18910..0x2f18a5d`).** Emits `"universe"` (`+0x00`, `0x2ec9bd0..0x2ec9e58`),
+  optional `"marginTables"` (`+0x18..+0x38`, skipped iff `len` at `+0x30` is `0` at `0x2f18974`;
+  serialized by `0x2ec6470..0x2ec66a9` -> `0x2eb8dd0..0x2eb9873` as `[[id, MarginTable], ...]`),
+  and `"collateralToken"` (`u64` at `+0x38`, `0x2ebb830`). `marginTables` is `L1Map<u32, MarginTable>`:
+  either a `BTreeMap` (`i64::MIN` tag; leaf `0x248` B with 11 `0x30`-B `MarginTable` values at `+0`,
+  `parent` `+0x210`, 11 `u32` keys at `+0x218`, `parent_idx` `+0x244`, `len` `+0x246`, internal `0x2a8` B;
+  dropped by `0x2f0d370..0x2f0d45f` -> `0x2f0a4d0..0x2f0a88e`) or a `VecDeque` ring of `0x38`-B rows
+  (`u32` key `+0`, `MarginTable` `+0x08`; dropped by `0x2ee1bb0..0x2ee1cb7`). Keys use `0x2ede440`
+  and values reuse arm 34's `MarginTable` writer `0x2f13b90..0x2f13cac`.
+- **Entry layout (`0x2f186b0..0x2f1890c`, `0x40` B per row).** Always emits `"szDecimals"` (`u8`
+  `+0x3d`, `0x2ec7750`), `"name"` (`String` `+0x10`, `0x2ec25a0`), `"maxLeverage"` (`u8` `+0x3c`,
+  `0x2ec0710`), and `"marginTableId"` (`u32` `+0x28`, `0x2ec2190` -> `0x2ede440`), followed by six
+  independently skipped optional fields:
+  - `"onlyIsolated":true` (`+0x38`, skipped when `0` at `0x2f187bb`);
+  - `"isDelisted":true` (`+0x39`, skipped when `0` at `0x2f187ee`);
+  - `"marginMode"` (`+0x3a`, skipped when `0` [`Normal`] at `0x2f18821`; `1` -> `"noCross"`, `2` ->
+    `"strictIsolated"` via `0x2f19810` -> `0x2ec8930` -> `0x2edfbb0`, strings at `0x6422db..0x6422f6`);
+  - `"growthMode"` (`+0x3b`, skipped when `1` [`Disabled`] at `0x2f1883d`; `0` -> `"enabled"`, `2` ->
+    `"blocked"` via `0x2f19850` -> `0x2ec3be0` -> `0x2edfa70`, strings at `0x6422cd..0x6422db`);
+  - `"lastFeeScaleChangeTime"` (`Option<chrono::NaiveDateTime>` 12 B at `+0x2c..+0x38`, skipped when
+    packed `NaiveDate` at `+0x2c == 0` at `0x2f18856`; serialized by `0x2f19890` -> `0x2ec99e0` ->
+    `0x2eabf70..0x2eac0a2` -> `0x2f06ec0..0x2f06f11`, calling GOT `0x64e1158` -> `0x1628bc0`
+    `NaiveDate::fmt`, literal `'T'` at `0x2f06ee4`, and GOT `0x64e1160` -> `0x162a760..0x162a996`
+    `NaiveTime::fmt`, formatting years `0..=9999` as `{:04}` and outside as `{:+05}`, fractional
+    nanoseconds as 0/3/6/9 digits, and leap seconds `nanosecond >= 1_000_000_000` by incrementing
+    seconds and subtracting `1_000_000_000`);
+  - `"deployerFeeScale"` (`Option<f64>` at `+0x00..+0x10`, skipped when `u64` tag at `+0x00 == 0` at
+    `0x2f18870`; serialized by `0x2f19910` -> `0x2ec4170` via `wire_amount`).
+- **Rust fixes (`src/info-api/src/response.rs`, `src/info-api/src/handler.rs`,
+  `src/hl-node/src/http_server.rs`).** On base `894bac0ac4`, `PerpMetaEntry` lacked `margin_mode`,
+  `growth_mode`, `last_fee_scale_change_time` and `deployer_fee_scale`; `meta` had no `marginTables`
+  support; and `handler::json_quote` emitted `\u0008`/`\u000c` instead of `\b`/`\f` (finding 2).
+  Added `WireDateTime` (`response.rs`), `PerpMarginMode`, `PerpGrowthMode`, `PerpMetaSnapshot`,
+  `InfoStateSnapshot::perp_margin_tables`, `perp_meta_snapshot_json`, updated `json_quote` to escape
+  `\x08` -> `\b` and `\x0c` -> `\f`, kept `perp_meta_json` backwards-compatible, and added
+  `..PerpMetaEntry::default()` at the two `http_server.rs` struct literals.
+- [Lines 216–222](replies.tsv#L216-L222) cover empty universe/ring/tree with `collateralToken` `0`
+  and `u64::MAX`, wrapped `marginTables` ring with `u32::MAX` ID and `u8::MAX` `maxLeverage`, all
+  six optional `PerpMetaEntry` fields including leap-second `.500`, `year=0`/`-1`/`10000`, `us`/`ns`
+  fractions, `NaN`/`±inf`, `\b`/`\f`/UTF-8 escapes, and a 13-entry height-1 `marginTables` BTreeMap.
+
+### Arm 4, allPerpMetas
+
+Jump-table slot `0x6425a8` (discriminant `6 = 4 + 2`, request 36) jumps to arm `0x2f00f46`, which
+passes `payload+8` (`Vec<PerpMeta>`) to constructor `0x2efa8e0..0x2efac8b` at `0x2f00f50` and drops
+the vector via `0x2f03b00..0x2f03bac` at `0x2f00f58` (per-element drop `0x2ee7e50..0x2ee7f27`).
+
+- **Vector layout (`0x2eb99a0..0x2eb9abd`).** Walks `0x40`-byte `PerpMeta` elements (`add $0x40,
+  %r14` at `0x2eb99f3`/`0x2eb9a2b`) and invokes arm 3's `0x2f18910` for each DEX.
+- **Rust fixes (`src/info-api/src/handler.rs`).** On base `894bac0ac4`, `InfoRequestKind::AllPerpMetas`
+  hardcoded a single-element `[perp_meta_json(...)]` array with no multi-DEX or `marginTables`
+  support. Added `all_perp_metas_json` and `InfoStateSnapshot::all_perp_metas: Option<Vec<PerpMetaSnapshot>>`
+  (falling back to the single primary DEX snapshot when `None`).
+- [Lines 223–225](replies.tsv#L223-L225) cover `[]`, single DEX with `marginTables`, and a 3-DEX
+  array mixing omitted `marginTables`, wrapped ring, BTreeMap, all optional entry fields, escapes,
+  and `u64::MAX` `collateralToken`.
+
+### Arm 5, spotMeta
+
+Jump-table slot `0x6425ac` (discriminant `7 = 5 + 2`, request 4) jumps to arm `0x2f01170`, which
+copies the `0x30`-byte `SpotMeta` payload to the stack, calls constructor `0x2ef5c90..0x2ef603b` at
+`0x2f01197`, and drops the payload via `0x2f02c50..0x2f02d63` at `0x2f0119f`.
+
+- **Layout (`0x2f190f0..0x2f1920c`).** Emits `"universe"` (`Vec<SpotMarket>` at `+0x00`, stride
+  `0x38` B, `0x2ec8ec0` -> `0x2f18fa0`: `"tokens"` `[u64; 2]` `+0x18` via `0x2ec3260` -> `0x2f01d50`,
+  `"name"` `+0x00`, `"index"` `u64` `+0x28`, `"isCanonical"` `bool` `+0x30`) and `"tokens"`
+  (`Vec<SpotToken>` at `+0x18`, stride `0xa8` B, `0x2ec4b50` -> `0x2f18c00`: `"name"` `+0x00`,
+  `"szDecimals"` `u8` `+0xa3`, `"weiDecimals"` `u8` `+0xa4`, `"index"` `u64` `+0x48`, `"tokenId"`
+  `[u8; 16]` `+0x50` via `0x2f198d0` -> `0x2ec5830` -> `0x2ede1b0`, `"isCanonical"` `+0xa2`,
+  `"evmContract"` `Option<EvmContract>` `+0x8c` via `0x2f199d0` -> `0x2ec6c10` -> `0x2ee3e00` /
+  `0x2ec4900` [`i8` `evm_extra_wei_decimals`], `"fullName"` `Option<String>` `+0x18` [`null` when
+  `i64::MIN`], `"deployerTradingFeeShare"` `f64` `+0x60` via `wire_amount`, optional `"deployerLabel"`
+  `Option<String>` `+0x30` [skipped when `i64::MIN`], and optional `"debugDetails"`
+  `Option<SpotTokenDebugDetails>` `+0x68..+0x89` [skipped when niche byte `2` at `+0x74` at
+  `0x2f18ddd`; when present, `0x2f19990` -> `0x2ebafd0` -> `0x2f18e80` emits `"deployer"`
+  `Option<[u8; 20]>` at `+0x74` via `0x2ebbc50` and `"deployTime"` `NaiveDateTime` at `+0x68` via
+  `0x2ebacb0` -> `0x2eabf70` -> `0x2f06ec0`]).
+- **Rust fixes (`src/info-api/src/response/spot_meta.rs`, `src/info-api/src/handler.rs`).** On base
+  `894bac0ac4`, `SpotToken` lacked `debugDetails`, and `InfoRequestKind::SpotMeta` ignored
+  `includeDebugDetails` and returned a raw `spot_meta_json` string. Added `SpotTokenDebugDetails`,
+  `SpotToken::debug_details`, owned `SpotMarketSnapshot` / `SpotTokenSnapshot` / `SpotMetaSnapshot`
+  (with `to_json(include_debug_details: bool)`), and `InfoStateSnapshot::spot_meta` wired to
+  `includeDebugDetails` (stripping `debugDetails` unless `true`, preserving `spot_meta_json`
+  fallback when `None`).
+- [Lines 226–231](replies.tsv#L226-L231) cover empty `spotMeta`, standard `USDC`/`PURR`, signed `i8`
+  `evm_extra_wei_decimals` boundaries (`12`, `-6`, `-128`, `127`), `debugDetails` with `deployer: null`
+  and `0x...`, `NaiveDateTime` `0`/`3`/`6`/`9`-digit fractions, leap seconds, negative/`10000` years,
+  leading-zero `tokenId`, `u64::MAX` indices, `\b`/`\f`/UTF-8 escapes, and `-0.0`/`2^70`/`NaN`/`±inf`
+  fee shares.
+
+### Arm 45, perpConciseAnnotations
+
+Jump-table slot `0x64264c` (discriminant `47 = 45 + 2`, request 45) jumps to arm `0x2f0135c`, which
+passes `payload+8` (`L1Map<String, ConciseAnnotation>`) to constructor `0x2efd200..0x2efd688` at
+`0x2f01366` and drops it via `0x2f032b0..0x2f0331e` at `0x2f0136e`.
+
+- **Map and value layout (`0x2eb9be0..0x2eba792` -> `0x2f05440..0x2f055a8`).** `BTreeMap` (`i64::MIN`
+  tag: leaf `0x430` B, internal `0x490` B; keys `+0x08` stride `0x18`, values `+0x110` stride `0x48`,
+  `parent_idx` `+0x428`, `len` `+0x42a`, edges `+0x430`; drop `0x2f0df30` -> `0x2f09250` -> `0x2f08bf0`)
+  or `VecDeque` ring (stride `0x60` B: `String` `+0x00`, `ConciseAnnotation` `+0x18`; drop
+  `0x2ee1cc0` -> `0x2edffd0`). `ConciseAnnotation` (`0x48` B) holds `category` `+0x00`, `keywords`
+  `Vec<String>` `+0x18` (skipped when empty; `0x2ec2f40`), and `displayName` `Option<String>` `+0x30`
+  (skipped when `i64::MIN`; `0x2ebb1b0`), emitted in order `category`, `displayName`, `keywords`.
+- `perp_concise_annotations_json` matched `#115` cleanly with no Rust wire bug.
+- [Lines 232–237](replies.tsv#L232-L237) cover empty ring/tree, omitted optionals, wrapped ring
+  preserving head-first order, `\b`/`\f`/UTF-8 escapes, and a 13-entry height-1 BTreeMap.
+
+### Arm 47, tokenConciseAnnotations
+
+Jump-table slot `0x642654` (discriminant `49 = 47 + 2`, request 47) jumps to arm `0x2f00d3a`, which
+passes `payload+8` (`L1Map<u64, ConciseAnnotation>`) to constructor `0x2eff060..0x2eff4e8` at
+`0x2f00d44` and drops it via `0x2f03320..0x2f0338e` at `0x2f00d4c`.
+
+- **Map layout (`0x2eb8340..0x2eb8dc5`).** `BTreeMap` (`i64::MIN` tag: leaf `0x380` B, internal
+  `0x3e0` B; `u64` keys `+0x08` stride `8`, `0x48`-B values `+0x60`, `parent_idx` `+0x378`, `len`
+  `+0x37a`, edges `+0x380`; drop `0x2f0de70` -> `0x2f09d70` -> `0x2f08bf0`) or `VecDeque` ring
+  (stride `0x50` B: `u64` `+0x00`, `ConciseAnnotation` `+0x08`; drop `0x2ee1b00` -> `0x2edffd0`).
+  Keys go through the `u64` serializer `0x2ee1ee0` and values through `0x2f05440`.
+- **Rust fixes (`src/info-api/src/response/extended.rs`, `src/info-api/src/handler.rs`).** On base
+  `894bac0ac4`, `token_concise_annotations_json`, `InfoStateSnapshot::token_annotations`, and
+  `InfoStateSnapshot::hidden_tokens` narrowed token keys to `u32`, preventing tokens `> u32::MAX`
+  from being represented or serialized. Widened all three to `u64`.
+- [Lines 238–243](replies.tsv#L238-L243) cover empty ring/tree, small IDs, wrapped ring with
+  `(1<<32)+7` and `u64::MAX`, `\b`/`\f`/UTF-8 escapes, and a 14-entry height-1 BTreeMap spanning `0`
+  to `u64::MAX`.
+
+These are synthetic writer inputs; the live exchange queries that populate `meta`, `allPerpMetas`,
+`spotMeta`, `perpConciseAnnotations` and `tokenConciseAnnotations` remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 214 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 242 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
@@ -906,22 +1050,56 @@ writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimit
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `all_borrow_lend_reserve_states_json`,
 `annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, `exchange_status_json`,
 `perp_dexs_json`, `outcome_meta_json`, `user_star_state_json`, `leading_vaults_json`,
-`extra_agents_json`, and the handler for
+`extra_agents_json`, `perp_meta_snapshot_json`, `all_perp_metas_json`, `SpotMetaSnapshot::to_json`,
+`perp_concise_annotations_json`, `token_concise_annotations_json`, and the handler for
 `spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
 `settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
 cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, `outcomeMeta`,
 `userStarState`, `leadingVaults`, `extraAgents` (representable calendar timestamps + `None`),
+`meta`, `allPerpMetas`, `spotMeta` (both `includeDebugDetails: true` and default stripped),
+`perpConciseAnnotations` (tree cases), `tokenConciseAnnotations` (tree cases),
 and the two abstraction replies).
 `maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
 pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases,
 `borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases,
-`openOrders`/`frontendOpenOrders` edge cases, `exchangeStatus`/`perpDexs` edge cases, and
-`outcomeMeta`/`userStarState`/`leadingVaults`/`extraAgents` edge cases.
+`openOrders`/`frontendOpenOrders` edge cases, `exchangeStatus`/`perpDexs` edge cases,
+`outcomeMeta`/`userStarState`/`leadingVaults`/`extraAgents` edge cases, and
+`meta`/`allPerpMetas`/`spotMeta`/`perpConciseAnnotations`/`tokenConciseAnnotations` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 80 mutations over 214 cases. The twelve new arm-6, arm-54, arm-17
+- `verify.py --check` rejects 100 mutations over 242 cases. The twenty new arm-3, arm-4, arm-5,
+  arm-45 and arm-47 controls are:
+  - arm 3/4 `universe` key length `8 -> 7` at `0x2f18957` (9/242, lines 216–222, 224 and 225);
+  - arm 3/4 `marginTables` key length `12 -> 11` at `0x2f1898e` (7/242, lines 218–222, 224 and 225);
+  - arm 3/4 `collateralToken` key length `15 -> 14` at `0x2f189b1` (9/242, lines 216–222, 224 and 225);
+  - arm 3/4 `marginMode` `"noCross"` byte `'n' -> 'x'` at `0x6422e1` (3/242, lines 219–221);
+  - arm 3/4 `marginMode` `"strictIsolated"` byte `'s' -> 'x'` at `0x6422e8` (3/242, lines 219, 220 and 225);
+  - arm 3/4 `growthMode` `"enabled"` byte `'e' -> 'x'` at `0x6422cd` (4/242, lines 219–221 and 225);
+  - arm 3/4 `growthMode` `"blocked"` byte `'b' -> 'x'` at `0x6422d4` (2/242, lines 219 and 220);
+  - arm 3/4 `growthMode` skip tag `1 -> 0` at `0x2f18840` (7/242, lines 218–222, 224 and 225);
+  - arm 3/4 `deployerFeeScale` key length `16 -> 15` at `0x2f19920` (5/242, lines 219–222 and 225);
+  - shared `NaiveDateTime` `'T'` separator `'T' -> '_'` at `0x2f06ee5` (6/242, lines 219, 220, 222, 225, 228 and 229);
+  - arm 3/4 `marginTables` B-tree internal edge offset `0x250 -> 0x248` at `0x2eb94e8` (1/242, line 221);
+  - arm 4 `allPerpMetas` element stride `0x40 -> 0x00` at `0x2eb99f6` (1/242, line 225);
+  - arm 5 `SpotMarket` `tokens` key length `6 -> 5` at `0x2f18fe8` (3/242, lines 227, 228 and 230);
+  - arm 5 `evm_extra_wei_decimals` key length `22 -> 21` at `0x2ee3e6d` (2/242, lines 228 and 230);
+  - arm 5 `deployerTradingFeeShare` key length `23 -> 22` at `0x2f18da0` (5/242, lines 227–231);
+  - arm 5 `debugDetails` niche byte `2 -> 3` at `0x2f18de0` (4/242, lines 227, 228, 230 and 231);
+  - arm 5 `deployTime` key length `10 -> 9` at `0x2f18eea` (2/242, lines 228 and 229);
+  - arm 45/47 `ConciseAnnotation` `displayName` key length `11 -> 10` at `0x2f054d0` (7/242, lines 235–237 and 240–243);
+  - arm 45 `perpConciseAnnotations` B-tree internal edge offset `0x438 -> 0x430` at `0x2eba345` (1/242, line 237);
+  - arm 47 `tokenConciseAnnotations` B-tree internal edge offset `0x388 -> 0x380` at `0x2eb8a65` (1/242, line 243).
+  Fifteen separate scratch mutations in `src/info-api/src/` (omitting `marginTables`, emitting
+  `"marginMode":"normal"`, emitting `"growthMode":"disabled"`, using space instead of `'T'` in
+  `WireDateTime::write_iso`, omitting `+` for `>9999` years, ignoring leap seconds, formatting
+  `deployerFeeScale` with `Display`, escaping `\b` as `\u0008` in `handler::json_quote`, omitting
+  `debugDetails`, swapping `deployer` and `deployTime`, omitting `fullName:null`, casting
+  `evm_extra_wei_decimals` to `u8`, narrowing `token_concise_annotations_json` keys to `u32`,
+  emitting empty `keywords` in `write_concise_json`, and emitting `displayName:null` in
+  `write_concise_json`) all failed `reply_bytes_115`; see [offline.log](offline.log).
+- The previous 214-case run rejected 80 mutations. The twelve arm-6, arm-54, arm-17
   and arm-18 controls are:
   - arm 6 `outcomes` key length `8 -> 7` at `0x2f16a66` (6/214, lines 198–203);
   - arm 6 `feeScale` key length `8 -> 7` at `0x2f16aec` (4/214, lines 199, 200, 202 and 203);
@@ -1083,10 +1261,11 @@ Controls:
 
 ## Results and limitations
 
-- All 214 reply bodies across 41 of 55 selector arms match the Rust test, including
-  the six new `outcomeMeta`, five new `userStarState`, three new `leadingVaults` and four new
-  `extraAgents` cases. This comparison uses exact bytes without masks.
-- Not covered: the other 14 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 242 reply bodies across 46 of 55 selector arms match the Rust test, including
+  the seven new `meta`, three new `allPerpMetas`, six new `spotMeta`, six new
+  `perpConciseAnnotations` and six new `tokenConciseAnnotations` cases. This comparison uses exact
+  bytes without masks.
+- Not covered: the other 9 arms (`1`, `2`, `8`, `9`, `13`, `15`, `19`, `20`, `21`), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

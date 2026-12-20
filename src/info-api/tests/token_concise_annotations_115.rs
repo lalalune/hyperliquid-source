@@ -20,7 +20,7 @@ const VECTORS: &str = include_str!(
 );
 
 /// The four annotations of the token-annotation replay, by pattern.
-fn annotation(pattern: u32) -> AssetAnnotationSnapshot {
+fn annotation(pattern: u64) -> AssetAnnotationSnapshot {
     let (category, description, keywords, display): (&str, &str, &[&str], Option<&str>) =
         match pattern {
             0 => ("Stablecoin", "USD \"coin\"", &["usd", "stable"], Some("USDC")),
@@ -37,7 +37,7 @@ fn annotation(pattern: u32) -> AssetAnnotationSnapshot {
 }
 
 /// (token rows, hidden tokens) of each replay.py state.
-fn state(name: &str) -> (u32, BTreeSet<u32>) {
+fn state(name: &str) -> (u64, BTreeSet<u64>) {
     match name {
         "plain" => (5, BTreeSet::new()),
         "excluded leaf {1,3}" => (5, [1, 3].into()),
@@ -46,7 +46,7 @@ fn state(name: &str) -> (u32, BTreeSet<u32>) {
             (5, [2].into())
         }
         s if s.starts_with("plain, ") => {
-            let n: u32 = s.split(' ').nth(1).unwrap().parse().unwrap();
+            let n: u64 = s.split(' ').nth(1).unwrap().parse().unwrap();
             (n, BTreeSet::new())
         }
         s => panic!("state {s}"),
@@ -72,7 +72,7 @@ fn node115_token_concise_annotation_vectors_match_handler() {
         let wide = f[0].starts_with("plain, ");
         let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
         for tok in f[1].split(',').filter(|t| !t.is_empty()) {
-            let tok: u32 = tok.parse().unwrap();
+            let tok: u64 = tok.parse().unwrap();
             assert!(tok < count, "{line}");
             if wide || tok < 4 {
                 snap.token_annotations.insert(tok, annotation(tok % 4));

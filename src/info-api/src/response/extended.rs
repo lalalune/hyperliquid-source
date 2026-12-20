@@ -1776,8 +1776,10 @@ pub fn perp_concise_annotations_json<'a>(
     out
 }
 
+/// Emits `[token, conciseAnnotation]` pairs matching `#115` arm 47 (`0x2eff060` -> `0x2eb8340`,
+/// token key writer `0x2ee1ee0` `u64`, concise annotation writer `0x2f05440`).
 pub fn token_concise_annotations_json<'a>(
-    rows: impl IntoIterator<Item = (u32, &'a AssetAnnotationSnapshot)>,
+    rows: impl IntoIterator<Item = (u64, &'a AssetAnnotationSnapshot)>,
 ) -> String {
     let mut out = String::from("[");
     for (i, (tok, ann)) in rows.into_iter().enumerate() {
