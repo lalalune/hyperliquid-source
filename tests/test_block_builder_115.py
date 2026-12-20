@@ -106,6 +106,13 @@ eq(trailer_word(0, 0), 0, "trailer 0")
 eq(trailer_word(1, 0), 1, "trailer plain")
 eq(trailer_word(1, 1), 0x80000001, "trailer hash bit")
 eq(trailer_word(0x1234, 2), 0x1234, "trailer flag != 1")
+for _restarts, _flag in ((3, True), (3, 1.0), (True, 1), (3.0, 1), ("3", 1)):
+    try:
+        trailer_word(_restarts, _flag)
+    except ValueError:
+        check(True, "trailer operands exact")
+    else:
+        check(False, "trailer operands exact")
 eq(num_buckets(0.0), 1, "buckets zero acc")
 eq(num_buckets(1.0), 1, "buckets 1")
 eq(num_buckets(2.0), 3, "buckets 2")
