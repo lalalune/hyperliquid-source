@@ -44,9 +44,13 @@ def _bytes_like(value, name):
     # lie through __len__/__getitem__ about the character bytes
     # the concatenation reads.
     if type(value) not in (bytes, bytearray, memoryview) or (
-            type(value) is memoryview and not value.c_contiguous):
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
         # bytes() compacts a strided view into a string that
-        # exists nowhere contiguously in the caller buffer.
+        # exists nowhere contiguously in the caller buffer, and
+        # flattens a multi-dimensional view the same way: a
+        # contiguous 2-D cast still passes c_contiguous while
+        # spelling bytes in an order nobody stored flat.
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
