@@ -168,59 +168,205 @@ BOUNDARY_LENGTHS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33,
                     63, 64, 65, 127, 128, 256, 1024)
 BOUNDARY_LENGTHS_MULMIX = tuple(range(MAX_MULMIX_LEN + 1))
 
+# --- One validated identity reader -------------------------------------
+# Every value that names a checksum type, a seed/state word, a section,
+# an FDE extent, a case row or a packet field enters through the helpers
+# below, so a bool/float/str/list spelling of the same number (True and
+# 1.0 both dispatched as type 1; a list of ints hashed as bytes; a
+# negative case count silently truncated the boundary set) is rejected
+# with ValueError instead of aliasing the canonical identity.  Binary
+# data may be bytes or bytearray (the existing test file passes a
+# bytearray image); it is copied to bytes once, here.
+
+def _int(value, name, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f'{name} must be an int in [{lo}, {hi}]: {value!r}')
+    return value
+
+
+def _u8(value, name):
+    return _int(value, name, 0, 0xFF)
+
+
+def _u32v(value, name):
+    return _int(value, name, 0, MASK32)
+
+
+def _u64v(value, name):
+    return _int(value, name, 0, MASK64)
+
+
+def _bytes(value, name):
+    if type(value) is bytes:
+        return value
+    if type(value) is bytearray:
+        return bytes(value)
+    raise ValueError(f'{name} must be bytes or bytearray: {type(value).__name__}')
+
+
+def _table(table):
+    if type(table) not in (list, tuple) or len(table) != 256:
+        raise ValueError('CRC table must be the canonical 256-entry table')
+    for entry in table:
+        _u32v(entry, 'CRC table entry')
+    if list(table) != build_table():
+        raise ValueError('CRC table is not the canonical CRC32C table')
+    return table
+
+
+def _section(sec, name):
+    if type(sec) is not dict or set(sec) != {'name', 'type', 'flags',
+                                             'address', 'offset', 'size'}:
+        raise ValueError(f'{name} is not a section record: {sec!r}')
+    if type(sec['name']) is not str:
+        raise ValueError(f'{name} name must be a string')
+    _int(sec['type'], f'{name} type', 0, MASK32)
+    _u64v(sec['flags'], f'{name} flags')
+    _u64v(sec['address'], f'{name} address')
+    _u64v(sec['offset'], f'{name} offset')
+    _u64v(sec['size'], f'{name} size')
+    if sec['address'] + sec['size'] > 1 << 64:
+        raise ValueError(f'{name} address range wraps')
+    if sec['offset'] + sec['size'] > 1 << 64:
+        raise ValueError(f'{name} file range wraps')
+    return sec
+
+
+def _sections_map(secs, data_len=None):
+    if type(secs) is not dict:
+        raise ValueError('sections must be a name -> section dict')
+    for key, sec in secs.items():
+        _section(sec, f'section {key!r}')
+        if key != sec['name']:
+            raise ValueError(f'section key {key!r} != record name {sec["name"]!r}')
+        if (data_len is not None and sec['type'] != 8
+                and sec['offset'] + sec['size'] > data_len):
+            raise ValueError(f'section {key!r} extends past the image')
+    return secs
+
+
+def _validate_constants():
+    arms = WINDOWS[:6]
+    if arms[0][1] != FUNCTION_START or arms[-1][2] != FUNCTION_END:
+        raise ValueError('arm windows do not tile the function extent')
+    for (_, start, end), (_, nxt, _) in zip(arms, arms[1:]):
+        if not start < end or end != nxt:
+            raise ValueError('arm windows do not tile contiguously')
+    labels = [label for label, _, _ in WINDOWS]
+    if len(set(labels)) != len(labels):
+        raise ValueError('duplicate window label')
+    for label, start, end in WINDOWS:
+        _u64v(start, f'window {label} start')
+        _u64v(end, f'window {label} end')
+        if not start < end:
+            raise ValueError(f'window {label} is empty or inverted')
+    if [t for t, _, _ in DISPATCH] != [0, 1, 2, 3, 4]:
+        raise ValueError('dispatch table must name types 0..4 in order')
+    if MASK_CONST != (-MASK_SUB_IMMEDIATE) & MASK32:
+        raise ValueError('Mask constant is not the sub-immediate complement')
+    return True
+
+
+_validate_constants()
+
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    data = _bytes(data, 'target image')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
+    data = _bytes(data, 'target image')
     secs = sections(data)
+    if type(secs) is not list:
+        raise ValueError('section reader did not return a list')
     seen = {}
     for sec in secs:
+        _section(sec, 'section')
         if sec['name'] in seen:
             raise ValueError('Duplicate section: ' + sec['name'])
         seen[sec['name']] = sec
-    return seen
+    return _sections_map(seen, len(data))
 
 
 def file_offset(secs, va, size):
+    _sections_map(secs)
+    va = _u64v(va, 'virtual address')
+    size = _int(size, 'window size', 1, 1 << 64)
+    if va + size > 1 << 64:
+        raise ValueError('window address range wraps')
+    offsets = set()
+    nobits = False
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
             if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
-                raise ValueError(f'NOBITS section at {va:#x}')
-            return sec['offset'] + (va - start)
-    raise ValueError(f'address {va:#x} outside mapped sections')
+                nobits = True
+            else:
+                offsets.add(sec['offset'] + (va - start))
+    if len(offsets) > 1:
+        raise ValueError(f'address {va:#x} is covered by sections that '
+                         'disagree on its file offset')
+    if not offsets:
+        if nobits:
+            raise ValueError(f'NOBITS section at {va:#x}')
+        raise ValueError(f'address {va:#x} outside mapped sections')
+    return offsets.pop()
 
 
 def _u32(data, off):
+    data = _bytes(data, 'word source')
+    off = _int(off, 'word offset', 0, max(0, len(data) - 4))
+    if off + 4 > len(data):
+        raise ValueError('u32 read past the end of its source')
     return struct.unpack_from('<I', data, off)[0]
 
 
 def _u64(data, off):
+    data = _bytes(data, 'word source')
+    off = _int(off, 'word offset', 0, max(0, len(data) - 8))
+    if off + 8 > len(data):
+        raise ValueError('u64 read past the end of its source')
     return struct.unpack_from('<Q', data, off)[0]
 
 
 def rol32(value, count):
+    value = _u32v(value, 'rol32 value')
+    count = _int(count, 'rol32 count', 0, 31)
+    if count == 0:
+        return value
     return ((value << count) | (value >> (32 - count))) & MASK32
 
 
 def rol64(value, count):
+    value = _u64v(value, 'rol64 value')
+    count = _int(count, 'rol64 count', 0, 63)
+    if count == 0:
+        return value
     return ((value << count) | (value >> (64 - count))) & MASK64
 
 
 def ror32(value, count):
+    value = _u32v(value, 'ror32 value')
+    count = _int(count, 'ror32 count', 0, 31)
+    if count == 0:
+        return value
     return ((value >> count) | (value << (32 - count))) & MASK32
 
 
 def ror64(value, count):
+    value = _u64v(value, 'ror64 value')
+    count = _int(count, 'ror64 count', 0, 63)
+    if count == 0:
+        return value
     return ((value >> count) | (value << (64 - count))) & MASK64
 
 
 def bswap64(value):
+    value = _u64v(value, 'bswap64 value')
     return int.from_bytes(value.to_bytes(8, 'little'), 'big')
 
 
@@ -228,13 +374,14 @@ def bswap64(value):
 
 def step(state):
     """One reflected CRC32C bit step."""
+    state = _u32v(state, 'CRC state')
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
-    crc ^= 0xFFFFFFFF
-    for byte in data:
+    crc = _u32v(crc, 'extend crc') ^ 0xFFFFFFFF
+    for byte in _bytes(data, 'extend data'):
         crc ^= byte
         for _ in range(8):
             crc = step(crc)
@@ -254,31 +401,34 @@ def build_table():
 
 def extend_table(crc, data, table):
     """Stored-form CRC32C extend, table-driven (independent algorithm)."""
-    crc ^= 0xFFFFFFFF
-    for byte in data:
+    table = _table(table)
+    crc = _u32v(crc, 'extend crc') ^ 0xFFFFFFFF
+    for byte in _bytes(data, 'extend data'):
         crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
 
 
 def mask(crc):
     """rocksdb::crc32c::Mask: ror32(crc, 15) + 0xa282ead8 (mod 2**32)."""
-    return (ror32(crc, 15) + MASK_CONST) & MASK32
+    return (ror32(_u32v(crc, 'mask crc'), 15) + MASK_CONST) & MASK32
 
 
 def mask_via_sub(crc):
     """The same Mask as the binary expresses it: ror32(crc, 15) - 0x5d7d1528."""
-    return (ror32(crc, 15) - MASK_SUB_IMMEDIATE) & MASK32
+    return (ror32(_u32v(crc, 'mask crc'), 15) - MASK_SUB_IMMEDIATE) & MASK32
 
 
 # --- XXH32 (type 2) ---
 
 def xxh32_round(acc, lane):
-    acc = (acc + lane * P2_32) & MASK32
+    acc = (_u32v(acc, 'xxh32 accumulator')
+           + _u32v(lane, 'xxh32 lane') * P2_32) & MASK32
     acc = rol32(acc, 13)
     return (acc * P1_32) & MASK32
 
 
 def _avalanche32(h):
+    h = _u32v(h, 'xxh32 avalanche input')
     h ^= h >> 15
     h = (h * P2_32) & MASK32
     h ^= h >> 13
@@ -289,6 +439,8 @@ def _avalanche32(h):
 
 def _tail32(h, tail):
     """Remainder handling (spec Step 5)."""
+    h = _u32v(h, 'xxh32 tail state')
+    tail = _bytes(tail, 'xxh32 tail')
     i = 0
     while i + 4 <= len(tail):
         h = (h + _u32(tail, i) * P3_32) & MASK32
@@ -309,6 +461,8 @@ def xxh32_oneshot(data, seed=0):
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    data = _bytes(data, 'xxh32 data')
+    seed = _u32v(seed, 'xxh32 seed')
     n = len(data)
     i = 0
     if n >= 16:
@@ -343,7 +497,8 @@ class XXH32State:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _u32v(seed, 'xxh32 seed')
+        seed = self.seed
         self.total_len = 0
         self.large_len = False
         self.v1 = (seed + P1_32 + P2_32) & MASK32
@@ -359,7 +514,22 @@ class XXH32State:
         self.v3 = xxh32_round(self.v3, _u32(block, 8))
         self.v4 = xxh32_round(self.v4, _u32(block, 12))
 
+    def _check_state(self):
+        _u32v(self.seed, 'xxh32 seed')
+        _u64v(self.total_len, 'xxh32 total_len')
+        if type(self.large_len) is not bool:
+            raise ValueError('xxh32 large_len must be a bool')
+        for name in ('v1', 'v2', 'v3', 'v4'):
+            _u32v(getattr(self, name), f'xxh32 {name}')
+        if type(self.mem) is not bytearray or len(self.mem) != 16:
+            raise ValueError('xxh32 mem must be a 16-byte bytearray')
+        _int(self.memsize, 'xxh32 memsize', 0, 15)
+        if self.memsize > self.total_len and self.total_len < 16:
+            raise ValueError('xxh32 memsize exceeds total_len')
+
     def update(self, data):
+        self._check_state()
+        data = _bytes(data, 'xxh32 update data')
         if not data:
             return
         self.total_len += len(data)
@@ -384,6 +554,7 @@ class XXH32State:
             self.memsize = len(data) - pos
 
     def digest(self):
+        self._check_state()
         # Standard XXH32 convergence: the rotate-sum only, then the
         # remainder -- the mergeAccumulator rounds belong to XXH64.
         if self.large_len:
@@ -399,19 +570,23 @@ class XXH32State:
 # --- XXH64 (type 3) ---
 
 def xxh64_round(acc, lane):
-    acc = (acc + lane * P2_64) & MASK64
+    acc = (_u64v(acc, 'xxh64 accumulator')
+           + _u64v(lane, 'xxh64 lane') * P2_64) & MASK64
     acc = rol64(acc, 31)
     return (acc * P1_64) & MASK64
 
 
 def xxh64_merge(acc, val):
-    val = xxh64_round(0, val)
+    acc = _u64v(acc, 'xxh64 merge accumulator')
+    val = xxh64_round(0, _u64v(val, 'xxh64 merge value'))
     acc ^= val
     return (acc * P1_64 + P4_64) & MASK64
 
 
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
+    data = _bytes(data, 'xxh64 data')
+    seed = _u64v(seed, 'xxh64 seed')
     n = len(data)
     i = 0
     if n >= 32:
@@ -466,7 +641,8 @@ class XXH64State:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _u64v(seed, 'xxh64 seed')
+        seed = self.seed
         self.total_len = 0
         self.v1 = (seed + P1_64 + P2_64) & MASK64
         self.v2 = (seed + P2_64) & MASK64
@@ -481,7 +657,20 @@ class XXH64State:
         self.v3 = xxh64_round(self.v3, _u64(block, 16))
         self.v4 = xxh64_round(self.v4, _u64(block, 24))
 
+    def _check_state(self):
+        _u64v(self.seed, 'xxh64 seed')
+        _u64v(self.total_len, 'xxh64 total_len')
+        for name in ('v1', 'v2', 'v3', 'v4'):
+            _u64v(getattr(self, name), f'xxh64 {name}')
+        if type(self.mem) is not bytearray or len(self.mem) != 32:
+            raise ValueError('xxh64 mem must be a 32-byte bytearray')
+        _int(self.memsize, 'xxh64 memsize', 0, 31)
+        if self.memsize > self.total_len and self.total_len < 32:
+            raise ValueError('xxh64 memsize exceeds total_len')
+
     def update(self, data):
+        self._check_state()
+        data = _bytes(data, 'xxh64 update data')
         if not data:
             return
         self.total_len += len(data)
@@ -504,6 +693,7 @@ class XXH64State:
             self.memsize = len(data) - pos
 
     def digest(self):
+        self._check_state()
         if self.total_len >= 32:
             h = (rol64(self.v1, 1) + rol64(self.v2, 7)
                  + rol64(self.v3, 12) + rol64(self.v4, 18)) & MASK64
@@ -540,6 +730,7 @@ class XXH64State:
 # --- XXH3 short branches (type 4 helper, len 0..16) ---
 
 def _avalanche64(h):
+    h = _u64v(h, 'xxh3 avalanche input')
     """XXH64 avalanche as observed (the h ^= h>>33 step is elided:
     keyed is 32-bit, so h>>33 is 0 at that point)."""
     h = (h * P2_64) & MASK64
@@ -551,6 +742,8 @@ def _avalanche64(h):
 
 def _rrmxmx(h, length):
     """XXH3_rrmxmx as observed in the 4-to-8 branch."""
+    h = _u64v(h, 'rrmxmx input')
+    length = _int(length, 'rrmxmx length', 0, 16)
     h ^= rol64(h, 49) ^ rol64(h, 24)
     h = (h * RRMXMX_MUL) & MASK64
     h ^= (h >> 35) + length
@@ -561,6 +754,7 @@ def _rrmxmx(h, length):
 
 def _xxh3_avalanche(h):
     """XXH3 avalanche as observed at the end of the 9-to-16 branch."""
+    h = _u64v(h, 'xxh3 avalanche input')
     h ^= h >> 37
     h = (h * AVALANCHE_MUL) & MASK64
     h ^= h >> 32
@@ -569,6 +763,7 @@ def _xxh3_avalanche(h):
 
 def xxh3_64_short(data):
     """Direct transliteration of the helper's len 0..16 branches."""
+    data = _bytes(data, 'xxh3 data')
     n = len(data)
     if n > 16:
         raise ValueError(f'not modelled: length {n} > 16')
@@ -597,6 +792,8 @@ def xxh3_64_short(data):
 
 def _mul128_limbs(a, b):
     """128-bit product via 32-bit limbs (independent of Python big ints)."""
+    a = _u64v(a, 'mul128 a')
+    b = _u64v(b, 'mul128 b')
     a0, a1 = a & MASK32, a >> 32
     b0, b1 = b & MASK32, b >> 32
     p0 = a0 * b0
@@ -610,6 +807,7 @@ def _mul128_limbs(a, b):
 
 
 def _bswap64_ref(value):
+    value = _u64v(value, 'bswap64 value')
     out = 0
     for shift in (0, 8, 16, 24, 32, 40, 48, 56):
         out = (out << 8) | ((value >> shift) & 0xFF)
@@ -623,6 +821,7 @@ def xxh3_64_short_reference(data):
     via 32-bit limbs, and re-typed literals -- so a transcription slip
     in either implementation shows up as a mismatch.
     """
+    data = _bytes(data, 'xxh3 data')
     n = len(data)
     if n > 16:
         raise ValueError(f'not modelled: length {n} > 16')
@@ -666,6 +865,8 @@ def xxh3_64_short_reference(data):
 
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
+    type_ = _u8(type_, 'checksum type')
+    data = _bytes(data, 'checksum data')
     if type_ == 1:
         return mask(extend_bitwise(0, data))
     if type_ == 2:
@@ -683,6 +884,9 @@ def compute_checksum(type_, data):
 
 def compute_checksum_reference(type_, data, table):
     """Same dispatcher, via the independent per-arm references."""
+    type_ = _u8(type_, 'checksum type')
+    data = _bytes(data, 'checksum data')
+    table = _table(table)
     if type_ == 1:
         return mask(extend_table(0, data, table))
     if type_ == 2:
@@ -704,9 +908,17 @@ def compute_checksum_reference(type_, data, table):
 
 def mask_sub_sites(data, secs):
     """Virtual addresses in .text holding 0x5d7d1528 as an immediate."""
+    data = _bytes(data, 'target image')
+    _sections_map(secs, len(data))
+    if '.text' not in secs:
+        raise ValueError('no .text section')
     text = secs['.text']
+    if text['type'] == 8:
+        raise ValueError('.text is NOBITS')
     off = text['offset']
     blob = data[off:off + text['size']]
+    if len(blob) != text['size']:
+        raise ValueError('.text extends past the image')
     needle = struct.pack('<I', MASK_SUB_IMMEDIATE)
     sites = []
     pos = 0
@@ -720,16 +932,27 @@ def mask_sub_sites(data, secs):
 
 
 def window_hashes(data, secs):
+    _validate_constants()
+    data = _bytes(data, 'target image')
+    _sections_map(secs, len(data))
     out = {}
     for label, start, end in WINDOWS:
-        off = file_offset(secs, start, end - start)
-        out[label] = hashlib.sha256(data[off:off + (end - start)]).hexdigest()
+        out[label] = body_hash(data, secs, start, end)
     return out
 
 
 def body_hash(data, secs, start, end):
+    data = _bytes(data, 'target image')
+    _sections_map(secs, len(data))
+    start = _u64v(start, 'body start')
+    end = _u64v(end, 'body end')
+    if not start < end:
+        raise ValueError('body extent is empty or inverted')
     off = file_offset(secs, start, end - start)
-    return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
+    blob = data[off:off + (end - start)]
+    if len(blob) != end - start:
+        raise ValueError('body extends past the image')
+    return hashlib.sha256(blob).hexdigest()
 
 
 def stub_hash(data, secs):
@@ -738,17 +961,35 @@ def stub_hash(data, secs):
 
 def fde_extent(data, start):
     """Return the .eh_frame extent starting at start, or None."""
+    data = _bytes(data, 'target image')
+    start = _u64v(start, 'FDE start')
     _, fdes = eh_frame_records(data)
+    if type(fdes) is not list:
+        raise ValueError('FDE reader did not return a list')
+    found = None
+    seen = set()
     for rec in fdes:
-        if rec['start'] == start:
-            return rec['start'], rec['end']
-    return None
+        if type(rec) is not dict or 'start' not in rec or 'end' not in rec:
+            raise ValueError(f'FDE record has no start/end: {rec!r}')
+        rec_start = _u64v(rec['start'], 'FDE record start')
+        rec_end = _u64v(rec['end'], 'FDE record end')
+        if not rec_start < rec_end:
+            raise ValueError('FDE record extent is empty or inverted')
+        if rec_start in seen:
+            raise ValueError(f'duplicate FDE record at {rec_start:#x}')
+        seen.add(rec_start)
+        if rec_start == start:
+            found = (rec_start, rec_end)
+    return found
 
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    data = _bytes(data, 'target image')
     authenticate(data)
     secs = unique_sections(data)
+    if '.text' not in secs or '.rodata' not in secs:
+        raise ValueError('missing .text or .rodata section')
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
         raise ValueError('unexpected section layout')
     extent = fde_extent(data, FUNCTION_START)
@@ -810,6 +1051,10 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     (data[:-1]) stays within its modelled 0..16 range. Data lengths are
     capped at 1024 bytes so every sampled case fits in cases.tsv in full.
     """
+    boundary = (len(BOUNDARY_LENGTHS) * 3 + len(BOUNDARY_LENGTHS_MULMIX)
+                + 5)
+    count = _int(count, 'case count', boundary, 1 << 32)
+    seed = _u64v(seed, 'case seed')
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
@@ -838,8 +1083,18 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases, table):
     """Run the model against the independent references; return rows."""
+    table = _table(table)
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be a list of (type, data) tuples')
     rows = []
-    for type_, data in cases:
+    for case in cases:
+        if type(case) is not tuple or len(case) != 2:
+            raise ValueError(f'case is not a (type, data) tuple: {case!r}')
+        type_, data = case
+        type_ = _u8(type_, 'case type')
+        data = _bytes(data, 'case data')
+        if type_ == 4 and len(data) > MAX_MULMIX_LEN:
+            raise ValueError('type-4 case exceeds the modelled length')
         out = compute_checksum(type_, data)
         ref = compute_checksum_reference(type_, data, table)
         if out != ref:
@@ -851,8 +1106,16 @@ def run_cases(cases, table):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be a list of (type, data, out) tuples')
     hasher = hashlib.sha256()
-    for type_, data, out in rows:
+    for row in rows:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError(f'row is not a (type, data, out) tuple: {row!r}')
+        type_, data, out = row
+        type_ = _u8(type_, 'row type')
+        data = _bytes(data, 'row data')
+        out = _u32v(out, 'row output')
         hasher.update(struct.pack('<B', type_))
         hasher.update(struct.pack('<Q', len(data)))
         hasher.update(data)
@@ -860,32 +1123,32 @@ def case_aggregate(rows):
     return hasher.hexdigest()
 
 
-def generate(data, dest):
-    """Write the evidence packet files into dest (deterministic)."""
+def _packet_contents(data, count=CASE_COUNT, seed=CASE_SEED):
+    """Compose the four packet files in memory (nothing is written)."""
+    _validate_constants()
+    data = _bytes(data, 'target image')
     checked = verify(data)
     table = checked['table']
-    dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
 
-    cases = generate_cases()
+    cases = generate_cases(count, seed)
     rows = run_cases(cases, table)
     aggregate = case_aggregate(rows)
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
-        handle.write('label\tstart\tend\tbytes\tsha256\n')
-        for label, start, end in WINDOWS:
-            handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
-                         f"\t{checked['window_hashes'][label]}\n")
+    windows_lines = ['label\tstart\tend\tbytes\tsha256']
+    for label, start, end in WINDOWS:
+        windows_lines.append(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
+                             f"\t{checked['window_hashes'][label]}")
+    windows_text = '\n'.join(windows_lines) + '\n'
 
     # cases.tsv keeps the first 64 rows (all boundary cases for types
     # 1-3 plus the first type-4 boundaries); the full 2400-case run is
     # summarised in result.json by its aggregate digest.
     sample = rows[:64]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
-        handle.write('idx\ttype\tdata_len\tdata_hex\tout\n')
-        for idx, (type_, data_bytes, out) in enumerate(sample):
-            handle.write(f"{idx}\t{type_}\t{len(data_bytes)}\t"
-                         f"{data_bytes.hex()}\t{out:#010x}\n")
+    cases_lines = ['idx\ttype\tdata_len\tdata_hex\tout']
+    for idx, (type_, data_bytes, out) in enumerate(sample):
+        cases_lines.append(f"{idx}\t{type_}\t{len(data_bytes)}\t"
+                           f"{data_bytes.hex()}\t{out:#010x}")
+    cases_text = '\n'.join(cases_lines) + '\n'
 
     long_data = bytes(0xAB for _ in range(1024))
     check_values = {
@@ -989,12 +1252,11 @@ def generate(data, dest):
                        'semantics': 'n == 0 -> 0; else (u32) XXH3_64bits(data, n-1) ^ '
                                     '(data[n-1] * 0x6b9083d9); modelled for n <= 17'},
         'check_values': check_values,
-        'cases': {'count': len(rows), 'seed': CASE_SEED,
+        'cases': {'count': len(rows), 'seed': seed,
                   'mismatches_vs_reference': 0,
                   'aggregate_sha256': aggregate},
     }
-    (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+    result_text = json.dumps(result, indent=2) + '\n'
 
     records = {
         'target_digest': DIGEST,
@@ -1047,7 +1309,7 @@ def generate(data, dest):
              'end': f'{end:#x}', 'sha256': checked['window_hashes'][label]}
             for label, start, end in WINDOWS
         ] + [
-            {'kind': 'case_summary', 'count': len(rows), 'seed': CASE_SEED,
+            {'kind': 'case_summary', 'count': len(rows), 'seed': seed,
              'aggregate_sha256': aggregate,
              'mismatches_vs_reference': 0,
              'note': 'each arm cross-checked against an independent '
@@ -1067,9 +1329,227 @@ def generate(data, dest):
                        'long-input XXH3 branches'},
         ],
     }
-    (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+    records_text = json.dumps(records, indent=2) + '\n'
+    contents = {'windows.tsv': windows_text, 'cases.tsv': cases_text,
+                'result.json': result_text, 'records.json': records_text}
+    return contents, result
+
+
+def _dest_path(dest, name='packet destination'):
+    if isinstance(dest, (str, bytes)) or not hasattr(dest, '__fspath__'):
+        raise ValueError(f'{name} must be a Path, not {type(dest).__name__}')
+    return Path(dest)
+
+
+def generate(data, dest, count=CASE_COUNT, seed=CASE_SEED):
+    """Write the evidence packet files into dest (deterministic).
+
+    Every file is composed and validated before the first write, so a
+    rejected image/count/seed leaves an existing packet untouched.
+    """
+    dest = _dest_path(dest)
+    contents, result = _packet_contents(data, count, seed)
+    if dest.exists() and not dest.is_dir():
+        raise ValueError(f'packet destination is not a directory: {dest}')
+    dest.mkdir(parents=True, exist_ok=True)
+    for name, text in contents.items():
+        (dest / name).write_text(text, encoding='utf-8')
     return result
+
+
+# --- Strict packet reader ----------------------------------------------
+# The committed packet is read back through the same identity: exact
+# file set for the generated files, canonical JSON bytes (no duplicate
+# keys, no NaN/Infinity, no float/bool alias of a count, one trailing
+# newline), TSV rows recomputed from the pinned windows and the
+# deterministic case set, and MANIFEST.sha256 digests that match.
+
+_PACKET_FILES = ('windows.tsv', 'cases.tsv', 'result.json', 'records.json')
+
+
+def _strict_json(raw, name):
+    if type(raw) is not bytes or not raw.endswith(b'\n') \
+            or raw.endswith(b'\n\n') or b'\r' in raw:
+        raise ValueError(f'{name} is not canonical packet JSON bytes')
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(f'{name} is not UTF-8')
+
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f'{name} has duplicate key {key!r}')
+            obj[key] = value
+        return obj
+
+    def reject_constant(value):
+        raise ValueError(f'{name} has non-JSON constant {value}')
+
+    try:
+        value = json.loads(text, object_pairs_hook=unique,
+                           parse_constant=reject_constant)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f'{name} does not parse: {exc}')
+    if json.dumps(value, indent=2) + '\n' != text:
+        raise ValueError(f'{name} is not in canonical packet spelling')
+    return value
+
+
+def _hex(value, name, width=None):
+    if type(value) is not str or not value.startswith('0x'):
+        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+    digits = value[2:]
+    if (not digits or digits != digits.lower()
+            or any(c not in '0123456789abcdef' for c in digits)
+            or (width is not None and len(digits) != width)
+            or (width is None and len(digits) > 1 and digits[0] == '0')):
+        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+    return int(digits, 16)
+
+
+def _digest(value, name):
+    if (type(value) is not str or len(value) != 64
+            or any(c not in '0123456789abcdef' for c in value)):
+        raise ValueError(f'{name} is not a SHA-256 hex digest: {value!r}')
+    return value
+
+
+def read_packet(dest=PACKET):
+    """Read and strictly validate a committed evidence packet."""
+    _validate_constants()
+    dest = _dest_path(dest, 'packet directory')
+    if not dest.is_dir():
+        raise ValueError(f'packet directory does not exist: {dest}')
+    raw = {}
+    for name in _PACKET_FILES + ('MANIFEST.sha256',):
+        path = dest / name
+        if not path.is_file():
+            raise ValueError(f'packet is missing {name}')
+        raw[name] = path.read_bytes()
+
+    manifest = {}
+    for line in raw['MANIFEST.sha256'].decode('utf-8').splitlines():
+        digest, sep, name = line.partition('  ')
+        if not sep or name in manifest:
+            raise ValueError(f'malformed MANIFEST.sha256 line: {line!r}')
+        manifest[name] = _digest(digest, 'manifest digest')
+    for name in _PACKET_FILES:
+        if manifest.get(name) != hashlib.sha256(raw[name]).hexdigest():
+            raise ValueError(f'MANIFEST.sha256 digest mismatch for {name}')
+
+    result = _strict_json(raw['result.json'], 'result.json')
+    records_doc = _strict_json(raw['records.json'], 'records.json')
+    if type(result) is not dict or list(result) != [
+            'target_digest', 'function', 'dispatch', 'crc32c_arm',
+            'xxhash_arm', 'xxhash64_arm', 'mulmix_arm', 'check_values',
+            'cases']:
+        raise ValueError('result.json has unexpected top-level keys')
+    if result['target_digest'] != DIGEST:
+        raise ValueError('result.json target_digest is not the pinned binary')
+    function = result['function']
+    if (type(function) is not dict
+            or _hex(function.get('start'), 'function start') != FUNCTION_START
+            or _hex(function.get('end'), 'function end') != FUNCTION_END
+            or function.get('fde') != [f'{FUNCTION_START:#x}',
+                                       f'{FUNCTION_END:#x}']
+            or _digest(function.get('body_sha256'), 'body hash')
+            != CENSUS_BODY['function']
+            or function.get('census_body_sha256') != CENSUS_BODY['function']):
+        raise ValueError('result.json function identity mismatch')
+    if result['dispatch'] != [{'type': t, 'arm': arm, 'note': note}
+                               for t, arm, note in DISPATCH]:
+        raise ValueError('result.json dispatch table mismatch')
+    cases_info = result['cases']
+    if type(cases_info) is not dict or list(cases_info) != [
+            'count', 'seed', 'mismatches_vs_reference', 'aggregate_sha256']:
+        raise ValueError('result.json cases identity mismatch')
+    _int(cases_info['count'], 'packet case count', 1, 1 << 32)
+    _u64v(cases_info['seed'], 'packet case seed')
+    if cases_info['mismatches_vs_reference'] != 0 or type(
+            cases_info['mismatches_vs_reference']) is not int:
+        raise ValueError('packet claims reference mismatches')
+    _digest(cases_info['aggregate_sha256'], 'case aggregate')
+    rows = run_cases(generate_cases(cases_info['count'],
+                                     cases_info['seed']), build_table())
+    if case_aggregate(rows) != cases_info['aggregate_sha256']:
+        raise ValueError('packet case aggregate does not recompute')
+
+    windows_text = raw['windows.tsv'].decode('utf-8')
+    lines = windows_text.split('\n')
+    if lines[-1] != '' or lines[0] != 'label\tstart\tend\tbytes\tsha256' \
+            or len(lines) != len(WINDOWS) + 2:
+        raise ValueError('windows.tsv shape mismatch')
+    window_hashes_seen = {}
+    for line, (label, start, end) in zip(lines[1:-1], WINDOWS):
+        fields = line.split('\t')
+        if (len(fields) != 5 or fields[0] != label
+                or _hex(fields[1], 'window start') != start
+                or _hex(fields[2], 'window end') != end
+                or fields[3] != str(end - start)):
+            raise ValueError(f'windows.tsv row mismatch for {label}')
+        window_hashes_seen[label] = _digest(fields[4], 'window hash')
+    if window_hashes_seen['xxh32_oneshot'] != XXH32_BODY \
+            or window_hashes_seen['xxh64_oneshot'] != XXH64_BODY \
+            or window_hashes_seen['xxh3_64bits'] != XXH3_BODY:
+        raise ValueError('windows.tsv callee hash mismatch')
+
+    cases_text = raw['cases.tsv'].decode('utf-8')
+    lines = cases_text.split('\n')
+    if lines[-1] != '' or lines[0] != 'idx\ttype\tdata_len\tdata_hex\tout' \
+            or len(lines) != 66:
+        raise ValueError('cases.tsv shape mismatch')
+    for idx, (line, (type_, data, out)) in enumerate(
+            zip(lines[1:-1], rows[:64])):
+        expected = (f'{idx}\t{type_}\t{len(data)}\t{data.hex()}'
+                    f'\t{out:#010x}')
+        if line != expected:
+            raise ValueError(f'cases.tsv row {idx} does not recompute')
+
+    if type(records_doc) is not dict or list(records_doc) != [
+            'target_digest', 'records'] \
+            or records_doc['target_digest'] != DIGEST \
+            or type(records_doc['records']) is not list:
+        raise ValueError('records.json identity mismatch')
+    kinds = [rec.get('kind') if type(rec) is dict else None
+             for rec in records_doc['records']]
+    if kinds != (['function'] + ['dispatch'] * 5
+                 + ['mask', 'extend_call'] + ['callee'] * 3
+                 + ['window'] * len(WINDOWS)
+                 + ['case_summary', 'unknown', 'unknown', 'unknown']):
+        raise ValueError('records.json record sequence mismatch')
+    for rec, (label, start, end) in zip(
+            [r for r in records_doc['records'] if r['kind'] == 'window'],
+            WINDOWS):
+        if (rec.get('label') != label
+                or _hex(rec.get('start'), 'record window start') != start
+                or _hex(rec.get('end'), 'record window end') != end
+                or rec.get('sha256') != window_hashes_seen[label]):
+            raise ValueError(f'records.json window mismatch for {label}')
+    summary = [r for r in records_doc['records']
+               if r['kind'] == 'case_summary'][0]
+    if (summary.get('count') != cases_info['count']
+            or type(summary.get('count')) is not int
+            or summary.get('seed') != cases_info['seed']
+            or type(summary.get('seed')) is not int
+            or summary.get('aggregate_sha256')
+            != cases_info['aggregate_sha256']):
+        raise ValueError('records.json case summary mismatch')
+    return result, records_doc
+
+
+def check_packet(data, dest=PACKET):
+    """Regenerate in memory and compare; never writes to the packet."""
+    dest = _dest_path(dest, 'packet directory')
+    read_packet(dest)
+    contents, _ = _packet_contents(data)
+    for name, text in contents.items():
+        if (dest / name).read_bytes() != text.encode('utf-8'):
+            raise ValueError(f'committed {name} differs from regeneration')
+    return True
 
 
 def main(argv=None):
@@ -1080,9 +1560,20 @@ def main(argv=None):
                         help='cases to run in the model cross-check')
     parser.add_argument('--verify', action='store_true',
                         help='verify pinned bytes only, without generating')
+    parser.add_argument('--check', action='store_true',
+                        help='compare the committed packet with a '
+                             'regeneration, without writing')
     args = parser.parse_args(argv)
+    if args.check and args.out is not None:
+        parser.error('--check and --out are mutually exclusive')
+    # Validate the case count before touching the binary or the packet.
+    generate_cases(args.cases)
 
     data = TARGET.read_bytes()
+    if args.check:
+        check_packet(data)
+        print('packet matches regeneration; committed packet untouched')
+        return 0
     checked = verify(data)
     table = checked['table']
     if args.verify or args.out is None:
@@ -1095,7 +1586,7 @@ def main(argv=None):
               f"checksum(4, b'abc') = {compute_checksum(4, b'abc'):#010x}")
         if args.out is None:
             return 0
-    result = generate(data, args.out)
+    result = generate(data, args.out, count=args.cases)
     print(f"wrote packet to {args.out}: "
           f"{result['cases']['count']} cases, aggregate "
           f"{result['cases']['aggregate_sha256'][:16]}...")
