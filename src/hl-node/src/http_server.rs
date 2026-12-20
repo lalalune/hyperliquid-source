@@ -2,6 +2,7 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod evm_call;
+mod evm_rpc_views;
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
@@ -905,8 +906,14 @@ fn evm_result(
         "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
         "eth_syncing" => "false".to_string(),
         "eth_gasPrice" | "eth_bigBlockGasPrice" => {
-            // The local engine currently has no imported EVM parent header on either lane.
-            format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
+            let parent = eng.latest_evm_parent_gas(method == "eth_bigBlockGasPrice");
+            let quote = evm_rpc::gas_price::gas_price_quote(parent).ok_or_else(|| {
+                RpcError::Log(evm_rpc::RpcError::new(
+                    evm_rpc::JSONRPC_INTERNAL_ERROR,
+                    evm_rpc::MSG_INTERNAL_ERROR,
+                ))
+            })?;
+            format!(r#""0x{quote:x}""#)
         }
         "eth_usingBigBlocks" => {
             let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
@@ -914,69 +921,168 @@ fn evm_result(
             eng.user_has_big_blocks(&user).to_string()
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
+        "eth_getBalance" => {
+            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
+            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            format!("\"0x{:x}\"", eng.evm_balance(&address))
+        }
         "eth_getBlockByNumber" => {
-            let text = rpc_params::nth_string(params, 0)?;
+            let (selector, full_txs) = evm_rpc_views::parse_block_by_number(params)?;
             // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
             // is read without a head comparison and a missing block is -32603
             // (RE-011-i3922-block-number-missing).
-            let pending = text.as_deref().and_then(|text| evm_rpc::parse_number_text(text).ok());
-            if pending.is_some_and(|sel| sel.raw_mode == 4) {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
                 return Ok("null".to_string());
-            }
-            let height = match text {
-                Some(text) => rpc_params::block_number(&text)?.unwrap_or(eng.latest_height()),
-                None => eng.latest_height(),
             };
-            match eng.block_digest_at_height(height) {
-                // The hash is the digest of the local block, not an EVM header hash.
-                Some(digest) => format!(
+            if let Some(block) = eng.evm_block_at(height) {
+                evm_rpc_views::format_block_json(block, full_txs)
+            } else if let Some(digest) = eng.block_digest_at_height(height) {
+                // Unexecuted local block fallback: digest of the local block, no EVM header.
+                format!(
                     "{{\"number\":\"0x{height:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
                     format_hex_32(&digest),
                     eng.evm_block_gas_limit(),
-                ),
+                )
+            } else {
+                return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
+            }
+        }
+        "eth_getBlockByHash" => {
+            let (hash, full_txs) = evm_rpc_views::parse_block_by_hash(params)?;
+            match eng.evm_block_by_hash(&hash) {
+                Some(block) => evm_rpc_views::format_block_json(block, full_txs),
+                None => "null".to_string(),
+            }
+        }
+        "eth_getBlockTransactionCountByNumber" => {
+            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+                return Ok("null".to_string());
+            };
+            match eng.evm_block_at(height) {
+                Some(block) => format!("\"0x{:x}\"", block.transactions.len()),
                 None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
             }
         }
-        "eth_getTransactionCount" | "eth_getStorageAt" | "eth_getCode" => {
-            let address = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
-            let address = parse_address20(&address).map_err(|_| RpcError::InvalidParams)?;
-            let storage = method == "eth_getStorageAt";
-            // Only the current state is held.
-            if let Some(text) = rpc_params::nth_string(params, if storage { 2 } else { 1 })?
-                && rpc_params::block_number(&text)?.is_some_and(|height| height != eng.latest_height())
-            {
-                return Err(RpcError::Unavailable(method));
-            }
-            match method {
-                "eth_getTransactionCount" => format!("\"0x{:x}\"", eng.user_nonce(&address).unwrap_or(0)),
-                "eth_getStorageAt" => {
-                    let slot = rpc_params::nth_string(params, 1)?.ok_or(RpcError::MissingParams)?;
-                    let slot = rpc_params::storage_slot(&slot)?;
-                    format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
-                }
-                _ => {
-                    let code = eng.evm_code(address).unwrap_or_default();
-                    let digits: String = code.iter().map(|byte| format!("{byte:02x}")).collect();
-                    format!("\"0x{digits}\"")
-                }
+        "eth_getBlockTransactionCountByHash" => {
+            let hash = evm_rpc_views::parse_single_hash(params)?;
+            match eng.evm_block_by_hash(&hash) {
+                Some(block) => format!("\"0x{:x}\"", block.transactions.len()),
+                None => "null".to_string(),
             }
         }
+        "eth_getTransactionByHash" => {
+            let hash = evm_rpc_views::parse_single_hash(params)?;
+            match eng.evm_tx_by_hash(&hash) {
+                Some((block, tx_index, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
+                None => "null".to_string(),
+            }
+        }
+        "eth_getTransactionByBlockNumberAndIndex" => {
+            let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+                return Ok("null".to_string());
+            };
+            let Some(block) = eng.evm_block_at(height) else {
+                return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
+            };
+            match block.transactions.get(tx_index) {
+                Some(tx) => evm_rpc_views::format_tx_json(block, tx_index, tx),
+                None => "null".to_string(),
+            }
+        }
+        "eth_getTransactionByBlockHashAndIndex" => {
+            let (hash, tx_index) = evm_rpc_views::parse_tx_by_hash_and_index(params)?;
+            match eng.evm_block_by_hash(&hash).and_then(|block| {
+                block.transactions.get(tx_index).map(|tx| (block, tx))
+            }) {
+                Some((block, tx)) => evm_rpc_views::format_tx_json(block, tx_index, tx),
+                None => "null".to_string(),
+            }
+        }
+        "eth_getTransactionReceipt" => {
+            let hash = evm_rpc_views::parse_single_hash(params)?;
+            match eng.evm_receipt_by_hash(&hash) {
+                Some((block, tx_index, _)) => {
+                    evm_rpc_views::format_receipt_json(eng.chain(), block, tx_index)?
+                }
+                None => "null".to_string(),
+            }
+        }
+        "eth_getBlockReceipts" => {
+            let block_id = evm_rpc_views::parse_block_receipts_param(params)?;
+            match block_id {
+                evm_rpc_views::BlockIdSpec::Pending => "null".to_string(),
+                evm_rpc_views::BlockIdSpec::Hash(hash) => match eng.evm_block_by_hash(&hash) {
+                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                    None => "null".to_string(),
+                },
+                evm_rpc_views::BlockIdSpec::Latest => {
+                    let height = eng.latest_height();
+                    match eng.evm_block_at(height) {
+                        Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                        None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+                    }
+                }
+                evm_rpc_views::BlockIdSpec::Earliest => match eng.evm_block_at(0) {
+                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(0))),
+                },
+                evm_rpc_views::BlockIdSpec::Number(height) => match eng.evm_block_at(height) {
+                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+                },
+            }
+        }
+        "eth_getTransactionCount" | "eth_getCode" => {
+            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
+            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            if method == "eth_getTransactionCount" {
+                let nonce = eng
+                    .evm_account_nonce(&address)
+                    .or_else(|| eng.user_nonce(&address))
+                    .unwrap_or(0);
+                format!("\"0x{nonce:x}\"")
+            } else {
+                let code = eng.evm_code(address).unwrap_or_default();
+                let digits: String = code.iter().map(|byte| format!("{byte:02x}")).collect();
+                format!("\"0x{digits}\"")
+            }
+        }
+        "eth_getStorageAt" => {
+            let evm_rpc_views::StorageAtParams { address, slot, block_id } =
+                evm_rpc_views::parse_storage_params(params)?;
+            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
+        }
         "eth_getLogs" => {
-            let query = rpc_params::log_admission(params, eng.latest_height())?;
+            let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
+                params,
+                eng.latest_height(),
+                |hash| eng.evm_block_number_by_hash(hash),
+            )?;
             // #115 also charges spans of 10 or more to a per-client range limiter
             // (`0x2502740`); its budget is not reconstructed, so no charge is refused here.
-            if query.needs_permit {
-                let mut limiter = state.evm_limiter.lock().expect("limiter lock");
-                if limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired {
+            let _permit = if query.needs_permit {
+                let outcome = state
+                    .evm_limiter
+                    .lock()
+                    .expect("limiter lock")
+                    .try_acquire(LimiterSelector::FilterLogs);
+                if outcome != PermitOutcome::Acquired {
                     return Err(RpcError::Log(evm_rpc::RpcError::new(
                         RATE_LIMITED_CODE,
                         RATE_LIMITED_MESSAGE,
                     )));
                 }
-                limiter.release(LimiterSelector::FilterLogs);
-            }
-            // No EVM block has been executed, so the local log set is empty.
-            "[]".to_string()
+                Some(PermitGuard {
+                    limiter: &state.evm_limiter,
+                    selector: LimiterSelector::FilterLogs,
+                })
+            } else {
+                None
+            };
+            evm_rpc_views::scan_logs_for_engine(&eng, &raw_filter, &query)?
         }
         "eth_call" | "eth_estimateGas" => {
             // #115 parses parameters before acquiring the CallOrEstimateGas permit
@@ -1007,7 +1113,7 @@ fn evm_result(
         "eth_sendRawTransaction" => {
             return Err(rpc_params::send_raw_transaction(params, selector));
         }
-        // Headers, accounts and receipts need an imported EVM database.
+        // System-transaction synthesis (`0x232dff0`) is not backed locally yet.
         _ => return Err(RpcError::Unavailable(method)),
     })
 }
@@ -1017,9 +1123,11 @@ fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &st
     let history = match fee_history::admit(params, || eng.latest_height()) {
         Err(error) => return error.response(id_json),
         Ok(fee_history::Admission::Empty) => FeeHistoryResult::default(),
-        // Fee rows come from EVM headers, and none has been imported.
-        Ok(fee_history::Admission::RequiresHistory) => {
-            return RpcError::Unavailable("eth_feeHistory").response(id_json);
+        Ok(fee_history::Admission::History { range, rewards }) => {
+            match evm_rpc_views::compute_fee_history(&eng, range, rewards.as_deref()) {
+                Ok(result) => result,
+                Err(error) => return error.response(id_json),
+            }
         }
     };
     format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{history}}}")
@@ -1366,6 +1474,376 @@ mod tests {
             .lock()
             .unwrap()
             .release(LimiterSelector::CallOrEstimateGas);
+
+        drop(state);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn eth_get_logs_enforces_filter_permit_on_long_spans_and_releases_on_all_outcomes() {
+        use evm::{
+            EvmAccountRecord, ExecutorConfig, HyperEvmSpecId, L1Effect, Transaction, TxKind, U256,
+            keccak256,
+        };
+
+        let dir = std::env::temp_dir().join(format!("hl-rpc-logs-limiter-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let mut engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+
+        let alice = [0xa1u8; 20];
+        let emitter = [0xe1u8; 20];
+        let mut code = vec![0x63, 0xca, 0xfe, 0xba, 0xbe, 0x60, 0x00, 0x52, 0x7f];
+        code.extend_from_slice(&[0x44u8; 32]);
+        code.extend_from_slice(&[0x60, 0x04, 0x60, 0x1c, 0xa1, 0x00]);
+        {
+            let mut st = engine.evm_state_mut();
+            st.set_account(
+                alice,
+                EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] },
+            );
+            st.set_contract(emitter, keccak256(&code), code);
+        }
+
+        // Execute 6 consecutive EVM blocks at heights 0..=5.
+        let mut sink: Vec<L1Effect> = Vec::new();
+        for h in 0u64..=5 {
+            if h > 0 {
+                engine
+                    .apply_block(crate::engine::NodeBlock {
+                        height: h,
+                        round: h * 2,
+                        proposer_id: 0,
+                        tx_payload: Vec::new(),
+                        evm_kvs_writes: Vec::new(),
+                    })
+                    .unwrap();
+            }
+            let mut tx = Transaction::legacy(
+                alice,
+                TxKind::Call(emitter),
+                h,
+                U256::ZERO,
+                Vec::new(),
+                100_000,
+                U256::from_u64(100_000_000),
+            );
+            tx.hash = [0x60 + h as u8; 32];
+            engine
+                .build_small_evm_block_and_apply_l1_effects(
+                    1_700_000_000 + h,
+                    100_000_000,
+                    HyperEvmSpecId::Prague,
+                    ExecutorConfig::default(),
+                    &[tx],
+                    None,
+                    &|_, _| false,
+                    &mut sink,
+                )
+                .unwrap();
+        }
+
+        let mut router = MethodRouter::new();
+        router.register("eth_getLogs", "eth_getLogs").unwrap();
+        let state = ServerState {
+            engine: Arc::new(RwLock::new(engine)),
+            evm_router: router,
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
+            serve_info: false,
+            serve_evm_rpc: true,
+            shutdown: Arc::new(AtomicBool::new(false)),
+        };
+
+        // Hold the sole FilterLogs permit externally.
+        assert_eq!(
+            state
+                .evm_limiter
+                .lock()
+                .unwrap()
+                .try_acquire(LimiterSelector::FilterLogs),
+            PermitOutcome::Acquired
+        );
+
+        // Span == 4 (blocks 1..=5) does NOT require the FilterLogs permit (#115 0x2a2d37c).
+        let short_req = r#"{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x5"}]}"#;
+        let (status, _, short_reply) = handle_evm_rpc(short_req.as_bytes(), &state);
+        assert_eq!(status, 200);
+        let short_val: serde_json::Value = serde_json::from_str(&short_reply).unwrap();
+        assert_eq!(short_val["result"].as_array().unwrap().len(), 5);
+
+        // Span == 5 (blocks 0..=5) DOES require FilterLogs permit -> -32005 rate limited.
+        let long_req = r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x5"}]}"#;
+        let (status, _, long_reply) = handle_evm_rpc(long_req.as_bytes(), &state);
+        assert_eq!(status, 200);
+        assert_eq!(
+            long_reply,
+            r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32005,"message":"rate limited"}}"#
+        );
+
+        // Invalid range (>1000 blocks) fails at admission (-32602) BEFORE touching the limiter.
+        let too_wide = r#"{"jsonrpc":"2.0","id":3,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x3e9"}]}"#;
+        let (_, _, wide_reply) = handle_evm_rpc(too_wide.as_bytes(), &state);
+        assert!(wide_reply.contains(r#""code":-32602"#), "{wide_reply}");
+
+        // Release external permit; long span succeeds AND missing-block error also releases permit.
+        state
+            .evm_limiter
+            .lock()
+            .unwrap()
+            .release(LimiterSelector::FilterLogs);
+
+        let (_, _, ok_long) = handle_evm_rpc(long_req.as_bytes(), &state);
+        let ok_val: serde_json::Value = serde_json::from_str(&ok_long).unwrap();
+        assert_eq!(ok_val["result"].as_array().unwrap().len(), 6);
+
+        // Span == 5 into missing block 6 returns -32602 "invalid block range" and releases permit.
+        let missing_req = r#"{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x6"}]}"#;
+        let (_, _, missing_reply) = handle_evm_rpc(missing_req.as_bytes(), &state);
+        assert_eq!(
+            missing_reply,
+            r#"{"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"invalid block range"}}"#
+        );
+
+        // Permit must still be free (no leak on Ok or Err).
+        assert_eq!(
+            state
+                .evm_limiter
+                .lock()
+                .unwrap()
+                .try_acquire(LimiterSelector::FilterLogs),
+            PermitOutcome::Acquired
+        );
+        state
+            .evm_limiter
+            .lock()
+            .unwrap()
+            .release(LimiterSelector::FilterLogs);
+
+        drop(state);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn evm_rpc_json_replies_match_evm_rpc_server_byte_for_byte() {
+        use evm::{
+            EvmAccountRecord, ExecutorConfig, HyperEvmSpecId, L1Effect, Transaction, TxKind, U256,
+            keccak256,
+        };
+        use evm_rpc::{EvmRpcServer, InMemoryEvmRpcBackend};
+
+        let dir = std::env::temp_dir().join(format!("hl-rpc-parity-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+
+        let alice = [0xa1u8; 20];
+        let bob = [0xb2u8; 20];
+        let emitter = [0xe3u8; 20];
+        // SSTORE(0, 0x77) + SSTORE(1, 0x88) + LOG2(topic0=0xaa..aa, topic1=0xbb..bb, data=0x12345678)
+        let mut emitter_code = vec![0x60, 0x77, 0x60, 0x00, 0x55, 0x60, 0x88, 0x60, 0x01, 0x55];
+        emitter_code.extend_from_slice(&[0x63, 0x12, 0x34, 0x56, 0x78, 0x60, 0x00, 0x52]);
+        emitter_code.push(0x7f);
+        emitter_code.extend_from_slice(&[0xbbu8; 32]);
+        emitter_code.push(0x7f);
+        emitter_code.extend_from_slice(&[0xaau8; 32]);
+        emitter_code.extend_from_slice(&[0x60, 0x04, 0x60, 0x1c, 0xa2, 0x00]);
+        {
+            let mut st = engine.evm_state_mut();
+            st.set_account(
+                alice,
+                EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] },
+            );
+            st.set_contract(emitter, keccak256(&emitter_code), emitter_code);
+        }
+
+        let mut sink: Vec<L1Effect> = Vec::new();
+        // Block 1 (Small): legacy transfer + contract deployment.
+        engine
+            .apply_block(crate::engine::NodeBlock {
+                height: 1,
+                round: 2,
+                proposer_id: 0,
+                tx_payload: Vec::new(),
+                evm_kvs_writes: Vec::new(),
+            })
+            .unwrap();
+        let mut tx1 = Transaction::legacy(
+            alice,
+            TxKind::Call(bob),
+            0,
+            U256::from_u64(50_000),
+            Vec::new(),
+            30_000,
+            U256::from_u64(250_000_000),
+        );
+        tx1.hash = [0x11; 32];
+        // Minimal initcode deploying 2 bytes `0x6000` (PUSH1 0).
+        let init_code = vec![0x61, 0x60, 0x00, 0x60, 0x00, 0x52, 0x60, 0x02, 0x60, 0x1e, 0xf3];
+        let mut tx2 = Transaction {
+            caller: alice,
+            kind: TxKind::Create,
+            nonce: 1,
+            value: U256::ZERO,
+            data: init_code,
+            gas_limit: 200_000,
+            max_fee_per_gas: U256::from_u64(400_000_000),
+            max_priority_fee_per_gas: U256::from_u64(75_000_000),
+            access_list: Vec::new(),
+            hash: [0x22; 32],
+        };
+        engine
+            .build_small_evm_block_and_apply_l1_effects(
+                1_700_000_001,
+                100_000_000,
+                HyperEvmSpecId::Prague,
+                ExecutorConfig::default(),
+                &[tx1, tx2.clone()],
+                None,
+                &|_, _| false,
+                &mut sink,
+            )
+            .unwrap();
+
+        // Block 2 (Big): EIP-1559 call emitting LOG2 + SSTORE.
+        engine
+            .apply_block(crate::engine::NodeBlock {
+                height: 2,
+                round: 4,
+                proposer_id: 0,
+                tx_payload: Vec::new(),
+                evm_kvs_writes: Vec::new(),
+            })
+            .unwrap();
+        tx2.nonce = 2;
+        let tx3 = Transaction {
+            caller: alice,
+            kind: TxKind::Call(emitter),
+            nonce: 2,
+            value: U256::ZERO,
+            data: vec![0xde, 0xad],
+            gas_limit: 300_000,
+            max_fee_per_gas: U256::from_u64(500_000_000),
+            max_priority_fee_per_gas: U256::from_u64(60_000_000),
+            access_list: Vec::new(),
+            hash: [0x33; 32],
+        };
+        engine
+            .build_big_evm_block_and_apply_l1_effects(
+                1_700_000_002,
+                200_000_000,
+                HyperEvmSpecId::Prague,
+                ExecutorConfig::default(),
+                &[tx3],
+                None,
+                &|_, _| false,
+                &mut sink,
+            )
+            .unwrap();
+
+        // Mirror the exact persisted blocks/txs/receipts/state into `evm_rpc::EvmRpcServer`.
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Testnet);
+        backend.state = engine.evm_state().clone();
+        for block in engine.evm_blocks().blocks().values() {
+            backend.insert_block(block.to_rpc_block());
+            for idx in 0..block.transactions.len() {
+                backend.insert_tx_and_receipt(
+                    block.rpc_tx(idx).unwrap(),
+                    block.rpc_receipt(idx).unwrap(),
+                );
+            }
+        }
+        let mut reference = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
+
+        let b1_hash = format_hex_32(&engine.evm_block_at(1).unwrap().hash);
+        let b2_hash = format_hex_32(&engine.evm_block_at(2).unwrap().hash);
+        let unknown_hash = format_hex_32(&[0xff; 32]);
+
+        let mut router = MethodRouter::new();
+        for &m in &EVM_RPC_CORE_METHODS {
+            let _ = router.register(m, m);
+        }
+        for &m in &EVM_RPC_EXTRA_METHODS {
+            let _ = router.register(m, m);
+        }
+        let state = ServerState {
+            engine: Arc::new(RwLock::new(engine)),
+            evm_router: router,
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
+            serve_info: false,
+            serve_evm_rpc: true,
+            shutdown: Arc::new(AtomicBool::new(false)),
+        };
+
+        let requests = [
+            format!(r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBalance","params":["{}","latest"]}}"#, format_hex_20(&bob)),
+            format!(r#"{{"jsonrpc":"2.0","id":2,"method":"eth_getTransactionCount","params":["{}","latest"]}}"#, format_hex_20(&alice)),
+            r#"{"jsonrpc":"2.0","id":3,"method":"eth_gasPrice","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":4,"method":"eth_bigBlockGasPrice","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":5,"method":"eth_getBlockByNumber","params":["0x1",false]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":6,"method":"eth_getBlockByNumber","params":["0x1",true]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":7,"method":"eth_getBlockByNumber","params":["latest",true]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":8,"method":"eth_getBlockByNumber","params":["pending",false]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":9,"method":"eth_getBlockByNumber","params":["0x99",false]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByHash","params":["{b1_hash}",false]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":11,"method":"eth_getBlockByHash","params":["{b2_hash}",true]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":12,"method":"eth_getBlockByHash","params":["{unknown_hash}",false]}}"#),
+            r#"{"jsonrpc":"2.0","id":13,"method":"eth_getBlockTransactionCountByNumber","params":["0x1"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":14,"method":"eth_getBlockTransactionCountByNumber","params":["pending"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBlockTransactionCountByNumber","params":["0x99"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":16,"method":"eth_getBlockTransactionCountByHash","params":["{b1_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":17,"method":"eth_getBlockTransactionCountByHash","params":["{unknown_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":18,"method":"eth_getTransactionByHash","params":["{}"]}}"#, format_hex_32(&[0x11; 32])),
+            format!(r#"{{"jsonrpc":"2.0","id":19,"method":"eth_getTransactionByHash","params":["{}"]}}"#, format_hex_32(&[0x22; 32])),
+            format!(r#"{{"jsonrpc":"2.0","id":20,"method":"eth_getTransactionByHash","params":["{unknown_hash}"]}}"#),
+            r#"{"jsonrpc":"2.0","id":21,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","0x1"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":22,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","0x5"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":23,"method":"eth_getTransactionByBlockHashAndIndex","params":["{b2_hash}","0x0"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":24,"method":"eth_getTransactionReceipt","params":["{}"]}}"#, format_hex_32(&[0x11; 32])),
+            format!(r#"{{"jsonrpc":"2.0","id":25,"method":"eth_getTransactionReceipt","params":["{}"]}}"#, format_hex_32(&[0x22; 32])),
+            format!(r#"{{"jsonrpc":"2.0","id":26,"method":"eth_getTransactionReceipt","params":["{}"]}}"#, format_hex_32(&[0x33; 32])),
+            format!(r#"{{"jsonrpc":"2.0","id":27,"method":"eth_getTransactionReceipt","params":["{unknown_hash}"]}}"#),
+            r#"{"jsonrpc":"2.0","id":28,"method":"eth_getBlockReceipts","params":["0x1"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":29,"method":"eth_getBlockReceipts","params":["{b2_hash}"]}}"#),
+            r#"{"jsonrpc":"2.0","id":30,"method":"eth_getBlockReceipts","params":["pending"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":31,"method":"eth_getBlockReceipts","params":["{unknown_hash}"]}}"#),
+            r#"{"jsonrpc":"2.0","id":32,"method":"eth_getBlockReceipts","params":["0x99"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":33,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x2"}]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":34,"method":"eth_getLogs","params":[{{"blockHash":"{b2_hash}"}}]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":35,"method":"eth_getLogs","params":[{{"blockHash":"{unknown_hash}"}}]}}"#),
+            r#"{"jsonrpc":"2.0","id":36,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x2"}]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":37,"method":"eth_feeHistory","params":[2,"latest",[0,25,50,75,100]]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":38,"method":"eth_feeHistory","params":[0,"latest",[90,10]]}"#.to_string(),
+            // eth_getStorageAt across all #115 JsonStorageKey forms (string grammars, u64 integer,
+            // 32-byte array, named params) + strict rejection of non-u64 / wrong-len keys.
+            format!(r#"{{"jsonrpc":"2.0","id":39,"method":"eth_getStorageAt","params":["{}","0x0","latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":40,"method":"eth_getStorageAt","params":["{}","1","latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":41,"method":"eth_getStorageAt","params":["{}","0b0000_0001","latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":42,"method":"eth_getStorageAt","params":["{}","0o1","latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":43,"method":"eth_getStorageAt","params":["{}","{:064x}","latest"]}}"#, format_hex_20(&emitter), 1),
+            format!(r#"{{"jsonrpc":"2.0","id":44,"method":"eth_getStorageAt","params":["{}",1,"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":45,"method":"eth_getStorageAt","params":["{}",0,"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":46,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":47,"method":"eth_getStorageAt","params":{{"address":"{}","index":1,"block_id":"latest"}}}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":48,"method":"eth_getStorageAt","params":{{"address":"{}","index":"0x0"}}}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":49,"method":"eth_getStorageAt","params":["{}",-0,"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":50,"method":"eth_getStorageAt","params":["{}",1.0,"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":51,"method":"eth_getStorageAt","params":["{}",1e0,"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":52,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":53,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256],"latest"]}}"#, format_hex_20(&emitter)),
+            format!(r#"{{"jsonrpc":"2.0","id":54,"method":"eth_getBalance","params":["{}",{{"blockNumber":"0x2","blockHash":null}}]}}"#, format_hex_20(&bob)),
+            format!(r#"{{"jsonrpc":"2.0","id":55,"method":"eth_getBalance","params":["{}",{{"blockHash":"{b2_hash}","blockNumber":null}}]}}"#, format_hex_20(&bob)),
+        ];
+
+        for req in requests {
+            let (hl_status, _, hl_body) = handle_evm_rpc(req.as_bytes(), &state);
+            let (ref_status, ref_body) = reference.handle_http_body(req.as_bytes());
+            assert_eq!(hl_status, ref_status, "status mismatch on {req}");
+            assert_eq!(hl_body, ref_body, "byte-for-byte JSON mismatch on {req}");
+        }
 
         drop(state);
         let _ = std::fs::remove_dir_all(dir);

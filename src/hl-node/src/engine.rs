@@ -91,6 +91,7 @@ use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
 use crate::epochs::EpochTracker;
+use crate::evm_blocks::{EvmBlockStore, StoredEvmBlock, StoredEvmReceipt, StoredEvmTx};
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
@@ -110,6 +111,10 @@ const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115C2";
 
 /// Account state stored beside `checkpoint.bin`. Older checkpoints lack it.
 const LEDGERS_FILE: &str = "ledgers.bin";
+
+/// Executed HyperEVM blocks/txs/receipts/logs stored beside `checkpoint.bin`.
+/// Older checkpoints lack it; empty when no HyperEVM blocks were executed.
+const EVM_BLOCKS_FILE: &str = "evm_blocks.bin";
 
 /// Column family shared by live EVM state and gossip snapshots.
 const EVM_KV_FAMILY: &str = "default";
@@ -539,6 +544,7 @@ pub struct NodeEngine {
     last_begin_block_phases: Vec<&'static str>,
     last_action_results: Vec<ActionResult>,
     ledgers: Ledgers,
+    evm_blocks: EvmBlockStore,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
 }
@@ -635,6 +641,7 @@ impl NodeEngine {
                     last_begin_block_phases: Vec::new(),
                     last_action_results: Vec::new(),
                     ledgers: Ledgers::new(chain),
+                    evm_blocks: EvmBlockStore::new(),
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
                 };
@@ -713,7 +720,7 @@ impl NodeEngine {
 
         // The root below covers these bytes, including their absence.
         let ledger_path = cp_dir.join(LEDGERS_FILE);
-        let ledgers = match fs::read(&ledger_path) {
+        let mut ledgers = match fs::read(&ledger_path) {
             Ok(bytes) => Ledgers::decode(chain, &bytes).map_err(|e| {
                 EngineError::CheckpointLoad(format!("{}: {e}", ledger_path.display()))
             })?,
@@ -727,6 +734,18 @@ impl NodeEngine {
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::new(chain),
             Err(err) => return Err(err.into()),
         };
+
+        let evm_blocks_path = cp_dir.join(EVM_BLOCKS_FILE);
+        let evm_blocks = match fs::read(&evm_blocks_path) {
+            Ok(bytes) => EvmBlockStore::decode_canonical(&bytes).map_err(|e| {
+                EngineError::CheckpointLoad(format!("{}: {e}", evm_blocks_path.display()))
+            })?,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => EvmBlockStore::new(),
+            Err(err) => return Err(err.into()),
+        };
+        for (&block_height, block) in evm_blocks.blocks() {
+            ledgers.evm.record_block_hash(block_height, block.hash);
+        }
 
         let evm_kvs: BTreeMap<Vec<u8>, Vec<u8>> = rec.evm_kvs.into_iter().collect();
         let mut engine = Self {
@@ -746,6 +765,7 @@ impl NodeEngine {
             last_begin_block_phases: Vec::new(),
             last_action_results: Vec::new(),
             ledgers,
+            evm_blocks,
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
@@ -1723,6 +1743,63 @@ impl NodeEngine {
         &self.ledgers.evm
     }
 
+    /// Read an account's current HyperEVM balance in wei at the tip (`0` if absent).
+    pub fn evm_balance(&self, addr: &[u8; 20]) -> u128 {
+        self.ledgers.evm.account(addr).map_or(0, |a| a.balance)
+    }
+
+    /// Read an account's HyperEVM nonce at the tip, if the account exists in `EvmStateAdapter`.
+    pub fn evm_account_nonce(&self, addr: &[u8; 20]) -> Option<u64> {
+        self.ledgers.evm.account(addr).map(|a| a.nonce)
+    }
+
+    /// Borrow the persisted store of executed HyperEVM blocks, transactions, receipts, and logs.
+    pub fn evm_blocks(&self) -> &EvmBlockStore {
+        &self.evm_blocks
+    }
+
+    pub fn has_evm_blocks(&self) -> bool {
+        !self.evm_blocks.is_empty()
+    }
+
+    pub fn evm_block_at(&self, height: u64) -> Option<&StoredEvmBlock> {
+        self.evm_blocks.block_by_number(height)
+    }
+
+    pub fn evm_block_by_hash(&self, hash: &[u8; 32]) -> Option<&StoredEvmBlock> {
+        self.evm_blocks.block_by_hash(hash)
+    }
+
+    pub fn evm_block_number_by_hash(&self, hash: &[u8; 32]) -> Option<u64> {
+        self.evm_blocks.block_number_by_hash(hash)
+    }
+
+    pub fn evm_tx_by_hash(&self, hash: &[u8; 32]) -> Option<(&StoredEvmBlock, usize, &StoredEvmTx)> {
+        self.evm_blocks.tx_by_hash(hash)
+    }
+
+    pub fn evm_receipt_by_hash(
+        &self,
+        hash: &[u8; 32],
+    ) -> Option<(&StoredEvmBlock, usize, &StoredEvmReceipt)> {
+        self.evm_blocks.receipt_by_hash(hash)
+    }
+
+    pub fn latest_evm_parent_gas(&self, is_big_block: bool) -> Option<evm_rpc::gas_price::ParentGas> {
+        self.evm_blocks.latest_parent_gas(is_big_block)
+    }
+
+    /// Whether `hash` identifies the current tip block (the executed EVM block hash if one
+    /// was executed at `latest_height()`, otherwise the local block digest).
+    pub fn matches_tip_block_hash(&self, hash: [u8; 32]) -> bool {
+        let tip = self.latest_height();
+        if let Some(block) = self.evm_block_at(tip) {
+            block.hash == hash
+        } else {
+            self.block_digest_at_height(tip) == Some(hash)
+        }
+    }
+
     /// Mutably borrow the integrated HyperEVM state adapter.
     pub fn evm_state_mut(&mut self) -> LedgerMut<'_, EvmStateAdapter> {
         LedgerMut { engine: self, get: |l| &l.evm, get_mut: |l| &mut l.evm }
@@ -1801,12 +1878,13 @@ impl NodeEngine {
             timestamp,
             raw_base_fee_wei,
             spec_id,
-            cfg,
+            cfg.clone(),
             txs,
             read_provider,
             is_core_writer_action_disabled,
             sink,
         )?;
+        self.record_executed_evm_block(height, timestamp, false, raw_base_fee_wei, &cfg, txs, &res);
         self.refresh_state_root();
         Ok(res)
     }
@@ -1832,14 +1910,55 @@ impl NodeEngine {
             timestamp,
             raw_base_fee_wei,
             spec_id,
-            cfg,
+            cfg.clone(),
             txs,
             read_provider,
             is_core_writer_action_disabled,
             sink,
         )?;
+        self.record_executed_evm_block(height, timestamp, true, raw_base_fee_wei, &cfg, txs, &res);
         self.refresh_state_root();
         Ok(res)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn record_executed_evm_block(
+        &mut self,
+        height: u64,
+        timestamp: u64,
+        is_big_block: bool,
+        raw_base_fee_wei: u64,
+        cfg: &evm::ExecutorConfig,
+        txs: &[evm::Transaction],
+        output: &evm::BlockOutput,
+    ) {
+        let parent_hash = if height > 0 {
+            self.evm_blocks
+                .block_by_number(height - 1)
+                .map(|b| b.hash)
+                .unwrap_or_else(|| self.ledgers.evm.recorded_block_hash(height - 1))
+        } else {
+            [0u8; 32]
+        };
+        let base_fee_per_gas = evm::clamp_base_fee_wei(raw_base_fee_wei);
+        let stored = StoredEvmBlock::from_execution_checked(
+            height,
+            parent_hash,
+            timestamp,
+            is_big_block,
+            output.block_gas_limit,
+            base_fee_per_gas,
+            cfg,
+            txs,
+            output,
+            |hash| self.evm_blocks.has_tx_hash_outside_block(hash, height),
+            |hash| self.evm_blocks.has_block_hash_outside_block(hash, height),
+        );
+        let block_hash = stored.hash;
+        self.evm_blocks
+            .insert_block(stored)
+            .expect("from_execution_checked guarantees unique restorable block");
+        self.ledgers.evm.record_block_hash(height, block_hash);
     }
 
     pub fn state_summary_json(&self) -> String {
@@ -2021,7 +2140,7 @@ impl NodeEngine {
     }
 
     /// Hash actual local block, EVM and ledger state with the #115 reduction-tree
-    /// encoder. These three local integrity leaves have no #115 slot meanings.
+    /// encoder. These local integrity leaves (`0..=3`) have no #115 slot meanings.
     /// Use `Node115RootReport::compute_state_root` for the fail-closed 59-slot API.
     pub fn compute_state_root(&self) -> Result<[u8; 32], EngineError> {
         let mut rows = vec![
@@ -2039,6 +2158,13 @@ impl NodeEngine {
             rows.push(ReductionRow {
                 index: 2,
                 value: ReductionNode::Leaf(blake3_hash(&ledgers)),
+            });
+        }
+        let evm_blocks = self.evm_blocks.encode();
+        if !evm_blocks.is_empty() {
+            rows.push(ReductionRow {
+                index: 3,
+                value: ReductionNode::Leaf(blake3_hash(&evm_blocks)),
             });
         }
         compute_reduction_tree_root(&rows)
@@ -2112,6 +2238,7 @@ impl NodeEngine {
             self.commit_store.committed_round,
         );
         let ledgers = self.ledgers.encode();
+        let evm_blocks = self.evm_blocks.encode();
         let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
         checkpoint_dir::publish(
             &cp_dir,
@@ -2119,6 +2246,7 @@ impl NodeEngine {
                 ("checkpoint.bin", &compressed),
                 // Written even when empty, so that it always replaces an older one.
                 (LEDGERS_FILE, &ledgers),
+                (EVM_BLOCKS_FILE, &evm_blocks),
                 ("lt_hashes.json", lt_json.as_bytes()),
                 ("abci_state_meta.json", meta_json.as_bytes()),
                 ("CHECKPOINT_COMPLETE", b""),
