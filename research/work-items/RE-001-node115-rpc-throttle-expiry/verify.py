@@ -269,7 +269,7 @@ def controls(data):
         changed = bytearray(data)
         changed[off] ^= 1
         try:
-            observe(changed, body_hashes=False, exports=False)
+            observe(bytes(changed), body_hashes=False, exports=False)
         except ValueError as error:
             result.append({'control': label, 'file_offset': hex(off), 'rejection': str(error)})
         else:

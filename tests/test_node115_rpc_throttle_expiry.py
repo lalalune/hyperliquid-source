@@ -3,7 +3,9 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,8 +49,9 @@ class NativeEvidence(unittest.TestCase):
     def test_whole_image_body_and_native_export_guards_are_independent(self):
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(self.data[:-1])
-        changed = bytearray(self.data)
-        changed[self.verify.Image(changed).off(0x2e098e0)] ^= 1
+        sample = bytearray(self.data)
+        sample[self.verify.Image(self.data).off(0x2e098e0)] ^= 1
+        changed = bytes(sample)
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(changed)
         with self.assertRaisesRegex(ValueError, 'body digest'):
@@ -60,6 +63,20 @@ class NativeEvidence(unittest.TestCase):
         actual = self.relations.evaluate(self.data)
         self.assertEqual(actual, json.loads((PACKET / 'relations.json').read_text()))
         self.assertGreaterEqual(len(actual['counterfactuals']), 3)
+
+
+class RequestExpiry(unittest.TestCase):
+    def test_sweep_clock_and_diagnostic_sources(self):
+        result = subprocess.check_output([sys.executable, "-B", PACKET / "cadence.py"], cwd=ROOT)
+        self.assertEqual(result, (PACKET / "cadence.log").read_bytes())
+
+    def test_commit_misses_completion_and_pending_ranges(self):
+        with tempfile.TemporaryDirectory() as target:
+            subprocess.run([
+                "cargo", "+1.95.0", "test", "--offline", "--locked",
+                "--manifest-path", ROOT / "src/node115-consensus/Cargo.toml",
+                "--target-dir", target, "--test", "request_expiry",
+            ], check=True, cwd=ROOT)
 
 
 if __name__ == '__main__':

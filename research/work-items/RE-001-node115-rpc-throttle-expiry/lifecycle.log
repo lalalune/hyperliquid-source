@@ -1,0 +1,102 @@
+[before-execution]
+time=0.000000000 book=1 last_word=Some(18) queued=[18]
+time=60.000000000 book=1 last_word=Some(18) queued=[18]
+time=60.000000001 book=1 last_word=Some(18) queued=[18]
+time=60.000000002 book=1 last_word=Some(18) queued=[18]
+
+[after-execution]
+time=0.000000000 book=1 last_word=Some(18) queued=[18]
+time=60.000000000 book=1 last_word=Some(18) queued=[18]
+time=60.000000001 book=0 last_word=None queued=[18]
+time=60.000000002 book=1 last_word=Some(21) queued=[18, 21]
+
+[relations-base]
+ERROR: test_operand_derived_relations_and_counterfactuals (test_node115_rpc_throttle_expiry.NativeEvidence.test_operand_derived_relations_and_counterfactuals)
+ValueError: Expected ELF64 little-endian input
+ERROR: test_whole_image_body_and_native_export_guards_are_independent (test_node115_rpc_throttle_expiry.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent)
+ValueError: Expected ELF64 little-endian input
+FAIL: test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_rpc_throttle_expiry.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards)
+Ran 4 tests in 4.511s
+FAILED (failures=1, errors=2)
+
+[existing]
+PASS: 4 complete FDEs / 34503 bytes
+PASS: 125 deep corruption controls
+PASS: strict throttle expiry, flagged diagnostics and native operand controls
+
+[targeted]
+[1/4] test_block_displacement_115.py
+Ran 2 tests in 5.464s
+OK
+[2/4] test_byte_window_overlaps.py
+Ran 11 tests in 0.499s
+OK
+[3/4] test_byte_window_overlaps_validation.py
+Ran 6 tests in 1.340s
+OK
+[4/4] test_node115_rpc_throttle_expiry.py
+Ran 6 tests in 37.914s
+OK
+Isolated unittest discovery: 4 files attempted; 0 failed.
+
+[debug]
+Running tests/commit_requests.rs (src/node115-consensus/target/debug/deps/commit_requests-e81eee6a2cdf067a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/multistep_trace.rs (src/node115-consensus/target/debug/deps/multistep_trace-cd03341d31a001da)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/register_batches.rs (src/node115-consensus/target/debug/deps/register_batches-81bbc68428c94ccf)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/request_expiry.rs (src/node115-consensus/target/debug/deps/request_expiry-c34bb520135ec6b0)
+test empty_sweep_advances_the_gate_across_new_year ... ok
+test every_four_request_partition_preserves_the_survivors_and_report_order ... ok
+test pending_miss_can_be_requested_again_only_after_the_sweep ... ok
+test removal_uses_request_time_and_only_reports_pending_ranges ... ok
+test retry_at_equality_resets_the_request_clock ... ok
+test upper_date_overflow_keeps_both_deadlines_closed ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/timed_vote_map.rs (src/node115-consensus/target/debug/deps/timed_vote_map-2b24902c4dec88c5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/vote_batches.rs (src/node115-consensus/target/debug/deps/vote_batches-7d18d4328d23398a)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+[release]
+Running tests/commit_requests.rs (src/node115-consensus/target/release/deps/commit_requests-1069f7a8237d78b8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/multistep_trace.rs (src/node115-consensus/target/release/deps/multistep_trace-3f9450a271dab1ce)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/register_batches.rs (src/node115-consensus/target/release/deps/register_batches-b1111ba841458665)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/request_expiry.rs (src/node115-consensus/target/release/deps/request_expiry-96dd41f4f2e69a74)
+test empty_sweep_advances_the_gate_across_new_year ... ok
+test every_four_request_partition_preserves_the_survivors_and_report_order ... ok
+test pending_miss_can_be_requested_again_only_after_the_sweep ... ok
+test removal_uses_request_time_and_only_reports_pending_ranges ... ok
+test retry_at_equality_resets_the_request_clock ... ok
+test upper_date_overflow_keeps_both_deadlines_closed ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/timed_vote_map.rs (src/node115-consensus/target/release/deps/timed_vote_map-11c3111f7a8aaa28)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/vote_batches.rs (src/node115-consensus/target/release/deps/vote_batches-503c9d2c8377e0b1)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[controls27]
+cadence-equality rejected by 3 tests empty_sweep_advances_the_gate_across_new_year
+age-equality rejected by 4 tests empty_sweep_advances_the_gate_across_new_year
+accepted-clock rejected by 3 tests every_four_request_partition_preserves_the_survivors_and_report_order
+pending-only rejected by 2 tests every_four_request_partition_preserves_the_survivors_and_report_order
+silent-removal rejected by 2 tests every_four_request_partition_preserves_the_survivors_and_report_order
+previous-pass rejected by 3 tests empty_sweep_advances_the_gate_across_new_year
+stored-word rejected by 3 tests every_four_request_partition_preserves_the_survivors_and_report_order
+empty-sweep rejected by 1 tests empty_sweep_advances_the_gate_across_new_year
+all 8 controls rejected
+
+[clock-check]
+146097 days, two subsecond forms, three boundaries, two decisions: 1753164 passed
+
+[input SHA-256]
+08f8785ffadd9a1f4f60faa2ebce71b1d0fbc0ab678352a90bd73740de1c7163  src/node115-consensus/src/voting/request.rs
+ce6e43d9b59b10d27b5b31456adb11d30c4c7f02ca787ecc1622f7992e03b3b8  src/node115-consensus/tests/request_expiry.rs
+d08ab3aaa7212a8b12994817e57339b90e23343ad14467d8d792a18026a6d95b  src/node115-consensus/src/voting/request/state.rs
+e03e86c0459496d26aacde04ddf79f129dbb380d79077bd1f374931c5a7e16e8  src/node115-consensus/src/voting/proposal_time.rs
+cd47df028bfde1384bb5d9e650a329f593817d3a4c8628232800110fab508e6a  src/node115-consensus/Cargo.lock
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock

@@ -62,6 +62,68 @@ impl<F: FnMut([u8; 32], u8) -> Option<u64>> VoteRequests<'_, F> {
     }
 }
 
+fn deadline((date, seconds, nanos): state::RequestTime, delta: u32) -> state::RequestTime {
+    use super::proposal_order::ProposalOrderKey;
+    let ProposalOrderKey(d, s, n) = ProposalOrderKey(date, seconds, nanos).after_seconds(delta);
+    (d, s, n)
+}
+
+/// One pending range in the diagnostic at 0x2e0ff5e. The writer at
+/// 0x27860c0 emits the word at +32 before the 32 bytes at +0.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExpiredRequest {
+    pub until_block_hash: [u8; 32],
+    pub after_round: u64,
+}
+
+/// Both counts include completed entries. Only expired requests still
+/// pending appear in the list, in request book order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PruneReport {
+    pub before: usize,
+    pub after: usize,
+    pub pending: Vec<ExpiredRequest>,
+}
+
+/// End-of-step sweep at 0x2e0f986. Supply valid packed timestamps and
+/// retain `last_sweep` across calls, independently of the request book.
+/// A first pass (absent date) or a clock strictly past the 60-second
+/// gate returns a report, even if the book is empty. The 30-second
+/// lifetime starts at the accepted request, including for completed rows.
+pub fn prune_if_due(
+    book: &mut state::RequestBook,
+    last_sweep: &mut Option<state::RequestTime>,
+    now: state::RequestTime,
+) -> Option<PruneReport> {
+    if let Some(last) = *last_sweep
+        && last.0 != 0
+        && now <= deadline(last, 60)
+    {
+        return None;
+    }
+    *last_sweep = Some(now);
+    let before = book.len();
+    let mut pending = Vec::new();
+    book.retain(|&hash, entry| {
+        if now <= deadline(entry.requested_at, 30) {
+            return true;
+        }
+        if entry.pending {
+            pending.push(ExpiredRequest {
+                until_block_hash: hash,
+                after_round: entry.word,
+            });
+        }
+        false
+    });
+    Some(PruneReport {
+        before,
+        after: book.len(),
+        pending,
+    })
+}
+
 /// Request sink for a single state clock and store word. Both the clock and
 /// saved completion times must be valid packed dates and times. At 0x2e20527
 /// the retry delay is one second, measured from completion, not submission.
@@ -71,15 +133,10 @@ pub fn timed_requests<'a>(
     now: state::RequestTime,
     word: u64,
 ) -> VoteRequests<'a, impl FnMut([u8; 32], u8) -> Option<u64> + 'a> {
-    use super::proposal_order::ProposalOrderKey;
     VoteRequests {
         actions,
         decide: move |hash, reason| {
-            state::decide(book, hash, reason, now, word, |(date, seconds, nanos)| {
-                let ProposalOrderKey(d, s, n) =
-                    ProposalOrderKey(date, seconds, nanos).after_seconds(1);
-                (d, s, n)
-            })
+            state::decide(book, hash, reason, now, word, |last| deadline(last, 1))
         },
     }
 }
