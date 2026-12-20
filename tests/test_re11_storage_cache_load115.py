@@ -123,7 +123,16 @@ class ExactTypeControls(unittest.TestCase):
                          (t.cap_to_buckets, (True,)),
                          (t.cap_to_buckets, (Va(3),)),
                          (t.grow_cap, (True,)),
-                         (t.grow_cap, (Va(8),))):
+                         (t.grow_cap, (Va(8),)),
+                         (t.bytes_hash, (bytes(32), 7, [True, 22])),
+                         (t.bytes_hash, (bytes(32), True, [11, 22])),
+                         (t.bytes_hash, (Blob(bytes(32)), 7, [11, 22])),
+                         (t.hash_key, (bytes(32), 7, [True, 22])),
+                         (t.hash_key, (bytes(32), 7, [11, 22], {'no_rol'})),
+                         (t.hash_addr, (bytes(20), 7, 9, ['addr_swap'])),
+                         (t.hash_addr, (bytes(20), 7, True)),
+                         (t.hash_slot_key, (bytes(32), 7, 9, {'key_limb_swap'})),
+                         (t.hash_slot_key, (Blob(bytes(32)), 7, 9))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
