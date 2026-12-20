@@ -253,5 +253,56 @@ class StackControl115(unittest.TestCase):
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.ps_kind(0x60), ('PUSH', 1))
+        self.assertEqual(t.ps_name(0x80), 'DUP1')
+        self.assertEqual(t.ps_pick({0: 7}, 0), 7)
+        self.assertEqual(t.cf_le(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.cf_sat64(5), 5)
+        self.assertEqual(t.cf_sat64(1 << 64), (1 << 64) - 1)
+        self.assertEqual(t.wtag(None), '-')
+        self.assertEqual(t.wtag(5), '0x5')
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', True, 2)),
+                         (t.ps_kind, (True,)),
+                         (t.ps_kind, (Va(0x60),)),
+                         (t.ps_name, (Va(0x80),)),
+                         (lambda: t.ps_pick(Map({0: 7}), 0), ()),
+                         (lambda: t.ps_pick({0: 7}, Va(0)), ()),
+                         (t.cf_le, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.cf_le, (b'\x34\x12', 0, Va(2))),
+                         (t.cf_sat64, (True,)),
+                         (lambda: t.cf_sat64(5, Mut()), ()),
+                         (t.wtag, (True,)),
+                         (t.wtag, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
