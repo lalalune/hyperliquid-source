@@ -113,6 +113,8 @@ LOCATIONS = MappingProxyType({
 
 
 def location(data, rel, va):
+    if type(data) is not bytes:
+        raise ValueError('location requires exact bytes data')
     if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
         raise ValueError('Location address must be an exact qword integer')
     if type(rel) is not dict:
@@ -129,6 +131,8 @@ def location(data, rel, va):
 
 def call_census(data, targets):
     """Direct rel32 calls to each target, from one pass over .text."""
+    if type(data) is not bytes:
+        raise ValueError('call census requires exact bytes data')
     if type(targets) not in (list, tuple) or not targets:
         raise ValueError('call targets must be a non-empty list')
     if any(type(t) is not int or not 0 <= t < (1 << 64) for t in targets):
@@ -148,6 +152,8 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -219,6 +225,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
