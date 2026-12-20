@@ -45,13 +45,24 @@ def _exact_entries(entries):
 
 
 def _exact_entry(entry):
-    if type(entry) is not dict:
+    # An entry is the documented {"f10", "e50"} record: a
+    # foreign key (or a str-subclass spelling of a field)
+    # hides beside the shape the getters walk, so the sum
+    # would run over a record that is not the modelled
+    # entry. Only the key set is pinned here; a field the
+    # running getter never reads (e50 in getter A) stays
+    # unread, and a missing read field keeps its KeyError.
+    if type(entry) is not dict or any(
+            type(key) is not str for key in entry) or not (
+            set(entry) <= {"f10", "e50"}):
         raise ValueError("entry must be an exact dict")
     return entry
 
 
-def _exact_dict(value, what):
-    if type(value) is not dict:
+def _exact_dict(value, what, allowed):
+    if type(value) is not dict or any(
+            type(key) is not str for key in value) or not (
+            set(value) <= allowed):
         raise ValueError("%s must be an exact dict" % what)
     return value
 
@@ -82,7 +93,8 @@ def getter_b(entries):
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
     entries = _exact_dict(_exact_dict(_exact_dict(
-        outer, "outer")["member788"], "member")["sub30"], "sub-object")["entries"]
+        outer, "outer", {"member788"})["member788"], "member",
+        {"sub30"})["sub30"], "sub-object", {"entries"})["entries"]
     # The getter is one of the two modelled callables: any
     # other callable fabricates a total neither modelled
     # getter computes, and a non-callable crashes raw where
