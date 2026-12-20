@@ -383,6 +383,17 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertTrue(s.record_hist(2, 3))
         self.assertEqual(s.hists[2], [3.0])
 
+    def test_timed_lock_presence_exact_bools(self):
+        for bad in ("false", 1, 0, None, []):
+            with self.assertRaises(ValueError):
+                m.timed_lock_allowed(bad, True, 5, 52)
+            with self.assertRaises(ValueError):
+                m.timed_lock_allowed(True, bad, 5, 52)
+        # Absent stats/clock: level and code stay unread.
+        self.assertFalse(m.timed_lock_allowed(False, True, "x", True))
+        self.assertFalse(m.timed_lock_allowed(True, False, "x", True))
+        self.assertTrue(m.timed_lock_allowed(True, True, 5, 52))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
