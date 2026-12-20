@@ -407,18 +407,37 @@ class XXH3State:
         self.seed = 0
         self.custom_secret = None
 
+    def _require_fields(self, *names):
+        # A field deleted after construction used to crash the
+        # read path with AttributeError -- in update(), after
+        # total_len had already moved -- instead of the
+        # ValueError every other malformed state gets.
+        state = object.__getattribute__(self, '__dict__')
+        for name in names:
+            if type(state) is not dict or name not in state:
+                raise ValueError(
+                    'streaming state is missing field %r' % name)
+
     def secret(self):
+        self._require_fields('custom_secret', 'inline_secret')
         if self.custom_secret is not None:
             return self.custom_secret
         return bytes(self.inline_secret)
 
     def _check_live(self):
+        self._require_fields(
+            'initialised', 'acc', 'inline_secret', 'buffer',
+            'buffered_size', 'use_seed', 'nb_stripes_so_far',
+            'total_len', 'nb_stripes_per_block', 'secret_limit',
+            'seed', 'custom_secret')
         if not self.initialised:
             raise ValueError('update/digest before reset (uninitialised '
                              'state: contract-undefined)')
 
     def reset(self):
         """ROCKSDB_XXH3_64bits_reset: NULL -> 1, else init and return 0."""
+        # reset() reassigns every field except these two.
+        self._require_fields('inline_secret', 'buffer')
         self.initialised = True
         self.acc = list(ACC_INIT)
         self.buffered_size = 0
