@@ -224,6 +224,35 @@ class NativeWidthTest(unittest.TestCase):
             subject.render_snapshot(_snapshot(sequence=True),
                                     [{"slot": 1, "value": 2}])
 
+    def test_qword_and_dword_reads_are_exact_integers(self):
+        # An int subclass whose __and__ spells 0x1111 must not be
+        # read as that word when its face value is something else:
+        # every snapshot qword/dword field (and the walker slot)
+        # refuses it with ValueError, like bool above.
+        class Sneaky(int):
+            def __and__(self, other):
+                return 0x1111 & other
+
+        with self.assertRaises(ValueError):
+            subject.elapsed_ns(Sneaky(5), 0)
+        with self.assertRaises(ValueError):
+            subject.walk_chain(
+                [{"slot": Sneaky(subject.WALKER), "value": 7}])
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(_snapshot(sequence=Sneaky(5)),
+                                    [{"slot": 1, "value": 2}])
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(
+                _snapshot(counts=[Sneaky(0)] + [0] * 13),
+                [{"slot": 1, "value": 2}])
+        # Exact ints keep working, wide spellings still wrap.
+        self.assertEqual(subject.elapsed_ns(5, 0), 5)
+        self.assertEqual(
+            subject.walk_chain(
+                [{"slot": (1 << 64) + subject.WALKER, "value": 9},
+                 {"slot": 0x1234, "value": 7}]),
+            7)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
