@@ -498,7 +498,11 @@ def parse_call_sites(data, secs, fde):
     stop = pos + length
     if stop > limit or stop > type_base:
         raise ValueError('call-site table outside section')
+    if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+            or not 0 <= fde['start'] < fde['end'] <= (1 << 64):
+        raise ValueError('LSDA FDE range outside u64 address space')
     rows = []
+    previous_end = 0
     while pos < stop:
         record = pos
         relative, pos = uleb(data, pos, stop)
@@ -506,11 +510,15 @@ def parse_call_sites(data, secs, fde):
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
         extent = fde['end'] - fde['start']
-        if relative + span > extent or (landing and landing >= extent):
+        if span == 0 or relative < previous_end or relative + span > extent \
+                or (landing and landing >= extent):
             raise ValueError('LSDA row outside FDE')
+        previous_end = relative + span
         rows.append((fde['start']+relative, fde['start']+relative+span,
                      fde['start']+landing if landing else None, action,
                      record, bytes(data[record:pos]).hex()))
+    if not rows:
+        raise ValueError('empty LSDA call-site table')
     return rows
 
 
