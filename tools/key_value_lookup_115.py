@@ -136,7 +136,14 @@ def _key_bytes(value, name):
     # a str/list spelling would otherwise silently miss (or
     # match by element values).
     if isinstance(value, (bytes, bytearray, memoryview)):
-        return memoryview(value).tobytes()
+        view = memoryview(value)
+        if view.ndim != 1 or not view.c_contiguous:
+            # tobytes() would compact a strided view or flatten a
+            # multi-dimensional one, fabricating a memcmp hit on
+            # a key the caller never supplied.
+            raise ValueError("%s must be bytes-like, got %s"
+                             % (name, type(value).__name__))
+        return view.tobytes()
     raise ValueError("%s must be bytes-like, got %s"
                      % (name, type(value).__name__))
 
