@@ -38,7 +38,14 @@ def _bytes_like(value, name):
     # Exact buffer types only: a bytes/bytearray subclass can
     # override __bytes__ and substitute different chunk content
     # than the buffer it was constructed with.
-    if type(value) not in (bytes, bytearray, memoryview):
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and (value.ndim != 1
+                                           or not value.c_contiguous)):
+        # A strided or multi-dimensional view compacts to chunk
+        # bytes that exist nowhere contiguous: a gathered
+        # 16-byte chunk would pass the length check and build a
+        # key the two stores never wrote. Wide-format contiguous
+        # views keep measuring in underlying bytes, as pinned.
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
