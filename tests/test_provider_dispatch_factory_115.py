@@ -348,6 +348,39 @@ class TestExactShapes(unittest.TestCase):
             registry_dispatcher("CTR", ConfigOptions(), Holder(),
                                 err)[1], "configure-error")
 
+    def test_deleted_modelled_fields_refuse_cleanly(self):
+        # A field deleted after construction crashed raw with
+        # AttributeError instead of refusing like every other
+        # malformed spelling.
+        status = Status()
+        del status.code
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        control = ControlBlock()
+        del control.use_count
+        with self.assertRaises(ValueError):
+            control.release()
+        ptr = SharedPtr()
+        del ptr.ptr
+        with self.assertRaises(ValueError):
+            ptr.is_null()
+        holder = Holder()
+        del holder.cipher
+        with self.assertRaises(ValueError):
+            dispatch("ROT13", 32, holder)
+        holder = Holder(SharedPtr("old", ControlBlock()))
+        del holder.cipher.control
+        with self.assertRaises(ValueError):
+            holder.store_cipher(SharedPtr())
+        opts = ConfigOptions()
+        del opts.byte_0x01
+        with self.assertRaises(ValueError):
+            opts.byte_01()
+        cipher = ROT13BlockCipher(32)
+        del cipher.groups_registered
+        with self.assertRaises(ValueError):
+            cipher.register_group(GROUP_NAME, MAP_BLOCK)
+
     def test_wrapper_guard_flag_must_be_exact_bool(self):
         for bad in ("false", [0], 2, None):
             with self.assertRaises(ValueError):
