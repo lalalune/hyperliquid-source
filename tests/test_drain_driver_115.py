@@ -399,6 +399,36 @@ def test_noncallable_callbacks_refuse_before_any_state_lands():
         assert calls == [] and outer["flag"] == 257
 
 
+def test_prepare_move_result_must_be_exact_dict():
+    # A list/string/dict-subclass move result was swapped into
+    # outer["inner"] unchecked and the old refcount decremented.
+    # It must refuse before the swap, init, or release lands.
+    class Lying(dict):
+        pass
+
+    for bad_new in (["inner"], "inner", Lying(refcount=1, list=[]),
+                    None, 7):
+        outer = make_outer(flag=0, refcount=2, items=["x"])
+        old = outer["inner"]
+        calls = []
+        try:
+            prepare(outer, lambda o, i, bad=bad_new: bad,
+                    lambda n: calls.append("init"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "malformed move result accepted: %r" % (bad_new,))
+        assert calls == [] and outer["inner"] is old
+        assert old["refcount"] == 2 and "released" not in old
+    # A plain dict still swaps, publishes before init, releases.
+    outer = make_outer(flag=0, refcount=2, items=["x"])
+    old = outer["inner"]
+    new = {"refcount": 1, "list": []}
+    assert prepare(outer, lambda o, i: new, lambda n: None) is new
+    assert outer["inner"] is new and old["refcount"] == 1
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
