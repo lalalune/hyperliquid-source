@@ -57,10 +57,13 @@ def _exact(value, name, mask=MASK):
 
 
 def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias.
-    if isinstance(value, (bytes, bytearray)):
+    # A native byte buffer: str/list spellings never alias, and
+    # neither do bytes/bytearray subclasses -- as in the sibling
+    # hash64_61c38a0_115 model of the same 0x61c38a0 hash, only
+    # the exact buffer types spell the bytes the body reads.
+    if type(value) is bytes or type(value) is bytearray:
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         if value.ndim != 1 or not value.c_contiguous:
             # tobytes() would compact a strided view or flatten a
             # multi-dimensional one, spelling a buffer the caller
