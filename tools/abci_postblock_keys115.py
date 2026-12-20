@@ -372,7 +372,9 @@ def named_section(secs, name):
 
 
 def file_offset(data, secs, va, size, executable=False):
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    # Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or range')
     require(va + size <= 1 << 64, 'address range overflows')
     matches = [s for s in secs if s['type'] != 8 and
