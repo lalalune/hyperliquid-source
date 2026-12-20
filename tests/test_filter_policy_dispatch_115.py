@@ -258,6 +258,49 @@ class TestControlBlock(unittest.TestCase):
             [0x60B1DA0, 0x60B1E60, 0x60B1DD0, 0x60B1E70, 0x60B1DF0])
 
 
+class TestExactTypes(unittest.TestCase):
+    def test_status_code_exact_byte(self):
+        class Code(int):
+            pass
+
+        class Message(str):
+            pass
+
+        for code in (True, Code(4), -1, 256):
+            with self.assertRaises(ValueError):
+                Status(code)
+        with self.assertRaises(ValueError):
+            Status(K_OK, Message("ok"))
+        self.assertEqual(Status(K_INVALID_ARGUMENT, "bad").code,
+                         K_INVALID_ARGUMENT)
+
+    def test_factory_record_exact_qwords_and_functor(self):
+        for args in ((True, 0x1000), (1 << 64, 0x1000),
+                     (0x1000, -1), (0x1000, 0x2000, 16),
+                     (0x1000, 0x2000, bytearray(16)),
+                     (0x1000, 0x2000, b"\x00" * 3)):
+            with self.assertRaises(ValueError):
+                FactoryRecord(*args)
+        self.assertEqual(FactoryRecord(0x1000, 0x2000).functor,
+                         b"\x00" * 16)
+
+    def test_pattern_and_message_exact_text(self):
+        class Name(str):
+            pass
+
+        for call in (
+                lambda: pattern_matches("CTR", [("://test", 2.0)],
+                                        "CTR://test"),
+                lambda: pattern_matches("CTR", [], Name("CTR")),
+                lambda: pattern_matches("CTR", (("://test", 2),),
+                                        "CTR://test"),
+                lambda: status_message(Name("a"), "b")):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertTrue(pattern_matches("CTR", [("://test", 2)],
+                                        "CTR://test"))
+
+
 class TestIdentities(unittest.TestCase):
     def test_addresses(self):
         self.assertEqual((DISPATCH, LOOKUP), (0x6136B40, 0x6136650))
