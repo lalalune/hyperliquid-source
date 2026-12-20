@@ -39,7 +39,7 @@ def _canonical_path(relative, what):
     placement silently dropped out of the census instead of failing.
     Refuse respellings rather than normalize them.
     """
-    if (not isinstance(relative, str) or not relative
+    if (type(relative) is not str or not relative
             or '\\' in relative or ':' in relative
             or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
         raise ValueError(f'invalid census {what} path: {relative!r}')
@@ -71,7 +71,7 @@ def _check_prefix(prefix):
     window in the registry; a non-string prefix crashed with a bare
     TypeError (or, with no windows to scan, silently answered {}).
     """
-    if not isinstance(prefix, str) or not prefix:
+    if type(prefix) is not str or not prefix:
         raise ValueError(f'invalid census window prefix: {prefix!r}')
     return prefix
 

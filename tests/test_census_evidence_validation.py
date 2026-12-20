@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import census_evidence as ce  # noqa: E402
 from census_evidence import own_placements, owned_repeat_extents  # noqa: E402
 
 DIGEST = 'a' * 64
@@ -164,6 +165,18 @@ class CensusReaderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             own_placements(self.root, registry, 'mine-')
 
+
+
+class ExactCensusSpellingsTest(unittest.TestCase):
+    def test_path_and_prefix_require_exact_str(self):
+        class Text(str): pass
+        with self.assertRaises(ValueError):
+            ce._canonical_path(Text('research/x.json'), 'shard')
+        with self.assertRaises(ValueError):
+            ce._check_prefix(Text('mine-'))
+        self.assertEqual(ce._canonical_path('research/x.json', 'shard'),
+                         'research/x.json')
+        self.assertEqual(ce._check_prefix('mine-'), 'mine-')
 
 if __name__ == '__main__':
     unittest.main()
