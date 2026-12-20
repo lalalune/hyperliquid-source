@@ -67,15 +67,32 @@ def check_arm_classes(rows):
     # 92 rows all claiming index 0 with bogus tags -- or a
     # zero-byte arm carrying a GOT slot -- passed as the recorded
     # 20/72/0 inventory as long as the class counts matched.
-    if len(rows) != COUNT or any(
+    # Each arm target is likewise the canonical hex VA generate()
+    # records for a table entry inside the dispatcher extent, all
+    # 92 distinct, and the prefix column is the 12 target bytes as
+    # 24 lowercase hex digits: before, duplicate/outside/
+    # non-canonical targets and empty/non-hex prefixes also passed
+    # as the recorded inventory.
+    def _target_va(text):
+        try:
+            value = int(text, 16)
+        except ValueError:
+            return False
+        return text == hex(value) and START <= value < END
+
+    if len(rows) != COUNT or len({r[2] for r in rows}) != COUNT or any(
             r[0] != i or r[1] != hex(TAG_BASE + i)
+            or not _target_va(r[2])
+            or len(r[4]) != 24
+            or any(c not in '0123456789abcdef' for c in r[4])
             or r[3] not in ('indirect-call', 'zero-byte-local-prefix',
                             'other-prefix')
             or (r[3] != 'indirect-call' and (r[5] or r[6] or r[7]))
             for i, r in enumerate(rows)):
         raise ValueError('check_arm_classes requires exact rows: the '
-                         '92 arms in index/tag order with call fields '
-                         'only on indirect-call arms')
+                         '92 arms in index/tag order with distinct '
+                         'in-extent target VAs, 12-byte hex prefixes, '
+                         'and call fields only on indirect-call arms')
     call_rows = [r for r in rows if r[3] == 'indirect-call']
     calls = len(call_rows)
     zero = sum(r[3] == 'zero-byte-local-prefix' for r in rows)
