@@ -373,6 +373,27 @@ check("delete fast destroyed", victim.destroyed, True)
 check("delete fast size", victim.deleted_size, STATISTICS_IMPL_SIZE)
 check("delete none ok", delete_object(None), None)
 
+# --- hash_bytes strided view ------------------------------------------
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+for _raw in (b"hello", b"hello world hello!"):
+    for _view in (_spaced(_raw), memoryview(_raw)[::-1],
+                  memoryview(bytearray(_raw * 2)).cast(
+                      "B", (2, len(_raw)))):
+        try:
+            hash_bytes(_view)
+            check("strided view refused", False, True)
+        except ValueError:
+            check("strided view refused", True, True)
+check("contiguous view hash", hash_bytes(memoryview(b"hello")),
+      hash_bytes(b"hello"))
+
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)
