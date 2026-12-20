@@ -181,5 +181,37 @@ class TestRender(Fixture):
             self.assertIn("\n" + offset + "\t", text)
 
 
+class ExactHelperInputs(unittest.TestCase):
+    def test_bool_float_and_op_spellings_refused(self):
+        # is_nan(True) read bits 1, arith fell through to division for
+        # any unknown op, and smin could return the bool True itself
+        # as the selected f64 bits.
+        one = fr.to_bits(1.0)
+        for call in (lambda: fr.is_nan(True),
+                     lambda: fr.is_nan(1.0),
+                     lambda: fr.is_finite(True),
+                     lambda: fr.arith("divide", one, one),
+                     lambda: fr.arith(None, one, one),
+                     lambda: fr.arith("add", True, one),
+                     lambda: fr.arith("add", one, 1.0),
+                     lambda: fr.smin(fr.to_bits(2.0), True),
+                     lambda: fr.smax(True, one)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_helper_inputs_unchanged(self):
+        self.assertTrue(fr.is_nan(0x7FF0000000000001))
+        self.assertFalse(fr.is_nan(fr.to_bits(1.0)))
+        self.assertTrue(fr.is_finite(fr.to_bits(1.0)))
+        self.assertFalse(fr.is_finite(0x7FF0000000000000))
+        self.assertEqual(fr.arith("add", fr.to_bits(1.5), fr.to_bits(2.25)),
+                         fr.to_bits(3.75))
+        self.assertEqual(fr.arith("div", fr.to_bits(1.0), fr.to_bits(0.0)),
+                         0x7FF0000000000000)
+        self.assertEqual(fr.arith("mul", 0x7FF0000000000001, fr.to_bits(2.0)),
+                         0x7FF8000000000001)
+        self.assertEqual(fr.smin(fr.to_bits(1.0), fr.to_bits(2.0)), fr.to_bits(1.0))
+        self.assertEqual(fr.smax(fr.to_bits(1.0), fr.to_bits(2.0)), fr.to_bits(2.0))
+
 if __name__ == "__main__":
     unittest.main()
