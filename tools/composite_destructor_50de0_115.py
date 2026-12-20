@@ -105,6 +105,21 @@ class DestructorError(ValueError):
     """Raised for inputs the binary could not walk as given."""
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise DestructorError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 def _check_string(string, label):
     """Validate one (kind, pointer, capacity) string triple."""
     if type(string) is not tuple or len(string) != 3:
@@ -233,17 +248,19 @@ def destroy_composite(obj):
     """
     if type(obj) is not CompositeObject:
         raise TypeError("destroy_composite takes a CompositeObject")
-    _exact_name(obj.name, "object")
-    elem_first, elem_second = obj.elem_first, obj.elem_second
-    ptr_first, ptr_second = obj.ptr_first, obj.ptr_second
+    _exact_name(_field(obj, "name", "object"), "object")
+    elem_first = _field(obj, "elem_first", "object")
+    elem_second = _field(obj, "elem_second", "object")
+    ptr_first = _field(obj, "ptr_first", "object")
+    ptr_second = _field(obj, "ptr_second", "object")
     for chunk, label in ((elem_first, "elem_first"),
                          (elem_second, "elem_second"),
                          (ptr_first, "ptr_first"),
                          (ptr_second, "ptr_second")):
         if type(chunk) is not list:
             raise DestructorError("%s must be an exact list" % label)
-    elem_first_count = _qword("elem_first_count", obj.elem_first_count)
-    ptr_first_count = _qword("ptr_first_count", obj.ptr_first_count)
+    elem_first_count = _qword("elem_first_count", _field(obj, "elem_first_count", "object"))
+    ptr_first_count = _qword("ptr_first_count", _field(obj, "ptr_first_count", "object"))
     elem_walk = _plan_walk(elem_first, elem_second,
                            elem_first_count, "element vector")
     ptr_walk = _plan_walk(ptr_first, ptr_second,
@@ -256,8 +273,8 @@ def destroy_composite(obj):
     for element in elem_walk:
         if type(element) is not Element:
             raise DestructorError("element vector holds Elements")
-        name = _exact_name(element.name, "element")
-        for entry_obj, slot in _check_entries(element.entries, name):
+        name = _exact_name(_field(element, "name", "element"), "element")
+        for entry_obj, slot in _check_entries(_field(element, "entries", "element"), name):
             if _qword("slot", slot) != SENTINEL_SLOT:
                 calls.append(("virtual_call", name, entry_obj))
     phase2 = []
@@ -265,8 +282,8 @@ def destroy_composite(obj):
         element = elem_first[index]
         if type(element) is not Element:
             raise DestructorError("element vector holds Elements")
-        name = _exact_name(element.name, "element")
-        string = element.string
+        name = _exact_name(_field(element, "name", "element"), "element")
+        string = _field(element, "string", "element")
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
@@ -276,8 +293,8 @@ def destroy_composite(obj):
     for element in elem_second:
         if type(element) is not Element:
             raise DestructorError("element vector holds Elements")
-        name = _exact_name(element.name, "element")
-        string = element.string
+        name = _exact_name(_field(element, "name", "element"), "element")
+        string = _field(element, "string", "element")
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
