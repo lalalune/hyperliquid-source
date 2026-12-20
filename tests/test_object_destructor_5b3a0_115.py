@@ -249,3 +249,36 @@ def test_deleted_modelled_fields_refused():
         except ValueError:
             continue
         raise AssertionError("deleted %s accepted" % name)
+
+
+def test_respelled_or_class_spelled_holder_fields_refused():
+    class Resp(str):
+        pass
+
+    for name in ("member_160", "member_110", "nodes", "buf_begin",
+                 "buf_count", "member_d0", "member_c0", "member_b0",
+                 "sub_buf_begin", "sub_buf_count"):
+        holder = Holder(member_160="m", nodes=["n"], buf_begin=0x5000,
+                        buf_count=1, member_d0="d", sub_buf_begin=0x1088)
+        holder.__dict__[Resp(name)] = holder.__dict__.pop(name)
+        try:
+            destruct(holder)
+        except ValueError:
+            continue
+        raise AssertionError("respelled %s accepted" % name)
+    # A deleted slot spelled by a class attribute is not stored.
+    holder = Holder(member_160="m", sub_buf_begin=0x1088)
+    del holder.member_160
+    Holder.member_160 = "m"
+    try:
+        try:
+            destruct(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("class-spelled member_160 accepted")
+    finally:
+        del Holder.member_160
+    # Exact stored fields still destruct as before.
+    trace = destruct(Holder(sub_buf_begin=0x1088), inline_base=0x1000)
+    assert trace[0] == ("call", MEMBER_CALL, "+0x110")
