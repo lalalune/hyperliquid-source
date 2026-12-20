@@ -42,6 +42,12 @@ def read(data, va, n):
 
 def numeric_certificate(prefix):
     """Algebra on the two captured bit tests, not an instruction interpreter."""
+    # The certificate reads fixed offsets up to 0xb8+4: a
+    # bytearray/list/subclass spelling aliases the captured
+    # prefix bytes, and a short prefix crashed with struct.error
+    # instead of refusing.
+    if type(prefix) is not bytes or len(prefix) < 0xBC:
+        raise ValueError('numeric certificate requires an exact bytes prefix')
     addend = struct.unpack_from('<Q', prefix, 0x53)[0]
     gates = []
     for shift_offset, threshold_offset in [(0x62, 0x65), (0xb5, 0xb8)]:

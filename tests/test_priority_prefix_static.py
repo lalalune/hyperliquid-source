@@ -32,6 +32,15 @@ class PriorityPrefixTests(unittest.TestCase):
         changed[off]=changed[off]^1 if value is None else value
         return changed
 
+    def test_numeric_certificate_prefix_exact(self):
+        class Prefix(bytes):
+            pass
+        gates=subject.numeric_certificate(bytes(0xBC))
+        self.assertEqual([g['accepted_u8'] for g in gates],[[0],[0]])
+        for prefix in (bytearray(0xBC),Prefix(bytes(0xBC)),[0]*0xBC,bytes(0x10)):
+            with self.assertRaisesRegex(ValueError,'exact bytes prefix'):
+                subject.numeric_certificate(prefix)
+
     def test_native_regeneration_and_packet(self):
         self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
         self.assertEqual(sum(x['bytes'] for x in self.report['owners']),3513)
