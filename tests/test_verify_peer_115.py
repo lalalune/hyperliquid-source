@@ -126,6 +126,24 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
+        # render must not let json.dumps coerce evidence spellings:
+        # int/str-subclass keys, tuples, str/int/dict subclasses,
+        # non-finite floats (non-JSON NaN/Infinity tokens), and
+        # bytes/set values (raw TypeError before) all refuse, while
+        # the packet's exact finite float timeout still renders.
+        class Text(str):
+            pass
+        class Number(int):
+            pass
+        self.assertEqual(packet.render({'timeout_seconds': 5.0}),
+                         b'{\n  "timeout_seconds": 5.0\n}\n')
+        for bogus in ({1: 'a'}, {Text('a'): 1}, {'a': (1, 2)},
+                      {'a': Text('x')}, {'a': Number(1)},
+                      {'a': ResultDict(b=1)}, {'a': float('nan')},
+                      {'a': float('inf')}, {'a': float('-inf')},
+                      {'a': b'x'}, {'a': {1, 2}}):
+            with self.assertRaises(ValueError):
+                packet.render(bogus)
 
 if __name__ == '__main__':
     unittest.main()
