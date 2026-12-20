@@ -48,16 +48,21 @@ def _contained_file(root, relative, what):
 
 def _window_rows(registry, what, required):
     """Return the validated "windows" rows of one registry file."""
+    # Exact shapes only, as in replace_windows: a dict/list/str subclass can
+    # spell the validated rows/ids/shards through accessors while the writer
+    # reads different stored data. Plain shapes only.
+    if type(registry) is not dict:
+        raise ValueError("%s is not a registry object" % what)
     if "windows" not in registry:
         if required:
             raise ValueError("%s has no \"windows\" list" % what)
         rows = []
     else:
         rows = registry["windows"]
-    if not isinstance(rows, list):
+    if type(rows) is not list:
         raise ValueError("%s \"windows\" is not a list of records" % what)
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get("id"), str) \
+        if type(row) is not dict or type(row.get("id")) is not str \
                 or not row["id"]:
             raise ValueError(
                 "%s window record has no string id: %r" % (what, row))
@@ -69,7 +74,7 @@ def _load_registry_file(root, relative, what, windows_required):
     path = _contained_file(root, relative, what)
     registry = json.loads(path.read_text(encoding="utf-8"),
                           object_pairs_hook=_unique_object)
-    if not isinstance(registry, dict):
+    if type(registry) is not dict:
         raise ValueError("%s is not a registry object" % what)
     # Registries written before the schema field existed stay writable;
     # a recorded schema other than the reader's 1 is drift, not a variant.
@@ -78,16 +83,18 @@ def _load_registry_file(root, relative, what, windows_required):
             or registry["schema_version"] != 1):
         raise ValueError("unknown byte registry schema in %s" % what)
     if "data_windows" in registry \
-            and not isinstance(registry["data_windows"], list):
+            and type(registry["data_windows"]) is not list:
         raise ValueError(
             "%s \"data_windows\" is not a list of records" % what)
     return path, registry, _window_rows(registry, what, windows_required)
 
 
 def _shard_paths(index):
+    if type(index) is not dict:
+        raise ValueError("byte registry index is not a registry object")
     shards = index.get("shards", [])
-    if not isinstance(shards, list) or not all(
-            isinstance(shard, str) and shard for shard in shards):
+    if type(shards) is not list or not all(
+            type(shard) is str and shard for shard in shards):
         raise ValueError("byte registry \"shards\" is not a list of paths")
     if len(set(shards)) != len(shards):
         raise ValueError("duplicate shard in byte registry")
