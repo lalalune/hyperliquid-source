@@ -242,6 +242,29 @@ def test_native_width_exactness_2300():
               panic.message == UNWRAP_MESSAGE)
     else:
         raise AssertionError("mismatch with bad lookup did not panic")
+    # A field deleted after construction refuses with ValueError
+    # on the arm that reads it, not a raw AttributeError; the
+    # bound/table_byte stay unread on the unwrap-panic arm.
+    for field in ("quotient", "bound", "table_byte"):
+        obj = ScaleObject(7, 10000, lambda r: 6)
+        delattr(obj, field)
+        try:
+            pow10_scale_select(obj, 71234, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s did not raise" % field)
+    for field in ("bound", "table_byte"):
+        obj = ScaleObject(8, 10000, lambda r: 6)
+        delattr(obj, field)
+        try:
+            pow10_scale_select(obj, 71234, 0)
+        except Panic as panic:
+            check("panic precedes deleted %s read" % field,
+                  panic.message == UNWRAP_MESSAGE)
+        else:
+            raise AssertionError("mismatch with deleted field "
+                                 "did not panic")
 
 
 if __name__ == "__main__":
