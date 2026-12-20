@@ -140,6 +140,17 @@ class ThresholdBindTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.model((True,0,0),(0,0,0),0,0,0)
 
+    def test_model_requires_exact_types(self):
+        class SubInt(int):
+            pass
+        for args in (((SubInt(0),0,0),(0,0,0),9,0,9),
+                     ((0,0,0),(0,0,0),SubInt(9),0,9),
+                     ([0,0,0],(0,0,0),9,0,9),
+                     ((0,0,0,99),(0,0,0),9,0,9),
+                     ((0,0),(0,0,0),9,0,9)):
+            with self.assertRaisesRegex(ValueError, 'out of range'):
+                bind.model(*args)
+
     def test_census_and_instruction_coverage(self):
         rows = self.record['instructions']
         self.assertEqual(rows[0]['address'],bind.START)
