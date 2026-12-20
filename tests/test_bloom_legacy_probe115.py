@@ -83,6 +83,36 @@ class ModelTests(Base):
         self.assertEqual(res["cases"], 800)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_add_key_requires_exact_u32_vector_record(self):
+        h = t.hash32(b"k")
+
+        class SpellingInt(int):
+            pass
+
+        class SpellingList(list):
+            pass
+
+        # Wide/float/bool/negative/subclass entries spell a u32 the
+        # vector cannot hold; a tuple or list subclass spells the
+        # vector itself.  All refuse.
+        for entries in ([h + (1 << 32)], [float(h)], [True], [-1],
+                        [SpellingInt(h)], (h,), SpellingList([h])):
+            with self.assertRaises(ValueError, msg=repr(entries)):
+                t.add_key(entries, 4, b"k")
+        # Float/bool/str capacity, and capacity below the current
+        # size, invent the grow decision on the append arm.
+        for cap in (1.0, True, "1", 0):
+            with self.assertRaises(ValueError, msg=repr(cap)):
+                t.add_key([5], cap, b"k")
+        # The exact record is unchanged, and cap stays unread on
+        # the duplicate-suppression arm.
+        self.assertEqual(t.add_key([5, h], 4, b"k"), ([5, h], False))
+        self.assertEqual(t.add_key([5], 1, b"k"), ([5, h], True))
+        self.assertEqual(t.add_key([], 0, b"k"), ([h], True))
+        self.assertEqual(t.add_key([h], "unread", b"k"), ([h], False))
+
+
 class StaticTests(Base):
     def test_function_extents(self):
         want = {"hash": (0x61c34a0, 0x61c3525), "single": (0x612d930, 0x612d9e4),
