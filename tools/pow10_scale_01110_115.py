@@ -202,6 +202,17 @@ def divmod_10000(value):
     return quotient, x - quotient * DIVISOR
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the reads below. Each
+    # field is still read only where the binary reads it, so the
+    # panic-before-lookup ordering is unchanged.
+    if name not in obj.__dict__:
+        raise ValueError("ScaleObject is missing field %r" % (name,))
+    return obj.__dict__[name]
+
+
 class ScaleObject:
     """The routine's object, folded to the three things the
     binary reads: the expected quotient at +0x50, the remainder
@@ -233,16 +244,17 @@ def pow10_scale_select(obj, value, reference):
         raise ValueError("object must be an exact ScaleObject")
     # Re-read the object qwords at native width (they may have been
     # mutated since construction) before the checked compare.
-    if quotient != _exact(obj.quotient, 64, "quotient") \
-            or remainder >= _exact(obj.bound, 64, "bound"):
+    if quotient != _exact(_field(obj, "quotient"), 64, "quotient") \
+            or remainder >= _exact(_field(obj, "bound"), 64, "bound"):
         raise Panic(UNWRAP_MESSAGE, UNWRAP_FILE, UNWRAP_LINE,
                     UNWRAP_COL)
     # The table lookup is consulted only on the checked path, so a
     # non-callable lookup is refused here and stays unread on the
     # unwrap-panic arm above.
-    if not callable(obj.table_byte):
+    table_byte = _field(obj, "table_byte")
+    if not callable(table_byte):
         raise ValueError("table byte lookup must be callable")
-    byte = _exact(obj.table_byte(remainder), 8, 'table byte')
+    byte = _exact(table_byte(remainder), 8, 'table byte')
     if byte >= 7:
         raise Panic(SUB_MESSAGE, SUB_FILE, SUB_LINE, SUB_COL)
     return min(pow10_scale(reference), 10 ** (6 - byte))
