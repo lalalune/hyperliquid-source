@@ -123,6 +123,8 @@ HOLDER = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, int va and positive int size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -132,6 +134,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(va) is not int or type(length) is not int or length < 4:
+        raise ValueError('rel target requires exact int va and length >= 4')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
@@ -143,12 +147,16 @@ def pin_check(data):
 
 
 def jump(data, site, op, length, target):
+    if type(site) is not int or type(op) is not str or type(length) is not int or type(target) is not int:
+        raise ValueError('jump requires exact int site/length/target and exact str op')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
     return hex(target)
 
 
 def lea(data, site, target=None):
+    if type(site) is not int or (target is not None and type(target) is not int):
+        raise ValueError('lea requires exact int site and target')
     if read_va(data, site, 3)[1:2] != b'\x8d':
         raise ValueError(f'no lea at {site:#x}')
     got = rel_target(data, site, 7)
@@ -158,6 +166,8 @@ def lea(data, site, target=None):
 
 
 def text(data, va, want):
+    if type(va) is not int or type(want) is not bytes or not want:
+        raise ValueError('text requires exact int va and non-empty exact bytes')
     if read_va(data, va, len(want)) != want:
         raise ValueError(f'string at {va:#x} is not {want!r}')
 
@@ -172,6 +182,8 @@ def strings(data):
 
 
 def table_entry(data, index):
+    if type(index) is not int:
+        raise ValueError('table entry requires an exact int index')
     return FIELD_TABLE + struct.unpack('<i', read_va(data, FIELD_TABLE + 4 * index, 4))[0]
 
 
@@ -241,6 +253,25 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

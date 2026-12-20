@@ -98,5 +98,22 @@ class SpotUserValueBTests(unittest.TestCase):
             packet.HOLDER = saved
 
 
+
+class ExactReadTableRenderControls(unittest.TestCase):
+    def test_exact_read_table_and_render_operands(self):
+        for args in ((bytearray(), 0, 1), (b'', True, 1), (b'', 0, 0),
+                     (b'', 0, -1), (b'', 0, 1.0)):
+            with self.assertRaisesRegex(ValueError, 'read requires'):
+                packet.read_va(*args)
+        with self.assertRaisesRegex(ValueError, 'table entry requires'):
+            packet.table_entry(b'', True)
+        with self.assertRaisesRegex(ValueError, 'jump requires'):
+            packet.jump(b'', 0, b'0f84', 6, 0)
+        with self.assertRaisesRegex(ValueError, 'text requires'):
+            packet.text(b'', 0, 'duplicate key')
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
