@@ -136,6 +136,8 @@ class Mach(al.Machine):
 
 
 def decode_lock(code, va):
+    if type(code) not in (bytes, bytearray) or type(va) is not int:
+        raise ValueError('decode_lock requires exact bytes/bytearray code and exact int va')
     if code[0] == 0xf0:
         form = al.decode(bytes(code[1:]) + b"\0", va + 1)
         form["len"] += 1
@@ -187,12 +189,16 @@ def hash_key(key, seed, g, mut=frozenset()):
 
 
 def set_ctrl(ctrl, mask, i, v, mut=frozenset()):
+    if type(ctrl) is not bytearray or type(mask) is not int or type(i) is not int or type(v) is not int or type(mut) is not frozenset:
+        raise ValueError('set_ctrl requires exact bytearray ctrl, exact int mask/i/v and exact frozenset mut')
     ctrl[i] = v
     if "no_mirror" not in mut:
         ctrl[((i - 16) & mask) + 16] = v
 
 
 def insert_slot(ctrl, mask, h, mut=frozenset()):
+    if type(ctrl) not in (bytes, bytearray) or type(mask) is not int or type(h) is not int or type(mut) is not frozenset:
+        raise ValueError('insert_slot requires exact bytes/bytearray ctrl, exact int mask/h and exact frozenset mut')
     pos, st = h & mask, 0
     for _ in range(4 * mask + 8):
         bits = [i for i in range(16) if ctrl[pos + i] & 0x80]
@@ -208,6 +214,8 @@ def insert_slot(ctrl, mask, h, mut=frozenset()):
 
 def probe(ctrl, tbl, nb, keylen, stride, key, h, mut=frozenset()):
     """Group probe: bucket index of the key or None (an EMPTY byte ends the walk)."""
+    if type(ctrl) not in (bytes, bytearray) or type(tbl) not in (bytes, bytearray) or type(nb) is not int or type(keylen) is not int or type(stride) is not int or type(key) not in (bytes, bytearray) or type(h) is not int or type(mut) is not frozenset:
+        raise ValueError('probe requires exact bytes/bytearray ctrl/tbl/key, exact int nb/keylen/stride/h and exact frozenset mut')
     h2 = h >> (57 if "h2_56" not in mut else 56)
     mask = nb - 1
     pos, st = h & mask, 0
@@ -731,6 +739,8 @@ def imm_size(form):
 
 def disp8_pos(form):
     """Offset inside the instruction bytes of a one-byte displacement, or None."""
+    if type(form) is not dict or type(form.get("bytes")) not in (bytes, bytearray):
+        raise ValueError('disp8_pos requires exact dict form with exact bytes/bytearray bytes')
     b, i = form["bytes"], 0
     while b[i] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         i += 1
