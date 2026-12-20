@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -14,23 +15,25 @@ from fde_extents import eh_frame_records
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-EXPECTED = {
-    0x22e3810: {'call_site': 0x25d6860, 'fde': (0x25d67b0, 0x25d6a43),
-                'prefix': [(0x25d67dc, 'c6040181'), (0x25d67f7, 'c60401a1'),
-                           (0x25d680b, 'c6040170'), (0x25d682d, 'c6040192')],
-                'call_bytes': 'e8abcfd0ff'},
-    0x3d4d420: {'call_site': 0x36712c0, 'fde': (0x3671210, 0x36714a3),
-                'prefix': [(0x367123c, 'c6040181'), (0x3671257, 'c60401a1'),
-                           (0x367126b, 'c6040170'), (0x367128d, 'c6040192')],
-                'call_bytes': 'e85bc16d00'},
-    0x5361090: {'call_site': 0x50bc360, 'fde': (0x50bc2b0, 0x50bc543),
-                'prefix': [(0x50bc2dc, 'c6040181'), (0x50bc2f7, 'c60401a1'),
-                           (0x50bc30b, 'c6040170'), (0x50bc32d, 'c6040192')],
-                'call_bytes': 'e82b4d2a00'},
-}
+EXPECTED = MappingProxyType({
+    0x22e3810: MappingProxyType({'call_site': 0x25d6860, 'fde': (0x25d67b0, 0x25d6a43),
+                'prefix': ((0x25d67dc, 'c6040181'), (0x25d67f7, 'c60401a1'),
+                           (0x25d680b, 'c6040170'), (0x25d682d, 'c6040192'),),
+                'call_bytes': 'e8abcfd0ff'}),
+    0x3d4d420: MappingProxyType({'call_site': 0x36712c0, 'fde': (0x3671210, 0x36714a3),
+                'prefix': ((0x367123c, 'c6040181'), (0x3671257, 'c60401a1'),
+                           (0x367126b, 'c6040170'), (0x367128d, 'c6040192'),),
+                'call_bytes': 'e85bc16d00'}),
+    0x5361090: MappingProxyType({'call_site': 0x50bc360, 'fde': (0x50bc2b0, 0x50bc543),
+                'prefix': ((0x50bc2dc, 'c6040181'), (0x50bc2f7, 'c60401a1'),
+                           (0x50bc30b, 'c6040170'), (0x50bc32d, 'c6040192'),),
+                'call_bytes': 'e82b4d2a00'}),
+})
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
     if actual_hash != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {actual_hash}')
