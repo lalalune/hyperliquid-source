@@ -155,6 +155,37 @@ def test_slot_offset_and_slot_id_are_exact_integers():
     assert run_sentinel(recv, 0x70) == "r0"
 
 
+def test_node_fields_read_from_exact_stored_keys():
+    # A str-subclass key hash-equals the documented field name,
+    # so subscripting spelled next/slot_id/handler from a field
+    # nobody stored under that name; the exact field is missing
+    # and keeps the documented KeyError.
+    class SubStr(str):
+        pass
+
+    def respell(node_dict, name):
+        node_dict[SubStr(name)] = node_dict.pop(name)
+        return node_dict
+
+    for recv in (respell(chain([0x1111]), "next"),
+                 {"slot_id": 0, "handler": lambda n: "r",
+                  "next": respell(node(0x1111, "r0"), "slot_id")},
+                 {"slot_id": 0, "handler": lambda n: "r",
+                  "next": respell(node(0x1111, "r0"), "handler")}):
+        try:
+            run_sentinel(recv, 0x70)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("str-subclass field key accepted")
+    # Unread arms stay unread: a matching node's handler is
+    # never loaded, however its key is spelled.
+    recv = chain([SENT70, 0x2222])
+    respell(recv["next"], "handler")
+    assert run_sentinel(recv, 0x70) == "r1"
+    assert run_sentinel(chain([0x1111]), 0x70) == "r0"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()
