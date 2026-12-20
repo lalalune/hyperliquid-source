@@ -78,6 +78,12 @@ def trace_cold_path(target):
 
 
 def extract(target):
+    # The capture boundary is exact bytes (as read_bytes() returns):
+    # a bytearray/memoryview/str or a bytes subclass is not the pinned
+    # capture spelling, and non-sized inputs must refuse with the
+    # model's ValueError instead of leaking TypeError from len().
+    if type(target) is not bytes:
+        raise ValueError('Node #115 capture must be exact bytes')
     if len(target) != 105896032 or hashlib.sha256(target).hexdigest() != TARGET:
         raise ValueError('Unexpected Node #115 capture')
     _, frames = eh_frame_records(target)

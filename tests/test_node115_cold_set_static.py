@@ -29,6 +29,13 @@ class ColdSetTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Unexpected bytes'):
                     cold.trace_cold_path(mutant)
 
+    def test_capture_must_be_exact_bytes(self):
+        for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, False, None):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                cold.extract(bad)
+        with self.assertRaisesRegex(ValueError, 'Unexpected Node #115 capture'):
+            cold.extract(b'unrelated executable')
+
 
 if __name__ == '__main__':
     unittest.main()
