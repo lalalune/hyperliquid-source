@@ -91,5 +91,45 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_exact_section_fields_and_spans(self):
+        # Inner section fields were unchecked: bool/float fields
+        # aliased through the span comparisons, a negative size
+        # returned an empty slice, and a negative offset read
+        # through Python negative indexing instead of the file span.
+        class Va(int):
+            pass
+        bad_sections = [
+            {'address': True, 'size': 10, 'offset': 0, 'name': 'x'},
+            {'address': 0, 'size': 10.0, 'offset': 0, 'name': 'x'},
+            {'address': 0, 'size': 10, 'offset': False, 'name': 'x'},
+            {'address': 0, 'size': 10, 'offset': Va(0), 'name': 'x'},
+            {'address': 0, 'size': 10, 'offset': -5, 'name': 'x'},
+            {'address': -1, 'size': 10, 'offset': 0, 'name': 'x'},
+            {'address': 0, 'size': -1, 'offset': 0, 'name': 'x'},
+            {'address': 0, 'size': 10, 'offset': 0, 'name': b'x'},
+            {'size': 10, 'offset': 0, 'name': 'x'},
+        ]
+        for section in bad_sections:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                subject.read_at(b'0123456789', section, 0, 2)
+        good = {'address': 0, 'size': 10, 'offset': 0, 'name': 'x'}
+        for va, size in ((-1, 2), (5, -1), (0, -10)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                subject.read_at(b'0123456789', good, va, size)
+        self.assertEqual(subject.read_at(b'0123456789', good, 0, 2), b'01')
+        self.assertEqual(subject.read_at(b'0123456789', good, 10, 0), b'')
+
+    def test_exact_relocation_section_fields(self):
+        # A float section type aliased SHT_RELA (4.0 == 4), float
+        # size/offset crashed raw in range(), and an out-of-file
+        # .rela.dyn span crashed raw in struct.unpack_from.
+        base = {'name': '.rela.dyn', 'type': 4, 'address': 0,
+                'size': 0, 'offset': 0}
+        for bad in (dict(base, type=4.0), dict(base, type=True),
+                    dict(base, size=24.0), dict(base, offset=-24, size=24),
+                    dict(base, offset=8, size=24), ['not-a-dict']):
+            with self.assertRaises(ValueError):
+                subject.relocation_targets(b'x' * 8, [bad])
+
 if __name__ == '__main__':
     unittest.main()
