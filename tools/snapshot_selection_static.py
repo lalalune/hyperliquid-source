@@ -28,13 +28,14 @@ def specification():
 
 
 def read(data,va,n):
+    if type(va) is not int or type(n) is not int or n<=0:raise ValueError('read requires exact int va and positive exact int length')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
 
 
 def parameters(data,a):
-    if a not in MAINS:raise ValueError('outside measured selector bodies')
+    if type(a) is not int or a not in MAINS:raise ValueError('outside measured selector bodies')
     for site,raw in [(a+0x1f,'48f7d8'),(a+0x22,'0f'),(a+0x478,'4883f8'),(a+0x43b,'48837c2440')]:
         value=bytes.fromhex(raw)
         if read(data,site,len(value))[1]!=value:raise ValueError('selector opcode changed')
@@ -49,7 +50,8 @@ def parameters(data,a):
 
 def local_route(p,word,count):
     """Abstract branch predicate for valid raw words; not an instruction emulator."""
-    if not 0<=word<=U64 or not 0<=count<=U64:raise ValueError('outside raw u64 domain')
+    if type(p) is not dict or type(p.get('condition')) is not int or type(p.get('threshold')) is not int:raise ValueError('selector parameters must be exact ints')
+    if type(word) is not int or type(count) is not int or not 0<=word<=U64 or not 0<=count<=U64:raise ValueError('outside raw u64 domain')
     overflow=word==1<<63  # exact 64-bit NEG overflow condition
     if p['condition']==0x81:explicit=not overflow
     elif p['condition']==0x80:explicit=overflow
@@ -69,7 +71,8 @@ def exit_helper_parameters(data):
 
 
 def exit_helper_projection(p,tag):
-    if not 0<=tag<=0xffff:raise ValueError('outside raw u16 tag domain')
+    if type(p) is not dict or any(type(p.get(k)) is not int for k in ('lower','upper','bias','table_last')):raise ValueError('exit helper parameters must be exact ints')
+    if type(tag) is not int or not 0<=tag<=0xffff:raise ValueError('outside raw u16 tag domain')
     if p['lower']<tag<=p['upper'] and ((tag+p['bias'])&0xffffffff)>p['table_last']:
         return 'return-without-internal-call'
     return 'unclosed-other-tag-route'
