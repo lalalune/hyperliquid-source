@@ -318,6 +318,15 @@ def test_exact_name_shapes():
            for i in range(21)]
     raises(lambda: m.map_find_name(big, DEFAULT, 0), "zero bucket count")
     raises(lambda: m.map_find_name(big, DEFAULT, True), "bool bucket count")
+    # A strided view is compacted by bytes() into a name that
+    # exists nowhere contiguously: it must not spell "nullptr".
+    raises(lambda: m.is_default_name(
+        memoryview(b"nXuXlXlXpXtXrX")[::2], 7), "strided name view")
+    raises(lambda: m.string_equal(
+        (memoryview(b"aXbX")[::2], 2), (b"ab", 2)),
+        "strided string_equal view")
+    check(m.is_default_name(memoryview(b"nullptr"), 7),
+          "contiguous memoryview name reads")
 
 
 def main():
