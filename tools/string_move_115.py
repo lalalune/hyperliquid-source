@@ -75,11 +75,20 @@ def _exact_bytes(data, name):
 
 
 def _slot(obj, name):
-    missing = object()
-    value = getattr(obj, name, missing)
-    if value is missing:
-        raise ValueError("string object is missing slot %r" % (name,))
-    return value
+    # Only an exact str key in the instance dict is the stored
+    # slot: getattr also spelled a deleted slot through a class
+    # attribute, and found a str-subclass dict key through hash
+    # equality, so the move copied/exchanged against a field
+    # nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("string object is missing slot %r" % (name,))
 
 
 def _ptr_kind(ptr):
