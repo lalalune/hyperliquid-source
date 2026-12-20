@@ -314,7 +314,12 @@ def decode_transfer(va, raw, kind):
         displacement = struct.unpack_from('<i', raw, 1)[0]
     else:
         raise ValueError('unsupported selected transfer')
-    return va + len(raw) + displacement
+    if type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('transfer address outside u64 address space')
+    target = va + len(raw) + displacement
+    if va + len(raw) > (1 << 64) or not 0 <= target < (1 << 64):
+        raise ValueError('transfer target outside u64 address space')
+    return target
 
 
 def unique_relocation(rows, slot):
@@ -438,6 +443,8 @@ def check_fdes(fdes, selected=SELECTED):
 
 
 def immediate(data, secs, va, prefix, width):
+    if type(width) is not int or not 1 <= width <= 8:
+        raise ValueError('immediate width must be 1..8 bytes')
     before = bytes.fromhex(prefix)
     raw = read(data, secs, va, len(before) + width)
     if not raw.startswith(before):

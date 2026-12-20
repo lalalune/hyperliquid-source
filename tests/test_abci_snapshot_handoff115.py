@@ -325,5 +325,26 @@ class SyntheticNegativeControls(unittest.TestCase):
                     probe.owner_counter_step(*args)
 
 
+
+class RangeTransferImmediateTest(unittest.TestCase):
+    def test_decode_transfer_requires_u64_target(self):
+        for va, raw, kind in [(0x1000, bytes.fromhex('e800000080'), 'call'),
+                              (1 << 64, bytes.fromhex('e8fbffffff'), 'call'),
+                              (-5, bytes.fromhex('e8fbffffff'), 'call'),
+                              ((1 << 64) - 2, bytes.fromhex('e8fbffffff'), 'call')]:
+            with self.assertRaises(ValueError):
+                probe.decode_transfer(va, raw, kind)
+        self.assertEqual(probe.decode_transfer(0x1000, bytes.fromhex('e8fbffffff'), 'call'),
+                         0x1000)
+
+    def test_immediate_requires_positive_width(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x400000,
+                 'offset': 0x100, 'size': 0x100}]
+        data = bytes(0x100) + bytes.fromhex('e800010000') + bytes(0x100)
+        for width in (0, -1, 9):
+            with self.assertRaises(ValueError):
+                probe.immediate(data, secs, 0x400000, 'e8', width)
+        self.assertEqual(probe.immediate(data, secs, 0x400000, 'e8', 4), 0x100)
+
 if __name__ == '__main__':
     unittest.main()
