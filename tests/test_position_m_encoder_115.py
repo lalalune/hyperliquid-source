@@ -134,5 +134,18 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactPositionMEncoderControls(unittest.TestCase):
+    def test_exact_read_rel_and_render_operands(self):
+        for fn, args in ((packet.read_va, (b'', 0, -1)), (packet.read_va, (b'', 0, 0)),
+                         (packet.read_va, (bytearray(), 0, 1)),
+                         (packet.rel_target, (b'', 0, 0)), (packet.rel_target, (b'', 0, 3)),
+                         (packet.rel_target, (b'', 0, 4)), (packet.bind, (bytearray(),))):
+            with self.assertRaisesRegex(ValueError, 'requires exact'):
+                fn(*args)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
