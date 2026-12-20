@@ -346,6 +346,13 @@ def parse_u64(text):
     semantics on the well-formed path): leading whitespace and an
     optional sign are skipped, digits are consumed, no digits yields 0,
     overflow clamps to 2^64-1."""
+    # strtoull reads a C string of ASCII digits: a list/str
+    # subclass spelling is not that string, and str.isdigit()
+    # also accepts non-ASCII digits (Arabic-Indic, fullwidth)
+    # whose ord() offset then invents a value strtoull never
+    # parses (parse_u64("\u0665") returned 1589, not 0).
+    if type(text) is not str:
+        raise ValueError("parse_u64 text must be an exact string")
     i = 0
     n = len(text)
     while i < n and text[i] in " \t\n\v\f\r":
@@ -357,12 +364,12 @@ def parse_u64(text):
         i += 1
     value = 0
     any_digit = False
-    while i < n and text[i].isdigit():
+    while i < n and "0" <= text[i] <= "9":
         any_digit = True
         value = value * 10 + (ord(text[i]) - ord("0"))
         if value > MASK64:
             value = MASK64
-            while i < n and text[i].isdigit():
+            while i < n and "0" <= text[i] <= "9":
                 i += 1
             break
         i += 1

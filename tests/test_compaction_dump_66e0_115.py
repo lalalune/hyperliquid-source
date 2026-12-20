@@ -266,6 +266,22 @@ def test_parse_u64_and_stall():
     check("parse_u64 trailing junk", m.parse_u64("12x"), 12)
     check("parse_u64 overflow", m.parse_u64("9" * 25), 2 ** 64 - 1)
     check("stall_sum", m.stall_sum("10", "32"), 42)
+    # strtoull consumes ASCII digits only: non-ASCII digit
+    # spellings parse as no digits / trailing junk, never as
+    # their ord() offset.
+    check("parse_u64 arabic-indic digit", m.parse_u64("\u0665"), 0)
+    check("parse_u64 fullwidth digits", m.parse_u64("\uff14\uff12"), 0)
+    check("parse_u64 ascii then fullwidth", m.parse_u64("4\uff12"), 4)
+    class LyingStr(str):
+        pass
+
+    for bad in (["4", "2"], LyingStr("42"), b"42"):
+        try:
+            m.parse_u64(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("parse_u64 spelling accepted: %r" % (bad,))
     check("stall_interval_line zero", m.stall_interval_line(0, 0), "")
     check("stall_interval_line",
           m.stall_interval_line(42, 10), "interval: 32 total count\n")
