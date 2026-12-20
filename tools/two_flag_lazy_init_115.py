@@ -64,6 +64,25 @@ def _exact_dict(value, name):
     return value
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read flag/inner/callback fields from a
+    # field stored under a key that is not the field name. Only an
+    # exact str key spells the field; a missing one keeps KeyError,
+    # and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the flag/field store
+    # under that spelling (the exact-key store lands in the same
+    # slot), including when a callee respells it while it runs.
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+
 def _callee(fn, name):
     if not callable(fn):
         raise ValueError("%s must be callable" % name)
@@ -80,18 +99,19 @@ def callback(obj, amount, on_170, delegate):
     the tail jump to 0x606a650.
     """
     _exact_dict(obj, "obj")
-    if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
+    if _qword(_field(obj, "field20"), "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         # Both callees are checked before either runs, so a refused
         # delegate cannot leave on_170 already called.
         _callee(on_170, "on_170")
         _callee(delegate, "delegate")
         on_170(obj)
-    elif not _is_null_ptr(obj["first"], "first"):
+    elif not _is_null_ptr(_field(obj, "first"), "first"):
         # Delegate is checked before the subtract, so a refused
         # delegate cannot leave field10 already decremented.
         _callee(delegate, "delegate")
         # field10/amount are read only on the subtract arm.
-        field10 = _qword(obj["field10"], "field10")
+        field10 = _qword(_field(obj, "field10"), "field10")
+        _check_store_key(obj, "field10")
         obj["field10"] = (field10 - _qword(amount, "amount")) & MASK64
     else:
         _callee(delegate, "delegate")
@@ -107,22 +127,23 @@ def variant_init(holder, lazy_init, callback_fn):
     re-read after the lazy-init call, exactly as in the binary.
     """
     _exact_dict(holder, "holder")
-    flag10 = _flag_byte(holder["flag10"], "flag10")
+    flag10 = _flag_byte(_field(holder, "flag10"), "flag10")
     if flag10 == 0:
         _callee(lazy_init, "lazy_init")
         lazy_init(holder)
     # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
-    inner = holder["inner"]
+    inner = _field(holder, "inner")
     if _is_null_ptr(inner, "inner"):
         return
-    if _flag_byte(holder["flag11"], "flag11") != 0:
+    if _flag_byte(_field(holder, "flag11"), "flag11") != 0:
         return
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
     _exact_dict(inner, "inner")
-    if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+    if not _is_null_ptr(_field(inner, "first"), "first") or _qword(_field(inner, "field20"), "field20") != 0:  # cmpq @0x605e8c8
         _callee(callback_fn, "callback_fn")
-        callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
+        callback_fn(inner, _qword(_field(holder, "cb_arg"), "cb_arg"))
+    _check_store_key(holder, "flag11")
     holder["flag11"] = 1
 
 
