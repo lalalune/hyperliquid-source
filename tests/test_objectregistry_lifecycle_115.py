@@ -343,5 +343,43 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+def test_non_callable_creator_refused_before_registering():
+    # A non-callable creator used to strand a half-registered
+    # library (name + vector entry appended, temp unreleased).
+    registry = fresh_registry()
+    try:
+        registry.add_library("MockEnv", object())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable creator accepted")
+    assert registry.names == []
+    assert registry.libraries.items == []
+    # The empty-name arm still leaves the creator unread.
+    assert registry.add_library("", object()) == -1
+    # register_ttl refuses before appending to the singleton.
+    singleton = m.singleton()
+    before = len(singleton.libraries.items)
+    try:
+        m.register_ttl(object())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable TTL creator accepted")
+    assert len(singleton.libraries.items) == before
+    # A malformed registrar entry refuses before any creator runs.
+    seen = []
+    try:
+        m.construct(m.default_library(), [
+            ("MockEnv", lambda lib, name: seen.append(name)),
+            ("CompositeEnv", object()),
+        ])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable registrar creator accepted")
+    assert seen == []
+
+
 if __name__ == '__main__':
     unittest.main()
