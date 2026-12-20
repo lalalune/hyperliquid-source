@@ -168,6 +168,30 @@ def test_exact_subobject_types_refuse():
             pass
     assert scaled_total(Subobject(OTHER, 20), second, 100, 30, 1, 2) == (60, 20)
 
+
+def test_pass_through_arguments_exact_qwords():
+    # rsi/rdx pass through unchanged to the gated calls, so a
+    # bool/string/None spelling is not an argument either call
+    # receives; it refuses before any contribution is taken.
+    live, idle = Subobject(OTHER, 20), Subobject(None)
+    for bad_args in (("x", 2), (1, True), (None, 2), (1, 2.0)):
+        for fn in (lambda a=bad_args: pair_total(live, idle, *a),
+                   lambda a=bad_args: pair_total(idle, live, *a),
+                   lambda a=bad_args: scaled_total(live, idle, 100, 30, *a),
+                   lambda a=bad_args: live.call(*a)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("malformed argument accepted")
+    # Both slots sentinel: no call fires, arguments unread.
+    assert pair_total(Subobject(None), Subobject(SENTINEL),
+                      object(), "x") == 0
+    assert idle.call(object(), None) == 0
+    assert pair_total(live, idle, -1, 1 << 64) == 20
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
