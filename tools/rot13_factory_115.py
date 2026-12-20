@@ -39,7 +39,10 @@ def _bytes_like(value):
     # Exact buffer types only: a bytearray subclass can spell
     # different bytes through __bytes__ than it holds, so the
     # transform would walk a buffer the caller never supplied.
-    if type(value) not in (bytes, bytearray, memoryview):
+    # A strided memoryview likewise compacts every other byte
+    # through bytes(), spelling a buffer that was never held.
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and not value.c_contiguous):
         raise ValueError("data must be a bytes-like buffer")
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the bytes the loop walks.

@@ -202,6 +202,16 @@ class TestSubclassSpellingsRefused(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_cipher("ROT13:16", [])
 
+    def test_strided_memoryview_refused(self):
+        # bytes() compacts every other byte, so this view spells
+        # b"ab" -- a buffer the caller never supplied contiguously.
+        with self.assertRaises(ValueError):
+            rot13_block(memoryview(b"axbx")[::2], 2)
+        with self.assertRaises(ValueError):
+            Rot13BlockCipher(2).transform(memoryview(b"axbx")[::2])
+        self.assertEqual(rot13_block(memoryview(b"ab"), 2), b"no")
+        self.assertEqual(rot13_block(b"ab", 2), b"no")
+
 
 if __name__ == "__main__":
     unittest.main()
