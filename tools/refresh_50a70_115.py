@@ -164,12 +164,21 @@ def _is_null_qword(value):
                              and value & MASK64 == 0)
 
 
+def _exact(value, name, mask):
+    # Counter/flag/dest-byte/vtable fields are native dword/byte/
+    # qword reads: a bool spelling aliases 0/1 and a float spelling
+    # crashes raw on the mask, so neither spells the modelled field.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def dispose_pointer(ptr, hooks):
     """The old-pointer disposal of step 4. A null pointer
     produces no event, matching the binary's null skips."""
     if _is_null_qword(ptr):
         return
-    value = hooks.vtable1(ptr) & MASK64
+    value = _exact(hooks.vtable1(ptr), "vtable slot", MASK64)
     if value == GLOBAL_VALUE:
         hooks.delete(ptr, DELETE_SIZE)
     else:
@@ -182,10 +191,21 @@ def refresh(dest, source, hooks):
     virtual318, vtable1, delete, delete_array, call_vtable1."""
     if _is_null_qword(dest) or _is_null_qword(source):
         raise ValueError("null destination or source")
+    # Dest/source are the modelled rdi/rsi objects: a duck-typed
+    # spelling feeds its own counter/flag/byte0 reads unchecked.
+    if type(dest) is not Dest or type(source) is not Source:
+        raise ValueError("dest/source must be exact modelled objects")
+    counter = _exact(source.counter, "counter", MASK32)
+    if counter == 0:
+        # The slow path reads the flag byte; refuse a malformed
+        # spelling before the enter hook runs. It is re-read
+        # exactly at each native read below.
+        _exact(source.flag, "flag", MASK8)
     lock = source.lock  # R12 holds the address computed at 0x5d50a7c.
     hooks.enter(lock)
-    if source.counter & MASK32 != 0:
-        source.counter = (source.counter + 1) & MASK32
+    counter = _exact(source.counter, "counter", MASK32)
+    if counter != 0:
+        source.counter = (counter + 1) & MASK32
         hooks.exit(lock)
     else:
         temp1 = init_temp()
@@ -195,9 +215,9 @@ def refresh(dest, source, hooks):
             # 0x5d50bd8 -> 0x5d50dad. R15 is not a temporary yet.
             hooks.build(source.field_d40, temp1, lock)
             temp2 = init_temp()
-            if source.flag & MASK8 != 0:
+            if _exact(source.flag, "flag", MASK8) != 0:
                 hooks.build(source.field_f50, temp2, lock)
-            if source.counter & MASK32 == 0:
+            if _exact(source.counter, "counter", MASK32) == 0:
                 new_ptr = hooks.refresh(source.field_1100)
                 old = source.ptr_field
                 source.ptr_field = new_ptr
@@ -211,9 +231,9 @@ def refresh(dest, source, hooks):
         # The indirect calls at 0x5d50d90 and 0x5d50d98 lie past
         # the protected interval. The zeroed out slot is a no-op.
         dispose_pointer(old, hooks)
-        source.counter = (source.counter + 1) & MASK32
+        source.counter = (_exact(source.counter, "counter", MASK32) + 1) & MASK32
         try:
-            if source.flag & MASK8 != 0:
+            if _exact(source.flag, "flag", MASK8) != 0:
                 hooks.merge(source.field_f50, temp2)
             hooks.merge(source.field_d40, temp1)
         finally:
@@ -222,7 +242,7 @@ def refresh(dest, source, hooks):
             hooks.teardown(temp1)
             hooks.exit(lock)
     hooks.virtual300(dest, source, 0)
-    if dest.byte0 & MASK8 != 0:
+    if _exact(dest.byte0, "dest byte0", MASK8) != 0:
         try:
             ptr08 = hooks.virtual318(source)
         except Exception:
