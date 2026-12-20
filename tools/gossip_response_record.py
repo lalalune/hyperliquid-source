@@ -57,7 +57,26 @@ def parameters(data):
  secs=sections(data);byte=lambda va:read(data,secs,va,1)[1][0]
  comparison=byte(0x5aabde7);need(comparison in (0x83,0x87),'unsupported flag limit condition')
  return {'readCharge':byte(0x5821267),'readThreshold':byte(0x5821280),'markerFloor':int.from_bytes(read(data,secs,0x582128d,4)[1],'little'),'someMarker':byte(0x5aabe24),'flagCharge':byte(0x5aabdde),'flagLimitCondition':'jae' if comparison==0x83 else 'ja'}
+def _exact_int(value,hi,name):
+ # Exact native-width spelling only: bool/float/int-subclass values
+ # alias the qword/byte they claim to be (True charges 1, 0.5 charges
+ # a fractional qword), so refuse them like non-ints.
+ need(type(value) is int and 0<=value<=hi,name+' is not an exact integer in range')
+ return value
 def relation(source,limited,charged,limit,p):
+ # The source is the exact byte slice the reader walks: a list of ints
+ # spells the same record, a bytes/list subclass can spell different
+ # marker/value bytes through __getitem__ than it holds, and a str
+ # crashes raw on the marker compare. charged/limit are qwords and
+ # limited is the 0/1 canonical mode flag from cases().
+ need(type(source) is bytes,'source is not exact bytes')
+ _exact_int(limited,1,'limited');_exact_int(charged,U64,'charged');_exact_int(limit,U64,'limit')
+ # p is the exact parameter record parameters() derives from single
+ # image bytes: a dict subclass can lie about a charge/threshold
+ # through __getitem__, and bool charges alias 1.
+ need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters are not the exact record')
+ for k in ('readCharge','readThreshold','markerFloor','someMarker','flagCharge'):_exact_int(p[k],255,k)
+ need(p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
  position=0
  def integer():
   nonlocal position,charged
@@ -96,6 +115,7 @@ def relation(source,limited,charged,limit,p):
   return 'ok:'+':'.join(map(str,values))+':'+tail
  result=run();return result+f'|{position}|{charged}'
 def forms(value):
+ _exact_int(value,U64,'value')
  result=[bytes([value])] if value<251 else []
  for marker,n in ((251,2),(252,4),(253,8)):
   if value<1<<(8*n):result.append(bytes([marker])+value.to_bytes(n,'little'))
