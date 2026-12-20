@@ -191,6 +191,25 @@ class CallerTests(unittest.TestCase):
             controls = (pathlib.Path(one) / "controls.tsv").read_text().splitlines()
             self.assertEqual(len(controls) - 1, measure["negative_controls"])
 
+    def test_render_buffer_subclass_spelling(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 99
+
+            def hex(self, *args):
+                return "deadbeef"
+
+        class LyingBytearray(bytearray):
+            def __len__(self):
+                return 99
+
+            def hex(self, *args):
+                return "deadbeef"
+
+        for bad in (LyingBytes(b"abc"), LyingBytearray(b"abc")):
+            self.assertEqual(T.render((bad,)), "616263")
+        self.assertEqual(T.render((b"abcdefgh",)), "616263646566+2")
+
     def test_trace_digest_of_first_case_is_stable(self):
         digest = hashlib.sha256(repr([e if e[0] != "sink" else e[:5] for e in WANTS[0][1]]).encode()).hexdigest()
         self.assertEqual(len(digest), 64)
