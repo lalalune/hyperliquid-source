@@ -136,14 +136,39 @@ def file_offset(secs, va, size):
 
 # --- Big-endian word encoding ---
 
+def _exact_crc(crc):
+    """The accumulator is a u32 word: only an exact int spells it.
+
+    A bool aliases crc 1 and an int subclass can lie through
+    __and__ about the word it masks to; a float/str spelling died
+    with a raw TypeError. Wide/negative exact ints still wrap at
+    u32 width, as the stored word does.
+    """
+    if type(crc) is not int:
+        raise ValueError('crc is not an exact integer: %r' % (crc,))
+    return crc & 0xFFFFFFFF
+
+
+def _exact_prior(prior):
+    """The prior checksum string is exact bytes (or bytearray).
+
+    A str/list spelling died with a raw TypeError on append, and
+    a bytes subclass can lie through __len__ about the length the
+    guard reads while its stored bytes are appended verbatim.
+    """
+    if type(prior) not in (bytes, bytearray):
+        raise ValueError('prior is not exact bytes: %r' % (prior,))
+    return bytes(prior)
+
+
 def be32_pack(crc):
     """The appended bytes, via struct (big-endian u32)."""
-    return struct.pack('>I', crc & 0xFFFFFFFF)
+    return struct.pack('>I', _exact_crc(crc))
 
 
 def be32_bswap(crc):
     """The same bytes, via the manual byte-swap the binary performs."""
-    crc &= 0xFFFFFFFF
+    crc = _exact_crc(crc)
     return bytes(((crc >> 24) & 0xFF, (crc >> 16) & 0xFF,
                   (crc >> 8) & 0xFF, crc & 0xFF))
 
@@ -154,11 +179,15 @@ def guard_allows(length):
     The binary throws when (max_size - length) <= 3, i.e. the append
     runs exactly when length <= max_size - 4.
     """
+    if type(length) is not int:
+        raise ValueError('length is not an exact integer: %r'
+                         % (length,))
     return length <= MAX_SIZE - 4
 
 
 def finalize(crc, prior):
     """Model of Finalize: prior checksum bytes + BE32(crc)."""
+    prior = _exact_prior(prior)
     if not guard_allows(len(prior)):
         raise LengthError('string length would exceed max_size')
     return prior + be32_pack(crc)
@@ -166,6 +195,7 @@ def finalize(crc, prior):
 
 def finalize_reference(crc, prior):
     """Independent reference: manual bswap + bytearray extend."""
+    prior = _exact_prior(prior)
     if (MAX_SIZE - len(prior)) <= 3:
         raise LengthError('string length would exceed max_size')
     out = bytearray(prior)
@@ -186,7 +216,9 @@ def _step(state):
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
-    crc ^= 0xFFFFFFFF
+    crc = _exact_crc(crc) ^ 0xFFFFFFFF
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data is not exact bytes: %r' % (data,))
     for byte in data:
         crc ^= byte
         for _ in range(8):
