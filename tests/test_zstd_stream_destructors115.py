@@ -212,6 +212,38 @@ class LedgerTests(unittest.TestCase):
 
 
 
+class ExactFamilyTests(unittest.TestCase):
+    def test_unknown_family_refused_not_uncompress(self):
+        # Anything but "compress" used to model the uncompress holder
+        # (0x38, DCtx free); only the two exact families are modelled.
+        class FamilyStr(str):
+            pass
+
+        for family in ("bogus", "", None, 0, FamilyStr("compress")):
+            registry = m.CtxRegistry()
+            with self.assertRaises(ValueError, msg=repr(family)):
+                m.Holder(family, registry, ctx_live=False)
+            self.assertEqual(registry.live_count(), 0, repr(family))
+
+    def test_ctx_live_must_be_bool(self):
+        for ctx_live in (1, 0, "false", None):
+            registry = m.CtxRegistry()
+            with self.assertRaises(ValueError, msg=repr(ctx_live)):
+                m.Holder("compress", registry, ctx_live=ctx_live)
+            self.assertEqual(registry.live_count(), 0, repr(ctx_live))
+
+    def test_mutated_family_refused_before_free(self):
+        holder, registry = m.make_holder("compress")
+        holder.family = "bogus"
+        with self.assertRaises(ValueError):
+            m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+        holder.family = "compress"
+        m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 0)
+
+
 class DeletedFieldTests(unittest.TestCase):
     def test_deleted_family_refused_before_free(self):
         holder, registry = m.make_holder("compress")
