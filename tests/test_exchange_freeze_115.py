@@ -113,5 +113,54 @@ class ExactFieldTests(unittest.TestCase):
         self.assertEqual(subject.model(0, 2, None, 10000, None, 1), 'R')
 
 
+class PinnedCaseAndOperandTests(unittest.TestCase):
+    """The lane cases are the pinned certificate table, and the
+    evaluator helpers read exact native operands: tampering a case
+    or spelling an operand loosely must not widen the prelude."""
+
+    def test_cases_are_readonly(self):
+        self.assertIsInstance(subject.CASES, tuple)
+        with self.assertRaises(TypeError):
+            subject.CASES[0]['tag'] = 0
+        with self.assertRaises(TypeError):
+            subject.CASES[0] = subject.CASES[1]
+
+    def test_shift_bounds_and_put_refuse_loose_operands(self):
+        machine = subject.Machine(self.image if hasattr(self, 'image')
+                                  else subject.cpu.Image(
+                                      subject.TARGET.read_bytes()))
+        machine.case = subject.CASES[0]
+        machine.flags = [True, True, False, True]
+        self.assertEqual(
+            machine.shift(1, 0x8000000000000001, 4, 64),
+            0x1800000000000000)
+        for args in ((True, 1, 3, 64), (1, True, 3, 64),
+                     (1, 1, True, 64), (1, 1, 3, True),
+                     (1, 1.0, 3, 64)):
+            with self.assertRaisesRegex(ValueError, 'ROR64 domain'):
+                machine.shift(*args)
+        machine.flags = [True]
+        with self.assertRaisesRegex(ValueError, 'exact 4-list'):
+            machine.shift(1, 1, 3, 64)
+        machine.flags = [True, True, False, True]
+        for args in ((True, 8), (subject.OUT, True),
+                     (subject.OUT, 0), (subject.OUT, -8)):
+            with self.assertRaisesRegex(ValueError, 'prelude fields'):
+                machine.bounds(*args)
+        with self.assertRaisesRegex(ValueError, 'prelude fields'):
+            machine.bounds(subject.OUT, 8, write=1)
+        machine.case = dict(subject.CASES[0])
+        with self.assertRaisesRegex(ValueError, 'prelude fields'):
+            machine.bounds(subject.OUT, 8)
+        for args in ((machine, True, 1), (machine, subject.OUT, True),
+                     (machine, subject.OUT, 1.0),
+                     (machine, subject.OUT, 1 << 64),
+                     (machine, subject.OUT, -1)):
+            with self.assertRaisesRegex(ValueError, 'exact native word'):
+                subject.put(*args)
+        with self.assertRaisesRegex(ValueError, 'exact native word'):
+            subject.put(machine, subject.OUT, 1, 3)
+
+
 if __name__ == '__main__':
     unittest.main()
