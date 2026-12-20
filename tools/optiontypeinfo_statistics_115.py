@@ -46,12 +46,14 @@ def _exact(value, name, mask=0xFFFFFFFF):
 
 
 def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias, and a
-    # multi-byte-format memoryview is measured in underlying bytes.
-    try:
-        return memoryview(value).tobytes()
-    except (TypeError, ValueError):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    # The id/name strings are byte slices: only exact bytes spell
+    # one. A bytearray/memoryview spelling compared equal to
+    # b"id"/b"" and took the destructive release fast path (or
+    # installed the default in the host contract) for a mutable
+    # buffer the binary never had.
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % name)
+    return value
 
 
 def build_record(offset, verification, flags):
@@ -202,6 +204,40 @@ class SharedPtr:
         return self.obj is None and self.control is None
 
 
+def _exact_status(out):
+    if type(out) is not Status \
+            or set(out.__dict__) != {"code", "subcode", "state"} \
+            or any(type(k) is not str for k in out.__dict__):
+        raise ValueError("out must be an exact Status")
+    _exact(out.code, "status code")
+    _exact(out.subcode, "status subcode", 0xFFFF)
+    return out
+
+
+def _exact_slot(slot, allow_none=False):
+    if slot is None and allow_none:
+        return slot
+    if type(slot) is not SharedPtr \
+            or set(slot.__dict__) != {"obj", "control"} \
+            or any(type(k) is not str for k in slot.__dict__):
+        raise ValueError("slot must be an exact SharedPtr")
+    control = slot.control
+    if control is not None:
+        if type(control) is not CountedBase \
+                or set(control.__dict__) != {
+                    "use", "weak", "dispose", "destroy",
+                    "disposed", "destroyed"} \
+                or any(type(k) is not str for k in control.__dict__) \
+                or not callable(control.dispose) \
+                or not callable(control.destroy) \
+                or type(control.disposed) is not bool \
+                or type(control.destroyed) is not bool:
+            raise ValueError("control must be an exact CountedBase")
+        _exact(control.use, "use count")
+        _exact(control.weak, "weak count")
+    return slot
+
+
 def invoker(out, config_options, id_string, name_string, dest, create_host,
             selector_zero=1, dispose_fn=None):
     """The std::function _M_invoke 0x60780a0.
@@ -220,11 +256,23 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
     forward to the create host as (out, config_options, name_string,
     *dest) and return out.
     """
+    # Validate every operand the chosen arm will read before the
+    # fast path releases anything or the host is called: a dict
+    # or tuple dest, a duck-typed out/slot/control, or a
+    # non-callable dispose/host must refuse with the slot and
+    # counts untouched, not part-way through the release.
+    out = _exact_status(out)
     id_string = _bytes_like(id_string, "id string")
     name_string = _bytes_like(name_string, "name string")
+    if type(dest) is not list or len(dest) != 1:
+        raise ValueError("dest must be an exact one-slot list")
+    slot = _exact_slot(dest[0], allow_none=True)
     if (len(id_string) == 2 and id_string[:2] == b"id"
             and len(name_string) == 0):
-        slot = dest[0]
+        if slot is not None and slot.control is not None:
+            _exact(selector_zero, "selector byte", 0xFF)
+            if dispose_fn is not None and not callable(dispose_fn):
+                raise ValueError("dispose_fn must be callable or None")
         if slot is not None and slot.control is not None:
             control = slot.control
             slot.obj = None
@@ -233,6 +281,8 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
                             dispose_fn or (lambda cb: None))
         out.code, out.subcode, out.state = 0, 0, None
         return out
+    if not callable(create_host):
+        raise ValueError("create_host must be callable")
     create_host(out, config_options, name_string, dest[0])
     return out
 
@@ -251,6 +301,8 @@ def create_host_contract(out, config_options, name_string, slot):
     parse-path outcome the caller must resolve. slot is the
     destination shared_ptr slot, installed in place.
     """
+    out = _exact_status(out)
+    slot = _exact_slot(slot)
     name_string = _bytes_like(name_string, "name string")
     if name_string in (b"", b"BasicStatistics"):
         slot.obj = "StatisticsImpl"
