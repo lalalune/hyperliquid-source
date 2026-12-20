@@ -1135,15 +1135,24 @@ MAX_FINITE_BITS = 0x7FEFFFFFFFFFFFFF
 M64 = MASK[8]
 
 
+def _exact_count(name, value):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact non-negative int" % name)
+    return value
+
+
 def capacity(height):
+    _exact_count("height", height)
     return 11 if height == 0 else 12 * capacity(height - 1) + 11
 
 
 def minimum(height):
+    _exact_count("height", height)
     return 1 if height == 0 else 1 + 2 * minimum(height - 1)
 
 
 def tree_height(count):
+    _exact_count("count", count)
     height = 0
     while count > capacity(height):
         height += 1
@@ -1151,6 +1160,7 @@ def tree_height(count):
 
 
 def address(seed):
+    _exact_count("seed", seed)
     return bytes([0x30 + (seed * 7 & 0x3F)]) + bytes(15) + bytes([seed >> 8 & 255, seed & 255, (seed * 5 + 1) & 255, seed % 251 + 1])
 
 
@@ -1158,9 +1168,12 @@ class Stream:
     """xorshift64: the same numbers on every Python version."""
 
     def __init__(self, seed):
+        _exact_count("seed", seed)
         self.state = (seed * 0x9E3779B97F4A7C15 + 0x1234567) & M64 or 1
 
     def next(self, bound):
+        if type(bound) is not int or bound < 1:
+            raise ValueError("bound must be an exact positive int")
         x = self.state
         x ^= x << 13 & M64
         x ^= x >> 7
@@ -1171,6 +1184,10 @@ class Stream:
 
 def memcmp_result(left, right):
     """What the libc call reports: the difference of the first differing bytes, as a 32 bit word."""
+    if type(left) is not bytes or type(right) is not bytes:
+        raise ValueError("memcmp operands must be bytes")
+    if len(left) != len(right):
+        raise ValueError("memcmp operands must have equal length")
     for a, b in zip(left, right):
         if a != b:
             return (a - b) & MASK[4]
