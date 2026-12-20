@@ -115,6 +115,25 @@ class IntrosortLoopTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             introsort_loop([(True, 0)] * 20, 0)
 
+    def test_exact_pair_shapes(self):
+        # A dict spells the range with its keys and a generator
+        # by consumption; a bytes/list/dict entry spells the
+        # qwords by unpacking. All refuse before sorting.
+        for bad in ({(2, 2): None, (1, 1): None},
+                    ((i, i) for i in range(3)), "pairs", None):
+            with self.assertRaises(ValueError):
+                introsort_loop(bad, 0)
+        for bad in (b"\x01\x02", [1, 2], {1: 2, 2: 1}, (1, 2, 3)):
+            with self.assertRaises(ValueError):
+                introsort_loop([bad] * 20, 0)
+        class Pair(tuple):
+            pass
+        with self.assertRaises(ValueError):
+            introsort_loop([Pair((1, 2))] * 20, 0)
+        # Exact list/tuple ranges of exact pairs are unchanged.
+        self.assertEqual(introsort_loop(((2, 2), (1, 1)), 0),
+                         [(2, 2), (1, 1)])
+
 
 class MedianToFirstTest(unittest.TestCase):
     def test_median_moves_to_begin(self):
