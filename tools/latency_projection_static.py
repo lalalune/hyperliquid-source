@@ -49,6 +49,12 @@ def parameters(data):
 
 
 def corrected_pair(s,n,correction=-1000000000):
+    # s/n are the raw signed return pair (i64/i32) and correction
+    # the measured i32 operand: bool/float spellings pass the range
+    # tests and leak into the pair (True, 0.5 + correction) instead
+    # of refusing like every other out-of-domain spelling.
+    if type(s) is not int or type(n) is not int or type(correction) is not int:
+        raise ValueError('outside raw signed return-pair domain')
     if not -(1<<63)<=s<(1<<63) or not -(1<<31)<=n<(1<<31):
         raise ValueError('outside raw signed return-pair domain')
     return (s+1,n+correction) if s<0 and n>0 else (s,n)
@@ -56,7 +62,15 @@ def corrected_pair(s,n,correction=-1000000000):
 
 def numeric_projection(p,s,n):
     """Finite raw-pair algebra under ordinary binary64 rounding, not a clock model."""
-    s,n=corrected_pair(s,n,p['second_correction'])
+    # divisor/cap are the measured binary64 operands: a bool divisor
+    # divides by 1, a zero divisor crashes raw, and a bool/NaN cap
+    # can be returned as the observer value instead of refusing.
+    if type(p) is not dict or any(
+            type(p.get(name)) not in (int, float)
+            or not math.isfinite(p[name])
+            for name in ('divisor', 'cap')) or p['divisor'] == 0:
+        raise ValueError('outside finite projection')
+    s,n=corrected_pair(s,n,p.get('second_correction'))
     value=max(0.0,float(s)+float(n)/p['divisor'])
     if not math.isfinite(value):raise ValueError('outside finite projection')
     return {'observer_value':min(p['cap'],value),'record_value':value}

@@ -94,3 +94,17 @@ class LatencyProjectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+    def test_exact_pair_and_projection_operands(self):
+        self.assertEqual(subject.corrected_pair(-1, 500000000),
+                         (0, 500000000 - 1000000000))
+        for args in [(True, 0), (0, 1.0), (-1, 1, True), (-1, 1, 0.5)]:
+            with self.assertRaises(ValueError):
+                subject.corrected_pair(*args)
+        for name, bad in [('divisor', True), ('divisor', 0),
+                          ('divisor', '1e9'), ('cap', True),
+                          ('cap', float('nan')), ('second_correction', 0.5)]:
+            with self.assertRaises(ValueError):
+                subject.numeric_projection(dict(self.params, **{name: bad}), 1, 0)
+        self.assertEqual(subject.numeric_projection(self.params, 1, 500000000),
+                         {'observer_value': 1.5, 'record_value': 1.5})
