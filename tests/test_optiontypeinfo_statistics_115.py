@@ -191,6 +191,64 @@ def test_native_width_exactness():
           m.manager(2, functor_ptr=True) == (None, 0))
 
 
+def test_invoker_operand_shapes_exact():
+    calls = []
+
+    def host(*a):
+        calls.append(a)
+
+    # A bytearray id/name spelling must not take the release fast
+    # path: refusal leaves slot, control and out untouched.
+    cb = m.CountedBase(use=1, weak=1)
+    slot = m.SharedPtr(obj="StatisticsImpl", control=cb)
+    out = m.Status(code=9, subcode=9, state="x")
+    for id_string, name_string in ((bytearray(b"id"), b""),
+                                   (b"id", bytearray(b"")),
+                                   (memoryview(b"id"), b"")):
+        try:
+            m.invoker(out, None, id_string, name_string, [slot], host)
+        except ValueError:
+            check("non-bytes id/name refused", True)
+        else:
+            check("non-bytes id/name refused", False)
+    check("refused fast path kept slot",
+          slot.obj == "StatisticsImpl" and slot.control is cb)
+    check("refused fast path kept control", not cb.disposed)
+    check("refused fast path kept out", out.code == 9)
+    check("refused fast path never called host", calls == [])
+    # Dest/out/slot shapes are exact, checked before any release.
+    class Duck:
+        pass
+    for dest in ({0: slot}, (slot,), [slot, slot], "slot"):
+        try:
+            m.invoker(m.Status(), None, b"id", b"", dest, host)
+        except ValueError:
+            check("non-list dest refused", True)
+        else:
+            check("non-list dest refused", False)
+    for make in (lambda: m.invoker(Duck(), None, b"id", b"", [slot], host),
+                 lambda: m.invoker(m.Status(), None, b"id", b"",
+                                   [Duck()], host),
+                 lambda: m.invoker(m.Status(), None, b"zz", b"x",
+                                   [m.SharedPtr()], None),
+                 lambda: m.create_host_contract(
+                     m.Status(), None, bytearray(b""), m.SharedPtr()),
+                 lambda: m.create_host_contract(
+                     Duck(), None, b"", m.SharedPtr())):
+        try:
+            make()
+        except ValueError:
+            check("invoker operand shape refused", True)
+        else:
+            check("invoker operand shape refused", False)
+    check("shape refusals kept slot",
+          slot.obj == "StatisticsImpl" and not cb.disposed)
+    # Exact controls still hold on both arms.
+    got = m.invoker(out, None, b"id", b"", [slot], host)
+    check("exact fast path still releases",
+          got is out and out.is_empty() and cb.disposed)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -200,6 +258,7 @@ def main():
     test_invoker_forward_to_host()
     test_create_host_contract()
     test_native_width_exactness()
+    test_invoker_operand_shapes_exact()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
