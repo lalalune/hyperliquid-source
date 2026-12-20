@@ -278,7 +278,9 @@ def verify_digest(data):
 
 def file_offset(secs, data_length, va, length=1, *, executable=False):
     """Resolve exactly one complete file-backed section; reject NOBITS."""
-    require(isinstance(va, int) and isinstance(length, int) and va >= 0 and length > 0,
+    # Exact ints only: bool/int subclasses spell a VA/length
+    # (length=True reads one byte) the caller never named as ints.
+    require(type(va) is int and type(length) is int and va >= 0 and length > 0,
             'invalid virtual-address range')
     matches = []
     for sec in secs:
@@ -664,7 +666,7 @@ def model_value(asset, amount, mark, exponent, name, c):
     require(all(type(v) is int and 0 <= v <= maximum for v in (asset, amount, mark)),
             'value input outside u64')
     require(type(exponent) is int and 0 <= exponent <= 19, 'invalid exponent')
-    require(isinstance(name, bytes), 'name must be bytes')
+    require(type(name) is bytes, 'name must be bytes')
     if asset == 0:
         return amount // 100
     if mark == 0:

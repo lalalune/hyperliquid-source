@@ -562,5 +562,25 @@ class ClaimRewards115Tests(unittest.TestCase):
                     self.assertEqual((out / filename).read_bytes(), (reference / filename).read_bytes())
 
 
+class ExactOperandTests(unittest.TestCase):
+    def test_file_offset_and_name_require_exact_types(self):
+        sec = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0,
+               'size': 16}
+        class Va(int):
+            pass
+        for va, length in ((True, 1), (0x1000, True), (Va(0x1000), 1),
+                           (0x1000, Va(1))):
+            with self.subTest(va=va, length=length), self.assertRaises(ValueError):
+                research.file_offset([sec], 16, va, length)
+        self.assertEqual(research.file_offset([sec], 16, 0x1000, 1), 0)
+        class Name(bytes):
+            pass
+        constants = {'value_conversion_limit': 10 ** 9, 'value_cap': 10 ** 9}
+        with self.assertRaises(ValueError):
+            research.model_value(1, 100, 100, 0, Name(b'HYPE'), constants)
+        self.assertEqual(
+            research.model_value(1, 100, 100, 0, b'HYPE', constants), 100)
+
+
 if __name__ == '__main__':
     unittest.main()
