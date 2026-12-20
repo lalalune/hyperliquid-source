@@ -114,5 +114,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ModeRangeControls(unittest.TestCase):
+    def test_mode_outside_eight_arm_switch_rejected(self):
+        import struct
+        # Flat buffer standing in for the mapped table page: entry i
+        # holds displacement i * 16, with readable dwords on both
+        # sides of the eight entries so an out-of-range mode would
+        # silently return a neighbouring dword as an arm.
+        data = b''.join(struct.pack('<i', i * 16) for i in range(-2, 14))
+
+        def read_va(buf, va, n):
+            off = va - packet.MODE_TABLE + 8
+            if off < 0 or off + n > len(buf):
+                raise ValueError('unmapped')
+            return buf[off:off + n]
+
+        with patch.object(packet, 'read_va', read_va):
+            for mode in (0, 3, 7):
+                self.assertEqual(packet.table_arm(data, mode),
+                                 packet.MODE_TABLE + mode * 16)
+            for mode in (-1, 8, 255):
+                with self.assertRaisesRegex(ValueError, 'eight-arm'):
+                    packet.table_arm(data, mode)
+
+
 if __name__ == '__main__':
     unittest.main()
