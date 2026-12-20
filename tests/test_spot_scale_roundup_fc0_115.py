@@ -280,6 +280,33 @@ def check_flag_width():
        "wrapper flag 0x100: 0.9*19 snapped down to 10")
 
 
+def check_exact_spellings_0745():
+    # Int/float subclass spellings and int/bool doubles refuse
+    # instead of aliasing the u64 mask or the xmm0 value.
+    class Wide(int):
+        pass
+
+    class Double(float):
+        pass
+
+    for make in (lambda: M.u64_to_f64_sim(Wide(100)),
+                 lambda: M.wrapper(0.1, Wide(100), 0, 10),
+                 lambda: M.round_to_scale(Wide(100), 10, 0),
+                 lambda: M.round_to_scale(100, Wide(10), 0),
+                 lambda: M.reference(0, Double(0.1), 100),
+                 lambda: M.reference_closed(0, 1, 100),
+                 lambda: M.round_leaf_sim(1),
+                 lambda: M.round_leaf_sim(True),
+                 lambda: M.round_half_away(1),
+                 lambda: M.reference_sim(1),
+                 lambda: M.reference_spec(True)):
+        try:
+            make()
+        except TypeError:
+            continue
+        raise AssertionError("malformed round-up spelling accepted")
+
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
@@ -287,6 +314,7 @@ def main():
     check_reference(rng)
     check_final(rng)
     check_flag_width()
+    check_exact_spellings_0745()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 
