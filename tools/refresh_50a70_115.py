@@ -120,7 +120,12 @@ class Temp:
                        0x78: 0, 0x80: 0, 0xF0: 0}
 
     def flag_byte(self):
-        return self.fields[0x50] & 0xFF
+        # A deleted/mutated +0x50 slot is a malformed spelling:
+        # refuse with ValueError instead of a raw KeyError, and
+        # a bool spelling must not alias the flag byte.
+        if type(self.fields) is not dict or 0x50 not in self.fields:
+            raise ValueError("temp is missing field 0x50")
+        return _exact(self.fields[0x50], "temp flag", MASK8)
 
 
 class Dest:
@@ -173,6 +178,19 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _field(obj, name, what):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError at the read
+    # point instead of crashing raw with AttributeError, possibly
+    # after the enter/build hooks have already run. Each field is
+    # still read only where the binary reads it, so unread arms
+    # (flag/fields on the fast path, ptr08 off the unwind) stay
+    # unread.
+    if name not in obj.__dict__:
+        raise ValueError("%s is missing field %r" % (what, name))
+    return obj.__dict__[name]
+
+
 def dispose_pointer(ptr, hooks):
     """The old-pointer disposal of step 4. A null pointer
     produces no event, matching the binary's null skips."""
@@ -195,15 +213,15 @@ def refresh(dest, source, hooks):
     # spelling feeds its own counter/flag/byte0 reads unchecked.
     if type(dest) is not Dest or type(source) is not Source:
         raise ValueError("dest/source must be exact modelled objects")
-    counter = _exact(source.counter, "counter", MASK32)
+    counter = _exact(_field(source, "counter", "source"), "counter", MASK32)
     if counter == 0:
         # The slow path reads the flag byte; refuse a malformed
         # spelling before the enter hook runs. It is re-read
         # exactly at each native read below.
-        _exact(source.flag, "flag", MASK8)
-    lock = source.lock  # R12 holds the address computed at 0x5d50a7c.
+        _exact(_field(source, "flag", "source"), "flag", MASK8)
+    lock = _field(source, "lock", "source")  # R12 holds the address computed at 0x5d50a7c.
     hooks.enter(lock)
-    counter = _exact(source.counter, "counter", MASK32)
+    counter = _exact(_field(source, "counter", "source"), "counter", MASK32)
     if counter != 0:
         source.counter = (counter + 1) & MASK32
         hooks.exit(lock)
@@ -213,13 +231,13 @@ def refresh(dest, source, hooks):
         old = None
         try:
             # 0x5d50bd8 -> 0x5d50dad. R15 is not a temporary yet.
-            hooks.build(source.field_d40, temp1, lock)
+            hooks.build(_field(source, "field_d40", "source"), temp1, lock)
             temp2 = init_temp()
-            if _exact(source.flag, "flag", MASK8) != 0:
-                hooks.build(source.field_f50, temp2, lock)
-            if _exact(source.counter, "counter", MASK32) == 0:
-                new_ptr = hooks.refresh(source.field_1100)
-                old = source.ptr_field
+            if _exact(_field(source, "flag", "source"), "flag", MASK8) != 0:
+                hooks.build(_field(source, "field_f50", "source"), temp2, lock)
+            if _exact(_field(source, "counter", "source"), "counter", MASK32) == 0:
+                new_ptr = hooks.refresh(_field(source, "field_1100", "source"))
+                old = _field(source, "ptr_field", "source")
                 source.ptr_field = new_ptr
         except Exception:
             if temp2 is not None:
@@ -231,24 +249,24 @@ def refresh(dest, source, hooks):
         # The indirect calls at 0x5d50d90 and 0x5d50d98 lie past
         # the protected interval. The zeroed out slot is a no-op.
         dispose_pointer(old, hooks)
-        source.counter = (_exact(source.counter, "counter", MASK32) + 1) & MASK32
+        source.counter = (_exact(_field(source, "counter", "source"), "counter", MASK32) + 1) & MASK32
         try:
-            if _exact(source.flag, "flag", MASK8) != 0:
-                hooks.merge(source.field_f50, temp2)
-            hooks.merge(source.field_d40, temp1)
+            if _exact(_field(source, "flag", "source"), "flag", MASK8) != 0:
+                hooks.merge(_field(source, "field_f50", "source"), temp2)
+            hooks.merge(_field(source, "field_d40", "source"), temp1)
         finally:
             # Normal return and 0x5d50db9 -> 0x5d50a2f share this order.
             hooks.teardown(temp2)
             hooks.teardown(temp1)
             hooks.exit(lock)
     hooks.virtual300(dest, source, 0)
-    if _exact(dest.byte0, "dest byte0", MASK8) != 0:
+    if _exact(_field(dest, "byte0", "dest"), "dest byte0", MASK8) != 0:
         try:
             ptr08 = hooks.virtual318(source)
         except Exception:
             # The lock is already released. The pad at 0x5d50da1 uses
             # RBP (the destination), while the normal load uses RSP.
-            array = dest.ptr08
+            array = _field(dest, "ptr08", "dest")
             if not _is_null_qword(array):
                 hooks.delete_array(array)
             raise
