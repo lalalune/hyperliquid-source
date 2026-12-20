@@ -47,6 +47,24 @@ class CounterHeightInvariantTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'bytes-like'):
             packet.height_stores(memoryview(self.data)[::2], 0, 1)
 
+    def test_multidimensional_memoryview_image_refused(self):
+        # cast("B") flattens a C-contiguous multi-dimensional (or
+        # 0-d) view, so it must refuse instead of reading an image
+        # spelling nobody supplied flat.
+        flat = bytes(range(64))
+        for view in (memoryview(flat).cast('B', shape=[8, 8]),
+                     memoryview(flat).cast('B', shape=[64, 1]),
+                     memoryview(b'a').cast('B', shape=[])):
+            with self.assertRaisesRegex(ValueError, 'bytes-like'):
+                packet._bytes_like(view, 'image')
+        # Contiguous 1-D spellings still read as before, wide
+        # formats in underlying bytes.
+        self.assertEqual(
+            bytes(packet._bytes_like(memoryview(flat), 'image')), flat)
+        self.assertEqual(
+            bytes(packet._bytes_like(
+                memoryview(b'abcd').cast('H'), 'image')), b'abcd')
+
     def test_result(self):
         self.assertEqual(self.result['sha256'], packet.SHA256)
         self.assertTrue(self.result['wrapper_order']['height_read_precedes_step'])
