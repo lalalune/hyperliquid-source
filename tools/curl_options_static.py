@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from types import MappingProxyType
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
@@ -16,11 +17,32 @@ TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-012-node115-curl-options'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SPEC_SHA='bbd83f7678d32789866a8ff645304bbdca92fb614ecee58e0ebe4c5023a657bd'
-BUILDERS=[0x15354f0,0x1535930,0x4e4bdb0,0x4e4c1f0]
-LITERALS={0x43fecd:b'\x13 --connect-timeout \xc0\0',0x440ecb:b'\x04 -o \xc0\0',
+# Pinned #115 tables: read-only, so no importer can rewrite a builder
+# address or descriptor before analyze reads it.
+BUILDERS=(0x15354f0,0x1535930,0x4e4bdb0,0x4e4c1f0)
+LITERALS=MappingProxyType({0x43fecd:b'\x13 --connect-timeout \xc0\0',0x440ecb:b'\x04 -o \xc0\0',
           0x43aafa:b'\x0a/tmp/curl.\xc0\0',
           0x44a8f8:b"\x34 --header 'Content-Type: application/json' --data '@\xc0\x01'\0",
-          0x4345ba:b'\x09curl -fsS\xc0\x01 \xc0\0'}
+          0x4345ba:b'\x09curl -fsS\xc0\x01 \xc0\0'})
+
+
+def _data(data):
+    # The captured image is exact bytes, or the exact bytearray the
+    # mutation tests hand analyze/read: a list of ints or a bytes
+    # subclass spelling its own slices must not spell the image.
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
+    return data
+
+
+def _qword(name,value):
+    # Native address/length fields: exact integers only (bool and
+    # int subclasses refused), inside the qword address space, so a
+    # negative length cannot slice almost the whole image and a
+    # float cannot crash raw in the slice.
+    if type(value) is not int or not 0<=value<(1<<64):
+        raise ValueError('%s must be an exact qword' % name)
+    return value
 
 
 def load_spec():
@@ -31,6 +53,9 @@ def load_spec():
 
 
 def read(data,va,n):
+    data=_data(data);va=_qword('va',va);n=_qword('n',n)
+    if va+n>(1<<64):
+        raise ValueError('read range wraps the qword address space')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -39,15 +64,17 @@ def read(data,va,n):
 
 
 def default_fragment(body):
+    body=_data(body)
     if body[0x47:0x49]!=b'\x48\xb9' or body[0x55:0x57]!=b'\x48\xb9':
         raise ValueError('curl default MOVABS opcode changed')
     tail,head=body[0x49:0x51],body[0x57:0x5f]
     if head[-1]!=tail[0]:
         raise ValueError('curl overlapping literal stores disagree')
-    return head+tail[1:]
+    return bytes(head+tail[1:])
 
 
 def analyze(data):
+    data=_data(data)
     spec=load_spec();_,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs}
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
