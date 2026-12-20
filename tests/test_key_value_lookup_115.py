@@ -410,6 +410,33 @@ def main():
     check("contiguous view key still hits",
           lookup_id(_ab_map, memoryview(b"AB"), 0), 7)
 
+    # Field keys are exact str: a str-subclass key hash-equal to
+    # a field name aliased the modelled record through the plain
+    # lookup in _require, on both the map and node records.
+    class FieldStr(str):
+        pass
+
+    check_raises("exact str-subclass map field keys",
+                 lambda: lookup_id(
+                     {FieldStr("count"): 3,
+                      FieldStr("small_head"): key_node(b"apple", 10, 0)},
+                     b"apple", 0))
+    check_raises("exact str-subclass node field keys",
+                 lambda: lookup_id(
+                     base_map(small_head={FieldStr("next"): None,
+                                          FieldStr("key"): b"apple",
+                                          FieldStr("id"): 10,
+                                          FieldStr("hash"): 0}),
+                     b"apple", 0))
+    check_raises("exact str-subclass value field keys",
+                 lambda: value_lookup(
+                     {FieldStr("value_flag"): 0,
+                      FieldStr("value_head"): value_node(10, 0x5000)},
+                     10))
+    check("exact field keys still hit",
+          lookup_id(base_map(small_head=key_node(b"apple", 10, 0)),
+                    b"apple", 0), 10)
+
     print("%d checks pass" % len(CHECKS))
 
 
