@@ -471,5 +471,27 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactOperandTest(unittest.TestCase):
+    def test_offset_tree_and_route_require_exact_ints(self):
+        image = object.__new__(gate.Image)
+        image.data = bytes(0x1100)
+        image.secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                       'address': 0, 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                image.offset(va, size)
+        self.assertEqual(image.offset(0, 1), 0x100)
+        node = {'pairs': [(1, 'hit')]}
+        for key, depth in ((True, 0), (1, True), (Va(1), 0)):
+            with self.subTest(key=key, depth=depth), self.assertRaises(ValueError):
+                gate.tree_lookup(key, node, depth)
+        self.assertEqual(gate.tree_lookup(1, node, 0), 'hit')
+        with self.assertRaises(ValueError):
+            gate.route_model(5, 1, {2: True})
+        self.assertEqual(gate.route_model(5, 1, {2: 4})['flag'], 1)
+
+
 if __name__ == '__main__':
     unittest.main()

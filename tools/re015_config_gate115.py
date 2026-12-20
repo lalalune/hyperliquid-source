@@ -207,7 +207,9 @@ class Image:
         self.relocations = None
 
     def offset(self, va, size, executable=False):
-        require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+        # Exact ints only: bool/int subclasses spell a VA/size
+        # (size=True reads one byte) the caller never named as ints.
+        require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid range')
         candidates = [s for s in self.secs if s['type'] != 8 and s['size'] and
                       s['address'] <= va and va + size <= s['address'] + s['size'] and
@@ -598,7 +600,7 @@ def chain_key_match(value, patterns):
 
 def tree_lookup(key, node, depth):
     """Search a well-formed synthetic tree under the selected map layout."""
-    if not 0 <= key <= 255 or not isinstance(depth, int) or depth < 0:
+    if type(key) is not int or type(depth) is not int or not 0 <= key <= 255 or depth < 0:
         raise ValueError('invalid key or depth')
     if node is None:
         return None
@@ -677,7 +679,7 @@ def route_model(name, option_tag, entries, *, allocation_ok=True, constants=(5, 
         return {'key': key, 'outcome': 'missing', 'first_word': 1 << 63,
                 'pointer': None, 'flag': 0, 'release': False}
     length = entries[key]
-    if not isinstance(length, int) or not 0 <= length < (1 << 63):
+    if type(length) is not int or not 0 <= length < (1 << 63):
         raise ValueError('synthetic length outside admitted domain')
     if length and not allocation_ok:
         return {'key': key, 'outcome': 'allocation_boundary', 'first_word': None,
