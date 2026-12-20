@@ -111,6 +111,10 @@ TAG_MASK = bytes.fromhex("83e603")   # and esi,0x3 (tag dispatch)
 
 
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
