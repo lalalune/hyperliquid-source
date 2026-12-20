@@ -348,7 +348,78 @@ CONTEXT_HASHES = {
 }
 
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
+
+def _exact_json_value(value):
+    if type(value) in (str, int, bool, type(None)):
+        return value
+    if type(value) is list:
+        for item in value:
+            _exact_json_value(item)
+        return value
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('JSON evidence requires exact text keys')
+            _exact_json_value(item)
+        return value
+    raise ValueError('JSON evidence requires exact values')
+
+
+def _exact_target(target):
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target is outside the address space')
+    return target
+
+
+def _exact_ascii(raw):
+    try:
+        return raw.decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ASCII')
+
+
+def _exact_fde_list(fdes, roles=False):
+    if type(fdes) not in (list, tuple):
+        raise ValueError('selected FDEs must be exact ranges')
+    seen = set()
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int \
+                or type(fde.get('end')) is not int or not 0 <= fde['start'] < fde['end']:
+            raise ValueError('selected FDEs must be exact ranges')
+        if roles:
+            if type(fde.get('role')) is not str or fde['role'] in seen:
+                raise ValueError('selected FDE roles must be unique text')
+            seen.add(fde['role'])
+    return fdes
+
+
 def authenticate(data, expected=TARGET_SHA):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('target SHA-256 mismatch')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('target SHA-256 mismatch')
@@ -356,6 +427,9 @@ def authenticate(data, expected=TARGET_SHA):
 
 
 def one_section(secs, name):
+    _exact_section_rows(secs)
+    if type(name) is not str:
+        raise ValueError('section name must be exact text')
     matches = [s for s in secs if s['name'] == name]
     if len(matches) != 1 or matches[0]['type'] == 8:
         raise ValueError('missing, duplicate, or fileless section: ' + name)
@@ -363,9 +437,11 @@ def one_section(secs, name):
 
 
 def mapping(secs, va, size, executable=False):
-    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+    _exact_section_rows(secs)
+    if type(va) is not int or type(size) is not int or type(executable) is not bool \
+            or va < 0 or size <= 0:
         raise ValueError('invalid file-backed address range')
-    found = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['address'] <= va
              and va + size <= s['address'] + s['size']
              and (not executable or s['flags'] & 4)]
     if len(found) != 1:
@@ -375,8 +451,10 @@ def mapping(secs, va, size, executable=False):
 
 
 def read_va(data, secs, va, size, executable=False):
+    if type(data) is not bytes:
+        raise ValueError('read requires exact bytes data')
     off = mapping(secs, va, size, executable)
-    if off + size > len(data):
+    if off < 0 or off + size > len(data):
         raise ValueError('mapped range is truncated')
     return bytes(data[off:off + size])
 
@@ -389,8 +467,11 @@ def exact(data, secs, va, expected, executable=True):
 
 
 def find_relocation(data, secs, slot):
+    if type(data) is not bytes or type(slot) is not int \
+            or not 0 <= slot <= (1 << 64) - 1:
+        raise ValueError('relocation slot must be an exact address')
     sec = one_section(secs, '.rela.dyn')
-    if sec['size'] % 24:
+    if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('invalid relocation section size')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -400,7 +481,7 @@ def find_relocation(data, secs, slot):
     if len(found) != 1:
         raise ValueError('relocation slot is missing or ambiguous')
     off, info, addend = found[0]
-    if info != 8:
+    if info != 8 or not 0 <= addend <= (1 << 64) - 1:
         raise ValueError('relocation is not symbol-zero R_X86_64_RELATIVE')
     return {'slot_va': hex(slot), 'record_file_offset': hex(off),
             'info': hex(info), 'addend_va': hex(addend)}
@@ -408,10 +489,16 @@ def find_relocation(data, secs, slot):
 
 def dynamic_binding(data, secs, slot, expected_name):
     """Bind one selected GLOB_DAT relocation through the shared ELF sections."""
+    if type(data) is not bytes or type(slot) is not int \
+            or not 0 <= slot <= (1 << 64) - 1 or type(expected_name) is not str:
+        raise ValueError('dynamic binding operands must be exact')
     rela = one_section(secs, '.rela.dyn')
     symbols = one_section(secs, '.dynsym')
     strings = one_section(secs, '.dynstr')
-    if rela['size'] % 24 or symbols['size'] % 24:
+    if rela['size'] % 24 or symbols['size'] % 24 \
+            or rela['offset'] + rela['size'] > len(data) \
+            or symbols['offset'] + symbols['size'] > len(data) \
+            or strings['offset'] + strings['size'] > len(data):
         raise ValueError('truncated ELF relocation or symbol table')
     records = []
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
@@ -433,7 +520,7 @@ def dynamic_binding(data, secs, slot, expected_name):
     end = data.find(b'\0', first, limit)
     if end < 0:
         raise ValueError('unterminated dynamic symbol')
-    name = bytes(data[first:end]).decode('ascii')
+    name = _exact_ascii(bytes(data[first:end]))
     if name != expected_name:
         raise ValueError('dynamic symbol name changed')
     return {'slot_va': hex(slot), 'record_file_offset': hex(off),
@@ -442,10 +529,11 @@ def dynamic_binding(data, secs, slot, expected_name):
 
 
 def validate_body(data, secs, start, end, expected_hash):
-    if end <= start:
+    if type(data) is not bytes or type(start) is not int or type(end) is not int \
+            or type(expected_hash) is not str or not 0 <= start < end:
         raise ValueError('invalid selected FDE extent')
     off = mapping(secs, start, end - start, executable=True)
-    body = bytes(data[off:off + end - start])
+    body = read_va(data, secs, start, end - start, executable=True)
     if hashlib.sha256(body).hexdigest() != expected_hash:
         raise ValueError('selected FDE code bytes changed')
     return off, body
@@ -484,12 +572,15 @@ def selected_fdes(data, secs):
 
 
 def selected_windows(data, secs, fdes):
+    _exact_fde_list(fdes, roles=True)
     by_role = {f['role']: f for f in fdes}
     rows = []
     for label, role, start, end in WINDOWS:
         if end <= start:
             raise ValueError('invalid selected window')
         if role != 'context':
+            if role not in by_role:
+                raise ValueError('window role has no selected FDE')
             fde = by_role[role]
             if not fde['start'] <= start < end <= fde['end']:
                 raise ValueError('window outside its FDE')
@@ -520,7 +611,7 @@ def decode_transfer(data, secs, va):
         raise ValueError('unsupported transfer opcode')
     raw = read_va(data, secs, va, length, executable=True)
     displacement = struct.unpack_from('<b' if length == 2 else '<i', raw, disp_off)[0]
-    return kind, va + length + displacement, raw
+    return kind, _exact_target(va + length + displacement), raw
 
 
 def validate_transfer(data, secs, va, expected_target):
@@ -533,6 +624,7 @@ def validate_transfer(data, secs, va, expected_target):
 
 
 def selected_transfers(data, secs, fdes):
+    _exact_fde_list(fdes, roles=True)
     rows = []
     for label, va, expected_target in TRANSFERS:
         owners = [f for f in fdes if f['start'] <= va < f['end']]
@@ -548,6 +640,11 @@ def selected_transfers(data, secs, fdes):
 
 
 def lsda_call_sites(data, secs, fde):
+    if type(data) is not bytes:
+        raise ValueError('LSDA data must be exact bytes')
+    _exact_fde_list([fde], roles=True)
+    if fde.get('lsda') is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
+        raise ValueError('LSDA pointer must be an exact address')
     if fde['lsda'] is None:
         return []
     sec = one_section(secs, '.gcc_except_table')
@@ -556,7 +653,7 @@ def lsda_call_sites(data, secs, fde):
         raise ValueError('LSDA outside exception section')
     pos = mapping(secs, va, 1)
     limit = sec['offset'] + sec['size']
-    if pos + 2 > limit or data[pos] != 0xff or data[pos + 1] not in (0xff, 0x9b):
+    if limit > len(data) or pos < 0 or pos + 2 > limit or data[pos] != 0xff or data[pos + 1] not in (0xff, 0x9b):
         raise ValueError('unsupported LSDA header')
     type_enc = data[pos + 1]
     pos += 2
@@ -703,10 +800,24 @@ def extracted_constants(data, secs):
     return constants
 
 
+def _exact_model_constants(c, keys):
+    if type(c) is not dict or any(type(c.get(key)) is not int for key in keys):
+        raise ValueError('model constants must be exact int')
+    return c
+
+
 def array_header(count, c):
     """Model the selected 32-bit-count normal-capacity header path."""
     if type(count) is not int or not 0 <= count <= 0xffffffff:
         raise ValueError('count outside model scope')
+    _exact_model_constants(c, ('array_fix_limit', 'array_fix_base',
+                               'array16_limit', 'array16_marker', 'array32_marker'))
+    if not (1 <= c['array_fix_limit'] <= 256 and 0 <= c['array_fix_base'] <= 255
+            and c['array_fix_base'] & (c['array_fix_limit'] - 1) == 0
+            and c['array_fix_base'] | (c['array_fix_limit'] - 1) <= 255
+            and c['array_fix_limit'] <= c['array16_limit'] <= 65536
+            and 0 <= c['array16_marker'] <= 255 and 0 <= c['array32_marker'] <= 255):
+        raise ValueError('array header constants do not fit their widths')
     if count < c['array_fix_limit']:
         return bytes([c['array_fix_base'] | count])
     if count < c['array16_limit']:
@@ -718,6 +829,15 @@ def unsigned(index, c):
     """Model the writer's normal-capacity unsigned integer cases."""
     if type(index) is not int or not 0 <= index < 1 << 64:
         raise ValueError('index outside model scope')
+    _exact_model_constants(c, ('uint16_cutoff', 'uint32_cutoff', 'uint_wide_shift',
+                               'uint8_marker', 'uint16_marker', 'uint32_marker',
+                               'uint64_marker'))
+    if not (2 <= c['uint16_cutoff'] <= 65536 and c['uint16_cutoff'] % 2 == 0
+            and c['uint16_cutoff'] <= c['uint32_cutoff'] <= 1 << c['uint_wide_shift']
+            and 0 <= c['uint_wide_shift'] <= 32
+            and all(0 <= c[key] <= 255 for key in
+                    ('uint8_marker', 'uint16_marker', 'uint32_marker', 'uint64_marker'))):
+        raise ValueError('unsigned model constants do not fit their widths')
     if index < c['uint16_cutoff'] // 2:
         return bytes([index])
     if index < c['uint16_cutoff']:
@@ -733,6 +853,9 @@ def child_kind(tag, buffered, c):
     """Synthetic classification for the two observed byte tests."""
     if type(tag) is not int or not 0 <= tag <= 255 or type(buffered) is not bool:
         raise ValueError('invalid synthetic tag or mode')
+    _exact_model_constants(c, ('buffered_nested_tag',))
+    if not 0 <= c['buffered_nested_tag'] <= 255:
+        raise ValueError('invalid synthetic tag or mode')
     return 'nested' if (tag == c['buffered_nested_tag'] if buffered else tag != 0) else 'leaf'
 
 
@@ -740,6 +863,14 @@ def tree_preimage(rows, c, active=None):
     """Synthetic model only: list of (index, 32-byte leaf or nested list)."""
     if type(rows) is not list:
         raise ValueError('tree must be a list')
+    _exact_model_constants(c, ('pair_marker', 'string_marker', 'leaf_bytes',
+                               'formatted_length'))
+    if type(c.get('hex_prefix')) is not str or not c['hex_prefix'].isascii() \
+            or not (0 <= c['pair_marker'] <= 255 and 0 <= c['string_marker'] <= 255
+                    and c['leaf_bytes'] > 0 and 0 <= c['formatted_length'] <= 255):
+        raise ValueError('tree model constants must be exact')
+    if active is not None and type(active) is not set:
+        raise ValueError('tree traversal state must be an exact set')
     active = set() if active is None else active
     if id(rows) in active:
         raise ValueError('cyclic synthetic tree')
@@ -824,12 +955,21 @@ def collect(data):
 
 
 def write_json(path, value):
+    _exact_json_value(value)
     path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def render_fdes(fdes):
+    _exact_fde_list(fdes, roles=True)
     result = []
     for f in fdes:
+        if any(type(f.get(key)) is not int or f[key] < 0
+               for key in ('file_offset', 'fde', 'cie')) \
+                or (f.get('lsda') is not None
+                    and (type(f['lsda']) is not int or f['lsda'] < 0)) \
+                or type(f.get('body_sha256')) is not str \
+                or type(f.get('body_hex')) is not str:
+            raise ValueError('rendered FDE rows must carry exact values')
         result.append({'role': f['role'], 'start_va': hex(f['start']),
                        'end_va_exclusive': hex(f['end']),
                        'file_offset': hex(f['file_offset']),
@@ -841,6 +981,7 @@ def render_fdes(fdes):
 
 
 def write_tsv(path, columns, rows):
+    _exact_tsv(columns, rows)
     with path.open('w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(columns)
