@@ -343,5 +343,25 @@ class Generated(unittest.TestCase):
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Words(list):
+            pass
+        class Va(int):
+            pass
+        self.assertEqual(t.unwords(t.words(t.U256 - 12345)), t.U256 - 12345)
+        self.assertFalse(t.check_digest(b'x'))
+        for fn, args in ((t.words, (True,)), (t.words, (Va(5),)),
+                         (t.unwords, ([True, 0, 0, 0],)),
+                         (t.unwords, (Words([1, 0, 0, 0]),)),
+                         (t.unwords, ((Va(1), 0, 0, 0),)),
+                         (t.check_digest, (bytearray(b'x'),)),
+                         (t.check_digest, (Blob(b'x'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

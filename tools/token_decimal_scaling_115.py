@@ -103,10 +103,14 @@ class Machine(cpu.Machine):
 
 
 def words(value):
+    if type(value) is not int:
+        raise ValueError('exact int value required')
     return tuple((value >> (64 * i)) & U64 for i in range(4))
 
 
 def unwords(w):
+    if type(w) not in (list, tuple) or any(type(x) is not int for x in w):
+        raise ValueError('exact list/tuple of exact int words required')
     return sum(x << (64 * i) for i, x in enumerate(w))
 
 
@@ -579,6 +583,8 @@ def patched_image(image, patch):
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('exact bytes data required')
     return hashlib.sha256(data).hexdigest() == SHA
 
 
