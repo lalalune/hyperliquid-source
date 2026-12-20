@@ -202,5 +202,19 @@ class RipTargetRangeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.rip_target(self.data, self.va, b'', self.length)
 
+class ReadVaRangeTest(unittest.TestCase):
+    def test_zero_and_crossing_spans_rejected(self):
+        data = bytes(range(256))
+        secs = [{'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x40, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            for va, size in ((0x1100, 0), (0x1010, 0), (0x1010, -1)):
+                with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+            self.assertEqual(packet.read_va(data, 0x1010, 4), (0x50, data[0x50:0x54]))
+        wrap = [{'type': 1, 'address': (1 << 64) - 8, 'size': 16, 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: wrap):
+            with self.assertRaises(ValueError):
+                packet.read_va(data, (1 << 64) - 4, 8)
+
 if __name__ == '__main__':
     unittest.main()
