@@ -95,6 +95,8 @@ def entry_key(relative):
     still catches the alias on hosts where they are one file, through
     the resolved target.
     """
+    if type(relative) is not str:
+        raise ValueError(f'Invalid manifest entry path: {relative!r}')
     if (relative.startswith('/') or '\\' in relative or ':' in relative
             or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
         raise ValueError(f'Invalid manifest entry path: {relative!r}')
@@ -115,7 +117,13 @@ def parse_manifest(path):
         # nowhere, so an unreadable entry was grandfathered unchecked.
         raise ValueError(f'Manifest is not valid UTF-8: {path}') from None
     rows, seen = [], set()
-    for line in text.splitlines():
+    # Split on LF only: splitlines() also breaks at form feeds,
+    # vertical tabs and Unicode line separators, so an entry
+    # spelled after one inside a comment line was parsed and
+    # attested as a manifest row. A CR is only a CRLF ending.
+    for line in text.split('\n'):
+        if line.endswith('\r'):
+            line = line[:-1]
         stripped = line.strip()
         if not stripped or stripped.startswith('#'):
             continue
