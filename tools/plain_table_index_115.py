@@ -62,6 +62,16 @@ def rocksdb_hash(data, seed=HASH_SEED):
     # return was 4294967693 instead of the dword result 397.
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
+    # The key slice is a byte string, like hex_encode below: a
+    # list spelling hashed as the compact buffer, a bytes/bytearray
+    # subclass can lie about its contents, and bytes() compacts a
+    # strided view (or flattens a multi-dimensional one) into a
+    # slice that exists nowhere contiguously in the caller's buffer.
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous)):
+        raise ValueError("data must be an exact bytes-like slice")
+    data = bytes(data)
     h = _u32(len(data) * HASH_MIX) ^ (seed & MASK32)
     pos = 0
     while pos + 4 <= len(data):

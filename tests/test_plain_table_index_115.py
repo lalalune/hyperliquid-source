@@ -110,6 +110,23 @@ def test_hash_seed_is_a_dword():
         rocksdb_hash(b"", True)
 
 
+def test_hash_reads_key_slice_exactly():
+    # Exact byte slices still hash identically.
+    assert rocksdb_hash(bytearray(b"abcd"), 397) == rocksdb_hash(b"abcd", 397)
+    assert rocksdb_hash(memoryview(b"abcd"), 397) == rocksdb_hash(b"abcd", 397)
+    # A list is not the slice, a bytes subclass can spell contents
+    # it does not hold, and a strided view hashes gathered bytes
+    # the native pointer/length pair never named.
+    class LyingBytes(bytes):
+        pass
+
+    for data in ([97, 98, 99, 100], "abcd", LyingBytes(b"abcd"),
+                 memoryview(b"aXbXcXdX")[::2],
+                 memoryview(b"abcd").cast("B", [2, 2])):
+        with pytest.raises(ValueError):
+            rocksdb_hash(data, 397)
+
+
 @pytest.mark.parametrize("data,expected", [
     (b"abcd", 0x0C6F6BE9),
     (b"\x00", 0x1820F522),
