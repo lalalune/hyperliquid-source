@@ -682,6 +682,10 @@ def metadata_flag(tag, mode, error_tag=2, mask=0xf000, directory=0x4000):
     """Model the selected metadata result byte, assuming prior calls return."""
     require(all(type(v) is int for v in (tag, mode, error_tag, mask, directory)),
             'metadata operands must be exact int')
+    require(all(0 <= v < (1 << 32) for v in (tag, mode, error_tag, mask, directory)),
+            'metadata operands must be dword values')
+    require(mask != 0 and directory & ~mask == 0,
+            'metadata directory mode must lie inside the mode mask')
     return int(tag != error_tag and (mode & mask) == directory)
 
 
