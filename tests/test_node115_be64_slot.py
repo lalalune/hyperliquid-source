@@ -114,4 +114,15 @@ class BindTests(unittest.TestCase):
         for count, source in ((True, bytes(8)), (0, b'123')):
             with self.assertRaises(ValueError): bind.model(count, source)
 
+    def test_model_source_must_be_exact_bytes(self):
+        raw = bytes.fromhex('0123456789abcdef')
+        for source in (bytearray(raw), memoryview(raw), list(raw)):
+            with self.subTest(type=type(source).__name__):
+                with self.assertRaises(ValueError):
+                    bind.model(0, source)
+        # The count > 1023 arm never reads source, so it stays unread.
+        self.assertIsNone(bind.model(1024, bytearray(raw))['slot'])
+        self.assertEqual(bind.model(0, raw)['slot'],
+                         'efcdab8967452301' + '00' * 24)
+
 if __name__ == '__main__': unittest.main()
