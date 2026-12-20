@@ -41,9 +41,14 @@ def _exact(value, name="field"):
 
 def _exact_dict(value, name):
     # State shapes are plain dicts: a dict subclass can lie
-    # through __getitem__ about the slot the leaf loads.
+    # through __getitem__ about the slot the leaf loads, and a
+    # str-subclass key can lie through __hash__/__eq__ to spell
+    # a field name (slot68/count/head_first/...) it is not.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    for key in value:
+        if type(key) is not str:
+            raise ValueError("%s keys must be exact strings" % name)
     return value
 
 
