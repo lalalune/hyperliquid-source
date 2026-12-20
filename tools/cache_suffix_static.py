@@ -55,11 +55,16 @@ def matches_selector(constants,key):
     # do not match, like every other non-special key.
     if type(constants) is not dict or type(key) is not bytes:
         return False
+    if set(constants)!={'length','prefix','tail_xor'}:
+        return False
     if (type(constants.get('length')) is not int
             or type(constants.get('prefix')) is not bytes
             or type(constants.get('tail_xor')) is not int):
         return False
-    return len(key)==constants['length'] and len(key)>=10 and key[:8]==constants['prefix'] and int.from_bytes(key[8:10],'little')==constants['tail_xor']
+    # The native test is exactly 8 prefix bytes + a 2-byte tail, so
+    # a length constant above ten must not let a longer key sharing
+    # the first ten bytes match (length=11 accepted b'abci_stateX').
+    return len(key)==10 and len(key)==constants['length'] and key[:8]==constants['prefix'] and int.from_bytes(key[8:10],'little')==constants['tail_xor']
 
 
 def analyze(data):

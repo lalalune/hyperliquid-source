@@ -111,3 +111,15 @@ class CacheSuffixTests(unittest.TestCase):
             dict(c,prefix=bytearray(c['prefix'])),b'abci_state'))
         self.assertFalse(subject.matches_selector(
             dict(c,tail_xor=float(c['tail_xor'])),b'abci_state'))
+        # A length constant above ten must not widen the native
+        # 8+2-byte test to a longer key sharing the first ten bytes,
+        # and the constants record has exactly the three fields
+        # selector_constants produces.
+        self.assertFalse(subject.matches_selector(
+            dict(c,length=11),b'abci_stateX'))
+        self.assertFalse(subject.matches_selector(
+            dict(c,length=100),b'abci_state'+b'X'*90))
+        self.assertFalse(subject.matches_selector(
+            dict(c,extra=1),b'abci_state'))
+        missing=dict(c);del missing['length']
+        self.assertFalse(subject.matches_selector(missing,b'abci_state'))
