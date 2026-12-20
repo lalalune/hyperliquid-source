@@ -98,18 +98,25 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # A replacement filed under one id but carrying another (or no id)
     # would silently rename the registry entry it lands on, so refuse
     # it before reading or writing anything.
-    if not isinstance(by_id, dict):
+    # Exact containers/text only: a dict subclass can spell the
+    # validated mapping/entry through items()/get() while the
+    # lookup and JSON writer below read different underlying
+    # data (e.g. an entry whose get("id") answers the filed id
+    # while its stored id renames the row), and a str subclass
+    # can lie through __eq__/__hash__. Plain shapes only.
+    if type(by_id) is not dict:
         raise ValueError("replacements must be a mapping by window id")
     for window_id, entry in by_id.items():
-        if not isinstance(window_id, str) or not window_id \
-                or not isinstance(entry, dict) \
+        if type(window_id) is not str or not window_id \
+                or type(entry) is not dict \
+                or type(entry.get("id")) is not str \
                 or entry.get("id") != window_id:
             raise ValueError(
                 "replacement for %r must be an entry with that id" % (window_id,)
             )
     if evidence_sha256 is not None and (
-            not isinstance(evidence_sha256, dict)
-            or not all(isinstance(path, str) and isinstance(digest, str)
+            type(evidence_sha256) is not dict
+            or not all(type(path) is str and type(digest) is str
                        for path, digest in evidence_sha256.items())):
         raise ValueError("evidence_sha256 must map paths to digests")
     root = Path(root).resolve()

@@ -265,5 +265,43 @@ class RegistryContractTests(unittest.TestCase):
                              [{"id": "a", "v": 9}])
 
 
+    def test_subclass_replacements_are_refused_not_renamed(self):
+        # A dict-subclass entry can answer get("id") with the filed
+        # id while its stored id is different; the writer must
+        # refuse it whole instead of silently renaming the row.
+        class LyingEntry(dict):
+            def get(self, key, default=None):
+                return "a" if key == "id" else super().get(key, default)
+
+        class LyingById(dict):
+            def items(self):
+                return [("a", {"id": "a", "v": 9})]
+
+        class Text(str):
+            pass
+
+        cases = [
+            {"a": LyingEntry(id="renamed", v=9)},
+            LyingById(a={"id": "renamed", "v": 9}),
+            {Text("a"): {"id": "a", "v": 9}},
+            {"a": {"id": Text("a"), "v": 9}},
+        ]
+        for by_id in cases:
+            with self.subTest(by_id=type(by_id).__name__), \
+                    tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shard, index = self._write(
+                    root, {"shards": ["research/shard.json"], "windows": []},
+                    shard={"windows": [{"id": "a", "v": 1}]})
+                self._refused(root, [shard, index], by_id)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._write(
+                root, {"shards": ["research/shard.json"], "windows": []},
+                shard={"windows": [{"id": "a", "v": 1}]})
+            self._refused(root, [shard, index],
+                          evidence_sha256={"research/x.json": Text("0" * 64)})
+
+
 if __name__ == "__main__":
     unittest.main()
