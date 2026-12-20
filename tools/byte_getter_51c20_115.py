@@ -77,6 +77,18 @@ class ByteSource:
         self.default = default
 
 
+def _field(source, name):
+    # A modelled field deleted after construction is refused like
+    # the other malformed spellings above, instead of crashing raw
+    # with AttributeError on the read. Each field is guarded only
+    # on the arm that reads it, so unread arms stay unread.
+    try:
+        return getattr(source, name)
+    except AttributeError:
+        raise ValueError(
+            "source is missing field %r" % name) from None
+
+
 def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
     # Exact ByteSource only: a subclass can spell the flag,
@@ -89,16 +101,17 @@ def byte_getter(source):
     # it, so post-construction mutation cannot alias a bool
     # flag/selector/default or a wide flag spelling; fields on
     # unread arms stay unread.
-    if _byte(source.flag, "flag") != 1:
+    if _byte(_field(source, "flag"), "flag") != 1:
         return _vector_or_default(source)
-    if _selector(source.selector) >= 0:
+    if _selector(_field(source, "selector")) >= 0:
         return 0
     return _vector_or_default(source)
 
 
 def _vector_or_default(source):
-    if type(source.vector) not in (bytes, bytearray):
+    vector = _field(source, "vector")
+    if type(vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
-    if source.vector:
-        return source.vector[0]
-    return _byte(source.default, "default")
+    if vector:
+        return vector[0]
+    return _byte(_field(source, "default"), "default")
