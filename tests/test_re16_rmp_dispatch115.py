@@ -82,5 +82,54 @@ class RmpFrontEnd115(unittest.TestCase):
         self.assertEqual(struct.calcsize("<QQ"), 16)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        class Rows(list):
+            pass
+        _table = [0] * 256
+        self.assertEqual(tool.be(b'\x01\x02', 0, 2), 0x0102)
+        self.assertEqual(tool.normalise(0x85), (0x80, 5))
+        self.assertEqual(tool.normalise(0xc3), (0xc3, 3))
+        self.assertEqual(tool.out_bytes('reserved', 0), bytes([2, 0xc1]) + bytes(14))
+        self.assertEqual(tool.model(1, 0, b'\x00', _table), ('call', 0x341FF00, tool.OUT, tool.RD, 0, 0, 0, 1, 0))
+        self.assertEqual(tool.model(0xc1, 0, b'', _table), ('ret', bytes([2, 0xc1]) + bytes(14), 0, 0))
+        self.assertEqual(tool.expected(_table, 0xc1, 0, b''), (('ret', bytes([2, 0xc1]) + bytes(14), 0, 0), None))
+        for fn, args in ((tool.be, (Blob(b'\x01\x02'), 0, 2)),
+                         (tool.be, (b'\x01\x02', True, 2)),
+                         (tool.be, (b'\x01\x02', 0, Va(2))),
+                         (tool.normalise, (True,)),
+                         (tool.normalise, (Va(0x85),)),
+                         (tool.out_bytes, (Text('reserved'), 0)),
+                         (tool.out_bytes, ('ext-eof', Got((0xc7, 1)))),
+                         (tool.model, (True, 0, b'\x00', _table)),
+                         (tool.model, (1, Va(0), b'\x00', _table)),
+                         (tool.model, (1, 0, Blob(b'\x00'), _table)),
+                         (tool.model, (1, 0, b'\x00', Rows(_table))),
+                         (lambda: tool.model(1, 0, b'\x00', _table, Mut()), ()),
+                         (tool.expected, (Rows(_table), 0xc1, 0, b'')),
+                         (tool.expected, (_table, Va(0xc1), 0, b'')),
+                         (lambda: tool.expected(_table, 0xc1, 0, b'', Mut()), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
