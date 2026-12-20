@@ -109,10 +109,26 @@ def _exact_dict(value, name):
     # The modelled objects are plain dicts: a subclass whose
     # __getitem__/__setitem__ disagrees with its stored fields
     # feeds the gate values never stored, or silently drops the
-    # status/third stores the caller then reads back.
-    if type(value) is not dict:
+    # status/third stores the caller then reads back. Keys are
+    # exact strings too: a str-subclass key hashes and compares
+    # equal to the field name, so it spells a native field the
+    # caller never stored under that name.
+    if type(value) is not dict or any(type(key) is not str
+                                      for key in value):
         raise ValueError("%s must be the exact dict" % name)
     return value
+
+
+def _field(container, key, name):
+    # A missing modelled field is a modelling gap, refused with
+    # the ValueError every other shape check here raises, not a
+    # raw KeyError escaping mid-gate (after the selector oracle
+    # has already run, for the record-array read).
+    try:
+        return container[key]
+    except KeyError:
+        raise ValueError("%s is missing field %r" % (name, key)) \
+            from None
 
 
 def build_status(out, code, byte1, byte2, msg1, msg2):
@@ -190,18 +206,25 @@ def check_ingest_behind(source, third, selector, status):
     _exact_dict(source, "source")
     _exact_dict(third, "third")
     _exact_dict(status, "status")
-    struct = _exact_dict(source["struct40"], "source struct")
-    count = _int32(struct["count"], "count")
-    link = _exact_dict(struct["link"], "link")
+    struct = _exact_dict(_field(source, "struct40", "source"),
+                         "source struct")
+    count = _int32(_field(struct, "count", "source struct"), "count")
+    link = _exact_dict(_field(struct, "link", "source struct"), "link")
     index = wrap32(count - 1)
     # At zero, 0x5ebd14f returns 1 before reading the selector inputs.
     if index:
-        current = _exact_dict(source["struct40"], "source struct")
-        first = _qword(third["f20"], "third+0x20")
-        selector_obj = _exact_dict(current["link"], "link")["selector"]
-        rec1 = (first, (_qword(third["f28"], "third+0x28") - 8) & MASK64)
-        rec2 = (_qword(third["f40"], "third+0x40"),
-                (_qword(third["f48"], "third+0x48") - 8) & MASK64)
+        current = _exact_dict(_field(source, "struct40", "source"),
+                              "source struct")
+        first = _qword(_field(third, "f20", "third"), "third+0x20")
+        selector_obj = _field(
+            _exact_dict(_field(current, "link", "source struct"),
+                        "link"), "selector", "link")
+        rec1 = (first,
+                (_qword(_field(third, "f28", "third"),
+                        "third+0x28") - 8) & MASK64)
+        rec2 = (_qword(_field(third, "f40", "third"), "third+0x40"),
+                (_qword(_field(third, "f48", "third"),
+                        "third+0x48") - 8) & MASK64)
         wrapped = wrapper_value(index, selector_obj, rec1, rec2, selector)
     else:
         wrapped = 1
@@ -210,12 +233,14 @@ def check_ingest_behind(source, third, selector, status):
     # 0x5ebd210 reloads through source. R14 keeps the original link
     # and R12D keeps the original index until the success store.
     count2 = _int32(
-        _exact_dict(source["struct40"], "source struct")["count"],
+        _field(_exact_dict(_field(source, "struct40", "source"),
+                           "source struct"),
+               "count", "source struct"),
         "count")
     if count2 <= 1:
         third["f390"] = index
         return clean_status(status)
-    array = link["array"]
+    array = _field(link, "array", "link")
     # The record array and each record are exact lists: a str
     # array/record iterates characters, a dict its keys, and a
     # lying list subclass invents the records the scan reads.

@@ -295,6 +295,61 @@ class ExactShapeTests(unittest.TestCase):
             subject.clean_status([])
 
 
+    def test_missing_and_subclass_key_fields_refuse_as_value_error(self):
+        class LyingKey(str):
+            pass
+
+        def drop(container, key):
+            def mutate(source, third):
+                container(source, third).pop(key)
+            return mutate
+
+        cases = (
+            drop(lambda s, t: s, "struct40"),
+            drop(lambda s, t: s["struct40"], "count"),
+            drop(lambda s, t: s["struct40"], "link"),
+            drop(lambda s, t: s["struct40"]["link"], "selector"),
+            drop(lambda s, t: s["struct40"]["link"], "array"),
+            drop(lambda s, t: t, "f20"),
+            drop(lambda s, t: t, "f28"),
+            drop(lambda s, t: t, "f40"),
+            drop(lambda s, t: t, "f48"),
+        )
+        for mutate in cases:
+            source = make_source(3, [[5], [7]])
+            third = make_third()
+            status = {}
+            mutate(source, third)
+            with self.assertRaises(ValueError):
+                subject.check_ingest_behind(
+                    source, third, recording_selector(0, []), status)
+            self.assertEqual(status, {})
+            self.assertIsNone(third["f390"])
+
+        # A str-subclass key hashes/compares equal to the field
+        # name, so it must not spell the modelled field.
+        source = make_source(3, [[5], [7]])
+        source[LyingKey("struct40")] = source.pop("struct40")
+        with self.assertRaises(ValueError):
+            subject.check_ingest_behind(
+                source, make_third(), recording_selector(0, []), {})
+        third = make_third()
+        third[LyingKey("f20")] = third.pop("f20")
+        with self.assertRaises(ValueError):
+            subject.check_ingest_behind(
+                make_source(3, [[5], [7]]), third,
+                recording_selector(0, []), {})
+        self.assertIsNone(third["f390"])
+
+        # Intact shapes still take the clean path unchanged.
+        third = make_third()
+        out = subject.check_ingest_behind(
+            make_source(3, [[5], [7]]), third,
+            recording_selector(0, []), {})
+        self.assertEqual(out["code"], 0)
+        self.assertEqual(third["f390"], 2)
+
+
 class PacketTests(unittest.TestCase):
     def test_records_are_semantic_only(self):
         record = json.loads((PACKET / "records.json").read_text())
