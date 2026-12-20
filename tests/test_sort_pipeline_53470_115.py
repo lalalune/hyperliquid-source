@@ -255,3 +255,35 @@ def test_native_width_exactness():
         else:
             raise AssertionError("accepted non-exact spelling")
     assert c.data == [(1, 0), (2, 1)]
+
+
+def test_sort_entry_refuses_noncallable_comparators_before_swaps():
+    # The first insertion shifts (1, 0) ahead of (2, 0); the equal
+    # keys at (1, 1)/(1, 0) are where a non-callable tiebreak used
+    # to raise TypeError with the container already mutated.
+    for key, tiebreak in ((_key, None), (None, _tiebreak)):
+        c = SsoList([(2, 0), (1, 0), (1, 1)])
+        try:
+            sort_entry(c, False, key, tiebreak)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable comparator accepted")
+        assert c.data == [(2, 0), (1, 0), (1, 1)]
+    # The flag-set and empty arms sort nothing and leave both
+    # comparators unread.
+    c = SsoList([(2, 0), (1, 0)])
+    assert sort_entry(c, True, None, None) is False
+    assert c.data == [(2, 0), (1, 0)]
+    assert sort_entry(SsoList([]), False, None, None) is False
+    # A deleted/replaced data slot refuses instead of crashing
+    # with AttributeError/TypeError part-way through the sort.
+    c = SsoList([(2, 0), (1, 0)])
+    del c.data
+    try:
+        sort_entry(c, False, _key, _tiebreak)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted data slot accepted")
+
