@@ -158,3 +158,20 @@ def test_strided_memoryview_buffer_refused():
         else:
             raise AssertionError("strided memoryview accepted")
     assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True
+
+def test_multidimensional_memoryview_buffer_refused():
+    # A 2-D cast view is C-contiguous, so it slipped past the
+    # strided check and bytes() flattened it into b"ab\x00\x00",
+    # a record buffer nobody supplied flat; a 0-d view likewise.
+    two_d = memoryview(b"ab\x00\x00").cast("B", [2, 2])
+    zero_d = memoryview(b"a").cast("B", [])
+    for view, length in ((two_d, 4), (zero_d, 1)):
+        for fn in (lambda: present([(view, length)], _rec(b"ab")),
+                   lambda: present([_rec(b"ab")], (view, length))):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("multi-dimensional view accepted")
+    assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True
