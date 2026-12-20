@@ -833,10 +833,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -886,15 +890,21 @@ I64_MIN, I64_MAX = -(1 << 63), (1 << 63) - 1
 
 
 def s64(x):
+    if type(x) is not int:
+        raise ValueError('s64 requires exact int x')
     x &= M64
     return x - (1 << 64) if x >> 63 else x
 
 
 def sat_add_i64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat_add_i64 requires exact int a/b')
     return max(I64_MIN, min(I64_MAX, s64(a) + s64(b))) & M64
 
 
 def sat_sub_i64(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('sat_sub_i64 requires exact int a/b')
     return max(I64_MIN, min(I64_MAX, s64(a) - s64(b))) & M64
 
 
@@ -903,11 +913,15 @@ class Panic(Exception):
 
 
 def w32(x):
+    if type(x) is not int:
+        raise ValueError('w32 requires exact int x')
     return x.to_bytes(32, "little")
 
 
 # ---------------------------------------------------------------- reconstruction
 def sstore_cost(p, flag, o, cur, new, cold, mut=frozenset()):
+    if type(p) is not dict or type(flag) is not int or type(o) is not int or type(cur) is not int or type(new) is not int or type(cold) is not int or type(mut) is not frozenset:
+        raise ValueError('sstore_cost requires exact dict p, exact int flag/o/cur/new/cold and exact frozenset mut')
     """0x433cac0 (same arithmetic as the first family's 0x299f910): set/reset price, cold surcharge from spec 6."""
     if not flag:
         if "pre_flag_new_only" in mut:
@@ -925,6 +939,8 @@ def sstore_cost(p, flag, o, cur, new, cold, mut=frozenset()):
 
 
 def sstore_refund(p, flag, o, cur, new, mut=frozenset()):
+    if type(p) is not dict or type(flag) is not int or type(o) is not int or type(cur) is not int or type(new) is not int or type(mut) is not frozenset:
+        raise ValueError('sstore_refund requires exact dict p, exact int flag/o/cur/new and exact frozenset mut')
     """0x433c830 (same arithmetic as 0x299f680): refund counter delta (i64)."""
     clears = s64(p[0xb0])
     if not flag:
@@ -1489,6 +1505,8 @@ SAMPLE_EVERY = 4
 
 
 def wtag(x):
+    if type(x) is not int:
+        raise ValueError('wtag requires exact int x')
     if x == 0:
         return "0"
     if x < 1 << 64:

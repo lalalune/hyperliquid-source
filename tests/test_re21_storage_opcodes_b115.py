@@ -148,5 +148,58 @@ class StorageOpcodes(unittest.TestCase):
         self.assertGreaterEqual(m["negative_controls"], 30)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(tool.u(bytes(_buf), 0, 2), 0x1234)
+        self.assertEqual(tool.s64((1 << 64) - 1), -1)
+        self.assertEqual(tool.sat_add_i64(5, 7), 12)
+        self.assertEqual(tool.sat_sub_i64(5, 7), (1 << 64) - 2)
+        self.assertEqual(tool.w32(1), b'\x01' + bytes(31))
+        _p = {0xa0: 20000, 0xa8: 5000, 0xb0: 4800, 0xd0: 2100, 0x138: 100, 0x140: 200}
+        self.assertEqual(tool.sstore_cost(_p, 1, 0, 0, 1, 0), 20000)
+        self.assertEqual(tool.sstore_refund(_p, 1, 1, 1, 0), 4800)
+        self.assertEqual(tool.wtag(0), '0')
+        self.assertEqual(tool.wtag(255), '0xff')
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (tool.u, (b'\x34\x12', Va(0), 2)),
+                         (tool.s64, (Va(5),)),
+                         (tool.s64, (True,)),
+                         (tool.sat_add_i64, (Va(5), 7)),
+                         (tool.sat_sub_i64, (5, Va(7))),
+                         (tool.w32, (Va(1),)),
+                         (tool.w32, (True,)),
+                         (lambda: tool.sstore_cost(Map(_p), 1, 0, 0, 1, 0), ()),
+                         (lambda: tool.sstore_cost(_p, Va(1), 0, 0, 1, 0), ()),
+                         (lambda: tool.sstore_cost(_p, 1, 0, 0, Va(1), 0), ()),
+                         (lambda: tool.sstore_refund(_p, 1, 1, 1, Va(0)), ()),
+                         (lambda: tool.sstore_refund(_p, 1, 1, 1, 0, Mut()), ()),
+                         (tool.wtag, (Va(255),)),
+                         (tool.wtag, (True,))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
