@@ -101,6 +101,21 @@ def _snapshot_dict(name, value):
     return dict(value)
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    Construction validated the field once, but deleting it after
+    construction used to crash the teardown with AttributeError
+    instead of the ValueError every other malformed shape gets.
+    Only fields on the arm actually read go through here, so a
+    deleted unread slot stays unread.
+    """
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or name not in state:
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
 class Record:
     """One 0x40-byte record: a node list plus a counted buffer."""
 
@@ -173,9 +188,9 @@ def _plan_record(record, record_addr):
     """Validate one record exactly as read; return its plan."""
     if type(record) is not Record:
         raise ValueError("record is not a Record: %r" % (record,))
-    nodes = _nodes(record.nodes)
-    buf_size = (_qword("buf_count", record.buf_count) * 8) & MASK64
-    buf_begin = record.buf_begin
+    nodes = _nodes(_field(record, "nodes", "record"))
+    buf_size = (_qword("buf_count", _field(record, "buf_count", "record")) * 8) & MASK64
+    buf_begin = _field(record, "buf_begin", "record")
     if buf_begin is not None:
         buf_begin = _qword("buf_begin", buf_begin)
     return (nodes, buf_begin, buf_size, record_addr)
@@ -192,15 +207,18 @@ def destruct(holder):
     """
     if type(holder) is not Holder:
         raise ValueError("holder is not a Holder: %r" % (holder,))
-    chunk_begin = _address("chunk_begin", holder.chunk_begin)
-    chunk_end = _address("chunk_end", holder.chunk_end)
-    chunk_ptr = _address("chunk_ptr", holder.chunk_ptr)
-    if type(holder.chunk_ptrs) not in (list, tuple):
+    chunk_begin = _address("chunk_begin", _field(holder, "chunk_begin", "holder"))
+    chunk_end = _address("chunk_end", _field(holder, "chunk_end", "holder"))
+    chunk_ptr = _address("chunk_ptr", _field(holder, "chunk_ptr", "holder"))
+    chunk_ptrs_value = _field(holder, "chunk_ptrs", "holder")
+    if type(chunk_ptrs_value) not in (list, tuple):
         raise ValueError("chunk_ptrs is not a list/tuple: %r"
-                         % (holder.chunk_ptrs,))
-    chunk_ptrs = list(holder.chunk_ptrs)
-    chunks = _snapshot_dict("chunks", holder.chunks)
-    records = _snapshot_dict("records", holder.records)
+                         % (chunk_ptrs_value,))
+    chunk_ptrs = list(chunk_ptrs_value)
+    chunks = _snapshot_dict(
+        "chunks", _field(holder, "chunks", "holder"))
+    records = _snapshot_dict(
+        "records", _field(holder, "records", "holder"))
 
     # 0x5d5a397 compares begin + 8 with end. 0x5d5a56e compares
     # begin with end + 8. Only the additions wrap before JAE.
@@ -244,22 +262,22 @@ def destruct(holder):
     if chunk_begin != chunk_end:
         # Phase 2: the first chunk's live records.
         plan_range("rec_a",
-                   _address("rec_a_begin", holder.rec_a_begin),
-                   _address("rec_a_end", holder.rec_a_end))
+                   _address("rec_a_begin", _field(holder, "rec_a_begin", "holder")),
+                   _address("rec_a_end", _field(holder, "rec_a_end", "holder")))
         # Phase 3: the last chunk's live records.
         plan_range("rec_c",
-                   _address("rec_c_begin", holder.rec_c_begin),
-                   _address("rec_c_end", holder.rec_c_end))
+                   _address("rec_c_begin", _field(holder, "rec_c_begin", "holder")),
+                   _address("rec_c_end", _field(holder, "rec_c_end", "holder")))
     else:
         # 0x5d5a43f selects the combined range after the middle walk.
         # rec_a_end and rec_c_begin do not control this loop.
         plan_range("rec",
-                   _address("rec_a_begin", holder.rec_a_begin),
-                   _address("rec_c_end", holder.rec_c_end))
+                   _address("rec_a_begin", _field(holder, "rec_a_begin", "holder")),
+                   _address("rec_c_end", _field(holder, "rec_c_end", "holder")))
 
     tail_size = None
     if chunk_ptr:
-        tail_size = (_qword("chunk_count", holder.chunk_count)
+        tail_size = (_qword("chunk_count", _field(holder, "chunk_count", "holder"))
                      * 8) & MASK64
 
     trace = []
