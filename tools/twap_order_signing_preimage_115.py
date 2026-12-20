@@ -47,6 +47,10 @@ class VerificationError(Exception):
 
 
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise VerificationError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise VerificationError('requirement message must be exact str')
     if not condition:
         raise VerificationError(message)
 
