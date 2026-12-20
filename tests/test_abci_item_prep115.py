@@ -533,3 +533,23 @@ class LsdaOrderTransferRangeTest(unittest.TestCase):
             with self.subTest(site=site), self.assertRaises(ValueError):
                 item.decode_transfer(raw, site)
         self.assertEqual(item.decode_transfer(b'\xe8\x00\x00\x00\x00', 0x1000)[2], 0x1005)
+
+
+class ExactOperandControls(unittest.TestCase):
+    def test_body_pattern_and_field_require_exact_types(self):
+        raw = b'\x01\x02'
+        digest = hashlib.sha256(raw).hexdigest()
+        item.check_body(raw, digest)
+        item.check_pattern(raw, raw.hex())
+        self.assertEqual(item.read_field(raw, raw.hex(), 1, 1), 2)
+        for call in (
+                lambda: item.check_body(bytearray(raw), digest),
+                lambda: item.check_body(raw, digest.encode()),
+                lambda: item.check_pattern(bytearray(raw), raw.hex()),
+                lambda: item.check_pattern(raw, raw.hex().encode()),
+                lambda: item.read_field(bytearray(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(raw, raw.hex(), True, 1),
+                lambda: item.read_field(raw, raw.hex(), 0, 1.0),
+                lambda: item.read_field(raw, raw.hex(), 0, 1, signed=1)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                call()
