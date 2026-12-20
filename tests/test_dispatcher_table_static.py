@@ -14,6 +14,7 @@ from dispatcher_table_static import (BODIES, PACKET, SHA, SIZE,
                                      string_records, table_records,
                                      body_map)
 from elf_index import sections
+from dispatcher_table_static import require
 
 
 def payload(path):
@@ -200,6 +201,18 @@ class DispatcherTableStaticTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             slot_records(mutated, relocations(mutated))
 
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                require(True, message)
+        require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            require(False, 'checked fact')
 
 if __name__ == '__main__':
     unittest.main()
