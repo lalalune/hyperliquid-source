@@ -89,6 +89,7 @@ ARMS = {
     52: ('outcomeTemplates', 0x2EF49F0),
     23: ('spotDeployState', 0x2EF89B0),
     53: ('aqav2InterestHistory', 0x2EFBAD0),
+    51: ('gossipPriorityAuctionStatus', 0x2F003B0),
 }
 
 
@@ -415,16 +416,36 @@ def amount_row(amount: float, ts: int, address: str) -> bytes:
     return struct.pack('<dQ', amount, ts) + addr(address) + b'\0' * 4
 
 
+def auction_bytes(args) -> bytes:
+    """56-byte DeployAuctionStatus row serialized by 0x2f05cc0."""
+    start, duration, price, current, end = args
+    return struct.pack('<QdQdQQd',
+                       int(current is not None), 0.0 if current is None else current,
+                       int(end is not None), 0.0 if end is None else end,
+                       start, duration, price)
+
+
 def auction(mem, dst, args):
     """Optional 56-byte auction shared by arms 23, 24 and 25."""
     if args is None:
         mem.write(dst, 4, 2)  # outer None uses the first Option<f64> tag
         return
-    start, duration, price, current, end = args
-    mem.put_bytes(dst, struct.pack('<QdQdQQd',
-                                   int(current is not None), 0.0 if current is None else current,
-                                   int(end is not None), 0.0 if end is None else end,
-                                   start, duration, price))
+    mem.put_bytes(dst, auction_bytes(args))
+
+
+def gossip_priority_auction_status(b: Builder, dst, args):
+    """Option<(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)> (48 B, arm 51).
+    Outer None is i64::MIN in the first Vec's capacity slot (0x2f00404, dropped at 0x2f027b7).
+    Each slot is 5 B: tag u8 (0 = None, 1 = Some) + 4 octets (0x2eac810 -> 0x2ede2c0/0x2ede5f0);
+    unused bytes in None slots and None outer payloads stay 0xa5 so wider reads would show."""
+    mem = b.m.memory
+    if args is None:
+        mem.put_bytes(dst, struct.pack('<Q', 1 << 63) + b'\xa5' * 40)
+        return
+    slots, auctions = args
+    slot_rows = [b'\x00' + b'\xa5' * 4 if slot is None else bytes([1, *slot]) for slot in slots]
+    b.vec(dst, slot_rows, 5, align=1)
+    b.vec(dst + 24, [auction_bytes(row) for row in auctions], 56, align=8)
 
 
 def spot_deploy_state(b: Builder, dst, rows, gas):
@@ -667,6 +688,9 @@ def fill(kind, args, b: Builder):
         else:
             interest_history(b, p, *args)
         return 53
+    if kind == 'gossipPriorityAuctionStatus':
+        gossip_priority_auction_status(b, p, args)
+        return 51
     raise Fail('unknown kind ' + kind)
 
 
@@ -789,6 +813,20 @@ CASES = (
         (TREE, [((2024, 2, i), float(i), 0.25, i / 4, i % 2) for i in range(17, 30)]),
         (RING(2, 0), [((9999, 12, 31), 1.0, 0.5, 0.25, 1), ((1, 1, 1), 2.0, 0.25, 0.5, 0)]),
     )]
+    + [('gossipPriorityAuctionStatus', status) for status in (
+        None,
+        ([], []),
+        ([None], []),
+        ([(10, 20, 30, 40), None], [GAS]),
+        ([(127, 0, 0, 1)], []),
+        ([None, None, (0, 0, 0, 0), (1, 9, 10, 99), (100, 127, 192, 255),
+          (255, 255, 255, 255), (9, 10, 100, 0)], []),
+        ([], [(1, 2, 3.0, None, 4.0)]),
+        ([(192, 168, 0, 1), None, (10, 0, 99, 255)],
+         [(0, 0, 0.0, None, None),
+          (2 ** 64 - 1, 1, -0.0, 2.0 ** 70, 1.23456789016),
+          (42, 3600, float('nan'), float('inf'), float('-inf'))]),
+    )]
 )
 
 
@@ -823,6 +861,15 @@ def run_case(img, kind, args, patches=None):
     if kind == 'aqav2InterestHistory' and args is not None and args[1]:
         need({0x2EB7720, 0x2EAC0B0, 0x2F018C0, 0x1628BC0, 0x2F14150} <= m.seen,
              'interest map, date formatter or supply writer not reached')
+    if kind == 'gossipPriorityAuctionStatus':
+        need(0x2F027B0 in m.seen, 'gossipPriorityAuctionStatus drop not reached')
+        if args is not None:
+            need({0x2EAC810, 0x2EBA7A0} <= m.seen,
+                 'gossipPriorityAuctionStatus tuple writers not reached')
+            if any(slot is not None for slot in args[0]):
+                need({0x2EDE2C0, 0x2EDE5F0} <= m.seen, 'IPv4 formatter not reached')
+            if args[1]:
+                need(0x2F05CC0 in m.seen, 'DeployAuctionStatus writer not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -876,6 +923,11 @@ def static_checks(img):
                        (0x2EAC0B0, 0x2EAC1E2), (0x2F018C0, 0x2F018CF),
                        (0x1628BC0, 0x1628DCF), (0x2F14150, 0x2F1429F)):
         need(img.exact_fde(start) == (start, end), 'aqav2InterestHistory FDE at %#x' % start)
+    for start, end in ((0x2F003B0, 0x2F0087B), (0x2EAC810, 0x2EAC9E0),
+                       (0x2EDE2C0, 0x2EDE43E), (0x2EDE5F0, 0x2EDE712),
+                       (0x2EBA7A0, 0x2EBA8BD), (0x2F05CC0, 0x2F05E3D),
+                       (0x2F027B0, 0x2F027F3)):
+        need(img.exact_fde(start) == (start, end), 'gossipPriorityAuctionStatus FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     off = img.offset(TABLE)
     from x86_115 import decode
@@ -919,6 +971,11 @@ CONTROLS = [
     ('spots vector offset 0x30 -> 0x78', 'code', 0x2F06050, 0x78),
     ('calendar date separator - -> /', 'code', 0x1628D0A, ord('/')),
     ('interest rate offset +8 -> +16', 'code', 0x2F141B7, 0x10),
+    ('gossipPriority null len 4 -> 3', 'code', 0x2F0040F, 3),
+    ('gossipPriority slot null n -> x', 'code', 0x2EAC87D, ord('x')),
+    ('ipv4 dot separator . -> :', 'code', 0x2EDE2D2, ord(':')),
+    ('ipv4 octet single-digit bound 9 -> 8', 'code', 0x2EDE654, 8),
+    ('gossipPriority auctions stride 0x38 -> 0', 'code', 0x2EBA7F6, 0x00),
 ]
 
 
@@ -927,7 +984,9 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2EB1A1A: 0x08, 0x459368: ord('k'), 0x643E37: ord('t'),
                     0x2EE2684: 2, 0x642396: ord('p'), 0x2EE2DA6: 11,
                     0x2F07130: 5, 0x2F07170: 19, 0x2F07230: 28, 0x2F071B0: 14,
-                    0x2F06050: 0x30, 0x1628D0A: ord('-'), 0x2F141B7: 0x08}
+                    0x2F06050: 0x30, 0x1628D0A: ord('-'), 0x2F141B7: 0x08,
+                    0x2F0040F: 4, 0x2EAC87D: ord('n'), 0x2EDE2D2: ord('.'),
+                    0x2EDE654: 9, 0x2EBA7F6: 0x38}
 
 
 def mutated_image(img, kind, at, value):

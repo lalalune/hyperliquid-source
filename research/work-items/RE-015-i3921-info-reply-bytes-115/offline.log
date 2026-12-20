@@ -1,3 +1,94 @@
+# RE-015-i3921-info-reply-bytes-115  gossipPriorityAuctionStatus, request 51 / reply arm 51
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base 70dd2ba631accd778939fc54ad7ac24730291a67. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before (1). On base 70dd2ba631, replace only the expected slot string "{val}" with "10.20.30.40"
+# in test 29 of all_32_extended_variants_emit_node115_wire_schemas.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router all_32_extended_variants_emit_node115_wire_schemas -- --exact
+assertion `left == right` failed
+  left: "[[\"0x3333333333333333333333333333333333333333\",null],[{\"startTimeSeconds\":1710000000,\"durationSeconds\":111600,\"startGas\":\"500.0\",\"currentGas\":\"250.0\",\"endGas\":null}]]"
+ right: "[[\"10.20.30.40\",null],[{\"startTimeSeconds\":1710000000,\"durationSeconds\":111600,\"startGas\":\"500.0\",\"currentGas\":\"250.0\",\"endGas\":null}]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+exit 101
+
+# Before (2). On base 70dd2ba631, an empty InfoStateSnapshot::new(...) expects "null".
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router all_32_extended_variants_emit_node115_wire_schemas -- --exact
+assertion `left == right` failed
+  left: "[[],[]]"
+ right: "null"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+exit 101
+
+# After. Both absent ("null") and populated (IPv4 dotted decimal + non-optional auctions) pass.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+# Compact bodies from the handler and the offline interpreter (line 134, no newline)
+before  [["0x3333333333333333333333333333333333333333",null],[{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":null}]]
+after   [["10.20.30.40",null],[{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":null}]]
+target  [["10.20.30.40",null],[{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":null}]]
+before sha256        d8ffb42c6904841903b4b9b0842d80ed9b13e94d95a8f43ed76b1adeb6136f3a
+after/target sha256  f33db4c67231c2cb22f2a567aada2c7d849e795b7ef3a38a39edba73f3765869
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 137 replies over 29 selector arms interpreted from #115 (0 failed); replies.tsv sha256 25579941e3b647e7b0753d9f3577dccc473624af49b48665236d9fd251fd6e7b
+  control selector discriminant bias subq $2 -> $3   changes 131/137 replies
+  control margin table key length 0xb -> 0xa         changes  5/137 replies
+  control f64 text trims "1" instead of "0"          changes 49/137 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 10/137 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/137 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/137 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/137 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/137 replies
+  control role "data" key d -> x (0x45a158)          changes  2/137 replies
+  control abstraction text portfolioMargin p -> q    changes  1/137 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/137 replies
+  control shared key keywords k -> x (0x459368)      changes  9/137 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  3/137 replies
+  control template id key length 2 -> 1              changes  5/137 replies
+  control questionOutcome parent key p -> x          changes  2/137 replies
+  control template shortString length 11 -> 10       changes  2/137 replies
+  control spots key length 5 -> 4                    changes  4/137 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/137 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/137 replies
+  control blacklistUsers key length 14 -> 13         changes  4/137 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/137 replies
+  control calendar date separator - -> /             changes  5/137 replies
+  control interest rate offset +8 -> +16             changes  5/137 replies
+  control gossipPriority null len 4 -> 3             changes  1/137 replies
+  control gossipPriority slot null n -> x            changes  2/137 replies
+  control ipv4 dot separator . -> :                  changes  2/137 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/137 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/137 replies
+OK: 28/28 mutation controls rejected
+$ head -n 130 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+f85cecd7dba7180c9e0a73ebe3f222321d4c35311f3ff4fbbc997a1a2ffa3778  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+absent snapshot becomes [[],[]]  exit 101  line 131
+format IPv4 slot as 0x hex  exit 101  line 134
+omit IPv4 quotes  exit 101  line 134
+replace IPv4 dots with colons  exit 101  line 134
+skip None slots  exit 101  line 133
+reverse priority_slots order  exit 101  line 134
+reverse auctions order  exit 101  line 138
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  163 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test extended_variants_and_router --test reply_bytes_115
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# ---- previous 129-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  aqav2InterestHistory, request 53 / reply arm 53
 # 2026-12-20 UTC  macOS arm64  Python 3.12.11  rustc 1.95.0 (59807616e 2026-04-14)
 # Base d5bfe764d8516b3f1d3116b692d0e7b50c0a3029. Only the independently built Rust code ran natively.

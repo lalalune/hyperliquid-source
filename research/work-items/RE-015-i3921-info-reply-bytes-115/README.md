@@ -7,12 +7,13 @@
 - The `outcomeTemplates` extension uses `08bd5da5dd3d3affc8a5327d39ba2d09901c1b4d` as its base.
 - The `spotDeployState` extension uses `393a0a1a4f5561b5e3948d6cac216c2ea6042150` as its base.
 - The `aqav2InterestHistory` extension uses `d5bfe764d8516b3f1d3116b692d0e7b50c0a3029` as its base.
+- The `gossipPriorityAuctionStatus` extension uses `70dd2ba631accd778939fc54ad7ac24730291a67` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 28 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 129 replies.
-- Scope excluded: the other 27 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` for 29 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 137 replies.
+- Scope excluded: the other 26 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -28,7 +29,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 23 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 28 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router
 ```
@@ -83,12 +84,15 @@ Checks made on every run:
 | 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
 | 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
+| 51 | gossipPriorityAuctionStatus | `0x2f003b0` | Option (None = i64::MIN at +0, `0x2f00404`): `(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)` (5-B slots `0x2eac810`, 56-B auctions `0x2eba7a0`) |
 | 52 | outcomeTemplates | `0x2ef49f0` | Vec of 152-byte rows from `0x2ee5920`. Each has three strings, a keyword map and a role. |
 | 53 | aqav2InterestHistory | `0x2efbad0` | Optional map of packed calendar days to 32-byte supply records |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 129 replies. Its SHA-256 is
+header key, Content-Type and body for 137 replies. Its SHA-256 is
+`25579941e3b647e7b0753d9f3577dccc473624af49b48665236d9fd251fd6e7b`.
+The header and first 129 rows retain their original SHA-256 of
 `f85cecd7dba7180c9e0a73ebe3f222321d4c35311f3ff4fbbc997a1a2ffa3778`.
 The header and first 121 rows retain their original SHA-256 of
 `b2b68adba9f2d174d00f3eee9247bb14cb80bf83bc22c0018ea365803eec97d9`.
@@ -327,22 +331,78 @@ These are synthetic writer inputs. Which days the live query stores,
 their ordering policy and years outside 1–9999 remain untested. The next
 question is how the state reader at `0x2a37270` selects the days.
 
+### Arm 51, gossipPriorityAuctionStatus
+
+Jump-table slot `0x642664` (discriminant `53 = 51 + 2`, request 51) jumps to arm
+`0x2f0157e`, which calls constructor `0x2f003b0..0x2f0087b` on `payload+8` and then
+drops the payload via `0x2f027b0..0x2f027f3`.
+
+- **Outer `Option` niche (`i64::MIN` -> `null`).** `0x2f00404` runs `cmp (%r15), %r12`
+  with `%r12 == 0` followed by `jno 0x2f00616`; `OF` is set iff the first word equals
+  `0x8000000000000000` (`i64::MIN`, the `Vec` capacity niche). In that `None` branch
+  `0x2f0040d..0x2f00446` copies 4 bytes `"null"` from `0x459f48`, and the destructor
+  `0x2f027b7` (`neg %rax; jo 0x2f027f1`) returns without freeing. When present,
+  `0x2f00616..0x2f006ef` emits `[`, calls `0x2eac810` on payload `+0`, emits `,`,
+  calls `0x2eba7a0` on payload `+0x18`, and emits `]` (`0x642688`). On base
+  `70dd2ba631`, `InfoStateSnapshot::gossip_priority_auction_status` was non-optional
+  and defaulted to `[[],[]]`; corrected to `Option<GossipPriorityAuctionStatusSnapshot>`
+  defaulting to `None` (`null`), with `gossip_priority_auction_status_json`.
+- **Priority slots are 5-byte `Option<Ipv4Addr>` values, not 20-byte `0x...` addresses.**
+  `0x2eac810..0x2eac9e0` reads `ptr` at `+0x08` and `len` at `+0x10`, walks the vector
+  with stride 5 (`lea (%r12,%r12,4), %r12` at `0x2eac8bc`, advancing by 5 at
+  `0x2eac8e0`/`0x2eac932`), emits literal `null` (`0x6c6c756e`) when tag byte `+0 == 0`,
+  and passes `elem+1` to the IPv4 formatter `0x2ede2c0..0x2ede43e` when nonzero.
+  `0x2ede2c0` prefills a 15-byte stack buffer with `'.'` (`0x2ede2cf`), formats octet 0
+  inline across the three decimal-width branches (`<= 9`, `10..=99`, `>= 100`, using the
+  two-digit table at `0x641fee`), calls `0x2ede5f0..0x2ede712` for octets 1–3, and
+  quotes the result via `0x2ecabd0`. `0x2f027c2` frees the buffer with size `cap * 5`.
+  On base `70dd2ba631`, `priority_slots` was `Vec<Option<[u8; 20]>>` writing 40-digit
+  hex strings; corrected to `Vec<Option<Ipv4Addr>>`.
+- **Auction rows are non-optional 56-byte `DeployAuctionStatus` records.**
+  `0x2eba7a0..0x2eba8bd` walks payload `+0x18` with stride `0x38` (`imul $0x38` at
+  `0x2eba7ef`, `add $0x38` at `0x2eba7f3`/`0x2eba82b`) and calls `0x2f05cc0..0x2f05e3d`
+  directly without any `Option` wrapper; `0x2f027e4` frees the buffer with size
+  `cap * 0x38`. On base `70dd2ba631`, `auctions` was
+  `Vec<Option<DeployAuctionStatusSnapshot>>`; corrected to `Vec<DeployAuctionStatusSnapshot>`.
+- [Lines 131–138](replies.tsv#L131-L138) cover `None` (`null`), empty `([],[])`,
+  single `None` slot, the populated router fixture (`10.20.30.40`, `null`, and `GAS`),
+  single IPv4 slot, mixed `None`/IPv4 slots exercising all three octet digit-width
+  branches (`0`, `1`, `9`, `10`, `99`, `100`, `127`, `192`, `255`) in both `0x2ede2c0`
+  and `0x2ede5f0`, empty slots with a populated auction, and multi-auction `0x38`-stride
+  order and boundary `u64`/`f64` values (`u64::MAX`, `-0.0`, `2^70`, `1.23456789016`,
+  `NaN`, `±inf`). Unused bytes in `None` payloads and `None` slots are filled with
+  `0xa5`.
+
+These are synthetic writer inputs; the state query and poll future (`0x2980c60`) that
+produce `None` vs `Some` and populate live slots and auctions remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 129 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 137 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
 `approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for
-`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
+`spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus` and the two abstraction replies). `maxBuilderFee` is the decimal text the server writes.
 The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` rejects 23 mutations over 129 cases. Replacing the first
+- `verify.py --check` rejects 28 mutations over 137 cases. The five new arm-51 controls
+  are: shortening the outer `None` `"null"` copy length `4 -> 3` at `0x2f0040f` (1/137,
+  line 131), corrupting the first-slot `null` byte `'n' -> 'x'` at `0x2eac87d` (2/137,
+  lines 133 and 136), replacing IPv4 dot prefill byte 1 `'.' -> ':'` at `0x2ede2d2`
+  (2/137, lines 134 and 136), lowering the `0x2ede5f0` single-digit octet upper bound
+  `9 -> 8` at `0x2ede654` (1/137, line 136 `1.9.10.99` -> `1.09.10.99`), and
+  zeroing the auction vector stride `0x38 -> 0x00` at `0x2eba7f6` (1/137, line 138).
+  Seven separate scratch mutations in `src/info-api/src/response/extended.rs` (absent
+  `[[],[]]`, 0x-hex IPv4, unquoted IPv4, colon-separated IPv4, skipped `None` slots,
+  reversed slots, reversed auctions) all failed `reply_bytes_115`; see
+  [offline.log](offline.log).
+- The previous 129-case run rejected 23 mutations. Replacing the first
   date separator at `0x1628d0a` and moving the rate load from +8 to +16 at
   `0x2f141b7` each change precisely the five populated histories. The Rust
   controls in [offline.log](offline.log) check the old number, unquoted
@@ -385,9 +445,10 @@ Controls:
 
 ## Results and limitations
 
-- All 129 reply bodies across 28 of 55 selector arms match the Rust test, including
-  the eight new interest history cases. This comparison uses exact bytes without masks.
-- Not covered: the other 27 arms (most need nested maps, sets or `Arc` payloads), the request
+- All 137 reply bodies across 29 of 55 selector arms match the Rust test, including
+  the eight new `gossipPriorityAuctionStatus` cases. This comparison uses exact bytes
+  without masks.
+- Not covered: the other 26 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.

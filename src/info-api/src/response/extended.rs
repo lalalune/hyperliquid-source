@@ -5,6 +5,7 @@
 //! (SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
 use std::fmt::Write as _;
+use std::net::Ipv4Addr;
 
 use crate::response::spot::SpotStateReply;
 
@@ -1759,10 +1760,14 @@ pub fn settled_question_json(opt: Option<&SettledQuestionSnapshot>) -> String {
 // 29. GossipPriorityAuctionStatus (`jt[51]`, `0x2f003b0` -> `0x2eac810` + `0x2eba7a0`)
 // ============================================================================
 
+/// Present payload of the #115 `gossipPriorityAuctionStatus` reply (arm 51,
+/// constructor `0x2f003b0`): a 2-tuple of `(Vec<Option<Ipv4Addr>>, Vec<DeployAuctionStatus>)`.
+/// `0x2eac810` writes each 5-byte slot as `null` or a quoted IPv4 address (`0x2ede2c0` + `0x2ede5f0`);
+/// `0x2eba7a0` writes each 56-byte auction row through `0x2f05cc0` without an `Option` wrapper.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GossipPriorityAuctionStatusSnapshot {
-    pub priority_slots: Vec<Option<[u8; 20]>>,
-    pub auctions: Vec<Option<DeployAuctionStatusSnapshot>>,
+    pub priority_slots: Vec<Option<Ipv4Addr>>,
+    pub auctions: Vec<DeployAuctionStatusSnapshot>,
 }
 
 impl GossipPriorityAuctionStatusSnapshot {
@@ -1773,7 +1778,9 @@ impl GossipPriorityAuctionStatusSnapshot {
                 out.push(',');
             }
             match slot {
-                Some(addr) => write_0x_addr(&mut out, addr),
+                Some(ip) => {
+                    let _ = write!(out, r#""{ip}""#);
+                }
                 None => out.push_str("null"),
             }
         }
@@ -1782,13 +1789,22 @@ impl GossipPriorityAuctionStatusSnapshot {
             if i != 0 {
                 out.push(',');
             }
-            match auc {
-                Some(a) => a.write_json(&mut out),
-                None => out.push_str("null"),
-            }
+            auc.write_json(&mut out);
         }
         out.push_str("]]");
         out
+    }
+}
+
+/// Node #115 `gossipPriorityAuctionStatus` reply writer (`0x2f003b0`):
+/// emits `null` when the outer `Option` is absent (`i64::MIN` niche at `0x2f00404`)
+/// and `[priority_slots, auctions]` when present.
+pub fn gossip_priority_auction_status_json(
+    opt: Option<&GossipPriorityAuctionStatusSnapshot>,
+) -> String {
+    match opt {
+        Some(s) => s.to_json(),
+        None => "null".to_string(),
     }
 }
 

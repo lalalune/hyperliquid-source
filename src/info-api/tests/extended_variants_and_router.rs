@@ -395,10 +395,10 @@ fn populated_extended_server() -> InfoApiServer {
         },
     );
 
-    snap.gossip_priority_auction_status = GossipPriorityAuctionStatusSnapshot {
-        priority_slots: vec![Some(val), None],
-        auctions: vec![Some(auction)],
-    };
+    snap.gossip_priority_auction_status = Some(GossipPriorityAuctionStatusSnapshot {
+        priority_slots: vec![Some(Ipv4Addr::new(10, 20, 30, 40)), None],
+        auctions: vec![auction],
+    });
 
     snap.outcome_templates.push(OutcomeTemplateEntry {
         id: "price".into(),
@@ -701,9 +701,18 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     assert_eq!(post(r#"{"type":"settledQuestion","question":8}"#), "null");
 
     // 29. gossipPriorityAuctionStatus
+    let mut empty_srv = InfoApiServer::new(InfoStateSnapshot::new(
+        ChainName::Mainnet,
+        900_000,
+        1_710_000_000_000,
+    ));
+    let absent_gossip =
+        empty_srv.handle_post(peer, br#"{"type":"gossipPriorityAuctionStatus"}"#, 0.002);
+    assert_eq!(absent_gossip.status, HTTP_STATUS_OK);
+    assert_eq!(absent_gossip.body, "null");
     assert_eq!(
         post(r#"{"type":"gossipPriorityAuctionStatus"}"#),
-        format!(r#"[["{val}",null],[{expected_auction}]]"#)
+        format!(r#"[["10.20.30.40",null],[{expected_auction}]]"#)
     );
 
     // 30. outcomeTemplates
