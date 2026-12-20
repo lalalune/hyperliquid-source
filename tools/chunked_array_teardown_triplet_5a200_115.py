@@ -72,7 +72,13 @@ def chunked_array_teardown(holder, chunk_size):
     # spellings and read wide values at native width, before any
     # chunk is freed.
     chunk_size = _qword("chunk_size", chunk_size)
-    slots = holder["slots"]
+    # A missing field crashed raw with KeyError instead of
+    # refusing, as the 0x5d58fb0 sibling already refuses it.
+    # inner_count stays unread until the tail, below.
+    try:
+        slots = holder["slots"]
+    except KeyError:
+        raise ValueError("holder is missing slots")
     # ``slots`` lists chunk pointers in visit order. A dict would
     # free once per key, bytes/str once per byte/character, and a
     # set in arbitrary order -- none is the ordered slot range.
@@ -80,11 +86,21 @@ def chunked_array_teardown(holder, chunk_size):
     if isinstance(slots, (dict, bytes, bytearray, memoryview,
                           str, set, frozenset)):
         raise ValueError("slots must be the ordered slot range")
+    # A non-iterable slots crashed raw with TypeError; the
+    # ordered range (list or the pinned generator) is walked once.
+    try:
+        slot_iter = iter(slots)
+    except TypeError:
+        raise ValueError("slots must be the ordered slot range")
     ops = []
-    for _slot in slots:
+    for _slot in slot_iter:
         ops.append(("free_chunk", chunk_size))
     # The tail reads +0x08 only after traversing the slot range.
-    count = _qword("inner_count", holder["inner_count"])
+    try:
+        inner_count = holder["inner_count"]
+    except KeyError:
+        raise ValueError("holder is missing inner_count")
+    count = _qword("inner_count", inner_count)
     ops.append(("free_inner", (count * 8) & MASK64))
     return ops
 
@@ -95,6 +111,13 @@ def owner_sequence_teardown(holders):
     0x5d5a2e0, 0x5d5a270, 0x5d5a200."""
     ops = []
     for routine in OWNER_SEQUENCE:
-        ops.extend(chunked_array_teardown(holders[routine],
+        # A missing routine (or a non-mapping holders) crashed
+        # raw with KeyError/TypeError/IndexError instead of refusing.
+        try:
+            holder = holders[routine]
+        except (KeyError, TypeError, IndexError):
+            raise ValueError(
+                "holders is missing routine %#x" % routine)
+        ops.extend(chunked_array_teardown(holder,
                                            ROUTINES[routine]))
     return ops

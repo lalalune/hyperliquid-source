@@ -139,3 +139,26 @@ def test_slots_chunk_size_and_index_shapes_refused():
             pass
         else:
             raise AssertionError("slot index not refused: %r" % (args,))
+
+
+def test_missing_fields_and_non_iterable_slots_refused():
+    # Missing slots/inner_count crashed raw with KeyError and a
+    # non-iterable slots with TypeError, instead of refusing.
+    for holder in ({"inner_count": 1}, {"slots": ["a"]},
+                   {"inner_count": 1, "slots": 123},
+                   {"inner_count": 1, "slots": None}):
+        try:
+            chunked_array_teardown(holder, 0x200)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("holder not refused: %r" % (holder,))
+    # The owner sequence refuses a missing routine / non-mapping
+    # holders instead of KeyError/TypeError/IndexError.
+    for holders in ({0x5D5A2E0: None}, [None, None, None], None):
+        try:
+            owner_sequence_teardown(holders)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("holders not refused: %r" % (holders,))
