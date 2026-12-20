@@ -77,5 +77,19 @@ class ClearinghouseUserStatesTests(unittest.TestCase):
         self._rejects(self._patch(0x3beaf29, b'\x70'))
 
 
+
+class ExactClearinghouseUserStatesControls(unittest.TestCase):
+    def test_exact_operands(self):
+        for fn, args in ((packet.fixed, (b'', 0, b'00')), (packet.fixed, (bytearray(), 0, '00')),
+                         (packet.call_target, (b'', True)), (packet.name_at, (b'', 0, True)),
+                         (packet.name_at, (b'', 0, 1.0)), (packet.name_at, (b'', 0, -1)),
+                         (packet.name_at, (b'', 0, 1 << 32)), (packet.bind, (bytearray(),)),
+                         (packet.bind, (b'', {}))):
+            with self.assertRaisesRegex(ValueError, 'requires exact'):
+                fn(*args)
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()

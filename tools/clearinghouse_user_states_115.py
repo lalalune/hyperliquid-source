@@ -71,11 +71,15 @@ VALUE_FIXED = {
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -83,6 +87,8 @@ def call_target(data, va):
 
 
 def name_at(data, lea_va, length):
+    if type(data) is not bytes or type(lea_va) is not int or type(length) is not int or not 0 <= length <= 0xffffffff:
+        raise ValueError('name_at requires exact bytes data, int lea_va and int length32')
     raw = read_va(data, lea_va, 7)
     if raw[:3] != b'\x48\x8d\x35':
         raise ValueError(f'name load at {lea_va:#x} changed')
@@ -93,6 +99,8 @@ def name_at(data, lea_va, length):
 
 
 def bind(data, fdes=None):
+    if type(data) is not bytes or (fdes is not None and type(fdes) is not list):
+        raise ValueError('bind requires exact bytes data and list fdes')
     fixed(data, CALLER[0], CALLER[1])
     if call_target(data, CALLER[2]) != US_SERIALIZER:
         raise ValueError('user_states serializer call changed')
@@ -155,6 +163,25 @@ def bind(data, fdes=None):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
