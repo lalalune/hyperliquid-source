@@ -1,0 +1,127 @@
+# RE-008 #3926, Linux x86-64. Selected output omitting paths and compiler warnings.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+
+$ CARGO_NET_OFFLINE=true python3 -B -u research/work-items/RE-008-i3926-rpc-update-worker/replay.py --debug-too --repeat
+174 schedules 407 polls, 32 ownership combinations
+0x4faf9c0: 243/325 instructions reached
+0x4f354e0: 23/41 instructions reached
+0x154ce40: 103/111 instructions reached
+0x15ed960: 48/140 instructions reached
+0x162a9a0: 46/87 instructions reached
+0x16290d0: 26/145 instructions reached
+4 tags x 256 gate return bytes agree
+reject 0x4fafac2 pending state: three suspension states
+reject 0x4fafb02 completed tag: clock without an update
+reject 0x4fafb15 meter offset: pending count
+reject 0x4fafbbd statistics polarity: different event sequence
+reject 0x4fafcab store selector: route
+4b6d2b3136a559ea02c9e9e2a0bec11b30dbe23414862f36ad623f7c1c92a06b polls.tsv
+34 injected unwinds including 8 secondary failures
+Union of ordinary schedules, supplied unwinds and saved-state controls 321 of 325
+Not reached 0x4fafa54, 0x4fafa63, 0x4fafa72, 0x4fafa81
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.31s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.97s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+running 4 tests
+test cancelling_a_suspended_worker_releases_its_receiver ... ok
+test every_interpreted_poll ... ok
+test replacement_and_rollover_at_the_real_bound ... ok
+test reporting_unwind_releases_a_taken_but_unapplied_value ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+    Finished `release` profile [optimized] target(s) in 7.02s
+    Finished `release` profile [optimized] target(s) in 7.69s
+    Finished `release` profile [optimized] target(s) in 0.03s
+running 4 tests
+test cancelling_a_suspended_worker_releases_its_receiver ... ok
+test every_interpreted_poll ... ok
+test replacement_and_rollover_at_the_real_bound ... ok
+test reporting_unwind_releases_a_taken_but_unapplied_value ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+worker 0x4fafab4 -> 0x5aabb20, metered receiver +0x65 -> PollFn
+TLS offsets (local, node) -232 -4400
+pop lengths (local, node) 426 471
+running 4 tests
+test cancelling_a_suspended_worker_releases_its_receiver ... ok
+test every_interpreted_poll ... ok
+test replacement_and_rollover_at_the_real_bound ... ok
+test reporting_unwind_releases_a_taken_but_unapplied_value ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+worker 0x4fafab4 -> 0x5aabb20, metered receiver +0x65 -> PollFn
+TLS offsets (local, node) -232 -4400
+pop lengths (local, node) 426 471
+running 4 tests
+test cancelling_a_suspended_worker_releases_its_receiver ... ok
+test every_interpreted_poll ... ok
+test replacement_and_rollover_at_the_real_bound ... ok
+test reporting_unwind_releases_a_taken_but_unapplied_value ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+worker 0x4fafab4 -> 0x5aabb20, metered receiver +0x65 -> PollFn
+TLS offsets (local, node) -232 -4400
+pop lengths (local, node) 426 471
+Three release links agree on all 501 bytes
+87d76e18350fe3f88c1783bc7617ad2646878b81248b7b4ce800bf319b05ef18 poll.bin
+54017f36494d4cbe03ea46f3601df536d7130ce832a4bc5d92741a46115d7be9 records.json
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml --lib rpc_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-rpc-store-fifo/Cargo.toml
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features channels --lib channel::
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml --test rpc_updates
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml --lib rpc_
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-rpc-store-fifo/Cargo.toml
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features channels --lib channel::
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-consensus/Cargo.toml --test rpc_updates
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_rpc_update_worker_115.py test_node115_rpc_store_update_dispatch.py test_rpc_store_constructor_115.py
+[1/3] test_node115_rpc_store_update_dispatch.py
+test_instruction_source_relocation_and_unwind_corruption_guards (test_node115_rpc_store_update_dispatch.NativeEvidence.test_instruction_source_relocation_and_unwind_corruption_guards) ... ok
+test_native_body_source_locations_call_bindings_and_incoming_sites (test_node115_rpc_store_update_dispatch.NativeEvidence.test_native_body_source_locations_call_bindings_and_incoming_sites) ... ok
+test_operand_derived_relations_and_counterfactuals (test_node115_rpc_store_update_dispatch.NativeEvidence.test_operand_derived_relations_and_counterfactuals) ... ok
+test_whole_image_body_and_native_export_guards_are_independent (test_node115_rpc_store_update_dispatch.NativeEvidence.test_whole_image_body_and_native_export_guards_are_independent) ... ok
+Ran 4 tests in 17.045s
+OK
+[2/3] test_rpc_store_constructor_115.py
+test_compiler_and_link_replay (test_rpc_store_constructor_115.StoreConstructor.test_compiler_and_link_replay) ...
+test_exception_routes (test_rpc_store_constructor_115.StoreConstructor.test_exception_routes) ... ok
+test_registered_once (test_rpc_store_constructor_115.StoreConstructor.test_registered_once) ... ok
+test_single_bit_and_extent_controls (test_rpc_store_constructor_115.StoreConstructor.test_single_bit_and_extent_controls) ... ok
+test_wrong_edges_and_fields (test_rpc_store_constructor_115.StoreConstructor.test_wrong_edges_and_fields) ... ok
+Ran 5 tests in 16.956s
+OK
+[3/3] test_rpc_update_worker_115.py
+test_body_and_relocation_controls (test_rpc_update_worker_115.RpcUpdates.test_body_and_relocation_controls) ... ok
+test_distinct_destructors_and_tls (test_rpc_update_worker_115.RpcUpdates.test_distinct_destructors_and_tls) ... ok
+test_one_dependency_window (test_rpc_update_worker_115.RpcUpdates.test_one_dependency_window) ... ok
+test_rebuild_and_all_schedules (test_rpc_update_worker_115.RpcUpdates.test_rebuild_and_all_schedules) ... 174 schedules 407 polls, 32 ownership combinations
+test_report_handoff (test_rpc_update_worker_115.RpcUpdates.test_report_handoff) ... ok
+Ran 5 tests in 21.136s
+OK
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+$ make verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../tools/arena_grow_115.py
+make: *** [Makefile:14: verify] Error 1
