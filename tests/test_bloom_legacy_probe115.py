@@ -84,6 +84,21 @@ class ModelTests(Base):
 
 
 class ExactShapeTests(unittest.TestCase):
+    def test_hash32_refuses_strided_or_multi_dimensional_view(self):
+        data = bytes(range(1, 40))
+        strided = memoryview(bytes(
+            bytearray(data[i // 2] if i % 2 == 0 else 0xEE
+                      for i in range(len(data) * 2))))[::2]
+        with self.assertRaises(ValueError):
+            t.hash32(strided)
+        with self.assertRaises(ValueError):
+            t.hash32(memoryview(bytearray(data[:35])).cast("B", [5, 7]))
+        with self.assertRaises(ValueError):
+            t.hash32(memoryview(data)[::-1])
+        # Contiguous views and plain bytes hash identically.
+        self.assertEqual(t.hash32(memoryview(data)), t.hash32(data))
+        self.assertEqual(t.hash32(bytearray(data)), t.hash32(data))
+
     def test_add_key_requires_exact_u32_vector_record(self):
         h = t.hash32(b"k")
 

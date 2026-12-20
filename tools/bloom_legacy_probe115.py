@@ -222,6 +222,13 @@ def sext8(b):
 
 def hash32(data, seed=SEED, mut=()):
     """Model of 0x61c34a0 (hash(data, len, seed))."""
+    if type(data) is memoryview and (data.ndim != 1
+                                     or not data.c_contiguous):
+        # Slicing/indexing below gathers a strided view (and a
+        # multi-dimensional one faults in the slice), hashing
+        # bytes that are not adjacent in the caller's buffer;
+        # only a contiguous 1-D view spells the buffer.
+        raise ValueError("data must be a contiguous byte buffer")
     m = MUL - 1 if "mul" in mut else MUL
     n = len(data)
     h = (seed ^ (((n + 1) if "initlen" in mut else n) * m)) & M32
