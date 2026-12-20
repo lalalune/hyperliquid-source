@@ -139,6 +139,8 @@ def unique_sections(data):
 def file_offset(secs, va, size):
     if type(secs) is not dict or type(va) is not int or type(size) is not int:
         raise ValueError('file offset requires exact dict secs and int va/size')
+    if size < 0:
+        raise ValueError(f'negative size: {size}')
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
@@ -281,6 +283,8 @@ def window_hashes(data, secs):
 def body_hash(data, secs, start, end):
     if type(secs) is not dict or type(start) is not int or type(end) is not int:
         raise ValueError('body hash requires exact dict secs and int start/end')
+    if end < start:
+        raise ValueError(f'body range end {end:#x} before start {start:#x}')
     off = file_offset(secs, start, end - start)
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
@@ -299,6 +303,8 @@ def fde_extent(data, start):
 def _imm64(data, secs, va, off):
     if type(secs) is not dict or type(va) is not int or type(off) is not int:
         raise ValueError('imm64 requires exact dict secs and int va/off')
+    if off < 0:
+        raise ValueError(f'negative immediate offset: {off}')
     """The 8-byte little-endian immediate at va+off."""
     base = file_offset(secs, va, off + 8)
     return struct.unpack_from('<Q', data, base + off)[0]
@@ -352,6 +358,8 @@ def verify(data):
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     if type(count) is not int or type(seed) is not int:
         raise ValueError('generate cases requires exact int count/seed')
+    if count < 0:
+        raise ValueError(f'negative case count: {count}')
     """Deterministic (a, b, c) cases: boundary triples, then random."""
     rng = random.Random(seed)
     cases = []
