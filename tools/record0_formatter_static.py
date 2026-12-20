@@ -137,6 +137,11 @@ def build_stack_frame(value):
     (the symbolic handle 'value_slot') and as its formatter word
     NEXT_FORMATTER. The formatter itself never loads the stored word's
     pointee: the record carries the slot's address, not the value."""
+    # The stored word is a native qword: True/an int subclass
+    # must not alias it; genuine ints wrap at the read width.
+    if type(value) is not int:
+        raise ValueError('value must be an exact integer')
+    value&= (1<<64)-1
     return {'value_slot':value,
             'record':{'value':'value_slot','formatter':NEXT_FORMATTER,
                       'value_offset':8,'formatter_offset':16}}
@@ -150,10 +155,22 @@ def simulate_formatter(value,descriptor,write_target):
     invoked once as write_target(out, table, template_stream,
     records) with records holding the symbolic slot handle, and its
     result byte is returned unchanged."""
+    # The descriptor is the documented 24-byte block: a
+    # bytearray/memoryview spelled it, and a short block
+    # crashed with a raw struct.error. Only the first two
+    # words are read, but the block itself is 24 bytes.
+    if type(descriptor) is not bytes or len(descriptor)<24:
+        raise ValueError('descriptor must be exact bytes of at least 24 bytes')
+    if not callable(write_target):
+        raise ValueError('write_target must be callable')
     out,table=struct.unpack_from('<QQ',descriptor,0)
     frame=build_stack_frame(value)
     records=[(frame['record']['value'],frame['record']['formatter'])]
-    return write_target(out,table,TEMPLATE_STREAM,records)
+    result=write_target(out,table,TEMPLATE_STREAM,records)
+    # AL is one byte: True/256/a string is not that byte.
+    if type(result) is not int or not 0<=result<=255:
+        raise ValueError('write_target result must be an exact byte')
+    return result
 
 
 def _pin(body,base,va,hexbytes,what):
