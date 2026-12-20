@@ -412,3 +412,24 @@ def test_native_width_exactness():
     bucket, prefix = rep._bucket_index(b"1234567")
     assert prefix == b""
     assert bucket == ((4 * hash64(b"")) >> 64) & MASK
+
+
+def test_strided_or_multidim_buffer_refused():
+    # tobytes() compacts a strided view and flattens a 2-D one:
+    # hash64/hex_encode would run over bytes the caller never
+    # supplied (b"aXbX"[::2] hashed/encoded as b"ab").
+    from array import array
+    for bad in (memoryview(bytearray(b"aXbX"))[::2],
+                memoryview(bytearray(b"ab"))[::-1],
+                memoryview(array("B", b"abcd")).cast("B", [2, 2])):
+        for make in (lambda bad=bad: hash64(bad),
+                     lambda bad=bad: hex_encode(bad),
+                     lambda bad=bad: Record(bad)):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("strided/multi-dim buffer accepted")
+    assert hash64(memoryview(b"ab")) == hash64(b"ab")
+    assert hex_encode(memoryview(b"\xab")) == b"AB"
