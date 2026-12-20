@@ -129,6 +129,29 @@ def test_name_gate_base_path():
     assert name_gate("Nick", "MyOptions", None) is False
 
 
+def test_gate_reads_names_and_override_exactly():
+    # Exact names/override still decide as before.
+    assert name_gate("Nick", "MyOptions", "Nick", None) is True
+    assert name_gate("Other", "MyOptions", None, True) is True
+    # A str subclass can spell a name it does not hold, and a
+    # truthy non-bool must not decide the gate.
+    class LyingStr(str):
+        pass
+
+    for call in (lambda: base_predicate(LyingStr("MyOptions"), "MyOptions", None),
+                 lambda: base_predicate("MyOptions", LyingStr("MyOptions"), None),
+                 lambda: base_predicate("Nick", "MyOptions", LyingStr("Nick")),
+                 lambda: name_gate(LyingStr("MyOptions"), "MyOptions", None),
+                 lambda: name_gate("Other", "MyOptions", None, 1),
+                 lambda: name_gate("Other", "MyOptions", None, "yes")):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("gate spelling accepted")
+
+
 def test_name_gate_override():
     # An overriding slot 16 decides by itself.
     assert name_gate("Other", "MyOptions", None, True) is True
@@ -276,7 +299,7 @@ def test_exact_obj_key_set():
     class LyingDict(dict):
         pass
 
-    for bad in (obj(extra=1), LyingDict(obj()), dict(obj(), **{1: 2})):
+    for bad in (obj(extra=1), LyingDict(obj()), {**obj(), 1: 2}):
         try:
             configure_host("x", OPTS, bad, {}, DEFAULT,
                            serialize_ok, parse_kv_text)
