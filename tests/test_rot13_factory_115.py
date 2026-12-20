@@ -212,6 +212,19 @@ class TestSubclassSpellingsRefused(unittest.TestCase):
         self.assertEqual(rot13_block(memoryview(b"ab"), 2), b"no")
         self.assertEqual(rot13_block(b"ab", 2), b"no")
 
+    def test_multidimensional_memoryview_refused(self):
+        # A 2-D cast view is C-contiguous, so the strided guard
+        # alone accepts it and bytes() flattens it into a 1-D
+        # buffer the caller never supplied; a 0-d view likewise.
+        with self.assertRaises(ValueError):
+            rot13_block(memoryview(b"ab\x00\x00").cast("B", [2, 2]), 2)
+        with self.assertRaises(ValueError):
+            Rot13BlockCipher(2).transform(
+                memoryview(b"ab\x00\x00").cast("B", [2, 2]))
+        with self.assertRaises(ValueError):
+            rot13_block(memoryview(b"a").cast("B", []), 1)
+        self.assertEqual(rot13_block(memoryview(b"ab"), 2), b"no")
+
 
 if __name__ == "__main__":
     unittest.main()
