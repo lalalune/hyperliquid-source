@@ -222,6 +222,35 @@ def test_deleted_modelled_fields_refuse():
     assert idle.call(object(), None) == 0
 
 
+def test_respelled_subobject_field_keys_refuse_and_unread_arm_stays_unread():
+    class Resp(str):
+        pass
+
+    def respell(sub, name):
+        sub.__dict__[Resp(name)] = sub.__dict__.pop(name)
+        return sub
+
+    def refused(fn, what):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(what)
+
+    for name in ("slot_fn", "contribution"):
+        bad = respell(Subobject(OTHER, 20), name)
+        refused(lambda bad=bad: pair_total(bad, Subobject(SENTINEL), 1, 2),
+                "respelled %s accepted" % name)
+    # A sentinel slot's contribution stays unread, respelled or not.
+    idle = respell(Subobject(None, 99), "contribution")
+    assert pair_total(Subobject(OTHER, 20), idle, 1, 2) == 20
+    assert idle.call(object(), None) == 0
+    # Exact stored fields still total as before.
+    assert pair_total(Subobject(OTHER, 20), Subobject(OTHER + 8, 15),
+                      1, 2) == 35
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
