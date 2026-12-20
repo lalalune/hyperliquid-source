@@ -72,5 +72,29 @@ class ExactFileBytesTest(unittest.TestCase):
         self.assertEqual(subject.file_bytes(secs, data, 1, 3), (1, bytes([1, 2, 3])))
 
 
+
+class ExactFileBytesBoundsTest(unittest.TestCase):
+
+    def _sec(self, name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
+        return {'name': name, 'type': typ, 'flags': flags,
+                'address': addr, 'offset': off, 'size': size}
+
+    def test_file_bytes_bounds_and_rows(self):
+        data = bytes(range(256)) * 2
+        secs = [self._sec()]
+        self.assertEqual(subject.file_bytes(secs, data, 0x1004, 4), (4, data[4:8]))
+        for rows, va, size in (
+                (secs, 0x1010, -4), (secs, 0x1010, 0), (secs, -1, 4),
+                ([self._sec(typ='1')], 0x1000, 4),
+                ([self._sec(off=-4)], 0x1000, 4),
+                ([self._sec(off=0x100, size=0x400)], 0x1000, 0x200),
+                ([{'name': '.text'}], 0x1000, 4)):
+            with self.assertRaises(ValueError):
+                subject.file_bytes(rows, data, va, size)
+        with self.assertRaises(ValueError):
+            subject.require(1, 'truthy conditions do not credit a check')
+        with self.assertRaises(ValueError):
+            subject.analyze(bytearray(data))
+
 if __name__ == '__main__':
     unittest.main()
