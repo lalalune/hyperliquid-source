@@ -483,7 +483,28 @@ def _hx(value):
 
 
 def _section_bytes(data, secs, start, end):
+    # elf_index.sections() yields exact bytes in, a list of exact dicts
+    # whose type is a dword and address/offset/size are qwords spanning
+    # at most the address space; anything else (bool or int-subclass
+    # addresses, bytearray/str data, an inverted or past-qword range)
+    # would slice out bytes no section record actually names.
+    if type(data) is not bytes or type(secs) is not list:
+        raise AssertionError(
+            'section bytes require exact bytes and a list of sections')
+    if (type(start) is not int or type(end) is not int
+            or not 0 <= start <= end <= (1 << 64)):
+        raise AssertionError(
+            f'section range {start!r}..{end!r} is not an ordered '
+            'qword range')
     for sec in secs:
+        if (type(sec) is not dict
+                or type(sec.get('type')) is not int
+                or not 0 <= sec['type'] < (1 << 32)
+                or any(type(sec.get(field)) is not int
+                       or not 0 <= sec[field] < (1 << 64)
+                       for field in ('address', 'offset', 'size'))
+                or sec['address'] + sec['size'] > (1 << 64)):
+            raise AssertionError(f'section record is not exact: {sec!r}')
         if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
             return data[off:off + end - start]
