@@ -109,6 +109,13 @@ def _bytes(value, name):
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
     if isinstance(value, memoryview):
+        if value.ndim != 1 or not value.c_contiguous:
+            # cast("B") flattens a multi-dimensional (or 0-d)
+            # C-contiguous view into a 1-D byte string nobody
+            # supplied flat; only a contiguous 1-D view spells
+            # the buffer (a wide-format 1-D view still measures
+            # in underlying bytes).
+            raise ValueError("%s must be a contiguous byte buffer" % name)
         try:
             return value.cast("B").tobytes()
         except (TypeError, ValueError):
