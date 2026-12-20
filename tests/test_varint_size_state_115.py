@@ -26,6 +26,16 @@ class SizeStateTests(unittest.TestCase):
             self.assertEqual(subject.evaluate(self.image, which, 0, maximum)[0], f'P\t{maximum}')
             self.assertEqual(subject.evaluate(self.image, which, 251, maximum-3)[0], f'O\t{maximum}')
 
+    def test_evaluate_operands_are_exact(self):
+        # Inexact operands refuse before the image is touched:
+        # which=-1 must not select the last site, bool must not
+        # alias site/value/count/flag 1, float must not crash raw.
+        for args in [(-1,0,0,0),(5,0,0,0),(True,0,0,0),(1.0,0,0,0),
+                     (0,True,0,0),(0,1.5,0,0),(0,0,True,0),
+                     (0,0,0,True),(0,0,0,1.5)]:
+            with self.assertRaises(ValueError):
+                subject.evaluate(object(), *args)
+
     def test_payload_width_and_qualified_modes(self):
         for which in (0, 3, 4):
             self.assertEqual(subject.evaluate(self.image, which, 1 << 32, 0)[0], 'O\t9')
