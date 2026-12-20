@@ -38,7 +38,12 @@ def _exact(value, name, mask):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer shapes only: a bytes/bytearray subclass can
+    # spell different content through __bytes__ than the buffer
+    # it holds, so the message/frame would carry bytes the
+    # caller never supplied. A memoryview is still measured in
+    # its underlying bytes.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
@@ -103,7 +108,14 @@ class Obj:
 def limit_check(obj):
     """The 0x61b1910 limit check: 1 exactly when the limit at
     obj+0x08 is below the target slot +0x20 return (unsigned)."""
+    # Exact Obj only: a subclass can spell the limit/flags/
+    # counter fields through properties and swallow the gate's
+    # counter store at obj+0x30.
+    if type(obj) is not Obj:
+        raise ValueError("obj must be an exact Obj")
     limit = _exact(obj.limit8, "limit at +0x08", 0xFFFFFFFFFFFFFFFF)
+    if not callable(obj.slot20):
+        raise ValueError("slot +0x20 must be callable")
     returned = _exact(obj.slot20(), "slot +0x20 return",
                       0xFFFFFFFFFFFFFFFF)
     return 1 if limit < returned else 0
@@ -139,6 +151,11 @@ def pick_handler(links):
     index of the first link whose slot differs from the walker,
     or 11 when all eleven comparisons pass (the twelfth link's
     slot is then called unconditionally)."""
+    # Exact list/tuple only: a dict spells the chain by integer
+    # key and a list subclass can spell each slot through
+    # __getitem__, picking a handler the chain never held.
+    if type(links) not in (list, tuple):
+        raise ValueError("links must be an exact list/tuple")
     if len(links) < 12:
         raise ValueError("the walk needs twelve reachable links")
     for i in range(11):
@@ -164,6 +181,11 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
         if pair is None:
             pairs.append(None)
             continue
+        # A pair is an exact (data, length) tuple/list: unpacking
+        # alone reads a dict as its two keys, spelling a pair
+        # the caller never supplied.
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise ValueError("pair must be an exact (data, length) pair")
         data, length = pair
         if type(length) is not int:
             raise ValueError("pair length must be an exact integer")
@@ -230,6 +252,10 @@ def caller_out_copy(twin_out):
     """What the callers (0x5d55451 / 0x5d555b1) copy from the
     twin's out record into their own out: the u32 at +0x00 and
     the u16 at +0x04."""
+    # Exact dict only: a subclass can spell the u32/u16 fields
+    # through __getitem__ instead of holding them.
+    if type(twin_out) is not dict:
+        raise ValueError("twin_out must be an exact dict")
     return (_exact(twin_out["u32"], "out u32", 0xFFFFFFFF),
             _exact(twin_out["u16"], "out u16", 0xFFFF))
 
@@ -244,6 +270,12 @@ def twin_query(obj, tag, u32, pair_a, pair_b=None, pair_c=None,
     out = zero_out_record()
     if not gate(obj, tag):
         return out, None
+    # Handler/deliver are the chain slot and delivery slot,
+    # read only on the proceed path: refuse a non-callable
+    # before either runs, while the gate-skip arm above
+    # leaves both unread.
+    if not callable(handler) or not callable(deliver):
+        raise ValueError("handler and deliver must be callable")
     index = pick_handler(obj.chain_head)
     value = handler(index)
     message = build_message(u32, pair_a, pair_b, pair_c)
