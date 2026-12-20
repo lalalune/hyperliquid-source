@@ -77,5 +77,21 @@ class StartupInitialBoxTests(unittest.TestCase):
         self._rejects(self._patch(0x2b41d3c + 2, b'\xe6'))
 
 
+
+class ExactOperandControls(unittest.TestCase):
+    def test_exact_census_and_render_operands(self):
+        for args in ((bytearray(), (1,)), (b'', [True]), (b'', [1.0]),
+                     (b'', [1, 1]), (b'', 'x'), (b'', {1: []})):
+            with self.assertRaisesRegex(ValueError, 'call census requires'):
+                packet.call_census(*args)
+        with self.assertRaisesRegex(ValueError, 'bind requires exact bytes'):
+            packet.bind(bytearray())
+        for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')},
+                    {'a': {1, 2}}, {'a': b'x'}, [('a', 1)]):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None]}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
