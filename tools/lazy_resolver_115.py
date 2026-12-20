@@ -151,13 +151,18 @@ def resolve(owner, chain, invoked=None, lock=None):
     freed = []
     installed = False
     if not _flag_byte(out["skip_cache"], "skip-cache flag"):
+        # The callee fills a native qword value; reject bool/int
+        # subclasses instead of masking them into owner+0xcb8,
+        # matching the exact-integer check on cb8 itself. The
+        # skip-cache arm installs nothing and does not read it.
+        value = _qword(out["value"], "value")
         if lock is not None:
             with lock:
                 if _qword(owner["cb8"], "cb8") == SENTINEL:
-                    owner["cb8"] = out["value"] & SENTINEL
+                    owner["cb8"] = value
                     installed = True
         elif _qword(owner["cb8"], "cb8") == SENTINEL:
-            owner["cb8"] = out["value"] & SENTINEL
+            owner["cb8"] = value
             installed = True
     if out["owned"] is not None:
         freed.append(out["owned"])
