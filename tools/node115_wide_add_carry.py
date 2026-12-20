@@ -16,7 +16,7 @@ START, END = 0x29fc880, 0x29fc8b1
 CALL = 0x2a1e7b7
 BODY_SHA = '9b53b28d56b050e0fb3b421ec6eadfe83deb4d37b53dad0b4c3b0328190dcce4'
 # Each accepted instruction encoding includes all operands, not merely an opcode.
-OPS = [
+OPS = (
  ('488b02', 'load rax from [rdx+0]'),
  ('480106', 'add rax to [rsi+0], set carry'),
  ('488b4208', 'load rax from [rdx+8]'),
@@ -31,10 +31,17 @@ OPS = [
  ('0f114710', 'store xmm0 to [rdi+16]'),
  ('0f924720', 'store carry as byte at [rdi+32]'),
  ('c3', 'return'),
-]
+)
 
 
 def offset(section, va):
+    # A section row is the exact dict sections() builds with exact
+    # native address/size/offset fields, and va an exact address:
+    # a bool/float va or a spelled section aliased the mapping.
+    if type(section) is not dict or type(va) is not int or any(
+            type(section.get(k)) is not int
+            for k in ('address', 'size', 'offset')):
+        raise ValueError('address outside section')
     if not section['address'] <= va < section['address'] + section['size']:
         raise ValueError('address outside section')
     return section['offset'] + va - section['address']
@@ -42,6 +49,11 @@ def offset(section, va):
 
 def decode(body):
     """Recognize the complete encoding sequence and reject any other instruction."""
+    # The body is exact bytes/bytearray (the mutation tests pass a
+    # bytearray): a str/list/memoryview spelling compared unequal
+    # only by accident, and a wider-element view is not the body.
+    if type(body) not in (bytes, bytearray):
+        raise ValueError('unexpected instruction or operands')
     result, pos = [], 0
     for encoding, meaning in OPS:
         raw = bytes.fromhex(encoding)
@@ -66,6 +78,11 @@ def model(a, b):
 
 
 def rel32_candidates(data, text_section):
+    if type(data) not in (bytes, bytearray) or type(
+            text_section) is not dict or any(
+            type(text_section.get(k)) is not int
+            for k in ('address', 'size', 'offset')):
+        raise ValueError('unexpected .text mapping')
     lo, hi = text_section['offset'], text_section['offset'] + text_section['size']
     found = []
     for opcode in (0xe8, 0xe9):
@@ -89,6 +106,11 @@ def inspect(data, authenticate=True):
     # (including the mutation tests) are unchanged.
     if type(authenticate) is not bool:
         raise ValueError('authenticate must be an exact bool')
+    # The image is exact bytes/bytearray: a subclass or a
+    # wider-element/strided memoryview would hash and slice as a
+    # different byte string than the captured node image.
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('node #115 digest mismatch')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
