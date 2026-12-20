@@ -189,6 +189,17 @@ def test_parse_rejects_non_bytes_text():
                    memoryview(array.array("H", [0x3231])))
     _assert_raises(TypeError, parse_decimal_u64,
                    memoryview(b"1x2x")[::2])
+    # A multi-dimensional view is not the one-dimensional byte
+    # view either: bytes() flattens memoryview(b"1234") cast to
+    # shape [2, 2] into b"1234", so the parser used to accept
+    # (and a 0-d view likewise) digit text never supplied as
+    # one view, as the sibling decimal-index group-count model
+    # already refuses.
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(b"1234").cast("B", [2, 2]))
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(b"7").cast("B", []))
+    assert parse_decimal_u64(memoryview(b"42")) == (True, 42, b"")
 
 
 def test_bound_must_be_exact_int():
