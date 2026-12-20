@@ -59,8 +59,12 @@ def _bytes_like(value, name):
         raise ValueError("%s must be an exact bytes-like buffer" % name)
     # A strided view is not the contiguous key string: bytes()
     # would compact every other byte, spelling a key the tree
-    # never held and fabricating an exact hit.
-    if type(value) is memoryview and not value.c_contiguous:
+    # never held and fabricating an exact hit. A
+    # multi-dimensional (or 0-d) view is C-contiguous yet
+    # flattens through bytes() the same way, so it spells a
+    # key nobody stored flat.
+    if type(value) is memoryview and (value.ndim != 1
+                                      or not value.c_contiguous):
         raise ValueError("%s must be a contiguous buffer" % name)
     return bytes(value)
 
