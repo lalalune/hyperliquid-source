@@ -62,6 +62,18 @@ def _ptr(value, name):
     return value
 
 
+def _field(obj, name):
+    # Only an exact str key is the stored object slot: a
+    # str-subclass key hash-equals the documented name, so
+    # obj[name] spelled the array/default slot from a field
+    # nobody stored under that name. A missing exact field
+    # keeps the documented KeyError fault mirroring.
+    for key in obj:
+        if type(key) is str and key == name:
+            return obj[key]
+    raise KeyError(name)
+
+
 def fallback_lookup(obj, query, index, callee):
     """Run the pinned behaviour.
 
@@ -107,7 +119,7 @@ def fallback_lookup(obj, query, index, callee):
     # KeyError, mirroring a fault.
     if type(obj) is not dict:
         raise ValueError("object must be an exact dict")
-    array = _ptr(obj["array_0xd10"], "array")
+    array = _ptr(_field(obj, "array_0xd10"), "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
     # The pointer array at +0xd10 is the documented entry list:
@@ -121,4 +133,4 @@ def fallback_lookup(obj, query, index, callee):
     entry = _ptr(array[index], "array entry")
     if entry is not None:
         return entry
-    return _ptr(obj["default_0xd08"], "default")
+    return _ptr(_field(obj, "default_0xd08"), "default")
