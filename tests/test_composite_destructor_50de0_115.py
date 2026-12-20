@@ -262,6 +262,35 @@ def main():
     check(("destroy", "q") in destroy_composite(unread),
           "unread pointer slot junk stays unread")
 
+    for field in ("name", "elem_first", "elem_second", "ptr_first",
+                  "ptr_second", "elem_first_count",
+                  "ptr_first_count"):
+        mutated = CompositeObject(
+            "m", elem_first=[Element("e", ("heap", "p", 4))],
+            elem_first_count=1, ptr_first=["q"], ptr_first_count=1)
+        delattr(mutated, field)
+        expect_raises(
+            lambda mutated=mutated: destroy_composite(mutated),
+            "deleted %s refused" % field)
+    for field in ("name", "string", "entries"):
+        elem = Element("e", ("heap", "p", 4), [("o", 0x5d49000)])
+        delattr(elem, field)
+        mutated = CompositeObject(
+            "m", elem_first=[elem], elem_first_count=1)
+        expect_raises(
+            lambda mutated=mutated: destroy_composite(mutated),
+            "deleted Element %s refused" % field)
+    extra = Element("x", ("heap", "p", 4))
+    del extra.name
+    del extra.string
+    del extra.entries
+    check(destroy_composite(CompositeObject(
+        "u", elem_first=[Element("e", ("inline", "s", None)), extra],
+        elem_first_count=1)) == [
+        ("reset_elem_count", 0), ("reset_elem_end",),
+        ("clear_ptr_count", 0), ("reset_ptr_end",),
+    ], "deleted unread element slots stay unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
