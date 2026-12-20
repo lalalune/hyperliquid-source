@@ -371,6 +371,35 @@ def test_missing_slots_and_dead_hooks_refuse_cleanly():
     assert arena.allocate_aligned(0x30, 16, None) == 0x1000
 
 
+def test_slow_null_new_block_is_not_installed():
+    # A zero new_block result (including the wide spelling 2**64,
+    # which reads as zero at qword width) is a failed allocation:
+    # installing it set cursor=0x100, end=0x4000 and
+    # remaining=0x3f00 around address 0, so the next bump handed
+    # out 0x100. Refuse with every field untouched. The big-path
+    # tail jump installs nothing, so its null result still passes
+    # through (with the counter incremented, as before).
+    for result in (0, 1 << 64):
+        arena, calls = make_arena(cursor=0x1000, remaining=0x10,
+                                  end=0x2000, gate=0,
+                                  new_block_result=result,
+                                  block_hint=0x4000)
+        try:
+            arena.slow_allocate(0x100, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("null block installed")
+        assert ("new_block", 0x4000) in calls
+        assert (arena.cursor, arena.remaining, arena.end) == (
+            0x1000, 0x10, 0x2000)
+    arena, _ = make_arena(block_hint=0x1000, big_counter=7,
+                          new_block_result=0)
+    assert arena.slow_allocate(0x401, 1) == 0
+    assert arena.big_counter == 8
+    assert (arena.cursor, arena.remaining) == (0x1000, 0x1000)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
