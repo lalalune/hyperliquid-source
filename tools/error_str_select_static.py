@@ -52,7 +52,11 @@ def model(spec, discriminant):
     the formula is reported for other bytes without asserting the caller ever
     supplies them.
     """
-    if not 0 <= discriminant <= 0xff:
+    # Exact byte only: bool is an int subclass, so True/False would
+    # alias discriminant 1/0, an int subclass can spell the xor
+    # through __xor__ and change the length, and float/str crash
+    # raw on the range/xor instead of raising the model's error.
+    if type(discriminant) is not int or not 0 <= discriminant <= 0xff:
         raise ValueError('discriminant is a single byte')
     p = spec['parameters']
     length = p['length_factor'] * (discriminant ^ p['xor_immediate']) + p['length_base']
