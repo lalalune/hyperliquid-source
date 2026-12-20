@@ -134,6 +134,9 @@ check("submatch float", submatch(4, "", "1.5x", 0), 3)
 check("submatch float dot", submatch(4, "", ".5", 0), 2)
 check("submatch float none", submatch(4, "", ".", 0), -1)
 check("submatch other mode", submatch(9, "ab", "xxab12", 0), 6)
+# ASCII digits only: str.isdigit() also accepts non-ASCII digits.
+check("submatch int non-ascii", submatch(3, "", "\uff14\uff12", 0), -1)
+check("submatch float non-ascii", submatch(4, "", "\uff14\uff12.5", 0), -1)
 
 # --- Manager 0x606fa50 -----------------------------------------------
 dest = [None]

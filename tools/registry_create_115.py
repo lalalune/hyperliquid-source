@@ -209,7 +209,7 @@ def submatch(mode, pattern, query, pos):
         if i < len(query) and query[i] == "-":
             i += 1
         start = i
-        while i < len(query) and query[i].isdigit():
+        while i < len(query) and "0" <= query[i] <= "9":
             i += 1
         if i == start:
             return -1
@@ -222,7 +222,7 @@ def submatch(mode, pattern, query, pos):
         seen_dot = False
         while i < len(query):
             ch = query[i]
-            if ch.isdigit():
+            if "0" <= ch <= "9":
                 digits += 1
                 i += 1
             elif ch == "." and not seen_dot:
