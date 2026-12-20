@@ -186,6 +186,64 @@ def main():
     check(model.ticker_sum([{1: 3}, {1: 4}], 1, 1) == 7,
           "genuine shard_bits still sums")
 
+
+    # Exact records/containers: two shard keys masking to one
+    # slot double-counted it, a dict-subclass map/vector/trace
+    # could spell the fill, and non-string names/keys or
+    # bool counts spelled map entries.  Other tickers' counts
+    # and a null map's inputs stay unread.
+    check(model.ticker_sum([{1: 3, 2: True}], 0, 1) == 3,
+          "other ticker count unread")
+    check(model.fill_ticker_map(None, "junk", "junk", "junk",
+                                "junk") is False,
+          "null map inputs unread")
+    class LyingDict(dict):
+        pass
+    class Name(str):
+        pass
+    out = {"keep": 1}
+    for make in (
+            lambda: model.ticker_sum([{1: 3, 1 + (1 << 64): 4}], 0, 1),
+            lambda: model.ticker_sum([{-1: 3, (1 << 64) - 1: 4}],
+                                     0, (1 << 64) - 1),
+            lambda: model.ticker_sum(([{1: 3}]), 0, 1),
+            lambda: model.ticker_sum([LyingDict({1: 3})], 0, 1),
+            lambda: model.fill_ticker_map(LyingDict(), [], shards, 2),
+            lambda: model.fill_ticker_map(out, ((1, "x"),), shards, 2),
+            lambda: model.fill_ticker_map(out, [[1, "x"]], shards, 2),
+            lambda: model.fill_ticker_map(out, [(1, 42)], shards, 2),
+            lambda: model.fill_ticker_map(out, [(1, Name("x"))],
+                                          shards, 2),
+            lambda: model.fill_ticker_map(out, [], shards, 2, ()),
+            lambda: model.ticker_map_items(LyingDict({"x": 1})),
+            lambda: model.ticker_map_items({Name("x"): 1}),
+            lambda: model.ticker_map_items({"x": True}),
+            lambda: model.rebuild_slot_target(
+                LyingDict({model.REBUILD_SLOT: 1})),
+            lambda: model.rebuild_slot_target(
+                {model.REBUILD_SLOT: True}),
+            lambda: model.override_slots(Name("DBImplReadOnly"))):
+        try:
+            make()
+        except ValueError:
+            check(True, "exact ticker record refusal")
+        else:
+            check(False, "exact ticker record refusal")
+    check(out == {"keep": 1}, "refused fill leaves map intact")
+    check(model.ticker_map_items({"b": (1 << 64) + 2, "a": 1})
+          == [("a", 1), ("b", 2)], "map counts read at u64 width")
+    check(model.rebuild_slot_target(
+        {model.REBUILD_SLOT: (1 << 64) + 7}) == 7,
+        "rebuild target read at u64 width")
+    for table in (model.DB_VTABLES, model.DB_OVERRIDES,
+                  model.DB_OVERRIDES["DBImplReadOnly"]):
+        try:
+            table["DBImpl"] = {}
+        except TypeError:
+            check(True, "pinned vtable table read-only")
+        else:
+            check(False, "pinned vtable table read-only")
+
     print("%d checks passed" % CHECKS[0])
 
 
