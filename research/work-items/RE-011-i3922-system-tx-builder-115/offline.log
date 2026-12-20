@@ -1,0 +1,22 @@
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 B)
+static checks: 51 passed (19 exact FDEs, 18 byte/rodata pins, 5 reloc/JT/Location pins, 9 call edges)
+vectors: 25 rows equal to vectors.jsonl
+hash-pin mutation controls: 6 of 6 head+tail 32-byte flips rejected
+coverage 0x232dff0..0x232e7c5 builder           : 312 unique instructions executed
+coverage 0x2a35640..0x2a35dde spot-token-scanner: 177 unique instructions executed
+coverage 0x255bc60..0x255bd35 vec-json-writer   :  53 unique instructions executed
+coverage 0x22e0590..0x22e084c tx-serde-adapter  : 122 unique instructions executed
+coverage 0x299df00..0x299e067 tx-outer-writer   :  68 unique instructions executed
+coverage 0x22d9da0..0x22da78f tx-envelope-writer: 280 unique instructions executed
+mutation sentinel-5-to-6                changes  1 of 25 rows
+mutation hype-fallback-head-22-to-23    changes  8 of 25 rows
+mutation hype-fallback-tail-22-to-23    changes  8 of 25 rows
+mutation from-flag-mask-1-to-2          changes  5 of 25 rows
+mutation input-len-offset-30-to-28      changes  8 of 25 rows
+mutation base-fee-none-to-some          changes  5 of 25 rows
+mutation timestamp-none-to-some         changes 23 of 25 rows
+mutation erc20-prefix-20-to-21          changes  7 of 25 rows
+mutation native-token-check-invert      changes  4 of 25 rows
+mutation tx-index-inc-to-nop            changes  6 of 25 rows
+mutation token-index-bswap-to-nop       changes  5 of 25 rows
+mutations: 11 of 11 target binary mutations detected
