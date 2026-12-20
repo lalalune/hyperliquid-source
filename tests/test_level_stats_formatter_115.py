@@ -150,6 +150,29 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for a missing elements field")
 
 
+def test_str_subclass_field_keys_refused():
+    # A str-subclass key hash-equals "elements"/"size_field"
+    # without being the documented field name: the plain lookup
+    # accepted it and summed a record nobody modelled. It is the
+    # missing field, refused with the same KeyError as an absent
+    # field. Elements past the null stop stay unread.
+    class S(str):
+        pass
+
+    for fn in (lambda: leaf_sum({S("elements"): [{"size_field": 1}]}),
+               lambda: leaf_sum({"elements": [{S("size_field"): 1}]}),
+               lambda: level_line(0, {S("elements"): []})):
+        try:
+            fn()
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("str-subclass field key not refused")
+    assert leaf_sum(group([1048576])) == 1048576
+    assert leaf_sum({"elements": [
+        {"size_field": 1048576}, None, {S("size_field"): 1}]}) == 1048576
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-level-stats-formatter-115"
     assert (packet / "records.json").exists()
