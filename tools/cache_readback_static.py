@@ -87,53 +87,327 @@ DRIVERS = {
 
 EXPECTED_FDE_COUNT = 135313
 
+# ------------------------------------------------------- identity reader
+# One validated identity reader fronts every entry point below: exact
+# ints (never bool/float/str spellings), exact bytes for the pinned
+# image (bytearray only in the checked readers), section records with
+# only known keys, canonical operand/insn/value spellings, and the
+# frozen tables read whole before any census or tracking runs.
+
+_U64 = (1 << 64) - 1
+_I64_LO = -(1 << 63)
+_SECTION_KEYS = frozenset(("name", "type", "flags", "address",
+                           "offset", "size"))
+_VALUE_KINDS = frozenset(("PTR", "SLOTADDR", "REFRESHFN",
+                          "C0", "C1", "C2", "A"))
+_WIDTHS = frozenset((8, 16, 32, 64))
+_CANON_REGS = frozenset(
+    ("rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp")
+    + tuple(f"r{i}" for i in range(8, 16)))
+_MNEMONIC_RE = re.compile(r"[a-z][a-z0-9]*\Z")
+_DRIVER_RE = re.compile(r"C[012]([0-9]|[1-5][0-9]|6[0-3])\Z")
+_DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
+_STATE_KEY_RE = re.compile(r"stack:(rsp|rbp)[+-]0x[0-9a-f]+\Z")
+
+
+def _int(value, what, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{what} is not an exact integer in range")
+    return value
+
+
+def _va(value, what="virtual address"):
+    return _int(value, what, 0, _U64)
+
+
+def _data(value, what="data", exact=False):
+    if exact:
+        if type(value) is not bytes:
+            raise ValueError(f"{what} is not exact bytes")
+    elif type(value) not in (bytes, bytearray):
+        raise ValueError(f"{what} is not bytes or bytearray")
+    return value
+
+
+def _printable(value, what, allow_empty=False):
+    if type(value) is not str or (not value and not allow_empty) \
+            or any(not 0x20 <= ord(ch) <= 0x7e for ch in value):
+        raise ValueError(f"{what} is not printable ASCII text")
+    return value
+
+
+def _path(value, what):
+    if isinstance(value, Path):
+        value = str(value)
+    if type(value) is not str or not value or "\x00" in value:
+        raise ValueError(f"{what} is not a path")
+    return Path(value)
+
+
+def _range(value, what="range"):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError(f"{what} is not an exact (lo, hi) pair")
+    lo = _va(value[0], f"{what} start")
+    hi = _va(value[1], f"{what} end")
+    if hi <= lo:
+        raise ValueError(f"{what} is empty or reversed")
+    return (lo, hi)
+
+
+def _sections(secs, required=("name", "type", "flags", "address",
+                               "offset", "size"), data_len=None):
+    if type(secs) is not list or not secs:
+        raise ValueError("sections are not a non-empty list")
+    seen = set()
+    for sec in secs:
+        if type(sec) is not dict or not set(required) <= set(sec) \
+                or not set(sec) <= _SECTION_KEYS:
+            raise ValueError("section record has missing/extra keys")
+        _printable(sec["name"], "section name", allow_empty=True)
+        if sec["name"] in seen:
+            raise ValueError(f"duplicate section {sec['name']!r}")
+        seen.add(sec["name"])
+        if "type" in sec:
+            _int(sec["type"], "section type", 0, (1 << 32) - 1)
+        if "flags" in sec:
+            _int(sec["flags"], "section flags", 0, _U64)
+        for key in ("address", "offset", "size"):
+            if key in sec:
+                _int(sec[key], f"section {key}", 0, _U64)
+        if "address" in sec and "size" in sec \
+                and sec["address"] + sec["size"] > _U64 + 1:
+            raise ValueError("section address span wraps past u64")
+        if data_len is not None and "offset" in sec \
+                and "size" in sec and sec.get("type") != 8 \
+                and sec["offset"] + sec["size"] > data_len:
+            raise ValueError("section lies outside the image")
+    return secs
+
+
+def _named_section(secs, name, required=("name", "offset", "size"),
+                   data_len=None):
+    _sections(secs, required=required, data_len=data_len)
+    matches = [sec for sec in secs if sec["name"] == name]
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one {name} section")
+    return matches[0]
+
+
+def _value(value, what="tracked value"):
+    if type(value) is not tuple or len(value) != 4:
+        raise ValueError(f"{what} is not an exact value tuple")
+    kind, off, shift, mask = value
+    if kind not in _VALUE_KINDS:
+        raise ValueError(f"{what} kind is not a tracked kind")
+    _int(off, f"{what} offset", _I64_LO, _U64)
+    _int(shift, f"{what} shift", -128, 128)
+    _int(mask, f"{what} mask", 0, _U64)
+    if kind in ("PTR", "SLOTADDR", "REFRESHFN"):
+        if shift != 0 or mask != _U64:
+            raise ValueError(f"{what} pointer identity is not exact")
+        if kind != "PTR" and off != 0:
+            raise ValueError(f"{what} slot identity is not exact")
+    elif off != 0:
+        raise ValueError(f"{what} word identity is not exact")
+    return value
+
+
+def _state(state, what="tracker state"):
+    if type(state) is not dict:
+        raise ValueError(f"{what} is not a dict")
+    for key, values in state.items():
+        if key not in _CANON_REGS and not (
+                type(key) is str and _STATE_KEY_RE.match(key)):
+            raise ValueError(f"{what} key is not a register/stack cell")
+        if type(values) not in (set, frozenset):
+            raise ValueError(f"{what} values are not a set")
+        for value in values:
+            _value(value)
+    return state
+
+
+def _insns(insns, fde=None, what="instructions"):
+    if type(insns) is not list or not insns:
+        raise ValueError(f"{what} are not a non-empty list")
+    previous = None
+    for insn in insns:
+        if type(insn) is not Insn:
+            raise ValueError(f"{what} hold a non-Insn record")
+        _va(insn.va, "instruction address")
+        _data(insn.data, "instruction bytes", exact=True)
+        if not 1 <= len(insn.data) <= 15 or insn.end > _U64 + 1:
+            raise ValueError("instruction bytes are not 1..15 exact")
+        _printable(insn.text, "instruction text")
+        if not _MNEMONIC_RE.match(insn.mnemonic):
+            raise ValueError("instruction mnemonic is not canonical")
+        if previous is not None and insn.va < previous:
+            raise ValueError("instructions overlap or are unordered")
+        previous = insn.end
+        if fde is not None and not fde[0] <= insn.va < insn.end <= fde[1]:
+            raise ValueError("instruction escapes its FDE")
+    if fde is not None and insns[0].va != fde[0]:
+        raise ValueError("instructions do not decode from the FDE start")
+    return insns
+
+
+def _validate_tables():
+    if type(SHA256) is not str or not _DIGEST_RE.match(SHA256):
+        raise ValueError("pinned digest is not canonical")
+    _int(SIZE, "pinned size", 1, _U64)
+    _int(EXPECTED_FDE_COUNT, "expected FDE count", 1, _U64)
+    for value, what in ((SLOT_PTR, "cache slot"),
+                        (SLOT_REFRESH, "refresh slot"),
+                        (CACHE_BASE, "cache base")):
+        _va(value, what)
+    if SLOT_REFRESH != SLOT_PTR + 8 or len({SLOT_PTR, SLOT_REFRESH,
+                                            CACHE_BASE}) != 3:
+        raise ValueError("slot/cache identities are not distinct")
+    if WORD_VAS != (CACHE_BASE, CACHE_BASE + 8, CACHE_BASE + 16) \
+            or WORD_NAMES != ("C0", "C1", "C2"):
+        raise ValueError("cache word identities are not exact")
+    for value, what in ((HELPER, "helper range"),
+                        (SELECTOR, "selector range"),
+                        (XCR0_LEAF, "xcr0 leaf range")):
+        _range(value, what)
+    if type(DRIVERS) is not dict or not DRIVERS:
+        raise ValueError("driver table is not a non-empty dict")
+    for key, text in DRIVERS.items():
+        if type(key) is not str or not _DRIVER_RE.match(key):
+            raise ValueError("driver key is not a canonical word bit")
+        _printable(text, "driver text")
+    if set(REG64) != set(WIDTH) or not REG64:
+        raise ValueError("register/width tables do not agree")
+    for alias, canon in REG64.items():
+        if canon not in _CANON_REGS or WIDTH[alias] not in _WIDTHS:
+            raise ValueError("register table entry is not exact")
+    for regs, what in ((ARG_REGS, "argument registers"),
+                       (CALLER_SAVED, "caller-saved registers")):
+        if type(regs) is not tuple or len(set(regs)) != len(regs) \
+                or any(reg not in _CANON_REGS for reg in regs):
+            raise ValueError(f"{what} are not exact")
+    if FULL64 != _U64:
+        raise ValueError("full mask identity is not exact")
+    for value in (PTR_VALUE, SLOTADDR_VALUE, REFRESHFN_VALUE):
+        _value(value)
+
+
+def _json_value(value, seen=()):
+    if value is None or type(value) is bool:
+        return value
+    if type(value) is int:
+        return _int(value, "JSON integer", _I64_LO, _U64)
+    if type(value) is str:
+        return _printable(value, "JSON string", allow_empty=True)
+    if type(value) in (list, dict):
+        if id(value) in seen:
+            raise ValueError("JSON value is cyclic")
+        seen = seen + (id(value),)
+        if type(value) is list:
+            return [_json_value(item, seen) for item in value]
+        out = {}
+        for key, item in value.items():
+            _printable(key, "JSON key")
+            out[key] = _json_value(item, seen)
+        return out
+    raise ValueError("value is not an exact JSON value")
+
+
+def _render_json(value):
+    return json.dumps(_json_value(value), indent=2) + "\n"
+
+
+def _write_atomic(path, text):
+    if type(text) is not str or "\x00" in text:
+        raise ValueError("output text is not exact")
+    raw = text.encode("utf-8")
+    fd, temporary = tempfile.mkstemp(dir=str(path.parent),
+                                      prefix=path.name + ".")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(raw)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+
 
 def hx(value):
-    return f"0x{value:x}"
+    return f"0x{_va(value):x}"
 
 
 # ---------------------------------------------------------------- ELF
 
 
+
 def sections(data):
-    if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
+    _data(data, "image")
+    if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64 \
+            or data[6] != 1:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
     entsize, count, names_index = struct.unpack_from("<HHH", data, 58)
     if entsize < 64 or not count or names_index >= count \
-            or shoff + entsize * count > len(data):
+            or shoff < 64 or shoff + entsize * count > len(data):
         raise ValueError("Invalid or unsupported ELF section table")
     raw = []
     for index in range(count):
         name, typ, flags, addr, off, size = struct.unpack_from(
             "<IIQQQQ", data, shoff + index * entsize)
+        if addr + size > _U64 + 1:
+            raise ValueError("Section address span wraps past u64")
         if typ != 8 and off + size > len(data):
             raise ValueError("Section outside file")
         raw.append((name, typ, flags, addr, off, size))
-    names_off = raw[names_index][4]
+    _n, names_type, _f, _a, names_off, names_size = raw[names_index]
+    if names_type != 3 or names_off + names_size > len(data):
+        raise ValueError("Section name table is not a string table")
     result = []
     for name, typ, flags, addr, off, size in raw:
-        end = data.index(b"\x00", names_off + name)
+        if name >= names_size:
+            raise ValueError("Section name lies outside the name table")
+        end = data.find(b"\x00", names_off + name,
+                        names_off + names_size)
+        if end < 0:
+            raise ValueError("Section name is not NUL-terminated")
+        try:
+            text = bytes(data[names_off + name:end]).decode("ascii")
+        except UnicodeDecodeError:
+            raise ValueError("Section name is not ASCII") from None
         result.append({
-            "name": data[names_off + name:end].decode(),
+            "name": text,
             "type": typ, "flags": flags, "address": addr,
             "offset": off, "size": size,
         })
-    return result
+    return _sections(result, data_len=len(data))
 
 
 def relocations(data, secs):
-    rela = next(s for s in secs if s["name"] == ".rela.dyn")
+    _data(data, "image")
+    rela = _named_section(secs, ".rela.dyn", data_len=len(data))
+    if "type" in rela and rela["type"] != 4:
+        raise ValueError(".rela.dyn is not a RELA section")
+    if rela["size"] % 24:
+        raise ValueError(".rela.dyn size is not a whole RELA row count")
     rows = []
+    seen = set()
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from(
             "<QQq", data, rela["offset"] + i * 24)
+        if off in seen:
+            raise ValueError("duplicate relocation offset")
+        seen.add(off)
         rows.append((off, info, add))
     return rows
 
 
 def readelf_frames(snapshot):
     """FDE ranges and raw readelf -wf lines from the snapshot."""
+    snapshot = _path(snapshot, "snapshot")
+    if not snapshot.is_file():
+        raise ValueError("snapshot is not a file")
     native = subprocess.check_output(
         ["readelf", "--debug-dump=frames", str(snapshot)], text=True)
     native = native.replace(str(snapshot), "<authenticated-node115>")
@@ -145,12 +419,19 @@ def readelf_frames(snapshot):
             r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
         if m:
             lo, hi = int(m.group(1), 16), int(m.group(2), 16)
-            if hi > lo:
-                ranges.append((lo, hi))
-                lines[(lo, hi)] = line
+            if hi <= lo or hi > _U64 + 1:
+                raise ValueError("FDE range is empty or wraps past u64")
+            if (lo, hi) in lines:
+                raise ValueError("duplicate FDE range")
+            ranges.append((lo, hi))
+            lines[(lo, hi)] = line
+        elif " FDE " in line:
+            raise ValueError("malformed FDE line in readelf output")
     ranges.sort()
+    for first, second in zip(ranges, ranges[1:]):
+        if second[0] < first[1]:
+            raise ValueError("FDE ranges overlap")
     return ranges, lines
-
 
 # ---------------------------------------------------------------- census
 
@@ -164,6 +445,11 @@ def rip_census(data, secs):
     Candidates are validated against objdump later; random byte
     patterns cannot survive that validation.
     """
+    _validate_tables()
+    _data(data, "image")
+    _sections(secs, required=("name", "flags", "address",
+                               "offset", "size"),
+              data_len=len(data))
     targets = {SLOT_PTR: "slot_ptr", SLOT_REFRESH: "slot_refresh"}
     for va in WORD_VAS:
         targets[va] = f"word_{WORD_NAMES[WORD_VAS.index(va)]}"
@@ -171,7 +457,8 @@ def rip_census(data, secs):
     sites = []
     neighbours = []
     for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
+        if not (sec["flags"] & 0x4) or sec["size"] == 0 \
+                or sec.get("type") == 8:
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
@@ -189,10 +476,16 @@ def rip_census(data, secs):
 
 
 def movabs_census(data, secs):
+    _validate_tables()
+    _data(data, "image")
+    _sections(secs, required=("name", "flags", "address",
+                               "offset", "size"),
+              data_len=len(data))
     hits = []
     wanted = {SLOT_PTR, SLOT_REFRESH, *WORD_VAS}
     for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
+        if not (sec["flags"] & 0x4) or sec["size"] == 0 \
+                or sec.get("type") == 8:
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         for value in wanted:
@@ -208,9 +501,15 @@ def movabs_census(data, secs):
 
 
 def direct_call_census(data, secs, callee):
+    _data(data, "image")
+    _sections(secs, required=("name", "flags", "address",
+                               "offset", "size"),
+              data_len=len(data))
+    _va(callee, "callee")
     sites = []
     for sec in secs:
-        if not (sec["flags"] & 0x4) or sec["size"] == 0:
+        if not (sec["flags"] & 0x4) or sec["size"] == 0 \
+                or sec.get("type") == 8:
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
         base = sec["address"]
@@ -266,38 +565,60 @@ ARG_REGS = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 CALLER_SAVED = ("rax", "rcx", "rdx", "rsi", "rdi",
                 "r8", "r9", "r10", "r11")
 
-INSN_LINE = re.compile(r"^ ([0-9a-f]+):\t([0-9a-f ]*?)\s*\t(.*)$")
+INSN_LINE = re.compile(r"^\s+([0-9a-f]+):\t([0-9a-f ]*?)\s*\t(.*)$")
+
 
 
 class Insn:
     __slots__ = ("va", "data", "text", "mnemonic", "operands", "comment")
 
     def __init__(self, va, data, text):
-        self.va = va
+        self.va = _va(va, "instruction address")
+        _data(data, "instruction bytes", exact=True)
+        if not 1 <= len(data) <= 15 or va + len(data) > _U64 + 1:
+            raise ValueError("instruction bytes are not 1..15 exact")
         self.data = data
-        self.text = text
+        self.text = _printable(text, "instruction text")
+        if text != text.strip() or "\t" in text:
+            raise ValueError("instruction text is not canonical")
         parts = text.split(None, 1)
         self.mnemonic = parts[0] if parts else ""
+        if not _MNEMONIC_RE.match(self.mnemonic):
+            raise ValueError("instruction mnemonic is not canonical")
         rest = parts[1] if len(parts) > 1 else ""
         if "#" in rest:
             ops, _, comment = rest.partition("#")
             self.operands = ops.strip()
             self.comment = comment.strip()
+            if not self.comment:
+                raise ValueError("instruction comment is empty")
         else:
             self.operands = rest.strip()
             self.comment = ""
+        if self.operands:
+            split_operands(self.operands)
 
     @property
     def end(self):
         return self.va + len(self.data)
 
     def comment_target(self):
-        m = re.match(r"^([0-9a-f]+)\b", self.comment)
-        return int(m.group(1), 16) if m else None
+        if not self.comment:
+            return None
+        m = re.match(r"^([0-9a-f]+)(?:\s|$)", self.comment)
+        if not m:
+            if re.match(r"^[0-9A-Fa-f]+(?:\s|$)", self.comment):
+                raise ValueError("comment target is not canonical hex")
+            return None
+        return _va(int(m.group(1), 16), "comment target")
 
 
 def disassemble(snapshot, lo, hi):
     """objdump one FDE; returns (export_text, [Insn])."""
+    snapshot = _path(snapshot, "snapshot")
+    if not snapshot.is_file():
+        raise ValueError("snapshot is not a file")
+    lo, hi = _range((lo, hi), "FDE range")
     native = subprocess.check_output(
         ["objdump", "-d", "-M", "intel",
          f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
@@ -310,93 +631,143 @@ def disassemble(snapshot, lo, hi):
         if not m:
             continue
         va = int(m.group(1), 16)
-        raw = bytes.fromhex(m.group(2).replace(" ", "")) \
-            if m.group(2).strip() else b""
+        raw_text = m.group(2).replace(" ", "")
+        if raw_text and (len(raw_text) % 2
+                         or not re.fullmatch(r"[0-9a-f]+", raw_text)):
+            raise ValueError("objdump instruction bytes are not exact")
+        raw = bytes.fromhex(raw_text) if raw_text else b""
         body = m.group(3)
         if body == "":
-            if current is not None:
-                current.data += raw
+            if current is None or va != current.va or not raw:
+                raise ValueError("objdump continuation has no owner")
+            current = Insn(current.va, current.data + raw,
+                           current.text)
+            insns[-1] = current
             continue
+        if not raw:
+            raise ValueError("objdump instruction has no bytes")
         current = Insn(va, raw, body)
         insns.append(current)
-    for insn in insns:
-        if not (lo <= insn.va and insn.end <= hi):
-            raise ValueError(f"insn {insn.va:#x} escapes FDE {lo:#x}..{hi:#x}")
-    if not insns or insns[0].va != lo:
-        raise ValueError(f"FDE {lo:#x} does not decode from its start")
+    _insns(insns, (lo, hi))
     return native, insns
 
 
 def split_operands(text):
+    _printable(text, "operands", allow_empty=True)
+    if text != text.strip():
+        raise ValueError("operands are not canonical")
+    if not text:
+        return []
     parts = []
     depth = 0
     current = ""
     for ch in text:
         if ch == "[":
             depth += 1
+            if depth > 1:
+                raise ValueError("operands nest memory brackets")
         elif ch == "]":
             depth -= 1
+            if depth < 0:
+                raise ValueError("operands have unbalanced brackets")
         if ch == "," and depth == 0:
             parts.append(current.strip())
             current = ""
         else:
             current += ch
-    if current.strip():
-        parts.append(current.strip())
+    if depth != 0:
+        raise ValueError("operands have unbalanced brackets")
+    parts.append(current.strip())
+    if any(not part for part in parts):
+        raise ValueError("operands hold an empty operand")
     return parts
 
 
 def parse_memory(operand):
     """Parse 'QWORD PTR [base+index*scale+disp]' style operands."""
+    _printable(operand, "memory operand")
     m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
                  operand)
     if not m:
+        if operand.startswith("[") or re.match(
+                r"(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR ", operand):
+            raise ValueError("memory operand is not canonical")
         return None
     size = {"BYTE": 8, "WORD": 16, "DWORD": 32, "QWORD": 64,
             "XMMWORD": 128, None: 64}[m.group(1)]
-    inside = m.group(2).replace(" ", "")
+    inside = m.group(2)
+    if not inside or " " in inside:
+        raise ValueError("memory operand is not canonical")
     base = None
     index = None
-    disp = 0
-    for term in re.findall(r"[+-]?[^+-]+", inside):
+    disp = None
+    terms = re.findall(r"[+-]?[^+-]+", inside)
+    if "".join(terms) != inside:
+        raise ValueError("memory operand is not canonical")
+    for term in terms:
         sign = -1 if term.startswith("-") else 1
-        term = term.lstrip("+-")
-        if term in REG64:
+        body = term.lstrip("+-")
+        if not body:
+            raise ValueError("memory operand holds an empty term")
+        if body in REG64:
+            if sign < 0:
+                raise ValueError("memory register term is negated")
             if base is None:
-                base = REG64[term]
+                base = REG64[body]
+            elif index is None:
+                index = REG64[body]
             else:
-                index = REG64[term]
-        elif "*" in term:
-            reg, _, _scale = term.partition("*")
-            if reg in REG64:
-                index = REG64[reg]
-        elif term == "rip":
+                raise ValueError("memory operand has a third register")
+        elif "*" in body:
+            reg, _, scale = body.partition("*")
+            if sign < 0 or reg not in REG64 \
+                    or scale not in ("1", "2", "4", "8") \
+                    or index is not None:
+                raise ValueError("memory index term is not exact")
+            index = REG64[reg]
+        elif body == "rip":
+            if sign < 0 or base is not None:
+                raise ValueError("memory rip term is not exact")
             base = "rip"
-        elif term.startswith("0x"):
-            disp += sign * int(term, 16)
-        elif term.isdigit():
-            disp += sign * int(term)
+        elif re.fullmatch(r"0x[0-9a-f]+", body):
+            if disp is not None:
+                raise ValueError("memory operand has two displacements")
+            disp = sign * int(body, 16)
+        elif re.fullmatch(r"[0-9]+", body):
+            if disp is not None:
+                raise ValueError("memory operand has two displacements")
+            disp = sign * int(body)
         else:
-            return None
+            raise ValueError("memory operand term is not exact")
+    if base == "rip" and index is not None:
+        raise ValueError("memory rip operand holds an index")
+    if index == "rsp":
+        raise ValueError("memory index cannot be rsp")
+    if disp is None:
+        disp = 0
+    _int(disp, "memory displacement", _I64_LO, _U64)
     return {"size": size, "base": base, "index": index, "disp": disp}
 
 
 def parse_operand(operand):
-    operand = operand.strip()
+    _printable(operand, "operand")
+    if operand != operand.strip():
+        raise ValueError("operand is not canonical")
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
     mem = parse_memory(operand)
     if mem is not None:
         return ("mem", mem)
-    if operand.startswith("0x") or operand.startswith("-0x"):
-        return ("imm", int(operand, 16))
-    if re.fullmatch(r"-?\d+", operand):
-        return ("imm", int(operand))
+    if re.fullmatch(r"-?0x[0-9a-f]+", operand):
+        value = int(operand, 16)
+        return ("imm", _int(value, "immediate", _I64_LO, _U64))
+    if re.fullmatch(r"-?[0-9]+", operand):
+        return ("imm", _int(int(operand), "immediate",
+                            _I64_LO, _U64))
     m = re.match(r"^([0-9a-f]+)\s*<", operand)
     if m:
-        return ("addr", int(m.group(1), 16))
+        return ("addr", _va(int(m.group(1), 16), "operand address"))
     return ("other", operand)
-
 
 # ---------------------------------------------------------------- value tracking
 #
@@ -421,7 +792,12 @@ SLOTADDR_VALUE = ("SLOTADDR", 0, 0, FULL64)
 REFRESHFN_VALUE = ("REFRESHFN", 0, 0, FULL64)
 
 
+
 def word_value(name, cap):
+    if name not in ("C0", "C1", "C2", "A"):
+        raise ValueError("word name is not exact")
+    if cap is not None and cap not in _WIDTHS:
+        raise ValueError("word cap is not an exact width")
     mask = FULL64 if cap is None else (1 << cap) - 1
     return (name, 0, 0, mask)
 
@@ -429,7 +805,12 @@ def word_value(name, cap):
 def mapped_bits(value, imm, width):
     """Original bit positions selected by an immediate mask applied
     to the value in its current (shifted, width-capped) state."""
+    _value(value)
+    _int(imm, "mask immediate", _I64_LO, _U64)
+    if width not in _WIDTHS:
+        raise ValueError("mask width is not an exact width")
     _kind, _off, shift, mask = value
+    imm &= (1 << width) - 1
     bits = []
     for b in range(width):
         if imm >> b & 1:
@@ -438,7 +819,6 @@ def mapped_bits(value, imm, width):
                 bits.append(original)
     return bits
 
-
 def build_blocks(insns, fde):
     """Split the body into basic blocks; returns (blocks, edges).
 
@@ -446,6 +826,8 @@ def build_blocks(insns, fde):
     set of successor block indices (fallthrough + direct targets
     inside the FDE).  Calls do not split blocks.
     """
+    fde = _range(fde, "FDE range")
+    _insns(insns, fde)
     index = {insn.va: i for i, insn in enumerate(insns)}
     leaders = {insns[0].va}
     for i, insn in enumerate(insns):
@@ -497,7 +879,7 @@ def build_blocks(insns, fde):
 
 class Tracker:
     def __init__(self, fde):
-        self.fde = fde
+        self.fde = _range(fde, "FDE range")
         self.events = []
         self.loads = []
         self.slot_sites = []
@@ -505,6 +887,16 @@ class Tracker:
         self._seen_events = set()
 
     def note(self, site, kind, value, **kw):
+        if type(kind) is not str or not re.fullmatch(
+                r"[a-z][a-z0-9_]*", kind):
+            raise ValueError("event kind is not canonical")
+        if value is not None:
+            _value(value)
+        _json_value(kw)
+        if "bits" in kw and (type(kw["bits"]) is not list or any(
+                type(bit) is not int or not 0 <= bit < 64
+                for bit in kw["bits"])):
+            raise ValueError("event bits are not exact")
         event = {"site": hx(site), "kind": kind,
                  "word": value[0] if value else None}
         event.update(kw)
@@ -517,13 +909,22 @@ class Tracker:
     # "stack:<key>" cells share the map.
     @staticmethod
     def join(a, b):
-        out = dict(a)
+        _state(a)
+        _state(b)
+        out = {key: frozenset(values) for key, values in a.items()}
         for key, values in b.items():
             merged = out.get(key, frozenset()) | values
             out[key] = merged if len(merged) <= 4 else frozenset()
         return out
 
     def run_block(self, block, state, record):
+        if type(block) is not list:
+            raise ValueError("block is not a list")
+        if block:
+            _insns(block, what="block instructions")
+        _state(state)
+        if type(record) is not bool:
+            raise ValueError("record flag is not exact bool")
         values = {k: set(v) for k, v in state.items()}
         pushed = []
         defined_here = set()
@@ -766,7 +1167,7 @@ class Tracker:
                         elif b[0] == "imm":
                             if record:
                                 self.note(insn.va, "compare", value,
-                                          imm=hx(b[1]))
+                                          imm=f"0x{b[1]:x}")
                             pending.append((value, a[2], "cmp_imm",
                                             insn.va))
                         elif record:
@@ -781,6 +1182,7 @@ class Tracker:
                         if value[0] in ("PTR", "SLOTADDR", "REFRESHFN"):
                             continue
                         if b[0] == "imm":
+                            _int(b[1], "bt immediate", 0, 255)
                             bit = b[1] + value[2]
                             if 0 <= bit < 64 and (value[3] >> bit) & 1:
                                 self.note(insn.va, "bt_test", value,
@@ -831,6 +1233,7 @@ class Tracker:
                 if dst[0] == "reg":
                     current = get(dst[1])
                     if src[0] == "imm" and current:
+                        _int(src[1], "shift immediate", 0, 255)
                         new_values = set()
                         for value in current:
                             if value[0] in ("PTR", "SLOTADDR", "REFRESHFN"):
@@ -999,6 +1402,8 @@ class Tracker:
 
 def track_fde(insns, fde):
     """CFG may-analysis over one body.  Returns the record dict."""
+    _validate_tables()
+    fde = _range(fde, "FDE range")
     blocks, edges = build_blocks(insns, fde)
     tracker = Tracker(fde)
     entry = [dict() for _ in blocks]
@@ -1054,13 +1459,30 @@ def track_fde(insns, fde):
 # ---------------------------------------------------------------- analysis
 
 
-def body_sha256(data, secs, lo, hi):
-    text = next(s for s in secs if s["name"] == ".text")
-    off = text["offset"] + (lo - text["address"])
-    return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
+def body_sha256(data, secs, lo, hi):
+    _data(data, "image")
+    lo, hi = _range((lo, hi), "body range")
+    text = _named_section(secs, ".text",
+                          required=("name", "address", "offset",
+                                    "size"),
+                          data_len=len(data))
+    if "type" in text and text["type"] == 8:
+        raise ValueError(".text is not file-backed")
+    if not text["address"] <= lo < hi <= text["address"] + text["size"]:
+        raise ValueError("body range lies outside .text")
+    off = text["offset"] + (lo - text["address"])
+    body = bytes(data[off:off + (hi - lo)])
+    if len(body) != hi - lo:
+        raise ValueError("body lies outside the image")
+    return hashlib.sha256(body).hexdigest()
 
 def analyse(data):
+    _validate_tables()
+    _data(data, "image", exact=True)
+    survey = os.environ.get("CRB_SURVEY")
+    if survey not in (None, "", "1"):
+        raise ValueError("CRB_SURVEY is not an exact survey flag")
     secs = sections(data)
     rel = relocations(data, secs)
     slots_for_cache = sorted(o for o, _i, a in rel if a == CACHE_BASE)
@@ -1162,7 +1584,7 @@ def analyse(data):
                                          "bit 63 driver (C0 bit 63 is H)")
                     key = f"C0{bit}"
                 if key not in DRIVERS:
-                    if os.environ.get("CRB_SURVEY"):
+                    if survey == "1":
                         used_drivers[key] = "SURVEY-MISSING"
                         continue
                     raise ValueError(f"no pinned driver for tested {key}")
@@ -1260,26 +1682,43 @@ def analyse(data):
     return records, frames_text, "".join(exports)
 
 
+
 def authenticate(data):
+    _validate_tables()
+    _data(data, "image", exact=True)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError("input is not the pinned node #115 capture")
 
 
 def generate(binary, output):
-    data = Path(binary).read_bytes()
+    binary = _path(binary, "binary")
+    output = _path(output, "output")
+    if not binary.is_file():
+        raise ValueError("binary is not a file")
+    if output.exists() and not output.is_dir():
+        raise ValueError("output is not a directory")
+    data = binary.read_bytes()
     authenticate(data)
     records, frames_text, exports_text = analyse(data)
-    output = Path(output)
+    rendered = (("records.json", _render_json(records)),
+                ("frames.txt", frames_text),
+                ("consumers.objdump.txt", exports_text))
+    for _name, text in rendered:
+        if type(text) is not str or "\x00" in text:
+            raise ValueError("packet text is not exact")
+        text.encode("utf-8")
     output.mkdir(parents=True, exist_ok=True)
-    (output / "records.json").write_text(
-        json.dumps(records, indent=2) + "\n", encoding="utf-8")
-    (output / "frames.txt").write_text(frames_text, encoding="utf-8")
-    (output / "consumers.objdump.txt").write_text(
-        exports_text, encoding="utf-8")
+    for name, text in rendered:
+        _write_atomic(output / name, text)
     return records
 
 
 def main(argv=None):
+    if argv is not None:
+        if type(argv) not in (list, tuple) or any(
+                type(arg) is not str or "\x00" in arg for arg in argv):
+            raise ValueError("argv is not exact text")
+        argv = list(argv)
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=TARGET)
@@ -1292,7 +1731,6 @@ def main(argv=None):
           f"consumers={summary['consumers']} "
           f"sites={summary['slot_reference_instructions']}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
