@@ -43,6 +43,24 @@ def test_range_controls_detected():
     assert rows and all(detected for _label, detected in rows), rows
 
 
+def test_half_up_refuses_noncanonical_decimal():
+    # half_up models the same 16-byte decimal as scaler_model, so the
+    # canonical-domain refusal must apply there too: before the fix a
+    # reserved flags bit scaled as if absent (half_up(1, 5, 0, 0, 0)
+    # == ("ok", 5)) and a scale of 29 -- past the decimal's 28-digit
+    # domain -- silently rounded to zero, while scaler_model raised
+    # Error for both. The widest canonical scale still scales.
+    for flags in (1, 0x7f00ffff, 29 << 16, 0x80000001):
+        try:
+            half_up(flags, 5, 0, 0, 0)
+        except Error:
+            pass
+        else:
+            raise AssertionError("half_up accepted flags %#x" % flags)
+    assert half_up(28 << 16, 5, 0, 0, 0) == ("ok", 0)
+    assert half_up(0, 5, 0, 0, 0) == ("ok", 5)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

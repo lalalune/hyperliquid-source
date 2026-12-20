@@ -241,6 +241,8 @@ def half_up(flags, lo, mid, hi, digits):
     mid = _exact_word(mid, 'mid', 32)
     hi = _exact_word(hi, 'hi', 32)
     digits = _exact_digits(digits)
+    if flags & 0x7f00ffff or not 0 <= (flags >> 16 & 0xff) <= 28:
+        raise Error('decimal outside the canonical domain')
     mant = lo | (mid << 32) | (hi << 64)
     if digits > 19:
         return ('err',)
