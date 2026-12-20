@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 12976 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 12977 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 69,442,841/83,719,936 | 82.94660% |
 | Target .text bytes raw-equal | 66,587,911/83,719,936 | 79.53650% |
 | Target .text bytes relocation-qualified | 69,382,654/83,719,936 | 82.87471% |
-| Non-.text file-backed bytes compared | 6,648,479/22,176,096 | 29.98039% |
-| Non-.text file-backed bytes raw-equal | 6,648,479/22,176,096 | 29.98039% |
-| Whole-ELF bytes compared | 76,091,320/105,896,032 | 71.85474% |
-| Whole-ELF bytes raw-equal | 73,236,390/105,896,032 | 69.15877% |
+| Non-.text file-backed bytes compared | 6,649,520/22,176,096 | 29.98508% |
+| Non-.text file-backed bytes raw-equal | 6,649,520/22,176,096 | 29.98508% |
+| Whole-ELF bytes compared | 76,092,361/105,896,032 | 71.85572% |
+| Whole-ELF bytes raw-equal | 73,237,431/105,896,032 | 69.15975% |
 | First-party .text bytes compared | 20,073,808/83,719,936 | 23.97733% |
 | Indexed unwind starts with a comparison window at the same address | 128,143/135,313 | 94.70117% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,848/12,976 | 99.01% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,849/12,977 | 99.01% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -153,7 +153,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 69,442,841/83,719,936 bytes (82.94660%). Raw-equal positions: 66,587,911/83,719,936 (79.53650%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,648,479/22,176,096 bytes (29.98039%). Raw-equal positions: 6,648,479/22,176,096 (29.98039%).
+Compared non-.text file-backed data: 6,649,520/22,176,096 bytes (29.98508%). Raw-equal positions: 6,649,520/22,176,096 (29.98508%).
 
 Of 135,313 node #115 unwind-index entries, 128,143 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -145307,6 +145307,56 @@ Of 135,313 node #115 unwind-index entries, 128,143 start at the address of a com
 | [panic Location base/src/lu.rs:74:57 (0x64b81c0)](../research/work-items/RE-001-node115-foundation-base-src-locations/records.json) | `.data.rel.ro` | `0x64b81c0..0x64b81d8` | Rust 1.95.0 probe: a track_caller helper called at the same base/src path, line and column; name addend from #115 .rela.dyn | 24/24 (100.00%) | 8 |
 | [panic Location base/src/lu.rs:24:16 (0x64b81d8)](../research/work-items/RE-001-node115-foundation-base-src-locations/records.json) | `.data.rel.ro` | `0x64b81d8..0x64b81f0` | Rust 1.95.0 probe: a track_caller helper called at the same base/src path, line and column; name addend from #115 .rela.dyn | 24/24 (100.00%) | 8 |
 | [panic Location base/src/lu.rs:16:16 (0x64b81f0)](../research/work-items/RE-001-node115-foundation-base-src-locations/records.json) | `.data.rel.ro` | `0x64b81f0..0x64b8208` | Rust 1.95.0 probe: a track_caller helper called at the same base/src path, line and column; name addend from #115 .rela.dyn | 24/24 (100.00%) | 8 |
+| [Serialization dispatch data, formatting constant (0, 18)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x4502d0..0x4502e0` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, formatting constant (0, 156)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x450660..0x450670` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, range 0..=5](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x450980..0x450990` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, range 0..=1](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x451270..0x451280` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, formatting constant (0, 17)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x451730..0x451740` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, range 0..=6](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x451c60..0x451c70` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, range 0..=2](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x456bb0..0x456bc0` | rustc 1.95.0 compiler constant or literal | 16/16 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 9](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459e44..0x459e48` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 5](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459e5c..0x459e60` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 0](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459e6c..0x459e70` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 4](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459e70..0x459e74` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 7](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459e74..0x459e78` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 2](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459fbc..0x459fc0` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 3](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x459fc4..0x459fc8` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 6](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x45a008..0x45a00c` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 1](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x45a05c..0x45a060` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 8](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x45a0c8..0x45a0cc` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 11](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x45a0e4..0x45a0e8` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [Serialization dispatch data, u32 encoder tag 10](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x45a120..0x45a124` | rustc 1.95.0 compiler constant or literal | 4/4 (100.00%) | 0 |
+| [0x2b6aea0 dispatch, 7 cases (checked u32 tag)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x604ba4..0x604bc0` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 28/28 (100.00%) | 0 |
+| [Serialization dispatch data, Msg](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x606c77..0x606c7a` | rustc 1.95.0 compiler constant or literal | 3/3 (100.00%) | 0 |
+| [0x2cd6aa0 dispatch, 6 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60be4c..0x60be64` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [0x2cd6de0 dispatch, 6 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60be64..0x60be7c` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [0x2cd79c0 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60be7c..0x60be8c` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x2cd7ac0 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60be8c..0x60be9c` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x2cd7bb0 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60be9c..0x60beac` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x2ceaf00 dispatch, 6 cases (checked u32 tag)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60c07c..0x60c094` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [Serialization dispatch data, AbciStreamGreeting](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x60f800..0x60f812` | rustc 1.95.0 compiler constant or literal | 18/18 (100.00%) | 0 |
+| [Serialization dispatch data, core::option::Option<node::gossip_rpc::GossipStatus>](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x917481..0x9174b5` | rustc 1.95.0 compiler constant or literal | 52/52 (100.00%) | 0 |
+| [0x542cc40 dispatch, 12 cases (boxed enum discriminant)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x924120..0x924150` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 48/48 (100.00%) | 0 |
+| [0x542cfc0 dispatch, 12 cases (boxed enum discriminant)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x924150..0x924180` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 48/48 (100.00%) | 0 |
+| [0x581d360 dispatch, 9 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935adc..0x935b00` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 36/36 (100.00%) | 0 |
+| [0x581dc30 dispatch, 9 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935b00..0x935b24` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 36/36 (100.00%) | 0 |
+| [0x581ec90 dispatch, 7 cases (frame niche, default 2)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935b24..0x935b40` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 28/28 (100.00%) | 0 |
+| [0x581f160 dispatch, 7 cases (frame niche, default 2)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935b40..0x935b5c` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 28/28 (100.00%) | 0 |
+| [0x58200f0 dispatch, 6 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935b9c..0x935bb4` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [0x5820410 dispatch, 6 cases (vector niche, default 0)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935bb4..0x935bcc` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [0x5821150 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935bcc..0x935bdc` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x5821250 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935bdc..0x935bec` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x5821340 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935bec..0x935bfc` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x5821aa0 dispatch, 6 cases (checked u32 tag)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935bfc..0x935c14` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 24/24 (100.00%) | 0 |
+| [0x5822490 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935c14..0x935c24` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x58225c0 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935c24..0x935c34` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x5822710 dispatch, 4 cases (marker 251..254)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935c34..0x935c44` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 16/16 (100.00%) | 0 |
+| [0x5861e30 dispatch, 8 cases (EncodeError, success tag 8 skips)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x935e20..0x935e40` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 32/32 (100.00%) | 0 |
+| [Serialization dispatch data, AbciStreamGreeting](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x936692..0x9366a4` | rustc 1.95.0 compiler constant or literal | 18/18 (100.00%) | 0 |
+| [0x5aac7c0 dispatch, 7 cases (checked u32 tag)](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x939f28..0x939f44` | rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs | 28/28 (100.00%) | 0 |
+| [Serialization dispatch data, core::result::Result<alloc::vec::Vec<node::consensus::verified::Unverified<node::consensus::client_block::ClientBlock>>, node::nv_stream::ClientBlocksError>](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c428..0x93c4c4` | rustc 1.95.0 compiler constant or literal | 156/156 (100.00%) | 0 |
+| [Serialization dispatch data, ClientBlocksError](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c560..0x93c571` | rustc 1.95.0 compiler constant or literal | 17/17 (100.00%) | 0 |
+| [Serialization dispatch data, GossipRpcResponse](../research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json) | `.rodata` | `0x93c571..0x93c582` | rustc 1.95.0 compiler constant or literal | 17/17 (100.00%) | 0 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 
