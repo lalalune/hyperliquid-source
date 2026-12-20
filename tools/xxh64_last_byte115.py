@@ -191,8 +191,27 @@ def _u32(data, off):
     return struct.unpack_from('<I', data, off)[0]
 
 
+def _exact_seed(seed):
+    # The reset reads the seed as a native qword (v3 = seed at +0x18):
+    # a bool/int subclass, a negative, or a value past 2**64-1 is not
+    # that qword -- before, True/Sub(1) aliased seed 1 and -1 / 2**64
+    # silently wrapped onto 2**64-1 / 0.
+    if type(seed) is not int or not 0 <= seed <= MASK64:
+        raise ValueError('seed must be an exact unsigned 64-bit int')
+    return seed
+
+
+def _exact_last_byte(last_byte):
+    # last_byte arrives in cl, a single byte: a bool/int subclass is
+    # not that byte (bytes((True,)) silently spelled 0x01 before).
+    if type(last_byte) is not int or not 0 <= last_byte <= 0xFF:
+        raise ValueError('last_byte must be an exact unsigned byte')
+    return last_byte
+
+
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     if n >= 32:
@@ -248,7 +267,8 @@ class XXH64State:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _exact_seed(seed)
+        seed = self.seed
         self.total_len = 0
         self.v1 = (seed + P1 + P2) & MASK64
         self.v2 = (seed + P2) & MASK64
@@ -325,6 +345,7 @@ def checksum_xxh64_arm(data, last_byte):
     createState, reset(seed 0), update(data, n), update(&last_byte, 1),
     digest, freeState; the 64-bit digest is truncated to its low 32 bits.
     """
+    last_byte = _exact_last_byte(last_byte)
     state = XXH64State(0)
     state.update(data)
     state.update(bytes((last_byte,)))
@@ -333,6 +354,7 @@ def checksum_xxh64_arm(data, last_byte):
 
 def checksum_xxh64_arm_reference(data, last_byte):
     """Same arm, computed with the independent one-shot reference."""
+    last_byte = _exact_last_byte(last_byte)
     return xxh64_oneshot(data + bytes((last_byte,)), 0) & 0xFFFFFFFF
 
 

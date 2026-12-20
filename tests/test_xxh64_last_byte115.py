@@ -83,6 +83,29 @@ class Xxh64LastByteTests(unittest.TestCase):
             m.checksum_xxh64_arm(b'123456789', 0),
             m.xxh64_oneshot(b'123456789\x00', 0) & 0xFFFFFFFF)
 
+    def test_seed_and_last_byte_are_exact_native_width(self):
+        # Seed is the reset qword (v3), last_byte the cl byte: bool /
+        # int-subclass / out-of-width values must refuse, not alias.
+        class Sub(int):
+            pass
+
+        for seed in (True, Sub(1), -1, 1 << 64, 1.0, '0'):
+            with self.subTest(seed=seed):
+                with self.assertRaises(ValueError):
+                    m.xxh64_oneshot(b'', seed)
+                with self.assertRaises(ValueError):
+                    m.XXH64State(seed)
+        for last in (True, Sub(0x61), -1, 0x100, 1.0, 'a'):
+            with self.subTest(last_byte=last):
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh64_arm(b'', last)
+                with self.assertRaises(ValueError):
+                    m.checksum_xxh64_arm_reference(b'', last)
+        # Genuine boundary values still work exactly as before.
+        self.assertEqual(m.XXH64State((1 << 64) - 1).v3, (1 << 64) - 1)
+        self.assertEqual(m.checksum_xxh64_arm(b'', 0xFF),
+                         m.checksum_xxh64_arm_reference(b'', 0xFF))
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
