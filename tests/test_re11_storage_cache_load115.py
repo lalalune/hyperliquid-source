@@ -74,5 +74,58 @@ class StorageCacheLoad115(unittest.TestCase):
                 self.assertTrue(self.detected(override={va: byte}))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        t.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(t.u(b'\x34\x12', 0, 2), 0x1234)
+        self.assertEqual(t.fold(1, 1), 1)
+        self.assertEqual(t.rol(1, 1), 2)
+        self.assertEqual(t.w64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(t.full_cap(7), 7)
+        self.assertEqual(t.full_cap(15), 14)
+        self.assertEqual(t.cap_to_buckets(3), 4)
+        self.assertEqual(t.cap_to_buckets(7), 8)
+        self.assertEqual(t.grow_cap(1), 4)
+        self.assertEqual(t.grow_cap(8), 16)
+        for fn, args in ((t.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (t.put, (bytearray(4), True, 2, 1)),
+                         (t.put, (bytearray(4), 0, Va(2), 1)),
+                         (t.put, (bytearray(4), 0, 2, Va(1))),
+                         (t.u, (Blob(b'\x34\x12'), 0, 2)),
+                         (t.u, (b'\x34\x12', Va(0), 2)),
+                         (t.fold, (True, 1)),
+                         (t.fold, (1, Va(1))),
+                         (t.rol, (True, 1)),
+                         (t.rol, (1, Va(1))),
+                         (t.w64, (Blob(bytes(8)), 0)),
+                         (t.w64, (bytes(8), Va(0))),
+                         (t.full_cap, (True,)),
+                         (t.full_cap, (Va(7),)),
+                         (t.cap_to_buckets, (True,)),
+                         (t.cap_to_buckets, (Va(3),)),
+                         (t.grow_cap, (True,)),
+                         (t.grow_cap, (Va(8),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
