@@ -143,6 +143,20 @@ def main():
     expect_raises(lambda: teardown_record(mutated),
                   "mutated str-subclass token raises")
 
+    # Deleted modelled fields used to crash with raw
+    # AttributeError; they must refuse like other malformed
+    # spellings. The unread name label stays unread.
+    for name in ("flag", "buffer_80", "buffer_70"):
+        rec = Record("del", flag=1, buffer_80="x", buffer_70="y")
+        delattr(rec, name)
+        expect_raises(lambda r=rec: teardown_record(r),
+                      "deleted %s raises" % name)
+    rec = Record("del-name", flag=1, buffer_80="x")
+    del rec.name
+    check(teardown_record(rec) == [("condition_variable", "destroy"),
+                                   ("delete_array", 0x80, "x")],
+          "deleted unread name stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
