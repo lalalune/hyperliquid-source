@@ -383,5 +383,17 @@ class FileOffsetRangeTest(unittest.TestCase):
                  'address': 0x1000, 'offset': 0x40, 'size': 0x100}]
         self.assertEqual(m.file_offset(secs, 0x1010, 8), 0x50)
 
+class RelocationRowRangeTest(unittest.TestCase):
+    def test_out_of_space_slot_and_target_rejected(self):
+        for rows in ({(1 << 64) + 9: {'target': 1, 'file_offset': 0}},
+                     {0x1000: {'target': (1 << 64) + 5, 'file_offset': 0}},
+                     {0x1000: {'target': 1 << 64, 'file_offset': 0}}):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                m._exact_relocation_rows(rows)
+
+    def test_in_space_rows_kept(self):
+        rows = {0x1000: {'target': (1 << 64) - 1, 'file_offset': 0}}
+        self.assertEqual(m._exact_relocation_rows(rows), rows)
+
 if __name__ == '__main__':
     unittest.main()

@@ -474,8 +474,10 @@ def transfer(data, secs, site):
 
 def _exact_relocation_rows(relocations):
     if type(relocations) is not dict or any(
-            type(slot) is not int or type(row) is not dict
-            or type(row.get('target')) is not int or row['target'] < 0
+            type(slot) is not int or not 0 <= slot <= (1 << 64) - 1
+            or type(row) is not dict
+            or type(row.get('target')) is not int
+            or not 0 <= row['target'] <= (1 << 64) - 1
             or type(row.get('file_offset')) is not int or row['file_offset'] < 0
             for slot, row in relocations.items()):
         raise ValueError('selected relocations must be exact records')
