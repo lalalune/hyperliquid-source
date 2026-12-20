@@ -54,12 +54,36 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _exact_u64(raw: int) -> int:
+    # The case fields are raw qwords: bool/int subclasses alias a
+    # bit pattern they do not spell, and out-of-range values are
+    # not a qword at all (struct would raise a raw struct.error).
+    if type(raw) is not int or not 0 <= raw <= (1 << 64) - 1:
+        raise ValueError("raw value must be an exact unsigned 64-bit integer")
+    return raw
+
+
+def _exact_f64(number: float, name: str) -> float:
+    # The modelled fields are IEEE-754 doubles: an int/bool or a
+    # float subclass (whose comparisons can lie) is not the double
+    # the native code reads.
+    if type(number) is not float:
+        raise ValueError("%s must be an exact float" % name)
+    return number
+
+
+def _exact_bool(value_: bool, name: str) -> bool:
+    if type(value_) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value_
+
+
 def value(raw: int) -> float:
-    return struct.unpack("<d", struct.pack("<Q", raw))[0]
+    return struct.unpack("<d", struct.pack("<Q", _exact_u64(raw)))[0]
 
 
 def bits(number: float) -> int:
-    return struct.unpack("<Q", struct.pack("<d", number))[0]
+    return struct.unpack("<Q", struct.pack("<d", _exact_f64(number, "number")))[0]
 
 
 def classify(
@@ -70,8 +94,14 @@ def classify(
     flag: bool,
     age: float,
 ) -> tuple[str, str]:
+    _exact_bool(found, "found")
     if not found:
         return "missing", "0"
+    _exact_f64(numerator, "numerator")
+    _exact_f64(denominator, "denominator")
+    _exact_f64(threshold, "threshold")
+    _exact_bool(flag, "flag")
+    _exact_f64(age, "age")
     if denominator == 0.0:
         ratio = 0.0
     elif denominator <= 0.0 or math.isnan(denominator):
