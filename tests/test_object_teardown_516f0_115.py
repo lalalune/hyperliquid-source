@@ -210,3 +210,30 @@ def test_exact_shapes_refused_and_unread_slots_stay_unread():
     obj["list_a8"] = Node(0x800, object())  # field_18 as-is
     ops = object_teardown(obj)
     assert len(ops) == 2 and ops[1] == ("delete", 0x800, 0x30)
+
+
+def test_null_delete_pointers_refused():
+    # A heap string owns a buffer and a chained node exists:
+    # neither delete may target a pointer reading as null at
+    # qword width (0 or a wide zero).
+    for pointer in (0, 1 << 64):
+        obj = empty_obj()
+        obj["str_160"] = String(pointer, 15, True)
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("heap null pointer accepted")
+        obj = empty_obj()
+        obj["list_a8"] = Node(pointer, "arg")
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("node null pointer accepted")
+    # Short strings keep their pointer unread, null included.
+    obj = empty_obj()
+    obj["str_160"] = String(0, 0, False)
+    assert object_teardown(obj) == []
