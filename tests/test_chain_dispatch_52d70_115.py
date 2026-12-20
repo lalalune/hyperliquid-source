@@ -254,6 +254,35 @@ def main():
         check("lying events refused", True)
     check("lying events left counter untouched", owner.counter == 0)
 
+    # A modelled field deleted after construction refuses with
+    # ValueError instead of crashing raw with AttributeError on
+    # the counter/previous/head/handler/link read.
+    for field in ("counter", "previous", "head_node"):
+        owner = Owner(chain([0x6000000]))
+        delattr(owner, field)
+        try:
+            chain_dispatch(owner, [])
+            check("deleted owner %s refused" % field, False)
+        except ValueError:
+            check("deleted owner %s refused" % field, True)
+    owner = Owner(chain([0x6000000]))
+    del owner.head_node.head
+    try:
+        chain_dispatch(owner, [])
+        check("deleted node head refused", False)
+    except ValueError:
+        check("deleted node head refused", True)
+    owner = Owner(chain([GLOBAL_VALUE, 0x6000000]))
+    del owner.head_node.link
+    try:
+        chain_dispatch(owner, [])
+        check("deleted node link refused", False)
+    except ValueError:
+        check("deleted node link refused", True)
+    owner, result, events = run(chain([0x6000000]))
+    check("intact owner still dispatches",
+          result[1] == 0x6000000 and owner.counter == 1)
+
     print("%d checks pass" % len(CHECKS))
 
 
