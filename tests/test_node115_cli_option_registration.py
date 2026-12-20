@@ -159,5 +159,19 @@ class RegistrationTests(unittest.TestCase):
             self.packet_comparator().compare_native('\n'.join(lines), expected)
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import node115_cli_option_registration as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()
