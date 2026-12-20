@@ -178,6 +178,16 @@ def _need(mapping, field):
     # and a missing field keeps its guard error.
     if type(mapping) is not dict:
         raise SlotLookupError("record must be an exact dict: %s" % field)
+    # A str-subclass key hashes and compares equal to the field
+    # it spells, so a bare membership read would take the value
+    # filed under a spelling that is not the documented plain
+    # field name. Only a key aliasing the read field is refused;
+    # unrelated subclass keys stay unread.
+    for key in mapping:
+        if type(key) is not str and isinstance(key, str) and \
+                str.__eq__(key, field):
+            raise SlotLookupError(
+                "field key is not a plain str: %s" % field)
     if field not in mapping:
         raise SlotLookupError("missing field: %s" % field)
     return mapping[field]
