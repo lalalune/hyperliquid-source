@@ -481,5 +481,15 @@ class ExactSectionAndModelRowsTest(unittest.TestCase):
             tree.tree_preimage([(0, bytes(32))], dict(self.C, hex_prefix=5))
         self.assertTrue(tree.tree_preimage([(0, bytes(32))], self.C))
 
+class DecimalCellTest(unittest.TestCase):
+    def test_ascii_digits_only(self):
+        # str.isdigit()/int() also accept non-ASCII digits.
+        self.assertEqual(tree._decimal('42', 'cell'), 42)
+        with self.assertRaises(ValueError):
+            tree._decimal('\uff14\uff12', 'cell')
+        with self.assertRaises(ValueError):
+            tree._decimal('\u00b2', 'cell')
+
+
 if __name__ == '__main__':
     unittest.main()
