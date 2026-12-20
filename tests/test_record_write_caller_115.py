@@ -647,6 +647,27 @@ def test_dispatcher_on_complete_and_digest():
     assert DIGEST.startswith("a6e2897c")
 
 
+def test_strdup_buffer_subclass_spelling_refused():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+
+    class LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x01" + b"\x00" * 15
+
+    for bad in (LyingBytes(b"\x00" * 16), LyingBytearray(16)):
+        slot = [None]
+        try:
+            strdup_into(slot, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("buffer subclass spelling accepted")
+        assert slot == [None]
+    assert strdup_into([None], bytearray(b"hello")) == [b"hello"]
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
