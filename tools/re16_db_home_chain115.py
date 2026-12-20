@@ -954,6 +954,8 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
@@ -1000,6 +1002,8 @@ SAVED = [0x1111_0000_0000_0003 * (i + 1) & M64 for i in range(6)]
 
 
 def frame(pushes, sub):
+    if type(pushes) is not int or type(sub) is not int:
+        raise ValueError('frame requires exact int pushes/sub')
     return -(8 + 8 * pushes + sub)
 
 
@@ -1013,10 +1017,14 @@ class Abort(Exception):
 
 
 def st(off, base=0):
+    if type(off) is not int or type(base) is not int:
+        raise ValueError('st requires exact int off/base')
     return ("stack", base + off)
 
 
 def ab(v):
+    if type(v) is not int:
+        raise ValueError('ab requires exact int v')
     return ("abs", v)
 
 
@@ -1047,6 +1055,8 @@ def u(buf, off, size):
 
 
 def w64(*words):
+    if any(type(x) is not int for x in words):
+        raise ValueError('w64 requires exact int words')
     return b"".join((x & M64).to_bytes(8, "little") for x in words)
 
 

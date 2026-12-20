@@ -224,5 +224,47 @@ class HandWrittenFlowTests(unittest.TestCase):
         self.assertEqual(got["calls"][-1][0], "expect_failed")
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _buf = bytearray(4)
+        tool.put(_buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(_buf), b'\x34\x12\x00\x00')
+        self.assertEqual(tool.frame(5, 0x60), -(8 + 40 + 0x60))
+        self.assertEqual(tool.st(8), ('stack', 8))
+        self.assertEqual(tool.st(8, 16), ('stack', 24))
+        self.assertEqual(tool.ab(5), ('abs', 5))
+        self.assertEqual(tool.w64(1, 2), b'\x01' + bytes(7) + b'\x02' + bytes(7))
+        for fn, args in ((tool.put, (Buf(bytearray(4)), 0, 2, 1)),
+                         (tool.put, (bytearray(4), True, 2, 1)),
+                         (tool.put, (bytearray(4), 0, Va(2), 1)),
+                         (tool.put, (bytearray(4), 0, 2, Va(1))),
+                         (tool.frame, (True, 0x60)),
+                         (tool.frame, (5, Va(0x60))),
+                         (tool.st, (True,)),
+                         (tool.st, (8, Va(16))),
+                         (tool.ab, (True,)),
+                         (tool.ab, (Va(5),)),
+                         (tool.w64, (True,)),
+                         (tool.w64, (1, Va(2)))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
