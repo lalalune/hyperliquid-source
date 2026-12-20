@@ -89,6 +89,19 @@ def main():
     for bad in (True, 32.0, 16, IntSubclass(32)):
         refused(lambda bad=bad: forms(1, bad),
                 'inexact forms width refused')
+    class FieldStr(str):
+        pass
+
+    # A str-subclass key hash-equals the parameter name, so set
+    # equality spelled each field through a key parameters()
+    # never derived.
+    for field in PARAMS:
+        bad = {FieldStr(k) if k == field else k: v
+               for k, v in PARAMS.items()}
+        refused(lambda bad=bad: relation(SOURCE, 1, 0, 100, bad),
+                'str-subclass parameter key refused')
+    check(relation(SOURCE, 1, 0, 100, dict(PARAMS)) == 'v0:2:3|3|20',
+          'exact parameter keys still relate')
     print('%d checks pass' % CHECKS[0])
 
 if __name__ == '__main__':
