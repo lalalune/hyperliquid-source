@@ -242,3 +242,15 @@ def test_strided_memoryview_record_refused():
     _assert_value_error(lambda: make_source(strided, ALT, None))
     _assert_value_error(lambda: make_source(BASE, strided, 1))
     assert make_source(memoryview(BASE), ALT, None)["base"] == BASE
+
+
+def test_multi_dimensional_memoryview_record_refused():
+    # A 4x4 cast is C-contiguous, so it slipped past the
+    # strided check and bytes() flattened it into the
+    # 16-byte record nobody stored flat.
+    flat = memoryview(BASE).cast("B", [4, 4])
+    _assert_value_error(lambda: make_source(flat, ALT, None))
+    _assert_value_error(lambda: make_source(BASE, flat, 1))
+    # The unselected record stays unread, flat or not.
+    assert make_source(BASE, flat, None)["base"] == BASE
+    assert make_source(memoryview(BASE), ALT, None)["base"] == BASE
