@@ -19,16 +19,100 @@ def need(ok, message):
     if not ok:
         raise ValueError(message)
 
+# One validated identity reader for every fact this module attests.
+# Sections, parameter immediates and the converter relocation were each
+# read ad hoc: a non-allocated debug section answered VA reads, the
+# parameter words were read without their instruction bytes, any RELA
+# section (a .rela.plt, a duplicate, a non-allocated one) could carry
+# the converter binding, bool/float spellings crashed raw or aliased,
+# and a bytearray counterfactual image (tools/decimal96_rust.py
+# controls) died in sections() before its operands were ever read.
+# Everything below goes through the exact readers here, so a fact is
+# only attested under the identity it claims.
+_SHF_ALLOC = 2
+_SHT_NULL = 0
+_SHT_RELA = 4
+_SHT_NOBITS = 8
+_SECTION_FIELDS = {'name', 'type', 'flags', 'address', 'offset', 'size'}
+# mov r9d,imm32 / movabs r10,imm64 / movabs r11,imm64: the parameter
+# is only the immediate of the instruction that carries it.
+_PARAMETER_SITES = ((0x3be4c71, b'\x41\xb9', 4),
+                    (0x3be4c77, b'\x49\xba', 8),
+                    (0x3be4c81, b'\x49\xbb', 8))
+_CONVERTER_SLOT = 0x64e4d00
+
+
+def _exact(value, name, low, high):
+    need(type(value) is int and low <= value <= high,
+         '%s must be an exact integer in [%d, %d]' % (name, low, high))
+    return value
+
+
+def _image(data):
+    """The image as exact bytes; a bytearray is the counterfactual
+    spelling of the same image, anything else names no image."""
+    need(type(data) in (bytes, bytearray), 'image must be bytes')
+    return bytes(data)
+
+
+def _validated_sections(secs):
+    need(type(secs) is list, 'sections must be the section table')
+    for row in secs:
+        need(type(row) is dict and set(row) == _SECTION_FIELDS
+             and type(row['name']) is str,
+             'section record is not the exact section identity')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            _exact(row[field], 'section ' + field, 0, U64)
+    return secs
+
+
 def digest(raw):
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(_image(raw)).hexdigest()
 
 def mapped(data, secs, va, size):
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    """Read size bytes at va through its one allocated file-backed mapping."""
+    data = _image(data)
+    secs = _validated_sections(secs)
+    va = _exact(va, 'virtual address', 0, U64)
+    size = _exact(size, 'read size', 1, len(data))
+    matches = [s for s in secs
+               if s['type'] not in (_SHT_NULL, _SHT_NOBITS)
+               and s['flags'] & _SHF_ALLOC
+               and s['address'] <= va
                and va+size <= s['address']+s['size']]
     need(len(matches) == 1, 'ambiguous or unmapped image VA')
     s = matches[0]
     off = s['offset']+va-s['address']
-    return off, data[off:off+size]
+    raw = data[off:off+size]
+    need(len(raw) == size, 'mapped read is truncated')
+    return off, raw
+
+
+def _rela_records(data, secs):
+    """The one .rela.dyn, as exact records keyed by slot.
+
+    Any type-4 section used to be scanned for the binding, so a
+    .rela.plt or non-allocated RELA could attest it, a duplicate
+    .rela.dyn folded silently, and duplicate slots resolved by
+    counting matches instead of refusing the ambiguity.
+    """
+    rows = [s for s in secs if s['name'] == '.rela.dyn']
+    need(len(rows) == 1, 'expected exactly one .rela.dyn section')
+    sec = rows[0]
+    need(sec['type'] == _SHT_RELA and sec['flags'] & _SHF_ALLOC,
+         '.rela.dyn is not an allocated RELA section')
+    need(sec['size'] % 24 == 0, '.rela.dyn is not whole RELA records')
+    raw = data[sec['offset']:sec['offset']+sec['size']]
+    need(len(raw) == sec['size'], '.rela.dyn is truncated')
+    records = {}
+    for slot, info, addend in struct.iter_unpack('<QQq', raw):
+        need(slot % 8 == 0, 'relocation slot is not cell-aligned')
+        need(slot not in records, 'duplicate relocation slot')
+        if info & 0xffffffff == 8:  # R_X86_64_RELATIVE names its target
+            need(info >> 32 == 0 and addend >= 0,
+                 'RELATIVE relocation carries a symbol or negative target')
+        records[slot] = (info, addend, sec['offset'] + 24*len(records))
+    return records
 
 # Entire raw scalar cut is authenticated against records.json, not just anchors.
 ANCHORS = {
@@ -51,6 +135,8 @@ ANCHORS = {
 }
 
 def analyze(data, authenticate=True):
+    need(type(authenticate) is bool, 'authenticate must be an exact bool')
+    data = _image(data)
     if authenticate:
         need(len(data) == 105896032 and digest(data) == SHA, 'target identity mismatch')
     secs = sections(data)
@@ -64,18 +150,17 @@ def analyze(data, authenticate=True):
         fileoff, raw = mapped(data, secs, va, len(bytes.fromhex(expected)))
         need(raw.hex() == expected, 'operand/instruction mismatch at '+hex(va))
         anchors.append({'va': hex(va), 'file_offset': hex(fileoff), 'bytes_hex': expected})
-    # A real relative relocation, not the raw on-disk GOT word, binds the converter.
-    bindings = []
-    for s in secs:
-        if s['type'] == 4:
-            need(s['size'] % 24 == 0, 'invalid RELA section')
-            for r in range(s['offset'], s['offset']+s['size'], 24):
-                where, info, addend = struct.unpack_from('<QQq', data, r)
-                if where == 0x64e4d00:
-                    need(info == 8 and addend == START, 'converter relocation mismatch')
-                    bindings.append({'slot_va': hex(where), 'type': 8,
-                                     'target_va': hex(addend), 'record_file_offset': hex(r)})
-    need(len(bindings) == 1, 'converter requires one actual RELA binding')
+    # A real relative relocation in the one .rela.dyn, not the raw
+    # on-disk GOT word or a record in some other RELA section, binds
+    # the converter.
+    records = _rela_records(data, secs)
+    need(_CONVERTER_SLOT in records,
+         'converter requires one actual RELA binding')
+    info, addend, record_off = records[_CONVERTER_SLOT]
+    need(info == 8 and addend == START, 'converter relocation mismatch')
+    bindings = [{'slot_va': hex(_CONVERTER_SLOT), 'type': 8,
+                 'target_va': hex(addend),
+                 'record_file_offset': hex(record_off)}]
     return {'target_sha256': SHA, 'coordinate_system': 'ELF image virtual address',
             'start': hex(START), 'end': hex(END), 'bytes': len(body),
             'file_offset': hex(off), 'body_sha256': digest(body), 'fde': frame,
@@ -84,9 +169,15 @@ def analyze(data, authenticate=True):
             'scope': 'Scalar value relation after opaque parsers and before opaque formatter; not whole function or original ABI'}
 
 def parameters(data):
+    data = _image(data)
     secs = sections(data)
-    take = lambda va, size: int.from_bytes(mapped(data, secs, va, size)[1], 'little')
-    return take(0x3be4c73, 4), take(0x3be4c79, 8), take(0x3be4c83, 8)
+    values = []
+    for site, prefix, size in _PARAMETER_SITES:
+        need(mapped(data, secs, site, len(prefix))[1] == prefix,
+             'parameter instruction changed at ' + hex(site))
+        values.append(int.from_bytes(
+            mapped(data, secs, site+len(prefix), size)[1], 'little'))
+    return tuple(values)
 
 def _exact_word(value, name):
     """Refuse inexact spellings of a u32 Decimal96 word.
@@ -112,9 +203,15 @@ def _exact_words(lo, mid, hi, flags):
 def limb_relation(lo, mid, hi, flags, params):
     """Hand-authored scalar equations for the selected path, not an emulator."""
     lo, mid, hi, flags = _exact_words(lo, mid, hi, flags)
-    need(type(params) is tuple and len(params) == 3
-         and all(type(p) is int and p >= 0 for p in params),
-         "params must be exact non-negative integers")
+    # The widths parameters() reads: a u32 multiplier and two u64
+    # words. Zero stays allowed -- the counterfactual oracle zeroes
+    # an operand -- but an over-width word is one the binary cannot
+    # carry, and it used to yield oversized/negative limbs.
+    need(type(params) is tuple and len(params) == 3,
+         "params must be the exact parameter tuple")
+    _exact(params[0], 'multiplier', 0, U32)
+    _exact(params[1], 'reject threshold', 0, U64)
+    _exact(params[2], 'inverse of five', 0, U64)
     if not (lo | mid | hi):
         return (0, 0, 0, 0)
     scale = (flags >> 16) & 255
@@ -176,7 +273,8 @@ def fixture(data):
     return ''.join(rows).encode()
 
 def validate(binary):
-    data = Path(binary).read_bytes()
+    need(isinstance(binary, Path), 'binary must be a Path')
+    data = binary.read_bytes()
     record = analyze(data)
     need(record == json.loads((PACKET/'records.json').read_text()), 'frozen native records differ')
     expected = fixture(data)
