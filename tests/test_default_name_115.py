@@ -332,6 +332,29 @@ def test_exact_name_shapes():
           "contiguous memoryview name reads")
 
 
+def _spaced(raw):
+    out = bytearray()
+    for byte in raw:
+        out += bytes([byte, 0xEE])
+    return memoryview(bytes(out))[::2]
+
+
+def test_hash_strided_view():
+    for raw in (b"hello", b"hello world hello!"):
+        for view in (_spaced(raw), memoryview(raw)[::-1],
+                     memoryview(bytearray(raw * 2)).cast(
+                         "B", (2, len(raw)))):
+            try:
+                m._hash_bytes(view, 123)
+            except ValueError:
+                check(True, "strided hash view refused")
+            else:
+                check(False, "strided hash view refused")
+        check(m._hash_bytes(memoryview(raw), 123)
+              == m._hash_bytes(raw, 123),
+              "contiguous hash view hashes identically")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -344,6 +367,7 @@ def main():
     test_release_host()
     test_find_sites()
     test_exact_name_shapes()
+    test_hash_strided_view()
     print("all %d tests passed" % CHECKS[0])
     return 0
 
