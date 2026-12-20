@@ -28,6 +28,11 @@ ANCHORS = {
     0x36C31B6: "488d05637f0dfd48633cb84801c7ffe7",
 }
 SPECIAL_TAG_RULE = "<0x86"
+# The exact columns of variants.tsv, as read_variants() returns them.
+VARIANT_FIELDS = frozenset({
+    "index", "rust_variant", "wire_name", "rule", "tag_word", "payload",
+    "unit_struct", "payload_forms_across_copies", "shares_serializer_with",
+})
 
 
 class EvidenceError(ValueError):
@@ -89,17 +94,33 @@ def check_image(image, variants=None):
         raise EvidenceError(f"dispatcher table base mismatch: {table_base:#x}")
 
     rows = read_variants() if variants is None else variants
+    # read_variants() returns an exact list of exact dicts whose
+    # values are the exact strings of variants.tsv. Anything else
+    # is not that evidence: int()/int(..., 16) would otherwise
+    # accept padded, signed, leading-zero or underscore spellings
+    # (" 1", "01", " 0x87 ", "0x8_7", "0X87") the packet never
+    # held, a non-string variant/wire name would pass the truthy
+    # check below, and extra/missing columns would go unnoticed.
+    if type(rows) is not list:
+        raise EvidenceError("serializer variants must be an exact list")
     if len(rows) != ENTRY_COUNT:
         raise EvidenceError(f"expected {ENTRY_COUNT} serializer variants, found {len(rows)}")
     output, indices, targets = [], [], []
     for row in rows:
-        try:
-            index = int(row["index"], 10)
-            variant = row["rust_variant"]
-            wire_name = row["wire_name"]
-            tag_rule = row["tag_word"]
-        except (KeyError, TypeError, ValueError) as exc:
-            raise EvidenceError("malformed serializer variant row") from exc
+        if type(row) is not dict or set(row) != VARIANT_FIELDS:
+            raise EvidenceError("malformed serializer variant row")
+        raw_index = row["index"]
+        variant = row["rust_variant"]
+        wire_name = row["wire_name"]
+        tag_rule = row["tag_word"]
+        if type(variant) is not str or type(wire_name) is not str \
+                or type(tag_rule) is not str \
+                or type(raw_index) is not str \
+                or not raw_index.isascii() or not raw_index.isdigit():
+            raise EvidenceError("malformed serializer variant row")
+        index = int(raw_index, 10)
+        if str(index) != raw_index:
+            raise EvidenceError("malformed serializer variant row")
 
         if tag_rule == SPECIAL_TAG_RULE:
             if index != DEFAULT_INDEX or variant != "VoteGlobal":
@@ -114,6 +135,9 @@ def check_image(image, variants=None):
                 raise EvidenceError(f"tag outside the 92-entry niche range at index {index}")
             if tag_value - TAG_BASE != index:
                 raise EvidenceError(f"tag/index mismatch at index {index}: {tag_rule}")
+            if tag_rule != f"0x{tag_value:02x}":
+                raise EvidenceError(
+                    f"non-canonical serializer tag rule at index {index}: {tag_rule}")
             dispatch_rule = f"tag {tag_rule} -> index {index}"
 
         if not variant or not wire_name:
