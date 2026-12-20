@@ -211,5 +211,40 @@ class LedgerTests(unittest.TestCase):
                          m.ARTIFACT_SHA256)
 
 
+
+class DeletedFieldTests(unittest.TestCase):
+    def test_deleted_family_refused_before_free(self):
+        holder, registry = m.make_holder("compress")
+        family = holder.family
+        del holder.family
+        with self.assertRaises(ValueError):
+            m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+        holder.family = family
+        m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 0)
+
+    def test_deleted_size_refused_before_free(self):
+        holder, registry = m.make_holder("uncompress")
+        size = holder.size
+        del holder.size
+        with self.assertRaises(ValueError):
+            m.destroy_d0(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+        holder.size = size
+        m.destroy_d0(holder)
+        self.assertEqual(registry.live_count(), 0)
+        self.assertFalse(holder.live)
+
+    def test_deleted_unread_size_stays_unread_on_d1(self):
+        holder, registry = m.make_holder("compress", ctx_live=False)
+        del holder.size
+        events = m.destroy_d1(holder)
+        self.assertEqual(events[-1], ("free_ctx", "null-noop"))
+        self.assertEqual(registry.live_count(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
