@@ -417,7 +417,9 @@ def read_unique_section(rows, name):
 
 
 def file_offset(rows, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+# Exact ints only: bool/int subclasses spell a VA/size
+    # (size=True reads one byte) the caller never named as ints.
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual interval')
     matches = [row for row in rows if row['type'] != 8 and row['flags'] & 2
                and row['address'] <= va and va + size <= row['address'] + row['size']]
@@ -493,7 +495,7 @@ def local_percentile_branch(count, values, max_length, upper):
 def local_range(count, newest, selector, cap):
     """Model range instructions after successful decoding/resolution."""
     maximum = (1 << 64) - 1
-    if not all(isinstance(x, int) for x in (count, newest, selector, cap)):
+    if not all(type(x) is int for x in (count, newest, selector, cap)):
         raise ValueError('range operands must be integers')
     if not 0 <= count <= maximum or not 0 <= newest <= maximum or cap < 0:
         raise ValueError('range operands outside u64')
@@ -513,13 +515,13 @@ def local_range(count, newest, selector, cap):
 
 
 def model_bound_key(prefix, number):
-    if not isinstance(prefix, bytes) or not isinstance(number, int) or not 0 <= number < (1 << 64):
+    if type(prefix) is not bytes or type(number) is not int or not 0 <= number < (1 << 64):
         raise ValueError('invalid bound-key input')
     return prefix + number.to_bytes(8, 'big')
 
 
 def model_key_suffix(prefix, key):
-    if not isinstance(prefix, bytes) or not isinstance(key, bytes):
+    if type(prefix) is not bytes or type(key) is not bytes:
         raise ValueError('invalid key input')
     if not key.startswith(prefix) or len(key) != len(prefix) + 8:
         return None
@@ -533,9 +535,9 @@ def model_reward_selection(percentiles, rows, total):
     source vector; this model does not assume it equals the sum of weights.
     """
     max64, max128 = (1 << 64) - 1, (1 << 128) - 1
-    if not isinstance(total, int) or not 0 <= total <= max64:
+    if type(total) is not int or not 0 <= total <= max64:
         raise ValueError('reward total outside u64')
-    if any(not isinstance(w, int) or not isinstance(p, int)
+    if any(type(w) is not int or type(p) is not int
            or not 0 <= w <= max64 or not 0 <= p <= max128 for w, p in rows):
         raise ValueError('reward row outside integer bounds')
     if not rows:
