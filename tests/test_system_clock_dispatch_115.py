@@ -85,6 +85,18 @@ class TestStatusMessage(unittest.TestCase):
                          (0, 3, 4))
 
 
+    def test_multidimensional_memoryview_refused(self):
+        import system_clock_dispatch_115 as _mod
+        flat = bytes(range(64))
+        for view in (memoryview(flat).cast('B', shape=[8, 8]),
+                     memoryview(flat).cast('B', shape=[64, 1]),
+                     memoryview(b'a').cast('B', shape=[])):
+            with self.assertRaisesRegex(ValueError, 'contiguous'):
+                _mod._bytes(view, 'buffer')
+        self.assertEqual(_mod._bytes(memoryview(flat), 'buffer'), flat)
+        self.assertEqual(
+            _mod._bytes(memoryview(b'abcd').cast('H'), 'buffer'), b'abcd')
+
 class TestPatternMatches(unittest.TestCase):
     def test_exact_only_entry(self):
         self.assertTrue(pattern_matches(
