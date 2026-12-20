@@ -936,10 +936,14 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact bytearray buf and exact int off/size/value')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
     return int.from_bytes(buf[off:off + size], "little")
 
 # ---------------------------------------------------------------- target constants
@@ -1417,6 +1421,8 @@ def sl_controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def sl_wtag(x):
+    if type(x) not in (int, type(None)):
+        raise ValueError('sl_wtag requires exact int/None x')
     if x is None:
         return "-"
     if x == 0:
@@ -2006,6 +2012,8 @@ AR_CHECKED = (
 
 
 def ar_hexs(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('ar_hexs requires exact bytes/bytearray b')
     return " ".join(f"{x:02x}" for x in b)
 
 
@@ -3027,6 +3035,8 @@ class EC_Panic(Exception):
 
 
 def ec_ceil_words(n):
+    if type(n) is not int:
+        raise ValueError('ec_ceil_words requires exact int n')
     return (n >> 5) + (1 if n & 0x1f else 0)
 
 
@@ -3527,6 +3537,8 @@ EC_AFTER_NORETURN_FROM = 0x4b5            # body offset of the ud2 / landing pad
 
 
 def ec_hexs(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('ec_hexs requires exact bytes/bytearray b')
     return " ".join(f"{x:02x}" for x in b)
 
 
