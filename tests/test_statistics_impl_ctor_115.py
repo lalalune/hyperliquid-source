@@ -235,6 +235,25 @@ def test_native_width_exactness():
     assert bucket_count_value(0x1000 + (1 << 64), 0x1000 + 8 * 20) == 20
 
 
+
+def test_pointer_fields_exact_qwords():
+    # The moved delegate pair and the allocator out pointer are
+    # qwords: bool/float/str spellings refuse, wide values wrap.
+    for fn in (lambda: ctor_fields(True, 0x2222),
+               lambda: ctor_fields(0x1111, "x"),
+               lambda: allocator_return(0, True),
+               lambda: allocator_return(0, 1.0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed pointer accepted")
+    assert (0x28, 0x1111) in ctor_fields((1 << 64) + 0x1111, 0x2222)
+    assert allocator_return(0, (1 << 64) + 0xDEAD) == 0xDEAD
+    # The out pointer stays unread on the error arm.
+    assert allocator_return(12, "unread") is None
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
