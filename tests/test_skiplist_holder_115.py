@@ -330,6 +330,31 @@ else:
 expect_raises("tuple slot refused", setter_skip, "skip_list", (None,))
 
 
+# Deleted modelled fields refuse with ValueError, and a refused
+# setter leaves the slot and the old holder untouched.
+for _field_name in ("vtable", "size", "records"):
+    _old = build_skiplist_holder(1)
+    delattr(_old, _field_name)
+    _slot = [_old]
+    expect_raises("deleted holder %s refused" % _field_name,
+                  setter_skip, "skip_list", _slot)
+    check("deleted holder %s leaves slot untouched" % _field_name,
+          _slot[0] is _old
+          and not getattr(_old, "destroyed_via_slot1", False))
+_old = build_skiplist_holder(1)
+del _old.records[0].a
+expect_raises("deleted record a refused", setter_hash,
+              "hash_linklist", [_old])
+expect_raises("deleted record a refused in field_0x20",
+              lambda: _old.field_0x20)
+_slot_obj = SharedPtrSlot()
+del _slot_obj.control
+expect_raises("deleted slot control refused", _slot_obj.release_old)
+check("live holder still validates and installs",
+      SharedPtrSlot().install_separate(
+          build_skiplist_holder(1)).object is not None)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("ran %d checks, %d failed" % (len(CHECKS), len(failed)))
