@@ -74,10 +74,18 @@ def _is_null_pointer(value):
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias, and a
     # multi-byte-format memoryview is measured in underlying bytes.
-    try:
-        return memoryview(value).tobytes()
-    except (TypeError, ValueError):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    # Exact buffers only: memoryview(value) alone accepts any
+    # buffer-protocol object (an array, a __buffer__ spelling),
+    # and tobytes() compacts a strided or multi-dimensional view
+    # into a byte string that exists nowhere contiguous in the
+    # buffer, so hash115 would hash gathered bytes the native
+    # pointer/length pair never named.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous:
+        return value.tobytes()
+    raise ValueError("%s must be a bytes-like buffer" % name)
 
 
 def ror64(value, bits):
