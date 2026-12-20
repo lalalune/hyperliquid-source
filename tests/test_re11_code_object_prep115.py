@@ -96,5 +96,54 @@ class NegativeControls(unittest.TestCase):
         self.assertNotEqual(want, got)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertFalse(tool.inc_traps(0))
+        self.assertTrue(tool.inc_traps((1 << 64) - 1))
+        self.assertEqual(tool.probe(bytearray(b'\xff' * 32), 15, 0, frozenset()), 0)
+        self.assertEqual(tool.key_hash(bytes(32), 1, 2), tool.key_hash(bytes(32), 1, 2))
+        _ctrl = bytearray(32)
+        tool.set_ctrl(_ctrl, 15, 0, 7)
+        self.assertEqual((_ctrl[0], _ctrl[16]), (7, 7))
+        self.assertEqual(tool.hsh_hex(b'\xab'), 'ab')
+        self.assertEqual(tool.table_layout(4), 160)
+        for fn, args in ((tool.inc_traps, (True,)),
+                         (tool.inc_traps, (Va(0),)),
+                         (lambda: tool.probe(Buf(b'\xff' * 32), 15, 0, frozenset()), ()),
+                         (lambda: tool.probe(bytearray(b'\xff' * 32), Va(15), 0, frozenset()), ()),
+                         (lambda: tool.probe(bytearray(b'\xff' * 32), 15, True, frozenset()), ()),
+                         (lambda: tool.probe(bytearray(b'\xff' * 32), 15, 0, Mut()), ()),
+                         (tool.key_hash, (Blob(bytes(32)), 1, 2)),
+                         (tool.key_hash, (bytes(32), Va(1), 2)),
+                         (tool.key_hash, (bytes(32), 1, True)),
+                         (tool.set_ctrl, (Buf(bytearray(32)), 15, 0, 7)),
+                         (tool.set_ctrl, (bytearray(32), Va(15), 0, 7)),
+                         (tool.set_ctrl, (bytearray(32), 15, True, 7)),
+                         (tool.set_ctrl, (bytearray(32), 15, 0, Va(7))),
+                         (tool.hsh_hex, (Blob(b'\xab'),)),
+                         (tool.table_layout, (True,)),
+                         (tool.table_layout, (Va(4),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
