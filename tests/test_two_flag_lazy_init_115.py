@@ -426,6 +426,61 @@ def test_pointer_slots_refuse_numeric_spellings():
     assert obj["field10"] == 95 and seen == ["delegate"]
 
 
+def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
+    class Resp(str):
+        pass
+    calls = []
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    holders = []
+    for name in ("flag10", "inner", "flag11", "cb_arg"):
+        holders.append(respell(make_holder(flag10=1), name))
+    for name in ("first", "field20"):
+        holder = make_holder(flag10=1)
+        respell(holder["inner"], name)
+        holders.append(holder)
+    for holder in holders:
+        try:
+            variant_init(holder, lazy_init_stub(calls),
+                         callback_recorder(calls))
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled field key accepted")
+    assert calls == []
+    obj = respell({"first": "x", "field20": 0, "field10": 100}, "field10")
+    try:
+        callback(obj, 5, lambda o: None, lambda o: calls.append("d"))
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("respelled field10 accepted")
+    assert calls == []
+    # Unread arms: null inner never reads flag11; set flag11 never
+    # reads cb_arg.
+    holder = respell(make_holder(flag10=1, inner=0), "flag11")
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    holder = respell(make_holder(flag10=1, flag11=1), "cb_arg")
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    assert calls == []
+
+
+def test_callee_respelling_flag11_refuses_store():
+    class Resp(str):
+        pass
+    holder = make_holder(flag10=1)
+    def cb(inner, amount):
+        holder[Resp("flag11")] = holder.pop("flag11")
+    try:
+        variant_init(holder, lazy_init_stub([]), cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled flag11 store accepted")
+    assert [type(k) for k in holder if k == "flag11"] == [Resp]
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
