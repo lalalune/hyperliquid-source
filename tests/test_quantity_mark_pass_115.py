@@ -296,5 +296,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_exact_cpu_float_operands(self):
+        class Va(int):
+            pass
+        class Text(str):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(cpu.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(cpu.sse_arith('add', 0x3FF0000000000000, 0x3FF0000000000000), 0x4000000000000000)
+        self.assertEqual(cpu.to_float(0x3FF0000000000000), 1.0)
+        self.assertEqual(cpu.to_bits(1.0), 0x3FF0000000000000)
+        for fn, args in ((cpu.fdiv, (True, 2.0)),
+                         (cpu.fdiv, (Real(1.0), 2.0)),
+                         (cpu.fdiv, (1.0, True)),
+                         (cpu.sse_arith, (Text('add'), 0, 0)),
+                         (cpu.sse_arith, ('add', True, 0)),
+                         (cpu.sse_arith, ('add', Va(0), 0)),
+                         (cpu.sse_arith, ('add', 0, True)),
+                         (cpu.to_float, (True,)),
+                         (cpu.to_float, (Va(0),)),
+                         (cpu.to_bits, (True,)),
+                         (cpu.to_bits, (Real(1.0),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
