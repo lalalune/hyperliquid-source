@@ -48,6 +48,31 @@ def test_null_element_skipped():
     assert ops == [("free_buffer", 8), ("free_inner", 0x18)]
 
 
+def test_null_element_qword_spellings_skipped():
+    # The element slot is a qword pointer like the inner
+    # pointer: 0 and 2**64 wrapping to it are the same null
+    # element the walk skips. A bool, an int subclass masking
+    # to zero, or a nonzero spelling cannot spell it.
+    for element in (0, 1 << 64):
+        ops = nested_array_teardown(
+            {"elements": [element], "begin_nonnull": True,
+             "buffer_bytes": 8})
+        assert ops == [("free_buffer", 8), ("free_inner", 0x18)]
+
+    class LyingZero(int):
+        def __and__(self, other):
+            return 0
+
+    def holder(element):
+        return {"elements": [element], "begin_nonnull": True,
+                "buffer_bytes": 8}
+
+    _expect_value_error(lambda: nested_array_teardown(holder(False)))
+    _expect_value_error(
+        lambda: nested_array_teardown(holder(LyingZero(0x1000))))
+    _expect_value_error(lambda: nested_array_teardown(holder(0x1000)))
+
+
 def test_inline_string_skips_string_free():
     ops = nested_array_teardown(
         {"elements": [{"string_alloc": False, "capacity": 7}],
