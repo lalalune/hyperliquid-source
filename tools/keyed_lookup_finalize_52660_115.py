@@ -58,6 +58,21 @@ def _exact(value, name):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash with a raw
+    AttributeError -- for a deleted tree slot, after the aux
+    callee had already run -- instead of the ValueError every
+    other malformed spelling gets. Only fields actually read
+    are checked.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
+
 class TreeNode:
     """One tree node: compared field plus left/right children."""
 
@@ -156,14 +171,16 @@ def lookup_52660(key, value1, value2, node, hooks,
                             ("payload", payload)):
         if not callable(hook):
             raise ValueError("hooks.%s is not callable" % hook_name)
+    root = _field(key, "root", "Key")
+    header = _field(key, "header", "Key")
     aux_lookup(key, value1, value2, node)
     # The aux callee is the acquire half of the 0x606ca40/0x60d52f0
     # pair, so its release must run on every exit after it -- in
     # particular when the payload callee (or a node-key guard in the
     # walk) raises, not only on the three normal return paths.
     try:
-        current = key.root
-        candidate = key.header
+        current = root
+        candidate = header
         seen = set()
         # Root, left and right each have their own qword test. A null
         # child terminates the walk while keeping any earlier candidate.
@@ -179,19 +196,22 @@ def lookup_52660(key, value1, value2, node, hooks,
                 # try, so the paired aux release still runs once.
                 raise ValueError("tree walk revisits a node")
             seen.add(id(current))
-            if _exact(current.key, "node key") < value1:
-                current = current.right
+            if _exact(_field(current, "key", "TreeNode"),
+                      "node key") < value1:
+                current = _field(current, "right", "TreeNode")
             else:
                 candidate = current
-                current = current.left
-        if candidate is key.header:
+                current = _field(current, "left", "TreeNode")
+        if candidate is header:
             return 0
-        candidate_key = _exact(candidate.key, "candidate key")
+        candidate_key = _exact(
+            _field(candidate, "key", "TreeNode"), "candidate key")
         if candidate_key >= value2:
             return 0
-        if type(node.fields) is not dict:
+        node_fields = _field(node, "fields", "Node")
+        if type(node_fields) is not dict:
             raise ValueError("node fields must be an exact dict")
-        node.fields[OUT1_OFFSET] = candidate_key
+        node_fields[OUT1_OFFSET] = candidate_key
         payload(node, candidate)
         return 1
     finally:
@@ -209,14 +229,16 @@ def finalize_6c680(node, value1, value2, hooks):
         raise ValueError("null node")
     if type(node) is not Node:
         raise ValueError("node is not an exact modelled node")
-    key = node.key
+    key = _field(node, "key", "Node")
     if _is_null_pointer(key):
-        if type(node.fields) is not dict:
+        node_fields = _field(node, "fields", "Node")
+        if type(node_fields) is not dict:
             raise ValueError("node fields must be an exact dict")
-        node.fields[FLAG_OFFSET] = 0
+        node_fields[FLAG_OFFSET] = 0
         return 0
     result = lookup_52660(key, value1, value2, node, hooks)
-    if type(node.fields) is not dict:
+    node_fields = _field(node, "fields", "Node")
+    if type(node_fields) is not dict:
         raise ValueError("node fields must be an exact dict")
-    node.fields[FLAG_OFFSET] = result
+    node_fields[FLAG_OFFSET] = result
     return result
