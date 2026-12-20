@@ -386,5 +386,36 @@ class ExactOperandTests(unittest.TestCase):
                          [7])
 
 
+class ExactPercentileInputs(unittest.TestCase):
+    def test_bool_float_and_shape_spellings_refused(self):
+        # compare_f64 let an int/bool spell an f64 operand,
+        # local_percentile_branch let count=False spell zero_count and
+        # int values/upper spell the f64 array, and a bool percentile
+        # spelled percentile 1 in the reward selection.
+        for call in (lambda: evidence.compare_f64(1, 2.0),
+                     lambda: evidence.compare_f64(True, 2.0),
+                     lambda: evidence.local_percentile_branch(False, [0.0], 100, 100.0),
+                     lambda: evidence.local_percentile_branch(1.0, [0.0], 100, 100.0),
+                     lambda: evidence.local_percentile_branch(1, (0.0,), 100, 100.0),
+                     lambda: evidence.local_percentile_branch(1, [0, 1], 100, 100.0),
+                     lambda: evidence.local_percentile_branch(1, [0.0], True, 100.0),
+                     lambda: evidence.local_percentile_branch(1, [0.0], 100, 100),
+                     lambda: evidence.model_reward_selection([True], [(1, 7)], 1),
+                     lambda: evidence.model_reward_selection((50.0,), [(1, 7)], 1),
+                     lambda: evidence.model_reward_selection(["50"], [(1, 7)], 1)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_exact_percentile_inputs_unchanged(self):
+        self.assertEqual(evidence.compare_f64(-1.0, 0.0), 'less')
+        self.assertEqual(evidence.compare_f64(float('nan'), 100.0), 'unordered')
+        self.assertEqual(evidence.local_percentile_branch(1, [0.0, 1.0], 100, 100.0),
+                         'continue')
+        self.assertEqual(evidence.local_percentile_branch(0, [0.0] * 101, 100, 100.0),
+                         'zero_count')
+        self.assertEqual(evidence.model_reward_selection([50.0], [(1, 7), (9, 9)], 10),
+                         [9])
+        self.assertEqual(evidence.model_reward_selection([50], [(1, 7)], 1), [7])
+
 if __name__ == '__main__':
     unittest.main()
