@@ -445,8 +445,46 @@ def main():
     test_pipeline_errors()
     test_putentity_size_boundaries()
     test_native_width_fields()
+    test_deleted_modelled_fields_refused()
     print("all %d checks passed" % CHECKS[0])
     return 0
+
+
+def test_deleted_modelled_fields_refused():
+    # A deleted modelled field crashed raw with AttributeError.
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+    for field in ("code", "subcode", "message"):
+        s = Status(4, 1, "x")
+        delattr(s, field)
+        refused(lambda s=s: repr(s), "deleted Status.%s repr" % field)
+    s = Status(4); del s.code
+    refused(lambda: s.ok, "deleted Status.code ok")
+    s = Status(4); del s.subcode
+    refused(lambda: s.to_bytes(), "deleted Status.subcode to_bytes")
+    for field in ("rep", "flags"):
+        b = WriteBatch(); delattr(b, field)
+        refused(lambda b=b: b.append_record("put", 0, b"k", b"v"),
+                "deleted WriteBatch.%s append" % field)
+    b = WriteBatch(); del b.rep
+    refused(lambda: b.count, "deleted WriteBatch.rep count")
+    refused(lambda: b.sequence, "deleted WriteBatch.rep sequence")
+    r = CfResolve(); del r.code
+    refused(lambda: r.ok, "deleted CfResolve.code ok")
+    for field in ("ts_size", "cf_id"):
+        r = CfResolve(); delattr(r, field)
+        refused(lambda r=r: run_operation("put", Status(), r, b"k", b"v"),
+                "deleted CfResolve.%s run" % field)
+    # message stays unread when guard and resolve are OK.
+    r = CfResolve(); del r.message
+    g = Status(); del g.message
+    out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
+    check(out.ok and batch.count == 1, "unread messages stay unread")
 
 
 if __name__ == "__main__":
