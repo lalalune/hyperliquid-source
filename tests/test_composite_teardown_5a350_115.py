@@ -353,3 +353,44 @@ def test_middle_walk_refuses_missing_backing_after_first_slot_wrap():
     except ValueError:
         return
     raise AssertionError("wrapped first slot requires backing before equality check")
+
+
+def test_deleted_fields_refused():
+    def refused(holder):
+        try:
+            destruct(holder)
+        except ValueError:
+            return
+        raise AssertionError("deleted field accepted")
+
+    for field in ("chunk_begin", "chunk_end", "chunk_ptr",
+                  "chunk_ptrs", "chunks", "records",
+                  "rec_a_begin", "rec_a_end",
+                  "rec_c_begin", "rec_c_end", "chunk_count"):
+        holder = _full_holder()
+        delattr(holder, field)
+        refused(holder)
+    for field in ("nodes", "buf_begin", "buf_count"):
+        holder = _full_holder()
+        delattr(holder.records[0xB000], field)
+        refused(holder)
+    holder = Holder(
+        chunk_ptr=0x8000, chunk_count=1,
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8000,
+        rec_c_end=0xB040, rec_c_begin=0xB000,
+        chunk_ptrs=[0x9000], chunks={},
+        records={0xB000: Record()})
+    del holder.rec_a_end
+    del holder.rec_c_begin
+    assert destruct(holder)[-1][0] == "free_chunk_array_tail"
+    holder = Holder(
+        chunk_ptr=None, chunk_count=2,
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8008,
+        rec_c_end=0xD040, rec_c_begin=0xD000,
+        chunk_ptrs=[0x9000, 0x9100],
+        chunks={0x9000: _empty_chunk(), 0x9100: _empty_chunk()},
+        records={0xB000: Record(), 0xD000: Record()})
+    del holder.chunk_count
+    assert destruct(holder)[-1] == ("return",)
