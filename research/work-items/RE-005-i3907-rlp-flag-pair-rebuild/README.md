@@ -107,6 +107,25 @@ the short and long declared sizes and failures before the final size check.
 change object code, relocations, a callee symbol, a diagnostic, a panic
 location, the frame range and a cleanup call in memory.
 
+### Replaying the same comparison on another builder
+
+[The first hosted run](https://github.com/lalalune/hyperliquid-source/actions/runs/50555493578/job/155993863665)
+matched the placed bytes but failed the JSON comparison. The U256 decoder
+in the pair object ended in `17hfd15b8917d737a1aE` on that runner and
+`17he81823e6d2cfc987E` in the recorded build. Changing only the pair
+build's crate metadata reproduced that difference locally.
+
+The recorded report retains the original symbols. Within a build, all
+ELF and call checks still use complete names. For the cross-build check
+only, `verify_record` matches the full legacy Rust name before its final
+`17h` + 16 lowercase hex digits + `E`. The mapping must be one-to-one
+across all rows. Two references to one symbol must stay together and
+the two U256 instantiations must stay distinct. Everything else, including
+the complete object bytes, relocation tuples, data and unwind evidence,
+must reproduce exactly. The two fresh builds still compare directly.
+Run the tests above for the runner spelling, a split, a collision and
+the other negative controls. See [replay results](replay.log).
+
 ## Attribution and limits
 
 [Cargo.lock](Cargo.lock) uses the pins of the [withdrawals build](../RE-002-i3929-p01-alloy-withdrawals-root/README.md)

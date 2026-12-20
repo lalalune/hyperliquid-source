@@ -23,7 +23,7 @@ class RlpPairRebuild(unittest.TestCase):
     def test_registered_once_as_dependencies(self):
         placed, report = V["inspect"](self.image, self.bodies)
         self.assertEqual(placed, (PACKET / "placed.bin").read_bytes())
-        self.assertEqual(json.dumps(report, indent=2) + "\n", (PACKET / "records.json").read_text())
+        V["verify_record"](report, (PACKET / "records.json").read_bytes())
         self.assertEqual(len(placed), 5964)
         shard = "research/byte-windows/dep-alloy-rlp-flag-pair.json"
         index = json.loads((ROOT / "research/byte-windows.json").read_bytes())
@@ -36,6 +36,54 @@ class RlpPairRebuild(unittest.TestCase):
             self.assertEqual(w["end"] - w["start"], record["placed_equal"])
             self.assertEqual(w["source"]["body_sha256"], record["placed_sha256"])
             self.assertIsNone(w["relocations"])
+
+    def test_legacy_rust_identity_across_builds(self):
+        # The original Linux build and the GitHub runner used different
+        # hashes for the same two U256 references. Keep both uses together.
+        recorded = (PACKET / "records.json").read_bytes()
+        report = json.loads(recorded)
+        first, second = report["records"][0]["relocations"][:2]
+        saved = first[5]
+        self.assertEqual(saved, second[5])
+        other = saved[:-17] + "fd15b8917d737a1aE"
+        self.assertNotEqual(saved, other)
+        first[5] = second[5] = other
+        V["verify_record"](report, recorded)
+        self.assertEqual(first[5], other)
+
+        # Splitting one symbol or merging two independent instantiations
+        # must fail, even if the type-erased paths are identical.
+        second[5] = saved
+        with self.assertRaisesRegex(ValueError, "Rust symbol sharing"):
+            V["verify_record"](report, recorded)
+        second[5] = other
+        alternate = report["records"][-1]["relocations"][:2]
+        self.assertNotEqual(alternate[0][5], saved)
+        for field in alternate:
+            field[5] = other
+        with self.assertRaisesRegex(ValueError, "Rust symbol sharing"):
+            V["verify_record"](report, recorded)
+
+    def test_replay_keeps_other_evidence_exact(self):
+        recorded = (PACKET / "records.json").read_bytes()
+        for index, change in (
+            (0, lambda s: s.replace("ruint", "wrong")),
+            (0, lambda s: s[:-2] + "zE"),
+            (0, lambda s: s + ".extra"),
+            (2, lambda s: s + "_other"),
+            (3, lambda s: s.upper()),
+        ):
+            with self.subTest(index=index):
+                report = json.loads(recorded)
+                row = report["records"][0]["relocations"][index]
+                row[5] = change(row[5])
+                with self.assertRaises(ValueError):
+                    V["verify_record"](report, recorded)
+        for col, bad in enumerate([97, 9, -8, "alt_word", "0x4fb3340"]):
+            report = json.loads(recorded)
+            report["records"][0]["relocations"][0][col] = bad
+            with self.assertRaisesRegex(ValueError, "records.json differs"):
+                V["verify_record"](report, recorded)
 
     def reject(self, va, pos, reason):
         obj, section = self.bodies[va]

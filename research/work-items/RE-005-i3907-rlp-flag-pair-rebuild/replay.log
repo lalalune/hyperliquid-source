@@ -1,0 +1,59 @@
+RE-005 #3907 | RLP flag-pair replay | Linux x86-64 #115
+Original CI failure: https://github.com/lalalune/hyperliquid-source/actions/runs/50555493578/job/155993863665
+Original report and bytes from bc779538e4a6e07c3281fe091ecb045ddbcc9fc0
+Environment: Linux x86-64 (Ubuntu 24.04, WSL2)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+
+Rebuild the pair with an alternate crate disambiguator, in the packet directory:
+$ cargo +1.95.0 rustc --offline --locked --release --bin rlp-pair -- -Csave-temps -Ccodegen-units=1 -Cmetadata=rlp_replay_fixture
+Compare inspect() for these pair objects and the ordinary four-unit transaction objects with records.json.
+Placed image 8909dded4eb897afd7c703437f3c1c1b2c9a57adf860e69f2319e7a457cd85ca matches all 5964 bytes
+Original records.json 4ef3583b1f76887a50041ecea9c845ebb6230edcd681266b6c31636cf7c27ff9
+Alternate report 20b169813549762466507cc843480ee1c488dfd70ad2686259f9232cc103cc15
+Baseline exact text comparison: False different lines [25, 33]
+25 17he81823e6d2cfc987E" -> 17h33fbcb1badc73408E"
+33 17he81823e6d2cfc987E" -> 17h33fbcb1badc73408E"
+Replay with symbol correspondence: passed
+
+$ python3 -B -u research/work-items/RE-005-i3907-rlp-flag-pair-rebuild/verify.py --twice
+RE-005 #3907, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+20 frozen rows and 196608 two-byte cases: values, errors and cursor agree
+
+running 1 test
+36 list cases passed across the four typed RLP readers
+test tests::list_framing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+20 frozen rows and 196608 two-byte cases: values, errors and cursor agree
+
+running 1 test
+36 list cases passed across the four typed RLP readers
+test tests::list_framing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two clean builds agree
+0x298f160 new raw 692/706, 4 relocations, placed 706/706, unwind equal
+0x2987130 new raw 1151/1196, 12 relocations, placed 1196/1196, unwind equal
+0x29875e0 new raw 998/1046, 13 relocations, placed 1046/1046, unwind equal
+0x2987a00 new raw 1121/1166, 12 relocations, placed 1166/1166, unwind equal
+0x142f360 new raw 1801/1850, 15 relocations, placed 1850/1850, unwind equal
+0x2a00700 control raw 661/681, 5 relocations, placed 681/681, unwind equal
+0x2986c90 control raw 1144/1184, 11 relocations, placed 1184/1184, unwind equal
+0x4f01af0 control raw 701/715, 4 relocations, placed 715/715, unwind equal
+8909dded4eb897afd7c703437f3c1c1b2c9a57adf860e69f2319e7a457cd85ca placed.bin
+4ef3583b1f76887a50041ecea9c845ebb6230edcd681266b6c31636cf7c27ff9 records.json
+
+$ python3 -B tools/run_tests.py tests --only test_rlp_flag_pair_rebuild_115.py
+test_complete_bodies (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_complete_bodies) ... ok
+test_legacy_rust_identity_across_builds (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_legacy_rust_identity_across_builds) ... ok
+test_literal_and_panic_location (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_literal_and_panic_location) ... ok
+test_pair_edges (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_pair_edges) ... ok
+test_registered_once_as_dependencies (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_registered_once_as_dependencies) ... ok
+test_replay_keeps_other_evidence_exact (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_replay_keeps_other_evidence_exact) ... ok
+test_unwind_and_cleanup (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_unwind_and_cleanup) ... ok
+Ran 7 tests in 81.366s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """RE-005 #3907. Place and compare complete #115 Alloy decoder bodies, offline."""
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -243,6 +244,31 @@ def build(out):
     return functions(out / "release/deps")
 
 
+def verify_record(report, recorded):
+    """Compare a fresh build against the raw evidence from another host.
+
+    Within one build inspect() uses the full symbol. Across builds allow a
+    bijection of legacy rustc disambiguators only, preserving the entire path
+    and which relocations share a referent. Never rewrite the saved record.
+    """
+    original = json.loads(recorded)
+    replay = copy.deepcopy(report)
+    forward, reverse = {}, {}
+    legacy = re.compile(r"(_ZN[1-9][0-9]*[a-zA-Z_][a-zA-Z0-9_.$]*)17h[0-9a-f]{16}E")
+    for old, new in zip(original["records"], replay["records"], strict=True):
+        for prior, field in zip(old["relocations"], new["relocations"], strict=True):
+            expected, actual = prior[5], field[5]
+            stem = legacy.fullmatch(actual)
+            if stem is None:
+                continue
+            other = legacy.fullmatch(expected)
+            require(other and other[1] == stem[1], "Rust symbol path")
+            require(forward.setdefault(actual, expected) == expected and
+                    reverse.setdefault(expected, actual) == actual, "Rust symbol sharing")
+            field[5] = expected
+    require((json.dumps(replay, indent=2) + "\n").encode() == recorded, "records.json differs")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate placed.bin and records.json")
@@ -268,8 +294,12 @@ def main():
                           ("records.json", (json.dumps(report, indent=2) + "\n").encode())):
         if args.write:
             (HERE / name).write_bytes(content)
-        require((HERE / name).read_bytes() == content, f"rebuild differs: {name}")
-        print(digest(content), name)
+        recorded = (HERE / name).read_bytes()
+        if name == "records.json":
+            verify_record(report, recorded)
+        else:
+            require(recorded == content, f"rebuild differs: {name}")
+        print(digest(recorded), name)
 
 
 if __name__ == "__main__":
