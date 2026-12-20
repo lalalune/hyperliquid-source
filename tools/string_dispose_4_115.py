@@ -44,6 +44,20 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name, label):
+    """Read a modelled field, refusing a deleted slot.
+
+    A field deleted after construction used to crash with a raw
+    AttributeError (or KeyError for a dropped fields entry)
+    instead of the ValueError every other malformed spelling
+    gets. Only the field actually read is checked, so the
+    capacity/pointer of an inline string stay unread.
+    """
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("%s is missing field %r" % (label, name)) from None
+
 
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
@@ -97,19 +111,27 @@ def dispose_record_strings(record):
     # any, so a lying later field cannot leave earlier frees
     # reported for a refused record. Inline capacities and
     # pointers stay unread, as the routine leaves them.
-    if type(record) is not Record or type(record.fields) is not dict:
+    if type(record) is not Record:
+        raise ValueError("record must be an exact Record with an exact fields dict")
+    fields = _field(record, "fields", "Record")
+    if type(fields) is not dict:
         raise ValueError("record must be an exact Record with an exact fields dict")
     plan = []
     for offset in FIELD_OFFSETS:
-        field = record.fields[offset]
+        if offset not in fields:
+            raise ValueError("missing string field %#x" % offset)
+        field = fields[offset]
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
-        if type(field.inline) is not bool:
+        inline = _field(field, "inline", "StringField")
+        if type(inline) is not bool:
             raise ValueError("inline must be an exact bool")
-        if field.inline:
+        if inline:
             continue
-        if type(field.pointer) is not str or not field.pointer:
+        pointer = _field(field, "pointer", "StringField")
+        if type(pointer) is not str or not pointer:
             raise ValueError("pointer must be a non-empty exact string")
-        plan.append((field.pointer,
-                     (_qword("capacity", field.capacity) + 1) & MASK64))
+        capacity = _field(field, "capacity", "StringField")
+        plan.append((pointer,
+                     (_qword("capacity", capacity) + 1) & MASK64))
     return plan

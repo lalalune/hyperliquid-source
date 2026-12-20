@@ -139,6 +139,30 @@ def main():
                       make_record([False] * 4, [EvilAnd(7)] * 4)),
                   "int-subclass heap capacity rejected")
 
+
+    # Deleted modelled fields refuse with ValueError, not a raw
+    # AttributeError/KeyError; inline capacity/pointer stay unread.
+    gone = make_record([False] * 4, [7] * 4)
+    del gone.fields
+    expect_raises(ValueError, lambda: dispose_record_strings(gone),
+                  "deleted fields refused")
+    dropped = make_record([False] * 4, [7] * 4)
+    del dropped.fields[FIELD_OFFSETS[-1]]
+    expect_raises(ValueError, lambda: dispose_record_strings(dropped),
+                  "dropped fields entry refused")
+    for slot in ("inline", "capacity", "pointer"):
+        broken = make_record([False] * 4, [7] * 4)
+        delattr(broken.fields[FIELD_OFFSETS[-1]], slot)
+        expect_raises(
+            ValueError,
+            lambda broken=broken: dispose_record_strings(broken),
+            "deleted heap %s refused" % slot)
+    unread = make_record([True] * 4, [7] * 4)
+    del unread.fields[FIELD_OFFSETS[0]].capacity
+    del unread.fields[FIELD_OFFSETS[0]].pointer
+    check(dispose_record_strings(unread) == [],
+          "deleted inline capacity/pointer unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
