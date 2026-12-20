@@ -1896,7 +1896,8 @@ pub fn outcome_templates_json(rows: &[OutcomeTemplateEntry]) -> String {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Aqav2InterestEntry {
-    pub timestamp: u64,
+    /// Calendar day in Chrono NaiveDate text, as supplied for DailyUserVlmEntry.
+    pub date: String,
     pub usdc_supply: String,
     pub effective_rate: String,
     pub interest: String,
@@ -1912,7 +1913,10 @@ pub fn aqav2_interest_history_json(rows: Option<&[Aqav2InterestEntry]>) -> Strin
         if i != 0 {
             out.push(',');
         }
-        let _ = write!(out, r#"[{},{{"usdcSupply":"#, r.timestamp);
+        // 0x2eb7720 writes the date through 0x2eac0b0 before the supply record.
+        out.push('[');
+        write_json_str(&mut out, &r.date);
+        out.push_str(r#",{"usdcSupply":"#);
         write_json_str(&mut out, &r.usdc_supply);
         out.push_str(r#","effectiveRate":"#);
         write_json_str(&mut out, &r.effective_rate);
