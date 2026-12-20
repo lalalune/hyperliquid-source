@@ -81,9 +81,13 @@ class PipelineGroupPass:
         # walking keys/characters mid-run. Validate into locals
         # and store only once every check has passed, so a
         # refused run leaves count/cursor/slots untouched.
+        missing = object()
         for name in ("inline", "heap", "groups"):
-            if type(getattr(self, name)) is not list:
+            if type(getattr(self, name, missing)) is not list:
                 raise ValueError("%s must be a list" % name)
+        if getattr(self, "count", missing) is missing \
+                or getattr(self, "f30", missing) is missing:
+            raise ValueError("count/f30 fields must be stored")
         count = _signed_dword(self.count, "count")
         if count < 0:
             raise ValueError("count must be a non-negative integer")
@@ -115,6 +119,12 @@ class PipelineGroupPass:
 
     def run(self):
         """Run the step; return the per-group callee call list."""
+        # Exact pass object only: a subclass can spell count,
+        # cursor and the stored vectors through properties that
+        # answer differently at the check and at the mutation, so
+        # the zero-fill/call list need not be the stored state's.
+        if type(self) is not PipelineGroupPass:
+            raise ValueError("pass object must be exact")
         self._check()
         count = self.count
         if count > 8:
