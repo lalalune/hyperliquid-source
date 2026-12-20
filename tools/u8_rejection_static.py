@@ -97,6 +97,18 @@ def constructor_graph(data):
 
 
 def has_path(edges, start, end, blocked=None):
+    # The certificate graph is exact int nodes with exact list
+    # adjacency: bool/float start/end/blocked spellings compare
+    # exactly like the node addresses they alias, a str/tuple
+    # adjacency iterates as foreign nodes, and a node missing
+    # from the graph crashed with KeyError instead of refusing.
+    if (type(edges) is not dict or type(start) is not int
+            or type(end) is not int
+            or (blocked is not None and type(blocked) is not int)
+            or any(type(node) is not int or type(nexts) is not list
+                   or any(type(n) is not int for n in nexts)
+                   for node, nexts in edges.items())):
+        raise ValueError('has_path requires an exact int graph')
     pending, seen = [start], set()
     while pending:
         v = pending.pop()
@@ -105,6 +117,8 @@ def has_path(edges, start, end, blocked=None):
         if v == end:
             return True
         seen.add(v)
+        if v not in edges:
+            raise ValueError('has_path node is not in the graph')
         pending.extend(edges[v])
     return False
 
