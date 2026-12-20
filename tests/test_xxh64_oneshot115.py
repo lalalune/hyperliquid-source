@@ -136,5 +136,60 @@ class StridedInputTests(unittest.TestCase):
         self.assertEqual(stream.digest(), 0x44BC2CF5AD770999)
 
 
+class ExactSeedAndDataTests(unittest.TestCase):
+    """Model-only spellings; no captured target is opened."""
+
+    def test_seed_and_length_must_be_exact_ints(self):
+        # True aliased seed 1 in the model, the reference, the null
+        # rule and the stream; 1.0 crashed raw in the mask; a bool
+        # length aliased length 1 in the null rule.
+        class Seed(int):
+            pass
+
+        for seed in (True, 1.0, Seed(1), '1'):
+            with self.assertRaises(ValueError):
+                m.xxh64_model(b'abc', seed)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(b'abc', seed)
+            with self.assertRaises(ValueError):
+                m.xxh64_null(seed, 0)
+            with self.assertRaises(ValueError):
+                m.XXH64Stream(seed)
+        for length in (True, 1.0, '9'):
+            with self.assertRaises(ValueError):
+                m.xxh64_null(0, length)
+        # Exact ints still wrap at the native u64/usize width.
+        self.assertEqual(m.xxh64_model(b'', 1 << 64), 0xEF46DB3751D8E999)
+        self.assertEqual(m.xxh64_model(bytes(range(64)), (1 << 64) + 1),
+                         m.xxh64_model(bytes(range(64)), 1))
+        self.assertEqual(m.xxh64_null(0, 1 << 64), m.xxh64_null(0, 0))
+
+    def test_data_must_be_a_byte_buffer(self):
+        # A list/tuple of ints hashed as its bytes on the short
+        # path; a str crashed raw; signed/wide-element views read
+        # values no byte buffer holds.
+        class Buffer(bytes):
+            pass
+
+        for data in ([97, 98, 99], (97, 98, 99), 'abc', Buffer(b'abc'),
+                     memoryview(b'abcdef').cast('H'),
+                     memoryview(b'abc').cast('b')):
+            with self.assertRaises(ValueError):
+                m.xxh64_model(data)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(data)
+            with self.assertRaises(ValueError):
+                m.XXH64Stream(0).update(data)
+        # The pinned spellings hash exactly as before.
+        self.assertEqual(m.xxh64_model(bytearray(b'abc')),
+                         0x44BC2CF5AD770999)
+        self.assertEqual(m.xxh64_model(memoryview(b'abc')),
+                         0x44BC2CF5AD770999)
+        stream = m.XXH64Stream(0)
+        stream.update(bytearray(b'ab'))
+        stream.update(memoryview(b'c'))
+        self.assertEqual(stream.digest(), 0x44BC2CF5AD770999)
+
+
 if __name__ == '__main__':
     unittest.main()

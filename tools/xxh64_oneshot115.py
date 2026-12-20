@@ -158,9 +158,38 @@ def _avalanche(h):
     return h
 
 
+def _exact_seed(seed):
+    # The seed register is u64: an exact int wraps at 64 bits, but a
+    # bool/subclass/float spelling must not alias a native seed
+    # (True hashed as seed 1; 1.0 crashed raw in the mask).
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact u64 int')
+    return seed & MASK64
+
+
+def _checked_data(data):
+    # Only the pinned buffer spellings: bytes/bytearray, or a
+    # contiguous one-dimensional unsigned-byte memoryview (the
+    # strided/multi-dimensional views are refused, as before).
+    # Anything else -- a list/tuple of ints hashed as its bytes, a
+    # str crashing raw, a signed/wide-element view reading values
+    # no byte buffer holds -- is not the caller's buffer.
+    if type(data) is bytes:
+        return data
+    if type(data) is bytearray:
+        return bytes(data)
+    if isinstance(data, memoryview) and data.ndim == 1 \
+            and data.c_contiguous and data.format == 'B':
+        return data.tobytes()
+    raise ValueError('data must be a contiguous byte buffer')
+
+
 def xxh64_null(seed, length):
     """The null-input rule: no buffer load, h = seed + P5 + n, avalanche."""
-    return _avalanche((seed + P5 + length) & MASK64)
+    seed = _exact_seed(seed)
+    if type(length) is not int:
+        raise ValueError('length must be an exact usize int')
+    return _avalanche((seed + P5 + (length & MASK64)) & MASK64)
 
 
 def _round_from_pre(pre):
@@ -179,16 +208,6 @@ def _tail8(h, data, i):
     return (rol64(h, 27) * P1 + P4) & MASK64
 
 
-def _refuse_strided(data):
-    # Indexing/bytes() would read gathered bytes from a strided
-    # view on the short path (and crash raw in struct on longer
-    # or multi-dimensional ones), hashing bytes that are not
-    # adjacent in the caller's buffer.
-    if isinstance(data, memoryview) and (
-            data.ndim != 1 or not data.c_contiguous):
-        raise ValueError('data must be a contiguous byte buffer')
-
-
 def xxh64_model(data, seed=0):
     """Transliteration of the disassembly at 0x61dae20..0x61db121.
 
@@ -197,7 +216,8 @@ def xxh64_model(data, seed=0):
     1-byte rounds, avalanche. ``data`` must be non-null (see
     ``xxh64_null`` for the null-pointer rule).
     """
-    _refuse_strided(data)
+    data = _checked_data(data)
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     # 0x61dae24..0x61dae48: rax = P5 + seed + n (kept for the short path).
@@ -270,7 +290,8 @@ def _merge(acc, val):
 
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 from the public specification (while loops)."""
-    _refuse_strided(data)
+    data = _checked_data(data)
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     if n >= 32:
@@ -325,6 +346,7 @@ class XXH64Stream:
         self.reset(seed)
 
     def reset(self, seed):
+        seed = _exact_seed(seed)
         self.seed = seed
         self.total = 0
         self.buf = bytearray()
@@ -335,8 +357,7 @@ class XXH64Stream:
         self.lanes_started = False
 
     def update(self, data):
-        _refuse_strided(data)
-        data = bytes(data)
+        data = _checked_data(data)
         self.total += len(data)
         self.buf += data
         while len(self.buf) >= 32:
