@@ -453,6 +453,12 @@ def selector(data, secs, start, end, table, minimum, count, unknown, value):
     """Evaluate only the selected compare/branch forms, never arbitrary x86."""
     if type(value) is not bytes:
         raise ValueError('selector input must be bytes')
+    if any(type(v) is not int for v in
+           (start, end, table, minimum, count, unknown)):
+        raise ValueError('selector bounds must be exact ints')
+    if not 0 <= start <= end <= (1 << 64) or not 0 <= table < (1 << 64) \
+            or minimum < 0 or count < 0 or unknown < 0:
+        raise ValueError('selector bounds out of range')
     if not minimum <= len(value) < minimum + count:
         return unknown
     raw, _ = read_va(data, secs, table + 4 * (len(value) - minimum), 4)
