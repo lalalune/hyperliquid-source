@@ -86,9 +86,21 @@ MASK32 = (1 << 32) - 1
 
 
 def _exact(name, value, mask):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Tag/extra/count are native dword/qword reads: an int
+    # subclass spelling can alias the mask through its own
+    # __and__, so only the exact integer spells the field.
+    if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
     return value & mask
+
+
+def _exact_string(node):
+    # The +0x20 string is modelled as exact str: a bytes/list/
+    # dict spelling has a length too, and would spell the
+    # inline/heap dispose size without being the string.
+    if type(node.s) is not str:
+        raise ValueError("node string is not an exact str: %r" % (node.s,))
+    return node.s
 
 
 def _validate_source(root):
@@ -104,6 +116,9 @@ def _validate_source(root):
         if id(node) in seen:
             raise ValueError("cyclic source tree")
         seen.add(id(node))
+        if type(node) is not Node:
+            raise ValueError("source node is not an exact Node")
+        _exact_string(node)
         _exact("tag", node.tag, MASK32)
         _exact("extra40", node.extra40, MASK64)
         stack.append(node.child)
@@ -145,22 +160,29 @@ class Container:
 
 def _dispose(node, events):
     """Dispose one node's string (binary order: the only string)."""
+    _exact_string(node)
     if not node.s_inline:
         events.append(("dispose", node.label, len(node.s) + 1))
 
 
 def _build(node, src):
     """Rebuild the string from src."""
-    node.s = src.s
+    node.s = _exact_string(src)
     node.s_inline = len(src.s) <= 15
 
 
 def _pop(pool):
     """Take one node from the pool, or return None when empty."""
+    if type(pool) is not list or len(pool) != 2:
+        raise ValueError("pool must be an exact [root, head] list")
     head = pool[1]
     if head is None:
         return None
+    if type(head) is not Node:
+        raise ValueError("pool head is not an exact Node")
     nxt = head.link
+    if nxt is not None and type(nxt) is not Node:
+        raise ValueError("pool link is not an exact Node")
     pool[1] = nxt
     if nxt is None:
         pool[0] = None
@@ -190,7 +212,11 @@ def _pop(pool):
 
 def _teardown(node, events, seen):
     """0x5d4cba0: child subtree, string dispose, delete 0x48, next."""
+    if type(events) is not list or type(seen) is not set:
+        raise ValueError("teardown needs an exact events list and seen set")
     while node is not None:
+        if type(node) is not Node:
+            raise ValueError("teardown node is not an exact Node")
         if id(node) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(node))
@@ -203,6 +229,10 @@ def _teardown(node, events, seen):
 
 def rebuilder(src, link, pool, events, counter):
     """Rebuild src's tree reusing pool nodes; return the new root."""
+    if type(src) is not Node or type(events) is not list \
+            or type(counter) is not list or len(counter) != 1 \
+            or type(counter[0]) is not int:
+        raise ValueError("rebuilder needs exact Node/events/counter shapes")
     node = _pop(pool)
     if node is None:
         node = Node("fresh%d" % counter[0])
@@ -248,6 +278,14 @@ def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
     if dst is src:
         return
+    if type(dst) is not Container or type(src) is not Container \
+            or type(events) is not list:
+        raise ValueError("assign needs exact Containers and events list")
+    if dst.root is not None and type(dst.root) is not Node:
+        raise ValueError("destination root is not an exact Node")
+    if dst.slot20 is not None and dst.slot20 != HEADER \
+            and type(dst.slot20) is not Node:
+        raise ValueError("destination +0x20 slot is not a Node/header")
     # Self-assign above reads nothing. Otherwise validate the source
     # fields (and the count, only when a root exists to install it
     # from) before detaching the old tree.
