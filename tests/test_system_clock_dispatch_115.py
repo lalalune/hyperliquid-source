@@ -276,5 +276,23 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(calls, [])
 
 
+class BufferSubclassTests(unittest.TestCase):
+    def test_buffer_subclass_spelling_refused(self):
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"\x01" + b"\x00" * 15
+
+        class LyingBytearray(bytearray):
+            def __bytes__(self):
+                return b"\x01" + b"\x00" * 15
+
+        for bad in (LyingBytes(b"\x00" * 16), LyingBytearray(16)):
+            with self.assertRaises(ValueError):
+                FactoryRecord(1, 2, functor=bad)
+        self.assertEqual(
+            FactoryRecord(1, 2, functor=bytearray(16)).functor,
+            b"\x00" * 16)
+
+
 if __name__ == "__main__":
     unittest.main()
