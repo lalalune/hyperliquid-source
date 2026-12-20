@@ -343,6 +343,8 @@ def run_operation(op, guard_status, resolve, key, value=None,
         out.code = INVALID_ARGUMENT
         out.message = NO_CF_HANDLE_MSG
         return out, None, None, None
+    if resolve is None:
+        raise ValueError("resolve must be an exact CfResolve for %s" % op)
     if not resolve.ok:
         out.code = _exact(resolve.code, 0xFF, "resolve code")
         out.message = resolve.message
@@ -354,8 +356,14 @@ def run_operation(op, guard_status, resolve, key, value=None,
         return out, None, None, None
     batch = WriteBatch()
     if op == "putentity":
+        if type(key) is not bytes:
+            raise ValueError("record key must be exact bytes")
+        if value is None:
+            raise ValueError("%s record requires a value" % op)
+        if type(value) is not bytes:
+            raise ValueError("%s record value must be exact bytes" % op)
         size_error = check_putentity_sizes(
-            len(key), len(key) + (len(value) if value is not None else 0))
+            len(key), len(key) + len(value))
         if size_error is not None:
             return size_error, batch, None, None
     _record, path = batch.append_record(
