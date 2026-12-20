@@ -764,5 +764,26 @@ class ExactSectionAndTableOperandsTest(unittest.TestCase):
             research.parse_fields('x' * 0x2b4)
 
 
+
+
+class LsdaOrderTest(unittest.TestCase):
+
+    def _lsda(self, entries):
+        body = b''.join(bytes(e) for e in entries)
+        data = b'\xff\xff\x01' + bytes([len(body)]) + body
+        sec = {'name': '.gcc_except_table', 'type': 1, 'flags': 2,
+               'address': 0x1000, 'offset': 0, 'size': len(data)}
+        return research.selected_lsda(data, [sec], {'start': 0x2000, 'end': 0x2010, 'lsda': 0x1000})
+
+    def test_lsda_requires_ordered_rows(self):
+        for entries in [[(0, 8, 0, 0), (4, 4, 0, 0)],
+                        [(8, 4, 0, 0), (0, 4, 0, 0)],
+                        [(0, 4, 0, 0), (0, 4, 0, 0)]]:
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                self._lsda(entries)
+        rows = self._lsda([(0, 4, 0, 0), (4, 4, 2, 1)])
+        self.assertEqual([(r['start_va'], r['end_va_exclusive']) for r in rows],
+                         [('0x2000', '0x2004'), ('0x2004', '0x2008')])
+
 if __name__ == '__main__':
     unittest.main()
