@@ -276,3 +276,42 @@ def test_colliding_qword_spellings_refuse_in_either_order():
     refuses(lambda: scan_list({1 + (1 << 64): root, 1: None}, 1))
     refuses(lambda: scan_list({1: None}, 1))
     assert scan_list({1: root}, 1) is None
+
+
+def test_respelled_node_field_keys_refuse_and_unread_arms_stay_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def refused(fn, what):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(what)
+    def nodes():
+        return {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+                "n1": {"next": "root", "a": 5, "b": 9, "flag": 0}}
+    for where, name in (("root", "next"), ("n1", "next"),
+                        ("n1", "flag"), ("n1", "a"), ("n1", "b")):
+        bad = nodes()
+        respell(bad[where], name)
+        refused(lambda bad=bad: scan_list(bad, "root"),
+                "respelled scan %s.%s accepted" % (where, name))
+    # The root's a/b/flag are never read, and a flagged node's
+    # a/b stay unread.
+    ok = nodes()
+    respell(ok["root"], "flag")
+    assert scan_list(ok, "root") == (5, 5)
+    ok = nodes()
+    ok["n1"]["flag"] = 1
+    respell(ok["n1"], "a")
+    assert scan_list(ok, "root") is None
+    for name in ("kind", "nxt", "down"):
+        bad = {"h": respell(
+            {"kind": 4, "nxt": "k", "down": None}, name),
+            "k": {"kind": 3, "nxt": None, "down": None}}
+        refused(lambda bad=bad: walk_chain(bad, "h", "sentinel"),
+                "respelled walk %s accepted" % name)
