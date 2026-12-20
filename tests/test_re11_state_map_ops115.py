@@ -112,5 +112,46 @@ class StateMapOps(unittest.TestCase):
         self.assertEqual(t.insert_slot(ctrl, 3, 0) in (1, 2, 3), True)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        class Mut(frozenset):
+            pass
+        self.assertEqual(t.fold(1, 1), 1)
+        self.assertEqual(t.w64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(t.hash_key(bytes(20), 1, 2), t.hash_key(bytes(20), 1, 2))
+        self.assertEqual(t.imm_size({}), 0)
+        self.assertEqual(t.imm_size({'imm': 1, 'op': 0xb0}), 1)
+        self.assertEqual(t.tsv([('a', 1)]), 'a\t1\n')
+        for fn, args in ((t.fold, (True, 1)),
+                         (t.fold, (1, Va(1))),
+                         (t.w64, (Blob(bytes(8)), 0)),
+                         (t.w64, (bytes(8), Va(0))),
+                         (t.hash_key, (Blob(bytes(20)), 1, 2)),
+                         (t.hash_key, (bytes(20), Va(1), 2)),
+                         (t.hash_key, (bytes(20), 1, True)),
+                         (lambda: t.hash_key(bytes(20), 1, 2, Mut()), ()),
+                         (lambda: t.imm_size(Map({})), ()),
+                         (t.tsv, (Keys([('a', 1)]),)),
+                         (t.tsv, (Got([('a', 1)]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

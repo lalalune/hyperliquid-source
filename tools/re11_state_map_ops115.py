@@ -158,15 +158,21 @@ def sweep(image, start, end):
 
 # ---------------------------------------------------------------- reconstruction: hash and probe
 def fold(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('fold requires exact int a/b')
     p = (a & M64) * (b & M64)
     return (p & M64) ^ (p >> 64)
 
 
 def w64(d, at):
+    if type(d) not in (bytes, bytearray) or type(at) is not int:
+        raise ValueError('w64 requires exact bytes/bytearray d and exact int at')
     return int.from_bytes(d[at:at + 8], "little")
 
 
 def hash_key(key, seed, g, mut=frozenset()):
+    if type(key) not in (bytes, bytearray) or type(seed) is not int or type(g) is not int or type(mut) is not frozenset:
+        raise ValueError('hash_key requires exact bytes/bytearray key, exact int seed/g and exact frozenset mut')
     """foldhash of a 20-byte address or a 32-byte word with the per-map seed and the global word."""
     k0, k1 = w64(key, 0), w64(key, 8)
     if "swap_words" in mut:
@@ -711,6 +717,8 @@ CONTROL_CASES, INSTALL_CONTROL_CASES = 160, 200
 
 
 def imm_size(form):
+    if type(form) is not dict:
+        raise ValueError('imm_size requires exact dict form')
     if "imm" not in form:
         return 0
     op = form["op"]
@@ -786,6 +794,8 @@ def detect_corruption_install(image, patch, n_cases):
 
 # ---------------------------------------------------------------- evidence
 def tsv(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('tsv requires exact list/tuple rows')
     return "".join("\t".join(str(x) for x in r) + "\n" for r in rows)
 
 
