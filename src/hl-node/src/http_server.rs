@@ -1,6 +1,7 @@
 //! Localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
+mod evm_call;
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
@@ -802,22 +803,6 @@ fn dispatch_evm_call(
         );
     };
 
-    // Enforce `evm_rpc::ExpensiveCallLimiter` on call/estimateGas. `eth_getLogs` takes its
-    // permit after admission and only for spans above 4 (#115 `0x2a2d37c`).
-    let selector = match canonical_method {
-        "eth_call" | "eth_estimateGas" => Some(LimiterSelector::CallOrEstimateGas),
-        _ => None,
-    };
-    if let Some(sel) = selector {
-        let outcome = state
-            .evm_limiter
-            .lock()
-            .expect("limiter lock")
-            .try_acquire(sel);
-        if outcome != PermitOutcome::Acquired {
-            return (200, "OK", RpcError::RateLimited.response(id_json));
-        }
-    }
     let params = json_field(body, b"params");
     let response = if canonical_method == "eth_feeHistory" {
         fee_history_response(params, state, id_json)
@@ -827,10 +812,19 @@ fn dispatch_evm_call(
             Err(error) => error.response(id_json),
         }
     };
-    if let Some(sel) = selector {
-        state.evm_limiter.lock().expect("limiter lock").release(sel);
-    }
     (200, "OK", response)
+}
+
+/// Releases an acquired `ExpensiveCallLimiter` permit on all exit paths.
+struct PermitGuard<'a> {
+    limiter: &'a Mutex<ExpensiveCallLimiter>,
+    selector: LimiterSelector,
+}
+
+impl Drop for PermitGuard<'_> {
+    fn drop(&mut self) {
+        self.limiter.lock().expect("limiter lock").release(self.selector);
+    }
 }
 
 fn evm_result(
@@ -925,10 +919,36 @@ fn evm_result(
             // No EVM block has been executed, so the local log set is empty.
             "[]".to_string()
         }
+        "eth_call" | "eth_estimateGas" => {
+            // #115 parses parameters before acquiring the CallOrEstimateGas permit
+            // (`0x2d08962` -> `0x2a2a2dd`, RE-011-eth-call-path-115).
+            let parsed = if method == "eth_call" {
+                evm_call::parse_call_params(params)?
+            } else {
+                evm_call::parse_estimate_params(params)?
+            };
+            let outcome = state
+                .evm_limiter
+                .lock()
+                .expect("limiter lock")
+                .try_acquire(LimiterSelector::CallOrEstimateGas);
+            if outcome != PermitOutcome::Acquired {
+                return Err(RpcError::RateLimited);
+            }
+            let _permit = PermitGuard {
+                limiter: &state.evm_limiter,
+                selector: LimiterSelector::CallOrEstimateGas,
+            };
+            if method == "eth_call" {
+                evm_call::execute_eth_call(&parsed, &eng, chain_id)?
+            } else {
+                evm_call::execute_eth_estimate_gas(&parsed, &eng, chain_id)?
+            }
+        }
         "eth_sendRawTransaction" => {
             return Err(rpc_params::send_raw_transaction(params, selector));
         }
-        // Headers, accounts, receipts and execution need an EVM database.
+        // Headers, accounts and receipts need an imported EVM database.
         _ => return Err(RpcError::Unavailable(method)),
     })
 }
@@ -1173,6 +1193,123 @@ mod tests {
             assert_eq!(reply.0, 200);
             assert_eq!(reply.2, r#"{"jsonrpc":"2.0","id":7,"result":"0x5f5e100"}"#);
         }
+    }
+
+    #[test]
+    fn eth_call_and_estimate_gas_parse_before_permit_and_release_on_all_outcomes() {
+        let dir = std::env::temp_dir().join(format!("hl-rpc-call-limiter-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let mut engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+        let rev_addr = [0x91u8; 20];
+        let rev_code = vec![0x60, 0x00, 0x60, 0x00, 0xfd];
+        engine
+            .evm_state_mut()
+            .set_contract(rev_addr, evm::keccak256(&rev_code), rev_code);
+        let halt_addr = [0x92u8; 20];
+        engine
+            .evm_state_mut()
+            .set_contract(halt_addr, evm::keccak256(&[0xfe]), vec![0xfe]);
+
+        let mut router = MethodRouter::new();
+        for method in ["eth_call", "eth_estimateGas"] {
+            router.register(method, method).unwrap();
+        }
+        let state = ServerState {
+            engine: Arc::new(RwLock::new(engine)),
+            evm_router: router,
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+            started_at: Instant::now(),
+            serve_info: false,
+            serve_evm_rpc: true,
+            shutdown: Arc::new(AtomicBool::new(false)),
+        };
+
+        // Hold the sole CallOrEstimateGas permit externally.
+        assert_eq!(
+            state
+                .evm_limiter
+                .lock()
+                .unwrap()
+                .try_acquire(LimiterSelector::CallOrEstimateGas),
+            PermitOutcome::Acquired
+        );
+
+        // Valid requests must be rate-limited while the permit is held.
+        for method in ["eth_call", "eth_estimateGas"] {
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":[{{"to":"0x0000000000000000000000000000000000000009"}}]}}"#
+            );
+            let (status, _, reply) = handle_evm_rpc(body.as_bytes(), &state);
+            assert_eq!(status, 200);
+            assert_eq!(
+                reply,
+                r#"{"jsonrpc":"2.0","id":1,"error":{"code":-32005,"message":"rate limited"}}"#
+            );
+
+            // Malformed params fail at decode (-32602) BEFORE touching the limiter (#115).
+            for bad in [
+                format!(r#"{{"jsonrpc":"2.0","id":2,"method":"{method}","params":[]}}"#),
+                format!(
+                    r#"{{"jsonrpc":"2.0","id":2,"method":"{method}","params":[{{"gas":"0x1","gas":"0x2"}}]}}"#
+                ),
+            ] {
+                let (_, _, bad_reply) = handle_evm_rpc(bad.as_bytes(), &state);
+                assert!(
+                    bad_reply.contains(r#""code":-32602"#),
+                    "{method} malformed params should return -32602 before limiter: {bad_reply}"
+                );
+            }
+        }
+
+        // Release the external permit, then verify every outcome releases its permit (no leak).
+        state
+            .evm_limiter
+            .lock()
+            .unwrap()
+            .release(LimiterSelector::CallOrEstimateGas);
+
+        let cases = [
+            // Success
+            r#"{"jsonrpc":"2.0","id":10,"method":"eth_call","params":[{"to":"0x0000000000000000000000000000000000000009"}]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":11,"method":"eth_estimateGas","params":[{"to":"0x0000000000000000000000000000000000000009"}]}"#.to_string(),
+            // Revert
+            format!(r#"{{"jsonrpc":"2.0","id":12,"method":"eth_call","params":[{{"to":"{}"}}]}}"#, format_hex_20(&rev_addr)),
+            format!(r#"{{"jsonrpc":"2.0","id":13,"method":"eth_estimateGas","params":[{{"to":"{}"}}]}}"#, format_hex_20(&rev_addr)),
+            // Halt (INVALID)
+            format!(r#"{{"jsonrpc":"2.0","id":14,"method":"eth_call","params":[{{"to":"{}"}}]}}"#, format_hex_20(&halt_addr)),
+            format!(r#"{{"jsonrpc":"2.0","id":15,"method":"eth_estimateGas","params":[{{"to":"{}"}}]}}"#, format_hex_20(&halt_addr)),
+            // Unavailable (historical block / non-empty override)
+            r#"{"jsonrpc":"2.0","id":16,"method":"eth_call","params":[{"to":"0x0000000000000000000000000000000000000009"},"0x9"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":17,"method":"eth_estimateGas","params":[{"to":"0x0000000000000000000000000000000000000009"},"latest",{"0x0000000000000000000000000000000000000009":{"balance":"0x1"}}]}"#.to_string(),
+        ];
+        for body in cases {
+            let (status, _, reply) = handle_evm_rpc(body.as_bytes(), &state);
+            assert_eq!(status, 200);
+            assert!(
+                !reply.contains("rate limited"),
+                "permit leaked before request {body}: {reply}"
+            );
+        }
+
+        // Permit pool must still be completely free after all cases.
+        assert_eq!(
+            state
+                .evm_limiter
+                .lock()
+                .unwrap()
+                .try_acquire(LimiterSelector::CallOrEstimateGas),
+            PermitOutcome::Acquired
+        );
+        state
+            .evm_limiter
+            .lock()
+            .unwrap()
+            .release(LimiterSelector::CallOrEstimateGas);
+
+        drop(state);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
 

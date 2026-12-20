@@ -7,10 +7,13 @@ use std::fmt;
 
 use evm_rpc::{
     ForwardError, ForwardErrorKind, JSONRPC_INVALID_PARAMS, JSONRPC_SERVER_ERROR, LogAdmission,
-    decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
+    RATE_LIMITED_CODE, decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
 };
 use serde::Deserialize;
 use serde_json::Value;
+
+/// Standard EIP-1474 / Ethereum JSON-RPC error code for EVM execution revert.
+const JSONRPC_EXECUTION_REVERTED: i32 = 3;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum RpcError {
@@ -19,6 +22,10 @@ pub(super) enum RpcError {
     /// An `eth_getLogs` admission error with the code and message of #115.
     Log(evm_rpc::RpcError),
     Forward(ForwardError),
+    /// EVM `REVERT` during `eth_call` or `eth_estimateGas`.
+    ExecutionReverted { message: String, data: Vec<u8> },
+    /// Non-revert EVM execution failure (out of gas, halt, insufficient funds, etc.).
+    Execution(String),
     /// The request needs EVM state that this engine does not hold. The message
     /// is local to the reconstruction, not a recovered #115 reply.
     Unavailable(&'static str),
@@ -28,14 +35,24 @@ pub(super) enum RpcError {
 impl RpcError {
     pub(super) fn response(&self, id: &str) -> String {
         let (code, data) = match self {
-            Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#),
-            Self::InvalidParams => (JSONRPC_INVALID_PARAMS, ""),
-            Self::Log(error) => (error.code, ""),
-            Self::Forward(error) => (error.jsonrpc_code, ""),
-            Self::Unavailable(_) | Self::RateLimited => (JSONRPC_SERVER_ERROR, ""),
+            Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
+            Self::InvalidParams => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::Log(error) => (error.code, String::new()),
+            Self::Forward(error) => (error.jsonrpc_code, String::new()),
+            Self::ExecutionReverted { data, .. } => {
+                let encoded = if data.is_empty() {
+                    String::new()
+                } else {
+                    format!(r#","data":"{}""#, evm::result_hex::format_result_bytes(data))
+                };
+                (JSONRPC_EXECUTION_REVERTED, encoded)
+            }
+            Self::RateLimited => (RATE_LIMITED_CODE, String::new()),
+            Self::Execution(_) | Self::Unavailable(_) => (JSONRPC_SERVER_ERROR, String::new()),
         };
+        let message = serde_json::to_string(&self.to_string()).expect("string serializes to JSON");
         format!(
-            r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":{code},"message":"{self}"{data}}}}}"#
+            r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":{code},"message":{message}{data}}}}}"#
         )
     }
 }
@@ -46,6 +63,9 @@ impl fmt::Display for RpcError {
             Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
+            Self::ExecutionReverted { message, .. } | Self::Execution(message) => {
+                f.write_str(message)
+            }
             Self::Unavailable(method) => {
                 write!(f, "{method} requires EVM state that is not loaded")
             }
