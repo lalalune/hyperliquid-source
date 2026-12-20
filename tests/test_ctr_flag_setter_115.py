@@ -116,5 +116,23 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_location_exact_qword_rel(self):
+        import struct as _s
+        data = bytearray(200)
+        data[8:24] = _s.pack('<QII', 3, 6, 1)
+        data[100:103] = b'abc'
+        data = bytes(data)
+        with patch.object(packet, 'read_va', lambda buf, va, n: buf[va:va+n]):
+            self.assertEqual(packet.location(data, {0: 100}, 0), (b'abc', 6, 1))
+            # A float/bool rel key hash-equals the slot va, and a bool,
+            # negative or wider-than-qword relocated pointer aliases
+            # another address; all must be refused, not resolved.
+            for rel, va in (({0.0: 100}, 0), ({True: 100}, 1),
+                            ({0: True}, 0), ({0: -100}, 0),
+                            ({0: 100 + (1 << 64)}, 0), ({0: 100.0}, 0),
+                            ({1 << 64: 100}, 1 << 64), ({-8: 100}, -8)):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    packet.location(data, rel, va)
+
 if __name__ == '__main__':
     unittest.main()
