@@ -94,11 +94,15 @@ CALLEES = (0x5582180, 0x55817e0, 0x558b730, 0x5588d90)
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -106,6 +110,8 @@ def rip_target(data, va, prefix, length):
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel.get(va)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
@@ -115,6 +121,8 @@ def location(data, rel, va):
 
 
 def lea_census(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('lea_census requires exact bytes data and int target')
     base, code = text(data)
     count = 0
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -125,6 +133,11 @@ def lea_census(data, target):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -147,6 +160,8 @@ def bind(data, fdes):
             raise ValueError('divisor check failed')
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         hits = [f for f in fdes if f['start'] <= va < f['end']]
         if len(hits) != 1:
             raise ValueError(f'{va:#x} is not in one FDE')
@@ -182,6 +197,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
