@@ -327,6 +327,63 @@ def test_native_width_exactness():
         build_message(0, (b"A", 1))
 
 
+def test_exact_shapes_refuse_lying_spellings():
+    # A bytes subclass spells different content through
+    # __bytes__ than the buffer it holds; a dict spells the
+    # chain/pair/out record by key; subclasses spell slots and
+    # fields through __getitem__/properties.
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"EVIL"
+
+    class EvilList(list):
+        def __getitem__(self, index):
+            return 0x1111
+
+    class EvilDict(dict):
+        def __getitem__(self, key):
+            return 0x11111111 if key == "u32" else 0x2222
+
+    class EvilObj(Obj):
+        @property
+        def counter30(self):
+            return 0
+
+        @counter30.setter
+        def counter30(self, value):
+            pass
+
+    for make in (
+            lambda: build_message(0, (EvilBytes(b"AB"), 2)),
+            lambda: frame(0, 5, EvilBytes(b"MSG")),
+            lambda: pick_handler({i: WALKER for i in range(12)}),
+            lambda: pick_handler(EvilList([WALKER] * 12)),
+            lambda: build_message(0, {b"AB": 1, 2: 2}),
+            lambda: caller_out_copy(EvilDict(u32=1, u16=2)),
+            lambda: gate(EvilObj([WALKER] * 12, 10, 1, 0,
+                                 "target", lambda: 5), 5),
+            lambda: limit_check(_obj(slot20=None)),
+            lambda: twin_query(_obj(), 5, 0, (b"A", 1),
+                               handler=None,
+                               deliver=lambda *args: None),
+            lambda: twin_query(_obj(), 5, 0, (b"A", 1),
+                               handler=lambda index: 0,
+                               deliver=None)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying spelling accepted")
+    # Exact shapes still work, and the gate-skip arm leaves
+    # handler/deliver unread.
+    assert build_message(0, (b"AB", 2)).endswith(b"AB")
+    assert pick_handler(tuple([WALKER] * 12)) == 11
+    out, framed = twin_query(_obj(limit8=0), 5, 0, (b"A", 1))
+    assert framed is None
+    assert caller_out_copy(zero_out_record()) == (0, 0)
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
