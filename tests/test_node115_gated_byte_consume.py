@@ -114,5 +114,16 @@ class GatedByteConsume(unittest.TestCase):
                 self.assertEqual((out / name).read_bytes(), (b.PACKET / name).read_bytes())
 
 
+    def test_authenticate_gate_and_body_read_exactly(self):
+        for bad in (0, '', None, [], 1, 'yes'):
+            with self.assertRaises(ValueError):
+                b.extract(self.data, authenticate=bad)
+        self.assertEqual(b.extract(self.data, authenticate=True), self.record)
+        body = b.read_va(self.data, self.sec['.text'], b.START, b.END - b.START)
+        self.assertEqual(len(b.decode_body(body)), len(b.GRAMMAR))
+        with self.assertRaises(ValueError):
+            b.decode_body(bytearray(body))
+
+
 if __name__ == '__main__':
     unittest.main()
