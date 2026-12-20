@@ -64,7 +64,11 @@ def wide_relation(p,s,b):
         raise ValueError('parameter fields must be exact integers')
     if type(s) is not int or type(b) is not int or not 0<=s<=U64 or not 0<=b<=U64 \
             or not 0<=p['left_carry_shift']<64 or not 0<=p['right_factor']<=0xffffffff \
-            or not 0<=p['condition_opcode']<=0xff:
+            or not 0<=p['condition_opcode']<=0xff \
+            or not 0<=p['required_first_status']<=0xff \
+            or not 0<=p['fast_weight_offset']<=0xff \
+            or not 0<=p['fast_stride']<=0xff \
+            or not 0<=p['generic_weight_offset']<=0xff:
         raise ValueError('outside static unsigned-word domain')
     left_low=(s*2)&U64;left_high=s>>p['left_carry_shift']
     product=b*p['right_factor'];right_low=product&U64;right_high=product>>64
