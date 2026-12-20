@@ -101,6 +101,11 @@ def mersenne_step(seed):
     does not touch flags). The result is the true modulus except that
     a true 0 is represented as 0x7fffffff.
     """
+    # The seed is a native 31-bit word: bool/float spellings
+    # alias the integer seed (True steps exactly like 1, a
+    # float seed returns a float) instead of refusing.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
     v = seed * 0x41A7
     folded = (v & 0x7FFFFFFF) + (v >> 31)
     folded &= 0xFFFFFFFF
@@ -117,6 +122,11 @@ def advance_seed(seed, step, count):
     reaches step (size = iterations + 1) or the iteration count hits
     count (size = iterations + 2).
     """
+    # step/count are native words too: a float count never
+    # equals the integer iteration counter, so the advance
+    # could spin past its cap instead of refusing.
+    if type(seed) is not int or type(step) is not int or type(count) is not int:
+        raise ValueError("seed, step and count must be exact integers")
     if count <= 1:
         return seed, 1
     r12 = 1
