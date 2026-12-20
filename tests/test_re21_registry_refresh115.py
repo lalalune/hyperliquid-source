@@ -370,5 +370,25 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ExactLocateAndProbeTest(unittest.TestCase):
+    def test_locate_requires_exact_int_va_and_size(self):
+        image = object.__new__(evidence.Image)
+        image.data = bytes(0x1100)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 6,
+                           'address': 0, 'offset': 0x100, 'size': 0x1000}]
+        class Va(int):
+            pass
+        for va, size in ((True, 1), (0, True), (Va(0), 1), (0, Va(1))):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                image.locate(va, size)
+        self.assertEqual(image.locate(0, 1)[1], 0x100)
+
+    def test_probe20_requires_exact_int_controls(self):
+        with self.assertRaises(ValueError):
+            evidence.probe20([True] + [0xff] * 15, [None] * 16, 0, bytes(20))
+        self.assertIsNone(evidence.probe20([0xff] * 16, [None] * 16, 0,
+                                           bytes(20)))
+
+
 if __name__ == '__main__':
     unittest.main()
