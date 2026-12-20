@@ -218,6 +218,19 @@ def main():
             check("strided string view refused", False)
         except ValueError:
             check("strided string view refused", True)
+    # A 2-D cast view is C-contiguous, so it slipped past the
+    # strided check and bytes() flattened it into a string nobody
+    # supplied flat; a 0-d view likewise. Refuse on both arms.
+    for view in (memoryview(b"ab\x00\x00").cast("B", [2, 2]),
+                 memoryview(b"a").cast("B", [])):
+        for make in (lambda: construct_string(view),
+                     lambda: Node("Z", s20=view),
+                     lambda: Node("Z", s40=view)):
+            try:
+                make()
+                check("multi-dimensional string view refused", False)
+            except ValueError:
+                check("multi-dimensional string view refused", True)
     check("contiguous memoryview string reads",
           construct_string(memoryview(b"ab"))[0] == b"ab")
     mutated = Node("A")
