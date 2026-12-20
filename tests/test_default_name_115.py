@@ -325,6 +325,9 @@ def test_exact_name_shapes():
     raises(lambda: m.string_equal(
         (memoryview(b"aXbX")[::2], 2), (b"ab", 2)),
         "strided string_equal view")
+    raises(lambda: m.is_default_name(
+        memoryview(b"nullptr").cast("B", [1, 7]), 7),
+        "multi-dimensional name view")
     check(m.is_default_name(memoryview(b"nullptr"), 7),
           "contiguous memoryview name reads")
 

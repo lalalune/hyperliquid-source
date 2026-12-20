@@ -144,7 +144,10 @@ def _read_name(data, count):
     # nowhere contiguously in the caller's buffer).
     if type(data) not in (bytes, bytearray, memoryview) or (
             type(data) is memoryview and
-            (data.itemsize != 1 or not data.c_contiguous)):
+            (data.itemsize != 1 or data.ndim != 1
+             or not data.c_contiguous)):
+        # bytes() flattens a multi-dimensional view into name
+        # bytes memcmp never read as one buffer.
         raise TypeError("missing name bytes for memcmp")
     count = _exact_len("name length", count)
     data = bytes(data)
