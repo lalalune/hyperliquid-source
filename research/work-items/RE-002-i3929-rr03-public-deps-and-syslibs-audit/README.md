@@ -50,3 +50,5 @@ python3 -m unittest tests.test_i3929_rr03_public_deps_and_syslibs_115
 ```
 
 `audit.py --self-test` verifies 6 fail-closed negative controls: premature `rr03_status=approved`, wrong `#115` SHA-256, dropped `z_vendor` crate, external `Cargo.lock` source, missing `DT_NEEDED` library, and tampered `VERNEED` tag.
+
+`audit.py` reads ELF64 little-endian `DT_NEEDED`, GNU `VERNEED` (`.gnu.version_r`), and GNU `VERDEF` (`.gnu.version_d`) metadata using a strict stdlib-only pure-Python parser (`SHT_DYNAMIC`/`SHT_GNU_verneed`/`SHT_GNU_verdef` with linked `SHT_STRTAB`, plus `PT_DYNAMIC`+`PT_LOAD` fallback for section-stripped ELF64 binaries), so verification and unit tests run identically on macOS and minimal hosts where GNU `readelf` is absent. When `readelf` is present on `PATH`, `audit.py` cross-checks the pure-Python result against `readelf -d -V` (and falls back cleanly to the pure-Python parser if `readelf` is missing or fails).
