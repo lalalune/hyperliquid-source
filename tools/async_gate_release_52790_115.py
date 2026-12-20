@@ -107,10 +107,16 @@ def check_window(body, start, site, register):
     if sum(i.size for i in instructions) != len(body):
         raise ValueError(f'Incomplete caller window decode at {start:#x}')
     decoded = {i.address: (i.mnemonic, i.op_str) for i in instructions}
-    if decoded.get(site) != ('call', '0x5a52790'):
+    # The excerpt must end in the setup/call pair itself. Any
+    # earlier mov rdi, <register> spells a setup the native
+    # caller may not have: a later instruction can overwrite
+    # rdi before the call, and bytes after the call are not
+    # part of the caller excerpt the record certifies.
+    if not instructions or instructions[-1].address != site \
+            or decoded.get(site) != ('call', '0x5a52790'):
         raise ValueError(f'Caller window does not call the gate at {site:#x}')
-    moves = [pc for pc, v in decoded.items() if v == ('mov', f'rdi, {register}') and pc < site]
-    if not moves:
+    if len(instructions) < 2 or (instructions[-2].mnemonic,
+                                  instructions[-2].op_str) != ('mov', f'rdi, {register}'):
         raise ValueError(f'Caller window lacks the rdi setup at {site:#x}')
     return instructions
 
