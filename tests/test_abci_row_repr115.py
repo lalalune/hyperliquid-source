@@ -461,5 +461,30 @@ class ExactOperandAndTableRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             evidence.encoded_json({'a': float('nan')})
 
+
+
+class LsdaBranchRangeTest(unittest.TestCase):
+
+    def test_lsda_valid_table_and_u64_fde_range(self):
+        rows = evidence.lsda_rows(bytes.fromhex('ffff010400010000'), 0, 8,
+                                  {'start': 0x1000, 'end': 0x1010})
+        self.assertEqual([(r['start'], r['end']) for r in rows], [(0x1000, 0x1001)])
+        rows = evidence.lsda_rows(bytes.fromhex('ffff010400080000'), 0, 8,
+                                  {'start': (1 << 64) - 8, 'end': 1 << 64})
+        self.assertEqual([(r['start'], r['end']) for r in rows],
+                         [((1 << 64) - 8, 1 << 64)])
+        with self.assertRaises(ValueError):
+            evidence.lsda_rows(bytes.fromhex('ffff010400100000'), 0, 8,
+                               {'start': (1 << 64) - 8, 'end': (1 << 64) + 8})
+
+    def test_branch_sites_stay_in_u64_space(self):
+        for va, disp in [((1 << 64) - 2, -10), ((1 << 64) + 100, -200)]:
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                evidence.branch_bytes(b'\xe8' + struct.pack('<i', disp), va, 'call')
+        self.assertEqual(evidence.branch_bytes(b'\xe8' + struct.pack('<i', 0x10), 0x1000, 'call'),
+                         (5, 0x1015))
+        self.assertEqual(evidence.branch_bytes(b'\xe8' + struct.pack('<i', -5), (1 << 64) - 5, 'call'),
+                         (5, (1 << 64) - 5))
+
 if __name__ == '__main__':
     unittest.main()
