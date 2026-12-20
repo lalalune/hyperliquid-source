@@ -1,8 +1,10 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 
-from tools.link_staking_action_decode_115 import DIGEST, TARGET, generate, parse
+from tools.link_staking_action_decode_115 import (
+    DIGEST, TARGET, _relative_relocations, generate, parse)
 
 
 class LinkStakingActionDecode115Tests(unittest.TestCase):
@@ -37,6 +39,23 @@ class LinkStakingActionDecode115Tests(unittest.TestCase):
             bad.write_bytes(TARGET.read_bytes() + b'changed')
             with self.assertRaisesRegex(ValueError, 'wrong node #115 digest'):
                 parse(bad)
+
+    def test_conflicting_relocation_and_second_rela_refused(self):
+        slot = 0x6450ED8
+        secs = [{'name': '.rela.dyn', 'offset': 0, 'size': 48}]
+        conflicting = (struct.pack('<QQq', slot, 8, 0x1000)
+                       + struct.pack('<QQq', slot, 8, 0x2000))
+        with self.assertRaisesRegex(ValueError, 'conflicting relative'):
+            _relative_relocations(conflicting, secs)
+        identical = (struct.pack('<QQq', slot, 8, 0x1000)
+                     + struct.pack('<QQq', slot, 8, 0x1000))
+        self.assertEqual(_relative_relocations(identical, secs),
+                         {slot: 0x1000})
+        with self.assertRaisesRegex(ValueError, 'unsupported'):
+            _relative_relocations(identical, secs + secs)
+        with self.assertRaisesRegex(ValueError, 'unsupported'):
+            _relative_relocations(
+                identical, [{'name': '.rela.dyn', 'offset': 0, 'size': 25}])
 
 
 if __name__ == '__main__':
