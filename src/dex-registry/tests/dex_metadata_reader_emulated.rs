@@ -26,7 +26,7 @@ use dex_registry::{
 
 const ORACLE: &str =
     include_str!("../../../research/work-items/RE-007-i3920-dex-metadata-reader/oracle.tsv");
-const ROWS: usize = 1650;
+const ROWS: usize = 2207;
 
 fn hex(text: &str) -> Vec<u8> {
     (0..text.len())
@@ -478,6 +478,83 @@ fn oracle_covers_each_rule() {
     assert!(has("df-map", "expected a sequenced map"));
     assert!(has("main-empty", "expected a nonzero u64"));
     assert!(has("truncated-hip3-0", "err0"));
+    // Newly grounded #115 branches (formerly ReadError::Unmodeled).
+    assert!(has(
+        "um-env-bare-u1",
+        "unit variant, expected struct variant"
+    ));
+    assert!(has("um-env-reserved", "err2 marker=c1"));
+    assert!(has(
+        "um-var-map0",
+        "invalid type: map, expected variant identifier"
+    ));
+    assert!(has(
+        "um-hip3-key-i8-0",
+        "invalid type: integer `0`, expected field identifier"
+    ));
+    assert!(has("um-skip-ext32", "hip3 "));
+    assert!(has("um-limits-bin6-ok", "limits=1,2,3,4,5,6 "));
+    assert!(has("um-limits-bin7", "limits=1,2,3,4,5,6 "));
+    assert!(has("um-limits-bin5-zero-daily", "expected a nonzero u64"));
+    assert!(has(
+        "um-schema-bin0",
+        "invalid length 0, expected struct Hip3Schema with 7 elements"
+    ));
+    assert!(has("um-approved-bin0", ":00|"));
+    assert!(has("um-approved-bin1", "expected a boolean"));
+    assert!(has("um-feestate-bin1", "expected struct Hip3DeployerFee"));
+    assert!(has("um-fee-bin2-ok", "expected enum GrowthMode"));
+    assert!(has("um-guard-bin2-ok", "guard=1,2 "));
+    assert!(has("um-guard-bin3", "guard=1,2 "));
+    assert!(has("um-oiset-bin0", "set="));
+    assert!(has("um-oiset-bin1", "expected tuple struct Perp"));
+    assert!(has(
+        "um-ntli-u64-i64maxp1",
+        "invalid value 9223372036854775808 for NtliPriv when visiting u64"
+    ));
+    assert!(has("um-ntli-arr2-junk", "recent=3:42 "));
+    assert!(has("um-ntli-arr3", "err4 2"));
+    assert!(has("um-override-val-arr1", "override=5:6 "));
+    assert!(has("um-f64-u64-max", "df=1:43f0000000000000/0/-"));
+    assert!(has("um-bool-str", "err2 marker=a0 n=4"));
+    assert!(has("um-enum-map1-val-u5", "err2 marker=00"));
+    assert!(has("um-enum-map1-val-neg2", "err2 marker=e0"));
+    assert!(has("um-time-badutf8", "err7 valid_up_to=0 error_len=1"));
+    assert!(has("um-bs-pm-bin0", "bs= "));
+    assert!(has("um-bs-elem-bin1", "expected tuple struct User"));
+    assert!(has("um-ntl-arr2-deep", "01:42 "));
+    assert!(has("um-ntl-arr3", "err4 2"));
+    assert!(has("um-sch-act-u15", "unit variant, expected newtype variant"));
+    assert!(has("um-sch-act-map1-star-idx15", ",5:"));
+    assert!(has(
+        "um-addr-ext-dep-fixext1-pos",
+        "invalid type: byte array, expected u8"
+    ));
+    assert!(has(
+        "um-addr-ext-dep-fixext1-neg",
+        "invalid value: integer `-1`, expected u8"
+    ));
+    assert!(has(
+        "um-addr-ext-dep-fixext1-trunc-ty",
+        "err1 io kind=37 failed to fill whole buffer"
+    ));
+    assert!(has("um-addr-ext-dep-ext8-trunc-data", "err1 io kind=37"));
+    assert!(has(
+        "um-addr-ext-bs-key-fixext1-pos",
+        "invalid type: byte array, expected u8"
+    ));
+    assert!(has(
+        "um-addr-ext-ss-key-fixext1-neg",
+        "invalid value: integer `-1`, expected u8"
+    ));
+    assert!(has(
+        "um-float-fmt-1e23",
+        "floating point `100000000000000000000000.0`"
+    ));
+    assert!(has(
+        "um-float-fmt-1e30",
+        "floating point `1000000000000000000000000000000.0`"
+    ));
 }
 
 /// Altered models must disagree with the binary on at least one row each.
@@ -505,4 +582,23 @@ fn altered_models_are_rejected() {
     assert!(differs("envelope-map16-2", "hip3 "));
     // Main's bucket guard taking zero milliseconds.
     assert!(differs("main-empty", "main "));
+    // Limits/guard `BytesSeq` rejecting trailing bytes with LengthMismatch.
+    assert!(differs("um-limits-bin7", "err4 6"));
+    assert!(differs("um-guard-bin3", "err4 2"));
+    // Main `override_max_oi_per_second` using plain `u64` instead of `NtlPriv`.
+    assert!(differs("um-override-val-arr1", "err2 "));
+    // Signed field index accepted as a struct map key.
+    assert!(differs("um-hip3-key-i8-0", "hip3 "));
+    // Invalid UTF-8 `Str` treated as byte array instead of `ReadError::Utf8`.
+    assert!(differs("um-time-badutf8", "err6 "));
+    // `User`/`Address` rejecting `Ext` as `newtype struct` instead of entering `(i8, &[u8])`.
+    assert!(differs(
+        "um-addr-ext-dep-fixext1-pos",
+        "err6 invalid type: newtype struct"
+    ));
+    // Binary-expansion `{v:.1}` formatting for large integral floats (`1e23`).
+    assert!(differs(
+        "um-float-fmt-1e23",
+        "err6 invalid type: floating point `99999999999999991611392.0`"
+    ));
 }

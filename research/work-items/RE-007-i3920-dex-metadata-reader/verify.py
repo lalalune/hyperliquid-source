@@ -13,9 +13,9 @@ is taken as 0 (so `%fs:0` reads 0) and the 0x20 bytes at %fs-0x450 are a
 packet-local buffer holding keys k0/k1 and the initialized flag 1. No other
 byte of the binary is changed.
 
-    python3 -B research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --check
-    python3 -B research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --write
-    python3 -B research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --self-test
+    python3 -OB research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --check
+    python3 -OB research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --write
+    python3 -OB research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --self-test
 """
 from __future__ import annotations
 
@@ -36,8 +36,10 @@ IMG = R2.IMG
 ORACLE = HERE / "oracle.tsv"
 READER = (0x17B9270, 0x17B9505)  # MainOrHip3 enum reader
 HIP3 = (0x1C31270, 0x1C34292)  # struct variant MainOrHip3::Hip3
-MAIN = 0x1A568D0  # struct variant MainOrHip3::Main
-CALLS = {0x17B937B: HIP3[0], 0x17B93BF: MAIN}
+MAIN = (0x1A568D0, 0x1A5901F)  # struct variant MainOrHip3::Main
+VARIANT = (0x1B51F00, 0x1B525E9)  # MainOrHip3 variant identifier reader
+F64_READER = (0x3423120, 0x34233B4)  # rmp-serde f64 reader (df.df.fs)
+CALLS = {0x17B937B: HIP3[0], 0x17B93BF: MAIN[0]}
 # (VA, the 0x64-prefixed instruction bytes there).
 FS_SITES = [  # (VA, instruction bytes); FDE in the comment
     (0x1879457, "64488b042500000000"),  # mov %fs:0x0,%rax          [0x1879450, 0x187948c)
@@ -49,9 +51,51 @@ FS_SITES = [  # (VA, instruction bytes); FDE in the comment
     (0x2B52290, "64498b2c24"),  # mov %fs:(%r12),%rbp
     (0x2B52295, "644d8b6c2408"),  # mov %fs:0x8(%r12),%r13
     (0x2B5229F, "6449890424"),  # mov %rax,%fs:(%r12)
+    (0x2B52D84, "64807b1000"),  # cmpb $0x0,%fs:0x10(%rbx)        [0x2b52d40, 0x2b5311f)
+    (0x2B52D8B, "640f100b"),  # movups %fs:(%rbx),%xmm1
+    (0x2B52D8F, "6448ff03"),  # incq %fs:(%rbx)
     (0x2B55A81, "6441807c241000"),  # cmpb $0x0,%fs:0x10(%r12)   [0x2b55a50, 0x2b55e99)
     (0x2B55A8E, "64410f100c24"),  # movups %fs:(%r12),%xmm1
     (0x2B55A94, "6449ff0424"),  # incq %fs:(%r12)
+]
+# Static grounding for f32 (0xca) and 32-bit int->f64 paths that tools/x86_115.py
+# does not emulate (cvtss2sd and 32-bit cvtsi2sd).
+F64_JUMPTABLE = 0x77B6C8
+F64_JUMPTABLE_TARGETS = [
+    0x3423391, 0x34231AA, 0x34233A2, 0x342339E,  # 0xc0..=0xc3 (nil, reserved, false, true)
+    0x34231AA, 0x34231AA, 0x34231AA, 0x34231AA,  # 0xc4..=0xc7 (bin8/16/32, ext8)
+    0x34231AA, 0x34231AA, 0x3423141, 0x342328A,  # 0xc8..=0xcb (ext16/32, f32, f64)
+    0x3423206, 0x3423255, 0x34231E3, 0x34232F5,  # 0xcc..=0xcf (u8, u16, u32, u64)
+    0x34232BA, 0x3423227, 0x34231B8, 0x34232DE,  # 0xd0..=0xd3 (i8, i16, i32, i64)
+    0x34231AA, 0x34231AA, 0x34231AA, 0x34231AA,  # 0xd4..=0xd7 (fixext1/2/4/8)
+    0x34231AA, 0x34231AA, 0x34231AA, 0x34231AA,  # 0xd8..=0xdb (fixext16, str8/16/32)
+    0x34231AA, 0x34231AA, 0x34231AA, 0x34231AA,  # 0xdc..=0xdf (arr16/32, map16/32)
+    0x3423222,                                   # 0xe0        (neg fixint)
+]
+F64_RODATA = [
+    (0x456510, "000000000000f0bf000000000000f03f"),  # [-1.0, +1.0] sign table
+    (0x4559C0, "00000000000000800000000000000080"),  # sign-bit mask
+    (0x450180, "ffffffffffffff7fffffffffffffff7f"),  # magnitude mask
+]
+F32_CVTSS2SD_SITES = [
+    (0x342316C, F64_READER),  # f64 reader f32->f64 path
+    (0x43FA688, (0x43FA680, 0x43FA6F3)),  # variant identifier visit_f32
+    (0x43FF408, (0x43FF400, 0x43FF473)),  # field key visit_f32
+    (0x43FC175, (0x43FC170, 0x43FC1F4)),  # schema visit_f32
+    (0x43FB648, (0x43FB640, 0x43FB6B3)),  # approved visit_f32
+    (0x3819C08, (0x3819C00, 0x3819C73)),  # oiset visit_f32
+    (0x3819A08, (0x3819A00, 0x3819A73)),  # u64 visit_f32
+    (0x3813998, (0x3813990, 0x3813A03)),  # NonZeroU64 visit_f32
+    (0x15165F8, (0x15165F0, 0x1516663)),  # usize visit_f32
+    (0x41E48A8, (0x41E48A0, 0x41E4913)),  # NtliPriv visit_f32
+    (0x41E68F8, (0x41E68F0, 0x41E6963)),  # NtlPriv visit_f32
+    (0x3815778, (0x3815770, 0x38157E3)),  # bool visit_f32
+    (0x43FC8B8, (0x43FC8B0, 0x43FC923)),  # unit_enum visit_f32
+    (0x155D7E8, (0x155D7E0, 0x155D853)),  # time visit_f32
+    (0x45C6685, (0x45C6680, 0x45C6704)),  # pair_map visit_f32
+    (0x3811535, (0x3811530, 0x38115AE)),  # backstop elem visit_f32
+    (0x3811B55, (0x3811B50, 0x3811BCE)),  # df elem visit_f32
+    (0x3815878, (0x3815870, 0x38158E3)),  # l1map elem visit_f32
 ]
 TLS_LO, TLS_SIZE = (1 << 64) - 0x450, 0x20
 K0, K1 = 0x0123456789ABCDEF, 0xFEDCBA9876543210
@@ -546,6 +590,402 @@ def vectors():
                        ("main", env("Main", arr(mv)))]:
         for cut in range(len(data)):
             add("truncated-%s-%d" % (name, cut), data[:cut])
+    # Formerly-unmodeled #115 MessagePack branches (all run directly on #115).
+    def bin8(b):
+        return b"\xc4" + bytes([len(b)]) + b
+
+    def bin16(b):
+        return b"\xc5" + struct.pack(">H", len(b)) + b
+
+    def bin32(b):
+        return b"\xc6" + struct.pack(">I", len(b)) + b
+
+    def str8(b):
+        b = b.encode() if isinstance(b, str) else b
+        return b"\xd9" + bytes([len(b)]) + b
+
+    def str16(b):
+        b = b.encode() if isinstance(b, str) else b
+        return b"\xda" + struct.pack(">H", len(b)) + b
+
+    def str32(b):
+        b = b.encode() if isinstance(b, str) else b
+        return b"\xdb" + struct.pack(">I", len(b)) + b
+
+    def u8(v):
+        return b"\xcc" + bytes([v])
+
+    def u16(v):
+        return b"\xcd" + struct.pack(">H", v)
+
+    def u32(v):
+        return b"\xce" + struct.pack(">I", v)
+
+    def u64(v):
+        return b"\xcf" + struct.pack(">Q", v)
+
+    def i16(v):
+        return b"\xd1" + struct.pack(">h", v)
+
+    def i32(v):
+        return b"\xd2" + struct.pack(">i", v)
+
+    def i64(v):
+        return b"\xd3" + struct.pack(">q", v)
+
+    def hip3_with(idx, val):
+        c = list(full)
+        c[idx] = val
+        return env("Hip3", arr(c))
+
+    def main_with(idx, val):
+        c = list(mv)
+        c[idx] = val
+        return env("Main", arr(c))
+
+    def sch_with(idx, val):
+        c = R2.base(1)
+        c[idx] = val
+        return hip3_with(1, arr(c))
+
+    BAD_STR = b"\xa2\xff\xfe"
+    FIXEXT1 = b"\xd4\x01\x02"
+    FIXEXT2 = b"\xd5\x01\x02\x03"
+    FIXEXT4 = b"\xd6\x01\x02\x03\x04\x05"
+    FIXEXT8 = b"\xd7\x01" + bytes(range(8))
+    FIXEXT16 = b"\xd8\x01" + bytes(range(16))
+    EXT8_0 = b"\xc7\x00\x01"
+    EXT8_2 = b"\xc7\x02\x01\xaa\xbb"
+    EXT16_2 = b"\xc8\x00\x02\x01\xaa\xbb"
+    EXT32_2 = b"\xc9\x00\x00\x00\x02\x01\xaa\xbb"
+    RESERVED = b"\xc1"
+    F32_1_5 = b"\xca" + struct.pack(">f", 1.5)
+
+    # Bare variant indices, bin names, reserved, bad UTF-8, ext & truncated envelope headers.
+    for tag, value in [
+        ("bare-u0", b"\x00"), ("bare-u1", b"\x01"), ("bare-u8-0", u8(0)), ("bare-u8-1", u8(1)),
+        ("bare-u8-2", u8(2)), ("bare-u16-1", u16(1)), ("bare-u32-1", u32(1)), ("bare-u64-1", u64(1)),
+        ("bare-i8-0", i8(0)), ("bare-i8-1", i8(1)), ("bare-i8-neg1", i8(-1)), ("bare-i64-1", i64(1)),
+        ("bare-bin-Hip3", bin8(b"Hip3")), ("bare-bin-Main", bin8(b"Main")), ("bare-bin-Foo", bin8(b"Foo")),
+        ("reserved", RESERVED), ("str-badutf8", BAD_STR),
+        ("fixext2", FIXEXT2), ("fixext4", FIXEXT4), ("fixext8", FIXEXT8), ("fixext16", FIXEXT16),
+        ("ext8-0", EXT8_0), ("ext8-2", EXT8_2), ("ext16-2", EXT16_2), ("ext32-2", EXT32_2),
+        ("fixext1-trunc0", b"\xd4"), ("ext8-trunc0", b"\xc7"), ("ext8-trunc1", b"\xc7\x02"),
+        ("map16-trunc0", b"\xde"), ("map16-trunc1", b"\xde\x00"), ("map32-trunc2", b"\xdf\x00\x00"),
+    ]:
+        add("um-env-" + tag, value)
+    # Map/signed/u64/ext/reserved/badutf8 variant identifiers.
+    for tag, k in [
+        ("map0", mp([])), ("map1", mp([(s("a"), u(1))])), ("map16-0", b"\xde\x00\x00"), ("arr16-0", b"\xdc\x00\x00"),
+        ("i8-0", i8(0)), ("i8-1", i8(1)), ("i16-1", i16(1)), ("i32-1", i32(1)), ("i64-1", i64(1)),
+        ("u64-1", u64(1)), ("u64-2p32", u64(1 << 32)), ("u64max", u64((1 << 64) - 1)),
+        ("reserved", RESERVED), ("fixext1", FIXEXT1), ("ext8", EXT8_2),
+        ("str-badutf8", BAD_STR), ("bin-badutf8", bin8(b"\xff\xfe")),
+    ]:
+        add("um-var-" + tag, mp([(k, arr(full))]))
+    add("um-var-u64-0", mp([(u64(0), arr(mv))]))
+    # Struct map keys (signed indices, ext, reserved, bad UTF-8, u64) and IgnoredAny ext/f32/badutf8.
+    add("um-hip3-key-i8-0", env("Hip3", mp([(i8(i), v) for i, v in enumerate(full)])))
+    add("um-hip3-key-i8-99", env("Hip3", mp([(i8(99), u(1))] + [(s(n), v) for n, v in zip(HIP3_FIELDS[:3], full[:3])])))
+    add("um-hip3-key-i16-1", env("Hip3", mp([(i16(1), full[1]), (s("limits"), full[0]), (s("state"), full[2])])))
+    add("um-hip3-key-i32-2", env("Hip3", mp([(i32(2), full[2]), (s("limits"), full[0]), (s("schema"), full[1])])))
+    add("um-hip3-key-i64-0", env("Hip3", mp([(i64(0), full[0]), (s("schema"), full[1]), (s("state"), full[2])])))
+    add("um-hip3-key-i64-max", env("Hip3", mp([(i64((1 << 63) - 1), u(1))] + [(s(n), v) for n, v in zip(HIP3_FIELDS[:3], full[:3])])))
+    for tag, k in [
+        ("reserved", RESERVED), ("fixext1", FIXEXT1), ("map16", b"\xde\x00\x00"), ("arr16", b"\xdc\x00\x00"),
+        ("str-badutf8", BAD_STR), ("bin-badutf8", bin8(b"\xff\xfe")),
+        ("u64-2p32", u64(1 << 32)), ("u64max", u64((1 << 64) - 1)),
+    ]:
+        add("um-hip3-key-" + tag, env("Hip3", mp([(k, u(1))] + [(s(n), v) for n, v in zip(HIP3_FIELDS[:3], full[:3])])))
+    for tag, val in [
+        ("fixext1", FIXEXT1), ("fixext2", FIXEXT2), ("fixext4", FIXEXT4), ("fixext8", FIXEXT8),
+        ("fixext16", FIXEXT16), ("ext8-0", EXT8_0), ("ext8", EXT8_2), ("ext16", EXT16_2), ("ext32", EXT32_2),
+        ("f32", F32_1_5), ("str-badutf8", BAD_STR), ("bin-badutf8", bin8(b"\xff\xfe")), ("reserved", RESERVED),
+    ]:
+        add("um-skip-" + tag, env("Hip3", mp([(s("extra"), val)] + [(s(n), v) for n, v in zip(HIP3_FIELDS[:3], full[:3])])))
+    for tag, raw in [
+        ("fixext1-trunc0", b"\xd4"), ("fixext1-trunc1", b"\xd4\x01"), ("fixext2-trunc2", b"\xd5\x01\xaa"),
+        ("ext8-trunc0", b"\xc7"), ("ext8-trunc1", b"\xc7\x02"), ("ext8-trunc2", b"\xc7\x02\x01"),
+        ("ext8-trunc3", b"\xc7\x02\x01\xaa"),
+    ]:
+        add("um-skip-" + tag, env("Hip3", b"\x84" + s("extra") + raw))
+    # Float Unexpected formatting edge cases (including |v| >= 2^53).
+    for tag, val in [
+        ("neg0", f64(-0.0)), ("pos0", f64(0.0)), ("inf", b"\xcb\x7f\xf0" + bytes(6)),
+        ("ninf", b"\xcb\xff\xf0" + bytes(6)), ("nan", b"\xcb\x7f\xf8" + bytes(6)),
+        ("1e20", f64(1e20)), ("1e23", f64(1e23)), ("1e30", f64(1e30)), ("neg1e30", f64(-1e30)),
+        ("f64max", b"\xcb\x7f\xef\xff\xff\xff\xff\xff\xff"), ("1e-5", f64(1e-5)),
+    ]:
+        add("um-float-fmt-" + tag, env("Hip3", val))
+    # User/Address newtype struct entering Ext as (i8, &[u8]) across all 6 Address sites.
+    for tag, data in [
+        ("dep-fixext1-pos", sch_with(2, FIXEXT1)),
+        ("dep-fixext1-neg", sch_with(2, b"\xd4\xff\x02")),
+        ("dep-fixext1-trunc-ty", env("Hip3", b"\x93" + arr(limits()) + b"\x97" + s("a") + s("b") + b"\xd4")),
+        ("dep-fixext1-trunc-data", env("Hip3", b"\x93" + arr(limits()) + b"\x97" + s("a") + s("b") + b"\xd4\x01")),
+        ("dep-ext8-0-pos", sch_with(2, b"\xc7\x00\x05")),
+        ("dep-ext8-2-neg", sch_with(2, b"\xc7\x02\xff\xaa\xbb")),
+        ("dep-ext8-2-pos", sch_with(2, EXT8_2)),
+        ("dep-ext8-trunc-data", env("Hip3", b"\x93" + arr(limits()) + b"\x97" + s("a") + s("b") + b"\xc7\x02\x01\xaa")),
+        ("dep-ext32-max-neg", sch_with(2, b"\xc9\xff\xff\xff\xff\xff")),
+        ("dep-ext32-max-pos", sch_with(2, b"\xc9\xff\xff\xff\xff\x01")),
+        ("orc-fixext1-pos", sch_with(3, FIXEXT1)),
+        ("orc-fixext1-neg", sch_with(3, b"\xd4\xff\x02")),
+        ("fee-fixext1-pos", sch_with(4, FIXEXT1)),
+        ("fee-fixext1-neg", sch_with(4, b"\xd4\xff\x02")),
+        ("bs-key-fixext1-pos", hip3_with(3, arr([arr([arr([FIXEXT1, u(1)])])]))),
+        ("bs-key-fixext1-neg", hip3_with(3, arr([arr([arr([b"\xd4\xff\x02", u(1)])])]))),
+        ("ss-key-fixext1-pos", hip3_with(4, arr([arr([arr([FIXEXT1, NIL])])]))),
+        ("ss-key-fixext1-neg", hip3_with(4, arr([arr([arr([b"\xd4\xff\x02", NIL])])]))),
+        ("addrset-elem-pos", sch_with(6, arr([arr([s("setOracle"), arr([FIXEXT1])])]))),
+        ("addrset-elem-neg", sch_with(6, arr([arr([s("setOracle"), arr([b"\xd4\xff\x02"])])]))),
+    ]:
+        add("um-addr-ext-" + tag, data)
+    # Limits from bytes & all integer markers.
+    for tag, val in [
+        ("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("bin2", bin8(b"\x01\x02")),
+        ("bin5", bin8(b"\x01\x02\x03\x04\x05")), ("bin5-zero-daily", bin8(b"\x01\x02\x03\x04\x00")),
+        ("bin6-ok", bin8(b"\x01\x02\x03\x04\x05\x06")), ("bin6-hi", bin8(b"\xff\xfe\xfd\xfc\xfb\xfa")),
+        ("bin6-zero-daily", bin8(b"\x01\x02\x03\x04\x00\x06")), ("bin7", bin8(b"\x01\x02\x03\x04\x05\x06\x07")),
+        ("bin16-6", bin16(b"\x01\x02\x03\x04\x05\x06")), ("bin32-6", bin32(b"\x01\x02\x03\x04\x05\x06")),
+        ("badstr", BAD_STR), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-limits-" + tag, hip3_with(0, val))
+    add("um-limits-bin6-trunc", env("Hip3", b"\x96\xc4\x06\x01\x02"))
+    for tag, val in [
+        ("reserved", RESERVED), ("bin8", bin8(b"a")), ("bin16", bin16(b"a")), ("bin32", bin32(b"a")),
+        ("str8", str8("a")), ("str16", str16("a")), ("str32", str32("a")),
+        ("arr16", b"\xdc\x00\x00"), ("arr32", b"\xdd\x00\x00\x00\x00"),
+        ("map16", b"\xde\x00\x00"), ("map32", b"\xdf\x00\x00\x00\x00"),
+        ("fixext1", FIXEXT1), ("fixext2", FIXEXT2), ("fixext4", FIXEXT4), ("fixext8", FIXEXT8),
+        ("fixext16", FIXEXT16), ("ext8", EXT8_2), ("ext16", EXT16_2), ("ext32", EXT32_2), ("false", FALSE),
+    ]:
+        add("um-uint-" + tag, hip3_with(0, arr([val] + limits()[1:])))
+    for tag, val in [("bin16", bin16(b"a")), ("fixext1", FIXEXT1), ("reserved", RESERVED), ("false", FALSE)]:
+        add("um-nonzero-" + tag, hip3_with(0, arr(limits()[:4] + [val] + limits()[5:])))
+        add("um-usize-" + tag, hip3_with(0, arr(limits()[:5] + [val])))
+    add("um-limits-map-badutf8-key", hip3_with(0, mp([(BAD_STR, u(1))] + [(s(n), v) for n, v in zip(LIMIT_FIELDS, limits())])))
+    add("um-limits-map-u64max-key", hip3_with(0, mp([(u64((1 << 64) - 1), u(1))] + [(s(n), v) for n, v in zip(LIMIT_FIELDS, limits())])))
+    # Boxed schema from bytes & schema sub-items.
+    for tag, val in [
+        ("bin0", bin8(b"")), ("bin1", bin8(b"\x07")), ("bin16-0", bin16(b"")),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED), ("badstr", BAD_STR),
+    ]:
+        add("um-schema-" + tag, hip3_with(1, val))
+    add("um-schema-map-i8-0", hip3_with(1, mp([(i8(0), s("x")), (s("full_name"), s("y")), (s("deployer"), addr(1))])))
+    add("um-schema-map-badutf8-key", hip3_with(1, mp([(BAD_STR, u(1)), (s("name"), s("a")), (s("full_name"), s("b")), (s("deployer"), addr(1))])))
+    add("um-schema-map-u64-2p32", hip3_with(1, mp([(u64(1 << 32), u(1)), (s("name"), s("a")), (s("full_name"), s("b")), (s("deployer"), addr(1))])))
+    for tag, val in [
+        ("badutf8", BAD_STR), ("arr-neg", arr([b"\xff"] * 20)), ("arr-i8-pos", arr([i8(1)] * 20)),
+        ("arr-u16-255", arr([u16(255)] * 20)), ("arr-u16-256", arr([u16(256)] * 20)),
+        ("arr-i64-1", arr([i64(1)] * 20)), ("arr-u64max", arr([u64((1 << 64) - 1)])),
+        ("arr-nil", arr([NIL])), ("arr-true", arr([TRUE])), ("arr-f64", arr([f64(1.0)])),
+        ("arr-bin", arr([bin8(b"a")])), ("arr-str", arr([s("a")])), ("arr-fixext1", arr([FIXEXT1])),
+        ("arr-reserved", arr([RESERVED])),
+    ]:
+        add("um-sch-addr-" + tag, sch_with(2, val))
+    for tag, val in [
+        ("bin16", bin16(b"a")), ("str16", str16("a")), ("arr16", b"\xdc\x00\x00"),
+        ("map16", b"\xde\x00\x00"), ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED),
+    ]:
+        add("um-sch-oikey-" + tag, sch_with(5, arr([arr([val, u(2)])])))
+    for tag, val in [("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("badstr", BAD_STR), ("fixext1", FIXEXT1)]:
+        add("um-sch-oielem-" + tag, sch_with(5, arr([val])))
+        add("um-sch-subelem-" + tag, sch_with(6, arr([val])))
+    for idx in range(17):
+        add("um-sch-act-u%d" % idx, sch_with(6, arr([arr([u(idx), arr([])])])))
+    for idx in range(9):
+        add("um-sch-star-u%d" % idx, sch_with(6, arr([arr([mp([(s("hip3Star"), u(idx))]), arr([])])])))
+    for tag, act in [
+        ("bin", bin8(b"setOracle")), ("bin-badutf8", bin8(b"\xff\xfe")), ("str-badutf8", BAD_STR),
+        ("nil", NIL), ("arr0", arr([])), ("i8-0", i8(0)), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+        ("bare-star", s("hip3Star")), ("map0", mp([])),
+        ("map2", mp([(s("setOracle"), NIL), (s("haltTrading"), NIL)])),
+        ("map1-unit", mp([(s("setOracle"), NIL)])), ("map1-unit-u1", mp([(u(1), NIL)])),
+        ("map1-unit-bin", mp([(bin8(b"setOracle"), NIL)])), ("map1-unit-badval", mp([(s("setOracle"), u(1))])),
+        ("map1-key-nil", mp([(NIL, NIL)])), ("map1-key-map0", mp([(mp([]), NIL)])),
+        ("map1-key-u64max", mp([(u64((1 << 64) - 1), NIL)])), ("map1-key-badstr", mp([(BAD_STR, NIL)])),
+        ("map1-star-idx15", mp([(u(15), s("order"))])), ("map1-star-bin-key", mp([(bin8(b"hip3Star"), s("order"))])),
+        ("map1-star-bin-val", mp([(s("hip3Star"), bin8(b"order"))])), ("map1-star-nil", mp([(s("hip3Star"), NIL)])),
+        ("map1-star-map1", mp([(s("hip3Star"), mp([(s("order"), NIL)]))])),
+        ("map1-star-map0", mp([(s("hip3Star"), mp([]))])),
+        ("map1-star-map2", mp([(s("hip3Star"), mp([(s("order"), NIL), (s("cancel"), NIL)]))])),
+        ("map1-star-badval", mp([(s("hip3Star"), mp([(s("order"), u(1))]))])),
+        ("map1-star-badstr", mp([(s("hip3Star"), BAD_STR)])),
+    ]:
+        add("um-sch-act-" + tag, sch_with(6, arr([arr([act, arr([])])])))
+    for tag, val in [("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("map0", mp([])), ("u1", u(1)), ("fixext1", FIXEXT1), ("badstr", BAD_STR)]:
+        add("um-sch-addrset-" + tag, sch_with(6, arr([arr([s("setOracle"), val])])))
+    # State: bin0, bool markers, unit_enum variants/map keys/map values, time markers/badutf8.
+    add("um-state-bin0", hip3_with(2, bin8(b"")))
+    add("um-state-badstr", hip3_with(2, BAD_STR))
+    add("um-state-map-badutf8-key", hip3_with(2, mp([(BAD_STR, u(1)), (s("last_settlement_time"), s(T1))])))
+    for tag, val in [
+        ("i8-pos", i8(1)), ("i8-neg", i8(-1)), ("negfix", b"\xff"), ("f64", f64(1.0)), ("f64-0", f64(0.0)),
+        ("str", s("true")), ("str-badutf8", BAD_STR), ("str8", str8("a")), ("bin8", bin8(b"a")), ("bin16", bin16(b"a")),
+        ("arr0", arr([])), ("arr16", b"\xdc\x00\x00"), ("map0", mp([])), ("map16", b"\xde\x00\x00"),
+        ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED),
+    ]:
+        add("um-bool-" + tag, hip3_with(2, arr(state()[:4] + [val])))
+    for tag, val in [
+        ("bin-Na", bin8(b"Na")), ("bin-bad", bin8(b"XX")), ("bin-badutf8", bin8(b"\xff\xfe")),
+        ("str-badutf8", BAD_STR), ("i8-0", i8(0)), ("i8-neg1", i8(-1)), ("negfix", b"\xff"),
+        ("u64-2p32", u64(1 << 32)), ("u64max", u64((1 << 64) - 1)), ("true", TRUE), ("false", FALSE),
+        ("f64", f64(1.0)), ("arr0", arr([])), ("map0", mp([])), ("map2", mp([(s("Na"), NIL), (s("m"), NIL)])),
+        ("map1-key-u0", mp([(u(0), NIL)])), ("map1-key-u4", mp([(u(4), NIL)])),
+        ("map1-key-u64max", mp([(u64((1 << 64) - 1), NIL)])), ("map1-key-i8-1", mp([(i8(1), NIL)])),
+        ("map1-key-bin-Na", mp([(bin8(b"Na"), NIL)])), ("map1-key-bin-bad", mp([(bin8(b"XX"), NIL)])),
+        ("map1-key-badstr", mp([(BAD_STR, NIL)])), ("map1-key-nil", mp([(NIL, NIL)])),
+        ("map1-key-true", mp([(TRUE, NIL)])), ("map1-key-arr0", mp([(arr([]), NIL)])),
+        ("map1-key-map0", mp([(mp([]), NIL)])), ("map1-key-fixext1", mp([(FIXEXT1, NIL)])),
+        ("map1-val-u0", mp([(s("Na"), u(0))])), ("map1-val-u5", mp([(s("Na"), u(5))])),
+        ("map1-val-neg1", mp([(s("Na"), b"\xff")])), ("map1-val-neg2", mp([(s("Na"), b"\xfe")])),
+        ("map1-val-true", mp([(s("Na"), TRUE)])), ("map1-val-f64", mp([(s("Na"), f64(1.0))])),
+        ("map1-val-f32", mp([(s("Na"), F32_1_5)])), ("map1-val-str", mp([(s("Na"), s("x"))])),
+        ("map1-val-bin", mp([(s("Na"), bin8(b"x"))])), ("map1-val-arr0", mp([(s("Na"), arr([]))])),
+        ("map1-val-map0", mp([(s("Na"), mp([]))])), ("map1-val-fixext1", mp([(s("Na"), FIXEXT1)])),
+        ("map1-val-reserved", mp([(s("Na"), RESERVED)])), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-enum-" + tag, hip3_with(2, arr(state()[:3] + [val, TRUE])))
+    for tag, val in [
+        ("badutf8", BAD_STR), ("badutf8-mid", b"\xa5abc\xff\xfe"), ("true", TRUE), ("false", FALSE),
+        ("f64", f64(1.5)), ("arr0", arr([])), ("arr1", arr([s(T1)])), ("map0", mp([])),
+        ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED),
+    ]:
+        add("um-time-" + tag, hip3_with(2, arr([val] + state()[1:])))
+    # Backstop pair_map, elements, and NtlPriv sequences.
+    add("um-bs-bin0", hip3_with(3, bin8(b"")))
+    add("um-bs-badstr", hip3_with(3, BAD_STR))
+    for tag, val in [("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED), ("badstr", BAD_STR)]:
+        add("um-bs-pm-" + tag, hip3_with(3, arr([val])))
+    for tag, val in [
+        ("nil", NIL), ("true", TRUE), ("false", FALSE), ("f64", f64(1.5)), ("str", s("a")),
+        ("badstr", BAD_STR), ("map0", mp([])), ("bin0", bin8(b"")), ("bin1", bin8(b"\x01")),
+        ("bin2", bin8(b"\x01\x02")), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-bs-elem-" + tag, hip3_with(3, arr([arr([val])])))
+    for tag, val in [
+        ("arr1", arr([u(42)])), ("arr1-i8pos", arr([i8(42)])), ("arr1-i8neg", arr([i8(-1)])),
+        ("arr1-u64max", arr([u64((1 << 64) - 1)])), ("arr1-str", arr([s("a")])), ("arr1-nil", arr([NIL])),
+        ("arr2", arr([u(42), u(43)])), ("arr2-junk", arr([u(42), s("junk")])),
+        ("arr2-deep", arr([u(42), arr([mp([(s("a"), NIL)])])])), ("arr2-reserved", arr([u(42), RESERVED])),
+        ("arr3", arr([u(42), s("a"), u(99)])), ("arr3-slot1-res", arr([u(42), RESERVED, u(99)])),
+        ("f64", f64(1.5)), ("map0", mp([])), ("bin0", bin8(b"")), ("bin1", bin8(b"\x2a")),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED), ("badstr", BAD_STR),
+    ]:
+        add("um-ntl-" + tag, hip3_with(3, arr([arr([arr([addr(1), val])])])))
+    # Star state (ss), approved user state, and mes.
+    for tag, val in [("bin0", bin8(b"")), ("ext8", EXT8_2), ("reserved", RESERVED), ("badstr", BAD_STR)]:
+        add("um-ss-" + tag, hip3_with(4, val))
+    add("um-ss-as-bin0", hip3_with(4, arr([bin8(b""), arr([])])))
+    add("um-ss-as-bin1", hip3_with(4, arr([bin8(b"\x01"), arr([])])))
+    add("um-ss-as-bin1-elem", hip3_with(4, arr([arr([bin8(b"\x01")]), arr([])])))
+    add("um-ss-mes-bin0", hip3_with(4, arr([arr([]), bin8(b"")])))
+    add("um-ss-mes-bin1", hip3_with(4, arr([arr([]), bin8(b"\x01")])))
+    add("um-ss-mes-bin1-elem", hip3_with(4, arr([arr([]), arr([bin8(b"\x01")])])))
+    for tag, val in [
+        ("key-neg", arr([arr([i8(-1), u(2)])])), ("key-nil", arr([arr([NIL, u(2)])])),
+        ("key-str", arr([arr([s("a"), u(2)])])), ("val-neg", arr([arr([u(1), i8(-1)])])),
+        ("val-nil", arr([arr([u(1), NIL])])), ("val-str", arr([arr([u(1), s("a")])])),
+        ("val-arr1", arr([arr([u(1), arr([u(2)])])])),
+        ("u64max", arr([arr([u64((1 << 64) - 1), u64((1 << 64) - 1)])])),
+    ]:
+        add("um-ss-mes-" + tag, hip3_with(4, arr([arr([]), val])))
+    for tag, val in [
+        ("true", TRUE), ("false", FALSE), ("u0", u(0)), ("u1", u(1)), ("neg1", b"\xff"),
+        ("f64", f64(1.0)), ("str", s("a")), ("badstr", BAD_STR), ("bin0", bin8(b"")),
+        ("bin1", bin8(b"\x01")), ("bin2", bin8(b"\x01\x00")), ("arr3", arr([TRUE, FALSE, TRUE])),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-approved-" + tag, hip3_with(4, arr([arr([arr([addr(0x51), val])])])))
+    # Deployer fee states (df), fee_state, fee, f64, gm, lct.
+    add("um-df-bin0", hip3_with(5, bin8(b"")))
+    add("um-df-bin1", hip3_with(5, bin8(b"\x01")))
+    add("um-df-badstr", hip3_with(5, BAD_STR))
+    for tag, val in [
+        ("nil", NIL), ("true", TRUE), ("f64", f64(1.5)), ("str", s("a")), ("badstr", BAD_STR),
+        ("map0", mp([])), ("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-df-elem-" + tag, hip3_with(5, arr([val])))
+    for tag, val in [("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("bin2", bin8(b"\x01\x02")), ("fixext1", FIXEXT1), ("badstr", BAD_STR)]:
+        add("um-feestate-" + tag, hip3_with(5, arr([arr([u(1), val])])))
+    for tag, val in [
+        ("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("bin2-ok", bin8(b"\x05\x01")),
+        ("bin2-badgm", bin8(b"\x05\x03")), ("bin3", bin8(b"\x05\x01\x02")), ("fixext1", FIXEXT1), ("badstr", BAD_STR),
+    ]:
+        add("um-fee-" + tag, hip3_with(5, arr([arr([u(1), arr([val, NIL])])])))
+    for tag, val in [
+        ("u32", u32(100000)), ("u64-small", u64(42)), ("u64-max", u64((1 << 64) - 1)),
+        ("i64", i64(-1000000000000)), ("i64-min", i64(-(1 << 63))), ("true", TRUE), ("false", FALSE),
+        ("str8", str8("1.0")), ("str16", str16("1.0")), ("str32", str32("1.0")),
+        ("bin8", bin8(b"a")), ("bin16", bin16(b"a")), ("bin32", bin32(b"a")),
+        ("fixarr", arr([])), ("arr16", b"\xdc\x00\x00"), ("arr32", b"\xdd\x00\x00\x00\x00"),
+        ("fixmap", mp([])), ("map16", b"\xde\x00\x00"), ("map32", b"\xdf\x00\x00\x00\x00"),
+        ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED),
+    ]:
+        add("um-f64-" + tag, hip3_with(5, arr([arr([u(1), arr([arr([val, s("enabled")]), NIL])])])))
+    for tag, val in [
+        ("bin-enabled", bin8(b"enabled")), ("bin-bad", bin8(b"bad")), ("str-badutf8", BAD_STR),
+        ("u0", u(0)), ("u2", u(2)), ("u3", u(3)), ("i8-0", i8(0)), ("neg1", b"\xff"),
+        ("nil", NIL), ("true", TRUE), ("f64", f64(1.0)), ("arr0", arr([])),
+        ("map0", mp([])), ("map2", mp([(s("enabled"), NIL), (s("disabled"), NIL)])),
+        ("map1-str", mp([(s("blocked"), NIL)])), ("map1-u1", mp([(u(1), NIL)])),
+        ("map1-bin", mp([(bin8(b"disabled"), NIL)])), ("map1-badval", mp([(s("enabled"), u(1))])),
+        ("map16-1", b"\xde\x00\x01" + s("disabled") + NIL), ("map16-2", b"\xde\x00\x02" + s("disabled") + NIL),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-gm-" + tag, hip3_with(5, arr([arr([u(1), arr([arr([f64(1.0), val]), NIL])])])))
+    for tag, val in [("reserved", RESERVED), ("fixext1", FIXEXT1), ("badstr", BAD_STR)]:
+        add("um-lct-" + tag, hip3_with(5, arr([arr([u(1), arr([arr([f64(1.0), s("enabled")]), val])])])))
+    # Main variant: bin0, NtliPriv, NtlPriv override, guard from bytes, open-interest set.
+    add("um-main-bin0", env("Main", bin8(b"")))
+    add("um-main-badstr", env("Main", BAD_STR))
+    add("um-main-map-badutf8-key", env("Main", mp([(BAD_STR, u(1))] + [(s(n), v) for n, v in zip(MAIN_FIELDS, mv)])))
+    add("um-main-recent-bin0", main_with(0, bin8(b"")))
+    add("um-main-recent-bin1", main_with(0, bin8(b"\x01")))
+    add("um-main-override-bin0", main_with(1, bin8(b"")))
+    add("um-main-override-bin1", main_with(1, bin8(b"\x01")))
+    add("um-main-override-elem-bin1", main_with(1, arr([bin8(b"\x01")])))
+    for tag, val in [
+        ("nil", NIL), ("true", TRUE), ("f64", f64(1.5)), ("str", s("a")), ("badstr", BAD_STR),
+        ("map0", mp([])), ("bin0", bin8(b"")), ("bin1", bin8(b"\x03")), ("bin2", bin8(b"\x03\x04")),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-l1-elem-" + tag, main_with(0, arr([val])))
+    for tag, val in [
+        ("u64-i64max", u64((1 << 63) - 1)), ("u64-i64maxp1", u64(1 << 63)), ("u64-max", u64((1 << 64) - 1)),
+        ("i64-min", i64(-(1 << 63))), ("nil", NIL), ("true", TRUE), ("false", FALSE), ("f64", f64(1.5)),
+        ("fixstr", s("a")), ("str8", str8("a")), ("str16", str16("a")), ("str32", str32("a")), ("badstr", BAD_STR),
+        ("bin8", bin8(b"a")), ("bin16", bin16(b"a")), ("bin32", bin32(b"a")),
+        ("arr0", arr([])), ("arr1-pos", arr([u(42)])), ("arr1-neg", arr([i8(-7)])),
+        ("arr1-i64min", arr([i64(-(1 << 63))])), ("arr1-u64-over", arr([u64(1 << 63)])),
+        ("arr1-str", arr([s("a")])), ("arr1-nil", arr([NIL])),
+        ("arr2", arr([u(42), u(43)])), ("arr2-junk", arr([u(42), s("junk")])), ("arr2-reserved", arr([u(42), RESERVED])),
+        ("arr3", arr([u(42), u(43), u(44)])),
+        ("fixmap", mp([])), ("map16", b"\xde\x00\x00"), ("map32", b"\xdf\x00\x00\x00\x00"),
+        ("fixext1", FIXEXT1), ("ext8", EXT8_2), ("reserved", RESERVED),
+    ]:
+        add("um-ntli-" + tag, main_with(0, arr([arr([u(3), val])])))
+    for tag, val in [
+        ("arr1", arr([u(6)])), ("arr2-junk", arr([u(6), s("junk")])), ("arr3", arr([u(6), u(7), u(8)])),
+        ("neg", i8(-1)), ("nil", NIL), ("str", s("a")), ("bin", bin8(b"a")),
+        ("fixext1", FIXEXT1), ("reserved", RESERVED),
+    ]:
+        add("um-override-val-" + tag, main_with(1, arr([arr([u(5), val])])))
+    for tag, val in [
+        ("bin0", bin8(b"")), ("bin1", bin8(b"\x01")), ("bin2-ok", bin8(b"\x01\x02")),
+        ("bin2-hi", bin8(b"\xff\xfe")), ("bin2-zero", bin8(b"\x01\x00")), ("bin3", bin8(b"\x01\x02\x03")),
+        ("fixext1", FIXEXT1), ("badstr", BAD_STR),
+        ("map-badutf8-key", mp([(BAD_STR, u(1)), (s("last_bucket"), u(1)), (s("bucket_millis"), u(2))])),
+    ]:
+        add("um-guard-" + tag, main_with(2, val))
+    for tag, val in [
+        ("nil", NIL), ("true", TRUE), ("u5", u(5)), ("neg1", b"\xff"), ("f64", f64(1.0)),
+        ("str", s("a")), ("badstr", BAD_STR), ("bin0", bin8(b"")), ("bin1", bin8(b"\x07")),
+        ("bin3", bin8(b"\x09\x01\x09")), ("map0", mp([])), ("fixext1", FIXEXT1), ("reserved", RESERVED),
+        ("elem-arr1", arr([arr([u(7)])])),
+    ]:
+        add("um-oiset-" + tag, main_with(3, val))
     names = [n for n, _ in rows]
     if len(names) != len(set(names)):
         raise SystemExit("duplicate vector names")
@@ -561,7 +1001,7 @@ def load_oracle():
 
 
 def check_extents():
-    for lo, hi in (READER, HIP3):
+    for lo, hi in (READER, HIP3, MAIN, VARIANT, F64_READER):
         if IMG.exact_fde(lo) != (lo, hi):
             raise SystemExit("FDE extent of %#x" % lo)
     for site, target in CALLS.items():
@@ -573,6 +1013,21 @@ def check_extents():
         off = IMG.offset(va)
         if IMG.blob[off:off + len(raw) // 2].hex() != raw:
             raise SystemExit("%%fs site %#x" % va)
+    jt_off = IMG.offset(F64_JUMPTABLE)
+    for i, want in enumerate(F64_JUMPTABLE_TARGETS):
+        rel, = struct.unpack_from("<i", IMG.blob, jt_off + 4 * i)
+        if F64_JUMPTABLE + rel != want:
+            raise SystemExit("f64 jump table entry %#x -> %#x != %#x" % (0xC0 + i, F64_JUMPTABLE + rel, want))
+    for va, raw in F64_RODATA:
+        off = IMG.offset(va)
+        if IMG.blob[off:off + len(raw) // 2].hex() != raw:
+            raise SystemExit("f64 rodata %#x" % va)
+    for va, fde in F32_CVTSS2SD_SITES:
+        if IMG.exact_fde(fde[0]) != fde or not fde[0] <= va < fde[1]:
+            raise SystemExit("f32 FDE %#x" % va)
+        off = IMG.offset(va)
+        if IMG.blob[off:off + 4] != b"\xf3\x0f\x5a\xc0":
+            raise SystemExit("cvtss2sd bytes at %#x" % va)
 
 
 # Single-byte code patches, each expected to change at least one non-truncation
@@ -615,7 +1070,10 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     check_extents()
-    print("target %s reader FDE [%#x, %#x), Hip3 visitor FDE [%#x, %#x)" % (X.SHA256, *READER, *HIP3))
+    print(
+        "target %s reader FDE [%#x, %#x), Hip3 visitor FDE [%#x, %#x), Main visitor FDE [%#x, %#x), f64 reader FDE [%#x, %#x)"
+        % (X.SHA256, *READER, *HIP3, *MAIN, *F64_READER)
+    )
     if args.write:
         rows = oracle_rows(Reader())
         ORACLE.write_text("name\tinput\tconsumed\tresult\n" + "".join("\t".join(r) + "\n" for r in rows))
