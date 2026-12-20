@@ -93,7 +93,12 @@ def virtual_getter(out, obj):
     _exact_dict(obj, "obj")
     slot = _callable(_exact_dict(obj["vptr"], "vptr")["slot478"],
                      "slot478")
-    out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
+    result = _exact_int(slot(obj), "slot478 result") & 0xFF
+    # The slot may have mutated `out` (cleared/appended): re-check
+    # the one-element store pointer before storing, so the store
+    # neither crashes raw nor lands in a resized list.
+    _check_out(out)
+    out[0] = result
     return 1
 
 
@@ -103,7 +108,9 @@ def delegating_getter(outer, out, target):
     _callable(target, "target")
     member = _exact_dict(_exact_dict(outer, "outer")["field788"],
                          "member")
-    out[0] = _u64(target(member["field28"]))
+    result = _u64(target(member["field28"]))
+    _check_out(out)  # target may have resized `out`; see above
+    out[0] = result
     return 1
 
 
@@ -118,5 +125,7 @@ def refresh_field_getter(out, obj, refresh):
     refresh_arg = obj["field700"]
     obj["field1440"]
     refresh(refresh_arg)
-    out[0] = _signed32(obj["field1440"])
+    result = _signed32(obj["field1440"])
+    _check_out(out)  # refresh may have resized `out`; see above
+    out[0] = result
     return 1
