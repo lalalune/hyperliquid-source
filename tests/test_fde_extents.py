@@ -1,10 +1,12 @@
+import hashlib
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from fde_extents import eh_frame_records, fde_extents, parse_cie
+from fde_extents import eh_frame_records, fde_extents, generate, parse_cie
 
 TEXT, HDR, FRAME, EXCEPT = 0x1000, 0x2000, 0x3000, 0x4000
 OFFSET = {TEXT: 0x400, HDR: 0x500, FRAME: 0x600, EXCEPT: 0x700}
@@ -221,6 +223,44 @@ class FdeExtentTests(unittest.TestCase):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
         with self.assertRaises(ValueError): fde_extents(data)
+
+
+class GenerateTests(unittest.TestCase):
+    def write_binary(self, directory, name='hl-node'):
+        data, _ = build()
+        binary = Path(directory) / name
+        binary.write_bytes(bytes(data))
+        return binary, bytes(data)
+
+    def test_dotted_prefixes_write_distinct_outputs(self):
+        # with_suffix dropped a dotted prefix's last component, so the
+        # 'a.b' and 'a.c' evidence sets overwrote each other.
+        with tempfile.TemporaryDirectory() as directory:
+            binary, _ = self.write_binary(directory)
+            generate(binary, Path(directory) / 'a.b', expected_count=3)
+            generate(binary, Path(directory) / 'a.c', expected_count=3)
+            for name in ('a.b.tsv', 'a.b-gaps.tsv', 'a.b.json', 'a.c.tsv', 'a.c-gaps.tsv', 'a.c.json'):
+                self.assertTrue((Path(directory) / name).is_file(), name)
+
+    def test_prefix_naming_the_binary_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory, 'node.tsv')
+            with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
+                generate(binary, Path(directory) / 'node')
+            self.assertEqual(binary.read_bytes(), data)
+
+    def test_bool_artifact_size_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory)
+            expected = {'size': True, 'sha256': hashlib.sha256(data).hexdigest()}
+            with self.assertRaisesRegex(ValueError, 'Invalid expected artifact identity'):
+                generate(binary, Path(directory) / 'out', expected_artifact=expected)
+
+    def test_malformed_artifact_identity_is_a_value_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary, _ = self.write_binary(directory)
+            with self.assertRaisesRegex(ValueError, 'Invalid expected artifact identity'):
+                generate(binary, Path(directory) / 'out', expected_artifact={'size': 1})
 
 
 if __name__ == '__main__':

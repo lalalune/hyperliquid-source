@@ -5,6 +5,7 @@ import collections
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -276,7 +277,43 @@ def fde_extents(data):
     return summary, ordered, gaps
 
 
+def _path(value, what):
+    if not isinstance(value, (str, os.PathLike)) or not os.fspath(value):
+        raise ValueError(f'Invalid {what} path: {value!r}')
+    return Path(value)
+
+
+def _check_expected(expected_count, expected_artifact):
+    # The retained count and artifact identity are exact values, never
+    # bool/float spellings of them, and a malformed artifact record is
+    # a ValueError here, not a bare KeyError traceback in main().
+    if expected_count is not None and (type(expected_count) is not int
+                                       or expected_count < 0):
+        raise ValueError(f'Invalid expected unwind count: {expected_count!r}')
+    if expected_artifact is None:
+        return
+    size = expected_artifact.get('size') if isinstance(expected_artifact, dict) else None
+    digest = expected_artifact.get('sha256') if isinstance(expected_artifact, dict) else None
+    if (type(size) is not int or size < 0 or not isinstance(digest, str)
+            or len(digest) != 64
+            or any(ch not in '0123456789abcdef' for ch in digest)):
+        raise ValueError('Invalid expected artifact identity')
+
+
 def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
+    binary = _path(binary, 'binary')
+    prefix = _path(prefix, 'output prefix')
+    if not prefix.name:
+        raise ValueError(f'Invalid output prefix path: {prefix}')
+    _check_expected(expected_count, expected_artifact)
+    # Append the suffixes instead of replacing one: with_suffix dropped
+    # a dotted prefix's last component, so 'a.b' and 'a.c' wrote the
+    # same a.tsv/a.json, and a prefix naming the binary overwrote it.
+    tsv = prefix.with_name(prefix.name + '.tsv')
+    gaps_path = prefix.with_name(prefix.name + '-gaps.tsv')
+    summary_path = prefix.with_name(prefix.name + '.json')
+    if binary.resolve() in (tsv.resolve(), gaps_path.resolve(), summary_path.resolve()):
+        raise ValueError('FDE output would overwrite the binary')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
             or hashlib.sha256(data).hexdigest() != expected_artifact['sha256']):
@@ -285,18 +322,18 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     if expected_count is not None and summary['unwind_table_entries'] != expected_count:
         raise ValueError('Parsed unwind count differs from retained inventory')
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    with prefix.with_suffix('.tsv').open('w', newline='') as handle:
+    with tsv.open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'fde_va', 'cie_va', 'lsda_va', 'unwind_index'])
         for f in ordered:
             writer.writerow([hex(f['start']), hex(f['end']), f['end'] - f['start'], f['section'], hex(f['fde']),
                              hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']), f.get('index', '')])
-    with prefix.with_name(prefix.name + '-gaps.tsv').open('w', newline='') as handle:
+    with gaps_path.open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['start_va', 'end_va', 'size', 'section', 'int3_only'])
         for g in gaps:
             writer.writerow([hex(g['start']), hex(g['end']), g['end'] - g['start'], g['section'], str(g['int3_only']).lower()])
-    prefix.with_suffix('.json').write_bytes((json.dumps(summary, indent=2) + '\n').encode())
+    summary_path.write_bytes((json.dumps(summary, indent=2) + '\n').encode())
     return summary
 
 
