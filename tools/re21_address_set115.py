@@ -526,6 +526,8 @@ def fold(a, b):
 
 def hash20(key, seed, secret):
     """Arithmetic model for the observed fresh-state, 20-byte hash path."""
+    if type(key) not in (bytes, bytearray) or type(seed) is not int or type(secret) is not int:
+        raise ValueError('hash20 requires exact bytes/bytearray key and exact int seed/secret')
     if len(key) != 20 or not 0 <= seed <= MASK or not 0 <= secret <= MASK:
         raise ValueError("hash20 needs 20 bytes and two unsigned 64-bit values")
     a = int.from_bytes(key[:8], "little")
