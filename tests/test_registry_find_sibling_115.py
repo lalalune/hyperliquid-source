@@ -502,4 +502,23 @@ eq(m.hash_bytes(memoryview(b"hello")), m.hash_bytes(b"hello"),
    "contiguous view hash")
 
 
+class _Blob(bytes):
+    pass
+
+
+for _bad in ([104, 101, 108, 108, 111], _Blob(b"hello")):
+    try:
+        m.hash_bytes(_bad)
+    except ValueError:
+        check(True, "non-exact data refused")
+    else:
+        check(False, "non-exact data refused")
+try:
+    m.hash_bytes(b"hello", True)
+except ValueError:
+    check(True, "bool seed refused")
+else:
+    check(False, "bool seed refused")
+
+
 print("ALL %d CHECKS PASSED" % CHECKS)
