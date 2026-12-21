@@ -455,5 +455,29 @@ class ExactMagicThresholdTest(unittest.TestCase):
         self.assertFalse(study.periodic_test(10000, 0x9e3779b97f4a7c15, 13, 1 << 63))
         self.assertTrue(study.begin_words_model((0, 0, 1), (0, 0, 0)))
 
+
+
+class AbciBlockRootExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'type': 1, 'flags': 6, 'address': 100, 'size': 50, 'offset': 10, 'name': 'code'}
+        image = study.Image.__new__(study.Image)
+        image.sections = [good]
+        self.assertEqual(image.offset(110, 5, True), 20)
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            image.sections = [respell(good, field)]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                image.offset(110, 5, True)
+
 if __name__ == '__main__':
     unittest.main()
