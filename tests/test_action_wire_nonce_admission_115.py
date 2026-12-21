@@ -395,5 +395,17 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(T.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(T.HEAP_BASE, 8), 0x1122334455667788)
 
+class RangeGuardTests(unittest.TestCase):
+    def test_rol64_and_siphash13_reject_out_of_range(self):
+        self.assertEqual(T.rol64(1, 63), 1 << 63)
+        self.assertIsInstance(T.siphash13(0, 0, b"x"), int)
+        for fn, args in ((T.rol64, (1, -1)), (T.rol64, (1, 64)),
+                         (T.rol64, (1, 65)),
+                         (T.siphash13, (1 << 64, 0, b"x")),
+                         (T.siphash13, (0, -1, b"x"))):
+            with self.assertRaisesRegex(ValueError, "range"):
+                fn(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
