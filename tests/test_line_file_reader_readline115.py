@@ -349,5 +349,61 @@ class DeletedFieldTests(unittest.TestCase):
                 fake.read(8192)
 
 
+
+class RespelledFieldTests(unittest.TestCase):
+    def test_respelled_field_keys_refuse(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled fields refuse on the arm
+        # that reads them, and unread arms stay unread.
+        class Resp(str):
+            pass
+
+        def respell(obj, name):
+            obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+            return obj
+
+        for field in ("io_status", "trace", "buf", "buf_begin",
+                      "buf_end", "at_eof", "seq_file",
+                      "line_number", "iostats_bytes_read"):
+            reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+            respell(reader, field)
+            out = m.OutStr(b"keep")
+            with self.assertRaises(ValueError, msg=field):
+                reader.read_line(out)
+            self.assertEqual(out.value, b"keep", field)
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        out = respell(m.OutStr(b"x"), "value")
+        with self.assertRaises(ValueError):
+            reader.read_line(out)
+        self.assertEqual(reader.trace, [])
+        status = respell(m.IOStatus.ok(), "code")
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        for field in ("subcode", "message"):
+            status = respell(m.IOStatus.ok(), field)
+            with self.assertRaises(ValueError, msg=field):
+                status.summary()
+        for field in ("data", "offset", "script", "reads",
+                      "calls"):
+            fake = respell(m.FakeSequentialFile(b"a\n"), field)
+            with self.assertRaises(ValueError, msg=field):
+                fake.read(8192)
+        # is_ok reads only code; get_status only io_status;
+        # get_line_number only line_number.
+        status = m.IOStatus.ok()
+        respell(status, "subcode")
+        respell(status, "message")
+        self.assertTrue(status.is_ok())
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        respell(reader, "line_number")
+        self.assertTrue(reader.get_status().is_ok())
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        respell(reader, "io_status")
+        self.assertEqual(reader.get_line_number(), 0)
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        out = m.OutStr()
+        self.assertTrue(reader.read_line(out))
+        self.assertEqual(out.value, b"a")
+
 if __name__ == "__main__":
     unittest.main()
