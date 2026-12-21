@@ -371,5 +371,81 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(tb.vals[3], 9)
 
 
+
+class StateDomainRefusalTests(unittest.TestCase):
+    def test_rng_state_and_bounds_refused(self):
+        r = t.Rng(7)
+        for bad in (0, -1, t.U64 + 1, 1.5, True):
+            r.s = bad
+            with self.assertRaises(ValueError):
+                r.next()
+        r = t.Rng(7)
+        for call in (lambda: r.below(0), lambda: r.below(-3),
+                     lambda: r.below(2.0), lambda: r.bytes(-1),
+                     lambda: r.pick(()), lambda: r.pick(5)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_table_construction_and_state_refused(self):
+        for bad in (0, 1, 2, 3, 5, 6, 7, -4, 4.0, True, '8'):
+            with self.assertRaises(ValueError):
+                t.RawTable(bad)
+        table = t.RawTable(8)
+        table.mask = 0
+        with self.assertRaises(ValueError):
+            table.find_slot(9)
+        table = t.RawTable(8)
+        table.ctrl[16] = 0x00
+        with self.assertRaises(ValueError):
+            table.find_slot(9)
+        table = t.RawTable(8)
+        table.vals[0] = -1
+        with self.assertRaises(ValueError):
+            table.copy()
+
+    def test_set_ctrl_find_slot_insert_refused(self):
+        table = t.RawTable(8)
+        for i, v in ((-1, 1), (8, 1), (100, 1), (0, True), (0, 1.0)):
+            with self.assertRaises(ValueError):
+                table.set_ctrl(i, v)
+        for h in (-1, t.U64 + 1, 1.0):
+            with self.assertRaises(ValueError):
+                table.find_slot(h)
+        for val in (-1, t.U64 + 1, 1.0, True):
+            with self.assertRaises(ValueError):
+                table.insert(5, val)
+        full = t.RawTable(4)
+        for i in range(4):
+            full.insert(i * 0x1111111111111111, i)
+        with self.assertRaises(ValueError):
+            full.find_slot(123)
+
+    def test_capacity_and_row_helpers_refused(self):
+        for n in (-5, 0, 3, 5, 6, 7, 9):
+            with self.assertRaises(ValueError):
+                t.full_cap(n)
+        for cap in (-1, t.U64 + 1):
+            with self.assertRaises(ValueError):
+                t.buckets_for(cap)
+        shape = {'hoff': 8, 'koff': 16}
+        raw = bytes(range(36))
+        for ranges in ([(-4, 4)], [(8, 4)], [(0, 100)], [(0.0, 4)]):
+            with self.assertRaises(ValueError):
+                t.row_view(shape, raw, ranges)
+        with self.assertRaises(ValueError):
+            t.make_row(shape, b'v', -1, b'k')
+        with self.assertRaises(ValueError):
+            t.make_row(shape, b'v', 1.0, b'k')
+
+    def test_in_domain_still_accepted(self):
+        self.assertEqual(t.full_cap(8), 7)
+        self.assertEqual(t.buckets_for(8), 16)
+        table = t.RawTable(8)
+        slot = table.insert(0x1234, 0)
+        self.assertEqual(table.vals[slot], 0)
+        r = t.Rng(7)
+        self.assertTrue(0 <= r.below(10) < 10)
+        self.assertEqual(len(r.bytes(20)), 20)
+
 if __name__ == '__main__':
     unittest.main()

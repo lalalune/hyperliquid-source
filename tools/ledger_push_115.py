@@ -989,6 +989,12 @@ class Rng:
 
     def next(self):
         _require_fields(self, "s")
+        # The xorshift state is a nonzero u64 (the constructor maps a
+        # zero seed to 1): a mutated zero state returns 0 forever, a
+        # negative or wider state aliases an honest stream, and a
+        # float/str state crashes on the shifts instead of refusing.
+        if type(self.s) is not int or not 1 <= self.s <= U64:
+            raise ValueError('rng state requires an exact nonzero u64')
         x = self.s
         x ^= x >> 12
         x ^= x << 25 & U64
@@ -997,15 +1003,28 @@ class Rng:
         return x * 0x2545F4914F6CDD1D & U64
 
     def below(self, n):
+        # A bound of 0 crashed with ZeroDivisionError, a negative
+        # bound returned a non-positive residue aliasing an honest
+        # draw, and a float/str bound crashed on the modulo.
+        if type(n) is not int or n < 1:
+            raise ValueError('below requires an exact positive int bound')
         return self.next() % n
 
     def bytes(self, n):
+        # A negative count returned b'' aliasing a zero draw; a
+        # float/str count crashed on the slice.
+        if type(n) is not int or n < 0:
+            raise ValueError('bytes requires an exact non-negative int count')
         out = bytearray()
         while len(out) < n:
             out += self.next().to_bytes(8, 'little')
         return bytes(out[:n])
 
     def pick(self, seq):
+        # An empty sequence crashed in below(0); a non-sequence
+        # crashed on len()/indexing instead of refusing.
+        if type(seq) not in (list, tuple) or not seq:
+            raise ValueError('pick requires a non-empty list or tuple')
         return seq[self.below(len(seq))]
 
 
@@ -1017,17 +1036,57 @@ class RawTable:
     """hashbrown control bytes (n + 16 with the mirrored tail) and the usize stored in each full bucket."""
 
     def __init__(self, buckets):
+        # A hashbrown bucket count is a power of two (buckets_for
+        # never returns below 4): 0 crashed in find_slot, 1/2 aliased
+        # a one-slot scan, and 3/5/6 built tables whose mask is not a
+        # mask at all, which canon_table then emitted as honest.
+        if (type(buckets) is not int or buckets < 4
+                or buckets & (buckets - 1)):
+            raise ValueError('table requires an exact power-of-two bucket count >= 4')
         self.n, self.mask = buckets, buckets - 1
         self.ctrl = bytearray(b'\xff' * (buckets + 16))
         self.vals = [0] * buckets
 
-    def set_ctrl(self, i, v):
+    def _check_state(self):
         _require_fields(self, "n", "mask", "ctrl", "vals")
+        # State a mutated table cannot spell: mask must be n - 1 for
+        # the power-of-two n, ctrl/vals must keep their extents, vals
+        # are usize row indices, and the mirrored tail set_ctrl
+        # maintains must still mirror its buckets (a broken mirror
+        # made find_slot return a mirror index >= n, crashing insert
+        # on vals, or loop forever on a full table).
+        if (type(self.n) is not int or self.n < 4
+                or self.n & (self.n - 1) or self.mask != self.n - 1
+                or type(self.ctrl) is not bytearray
+                or len(self.ctrl) != self.n + 16
+                or type(self.vals) is not list or len(self.vals) != self.n
+                or any(type(v) is not int or not 0 <= v <= U64
+                       for v in self.vals)
+                or any(self.ctrl[((i - 16) & self.mask) + 16] != self.ctrl[i]
+                       for i in range(self.n))):
+            raise ValueError('table state is out of domain')
+
+    def set_ctrl(self, i, v):
+        self._check_state()
+        # A negative index aliased the mirrored tail, an index at or
+        # past n rewrote the mirror as a primary bucket, and a bool
+        # value aliased tag 1; a float/str value crashed.
+        if type(i) is not int or not 0 <= i < self.n:
+            raise ValueError('set_ctrl requires an exact bucket index')
+        if type(v) is not int or not 0 <= v <= 0xff:
+            raise ValueError('set_ctrl requires an exact control byte')
         self.ctrl[i] = v
         self.ctrl[((i - 16) & self.mask) + 16] = v
 
     def find_slot(self, h):
-        _require_fields(self, "n", "mask", "ctrl", "vals")
+        self._check_state()
+        # A negative hash aliased h + 2**k under the mask and a
+        # float/str hash crashed; a table with no empty or deleted
+        # bucket looped forever instead of refusing.
+        if type(h) is not int or not 0 <= h <= U64:
+            raise ValueError('find_slot requires an exact u64 hash')
+        if all(c < 0x80 for c in self.ctrl[:self.n]):
+            raise ValueError('table has no insertable bucket')
         pos, stride = h & self.mask, 0
         while True:
             for b in range(16):
@@ -1040,14 +1099,20 @@ class RawTable:
             pos = (pos + stride) & self.mask
 
     def insert(self, h, val):
-        _require_fields(self, "n", "mask", "ctrl", "vals")
+        self._check_state()
+        # vals hold usize row indices: a negative value aliased the
+        # last row in the model_push rehash, a wider value crashed
+        # it with IndexError, and a float/str value crashed it on
+        # indexing instead of refusing here.
+        if type(val) is not int or not 0 <= val <= U64:
+            raise ValueError('insert requires an exact u64 row index')
         idx = self.find_slot(h)
         self.set_ctrl(idx, h >> 57)
         self.vals[idx] = val
         return idx
 
     def copy(self):
-        _require_fields(self, "n", "mask", "ctrl", "vals")
+        self._check_state()
         t = RawTable(self.n)
         t.ctrl, t.vals = bytearray(self.ctrl), list(self.vals)
         return t
@@ -1056,12 +1121,22 @@ class RawTable:
 def full_cap(n):
     if type(n) is not int:
         raise ValueError('full_cap requires exact int operand')
+    # n is a bucket count: a negative count returned a negative
+    # capacity and a non-power-of-two count a capacity for a table
+    # that cannot exist.
+    if n < 4 or n & (n - 1):
+        raise ValueError('full_cap requires a power-of-two bucket count >= 4')
     return n - 1 if n < 9 else n // 8 * 7
 
 
 def buckets_for(cap):
     if type(cap) is not int:
         raise ValueError('buckets_for requires exact int operand')
+    # cap is a usize capacity: a negative capacity aliased the
+    # smallest table and a wider-than-usize capacity a bucket
+    # count no allocation can spell.
+    if not 0 <= cap <= U64:
+        raise ValueError('buckets_for requires an exact u64 capacity')
     if cap < 8:
         return 4 if cap < 4 else 8
     return 1 << (cap * 8 // 7 - 1).bit_length()
@@ -1072,6 +1147,21 @@ def buckets_for(cap):
 # ---------------------------------------------------------------------------------------------------------
 def row_view(shape, raw, ranges):
     """An entry row without the bytes nobody defines: value outside `ranges` and the 4 padding bytes."""
+    # Ranges are byte spans inside the row: a negative or inverted
+    # span aliased a different row slice (and slice assignment can
+    # resize), a span past the row end silently truncated, and
+    # shape offsets outside the row aliased its tail.
+    if type(raw) is not bytes or type(ranges) not in (list, tuple):
+        raise ValueError('row_view requires exact bytes raw and a ranges sequence')
+    for span in ranges:
+        if (type(span) not in (list, tuple) or len(span) != 2
+                or type(span[0]) is not int or type(span[1]) is not int
+                or not 0 <= span[0] <= span[1] <= len(raw)):
+            raise ValueError('row_view ranges must be exact in-row spans')
+    if (type(shape) is not dict or type(shape.get('hoff')) is not int
+            or type(shape.get('koff')) is not int
+            or not 0 <= shape['hoff'] <= shape['koff'] + 20 <= len(raw)):
+        raise ValueError('row_view shape offsets must lie inside the row')
     out = bytearray(len(raw))
     for lo, hi in ranges:
         out[lo:hi] = raw[lo:hi]
@@ -1080,6 +1170,13 @@ def row_view(shape, raw, ranges):
 
 
 def make_row(shape, value, h, key):
+    # h is the u64 row hash: a negative or wider hash crashed with
+    # OverflowError and a float/str hash with AttributeError instead
+    # of refusing; value/key are the row's exact bytes.
+    if type(value) is not bytes or type(key) is not bytes:
+        raise ValueError('make_row requires exact bytes value and key')
+    if type(h) is not int or not 0 <= h <= U64:
+        raise ValueError('make_row requires an exact u64 hash')
     return value + h.to_bytes(8, 'little') + key
 
 
