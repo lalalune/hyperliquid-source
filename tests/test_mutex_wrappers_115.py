@@ -161,6 +161,24 @@ def main():
           lock("m", 1, "caf\u00e9")[1][1]
           == "fprintf:pthread lock: caf\u00e9\n")
 
+    # A non-integer number cannot spell the qword mutex
+    # pointer: zero spellings must not slip past the null
+    # guard as opaque tokens, on any wrapper.
+    from decimal import Decimal
+    from fractions import Fraction
+    for bad_mutex in (0.0, 1.5, 0j, Decimal(0), Fraction(0, 1)):
+        for fn in (lock, unlock, lock_via_stub):
+            try:
+                fn(bad_mutex, 0)
+                check("non-integer mutex %r refused" % (bad_mutex,),
+                      False)
+            except ValueError:
+                check("non-integer mutex %r refused" % (bad_mutex,),
+                      True)
+    check("opaque/integer mutex unchanged",
+          lock("m", 0) == ("ok", [])
+          and lock(0x1000, 0) == ("ok", []))
+
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 
