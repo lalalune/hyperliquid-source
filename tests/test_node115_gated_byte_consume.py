@@ -153,7 +153,8 @@ class ExactImageTests(unittest.TestCase):
 
         section = {'address': 0, 'offset': 0, 'size': 16}
         for image in (bytearray(b'\x7fELF\x02\x01' + b'\0' * 100),
-                      ImageBytes(b'\x7fELF\x02\x01' + b'\0' * 100)):
+                      ImageBytes(b'\x7fELF\x02\x01' + b'\0' * 100),
+                      ForgedBytes(b'\x7fELF\x02\x01' + b'\0' * 100)):
             with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
                 b.sections(image)
             with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
