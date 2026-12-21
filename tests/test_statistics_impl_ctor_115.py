@@ -16,6 +16,7 @@ from statistics_impl_ctor_115 import (  # noqa: E402
     BUCKET_COUNT_FIELD,
     HISTOGRAM_VTABLE,
     NOOP_DTOR,
+    OVERFLOW_GUARD,
     RECORDS_PER_SHARD,
     RECORD_MUTEX,
     RECORD_STRIDE,
@@ -253,6 +254,21 @@ def test_pointer_fields_exact_qwords():
     assert allocator_return(0, (1 << 64) + 0xDEAD) == 0xDEAD
     # The out pointer stays unread on the error arm.
     assert allocator_return(12, "unread") is None
+
+def test_alloc_size_refuses_overflow_count():
+    # count > guard throws bad_array_new_length in the builder,
+    # so alloc_size must refuse it rather than return a size
+    # (negative spellings mask to a near-2**64 count).
+    for count in (OVERFLOW_GUARD + 1, -1, 2**64 - 1):
+        try:
+            alloc_size(count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("overflow count accepted: %r" % count)
+    assert alloc_size(OVERFLOW_GUARD) == OVERFLOW_GUARD * SHARD_STRIDE + 0x40
+    assert alloc_size(8) == 0x67240
+
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
