@@ -150,7 +150,12 @@ class Rot13BlockCipher:
                 "name": GROUP_NAME,
                 "base_offset": GROUP_BASE_OFFSET,
                 "map": GROUP_MAP,
-                "entries": dict(MAP_ENTRIES),
+                # Copy each entry dict too: a shallow copy aliased
+                # the inner "block_size" dict to MAP_ENTRIES, so
+                # mutating one cipher's group rewrote the static
+                # map (type 22) for every later cipher.
+                "entries": {name: dict(entry)
+                            for name, entry in MAP_ENTRIES.items()},
             }
         ]
 
