@@ -95,8 +95,21 @@ def _check_string(field, heap_seen=None):
 
 
 def _check_list(head, seen, heap_seen=None):
-    node = head
-    while node is not None:
+    # Explicit stack, not recursion: a deep child chain (each
+    # node the sole child of the previous) is a valid tree the
+    # native teardown walks, but recursive descent hit
+    # RecursionError a few hundred levels down. Action order
+    # is unchanged: node, its child list, its strings B/A,
+    # then its next sibling.
+    stack = [("list", head)]
+    while stack:
+        action, node = stack.pop()
+        if action == "strings":
+            _check_string(node.str_b, heap_seen)
+            _check_string(node.str_a, heap_seen)
+            continue
+        if node is None:
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
@@ -104,29 +117,38 @@ def _check_list(head, seen, heap_seen=None):
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(node.child, seen, heap_seen)
-        _check_string(node.str_b, heap_seen)
-        _check_string(node.str_a, heap_seen)
-        node = node.next
+        stack.append(("list", node.next))
+        stack.append(("strings", node))
+        stack.append(("list", node.child))
 
 
 def _destroy_list(head, deletes, seen):
-    node = head
-    while node is not None:
+    # Same explicit-stack walk as _check_list, so destroying a
+    # deep child chain cannot RecursionError either; delete
+    # order (child list, string B, string A, node, sibling)
+    # is unchanged.
+    stack = [("list", head)]
+    while stack:
+        action, node = stack.pop()
+        if action == "emit":
+            size = node.str_b.delete_size()
+            if size is not None:
+                deletes.append(("delete-string-B", node.label, size))
+            size = node.str_a.delete_size()
+            if size is not None:
+                deletes.append(("delete-string-A", node.label, size))
+            deletes.append(("delete-node", node.label, NODE_SIZE))
+            continue
+        if node is None:
+            continue
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
         seen.add(id(node))
-        _destroy_list(node.child, deletes, seen)
-        size = node.str_b.delete_size()
-        if size is not None:
-            deletes.append(("delete-string-B", node.label, size))
-        size = node.str_a.delete_size()
-        if size is not None:
-            deletes.append(("delete-string-A", node.label, size))
-        deletes.append(("delete-node", node.label, NODE_SIZE))
-        node = node.next
+        stack.append(("list", node.next))
+        stack.append(("emit", node))
+        stack.append(("list", node.child))
 
 
 def destroy_object(obj):
