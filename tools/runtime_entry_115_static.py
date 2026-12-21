@@ -54,6 +54,10 @@ ANCHORS = {
 }
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -113,7 +117,7 @@ class Image:
     def decode(self, start, end):
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
-        require(decoded and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
+        require(bool(decoded) and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
         starts = {i.address for i in decoded}
         for ins in decoded:
             if ins.group(CS_GRP_JUMP) and ins.operands[0].type == X86_OP_IMM:
@@ -212,7 +216,7 @@ def mapped_data(image, address, size):
         raw = data[pos:pos + size]
         require(len(raw) == size, 'file data truncated')
         return {'kind': 'file', 'file_offset': hex(pos), 'hex': raw.hex()}
-    require(address >= p[3] + p[5] and p[1] & 2, 'partial or nonwritable zero tail')
+    require(address >= p[3] + p[5] and bool(p[1] & 2), 'partial or nonwritable zero tail')
     return {'kind': 'writable_PT_LOAD_zero_tail', 'hex': bytes(size).hex(),
             'zero_start': hex(p[3] + p[5]), 'zero_end': hex(p[3] + p[6])}
 
@@ -346,7 +350,7 @@ def native_bytes(text, start, end):
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
-        require(va == cursor and raw, 'native disassembly gap/overlap')
+        require(va == cursor and bool(raw), 'native disassembly gap/overlap')
         cursor += len(raw)
     require(cursor == end, 'native disassembly incomplete')
     # Apple LLVM prints LOCK as a standalone byte row. Join only an exact F0
