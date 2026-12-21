@@ -145,7 +145,7 @@ def _bytes_like(value, name):
     # could forge the image bytes read_va/bind then check. No
     # copy: the image is ~106 MB, so return the buffer itself
     # (a multi-byte memoryview is viewed as underlying bytes).
-    if type(value) in (bytes, bytearray):
+    if type(value) is bytes or type(value) is bytearray:
         return value
     if type(value) is memoryview:
         if value.ndim != 1 or not value.c_contiguous:
