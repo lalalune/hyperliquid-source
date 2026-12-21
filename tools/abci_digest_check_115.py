@@ -129,8 +129,16 @@ def bind(data, fdes):
     panics = lea_refs(data, PANIC_TEMPLATE)
     reach = max(compares + panics)
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+        # Exact str keys only: a str-subclass 'start'/'end' key hashes
+        # and compares equal to the exact key, so membership/lookup
+        # alone would alias a fabricated record as a genuine extent.
+        if type(f) is not dict or not any(
+                type(key) is str and key == 'start' for key in f) \
+                or type(f['start']) is not int:
             raise ValueError('fde records must be exact dicts with an exact int start')
+        if any(isinstance(key, str) and type(key) is not str
+               and key == 'end' for key in f):
+            raise ValueError('reached fde end must be an exact int')
         if f['start'] <= reach and ('end' not in f or type(f['end']) is not int):
             raise ValueError('reached fde end must be an exact int')
     owners = [hex(frame(fdes, v)) for v in compares]
