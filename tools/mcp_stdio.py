@@ -70,8 +70,12 @@ class JsonLineReader:
         # second, inf/NaN would defeat or corrupt it, and a negative or
         # non-numeric value must not masquerade as a peer timeout or leak
         # a TypeError. Refuse before consuming any queued frame.
-        if type(timeout) not in (int, float) or not math.isfinite(timeout) \
-                or timeout < 0:
+        # Bound the int arm by identity + cap before any float
+        # conversion: math.isfinite(10**400) and monotonic()+timeout
+        # both raise raw OverflowError on a huge exact int.
+        if not ((type(timeout) is int and 0 <= timeout <= 86400)
+                or (type(timeout) is float and math.isfinite(timeout)
+                    and 0 <= timeout <= 86400)):
             raise ValueError('timeout must be a finite non-negative number')
         deadline = time.monotonic() + timeout
         while True:
