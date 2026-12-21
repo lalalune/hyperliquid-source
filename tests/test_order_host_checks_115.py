@@ -308,5 +308,43 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # instance dict supplied that field to the expected
+        # rules through attribute lookup, and a deleted field
+        # crashed raw. Exact stored fields behave the same.
+        class Resp(str):
+            pass
+
+        def respell(obj, field):
+            obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+
+        case = tool.Box(kind="hit", key=200, keys=[100, 200])
+        self.assertEqual(tool.probe_expected(case), ("ret", 1, 1))
+        respell(case, "key")
+        with self.assertRaises(ValueError):
+            tool.probe_expected(case)
+        case = tool.Box(kind="hit", key=200, keys=[100, 200])
+        del case.keys
+        with self.assertRaises(ValueError):
+            tool.probe_expected(case)
+        a = tool.Box(keys=[5], vals={5: 100})
+        b = tool.Box(keys=[100], vals={})
+        case = tool.Box(a=a, b=b, tree_keys=[], key=5)
+        self.assertEqual(tool.check_b_expected(case), 2)
+        respell(a, "vals")
+        with self.assertRaises(ValueError):
+            tool.check_b_expected(case)
+        a = tool.Box(keys=[1], vals={1: 10})
+        b = tool.Box(keys=[10], vals={10: 7})
+        c = tool.Box(keys=[7], vals={7: 10})
+        case = tool.Box(a=a, b=b, c=c, key=1)
+        self.assertEqual(tool.check_c_expected(case), (1, "c-hit"))
+        respell(c, "vals")
+        with self.assertRaises(ValueError):
+            tool.check_c_expected(case)
+
 if __name__ == "__main__":
     unittest.main()
