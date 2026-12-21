@@ -166,3 +166,40 @@ class PinExactTests(_ut.TestCase):
                 ns["_pin"](*args)
         ns['_pin'](b'ab', 0, 0, '61', 'checked pin', 'owner')
 
+
+
+def _load_guard_variant():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "derived_byte_callee_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if (isinstance(n, _ast.FunctionDef) and n.name in
+                 ("_exact_native", "drop_guard_fires", "record_variant"))
+             or (isinstance(n, _ast.Assign)
+                 and getattr(n.targets[0], "id", "") == "SENTINEL")]
+    ns = {}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "derived_byte_callee_static.py", "exec"), ns)
+    return ns
+
+
+class _EvilInt(int):
+    def __and__(self, other):
+        return 1
+
+
+class GuardVariantExactTests(_ut.TestCase):
+    def test_guard_variant_exact_native_width(self):
+        ns = _load_guard_variant()
+        fires, variant = ns["drop_guard_fires"], ns["record_variant"]
+        # Bits above the qword never reach the guard: 2**64 is the
+        # zero qword and SENTINEL + 2**64 is the sentinel qword.
+        self.assertFalse(fires(1 << 64))
+        self.assertFalse(fires(ns["SENTINEL"] + (1 << 64)))
+        self.assertTrue(fires(1))
+        self.assertFalse(fires(0))
+        self.assertEqual(variant(256), "register")
+        self.assertEqual(variant(257), "sentinel")
+        for bad in (True, 0.0, _EvilInt(0)):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fires(bad)
+            with self.assertRaisesRegex(ValueError, "exact"):
+                variant(bad)
