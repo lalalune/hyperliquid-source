@@ -245,6 +245,32 @@ def test_teardown_reloads_link_and_clears_head_before_produce():
           seen == ["first", "second"] and [r[0] for r in again] == ["lookup", "reset", "produce"])
 
 
+def test_dispose_swapped_cycle_refused():
+    # The link is re-read after dispose, so dispose can close a
+    # cycle the pre-lookup validation walk never saw: the walk
+    # must refuse the already-torn-down node instead of disposing
+    # and deleting it again forever.
+    inline = ChainString("i", 0, inline=True)
+    head = ChainNode(None, "first", inline, inline)
+    fourth = FourthStruct(head)
+    seen = []
+
+    def dispose(argument):
+        seen.append(argument)
+        head.next_node = head
+
+    _, lookup, _, produce, acquire, dispatch, release = harness(None)
+    try:
+        run(0x1000, "obj", 7, fourth, lookup, dispose, produce,
+            acquire, dispatch, release)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("dispose-swapped cycle accepted")
+    check("cycle node disposed exactly once", seen == ["first"])
+    print("ok: dispose-swapped cycle refused")
+
+
 def test_saved_address_and_return_register_widths():
     for flag in (0, 1):
         calls, lookup, dispose, produce, acquire, _, release = harness(LookupResult(flag, 1))
@@ -415,6 +441,7 @@ def main():
     test_first_byte_and_field28_read_at_native_width()
     test_null_inputs_raise()
     test_teardown_reloads_link_and_clears_head_before_produce()
+    test_dispose_swapped_cycle_refused()
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
     test_dispatch_exception_still_releases()
