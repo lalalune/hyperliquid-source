@@ -209,6 +209,60 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.location(b'xx', 0x1000, {0x1000: float(0x2000)})
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to bind() through dict
+        # lookup. Exact stored keys behave the same; a record
+        # bind never names keeps its 'end' unread.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        def bind(fdes):
+            refs = {va: target for va, prefix, length, target in packet.REFERENCES}
+            names = {va: name.encode() for (va, length), name
+                     in zip(packet.FIELDS, packet.FIELD_NAMES)}
+
+            def read_va(data, va, n):
+                if va == packet.VTABLE + 8:
+                    return struct.pack('<QQQ', 8, 8, 0)
+                if va in packet.STRINGS:
+                    return packet.STRINGS[va][:n]
+                return names.get(va, b'\x00' * n)[:n]
+
+            found = {packet.LOOP: [1], packet.READ: [2], packet.LINE_WRITER: [3],
+                     packet.COMPACT: [4], packet.VTABLE: [5], 0x93B0B6: [6]}
+            with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                    mock.patch.object(packet, 'rip_target',
+                                      lambda d, va, p, l: refs[va]), \
+                    mock.patch.object(packet, 'relative_relocations',
+                                      lambda d: dict(packet.RELOCS)), \
+                    mock.patch.object(packet, 'read_va', read_va), \
+                    mock.patch.object(packet, 'glob_dat_symbol',
+                                      lambda d, slot: 'clock_nanosleep'), \
+                    mock.patch.object(packet, 'location',
+                                      lambda d, va, rel: packet.LOCATION[1:]
+                                      if va == packet.LOCATION[0] else (b'x', 581, 17)), \
+                    mock.patch.object(packet, 'field_table',
+                                      lambda d, va: list(packet.FIELDS)), \
+                    mock.patch.object(packet, 'census',
+                                      lambda d, calls, leas: found):
+                return packet.bind(b'xx', fdes)
+
+        good = [{'start': va, 'end': va + 0x100}
+                for va in (packet.LOOP, packet.READ, 0x5647720,
+                           packet.LINE_WRITER, 0x50E50B0)]
+        self.assertEqual(bind(good)['loop']['fde_size'], '0x100')
+        self.assertEqual(bind(good + [{'start': 0x9000000, Resp('end'): 1}])['task'], 'RE-008')
+        with self.assertRaises(ValueError):
+            bind([respell(good[0], 'start')] + good[1:])
+        with self.assertRaises(ValueError):
+            bind([good[0], respell(good[1], 'end')] + good[2:])
+
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
