@@ -190,8 +190,8 @@ def certificate(data):
 def _f64(value, name):
     # Native f64 fields: bool/int/str spellings never alias a double
     # (True summed as 1.0, False passed as the 0.0 discount/slice value).
-    if type(value) is not float:
-        raise ValueError('%s must be an exact float' % name)
+    if type(value) is not float or not math.isfinite(value):
+        raise ValueError('%s must be a finite exact float' % name)
     return value
 
 
