@@ -89,10 +89,29 @@ def limb_high_product(hash_value, scaled):
     return rax
 
 
+def _checked_span(span_bytes):
+    """Refuse spans no real table can spell.
+
+    The span is (host + 0xc48) - (host + 0xc40) over a table of
+    whole 56-byte entries, so it is a positive signed-64 multiple
+    of ENTRY_BYTES (zero is the empty table, which projects to
+    its base). scaled_count stays the literal sub/sar/imul
+    transcription, but a projection over any other span has no
+    entry to land on: a 55-byte span scaled to a count near
+    2**64/7 and bucketed far past the table, a negative span
+    (end before base) bucketed near 2**64, and a span past
+    2**64 aliased its low qword. Refuse those spellings instead.
+    """
+    span = _exact(span_bytes, "span")
+    if span < 0 or span > (1 << 63) - 1 or span % ENTRY_BYTES:
+        raise ValueError("span must be a positive whole-entry span")
+    return span
+
+
 def bucket_index(hash_value, span_bytes):
     """Bucket for a hash value over a table span in bytes."""
     return limb_high_product(_exact(hash_value, "hash value") & MASK64,
-                             scaled_count(span_bytes))
+                             scaled_count(_checked_span(span_bytes)))
 
 
 def entry_address(base, hash_value, span_bytes):
@@ -124,4 +143,7 @@ def project(host_base, host_end, key, hash_fn):
     # after the key/span reads. Refuse it at its read point.
     if not callable(hash_fn):
         raise ValueError("hash_fn must be callable")
+    # Refuse an unspellable table span before the hash callee
+    # runs, as with the key shape above.
+    _checked_span(span)
     return entry_address(host_base, hash_fn(key), span)
