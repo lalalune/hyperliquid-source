@@ -143,7 +143,7 @@ def test_negative_span_does_not_win():
         return 2
 
     # high < low gives a negative span; the fallback pair wins instead.
-    entries = [(0, 0), (100, 90)]
+    entries = [(0, 0), (100, 84)]
     result, _events = last_slot_scan(2, entries, first, second)
     assert result == 2
 
@@ -274,3 +274,28 @@ def test_sparse_table_keys_are_exact_integer_indices():
     # too short for it refuses instead of crashing.
     with pytest.raises(ValueError):
         last_slot_scan(0x80000000, [(0, 0), (0, 8)], _never, _never_count)
+
+
+def test_non_multiple_entry_spans_are_refused():
+    import pytest
+
+    # (low, high) bounds a range of 8-byte elements: a span that
+    # is not a multiple of 8 is no whole-element range, yet the
+    # shift floored it onto an honest count (12 won as 8, 4 fell
+    # through as the empty range, -10 aliased -16).
+    for entry in ((0, 12), (0, 4), (0, 20), (100, 90), (16, 9),
+                  (0, 2**64 + 12)):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, {1: entry}, _never, _never_count)
+    # Whole multiples keep their arms: 8 wins on span, 0 and -16
+    # fall through to the fallback pair, and an unread index-0
+    # entry with a non-multiple span stays unread.
+    result, _events = last_slot_scan(2, {1: (0, 8)}, _never, _never_count)
+    assert result == 2
+    result, _events = last_slot_scan(
+        2, [(0, 5), (0, 8)], _never, _never_count)
+    assert result == 2
+    result, events = last_slot_scan(
+        2, {1: (100, 84)}, lambda idx: 1, lambda count: 2)
+    assert result == 2
+    assert events[-2:] == [("first", 1, 1), ("second", 2, 2)]
