@@ -72,11 +72,24 @@ def require(condition, message):
 
 
 def read_at(data, section, va, size):
-    if type(data) is not bytes or type(section) is not dict or type(va) is not int or type(size) is not int:
+    if type(data) is not bytes or type(section) is not dict or type(va) is not int or type(size) is not int or not 0 <= va < 1 << 64 or size < 0:
         raise ValueError('read_at requires exact bytes data, dict section and int va/size')
-    require(section['address'] <= va and va + size <= section['address'] + section['size'],
-            f'{va:#x}: span is outside {section["name"]}')
-    offset = section['offset'] + va - section['address']
+    # The section row carries ELF64 qword fields: a bool/int-subclass
+    # address, size or offset spells the span through its own
+    # comparisons, and a missing field crashed raw with KeyError
+    # instead of refusing. A negative size likewise slipped past
+    # both span checks and sliced backwards to b''.
+    name = section.get('name')
+    address = section.get('address')
+    section_size = section.get('size')
+    section_offset = section.get('offset')
+    if type(name) is not str or any(
+            type(value) is not int or not 0 <= value < 1 << 64
+            for value in (address, section_size, section_offset)):
+        raise ValueError('read_at requires exact section name/address/size/offset')
+    require(address <= va and va + size <= address + section_size,
+            f'{va:#x}: span is outside {name}')
+    offset = section_offset + va - address
     require(offset + size <= len(data), f'{va:#x}: span is outside file')
     return data[offset:offset + size]
 
