@@ -1,0 +1,67 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 64/64 verified (readelf_verified=64/64)
+direct_callers: 0x5823210=[0x4e45f03,0x4e45fa5@0x4e45e70], 0x581d360=[0x58233c9@0x5823210], 0x58235d0=[0x4e45573,0x4e45615@0x4e454e0], 0x581f160=[0x542cc8f@0x542cc40,0x5823803@0x5823750]
+relative_slots: 8/8 verified; imports: 1/1 verified; rodata: 12/12 verified; locations: 4/4 verified
+vectors: 48 (9 selector, 12 batch, 13 batch_entry_grow, 14 forward), total_steps=173371, sha256=f82638558797f9dced9568193a8bb8219b9f976c2564f619c59eccfe9fac174b
+poison_independence: 48/48 vectors identical across 0xA5/0x00/0xCC
+target_coverage: 0x5823210 batch_encode_to_vec 107/149 insns (621 B)
+target_coverage: 0x581d360 batch_entry_write 404/489 insns (2244 B)
+target_coverage: 0x58235d0 selector_frame_encode_to_vec 61/92 insns (372 B)
+target_coverage: 0x581f160 forward_frame_write 334/352 insns (1591 B)
+helper_fdes_executed: 60/60 native helper FDEs reached
+elf_mutants: 28/28 KILLED (objdump_verified=28/28)
+  elf_mutant 0x58235ed KILLED by selector_p00_s00 (0x58235d0 SelectorFrame alloc size 3 -> 4)
+  elf_mutant 0x582362a KILLED by selector_p00_s00 (0x58235d0 SelectorFrame selector zero je -> jne)
+  elf_mutant 0x582367e KILLED by selector_p00_s00 (0x58235d0 SelectorFrame trailing byte 0 -> 1)
+  elf_mutant 0x582327a KILLED by batch_all_9_variants_ring (0x5823210 Batch entry stride 0x178 -> 0x170)
+  elf_mutant 0x5823289 KILLED by batch_empty (0x5823210 Batch empty check je -> jne)
+  elf_mutant 0x58232d2 KILLED by batch_empty (0x5823210 Batch isize::MAX guard js -> jns)
+  elf_mutant 0x581d3b9 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Header tag 0 -> 9)
+  elf_mutant 0x581d6b1 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Client tag 1 -> 9)
+  elf_mutant 0x581d4e3 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Vote tag 2 -> 9)
+  elf_mutant 0x581d581 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::TimeoutVote tag 3 -> 9)
+  elf_mutant 0x581d46b KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Timeout tag 4 -> 9)
+  elf_mutant 0x581d6ff KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Status tag 5 -> 9)
+  elf_mutant 0x581d7b1 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Pair tag 6 -> 9)
+  elf_mutant 0x581d637 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::Bytes tag 7 -> 9)
+  elf_mutant 0x581d87b KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry::NumberHash tag 8 -> 9)
+  elf_mutant 0x581d858 KILLED by batch_all_9_variants_ring (0x581d360 batch::Entry trailing 20B advance 0x14 -> 0x10)
+  elf_mutant 0x581f1ba KILLED by fwd_v0_opaque_cap0 (0x581f160 ForwardFrame origin 20B advance 0x14 -> 0x10)
+  elf_mutant 0x581f1f5 KILLED by fwd_v0_opaque_cap0 (0x581f160 ForwardFrame::Opaque tag 0 -> 7)
+  elf_mutant 0x581f44a KILLED by fwd_v1_timeout_ring_cap20 (0x581f160 ForwardFrame::Timeout tag 1 -> 7)
+  elf_mutant 0x581f310 KILLED by fwd_v2_header_quorum_cap20 (0x581f160 ForwardFrame::Header tag 2 -> 7)
+  elf_mutant 0x581f3ae KILLED by fwd_v3_vote_cap20 (0x581f160 ForwardFrame::Vote tag 3 -> 7)
+  elf_mutant 0x581f26e KILLED by fwd_v4_tvote_ring_cap20 (0x581f160 ForwardFrame::TimeoutVote tag 4 -> 7)
+  elf_mutant 0x581f4d8 KILLED by fwd_v5_status_ring_cap20 (0x581f160 ForwardFrame::Status tag 5 -> 7)
+  elf_mutant 0x581f57a KILLED by fwd_v6_pair_cap20 (0x581f160 ForwardFrame::Pair tag 6 -> 7)
+  elf_mutant 0x4ecac24 KILLED by batch_all_9_variants_ring (0x4ecaba0 header_time epoch day offset -719163 -> -719162)
+  elf_mutant 0x5b56266 KILLED by batch_all_9_variants_ring (0x5b561e0 Status signed_80 zigzag cmovns -> cmovs)
+  elf_mutant 0x59cdf7f KILLED by batch_all_9_variants_ring (0x59cdf40 Snapshot addresses Some tag 1 -> 0)
+  elf_mutant 0x4e05844 KILLED by batch_all_9_variants_ring (0x4e057e0 Snapshot map_and_set Some tag 1 -> 0)
+rust_mutants: 25/25 KILLED (rc=101, test result: FAILED.)
+  rust_mutant batch_header_tag_wrong KILLED
+  rust_mutant batch_client_tag_wrong KILLED
+  rust_mutant batch_vote_tag_wrong KILLED
+  rust_mutant batch_vote_extra_dropped KILLED
+  rust_mutant batch_tvote_tag_wrong KILLED
+  rust_mutant batch_timeout_tag_wrong KILLED
+  rust_mutant batch_status_tag_wrong KILLED
+  rust_mutant batch_pair_tag_wrong KILLED
+  rust_mutant batch_pair_extra_dropped KILLED
+  rust_mutant batch_bytes_tag_wrong KILLED
+  rust_mutant batch_numhash_tag_wrong KILLED
+  rust_mutant batch_len_prefix_off_by_one KILLED
+  rust_mutant selector_collapse_inverted KILLED
+  rust_mutant selector_trailing_byte_nonzero KILLED
+  rust_mutant selector_raw_prefix_masked KILLED
+  rust_mutant forward_origin_skipped KILLED
+  rust_mutant forward_opaque_tag_wrong KILLED
+  rust_mutant forward_timeout_tag_wrong KILLED
+  rust_mutant forward_header_tag_wrong KILLED
+  rust_mutant forward_vote_tag_wrong KILLED
+  rust_mutant forward_tvote_tag_wrong KILLED
+  rust_mutant forward_status_tag_wrong KILLED
+  rust_mutant forward_pair_tag_wrong KILLED
+  rust_mutant forward_status_signed_80_negated KILLED
+  rust_mutant forward_snapshot_presence_inverted KILLED
+STATUS: PASS
