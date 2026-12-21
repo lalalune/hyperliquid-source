@@ -114,6 +114,22 @@ class FourSlotExchange(unittest.TestCase):
                             dict(section, offset=-1)):
             with self.assertRaises(ValueError):
                 bind.scan_rel32(bytes(100), bad_section)
+
+        class EvilStr(str):
+            pass
+
+        # A str-subclass key hash-equal to a field name is not
+        # the documented field: respelling any one bound (or
+        # all three) must refuse, plain keys still scan.
+        for field in section:
+            respelled = {EvilStr(k) if k == field else k: v
+                         for k, v in section.items()}
+            with self.assertRaises(ValueError):
+                bind.scan_rel32(bytes(100), respelled)
+        with self.assertRaises(ValueError):
+            bind.scan_rel32(bytes(100),
+                            {EvilStr(k): v for k, v in section.items()})
+        self.assertEqual(bind.scan_rel32(bytes(100), section), [])
         for bad_auth in ('false', 0, 1, None):
             with self.assertRaises(ValueError):
                 bind.inspect(b'', authenticate=bad_auth)
