@@ -129,6 +129,11 @@ def make_element(e10=0, e80=0, e88=0, ea0=0, ea8=0, e78=0):
 
 def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
     """Build an object dict in the layout above."""
+    # Exact list/tuple only, as apply_element_rate_pass requires:
+    # list(groups) alone laundered a str/dict/set/bytes/generator
+    # or list subclass into an exact list, bypassing that guard.
+    if groups is not None and type(groups) not in (list, tuple):
+        raise ElementRatePassError("groups is not a sequence of groups")
     return {
         "f88": _u64(f88, "+0xf88"),
         "f90": _u64(f90, "+0xf90"),
