@@ -197,7 +197,16 @@ def test_probe_filter():
         def __getitem__(self, index):
             return 1
 
-    for table in (ListLie([0]), TupleLie((0,)), DictLie()):
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class EvilList(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            return 1
+
+    for table in (ListLie([0]), TupleLie((0,)), DictLie(),
+                  EvilList([0])):
         try:
             probe_passes(0, 1, table, 1)
         except ValueError:
