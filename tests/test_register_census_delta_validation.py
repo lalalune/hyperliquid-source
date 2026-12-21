@@ -185,5 +185,30 @@ class RegisterCensusDeltaValidationTests(unittest.TestCase):
         self.assertEqual(self.registry_bytes(), before)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_subclass_shapes_refused(self):
+        class Text(str):
+            pass
+
+        class Map(dict):
+            pass
+
+        digest = 'a' * 64
+        valid = {'packet/x.json': digest}
+        self.assertIs(register_census_delta._evidence(valid, 'delta'), valid)
+        rows = [{'id': 'pkt-a', 'target': 'node115', 'start': 0, 'end': 1}]
+        self.assertIs(register_census_delta._rows(rows, 'delta'), rows)
+        for value in [Map(valid), {Text('packet/x.json'): digest},
+                      {'packet/x.json': Text(digest)}]:
+            with self.subTest(value=type(value).__name__):
+                with self.assertRaises(SystemExit):
+                    register_census_delta._evidence(value, 'delta')
+        for row in [Map(rows[0]), dict(rows[0], id=Text('pkt-a')),
+                    dict(rows[0], target=Text('node115'))]:
+            with self.subTest(row=type(row).__name__):
+                with self.assertRaises(SystemExit):
+                    register_census_delta._rows([row], 'delta')
+
 if __name__ == '__main__':
     unittest.main()

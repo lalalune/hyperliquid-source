@@ -232,5 +232,35 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.Image(bytearray(b"\x7fELF"))
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_slots_refuse_before_mutating(self):
+        # del case.cap crashed spec_insert raw after events were
+        # built; del node.keys crashed write_tree after earlier
+        # nodes were written; del next-case words crashed raw.
+        for field in ("cap", "seed", "label"):
+            case = tool.Case()
+            delattr(case, field)
+            with self.assertRaises(ValueError):
+                tool.spec_insert(case)
+            with self.assertRaises(ValueError):
+                case.patched()
+        case = tool.Case()
+        del case.key
+        with self.assertRaises(ValueError):
+            tool.order_for(case)
+        node = tool.TreeNode(0x1000, 0)
+        node.keys.append(7)
+        node.vals.append(bytes(16))
+        del node.vals
+        with self.assertRaises(ValueError):
+            tool.write_tree(object(), [node])
+        nxt = tool.NextCase("zero")
+        del nxt.words
+        with self.assertRaises(ValueError):
+            tool.spec_next(nxt)
+        self.assertEqual(tool.spec_next(tool.NextCase("zero"))["rax"], 0)
+        self.assertEqual(len(tool.order_for(tool.Case())), tool.ORDER_SIZE)
+
+
 if __name__ == "__main__":
     unittest.main()

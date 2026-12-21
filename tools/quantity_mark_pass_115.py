@@ -291,6 +291,10 @@ class Harness:
         self.node_index = 0
 
     def expect(self, ok, text):
+        # A non-bool condition (1, 'false') passed as a checked fact,
+        # and a non-str text crashed the Halt concatenation unclearly.
+        if type(ok) is not bool or type(text) is not str:
+            raise ValueError('expect requires exact bool condition and str text')
         if not ok:
             raise cpu.Halt("stub check failed: " + text)
 

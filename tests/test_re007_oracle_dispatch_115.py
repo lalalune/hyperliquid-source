@@ -217,5 +217,129 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class SpecDomainTests(unittest.TestCase):
+    """Out-of-domain inputs must be refused, not aliased or crashed on incidentally."""
+
+    def tables(self):
+        a = [0x423228A] * T.TABLE_A[1]
+        a[0x7E - T.TABLE_A[2]] = 0x42320FD
+        b = [0x423228A] * T.TABLE_B[1]
+        b[0x105 - T.TABLE_B[2]] = 0x4232130
+        return (a, b, [0x423228A] * 7, [0x423228A] * 0x24)
+
+    def cfg(self):
+        return {"classify": 0, "count": 0, "validate_out": bytes(0x70), "f64_bits": 0,
+                "secs": 0, "nanos": 0, "time_out": bytes(16), "days_ret": 0,
+                "record_out": bytes(0x78), "const_default": bytes(12), "body_out": b""}
+
+    def test_sse_and_float_domains(self):
+        self.assertEqual(T.sse_arith("div", T.to_bits(6.0), T.to_bits(3.0)), T.to_bits(2.0))
+        for fn, args in ((T.sse_arith, ("bogus", 0, 0)), (T.sse_arith, ("", 0, 0)),
+                         (T.sse_arith, ("add", -1, 0)), (T.sse_arith, ("add", 1 << 64, 0)),
+                         (T.to_float, (1 << 64,)), (T.to_float, (-1,)),
+                         (T.to_bits, (10 ** 400,)), (T.fdiv, (10 ** 400, 1.0))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
+    def test_word_reads_and_sext_domains(self):
+        self.assertEqual(T.u64(b"\x01" + bytes(7), 0), 1)
+        for fn, args in ((T.u64, (b"\x01", 0)), (T.u64, (bytes(8), -1)), (T.u32, (b"", 0)),
+                         (T.u16, (b"\x01\x00", 2)), (T.sext, (1, 0)), (T.sext, (1, -8))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
+    def test_days_millis_domain(self):
+        date = pack_date(2024, 5, 6)
+        self.assertGreater(T.days_millis(date, 0, 0), 0)
+        for args in ((date, -1, 0), (date, 0, 1 << 32), (1 << 32, 0, 0), (date, True, 0),
+                     (date, 1.5, 0), (date, 0, 0, "epoch"), (date, 0, 0, ("bogus",))):
+            with self.assertRaises(ValueError):
+                T.days_millis(*args)
+
+    def test_tag_and_rng_domains(self):
+        self.assertEqual(T.handler_for_tag(0x7E, self.tables()), 0x42320FD)
+        for tag in (-1, 0x10000, True, 1.5):
+            with self.assertRaises(ValueError):
+                T.handler_for_tag(tag, self.tables())
+        with self.assertRaises(ValueError):
+            T.handler_for_tag(0x7E, ([], [], [], []))
+        for kind, index in (("bogus", 0), ("root", -1), ("root", 1.5), ("root", True)):
+            with self.assertRaises(ValueError):
+                T.case_rng(kind, index)
+
+    def test_first_mismatch_domains(self):
+        for args in (("root", -5), ("bogus", 5), ("root", 2.5)):
+            with self.assertRaises(ValueError):
+                T.first_mismatch(*args, rig=object())
+        with self.assertRaises(ValueError):
+            T.first_mismatch("root", 0, ("bogus",), rig=object())
+        with self.assertRaises(ValueError):
+            T.first_mismatch("root", 0)
+
+    def test_fixture_domains(self):
+        fx = T.Fixture()
+        fx.put(T.H, b"12345678")
+        self.assertEqual(fx.get(T.H, 8), b"12345678")
+        with self.assertRaises(ValueError):
+            fx.put(T.H - 8, b"12345678")
+        with self.assertRaises(ValueError):
+            fx.put(T.H + T.USED - 4, b"12345678")
+        with self.assertRaises(ValueError):
+            fx.put(T.H, "text")
+        with self.assertRaises(ValueError):
+            fx.get(T.H, -1)
+        with self.assertRaises(ValueError):
+            fx.gq(T.H - 8)
+
+    def test_model_domains(self):
+        fx = T.body_fixture(random.Random(7))
+        for mutate in ({"classify": 9.5}, {"validate_out": b"\x01"}, {"count": -1}):
+            cfg = self.cfg()
+            cfg.update(mutate)
+            with self.assertRaises(ValueError):
+                T.model_body(fx, cfg)
+        cfg = self.cfg()
+        del cfg["count"]
+        with self.assertRaises(ValueError):
+            T.model_body(fx, cfg)
+        with self.assertRaises(ValueError):
+            T.model_body(fx, self.cfg(), ("bogus",))
+        with self.assertRaises(ValueError):
+            T.model_root(T.root_fixture(random.Random(3))[0], "dex_div")
+        with self.assertRaises(ValueError):
+            T.model_small_drop(T.small_fixture(random.Random(3))[0], T.ARG, ("bogus",))
+        with self.assertRaises(ValueError):
+            T.model_events_drop(T.events_fixture(random.Random(3))[0], T.EVV, ("bogus",))
+        with self.assertRaises(ValueError):
+            T.model_enum_drop(T.enum_fixture(random.Random(5), 0x105), T.ARG, self.tables(), ("bogus",))
+
+    def test_misc_domains(self):
+        with self.assertRaises(ValueError):
+            T.elem_defined(b"short")
+        with self.assertRaises(ValueError):
+            T.elem_defined("x" * 0x2B8)
+        with self.assertRaises(ValueError):
+            T.enum_fixture(random.Random(1), 0x100C0)
+        with self.assertRaises(ValueError):
+            T.enum_fixture(random.Random(1), -1)
+        with self.assertRaises(ValueError):
+            T.free_if(T.Fixture(), T.ARG, T.ARG, nonzero_only="yes")
+        fx = T.Fixture()
+        self.assertEqual(T.free_if(fx, T.ARG, T.ARG, nonzero_only=False), [("dealloc", 0, 0, 0)])
+        with self.assertRaises(ValueError):
+            T.Machine(None, {0x1000: 999})
+        with self.assertRaises(ValueError):
+            T.Machine(None, {"x": 1})
+        with self.assertRaises(ValueError):
+            T.body_path(5, [], {}, self.cfg())
+        with self.assertRaises(T.EvidenceError):
+            T.Image("junk")
+        mem = T.Memory(None)
+        with self.assertRaises(ValueError):
+            mem.reset(-5)
+        with self.assertRaises(T.Halt):
+            mem.bytes_at(float(T.STACK_TOP - 8), 8)
+
+
 if __name__ == "__main__":
     unittest.main()

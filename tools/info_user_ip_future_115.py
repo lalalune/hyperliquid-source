@@ -125,6 +125,8 @@ def read_va(data, va, size):
     # address or size spelling.
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('data, va and size must be exact bytes/int/int')
+    if not 0 <= va or size < 0 or va + size > 1 << 64:
+        raise ValueError('va and size must span a qword address range')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -134,8 +136,8 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
-    if type(expect) is not str:
-        raise ValueError('expect must be an exact str')
+    if type(expect) is not str or not expect or len(expect) % 2:
+        raise ValueError('expect must be a non-empty exact hex str')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
@@ -143,10 +145,15 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(prefix) is not bytes or type(length) is not int:
         raise ValueError('prefix and length must be exact bytes/int')
+    if length < len(prefix) + 4:
+        raise ValueError('length must cover the prefix and its disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError('rip-relative target must be a qword address')
+    return target
 
 
 def relative_relocations(data):
@@ -163,16 +170,27 @@ def relative_relocations(data):
 
 
 def location(data, rel, va):
-    if type(va) is not int:
-        raise ValueError('va must be an exact int')
+    if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
+        raise ValueError('va must be an exact qword int')
+    if type(rel) is not dict:
+        raise ValueError('rel must be an exact dict')
+    ptr = rel.get(va)
+    if type(ptr) is not int or not 0 <= ptr < 1 << 64:
+        raise ValueError('relocation must be an exact qword int')
     length, line, column = struct.unpack('<QII', read_va(data, va + 8, 16))
-    return read_va(data, rel[va], length).decode(), line, column
+    return read_va(data, ptr, length).decode(), line, column
 
 
 def extent(fdes, va):
-    if type(va) is not int:
-        raise ValueError('va must be an exact int')
+    if type(va) is not int or not 0 <= va < 1 << 64:
+        raise ValueError('va must be an exact qword int')
+    if type(fdes) is not list:
+        raise ValueError('fdes must be an exact list')
     for f in fdes:
+        if type(f) is not dict or type(f.get('start')) is not int \
+                or type(f.get('end')) is not int \
+                or not 0 <= f['start'] < f['end'] <= 1 << 64:
+            raise ValueError('fde extents must be exact qword ranges')
         if f['start'] <= va < f['end']:
             return f['start'], f['end']
     raise ValueError(f'{va:#x} has no FDE')
@@ -181,6 +199,8 @@ def extent(fdes, va):
 def lea_refs(data, lo, hi, target):
     if type(lo) is not int or type(hi) is not int or type(target) is not int:
         raise ValueError('lo, hi and target must be exact ints')
+    if not 0 <= lo <= hi <= 1 << 64 or not 0 <= target < 1 << 64:
+        raise ValueError('lo, hi and target must span a qword address range')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -193,6 +213,8 @@ def lea_refs(data, lo, hi, target):
 def jump_table(data, base, count):
     if type(base) is not int or type(count) is not int:
         raise ValueError('base and count must be exact ints')
+    if count <= 0 or not 0 <= base or base + 4 * count > 1 << 64:
+        raise ValueError('base and count must span a qword address range')
     return [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
 
 
@@ -200,6 +222,8 @@ def flag_byte_census(data, lo, hi):
     """Every `[rbx+disp32]` operand (mod 10, rm 011) naming one of FLAG_BYTES, with the two bytes before ModRM."""
     if type(lo) is not int or type(hi) is not int:
         raise ValueError('lo and hi must be exact ints')
+    if not 0 <= lo <= hi <= 1 << 64:
+        raise ValueError('lo and hi must span a qword address range')
     code = read_va(data, lo, hi - lo)
     out = []
     for disp in FLAG_BYTES:
@@ -214,6 +238,8 @@ def rsp10_census(data, lo, hi):
     """Every `[rsp+0x10]` operand (mod 01, rm 100, SIB 0x24, disp8 0x10), with the two bytes before ModRM."""
     if type(lo) is not int or type(hi) is not int:
         raise ValueError('lo and hi must be exact ints')
+    if not 0 <= lo <= hi <= 1 << 64:
+        raise ValueError('lo and hi must span a qword address range')
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\x24\x10', code):
@@ -231,6 +257,8 @@ EXPECTED_FLAG_STORES = [('0x2e3f7e4', '0x6da', 'mov word [rbx+0x6da], 0'),
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:

@@ -327,11 +327,21 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
 
 def pin(body, rel, expected, message):
+    # A str/bytearray body or expected, a bool offset, or a non-str
+    # message was accepted unchecked, so the pin could match the
+    # wrong bytes (rel=True slices at offset 1) or record a
+    # malformed label.
+    if type(body) is not bytes or type(rel) is not int or type(expected) is not bytes or type(message) is not str:
+        raise ValueError('pin requires exact bytes body/expected, int rel and str message')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 

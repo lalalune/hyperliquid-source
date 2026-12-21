@@ -47,6 +47,21 @@ POISON_HIGH = int.from_bytes(bytes([POISON]) * 4, 'little')
 EXT_RET = 0xE000000000000000
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """File-backed section bytes keyed by linked virtual address."""
 
@@ -67,6 +82,7 @@ class Image:
         self.patches = {}
 
     def read(self, va, n):
+        _require_fields(self, "chunks", "patches")
         out = bytearray()
         for i in range(n):
             if va + i in self.patches:
@@ -102,9 +118,11 @@ class Mem:
         self.regions = {}
 
     def add(self, base, size, fill=0):
+        _require_fields(self, "image", "regions")
         self.regions[base] = bytearray([fill]) * size
 
     def _find(self, va, n):
+        _require_fields(self, "image", "regions")
         for base, buf in self.regions.items():
             if base <= va and va + n <= base + len(buf):
                 return buf, va - base
@@ -378,6 +396,7 @@ class Rng:
         self.s = seed & 0xFFFFFFFFFFFFFFFF
 
     def next(self):
+        _require_fields(self, "s")
         self.s = (self.s * 6364136223846793005 + 1442695040888963407) & 0xFFFFFFFFFFFFFFFF
         return self.s >> 11
 
@@ -480,6 +499,7 @@ def model_selector(mem, obj, rdx, arms=None, k=None):
     """Reconstruction of 0x2bdb5b0: (calls, first 0x20 output bytes, rax)."""
     arms = SELECTOR_ARMS if arms is None else arms
     k = k or Knobs()
+    _require_fields(k, "base", "default", "empty", "stride", "nest", "count")
     out = bytearray([0x5C]) * 0x20
     sp = STK_TOP - 8 - 8 - 0x30
     for _ in range(64):
@@ -517,6 +537,7 @@ def model_classifier(mem, obj, arms=None, k=None):
     """Reconstruction of 0x36c30f0: (rax, calls as (kind, target, rdi))."""
     arms = CLASSIFIER_ARMS if arms is None else arms
     k = k or Knobs()
+    _require_fields(k, "base", "default", "empty", "stride", "nest", "count")
     for _ in range(64):
         tag = mem.u(obj, 8)
         idx = tag - k.base if tag >= k.base else k.default

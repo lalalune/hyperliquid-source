@@ -450,6 +450,19 @@ class ExactMappingTest(unittest.TestCase):
                 packet.mapping(secs, va, length)
         self.assertEqual(packet.mapping(secs, 0, 1)[1], 0x100)
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re21_call_host115", _Path(__file__).resolve().parents[1] / "tools" / "re21_call_host115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+class AssertPinsExactTests(_ut.TestCase):
+    def test_assert_pins_exact_pin_tuples(self):
+        for pins in ("pins", [(123, 0x1000, "00")], [("l", True, "00")], [("l", 0x1000, b"00")], [("l", 0x1000)], [["l", 0x1000, "00"]]):
+            with self.assertRaisesRegex(ValueError, "exact \\(str label, int va, str expected\\) pins"):
+                TOOL_MOD.assert_pins(b"", [], pins)
+        self.assertEqual(TOOL_MOD.assert_pins(b"", [], ()), [])
 
 if __name__ == "__main__":
-    unittest.main()
+    _ut.main()

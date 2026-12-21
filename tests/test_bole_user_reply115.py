@@ -391,5 +391,24 @@ class UserReplyTest(unittest.TestCase):
         self.assertNotIn("mutations.tsv", files)
 
 
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("bole_user_reply115", _Path(__file__).resolve().parents[1] / "tools" / "bole_user_reply115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_bool_condition_and_str_text(self):
+        expect = TOOL_MOD.Harness.expect
+        for condition, text in ((1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str text"):
+                expect(None, condition, text)
+        self.assertIsNone(expect(None, True, "checked fact"))
+        with self.assertRaisesRegex(Exception, "checked fact"):
+            expect(None, False, "checked fact")
+
 if __name__ == "__main__":
     unittest.main()

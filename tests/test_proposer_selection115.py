@@ -274,4 +274,34 @@ class ProposerManifest(unittest.TestCase):
             self.v.verify_manifest(self.root,self.packet)
 
 
+class ProposerElfExactFieldKeys(unittest.TestCase):
+    def _elf(self):
+        elf=p.Elf.__new__(p.Elf)
+        elf.data=b'0123456789abcdef'
+        elf.sections=[{'address':0,'size':16,'offset':0,'type':1,'name':'.text'}]
+        elf.cies=[];elf.fdes=[{'start':0,'end':4}]
+        elf.relas=[{'address':0,'kind':8,'addend':p.MAIN}]
+        elf.symbols={}
+        return elf
+    def _respell(self,elf,name):
+        class Resp(str):pass
+        elf.__dict__[Resp(name)]=elf.__dict__.pop(name)
+        return elf
+    def test_respelled_elf_fields_refused(self):
+        # A str-subclass key hash-equal to an Elf field name is
+        # not the stored field: respelled fields refuse instead
+        # of driving section/read/fde/relas_at.
+        self.assertEqual(self._elf().read(0,4),b'0123')
+        for name,call in (('data',lambda e:e.read(0,4)),
+                          ('sections',lambda e:e.section(0,4)),
+                          ('fdes',lambda e:e.fde(0)),
+                          ('relas',lambda e:e.relas_at(0,4))):
+            with self.assertRaisesRegex(ValueError,'missing field'):
+                call(self._respell(self._elf(),name))
+        # Fields an arm never reads stay unread.
+        self.assertEqual(self._respell(self._elf(),'cies').read(0,4),b'0123')
+        self.assertEqual(self._respell(self._elf(),'symbols').read(0,4),b'0123')
+        self.assertEqual(self._respell(self._elf(),'data').section(0,4)['name'],'.text')
+        self.assertEqual(self._respell(self._elf(),'relas').read(0,4),b'0123')
+
 if __name__=='__main__':unittest.main()

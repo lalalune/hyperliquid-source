@@ -51,7 +51,11 @@ _SHT_RELA=4
 _SHT_NOBITS=8
 
 
-def _require(ok,message):
+def _require(ok, message):
+    # A non-bool condition (1, 'false') passed as a checked fact,
+    # and a non-str message rode into ValueError unchecked.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('_require requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 
@@ -91,7 +95,7 @@ def _rela_records(secs,data):
     rows=[s for s in secs if s['name']=='.rela.dyn']
     _require(len(rows)==1,'expected exactly one .rela.dyn section')
     sec=rows[0]
-    _require(sec['type']==_SHT_RELA and sec['flags']&_SHF_ALLOC,
+    _require(bool(sec['type']==_SHT_RELA and sec['flags']&_SHF_ALLOC),
              '.rela.dyn is not an allocated RELA section')
     _require(sec['size']%24==0,'.rela.dyn is not whole RELA records')
     records={}

@@ -482,5 +482,61 @@ class CaseDomainRegressionTests(unittest.TestCase):
             signal.alarm(0)
             signal.signal(signal.SIGALRM, old)
 
+
+class RespelledFieldKeyTests(unittest.TestCase):
+    def test_respelled_case_keys_refuse_on_read_arms(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled case fields refuse on the
+        # arm that reads them, and unread arms stay unread.
+        class Resp(str):
+            pass
+
+        def respell(case, *names):
+            for name in names:
+                case[Resp(name)] = case.pop(name)
+            return case
+
+        consts = {'rmp': 1, 'indent': 2, 'write_loc': 3, 'fmt': 4,
+                  'msg': 5, 'target': 6, 'uw_msg': 7, 'uw_vt': 8,
+                  'uw_loc': 9}
+        for name in ('path', 'norm', 'cap', 'len', 'fmt_err',
+                     'prep_err', 'write_err', 'once', 'ts', 'dur'):
+            case = respell(tool.base_case(b'p', b'a.rmp'), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_full(case, consts)
+        case = respell(tool.base_case(b'p', b'a.json'), 'oom')
+        with self.assertRaises(tool.Fail):
+            tool.model_full(case, consts)
+        # oom/ser_err are unread on the full rmp arm.
+        case = respell(tool.base_case(b'p', b'a.rmp'),
+                       'oom', 'ser_err')
+        self.assertEqual(tool.model_full(case, consts)[0], 'ret')
+        # On the /dev/null arm only path and the tail fields
+        # (once/ts/dur) are read.
+        case = respell(tool.base_case(b'/dev/null', b'x.rmp'),
+                       'norm', 'cap', 'len', 'fmt_err', 'oom',
+                       'prep_err', 'write_err', 'ser_err')
+        self.assertEqual(tool.model_full(case, consts)[0], 'ret')
+        for name in ('once', 'ts', 'dur'):
+            case = respell(tool.base_case(b'/dev/null'), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_full(case, consts)
+        plain_consts = {'ser_vt': 1, 'fmt': 2, 'msg': 3,
+                        'target': 4, 'uw_msg': 5, 'uw_vt': 6,
+                        'uw_loc': 7}
+        plain = {'path': b'p', 'ser_err': 0, 'once': 0,
+                 'ts': (1, 2, 3), 'dur': (1, 0)}
+        for name in ('path', 'ser_err', 'once', 'ts', 'dur'):
+            case = respell(dict(plain), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_plain(case, plain_consts)
+        # The serializer-error arm returns before the tail.
+        case = respell(dict(plain, ser_err=5), 'once', 'ts', 'dur')
+        self.assertEqual(
+            tool.model_plain(case, plain_consts)[0], 'unwrap')
+        self.assertEqual(
+            tool.model_full(tool.base_case(b'p', b'a.rmp'),
+                            consts)[0], 'ret')
+
 if __name__ == "__main__":
     unittest.main()

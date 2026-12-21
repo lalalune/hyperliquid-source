@@ -354,3 +354,43 @@ def test_suffix_width_and_unsigned_negation():
         parse_section("CompactionOptionsUniversal", "size_ratio=4G")
     with pytest.raises(ValueError):
         serialize_section("CompressionOptions", {"window_bits": True})
+
+
+@pytest.mark.parametrize("section,line", [
+    ("ImmutableCFOptions", "comparator=5"),
+    ("ImmutableCFOptions", "blob_cache=1_0"),
+    ("MutableCFOptions", "prefix_extractor=7"),
+    ("MutableCFOptions", "compaction_options_fifo=3"),
+])
+def test_struct_entries_have_no_scalar_parse(section, line):
+    # Struct (19/22) and shared-ptr (26) entries route through a
+    # section header or a custom parse function; a scalar value
+    # must not be stored as a plain int.
+    with pytest.raises(ValueError, match="no built-in scalar parse"):
+        parse_section(section, line + "\n")
+
+
+def test_struct_entries_have_no_scalar_emit():
+    with pytest.raises(ValueError, match="no built-in scalar emit"):
+        serialize_section("ImmutableCFOptions", {"comparator": 5})
+
+import unittest as _ut
+import importlib.util as _ilu
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "tools"))
+_spec = _ilu.spec_from_file_location("cfoptions_maps_115", _Path(__file__).resolve().parents[1] / "tools" / "cfoptions_maps_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class DoubleExactTests(_ut.TestCase):
+    def test_type10_requires_finite_decimal_double(self):
+        entry = {"type": 10}
+        for raw in ("nan", "inf", "-inf", "1e999", "1_0", " 1.5", "1.5 ", "", 1.5, None):
+            with self.assertRaisesRegex(ValueError, "bad type 10 value"):
+                TOOL_MOD._coerce(entry, raw)
+        self.assertEqual(TOOL_MOD._coerce(entry, "1.5"), 1.5)
+        self.assertEqual(TOOL_MOD._coerce(entry, "-2e3"), -2000.0)
+        self.assertEqual(TOOL_MOD._coerce(entry, ".25"), 0.25)
+

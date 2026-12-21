@@ -128,5 +128,47 @@ class LimitWritersStaticTest(unittest.TestCase):
             analyze(self.mutated(0x604ac4 + 40, 0))
 
 
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import limit_writers_static as mod
+        for condition in (1,0,'false','',None,[1]):
+            with self.assertRaisesRegex(ValueError,'exact bool'):
+                mod.require(condition,'checked fact')
+        for message in (123,None,b'x'):
+            with self.assertRaisesRegex(ValueError,'exact str'):
+                mod.require(True,message)
+        mod.require(True,'checked fact')
+        with self.assertRaisesRegex(ValueError,'checked fact'):
+            mod.require(False,'checked fact')
+
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_pin():
+    # Extract pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "limit_writers_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ['pin', 'require']]
+    assert {n.name for n in nodes} == {'pin', 'require'}
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "limit_writers_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [("ab", 0, "a", "x"), (bytearray(b"ab"), 0, bytearray(b"a"), "x"), (b"ab", True, b"b", "x"), (b"ab", 0, b"a", 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["pin"](*args)
+        ns["pin"](b"ab", 0, b"a", "checked pin")
+
+
 if __name__ == '__main__':
     unittest.main()

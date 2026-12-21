@@ -56,10 +56,20 @@ def _field(obj, name):
     # A modelled field deleted after construction is a malformed
     # object, refused like every other malformed spelling here
     # instead of crashing raw with AttributeError at the read.
-    if name not in obj.__dict__:
-        raise ValueError("%s is missing field %s"
-                         % (type(obj).__name__, name))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a
+    # str-subclass key hash-equal to name/groups/capacity, so
+    # the heap-backed name test, the vector size, and the
+    # growth rule in register were read from a key nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %s" % (type(obj).__name__, name))
 
 
 class OptionGroup:

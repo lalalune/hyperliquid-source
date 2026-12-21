@@ -30,3 +30,22 @@ class MapProbeSymbols(unittest.TestCase):
                 env = dict(os.environ, CARGO_ENCODED_RUSTFLAGS="-Csymbol-mangling-version=v0\x1f-Cmetadata=other")
                 log = subprocess.check_output([sys.executable, str(folder / "verify.py")], cwd=ROOT, env=env)
                 self.assertEqual(log, (folder / "offline.log").read_bytes())
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("map_probe_symbols", _Path(__file__).resolve().parents[1] / "tools" / "map_probe_symbols.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+class FailExactTests(_ut.TestCase):
+    def test_fail_exact_str_message(self):
+        reader = TOOL_MOD._Reader("_R")
+        for message in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                reader.fail(message)
+        with self.assertRaisesRegex(ValueError, "invalid v0 probe symbol: checked fact"):
+            reader.fail("checked fact")
+
+if __name__ == "__main__":
+    _ut.main()

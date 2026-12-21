@@ -66,6 +66,10 @@ class Boundary(Exception):
 
 
 def fail(message):
+    # A non-str message (123, None) rode into ToolError unchecked,
+    # so the failure record itself was malformed.
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 

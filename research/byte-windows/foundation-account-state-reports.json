@@ -33,21 +33,28 @@
       "id": "node115-re007-account-line-50e0970",
       "target": "node115",
       "component": "foundation",
-      "comparison_mode": "extent-mismatch",
       "start": 84806000,
       "end": 84809500,
       "label": "Clocked clearinghouse report with Snapshot and Diff batches",
       "target_body_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c",
       "source": {
-        "path": "research/work-items/RE-007-i3916-account-state-reports/writer.bin",
+        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 3606,
-        "body_sha256": "ddeea122e4da0ed854a1c536e0167545d0bd02cf83ef2adc532ef8a6f6d32992"
+        "length": 3500,
+        "body_sha256": "9bdc08d3af91993e2b4a4582b8998a2d753c38cb305d6a232e78a02448f56bbf"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the typed account report",
-      "boundary_basis": "Full #115 .text FDE and compiler STT_FUNC, 105 and 103 branches respectively, nine exception ranges, unequal extents",
-      "evidence": "research/work-items/RE-007-i3916-account-state-reports/records.json"
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested ordered clearinghouse report",
+      "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC with 61 bound operands, 105 internal branches and nine exception ranges",
+      "evidence": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

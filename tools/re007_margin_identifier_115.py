@@ -596,6 +596,8 @@ class Recorder:
     argument layout of the three error constructors."""
 
     def __init__(self, form, pools):
+        _check_form(form)
+        _check_int(pools, 'pools')
         self.form = form
         self.pools = pools
         self.events = []
@@ -687,6 +689,11 @@ def bind_stubs(image, entry, family, form):
     """Return (stubs, recorder, roles) for one body.  The roles come from the
     body's own call order; the nested name visitor's callees are bound from
     its body shape."""
+    _check_int(entry, 'entry')
+    _check_family(family)
+    _check_form(form)
+    if (family, form) not in VISITORS:
+        raise ValueError('no modelled body for family %d form %s' % (family, form))
     by_start = fde_index(image)
     rows = linear(image, entry, by_start[entry]['end'])
     roles = body_roles(rows)
@@ -722,6 +729,7 @@ class Case:
 
 
 def c2_bytes(tag):
+    _check_int(tag, 'c2 tag', 0, 255)
     return bytes([tag]) + bytes((k * 7 + 3) & 0xff for k in range(31))
 
 
@@ -768,6 +776,7 @@ C2_TAGS = (NICHE_TAG, 0x03, 0x0d)
 
 def case_list(sample=1):
     """All cases of one body.  `sample` thins the text cases for control runs."""
+    _check_int(sample, 'sample', 1)
     texts = text_inputs()
     out = []
     for i, v in enumerate(INT_VALUES):
@@ -797,7 +806,114 @@ class Flaws:
            'drop_before_visit')
 
 
+
+# ---------------------------------------------------------------- spec domains
+
+def _check_int(value, label, lo=0, hi=(1 << 64) - 1):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError('%s must be an exact integer in %d..%d' % (label, lo, hi))
+    return value
+
+
+def _check_family(family):
+    if type(family) is not int or family not in VARIANT_POOLS:
+        raise ValueError('family must be one of the modelled copy families')
+    return family
+
+
+def _check_form(form):
+    if type(form) is not str or form not in ('tagged', 'result'):
+        raise ValueError("form must be 'tagged' or 'result'")
+    return form
+
+
+def _check_flaws(flaws):
+    if type(flaws) not in (set, frozenset):
+        raise ValueError('flaws must be a set of flaw names')
+    for f in flaws:
+        if type(f) is not str or f not in Flaws.ALL:
+            raise ValueError('unknown flaw %r' % (f,))
+    return flaws
+
+
+def _check_case(case):
+    """A case the modelled 0x40-byte Content pair can spell: tag/c2 single
+    bytes, arm spelling the tag's dispatch, value one byte (int8) or eight
+    (int64), text only on text arms, owned cap a u64 allocation size
+    (0 = no allocation, otherwise at least the text length)."""
+    if type(case) is not Case:
+        raise ValueError('case must be a Case')
+    _check_int(case.tag, 'tag', 0, 255)
+    _check_int(case.c2, 'c2 tag', 0, 255)
+    arm = ARMS.get(case.tag, 'other')
+    if type(case.arm) is not str or case.arm != arm:
+        raise ValueError('arm %r does not spell tag %d' % (case.arm, case.tag))
+    if type(case.data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    if arm == 'int8':
+        _check_int(case.value, 'int8 value', 0, 255)
+    elif arm == 'int64':
+        _check_int(case.value, 'int64 value')
+    else:
+        _check_int(case.value, 'value', 0, 0)
+    if arm in ('str', 'bytes'):
+        _check_int(case.cap, 'cap', 0, 0)
+    elif arm in ('string', 'bytebuf'):
+        _check_int(case.cap, 'cap')
+        if case.cap and case.cap < len(case.data):
+            raise ValueError('owned cap is smaller than the text it holds')
+    else:
+        if case.data:
+            raise ValueError('non-text arms carry no text')
+        _check_int(case.cap, 'cap', 0, 0)
+    return case
+
+
+def _check_cases(cases):
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be a list of cases')
+    for c in cases:
+        _check_case(c)
+    return cases
+
+
+def _check_events(events):
+    if type(events) not in (list, tuple):
+        raise ValueError('events must be a list of recorded events')
+    for e in events:
+        if type(e) is not tuple or not e or type(e[0]) is not str:
+            raise ValueError('event must be a recorded event tuple')
+        if e[0] == 'iv' and len(e) == 3:
+            _check_int(e[1], 'invalid-value tag', 0, 255)
+            _check_int(e[2], 'invalid-value value')
+        elif e[0] == 'uv' and len(e) == 4:
+            if type(e[1]) is not bytes:
+                raise ValueError('unknown-variant text must be exact bytes')
+            _check_int(e[2], 'unknown-variant pool')
+            _check_int(e[3], 'unknown-variant count')
+        elif e[0] == 'it' and len(e) == 3:
+            _check_int(e[1], 'invalid-type tag', 0, 255)
+            _check_int(e[2], 'invalid-type pool')
+        elif e[0] == 'drop' and len(e) == 3:
+            if e[1] not in ('c1', 'c2'):
+                raise ValueError('drop target must be c1 or c2')
+            _check_int(e[2], 'drop tag', 0, 255)
+        elif e[0] == 'free' and len(e) == 4:
+            _check_int(e[1], 'free pointer')
+            _check_int(e[2], 'free length')
+            _check_int(e[3], 'free capacity')
+        elif e[0] == 'lossy' and len(e) == 2:
+            if type(e[1]) is not bytes:
+                raise ValueError('lossy text must be exact bytes')
+        else:
+            raise ValueError('unknown recorded event %r' % (e[0],))
+    return events
+
+
 def classify(text, flaws):
+    if type(text) is not bytes:
+        raise ValueError('text must be exact bytes')
+    _check_flaws(flaws)
     if 'prefix_match' in flaws:
         for k, n in enumerate(NAMES):
             if text[:len(n)] == n:
@@ -818,6 +934,8 @@ def classify(text, flaws):
 
 
 def lossy_text(text):
+    if type(text) is not bytes:
+        raise ValueError('text must be exact bytes')
     try:
         text.decode('utf-8')
         return text, False
@@ -827,6 +945,13 @@ def lossy_text(text):
 
 def recon_visitor(text, pool, flaws, events):
     """Name visitor outcome: variant index or None; appends its call events."""
+    if type(text) is not bytes:
+        raise ValueError('text must be exact bytes')
+    _check_int(pool, 'pool')
+    _check_flaws(flaws)
+    if type(events) is not list:
+        raise ValueError('events must be a list')
+    _check_events(events)
     t = classify(text, flaws)
     if t is not None:
         return t
@@ -841,6 +966,9 @@ def recon_visitor(text, pool, flaws, events):
 
 def recon(case, family, flaws=frozenset()):
     """(outcome, events).  outcome = ('ok', index) or ('err', role)."""
+    _check_case(case)
+    _check_family(family)
+    _check_flaws(flaws)
     pool = VARIANT_POOLS[family]
     ev = []
     arm = ARMS.get(case.tag)
@@ -892,12 +1020,15 @@ def recon(case, family, flaws=frozenset()):
 
 
 def fix_it_pool(events, pool):
+    _check_events(events)
+    _check_int(pool, 'pool')
     return [('it', e[1], pool) if e[0] == 'it' else e for e in events]
 
 
 # ---------------------------------------------------------------- interpretation driver
 
 def load_case(m, case):
+    _check_case(case)
     c1 = bytearray([0x5a] * 32)
     c1[0] = case.tag
     data_ptr = DATA_BASE
@@ -922,6 +1053,8 @@ def load_case(m, case):
 
 def run_case(image, entry, form, stubs, rec, case):
     """Run one body.  Returns (outcome, events, steps)."""
+    _check_form(form)
+    _check_case(case)
     rec.events = []
     m = Machine(image, stubs)
     for k in range(0x400):
@@ -1009,10 +1142,13 @@ def name_literals(image, rows):
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc input must be exact bytes')
     return b.hex() if b else '-'
 
 
 def event_text(events):
+    _check_events(events)
     parts = []
     for e in events:
         if e[0] in ('uv', 'lossy'):
@@ -1026,6 +1162,10 @@ def event_text(events):
 
 def damage_sites(rows, executed):
     """Executed `cmp reg,imm` instructions: flipping bit 3 of the immediate byte."""
+    if type(executed) not in (set, frozenset):
+        raise ValueError('executed must be a set of addresses')
+    for va in executed:
+        _check_int(va, 'executed address')
     sites = []
     for r in rows:
         if r.va in executed and r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.imm in (1, 2, 6, 7, 0xe, 0x16):
@@ -1035,6 +1175,19 @@ def damage_sites(rows, executed):
 
 def run_damage(data, entry, family, form, patches, cases):
     """First case label on which the damaged body disagrees with the reconstruction (or is rejected)."""
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes')
+    _check_int(entry, 'entry')
+    _check_family(family)
+    _check_form(form)
+    if (family, form) not in VISITORS:
+        raise ValueError('no modelled body for family %d form %s' % (family, form))
+    if type(patches) is not dict:
+        raise ValueError('patches must be a dict of byte patches')
+    for pos, byte in patches.items():
+        _check_int(pos, 'patch address')
+        _check_int(byte, 'patch byte', 0, 255)
+    _check_cases(cases)
     image = Image(data)
     image.patches = dict(patches)
     stubs, rec, roles, rows, _ = bind_stubs(image, entry, family, form)
@@ -1052,6 +1205,9 @@ def run_damage(data, entry, family, form, patches, cases):
 
 def table_patches(table, entries, tag_from, tag_to):
     """Patch the table entry of `tag_from` so that it points where `tag_to` points."""
+    _check_int(table, 'table')
+    _check_int(tag_from, 'tag_from', 1, 15)
+    _check_int(tag_to, 'tag_to', 1, 15)
     target = dict(entries)[tag_to]
     new = struct.pack('<i', target - table)
     pos = table + 4 * (tag_from - 1)
@@ -1059,6 +1215,8 @@ def table_patches(table, entries, tag_from, tag_to):
 
 
 def executed_pcs(image, entry, form, stubs, rec, cases):
+    _check_form(form)
+    _check_cases(cases)
     seen = set()
     for case in cases:
         rec.events = []
@@ -1082,6 +1240,8 @@ def check_sha(data):
 # ---------------------------------------------------------------- build
 
 def build(data, sample_rows=2800, damage_sample=9):
+    _check_int(sample_rows, 'sample_rows', 1)
+    _check_int(damage_sample, 'damage_sample', 1)
     check_sha(data)
     image = Image(data)
     by_start = fde_index(image)

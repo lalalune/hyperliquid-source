@@ -664,20 +664,29 @@ pub struct SpotFillDeltaAccumulator {
 }
 
 /// Fill inputs consumed by `#69050` (`0x3d4e560`).
+///
+/// NOTE: `#115` `0x3d4e560` receives the raw `Side` byte in `%cl` (`0` = Bid, `1` = Ask).
+/// For backward compatibility with existing callers (`src/exchange/src/spot_settlement.rs`),
+/// `is_bid` preserves that raw `%cl` polarity (`false` = Bid / `cl == 0`, `true` = Ask / `cl == 1`).
+/// New callers should prefer [`SpotFillDeltaAccumulator::record_side_fill`], which takes explicit
+/// `is_ask: bool` and returns the full 4-word `#115` output `(credited, credit_delta, debited, debit_delta)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpotFillDeltaInput {
+    /// Raw `#115` `%cl` side byte (`false` = Bid `0`, `true` = Ask `1`).
     pub is_bid: bool,
-    /// Scaled fill notional (`+0x60`) converted via `mul_scale / div_scale` on ask side.
+    /// Scaled fill fee (`+0x60`): on Bid (`cl == 0`) scaled by `mul_scale / div_scale` into `base_credit`;
+    /// on Ask (`cl == 1`) added directly to `quote_credit`.
     pub credit_raw: u64,
-    /// Scaled fill quantity (`+0x68`) converted via `mul_scale / div_scale` on bid side.
+    /// Scaled fill rebate (`+0x68`): on Bid (`cl == 0`) added directly to `quote_debit`;
+    /// on Ask (`cl == 1`) scaled by `mul_scale / div_scale` into `base_debit`.
     pub debit_raw: u64,
     pub mul_scale: u64,
     pub div_scale: u64,
-    /// Optional primary fee (`+0x00` flag, `+0x08` amount).
+    /// Optional referral fee (`+0x00` flag, `+0x08` amount).
     pub primary_fee: Option<u64>,
-    /// Optional secondary/protocol fee (`+0x28` flag, `+0x40` amount).
+    /// Optional builder fee (`+0x28` flag, `+0x40` amount).
     pub secondary_fee: Option<u64>,
-    /// Optional builder fee (`+0x70`).
+    /// Optional trial fee (`+0x70`).
     pub builder_fee: u64,
 }
 
@@ -686,6 +695,15 @@ pub struct SpotFillDeltaInput {
 pub struct SpotFillRecordFlags {
     pub credited: bool,
     pub debited: bool,
+}
+
+/// Full 4-word return value written to `(%rbx)` by `#69050` (`0x3d4e766..0x3d4e774`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpotFillRecordOutcome {
+    pub credited: bool,
+    pub credit_delta: u64,
+    pub debited: bool,
+    pub debit_delta: u64,
 }
 
 fn scale_u64_exact(val: u64, mul_scale: u64, div_scale: u64) -> Result<u64, SpotClearinghouseError> {
@@ -697,74 +715,125 @@ fn scale_u64_exact(val: u64, mul_scale: u64, div_scale: u64) -> Result<u64, Spot
     u64::try_from(q).map_err(|_| SpotClearinghouseError::ArithmeticOverflow)
 }
 
+/// Typed input to [`SpotFillDeltaAccumulator::record_side_fill`] with unambiguous
+/// `is_ask` polarity matching `#115` `#69050` (`0x3d4e560..0x3d4e8ff`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpotSideFillInput {
+    /// `false` = Bid (`cl == 0`), `true` = Ask (`cl == 1`).
+    pub is_ask: bool,
+    pub credit_raw: u64,
+    pub debit_raw: u64,
+    pub mul_scale: u64,
+    pub div_scale: u64,
+    pub referral_fee: Option<u64>,
+    pub builder_fee: Option<u64>,
+    pub trial_fee: u64,
+}
+
 impl SpotFillDeltaAccumulator {
-    /// Reconstructs `#69050` (`0x3d4e560..0x3d4e8ff`):
-    /// - When `credit_raw != 0`: on bid (`is_bid=true`) adds directly to `quote_credit` (`+0x08`);
-    ///   on ask (`is_bid=false`) scales by `mul_scale / div_scale` (`u128` mul+div, checking high 64 bits == 0)
-    ///   and adds to `base_credit` (`+0x00`).
-    /// - When `debit_raw != 0`: on ask (`is_bid=false`) adds directly to `quote_debit` (`+0x18`);
-    ///   on bid (`is_bid=true`) scales by `mul_scale / div_scale` and adds to `base_debit` (`+0x10`).
-    /// - Adds `primary_fee`, `secondary_fee`, and `builder_fee` into `debit[is_bid as usize]`
-    ///   (`+0x10` for ask `0`, `+0x18` for bid `1`), returning `ArithmeticOverflow` (`0xc3`) on any carry.
-    pub fn record_fill(
+    /// Exact `#115` `#69050` (`0x3d4e560..0x3d4e8ff`) accumulator returning all 4 output words.
+    ///
+    /// - `input.is_ask == false` (`cl == 0`, Bid):
+    ///   - `credit_raw != 0` scales by `mul_scale / div_scale` into `base_credit` (`+0x00`);
+    ///   - `debit_raw != 0` adds directly to `quote_debit` (`+0x18`);
+    ///   - referral/builder/trial splits add to `base_debit` (`+0x10`).
+    /// - `input.is_ask == true` (`cl == 1`, Ask):
+    ///   - `credit_raw != 0` adds directly to `quote_credit` (`+0x08`);
+    ///   - `debit_raw != 0` scales by `mul_scale / div_scale` into `base_debit` (`+0x10`);
+    ///   - referral/builder/trial splits add to `quote_debit` (`+0x18`).
+    pub fn record_side_fill(
         &mut self,
-        input: &SpotFillDeltaInput,
-    ) -> Result<SpotFillRecordFlags, SpotClearinghouseError> {
+        input: &SpotSideFillInput,
+    ) -> Result<SpotFillRecordOutcome, SpotClearinghouseError> {
         let mut credited = false;
+        let mut credit_delta = 0u64;
         if input.credit_raw != 0 {
-            if input.is_bid {
+            if input.is_ask {
                 self.quote_credit = self
                     .quote_credit
                     .checked_add(input.credit_raw)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
+                credit_delta = input.credit_raw;
             } else {
                 let scaled = scale_u64_exact(input.credit_raw, input.mul_scale, input.div_scale)?;
                 self.base_credit = self
                     .base_credit
                     .checked_add(scaled)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
+                credit_delta = scaled;
             }
             credited = true;
         }
 
         let mut debited = false;
+        let mut debit_delta = 0u64;
         if input.debit_raw != 0 {
-            if input.is_bid {
+            if input.is_ask {
                 let scaled = scale_u64_exact(input.debit_raw, input.mul_scale, input.div_scale)?;
                 self.base_debit = self
                     .base_debit
                     .checked_add(scaled)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
+                debit_delta = scaled;
             } else {
                 self.quote_debit = self
                     .quote_debit
                     .checked_add(input.debit_raw)
                     .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
+                debit_delta = input.debit_raw;
             }
             debited = true;
         }
 
-        let fee_slot = if input.is_bid {
+        let fee_slot = if input.is_ask {
             &mut self.quote_debit
         } else {
             &mut self.base_debit
         };
-        if let Some(fee) = input.primary_fee {
+        if let Some(fee) = input.referral_fee {
             *fee_slot = fee_slot
                 .checked_add(fee)
                 .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
         }
-        if let Some(fee) = input.secondary_fee {
+        if let Some(fee) = input.builder_fee {
             *fee_slot = fee_slot
                 .checked_add(fee)
                 .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
         }
-        if input.builder_fee != 0 {
+        if input.trial_fee != 0 {
             *fee_slot = fee_slot
-                .checked_add(input.builder_fee)
+                .checked_add(input.trial_fee)
                 .ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
         }
 
-        Ok(SpotFillRecordFlags { credited, debited })
+        Ok(SpotFillRecordOutcome {
+            credited,
+            credit_delta,
+            debited,
+            debit_delta,
+        })
+    }
+
+    /// Reconstructs `#69050` (`0x3d4e560..0x3d4e8ff`).
+    ///
+    /// Note: `input.is_bid` preserves the raw `#115` `%cl` polarity (`false` = Bid `0`, `true` = Ask `1`).
+    pub fn record_fill(
+        &mut self,
+        input: &SpotFillDeltaInput,
+    ) -> Result<SpotFillRecordFlags, SpotClearinghouseError> {
+        let out = self.record_side_fill(&SpotSideFillInput {
+            is_ask: input.is_bid,
+            credit_raw: input.credit_raw,
+            debit_raw: input.debit_raw,
+            mul_scale: input.mul_scale,
+            div_scale: input.div_scale,
+            referral_fee: input.primary_fee,
+            builder_fee: input.secondary_fee,
+            trial_fee: input.builder_fee,
+        })?;
+        Ok(SpotFillRecordFlags {
+            credited: out.credited,
+            debited: out.debited,
+        })
     }
 }

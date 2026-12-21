@@ -31,6 +31,9 @@ def calls(seq, expected):
 
 
 def graph(data, refs, sites):
+    if len(data) == len(r.body(WRITER)):
+        expected = q.stream.target().frame(WRITER)["sites"]
+        require([tuple(x) for x in sites] == list(expected), "complete exception table")
     seq = r.decode(data)
     require(sum(i.size for i in seq) == len(data), "instruction coverage")
     index = {i.address: i for i in seq}

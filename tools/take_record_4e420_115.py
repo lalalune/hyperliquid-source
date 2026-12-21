@@ -53,7 +53,14 @@ def _is_null_pointer(value):
     # The +0x650 slot and the record +0x08 field are qword
     # pointers: a plain integer 0 (or 2**64 wrapping to it) is
     # the null the binary tests for, exactly like None. Opaque
-    # tokens stay live.
+    # tokens stay live. A bool/float/complex spelling is not
+    # that qword (False and 0.0 took the live-slot path and
+    # were destroyed/deleted), and an int/str subclass spells
+    # the pointer through its own __and__/__eq__.
+    if isinstance(value, (int, str, float, complex)) \
+            and type(value) not in (int, str):
+        raise ModelError("pointer is not an exact qword or token: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -112,6 +119,9 @@ def move_assign(dest, src, delete_array):
         return
     value = _exact(src.value, "value") & VALUE_MASK
     flags = _exact(src.flags, "flags") & FLAGS_MASK
+    # The moved +0x08 pointer is read here even when the old
+    # pointer is null and delete_array is never reached.
+    _is_null_pointer(src.pointer)
     old_pointer = dest.pointer
     if not _is_null_pointer(old_pointer) and not callable(delete_array):
         raise ModelError("delete_array must be callable")
@@ -146,6 +156,10 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
                          ("delete_array", delete_array)):
         if not callable(callee):
             raise ModelError("%s must be callable" % name)
+    # A malformed slot spelling is refused before the acquire,
+    # like the exact shapes above; the pre-filled out pointer
+    # is dropped unread by the init and stays unchecked.
+    _is_null_pointer(source.slot)
     guard = source.guard
     acquire(guard)
     out.value = 0
@@ -162,16 +176,28 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
             report(temp, REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
     except Exception:
         # 0x5d4e3ea reads the current out pointer and releases via r12.
+        # A malformed pointer spelling set by the failing callee
+        # is not deleted and must not mask the resumed exception
+        # or skip the release.
         pointer = out.pointer
-        if not _is_null_pointer(pointer):
+        try:
+            live = not _is_null_pointer(pointer)
+        except ModelError:
+            live = False
+        if live:
             delete_array(pointer)
         release(guard)
         raise
+    # The temp +0x08 pointer is moved into out on both paths.
+    _is_null_pointer(temp.pointer)
     if taking:
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
         # mov %eax,(%rbx) / mov %ax,0x4(%rbx): dword + word only.
         value = _exact(temp.value, "value") & VALUE_MASK
         old_pointer = out.pointer  # 0x5d4e485, after fill
+        # Refuse a malformed old-pointer spelling before any
+        # store into out, not after the move has landed.
+        old_live = not _is_null_pointer(old_pointer)
         flags = _exact(temp.flags, "flags") & FLAGS_MASK
         temp.value = 0
         out.value = value
@@ -180,7 +206,7 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
         pointer = temp.pointer
         temp.pointer = None
         out.pointer = pointer
-        if not _is_null_pointer(old_pointer):
+        if old_live:
             delete_array(old_pointer)
             if not _is_null_pointer(temp.pointer):
                 delete_array(temp.pointer)

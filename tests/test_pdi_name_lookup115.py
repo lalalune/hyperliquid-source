@@ -121,5 +121,21 @@ class PdiNameLookupTests(unittest.TestCase):
                              f'MANIFEST entry for {name} does not verify')
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_buf_refuses(self):
+        # del memory.buf crashed read()/write() with raw
+        # AttributeError instead of the ValueError other
+        # malformed state gets.
+        mem = m.Memory()
+        del mem.buf
+        with self.assertRaises(ValueError):
+            mem.read(m.ARENA_BASE, 8)
+        with self.assertRaises(ValueError):
+            mem.write(m.ARENA_BASE, b'12345678')
+        mem = m.Memory()
+        mem.w64(m.ARENA_BASE, 0x1122334455667788)
+        self.assertEqual(mem.u64(m.ARENA_BASE), 0x1122334455667788)
+
+
 if __name__ == '__main__':
     unittest.main()

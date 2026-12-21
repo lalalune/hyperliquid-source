@@ -184,10 +184,24 @@ def eq_ignore_ascii_case(a, b):
 # the same program points the reconstructions and stubs read them today, so
 # fields on unreached arms stay unread.
 
+def _stored(case, name):
+    # Only an exact str key is the stored case field: subscript
+    # and `in` also found a str-subclass key hash-equal to
+    # path/norm/cap/len/fmt_err/oom/prep_err/write_err/
+    # ser_err/once/ts/dur, so the save format, the
+    # error arms, and the timed log record were read from a key nobody stored.
+    if type(case) is dict:
+        for key in case:
+            if type(key) is str and key == name:
+                return True, case[key]
+    return False, None
+
+
 def _field(case, name):
-    if type(case) is not dict or name not in case or type(case[name]) is not int:
+    found, value = _stored(case, name)
+    if not found or type(value) is not int:
         raise Fail(f"case field {name} must be an exact int")
-    return case[name]
+    return value
 
 
 def _qword(case, name):
@@ -199,22 +213,23 @@ def _flag(case, name):
 
 
 def _bytes_field(case, name):
-    if type(case) is not dict or name not in case or type(case[name]) is not bytes:
+    found, value = _stored(case, name)
+    if not found or type(value) is not bytes:
         raise Fail(f"case field {name} must be exact bytes")
-    return case[name]
+    return value
 
 
 def _opt_bytes_field(case, name):
-    if type(case) is not dict or name not in case or \
-            (case[name] is not None and type(case[name]) is not bytes):
+    found, value = _stored(case, name)
+    if not found or (value is not None and type(value) is not bytes):
         raise Fail(f"case field {name} must be exact bytes or None")
-    return case[name]
+    return value
 
 
 def _dur_field(case):
-    if type(case) is not dict or "dur" not in case:
+    found, dur = _stored(case, "dur")
+    if not found:
         raise Fail("case field dur is required")
-    dur = case["dur"]
     if dur is None:
         return None
     if type(dur) is not tuple or len(dur) != 2 or type(dur[0]) is not int or type(dur[1]) is not int:
@@ -223,10 +238,11 @@ def _dur_field(case):
 
 
 def _ts_field(case):
-    if type(case) is not dict or "ts" not in case or type(case["ts"]) is not tuple or len(case["ts"]) != 3 \
-            or any(type(w) is not int for w in case["ts"]):
+    found, ts = _stored(case, "ts")
+    if not found or type(ts) is not tuple or len(ts) != 3 \
+            or any(type(w) is not int for w in ts):
         raise Fail("case field ts must be an exact tuple of three ints")
-    return tuple(w & 0xFFFF_FFFF for w in case["ts"])
+    return tuple(w & 0xFFFF_FFFF for w in ts)
 
 
 class Machine(cpu.Machine):

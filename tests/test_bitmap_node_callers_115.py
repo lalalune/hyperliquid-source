@@ -364,3 +364,33 @@ def test_trailing_u16_refuses_non_buffer_and_short_length():
             pass
         else:
             raise AssertionError("malformed trailing_u16 input accepted")
+
+
+def test_struct_containers_must_be_exact_dicts():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {0x00: 0x1000, 0x08: 100, 0x10: 0x5000,
+                    0x18: 1, 0xCC: 42}[key]
+
+    # Well-formed exact dicts keep working, unread fields unread:
+    # slot_release's chain arm needs no +0x18, helpers b..e no +0xCC.
+    assert slot_release({0x10: 0x5000}) == "chain"
+    assert reset_helper_args("b", {0x08: 0x7000}, None) == (0, 0x7000)
+    for bad in (lambda: ctor(LyingDict(), 0, 0, 7, 5),
+                lambda: ctor({0.0: 0x1000, 8.0: 100,
+                              16.0: 0, 24.0: 0}, 0, 0, 7, 5),
+                lambda: ctor({0x00: 0x1000}, 0, 0, 7, 5),
+                lambda: ctor([0x1000, 100, 0, 0], 0, 0, 7, 5),
+                lambda: slot_release(LyingDict()),
+                lambda: slot_release({0x10: 0}),
+                lambda: reset_helper_args("a", LyingDict(), None),
+                lambda: reset_helper_args("a", {0x08: 0x7000}, None),
+                lambda: reset_helper_args("z", {0xCC: 42,
+                                                0x08: 0x7000}, None),
+                lambda: reset_helper_args(None, {0x08: 0x7000}, None)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed struct container accepted")

@@ -173,6 +173,32 @@ def main():
                      ScaleObject(1, 10000, forbidden), 4321, 0),
                  UNWRAP_MESSAGE, 163, 38)
 
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled quotient/bound/table_byte refuse on
+    # the arm that reads them, and bound/table_byte stay unread
+    # behind a quotient mismatch (the unwrap panic wins).
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("quotient", "bound", "table_byte"):
+        bad = respell(ScaleObject(7, 10000, lambda r: 6), field)
+        try:
+            pow10_scale_select(bad, 71234, 0)
+            check("respelled %s refused" % field, False)
+        except ValueError:
+            check("respelled %s refused" % field, True)
+    for field in ("bound", "table_byte"):
+        bad = respell(ScaleObject(8, 10000, lambda r: 6), field)
+        expect_panic("panic precedes respelled %s read" % field,
+                     lambda bad=bad: pow10_scale_select(bad, 71234, 0),
+                     UNWRAP_MESSAGE, 163, 38)
+    check("exact scale object still selects",
+          pow10_scale_select(ScaleObject(7, 10000, lambda r: 6),
+                             71234, 0) == 1)
     test_native_width_exactness_2300()
     print("pow10_scale_01110_115: %d checks pass" % len(CHECKS))
 

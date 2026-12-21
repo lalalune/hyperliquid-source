@@ -190,11 +190,23 @@ def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
     # (for reader fields, after out/trace had already moved)
     # instead of refusing before any state moves.
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also found a str-subclass key
+    # hash-equal to code/subcode/message/data/offset/script/reads/calls/
+    # value/io_status/trace/buf/buf_begin/buf_end/at_eof/
+    # seq_file/line_number/iostats_bytes_read, so the status summary, the
+    # fake file read, and the ReadLine gate were read from a
+    # key nobody stored.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name))
 
 
 class LengthError(ValueError):

@@ -7,6 +7,10 @@ from elf_index import sections
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not ok:
         raise ValueError(message)
 

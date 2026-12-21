@@ -163,9 +163,16 @@ def str_record(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('str_record requires exact bytes data, dict relocations and int va')
     """A (ptr, len) slice record whose pointer word is filled by an R_X86_64_RELATIVE entry."""
+    # va is a native qword address of a 16-byte record: a negative
+    # or over-wide spelling must not alias the length word at va+8
+    # (va=-8 read the length at offset 0 and returned b'').
+    if not 0 <= va <= (1 << 64) - 16:
+        raise ValueError('str_record requires an exact qword va')
     ptr = rel.get(va)
     if ptr is None:
         raise ValueError(f'record {va:#x} has no relocation')
+    if type(ptr) is not int or not 0 <= ptr < (1 << 64):
+        raise ValueError('str_record requires an exact qword relocation target')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
     return read_va(data, ptr, length)
 
@@ -173,6 +180,8 @@ def str_record(data, rel, va):
 def call_target(data, va):
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('call_target requires exact bytes data and int va')
+    if not 0 <= va < (1 << 64):
+        raise ValueError('call_target requires an exact qword va')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -180,8 +189,8 @@ def call_target(data, va):
 
 
 def bind(data, fdes):
-    if type(data) is not bytes:
-        raise ValueError('bind requires exact bytes data')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:

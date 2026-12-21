@@ -111,11 +111,18 @@ def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
-    try:
-        return obj.__dict__[name]
-    except (KeyError, AttributeError, TypeError):
-        raise ListCopyInsertError("%s is missing field %r"
-                                  % (type(obj).__name__, name))
+    # Only an exact str key is the stored field: __dict__[name]
+    # also found a str-subclass key hash-equal to the field
+    # name, so mem/alloc/hook/transfer/free/temp_members were
+    # read from a key that is not the documented field name.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ListCopyInsertError("%s is missing field %r"
+                              % (type(obj).__name__, name))
 
 
 def _check_span(value, low, high, label):

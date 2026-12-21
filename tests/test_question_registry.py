@@ -111,5 +111,24 @@ class QuestionRegistryTests(unittest.TestCase):
             REGISTRY.load_questions(self.root)
 
 
+class OwnershipSnapshotAsciiDigitTests(unittest.TestCase):
+    def snapshot(self, number):
+        return {"schema_version": 1, "source": "test",
+                "fetched_at": "2026-12-20T00:00:00Z",
+                "issues": {number: {"state": "open", "assignees": [],
+                                    "url": f"https://github.com/{REGISTRY.REPO}/issues/{number}"}},
+                "pull_requests": {}}
+
+    def test_non_ascii_issue_key_is_not_a_number(self):
+        for number in ("\u00b2", "\uff14\uff12"):
+            with self.subTest(number=number), self.assertRaisesRegex(
+                    ValueError, "is not a number"):
+                REGISTRY.validate_ownership_snapshot(self.snapshot(number))
+
+    def test_ascii_issue_key_still_validates(self):
+        data = self.snapshot("42")
+        self.assertIs(REGISTRY.validate_ownership_snapshot(data), data)
+
+
 if __name__ == '__main__':
     unittest.main()

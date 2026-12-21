@@ -29,6 +29,10 @@ BODY_SHA = {'initializer': '5ff2cd4a0bd20ef0f61cb4b121ee2a615aed6ba69cc453df9a26
 ANCHORS = {'quota_v1_v2_dispatch': (96112953, '4c39fd0f84dcf0ffff4901def6442407017439488d0dcc5cd9fa488dbc24f000000041b8070000004c89ee4c89f2e8140f0000488b9c24f00000004c39fb0f85f000000041b701e95e040000488d1524a08afab9100000004c89ef4c89f6e8640d000041b7014883f8010f858b0100004989d4488d15735cd9fab9110000004c89ef4c89f6e83d0d00004883f8010f85160400004885d274ab'), 'binary64_conversion_and_division': (96113106, '66490f6eccf30f7e1531808afa660f62ca660f281d856f8afa660f5ccb660f28c1660f15c1f20f58c166480f6eca660f62ca660f5ccb660f28d1660f15d1f20f58d1f20f5ec2ff153ae69300'), 'saturating_cast': (96113182, 'f2480f2cc04889c148c1f93f660f28c8f20f5c0d2a018bfaf2480f2cd14821ca4809c24531ff660f57c9660f2ec1b800000000480f43c2660f2e05fbfa8afa48c7c3ffffffff480f46d8e976030000'), 'publication_guard': (96114166, '4885db0f94c04108c70f8519ecffff'), 'affinity_arguments': (96114181, '660f57c0660f29842460010000660f29842450010000660f29842440010000660f29842430010000660f29842420010000660f29842410010000660f29842400010000660f298424f00000004531f6488d9424f0000000be8000000031ffff157f299400'), 'affinity_fallback': (96114281, '85c0741abf54000000ff15782994004883f802b901000000480f4dc8eb59'), 'affinity_bit_loop': (96114311, '31c0eb0f41ffc64883c002483d0004000074434889c148c1e906488b94ccf000000089c183e13e480fa3ca73094183feff741641ffc689c180e13e48d3eaf6c20274c44183feff75bb488d3d31369100ff15435e93004489f1'), 'minimum_and_publication': (96114400, '4839d9480f42d948871d1a689500e92bebffff'), 'once_adapter': (96115360, '50488b07488904244889e7e8a0e6ffff58c3'), 'getter_once_and_cache': (96116160, '534881ec900000008b05e241950085c07515488b052f6195004885c074464881c4900000005bc3c644240f01488d44240f4889442410488d3db3419500488d0dc42e91004c8d05152f9100488d54241031f6ff15d85b9300488b05e96095004885c075ba'), 'getter_fallback': (96116260, '0f57c00f298424800000000f294424700f294424600f294424500f294424400f294424300f294424200f2944241031db488d542410be8000000031ffff158221940085c07424bf54000000ff157b2194004889c14883f802b801000000480f4dc14881c4900000005bc331c0eb1a66666666662e0f1f8400000000004883c002483d0004000074344889c148c1e906488b54cc1089c183e13e480fa3ca730783fbff7423ffc389c180e13e48d3eaf6c20274c983fbff740fffc3ebc089d84881c4900000005bc3488d3d162e9100ff1528569300'), 'ceil_complete': (104794336, '66480f7ec04889c148c1e93481e1ff07000081f932040000774381f9fe030000763c81c101fcffff48baffffffffffff0f0048d3ea4885c2742389c931f64885c0480f48d648be000000000000f0ff48d3fe4801c24821d666480f6ec6c34885c0780b74f8f20f1005638906fac3f20f1005028b06fac3')}
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -85,7 +89,7 @@ class Image:
     def decode(self, start, end):
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
-        require(decoded and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
+        require(bool(decoded) and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
         starts = {i.address for i in decoded}
         for ins in decoded:
             if ins.group(CS_GRP_JUMP) and ins.operands[0].type == X86_OP_IMM:
@@ -181,7 +185,7 @@ def mapped_data(image, address, size):
         raw = data[pos:pos + size]
         require(len(raw) == size, 'file data truncated')
         return {'kind': 'file', 'file_offset': hex(pos), 'hex': raw.hex()}
-    require(address >= p[3] + p[5] and p[1] & 2, 'partial or nonwritable zero tail')
+    require(address >= p[3] + p[5] and bool(p[1] & 2), 'partial or nonwritable zero tail')
     return {'kind': 'writable_PT_LOAD_zero_tail', 'hex': bytes(size).hex(),
             'zero_start': hex(p[3] + p[5]), 'zero_end': hex(p[3] + p[6])}
 
@@ -211,7 +215,7 @@ def native_bytes(text, start, end):
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
-        require(va == cursor and raw, 'native disassembly gap/overlap')
+        require(va == cursor and bool(raw), 'native disassembly gap/overlap')
         cursor += len(raw)
     require(cursor == end, 'native disassembly incomplete')
     # Apple LLVM prints LOCK as a standalone byte row. Join only an exact F0
@@ -244,7 +248,7 @@ def extract(image):
         no_writers(image, start, end-start)
         frame = overlap[0]; ins = image.decode(start, end); decoded[name] = ins
         text = image.by_name['.text']
-        require(text['flags'] & 4 and text['address'] <= start < end <= text['address'] + text['size'], 'body outside executable text')
+        require(bool(text['flags'] & 4) and text['address'] <= start < end <= text['address'] + text['size'], 'body outside executable text')
         row = dict(name=name, start=hex(start), end_exclusive=hex(end), bytes=end-start, sha256=digest(image.read(start,end-start)), instructions=len(ins), role='primary' if name in PRIMARY else 'ceil dependency context')
         for key in ('fde','cie'):
             va=frame[key]; count=4+struct.unpack('<I',image.read(va,4))[0]

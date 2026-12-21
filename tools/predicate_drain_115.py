@@ -52,9 +52,22 @@ def _exact_int(value, name):
 
 
 def _require(mapping, field):
-    if field not in mapping:
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so ``field in mapping`` plus subscript would read the field
+    # from a key that is not the field name. Only an exact str key
+    # spells the field; a missing one keeps its ValueError, and
+    # fields on unread arms stay unread.
+    if not any(type(key) is str and key == field for key in mapping):
         raise ValueError("missing field %r" % field)
     return mapping[field]
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot),
+    # including when a callback respells it while it runs.
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
 
 
 def _exact_dict(value, name):
@@ -106,6 +119,10 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
 
 def _apply_transfer(subtract_target, collection, payload, refcount,
                     count, target, dest, amount):
+    # The aggregate ran before this point and may have respelled
+    # either store key; refuse before any store/append lands.
+    _check_store_key(payload, "refcount")
+    _check_store_key(collection, "count")
     payload["refcount"] = refcount
     collection["count"] = count
     dest.append(payload)
@@ -178,6 +195,11 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         # decremented behind it.
         count, target, dest, amount = _transfer_arm_reads(
             subtract_target, collection, payload, aggregate)
+        # The aggregate may have respelled a store key while it
+        # ran; refuse before the pop so nothing is half-drained.
+        _check_store_key(obj, "size")
+        _check_store_key(payload, "refcount")
+        _check_store_key(collection, "count")
         list2.pop()
         obj["size"] = size - 1
         popped = 1

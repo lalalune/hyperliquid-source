@@ -636,6 +636,10 @@ class Harness:
         statics[LAZY_STATE] = case.once
 
     def expect(self, condition, text):
+        # A non-bool condition (1, 'false') passed as a checked fact,
+        # and a non-str text crashed the Halt concatenation unclearly.
+        if type(condition) is not bool or type(text) is not str:
+            raise ValueError('expect requires exact bool condition and str text')
         if not condition:
             raise Halt("stub check failed: " + text)
 

@@ -46,6 +46,15 @@ impl OpenOrderState {
         let volume = self.volumes.aggregate(user);
         count < open_order_limit(&user, ScaledVlm(volume.scaled))
     }
+
+    // 0x58fc9ba -> 0x5495210 (descriptor kind 0; 0x549531f rejects any order
+    // whose type tag at +0x19 != 2 before checking the privileged 10,000 cap
+    // or volume-based cap). Trigger orders therefore allow only
+    // count < BASE_OPEN_ORDER_CAP or the system address [0xff; 20].
+    pub(crate) fn allows_trigger_store(&self, user: Address) -> bool {
+        let count = self.counts.get(&user).copied().unwrap_or(0);
+        count < BASE_OPEN_ORDER_CAP || user == [0xff; 20]
+    }
 }
 
 /// Per-asset projection of the +0x1c market flag, oracle +0x40/+0x50

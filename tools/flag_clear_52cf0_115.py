@@ -70,6 +70,28 @@ def _exact(name, value, mask):
     return value & mask
 
 
+def _owner_field(owner, name):
+    # Only an exact str key is the stored owner field: a
+    # str-subclass key hash-equals the documented name, so
+    # owner[name] spelled cursor/chunk_end/end/slots/chunks
+    # from a field nobody stored under that exact name.
+    for key in owner:
+        if type(key) is str and key == name:
+            return owner[key]
+    raise KeyError(name)
+
+
+def _chunk_for(chunks, slot):
+    # Chunk map keys are chunk-base qwords: only an exact int
+    # key names a slot. Bool/float/int-subclass keys hash-equal
+    # the slot (True/1.0 == 1) without being that qword, so
+    # chunks.get(slot) resolved a chunk stored under no base.
+    for key in chunks:
+        if type(key) is int and key == slot:
+            return chunks[key]
+    return None
+
+
 class Entry:
     """One 0x20-byte entry: a key qword and a flag byte at +0x10."""
 
@@ -127,13 +149,13 @@ def flag_clear(owner, threshold, events):
     threshold = _exact("threshold", threshold, MASK64)
     if type(events) is not list:
         raise ValueError("events must be an exact list")
-    cursor = _exact("cursor", owner["cursor"], MASK64)
-    chunk_end = _exact("chunk_end", owner["chunk_end"], MASK64)
-    end = _exact("end", owner["end"], MASK64)
-    slots = owner["slots"]
+    cursor = _exact("cursor", _owner_field(owner, "cursor"), MASK64)
+    chunk_end = _exact("chunk_end", _owner_field(owner, "chunk_end"), MASK64)
+    end = _exact("end", _owner_field(owner, "end"), MASK64)
+    slots = _owner_field(owner, "slots")
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
-    chunks = owner["chunks"]
+    chunks = _owner_field(owner, "chunks")
     if not slots:
         raise ValueError("empty map slot list")
     # Plan the whole walk before clearing anything: a malformed
@@ -153,7 +175,7 @@ def flag_clear(owner, threshold, events):
         # chunk for a slot that holds none.
         if type(chunks) is not dict:
             raise ValueError("chunks must be an exact dict")
-        chunk = chunks.get(slot)
+        chunk = _chunk_for(chunks, slot)
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
         entry = chunk.entry_at(cursor)

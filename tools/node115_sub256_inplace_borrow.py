@@ -27,6 +27,10 @@ U64, U256 = 1 << 64, 1 << 256
 
 
 def demand(ok, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('demand requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 

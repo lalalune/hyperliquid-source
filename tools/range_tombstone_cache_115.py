@@ -83,6 +83,12 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
     EBX >> 24 (the maximum number of addressable logical-processor
     IDs). max_leaf / leaf1_ebx are the injected cpuid results.
     """
+    # Both injected cpuid results are native dwords: only an exact
+    # int spells one. A bool/int subclass is not a register value,
+    # and a float/str used to crash with a raw TypeError instead of
+    # the ValueError every other malformed shape in this model gets.
+    if type(max_leaf) is not int or type(leaf1_ebx) is not int:
+        raise ValueError("cpuid results must be exact ints")
     # max_leaf is cpuid leaf 0's eax: a dword, so spellings that
     # wrap to 0 at 32 bits take the no-leaf arm.
     if max_leaf & 0xFFFFFFFF == 0:
@@ -92,6 +98,12 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
 
 def pick_shard(source_value, exponent):
     """Shard index: source & ((1 << exponent) - 1)."""
+    # The source is the picker's/seed's exact-int result and the
+    # exponent the owner's exact-int shift; a bool exponent used to
+    # silently mask to one bit, and bool/subclass/float spellings
+    # of either operand are not the native values modelled here.
+    if type(source_value) is not int or type(exponent) is not int:
+        raise ValueError("shard source and exponent must be exact ints")
     return source_value & ((1 << exponent) - 1)
 
 

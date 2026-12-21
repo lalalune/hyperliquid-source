@@ -460,6 +460,21 @@ def b2f(x):
     return struct.unpack('<d', struct.pack('<Q', x))[0]
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Arena:
     """One region of modelled memory.  A strict arena faults on reading unset bytes."""
 
@@ -493,6 +508,9 @@ class Machine:
         return a
 
     def find(self, addr, size):
+        _require_fields(self, "arenas", "last")
+        for a in self.arenas:
+            _require_fields(a, "base", "size", "strict", "mem", "valid")
         a = self.last
         if a is not None and a.base <= addr and addr + size <= a.base + a.size:
             return a
@@ -503,6 +521,7 @@ class Machine:
         return None
 
     def load(self, addr, size):
+        _require_fields(self, "got", "img", "arenas", "last")
         if addr in self.got:
             return self.got[addr]
         a = self.find(addr, size)
@@ -516,6 +535,7 @@ class Machine:
         return int.from_bytes(a.mem[o:o + size], 'little')
 
     def store(self, addr, size, val):
+        _require_fields(self, "arenas", "last")
         a = self.find(addr, size)
         if a is None:
             raise Unmodelled(f'store {addr:#x}')
@@ -969,6 +989,7 @@ class Rng:
         self.s = seed & U64
 
     def next(self):
+        _require_fields(self, "s")
         self.s = (self.s * 6364136223846793005 + 1442695040888963407) & U64
         return self.s >> 33
 

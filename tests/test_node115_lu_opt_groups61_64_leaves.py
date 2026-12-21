@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 VERIFIER = "node115_lu_opt_groups61_64_leaves.py"
@@ -166,9 +167,29 @@ def main():
     test_clean_temp_copy_passes()
     test_regeneration()
     test_independent_strict_recount()
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(CheckExactTests)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("%d passed, %d failed" % (passed, len(failed)))
-    return 1 if failed else 0
+    return 1 if failed or not result.wasSuccessful() else 0
 
+
+
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_lu_opt_groups61_64_leaves", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_opt_groups61_64_leaves.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class CheckExactTests(unittest.TestCase):
+    def test_check_exact_bool_and_str(self):
+        for condition in (1, 0, "false", "", None, [1]):
+            with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):
+                TOOL_MOD.check(condition, "checked fact")
+        for message in (123, None, b"x"):
+            with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):
+                TOOL_MOD.check(True, message)
+        TOOL_MOD.check(True, "checked fact")
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -303,5 +303,34 @@ class RegistryContractTests(unittest.TestCase):
                           evidence_sha256={"research/x.json": Text("0" * 64)})
 
 
+
+class ExactRegistryShapeTests(unittest.TestCase):
+    def test_subclass_registry_shapes_refused(self):
+        from byte_windows_io import _shard_paths, _window_rows
+
+        class Text(str):
+            pass
+
+        class Rows(list):
+            pass
+
+        class Map(dict):
+            pass
+
+        valid = {"windows": [{"id": "a"}], "shards": ["research/shard.json"]}
+        self.assertEqual(_window_rows(valid, "index", True), [{"id": "a"}])
+        self.assertEqual(_shard_paths(valid), ["research/shard.json"])
+        for registry in [Map(valid), {"windows": Rows([{"id": "a"}])},
+                         {"windows": [Map(id="a")]},
+                         {"windows": [{"id": Text("a")}]}]:
+            with self.subTest(registry=type(registry).__name__):
+                with self.assertRaises(ValueError):
+                    _window_rows(registry, "index", True)
+        for index in [Map(valid), {"shards": Rows(["research/shard.json"])},
+                      {"shards": [Text("research/shard.json")]}]:
+            with self.subTest(index=type(index).__name__):
+                with self.assertRaises(ValueError):
+                    _shard_paths(index)
+
 if __name__ == "__main__":
     unittest.main()

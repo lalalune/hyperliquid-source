@@ -45,6 +45,19 @@ def _need(obj, cls, label):
     return obj
 
 
+_MISSING = object()
+
+
+def _attr(record, name, label):
+    # A modelled record whose slot was deleted after construction
+    # crashes the scan with a raw AttributeError mid-walk; refuse
+    # it like the foreign/subclass spellings above.
+    value = getattr(record, name, _MISSING)
+    if value is _MISSING:
+        raise ValueError("%s is missing slot %r" % (label, name))
+    return value
+
+
 def _exact_list(value, label):
     # Exact list only: a dict spells entries by key, a tuple or a
     # list subclass can lie about the modelled array's contents.
@@ -105,19 +118,19 @@ def value_of(key_record):
     _need(key_record, KeyRecord, "key record")
     # Re-read at native width so post-construction mutation
     # cannot alias a float or int-subclass spelling.
-    return _qword(key_record.value_c38, "value_c38")
+    return _qword(_attr(key_record, "value_c38", "key record"), "value_c38")
 
 
 def match_linear(node, query):
     """Linear mode (query + 0x18 == 0): True iff some chain entry's
     + 0x08 field equals the node's key record."""
     _need(query, LinearQuery, "linear query")
-    entry = query.head
+    entry = _attr(query, "head", "linear query")
     while entry is not None:
         _need(entry, ChainEntry, "chain entry")
-        if entry.key is node:
+        if _attr(entry, "key", "chain entry") is node:
             return True
-        entry = entry.nxt
+        entry = _attr(entry, "nxt", "chain entry")
     return False
 
 
@@ -136,37 +149,37 @@ def match_hash(node, query):
     # Re-read the divisor, key, and bucket array at their native
     # shapes so post-construction mutation cannot alias them.
     _need(query, HashQuery, "hash query")
-    divisor = _qword(query.divisor, "divisor")
+    divisor = _qword(_attr(query, "divisor", "hash query"), "divisor")
     if divisor == 0:
         raise ValueError(
             "hash mode with bucket count 0 faults on div (no guard)")
-    bucket = _qword(node.key_id, "key_id") % divisor
-    buckets = _exact_list(query.buckets, "buckets")
+    bucket = _qword(_attr(node, "key_id", "node"), "key_id") % divisor
+    buckets = _exact_list(_attr(query, "buckets", "hash query"), "buckets")
     if bucket >= len(buckets):
         raise ValueError("bucket index outside the modelled array")
     slot = buckets[bucket]
     if slot is None:
         return False
     _need(slot, HashBucket, "bucket")
-    cur = slot.head
+    cur = _attr(slot, "head", "bucket")
     if cur is None:
         raise ValueError(
             "bucket wrapper with null head would fault reading its key")
     _need(cur, ChainEntry, "chain entry")
-    if cur.key is node:
-        return slot.head is not None
+    if _attr(cur, "key", "chain entry") is node:
+        return _attr(slot, "head", "bucket") is not None
     while True:
-        nxt = cur.nxt
+        nxt = _attr(cur, "nxt", "chain entry")
         if nxt is None:
             return False
         _need(nxt, ChainEntry, "chain entry")
-        _need(nxt.key, KeyRecord, "chain entry key")
-        if _qword(nxt.key.key_id, "key_id") % divisor != bucket:
+        nxt_key = _need(_attr(nxt, "key", "chain entry"), KeyRecord, "chain entry key")
+        if _qword(_attr(nxt_key, "key_id", "chain entry key"), "key_id") % divisor != bucket:
             return False
         prev = cur
         cur = nxt
-        if cur.key is node:
-            return prev.nxt is not None
+        if _attr(cur, "key", "chain entry") is node:
+            return _attr(prev, "nxt", "chain entry") is not None
 
 
 def scan(nodes, query):

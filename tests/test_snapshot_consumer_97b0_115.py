@@ -256,12 +256,34 @@ def test_exact_shapes():
     assert format_f(1.0) == "1.000000"
 
 
+def test_map_at_stored_key_and_value_exact():
+    # A bool/int-subclass stored key hash/eq-matches the plain
+    # int key, so membership alone returned a name stored under
+    # a key that is not the int; a non-str value is not the
+    # string the int->string map holds. Both refuse as map::at.
+    class LyingInt(int):
+        pass
+
+    for bad in ({True: "bool-key"}, {LyingInt(2): "subclass-key"},
+                {1: 123}, {1: b"x"}):
+        key = 2 if LyingInt(2) in bad and True not in bad else 1
+        try:
+            map_at(bad, key)
+        except ValueError as exc:
+            assert str(exc) == "map::at"
+        else:
+            raise AssertionError(
+                "inexact stored key/value accepted: %r" % (bad,))
+    assert map_at({1: "x"}, 1) == "x"
+
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
              test_format_f_against_libc, test_registry, test_map_at,
              test_insert_or_assign, test_select_slot_now, test_build_map,
-             test_bool_and_float_inputs_refuse, test_exact_shapes]
+             test_bool_and_float_inputs_refuse, test_exact_shapes,
+             test_map_at_stored_key_and_value_exact]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

@@ -162,9 +162,12 @@ def _check_expected(expected_count, expected_artifact):
         raise ValueError(f'Invalid expected unwind count: {expected_count!r}')
     if expected_artifact is None:
         return
-    size = expected_artifact.get('size') if isinstance(expected_artifact, dict) else None
-    digest = expected_artifact.get('sha256') if isinstance(expected_artifact, dict) else None
-    if (type(size) is not int or size < 0 or not isinstance(digest, str)
+    # Exact shapes only: a dict/str subclass can spell the validated
+    # size/digest through get()/accessors while generate() compares the
+    # stored artifact identity below. Plain shapes only.
+    size = expected_artifact.get('size') if type(expected_artifact) is dict else None
+    digest = expected_artifact.get('sha256') if type(expected_artifact) is dict else None
+    if (type(size) is not int or size < 0 or type(digest) is not str
             or len(digest) != 64
             or any(ch not in '0123456789abcdef' for ch in digest)):
         raise ValueError('Invalid expected artifact identity')

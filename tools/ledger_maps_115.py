@@ -899,6 +899,21 @@ SHAPES = {S_FA: (0x100, 0xe8, 20), S_FB: (0x70, 0x58, 20), S_UA: (24, 8, 8), S_U
 ENTRY_STRIDE = 0x100
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Rng:
     """xorshift64*: a fixed generator, so the vector list never depends on the interpreter's random module."""
 
@@ -906,6 +921,7 @@ class Rng:
         self.s = seed & U64 or 1
 
     def next(self):
+        _require_fields(self, "s")
         x = self.s
         x ^= x >> 12
         x ^= x << 25 & U64
@@ -980,14 +996,17 @@ class Hasher:
         self.k0, self.k1, self.length, self.tail, self.ntail = k0, k1, 0, 0, 0
 
     def words(self):
+        _require_fields(self, "v0", "v1", "v2", "v3", "k0", "k1", "length", "tail", "ntail")
         return (self.v0, self.v2, self.v1, self.v3, self.k0, self.k1, self.length, self.tail, self.ntail)
 
     def compress(self, m):
+        _require_fields(self, "v0", "v1", "v2", "v3", "k0", "k1", "length", "tail", "ntail")
         self.v3 ^= m
         self.v0, self.v1, self.v2, self.v3 = sip_round(self.v0, self.v1, self.v2, self.v3)
         self.v0 ^= m
 
     def write(self, data):
+        _require_fields(self, "v0", "v1", "v2", "v3", "k0", "k1", "length", "tail", "ntail")
         n = len(data)
         self.length += n
         needed = 0
@@ -1007,6 +1026,7 @@ class Hasher:
         self.ntail = left
 
     def finish(self):
+        _require_fields(self, "v0", "v1", "v2", "v3", "k0", "k1", "length", "tail", "ntail")
         b = (self.length & 0xff) << 56 | self.tail
         v0, v1, v2, v3 = self.v0, self.v1, self.v2, self.v3
         v3 ^= b
@@ -1036,10 +1056,12 @@ class RawTable:
         self.vals = [0] * buckets
 
     def set_ctrl(self, i, v):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         self.ctrl[i] = v
         self.ctrl[((i - 16) & self.mask) + 16] = v
 
     def insert(self, h, val):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         pos, stride = h & self.mask, 0
         while True:
             for b in range(16):

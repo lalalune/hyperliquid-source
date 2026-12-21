@@ -359,6 +359,52 @@ def test_duck_node_rejected_before_detach():
     assert head.next is tail and tail.next is None
 
 
+def test_old_array_layout_must_be_exact():
+    # The old buckets/count decide the sized delete[] of the old
+    # array, but were never read: a str/dict/list-subclass buckets,
+    # a bool/float count, a length disagreeing with the count, and
+    # embedded=True over a multi-slot array all rehashed and
+    # reported freed_old_array over an array that cannot exist (or
+    # suppressed the free of a heap array). Refuse before detach,
+    # install, or the allocation-failure field_0x28 restore.
+    class Buckets(list):
+        pass
+
+    class Spelling(int):
+        pass
+
+    bad = [
+        ("abcd", 4, False), ({}, 4, False),
+        (Buckets([None] * 4), 4, False),
+        ([None] * 4, True, False), ([None] * 4, 4.0, False),
+        ([None] * 4, Spelling(4), False),
+        ([None], 4, False), ([None] * 4, 2, False),
+        ([None] * 4, 4, True), ([], 0, True),
+    ]
+    for buckets, count, embedded in bad:
+        head = Node(4)
+        table = Table(buckets, count, head, embedded=embedded,
+                      field_0x28="saved")
+        try:
+            rehash(table, 1 << 61, saved_field_0x28="restored")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "old layout accepted: %r/%r/%r"
+                % (buckets, count, embedded))
+        assert table.head is head and table.buckets is buckets
+        assert table.bucket_count is count
+        assert table.field_0x28 == "saved"
+    # Genuine layouts still rehash, including a wide qword count
+    # spelling and the embedded single slot; old slot contents
+    # stay unread, as in-window.
+    table = Table(["unread"] * 4, (1 << 64) + 4, Node(4))
+    assert rehash(table, 4)["freed_old_array"] is True
+    table, _ = table_of([4], count=1, embedded=True)
+    assert rehash(table, 4)["freed_old_array"] is False
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

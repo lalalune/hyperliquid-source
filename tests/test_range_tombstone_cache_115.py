@@ -66,6 +66,33 @@ def main():
     n += check("shard shift 0", pick_shard(0x7FFFFFFF, 0) == 0)
     n += check("shard shift 4", pick_shard(0x7FFFFFFF, 4) == 15)
 
+    # --- Picker/shard operands are native exact ints: bool and
+    # int-subclass spellings used to be accepted (a bool exponent
+    # silently masked to one bit) and float spellings crashed with
+    # a raw TypeError; all are refused with ValueError now, while
+    # exact-int results above are unchanged.
+    class _IntSubclass(int):
+        pass
+
+    def _refused_early(fn):
+        try:
+            fn()
+        except ValueError:
+            return True
+        return False
+
+    for _bad in (True, _IntSubclass(1), 1.0, "1", None):
+        n += check("picker max_leaf exact int",
+                   _refused_early(
+                       lambda v=_bad: cpuid_logical_count(v, 0x08000000)))
+        n += check("picker leaf1_ebx exact int",
+                   _refused_early(
+                       lambda v=_bad: cpuid_logical_count(1, v)))
+        n += check("shard source exact int",
+                   _refused_early(lambda v=_bad: pick_shard(v, 3)))
+        n += check("shard exponent exact int",
+                   _refused_early(lambda v=_bad: pick_shard(5, v)))
+
     # --- LCG seed step, against the literal instruction sequence.
     for seed in (0, 1, 2, 0x41A7, 0x12345678, 0x7FFFFFFE, 0x7FFFFFFF):
         n += check("step %#x" % seed,

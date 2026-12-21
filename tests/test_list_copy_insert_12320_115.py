@@ -570,6 +570,40 @@ def main():
     machine.run(0x3000, 0x3000, 0x1000, 0x1000)
     check(True, "empty range reads no modelled field")
 
+
+    # A str-subclass key hash-equal to a modelled field name is
+    # not the stored field: respelled fields refuse like deleted
+    # ones, and the empty range reads no field at all.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for name in ("mem", "alloc", "hook", "transfer",
+                 "temp_members"):
+        plain = {}
+        store_qword(plain, 0x1000, 0x2000)
+        store_qword(plain, 0x1010, 0xAB)
+        store_qword(plain, 0x3010, 5)
+        machine = respell(ListCopyInsert(
+            plain, lambda size: 0x4000, lambda addr, size: None,
+            lambda node, position: None,
+            lambda position, first, last: None), name)
+        raised = False
+        try:
+            machine.run(0x3000, 0x3000, 0x1000, 0x2000)
+        except Exception as exc:
+            raised = type(exc).__name__ == "ListCopyInsertError"
+        check(raised, "respelled %s refused cleanly" % name)
+    machine = ListCopyInsert({}, None, None, None, None)
+    for name in ("mem", "alloc", "free", "hook", "transfer",
+                 "temp_members"):
+        respell(machine, name)
+    machine.run(0x3000, 0x3000, 0x1000, 0x1000)
+    check(True, "empty range reads no respelled field")
+
     print("%d checks pass" % CHECKS[0])
 
 

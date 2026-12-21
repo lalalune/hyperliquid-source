@@ -338,7 +338,69 @@ def test_reached_addresses_resolve_exactly_and_unreachable_stay_unread():
     else:
         raise AssertionError("reached collision not refused")
 
+
+def test_respelled_field_keys_refuse_and_duplicate_field10_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def expect_refused(nodes, objects, what):
+        try:
+            distinct_key_sum("h", nodes, objects)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(what)
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    respell(nodes["h"], "next")
+    expect_refused(nodes, objects, "respelled head next accepted")
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    respell(nodes["a"], "entries")
+    expect_refused(nodes, objects, "respelled entries accepted")
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    respell(nodes["a"]["entries"][0], "obj")
+    expect_refused(nodes, objects, "respelled entry obj accepted")
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    respell(objects["a/0"], "key")
+    expect_refused(nodes, objects, "respelled object key accepted")
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    respell(objects["a/0"], "field10")
+    expect_refused(nodes, objects, "respelled field10 accepted")
+    # A duplicate key's field10 stays unread, respelled or not.
+    nodes, objects = _nodes({"h": ("a", []),
+                             "a": ("h", [(7, 100, 0), (7, 500, 0)])})
+    respell(objects["a/1"], "field10")
+    assert distinct_key_sum("h", nodes, objects) == 162
+
+def test_none_record_does_not_hide_reached_collision():
+    # A None record is a malformed record, not a missing one: it
+    # must not hide a second spelling of the reached address
+    # (the collision still refuses), and on its own it refuses
+    # as a non-dict record instead of a missing-record KeyError.
+    for nodes, objects in (
+            ({"h": {"next": 5, "entries": []}, 5: None,
+              5 + 2 ** 64: {"next": "h", "entries": []}}, {}),
+            ({"h": {"next": "a", "entries": []},
+              "a": {"next": "h", "entries": [{"obj": 5}]}},
+             {5: None, 5 + 2 ** 64: {"key": 1, "field10": 10}})):
+        try:
+            distinct_key_sum("h", nodes, objects)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("None record hid reached collision")
+    try:
+        distinct_key_sum("h", {"h": None}, {})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("None record not refused as non-dict")
+
+
 TESTS = [
+    test_none_record_does_not_hide_reached_collision,
+    test_respelled_field_keys_refuse_and_duplicate_field10_unread,
     test_inexact_maps_records_and_pointer_spellings_refuse,
     test_reached_addresses_resolve_exactly_and_unreachable_stay_unread,
     test_self_loop_head_returns_zero,

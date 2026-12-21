@@ -229,6 +229,13 @@ def bind(data, fdes):
 
 
 def render(result):
+    # The packet is the exact dict bind() returns, with exact str
+    # keys: json.dumps alone would render a dict subclass, a list
+    # or a bare string as a packet, and silently coerce int/bool
+    # keys to strings ("1"/"true") that no bind() result carries.
+    if type(result) is not dict or any(
+            type(key) is not str for key in result):
+        raise ValueError('render requires an exact dict result with exact str keys')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

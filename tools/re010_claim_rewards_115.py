@@ -268,6 +268,10 @@ IMPORT_CALLS = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -296,6 +300,10 @@ def file_offset(secs, data_length, va, length=1, *, executable=False):
 
 
 def expect(actual, expected, label):
+    # A bool/int or bytes/str pair compared equal across types, and a
+    # non-str label crashed the concatenation unclearly.
+    if type(actual) is not type(expected) or type(label) is not str:
+        raise ValueError('expect requires matching exact types and str label')
     require(actual == expected, 'unexpected bytes: ' + label)
 
 

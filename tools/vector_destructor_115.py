@@ -62,6 +62,23 @@ ELEMENT_STRIDE = 0x3F0
 NODE_SIZE = 0x60
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to the field name, so the model read a
+    # key that is not the documented field name. A missing or
+    # respelled field keeps the missing-field ValueError; a
+    # field on an arm that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
@@ -72,11 +89,12 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
-        if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
-        if self.kind != "heap":
+        kind = _field(self, "kind")
+        if type(kind) is not str or kind not in ("inline", "heap"):
+            raise ValueError("bad string kind %r" % (kind,))
+        if kind != "heap":
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        return (_qword("capacity", _field(self, "capacity")) + 1) & MASK64
 
 
 class Node:
@@ -94,7 +112,7 @@ def _check_string(field, seen_strings):
     if type(field) is not StringField:
         raise ValueError("bad string field %r" % (field,))
     field.delete_size()
-    if field.kind == "heap":
+    if _field(field, "kind") == "heap":
         # One heap field object is one owned buffer at one
         # offset: the same object in a second slot (another
         # offset, element, or node string) would emit a second
@@ -112,14 +130,15 @@ def _check_list(head, seen, seen_strings):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
-        if type(node.label) is not str:
+            raise ValueError("cyclic tree at node %r"
+                             % (_field(node, "label"),))
+        if type(_field(node, "label")) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(node.child, seen, seen_strings)
-        _check_string(node.str_b, seen_strings)
-        _check_string(node.str_a, seen_strings)
-        node = node.next
+        _check_list(_field(node, "child"), seen, seen_strings)
+        _check_string(_field(node, "str_b"), seen_strings)
+        _check_string(_field(node, "str_a"), seen_strings)
+        node = _field(node, "next")
 
 
 def _check_element(element, seen, seen_strings):
@@ -147,17 +166,18 @@ def _destroy_list(head, deletes, seen):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node %r"
+                             % (_field(node, "label"),))
         seen.add(id(node))
-        _destroy_list(node.child, deletes, seen)
-        size = node.str_b.delete_size()
+        _destroy_list(_field(node, "child"), deletes, seen)
+        size = _field(node, "str_b").delete_size()
         if size is not None:
-            deletes.append(("delete-string-B", node.label, size))
-        size = node.str_a.delete_size()
+            deletes.append(("delete-string-B", _field(node, "label"), size))
+        size = _field(node, "str_a").delete_size()
         if size is not None:
-            deletes.append(("delete-string-A", node.label, size))
-        deletes.append(("delete-node", node.label, NODE_SIZE))
-        node = node.next
+            deletes.append(("delete-string-A", _field(node, "label"), size))
+        deletes.append(("delete-node", _field(node, "label"), NODE_SIZE))
+        node = _field(node, "next")
 
 
 def _destroy_element(element, deletes, seen):

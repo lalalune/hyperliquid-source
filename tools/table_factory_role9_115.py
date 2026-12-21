@@ -156,11 +156,22 @@ def _field(obj, name):
     # A modelled field deleted after construction crashed raw
     # with AttributeError instead of the model's ValueError
     # refusal used for every other malformed spelling.
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also found a str-subclass key
+    # hash-equal to use/weak/ptr/control/entries/role_map/cache_shared/
+    # holder/weak_this, so the refcounts, the
+    # role map lookup, and the holder build were read from a
+    # key nobody stored.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
 
 
 def _signed(value, name, bits=32):

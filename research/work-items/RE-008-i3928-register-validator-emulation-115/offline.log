@@ -1,0 +1,33 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fdes verified 38/38; relative slots 13/13; error texts 5/5
+vectors 63 (register_validator 39, retire_signer 24)
+register_validator statuses 0x12e x2, 0x1a2 x20, 0x7e x5, 0x97 x4, 0x98 x4, 0x9a x4
+0x36c8a10 instructions executed 389/429; 0x3c36ba0 instructions executed 394/460
+real #115 FDEs entered 38/38
+elf_mutant  reg_allowlist_match_inverted       0x36c8b94 0x74->0x75: 2/2 witnesses flipped
+elf_mutant  reg_pubkey_decompress_inverted     0x36c8bfa 0x84->0x85: 1/1 witnesses flipped
+elf_mutant  reg_ed25519_ok_tag_4_to_2          0x36c8e46 0x04->0x02: 2/2 witnesses flipped
+elf_mutant  reg_mainnet_chain_3_to_2           0x36c902b 0x03->0x02: 2/2 witnesses flipped
+elf_mutant  reg_ecrecover_err_inverted         0x36c9153 0x75->0x74: 2/2 witnesses flipped
+elf_mutant  reg_cold_user_eq_inverted          0x36c91f6 0x74->0x75: 2/2 witnesses flipped
+elf_mutant  reg_duplicate_occ_inverted         0x36c9248 0x85->0x84: 2/2 witnesses flipped
+elf_mutant  reg_initial_stake_1_to_2           0x36c9289 0x01->0x02: 1/1 witnesses flipped
+elf_mutant  reg_l1map_demote_32_to_31          0x3cc8b21 0x20->0x1f: 1/1 witnesses flipped
+elf_mutant  reg_l1map_promote_63_to_64         0x3cc8bf6 0x3f->0x40: 1/1 witnesses flipped
+elf_mutant  ret_l1map_demote_32_to_31          0x3c36df4 0x20->0x1f: 1/1 witnesses flipped
+elf_mutant  ret_l1map_promote_64_to_65         0x3c3706a 0x40->0x41: 1/1 witnesses flipped
+elf_mutant  ret_empty_history_round_0_to_1     0x3c36e76 0x00->0x01: 2/2 witnesses flipped
+elf_mutant  ret_jailed_hit_skip_inverted       0x3c36f1f 0x75->0x74: 1/1 witnesses flipped
+elf_mutants detected 14/14
+rust_mutant rust_skip_allowlist_check              src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_skip_ed25519_verify               src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_mainnet_source_b                  src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_recovery_id_no_low_byte_truncation src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_initial_stake_2                   src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_stake_assigned_to_cold_user       src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_l1map_demote_threshold_31         src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_l1map_promote_on_hit              src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_ed25519_skip_cofactor             src/register_validator.rs: rc=101 FAILED
+rust_mutant rust_empty_history_round_1             src/validator_lifecycle.rs: rc=101 FAILED
+rust_mutants killed 10/10
+vectors.jsonl matches

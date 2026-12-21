@@ -91,6 +91,43 @@ class ValidateImportsTests(unittest.TestCase):
             with self.subTest(manifest=manifest), self.assertRaises(ValueError):
                 validate_sources(manifest)
 
+    def test_subclass_containers_and_strings_refused(self):
+        # JSON decoding yields exact dict/list/str; a subclass whose
+        # accessors spell a different manifest on re-read must not
+        # pass validation as the manifest verify() later consumes.
+        class Dict(dict):
+            pass
+
+        class List(list):
+            pass
+
+        class Str(str):
+            pass
+
+        for manifest in (Dict(imports()), imports(files=List([RECORD])),
+                         imports(files=[Dict(RECORD)]),
+                         imports(files=[{**RECORD, 'path': Str('a.txt')}]),
+                         imports(files=[{**RECORD,
+                                         'sha256': Str(RECORD['sha256'])}]),
+                         imports(source_root=Str('/elsewhere')),
+                         imports(files=[{**RECORD, 'origin': Str('o')}])):
+            with self.subTest(manifest=manifest), \
+                    self.assertRaises(ValueError):
+                validate_imports(manifest)
+        for manifest in (Dict(sources()),
+                         sources(repositories=List([REPO])),
+                         sources(repositories=[Dict(REPO)]),
+                         sources(repositories=[{**REPO,
+                                                'path': Str(REPO['path'])}]),
+                         sources(repositories=[{**REPO,
+                                                'commit': Str(REPO['commit'])}]),
+                         sources(captured_on=Str('2026-10-28')),
+                         sources(repositories=[{**REPO,
+                                                'url': Str(REPO['url'])}])):
+            with self.subTest(manifest=manifest), \
+                    self.assertRaises(ValueError):
+                validate_sources(manifest)
+
 
 class VerifyGateTests(unittest.TestCase):
     def run_verify(self, imports_text, sources_text, files=None):

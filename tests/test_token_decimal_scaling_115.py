@@ -438,5 +438,44 @@ class SpecCaseDomains(unittest.TestCase):
             self.assertIn(out[0], ("ok", "panic"))
 
 
+class ExactFieldKeys(unittest.TestCase):
+    def test_respelled_case_fields_refused(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled required fields refuse
+        # like missing ones.
+        class Resp(str):
+            pass
+
+        def respell(case, name):
+            case[Resp(name)] = case.pop(name)
+            return case
+
+        cases = [
+            respell(dict(kind="muldiv", a=1000, b=3, tok=0,
+                         toks=[(0, 0)]), "kind"),
+            respell(dict(kind="muldiv", a=1000, b=3, tok=0,
+                         toks=[(0, 0)]), "a"),
+            respell(dict(kind="muldiv", a=1000, b=3, tok=0,
+                         toks=[(0, 0)]), "toks"),
+            respell(dict(kind="percent", a=1000, b=3, tok=0,
+                         toks=[(0, 0)], up=1), "up"),
+            respell(dict(kind="scaler", exp=1, value=50), "exp"),
+        ]
+        for case in cases:
+            with self.assertRaises(ValueError):
+                t.spec(case)
+        # Fields on arms that never read them stay unread: a
+        # respelled toks on the scaler arm and a respelled up
+        # on the muldiv arm do not drive the result.
+        case = dict(kind="scaler", exp=1, value=50)
+        case[Resp("toks")] = 5
+        self.assertEqual(t.spec(case)[0], ("ok", 1, 5, 5))
+        case = dict(kind="muldiv", a=1000, b=3, tok=0, toks=[(0, 0)])
+        case[Resp("up")] = -1
+        self.assertEqual(t.spec(case)[0], ("ok", 1, 3000))
+
+
+if __name__ == "__main__":
+    unittest.main()
 if __name__ == "__main__":
     unittest.main()

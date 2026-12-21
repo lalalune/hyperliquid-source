@@ -83,11 +83,21 @@ def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
+    # Only an exact str key in the instance dict is the stored
+    # field: subscript also found a str-subclass key
+    # hash-equal to chain_head/global_slot/slot_id/next/
+    # slot_fn/freed/mutex_calls/c98_nonzero/slot480_value/
+    # count, so the chain walk, the called handler, and
+    # the splice count were read from a key nobody stored.
     try:
-        return obj.__dict__[name]
-    except KeyError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (type(obj).__name__, name))
 
 
 class Node:

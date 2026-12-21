@@ -2,7 +2,8 @@
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Base `470d421689a68d8950d8f1b18112810dc0dc401c`. The capture supplies static
+Initial base `470d421689a68d8950d8f1b18112810dc0dc401c`.
+Retested on `812a59632269232567982c2a0b0e8c8db74c7ee4`. The capture supplies static
 bytes only. Addresses below are ELF VAs and ends are exclusive.
 
 ## What the untied record contains
@@ -19,22 +20,21 @@ where `state` stands for a six-field JSON object.
 ```
 
 The public [comparison shard](../../byte-windows/foundation-account-state-reports.json)
-adds the previously unregistered field at **0x50993c0**. It also
-records the remaining size mismatch at 0x50e0970. Across this report,
-33 whole functions match outside their external operands, 13,437 bytes
-in total. Only the 547-byte field enters the matched total here.
-It is a vendored Serde map entry, under foundation. The clock, account
-fields, snapshot iterator and nested position serializers retain their
-existing allocations. No component gate changes.
+registers the field at **0x50993c0** and the complete batch at
+**0x50e0970**. The tested and retained programs match 34 whole
+functions outside their external operands, 16,937 bytes in all.
+Only two intervals enter the matched total in this packet. The tag
+is a vendored Serde map entry. The batch is a first-party line writer
+under foundation. The clock, account fields, snapshot iterator and
+nested position serializers retain their existing allocations.
+Both new intervals are relocation-qualified, neither is raw-equal
+and no component gate changes.
 
 | Body | Compiled / node bytes | Result |
 | --- | ---: | --- |
 | Tag entry, 0x50993c0 to 0x50995e3 | 547 / 547 | 513 raw equal, 503 of 503 fixed bytes equal, 11 bound operands |
-| Outer batch, 0x50e0970 to 0x50e171c | 3,606 / 3,500 | Unequal extents, no shared mask or matched-byte count |
-
-With these two entries, all 96 starts in the line inventory have a
-compiled comparison at this base. Ninety are matched across 74,592 bytes.
-The other six have unequal extents across 15,987 node bytes.
+| Ordered batch, 0x50e0970 to 0x50e171c | 3,500 / 3,500 | 3,291 raw equal, 3,256 of 3,256 fixed bytes equal, 61 bound operands |
+| Earlier batch control at the same address | 3,606 / 3,500 | Unequal extents, no shared mask or matched-byte count |
 
 ## From the clock to the position tag
 
@@ -94,7 +94,7 @@ addend -4 are accepted. The repeat link has its own absolute function and
 unwind addresses. The comparison checks the object bytes, frame contents
 and evidence after independently resolving the placements.
 
-[The outer object](writer.bin) has 58 external operands and 103 branches.
+[The initial object](writer.bin) has 58 external operands and 103 branches.
 The node has 61 and 105. In the compiler output two opening brace stores
 are shared between branches and the first Diff closing bracket is inline.
 The node references a bracket literal and calls 0x5b2c010 for that case.
@@ -105,8 +105,33 @@ timestamp, account and snapshot values through the line sink. Both graphs
 admit the 31 expected output patterns for zero through four events.
 This bounded check leaves register state, feasibility of individual
 branches and longer sequences outside the proof. No processor emulation
-is used. The next comparison to resolve is the lifetime of the borrowed
-output vector across variant headers and the first bracket call.
+is used.
+
+## The ordered batch
+
+[The second build](batch.py) reuses the same types and adds a borrowed
+[view](view.rs) over the snapshot and changes. Snapshot iteration starts
+in a caller-owned slot. [The formatter](account.rs) keeps the writer
+borrow from the opening array through the first header. A separate
+method handles later items and returns the writer for the closing
+bracket. [The sink](sink.rs) keeps the rollover and event times separate.
+
+Each link supplies its own ThinLTO inline decisions. The driver keeps
+the first Diff closing bracket as a slice append. It discards an
+interleaved diagnostic trace and retries the pilot if necessary.
+The decisions depend on method names and source positions, before any
+comparison with the ELF. These are reconstruction choices. The original
+source and optimization decisions remain unknown.
+
+The [ordered section](batch.bin) reproduces all 789 instructions after
+placement, 105 internal branches and nine exception ranges. All 33
+supporting section hashes match the earlier build. The
+[same-length control](control.bin) iterates in the outer method and
+calls a per-item helper. Its JSON is identical. The 136-byte iterator
+step moves from +0x8c8 to +0x8d9 across four object-closing operations.
+The [verifier](verify_report.py) checks that the 23 fixed differences
+from +0x8c9 through +0x8df explain the whole mismatch. The bytes,
+frame and comparison are recorded in [batch.json](batch.json).
 
 The captured file accessor, flush path, JSON reserve and time helper
 remain outside these matches. The [decimal converter](decimal.rs) models
@@ -147,6 +172,8 @@ The inputs cover wrapped storage, 19 sizes up to 256 entries, negative
 zero, both leverage tags, present and absent prices, escaped strings,
 Unicode, leap seconds and integer endpoints. Another 9,176 limits check
 the accepted byte prefix on a short sink, including the final LF.
+[The direct batch tests](direct.rs) repeat these limits on the new
+formatter. The [ordered build log](batch.log) includes both controls.
 
 Use Linux x86-64, Python 3.12.3, Capstone 5.0.7 and pyelftools 0.33.
 Run from the repository root with the offline Cargo dependencies available.
@@ -156,6 +183,7 @@ packet=research/work-items/RE-007-i3916-account-state-reports
 sha256sum --quiet -c "$packet/inputs.sha256"
 (cd "$packet" && sha256sum --quiet -c MANIFEST.sha256)
 CARGO_NET_OFFLINE=true python3 -B -u "$packet/build.py" --repeat --controls
+CARGO_NET_OFFLINE=true python3 -B -u "$packet/batch.py" --repeat --controls
 GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true python3 -B tools/run_tests.py tests --only test_account_state_reports_115.py
 python3 -B tools/byte_window_overlaps.py
 make catalogue-check
@@ -163,7 +191,8 @@ make catalogue-check
 
 [The offline log](offline.log), [unplaced field](field.bin) and
 [comparison data](records.json) record the run. Only the two object files
-and comparison JSON are regenerated with `--repeat --controls --write`.
+and comparison JSON from each build are regenerated with
+`--repeat --controls --write`.
 [The regression tests](../../../tests/test_account_state_reports_115.py)
 also reject changes to the descriptor, references, field bytes and output
 markers. [Input hashes](inputs.sha256) include the preceding MIT

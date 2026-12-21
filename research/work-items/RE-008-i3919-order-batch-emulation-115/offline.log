@@ -1,0 +1,40 @@
+target_sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fdes_verified 23 jump_table_0x926b78=ok
+scenario na_multi_rest_and_cloids category=valid_batch_placement batches=1 modifies=0 cancels=0 fns=140 steps=35430
+scenario na_cross_partial_and_multi_level category=valid_batch_placement batches=2 modifies=0 cancels=0 fns=260 steps=97937
+scenario na_trigger_and_mixed_batch category=valid_batch_placement batches=1 modifies=0 cancels=0 fns=159 steps=20283
+scenario priority_ioc_and_alo_debit category=valid_batch_placement batches=4 modifies=0 cancels=0 fns=285 steps=97141
+scenario normal_tpsl_resting_fill_and_cancel category=valid_batch_placement batches=3 modifies=0 cancels=2 fns=291 steps=112388
+scenario normal_tpsl_filled_parent_and_partial_child_fail category=valid_batch_placement batches=4 modifies=0 cancels=0 fns=275 steps=150564
+scenario position_tpsl_pair_cancel_and_rollback category=valid_batch_placement batches=2 modifies=0 cancels=1 fns=119 steps=32065
+scenario batch_modify_cancel_lifecycle category=modify_cancel_and_partial batches=2 modifies=5 cancels=2 fns=271 steps=117090
+scenario batch_partial_failures_ordering category=modify_cancel_and_partial batches=2 modifies=0 cancels=0 fns=141 steps=53105
+scenario failed_margin_and_position_checks category=failed_risk_checks batches=6 modifies=0 cancels=0 fns=261 steps=181193
+scenario failed_oracle_band_and_trigger_cap category=failed_risk_checks batches=6 modifies=0 cancels=0 fns=174 steps=49051
+scenario boundary_and_error_statuses category=boundary_and_errors batches=21 modifies=0 cancels=0 fns=159 steps=52587
+vectors_verified scenarios=12 ops=77 batches=54 modifies=5 cancels=5 steps=998834 sha256=fa4d13b7497bf67daab11a9a4b8257c875cc51c4566bef8bf4dfabd64a01bd78
+elf_mutant empty_batch_0x6e_to_0x6f: KILLED (output-diverged)
+elf_mutant perp_partition_je_to_jne: KILLED (output-diverged)
+elf_mutant margin_accept_je_to_jne: KILLED (halted:AssertionError)
+elf_mutant priority_group_cmp3_to_4: KILLED (output-diverged)
+elf_mutant position_tpsl_tag3_to_2: KILLED (output-diverged)
+elf_mutant position_tpsl_err_jne_to_je: KILLED (output-diverged)
+elf_mutant normal_tpsl_xor3_to_xor2: KILLED (output-diverged)
+elf_mutant trigger_cap_tag2_to_0: KILLED (output-diverged)
+elf_mutant placement_attempts_nop: KILLED (output-diverged)
+elf_mutant modify_0xc8_jne_to_je: KILLED (output-diverged)
+elf_mutant tpsl_link_parent_tag1_to_0: KILLED (output-diverged)
+elf_mutant delay_mixed_0xba_to_0xbb: KILLED (output-diverged)
+elf_mutant builtin_table_cmp50_to_0: KILLED (halted:Halt)
+elf_mutants_killed 13/13
+rust_mutant trigger_cap_uses_allows_rest: KILLED (rc=101, test result: FAILED.)
+rust_mutant fill_parent_skips_stored_detach: KILLED (rc=101, test result: FAILED.)
+rust_mutant empty_batch_wrong_status: KILLED (rc=101, test result: FAILED.)
+rust_mutant mixed_trigger_batch_skipped: KILLED (rc=101, test result: FAILED.)
+rust_mutant normal_tpsl_inverts_waiting_tag: KILLED (rc=101, test result: FAILED.)
+rust_mutant position_tpsl_skips_rollback_cancel: KILLED (rc=101, test result: FAILED.)
+rust_mutant priority_debit_skipped: KILLED (rc=101, test result: FAILED.)
+rust_mutant margin_table_accept_skipped: KILLED (rc=101, test result: FAILED.)
+rust_mutant builtin_margin_table_skipped: KILLED (rc=101, test result: FAILED.)
+rust_mutants_killed 9/9
+OK

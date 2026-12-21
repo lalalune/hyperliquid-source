@@ -254,5 +254,33 @@ class ExactShapeTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 table['x'] = (0, 1)
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_pin():
+    # Extract pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "cfg_byte_consumers_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ['pin', 'require', 'insn_at']]
+    assert {n.name for n in nodes} == {'pin', 'insn_at', 'require'}
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "cfg_byte_consumers_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(((1, "mov"),), 1, "mov", "x"), ([(1, "mov")], True, "mov", "x"), ([(1, "mov")], 1, "mov", 123), ([(1, "mov")], 1, b"mov", "x")]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["pin"](*args)
+        ns["pin"]([(1, "mov")], 1, "mov", "checked pin")
+
+
 if __name__ == '__main__':
     unittest.main()

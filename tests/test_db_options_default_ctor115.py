@@ -294,5 +294,27 @@ class TestImage(unittest.TestCase):
         self.assertEqual(len(set(sites)), 11)
 
 
+class TestExactInputTypes(unittest.TestCase):
+    def test_env_id_must_be_exact_qword(self):
+        class IntSubclass(int):
+            pass
+        for bad in (True, IntSubclass(5), -1, 1 << 64, (1 << 64) + 5):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.construct_db_options(env_id=bad)
+        result = m.construct_db_options(env_id=(1 << 64) - 1)
+        self.assertEqual(_u64(_img(result), 0x08), (1 << 64) - 1)
+
+    def test_host_id_and_fail_alloc_exact_types(self):
+        class BytesSubclass(bytes):
+            pass
+        for bad in (bytearray(b"abc"), BytesSubclass(b"abc"), "abc"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.construct_db_options(host_id=bad)
+        for bad in (1, "yes"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.construct_db_options(host_id=b"x" * 16, fail_alloc=bad)
+        self.assertEqual(m.construct_db_options()["image_sha256"],
+                         m.image_sha256())
+
 if __name__ == "__main__":
     unittest.main()

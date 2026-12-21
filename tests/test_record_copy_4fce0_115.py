@@ -231,5 +231,45 @@ class RecordCopyTest(unittest.TestCase):
         self.assertEqual(tracker["strings"], {"alloc0": "hello"})
 
 
+    def test_respelled_field_keys_refuse(self):
+        class Resp(str):
+            pass
+        def respell(record, name):
+            record[Resp(name)] = record.pop(name)
+            return record
+        src = {"field32": 7, "field16": 3, "pad": "Q",
+               "text": "alloc0"}
+        # Respelled source, destination and tracker keys refuse,
+        # with the destination left untouched.
+        cases = []
+        for bad_src in (respell(dict(src), "field32"),
+                        respell(dict(src), "text")):
+            cases.append(({"field32": 0, "field16": 0, "text": None},
+                          bad_src,
+                          {"strings": {"alloc0": "hello"},
+                           "freed": set()}))
+        for name in ("field32", "text"):
+            cases.append((respell({"field32": 0, "field16": 0,
+                                   "text": None}, name),
+                          dict(src),
+                          {"strings": {"alloc0": "hello"},
+                           "freed": set()}))
+        cases.append(({"field32": 0, "field16": 0, "text": None},
+                      dict(src),
+                      respell({"strings": {"alloc0": "hello"},
+                               "freed": set()}, "strings")))
+        cases.append(({"field32": 0, "field16": 0, "text": None},
+                      dict(src),
+                      {"strings": {Resp("alloc0"): "hello"},
+                       "freed": set()}))
+        for dest, bad_src, tracker in cases:
+            dest_before = dict(dest)
+            with self.assertRaises((KeyError, ValueError)):
+                copy_record(dest, bad_src, tracker)
+            self.assertEqual(dict(dest), dest_before)
+        with self.assertRaises(ValueError):
+            clone_string("hello", {Resp("strings"): {}})
+
+
 if __name__ == "__main__":
     unittest.main()

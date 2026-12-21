@@ -57,6 +57,10 @@ failures = []
 
 
 def ok(msg):
+    # A non-str message (123, None) was recorded as a passed
+    # check unchecked, so the pass record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('ok requires exact str message')
     passes.append(msg)
 
 

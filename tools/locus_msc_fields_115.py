@@ -226,9 +226,41 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # Evidence is the plain JSON shape bind returns: exact dicts with
+    # exact text keys, exact lists, and exact str/int/bool/finite-float/
+    # None leaves (the msc default is the exact f64 0.4). Anything else
+    # (tuple, int/bool key, NaN/Infinity, bytes, subclass, lone
+    # surrogate) would be silently rewritten by json.dumps, emitted as
+    # invalid JSON, or crash with a raw TypeError/UnicodeEncodeError.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys')
+            _exact_evidence(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_evidence(item)
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values')
+    elif type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError('render requires finite float values')
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

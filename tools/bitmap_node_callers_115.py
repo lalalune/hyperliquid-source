@@ -53,6 +53,21 @@ def _u16(value, name):
     return _exact(value, name) & 0xFFFF
 
 
+def _field(container, offset, name):
+    # The modelled structs are plain dicts keyed by exact-int byte
+    # offsets: a dict subclass spells fields through __getitem__
+    # (a live slot/arg2 the struct never held), float/bool keys
+    # alias an offset by equality (0.0 == 0), and a missing field
+    # crashed raw with KeyError instead of refusing. Only the
+    # field on the arm being read is required.
+    if type(container) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in container:
+        if type(key) is int and key == offset:
+            return container[key]
+    raise ValueError("%s is missing field %#x" % (name, offset))
+
+
 def seed_advance(seed):
     """Shared LCG fold from the ctor: seed = seed * 0x41a7 folded mod
     0x7fffffff (see the 0x60f4b2a..0x60f4b54 sequence)."""
@@ -171,7 +186,8 @@ def ctor(arg2, count, arg4, seed, trailing_u32, tag=None, observer=None):
     Returns (node, new_seed, moved_from_arg2). The moved-from arg2 has
     +0x18 cleared; the caller keeps the rest.
     """
-    arg2 = {offset: _qword(arg2[offset], "arg2 field %#x" % offset)
+    arg2 = {offset: _qword(_field(arg2, offset, "arg2"),
+                           "arg2 field %#x" % offset)
             for offset in (0x00, 0x08, 0x10, 0x18)}
     node = BitmapNode()
     node.arg0 = arg2[0x00]
@@ -290,9 +306,9 @@ def slot_release(slot):
     """The slot-release 0x6106790 decision: 'chain' (slot+0x10 != 0),
     'flag_delete' (slot+0x10 == 0 and slot+0x18 flag != 0), or
     'nothing'."""
-    if _qword(slot[0x10], "slot +0x10") != 0:
+    if _qword(_field(slot, 0x10, "slot"), "slot +0x10") != 0:
         return "chain"
-    if _exact(slot[0x18], "slot +0x18 flag") != 0:
+    if _exact(_field(slot, 0x18, "slot"), "slot +0x18 flag") != 0:
         return "flag_delete"
     return "nothing"
 
@@ -322,6 +338,11 @@ def poll_copy(result_byte, arg2_0, arg2_8):
 def reset_helper_args(helper, arg1, arg3):
     """The reset helpers' (count, arg4) mapping from their arguments.
     helper: 'a'..'e'; arg1: the first argument; arg3: the third."""
+    # Only the five modelled helpers exist: an unknown label (or a
+    # str subclass spelling one) silently took the b..e mapping,
+    # inventing a (count, arg4) pair no helper produces.
+    if type(helper) is not str or helper not in ("a", "b", "c", "d", "e"):
+        raise ValueError("unknown reset helper: %r" % (helper,))
     if helper == "a":
-        return (arg1[0xCC], arg1[0x08])
-    return (0, arg1[0x08])
+        return (_field(arg1, 0xCC, "arg1"), _field(arg1, 0x08, "arg1"))
+    return (0, _field(arg1, 0x08, "arg1"))

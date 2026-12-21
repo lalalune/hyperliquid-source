@@ -2,8 +2,8 @@
 """RE-010 node #115 action-dispatch behavior: emulated dispatch-arm and wrapper-admission vectors.
 
 Runs pinned node #115 machine code in the shared offline interpreter tools/x86_115.py (the binary is never executed;
-its bytes are read as data after the SHA-256 check in x86_115). Closes the #356 `behavior` checklist item for
-action-dispatch beyond the central router 0x2bda7c0 alone:
+its bytes are read as data after the SHA-256 check in x86_115). Covers all six compiled routers, all inner-router
+inline guards, and 276/276 (100%) outer-router entry wrappers with populated state:
 
   A. Dispatch arms. All six compiled routers (central/timed/recording outer routers 0x2bda7c0/0x54a3a00/0x54a2f90 and
      inner multi-sig routers 0x2bdbaa0/0x55f99b0/0x55faa80) are entered at their first instruction for every one of the
@@ -12,11 +12,17 @@ action-dispatch beyond the central router 0x2bda7c0 alone:
      and RE-010-node115-action-entry-inventory entries.tsv). The 0x501d admission-clock mask (actions 0, 2, 3, 4, 12,
      14) is exercised with the runtime flag callee (GOT, argument 0x32) returning 0 and 1: the clock 0x5c842e0 and the
      record call 0x5c84210 must be reached exactly when the code says.
-  B. Wrapper admission. For each of the 276 outer-router wrappers (92 per copy) the wrapper is entered with scripted
-     callee outcomes: freeze and admission checks Ok (handler or shared tail callee reached), freeze error, admission
-     error (handler never reached, out tag 0xf with the injected error payload).
-  C. Controls. A jump-table entry, a call displacement, the 0x501d mask and an admission compare constant are changed;
-     the observed vectors must change as predicted.
+  G. Inner-router inline guards (arms 0, 61, 63, 64, 75 across all 3 inner routers).
+  B. Wrapper admission (276/276 complete). For each of the 276 outer-router wrappers (92 per copy), the wrapper is
+     entered with populated exchange state and native #115 helpers (0x46dbba0 spot token parser, 0x2a8a770 user-state
+     lookup, 0x2db5da0/0x2424400 & 0x4dc91f0/0x4da56b0 evm_users map entry/or_default, 0x446af70 perp dex lookup) so
+     all 276/276 wrappers execute natively through every static Ok-compared (0x1a2) gate and reach their handler or
+     shared callee, while error injection at every gate verifies handler suppression and 0x0f error propagation.
+  P. Populated-state wrapper branch matrix (68 vectors) covering accepting and rejecting paths of the 6 populated
+     wrapper families (actions 23, 29, 65, 71, 82 in all 3 copies and action 33 in the central copy).
+  C. Binary-mutation controls (16 controls). Jump-table entries, call displacements, the 0x501d mask, admission
+     compare constants, and native guard/lookup bytes in all 6 populated wrappers/helpers are mutated; every observed
+     vector must change as predicted. All checks use explicit error paths (no `assert`), so `python3 -O` stays full.
 
     python3 research/work-items/RE-010-node115-dispatch-arm-emulation/emulate.py          # check
     python3 research/work-items/RE-010-node115-dispatch-arm-emulation/emulate.py --write  # regenerate
@@ -33,7 +39,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import x86_115 as X  # noqa: E402
-import capstone  # noqa: E402
 
 ENTRIES = ROOT / "research/work-items/RE-010-node115-action-entry-inventory/entries.tsv"
 ARMS = ROOT / "research/work-items/RE-010-node115-dispatch-switches/arms.tsv"
@@ -48,8 +53,32 @@ STATE_OFFSETS = {"central-inner": (0xB9A, 0x42AD), "timed-inner": (0xB9A, 0x42AD
                  "central-outer": (0xB9A, 0x42AD), "timed-outer": (0xB9A, 0x42AD), "recording-outer": (0x170A, 0x4E1D)}
 NEST = HB + 0xA000
 NEST_TAG = 0x86 + 3
-TIME, RECORD, ALLOC = 0x5C842E0, 0x5C84210, 0x6355830
+
+# Disjoint heap objects for populated-state wrapper emulation (HB + 0xD000 .. HB + 0x13000).
+VAL_NODE = HB + 0xD000        # Rust BTreeSet<Address> leaf node (u16 len at +0xe6, 20-byte keys at +0x08)
+EVM_NODE = HB + 0xE000        # Rust BTreeMap<Address, EvmUserInfo> leaf node (values at +0x00 stride 0x20, keys at +0x168, u16 len at +0x246)
+USER_ROW = HB + 0xF000        # 1-entry user table row (value at +0x08 with mode byte +0x3c -> +0x44; 20-byte key at +0x48)
+DEFAULT_USER = HB + 0xF400    # Initialized OnceLock<UserState> default (+0x3c mode byte, +0x40 OnceLock state = 0)
+DEX_ARR = HB + 0x10000        # Array of two 0x510-byte DexState rows (dexes[0] main, dexes[1] named "xyz")
+DEX_NAME_STR = HB + 0x12000   # Rust String header (cap, ptr, len) for dexes[1].name
+DEX_NAME_BYTES = HB + 0x12100 # UTF-8 bytes for dexes[1].name ("xyz")
+ACT_STR_BYTES = HB + 0x12200  # UTF-8 bytes for action string payload (token or dex name)
+
+# Distinct non-zero synthetic 20-byte addresses used in populated-state B-tree & user lookups.
+PRIOR_KEY = bytes([0x05] * 20)
+USER_ADDR = bytes(range(0x11, 0x11 + 20))
+SUB_ADDR = bytes(range(0x31, 0x31 + 20))
+OTHER_ADDR = bytes([0x99] * 20)
+
+TIME, RECORD, ALLOC, DEALLOC = 0x5C842E0, 0x5C84210, 0x6355830, 0x635DE30
+KEY_BUILD_TRANSFER = 0x451E890
+KEY_INSERT_CENTRAL, KEY_INSERT_TIMED = 0x243D590, 0x51D26B0
 FAKE_FLAG = 0xF0000000
+FAKE_MEMCMP, FAKE_BCMP, FAKE_MEMCPY = 0xF0001000, 0xF0001008, 0xF0001010
+# Dynamic R_X86_64_GLOB_DAT libc GOT slots and OnceLock<UserState> GOT slot read by #115 wrappers/helpers.
+SLOT_MEMCMP, SLOT_BCMP, SLOT_MEMCPY = 0x64DFB50, 0x64DF9F8, 0x64DF508
+SLOT_DEFAULT_USER = 0x64E71A8
+
 GATE_MASK = 0x501D
 GATED = tuple(i for i in range(15) if GATE_MASK >> i & 1)
 OK_TAG = 0x1A2
@@ -69,9 +98,19 @@ ROLES = {
     "timed": dict(freeze=0x5551140, adm=0x5551540, drop=0x51E4C80),
     "recording": dict(freeze=0x5551140, adm=0x5551920, drop=0x51E4C80),
 }
-
-md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-md.detail = True
+# Per-copy exchange-state offsets verified directly from #115 wrapper disassembly.
+COPY_OFFSETS = {
+    "central": dict(val=0xDB8, dex=0x7C0, sends_dis=0x42AC, evm_en=0x42AD, evm_map=0x3FF8, key_ins=KEY_INSERT_CENTRAL),
+    "timed": dict(val=0xDB8, dex=0x7C0, sends_dis=0x42AC, evm_en=0x42AD, evm_map=0x3FF8, key_ins=KEY_INSERT_TIMED),
+    "recording": dict(val=0x1928, dex=0x1330, sends_dis=0x4E1C, evm_en=0x4E1D, evm_map=0x4B68, key_ins=KEY_INSERT_TIMED),
+}
+# Native #115 helpers executed verbatim via Machine.real for populated-state wrappers.
+REAL_HELPERS_BY_INDEX = {
+    29: frozenset({0x46DBBA0, 0x167FF90, 0x1532EE0, 0x14CAC50, 0x14CAB60, 0x15322E0, 0x1539AF0}),
+    33: frozenset({0x2A8A770}),
+    65: frozenset({0x2DB5DA0, 0x2424400, 0x4DC91F0, 0x4DA56B0}),
+    82: frozenset({0x446AF70}),
+}
 
 
 def classify(v):
@@ -113,21 +152,55 @@ def load_arms(relative):
     return out
 
 
+def decode_prefix(img, entry, length=0x140):
+    """Decode instructions starting at `entry` while VA < entry + length using x86_115.decode."""
+    s, _ = img.exact_fde(entry)
+    base = img.offset(s)
+    code = img.blob[base:base + length + 16]
+
+    def read(va, n):
+        return code[va - s:va - s + n]
+
+    insns, va = [], s
+    while va < s + length:
+        row = X.decode(read, va)
+        insns.append(row)
+        va = row.next
+    return insns
+
+
 def router_static(img, entry):
     """(GOT slot of the flag callee, jump table VA, gate mask imm) read from the router's own bytes."""
-    s, e = img.exact_fde(entry)
-    raw = bytes(img.blob[img.offset(s):img.offset(s) + 0x140])
     got = table = mask = None
-    for i in md.disasm(raw, s):
-        if i.mnemonic == "mov" and i.op_str.startswith("ecx, 0x") and mask is None:
-            mask = i.operands[1].imm
-        if i.mnemonic == "call" and "[rip" in i.op_str and got is None:
-            got = i.address + i.size + i.operands[0].mem.disp
-        if i.mnemonic == "lea" and i.op_str.startswith("rax, [rip") and table is None and got is not None:
-            table = i.address + i.size + i.operands[1].mem.disp
-        if i.mnemonic == "jmp" and i.op_str == "rcx":
+    for i in decode_prefix(img, entry, 0x140):
+        if i.op == "mov" and i.a == ("r", X.RCX) and i.width == 4 and i.b[0] == "i" and mask is None:
+            mask = i.b[1] & 0xFFFFFFFF
+        if i.op == "calli" and i.a[0] == "m" and i.a[1] is None and got is None:
+            got = i.a[4]
+        if i.op == "lea" and i.a == ("r", X.RAX) and i.b[0] == "m" and i.b[1] is None and table is None and got is not None:
+            table = i.b[4]
+        if i.op == "jmpi" and i.a == ("r", X.RCX):
             break
     return got, table, mask
+
+
+class TracingMachine(X.Machine):
+    """Machine subclass that logs top-level wrapper calls to native `self.real` helpers."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.trace_range = None
+        self.trace_log = None
+
+    def step(self, row):
+        if self.trace_range is not None and self.trace_range[0] <= row.va < self.trace_range[1]:
+            if row.op == "call" and row.target in self.real:
+                self.trace_log.append((row.target, self.regs[X.RDI], self.regs[X.RSI], self.regs[X.RDX], self.regs[X.RCX], self.regs[X.R8]))
+            elif row.op == "calli":
+                tgt = self.get(row.a, 8)
+                if tgt in self.real:
+                    self.trace_log.append((tgt, self.regs[X.RDI], self.regs[X.RSI], self.regs[X.RDX], self.regs[X.RCX], self.regs[X.R8]))
+        return super().step(row)
 
 
 class Recorder(dict):
@@ -175,14 +248,36 @@ def time_hook(m):
     m.keep_rdx = True
 
 
+def memcmp_hook(m):
+    a = m.memory.bytes_at(m.regs[X.RDI], m.regs[X.RDX])
+    b = m.memory.bytes_at(m.regs[X.RSI], m.regs[X.RDX])
+    m.regs[X.RAX] = (0 if a == b else (-1 if a < b else 1)) & X.MASK[8]
+
+
+def bcmp_hook(m):
+    a = m.memory.bytes_at(m.regs[X.RDI], m.regs[X.RDX])
+    b = m.memory.bytes_at(m.regs[X.RSI], m.regs[X.RDX])
+    m.regs[X.RAX] = 0 if a == b else 1
+
+
+def memcpy_hook(m):
+    dst, src, n = m.regs[X.RDI], m.regs[X.RSI], m.regs[X.RDX]
+    if n:
+        m.memory.copy(dst, src, n)
+    m.regs[X.RAX] = dst
+
+
 def make_machine(img, patches=None):
-    m = X.Machine(img, patches)
+    m = TracingMachine(img, patches)
     m.step_limit = 300000
     return m
 
 
 def run_router(img, name, entry, kind, tag, flag, dl=0, cl=0, patches=None, statics=None, machine=None, gate=None, evm_byte=1, word61=0, b9a=0):
     m = machine or make_machine(img, patches)
+    m.real = frozenset()
+    m.trace_range = None
+    m.trace_log = None
     m.memory.reset()
     m.memory.put_bytes(HB, bytes(0x10000))
     m.memory.statics = dict(img.relative())
@@ -297,16 +392,23 @@ def vectors_a(img, entries, arms, failures):
 
 class GateRecorder(Recorder):
     """Every callee except the clock, the record call and scripted drops returns Ok (u16 0x1a2) into its result buffer;
-    the k-th such call can be made to return the injected error pattern instead."""
+    the k-th such call can be made to return the injected error pattern instead. Also captures key-builder inputs."""
 
-    def __init__(self, log, drops, inject=None, tag=0):
+    def __init__(self, log, drops, inject=None, tag=0, capture=None):
         super().__init__(log, {})
         self.drops, self.inject, self.tag, self.k = drops, inject, tag, 0
         self.order = []
+        self.capture = capture if capture is not None else {}
 
     def get(self, target, default=None):
         def hook(m):
             self.log.append((target, m.regs[X.RDI], m.regs[X.RSI], m.regs[X.RDX], m.regs[X.RCX], m.regs[X.R8]))
+            if target == KEY_BUILD_TRANSFER:
+                rsi = m.regs[X.RSI]
+                self.capture["transfer_keys"] = tuple(m.memory.read(rsi + 8 * i, 8) for i in range(6))
+            elif target in (KEY_INSERT_CENTRAL, KEY_INSERT_TIMED):
+                rsi = m.regs[X.RSI]
+                self.capture["inserted_key"] = (m.memory.read(rsi, 8), m.memory.read(rsi + 8, 8))
             if target in (TIME, RECORD):
                 time_hook(m)
                 return
@@ -326,17 +428,110 @@ class GateRecorder(Recorder):
         return hook
 
 
-def run_generic(img, copy, wva, inject=None, tag=ERR_FREEZE, machine=None, patches=None):
+def populate_wrapper_state(m, copy, idx, opts=None):
+    """Populate real #115 state and action payload structures for wrapper `idx`. Returns the RCX argument."""
+    o = opts or {}
+    off = COPY_OFFSETS[copy]
+    rcx_arg = ACT
+    if idx in (23, 29, 33, 65, 71, 82):
+        # Distinct non-zero 20-byte caller address at CTX2.
+        m.memory.put_bytes(CTX2, o.get("caller", USER_ADDR))
+    if idx == 23:
+        # Rust BTreeSet<Address> leaf node at CTX1 + val_off (height 0).
+        keys = o.get("val_keys", (PRIOR_KEY, USER_ADDR))
+        if keys:
+            m.memory.write(VAL_NODE + 0xE6, 2, len(keys))
+            for i, key in enumerate(keys):
+                m.memory.put_bytes(VAL_NODE + 0x08 + 20 * i, key)
+            m.memory.write(CTX1 + off["val"], 8, VAL_NODE)
+            m.memory.write(CTX1 + off["val"] + 8, 8, 0)
+    elif idx == 29:
+        # SpotSend token string (ptr at ACT+0x20, len at ACT+0x28) + sends_disabled byte.
+        token_bytes = o.get("token", b"USDC")
+        token_len = o.get("token_len", len(token_bytes))
+        m.memory.put_bytes(ACT_STR_BYTES, token_bytes)
+        m.memory.write(ACT + 0x20, 8, ACT_STR_BYTES)
+        m.memory.write(ACT + 0x28, 8, token_len)
+        m.memory.write(CTX1 + off["sends_dis"], 1, o.get("sends_disabled", 0))
+    elif idx == 33:
+        # SubAccountSpotTransfer (central): 1-entry user table (USER_ADDR -> mode_user) +
+        # initialized OnceLock<UserState> default (mode_sub) + sub-account address at ACT+0x30.
+        m.memory.write(CTX1 + off["sends_dis"], 1, o.get("sends_disabled", 0))
+        m.memory.write(CTX1 + 0x7B8, 1, o.get("flag_7b8", 0))
+        m.memory.write(CTX1 + 0x7B9, 1, o.get("flag_7b9", 0))
+        m.memory.write(CTX1 + 0x970, 8, USER_ROW)
+        m.memory.write(CTX1 + 0x978, 8, 1)
+        m.memory.put_bytes(USER_ROW + 0x48, USER_ADDR)
+        m.memory.write(USER_ROW + 0x08 + 0x3C, 1, o.get("mode_user", 2))
+        m.memory.write(DEFAULT_USER + 0x3C, 1, o.get("mode_sub", 0))
+        m.memory.write(DEFAULT_USER + 0x40, 4, 0)  # OnceLock initialized
+        m.memory.put_bytes(ACT + 0x30, o.get("sub_addr", SUB_ADDR))
+    elif idx == 65:
+        # EvmUserModify: evm_enabled byte + 2-key SmallMap/BTreeMap leaf ([PRIOR_KEY, USER_ADDR], len 0x20).
+        m.memory.write(CTX1 + off["evm_en"], 1, o.get("evm_enabled", 1))
+        map_at = CTX1 + off["evm_map"]
+        m.memory.write(map_at + 0x00, 8, 0x8000000000000000)  # BTreeMap variant tag (i64::MIN)
+        m.memory.write(map_at + 0x08, 8, EVM_NODE)
+        m.memory.write(map_at + 0x10, 8, 0)     # height 0 (single leaf)
+        m.memory.write(map_at + 0x18, 8, 0x20)  # >= 0x20 so entry() stays in BTreeMap representation
+        m.memory.write(EVM_NODE + 0x246, 2, 2)
+        m.memory.put_bytes(EVM_NODE + 0x168, PRIOR_KEY)
+        m.memory.put_bytes(EVM_NODE + 0x168 + 20, USER_ADDR)
+        m.memory.write(EVM_NODE + 0x00 + 0x1C, 1, 0x66)  # slot 0 sentinel (must stay untouched)
+        m.memory.write(EVM_NODE + 0x20 + 0x1C, 1, 0x77)  # slot 1 sentinel (overwritten iff payload != 2)
+        rcx_arg = o.get("evm_payload", 1)
+    elif idx == 71:
+        # SystemSendAsset: dexes.len = 2, tokens.len = 4, optional source_dex / dest_dex + token index.
+        m.memory.write(CTX1 + off["dex"] + 0x10, 8, o.get("dex_len", 2))
+        src_dex = o.get("source_dex", 0)
+        dst_dex = o.get("dest_dex", 1)
+        m.memory.write(ACT + 0x00, 4, 0 if src_dex is None else 1)
+        m.memory.write(ACT + 0x08, 8, 0 if src_dex is None else src_dex)
+        m.memory.write(ACT + 0x10, 8, 0 if dst_dex is None else 1)
+        m.memory.write(ACT + 0x18, 8, 0 if dst_dex is None else dst_dex)
+        m.memory.write(ACT + 0x20, 8, o.get("token_idx", 0))
+    elif idx == 82:
+        # Hip3LiquidatorTransfer: dexes Vec of two 0x510-byte DexState rows (main dex 0 + named "xyz" dex 1).
+        m.memory.write(CTX1 + off["dex"] + 0x08, 8, DEX_ARR)
+        m.memory.write(CTX1 + off["dex"] + 0x10, 8, 2)
+        # dexes[0]: root dex (no name -> +0x378 = i64::MIN, +0x50 = 0).
+        m.memory.write(DEX_ARR + 0x50, 8, 0)
+        m.memory.write(DEX_ARR + 0x378, 8, 0x8000000000000000)
+        # dexes[1]: named HIP-3 dex "xyz" (+0x378 = 0, +0x4a0 = DEX_NAME_STR, +0x50 = 1).
+        dex1 = DEX_ARR + 0x510
+        m.memory.write(dex1 + 0x50, 8, 1)
+        m.memory.write(dex1 + 0x378, 8, 0)
+        m.memory.write(dex1 + 0x4A0, 8, DEX_NAME_STR)
+        m.memory.put_bytes(DEX_NAME_BYTES, b"xyz")
+        m.memory.write(DEX_NAME_STR + 0x00, 8, 3)
+        m.memory.write(DEX_NAME_STR + 0x08, 8, DEX_NAME_BYTES)
+        m.memory.write(DEX_NAME_STR + 0x10, 8, 3)
+        dex_name = o.get("dex_name", b"xyz")
+        dex_len = o.get("dex_len", len(dex_name))
+        m.memory.put_bytes(ACT_STR_BYTES, dex_name)
+        m.memory.write(ACT + 0x08, 8, ACT_STR_BYTES)
+        m.memory.write(ACT + 0x10, 8, dex_len)
+    else:
+        m.memory.write(ACT + 0x18, 8, NEST)  # multi_sig outer-wrapper nested action pointer
+        m.memory.write(ACT + 0x20, 8, NEST)  # multi_sig inner-router nested action pointer
+        m.memory.write(NEST, 8, NEST_TAG)
+    return rcx_arg
+
+
+def run_generic(img, copy, wva, idx=None, inject=None, tag=ERR_FREEZE, machine=None, patches=None, opts=None):
     m = machine or make_machine(img, patches)
     m.memory.reset()
-    m.memory.put_bytes(HB, bytes(0x10000))
+    m.memory.put_bytes(HB, bytes(0x20000))
     m.memory.statics = dict(img.relative())
+    m.memory.statics[SLOT_MEMCMP] = FAKE_MEMCMP
+    m.memory.statics[SLOT_BCMP] = FAKE_BCMP
+    m.memory.statics[SLOT_MEMCPY] = FAKE_MEMCPY
+    m.memory.statics[SLOT_DEFAULT_USER] = DEFAULT_USER
     m.memory.write(CTX1 + 0xB0, 8, HB + 0xC000)  # state table pointer
     m.memory.write(CTX1 + 0xB8, 8, 4)  # state table length (payload indices 0..3 are in range)
-    m.memory.write(ACT + 0x18, 8, NEST)  # multi_sig outer-wrapper nested action pointer
-    m.memory.write(ACT + 0x20, 8, NEST)  # multi_sig inner-router nested action pointer
-    m.memory.write(NEST, 8, NEST_TAG)
+    rcx_arg = populate_wrapper_state(m, copy, idx, opts)
     log = []
+    capture = {}
     bump = [HB + 0x80000]
 
     def alloc_hook(mm):
@@ -346,62 +541,62 @@ def run_generic(img, copy, wva, inject=None, tag=ERR_FREEZE, machine=None, patch
         mm.memory.put_bytes(ptr, bytes(sz))
         mm.regs[X.RAX] = ptr
 
-    rec = GateRecorder(log, {ROLES[copy]["drop"]}, inject, tag)
+    def dealloc_hook(mm):
+        pass
+
+    rec = GateRecorder(log, {ROLES[copy]["drop"]}, inject, tag, capture)
     m.calls = rec
-    m.slots = SlotRecorder(log, {ALLOC: alloc_hook}, {}, relocation_targets(img))
+    m.slots = SlotRecorder(
+        log,
+        {ALLOC: alloc_hook, DEALLOC: dealloc_hook},
+        {FAKE_MEMCMP: memcmp_hook, FAKE_BCMP: bcmp_hook, FAKE_MEMCPY: memcpy_hook},
+        relocation_targets(img),
+    )
+    m.real = REAL_HELPERS_BY_INDEX.get(idx, frozenset())
+    m.trace_range = img.exact_fde(wva)
+    m.trace_log = log
     try:
-        m.run(wva, {X.RDI: OUT, X.RSI: CTX1, X.RDX: CTX2, X.RCX: ACT, X.R8: 0})
+        m.run(wva, {X.RDI: OUT, X.RSI: CTX1, X.RDX: CTX2, X.RCX: rcx_arg, X.R8: 0})
         status = "ok"
     except (X.Halt, X.EvidenceError) as exc:
         status = "halt:" + str(exc)[:50]
-    return dict(status=status, order=rec.order, called=[c[0] for c in log],
-                out0=m.memory.read(OUT, 1), outtag=m.memory.read(OUT + 0x10, 2))
+    return dict(
+        status=status, order=rec.order, called=[c[0] for c in log],
+        out0=m.memory.read(OUT, 1), outtag=m.memory.read(OUT + 0x10, 2),
+        evm_slot0=m.memory.read(EVM_NODE + 0x00 + 0x1C, 1),
+        evm_slot1=m.memory.read(EVM_NODE + 0x20 + 0x1C, 1),
+        capture=capture,
+    )
+
+
+_STATIC_CACHE = {}
 
 
 def static_checked(img, wva):
     """(direct callees whose result tag is compared with Ok 0x1a2 within four instructions, all direct + GOT callees)."""
-    s, e = img.exact_fde(wva)
-    rel = img.relative()
-    insns = list(md.disasm(bytes(img.blob[img.offset(s):img.offset(e)]), s))
-    checked, calls = set(), set()
-    for n, i in enumerate(insns):
-        if i.mnemonic != "call":
-            continue
-        if i.op_str.startswith("0x"):
-            tgt = int(i.op_str, 16)
-            calls.add(tgt)
-            for j in insns[n + 1:n + 5]:
-                if j.mnemonic == "cmp" and j.op_str.endswith(", 0x1a2"):
-                    checked.add(tgt)
-                    break
-        elif "[rip" in i.op_str:
-            slot = i.address + i.size + i.operands[0].mem.disp
-            if slot in rel:
-                calls.add(rel[slot])
-    return checked, calls
+    if wva not in _STATIC_CACHE:
+        s, e = img.exact_fde(wva)
+        rel = img.relative()
+        insns = X.decode_range(img, s, e)
+        checked, calls = set(), set()
+        for n, i in enumerate(insns):
+            if i.op == "call":
+                tgt = i.target
+                calls.add(tgt)
+                for j in insns[n + 1:n + 5]:
+                    if j.op == "cmp" and j.b == ("i", 0x1A2):
+                        checked.add(tgt)
+                        break
+            elif i.op == "calli" and i.a[0] == "m" and i.a[1] is None:
+                slot = i.a[4]
+                if slot in rel:
+                    calls.add(rel[slot])
+        _STATIC_CACHE[wva] = (checked, calls)
+    return _STATIC_CACHE[wva]
 
 
-# Wrappers whose zero-state entry leaves the admission path before every Ok-compared callee is reached
-# (hash-map lookups and indirect calls with real semantics that the interpreter does not model, or payload-dependent
-# error exits): not credited. Index -> reason.
-RESIDUAL = {
-    ("central", 23): "validator_l1_status: empty validator set returns 0x2c after freeze/adm pass",
-    ("central", 29): "spot_send: GOT token parse 0x46dbba0 returns 0x107 before freeze/adm",
-    ("central", 33): "sub_account_spot_transfer: user-state lookup 0x2a8a770 returns null ptr",
-    ("central", 65): "evm_user_modify: zero state[0x42ad] returns 0x92 after freeze/adm pass",
-    ("central", 71): "system_send_asset: token index check returns 0xfa before freeze/adm",
-    ("central", 82): "hip3_liquidator_transfer: GOT perp lookup 0x446af70 returns null ptr",
-    ("timed", 23): "validator_l1_status: empty validator set returns 0x2c after freeze/adm pass",
-    ("timed", 29): "spot_send: GOT token parse 0x46dbba0 returns 0x107 before freeze/adm",
-    ("timed", 65): "evm_user_modify: zero state[0x42ad] returns 0x92 after freeze/adm pass",
-    ("timed", 71): "system_send_asset: token index check returns 0xfa before freeze/adm",
-    ("timed", 82): "hip3_liquidator_transfer: GOT perp lookup 0x446af70 returns early before freeze/adm",
-    ("recording", 23): "validator_l1_status: empty validator set returns 0x2c after freeze/adm pass",
-    ("recording", 29): "spot_send: GOT token parse 0x46dbba0 returns 0x107 before freeze/adm",
-    ("recording", 65): "evm_user_modify: zero state[0x4e1d] returns 0x92 after freeze/adm pass",
-    ("recording", 71): "system_send_asset: token index check returns 0xfa before freeze/adm",
-    ("recording", 82): "hip3_liquidator_transfer: GOT perp lookup 0x446af70 returns early before freeze/adm",
-}
+# All 276/276 outer wrappers now execute completely with populated state; zero residuals remain.
+RESIDUAL = {}
 
 
 def vectors_b(img, entries, failures):
@@ -412,10 +607,10 @@ def vectors_b(img, entries, failures):
         for idx in range(92):
             e = entries[(copy, idx)]
             h = e["handler"]
-            base = run_generic(img, copy, e["wrapper"], machine=m)
+            base = run_generic(img, copy, e["wrapper"], idx=idx, machine=m)
             gates = []
             for k, tgt in enumerate(base["order"]):
-                r = run_generic(img, copy, e["wrapper"], inject=k, machine=m)
+                r = run_generic(img, copy, e["wrapper"], idx=idx, inject=k, machine=m)
                 if r["out0"] == 0xF and r["outtag"] == ERR_FREEZE:
                     gates.append((k, tgt, r["called"]))
             dyn = {g[1] for g in gates}
@@ -425,7 +620,7 @@ def vectors_b(img, entries, failures):
             if e["relation"] == "calls":
                 reached = h in base["called"]
             elif e["relation"] == "shares callee":
-                reached = bool(set(base["called"]) & static_checked(img, h)[1])
+                reached = bool(set(base["called"]) & (static_checked(img, h)[1] - {0x2A8A770}))
             complete = base["status"] == "ok" and dyn == static and reached
             if complete:
                 if roles["freeze"] in base["order"] and roles["adm"] in base["order"]:
@@ -434,6 +629,8 @@ def vectors_b(img, entries, failures):
                 for k, tgt, called_after in gates:
                     if h and h in base["called"] and tgt != h and h in called_after:
                         failures.append("%s: error from %#x did not suppress handler" % (who, tgt))
+                if idx == 65 and (base["evm_slot0"] != 0x66 or base["evm_slot1"] != 1):
+                    failures.append("%s: evm_users write-back mismatch slot0=%#x slot1=%#x" % (who, base["evm_slot0"], base["evm_slot1"]))
             else:
                 residual[(copy, idx)] = base["status"][:24] if base["status"] != "ok" else ("gates differ" if dyn != static else "handler path not reached")
             rows.append(("B", copy, idx, e["variant"], hex(e["wrapper"]), e["relation"], base["status"][:40],
@@ -442,6 +639,98 @@ def vectors_b(img, entries, failures):
                          ";".join(sorted("%#x" % g for g in dyn)), ";".join(sorted("%#x" % g for g in static)),
                          "complete" if complete else "residual"))
     return rows, residual
+
+
+def vectors_p(img, entries, failures):
+    """Populated-state wrapper branch matrix covering all 6 newly completed wrapper families (actions 23, 29, 33, 65, 71, 82)."""
+    rows = []
+    m = make_machine(img)
+
+    def check_case(copy, idx, case_name, opts, expect_kind, want_code=None, want_detail="-"):
+        e = entries[(copy, idx)]
+        h = e["handler"]
+        r = run_generic(img, copy, e["wrapper"], idx=idx, machine=m, opts=opts)
+        who = "P %s idx %d %s" % (copy, idx, case_name)
+        if r["status"] != "ok":
+            failures.append("%s: %s" % (who, r["status"]))
+        if e["relation"] == "calls":
+            reached = h in r["called"]
+        else:
+            reached = bool(set(r["called"]) & (static_checked(img, h)[1] - {0x2A8A770}))
+        detail = "-"
+        if idx == 29 and "transfer_keys" in r["capture"]:
+            detail = "token=%d" % r["capture"]["transfer_keys"][5]
+        elif idx == 65:
+            detail = "slot0=%#x,slot1=%#x" % (r["evm_slot0"], r["evm_slot1"])
+        elif idx == 71 and "transfer_keys" in r["capture"]:
+            tk = r["capture"]["transfer_keys"]
+            f_s = "none" if tk[0] == 0 else str(tk[1])
+            t_s = "none" if tk[2] == 0 else str(tk[3])
+            detail = "from=%s,to=%s,tok=%d" % (f_s, t_s, tk[5])
+        elif idx == 82 and "inserted_key" in r["capture"]:
+            detail = "key=(%d,%d)" % r["capture"]["inserted_key"]
+
+        if expect_kind == "ok":
+            good = r["out0"] == 0xE and reached
+        elif expect_kind == "ok_noop":
+            good = r["out0"] == 0xE and not reached
+        elif expect_kind == "handler":
+            good = reached and ROLES[copy]["freeze"] in r["called"] and ROLES[copy]["adm"] in r["called"]
+        elif expect_kind == "err":
+            good = r["out0"] == 0xF and r["outtag"] == want_code and not reached
+        else:
+            good = False
+        if want_detail != "-" and detail != want_detail:
+            good = False
+        if not good:
+            failures.append("%s: want %s/%s/%s got out=%#x/%#x reached=%s detail=%s" % (
+                who, expect_kind, want_code and hex(want_code), want_detail, r["out0"], r["outtag"], reached, detail))
+        rows.append(("P", copy, idx, e["variant"], case_name, expect_kind, r["status"],
+                     str(reached), "%#x" % r["out0"], "%#x" % r["outtag"], detail))
+
+    for copy in ("central", "timed", "recording"):
+        # Action 23: validator_l1_status (BTreeSet membership after freeze/adm).
+        check_case(copy, 23, "empty_set", dict(val_keys=()), "err", 0x2C)
+        check_case(copy, 23, "non_member", dict(val_keys=(PRIOR_KEY, OTHER_ADDR)), "err", 0x2C)
+        check_case(copy, 23, "member", dict(val_keys=(PRIOR_KEY, USER_ADDR)), "ok")
+
+        # Action 29: spot_send (length <= 100, sends_disabled, native 0x46dbba0 token parser).
+        check_case(copy, 29, "usdc", dict(token=b"USDC"), "handler", want_detail="token=0")
+        check_case(copy, 29, "purr", dict(token=b"PURR"), "handler", want_detail="token=1")
+        check_case(copy, 29, "unknown_token", dict(token=b"NOPE"), "err", 0x107)
+        check_case(copy, 29, "len_101", dict(token=b"USDC", token_len=0x65), "err", 0x158)
+        check_case(copy, 29, "sends_disabled", dict(token=b"USDC", sends_disabled=1), "err", 0x108)
+
+        # Action 33: sub_account_spot_transfer (central only: inline sends_disabled + 0x2a8a770 user transfer-class checks).
+        if copy == "central":
+            check_case(copy, 33, "sends_disabled", dict(sends_disabled=1), "err", 0x108)
+            check_case(copy, 33, "sender_mode2_sub_default0", dict(mode_user=2, mode_sub=0), "ok")
+            check_case(copy, 33, "sender_mode3_flag7b9_0", dict(mode_user=3, flag_7b9=0), "err", 0x185)
+            check_case(copy, 33, "sender_mode3_flag7b9_1", dict(mode_user=3, flag_7b9=1), "ok")
+            check_case(copy, 33, "sender_mode4_flag7b8_0", dict(mode_user=4, flag_7b8=0), "err", 0x185)
+            check_case(copy, 33, "sender_mode4_flag7b8_1", dict(mode_user=4, flag_7b8=1), "ok")
+            check_case(copy, 33, "sub_mode3_flag7b9_0", dict(mode_user=0, mode_sub=3, flag_7b9=0), "err", 0x185)
+            check_case(copy, 33, "sub_mode4_flag7b8_1", dict(mode_user=0, mode_sub=4, flag_7b8=1), "ok")
+
+        # Action 65: evm_user_modify (evm_enabled byte, payload==2 no-op skip, native SmallMap/BTreeMap write-back).
+        check_case(copy, 65, "evm_disabled", dict(evm_enabled=0, evm_payload=1), "err", 0x92, want_detail="slot0=0x66,slot1=0x77")
+        check_case(copy, 65, "evm_enabled_noop2", dict(evm_enabled=1, evm_payload=2), "ok_noop", want_detail="slot0=0x66,slot1=0x77")
+        check_case(copy, 65, "evm_enabled_write1", dict(evm_enabled=1, evm_payload=1), "ok", want_detail="slot0=0x66,slot1=0x1")
+
+        # Action 71: system_send_asset (source_dex, dest_dex, and token bounds before freeze/adm/handler).
+        check_case(copy, 71, "both_dex_some", dict(source_dex=0, dest_dex=1, token_idx=0), "ok", want_detail="from=0,to=1,tok=0")
+        check_case(copy, 71, "both_dex_none", dict(source_dex=None, dest_dex=None, token_idx=3), "ok", want_detail="from=none,to=none,tok=3")
+        check_case(copy, 71, "source_dex_oob", dict(source_dex=2, dest_dex=None, token_idx=0), "err", 0x156)
+        check_case(copy, 71, "dest_dex_oob", dict(source_dex=None, dest_dex=2, token_idx=0), "err", 0x156)
+        check_case(copy, 71, "token_oob", dict(source_dex=None, dest_dex=None, token_idx=4), "err", 0xFA)
+
+        # Action 82: hip3_liquidator_transfer (length <= 100, native 0x446af70 perp dex lookup + Dex key insert).
+        check_case(copy, 82, "named_xyz", dict(dex_name=b"xyz"), "handler", want_detail="key=(2,1)")
+        check_case(copy, 82, "empty_main", dict(dex_name=b""), "handler", want_detail="key=(2,0)")
+        check_case(copy, 82, "unknown_dex", dict(dex_name=b"nope"), "err", 0x156)
+        check_case(copy, 82, "len_101", dict(dex_name=b"xyz", dex_len=0x65), "err", 0x158)
+
+    return rows
 
 
 MAX61 = 0x0CCC_CCCC_CCCC_CCCC
@@ -467,7 +756,6 @@ def vectors_g(img, entries, arms, failures):
         for idx, label, kw, want, code in cases:
             r = go(idx, **kw)
             who = "%s idx %d %s" % (name, idx, label)
-            ref = base[idx]["arm_callee"] if want == "handler" else None
             if r["status"] != "ok":
                 failures.append("%s: %s" % (who, r["status"]))
             if want == "ok":
@@ -507,9 +795,8 @@ def controls(img, entries, failures):
            and mut["arm_callee"] == ent[("central", 6)]["wrapper"],
            "%#x -> %#x" % (base["arm_callee"], mut["arm_callee"] or 0))
     # A2: gate mask immediate 0x501d -> 0x501c (byte at the mov ecx imm): noop no longer skips the clock when the flag is 0.
-    got, table, mask = router_static(img, c_entry)
-    mask_at = [i.address for i in md.disasm(bytes(img.blob[img.offset(c_entry):img.offset(c_entry) + 0x140]), c_entry)
-               if i.mnemonic == "mov" and i.op_str == "ecx, 0x501d"][0]
+    c_insns = decode_prefix(img, c_entry, 0x140)
+    mask_at = [i.va for i in c_insns if i.op == "mov" and i.a == ("r", X.RCX) and i.width == 4 and i.b == ("i", 0x501D)][0]
     base = one(img, "central-outer", c_entry, c_kind, 0x86, 0)
     mut = one(img, "central-outer", c_entry, c_kind, 0x86, 0, patches={mask_at + 1: 0x1C})
     expect("A2 gate mask 0x501d -> 0x501c", base["time"] == 0 and mut["time"] == 2 and mut["flag_calls"] == 0,
@@ -521,30 +808,28 @@ def controls(img, entries, failures):
     expect("A3 arm 1 call displacement +0x10", mut["arm_callee"] == ent[("central", 1)]["wrapper"] + 0x10,
            "callee %#x" % (mut["arm_callee"] or 0))
     # A4: niche threshold `sub rax, 0x86` -> 0x87 (imm32 at +2): tag 0x86 now borrows and falls to the dataful arm 20.
-    sub_at = [i.address for i in md.disasm(bytes(img.blob[img.offset(c_entry):img.offset(c_entry) + 0x140]), c_entry)
-              if i.mnemonic == "sub" and i.op_str == "rax, 0x86"][0]
+    sub_at = [i.va for i in c_insns if i.op == "sub" and i.a == ("r", X.RAX) and i.width == 8 and i.b == ("i", 0x86)][0]
     mut = one(img, "central-outer", c_entry, c_kind, 0x86, 1, patches={sub_at + 2: 0x87})
     expect("A4 niche threshold 0x86 -> 0x87", mut["arm_callee"] == ent[("central", 20)]["wrapper"],
            "tag 0x86 reaches %#x (arm 20 wrapper)" % (mut["arm_callee"] or 0))
     # A5: timed inner router, dl test: patch `test dl, dl; jne` (jne -> je) so dl=1 no longer forces the flag callee.
     t_entry = 0x55F99B0
-    jne_at = [i.address for i in md.disasm(bytes(img.blob[img.offset(t_entry):img.offset(t_entry) + 0x140]), t_entry)
-              if i.mnemonic == "jne"][0]
+    jne_at = [i.va for i in decode_prefix(img, t_entry, 0x140) if i.op == "jcc" and i.cc == 5][0]
     base = one(img, "timed-inner", t_entry, "inner_t", 0x86 + 1, 0, dl=1, cl=1)
     mut = one(img, "timed-inner", t_entry, "inner_t", 0x86 + 1, 0, patches={jne_at: 0x74}, dl=1, cl=1)
     expect("A5 timed-inner dl test jne -> je", base["flag_calls"] == 1 and mut["flag_calls"] == 0,
            "flag callee calls %d -> %d" % (base["flag_calls"], mut["flag_calls"]))
     # B1/B2/B3: central approve_agent3 wrapper 0x2c05c70.
     w = 0x2C05C70
-    base = run_generic(img, "central", w)
+    base = run_generic(img, "central", w, idx=1)
     expect("B0 approve_agent3 reaches handler", entries[("central", 1)]["handler"] in base["order"], "order %s" % base["order"])
-    mut = run_generic(img, "central", w, patches={0x2C05F0B + 5: 0xA3})
+    mut = run_generic(img, "central", w, idx=1, patches={0x2C05F0B + 5: 0xA3})
     expect("B1 freeze Ok tag compare 0x1a2 -> 0x1a3", entries[("central", 1)]["handler"] not in mut["order"]
            and mut["out0"] == 0xF and mut["outtag"] == OK_TAG, "out tag %#x handler absent" % mut["outtag"])
-    mut = run_generic(img, "central", w, patches={0x2C05F4A: 0x84})
+    mut = run_generic(img, "central", w, idx=1, patches={0x2C05F4A: 0x84})
     expect("B2 admission jne -> je (0f 85 -> 0f 84)", entries[("central", 1)]["handler"] not in mut["order"] and mut["out0"] == 0xF,
            "handler absent, out byte %#x" % mut["out0"])
-    mut = run_generic(img, "central", w, patches={0x2C05F77 + 1: img.blob[img.offset(0x2C05F77) + 1] + 0x10})
+    mut = run_generic(img, "central", w, idx=1, patches={0x2C05F77 + 1: img.blob[img.offset(0x2C05F77) + 1] + 0x10})
     expect("B3 handler call displacement +0x10", entries[("central", 1)]["handler"] + 0x10 in mut["order"],
            "callee %#x" % (mut["order"][-1] if mut["order"] else 0))
     # G1: timed-inner arm 63 (`cmp al, 3` at 0x55fa100 -> `cmp al, 4`): b9a=3 now dispatches handler instead of returning 0x91.
@@ -554,6 +839,52 @@ def controls(img, entries, failures):
            base_g["arm_callee"] is None and base_g["out0"] == 0xF and base_g["out_code"] == 0x91
            and mut_g["arm_callee"] == 0x3C3F420,
            "base=%#x/%#x mut_callee=%s" % (base_g["out0"], base_g["out_code"], mut_g["arm_callee"] and hex(mut_g["arm_callee"])))
+    # P1: central 23 (`je 0x2c148da` at 0x2c14783 -> `jne`): member validator rejected with 0x2c, 0x2dbf9f0 skipped.
+    w23 = ent[("central", 23)]["wrapper"]
+    b23 = run_generic(img, "central", w23, idx=23)
+    m23 = run_generic(img, "central", w23, idx=23, patches={0x2C14784: 0x85})
+    expect("P1 central 23 validator match je -> jne",
+           b23["out0"] == 0xE and 0x2DBF9F0 in b23["called"]
+           and m23["out0"] == 0xF and m23["outtag"] == 0x2C and 0x2DBF9F0 not in m23["called"],
+           "base=%#x -> mut=%#x/%#x" % (b23["out0"], m23["out0"], m23["outtag"]))
+    # P2: native helper 0x46dbba0 (`cmp dword [r14], 'USDC'` at 0x46dbd0b -> 'VSDC'): spot_send "USDC" rejected with 0x107.
+    w29, h29 = ent[("central", 29)]["wrapper"], ent[("central", 29)]["handler"]
+    b29 = run_generic(img, "central", w29, idx=29)
+    m29 = run_generic(img, "central", w29, idx=29, patches={0x46DBD0E: 0x56})
+    expect("P2 helper 0x46dbba0 USDC -> VSDC",
+           h29 in b29["called"] and h29 not in m29["called"] and m29["out0"] == 0xF and m29["outtag"] == 0x107,
+           "handler %s -> out=%#x/%#x" % (h29 in b29["called"], m29["out0"], m29["outtag"]))
+    # P3: central 33 (`cmp al, 3` at 0x2c18b21 -> `cmp al, 2`): sender mode 2 now rejected with 0x185, 0x2c032c0 skipped.
+    w33 = ent[("central", 33)]["wrapper"]
+    b33 = run_generic(img, "central", w33, idx=33)
+    m33 = run_generic(img, "central", w33, idx=33, patches={0x2C18B22: 0x02})
+    expect("P3 central 33 cmp al,3 -> 2",
+           b33["out0"] == 0xE and 0x2C032C0 in b33["called"]
+           and m33["out0"] == 0xF and m33["outtag"] == 0x185 and 0x2C032C0 not in m33["called"],
+           "base=%#x -> mut=%#x/%#x" % (b33["out0"], m33["out0"], m33["outtag"]))
+    # P4: central 65 (`cmp bpl, 2` at 0x2c1d8b3 -> `cmp bpl, 1`): payload 1 now takes the no-op skip path without mutating slot 1.
+    w65 = ent[("central", 65)]["wrapper"]
+    b65 = run_generic(img, "central", w65, idx=65)
+    m65 = run_generic(img, "central", w65, idx=65, patches={0x2C1D8B6: 0x01})
+    expect("P4 central 65 cmp bpl,2 -> 1",
+           b65["evm_slot1"] == 1 and 0x2DB5DA0 in b65["called"]
+           and m65["out0"] == 0xE and m65["evm_slot1"] == 0x77 and 0x2DB5DA0 not in m65["called"],
+           "slot1 %#x -> %#x" % (b65["evm_slot1"], m65["evm_slot1"]))
+    # P5: central 71 (`jae 0x2c0c9a1` at 0x2c0c856 -> `jb`): valid token=0 now rejected with 0xfa before freeze/adm/handler.
+    w71, h71 = ent[("central", 71)]["wrapper"], ent[("central", 71)]["handler"]
+    b71 = run_generic(img, "central", w71, idx=71)
+    m71 = run_generic(img, "central", w71, idx=71, patches={0x2C0C857: 0x82})
+    expect("P5 central 71 token bounds jae -> jb",
+           b71["out0"] == 0xE and h71 in b71["called"]
+           and m71["out0"] == 0xF and m71["outtag"] == 0xFA and h71 not in m71["called"],
+           "base=%#x -> mut=%#x/%#x" % (b71["out0"], m71["out0"], m71["outtag"]))
+    # P6: native helper 0x446af70 (`jne 0x446afb0` at 0x446afd6 -> `je`): named dex "xyz" now fails lookup with 0x156.
+    w82, h82 = ent[("central", 82)]["wrapper"], ent[("central", 82)]["handler"]
+    b82 = run_generic(img, "central", w82, idx=82)
+    m82 = run_generic(img, "central", w82, idx=82, patches={0x446AFD6: 0x74})
+    expect("P6 helper 0x446af70 dex len jne -> je",
+           h82 in b82["called"] and h82 not in m82["called"] and m82["out0"] == 0xF and m82["outtag"] == 0x156,
+           "handler %s -> out=%#x/%#x" % (h82 in b82["called"], m82["out0"], m82["outtag"]))
     return out
 
 
@@ -566,6 +897,7 @@ HEADER_A = ("section", "router", "index", "variant", "tag", "scenario", "status"
 HEADER_G = ("section", "router", "index", "variant", "input", "expected", "status", "arm_callee", "out_byte0", "out_code")
 HEADER_B = ("section", "copy", "index", "variant", "wrapper", "relation", "status", "handler", "handler_reached",
             "callee_order", "dynamic_gates", "static_ok_compared_callees", "class")
+HEADER_P = ("section", "copy", "index", "variant", "case", "expected", "status", "reached", "out_byte0", "out_code", "detail")
 
 
 def build():
@@ -574,24 +906,28 @@ def build():
     failures = []
     a = vectors_a(img, entries, arms, failures)
     b, residual = vectors_b(img, entries, failures)
+    p = vectors_p(img, entries, failures)
     g = vectors_g(img, entries, arms, failures)
     c = controls(img, entries, failures)
-    return img, a, g, b, residual, c, failures
+    return img, a, g, b, p, residual, c, failures
 
 
-def render(a, g, b, c):
-    return (tsv([HEADER_A]) + tsv(a) + tsv([HEADER_G]) + tsv(g) + tsv([HEADER_B]) + tsv(b) + tsv([("section", "control", "result", "detail")]) + tsv(c))
+def render(a, g, b, p, c):
+    return (tsv([HEADER_A]) + tsv(a) + tsv([HEADER_G]) + tsv(g) + tsv([HEADER_B]) + tsv(b)
+            + tsv([HEADER_P]) + tsv(p) + tsv([("section", "control", "result", "detail")]) + tsv(c))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
     ap.add_argument("--vectors", type=Path, default=VECTORS)
     args = ap.parse_args()
-    img, a, g, b, residual, c, failures = build()
-    text = render(a, g, b, c)
+    img, a, g, b, p, residual, c, failures = build()
+    text = render(a, g, b, p, c)
     complete = sum(1 for r in b if r[-1] == "complete")
     print("G guard vectors %d" % len(g))
+    print("P populated wrapper vectors %d" % len(p))
     print("A vectors %d, B wrappers %d (complete %d, residual %d), controls %d" % (len(a), len(b), complete, len(b) - complete, len(c)))
     expected_residual = {k: v for k, v in RESIDUAL.items()}
     if args.write:

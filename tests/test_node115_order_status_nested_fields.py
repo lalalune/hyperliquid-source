@@ -47,8 +47,10 @@ class NativeEvidence(unittest.TestCase):
     def test_whole_image_body_and_native_export_guards_are_independent(self):
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(self.data[:-1])
-        changed = bytearray(self.data)
-        changed[self.verify.Image(changed).off(0x5188f20)] ^= 1
+        offset = self.verify.Image(self.data).off(0x5188f20)
+        changed = self.verify.replace_byte(self.data, offset, self.data[offset] ^ 1)
+        self.assertIs(type(changed), bytes)
+        self.assertEqual(changed[offset], self.data[offset] ^ 1)
         with self.assertRaisesRegex(ValueError, 'wrong node115'):
             self.verify.build(changed)
         with self.assertRaisesRegex(ValueError, 'body digest'):

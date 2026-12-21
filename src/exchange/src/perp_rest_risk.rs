@@ -455,9 +455,8 @@ impl Exchange {
                 .margin
                 .table_ids
                 .get(asset.local_index() as usize)
-                .and_then(|id| house.margin.trade_tiers.get(id))
-                .and_then(|tiers| tiers.first())
-                .map(|t| t.margin.max_leverage)
+                .and_then(|&id| house.margin.tiers(id).ok())
+                .and_then(|tiers| tiers.first().map(|t| t.margin.max_leverage))
                 .or(fallback);
             (0, u32::from(tier.unwrap_or(3).min(20)))
         };

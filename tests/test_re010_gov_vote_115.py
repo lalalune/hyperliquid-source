@@ -351,5 +351,34 @@ class StaticModels(unittest.TestCase):
         self.assertEqual(vote.vote_decision(True, now, end, False, [(1 << 64) - 1, 1]), (0x116, None))
 
 
-if __name__ == '__main__':
-    unittest.main()
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import re010_gov_vote_115 as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re010_gov_vote_115", _Path(__file__).resolve().parents[1] / "tools" / "re010_gov_vote_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_int_va_bytes_pattern_bool_executable(self):
+        import types as _types
+        stub = _types.SimpleNamespace(read=lambda va, size, executable=False: b"\x90" * size)
+        for va, pattern, executable in ((True, b"\x90", True), ("0x1000", b"\x90", True), (0x1000, "90", True), (0x1000, bytearray(b"\x90"), True), (0x1000, b"\x90", 1)):
+            with self.assertRaisesRegex(ValueError, "exact int va, bytes pattern and bool executable"):
+                TOOL_MOD.Image.expect(stub, va, pattern, executable)
+        self.assertEqual(TOOL_MOD.Image.expect(stub, 0x1000, b"\x90"), b"\x90")
+
+if __name__ == "__main__":
+    _ut.main()

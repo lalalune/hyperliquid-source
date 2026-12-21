@@ -107,7 +107,12 @@ def _lookup(mapping, target, name):
     if type(mapping) is not dict:
         raise ValueError("%s map must be an exact dict" % name)
     target = _ptr(target, name)
-    found = None
+    # None is a storable (malformed) record value, not a missing
+    # marker: using it as the sentinel let a None record hide a
+    # second spelling of the reached address, so the collision
+    # below never fired and the walk read the second record.
+    missing = object()
+    found = missing
     for key, value in mapping.items():
         # A bool/float/int-subclass key hashes equal to the
         # integer address it aliases: it refuses only when it
@@ -128,11 +133,11 @@ def _lookup(mapping, target, name):
         if aliasing:
             raise ValueError("%s is not a pointer value: %r"
                              % (name, key))
-        if found is not None:
+        if found is not missing:
             raise ValueError("%s keys collide at %r"
                              % (name, target))
         found = value
-    if found is None:
+    if found is missing:
         raise KeyError(target)
     return found
 
@@ -150,11 +155,20 @@ def _u64(value):
     # whose bits above bit 63 the binary never sees.
     return value & MASK64
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read the field from a key that is not the
+    # field name. Only an exact str key spells the field; a missing
+    # one keeps KeyError, and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
 
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     _exact_record(obj, "object")
-    return (_u64(obj["field10"]) + LEAF_ADDEND) & MASK64
+    return (_u64(_field(obj, "field10")) + LEAF_ADDEND) & MASK64
 
 
 def distinct_key_sum(head, nodes, objects):
@@ -175,8 +189,8 @@ def distinct_key_sum(head, nodes, objects):
         raise KeyError("null head pointer")
     seen = set()
     total = 0
-    node = _ptr(_exact_record(
-        _lookup(nodes, head, "node address"), "node")["next"], "next")
+    node = _ptr(_field(_exact_record(
+        _lookup(nodes, head, "node address"), "node"), "next"), "next")
     visited = set()
     while not _token_eq(node, head):
         if node is None:
@@ -188,24 +202,24 @@ def distinct_key_sum(head, nodes, objects):
         visited.add(_canon(node))
         record = _exact_record(
             _lookup(nodes, node, "node address"), "node")
-        entries = record["entries"]
+        entries = _field(record, "entries")
         if type(entries) is not list:
             # The entry range is the documented list: a dict range
             # iterates its keys and a string range its characters
             # into the entry read.
             raise ValueError("entries must be an exact list")
         for entry in entries:
-            obj_id = _ptr(_exact_record(entry, "entry")["obj"], "entry object")
+            obj_id = _ptr(_field(_exact_record(entry, "entry"), "obj"), "entry object")
             if obj_id is None:
                 # F = [E] is read before the key test, so a null
                 # entry object faults even if its key would repeat.
                 raise KeyError("null entry object pointer")
             obj = _exact_record(
                 _lookup(objects, obj_id, "object address"), "object")
-            key = _u64(obj["key"])
+            key = _u64(_field(obj, "key"))
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = _ptr(record["next"], "next")
+        node = _ptr(_field(record, "next"), "next")
     return total

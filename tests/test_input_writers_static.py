@@ -112,5 +112,42 @@ class InputWritersPacketTests(unittest.TestCase):
                     packet.analyze(bytes(raw))
 
 
+class ReadBoundsTests(unittest.TestCase):
+    # One fake 8-byte section at va 0x1000 / file offset 16; the
+    # artifact itself is not needed to pin read()'s bounds.
+    def setUp(self):
+        self.data = bytes(range(64))
+        self.real_sections = packet.sections
+        packet.sections = lambda data: [
+            {'type': 1, 'address': 0x1000, 'offset': 16, 'size': 8}]
+
+    def tearDown(self):
+        packet.sections = self.real_sections
+
+    def test_valid_reads_unchanged(self):
+        self.assertEqual(packet.read(0x1000, self.data, 8),
+                         (16, bytes(range(16, 24))))
+        self.assertEqual(packet.read(0x1006, self.data),
+                         (22, bytes([22, 23])))
+        self.assertEqual(packet.read(0x1000, self.data, 0), (16, b''))
+
+    def test_overrun_past_section_refused(self):
+        for va, size in [(0x1006, 4), (0x1000, 100)]:
+            with self.subTest(va=va, size=size):
+                with self.assertRaises(ValueError):
+                    packet.read(va, self.data, size)
+
+    def test_non_exact_or_negative_size_refused(self):
+        class Spelling(int):
+            pass
+
+        for size in [-1, True, 1.0, Spelling(4)]:
+            with self.subTest(size=size):
+                with self.assertRaises(ValueError):
+                    packet.read(0x1000, self.data, size)
+        with self.assertRaises(ValueError):
+            packet.read(Spelling(0x1000), self.data, 1)
+
+
 if __name__ == '__main__':
     unittest.main()

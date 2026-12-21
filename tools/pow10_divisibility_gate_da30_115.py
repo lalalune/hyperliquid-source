@@ -163,27 +163,33 @@ def pow10_divisibility_gate(out, value, index, context):
     # reads it: __init__ validated the fields once, but mutation
     # after construction could alias a bool/wide count, element
     # or bound, swap in a dict/str array or record table, shrink
-    # elements below count, or delete a field outright.
-    for field in ("count", "elements", "bound", "record_area"):
-        if field not in context.__dict__:
-            raise ValueError("context is missing field %r" % field)
-    count = _u64(context.count, "count")
+    # elements below count, or delete a field outright. A deleted
+    # field refuses only where the routine reads it, so a missing
+    # elements/bound/record_area does not pre-empt the IndexPanic
+    # exit (nor a missing record_area the BoundPanic exit), which
+    # the binary reaches without those loads.
+    def _field(name):
+        if name not in context.__dict__:
+            raise ValueError("context is missing field %r" % name)
+        return context.__dict__[name]
+
+    count = _u64(_field("count"), "count")
     if index >= count:
         raise IndexPanic(
             "index %#x >= count %#x (static 0x6476678)"
             % (index, count))
-    elements = context.elements
+    elements = _field("elements")
     if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of u64")
     if count > len(elements):
         raise ValueError("count exceeds supplied elements")
     element = _u64(elements[index], "element")
-    bound = _u64(context.bound, "bound")
+    bound = _u64(_field("bound"), "bound")
     if element >= bound:
         raise BoundPanic(
             "element %#x >= bound %#x (static 0x64768d8)"
             % (element, bound))
-    record_area = context.record_area
+    record_area = _field("record_area")
     if type(record_area) not in (bytes, bytearray):
         raise TypeError("record_area must be bytes")
     offset = element * RECORD_STRIDE + CLASS_BYTE_OFFSET

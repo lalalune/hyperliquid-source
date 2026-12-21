@@ -38,7 +38,9 @@ def descriptor(obj, symbol, objects, app, pc):
     tag_layout(linked, local)
 
 
-def identity(dest):
+def identity(dest, *, ordered=False):
+    if ordered and dest == WRITER:
+        return 4, "records11put_account"
     if dest == DESCRIPTOR:
         return 2, "FAssetPosition variant descriptor"
     if dest == r.DIGITS:
@@ -46,14 +48,14 @@ def identity(dest):
     return q.role(dest)
 
 
-def place(raw, start, fields, local=None):
+def place(raw, start, fields, local=None, *, ordered=False):
     """Exact comparison only. No shared offsets for the unequal writer."""
-    require(start in EXACT and len(raw) == len(r.body(start)), "complete function")
+    require(start in FIELDS and len(raw) == len(r.body(start)), "complete function")
     require([f["offset"] for f in fields] == q.offsets(start), "decoded reference sites")
     data = bytearray(raw)
     for field, expected in zip(fields, FIELDS[start], strict=True):
         pos = field["offset"]
-        require(identity(expected) == (field["kind"], field["role"]), "role or relocation kind")
+        require(identity(expected, ordered=ordered) == (field["kind"], field["role"]), "role or relocation kind")
         require((field["width"], field["destination"], field["addend"]) == (4, expected, -4),
                 "relocation shape")
         require(raw[pos:pos+4] == bytes(4), "nonzero compiler placeholder")
@@ -88,14 +90,14 @@ def named(funcs, fragment):
     return key, obj, sec
 
 
-def roots(app, funcs):
+def roots(app, funcs, *, ordered=False):
     names = {}
     for stem, opcode, offset in (("4diag6report17h", 0xE8, 0x13D), ("4diag9report_at17h", 0xE9, 1)):
         key, obj, sec = named(funcs, stem)
         pc, raw = app.symbols[key], obj.section(sec)
         kind, index, addend = obj.relocations(sec)[offset]
         name = p.symbol(obj.symbol(index))
-        require((kind, addend, raw[offset-1]) == (4, -4, opcode) and "records3put" in name,
+        require((kind, addend, raw[offset-1]) == (4, -4, opcode) and identity(WRITER, ordered=ordered)[1] in name,
                 "clock or direct caller")
         linked = app.body(pc, len(raw))
         require(linked[offset-1] == opcode and r.destination(linked, pc, offset) == app.symbols[name],
@@ -106,10 +108,32 @@ def roots(app, funcs):
     return names
 
 
-def inspect(folder):
+def schedule(placed, reference):
+    """Check that the only change is the position of the 136-byte step."""
+    left, right = r.decode(placed), r.decode(reference)
+    require(len(left) == len(right) == 789, "outer instructions")
+
+    def operations(items):
+        return [(op.mnemonic, op.op_str, bytes(op.bytes)) for op in items]
+
+    have, want = operations(left), operations(right)
+    require(want[526][:2] == ("add", "r15, 0x88") and have[530] == want[526], "loop stride")
+    require(have[:526] == want[:526] and have[531:] == want[531:], "unaffected instruction ranges")
+    require(have[526:530] == want[527:531], "closing brace store")
+    require([op.address for op in right[526:532]] ==
+            [0x8C8, 0x8CF, 0x8D4, 0x8D8, 0x8DB, 0x8E0], "target ordering")
+    require([op.address for op in left[526:532]] ==
+            [0x8C8, 0x8CD, 0x8D1, 0x8D4, 0x8D9, 0x8E0], "control ordering")
+    diff = [i for i, (x, y) in enumerate(zip(placed, reference, strict=True)) if x != y]
+    require(diff == list(range(0x8C9, 0x8E0)), "all control differences")
+    return diff
+
+
+def inspect(folder, *, ordered=False, control=False):
+    require(ordered or not control, "schedule control requires the ordered build")
     app, funcs, objects = program(folder)
     definitions = {(n, pc) for n, kind, pc in app._symtab(".symtab", ".strtab") if kind == 2}
-    names = roots(app, funcs)
+    names = roots(app, funcs, ordered=ordered)
     clock = names[CLOCK]
     (root, part), = funcs[clock]
     work = deque([(CLOCK, clock, app.symbols[clock], root, part)])
@@ -126,11 +150,11 @@ def inspect(folder):
         raw, target = obj.section(sec), r.body(a)
         require((key, pc) in definitions, f"definition for {a:#x}")
         live = app.body(pc, len(raw))
-        destinations = LOCAL_WRITER if a == WRITER else FIELDS[a]
+        destinations = LOCAL_WRITER if a == WRITER and not ordered else FIELDS[a]
         fields, endpoints = [], {}
         for (off, (kind, index, add)), goal in zip(sorted(obj.relocations(sec).items()),
                                                   destinations, strict=True):
-            rule, stem = identity(goal)
+            rule, stem = identity(goal, ordered=ordered)
             require((kind, add) == (rule, -4) and raw[off:off+4] == bytes(4), f"operand {a:#x}")
             label = obj.symbol(index)
             addr = r.destination(live, pc, off)
@@ -166,7 +190,7 @@ def inspect(folder):
                 q.check_data(obj, index, objects, goal, app, addr)
             fields.append(dict(offset=off, width=4, kind=kind, addend=add, role=stem, destination=goal))
 
-        if a in OPEN:
+        if a in OPEN and not ordered:
             first, second = obj.frame(sec, 0), app.frame(pc)
             require(len(raw) == first["range"] == second["range"], "open object size")
             delta = elf.differences(first, second)
@@ -178,23 +202,39 @@ def inspect(folder):
             continue
 
         frame = q.frame(obj, sec, app, pc, a)
-        require(place(raw, a, fields, (pc, endpoints)) == live, "linked placement")
-        require(place(raw, a, fields) == target, f"target placement {a:#x}")
+        require(place(raw, a, fields, (pc, endpoints), ordered=ordered) == live, "linked placement")
+        positioned = place(raw, a, fields, ordered=ordered)
         stats = p.compare(raw, target, fields)
-        require(stats["relocation_qualified"], f"fixed byte {a:#x}")
-        print("verified", hex(a), len(raw), stats["raw_equal_bytes"],
+        if control and a == WRITER:
+            delta = schedule(positioned, target)
+            require(not stats["relocation_qualified"] and stats["non_relocation_difference_offsets"] == delta,
+                    "unqualified comparison")
+            print("control step", hex(a), len(raw), "fixed differences", len(delta), r.sha(raw))
+        else:
+            require(positioned == target and stats["relocation_qualified"], f"target placement {a:#x}")
+            exact[a] = r.sha(raw)
+        print("compared" if ordered else "verified", hex(a), len(raw), stats["raw_equal_bytes"],
               stats["equal_non_relocation_bytes"], len(fields), len(frame["sites"]),
               r.sha(raw), r.sha(target))
-        exact[a] = r.sha(raw)
-        if a == TAG:
+        if a == WRITER:
+            require(len(raw) == 3500 and len(fields) == 61 and len(frame["sites"]) == 9, "report totals")
+            require((stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"]) ==
+                    ((3268, 3233) if control else (3291, 3256)), "fixed and raw totals")
+        if a == (WRITER if ordered else TAG):
             selected = raw, dict(start=a, end=a+len(raw), source_offset=0, source_body_sha256=r.sha(raw),
                                  target_body_sha256=r.sha(target), comparison=stats, relocations=fields, **frame)
 
-    require(set(exact) == EXACT and set(gaps) == OPEN and selected is not None, "all called functions reached")
+    require(seen == set(FIELDS) and selected is not None, "all called functions reached")
+    expected = set(FIELDS) if ordered and not control else EXACT
+    require(set(exact) == expected and set(gaps) == (set() if ordered else OPEN), "comparison scope")
     for addr in sorted(outside):
         print("outside", hex(addr), sorted(outside[addr]), len(r.body(addr)))
     print("full comparisons", len(exact), sum(len(r.body(a)) for a in exact))
+    if ordered:
+        return selected, exact, {hex(k): sorted(v) for k, v in sorted(outside.items())}
     return selected, gaps, exact
+
+
 def late_tag(folder):
     """Locate the same field call in the deferred-read control."""
     app, funcs, objects = program(folder)

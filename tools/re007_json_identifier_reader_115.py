@@ -56,6 +56,62 @@ SIMPLE_ESC = {0x22: 0x22, 0x5c: 0x5c, 0x2f: 0x2f, 0x62: 8, 0x66: 12, 0x6e: 10, 0
 HEX = b'0123456789abcdefABCDEF'
 
 
+# ---------------------------------------------------------------- spec domains
+#
+# The modelled readers spell a narrow input world: two reader kinds, a bytes
+# buffer, a u64 reader position, a variant pool address (or none) and Spec
+# fields drawn from the bodies' own constants (byte-sized error codes and
+# colon, boolean control flags, a whitespace set of byte values, the seven
+# classify modes).  Inputs outside that world cannot arise from the modelled
+# bodies, so the reconstruction refuses them with ValueError instead of
+# aliasing an honest case (a bogus kind read as a key reader, a negative
+# position wrapping to the buffer tail) or crashing on a type the spec
+# cannot spell.
+
+CLASSIFY_MODES = ('exact', 'prefix', 'casefold', 'swap', 'length', 'first4', 'no_strict')
+SPEC_CODES = ('eof_value', 'eof_key', 'brace_code', 'other_code', 'colon_code')
+SPEC_FLAGS = ('finish_unknown', 'finish_parse_error_value', 'finish_parse_error_key',
+              'clear_scratch', 'consume_ws', 'skip_after_name')
+
+
+def _check_int(value, what, lo=0, hi=MASK):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError('%s %r is outside the modelled domain' % (what, value))
+
+
+def _check_kind(kind):
+    if kind not in ('value', 'key'):
+        raise ValueError('reader kind %r is not modelled' % (kind,))
+
+
+def _check_buf(buf):
+    if type(buf) is not bytes:
+        raise ValueError('reader buffer must be bytes, not %s' % type(buf).__name__)
+
+
+def _check_pool(pool):
+    if pool is not None:
+        _check_int(pool, 'variant pool')
+
+
+def _check_spec(sp):
+    if not isinstance(sp, Spec):
+        raise ValueError('spec must be a Spec, not %s' % type(sp).__name__)
+    if type(sp.ws) is not frozenset or any(type(c) is not int or not 0 <= c <= 255 for c in sp.ws):
+        raise ValueError('spec ws %r is not a set of byte values' % (sp.ws,))
+    if sp.classify not in CLASSIFY_MODES:
+        raise ValueError('spec classify %r is not modelled' % (sp.classify,))
+    for name in SPEC_CODES:
+        _check_int(getattr(sp, name), 'spec ' + name, 0, 255)
+    _check_int(sp.colon, 'spec colon', 0, 255)
+    _check_int(sp.expected, 'spec expected')
+    for name in SPEC_FLAGS:
+        if type(getattr(sp, name)) is not bool:
+            raise ValueError('spec %s must be a bool' % name)
+    if sp.ws_everything_below is not None:
+        _check_int(sp.ws_everything_below, 'spec ws_everything_below', 0, 255)
+
+
 # ---------------------------------------------------------------- interpreter extension
 
 class PatchedImage(base.Image):
@@ -205,6 +261,8 @@ class Machine(base.Machine):
 
 
 def linear(image, entry, end):
+    _check_int(entry, 'body entry')
+    _check_int(end, 'body end')
     rows, pc = [], entry
     while pc < end:
         if image.read(pc, 1) == b'\xcc':
@@ -223,6 +281,8 @@ def linear(image, entry, end):
 
 def json_str(buf, pos):
     """Model of the string-parse callee: ('ok', text, new position, owned) or ('err', name, position)."""
+    _check_buf(buf)
+    _check_int(pos, 'reader position')
     out, i, n, owned = bytearray(), pos, len(buf), False
     while True:
         if i >= n:
@@ -331,9 +391,12 @@ class Spec:
             if not hasattr(Spec, k):
                 raise Reject('unknown spec field %s' % k)
             setattr(self, k, v)
+        _check_spec(self)
 
 
 def classify_name(text, mode):
+    if type(text) is not bytes:
+        raise ValueError('classified text must be bytes, not %s' % type(text).__name__)
     if mode == 'exact':
         return NAMES.index(text) if text in NAMES else None
     if mode == 'prefix':
@@ -355,6 +418,11 @@ def classify_name(text, mode):
 
 def recon(kind, buf, pos, pool, sp):
     """Outcome of one reader call: (tag, word, reader position, scratch word, events)."""
+    _check_kind(kind)
+    _check_buf(buf)
+    _check_int(pos, 'reader position')
+    _check_pool(pool)
+    _check_spec(sp)
     n, ev, rpos, scratch = len(buf), [], pos, SENT
     is_ws = (lambda c: c in sp.ws) if sp.ws_everything_below is None else (lambda c: c <= sp.ws_everything_below)
 
@@ -431,6 +499,10 @@ def recon(kind, buf, pos, pool, sp):
 # ---------------------------------------------------------------- driving the machine code
 
 def run_case(image, entry, stubs, kind, buf, pos):
+    _check_kind(kind)
+    _check_buf(buf)
+    _check_int(pos, 'reader position')
+    _check_int(entry, 'body entry')
     mc = Machine(image, stubs)
     for k in range(32):
         mc.store(OUT_BASE + k, 0xa5, 1)
@@ -451,6 +523,7 @@ def run_case(image, entry, stubs, kind, buf, pos):
 
 def case_inputs(kind):
     """(buffer, start position) pairs: byte sweeps, whitespace runs, name mutations, positions, escapes."""
+    _check_kind(kind)
     seen, out = set(), []
 
     def add(buf, pos=0):
@@ -525,6 +598,8 @@ def family_scan(image, recs):
 # ---------------------------------------------------------------- evidence assembly
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('escaped value must be bytes, not %s' % type(b).__name__)
     return b.hex() if b else '-'
 
 
@@ -533,6 +608,8 @@ def tsv(header, rows):
 
 
 def bind_stubs(rows, kind, va):
+    _check_kind(kind)
+    _check_int(va, 'body entry')
     slots = []
     for r in rows:
         if r.op == 'callslot' and r.rm[4] not in slots:
@@ -595,6 +672,9 @@ def damage_sites(rows):
 
 
 def build(data, step=4):
+    if type(data) is not bytes:
+        raise ValueError('input must be bytes, not %s' % type(data).__name__)
+    _check_int(step, 'case table step', 1)
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = PatchedImage(data)

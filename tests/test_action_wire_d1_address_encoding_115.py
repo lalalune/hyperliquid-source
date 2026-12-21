@@ -102,6 +102,12 @@ class ExactTypeControls(unittest.TestCase):
                          (subject.read_at, (data, Map(sec), 0x1002, 3), {}),
                          (subject.read_at, (data, sec, Va(0x1002), 3), {}),
                          (subject.read_at, (data, sec, 0x1002, True), {}),
+                         (subject.read_at, (data, sec, 0x1002, -3), {}),
+                         (subject.read_at, (data, sec, -1, 3), {}),
+                         (subject.read_at, (data, {**sec, 'address': True}, 0x1002, 3), {}),
+                         (subject.read_at, (data, {**sec, 'size': Va(16)}, 0x1002, 3), {}),
+                         (subject.read_at, (data, {**sec, 'offset': -4}, 0x1002, 3), {}),
+                         (subject.read_at, (data, {'name': '.text'}, 0x1002, 3), {}),
                          (subject.extract, (Blob(b'x'),), {}),
                          (subject.extract, (bytearray(b'x'),), {}),
                          (subject.extract, (b'x',), {'expected_digest': Text('a' * 64)})):

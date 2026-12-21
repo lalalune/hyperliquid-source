@@ -291,6 +291,42 @@ class SpecCaseDomains(unittest.TestCase):
         self.assertIn("state", out)
 
 
+class ExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_case_fields_refused(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled fields refuse with the
+        # missing-field ValueError.
+        class Resp(str):
+            pass
+
+        def respell(obj, name):
+            obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+            return obj
+
+        for field in ("lookup", "oid", "users", "orders", "now",
+                      "carry", "order"):
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):
+                    spec(respell(tool.AdvCase("x"), field))
+        case = tool.AdvCase("x")
+        respell(case.order, "counter")
+        with self.assertRaises(ValueError):
+            spec(case)
+        # family is only read on the promotion arm: respelled
+        # there it refuses, respelled on the found arm (and
+        # the unread label) it stays unread.
+        case = tool.AdvCase("x", lookup="user_missing",
+                            users=(0x50, 3, 0x41, 7))
+        case.family = tool.PERP
+        self.assertIn("stop", spec(case))
+        respell(case, "family")
+        with self.assertRaises(ValueError):
+            spec(case)
+        case = respell(tool.AdvCase("base"), "family")
+        respell(case, "label")
+        self.assertEqual(spec(case)["state"]["counter"], 8)
+
+
 if __name__ == "__main__":
     unittest.main()
 

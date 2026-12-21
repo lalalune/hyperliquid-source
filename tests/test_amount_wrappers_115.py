@@ -61,6 +61,42 @@ def test_half_up_refuses_noncanonical_decimal():
     assert half_up(0, 5, 0, 0, 0) == ("ok", 5)
 
 
+def test_model_respelled_case_fields_refused():
+    from amount_wrappers_115 import model
+
+    class Resp(str):
+        pass
+
+    dec = (0, 5, 0, 0)
+    table = [(i, i + 6) for i in range(24)]
+    pairs = [(0, 1)] * 40
+    cases = [
+        ("const6", {Resp("dec"): dec}),
+        ("digits", {"dec": dec, Resp("digits"): 6}),
+        ("pair", {"dec": dec, Resp("index"): 0,
+                  "pairs": pairs, "table": table}),
+        ("pair", {"dec": dec, "index": 0,
+                  Resp("pairs"): pairs, "table": table}),
+        ("asset", {"dec": dec, Resp("asset"): 30001,
+                   "sizes": [1] * 40}),
+        ("asset", {"dec": dec, "asset": 30001,
+                   Resp("sizes"): [1] * 40}),
+    ]
+    for kind, case in cases:
+        try:
+            model(kind, case)
+        except Error:
+            pass
+        else:
+            raise AssertionError("respelled %s case field accepted" % kind)
+    # Fields on arms that never read them stay unread.
+    assert model("const6", {"dec": dec, Resp("digits"): 6}) == \
+        model("const6", {"dec": dec})
+    assert model("digits", {"dec": dec, "digits": 6,
+                            Resp("pairs"): pairs}) == \
+        model("digits", {"dec": dec, "digits": 6})
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

@@ -309,6 +309,50 @@ def test_deleted_modelled_fields():
             check(False, "deleted ArenaAllocator.%s refused" % field)
 
 
+def test_respelled_field_keys():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled fields refuse on the arm that
+    # reads them, and unread arms stay unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refuses(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+            return
+        check(False, label)
+
+    mem = respell(m.Memory(), "_bytes")
+    refuses(lambda: mem.alloc(16), "respelled _bytes alloc refused")
+    refuses(lambda: mem.write_qword(0x1000, 1),
+            "respelled _bytes write refused")
+    refuses(lambda: mem.read_qword(0x1000),
+            "respelled _bytes read refused")
+    mem = respell(m.Memory(), "_next")
+    refuses(lambda: mem.alloc(16), "respelled _next alloc refused")
+    # An explicit address never reads _next, respelled or not.
+    check(mem.alloc(16, addr=0x5000) == 0x5000,
+          "explicit-address alloc leaves respelled _next unread")
+    for field in ("mem", "calls"):
+        allocator = respell(m.ArenaAllocator(m.Memory()), field)
+        refuses(lambda a=allocator: a.allocate_aligned(0x1000, 16),
+                "respelled ArenaAllocator.%s refused" % field)
+    mem = m.Memory()
+    addr = mem.alloc(16)
+    mem.write_qword(addr, 0x1122334455667788)
+    check(mem.read_qword(addr) == 0x1122334455667788,
+          "exact memory round-trips a qword")
+    allocator = m.ArenaAllocator(mem)
+    allocator.allocate_aligned(0x1000, 16)
+    check(len(allocator.calls) == 1,
+          "exact allocator records its call")
+
 def main():
     test_huge_align()
     test_shard_bits_and_block_size()
@@ -321,6 +365,7 @@ def main():
     test_holder_teardown_vtable()
     test_vtable_slot_counts()
     test_deleted_modelled_fields()
+    test_respelled_field_keys()
     print("all %d checks passed" % CHECKS)
 
 

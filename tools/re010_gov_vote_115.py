@@ -290,6 +290,10 @@ FIELD_ROUTES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -333,6 +337,11 @@ class Image:
         return self.data[off:off + size]
 
     def expect(self, va, pattern, executable=True):
+        # A bool/str va, non-bytes pattern or non-bool executable was
+        # read/compared unchecked, so a malformed anchor check could
+        # pass or crash unclearly instead of refusing.
+        if type(va) is not int or type(pattern) is not bytes or type(executable) is not bool:
+            raise ValueError('expect requires exact int va, bytes pattern and bool executable')
         raw = self.read(va, len(pattern), executable)
         require(raw == pattern, 'instruction or data anchor mismatch at ' + hex(va))
         return raw

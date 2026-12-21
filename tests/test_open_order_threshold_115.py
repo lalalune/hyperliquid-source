@@ -226,5 +226,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del arena.valid crashed store() with AttributeError only
+        # after a.mem had already been written; del rng.s crashed
+        # next()/below() raw.
+        machine = T.Machine(None, [])
+        arena = machine.arena(0x100)
+        del arena.valid
+        with self.assertRaises(ValueError):
+            machine.store(arena.base, 8, 0x1122334455667788)
+        self.assertEqual(bytes(arena.mem[:8]), bytes(8))
+        rng = T.Rng(7)
+        del rng.s
+        with self.assertRaises(ValueError):
+            rng.next()
+        with self.assertRaises(ValueError):
+            rng.below(10)
+        machine = T.Machine(None, [])
+        arena = machine.arena(0x100)
+        machine.store(arena.base, 8, 0x1122334455667788)
+        self.assertEqual(machine.load(arena.base, 8),
+                         0x1122334455667788)
+        self.assertEqual(T.Rng(7).next(), T.Rng(7).next())
+
+
 if __name__ == '__main__':
     unittest.main()

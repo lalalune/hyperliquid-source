@@ -1150,14 +1150,67 @@ NODE_SIZE = 0x2B0
 U64 = (1 << 64) - 1
 
 
+def _check_u64(value, message):
+    if type(value) is not int or not 0 <= value <= U64:
+        raise ValueError(message)
+
+
+def _check_key(key):
+    if type(key) is not bytes or len(key) != 20:
+        raise ValueError("invalid key or value")
+
+
+def _check_entry(entry):
+    if not isinstance(entry, (tuple, list)) or len(entry) != 2:
+        raise ValueError("invalid key or value")
+    key, value = entry
+    _check_key(key)
+    _check_u64(value, "invalid key or value")
+    return key, value
+
+
+def _check_entries(entries):
+    if isinstance(entries, (str, bytes, bytearray)):
+        raise ValueError("invalid key or value")
+    try:
+        rows = tuple(entries)
+    except TypeError:
+        raise ValueError("invalid key or value") from None
+    return tuple(_check_entry(entry) for entry in rows)
+
+
+def _check_count(value, message):
+    if type(value) is not int or value < 0:
+        raise ValueError(message)
+
+
+def _check_bool(value, message):
+    if type(value) is not bool:
+        raise ValueError(message)
+
+
+def _check_name(name):
+    if type(name) is not str:
+        raise ValueError("case name must be text")
+
+
+def _check_state(state, size, message):
+    if not isinstance(state, (bytes, bytearray)) or len(state) != size:
+        raise ValueError(message)
+
+
 def saturating_sum(values, initial=0):
     """An independent, unsigned mathematical specification for one fold."""
-    if not 0 <= initial <= U64:
-        raise ValueError("initial value is outside u64")
+    _check_u64(initial, "initial value is outside u64")
+    if isinstance(values, (str, bytes, bytearray)):
+        raise ValueError("row value is outside u64")
+    try:
+        rows = iter(values)
+    except TypeError:
+        raise ValueError("row value is outside u64") from None
     total = initial
-    for value in values:
-        if not 0 <= value <= U64:
-            raise ValueError("row value is outside u64")
+    for value in rows:
+        _check_u64(value, "row value is outside u64")
         total = min(U64, total + value)
     return total
 
@@ -1166,21 +1219,38 @@ class Node:
     """A logical tree node; keys are opaque 20-byte identities, not numbers."""
 
     def __init__(self, entries, children=()):
-        self.entries = tuple(entries)
-        self.children = tuple(children)
+        self.entries = _check_entries(entries)
+        if isinstance(children, (str, bytes, bytearray)):
+            raise ValueError("node children must be nodes")
+        try:
+            self.children = tuple(children)
+        except TypeError:
+            raise ValueError("node children must be nodes") from None
         if not 1 <= len(self.entries) <= 11:
             raise ValueError("node must hold between one and eleven entries")
         if self.children and len(self.children) != len(self.entries) + 1:
             raise ValueError("internal node must have one more child than entry")
-        for key, value in self.entries:
-            if len(key) != 20 or not 0 <= value <= U64:
-                raise ValueError("invalid key or value")
+        for child in self.children:
+            _check_node(child)
+
+
+def _check_node(node):
+    if not isinstance(node, Node):
+        raise ValueError("tree node must be a Node")
+    _check_entries(node.entries)
+    if not 1 <= len(node.entries) <= 11:
+        raise ValueError("node must hold between one and eleven entries")
+    if node.children and len(node.children) != len(node.entries) + 1:
+        raise ValueError("internal node must have one more child than entry")
+    for child in node.children:
+        _check_node(child)
 
 
 def tree_entries(node):
     """Enumerate a logical tree in order without using iterator state."""
     if node is None:
         return
+    _check_node(node)
     for index, entry in enumerate(node.entries):
         if node.children:
             yield from tree_entries(node.children[index])
@@ -1190,6 +1260,7 @@ def tree_entries(node):
 
 
 def leftmost_leaf(node):
+    _check_node(node)
     while node.children:
         node = node.children[0]
     return node
@@ -1199,6 +1270,7 @@ def tree_steps(node):
     """Expected entry and next logical cursor after each successful step."""
     if node is None:
         return
+    _check_node(node)
     for index, entry in enumerate(node.entries):
         if node.children:
             yield from tree_steps(node.children[index])
@@ -1212,6 +1284,7 @@ def tree_steps(node):
 def node_height(node):
     if node is None:
         return 0
+    _check_node(node)
     if not node.children:
         return 0
     heights = [node_height(child) for child in node.children]
@@ -1222,23 +1295,24 @@ def node_height(node):
 
 class Case:
     def __init__(self, name, initial, first=(), second=(), tree=None, tree_mode=False):
-        if not 0 <= initial <= U64:
-            raise ValueError("initial value is outside u64")
+        _check_name(name)
+        _check_u64(initial, "initial value is outside u64")
+        _check_bool(tree_mode, "tree mode must be a bool")
         self.name = name
         self.initial = initial
-        self.first = tuple(first)
-        self.second = tuple(second)
+        self.first = _check_entries(first)
+        self.second = _check_entries(second)
         self.tree = tree
         self.tree_mode = tree_mode
         if tree_mode and (self.first or self.second):
             raise ValueError("tree and ring inputs cannot be combined")
-        for key, value in self.entries():
-            if len(key) != 20 or not 0 <= value <= U64:
-                raise ValueError("invalid key or value")
+        if not tree_mode and tree is not None:
+            raise ValueError("tree input requires tree mode")
         if tree_mode:
             node_height(tree)
 
     def entries(self):
+        _check_bool(self.tree_mode, "tree mode must be a bool")
         if self.tree_mode:
             yield from tree_entries(self.tree)
         else:
@@ -1372,6 +1446,7 @@ class Sequence:
     """A fixed integer stream: no process seed, system clock or random module."""
 
     def __init__(self, seed):
+        _check_u64(seed, "sequence seed is outside u64")
         self.state = seed & U64
         self.ordinal = 0
 
@@ -1403,14 +1478,17 @@ class SmallSequence:
 
 
 def interesting(value):
+    _check_u64(value, "interesting value is outside u64")
     boundaries = (0, 1, 2, 9, 10, 11, 0xFFFFFFFF, 1 << 32,
                   (1 << 63) - 1, 1 << 63, U64 - 2, U64 - 1, U64)
     return boundaries[(value >> 3) % len(boundaries)] if value & 3 else value
 
 
 def make_tree(height, width, sequence):
-    if height < 0 or not 1 <= width <= 3:
+    if type(height) is not int or type(width) is not int or height < 0 or not 1 <= width <= 3:
         raise ValueError("unsupported tree shape")
+    if not callable(getattr(sequence, "entry", None)):
+        raise ValueError("tree sequence must provide entries")
     entries = []
     children = []
     for _ in range(width):
@@ -1453,6 +1531,7 @@ def deep_cases():
 
 def generated_cases(count):
     """Generate cases lazily, each with bounded and independently defined data."""
+    _check_count(count, "case count must be a nonnegative integer")
     sequence = Sequence(0xC409D7E356817A2B)
     for index, case in enumerate(named_cases()):
         if index >= count:
@@ -1573,9 +1652,9 @@ HINT_OUT = HEAP_BASE + 0x880
 
 def phase_hint(done, outer_remaining, current_remaining, supplement_remaining):
     """Lower and optional upper bounds for one phase's remaining output."""
+    _check_bool(done, "done flag must be a bool")
     for value in (outer_remaining, current_remaining, supplement_remaining):
-        if not 0 <= value <= U64:
-            raise ValueError("iterator count outside u64")
+        _check_u64(value, "iterator count outside u64")
     if done:
         return 0, 0
     total = current_remaining + supplement_remaining
@@ -1585,8 +1664,18 @@ def phase_hint(done, outer_remaining, current_remaining, supplement_remaining):
 
 
 def combine_hints(first, second):
-    low_a, high_a = first
-    low_b, high_b = second
+    checked = []
+    for hint in (first, second):
+        if not isinstance(hint, (tuple, list)) or len(hint) != 2:
+            raise ValueError("hint bounds are outside u64")
+        low, high = hint
+        _check_u64(low, "hint bounds are outside u64")
+        if high is not None:
+            _check_u64(high, "hint bounds are outside u64")
+            if high < low:
+                raise ValueError("hint upper bound is below its lower bound")
+        checked.append((low, high))
+    (low_a, high_a), (low_b, high_b) = checked
     lower = min(U64, low_a + low_b)
     if high_a is None or high_b is None or high_a + high_b > U64:
         return lower, None
@@ -1595,13 +1684,14 @@ def combine_hints(first, second):
 
 def filter_word(inner_key, salt=0):
     """Fixture payload used to make equality and inequality paths observable."""
+    _check_u64(inner_key, "inner key is outside u64")
+    _check_u64(salt, "fixture salt is outside u64")
     return (inner_key ^ (inner_key >> 5) ^ salt) & 7
 
 
 def terminal_after_call(state):
     """The second phase swaps its empty ring ranges on an exhausted call."""
-    if len(state) != 0x210:
-        raise ValueError("nested iterator state must be 0x210 bytes")
+    _check_state(state, 0x210, "nested iterator state must be 0x210 bytes")
     result = bytearray(state)
     if int.from_bytes(state[0x108:0x110], "little") == 2:
         first = bytes(result[0x110:0x120])
@@ -1616,13 +1706,19 @@ class InnerCollection:
         if kind not in ("ring", "tree"):
             raise ValueError("unknown inner collection kind")
         self.kind = kind
-        self.keys = tuple(keys)
+        if isinstance(keys, (str, bytes, bytearray)):
+            raise ValueError("inner key outside u64")
+        try:
+            self.keys = tuple(keys)
+        except TypeError:
+            raise ValueError("inner key outside u64") from None
         self.tree = tree
+        _check_count(capacity, "invalid ring layout")
+        _check_count(head, "invalid ring layout")
         self.capacity = capacity
         self.head = head
         self.salt = salt
-        if not 0 <= salt <= U64:
-            raise ValueError("fixture salt is outside u64")
+        _check_u64(salt, "fixture salt is outside u64")
         if kind == "tree":
             if self.keys or capacity or head:
                 raise ValueError("unexpected ring fields in tree collection")
@@ -1631,8 +1727,8 @@ class InnerCollection:
             raise ValueError("invalid ring layout")
         values = tuple(self.items())
         self._count = len(values)
-        if any(not 0 <= value <= U64 for value in values):
-            raise ValueError("inner key outside u64")
+        for value in values:
+            _check_u64(value, "inner key outside u64")
         if list(values) != sorted(set(values)):
             raise ValueError("inner keys must be strictly increasing")
 
@@ -1655,8 +1751,19 @@ class OuterCollection:
         if kind not in ("ring", "tree"):
             raise ValueError("unknown outer collection kind")
         self.kind = kind
-        self.entries = tuple(entries)
+        if isinstance(entries, (str, bytes, bytearray)):
+            raise ValueError("outer keys must be distinct 20-byte values in order")
+        try:
+            self.entries = tuple(entries)
+        except TypeError:
+            raise ValueError("outer keys must be distinct 20-byte values in order") from None
+        for entry in self.entries:
+            if not isinstance(entry, (tuple, list)) or len(entry) != 2:
+                raise ValueError("outer keys must be distinct 20-byte values in order")
+            _check_key(entry[0])
         self.tree = tree
+        _check_count(capacity, "invalid outer ring layout")
+        _check_count(head, "invalid outer ring layout")
         self.capacity = capacity
         self.head = head
         if kind == "tree":
@@ -1669,7 +1776,7 @@ class OuterCollection:
         elif tree is not None or capacity < len(self.entries) or capacity < 1 or not 0 <= head < capacity:
             raise ValueError("invalid outer ring layout")
         keys = [key for key, _ in self.entries]
-        if any(len(key) != 20 for key in keys) or keys != sorted(set(keys)):
+        if keys != sorted(set(keys)):
             raise ValueError("outer keys must be distinct 20-byte values in order")
         if any(not isinstance(value, InnerCollection) for _, value in self.entries):
             raise ValueError("outer entries must contain inner collections")
@@ -1677,7 +1784,9 @@ class OuterCollection:
 
 class NestedPhase:
     def __init__(self, outer, supplement, supplement_key):
-        if len(supplement_key) != 20:
+        if not isinstance(outer, OuterCollection) or not isinstance(supplement, InnerCollection):
+            raise ValueError("nested phase requires outer and inner collections")
+        if type(supplement_key) is not bytes or len(supplement_key) != 20:
             raise ValueError("supplement key must contain 20 bytes")
         self.outer = outer
         self.supplement = supplement
@@ -1700,6 +1809,9 @@ class NestedPhase:
 
 class NestedCase:
     def __init__(self, name, first, second):
+        _check_name(name)
+        if not isinstance(first, NestedPhase) or not isinstance(second, NestedPhase):
+            raise ValueError("nested case requires two nested phases")
         self.name = name
         self.phases = (first, second)
 
@@ -1963,16 +2075,24 @@ class NestedRig:
 
 class OffsetSequence:
     def __init__(self, base):
+        if type(base) is not int or not 0 <= base < (1 << 160):
+            raise ValueError("offset base is outside the key domain")
         self.base = base
         self.ordinal = 0
 
     def entry(self):
         value = self.base + self.ordinal
+        if value >= (1 << 160):
+            raise ValueError("offset is outside the key domain")
         self.ordinal += 1
         return value.to_bytes(20, "big"), (value % 251) + 1
 
 
 def inner_fixture(kind, seed, nonempty=False):
+    if kind not in ("ring", "tree"):
+        raise ValueError("unknown inner collection kind")
+    _check_u64(seed, "fixture seed is outside u64")
+    _check_bool(nonempty, "nonempty flag must be a bool")
     base = (seed & 0xFFFF) * 64
     salt = (seed >> 22) & 7
     if kind == "tree":
@@ -1991,6 +2111,12 @@ def inner_fixture(kind, seed, nonempty=False):
 
 
 def outer_fixture(kind, seed, child_kind=None, nonempty=False):
+    if kind not in ("ring", "tree"):
+        raise ValueError("unknown outer collection kind")
+    if child_kind is not None and child_kind not in ("ring", "tree"):
+        raise ValueError("unknown inner collection kind")
+    _check_u64(seed, "fixture seed is outside u64")
+    _check_bool(nonempty, "nonempty flag must be a bool")
     seq = Sequence(seed ^ 0x8752E4B31C9A6D0F)
     if kind == "tree":
         if seed % 11 == 0 and not nonempty:
@@ -2017,6 +2143,8 @@ def outer_fixture(kind, seed, child_kind=None, nonempty=False):
 
 
 def nested_fixture(index, force_matrix=False):
+    _check_count(index, "fixture index must be a nonnegative integer")
+    _check_bool(force_matrix, "force matrix flag must be a bool")
     sequence = Sequence(0x5BC12F4D7788A621 ^ ((index + 1) * 0x9E3779B97F4A7C15 & U64))
     phases = []
     for phase in range(2):
@@ -2036,6 +2164,7 @@ def nested_fixture(index, force_matrix=False):
 
 
 def nested_cases(count):
+    _check_count(count, "case count must be a nonnegative integer")
     for index in range(count):
         yield nested_fixture(index, force_matrix=index < 64)
 
@@ -2108,8 +2237,10 @@ FILTER_CELL = HEAP_BASE + 0x800
 
 class FilteredCase:
     def __init__(self, name, phase, wanted):
-        if not 0 <= wanted <= U64:
-            raise ValueError("filter is outside u64")
+        _check_name(name)
+        if not isinstance(phase, NestedPhase):
+            raise ValueError("filtered case requires a nested phase")
+        _check_u64(wanted, "filter is outside u64")
         self.name = name
         self.phase = phase
         self.wanted = wanted
@@ -2125,8 +2256,7 @@ class FilteredCase:
 
 
 def filtered_terminal_after_call(state):
-    if len(state) != 0x120:
-        raise ValueError("filtered iterator state must be 0x120 bytes")
+    _check_state(state, 0x120, "filtered iterator state must be 0x120 bytes")
     result = bytearray(state)
     if int.from_bytes(state[:8], "little") == 2:
         first, second = bytes(result[8:24]), bytes(result[24:40])
@@ -2202,6 +2332,7 @@ class FilteredRig(NestedRig):
 
 
 def filtered_cases(count):
+    _check_count(count, "case count must be a nonnegative integer")
     for index in range(count):
         case = nested_fixture(index, force_matrix=index < 64)
         # The low half covers every filter value, including absent values.
@@ -2250,8 +2381,11 @@ class HintCase:
         self.name = name
         self.phases = (tuple(first), tuple(second))
         self.ring_modes = tuple(ring_modes)
+        _check_name(name)
         if len(self.ring_modes) != 6:
             raise ValueError("hint requires six representation flags")
+        for mode in self.ring_modes:
+            _check_bool(mode, "hint representation flags must be bools")
         for phase in self.phases:
             if len(phase) != 4:
                 raise ValueError("hint phase requires four fields")
@@ -2382,7 +2516,8 @@ def sibling_comparison(image, bodies, left, right):
 
 
 def direct_call_target(address, encoded):
-    if len(encoded) != 5 or encoded[0] != 0xE8:
+    _check_u64(address, "call address is outside u64")
+    if type(encoded) is not bytes or len(encoded) != 5 or encoded[0] != 0xE8:
         raise EvidenceError("not a rel32 direct call")
     return address + 5 + struct.unpack_from("<i", encoded, 1)[0]
 

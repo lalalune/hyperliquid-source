@@ -286,9 +286,17 @@ def _check_memory(mem):
         raise ValueError("mem is not an exact Memory: %r" % (mem,))
     for name, kind in (("_bytes", dict), ("_next", int),
                        ("freed", list), ("live", dict)):
-        try:
-            value = object.__getattribute__(mem, name)
-        except AttributeError:
+        # Only an exact str key in the instance dict is the
+        # stored field: attribute lookup also found a
+        # str-subclass key hash-equal to _bytes/_next/freed/
+        # live, so the dispose freed through a key that is
+        # not the documented field name.
+        value = None
+        for key in mem.__dict__:
+            if type(key) is str and key == name:
+                value = mem.__dict__[key]
+                break
+        else:
             raise ValueError(
                 "Memory is missing field %r" % (name,)) from None
         if type(value) is not kind:

@@ -225,3 +225,41 @@ def test_deleted_modelled_fields_refuse_before_effects():
     w = Wrapper(Subobject(slot0=0x5D492E0, field_48="a"))
     del w.sub.field_48; del w.released
     assert destroy(w, fn) == "dispatched"
+
+
+def test_deleted_output_fields_refuse_before_effects():
+    # vptr/base_called_with (inline) and dispatched_with (dispatch)
+    # are modelled fields too: deleting one must refuse before any
+    # vptr write, release or dispatch, not be silently recreated
+    # by the assignment that records the outcome.
+    fn = _dispatched()
+    for name in ("vptr", "base_called_with"):
+        w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                              field_48="a", field_38="b"))
+        delattr(w.sub if name == "vptr" else w, name)
+        try:
+            destroy(w, fn)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted %s accepted" % name)
+        assert w.released == []
+        assert getattr(w.sub, "vptr", None) is None
+        assert getattr(w, "base_called_with", None) is None
+    w = Wrapper(Subobject(slot0=0x5D492E0, field_48="a"))
+    del w.dispatched_with
+    try:
+        destroy(w, fn)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted dispatched_with accepted")
+    assert fn.calls == []
+    assert w.sub.vptr is None and w.released == []
+    # Intact output fields still record both outcomes.
+    w = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a"))
+    assert destroy(w, fn) == "inlined"
+    assert w.sub.vptr == MIDDLE_TABLE and w.base_called_with is w.sub
+    w = Wrapper(Subobject(slot0=0x5D492E0))
+    assert destroy(w, fn) == "dispatched"
+    assert w.dispatched_with is w and len(fn.calls) == 1

@@ -430,3 +430,31 @@ def test_deleted_fields_refused_before_mutation():
 
 
 test_deleted_fields_refused_before_mutation()
+
+
+def test_rb_erase_node_size_exact():
+    # Only the 0x30- and 0x60-byte helpers are modelled: a bool,
+    # string or float spelling, an int subclass, or any other
+    # size (0, 0x31, a wide 2**64 + 0x30) used to erase anyway
+    # because node_size was never read. All refuse before the
+    # walk; the two exact sizes still erase in order.
+    class EvilSize(int):
+        pass
+    for bad in (True, "0x30", 48.0, EvilSize(0x30), 0, 0x31,
+                (1 << 64) + 0x30):
+        for tree in (None, node(1)):
+            try:
+                m.rb_erase(tree, bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "rb-erase node_size %r accepted" % (bad,))
+    eq(m.rb_erase(node(1, right=node(2)), 0x30), [2, 1],
+       "rb-erase exact 0x30 still erases")
+    eq(m.rb_erase(node(1, right=node(2)), 0x60), [2, 1],
+       "rb-erase exact 0x60 still erases")
+    print("rb-erase node-size checks pass")
+
+
+test_rb_erase_node_size_exact()

@@ -1,4 +1,4 @@
-"""Check the account-report caller chain, projections and the uncounted writer."""
+"""Check the account-report caller chain, projections and ordered account writer."""
 import copy
 import itertools
 import json
@@ -15,7 +15,7 @@ import origins as o
 import paths
 import verify_report as v
 
-r, q = o.r, o.q
+r, q, p, FIELDS, WRITER = o.r, o.q, o.p, o.FIELDS, o.WRITER
 
 
 class AccountReports(unittest.TestCase):
@@ -191,7 +191,8 @@ class AccountReports(unittest.TestCase):
         from byte_progress import load_registry
         reg = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
-        rows = [w for w in reg["windows"] if w.get("evidence") == path]
+        batch = (HERE / "batch.json").relative_to(ROOT).as_posix()
+        rows = [w for w in reg["windows"] if w.get("evidence") in (path, batch)]
         self.assertEqual(len(rows), 2)
         for row in rows:
             start, end = row["start"], row["end"]
@@ -207,16 +208,141 @@ class AccountReports(unittest.TestCase):
                 name = "field.bin"
             else:
                 self.assertEqual(start, o.WRITER)
-                self.assertEqual(row["comparison_mode"], "extent-mismatch")
-                self.assertNotIn("relocations", row)
+                self.assertNotIn("comparison_mode", row)
                 self.assertNotIn("dependency", row)
-                name = "writer.bin"
+                self.assertEqual(row["relocations"], dict(path=batch, pointer=["records", 0, "relocations"]))
+                name = "batch.bin"
             file = (HERE / name).relative_to(ROOT).as_posix()
             data = (ROOT / file).read_bytes()
             self.assertEqual(row["source"], dict(path=file, encoding="binary", offset=0,
                                                  length=len(data), body_sha256=r.sha(data)))
             self.assertEqual(reg["evidence_sha256"][file], r.sha(data))
-        self.assertEqual(reg["evidence_sha256"][path], r.sha((ROOT / path).read_bytes()))
+        for evidence in (path, batch):
+            self.assertEqual(reg["evidence_sha256"][evidence], r.sha((ROOT / evidence).read_bytes()))
+
+
+class BatchTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((HERE / "batch.json").read_bytes())
+        cls.row, = cls.doc["records"]
+        cls.writer = (HERE / "batch.bin").read_bytes()
+        cls.control = (HERE / "control.bin").read_bytes()
+        cls.target = r.body(WRITER)
+        cls.fields = cls.row["relocations"]
+        cls.expected = q.stream.target().frame(WRITER)
+
+    def test_ordered_build(self):
+        subprocess.run([sys.executable, "-B", "-u", HERE / "batch.py", "--repeat", "--controls"],
+                       cwd=ROOT, check=True)
+
+    def test_identity(self):
+        self.assertEqual(self.doc["sha256"], r.SHA)
+        self.assertEqual((self.row["start"], self.row["end"], self.row["source_offset"]),
+                         (WRITER, WRITER+3500, 0))
+        self.assertEqual(self.row["source_body_sha256"], r.sha(self.writer))
+        self.assertEqual(self.row["target_body_sha256"], r.sha(self.target))
+        self.assertEqual(v.place(self.writer, WRITER, self.fields), self.target)
+        stats = p.compare(self.writer, self.target, self.fields)
+        self.assertEqual(stats, self.row["comparison"])
+        self.assertFalse(stats["raw_equal"])
+        self.assertTrue(stats["relocation_qualified"])
+        self.assertEqual((stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"],
+                          stats["relocation_bytes"]), (3291, 3256, 244))
+        self.assertEqual(len(self.fields), 61)
+        self.assertEqual([f["offset"] for f in self.fields], q.offsets(WRITER))
+        self.assertEqual([f["destination"] for f in self.fields], FIELDS[WRITER])
+
+    def test_helpers_and_original(self):
+        priors = json.loads((HERE / "records.json").read_bytes())
+        old = (HERE / "writer.bin").read_bytes()
+        self.assertEqual(len(old), 3606)
+        self.assertEqual(priors["unequal"]["source_sha256"], r.sha(old))
+        self.assertEqual(priors["unequal"]["target_sha256"], r.sha(self.target))
+        checked = self.doc["verified"].copy()
+        self.assertEqual(set(checked), {hex(addr) for addr in FIELDS})
+        self.assertEqual((len(checked), sum(len(r.body(a)) for a in FIELDS)), (34, 16937))
+        self.assertEqual(checked.pop(hex(WRITER)), r.sha(self.writer))
+        self.assertEqual(checked, priors["verified"])
+
+    def test_control(self):
+        control = self.doc["control"]
+        self.assertEqual(len(self.control), 3500)
+        self.assertEqual(r.sha(self.control), control["source_body_sha256"])
+        stats = p.compare(self.control, self.target, self.fields)
+        self.assertEqual(stats, control["comparison"])
+        self.assertFalse(stats["relocation_qualified"])
+        self.assertEqual((stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"]), (3268, 3233))
+        placed = v.place(self.control, WRITER, self.fields)
+        self.assertEqual(v.schedule(placed, self.target), list(range(0x8C9, 0x8E0)))
+        with self.assertRaises(ValueError):
+            v.schedule(self.target, self.target)
+        for off in stats["non_relocation_difference_offsets"]:
+            changed = bytearray(placed)
+            changed[off] = self.target[off]
+            with self.assertRaises(ValueError):
+                v.schedule(bytes(changed), self.target)
+
+    def test_all_bytes(self):
+        at = {f["offset"]+i for f in self.fields for i in range(4)}
+        self.assertEqual(len(at), 244)
+        for obj in (self.writer, self.control):
+            placed = v.place(obj, WRITER, self.fields)
+            for bad in (obj[:-1], obj[1:], obj+b"\0"):
+                with self.assertRaises(ValueError):
+                    v.place(bad, WRITER, self.fields)
+            for i in range(len(obj)):
+                bad = bytearray(obj)
+                bad[i] ^= 1
+                if i in at:
+                    with self.assertRaises(ValueError):
+                        v.place(bad, WRITER, self.fields)
+                else:
+                    self.assertNotEqual(v.place(bad, WRITER, self.fields), placed, i)
+
+    def test_fields(self):
+        for bad in (self.fields[:-1], self.fields[::-1], self.fields+[self.fields[-1]]):
+            with self.assertRaises(ValueError):
+                v.place(self.writer, WRITER, bad)
+        for i in range(len(self.fields)):
+            for prop in ("kind", "width", "offset", "destination", "addend", "role"):
+                trial = [f.copy() for f in self.fields]
+                if prop == "role":
+                    trial[i][prop] += "?"
+                else:
+                    trial[i][prop] ^= 1
+                with self.assertRaises(ValueError):
+                    v.place(self.writer, WRITER, trial)
+
+    def test_frame(self):
+        frame, row = self.expected, self.row
+        self.assertEqual(frame["range"], 3500)
+        self.assertEqual(row["sites"], [list(x) for x in frame["sites"]])
+        self.assertEqual(len(row["sites"]), 9)
+        self.assertEqual(row["table"], frame["lsda"].hex())
+        self.assertEqual(row["personality"], frame["personality"])
+        for k in ("cie", "cfa"):
+            self.assertEqual(row[k], frame[k].hex())
+        refs = [(f["offset"], f["destination"]) for f in self.fields]
+        for n in range(9):
+            for j in range(4):
+                bad = copy.deepcopy(row["sites"])
+                bad[n][j] ^= 1
+                with self.assertRaises(ValueError):
+                    paths.graph(self.writer, refs, bad)
+
+    def test_clocked_paths(self):
+        refs = [(f["offset"], f["destination"]) for f in self.fields]
+        results = [paths.graph(body, refs, self.row["sites"]) for body in
+                   (self.writer, self.control, self.target)]
+        self.assertEqual(results[0], results[1])
+        self.assertEqual(results[1], results[2])
+        self.assertEqual(results[0]["paths"], 31)
+        self.assertEqual(results[0]["instructions"], 789)
+        old = json.loads((HERE / "records.json").read_bytes())["unequal"]
+        self.assertEqual(results[0]["branches"], old["node"]["branches"])
+        self.assertEqual(len(results[0]["branches"]), 105)
+        self.assertEqual(len(old["application"]["branches"]), 103)
 
 
 if __name__ == "__main__":

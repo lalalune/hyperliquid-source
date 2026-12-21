@@ -500,6 +500,21 @@ def decode_range(image, start, end):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image = image
@@ -511,10 +526,12 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics")
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -537,6 +554,7 @@ class Memory:
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -1004,6 +1022,7 @@ class FinCase:
             setattr(self, key, value)
 
     def body(self):
+        _require_fields(self, "label", "family", "user", "oid", "users", "user_state", "orders", "removal", "side", "after_len", "user_free", "pre", "pre_tag", "asset", "decoy", "count", "reason_cap", "vec", "now", "tree", "user_in_tree", "tree_pos")
         out = bytearray(pattern(self.oid, BODY))
         struct.pack_into("<Q", out, 0, self.asset)
         struct.pack_into("<Q", out, 0x10, self.decoy)
@@ -1012,6 +1031,7 @@ class FinCase:
 
     def tree_nodes(self):
         """The user tree as a list of nodes: sorted 20-byte keys and child node numbers (node 0 is the root)."""
+        _require_fields(self, "label", "family", "user", "oid", "users", "user_state", "orders", "removal", "side", "after_len", "user_free", "pre", "pre_tag", "asset", "decoy", "count", "reason_cap", "vec", "now", "tree", "user_in_tree", "tree_pos")
         height, per_leaf, separators = self.tree
         total = per_leaf if height == 0 else (separators + 1) * per_leaf + separators
         keys = [user_id((self.user + 7 * step + 3) % 256) for step in range(1, total + 1)]
@@ -1027,6 +1047,7 @@ class FinCase:
         return nodes
 
     def alt_payload(self):
+        _require_fields(self, "label", "family", "user", "oid", "users", "user_state", "orders", "removal", "side", "after_len", "user_free", "pre", "pre_tag", "asset", "decoy", "count", "reason_cap", "vec", "now", "tree", "user_in_tree", "tree_pos")
         out = bytearray(pattern(self.oid + 9, PAYLOAD))
         struct.pack_into("<Q", out, 0, self.decoy)
         struct.pack_into("<Q", out, 0x10, self.asset)
@@ -1067,6 +1088,7 @@ def _exact_case(case, variant):
     a position at the ring length wraps in phys() but is the binary's past-the-end refusal,
     and an over-wide oid crashes the spec's event pack while the register masks it to 0.
     """
+    _require_fields(case, "label", "family", "user", "oid", "users", "user_state", "orders", "removal", "side", "after_len", "user_free", "pre", "pre_tag", "asset", "decoy", "count", "reason_cap", "vec", "now", "tree", "user_in_tree", "tree_pos")
     if variant != "" and variant not in VARIANTS:
         raise ValueError("unknown variant")
     if case.family not in (PERP, SPOT):

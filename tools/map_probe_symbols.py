@@ -48,6 +48,10 @@ class _Reader:
         self.nodes = set()
 
     def fail(self, what):
+        # A non-str reason was interpolated unchecked, so the failure
+        # record itself was malformed.
+        if type(what) is not str:
+            raise ValueError('fail requires exact str message')
         raise ValueError(f"invalid v0 probe symbol: {what} at {self.pos}")
 
     def peek(self):

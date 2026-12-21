@@ -384,6 +384,75 @@ def main():
     else:
         check(False, "deleted holder refused before addref")
 
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled fields refuse on the arm that
+    # reads them, and unread arms stay unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("use", "weak"):
+        ctrl = respell(ControlBlock(VTABLE_CTRL_MANAGER), field)
+        try:
+            release(ctrl)
+        except ValueError:
+            check(True, "respelled ControlBlock.%s refused" % field)
+        else:
+            check(False, "respelled ControlBlock.%s refused" % field)
+    for field in ("ptr", "control"):
+        sp = respell(make_cache(), field)
+        try:
+            sp.copy()
+        except ValueError:
+            check(True, "respelled SharedPtr.%s refused" % field)
+        else:
+            check(False, "respelled SharedPtr.%s refused" % field)
+    sp = respell(make_cache(), "ptr")
+    try:
+        sp.is_null()
+    except ValueError:
+        check(True, "respelled SharedPtr.ptr refused on is_null")
+    else:
+        check(False, "respelled SharedPtr.ptr refused on is_null")
+    role_map = respell(RoleMap({9: 0}), "entries")
+    for call in (role_map.clone, lambda: role_map.at(9)):
+        try:
+            call()
+        except ValueError:
+            check(True, "respelled RoleMap.entries refused")
+        else:
+            check(False, "respelled RoleMap.entries refused")
+    for field in ("role_map", "cache_shared"):
+        src = respell(make_src({9: 0}), field)
+        try:
+            copy_factory(src)
+        except ValueError:
+            check(True, "respelled factory %s refused" % field)
+        else:
+            check(False, "respelled factory %s refused" % field)
+    dst = BlockBasedTableFactory()
+    dst.cache_shared = make_cache()
+    respell(dst, "holder")
+    cache_use = dst.cache_shared.control.use
+    try:
+        _build_holder(dst)
+    except ValueError:
+        check(dst.cache_shared.control.use == cache_use,
+              "respelled holder refused before addref")
+    else:
+        check(False, "respelled holder refused before addref")
+    # copy_factory never reads the source holder, so respelled
+    # it stays unread on the no-cache arm.
+    src = respell(make_src({9: 0}, cache=False), "holder")
+    dst = copy_factory(src)
+    check(dst.holder is None,
+          "respelled source holder stays unread without cache")
+    check(dst.role_map.entries == {9: 0},
+          "exact factory copies unchanged")
+
     print("all %d checks passed" % CHECKS[0])
 
 

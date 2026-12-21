@@ -251,5 +251,42 @@ class TestBufferAndSourceShapes(unittest.TestCase):
         self.assertEqual(StringObject(buffer=bytearray(b"hi")).buffer,
                          bytearray(b"hi"))
 
+    def test_deleted_modelled_fields_refuse(self):
+        # A field deleted after construction crashed raw with
+        # AttributeError on the buffer/flag/size reads; it is a
+        # malformed spelling and refuses with ValueError, like
+        # the exact-type refusals above.
+        for field, source in (("buffer", b"ab"),
+                              ("buffer", b"x" * 20),
+                              ("inline", b"x" * 20),
+                              ("abandoned_heap_buffer", b"x" * 20)):
+            dest = fresh_string()
+            delattr(dest, field)
+            with self.assertRaises(ValueError):
+                string_range_fill(dest, source)
+        for field in ("buffer", "size"):
+            dest = fresh_string()
+            string_range_fill(dest, b"ab")
+            delattr(dest, field)
+            with self.assertRaises(ValueError):
+                dest.data
+            with self.assertRaises(ValueError):
+                dest.terminator
+        # Unread arms stay unread: the short path never reads
+        # the inline/abandoned flags, and the fill stores size
+        # (and, on the long path, capacity) rather than reading
+        # the previous value.
+        dest = fresh_string()
+        del dest.inline
+        del dest.abandoned_heap_buffer
+        del dest.size
+        string_range_fill(dest, b"ab")
+        self.assertEqual(dest.data, b"ab")
+        dest = fresh_string()
+        del dest.capacity
+        del dest.size
+        string_range_fill(dest, b"x" * 20)
+        self.assertEqual(dest.data, b"x" * 20)
+
 if __name__ == "__main__":
     unittest.main()

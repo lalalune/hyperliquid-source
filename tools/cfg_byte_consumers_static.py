@@ -321,6 +321,11 @@ def insn_at(insns, va):
 
 
 def pin(insns, va, expected, message):
+    # A tuple insns, a bool va (True == 1 matches the wrong
+    # instruction), or a non-str expected/message was accepted
+    # unchecked.
+    if type(insns) is not list or type(va) is not int or type(expected) is not str or type(message) is not str:
+        raise ValueError('pin requires exact list insns, int va and str expected/message')
     text = insn_at(insns, va)
     require(text == expected,
             '%s (at %#x: %r != %r)' % (message, va, text, expected))

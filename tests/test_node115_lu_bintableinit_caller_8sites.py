@@ -168,6 +168,34 @@ def test_call_census_independent():
           "independent census: 21 calls, 8 bti, 8 miss, 0 ret")
 
 
+
+import ast as _ast
+import unittest as _ut
+
+
+def _load_ok():
+    # Extract ok() by AST: importing the verifier may run it against
+    # the materialised hl-node artifact.
+    src = open(VERIFIER).read()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "ok"]
+    assert len(nodes) == 1
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), VERIFIER, "exec"), ns)
+    return ns
+
+
+class OkExactTests(_ut.TestCase):
+    def test_ok_exact(self):
+        ns = _load_ok()
+        for cond, msg in ((1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["ok"](cond, msg)
+        ns["ok"](True, "checked fact")
+        self.assertEqual(ns["PASS"], 1)
+
+
 if __name__ == "__main__":
     # Tamper controls FIRST.
     test_tamper_hex_flip()
