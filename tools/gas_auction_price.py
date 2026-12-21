@@ -156,10 +156,21 @@ class Image:
 
 
 def to_float(bits):
+    # Exact qword only: bool aliases 1/0, and an int subclass can
+    # spell a different qword through __and__ than its face value
+    # (Sneaky(0) hashed as the bits of 1.0), which the native
+    # 64-bit register read can never do.
+    if type(bits) is not int:
+        raise ValueError("bits must be an exact integer")
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    # Exact double only: int/bool spellings were silently widened
+    # to 1.0, and a float subclass is not the plain f64 the xmm
+    # lane holds.
+    if type(value) is not float:
+        raise ValueError("value must be an exact float")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -957,6 +968,10 @@ class Machine:
 
 
 def fdiv(left, right):
+    # Exact doubles only, as in to_bits: int/bool operands were
+    # silently widened instead of refused.
+    if type(left) is not float or type(right) is not float:
+        raise ValueError("fdiv operands must be exact floats")
     if right == 0:
         if left != left or left == 0:
             return math.nan
