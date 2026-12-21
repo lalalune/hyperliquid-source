@@ -135,6 +135,15 @@ class ExactTypeControls(unittest.TestCase):
                          (packet.generate, (), {'output': _SubPath('y')})):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
+        # Unknown rules must not fall through to byte == 0, and the
+        # stop field is a native byte: 256 is not byte 0.
+        for args in (('typo', 0), ('', 0), ('byte & 1 == 0', 0),
+                     ('byte == 0', 256), ('byte == 0', -1),
+                     ('byte & 1 != 0', 257)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.arm(*args)
+        self.assertFalse(packet.arm('byte == 0', 255))
+        self.assertTrue(packet.arm('byte & 1 != 0', 255))
 
 if __name__ == '__main__':
     unittest.main()
