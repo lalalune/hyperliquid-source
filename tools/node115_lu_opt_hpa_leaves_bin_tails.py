@@ -111,7 +111,17 @@ def collect_ranges(node, out, in_exhibits=False):
                 for e in items:
                     if isinstance(e, dict):
                         def num(x):
-                            return x if isinstance(x, int) else int(x, 16)
+                            # isinstance(True, int) is True, so bool
+                            # bounds entered the range list unchecked;
+                            # float/None bounds crashed in int(x, 16)
+                            # with a bare TypeError instead of a clear
+                            # validation error.
+                            if type(x) is str:
+                                return int(x, 16)
+                            if type(x) is int:
+                                return x
+                            raise ValueError(
+                                "range bound requires exact int or hex str")
 
                         if "range" in e:
                             r = e["range"]
@@ -127,7 +137,7 @@ def collect_ranges(node, out, in_exhibits=False):
                 collect_ranges(val, out, in_exhibits)
     elif isinstance(node, list):
         if in_exhibits and len(node) == 2 and all(
-                isinstance(x, int) for x in node):
+                type(x) is int for x in node):
             out.append((node[0], node[1]))
         for item in node:
             collect_ranges(item, out, in_exhibits)
