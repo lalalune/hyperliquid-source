@@ -401,6 +401,11 @@ def slot_bindings(data):
 
 
 def _pin(data, site, expected, label):
+    # Malformed operands (bool address/offset, subclass
+    # body/hex, non-str label) passed unchecked, so the pin
+    # could match the wrong bytes or record a bad label.
+    if type(data) is not bytes or type(site) is not int or type(expected) is not str or type(label) is not str:
+        raise ValueError('_pin requires exact bytes data, int site and str expected/label')
     raw = read(data, site, len(bytes.fromhex(expected)))[1]
     if raw.hex() != expected:
         raise ValueError(f'{label} changed')
