@@ -110,6 +110,13 @@ def load_binary():
 
 
 def va_bytes(data, va, n):
+    # A bool/float va or a va below 0x1000 made a negative
+    # (tail-relative) slice, and n=True/-1 silently returned
+    # 1 byte / almost the whole buffer.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('va_bytes requires exact int va and n')
+    if va < 0x1000 or n < 0:
+        raise ValueError('va_bytes requires va >= 0x1000 and n >= 0')
     off = va - 0x1000
     return data[off:off + n]
 
