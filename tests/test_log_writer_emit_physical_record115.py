@@ -277,5 +277,54 @@ class LiveCheckTests(unittest.TestCase):
                          [1, 5, 9])
 
 
+class ExactTypeTests(unittest.TestCase):
+    def test_bool_float_str_do_not_alias_native_operands(self):
+        for bad in (True, 5.0, "5"):
+            with self.assertRaises(ValueError):
+                m.is_recyclable(bad)
+        with self.assertRaises(ValueError):
+            m.build_header(True, True, 0, True)
+        with self.assertRaises(ValueError):
+            m.build_header(1, 0, 0, 1.5)
+        with self.assertRaises(ValueError):
+            m.crc32c_mask(True)
+        with self.assertRaises(ValueError):
+            m.crc32c_combine(1, 2, True)
+        with self.assertRaises(ValueError):
+            m.crc32c_combine(1, 2, -1)
+
+    def test_crc_data_must_be_exact_bytes(self):
+        for bad in ("abc", [97, 98], bytearray(b"abc")):
+            with self.assertRaises(ValueError):
+                m.crc32c_value(bad)
+
+    def test_emit_refuses_bad_inputs_before_append(self):
+        calls = []
+
+        def append_fn(slice_bytes, crc_arg, prio):
+            calls.append(slice_bytes)
+            return m.Status.ok()
+
+        # type -1 used to alias the type_crc_[9] seed and emit;
+        # type 10 crashed raw on a None seed.
+        for typ, payload, prio in (
+                (True, b"abc", 4), (-1, b"abc", 4), (10, b"abc", 4),
+                (1, "abc", 4), (1, bytearray(b"abc"), 4),
+                (1, b"abc", True), (1, b"abc", 1.5)):
+            writer = m.Writer()
+            with self.assertRaises(ValueError):
+                m.emit_physical_record(writer, typ, payload, prio,
+                                       append_fn)
+            self.assertEqual(writer.block_offset, 0)
+        self.assertEqual(calls, [])
+
+    def test_emit_valid_record_unchanged(self):
+        writer = m.Writer(log_number=0x12345678)
+        final, events = m.emit_physical_record(
+            writer, 5, b"abc", 4, lambda s, c, p: m.Status.ok())
+        self.assertEqual(final.code, 0)
+        self.assertEqual(writer.block_offset, 11 + 3)
+
+
 if __name__ == "__main__":
     unittest.main()
