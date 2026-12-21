@@ -119,6 +119,41 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_render_exact_evidence(self):
+        # render emits the committed evidence.json shape bind returns:
+        # exact dicts/text keys, exact lists, exact str/int/bool/None
+        # leaves. Malformed spellings must refuse with ValueError, not
+        # be silently rewritten by json.dumps (tuple -> array, int /
+        # bool / None key -> text), emitted as invalid JSON
+        # (NaN/Infinity, lone surrogate), or crash raw (bytes).
+        class Text(str):
+            pass
+
+        class Items(list):
+            pass
+
+        class Mapping(dict):
+            pass
+
+        class Count(int):
+            pass
+
+        valid = {'reader': {'callers': [{'tag': 2,
+                                          'subcommand': 'run-non-validator'}],
+                             'lookups': [{'name': 'write-trades'}]},
+                 'gates_changed': False, 'note': None}
+        self.assertIn(b'"tag": 2', packet.render(valid))
+        cyclic = {}
+        cyclic['self'] = cyclic
+        for bad in ({'a': (1, 2)}, {1: 'x'}, {True: 'x'}, {None: 'x'},
+                    {'a': float('nan')}, {'a': float('inf')},
+                    {'a': 1.5}, {'a': b'x'}, {'a': Text('x')},
+                    {'a': Mapping(b=1)}, {'a': {'b': Items([1])}}, {'a': Count(1)},
+                    {Text('a'): 1}, {'a': 'bad\ud800'},
+                    {'a': [{'b': float('nan')}]}, cyclic):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 
 if __name__ == '__main__':
     unittest.main()
