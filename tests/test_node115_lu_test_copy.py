@@ -39,6 +39,13 @@ class PacketCopyTests(unittest.TestCase):
         class StrSubclass(str):
             pass
 
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+        class EvilStr(str, metaclass=LyingMeta):
+            pass
+
         cases = [
             (self.root, str(self.root / "research" / "packet"),
              "tools/verifier.py", "abs"),
