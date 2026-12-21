@@ -229,8 +229,32 @@ def _round(acc, lane):
     return (rol32((acc + lane * P2) & MASK32, 13) * P1) & MASK32
 
 
+def _exact_seed(seed):
+    # The seed is one native 32-bit word: a bool spelling aliased
+    # seed 1 and a float seed seeded float lanes that digest could
+    # not return as a word. Exact int only; only its low 32 bits
+    # participate, as before.
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
+    return seed & MASK32
+
+
+def _exact_data(data):
+    # The input is a byte buffer: bytes() on an int fabricated that
+    # many zero bytes and on a list fabricated its elements, hashing
+    # bytes no buffer held. Exact bytes/bytearray and contiguous
+    # memoryviews hash as their underlying bytes, as before.
+    if type(data) in (bytes, bytearray):
+        return bytes(data)
+    if isinstance(data, memoryview) and data.ndim == 1 and data.c_contiguous:
+        return data.tobytes()
+    raise ValueError('data must be a contiguous byte buffer')
+
+
 def xxh32_reference(data, seed=0):
     """Clean-room XXH32 one-shot from the public specification."""
+    data = _exact_data(data)
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     if n >= 16:
@@ -292,6 +316,7 @@ class XXH32StreamingState:
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
         if self.freed:
             raise ValueError('reset after freeState')
+        seed = _exact_seed(seed)
         # 0x61daa9e..0x61daaa9: three movups stores zero the whole
         # 0x30-byte state (the 44-byte struct plus 4 padding bytes).
         self.total_len = 0
@@ -322,16 +347,11 @@ class XXH32StreamingState:
             # 0x61daac4..0x61daac7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
-        # bytes() would compact a strided view, flatten a
-        # multi-dimensional one and reverse a reversed one,
-        # hashing bytes that are not adjacent in the caller's
-        # buffer; refuse those spellings before any state moves.
-        # Contiguous views (wide-format included) hash as their
-        # underlying bytes, as before.
-        if isinstance(data, memoryview) and (
-                data.ndim != 1 or not data.c_contiguous):
-            raise ValueError('data must be a contiguous byte buffer')
-        data = bytes(data)
+        # Refuse non-buffer spellings (and strided/multi-dimensional
+        # views, whose bytes are not adjacent in the caller's
+        # buffer) before any state moves; contiguous views
+        # (wide-format included) hash as their underlying bytes.
+        data = _exact_data(data)
         n = len(data)
         # 0x61daae4..0x61dab00: total_len += n (u32 wrap); large_len is
         # set when n > 15 or the new total_len > 15.
