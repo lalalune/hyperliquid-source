@@ -174,12 +174,17 @@ def test_lookup_returns_a_copy_not_the_pinned_entry():
 
 
 def test_pinned_tables_are_read_only():
-    for mutate in (lambda: MAPS.__setitem__(0x6504C00, {}),
-                   lambda: MAPS[0x6504C60].__setitem__("pack", 0),
-                   lambda: REGISTRATIONS_3950.__setitem__(0, {}),
-                   lambda: REGISTRATIONS_3950[0].__setitem__("map", 0),
-                   lambda: CALLBACK_PAIRS[0].__setitem__(
-                       "resolved", ())):
+    # mappingproxy/tuple have no __setitem__ attribute at all, so
+    # calling it raised AttributeError, not the TypeError a real
+    # item assignment raises; assign through operator.setitem.
+    import operator
+    for mutate in (lambda: operator.setitem(MAPS, 0x6504C00, {}),
+                   lambda: operator.setitem(MAPS[0x6504C60], "pack", 0),
+                   lambda: operator.setitem(REGISTRATIONS_3950, 0, {}),
+                   lambda: operator.setitem(
+                       REGISTRATIONS_3950[0], "map", 0),
+                   lambda: operator.setitem(
+                       CALLBACK_PAIRS[0], "resolved", ())):
         try:
             mutate()
         except TypeError:
@@ -188,3 +193,19 @@ def test_pinned_tables_are_read_only():
     assert option_type(0x6504C60) == 26
     assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
     assert sorted(all_keys()) == ["clock", "file_system", "target"]
+
+
+def test_unknown_map_address_refused_not_keyerror():
+    # Only the three pinned maps exist; lookup() reports an unknown
+    # address as None, so option_type/verification must refuse it
+    # with ValueError rather than leaking a raw KeyError.
+    assert lookup(0x1234, "target") is None
+    for read in (option_type, verification):
+        try:
+            read(0x1234)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unknown map address accepted")
+    assert option_type(0x6504C60) == 26
+    assert verification(0x6504C60) == 1
