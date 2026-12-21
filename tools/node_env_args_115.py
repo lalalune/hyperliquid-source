@@ -91,6 +91,20 @@ def utf8_error(data):
     return None
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Spec:
     """Predicts the evaluator's state after one top-level call; allocation is the stub's bump rule."""
 
@@ -101,9 +115,13 @@ class Spec:
         self.log = []
 
     def address(self, i):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         return STRINGS_AT + sum(len(e) + 1 for e in self.case.argv[:i] if e is not None)
 
     def malloc(self, size):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         index, self.index = self.index, self.index + 1
         self.log.append(("malloc", size))
         if index == self.case.fail or size > 0x4000 or self.top + size > ALLOC_END:
@@ -113,6 +131,8 @@ class Spec:
         return at
 
     def collect(self):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         case = self.case
         argc = case.argc
         if case.null_argv:
@@ -148,6 +168,8 @@ class Spec:
         return ("ok", (buf, buf, cap, buf + 24 * len(rows)), tuple(rows), self.log)
 
     def next(self):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         case = self.case
         if case.cursor >= len(case.elements):
             return ("none", case.cursor)
@@ -159,10 +181,14 @@ class Spec:
         return ("panic", case.cursor + 1, (cap, ptr, n), UNWRAP_MESSAGE_AT, len(UNWRAP_MESSAGE), UNWRAP_VTABLE, UNWRAP_LOCATION)
 
     def validate(self):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         error = utf8_error(self.case.raw)
         return ("ok",) if error is None else ("err", error)
 
     def drop(self):
+        _require_fields(self, "case", "top", "index", "log")
+        _require_fields(self.case, "kind", "argv", "argc", "null_argv", "fail", "elements", "cursor", "raw")
         frees = [("free", ptr, cap, 0) for cap, ptr, _, _ in self.case.elements if cap]
         if self.case.cursor:
             frees.append(("free", ("buffer",), self.case.cursor * 24, 0))
@@ -366,6 +392,7 @@ class Lcg:
         self.state = seed & MASK[8]
 
     def next(self, bound):
+        _require_fields(self, "state")
         if type(bound) is not int:
             raise ValueError('Lcg.next requires exact int bound')
         self.state = (self.state * 6364136223846793005 + 1442695040888963407) & MASK[8]
