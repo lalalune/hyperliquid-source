@@ -148,15 +148,25 @@ def parse_rela_dyn():
 SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde", "fde")
 
 
+def _range_num(x):
+    # isinstance(True, int) is True and int(4096.9) truncates, so
+    # bool/float bounds entered the range list as plausible ints,
+    # while None bounds crashed with a bare TypeError instead of a
+    # clear validation error.
+    if type(x) is str:
+        return int(x, 16)
+    if type(x) is int:
+        return x
+    raise ValueError("range bound requires exact int or hex str")
+
+
 def parse_range_value(v):
     """Return (start, end) ints from a range value, or None."""
     if isinstance(v, str) and ".." in v:
         a, b = v.split("..")
         return (int(a, 16), int(b, 16))
     if isinstance(v, list) and len(v) == 2:
-        def num(x):
-            return int(x, 16) if isinstance(x, str) else int(x)
-        return (num(v[0]), num(v[1]))
+        return (_range_num(v[0]), _range_num(v[1]))
     return None
 
 
@@ -175,10 +185,8 @@ def collect_ranges(obj, out):
                         if r:
                             out.append(r)
                     elif "start" in e and "end" in e:
-                        s, en = e["start"], e["end"]
-                        s = int(s, 16) if isinstance(s, str) else int(s)
-                        en = int(en, 16) if isinstance(en, str) else int(en)
-                        out.append((s, en))
+                        out.append((_range_num(e["start"]),
+                                    _range_num(e["end"])))
             else:
                 collect_ranges(v, out)
     elif isinstance(obj, list):
