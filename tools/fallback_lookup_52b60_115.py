@@ -45,10 +45,10 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name):
     # Pointer slots/returns are qwords: a wide-zero integer
     # spelling is null; opaque tokens pass through unchanged.
-    # A float spelling is neither: 0.0 is not the null qword and
-    # 1.0 hashes/compares equal to pointer 1, so it would alias
-    # a distinct slot instead of naming one.
-    if isinstance(value, float):
+    # A float or complex spelling is neither: 0.0/0j is not the
+    # null qword and 1.0/1+0j hashes/compares equal to pointer
+    # 1, so it would alias a distinct slot instead of naming one.
+    if isinstance(value, (float, complex)):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if isinstance(value, bool):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
@@ -98,9 +98,9 @@ def fallback_lookup(obj, query, index, callee):
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, (int, float)):
-        # Bool, int-subclass and float spellings never reach the
-        # callee as the qword they claim to be.
+    elif isinstance(query, (int, float, complex)):
+        # Bool, int-subclass, float and complex spellings never
+        # reach the callee as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
     if not callable(callee):
         raise ValueError("callee is not callable")
