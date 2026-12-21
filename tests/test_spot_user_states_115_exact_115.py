@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from artifacts import ROOT, check, manifest_item
 import spot_user_states_115 as packet
 
 
@@ -29,6 +30,7 @@ class EvilInt(int):
 class ExactSpellingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        check(packet.TARGET, manifest_item(ROOT, packet.RELATIVE))
         cls.data = packet.TARGET.read_bytes()
 
     def test_valid_controls_unchanged(self):
