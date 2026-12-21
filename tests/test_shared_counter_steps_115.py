@@ -100,6 +100,37 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.frame_of(fdes)(Va(0x1005))
 
+    def test_frame_of_exact_entry_extents(self):
+        class FdeDict(dict):
+            pass
+
+        class Key(str):
+            pass
+
+        # Extra keys from fde_extents stay allowed; controls unchanged.
+        frame = packet.frame_of(
+            [{'fde': 0x900, 'start': 0x1000, 'end': 0x1010, 'lsda': None}])
+        self.assertEqual(frame(0x1005), 0x1000)
+        for bad in (
+                [{'start': True, 'end': 10}],
+                [{'start': 0.0, 'end': 10}],
+                [{'start': 0, 'end': 10.5}],
+                [{'start': 0, 'end': True}],
+                [{'start': -16, 'end': 0}],
+                [{'start': 10, 'end': 10}],
+                [{'start': 0}],
+                [FdeDict(start=0, end=10)],
+                [{Key('start'): 0, 'end': 10}],
+        ):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.frame_of(bad)
+        # Entries are snapshotted: later mutation cannot move a frame.
+        entry = {'start': 0x1000, 'end': 0x1010}
+        frame = packet.frame_of([entry])
+        entry['start'] = 0x2000
+        entry['end'] = 0x2010
+        self.assertEqual(frame(0x1005), 0x1000)
+
 
 if __name__ == '__main__':
     unittest.main()
