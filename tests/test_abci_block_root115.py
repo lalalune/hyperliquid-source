@@ -481,6 +481,17 @@ class NeedExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
                 ns["need"](*args)
         ns["need"](True, "checked fact")
+        # Call shape from the modular-constants check: `magic & 1`
+        # alone yields int 0/1, which the exact-bool guard refuses
+        # even for valid constants; bool(...) keeps it a bool.
+        shift, magic = 3, 0x123456789abcdef1
+        ns["need"](0 < shift < 64 and bool(magic & 1),
+                   "invalid modular test constants")
+        with self.assertRaisesRegex(ValueError, "invalid modular"):
+            ns["need"](0 < shift < 64 and bool(0x10 & 1),
+                       "invalid modular test constants")
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text()
+        self.assertIn("need(0 < shift < 64 and bool(magic & 1),", src)
 
 
 if __name__ == '__main__':

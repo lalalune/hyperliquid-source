@@ -599,7 +599,7 @@ def constants(image, count, alloc_size, group_size):
          and limit[:2] == b'\x48\xb9', 'periodic test form changed')
     magic, threshold = struct.unpack_from('<Q', multiplier, 2)[0], struct.unpack_from('<Q', limit, 2)[0]
     shift = rotate[3]
-    need(0 < shift < 64 and magic & 1, 'invalid modular test constants')
+    need(0 < shift < 64 and bool(magic & 1), 'invalid modular test constants')
     divisor = pow(magic, -1, 1 << 64) << shift
     need(divisor < 1 << 64 and threshold == ((1 << 64) - 1) // divisor + 1,
          'periodic test identity failed')
