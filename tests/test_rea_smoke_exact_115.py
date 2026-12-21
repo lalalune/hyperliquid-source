@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -69,8 +70,15 @@ class ExactConfigTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Invalid config/rea.json'):
                     validate_config(candidate)
 
+    def test_load_config_accepts_exact_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'rea.json'
+            target.write_text(json.dumps(CONFIG), encoding='utf-8')
+            self.assertEqual(load_config(target), CONFIG)
+            self.assertEqual(load_config(str(target)), CONFIG)
+
     def test_load_config_refuses_non_path(self):
-        for candidate in (None, 1, b'config/rea.json'):
+        for candidate in (None, 1, b'config/rea.json', _Str('config/rea.json')):
             with self.subTest(candidate=candidate):
                 with self.assertRaisesRegex(ValueError, 'Invalid config/rea.json'):
                     load_config(candidate)
