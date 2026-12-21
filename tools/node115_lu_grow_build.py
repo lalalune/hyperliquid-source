@@ -142,11 +142,21 @@ def fail(msg):
 
 
 def txt(va, n, data):
+    # bool/float/str va or n, va below .text, or negative n silently
+    # sliced tail bytes (or a 1-byte bool length) instead of failing.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('txt requires exact int va and n')
+    if va < 0x1000 or n < 0:
+        raise ValueError('txt requires va >= 0x1000 and n >= 0')
     off = va - 0x1000
     return data[off:off + n]
 
 
 def dr(va, n, data):
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('dr requires exact int va and n')
+    if va < 0x2000 or n < 0:
+        raise ValueError('dr requires va >= 0x2000 and n >= 0')
     off = va - 0x2000
     return data[off:off + n]
 
