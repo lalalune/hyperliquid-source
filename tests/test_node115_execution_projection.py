@@ -57,6 +57,23 @@ class ExecutionProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             subject.produce(b'not node115')
 
+    def test_exact_bytes_inputs(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for bad in (bytearray(b'not node115'), memoryview(b'not node115'),
+                    BytesSubclass(b'not node115'), 'not node115', 115):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.produce(bad)
+        for bad in (bytearray(self.body), memoryview(self.body),
+                    BytesSubclass(self.body)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.check_body(bad)
+        for bad in (bytearray(b'a \n'), memoryview(b'a \n'), 'a \n', None):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.canonical_export(bad)
+        self.assertEqual(subject.canonical_export(b'a  \nb\t\n'), b'a\nb\n')
+
     def test_truncated_decode(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_body(self.body[:-1])
