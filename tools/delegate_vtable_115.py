@@ -544,9 +544,19 @@ def unwrap_chain(slot98_chain):
     unwrap itself, or the innermost level's slot-0x98 when every
     level in the chain is the unwrap (None for an empty chain).
     """
+    # Each level's slot-0x98 is a qword function address: only an
+    # exact int spells it. A bool/float/str was returned as the
+    # tail-jump target, an int subclass could lie through __ne__
+    # about being the unwrap itself, and a wider-than-qword int
+    # never compared equal to the unwrap address it wraps to.
+    # Levels past the first non-unwrap (and past the 10 unrolled
+    # levels) are never read and stay unchecked.
+    innermost = None
     for fn in slot98_chain[:10]:
-        if fn != SLOT98_UNWRAP_SCW:
-            return fn
-    if not slot98_chain:
-        return None
-    return slot98_chain[min(len(slot98_chain), 10) - 1]
+        if type(fn) is not int:
+            raise ValueError(
+                'unwrap_chain requires exact int slot addresses')
+        innermost = fn & MASK64
+        if innermost != SLOT98_UNWRAP_SCW:
+            return innermost
+    return innermost
