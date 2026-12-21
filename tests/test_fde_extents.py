@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from fde_extents import eh_frame_records, fde_extents, generate, parse_cie
+from fde_extents import (eh_frame_records, fde_extents, generate, is_int3_fill,
+                         parse_cie, pcrel, sdata4, sleb, uleb)
 
 TEXT, HDR, FRAME, EXCEPT = 0x1000, 0x2000, 0x3000, 0x4000
 OFFSET = {TEXT: 0x400, HDR: 0x500, FRAME: 0x600, EXCEPT: 0x700}
@@ -262,6 +263,76 @@ class FdeExtentTests(unittest.TestCase):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
         with self.assertRaises(ValueError): fde_extents(bytes(data))
+
+
+class ExactOperandTests(unittest.TestCase):
+    def test_leb_and_sdata4_operands_are_exact(self):
+        self.assertEqual(uleb(b'\xe5\x8e\x26', 0, 3), (624485, 3))
+        self.assertEqual(sleb(b'\x7f', 0, 1), (-1, 1))
+        self.assertEqual(sdata4(struct.pack('<i', -5), 0, 4), (-5, 4))
+        # A bytearray/list spelling parsed as the captured image,
+        # False read as offset 0, and a window end past the input
+        # read off the end (IndexError/struct.error) instead of
+        # failing closed with ValueError.
+        for fn in (lambda: uleb(bytearray(b'\x01'), 0, 1),
+                   lambda: uleb([1], 0, 1),
+                   lambda: uleb(b'\x01', False, 1),
+                   lambda: uleb(b'\x01', 0, True),
+                   lambda: uleb(b'\x80', 0, 10),
+                   lambda: sleb(b'\x80', 0, 10),
+                   lambda: sdata4(b'\x01\x00', 0, 10),
+                   lambda: uleb(b'\x01', -1, 1),
+                   lambda: uleb(b'\x01', 1, 0),
+                   lambda: pcrel(struct.pack('<i', 4), 0, 4, True, 0),
+                   lambda: pcrel(struct.pack('<i', 4), 0, 4, 0x1000, False)):
+            with self.assertRaises(ValueError):
+                fn()
+
+    def test_parse_cie_operands_are_exact(self):
+        record = (struct.pack('<I', 0) + b'\1zR\0' + bytes([1, 0x78, 16])
+                  + b'\1\x1b')
+        self.assertEqual(parse_cie(record, 0, 4, len(record), FRAME, 0)['va'],
+                         FRAME)
+        for args in ((bytearray(record), 0, 4, len(record), FRAME, 0),
+                     (record, 0, 4, len(record), True, 0),
+                     (record, 0, -1, len(record), FRAME, 0),
+                     (record, 0, 4, len(record) + 1, FRAME, 0)):
+            with self.assertRaises(ValueError):
+                parse_cie(*args)
+
+    def test_eh_frame_records_reads_supplied_sections_exactly(self):
+        data, _ = build()
+        frame = {'name': '.eh_frame', 'type': 1, 'flags': 2, 'address': FRAME,
+                 'offset': OFFSET[FRAME], 'size': SHOFF - OFFSET[FRAME]}
+        cies, fdes = eh_frame_records(bytes(data), [frame])
+        self.assertEqual(len(fdes), 3)
+        # An explicit empty list was silently replaced by the parsed
+        # section table; a bytearray image and a bool section type
+        # (True == SHT_PROGBITS) parsed as the real thing.
+        class Name(str):
+            pass
+        for args in ((bytes(data), []),
+                     (bytes(data), (frame,)),
+                     (bytearray(data), [frame]),
+                     (bytes(data), [dict(frame, type=True)]),
+                     (bytes(data), [dict(frame, flags=True)]),
+                     (bytes(data), [{Name('name'): '.eh_frame'}]),
+                     (bytes(data), [dict(frame, name=Name('.eh_frame'))]),
+                     (bytes(data), [dict(frame, size=len(data))])):
+            with self.assertRaises(ValueError):
+                eh_frame_records(*args)
+
+    def test_is_int3_fill_operands_are_exact(self):
+        section = {'offset': 0, 'address': 0x1000}
+        self.assertTrue(is_int3_fill(b'\xcc\xcc', section, 0x1000, 0x1002))
+        self.assertFalse(is_int3_fill(b'\xcc\x90', section, 0x1000, 0x1002))
+        for args in ((bytearray(b'\xcc'), section, 0x1000, 0x1001),
+                     (b'\xcc', section, True, 0x1001),
+                     (b'\xcc', dict(section, offset=False), 0x1000, 0x1001),
+                     (b'\xcc', section, 0x1001, 0x1000),
+                     (b'\xcc', section, 0x1000, 0x1010)):
+            with self.assertRaises(ValueError):
+                is_int3_fill(*args)
 
 
 class GenerateTests(unittest.TestCase):
