@@ -56,6 +56,22 @@ class StorageKeySuffixEvidenceTests(unittest.TestCase):
 
 
 
+class VectorShapeControls(unittest.TestCase):
+    def test_extra_field_and_duplicate_column_are_rejected(self):
+        lines = subject.VECTORS.read_text(encoding="utf-8").splitlines()
+        extra = [lines[0], lines[1] + "\textra"] + lines[2:]
+        with self.assertRaisesRegex(ValueError, "wrong key-vector field count"):
+            subject.verify_vectors("\n".join(extra) + "\n")
+        duplicate = [lines[0] + "\taddress_hex"] + [
+            line + "\t" + line.split("\t")[1] for line in lines[1:]
+        ]
+        with self.assertRaisesRegex(ValueError, "wrong key-vector columns"):
+            subject.verify_vectors("\n".join(duplicate) + "\n")
+        missing = [lines[0], lines[1].rsplit("\t", 1)[0]] + lines[2:]
+        with self.assertRaisesRegex(ValueError, "wrong key-vector field count"):
+            subject.verify_vectors("\n".join(missing) + "\n")
+
+
 class ExactTypeControls(unittest.TestCase):
     def test_exact_operands(self):
         class Va(int):
