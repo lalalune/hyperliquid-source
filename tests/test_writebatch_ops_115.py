@@ -446,6 +446,7 @@ def main():
     test_putentity_size_boundaries()
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
+    test_respelled_modelled_fields_refused()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -489,3 +490,50 @@ def test_deleted_modelled_fields_refused():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+def test_respelled_modelled_fields_refused():
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # before any record is appended; messages stay unread on
+    # the OK arm.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+    for field in ("code", "subcode", "message"):
+        s = Status(4, 1, "x")
+        _respell(s, field)
+        refused(lambda s=s: repr(s), "respelled Status.%s repr" % field)
+    s = Status(4); _respell(s, "code")
+    refused(lambda: s.ok, "respelled Status.code ok")
+    s = Status(4); _respell(s, "subcode")
+    refused(lambda: s.to_bytes(), "respelled Status.subcode to_bytes")
+    for field in ("rep", "flags"):
+        b = WriteBatch(); _respell(b, field)
+        refused(lambda b=b: b.append_record("put", 0, b"k", b"v"),
+                "respelled WriteBatch.%s append" % field)
+    b = WriteBatch(); _respell(b, "flags")
+    refused(lambda: b.append_record("put", 0, b"k", b"v"),
+            "respelled flags append refused")
+    check(b.count == 0, "respelled flags append appended nothing")
+    r = CfResolve(); _respell(r, "code")
+    refused(lambda: r.ok, "respelled CfResolve.code ok")
+    for field in ("ts_size", "cf_id"):
+        r = CfResolve(); _respell(r, field)
+        refused(lambda r=r: run_operation("put", Status(), r, b"k", b"v"),
+                "respelled CfResolve.%s run" % field)
+    r = CfResolve(); _respell(r, "message")
+    g = Status(); _respell(g, "message")
+    out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
+    check(out.ok and batch.count == 1,
+          "respelled messages stay unread")
