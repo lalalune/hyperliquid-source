@@ -64,6 +64,10 @@ E8_COUNTS = {0x15DACD0: 25, 0x15D6730: 24}
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     raise SystemExit(f"FAIL: {msg}")
 
 
