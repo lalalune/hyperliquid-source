@@ -298,3 +298,47 @@ def test_respelled_refcounted_field_keys_refuse():
     events = []
     release(ref, events)
     assert events == [("destructor", "a"), ("deleter", "a")]
+
+
+def test_aliased_over_release_refused_before_any_release():
+    # The same target in two fields is one object released
+    # twice: when its count covers only one release, the
+    # second release reaches a zero count, so the whole
+    # teardown must refuse before the first field (or an
+    # earlier distinct field) is released behind the refusal.
+    shared = RefCounted("s", 1, 1)
+    holder = empty_holder()
+    holder["+0x28"] = shared
+    holder["+0x18"] = shared
+    try:
+        run_teardown(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("aliased over-release accepted")
+    assert (shared.low, shared.high) == (1, 1)
+
+    first = RefCounted("a", 1, 1)
+    holder = empty_holder()
+    holder["+0x28"] = first
+    holder["+0x18"] = shared
+    holder["+0x08"] = shared
+    try:
+        run_teardown(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("aliased over-release accepted")
+    assert (first.low, first.high) == (1, 1)
+    assert (shared.low, shared.high) == (1, 1)
+
+    # A count covering both aliased releases still tears down:
+    # the first release decrements low 2 -> 1, the second hits
+    # the packed sentinel and destroys exactly once.
+    covered = RefCounted("c", 2, 1)
+    holder = empty_holder()
+    holder["+0x28"] = covered
+    holder["+0x18"] = covered
+    assert run_teardown(holder) == [
+        ("destructor", "c"), ("deleter", "c")]
+    assert (covered.low, covered.high) == (0, 0)

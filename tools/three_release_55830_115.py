@@ -134,6 +134,12 @@ def teardown(holder):
     if set(holder) != set(FIELDS) or any(
             type(key) is not str for key in holder):
         raise ValueError("holder must hold exactly the three fields")
+    # Simulate the count halves per target identity: the same
+    # target may legitimately sit in two fields when its count
+    # covers both releases, but an aliased over-release (the
+    # second release reaching an already-zeroed count) must
+    # refuse here, before the first field is released behind it.
+    simulated = {}
     for field in FIELDS:
         ref = holder[field]
         if ref is not None and (type(ref) is not RefCounted
@@ -145,12 +151,23 @@ def teardown(holder):
             # only after the earlier fields had already been
             # released (destructor/deleter events emitted and
             # counts decremented) behind the refusal.
-            low = _dword("low", _field(ref, "low"))
-            high = _dword("high", _field(ref, "high"))
+            if id(ref) in simulated:
+                low, high = simulated[id(ref)]
+            else:
+                low = _dword("low", _field(ref, "low"))
+                high = _dword("high", _field(ref, "high"))
             if low == 0 and high == 0:
                 raise ValueError(
                     f"{_field(ref, 'name')}: "
                     "release of a zero-count target")
+            if (high << 32) | low == SENTINEL:
+                simulated[id(ref)] = (0, 0)
+            else:
+                old_low = low
+                low = (low - 1) & MASK32
+                if old_low == 1:
+                    high = (high - 1) & MASK32
+                simulated[id(ref)] = (low, high)
     events = []
     for field in FIELDS:
         ref = holder[field]
