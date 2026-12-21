@@ -157,9 +157,13 @@ def collect(read):
         if raw is None:
             malformed(shard, 'listed but not readable')
         registry = _parse(shard, raw)
-        if registry.get('shards'):
+        if 'shards' in registry and registry['shards'] != []:
             # Only an index lists shards; a nested list was silently
-            # ignored, leaving every window it named unchecked.
+            # ignored, leaving every window it named unchecked. The
+            # truthiness test also let a falsy non-list ("shards":
+            # false/0/""/null/{}) read as a clean report, although
+            # the index path refuses that same shape as malformed;
+            # only an absent or empty list is a well-formed shard.
             malformed(shard, 'only a registry index may list shards')
         ws += _extents(shard, registry, True, ids)
     return ws
