@@ -77,6 +77,102 @@ EXPECTED_SIZE = {'tagged': 742, 'result': 591}
 SENTINEL = dict(SENTINEL, unknown_variant=0xe772_0000_0000_0001)
 
 
+
+# ---------------------------------------------------------------- spec domains
+
+_EVENT_HEADS = ('vs', 'vb', 'iv', 'it', 'drop', 'free')
+_EVENT_ARITY = {'vs': 2, 'vb': 2, 'iv': 3, 'it': 3, 'drop': 3, 'free': 4}
+
+
+def _check_int(value, label, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError('%s must be an exact int in %d..%d' % (label, low, high))
+    return value
+
+
+def _check_form(form):
+    if form not in ('tagged', 'result'):
+        raise ValueError('form must be tagged or result')
+    return form
+
+
+def _check_case(case):
+    """Refuse cases the modelled Content pair cannot spell.
+
+    load_case packs the tag and the c2 tag as single bytes, the int8 value
+    as one byte and the int64 value as eight, drives the payload layout
+    from case.arm while the bodies dispatch on the tag byte, and packs the
+    owned capacity as a u64 allocation size (0 means no allocation).  A
+    case outside those domains aliases an honest case or crashes the
+    packing raw instead of being refused.
+    """
+    fields = {}
+    for name in ('arm', 'tag', 'value', 'data', 'cap', 'c2'):
+        if not hasattr(case, name):
+            raise ValueError('case has no %s' % name)
+        fields[name] = getattr(case, name)
+    tag = _check_int(fields['tag'], 'tag', 0, 0xff)
+    arm = ARMS.get(tag, 'other')
+    if fields['arm'] != arm:
+        raise ValueError('arm %r does not spell tag %d' % (fields['arm'], tag))
+    _check_int(fields['c2'], 'c2', 0, 0xff)
+    if type(fields['data']) is not bytes:
+        raise ValueError('data must be exact bytes')
+    data = fields['data']
+    if arm == 'int8':
+        _check_int(fields['value'], 'value', 0, 0xff)
+    elif arm == 'int64':
+        _check_int(fields['value'], 'value', 0, (1 << 64) - 1)
+    elif fields['value'] != 0 or type(fields['value']) is not int:
+        raise ValueError('value must be 0 outside the int arms')
+    if arm in ('string', 'bytebuf'):
+        cap = _check_int(fields['cap'], 'cap', 0, (1 << 64) - 1)
+        if cap and cap < len(data):
+            raise ValueError('cap cannot be smaller than the owned contents')
+    elif fields['cap'] != 0 or type(fields['cap']) is not int:
+        raise ValueError('cap must be 0 outside the owned arms')
+    if arm not in ('str', 'string', 'bytes', 'bytebuf') and data:
+        raise ValueError('data must be empty outside the text arms')
+    return case
+
+
+def _check_flaws(flaws):
+    if type(flaws) not in (frozenset, set, tuple, list):
+        raise ValueError('flaws must be a container of flaw names')
+    for flaw in flaws:
+        if flaw not in Flaws.ALL:
+            raise ValueError('unknown flaw %r' % (flaw,))
+    return flaws
+
+
+def _check_events(events):
+    if type(events) not in (list, tuple):
+        raise ValueError('events must be a list or tuple')
+    for event in events:
+        if type(event) is not tuple or not event or event[0] not in _EVENT_HEADS:
+            raise ValueError('event %r is not a recorded event' % (event,))
+        if len(event) != _EVENT_ARITY[event[0]]:
+            raise ValueError('event %r has the wrong arity' % (event,))
+        if event[0] in ('vs', 'vb'):
+            if type(event[1]) is not bytes:
+                raise ValueError('visitor payload must be exact bytes')
+        elif event[0] == 'iv':
+            _check_int(event[1], 'invalid-value kind', 0, (1 << 64) - 1)
+            _check_int(event[2], 'invalid-value value', 0, (1 << 64) - 1)
+        elif event[0] == 'it':
+            _check_int(event[1], 'invalid-type tag', 0, 0xff)
+            _check_int(event[2], 'invalid-type pool', 0, (1 << 64) - 1)
+        elif event[0] == 'drop':
+            if event[1] not in ('c1', 'c2'):
+                raise ValueError('drop target must be c1 or c2')
+            _check_int(event[2], 'drop tag', 0, 0xff)
+        else:
+            _check_int(event[1], 'free base', 0, (1 << 64) - 1)
+            _check_int(event[2], 'free cap', 0, (1 << 64) - 1)
+            _check_int(event[3], 'free align', 0, (1 << 64) - 1)
+    return events
+
+
 def call_key(r):
     return base.call_key(r)
 
@@ -101,7 +197,7 @@ class Recorder:
     """Callee stubs that append one event per call."""
 
     def __init__(self, form):
-        self.form = form
+        self.form = _check_form(form)
         self.events = []
         self.inner = base.Recorder(form, None)
         self.inner.events = self.events
@@ -154,6 +250,8 @@ def fde_index(image):
 
 
 def bind_stubs(image, entry, family, form):
+    if (family, form) not in VISITORS:
+        raise ValueError('no body family %r with form %r' % (family, form))
     by_start = fde_index(image)
     rows = base.linear(image, entry, by_start[entry]['end'])
     roles = body_roles(rows)
@@ -242,6 +340,8 @@ class Flaws:
 
 def recon(case, flaws=frozenset()):
     """(outcome, events).  outcome = ('ok', index) or ('err', role)."""
+    _check_case(case)
+    _check_flaws(flaws)
     ev = []
     arm = ARMS.get(case.tag)
     if 'int16_as_int8' in flaws and case.tag in (2, 3):
@@ -306,6 +406,8 @@ def recon(case, flaws=frozenset()):
 
 
 def fix_it_pool(events, pool):
+    _check_events(events)
+    _check_int(pool, 'pool', 0, (1 << 64) - 1)
     return [('it', e[1], pool) if e[0] == 'it' else e for e in events]
 
 
@@ -313,6 +415,8 @@ def fix_it_pool(events, pool):
 
 def run_case(image, entry, form, stubs, rec, case):
     """Run one body.  Returns (outcome, events, steps)."""
+    _check_form(form)
+    _check_case(case)
     rec.events[:] = []
     m = Machine(image, stubs)
     for k in range(0x400):
@@ -377,6 +481,7 @@ def esc(b):
 
 
 def event_text(events):
+    _check_events(events)
     parts = []
     for e in events:
         if e[0] in ('vs', 'vb'):
@@ -393,6 +498,10 @@ JCC_SHORT = range(0x70, 0x80)
 
 def damage_sites(rows, executed):
     """Executed compare immediates (flip bit 3) and executed conditional jumps (invert the condition)."""
+    if type(executed) not in (set, frozenset, list, tuple):
+        raise ValueError('executed must be a container of addresses')
+    for va in executed:
+        _check_int(va, 'executed address', 0, (1 << 64) - 1)
     sites = []
     for r in rows:
         if r.va not in executed:
@@ -406,6 +515,13 @@ def damage_sites(rows, executed):
 
 def run_damage(data, entry, family, form, patches, cases):
     """First case label on which the damaged body disagrees with the reconstruction (or is rejected)."""
+    if type(patches) is not dict:
+        raise ValueError('patches must be a dict of byte patches')
+    for pos, byte in patches.items():
+        _check_int(pos, 'patch position', 0, (1 << 64) - 1)
+        _check_int(byte, 'patch byte', 0, 0xff)
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be a list or tuple')
     image = Image(data)
     image.patches = dict(patches)
     try:
@@ -425,6 +541,9 @@ def run_damage(data, entry, family, form, patches, cases):
 
 
 def executed_pcs(image, entry, form, stubs, rec, cases):
+    _check_form(form)
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be a list or tuple')
     seen = set()
     for case in cases:
         rec.events[:] = []
@@ -447,12 +566,15 @@ def check_sha(data):
 
 def control_subset(cases):
     """Interleaved sample that touches every arm early: damaged bodies are caught fast."""
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be a list or tuple')
     return cases[::13] + cases[5::97]
 
 
 # ---------------------------------------------------------------- build
 
 def build(data, sample_rows=4800):
+    _check_int(sample_rows, 'sample_rows', 1, (1 << 64) - 1)
     check_sha(data)
     image = Image(data)
     by_start = fde_index(image)
