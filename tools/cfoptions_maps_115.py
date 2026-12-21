@@ -37,6 +37,11 @@ Parse and serialize mirror the binary's shared helpers:
 Usage: python3 -m tools.cfoptions_maps_115
 """
 
+import math
+import re
+
+_DOUBLE_RE = re.compile(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
+
 if __package__:
     from . import optiontypeinfo_maps_115 as option
 else:
@@ -240,7 +245,14 @@ def _coerce(entry, raw):
     if t == 20:
         return [v.strip() for v in raw.split(":")] if raw else []
     if t == 10:
-        return float(raw)
+        # float() also accepts 'nan', 'inf', '1_0', unicode digits and
+        # overflow-to-inf ('1e999'): none is a finite option double.
+        if type(raw) is not str or not _DOUBLE_RE.fullmatch(raw):
+            raise ValueError(f"bad type 10 value: {raw!r}")
+        value = float(raw)
+        if not math.isfinite(value):
+            raise ValueError(f"bad type 10 value: {raw!r}")
+        return value
     if t in (9, 23):
         return raw
     # Struct (19/22) and shared-ptr (26) entries parse through a
