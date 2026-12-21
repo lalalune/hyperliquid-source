@@ -533,6 +533,32 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+def test_wrapped_object_and_record_name_exact_keys():
+    class Off(int):
+        pass
+
+    class Blob(bytes):
+        pass
+
+    # Float/int-subclass keys equal to the offset are not the
+    # stored offset field: they read as missing (0).
+    assert m.wrapped_object("MockEnv", {0x48: 7}) == 7
+    assert m.wrapped_object("MockEnv", {float(0x48): 7}) == 0
+    assert m.wrapped_object("MockEnv", {Off(0x48): 7}) == 0
+    # Env has no wrapped offset and never reads fields.
+    assert m.wrapped_object("Env", {float(0x20): 7}) == 0
+    # A bytes-subclass record name is not an exact name_bytes.
+    assert m.resolve_name([(b"a", 1)], b"a") == 1
+    try:
+        m.resolve_name([(Blob(b"a"), 1)], b"a")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytes-subclass record name accepted")
+    # Records after a match stay unread.
+    assert m.resolve_name([(b"a", 1), (Blob(b"b"), 2)], b"a") == 1
+
+
 def test_exact_type_controls():
     import unittest as _ut
     result = _ut.TextTestRunner(verbosity=0).run(
