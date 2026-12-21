@@ -107,10 +107,41 @@ POSIX_SLOTS = {
 }
 
 
+def _slot_value(table, slot):
+    # Only an exact int key is the stored vtable slot:
+    # table.get(slot) also found a float/bool/int-subclass
+    # key equal to the slot (and a float/bool slot argument
+    # hash-matched the exact key), so dispatch read a key
+    # that is not the documented slot index. A respelled
+    # slot reads as missing, as a null slot does.
+    if type(slot) is not int or type(table) is not dict:
+        return None
+    for key, value in table.items():
+        if type(key) is int and key == slot:
+            return value
+    return None
+
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to vtable/slot_fn. A missing or respelled
+    # field keeps the missing-field ValueError; a field on an
+    # arm that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 def slot_address(vtable_slots, slot):
     """The function address a vtable holds at `slot`, or None when
     the slot is null."""
-    entry = vtable_slots.get(slot)
+    entry = _slot_value(vtable_slots, slot)
     return entry[0] if entry else None
 
 
@@ -145,7 +176,9 @@ class Clock:
     def call_slot(self, slot, *args):
         """Call the vtable slot. Entries are bound callables taking
         only the call arguments (self is already bound)."""
-        fn = self.vtable.get(slot)
+        if type(slot) is not int:
+            raise ValueError("vtable slot must be an exact integer index")
+        fn = _slot_value(_field(self, "vtable"), slot)
         if fn is None:
             raise ValueError("null vtable slot %d" % slot)
         return fn(*args)
@@ -154,7 +187,7 @@ class Clock:
         """The function address the clock's vtable holds at `slot`,
         or None when the slot is null. Used by the chain-walk
         identity compare against the GOT canonicals."""
-        entry = self.slot_fn.get(slot)
+        entry = _slot_value(_field(self, "slot_fn"), slot)
         return entry[0] if entry else None
 
 
