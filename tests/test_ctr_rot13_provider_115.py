@@ -228,5 +228,55 @@ class TestExactSpecText(unittest.TestCase):
         self.assertFalse(ends_with_test("CTR"))
 
 
+class TestExactOutSlot(unittest.TestCase):
+    def test_aliasing_slots_refuse(self):
+        # A dict slot silently took the store at key 0.
+        slot = {0: None}
+        with self.assertRaises(ValueError):
+            create_provider_ctr("CTR", slot)
+        self.assertEqual(slot, {0: None})
+
+        # A list subclass spelled the swap: __getitem__ hid the
+        # old provider and __setitem__ swallowed the store, so
+        # the old provider was never destroyed.
+        class LyingSlot(list):
+            def __getitem__(self, index):
+                return None
+
+            def __setitem__(self, index, value):
+                pass
+
+        old = create_provider_ctr("CTR", [None])
+        slot = LyingSlot([None])
+        list.__setitem__(slot, 0, old)
+        with self.assertRaises(ValueError):
+            create_provider_ctr("CTR", slot)
+        self.assertIs(list.__getitem__(slot, 0), old)
+        self.assertFalse(old.destroyed)
+
+    def test_malformed_slots_refuse_not_crash_raw(self):
+        for slot in ((None,), [], [None, None], "x", None, 123):
+            with self.assertRaises(ValueError, msg=repr(slot)):
+                create_provider_ctr("CTR", slot)
+            with self.assertRaises(ValueError, msg=repr(slot)):
+                create_provider_1_test(slot)
+
+    def test_invalid_old_refuses_before_store(self):
+        for old in ("not-a-provider", 123):
+            slot = [old]
+            with self.assertRaises(ValueError):
+                create_provider_ctr("CTR", slot)
+            self.assertIs(slot[0], old)
+        # An already-destroyed old provider likewise leaves the
+        # slot untouched instead of being destroyed a second time.
+        out = [None]
+        dead = create_provider_ctr("CTR", out)
+        destroy_provider(dead)
+        slot = [dead]
+        with self.assertRaises(ValueError):
+            create_provider_ctr("CTR://test", slot)
+        self.assertIs(slot[0], dead)
+
+
 if __name__ == "__main__":
     unittest.main()
