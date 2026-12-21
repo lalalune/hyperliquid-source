@@ -36,6 +36,10 @@ def fail(msg):
 
 
 def va2off(va):
+    # A float va inside a section returned a float offset (unusable as
+    # an index/slice bound); bool/str va fell through to hex(va).
+    if type(va) is not int:
+        raise TypeError('va2off requires exact int va')
     if TEXT_VA <= va < TEXT_VA + TEXT_SIZE:
         return va - 0x1000
     if 0x430400 <= va < 0x430400 + 0x76E640:
