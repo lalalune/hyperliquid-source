@@ -187,49 +187,143 @@ def certificate(data):
             'cross_range': cross_range(data), 'add_range': add_range(data), 'success': success(data)}
 
 
+def _f64(value, name):
+    # Native f64 fields: bool/int/str spellings never alias a double
+    # (True summed as 1.0, False passed as the 0.0 discount/slice value).
+    if type(value) is not float:
+        raise ValueError('%s must be an exact float' % name)
+    return value
+
+
+def _field(record, name):
+    # Exact dict with exact str keys: a str-subclass key respelling a
+    # certificate field must not satisfy the lookup.
+    if type(record) is not dict:
+        raise ValueError('certificate record must be an exact dict')
+    for key, value in record.items():
+        if type(key) is str and key == name:
+            return value
+    raise ValueError('certificate field %r missing' % name)
+
+
+def _tokens(text, count):
+    if type(text) is not str:
+        raise ValueError('certificate predicate must be exact text')
+    parts = text.split(' ')
+    if len(parts) != count or '' in parts:
+        raise ValueError('bad certificate predicate %r' % text)
+    return parts
+
+
+def _cc(token):
+    if token not in ('jb', 'jae', 'jbe', 'ja'):
+        raise ValueError('bad certificate condition %r' % token)
+    return token
+
+
+def _bound(token):
+    # Only the canonical finite spelling the decoder emits: float()
+    # alone also accepts 'nan'/'inf'/underscores, and a 'nan' limit
+    # made every sum comparison pass.
+    try:
+        value = float(token)
+    except ValueError:
+        raise ValueError('bad certificate bound %r' % token)
+    if not math.isfinite(value) or repr(value) != token:
+        raise ValueError('bad certificate bound %r' % token)
+    return value
+
+
+def _range_predicates(cert, section, cross):
+    record = _field(cert, section)
+    fail = _field(record, 'fail_if')
+    if type(fail) is not list or len(fail) != (2 if cross else 1):
+        raise ValueError('certificate fail_if must be an exact list')
+    parsed = {}
+    if cross:
+        parsed['fail_lo_cc'] = _cc(_tokens(fail[0], 3)[1])
+        parts = _tokens(fail[1], 3)
+        parsed['fail_hi_cc'], parsed['max'] = _cc(parts[1]), _bound(parts[2])
+    else:
+        parts = _tokens(fail[0], 3)
+        parsed['fail_cc'], parsed['max'] = _cc(parts[1]), _bound(parts[2])
+    parts = _tokens(_field(record, 'positive_test'), 5)
+    parsed['pos_cc'], parsed['pos_bound'] = _cc(parts[3]), _bound(parts[4])
+    parts = _tokens(_field(record, 'positive_minimum'), 5)
+    parsed['min_cc'], parsed['min'] = _cc(parts[3]), _bound(parts[2])
+    return parsed
+
+
 def taken(cc, lhs, rhs):
-    cf, zf = gate.flags('f64', lhs, rhs)
-    return gate.taken(cc, cf, zf)
+    if type(cc) is not str:
+        raise ValueError('condition must be exact text')
+    cf, zf = gate.flags('f64', _f64(lhs, 'lhs'), _f64(rhs, 'rhs'))
+    return gate.taken(_cc(cc), cf, zf)
 
 
 def cross_ok(cert, x):
-    c = cert['cross_range']
-    mx = float(c['fail_if'][1].split()[2])
-    mn = float(c['positive_minimum'].split()[2])
-    if taken(c['fail_if'][0].split()[1], 0.0, x) or taken(c['fail_if'][1].split()[1], x, mx):
+    x = _f64(x, 'cross value')
+    c = _range_predicates(cert, 'cross_range', True)
+    if taken(c['fail_lo_cc'], 0.0, x) or taken(c['fail_hi_cc'], x, c['max']):
         return False
-    if taken(c['positive_test'].split()[3], x, 0.0):
+    if taken(c['pos_cc'], x, c['pos_bound']):
         return True
-    return taken(c['positive_minimum'].split()[3], mn, x)
+    return taken(c['min_cc'], c['min'], x)
 
 
 def add_ok(cert, x):
-    c = cert['add_range']
-    mx = float(c['fail_if'][0].split()[2])
-    mn = float(c['positive_minimum'].split()[2])
-    if taken(c['fail_if'][0].split()[1], abs(x), mx):
+    x = _f64(x, 'add value')
+    c = _range_predicates(cert, 'add_range', False)
+    if taken(c['fail_cc'], abs(x), c['max']):
         return False
-    if taken(c['positive_test'].split()[3], x, 0.0):
+    if taken(c['pos_cc'], x, c['pos_bound']):
         return True
-    return taken(c['positive_minimum'].split()[3], mn, x)
+    return taken(c['min_cc'], c['min'], x)
 
 
 def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True)):
     """Decoded post-gate path over prepared slices (floor helper supplied as an oracle)."""
-    s = cert['map_sum']
-    total = s['start']
+    # Validate every input up front, at native exact types: two floor
+    # calls give an exact pair of bools ('false'/[1, 1]/(True,) all
+    # passed all() before), slices are exact lists under exact int
+    # keys (True aliased slice 1), and every value is an exact f64.
+    if type(floors_ok) is not tuple or len(floors_ok) != 2 \
+            or any(type(v) is not bool for v in floors_ok):
+        raise ValueError('floors_ok must be an exact pair of bools')
+    if type(slices) is not dict:
+        raise ValueError('slices must be an exact dict')
+    checked_slices = {}
+    for i in (1, 2, 3, 4, 5, 6):
+        rows = [v for k, v in slices.items() if type(k) is int and k == i]
+        if len(rows) != 1 or type(rows[0]) is not list:
+            raise ValueError('slice %d must be an exact list' % i)
+        checked_slices[i] = [_f64(v, 'slice value') for v in rows[0]]
+    if type(map_values) is not list:
+        raise ValueError('map_values must be an exact list')
+    map_values = [_f64(v, 'map value') for v in map_values]
+    last_discount = _f64(last_discount, 'last discount')
+    _range_predicates(cert, 'cross_range', True)
+    _range_predicates(cert, 'add_range', False)
+    s = _field(cert, 'map_sum')
+    total = _f64(_field(s, 'start'), 'map sum start')
     for v in map_values:
         total += v
-    if taken(s['fail_if'].split()[1], total, float(s['fail_if'].split()[2])):
+    parts = _tokens(_field(s, 'fail_if'), 3)
+    if taken(_cc(parts[1]), total, _bound(parts[2])):
         return False
-    d = cert['discount_range']['fail_if']
-    if taken(d[0].split()[1], last_discount, float(d[0].split()[2])) or taken(d[1].split()[1], 0.0, last_discount):
+    d = _field(_field(cert, 'discount_range'), 'fail_if')
+    if type(d) is not list or len(d) != 2:
+        raise ValueError('discount fail_if must be an exact list')
+    hi = _tokens(d[0], 3)
+    lo = _tokens(d[1], 3)
+    if taken(_cc(hi[1]), last_discount, _bound(hi[2])) \
+            or taken(_cc(lo[1]), _bound(lo[0]), last_discount):
         return False
     if not all(floors_ok):
         return False
-    if not all(cross_ok(cert, x) for i in (1, 3) for x in slices[i]):
+    if not all(cross_ok(cert, x) for i in (1, 3) for x in checked_slices[i]):
         return False
-    return all(add_ok(cert, x) for i in (2, 5, 4, 6) for x in slices[i])
+    return all(add_ok(cert, x) for i in (2, 5, 4, 6) for x in checked_slices[i])
 
 
 def analyze(data):
