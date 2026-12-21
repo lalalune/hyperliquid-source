@@ -176,5 +176,43 @@ class Phase2DescriptorTests(unittest.TestCase):
         self.assertEqual(listed, on_disk)
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "phase2_descriptor_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    ns["read"] = lambda data, site, n: (0, bytes.fromhex('61' * n))
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "phase2_descriptor_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(bytearray(b'ab'), 0, '61', 'x'), (b'ab', True, '61', 'x'), (b'ab', 0, _S('61'), 'x'), (b'ab', 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        self.assertEqual(ns['_pin'](b'ab', 0, '61', 'checked pin'), '0x0')
+
+
 if __name__ == '__main__':
     unittest.main()
