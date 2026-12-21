@@ -346,8 +346,6 @@ class RangeTransferImmediateTest(unittest.TestCase):
                 probe.immediate(data, secs, 0x400000, 'e8', width)
         self.assertEqual(probe.immediate(data, secs, 0x400000, 'e8', 4), 0x100)
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class LsdaZeroLengthTest(unittest.TestCase):
@@ -372,3 +370,26 @@ class LsdaZeroLengthTest(unittest.TestCase):
         self.assertEqual(probe.file_range(secs, 1, 4), 0x41)
         with self.assertRaises(ValueError):
             probe.file_range(secs, True, 4)
+
+
+class AbciSnapshotHandoffExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100, 'offset': 10, 'size': 50}
+        self.assertEqual(probe.file_range([good], 110, 5), 20)
+        for field in ('type', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                probe.file_range([respell(good, field)], 110, 5)
+
+if __name__ == '__main__':
+    unittest.main()
