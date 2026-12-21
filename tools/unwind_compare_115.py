@@ -41,6 +41,10 @@ FIELDS = ('range', 'cfa', 'cie', 'personality', 'lsda', 'types')
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
@@ -304,7 +308,7 @@ class Object:
                 # else, as on the linked side (Image._symtab).
                 require(name < len(self._strtab), 'symbol name offset outside .strtab')
                 if shndx == 0xffff:
-                    require(wide, 'symbol section index needs a SHT_SYMTAB_SHNDX section')
+                    require(bool(wide), 'symbol section index needs a SHT_SYMTAB_SHNDX section')
                     require(4 * i + 4 <= wide[0][5], 'SHT_SYMTAB_SHNDX entry outside its section')
                     shndx = struct.unpack_from('<I', data, wide[0][4] + 4 * i)[0]
                 self.syms.append((name, info & 15, shndx, value, size))
@@ -582,7 +586,7 @@ def main(argv=None):
         require(len(hits) == 1, f'{len(hits)} linked functions for {args.symbol}')
         names, start = hits, image.symbols[hits[0]]
         have, code = image.frame(start), None  # Operand fields of a linked body are not known here.
-    require(have, 'compiled function has no unwind record')
+    require(bool(have), 'compiled function has no unwind record')
     print('symbol', names[0])
     print('code outside relocation fields', {None: 'not checked (linked image)'}.get(code, code))
     diff = differences(have, want)
