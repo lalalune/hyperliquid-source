@@ -80,7 +80,15 @@ def fail(msg):
 
 
 def read(va, n):
-    return DATA[va - 0x1000: va - 0x1000 + n]
+    # va below 0x1000 sliced from the tail (negative offset), n<=0
+    # returned empty/long tail, past-EOF truncated silently, and
+    # bool va/n aliased 1: wrong bytes, no error.
+    if type(va) is not int or type(n) is not int or n <= 0:
+        raise TypeError("read requires exact int va and positive int n")
+    off = va - 0x1000
+    if off < 0 or off + n > len(DATA):
+        raise ValueError("read range out of bounds")
+    return DATA[off:off + n]
 
 
 def main():
