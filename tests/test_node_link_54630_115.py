@@ -437,3 +437,55 @@ def test_deleted_modelled_fields_refuse_cleanly():
     del holder.obj68_108
     del holder.obj68_120
     assert link_node(holder, 0x00, 1) is not None
+
+def test_respelled_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled holder/chain fields refuse on the
+    # arm that reads them, and unread arms stay unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("respelled field accepted")
+
+    for name in ("chain_head", "global_slot", "freed", "mutex_calls",
+                 "c98_nonzero", "slot480_value", "slot480_global",
+                 "flag_17b2_zero", "obj68_108", "anchor_tail",
+                 "anchor_addr", "count"):
+        holder, _tail = _holder(_std_chain())
+        respell(holder, name)
+        refuses(lambda h=holder: link_node(h, 0x00, 1))
+    chain = _std_chain()
+    respell(chain, "slot_id")
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _std_chain()
+    respell(chain, "slot_fn")
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _chain([("G", _handler("A")), ("B", _handler("B"))])
+    respell(chain, "next")
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    # The fifth node's slot_id is never compared, and the 17b2
+    # fields are unread on the divergent slot480 arm.
+    chain = _chain([("G", _handler("A")), ("G", _handler("B")),
+                    ("G", _handler("C")), ("G", _handler("D")),
+                    ("G", _handler("E"))])
+    respell(chain.next.next.next.next, "slot_id")
+    holder, _tail = _holder(chain, slot480_same=False)
+    respell(holder, "flag_17b2_zero")
+    respell(holder, "obj68_108")
+    respell(holder, "obj68_120")
+    assert link_node(holder, 0x00, 1).f08 == "slot480-result"
+    holder, _tail = _holder(_std_chain())
+    assert link_node(holder, 0x00, 1).f08 == "via-108"
+    assert holder.count == 1
