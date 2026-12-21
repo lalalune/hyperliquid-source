@@ -123,6 +123,38 @@ class UserStatesMsgpackRootTests(unittest.TestCase):
         finally:
             packet.HOLDERS = saved
 
+    def test_exact_native_types(self):
+        class Sub(int):
+            pass
+
+        class DSub(dict):
+            pass
+
+        va = next(iter(packet.PINS))
+        # A qword spelling past 2**64 names the same ELF64 address.
+        self.assertEqual(packet.read_va(self.data, va + (1 << 64), 3),
+                         packet.read_va(self.data, va, 3))
+        self.assertEqual(packet.table_entry(self.data, packet.FIELD_TABLE + (1 << 64), 1),
+                         packet.table_entry(self.data, packet.FIELD_TABLE, 1))
+        for call in (
+                lambda: packet.read_va(bytearray(self.data), va, 3),
+                lambda: packet.read_va(self.data, Sub(va), 3),
+                lambda: packet.read_va(self.data, va, Sub(3)),
+                lambda: packet.read_va(self.data, va, -1),
+                lambda: packet.read_va(self.data, float(va), 3),
+                lambda: packet.rel_target(self.data, Sub(va), 5),
+                lambda: packet.rel_target(self.data, va, Sub(5)),
+                lambda: packet.rel_target(self.data, va, 3),
+                lambda: packet.table_entry(self.data, Sub(packet.FIELD_TABLE), 1),
+                lambda: packet.table_entry(self.data, packet.FIELD_TABLE, True),
+                lambda: packet.table_entry(self.data, packet.FIELD_TABLE, -1),
+                lambda: packet.bind(bytearray(self.data)),
+                lambda: packet.render([1]),
+                lambda: packet.render(DSub(a=1)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
 
 if __name__ == '__main__':
     unittest.main()
