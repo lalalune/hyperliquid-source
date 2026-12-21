@@ -35,16 +35,20 @@ SMALL_DEP_THRESHOLD = 100 * 1024   # Group tiny dependencies into dep-other.json
 
 
 def _require(ok, message):
+    # A non-bool condition (1, 'false') passed as a checked fact,
+    # and a non-str message rode into ValueError unchecked.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('_require requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 
 
 def _group_name(kind, name):
     """A component/dependency name that is safe to embed in a shard filename."""
-    _require(isinstance(name, str) and name
+    _require(bool(isinstance(name, str) and name
              and '/' not in name and '\\' not in name
              and name not in ('.', '..')
-             and all(ord(char) >= 32 and ord(char) != 127 for char in name),
+             and all(ord(char) >= 32 and ord(char) != 127 for char in name)),
              f'byte registry {kind} is not a shard-safe name: {name!r}')
     return name
 
@@ -58,8 +62,8 @@ def _contained_dir(root, relative):
     deletes stale ``*.json`` files there, so it must never be the
     repository root itself.
     """
-    _require(isinstance(relative, (str, Path)) and str(relative)
-             and not Path(relative).is_absolute(),
+    _require(bool(isinstance(relative, (str, Path)) and str(relative)
+             and not Path(relative).is_absolute()),
              f'byte shard directory is not repo-relative: {relative!r}')
     candidate = (root / relative).resolve()
     _require(candidate != root and candidate.is_relative_to(root),
