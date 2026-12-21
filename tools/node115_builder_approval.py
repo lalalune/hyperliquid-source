@@ -283,10 +283,11 @@ class Image:
 
 
 def assert_window(raw, expected):
-    # A non-bytes raw crashed hashlib unclearly and a non-str expected
-    # could never equal the hex digest, reporting a misleading change.
-    if type(raw) is not bytes or type(expected) is not str:
-        raise ValueError('assert_window requires exact bytes raw and str expected')
+    # A non-bytes raw crashed hashlib unclearly and a non-str or
+    # non-canonical-hex expected could never equal the lowercase
+    # 64-char hex digest, reporting a misleading change.
+    if type(raw) is not bytes or type(expected) is not str or len(expected) != 64 or any(c not in '0123456789abcdef' for c in expected):
+        raise ValueError('assert_window requires exact bytes raw and canonical sha256 hex str expected')
     if digest(raw) != expected:
         raise ValueError('reviewed instruction window changed')
 
