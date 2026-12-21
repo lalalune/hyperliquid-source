@@ -266,14 +266,33 @@ def _emit(entry, value):
     if t in option.INTEGER_PARSERS:
         return option.emit_integer(t, value)
     if t in NAMED_ENUMS:
+        # The stored enum is the exact int _coerce returns: True and
+        # 1.0 compare equal to 1 but are not that stored value, and
+        # emitting them would attest an enum the store never held.
+        if type(value) is not int:
+            raise ValueError(f"no enum name for value {value!r}")
         for name, v in NAMED_ENUMS[t].items():
             if v == value:
                 return name
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
+        # The stored vector is the exact list of exact str _coerce
+        # builds: a bare str would otherwise join character by
+        # character ("ab" -> "a:b"), inventing elements.
+        if type(value) is not list or any(
+                type(item) is not str for item in value):
+            raise ValueError(f"bad type 20 value: {value!r}")
         return ":".join(value)
-    if t in (9, 10, 23):
+    if t == 10:
+        # Mirror _coerce: only a finite exact int/float is a stored
+        # double; str(True)/str(nan) is text the parser rejects.
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError(f"bad type 10 value: {value!r}")
         return str(value)
+    if t in (9, 23):
+        if type(value) is not str:
+            raise ValueError(f"bad type {t} value: {value!r}")
+        return value
     raise ValueError(f"type {t} has no built-in scalar emit: {value!r}")
 
 
