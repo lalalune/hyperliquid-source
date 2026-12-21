@@ -124,8 +124,12 @@ class ExactTypeControls(unittest.TestCase):
                              (subject.read_va, (b'abcdef', Keys([_row]), 0x1000, 2), {}),
                              (subject.read_va, (b'abcdef', [_row], Va(0x1000), 2), {}),
                              (subject.read_va, (b'abcdef', [_row], 0x1000, True), {}),
+                             (subject.read_va, (bytearray(b'abcdef'), [_row], 0x1000, 2), {}),
+                             (subject.read_va, ([97, 98, 99, 100, 101, 102], [_row], 0x1000, 2), {}),
                              (subject._relatives, (b'', Keys([])), {}),
+                             (subject._relatives, (bytearray(b''), []), {}),
                              (subject._text, (b'abcdef', Keys([_row])), {}),
+                             (subject._text, (bytearray(b'abcdef'), [_row]), {}),
                              (subject._direct_calls, (Blob(b'\xe8\x00\x00\x00\x00'), 0x1000, 0x1005), {}),
                              (subject._direct_calls, (bytearray(b'\xe8\x00\x00\x00\x00'), 0x1000, 0x1005), {}),
                              (subject._direct_calls, (b'\xe8\x00\x00\x00\x00', Va(0x1000), 0x1005), {}),
@@ -135,6 +139,11 @@ class ExactTypeControls(unittest.TestCase):
                              (subject.inspect, (b'x',), {'authenticated': 1})):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
+        # A negative read width is not a native size: size=-1 used
+        # to slice all but the last byte instead of refusing.
+        for va, size in ((0x1000, -1), (0x1000, -6), (-1, 2)):
+            with self.assertRaisesRegex(ValueError, 'non-negative'):
+                subject.read_va(b'abcdef', [_row], va, size)
 
 if __name__ == "__main__":
     unittest.main()
