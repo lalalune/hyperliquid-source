@@ -44,7 +44,17 @@ def require(value, message):
         raise ValueError(message)
 
 
+def _exact_image(data):
+    # The image is exact bytes or the mmap main/tests read it through:
+    # a bytearray (or bytes subclass) spelling slices equal to the
+    # pinned mappings and used to be authenticated/extracted as the
+    # #115 image, the same spelling decode_body refuses for the body.
+    require(type(data) in (bytes, mmap.mmap),
+            'image must be exact bytes or mmap')
+
+
 def sections(data):
+    _exact_image(data)
     require(data[:6] == b'\x7fELF\x02\x01', 'ELF64 little endian required')
     off = struct.unpack_from('<Q', data, 40)[0]
     size, count, names_id = struct.unpack_from('<HHH', data, 58)
@@ -70,6 +80,7 @@ def sections(data):
 
 
 def read_va(data, section, va, n):
+    _exact_image(data)
     require(section['address'] <= va and va + n <= section['address'] + section['size'], 'VA bounds')
     p = section['offset'] + va - section['address']
     return bytes(data[p:p+n])
@@ -115,6 +126,7 @@ def decode_fde(data, frame):
 
 
 def scan_calls(data, text):
+    _exact_image(data)
     hits = []
     start, end = text['offset'], text['offset']+text['size']
     for op in (0xe8, 0xe9):
@@ -137,6 +149,7 @@ def extract(data, authenticate=True):
     # non-bool (0, '', None, []) would silently skip authentication,
     # and a truthy non-bool (1, 'yes') is not the caller's boolean.
     require(type(authenticate) is bool, 'authenticate must be an exact bool')
+    _exact_image(data)
     if authenticate:
         require(hashlib.sha256(data).hexdigest() == DIGEST, 'node #115 digest mismatch')
     sec = sections(data)
