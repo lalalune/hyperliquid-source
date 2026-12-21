@@ -56,6 +56,27 @@ class FactoryTests(unittest.TestCase):
             mutated[pos] ^= 0x01
             self.assertFalse(m.create(bytes(mutated)), f'pos {pos}')
 
+    def test_name_gate_requires_exact_bytes(self):
+        # Only exact bytes spell the std::string name: empty
+        # non-bytes must not take the length-0 create arm, and
+        # bytearray/memoryview/bytes-subclass spellings of the
+        # expected name must not create a generator.
+        class NameBytes(bytes):
+            pass
+
+        for bad in ('', [], {}, (), bytearray(b''),
+                    bytearray(b'FileChecksumCrc32c'),
+                    memoryview(b'FileChecksumCrc32c'),
+                    NameBytes(b'FileChecksumCrc32c')):
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError):
+                    m.create(bad)
+                with self.assertRaises(ValueError):
+                    m.name_matches_reference(bad)
+        self.assertTrue(m.create(b''))
+        self.assertTrue(m.create(b'FileChecksumCrc32c'))
+        self.assertFalse(m.create(b'FileChecksumCrc32d'))
+
     def test_init_layout(self):
         init = m.init_object()
         self.assertEqual(init['vptr'], 0x64D7970)

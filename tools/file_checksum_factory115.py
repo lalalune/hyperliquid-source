@@ -148,6 +148,18 @@ def file_offset(secs, va, size):
 
 # --- Name gate: model (transliteration) vs reference (plain) ---
 
+def _exact_name(name):
+    # The requested name is the byte sequence of a std::string
+    # (data pointer + length at context+0x20/+0x28): only exact
+    # bytes spell it. An empty str/list/dict/tuple otherwise takes
+    # the length-0 create arm, and a bytearray/memoryview/bytes
+    # subclass spelling the expected name creates a generator for
+    # a name nobody supplied as bytes.
+    if type(name) is not bytes:
+        raise ValueError('name must be exact bytes')
+    return name
+
+
 def name_matches_model(name):
     """The binary's gate, transliterated: two u64 xor/or steps + u16.
 
@@ -155,6 +167,7 @@ def name_matches_model(name):
     18 creates only when both 8-byte words and the trailing 2 bytes
     equal the immediates; any other length returns null.
     """
+    name = _exact_name(name)
     if len(name) == 0:
         return True
     if len(name) != NAME_LENGTH:
@@ -169,6 +182,7 @@ def name_matches_model(name):
 
 def name_matches_reference(name):
     """Independent reference: plain length + equality check."""
+    name = _exact_name(name)
     if len(name) == 0:
         return True
     return name == EXPECTED_NAME
