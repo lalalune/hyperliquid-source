@@ -10,10 +10,21 @@ TARGET = "x86_64-unknown-linux-gnu"
 
 
 def build_objects(source, flags):
+    # Flags are an argv list for the recorded target's rustc: require an
+    # exact list of exact str. A plain str was splatted character by
+    # character into argv (crate_name became "-"), and non-str elements
+    # (int/bool) reached subprocess unchecked.
+    if type(flags) is not list or any(type(flag) is not str for flag in flags):
+        raise ValueError("flags must be an exact list of exact str")
     # Older packet recipes include rustup's selector among the compiler flags.
     if flags[:1] == ["+1.95.0"]:
         flags = flags[1:]
-    crate_name = flags[flags.index("--crate-name") + 1]
+    if "--crate-name" not in flags:
+        raise ValueError("flags must include --crate-name")
+    crate_index = flags.index("--crate-name") + 1
+    if crate_index >= len(flags) or not flags[crate_index]:
+        raise ValueError("--crate-name requires a non-empty value")
+    crate_name = flags[crate_index]
     args = [*RUSTC, *flags, "--target", TARGET]
     linker = os.environ.get("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER")
     if linker:
