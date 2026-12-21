@@ -106,5 +106,27 @@ class ExactShapeTests(unittest.TestCase):
         self.assertEqual(packet.freeze_changed(1, 100, 1, 100 + (1 << 64)), 0)
         self.assertEqual(packet.freeze_changed(1, 100, 1, 200), 1)
 
+    def test_bind_and_render_exact_shapes(self):
+        class BytesSub(bytes):
+            pass
+
+        class FdesList(list):
+            pass
+
+        class ResultDict(dict):
+            pass
+
+        for args in ((bytearray(64), []), (BytesSub(64), []),
+                     ('x' * 64, []), (None, []), (True, []),
+                     (bytes(64), FdesList()), (bytes(64), ()),
+                     (bytes(64), 'fdes'), (bytes(64), None),
+                     (bytes(64), {})):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for result in ([], 'x', 1, True, None, ResultDict(a=1)):
+            with self.assertRaises(ValueError):
+                packet.render(result)
+
 if __name__ == '__main__':
     unittest.main()
