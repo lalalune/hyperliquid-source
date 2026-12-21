@@ -720,8 +720,106 @@ DEF_SALT = [(8, 32)]
 
 
 # ---------------------------------------------------------------- pure-Python reconstruction
+# ---------------------------------------------------------------- spec domains
+def _check_int(value, label, lo=0, hi=M64):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"{label} must be an exact integer in {lo}..{hi}")
+    return value
+
+
+def _check_mut(mut):
+    if type(mut) is not frozenset or not mut <= frozenset(name for _, name, _ in MODEL_MUTANTS):
+        raise ValueError("mut must be a frozenset of known mutant names")
+    return mut
+
+
+_BYTE_FIELDS = ("static", "spec", "pend_tag", "b149", "c210", "c265", "c268")
+_U64_FIELDS = ("gas", "mem_words", "mem_cost", "base", "cell_cap", "c200", "c208", "c218",
+               "c48", "c50", "c58", "c60", "c68", "c70", "c168", "r190", "r198",
+               "pend_b8", "pend_c0", "pend_c8", "box_30", "box_38", "arc_58", "arc_60",
+               "arc_cnt", "alloc_fail", "flag")
+_CASE_FIELDS = ("kind", "fam", "stack", "membuf", "addr", "cell_len", "odd", "arc_vt") + _BYTE_FIELDS + _U64_FIELDS
+
+
+def _check_stack(stack):
+    if type(stack) is not list or len(stack) > STKSLOTS:
+        raise ValueError(f"stack must be an exact list of at most {STKSLOTS} words")
+    for w in stack:
+        _check_int(w, "stack word", 0, (1 << 256) - 1)
+    return stack
+
+
+def _check_case(c):
+    """Refuse model state the harness cannot spell instead of aliasing honest cases.
+
+    Every field mirrors one fixed-width slot that install() packs into the
+    machine: static, spec, pend_tag, b149, c210, c265 and c268 are single
+    bytes, the gas, memory, refund, pending and schedule fields are u64
+    words, stack entries are u256 words in the 24-slot stack region, addr
+    is the 20-byte executing address, membuf and cell_len fit the
+    MEMSZ + 64 memory region, and odd and arc_vt are parity and presence
+    flags.  Out-of-domain values used to alias honest cases (spec 256
+    behaved as a late spec byte, gas -1 read as exhausted gas) or crash
+    the reconstruction (a negative stack word in to_bytes, fam "ZZ" in
+    MSG), so they are refused with ValueError before any model arithmetic.
+    """
+    if type(c) is not dict:
+        raise ValueError("model case must be an exact dict")
+    missing = [f for f in _CASE_FIELDS if f not in c]
+    if missing:
+        raise ValueError(f"model case is missing fields: {', '.join(missing)}")
+    if type(c["kind"]) is not str or c["kind"] not in ("create", "create2"):
+        raise ValueError("case kind must be 'create' or 'create2'")
+    if type(c["fam"]) is not str or c["fam"] not in ("AB", "C"):
+        raise ValueError("case fam must be 'AB' or 'C'")
+    _check_stack(c["stack"])
+    if type(c["addr"]) is not bytes or len(c["addr"]) != 20:
+        raise ValueError("case addr must be exact bytes of length 20")
+    if type(c["membuf"]) is not bytes or len(c["membuf"]) > MEMSZ + 64:
+        raise ValueError(f"case membuf must be exact bytes of at most {MEMSZ + 64} bytes")
+    _check_int(c["cell_len"], "case cell_len", 0, MEMSZ + 64)
+    _check_int(c["odd"], "case odd", 0, 1)
+    _check_int(c["arc_vt"], "case arc_vt", 0, 1)
+    for f in _BYTE_FIELDS:
+        _check_int(c[f], f"case {f}", 0, 255)
+    for f in _U64_FIELDS:
+        _check_int(c[f], f"case {f}")
+    return c
+
+
+def _check_state(s, resize_only=False):
+    """Refuse reconstruction state outside the slots the model functions read."""
+    if type(s) is not dict:
+        raise ValueError("model state must be an exact dict")
+    if resize_only:
+        fields = ("c50", "c58", "mem_cost", "gas", "mem_words", "base", "cell_len", "cell_cap", "flag")
+        missing = [f for f in fields if f not in s]
+        if missing:
+            raise ValueError(f"model state is missing fields: {', '.join(missing)}")
+        for f in fields:
+            _check_int(s[f], f"state {f}", 0, MEMSZ + 64 if f == "cell_len" else M64)
+        return s
+    missing = [f for f in _CASE_FIELDS if f not in s]
+    if missing:
+        raise ValueError(f"model state is missing fields: {', '.join(missing)}")
+    _check_stack(s["stack"])
+    if type(s["addr"]) is not bytes or len(s["addr"]) != 20:
+        raise ValueError("state addr must be exact bytes of length 20")
+    _check_int(s["cell_len"], "state cell_len", 0, MEMSZ + 64)
+    _check_int(s["odd"], "state odd", 0, 1)
+    _check_int(s["arc_vt"], "state arc_vt", 0, 1)
+    for f in _BYTE_FIELDS:
+        _check_int(s[f], f"state {f}", 0, 255)
+    for f in _U64_FIELDS:
+        _check_int(s[f], f"state {f}")
+    return s
+
+
 def mem_cost(words, c50, c58):
     """Total memory gas for `words` 32-byte words: words*c50 + words*words/c58 (u64 saturating; c58 == 0 panics)."""
+    _check_int(words, "mem_cost words")
+    _check_int(c50, "mem_cost c50")
+    _check_int(c58, "mem_cost c58")
     lin = min(words * c50, M64)
     sq = min(words * words, M64)
     if c58 == 0:
@@ -731,6 +829,9 @@ def mem_cost(words, c50, c58):
 
 def resize_model(s, words, mut=frozenset()):
     """Model of 0x45244c0 on the mutable state dict `s`; returns 0, RET_MEMGAS or ('panic', msg)."""
+    _check_state(s, resize_only=True)
+    _check_int(words, "resize words")
+    _check_mut(mut)
     cost = mem_cost(words, s["c50"], s["c58"] if "no_square" not in mut else M64)
     if cost is None:
         return ("panic", RESIZE_MSG["div"])
@@ -764,16 +865,20 @@ def resize_model(s, words, mut=frozenset()):
 
 
 def word_count(n):
+    _check_int(n, "word_count n")
     return (n >> 5) + (1 if n & 31 else 0)
 
 
 def sat_i64_add(a, b):
     """Signed 64-bit saturating add of two u64 bit patterns (the add / cmovo pair)."""
+    _check_int(a, "sat_i64_add a")
+    _check_int(b, "sat_i64_add b")
     sa, sb = a - (1 << 64) if a >> 63 else a, b - (1 << 64) if b >> 63 else b
     return max(-(1 << 63), min((1 << 63) - 1, sa + sb)) & M64
 
 
 def alloc_model(s, size):
+    _check_int(size, "alloc size")
     s["alloc_count"] += 1
     s["events"].append(("alloc", size))
     if s["alloc_fail"] and s["alloc_count"] == s["alloc_fail"]:
@@ -823,6 +928,12 @@ def create_model(kind, fam, s, mut=frozenset()):
 
     Mutates the state dict s exactly as the handler mutates the host, the cell, the context counters and the heap.
     `mut` names deliberately wrong variants used as negative controls (empty in the reconstruction)."""
+    if type(kind) is not str or kind not in ("create", "create2"):
+        raise ValueError("create_model kind must be 'create' or 'create2'")
+    if type(fam) is not str or fam not in ("AB", "C"):
+        raise ValueError("create_model fam must be 'AB' or 'C'")
+    _check_mut(mut)
+    _check_state(s)
     c2 = kind == "create2"
     msg = MSG[fam]
     st = s["stack"]
@@ -977,6 +1088,7 @@ def write_bytes(mm, at, data):
 
 
 def u256_limbs(w):
+    _check_int(w, "u256_limbs word", 0, (1 << 256) - 1)
     return [(w >> (64 * i)) & M64 for i in range(4)]
 
 
@@ -1134,6 +1246,7 @@ def observe(m, state, status, c):
 
 # ---------------------------------------------------------------- model-side observation
 def fresh_state(c, sh):
+    _check_case(c)
     s = dict(c)
     s["stack"] = list(c["stack"])
     mem = bytearray(MEMSZ + 64)
@@ -1166,6 +1279,7 @@ def model_obs(s, status, c):
 
 
 def model_handler(c, sh, mut=frozenset()):
+    _check_mut(mut)
     s = fresh_state(c, sh)
     s["b149"] = c["b149"]
     try:
@@ -1176,6 +1290,8 @@ def model_handler(c, sh, mut=frozenset()):
 
 
 def model_resize(c, sh, words, mut=frozenset()):
+    _check_mut(mut)
+    _check_int(words, "resize words")
     s = fresh_state(c, sh)
     s["b149"] = c["b149"]
     try:
