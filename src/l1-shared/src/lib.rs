@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod agent_tracker;
 pub mod agent_wire;
 pub mod chain_ext;
 pub mod decimal_scaler;
@@ -19,8 +20,7 @@ pub use node115_agent_erase_state as agent_erase;
 pub use node115_daycount_date as daycount_date;
 
 /// Pinned SHA-256 digest of Linux x86-64 node #115 (`artifacts/node/115/hl-node`).
-pub const TARGET_SHA256: &str =
-    "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
+pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 /// 20-byte account address.
 pub type Address = [u8; 20];
