@@ -239,6 +239,31 @@ def main():
     respell(src, "link")
     check(clone_tree(src).tag == 7, "respelled unread link stays unread")
 
+    # Deep chains are in-domain: the binary recurses on its
+    # native stack for child links and loops over siblings, so a
+    # 3000-node child chain clones and both walkers traverse it
+    # (and a 3000-node sibling chain) without RecursionError.
+    deep = TreeNode(0)
+    cursor = deep
+    for i in range(1, 3000):
+        cursor.child = TreeNode(i)
+        cursor = cursor.child
+    cloned = clone_tree(deep)
+    check(node_count(cloned) == 3000, "deep child chain cloned")
+    check(preorder_tags(cloned) == list(range(3000)),
+          "deep child chain pre-order kept")
+    check(cloned.child.link is cloned, "deep child link is parent")
+    wide = TreeNode(0)
+    cursor = wide
+    for i in range(1, 3000):
+        cursor.next = TreeNode(i)
+        cursor = cursor.next
+    check(node_count(wide) == 3000, "long sibling chain counted")
+    check(preorder_tags(wide) == list(range(3000)),
+          "long sibling chain pre-order kept")
+    check(node_count(clone_tree(wide)) == 3000,
+          "long sibling chain cloned")
+
     print("%d checks pass" % CHECKS[0])
 
 
