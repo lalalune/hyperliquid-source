@@ -58,6 +58,12 @@ def main():
     # Needle checks run on the pinned bytes first, so each corruption
     # control fails at its own check rather than at the equality check.
     def site(va):
+        # bool/float or below-body va gives a negative offset that
+        # indexes pinned/body from the tail (site(BODY_LO - 1) == -1).
+        if type(va) is not int:
+            raise TypeError('site requires exact int va')
+        if va < BODY_LO:
+            raise ValueError('site requires va >= BODY_LO')
         return va - BODY_LO
     needles = [
         (site(0x5BB2440), bytes.fromhex("55415741564155415453"), "body prologue"),
