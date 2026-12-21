@@ -199,23 +199,39 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
-    def check(value):
+    def check(value, path=()):
         # Evidence values are exact JSON spellings only: a tuple
         # would silently render as an array, an int key as a
         # string key, NaN as invalid JSON, and bytes would crash
         # with TypeError instead of refusing like the operands
         # above. Subclasses can answer through overridden hooks.
-        if type(value) in (str, int, bool, type(None)):
+        # Cyclic evidence must refuse with ValueError, not recurse
+        # into RecursionError; tracking is path-only so a shared
+        # acyclic subdict still renders. Lone surrogates in text
+        # keys/values would emit invalid JSON escapes, so text
+        # must be UTF-8 encodable.
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires exact UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
+            if id(value) in path:
+                raise ValueError('render requires exact acyclic evidence')
             for item in value:
-                check(item)
+                check(item, path + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in path:
+                raise ValueError('render requires exact acyclic evidence')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(key)
+                check(item, path + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 
