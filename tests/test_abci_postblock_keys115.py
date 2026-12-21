@@ -367,8 +367,6 @@ class ExactOffsetTest(unittest.TestCase):
         self.assertEqual(packet.file_offset(data, [sec], 0x1000, 1, True), 0)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class LsdaOrderRangeTest(unittest.TestCase):
@@ -388,3 +386,28 @@ class LsdaOrderRangeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.lsda_rows(*self._lsda([(0, 2, 0, 0)], start=-0x100, end=0x10), 'lbl')
         self.assertEqual(len(packet.lsda_rows(*self._lsda([(0, 2, 1, 0)]), 'lbl')), 1)
+
+
+class AbciPostblockKeysExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100,
+                 'size': 8, 'offset': 2}
+        self.assertEqual(packet.file_offset(bytes(range(16)), [good], 103, 3, True), 5)
+        for field in ('type', 'flags', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.file_offset(bytes(range(16)), [respell(good, field)], 103, 3, True)
+
+
+if __name__ == '__main__':
+    unittest.main()
