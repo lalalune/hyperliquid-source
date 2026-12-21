@@ -154,6 +154,7 @@ def main():
     test_container_shapes()
     test_size_read_at_qword_width()
     test_group_capacity_bounds()
+    test_group_refcount_keys_are_value_pointers()
     print("%d checks passed" % len(CHECKS))
 
 
@@ -297,6 +298,45 @@ def test_group_capacity_bounds():
     arm, cap = append_group_element(groups, caps, 0, 99, refs)
     check("full capacity grows", arm == "grow" and cap == 4
           and groups == [[10, 20, 99]])
+
+
+def test_group_refcount_keys_are_value_pointers():
+    # Refcount keys are the value pointers (one +0xb0 counter per
+    # object), read at qword width: bool/float keys hash-alias a
+    # pointer but are no pointer, wide/negative spellings name
+    # the same object as their masked qword, and two keys
+    # masking to one pointer would split its counter.
+    for bad_key in (True, 1.0, "9"):
+        groups, refs = [[]], {bad_key: 41}
+        try:
+            append_group_element(groups, [4], 0, 1, refs)
+            raise AssertionError("alias refcount key accepted")
+        except QwordInsertGrowError:
+            pass
+        check("alias key group unchanged", groups == [[]])
+        check("alias key counter unchanged", refs == {bad_key: 41})
+    refs = {(1 << 64) + 9: 7}
+    arm, _ = append_group_element([[]], [4], 0, 9, refs)
+    check("wide key counter incremented", arm == "inplace" and refs == {9: 8})
+    refs = {-1: 7}
+    append_group_element([[]], [4], 0, (1 << 64) - 1, refs)
+    check("negative key counter incremented",
+          refs == {(1 << 64) - 1: 8})
+    refs = {8: (1 << 64) + 3, 9: 7}
+    append_group_element([[]], [4], 0, 9, refs)
+    check("other counters preserved", refs == {8: (1 << 64) + 3, 9: 8})
+    groups, refs = [[]], {9: 3, (1 << 64) + 9: 7}
+    try:
+        append_group_element(groups, [4], 0, 9, refs)
+        raise AssertionError("duplicate masked key accepted")
+    except QwordInsertGrowError:
+        pass
+    check("duplicate key group unchanged", groups == [[]])
+    check("duplicate key counters unchanged",
+          refs == {9: 3, (1 << 64) + 9: 7})
+    refs = {(1 << 64) + 9: 7}
+    arm, _ = append_group_element([[10]], [1], 0, 9, refs)
+    check("wide key grow arm", arm == "grow" and refs == {9: 8})
 
 if __name__ == "__main__":
     main()

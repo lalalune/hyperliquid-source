@@ -169,15 +169,40 @@ def append_group_element(groups, capacities, index, value, refcounts):
         raise QwordInsertGrowError(
             "capacity outside [size, maximum] for group")
     value = _exact_qword(value, "value")
+    # Refcount keys are the value pointers themselves (one +0xb0
+    # counter per object): read every key at native width before
+    # mutating anything. A bool/float key hash-aliases a pointer
+    # (True is 1, 5.0 is 5) yet is no pointer this caller holds,
+    # so the increment would land under a non-pointer key; a
+    # wide/negative spelling of a pointer (2**64 + 9, -1) does
+    # not hash-match its masked qword, so the increment would
+    # split that object's counter in two and leave the real one
+    # stale. Two keys masking to one pointer name two counters
+    # for one object, which no caller state spells.
+    masked_keys = {}
+    for key in refcounts:
+        masked_key = _exact_qword(key, "refcount key")
+        if masked_key in masked_keys:
+            raise QwordInsertGrowError(
+                "duplicate refcount key for one value pointer")
+        masked_keys[masked_key] = key
     # Refuse a malformed +0xb0 counter before mutating the group (a
     # model guard). The native increment is a 32-bit add on both arms
     # (addl at 0x5f78098 and 0x5f780b2), so it wraps at dword width.
-    refcount = (_exact_qword(refcounts[value], "refcount")
-                if value in refcounts else 0)
+    refcount = (_exact_qword(refcounts[masked_keys[value]], "refcount")
+                if value in masked_keys else 0)
     # Stored elements are qwords on both arms: validate/mask
     # them before the capacity branch, so a bool element
     # refuses inplace exactly as it does on the grow path.
-    elements[:] = [_exact_qword(el, "element") for el in elements]
+    copied_elements = [_exact_qword(el, "element") for el in elements]
+    # Canonicalize key spellings in place, as stored elements are
+    # masked: after this call every key is the qword pointer.
+    if any(key != masked for masked, key in masked_keys.items()):
+        counters = {masked: refcounts[key]
+                    for masked, key in masked_keys.items()}
+        refcounts.clear()
+        refcounts.update(counters)
+    elements[:] = copied_elements
     if len(elements) < capacity:
         elements.append(value)
         refcounts[value] = (refcount + 1) & DWORD_MASK
