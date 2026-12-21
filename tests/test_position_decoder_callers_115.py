@@ -136,8 +136,16 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for fn, args in ((packet.read_va, (b'', Va(0), 1)),
                          (packet.read_va, (b'', 0, True)),
+                         (packet.read_va, (Blob(b''), 0, 1)),
+                         (packet.read_va, (bytearray(b''), 0, 1)),
+                         (packet.read_va, (b'', -1, 1)),
+                         (packet.read_va, (b'', 0, 0)),
+                         (packet.read_va, (b'', 0, -1)),
                          (packet.rel_target, (b'', Va(0), 5)),
                          (packet.rel_target, (b'', 0, True)),
+                         (packet.rel_target, (b'', 0, 0)),
+                         (packet.rel_target, (b'', 0, 3)),
+                         (packet.rel_target, (b'', 0, 4)),
                          (packet.render, (Map({'a': 1}),))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
