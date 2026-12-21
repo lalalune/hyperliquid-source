@@ -240,5 +240,58 @@ class PinExactTests(_ut.TestCase):
         ns["pin"](b"ab", 0, b"a", "checked pin")
 
 
+def _load_outcomes():
+    # Extract the marker outcomes by AST, as _load_pin does, so
+    # these checks run without the materialised target.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "field1_5_varint_reader_static.py").read_text()
+    tree = _ast.parse(src)
+    names = {'_exact_marker', 'fast_marker_outcome', 'slow_outcome'}
+    nodes = [n for n in tree.body
+             if (isinstance(n, _ast.FunctionDef) and n.name in names)
+             or (isinstance(n, _ast.Assign)
+                 and getattr(n.targets[0], 'id', '') == 'ERROR_FIELD2')]
+    assert {n.name for n in nodes
+            if isinstance(n, _ast.FunctionDef)} == names
+    ns = {}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "field1_5_varint_reader_static.py", "exec"), ns)
+    return ns
+
+
+class MarkerByteExactTests(_ut.TestCase):
+    def test_marker_must_be_exact_byte(self):
+        ns = _load_outcomes()
+        fast, slow = ns["fast_marker_outcome"], ns["slow_outcome"]
+
+        class Marker(int):
+            pass
+
+        for bad in (True, -1, 256, 250.0, Marker(250), "250", None):
+            with self.assertRaisesRegex(ValueError, "exact byte"):
+                fast(bad)
+            with self.assertRaisesRegex(ValueError, "exact byte"):
+                slow(bad, 9)
+        for bad_total in (True, -1, 2.0, "9", None):
+            with self.assertRaisesRegex(ValueError, "exact non-negative"):
+                slow(250, bad_total)
+        # Spellable markers and totals are unchanged, including
+        # the total == 0 shortfall where no marker byte is read.
+        self.assertEqual(fast(0)['consumed'], 1)
+        self.assertEqual(fast(250)['consumed'], 1)
+        self.assertEqual(fast(251)['consumed'], 3)
+        self.assertEqual(fast(254),
+                         {'outcome': 'error', 'field1': 5,
+                          'field2': 4, 'consumed': 0})
+        self.assertEqual(fast(255)['field2'], 12)
+        self.assertEqual(slow(253, 0),
+                         {'outcome': 'need', 'additional': 1,
+                          'consumed': 0})
+        self.assertEqual(slow(253, 5),
+                         {'outcome': 'need', 'additional': 4,
+                          'consumed': 1})
+        self.assertEqual(slow(254, 4),
+                         {'outcome': 'error', 'field1': 5,
+                          'field2': 4, 'consumed': 1})
+
+
 if __name__ == '__main__':
     unittest.main()
