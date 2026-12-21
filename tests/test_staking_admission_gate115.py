@@ -310,5 +310,24 @@ class Regeneration(Fixture):
         self.assertEqual(summary["byte_edits_survived"], 0)
 
 
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("staking_admission_gate115", _Path(__file__).resolve().parents[1] / "tools" / "staking_admission_gate115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_bool_condition_and_str_text(self):
+        expect = TOOL_MOD.Gate.expect
+        for condition, text in ((1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str text"):
+                expect(None, condition, text)
+        self.assertIsNone(expect(None, True, "checked fact"))
+        with self.assertRaisesRegex(Exception, "checked fact"):
+            expect(None, False, "checked fact")
+
 if __name__ == "__main__":
     unittest.main()
