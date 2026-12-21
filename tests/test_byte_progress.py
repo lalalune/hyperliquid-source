@@ -20,5 +20,21 @@ class RequireExactTests(unittest.TestCase):
             byte_progress.require(False, 'checked fact')
 
 
+class CompareKindExactTests(unittest.TestCase):
+    def test_compare_rejects_float_relocation_kind(self):
+        # A float kind (4.0, as JSON parses it) hash-equals the int
+        # kind in the membership test, so it masked the field as
+        # PLT32/PC32/GOTPCREL/TPOFF32 even though offset, width and
+        # addend already require exact ints.
+        source = target = b'\x00' * 16
+        for kind in (2.0, 4.0, 9.0, 23.0):
+            row = {'offset': 0, 'width': 4, 'kind': kind, 'addend': 0}
+            with self.assertRaisesRegex(ValueError, 'four-byte'):
+                byte_progress.compare(source, target, [row])
+        row = {'offset': 0, 'width': 4, 'kind': 4, 'addend': 0}
+        self.assertEqual(
+            byte_progress.compare(source, target, [row])['relocation_bytes'], 4)
+
+
 if __name__ == '__main__':
     unittest.main()
