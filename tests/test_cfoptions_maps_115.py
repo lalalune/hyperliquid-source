@@ -425,3 +425,9 @@ class EmitExactTypeTests(_ut.TestCase):
                 "MutableCFOptions",
                 {"memtable_prefix_bloom_size_ratio": 0.5}),
             "memtable_prefix_bloom_size_ratio=0.5\n")
+
+
+def test_type10_huge_int_refused_not_overflow():
+    import pytest as _pytest
+    with _pytest.raises(ValueError):
+        TOOL_MOD.serialize_section('MutableCFOptions', {'memtable_prefix_bloom_size_ratio': 10**400})
