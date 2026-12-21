@@ -112,6 +112,22 @@ def hex_encode(data, flag):
     return "".join("%02X" % b for b in data).encode("ascii")
 
 
+def _u32_field(value, name):
+    # The chunked-store entry fields are u32 values in the
+    # 16-byte entry {u32 hash, u32 arg4, u64 next}: only an
+    # exact int inside the u32 range spells one. An oversize
+    # hash bucketed differently from the field it claims to
+    # be (entry.hash % count on the unmasked value), a
+    # negative or oversize arg4 crashed dump with a raw
+    # OverflowError only after the record state had moved,
+    # True aliased arg4 1, and a float/str spelling died
+    # with a raw AttributeError/TypeError at dump instead of
+    # refusing where the field is written.
+    if type(value) is not int or not 0 <= value <= MASK32:
+        raise ValueError("%s must be a u32 field value" % name)
+    return value
+
+
 def _varint_value(value):
     # The encoder argument is a uint32_t dword: only an exact int
     # spells it. True aliased 1, an int subclass masked through
@@ -293,8 +309,8 @@ class Entry:
     __slots__ = ("hash", "arg4", "next")
 
     def __init__(self, hash_value, arg4):
-        self.hash = hash_value
-        self.arg4 = arg4
+        self.hash = _u32_field(hash_value, "hash")
+        self.arg4 = _u32_field(arg4, "arg4")
         self.next = None
 
 
@@ -380,6 +396,15 @@ class PlainTableIndex:
         record the finished run length into the histogram on a key
         change, and append one (hash, arg4) entry per new (or
         re-sampled) key."""
+        # arg4 is stored as the entry's u32 field on the
+        # flag_758, new-key and re-sample paths: refuse an
+        # unspellable spelling before total_keys, the
+        # histogram or last_key move. On the same-key
+        # counter path arg4 is never stored and stays
+        # unread, as before.
+        if (self.flag_758 or self.flag_759
+                or hex_encode(key, 0) != self.last_key):
+            _u32_field(arg4, "arg4")
         if self.flag_758:
             self.total_keys += 1
             self._main_body(key, arg4)
@@ -404,6 +429,14 @@ class PlainTableIndex:
         """Dump host 0x6198d40: gather the chains, record the final
         run, render and log the histogram, serialize the index.
         Returns (buffer, size)."""
+        # The gather and serializer read each entry's hash
+        # and arg4 as u32 fields: an entry field respelled
+        # after append (slots stay assignable) must refuse
+        # before bucket_count, the chains, the histogram
+        # or the log move, not crash raw mid-serialize.
+        for entry in self.store.entries():
+            _u32_field(entry.hash, "hash")
+            _u32_field(entry.arg4, "arg4")
         self.bucket_count = self.compute_bucket_count()
         count = self.bucket_count
         heads = [None] * count
