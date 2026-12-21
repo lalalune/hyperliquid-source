@@ -108,6 +108,22 @@ def _checked_span(span_bytes):
     return span
 
 
+def _checked_table(base, span_bytes):
+    """Refuse a table whose entries cross the qword address wrap.
+
+    base is already masked to a qword and span_bytes already a
+    whole-entry span, but base + span can still pass 2**64: the
+    last entries then wrap to low addresses (a base 28 bytes below
+    the wrap with a two-entry span projected its second entry to
+    address 28), which is no table the window can hold. A table
+    ending exactly at 2**64 is fine -- its last entry ends at the
+    top of the address space without wrapping.
+    """
+    if base + span_bytes > (1 << 64):
+        raise ValueError("table crosses the qword address wrap")
+    return span_bytes
+
+
 def bucket_index(hash_value, span_bytes):
     """Bucket for a hash value over a table span in bytes."""
     return limb_high_product(_exact(hash_value, "hash value") & MASK64,
@@ -117,6 +133,7 @@ def bucket_index(hash_value, span_bytes):
 def entry_address(base, hash_value, span_bytes):
     """Entry address for a table base, hash value and span."""
     base = _exact(base, "base") & MASK64
+    _checked_table(base, _checked_span(span_bytes))
     return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
 
 
@@ -143,7 +160,8 @@ def project(host_base, host_end, key, hash_fn):
     # after the key/span reads. Refuse it at its read point.
     if not callable(hash_fn):
         raise ValueError("hash_fn must be callable")
-    # Refuse an unspellable table span before the hash callee
-    # runs, as with the key shape above.
-    _checked_span(span)
+    # Refuse an unspellable table span (or one crossing the qword
+    # address wrap) before the hash callee runs, as with the key
+    # shape above.
+    _checked_table(host_base, _checked_span(span))
     return entry_address(host_base, hash_fn(key), span)
