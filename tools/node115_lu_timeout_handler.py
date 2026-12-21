@@ -74,6 +74,12 @@ def main():
 
     # Byte-level transition sites.
     def at(va, n):
+        # bool/float va or va below 0x1000 sliced from the binary
+        # tail; bool/negative n read 1 byte / nothing, unchecked.
+        if type(va) is not int or type(n) is not int:
+            raise TypeError('at requires exact int va and n')
+        if va < 0x1000 or n < 0:
+            raise ValueError('at va below 0x1000 or n negative')
         return data[va - 0x1000:va - 0x1000 + n]
 
     if at(0x5BB3CBC, 10) != bytes.fromhex("49bd157c4a7fb979379e"):
