@@ -316,6 +316,20 @@ def main():
                           "capacity_bytes": ELEMENT_STRIDE})
           == [("delete-storage", ELEMENT_STRIDE)],
           "respelled inline capacity unread")
+    # A deep child chain is in-domain (the binary walks it on its
+    # own stack): it must delete deepest-first, not RecursionError.
+    deep = None
+    for i in range(4999, -1, -1):
+        deep = Node(str(i), child=deep)
+    out = destroy_vector({"begin_present": True,
+                          "elements": [element(
+                              trees={0x318: deep, 0x2E8: None})],
+                          "capacity_bytes": ELEMENT_STRIDE})
+    check(len(out) == 5001
+          and out[0] == ("delete-node", "4999", 0x60)
+          and out[4999] == ("delete-node", "0", 0x60)
+          and out[5000] == ("delete-storage", ELEMENT_STRIDE),
+          "deep child chain deletes deepest-first")
     print("checks pass (%d)" % CHECKS[0])
 
 
