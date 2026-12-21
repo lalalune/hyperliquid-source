@@ -144,6 +144,10 @@ def main():
         relamap[off] = (info & 0xFFFFFFFF, add)
 
     def va_to_off(va):
+        # A float va in range returned a float offset (and bool va
+        # silently fell through to None); require an exact int va.
+        if type(va) is not int:
+            raise TypeError("va_to_off requires exact int va")
         if 0x1419300 <= va < 0x1419300 + 0x4FD7700:
             return 0x1418300 + (va - 0x1419300)
         if 0x430400 <= va < 0x430400 + 0x76E640:
