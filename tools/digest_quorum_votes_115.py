@@ -143,6 +143,16 @@ def bind(data, fdes):
     if any(type(f) is not dict or type(f.get('start')) is not int
            or type(f.get('end')) is not int for f in fdes):
         raise ValueError('frame requires exact dict FDE entries')
+    # FDE extents are qword VA ranges: a reversed/empty/negative or
+    # wider-than-qword extent is no frame, and a duplicate start
+    # silently overwrote the twin extent in the ends map below, so
+    # frame_of/fde_ends could bind a caller to the wrong frame.
+    starts_seen = set()
+    for f in fdes:
+        if not 0 <= f['start'] < f['end'] <= 1 << 64 \
+                or f['start'] in starts_seen:
+            raise ValueError('frame requires unique qword FDE extents')
+        starts_seen.add(f['start'])
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
