@@ -103,6 +103,11 @@ def census(data, disp):
     hits = []
     for m in re.finditer(re.escape(struct.pack('<i', disp)), code):
         i = m.start()
+        if i < 2:
+            # No opcode/ModRM pair precedes the disp32 inside .text:
+            # code[i - 1]/code[i - 2] would wrap to the section tail
+            # and invent an operand starting before the section.
+            continue
         modrm = code[i - 1]
         if modrm >> 6 != 2 or modrm & 7 == 4:
             continue
