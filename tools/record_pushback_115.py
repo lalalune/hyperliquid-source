@@ -151,8 +151,22 @@ class RecordVector:
         path ran."""
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
-        self.capacity = _exact(self.capacity, "capacity")
+        # Read at qword width it must still be a capacity the growth
+        # rule can spell: above MAX_SIZE (a mutated -1 wraps to
+        # 2**64-1) no buffer exists, yet the fast-path compare would
+        # take it as spare capacity forever and never grow.
+        capacity = _exact(self.capacity, "capacity")
+        if capacity > MAX_SIZE:
+            raise ValueError("capacity above MAX_SIZE")
+        # The element range is the exact list the triple spells: a
+        # tuple/str range faulted raw on append (or was silently
+        # replaced on the growth arm), and a list subclass can lie
+        # through __len__/append and swallow the appended record
+        # while reporting the fast path.
+        if type(self.items) is not list:
+            raise ValueError("items must be an exact list")
         value = Record(key, a, b)
+        self.capacity = capacity
         if len(self.items) < self.capacity:
             self.items.append(value)
             return "fast"
