@@ -225,11 +225,15 @@ def _checked_bytes(value, name):
     # subclass can spell contents it never held through
     # __bytes__/__buffer__. A strided view would compact, a
     # multi-dimensional one flatten and a reversed one reverse,
-    # ordering bytes that are not adjacent in the buffer.
+    # ordering bytes that are not adjacent in the buffer. A
+    # multi-byte-element view (itemsize > 1) is likewise not a
+    # byte span: tobytes() expands each element in native byte
+    # order, so array('H', [0x6261]) ordered as b"ab" though the
+    # caller supplied one 16-bit element, not two key bytes.
     if type(value) in (bytes, bytearray):
         return bytes(value)
     if type(value) is memoryview and value.ndim == 1 \
-            and value.c_contiguous:
+            and value.c_contiguous and value.itemsize == 1:
         return value.tobytes()
     raise ValueError(f"{name} must be a contiguous byte buffer")
 
