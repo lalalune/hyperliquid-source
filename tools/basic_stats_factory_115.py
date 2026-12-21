@@ -347,7 +347,10 @@ class PatternEntry:
                 and pattern == query
         if _exact(_slot(self, "offset"), "prefix offset") + prefix_len > len(query):
             return False
-        if len(pattern) > prefix_len or not query.startswith(pattern):
+        # Native 0x61f84b4: min(input.size, pattern_len) - pattern.size
+        # must be 0, so pattern_len must equal the pattern length
+        # exactly; a longer prefix_len never matches.
+        if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
         for entry in sub_patterns:

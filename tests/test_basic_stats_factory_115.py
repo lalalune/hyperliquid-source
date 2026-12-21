@@ -123,6 +123,19 @@ def main():
           prefixed.matches("node"))
     check("prefix+int rejects trailing",
           not prefixed.matches("node42x"))
+    # Helper 0x61f84b4: pattern_len must equal the pattern length
+    # exactly; a prefix_len longer than the pattern never matches,
+    # even when the bytes at the prefix position would parse.
+    check("prefix_len longer than pattern never matches",
+          not PatternEntry("x", extra_patterns=[("node", 6)],
+                           sub_patterns=[(3, "")]).matches("node421"))
+    stretched = PatternEntry("node", sub_patterns=[(3, "")])
+    stretched.name_length = 6
+    check("stretched name_length never matches",
+          not stretched.matches("node421"))
+    check("equal prefix_len still matches",
+          PatternEntry("x", extra_patterns=[("node", 4)],
+                       sub_patterns=[(3, "")]).matches("node42"))
 
     # --- FactoryEntry create / delete-old (0x6071ba0) ---
     reset_for_tests()
