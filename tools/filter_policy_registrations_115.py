@@ -94,7 +94,27 @@ def _text(value, name):
 
 
 class FactoryEntry:
-    """One registered FilterPolicy factory (a row of the table)."""
+    """One registered FilterPolicy factory (a row of the table).
+
+    A row is pinned evidence, not caller state: once built it is
+    frozen, so editing a field (name, invoker, size, options)
+    cannot rewrite which factory a later create() builds.
+    """
+
+    __slots__ = ("index", "entry_name", "pattern_parts",
+                 "option_elements", "manager", "invoker", "call_site",
+                 "policy_class", "size", "vtable", "typeinfo", "ctor",
+                 "_frozen")
+
+    def __setattr__(self, name, value):
+        if getattr(self, "_frozen", False):
+            raise AttributeError("FactoryEntry rows are pinned")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name):
+        if getattr(self, "_frozen", False):
+            raise AttributeError("FactoryEntry rows are pinned")
+        object.__delattr__(self, name)
 
     def __init__(self, index, entry_name, pattern_parts, option_elements,
                  manager, invoker, call_site, policy_class, size,
@@ -108,13 +128,15 @@ class FactoryEntry:
         if type(pattern_parts) is not list \
                 or type(option_elements) is not list:
             raise ValueError("pattern/option fields must be exact lists")
-        self.pattern_parts = [_text(part, "pattern part")
-                              for part in pattern_parts]
-        # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
-        self.option_elements = [
+        # Stored as tuples: the snapshot must not be editable
+        # through the row after construction either.
+        self.pattern_parts = tuple(
+            _text(part, "pattern part") for part in pattern_parts)
+        # option_elements: (text, tag) pairs, e.g. (":false", 2).
+        self.option_elements = tuple(
             (_text(text, "option element"),
              _exact(tag, "option tag", 0xFF))
-            for text, tag in option_elements]
+            for text, tag in option_elements)
         self.manager = _exact(manager, "manager")
         self.invoker = _exact(invoker, "invoker")
         self.call_site = _text(call_site, "call site")
@@ -123,6 +145,7 @@ class FactoryEntry:
         self.vtable = _exact(vtable, "vtable")
         self.typeinfo = _text(typeinfo, "typeinfo")
         self.ctor = None if ctor is None else _text(ctor, "ctor")
+        self._frozen = True
 
     def __repr__(self):
         return (f"FactoryEntry({self.index}, {self.entry_name!r}, "
@@ -132,7 +155,7 @@ class FactoryEntry:
 # The registration table, in registration order. Manager/invoker
 # addresses, sizes, vtables and typeinfo names are pinned in
 # research/work-items/RE-001-filter-policy-registrations-115/.
-REGISTRATIONS = [
+REGISTRATIONS = (
     FactoryEntry(
         1, "rocksdb.BuiltinBloomFilter", ["rocksdb.BuiltinBloomFilter"],
         [], 0x612D2A0, 0x612DE10, "inlined in 0x6137fe0; register 0x613818f",
@@ -182,7 +205,7 @@ REGISTRATIONS = [
         [], 0x612D420, 0x6133C80, "0x6138730 -> 0x6137810",
         "rocksdb::test::Standard128RibbonFilterPolicy", 0x40, 0x64D5160,
         "N7rocksdb4test29Standard128RibbonFilterPolicyE", "0x612fc30"),
-]
+)
 
 
 class Policy:
