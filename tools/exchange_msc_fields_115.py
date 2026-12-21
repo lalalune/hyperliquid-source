@@ -192,7 +192,7 @@ def _exact_evidence(value):
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('render requires UTF-8 text values')
-    elif type(value) not in (int, bool) and value is not None:
+    elif type(value) is not int and type(value) is not bool and value is not None:
         raise ValueError('render requires exact evidence values')
 
 
