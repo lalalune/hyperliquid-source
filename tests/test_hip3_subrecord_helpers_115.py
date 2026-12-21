@@ -209,5 +209,23 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_fmt_arg_exact_operands(self):
+        class Va(int):
+            pass
+        class Got(tuple):
+            pass
+        class Text(str):
+            pass
+        self.assertEqual(tool.fmt_arg(5), '5')
+        self.assertEqual(tool.fmt_arg(tool.STK), 'stk')
+        self.assertEqual(tool.fmt_arg((1, 2)), '[1,2]')
+        self.assertEqual(tool.fmt_arg(('ref2', 5)), '**5')
+        self.assertEqual(tool.fmt_arg(tool.MASK), '0xffffffffffffffff')
+        for bad in (True, Va(5), 5.0, 5 + 0j, Got((1, 2)), ('ref2', True),
+                    ('ref2',), ('ref2', 5, 6), Text(tool.STK), 'x', -1,
+                    tool.MASK + 1, [1], None):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.fmt_arg(bad)
+
 if __name__ == '__main__':
     unittest.main()
