@@ -404,5 +404,33 @@ class ExactDigestOperandsTest(unittest.TestCase):
         self.assertTrue(m.is_periodic(22, 3, 100))
         self.assertEqual(m.header_bytes(5, dict(schema)), b'\x95')
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_require():
+    # Extract require() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_result_digest115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "require"]
+    assert len(nodes) == 1
+    ns = {"get": lambda data, secs, va, size, executable=False: b'a' * size}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "abci_result_digest115.py", "exec"), ns)
+    return ns
+
+
+class RequireExactTests(_ut.TestCase):
+    def test_require_exact(self):
+        ns = _load_require()
+        for args in [(bytearray(b'ab'), [], 0x1000, '61'), (b'ab', [], True, '61'), (b'ab', [], 0x1000, 'AB'), (b'ab', [], 0x1000, 'zz'), (b'ab', [], 0x1000, 'abc'), (b'ab', [], 0x1000, ''), (b'ab', [], 0x1000, b'61'), (b'ab', [], 0x1000, '61', 1)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["require"](*args)
+        self.assertEqual(ns['require'](b'ab', [], 0x1000, '61'), b'a')
+
+
 if __name__ == '__main__':
     unittest.main()
