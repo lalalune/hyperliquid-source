@@ -188,6 +188,14 @@ def relative_relocations(data):
             if info & 0xffffffff == 8:
                 if addend < 0:
                     raise ValueError('relative relocation addend is not an address')
+                # One slot, one target: a duplicate relative
+                # relocation silently overwrote the first addend,
+                # so bind() could accept the second spelling of a
+                # slot (e.g. the assertion Location) while the
+                # image carries two conflicting targets for it.
+                # Refuse duplicates like freeze_snapshot_115.
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
