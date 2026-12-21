@@ -213,18 +213,35 @@ def text(data):
     return sec['address'], raw
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame lookup requires an exact fdes list and int va')
     hits = []
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+        if type(f) is not dict:
             raise ValueError('fde records must be exact dicts with an exact int start')
-        if f['start'] <= va:
-            if 'end' not in f or type(f['end']) is not int:
+        start = _exact_field(f, 'start')
+        if type(start) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if start <= va:
+            end = _exact_field(f, 'end')
+            if type(end) is not int:
                 raise ValueError('reached fde end must be an exact int')
-            if va < f['end']:
-                hits.append(f['start'])
+            if va < end:
+                hits.append(start)
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
     return hits[0]
