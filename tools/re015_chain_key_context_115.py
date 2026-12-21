@@ -21,9 +21,18 @@ KEYS = {
 
 def _load_pattern(site, destination):
     """Return bytes for the literal load followed by a movups store opcode."""
+    # Native site/destination are qword virtual addresses: reject bool and
+    # int subclasses, negatives, and values that do not fit in 64 bits,
+    # rather than fabricating a pattern for a non-address.
+    for name, value in (('site', site), ('destination', destination)):
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise ValueError(f'{name} must be an exact qword address: {value!r}')
+    displacement = destination - (site + 7)
+    if not -(1 << 31) <= displacement < 1 << 31:
+        raise ValueError(f'RIP displacement does not fit in signed dword: {displacement}')
     prefix = b'\x0f\x10\x05'
     suffix = b'\x0f\x11'
-    return prefix + struct.pack('<i', destination - (site + 7)) + suffix
+    return prefix + struct.pack('<i', displacement) + suffix
 
 
 def _key_write_prefix(data, text, call_site, fde):
@@ -57,6 +66,8 @@ def _key_write_prefix(data, text, call_site, fde):
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     digest = hashlib.sha256(data).hexdigest()
     if digest != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {digest}')
