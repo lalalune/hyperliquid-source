@@ -289,6 +289,20 @@ def sweep(image, start, end):
 
 
 # ---------------------------------------------------------------- evaluator
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Machine:
     def __init__(self, image, code_override=None):
         self.image = image
@@ -310,12 +324,14 @@ class Machine:
         self.regs[4] = STACK_TOP - 0x100
 
     def add_region(self, base, size, content=b""):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         buf = bytearray(size)
         buf[:len(content)] = content
         self.regions.append((base, base + size, buf))
         return buf
 
     def load(self, at, size):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         at &= M64
         if size == 8 and at in self.words:
             return self.words[at]
@@ -331,6 +347,7 @@ class Machine:
         return int.from_bytes(self.image.read(at, size), "little")
 
     def store(self, at, size, value):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         at &= M64
         for lo, hi, buf in self.regions:
             if lo <= at and at + size <= hi:
@@ -340,6 +357,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         form = self.cache.get(va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
@@ -461,15 +479,18 @@ class Machine:
         fail(f"unsupported condition {code} at {va:#x}")
 
     def push(self, value):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         self.regs[4] = (self.regs[4] - 8) & M64
         self.store(self.regs[4], 8, value)
 
     def pop(self):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         value = self.load(self.regs[4], 8)
         self.regs[4] = (self.regs[4] + 8) & M64
         return value
 
     def transfer(self, target, call, va):
+        _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
         if target in self.stubs:
             kind = self.stubs[target]
             if callable(kind):
