@@ -220,21 +220,28 @@ def bind(data, fdes):
     }
 
 
-def _strict_value(value, name):
+def _strict_value(value, name, path=()):
     # The packet bind() returns is exact JSON data only: dicts with
     # exact str keys, lists, and exact str/int/bool/None leaves.
     # json.dumps alone silently rewrites an int key to a string, a
     # tuple to an array, a float/NaN to a non-JSON or inexact
     # spelling, and subclass containers/scalars to their base type,
     # so a result nobody bound could render as a canonical packet.
+    # Container ids on the current path are tracked so a cyclic
+    # packet refuses with ValueError (as json.dumps did) instead of
+    # recursing to RecursionError; shared acyclic sub-records pass.
+    if type(value) is dict or type(value) is list:
+        if id(value) in path:
+            raise ValueError('%s holds a circular reference' % name)
+        path = path + (id(value),)
     if type(value) is dict:
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('%s keys must be exact strings' % name)
-            _strict_value(item, name)
+            _strict_value(item, name, path)
     elif type(value) is list:
         for item in value:
-            _strict_value(item, name)
+            _strict_value(item, name, path)
     elif type(value) not in (str, int, bool) and value is not None:
         raise ValueError('%s holds a non-JSON-exact value' % name)
 
