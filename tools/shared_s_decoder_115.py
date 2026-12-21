@@ -151,6 +151,8 @@ def rel_target(data, va, length):
     length = _exact_int(length, 'length')
     if length < 4:
         raise ValueError('length must cover the rel32 field')
+    if va < 0:
+        raise ValueError('rel target requires a non-negative instruction address')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
