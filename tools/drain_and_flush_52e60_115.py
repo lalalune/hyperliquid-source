@@ -93,6 +93,12 @@ def drain(chunks, label, destroy_size, entry_guard=True):
     if entry_guard:
         ops.append(("guard_open", GUARD_OPEN))
     for chunk in chunks:
+        # Each chunk is documented as a list of elements: a bare
+        # string/bytes chunk would destroy its characters/byte
+        # values as elements, and a tuple/dict/list subclass can
+        # spell slots through its own iteration/length.
+        if type(chunk) is not list:
+            raise ValueError("each chunk must be an exact list")
         if not chunk:
             continue
         for position, element in enumerate(chunk):
