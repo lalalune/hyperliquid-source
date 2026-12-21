@@ -134,6 +134,26 @@ class ByteWindowOverlapsTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, payload)
             self.assertIn('byte_window_overlaps:', proc.stderr)
 
+    def test_falsy_non_list_shard_shards_is_not_clean(self):
+        # A shard may not list shards, but the truthiness check let
+        # a falsy non-list ("shards": false/0/""/null/{}) through
+        # as a clean report; the index path refuses that shape.
+        shard = 'research/byte-windows/s1.json'
+        (self.root / 'research/byte-windows').mkdir()
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [], 'shards': [shard]}))
+        for bad in (False, 0, '', None, {}):
+            (self.root / shard).write_text(json.dumps(
+                {'windows': [], 'shards': bad}))
+            proc = self.run_tool()
+            self.assertEqual(proc.returncode, 2, bad)
+            self.assertIn('only a registry index may list shards',
+                          proc.stderr)
+        # An absent or empty list stays a well-formed shard.
+        for good in ({'windows': []}, {'windows': [], 'shards': []}):
+            (self.root / shard).write_text(json.dumps(good))
+            self.assertEqual(self.run_tool().returncode, 0, good)
+
     def test_malformed_data_windows_shape_is_not_clean(self):
         (self.root / 'research/data-windows.json').write_text(json.dumps(
             {'data_windows': {'data': {'id': 'data',
