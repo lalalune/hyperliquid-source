@@ -945,10 +945,18 @@ class Stream:
 
 
 def put(buf, off, size, value):
-    buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int \
+            or off < 0 or size < 1 or off + size > len(buf):
+        raise ValueError("put requires a bytearray and an in-range exact int span")
+    if type(value) is not int or not 0 <= value < (1 << (8 * size)):
+        raise ValueError("put value does not fit the exact int span")
+    buf[off:off + size] = value.to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int \
+            or off < 0 or size < 1 or off + size > len(buf):
+        raise ValueError("u requires bytes and an in-range exact int span")
     return int.from_bytes(buf[off:off + size], "little")
 
 # ---------------------------------------------------------------- target constants
@@ -1033,6 +1041,83 @@ STACK_LO = STACK_TOP - 0x10000
 
 
 # ---------------------------------------------------------------- reconstruction
+def _check_int(name, value, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"case {name} is outside its exact int domain")
+    return value
+
+
+def _check_mut(mut):
+    if type(mut) is not frozenset or any(type(m) is not str for m in mut) \
+            or not mut <= set(MODEL_MUTANTS):
+        raise ValueError("mutants must be an exact frozenset subset of MODEL_MUTANTS")
+
+
+def _check_plan(name, plan):
+    if type(plan) is not list:
+        raise ValueError(f"case {name} must be an exact list of word triples")
+    for entry in plan:
+        if type(entry) is not tuple or len(entry) != 3:
+            raise ValueError(f"case {name} entries must be exact 3-tuples")
+        for word in entry:
+            _check_int(name + " word", word, 0, M64)
+
+
+def _check_case(c):
+    """Refuse case state outside the domains make_case and the run_case rig
+    define, instead of aliasing an honest case or crashing raw."""
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    group = c.get("group")
+    if type(group) is not str or group not in GROUPS:
+        raise ValueError("case group is not a generated group")
+    if group == "itoa":
+        if set(c) != {"group", "k", "value", "fill"}:
+            raise ValueError("itoa case keys do not match the case shape")
+        _check_int("k", c["k"], 0, M64)
+        _check_int("value", c["value"], 0, M64)
+        if type(c["fill"]) is not bytes or len(c["fill"]) != 20:
+            raise ValueError("itoa case fill must be exact 20 bytes")
+        return
+    required = {"group", "k", "st", "base", "svec", "jser", "cmp", "prefix", "cap",
+                "extra", "fault", "plan", "okplan", "has_in", "indent", "cur", "state", "first"}
+    if group not in ("body", "guard"):
+        required.add("key")
+    if not required <= set(c) <= required | {"in_escape"}:
+        raise ValueError("case keys do not match the case shape for its group")
+    if "in_escape" in c and type(c["in_escape"]) is not bool:
+        raise ValueError("case in_escape must be an exact bool")
+    _check_int("k", c["k"], 0, M64)
+    for name, size in (("st", ST_SIZE), ("svec", 0x18), ("jser", JSER_SIZE), ("cmp", 0x10)):
+        if type(c[name]) is not bytearray or len(c[name]) != size:
+            raise ValueError(f"case {name} must be an exact {size}-byte bytearray")
+    if type(c["base"]) is not int or c["base"] not in {RECORD * j for j in range(NREC)}:
+        raise ValueError("case base is not a record slot offset")
+    if type(c["prefix"]) is not bytes or len(c["prefix"]) > BUF_SIZE:
+        raise ValueError("case prefix must be exact bytes inside the buffer region")
+    _check_int("cap", c["cap"], len(c["prefix"]), M64)
+    _check_int("extra", c["extra"], 0, M64)
+    _check_int("has_in", c["has_in"], 0, 0xFF)
+    _check_int("state", c["state"], 0, 0xFF)
+    _check_int("first", c["first"], 0, 0xFF)
+    if type(c["indent"]) is not bytes or len(c["indent"]) > 0x40:
+        raise ValueError("case indent must be exact bytes inside the indent region")
+    if group == "body":
+        if type(c["cur"]) is not int or c["cur"] not in set(CURS):
+            raise ValueError("case cur is not a body current_indent")
+        if c["cur"] == M64 - 1 and c["indent"]:
+            raise ValueError("case cur M64 - 1 requires an empty indent")
+    elif type(c["cur"]) is not int or c["cur"] not in set(DCURS):
+        raise ValueError("case cur is not a direct-case current_indent")
+    if "key" in required and (type(c["key"]) is not bytes or len(c["key"]) > 0x40):
+        raise ValueError("case key must be exact bytes inside the key region")
+    _check_plan("plan", c["plan"])
+    _check_plan("okplan", c["okplan"])
+    if len(c["plan"]) != len(c["okplan"]):
+        raise ValueError("case plan and okplan must carry one entry per stubbed call")
+    _check_int("fault", c["fault"], -1, len(c["plan"]) - 1)
+
+
 class Panic(Exception):
     def __init__(self, kind, arg):
         super().__init__(kind)
@@ -1264,6 +1349,8 @@ class JsonFlow:
 def model(c, mut=frozenset()):
     """Predict (calls, appended bytes, capacity, length, rax, current_indent, has_value, compound state/first,
     panic) for one case; itoa cases predict (digits, rax offset, rdx)."""
+    _check_case(c)
+    _check_mut(mut)
     if c["group"] == "itoa":
         text = itoa_text(c["value"], mut)
         return {"text": text, "rax": ITB_AT + 20 - len(text), "rdx": len(text)}
@@ -1285,6 +1372,9 @@ def model(c, mut=frozenset()):
             res = f.entry_option(c["key"], at) or 0
     except Panic as p:
         panic = (p.kind, p.arg)
+    if not mut and c["fault"] >= 0 and (c["fault"] >= len(f.calls)
+                                        or ROLE_KIND[f.calls[c["fault"]][0]] != "json_value"):
+        raise ValueError("case fault does not name a failable value call")
     return {"calls": f.calls, "data": bytes(f.out), "cap": f.cap, "len": f.ln, "rax": res, "cur": f.cur,
             "has": f.has, "state": f.state, "first": f.first, "panic": panic}
 
@@ -1421,6 +1511,7 @@ def run_case(m, c):
 
 def compare(c, want, got):
     """First difference between the model and the machine, or None."""
+    _check_case(c)
     if got is None:
         return "tool-error"
     if not got["regs_ok"]:
@@ -1775,10 +1866,21 @@ SAMPLE_STEP = 5   # every 5th case of each group; all cases are hashed into summ
 
 
 def hexs(b):
+    if type(b) is not bytes:
+        raise ValueError("hexs requires exact bytes")
     return b.hex() if b else "-"
 
 
 def call_text(rec):
+    if type(rec) is not tuple or not rec or type(rec[0]) is not str:
+        raise ValueError("call record must be an exact tuple headed by an exact str")
+    for a in rec[1:]:
+        if type(a) in (int, bytes, str):
+            continue
+        if type(a) is tuple and len(a) == 2 and ((a[0] == "S" and type(a[1]) is int)
+                                                  or (a[0] == "stack" and type(a[1]) is bytes)):
+            continue
+        raise ValueError("call record argument is outside its exact domain")
     parts = [rec[0]]
     for a in rec[1:]:
         if isinstance(a, bytes):
