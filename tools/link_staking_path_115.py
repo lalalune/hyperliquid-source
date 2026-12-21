@@ -685,6 +685,15 @@ def normalized_index(tag, bias, fallback):
     """Model the pinned unsigned subtraction for an input tag."""
     if type(tag) is not int or not 0 <= tag < (1 << 64):
         raise ValueError('tag is not an unsigned 64-bit value')
+    # Bias and fallback are the pinned imm32 constants above
+    # (dispatcher_bias '482d' width 4, dispatcher_underflow_index
+    # 'b9' width 4, both read as unsigned dwords by
+    # checked_immediate). A bool, float, int subclass with lying
+    # comparisons/subtraction, or a value outside dword width has
+    # no counterpart in that evidence and must not steer the index.
+    if type(bias) is not int or not 0 <= bias <= 0xFFFFFFFF \
+            or type(fallback) is not int or not 0 <= fallback <= 0xFFFFFFFF:
+        raise ValueError('bias and fallback are not unsigned 32-bit values')
     return fallback if tag < bias else tag - bias
 
 
