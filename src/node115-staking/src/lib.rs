@@ -32,6 +32,11 @@
 //!   reward staging (`0x422c320` / `0x3d66500`), commission & pro-rata delegator
 //!   distribution (`0x422abf0`), and asymmetric `0.99` staking decay (`0x422a630`).
 //!
+//! - [`register_validator`]: L1 validator-set registration (`0x36c8a10`, slot `0x64e7868`)
+//!   with allowlist check, Curve25519/Ed25519 cofactored verification, ethabi/Keccak-256/EIP-712
+//!   `Agent` digest, secp256k1 `ecrecover` (`0x1536a90`), and `L1Map` registration + retired-signer
+//!   writer (`0x3c36ba0`) state transitions.
+//!
 //! All semantics are bound to Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 #![forbid(unsafe_code)]
@@ -40,6 +45,7 @@ pub mod admission;
 pub mod delegation;
 pub mod governance;
 pub mod jailing;
+pub mod register_validator;
 pub mod rewards;
 pub mod snapshot;
 pub mod stake_requirement;
@@ -93,6 +99,16 @@ pub use jailing::{
     Address, JailingAction, JailingError, JailingState, JailingTime, MANUAL_UNJAIL_INTERVAL_SECS,
     STATUS_DISABLED, STATUS_JAILED_UNTIL, STATUS_MANUAL_UNJAIL_COOLDOWN,
     weighted_median_jail_until,
+};
+pub use register_validator::{
+    EIP712_DOMAIN_CHAIN_ID, EIP712_DOMAIN_NAME, EIP712_DOMAIN_VERSION, EthSignature,
+    INITIAL_VALIDATOR_STAKE, L1_MAP_DEMOTE_THRESHOLD, L1_MAP_PROMOTE_THRESHOLD, L1MapForm,
+    RegisterValidatorAction, RegisterValidatorError, RegisteredValidatorState,
+    TAG_INVALID_VALIDATOR_REGISTRATION_SIGNATURE, TAG_SIGNER_DOES_NOT_MATCH_EXPECTED_USER,
+    TAG_UNABLE_TO_RECOVER_SIGNER, VALIDATOR_JOIN_PREFIX, ValidatorRegistryState,
+    apply_retire_signer, ecrecover_eth_address, ed25519_decompress_pubkey,
+    ed25519_verify_cofactored, eip712_agent_source, encode_validator_join_abi, keccak256,
+    normalize_recovery_id, sha512, validator_join_connection_id, validator_join_eip712_digest,
 };
 pub use rewards::{
     COMMISSION_BPS_SCALE, DecayedStakeEntry, EMISSION_BASE_FACTOR, EMISSION_QUADRATIC_COEFF,
