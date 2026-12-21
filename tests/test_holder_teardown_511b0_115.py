@@ -381,3 +381,53 @@ def test_exact_documented_key_sets():
     record["inline_count"] = 1
     holder["records"] = [record]
     assert teardown_holder(holder) == []
+
+
+def test_cleared_markers_exact_and_no_double_teardown():
+    def base():
+        holder = empty_holder()
+        holder["records"] = [_record(
+            [_item(0x4010 + i * 0x30, 0, 0x4000 + i * 0x30, [])
+             for i in range(8)],
+            [_item(0xA000, 10, 0xB000, [])],
+            [0x1111] + [None] * 7, [0x3333], ptr_count=8)]
+        holder["phase2_inline"] = [0x5001] + [None] * 7
+        holder["phase2_heap"] = [0x5002]
+        holder["phase2_count"] = 8
+        return holder
+
+    # Exact False markers are the not-yet-torn-down shape.
+    holder = base()
+    holder["records"][0]["heap_items_cleared"] = False
+    holder["phase2_heap_cleared"] = False
+    events = teardown_holder(holder)
+    assert events.count(("delete", 0xA000, 11)) == 1
+
+    # A second teardown of the same holder must refuse instead of
+    # re-emitting the heap item delete and pointer-list calls.
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("double teardown accepted")
+
+    # Non-bool spellings of a cleared marker refuse before mutation.
+    for mutate in (
+            lambda h: h["records"][0]
+            .__setitem__("heap_items_cleared", "junk"),
+            lambda h: h["records"][0]
+            .__setitem__("ptrs_heap_cleared", 1),
+            lambda h: h.__setitem__("phase2_heap_cleared", 1),
+            lambda h: h.__setitem__("phase3_heap_cleared", "junk"),
+            lambda h: h.__setitem__("phase3_heap_cleared", True)):
+        holder = base()
+        mutate(holder)
+        try:
+            teardown_holder(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("junk cleared marker accepted")
+        assert holder["records"][0]["inline_count"] == 8
+        assert holder["tail_scalar"] is None
