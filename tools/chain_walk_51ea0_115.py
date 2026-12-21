@@ -65,6 +65,12 @@ class TempString:
     def __init__(self, pointer, capacity, inline):
         self.pointer = pointer
         self.capacity = _exact(capacity, "capacity") & MASK64
+        # The SSO disposal arm is a native pointer comparison
+        # (temp pointer vs its own +0x10 slot): only an exact
+        # bool spells it. A truthy 1/"false" previously claimed
+        # inline form and skipped the heap delete entirely.
+        if type(inline) is not bool:
+            raise ValueError("inline must be an exact bool")
         self.inline = inline
 
     @property
@@ -121,8 +127,19 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
             set(source) <= {"field_0x418", "field_0x420",
                             "field_0x330", "head"}):
         raise ValueError("source carries undocumented keys")
-    if _exact(source["field_0x418"], "field_0x418") & MASK64 == 0 \
-            and _exact(source["field_0x420"], "field_0x420") & MASK64 == 0:
+    # Missing documented fields crashed raw with KeyError (the
+    # head only after both setup calls had already run). The
+    # gate fields are required as they are read: field_0x420
+    # stays unread when field_0x418 is nonzero.
+    if "field_0x418" not in source:
+        raise ValueError("source is missing field_0x418")
+    gate_zero = _exact(source["field_0x418"], "field_0x418") & MASK64 == 0
+    if gate_zero:
+        if "field_0x420" not in source:
+            raise ValueError("source is missing field_0x420")
+        gate_zero = _exact(source["field_0x420"],
+                           "field_0x420") & MASK64 == 0
+    if gate_zero:
         for index in list(range(0, 6)) + list(range(8, 16)):
             dest[index] = 0
         events.append("zero path: destination bytes 0-5, 8-15 zeroed")
@@ -134,10 +151,21 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
                          (virtual, "virtual")):
         if not callable(callee):
             raise ValueError("%s must be callable" % name)
+    for field in ("field_0x330", "head"):
+        if field not in source:
+            raise ValueError("source is missing %s" % field)
     value = setup1(source["field_0x330"], source)
     events.append("setup1 called (0x60a1500)")
     temp = setup2("temp-slot", value)
     events.append("setup2 called (0x603d410)")
+    # setup2 fills the documented TempString: a duck-typed or
+    # subclass temp (or one mutated after construction) could
+    # spell inline/capacity inexactly and steer the SSO delete
+    # decision, so refuse it before the walk/virtual call.
+    if type(temp) is not TempString \
+            or type(temp.inline) is not bool:
+        raise ValueError("setup2 must return an exact TempString")
+    _exact(temp.capacity, "capacity")
 
     def dispose_temp():
         if not temp.inline:
