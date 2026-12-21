@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 VERIFIER = "node115_lu_opt_groups61_64_leaves.py"
@@ -166,8 +167,10 @@ def main():
     test_clean_temp_copy_passes()
     test_regeneration()
     test_independent_strict_recount()
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(CheckExactTests)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("%d passed, %d failed" % (passed, len(failed)))
-    return 1 if failed else 0
+    return 1 if failed or not result.wasSuccessful() else 0
 
 
 
