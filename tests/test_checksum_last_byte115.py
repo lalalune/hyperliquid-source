@@ -162,6 +162,28 @@ class ExactOperandTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.case_aggregate([(b'', 0, bad_out)])
 
+    def test_file_offset_operands_are_exact_qwords(self):
+        secs = {'.text': {'name': '.text', 'address': 0x1000,
+                          'size': 0x100, 'offset': 0x400, 'type': 1}}
+        self.assertEqual(m.file_offset(secs, 0x1010, 16), 0x410)
+        # A negative size spelled a range ending before it starts
+        # yet still mapped; float/bool spellings returned a float
+        # offset or aliased a one-byte read.
+        for va, size in ((0x1010, -16), (0x1100, -1),
+                         (float(0x1010), 16), (0x1010, 16.0),
+                         (0x1010, True), (True, 16),
+                         (1 << 64, 0), (0x1010, 1 << 64)):
+            with self.assertRaises(ValueError):
+                m.file_offset(secs, va, size)
+        class Sections(dict):
+            pass
+
+        with self.assertRaises(ValueError):
+            m.file_offset(Sections(secs), 0x1010, 16)
+        bad = {'.text': dict(secs['.text'], address=float(0x1000))}
+        with self.assertRaises(ValueError):
+            m.file_offset(bad, 0x1010, 16)
+
 
 if __name__ == '__main__':
     unittest.main()
