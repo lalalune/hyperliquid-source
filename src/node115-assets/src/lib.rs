@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod exchange_misc;
 pub mod meta;
 pub mod name_amount;
 pub mod pdi;
