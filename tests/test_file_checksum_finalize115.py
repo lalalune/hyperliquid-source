@@ -120,6 +120,8 @@ class ExactShapeTest(unittest.TestCase):
                    lambda: m.be32_pack(True),
                    lambda: m.be32_bswap(Q(1)),
                    lambda: m.guard_allows(True),
+                   lambda: m.guard_allows(-1),
+                   lambda: m.guard_allows(-4),
                    lambda: m.extend_bitwise(True, b'123456789'),
                    lambda: m.extend_bitwise(0, '123456789')):
             with self.assertRaises(ValueError):
@@ -130,6 +132,10 @@ class ExactShapeTest(unittest.TestCase):
         self.assertEqual(m.finalize_reference(0xE3069283, bytearray(b'ab')),
                          b'ab\xe3\x06\x92\x83')
         self.assertEqual(m.extend_bitwise(0, b'123456789'), 0xE3069283)
+        # Guard boundary unchanged for spellable lengths.
+        self.assertTrue(m.guard_allows(0))
+        self.assertTrue(m.guard_allows(m.MAX_SIZE - 4))
+        self.assertFalse(m.guard_allows(m.MAX_SIZE - 3))
 
 
 if __name__ == '__main__':
