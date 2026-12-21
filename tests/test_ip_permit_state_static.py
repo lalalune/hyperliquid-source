@@ -126,3 +126,22 @@ class ExactShapeTests(unittest.TestCase):
         for name,bad in (('closed_mask',True),('threshold',2.0),('delta',128),('delta',-2.0)):
             with self.assertRaisesRegex(ValueError,'exact integer'):
                 subject.attempt_projection(dict(self.PARAMS,**{name:bad}),4)
+
+    def test_read_exact_buffer_address_and_length(self):
+        data=bytes(range(256))*2
+        original=subject.sections
+        subject.sections=lambda image:[{'type':1,'address':0x1000,'size':0x100,'offset':0x10}]
+        try:
+            self.assertEqual(subject.read(data,0x1000,4),(0x10,data[0x10:0x14]))
+            self.assertEqual(subject.read(bytearray(data),0x1000,0),(0x10,b''))
+            # A negative length used to pass containment and return a
+            # 412-byte slice; bool/float/list/str spellings aliased
+            # the address, length or image (or crashed raw).
+            for bad in [(data,0x1000,-100),(data,0x1000,True),
+                        (data,0x1000,4.0),(data,True,4),
+                        (data,4096.0,4),(data,-1,4),
+                        (list(data),0x1000,4),('x'*512,0x1000,4)]:
+                with self.assertRaisesRegex(ValueError,'exact'):
+                    subject.read(*bad)
+        finally:
+            subject.sections=original
