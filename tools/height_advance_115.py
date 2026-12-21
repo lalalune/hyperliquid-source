@@ -167,7 +167,10 @@ def render(result):
     # non-text key coerced to a string -- or crashed raw with
     # TypeError from json.dumps (bytes/set leaves).
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        # Identity, not membership: a metaclass __eq__ returning
+        # True would alias a foreign object as an exact leaf.
+        if (type(value) is str or type(value) is int
+                or type(value) is bool or type(value) is type(None)):
             return
         if type(value) is list:
             for item in value:
