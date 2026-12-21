@@ -57,6 +57,14 @@ def main():
     # Needle checks run on the pinned bytes first, so each corruption
     # control fails at its own check rather than at the equality check.
     def site(va):
+        # bool/float va silently aliased (True -> huge negative
+        # offset tail-slicing pinned bytes, float -> float offset);
+        # va outside the helper body gave an out-of-range offset
+        # instead of erroring in the verifier itself.
+        if type(va) is not int:
+            raise TypeError("site requires exact int va")
+        if not HELPER_LO <= va < HELPER_HI:
+            raise ValueError("site va outside helper body")
         return va - HELPER_LO
     needles = [
         (site(0x5BB6790), bytes.fromhex("55415741564155415453"), "helper prologue"),
