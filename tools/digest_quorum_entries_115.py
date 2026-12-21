@@ -138,6 +138,10 @@ def bind(data, fdes):
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
+    # bind accepts a tuple of records above, but frame() requires an
+    # exact list: normalise here, or every tuple input was refused
+    # downstream after the fixed/census checks had already passed.
+    fdes = list(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
 
