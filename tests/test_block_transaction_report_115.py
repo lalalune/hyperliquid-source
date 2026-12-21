@@ -118,7 +118,8 @@ class ReceivedBlockReport(unittest.TestCase):
         from byte_progress import load_registry
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
-        windows = [w for w in data["windows"] if w.get("evidence") == path]
+        updated = "research/work-items/RE-008-i3926-transaction-lists/groups.json"
+        windows = [w for w in data["windows"] if w.get("evidence") in (path, updated)]
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.WRITER])
         for w in windows:
             a, end = w["start"], w["end"]
@@ -130,7 +131,7 @@ class ReceivedBlockReport(unittest.TestCase):
             src = w["source"]
             start, size = src["offset"], src["length"]
             self.assertEqual(src["encoding"], "binary")
-            for name in (src["path"], path):
+            for name in (src["path"], path, updated):
                 self.assertEqual(data["evidence_sha256"][name], ref.sha((ROOT/name).read_bytes()))
             raw = (ROOT/src["path"]).read_bytes()[start:start+size]
             self.assertEqual(src["body_sha256"], ref.sha(raw))
@@ -142,12 +143,14 @@ class ReceivedBlockReport(unittest.TestCase):
                 self.assertEqual(w["relocations"],
                                  dict(path=path, pointer=["records", m.NEW.index(a), "relocations"]))
             else:
-                self.assertEqual(w["comparison_mode"], "extent-mismatch")
-                self.assertNotIn("relocations", w)
-                self.assertNotEqual(size, end-a)
-                item = self.doc["unequal"]
-                self.assertEqual(item["source_sha256"], ref.sha(raw))
-                self.assertEqual(item["source_length"], size)
+                self.assertEqual(a, m.WRITER)
+                self.assertNotIn("comparison_mode", w)
+                self.assertEqual((start, size), (0, end-a))
+                self.assertEqual(w["relocations"], dict(path=updated, pointer=["records", 0, "relocations"]))
+                section, = json.loads((ROOT / updated).read_bytes())["records"]
+                self.assertEqual(section["source_body_sha256"], ref.sha(raw))
+                self.assertEqual(section["target_body_sha256"], w["target_body_sha256"])
+                self.assertTrue(section["comparison"]["relocation_qualified"])
 
     def test_bounds_frames_and_placements(self):
         image = m.q.stream.target()
