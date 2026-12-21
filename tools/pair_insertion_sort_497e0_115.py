@@ -40,7 +40,11 @@ def insertion_sort(pairs):
     element as its two byte values, a dict as its two keys, or a
     list, none of which is the documented pair shape.
     """
-    if type(pairs) not in (list, tuple):
+    # Identity, not membership: `type(pairs) in (list, tuple)`
+    # compares with ==, so a list/tuple subclass whose metaclass
+    # __eq__ always answers True spells itself exact and its
+    # iteration (not a plain range) drives the sort.
+    if type(pairs) is not list and type(pairs) is not tuple:
         raise ValueError("pairs must be an exact list or tuple")
     out = []
     for pair in pairs:
