@@ -135,16 +135,34 @@ def call_census(data, targets):
 def frame_of(fdes):
     if type(fdes) is not list:
         raise ValueError('frame_of requires exact list fdes')
-    ordered = sorted(fdes, key=lambda f: f['start'])
-    starts = [f['start'] for f in ordered]
+    # Each entry is an exact dict carrying exact-int start/end VAs
+    # under exact str keys, snapshotted here: a bool/float start
+    # aliased the frame VA frame() returns, a float end admitted
+    # VAs past the extent, a dict subclass could spell start/end
+    # it never stored, and mutating an entry after construction
+    # desynced it from the sorted starts. Extra keys (fde/cie/lsda
+    # from fde_extents) stay allowed and unread.
+    extents = []
+    for f in fdes:
+        if type(f) is not dict or not all(
+                any(type(key) is str and key == name for key in f)
+                for name in ('start', 'end')):
+            raise ValueError('frame_of requires exact dict fde entries')
+        start, end = f['start'], f['end']
+        if type(start) is not int or type(end) is not int \
+                or not 0 <= start < end <= 1 << 64:
+            raise ValueError('frame_of requires exact int fde extents')
+        extents.append((start, end))
+    ordered = sorted(extents)
+    starts = [start for start, _ in ordered]
 
     def frame(va):
         if type(va) is not int:
             raise ValueError('frame_of requires exact int va')
         i = bisect.bisect_right(starts, va) - 1
-        if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
+        if i < 0 or not ordered[i][0] <= va < ordered[i][1]:
             raise ValueError(f'{va:#x} has no FDE')
-        return ordered[i]['start']
+        return ordered[i][0]
     return frame
 
 
