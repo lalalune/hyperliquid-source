@@ -105,6 +105,36 @@ class UserValueTextWriterTests(unittest.TestCase):
         # mov edx,1 -> mov edx,2 for key l
         self._rejects(self._patch(self.data, 0x448af94, b'\x02'), message='length 1')
 
+    def test_exact_address_and_size_spellings_rejected(self):
+        # Bool/float spellings alias a real address/size (a True
+        # size read 1 byte), a zero/negative size silently
+        # returned b'', and a bool table index aliased entry 1.
+        for va, size in ((True, 1), (packet.KEY_WRITER, True),
+                         (packet.KEY_WRITER, 0), (packet.KEY_WRITER, -1),
+                         (float(packet.KEY_WRITER), 1),
+                         (packet.KEY_WRITER + (1 << 64), 1)):
+            with self.assertRaises(ValueError):
+                packet.read_va(self.data, va, size)
+        for base, index in ((packet.CHAR_TABLE, True),
+                            (packet.CHAR_TABLE, -1),
+                            (True, 0)):
+            with self.assertRaises(ValueError):
+                packet.table(self.data, base, index)
+        with self.assertRaises(ValueError):
+            packet.loads(self.data, True, packet.RMP)
+        with self.assertRaises(ValueError):
+            packet.read_va('not bytes', packet.KEY_WRITER, 1)
+        # The exact spellings still read.
+        self.assertEqual(len(packet.read_va(self.data, packet.KEY_WRITER, 1)), 1)
+        self.assertEqual(packet.table(self.data, packet.CHAR_TABLE, 0),
+                         0x44558cf)
+
+    def test_render_requires_exact_dict(self):
+        for bad in (True, [], type('D', (dict,), {})()):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
     def test_chain_string_rejected(self):
         # "user_states" -> "user_statez"
         self._rejects(self._patch(self.data, 0x7d07c9 + 10, b'z'), message='user_states')
