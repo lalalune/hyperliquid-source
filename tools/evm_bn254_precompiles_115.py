@@ -96,14 +96,133 @@ VT_SLOT = {"add": 0x30, "mul": 0x38, "pair": 0x40}
 
 
 # ---------------------------------------------------------------- pure reconstruction
+
+# ---------------------------------------------------------------- model-domain validation
+def _check_int(name, value, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"{name} must be an exact int in [{lo}, {hi}]")
+
+
+def _check_mut(mut):
+    if type(mut) is not frozenset or not mut <= set(MODEL_MUTANTS):
+        raise ValueError("mut must be an exact frozenset subset of MODEL_MUTANTS")
+
+
+def _check_vt(fam, vt):
+    if type(vt) is not tuple or not vt or type(vt[0]) is not str or vt[0] not in ("ok", "err"):
+        raise ValueError("vt must be an exact tuple headed by 'ok' or 'err'")
+    if fam == "pair":
+        if vt[0] == "ok":
+            if len(vt) != 2:
+                raise ValueError("pair ok vt must be a 2-tuple")
+            _check_int("vt bool byte", vt[1], 0, 0xff)
+        else:
+            if len(vt) != 5:
+                raise ValueError("pair err vt must be a 5-tuple")
+            _check_int("vt tag", vt[1], 0, M64)
+            _check_int("vt byte 8", vt[2], 0, 0xff)
+            _check_int("vt word 9", vt[3], 0, M64)
+            _check_int("vt word 16", vt[4], 0, M64)
+    elif vt[0] == "ok":
+        if len(vt) != 2 or type(vt[1]) is not bytes or len(vt[1]) != 64:
+            raise ValueError("ok vt must carry exactly 64 result bytes")
+    else:
+        if len(vt) != 3:
+            raise ValueError("err vt must be a 3-tuple")
+        _check_int("vt err byte", vt[1], 0, 0xff)
+        if type(vt[2]) is not bytes or len(vt[2]) != 24:
+            raise ValueError("err vt must carry exactly 24 payload bytes")
+
+
+def _check_run_fields(c):
+    fam = c.get("family") if type(c) is dict else None
+    if type(fam) is not str or fam not in PAD and fam != "pair":
+        raise ValueError("family must be 'add', 'mul' or 'pair'")
+    if type(c.get("input")) is not bytes:
+        raise ValueError("input must be exact bytes")
+    _check_int("limit", c.get("limit"), 0, M64)
+    _check_int("once", c.get("once"), 0, 0xffffffff)
+    _check_int("parity", c.get("parity"), 0, 1)
+    if type(c.get("alloc_fail")) is not bool:
+        raise ValueError("alloc_fail must be an exact bool")
+    if fam == "pair":
+        _check_int("per", c.get("per"), 0, M64)
+        _check_int("base", c.get("base"), 0, M64)
+    else:
+        _check_int("cost", c.get("cost"), 0, M64)
+    _check_vt(fam, c.get("vt"))
+
+
+def _check_case(c):
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    target = c.get("target")
+    if type(target) is not str or target not in ENTRIES:
+        raise ValueError("target must name a TARGETS entry")
+    _name, entry, fam, wcost, wper, wbase = ENTRIES[target]
+    wrapper = wcost is not None or wper is not None
+    expected = {"target", "entry", "family", "wrapper", "once", "parity", "alloc_fail",
+                "ctx", "vt", "mode", "input", "limit", "cost"}
+    if fam == "pair":
+        expected |= {"w_per", "w_base"} if wrapper else {"per", "base"}
+    elif wrapper:
+        expected.add("w_cost")
+    keys = set(c)
+    if keys != expected and not (fam == "pair" and keys == expected | {"cost_hint"}):
+        raise ValueError("case keys must match the target shape exactly")
+    _check_int("entry", c["entry"], entry, entry)
+    if c["family"] != fam or type(c["family"]) is not str:
+        raise ValueError("family must match the target")
+    if type(c["wrapper"]) is not bool or c["wrapper"] is not wrapper:
+        raise ValueError("wrapper must match the target")
+    if type(c["mode"]) is not str or c["mode"] not in ("normal", "edge-lo", "edge-eq", "edge-hi", "oog-zero", "limit-max", "hand"):
+        raise ValueError("mode must be a known case label")
+    _check_int("ctx", c["ctx"], 0, M64)
+    if wrapper and fam == "pair":
+        _check_int("w_per", c["w_per"], wper, wper)
+        _check_int("w_base", c["w_base"], wbase, wbase)
+        eff_per, eff_base = wper, wbase
+    elif wrapper:
+        _check_int("w_cost", c["w_cost"], wcost, wcost)
+        eff_per = eff_base = None
+    elif fam == "pair":
+        _check_int("per", c["per"], 0, M64)
+        _check_int("base", c["base"], 0, M64)
+        eff_per, eff_base = c["per"], c["base"]
+    else:
+        eff_per = eff_base = None
+    if fam == "pair" or wrapper:
+        _check_int("cost", c["cost"], 0, 0)
+    if "cost_hint" in c:
+        nn = len(c["input"]) // 192 if type(c.get("input")) is bytes else -1
+        if type(c["cost_hint"]) is not int or c["cost_hint"] != nn * eff_per + eff_base:
+            raise ValueError("cost_hint must equal pairs*per + base")
+    # run-field domains, with wrapper constants folded in for pair
+    run = dict(c)
+    if fam == "pair" and wrapper:
+        run["per"], run["base"] = wper, wbase
+    elif wrapper:
+        run["cost"] = wcost
+    _check_run_fields(run)
+
+
 def stale(n):
-    if type(n) is not int:
-        raise ValueError('stale requires exact int n')
+    if type(n) is not int or n < 0:
+        raise ValueError('stale requires exact non-negative int n')
     return bytes([STACK_FILL]) * n
 
 
 def model_run(c, mut=frozenset(), under_wrapper=False):
     """Reconstruct the body at the entry: returns (out bytes, events, panic).  c carries the decoded arguments."""
+    _check_mut(mut)
+    if type(under_wrapper) is not bool:
+        raise ValueError("under_wrapper must be an exact bool")
+    if under_wrapper:
+        _check_run_fields(c)
+    else:
+        _check_case(c)
+        if c["wrapper"]:
+            raise ValueError("model_run reconstructs a body; wrapper cases go through model_wrapper")
     fam = c["family"]
     fill = STACK_FILL if under_wrapper else OUT_FILL
     out = bytearray([fill]) * 0x28
@@ -209,6 +328,10 @@ def model_run(c, mut=frozenset(), under_wrapper=False):
 
 def model_wrapper(c, mut=frozenset()):
     """Reconstruct a wrapper: constants for the body, then widen the 0x28-byte result to the 0x58-byte frame."""
+    _check_mut(mut)
+    _check_case(c)
+    if not c["wrapper"]:
+        raise ValueError("model_wrapper reconstructs a wrapper; body cases go through model_run")
     fam = c["family"]
     inner = dict(c)
     if fam == "pair":
@@ -241,6 +364,8 @@ def model_wrapper(c, mut=frozenset()):
 
 
 def model(c, mut=frozenset()):
+    _check_mut(mut)
+    _check_case(c)
     return (model_wrapper if c["wrapper"] else model_run)(c, mut)
 
 
@@ -359,6 +484,7 @@ def setup(m, c):
 
 
 def run_case(m, c):
+    _check_case(c)
     m.reset()
     events = setup(m, c)
     for k, v in zip(SAVED_REGS, SAVED):
@@ -435,10 +561,17 @@ PER_TARGET = {"add-run": 1300, "mul-run": 1300, "pair-run": 1500, "add-wrap-150"
 
 
 def rand_bytes(s, n):
+    if type(s) is not Stream:
+        raise ValueError("rand_bytes requires an exact Stream")
+    _check_int("n", n, 0, M64)
     return s.take(n)
 
 
 def vt_result(s, fam):
+    if type(s) is not Stream:
+        raise ValueError("vt_result requires an exact Stream")
+    if type(fam) is not str or fam not in ("add", "mul", "pair"):
+        raise ValueError("fam must be 'add', 'mul' or 'pair'")
     r = s.below(10)
     if fam == "pair":
         if r < 5:
@@ -451,6 +584,10 @@ def vt_result(s, fam):
 
 
 def make_case(s, t):
+    if type(s) is not Stream:
+        raise ValueError("make_case requires an exact Stream")
+    if type(t) is not tuple or t not in TARGETS:
+        raise ValueError("t must be an exact TARGETS entry")
     name, entry, fam, wcost, wper, wbase = t
     wrapper = wcost is not None or wper is not None
     c = {"target": name, "entry": entry, "family": fam, "wrapper": wrapper, "once": s.pick([0] * 6 + [1, 2, 0xffffffff]),
@@ -651,7 +788,17 @@ def controls(image, cases, decoded):
 def outcome(c, want):
     if type(c) is not dict or type(want) is not tuple:
         raise ValueError('outcome requires exact dict case and tuple want')
+    if type(c.get("wrapper")) is not bool or type(c.get("family")) is not str or c["family"] not in ("add", "mul", "pair"):
+        raise ValueError('outcome requires exact bool wrapper and known family')
+    if len(want) != 3:
+        raise ValueError('outcome requires a 3-tuple want')
     out, events, panic = want
+    if type(out) is not bytes or len(out) < 16:
+        raise ValueError('outcome requires exact bytes out of at least 16 bytes')
+    if type(events) is not list or any(type(e) is not tuple or not e or type(e[0]) is not str for e in events):
+        raise ValueError('outcome requires an exact list of event tuples')
+    if panic is not None and type(panic) is not str:
+        raise ValueError('outcome requires panic to be None or an exact str')
     pre = ("wrap/" if c["wrapper"] else "body/") + c["family"] + "/"
     if panic:
         return pre + "panic:" + panic
@@ -670,6 +817,7 @@ def outcome(c, want):
 
 
 def arg_text(c):
+    _check_case(c)
     if c["family"] == "pair":
         price = f"per={c['per']:#x},base={c['base']:#x}" if "per" in c else f"per={c['w_per']},base={c['w_base']}"
     else:
