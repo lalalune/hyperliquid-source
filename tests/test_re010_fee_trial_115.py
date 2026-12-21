@@ -556,5 +556,34 @@ class ExpectExactTests(_ut.TestCase):
                 TOOL_MOD.Image.expect(stub, va, prefix, executable)
         self.assertEqual(TOOL_MOD.Image.expect(stub, 0x1000, b"\x90"), b"\x90")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = subject.Image.__new__(subject.Image)
+        img.data = b"12345678" * 4
+        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+                     "address": 0x1000, "size": 32, "offset": 0}]
+        img.relocations = {0x2000: (8, 0x3000, 0)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().relative_relocation(0x2000)[:2],
+                         (0x3000, 0))
+        for field in ("data", "secs"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        for field in ("data", "relocations"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.relative_relocation(0x2000)
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.dynamic_import(0x2000)
+
+
 if __name__ == "__main__":
     _ut.main()
