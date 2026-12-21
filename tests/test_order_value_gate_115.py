@@ -553,5 +553,43 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the price slot, or a
+        # price parked in a subclass __dict__ beside the unset
+        # slot, supplied the field to spec through attribute
+        # lookup; a deleted slot crashed raw. Exact stored
+        # slots behave the same.
+        class Shadow(tool.Case):
+            price = 1
+
+        class DictCase(tool.Case):
+            pass
+
+        def copy_into(case):
+            base = base_case()
+            for name in tool.Case.__slots__:
+                setattr(case, name, getattr(base, name))
+            return case
+
+        case = copy_into(Shadow())
+        del case.price
+        with self.assertRaises(ValueError):
+            tool.spec(case)
+        case = copy_into(Shadow())
+        with self.assertRaises(ValueError):
+            tool.spec(case)
+        case = copy_into(DictCase())
+        del case.price
+        case.__dict__["price"] = 2 * 10 ** 10
+        with self.assertRaises(ValueError):
+            tool.spec(case)
+        case = base_case()
+        del case.price
+        with self.assertRaises(ValueError):
+            tool.spec(case)
+        self.assertEqual(tool.spec(base_case()), ("tag", tool.TAG_OK))
+
 if __name__ == "__main__":
     unittest.main()
