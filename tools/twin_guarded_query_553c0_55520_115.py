@@ -84,10 +84,16 @@ def _check_holder_out(holder, out):
         raise ValueError("holder is not an exact modelled holder")
     if type(out) is not Triple:
         raise ValueError("out is not an exact modelled triple")
-    if type(holder.ops) is not list or type(holder.freed) is not list:
+    # Sentinel getattr: a deleted attribute is a respelling that
+    # refuses here, not a raw AttributeError past the gate.
+    if type(getattr(holder, "ops", _UNSET)) is not list \
+            or type(getattr(holder, "freed", _UNSET)) is not list:
         raise ValueError("holder ops/freed must be exact lists")
-    if holder.locked is not False:
+    if getattr(holder, "locked", _UNSET) is not False:
         raise ValueError("holder mutex is not in the unlocked state")
+    if getattr(holder, "flag", _UNSET) is _UNSET \
+            or getattr(holder, "flag_at_reread", _UNSET) is _UNSET:
+        raise ValueError("holder flag slots are missing")
 
 
 class Holder:
@@ -140,12 +146,19 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         ops_list, freed_list = holder.ops, holder.freed
         ops_before, freed_before = list(ops_list), list(freed_list)
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
-        if holder.ops is not ops_list or holder.freed is not freed_list \
+        # Sentinel getattr: an inner that deletes holder.ops or
+        # out.ptr respells the state exactly like replacing it, so
+        # deletion takes the same ValueError-and-restore path
+        # instead of leaking a raw AttributeError.
+        out_code = getattr(out, "code", _UNSET)
+        out_tag = getattr(out, "tag", _UNSET)
+        if getattr(holder, "ops", _UNSET) is not ops_list \
+                or getattr(holder, "freed", _UNSET) is not freed_list \
                 or ops_list != ops_before or freed_list != freed_before \
-                or holder.locked is not True \
-                or type(out.code) is not int or out.code != 0 \
-                or type(out.tag) is not int or out.tag != 0 \
-                or out.ptr is not None:
+                or getattr(holder, "locked", _UNSET) is not True \
+                or type(out_code) is not int or out_code != 0 \
+                or type(out_tag) is not int or out_tag != 0 \
+                or getattr(out, "ptr", _UNSET) is not None:
             ops_list[:] = ops_before
             freed_list[:] = freed_before
             holder.ops, holder.freed = ops_list, freed_list
@@ -163,7 +176,8 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         # not (an __and__ override aliases the null test in
         # probe_call); exact int/str and opaque tokens pass.
         if isinstance(temp.ptr, (int, str, float, complex)) \
-                and type(temp.ptr) not in (int, str):
+                and type(temp.ptr) is not int \
+                and type(temp.ptr) is not str:
             raise ValueError("temp pointer is not a pointer token/qword")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
@@ -181,10 +195,11 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     finally:
         # Normal path releases here; the exception path releases via the
         # cleanup fragment and rethrows (the output stays zeroed).
-        if holder.locked is True:
+        if getattr(holder, "locked", _UNSET) is True:
             holder.locked = False
-            if type(holder.ops) is list:
-                holder.ops.append("release")
+            ops_now = getattr(holder, "ops", _UNSET)
+            if type(ops_now) is list:
+                ops_now.append("release")
 
 
 def probe_call(holder, out, inner, key_struct, caller_arg, key16, pair16):
