@@ -369,6 +369,10 @@ def symbol_relocation(data, secs, slot):
 
 
 def assert_pins(data, secs, pins=PINS):
+    # A malformed pin (non-str label/expected, bool va) crashed
+    # fromhex/concatenation unclearly or read the wrong window.
+    if type(pins) not in (tuple, list) or any(type(p) is not tuple or len(p) != 3 or type(p[0]) is not str or type(p[1]) is not int or type(p[2]) is not str for p in pins):
+        raise ValueError('assert_pins requires exact (str label, int va, str expected) pins')
     result = []
     for label, va, expected in pins:
         raw, sec, off = read_va(data, secs, va, len(bytes.fromhex(expected)), executable=True)
