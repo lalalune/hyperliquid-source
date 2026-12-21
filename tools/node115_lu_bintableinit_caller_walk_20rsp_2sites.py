@@ -818,6 +818,37 @@ def _collect(obj, out, skipped):
             _collect(v, out, skipped)
 
 
+
+def scan_priors(paths):
+    """Scan prior records.json paths for claimed ranges.
+
+    Returns ``(priors, skipped)`` where ``skipped`` is the one-element
+    counter ``collect`` uses.  An unreadable file, malformed JSON, or
+    a malformed claimed range all increment ``skipped``; nothing is
+    silently excluded, and ``check_priors_skipped`` turns any such
+    skip into a failing check so disjointness cannot pass on a
+    partial prior corpus.
+    """
+    if type(paths) is not list and type(paths) is not tuple:
+        raise ValueError("scan_priors paths must be an exact list/tuple")
+    priors, skipped = [], [0]
+    for d in paths:
+        try:
+            collect(_parse_json(_read_file(d, "prior records"),
+                                "prior records"), priors, skipped)
+        except Exception:
+            skipped[0] += 1
+    return priors, skipped
+
+
+def check_priors_skipped(skipped):
+    """Fail unless every prior record was read and collected."""
+    if type(skipped) is not list or len(skipped) != 1 \
+            or type(skipped[0]) is not int or skipped[0] < 0:
+        raise ValueError("priors skipped must be a one-element counter")
+    check("collector skipped 0", skipped[0] == 0, str(skipped[0]))
+
+
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
@@ -1076,16 +1107,10 @@ def main(argv=()):
     # prior record counts as skipped instead of being silently
     # swallowed, and own claimed exhibit ranges (not just WINDOW)
     # are checked against priors.
-    priors, skipped = [], [0]
     paths = set(glob.glob(os.path.join(
         ROOT, "research", "work-items", "*", "records.json")))
     paths |= set(prior_corpus.paths(ROOT, "*/records.json"))
-    for d in sorted(paths):
-        try:
-            collect(_parse_json(_read_file(d, "prior records"),
-                                "prior records"), priors, skipped)
-        except Exception:
-            skipped[0] += 1
+    priors, skipped = scan_priors(sorted(paths))
     own, own_skipped = [], [0]
     collect(rec, own, own_skipped)
     overlaps = [(o, p) for o in own for p in priors
@@ -1093,6 +1118,7 @@ def main(argv=()):
     check("disjointness NONE", not overlaps, str(overlaps[:3]))
     check("own collector skipped 0", own_skipped[0] == 0,
           str(own_skipped[0]))
+    check_priors_skipped(skipped)
     check("priors scanned", prior_corpus.is_verified(ROOT),
           str(len(priors)))
     print("INFO priors scanned:", len(priors),
