@@ -50,6 +50,10 @@ LEA_RE = re.compile(rb"\x48\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]")
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print("FAIL:", msg)
     sys.exit(1)
 
