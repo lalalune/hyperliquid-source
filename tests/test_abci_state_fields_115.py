@@ -182,5 +182,34 @@ class TruncatedInputRegressionTests(unittest.TestCase):
     def test_render_allows_bind_tuple_starts(self):
         self.assertIn(b'"locus"', packet.render({'s': [('locus', '0x1')]}))
 
+class ExactFdeFieldKeysTests(unittest.TestCase):
+    def test_respelled_fde_start_end_do_not_supply_extent(self):
+        class Resp(str):
+            pass
+
+        body73 = b'\x49\x8d\x87\x00\x00\x00\x00' * 73
+        exact = {'start': packet.BUILDER[0], 'end': packet.BUILDER[1]}
+        for field in ('start', 'end'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in exact.items()}
+            with mock.patch.object(
+                    packet, 'text',
+                    lambda d: (packet.BUILDER[0], body73)):
+                with self.assertRaises(ValueError):
+                    packet.builder(b'', [respelled])
+            with self.assertRaises(ValueError):
+                packet.matcher(b'', [{Resp(k) if k == field else k: v
+                                      for k, v in
+                                      {'start': packet.MATCHER[0],
+                                       'end': packet.MATCHER[1]}.items()}])
+        # A respelled record that does not spell the extent is a
+        # non-hit, and the exact record still binds.
+        other = {Resp('start'): 0, Resp('end'): 1}
+        with mock.patch.object(
+                packet, 'text', lambda d: (packet.BUILDER[0], body73)):
+            self.assertEqual(
+                len(packet.builder(b'', [other, exact])[1]), 58)
+
+
 if __name__ == '__main__':
     unittest.main()
