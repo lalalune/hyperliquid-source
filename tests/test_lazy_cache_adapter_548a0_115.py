@@ -414,3 +414,53 @@ def test_deleted_modelled_fields_refuse_cleanly():
     out = Out("o")
     adapter(out, holder, b"", [], 42, [], allocate=42)
     assert out.writes[0x00] == ("dword", 11)
+
+def test_respelled_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled holder/slot/out fields refuse on
+    # the arm that reads them, and the key buffer stays unread
+    # on the cached arm.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("respelled field accepted")
+
+    for name in ("cache", "g540"):
+        holder = respell(_fresh_holder(), name)
+        events = []
+        refuses(lambda h=holder, e=events: adapter(
+            Out("o"), h, _x(), [7], None, e))
+        assert events == []
+    for name in ("record", "key"):
+        holder = _fresh_holder()
+        respell(holder.cache, name)
+        events = []
+        refuses(lambda h=holder, e=events: adapter(
+            Out("o"), h, _x(), [7], None, e))
+        assert events == [("acquire",)]
+        assert holder.cache.present == 0
+    out = respell(Out("o"), "writes")
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    refuses(lambda: adapter(out, holder, _x(), [7], None, []))
+    # The key buffer is unread on the cached arm.
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    respell(holder.cache, "key")
+    out = Out("o")
+    adapter(out, holder, b"", [], 42, [], allocate=42)
+    assert out.writes[0x00] == ("dword", 11)
+    holder = _fresh_holder()
+    out = Out("o")
+    assert adapter(out, holder, _x(), [7], None, []) is out
+    assert holder.cache.present == 1
+    assert holder.cache.record.g == 0x1122334455667788
