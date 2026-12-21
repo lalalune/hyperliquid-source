@@ -84,6 +84,41 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
             "0x5f4ad47ff6a6f14e393ab0605191f836f96905dc62bdeaec47cd7c0f99d4e10b",
         )
 
+    def test_canonical_hex_spelling_only(self):
+        # bytes.fromhex() accepts embedded whitespace and a missing
+        # 0x prefix, so spaced/unprefixed address and salt spellings
+        # used to digest identically to the canonical fields.
+        values = evidence.make_vector()["values"]
+
+        def mutated(**changes):
+            out = {**values, "domain": dict(values["domain"])}
+            for key, value in changes.items():
+                out["domain"][key[7:]] = value
+            return out
+
+        for bad in ("00 " * 20, "00\t" * 20, "00" * 20,
+                    "0X" + "00" * 20, "0x" + "00" * 19,
+                    "0x" + "00" * 21, "0x" + "0g" * 20):
+            with self.assertRaises(ValueError):
+                evidence.word_address(bad)
+            with self.assertRaises(ValueError):
+                evidence.make_vector(
+                    mutated(**{"domain.verifyingContract": bad}))
+        for bad in ("00 " * 32, "00" * 32, "0X" + "00" * 32,
+                    "0x" + "00" * 31, "0x" + "00" * 33):
+            with self.assertRaises(ValueError):
+                evidence.make_vector(mutated(**{"domain.salt": bad}))
+        # Canonical spellings (checksummed mixed case included)
+        # still digest to the pinned vector.
+        self.assertEqual(
+            evidence.word_address("0x" + "aA" * 20),
+            bytes(12) + bytes.fromhex("aa" * 20),
+        )
+        self.assertEqual(
+            evidence.make_vector(mutated())["final"]["digest"],
+            "0x5f4ad47ff6a6f14e393ab0605191f836f96905dc62bdeaec47cd7c0f99d4e10b",
+        )
+
     def test_target_static_chain(self):
         result = evidence.verify_target(self.data)
         self.assertEqual(result["target_sha256"], evidence.DIGEST)
