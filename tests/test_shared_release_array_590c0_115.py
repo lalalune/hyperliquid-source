@@ -192,3 +192,42 @@ def test_exact_holder_elements_control_string_shapes():
         except ValueError:
             pass
     assert ctrl.use == 2 and not ctrl.disposed
+
+
+def test_exact_holder_and_element_keys():
+    # A str-subclass key compares/hash equal to the documented
+    # field name, so respelled holder/element maps were read as
+    # the documented record; extra fields were ignored and a
+    # missing field crashed raw with KeyError. All refuse as
+    # ValueError, and a malformed later element leaves the
+    # earlier control untouched.
+    class Respelled(str):
+        pass
+
+    ctrl = Control(2, 2)
+    for holder in ({Respelled("elements"): [], "buffer": 0x40},
+                   {"elements": [], Respelled("buffer"): 0x40},
+                   {"elements": [], "buffer": 0x40, "bogus": 1},
+                   {"elements": []},
+                   {"buffer": 0x40},
+                   _holder([{Respelled("control"): None,
+                             "string": ("short",)}], 0x40),
+                   _holder([{"control": None,
+                             Respelled("string"): ("short",)}], 0x40),
+                   _holder([{"control": None, "string": ("short",),
+                             "bogus": 1}], 0x40),
+                   _holder([{"control": None}], 0x40),
+                   _holder([{"string": ("short",)}], 0x40),
+                   _holder([_elem(ctrl, ("short",)),
+                            {"control": None}], 0x40)):
+        try:
+            release_array(holder)
+            raise AssertionError("inexact keys did not raise: %r"
+                                 % (holder,))
+        except ValueError:
+            pass
+    assert ctrl.use == 2 and not ctrl.disposed
+    # The documented exact shapes still release.
+    ops = release_array(_holder([_elem(None, ("short",))], 0x40))
+    assert ops == [(0, "skip_null_control"), (0, "skip_short_string"),
+                   ("free_buffer", 0x40)], ops
