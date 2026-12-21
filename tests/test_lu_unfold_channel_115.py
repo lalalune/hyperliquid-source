@@ -131,5 +131,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_negative_size_and_unknown_kind_refused(self):
+        # A negative size used to pass containment and slice back
+        # almost the whole image; ff15 silently got a lea census.
+        for fn, args in ((packet.read_va, (b'', 0x1000, -1)),
+                         (packet.read_va, (b'', -1, 4)),
+                         (packet.target, (b'', 0x1000, 'bogus')),
+                         (packet.census, (b'', 0x1000, 'ff15')),
+                         (packet.census, (b'', 0x1000, 'bogus')),
+                         (packet.census, (b'', 0x1000, 'E8'))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
