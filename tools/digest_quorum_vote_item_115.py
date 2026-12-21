@@ -158,6 +158,13 @@ def bind(data, fdes):
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
+        # An FDE extent is a qword VA range [start, end): a negative,
+        # empty, reversed or wider-than-qword extent names no frame
+        # in the #115 image, yet a malformed non-twin record was
+        # silently ignored and an empty twin extent reached
+        # twin_diff as a zero-length body.
+        if not 0 <= fde['start'] < fde['end'] <= 1 << 64:
+            raise ValueError('fde extent is not a qword VA range')
         if fde['start'] in (UPDATE_A, UPDATE_B):
             if fde['start'] in seen:
                 raise ValueError('duplicate update twin extent')
