@@ -35,6 +35,7 @@ pub mod outcome;
 pub mod outcome_orders;
 pub mod perp_activation;
 pub mod perp_append;
+pub mod perp_batch;
 pub mod perp_caps;
 pub mod perp_distribution;
 pub mod perp_fill_fees;
