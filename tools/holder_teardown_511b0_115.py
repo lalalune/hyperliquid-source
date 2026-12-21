@@ -29,7 +29,11 @@ calls, ("call", callee, ptr) for destructor calls, and
 ("delete", ptr, size) for sized deletes.
 
 Shapes are read exactly: holder/record/item must be plain dicts,
-arrays plain lists or tuples, and every qword a plain int. The whole
+arrays plain lists or tuples, and every qword a plain int. The
+model's own cleared markers, when present, must be exact bools and
+must not already be set: a torn-down holder is refused instead of
+re-emitting destructor calls and sized deletes for heap segments
+that were already cleared. The whole
 holder is read once into a validated plan before the first event or
 mutation, so a malformed shape is refused side-effect-free and no
 slot can change meaning between validation and teardown. Slots the
@@ -70,6 +74,21 @@ def _snapshot(name, value):
         raise ValueError("%s is not a plain list/tuple: %r"
                          % (name, value))
     return list(value)
+
+
+def _cleared(container, key):
+    """A cleared marker the model itself writes: absent or exact
+    False means not yet torn down. A non-bool spelling (1, "junk")
+    is not that marker, and exact True means this segment was
+    already cleared, so tearing it down again would double-emit
+    its destructor calls / sized deletes."""
+    if key not in container:
+        return
+    value = container[key]
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool: %r" % (key, value))
+    if value:
+        raise ValueError("%s already cleared" % (key,))
 
 
 def _field(container, key):
@@ -121,6 +140,8 @@ def _record_plan(record):
         "inline_items", "heap_items", "inline_count", "ptrs_inline",
         "ptrs_heap", "ptr_count", "heap_items_cleared",
         "ptrs_heap_cleared"})
+    _cleared(record, "heap_items_cleared")
+    _cleared(record, "ptrs_heap_cleared")
     inline_items = _snapshot("inline_items",
                              _field(record, "inline_items"))
     heap_items = _snapshot("heap_items", _field(record, "heap_items"))
@@ -173,6 +194,8 @@ def _holder_plan(holder):
         "records", "phase2_inline", "phase2_heap", "phase2_count",
         "phase3_inline", "phase3_heap", "phase3_count", "tail_scalar",
         "phase2_heap_cleared", "phase3_heap_cleared"})
+    _cleared(holder, "phase2_heap_cleared")
+    _cleared(holder, "phase3_heap_cleared")
     records = [_record_plan(record)
                for record in _snapshot("records",
                                        _field(holder, "records"))]
