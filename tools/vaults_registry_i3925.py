@@ -196,7 +196,13 @@ def _by_id(new_windows):
     way rather than dying on a bare subscript or being written as
     JSON that does not round-trip.
     """
-    if isinstance(new_windows, (str, bytes, dict)):
+    # The replacement set is the documented list of window records:
+    # a tuple/generator/set spelling walks records the caller never
+    # listed, a list subclass can spell its iteration (yielding a
+    # record that is not in the list), and a non-iterable dies on a
+    # bare TypeError instead of refusing like the other mistyped
+    # inputs on this write path.
+    if type(new_windows) is not list:
         raise ValueError("new windows must be a list of window records")
     todo = {}
     for w in new_windows:
