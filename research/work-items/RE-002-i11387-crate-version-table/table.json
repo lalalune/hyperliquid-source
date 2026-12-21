@@ -1,13 +1,16 @@
 {
  "directories": 131,
  "inputs": {
+  "research/work-items/RE-002-i11387-crate-version-table/published.json": "0611c4709dcd7b25e38cc2f22c1d57d4b96e339fc1681cf604a74749fdf38933",
   "research/work-items/RE-002-i11387-serde-release-bound/records.json": "b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9",
   "research/work-items/RE-002-node115-data-objects/crate-releases.json": "3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5"
  },
  "issue": 11387,
  "rows": [
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit"
+   ],
    "crate": "alloy-consensus",
    "directory": "alloy-consensus",
    "evidence": {
@@ -34,7 +37,15 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [
+     "2.2.0",
+     "2.3.0"
+    ],
+    "tested": 152
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -47,9 +58,12 @@
      }
     }
    },
-   "status": "unknown",
+   "status": "range",
    "strength": "positions",
-   "versions": []
+   "versions": [
+    "2.2.0",
+    "2.3.0"
+   ]
   },
   {
    "basis": [
@@ -81,7 +95,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -130,7 +149,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -152,7 +176,9 @@
   {
    "basis": [
     "replayed_location_fit",
-    "imported_location_fit"
+    "imported_location_fit",
+    "published_location_fit",
+    "dependency_requirement"
    ],
    "crate": "alloy-eips",
    "directory": "alloy-eips",
@@ -182,7 +208,25 @@
     "status": "exact"
    },
    "label": null,
-   "refinement_excluded": [],
+   "published": {
+    "fits": [
+     "2.1.1",
+     "2.2.0",
+     "2.3.0",
+     "2.4.0",
+     "2.4.1",
+     "2.4.2"
+    ],
+    "tested": 152
+   },
+   "refinement_excluded": [
+    "2.1.1"
+   ],
+   "refused_by": {
+    "2.1.1": [
+     "alloy-consensus"
+    ]
+   },
    "replayed": {
     "fits": [
      "2.1.1"
@@ -197,10 +241,14 @@
      }
     }
    },
-   "status": "exact",
+   "status": "range",
    "strength": "positions",
    "versions": [
-    "2.1.1"
+    "2.2.0",
+    "2.3.0",
+    "2.4.0",
+    "2.4.1",
+    "2.4.2"
    ]
   },
   {
@@ -232,7 +280,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -276,7 +329,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.7.3"
@@ -301,7 +359,10 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit",
+    "dependency_requirement"
+   ],
    "crate": "alloy-rlp",
    "directory": "alloy-rlp",
    "evidence": {
@@ -327,7 +388,22 @@
     "status": "no cached release fits"
    },
    "label": null,
-   "refinement_excluded": [],
+   "published": {
+    "fits": [
+     "0.3.6",
+     "0.3.15",
+     "0.3.16"
+    ],
+    "tested": 20
+   },
+   "refinement_excluded": [
+    "0.3.6"
+   ],
+   "refused_by": {
+    "0.3.6": [
+     "alloy-consensus"
+    ]
+   },
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -340,9 +416,12 @@
      }
     }
    },
-   "status": "unknown",
+   "status": "range",
    "strength": "weak",
-   "versions": []
+   "versions": [
+    "0.3.15",
+    "0.3.16"
+   ]
   },
   {
    "basis": [
@@ -374,7 +453,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -419,7 +503,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -469,7 +558,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -522,7 +616,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.86"
@@ -573,7 +672,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -615,7 +719,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -660,7 +769,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -705,7 +819,12 @@
     "status": "exact"
    },
    "label": "0.5.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -748,7 +867,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.7.9"
@@ -801,7 +925,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -844,7 +973,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -886,7 +1020,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -928,7 +1067,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -974,7 +1118,12 @@
     "status": "exact"
    },
    "label": "0.20.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.20.0"
@@ -1025,7 +1174,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1075,7 +1229,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1119,7 +1278,12 @@
     "status": "exact"
    },
    "label": "0.9.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1180,7 +1344,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1220,7 +1389,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1264,7 +1438,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.11.1"
@@ -1292,7 +1471,9 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit"
+   ],
    "crate": "bzip2-sys",
    "directory": "bzip2-sys",
    "evidence": {
@@ -1317,7 +1498,23 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [
+     "0.1.3",
+     "0.1.4",
+     "0.1.5",
+     "0.1.6",
+     "0.1.7",
+     "0.1.8+1.0.8",
+     "0.1.9+1.0.8",
+     "0.1.10+1.0.8",
+     "0.1.11+1.0.8",
+     "0.1.12+1.0.8"
+    ],
+    "tested": 15
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1330,9 +1527,20 @@
      }
     }
    },
-   "status": "unknown",
+   "status": "range",
    "strength": "weak",
-   "versions": []
+   "versions": [
+    "0.1.3",
+    "0.1.4",
+    "0.1.5",
+    "0.1.6",
+    "0.1.7",
+    "0.1.8+1.0.8",
+    "0.1.9+1.0.8",
+    "0.1.10+1.0.8",
+    "0.1.11+1.0.8",
+    "0.1.12+1.0.8"
+   ]
   },
   {
    "basis": [
@@ -1367,7 +1575,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.4.38"
@@ -1419,7 +1632,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1463,7 +1681,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1515,7 +1738,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1558,7 +1786,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1608,7 +1841,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1655,7 +1893,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1668,7 +1911,10 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit",
+    "dependency_requirement"
+   ],
    "crate": "ethabi",
    "directory": "ethabi",
    "evidence": {
@@ -1693,15 +1939,36 @@
     "status": "no cached release fits"
    },
    "label": null,
-   "refinement_excluded": [],
+   "published": {
+    "fits": [
+     "17.1.0",
+     "17.2.0",
+     "18.0.0"
+    ],
+    "tested": 44
+   },
+   "refinement_excluded": [
+    "17.1.0",
+    "17.2.0"
+   ],
+   "refused_by": {
+    "17.1.0": [
+     "ethers-core"
+    ],
+    "17.2.0": [
+     "ethers-core"
+    ]
+   },
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "unknown",
+   "status": "exact",
    "strength": "positions",
-   "versions": []
+   "versions": [
+    "18.0.0"
+   ]
   },
   {
    "basis": [
@@ -1731,7 +1998,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1774,7 +2046,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.2.0"
@@ -1826,7 +2103,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1869,7 +2151,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -1911,7 +2198,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.3.34"
@@ -1964,7 +2256,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.3.31"
@@ -2017,7 +2314,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2063,7 +2365,12 @@
     "status": "exact"
    },
    "label": "0.15.2",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.15.2"
@@ -2129,7 +2436,12 @@
     "status": "exact"
    },
    "label": "0.16.1",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2193,7 +2505,12 @@
     "status": "exact"
    },
    "label": "0.2.12",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2235,7 +2552,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2275,7 +2597,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2319,7 +2646,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2360,7 +2692,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2404,7 +2741,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2447,7 +2789,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2489,7 +2836,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2532,7 +2884,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2545,7 +2902,11 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "replayed_location_fit",
+    "published_location_fit",
+    "dependency_requirement"
+   ],
    "crate": "impl-serde",
    "directory": "impl-serde",
    "evidence": {
@@ -2570,22 +2931,40 @@
     "status": "no cached release fits"
    },
    "label": null,
-   "refinement_excluded": [],
+   "published": {
+    "fits": [
+     "0.4.0",
+     "0.5.0"
+    ],
+    "tested": 11
+   },
+   "refinement_excluded": [
+    "0.5.0"
+   ],
+   "refused_by": {
+    "0.5.0": [
+     "primitive-types"
+    ]
+   },
    "replayed": {
-    "fits": [],
+    "fits": [
+     "0.4.0"
+    ],
     "sources_disagree": [],
     "tested": {
      "0.4.0": {
-      "agreeing": 6,
+      "agreeing": 12,
       "sources": [
        "src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0"
       ]
      }
     }
    },
-   "status": "unknown",
+   "status": "exact",
    "strength": "positions",
-   "versions": []
+   "versions": [
+    "0.4.0"
+   ]
   },
   {
    "basis": [
@@ -2617,7 +2996,12 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "2.10.0"
@@ -2689,7 +3073,12 @@
     "status": "exact"
    },
    "label": "0.13.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2734,7 +3123,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.11"
@@ -2762,7 +3156,9 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit"
+   ],
    "crate": "jsonrpsee-core",
    "directory": "jsonrpsee-core",
    "evidence": {
@@ -2789,15 +3185,32 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [
+     "0.25.0",
+     "0.25.1",
+     "0.26.0",
+     "0.26.1",
+     "0.26.2"
+    ],
+    "tested": 54
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "unknown",
+   "status": "range",
    "strength": "positions",
-   "versions": []
+   "versions": [
+    "0.25.0",
+    "0.25.1",
+    "0.26.0",
+    "0.26.1",
+    "0.26.2"
+   ]
   },
   {
    "basis": [
@@ -2830,7 +3243,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2874,7 +3292,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2918,7 +3341,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2958,7 +3386,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -2998,7 +3431,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3041,7 +3479,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3084,7 +3527,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3126,7 +3574,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3170,7 +3623,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "2.8.2"
@@ -3233,7 +3691,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3277,7 +3740,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.2.5"
@@ -3302,7 +3770,9 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit"
+   ],
    "crate": "native-tls",
    "directory": "native-tls",
    "evidence": {
@@ -3328,15 +3798,24 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [
+     "0.2.12"
+    ],
+    "tested": 25
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "unknown",
+   "status": "exact",
    "strength": "weak",
-   "versions": []
+   "versions": [
+    "0.2.12"
+   ]
   },
   {
    "basis": [
@@ -3366,7 +3845,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3408,7 +3892,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3458,7 +3947,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.21.4"
@@ -3509,7 +4003,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3522,7 +4021,10 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit",
+    "dependency_requirement"
+   ],
    "crate": "openssl-sys",
    "directory": "openssl-sys",
    "evidence": {
@@ -3547,15 +4049,76 @@
     "status": "no cached release fits"
    },
    "label": null,
-   "refinement_excluded": [],
+   "published": {
+    "fits": [
+     "0.7.7",
+     "0.7.8",
+     "0.7.9",
+     "0.7.10",
+     "0.7.11",
+     "0.7.12",
+     "0.7.13",
+     "0.7.14",
+     "0.9.107",
+     "0.9.108",
+     "0.9.109"
+    ],
+    "tested": 185
+   },
+   "refinement_excluded": [
+    "0.7.10",
+    "0.7.11",
+    "0.7.12",
+    "0.7.13",
+    "0.7.14",
+    "0.7.7",
+    "0.7.8",
+    "0.7.9",
+    "0.9.107",
+    "0.9.108"
+   ],
+   "refused_by": {
+    "0.7.10": [
+     "openssl"
+    ],
+    "0.7.11": [
+     "openssl"
+    ],
+    "0.7.12": [
+     "openssl"
+    ],
+    "0.7.13": [
+     "openssl"
+    ],
+    "0.7.14": [
+     "openssl"
+    ],
+    "0.7.7": [
+     "openssl"
+    ],
+    "0.7.8": [
+     "openssl"
+    ],
+    "0.7.9": [
+     "openssl"
+    ],
+    "0.9.107": [
+     "openssl"
+    ],
+    "0.9.108": [
+     "openssl"
+    ]
+   },
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "unknown",
+   "status": "exact",
    "strength": "weak",
-   "versions": []
+   "versions": [
+    "0.9.109"
+   ]
   },
   {
    "basis": [
@@ -3588,7 +4151,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.12.3"
@@ -3639,7 +4207,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.9.12"
@@ -3691,7 +4264,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -3732,7 +4310,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.12.2"
@@ -3787,7 +4370,12 @@
     "status": "exact"
    },
    "label": "0.8.5",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.8.5"
@@ -3859,7 +4447,12 @@
     "status": "exact"
    },
    "label": "0.3.1",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.3.1"
@@ -3914,7 +4507,12 @@
     "status": "exact"
    },
    "label": "0.6.4",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.6.4"
@@ -3978,7 +4576,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.10.0"
@@ -4030,7 +4633,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.12.1"
@@ -4083,7 +4691,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "41.0.0"
@@ -4136,7 +4749,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4180,7 +4798,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4223,7 +4846,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4267,7 +4895,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4311,7 +4944,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4354,7 +4992,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4397,7 +5040,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4440,7 +5088,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.3.0"
@@ -4490,7 +5143,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.21.0"
@@ -4512,7 +5170,9 @@
    ]
   },
   {
-   "basis": [],
+   "basis": [
+    "published_location_fit"
+   ],
    "crate": "ruint",
    "directory": "ruint",
    "evidence": {
@@ -4539,7 +5199,14 @@
     "status": "no cached release fits"
    },
    "label": null,
+   "published": {
+    "fits": [
+     "1.20.0"
+    ],
+    "tested": 38
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4553,9 +5220,11 @@
      }
     }
    },
-   "status": "unknown",
+   "status": "exact",
    "strength": "positions",
-   "versions": []
+   "versions": [
+    "1.20.0"
+   ]
   },
   {
    "basis": [
@@ -4586,7 +5255,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.36.0"
@@ -4635,7 +5309,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4677,7 +5356,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4720,7 +5404,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4772,7 +5461,12 @@
     "status": "exact"
    },
    "label": "0.29.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.29.0"
@@ -4825,7 +5519,12 @@
     "status": "exact"
    },
    "label": "0.30.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4875,7 +5574,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -4927,7 +5631,12 @@
     "status": "range"
    },
    "label": "0.10.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.10.0"
@@ -4982,9 +5691,14 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [
     "1.0.230"
    ],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.228",
@@ -5046,9 +5760,14 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [
     "1.0.230"
    ],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.228",
@@ -5117,7 +5836,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.152"
@@ -5182,7 +5906,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5228,7 +5957,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.10.9"
@@ -5283,7 +6017,12 @@
     "status": "range"
    },
    "label": "0.9.9",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.10.9"
@@ -5336,7 +6075,12 @@
     "status": "exact"
    },
    "label": "1.3.0",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.3.0"
@@ -5394,7 +6138,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5436,7 +6185,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5480,7 +6234,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5532,7 +6291,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.6.5"
@@ -5591,7 +6355,12 @@
     "status": "range"
    },
    "label": "0.4.10",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5645,7 +6414,12 @@
     "status": "range"
    },
    "label": "0.5.7",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "0.6.5"
@@ -5694,7 +6468,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5734,7 +6513,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5776,7 +6560,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5816,7 +6605,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -5857,7 +6651,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "2.0.2"
@@ -5911,7 +6710,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.53.1"
@@ -5972,7 +6776,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6016,7 +6825,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6059,7 +6873,12 @@
     "status": "exact"
    },
    "label": "0.4.13",
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6102,7 +6921,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6152,7 +6976,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6195,7 +7024,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6236,7 +7070,12 @@
     "status": "range"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
@@ -6278,7 +7117,12 @@
     "status": "exact"
    },
    "label": null,
+   "published": {
+    "fits": [],
+    "tested": 0
+   },
    "refinement_excluded": [],
+   "refused_by": {},
    "replayed": {
     "fits": [
      "1.0.23"
@@ -6300,11 +7144,11 @@
    ]
   }
  ],
- "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts)",
+ "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line)",
  "summary": {
-  "exact": 97,
-  "range": 25,
-  "unknown": 9
+  "exact": 101,
+  "range": 30,
+  "unknown": 0
  },
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "task": "RE-002"
