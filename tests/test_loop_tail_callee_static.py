@@ -172,5 +172,35 @@ class LoopTailCalleeTests(unittest.TestCase):
         self.assertNotEqual(bad, self.records)
 
 
+class ReadExactOperandsTests(unittest.TestCase):
+    # read() takes a native address and a byte count. A negative
+    # size used to slip past the overrun check and return b'' as
+    # if the read succeeded and True read one byte; a float va
+    # died in the overrun message's hex formatting.
+    def setUp(self):
+        self._sections = packet.sections
+        packet.sections = lambda data: [
+            {'address': 0x1000, 'offset': 0, 'size': 16}]
+        self.data = bytes(range(16))
+
+    def tearDown(self):
+        packet.sections = self._sections
+
+    def test_exact_reads_unchanged(self):
+        self.assertEqual(packet.read(0x1002, self.data, 3),
+                         bytes([2, 3, 4]))
+        self.assertEqual(packet.read(0x1002, self.data),
+                         bytes(range(2, 16)))
+        self.assertEqual(packet.read(0x1002, self.data, 0), b'')
+
+    def test_inexact_operands_refused(self):
+        for va, size in [(0x1002, -1), (0x1002, True),
+                         (0x1002, 1.5), (0x1002, '3'),
+                         (4098.0, 3), (True, 3), (-1, 3),
+                         (1 << 64, 3)]:
+            with self.assertRaises(ValueError):
+                packet.read(va, self.data, size)
+
+
 if __name__ == '__main__':
     unittest.main()
