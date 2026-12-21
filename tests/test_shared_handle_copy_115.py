@@ -292,6 +292,48 @@ def main():
     check(copy_active_handle(holder) == (7, ctrl, "lock")
           and ctrl.count == 4, "intact holder still copies")
 
+
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled selector/flag/selected slot/count
+    # refuse, and the unselected slot stays unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    ctrl = ControlBlock(3)
+    holder = respell(Holder((7, ctrl), None, ("b", None)), "selector")
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "respelled selector refused")
+    check(ctrl.count == 3, "respelled selector leaves count unmoved")
+    ctrl = ControlBlock(3)
+    holder = Holder((7, ctrl), respell(Selector(0), "flag"),
+                    ("b", None))
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "respelled flag refused")
+    check(ctrl.count == 3, "respelled flag leaves count unmoved")
+    ctrl = ControlBlock(3)
+    holder = respell(Holder((7, ctrl), None, ("b", None)), "slot_a")
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "respelled selected slot_a refused")
+    check(ctrl.count == 3, "respelled slot_a leaves count unmoved")
+    holder = respell(Holder((7, None), Selector(1), ("b", None)),
+                     "slot_b")
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "respelled selected slot_b refused")
+    ctrl = respell(ControlBlock(3), "count")
+    holder = Holder((7, ctrl), None, ("b", None))
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "respelled control count refused")
+    check(ctrl.count == 3, "respelled count stays unmoved")
+    ctrl = ControlBlock(3)
+    holder = respell(Holder((7, ctrl), None, ("b", None)), "slot_b")
+    check(copy_active_handle(holder) == (7, ctrl, "lock")
+          and ctrl.count == 4,
+          "respelled unselected slot stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 

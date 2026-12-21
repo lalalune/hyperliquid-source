@@ -54,10 +54,20 @@ def _field(obj, name, label):
     """Read a modelled field, refusing a deleted one cleanly."""
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
+    # Only an exact str key in the instance dict is the stored
+    # field: subscript also found a str-subclass key
+    # hash-equal to selector/flag/slot_a/slot_b/count, so the
+    # slot selection, the copied pair, and the count increment
+    # were read from a key nobody stored.
     try:
-        return obj.__dict__[name]
-    except KeyError:
-        raise TypeError("%s is missing field %r" % (label, name))
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise TypeError("%s is missing field %r" % (label, name))
 
 
 class ControlBlock:
