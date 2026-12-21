@@ -107,5 +107,20 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_slot_calls_qword_width(self):
+        import struct
+        from unittest import mock
+        code = b'\xff\x15' + struct.pack('<i', 0x200 - 6) + b'\x90' * 10
+        data = code + b'\x00' * 100
+        with mock.patch.object(packet, 'text', lambda data: (0, data)):
+            self.assertEqual(packet.slot_calls(data, 0x200), [0])
+            # The widest genuine qword slot simply has no calls.
+            self.assertEqual(packet.slot_calls(data, (1 << 64) - 1), [])
+            # Wider/negative spellings of a slot address are not
+            # qword addresses and must not census as "no calls".
+            for slot in (0x200 + (1 << 64), 0x200 - (1 << 64), -1, 1 << 64):
+                with self.assertRaisesRegex(ValueError, 'qword'):
+                    packet.slot_calls(data, slot)
+
 if __name__ == '__main__':
     unittest.main()
