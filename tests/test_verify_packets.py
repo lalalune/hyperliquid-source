@@ -145,6 +145,22 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside the repository'):
             self.run_all()
 
+    def test_dotdot_through_file_entry_still_checked(self):
+        # 'a.txt/../a.txt' is the same entry as 'a.txt' for
+        # entry_key(), but the raw join lexists nowhere (a.txt is
+        # not a directory), so it was grandfathered unchecked.
+        room = self.packet()
+        (room / 'a.txt').write_bytes(b'tampered')
+        self.manifest(room, f'{sha(b"good")}  a.txt/../a.txt\n')
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            self.run_all()
+
+    def test_dotdot_through_file_entry_with_good_digest_passes(self):
+        room = self.packet()
+        self.manifest(room, self.entry(room, 'a.txt', b'good',
+                                       relative='a.txt/../a.txt'))
+        self.run_all()
+
     def test_repository_relative_entry_resolves(self):
         room = self.packet()
         tools = self.root / 'tools'
