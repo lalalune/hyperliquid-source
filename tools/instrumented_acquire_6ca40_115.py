@@ -40,6 +40,26 @@ def _exact_dict(value, name):
     return value
 
 
+def _field(container, name):
+    # A str-subclass key hash-equals the field name without being
+    # it, so a plain lookup spells the documented record (obj,
+    # hooks, or ctx) through a key nobody modelled, the same gap
+    # the exact-dict check above closes for the container itself.
+    # Only an exact str key is the field; a missing/non-exact key
+    # is refused with ValueError instead of a raw KeyError.
+    if not any(type(key) is str and key == name for key in container):
+        raise ValueError("missing field %r" % name)
+    return container[name]
+
+
+def _get(container, name, default=None):
+    # _field for the optional reads: a non-exact key is absent,
+    # so the documented default applies.
+    if not any(type(key) is str and key == name for key in container):
+        return default
+    return container[name]
+
+
 class NullObjectError(ValueError):
     """Raised when the routine's object pointer is null."""
 
@@ -74,7 +94,7 @@ def acquire(obj, hooks):
     events = []
 
     def emit(name, *args):
-        fn = hooks.get(name)
+        fn = _get(hooks, name)
         if fn is not None and not callable(fn):
             # A present-but-non-callable hook must not be silently
             # skipped while the trace still reports the call (the
@@ -88,13 +108,13 @@ def acquire(obj, hooks):
     # (1) Opaque prologue, called on every path, return value unused.
     emit("prologue")
     # (2) Global gate for the TLS accessor; its return value is unused.
-    global_nonzero = hooks.get("global_nonzero", False)
+    global_nonzero = _get(hooks, "global_nonzero", False)
     if type(global_nonzero) is not bool:
         raise ValueError("global_nonzero must be an exact bool")
     if global_nonzero:
         emit("tls_getter")
-    ctx = obj.get("ctx")
-    flag_nonzero = obj.get("flag_nonzero")
+    ctx = _get(obj, "ctx")
+    flag_nonzero = _get(obj, "flag_nonzero")
     if type(flag_nonzero) is not bool:
         raise ValueError("flag_nonzero must be an exact bool")
     if flag_nonzero and ctx is not None:
@@ -103,15 +123,16 @@ def acquire(obj, hooks):
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
-    tls_flag = _exact(hooks.get("tls_byte", 0), 0xFF,
+    tls_flag = _exact(_get(hooks, "tls_byte", 0), 0xFF,
                       "tls_byte") > PERF_BYTE_LIMIT
-    type_code = _exact(obj["type_code"], 0xFFFFFFFF, "type_code")
+    type_code = _exact(_field(obj, "type_code"), 0xFFFFFFFF,
+                       "type_code")
     # Fast path: gated and the context byte is above the limit.
     # Fallback path: the context and the gate flag are zeroed, so the
     # observe step can never run there; only the TLS flag decides
     # whether the begin/timer path is taken.
     # The context byte is read only on the gated arm.
-    fast = gated and _exact(ctx["byte"], 0xFF,
+    fast = gated and _exact(_field(ctx, "byte"), 0xFF,
                             "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
@@ -119,7 +140,7 @@ def acquire(obj, hooks):
     # timer path: read it as an exact one-element list holding an
     # exact qword, before begin/lock, instead of letting a float,
     # bool or lying list spell the reported total.
-    counter = hooks.get("counter")
+    counter = _get(hooks, "counter")
     if type(counter) is not list or len(counter) != 1:
         raise ValueError("counter must be an exact one-element list")
     counter_value = _exact(counter[0], MASK64, "counter")

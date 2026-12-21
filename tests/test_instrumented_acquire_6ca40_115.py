@@ -221,6 +221,37 @@ class ExactShapeTests(unittest.TestCase):
             mod.acquire(o, hooks)
         self.assertNotIn("lock", calls)
 
+    def test_str_subclass_field_keys_are_not_the_record(self):
+        class S(str):
+            pass
+
+        # obj spelled only through str-subclass keys: flag_nonzero
+        # is absent, so the exact-bool gate refuses before lock.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+        o = {S(k): v for k, v in obj(ctx_byte=9).items()}
+        with self.assertRaises(ValueError):
+            mod.acquire(o, hooks)
+        self.assertEqual(calls, ["prologue"])
+        # hooks spelled only through str-subclass keys: no hook
+        # runs and the counter is absent, so it refuses.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+        hooks = {S(k): v for k, v in hooks.items()}
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertEqual(calls, [])
+        # ctx byte under a str-subclass key is a missing field,
+        # refused with ValueError instead of spelling the gate.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+        o = obj(ctx_byte=9)
+        o["ctx"] = {S("byte"): 9}
+        with self.assertRaises(ValueError):
+            mod.acquire(o, hooks)
+        self.assertNotIn("lock", calls)
+        # Exact keys still run the full fast path.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(1, 2))
+        out = mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertIn("observe", out["events"])
+
 
 if __name__ == "__main__":
     unittest.main()
