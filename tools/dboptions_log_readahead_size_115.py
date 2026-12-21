@@ -340,7 +340,12 @@ class MutableDBOptions:
     field BuildDBOptions takes from here, not from ImmutableDBOptions)."""
 
     def __init__(self, max_open_files=-1):
-        self.max_open_files = max_open_files
+        # max_open_files is the signed int field (default -1):
+        # read it at signed-dword width like max_bgerror_resume_count,
+        # so bool/float/str spellings refuse instead of aliasing a
+        # count and over-width values wrap as the native int does.
+        self.max_open_files = _signed_dword(max_open_files,
+                                            "max_open_files")
 
 
 def build_db_options(immutable, mutable):
@@ -350,7 +355,10 @@ def build_db_options(immutable, mutable):
     out = DBOptions()
     out.log_readahead_size = _qword(immutable.log_readahead_size,
                                     "log_readahead_size")
-    out.max_open_files = mutable.max_open_files
+    # Re-read at signed-dword width: the field may have been
+    # mutated after MutableDBOptions construction.
+    out.max_open_files = _signed_dword(mutable.max_open_files,
+                                       "max_open_files")
     return out
 
 
