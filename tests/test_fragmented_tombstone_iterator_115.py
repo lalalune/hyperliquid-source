@@ -479,6 +479,23 @@ def main():
     check(m.pack_sequence_and_type(-1, 0x0F) == bytes.fromhex("0fffffffffffffff"),
           "all-ones sequence fills the 56-bit field")
 
+    # -- pack_sequence_and_type exact-integer fields --------------------
+    class _EvilInt(int):
+        def __and__(self, other):
+            return 0x1234
+
+    for bad in ((True, 0x0F), (0, True), (1.0, 0x0F), (0, 1.0),
+                ("1", 0x0F), (0, None), (_EvilInt(0), 0x0F),
+                (0, _EvilInt(0))):
+        try:
+            m.pack_sequence_and_type(*bad)
+        except ValueError:
+            check(True, "pack rejects non-exact field %r" % (bad,))
+        except Exception as exc:
+            check(False, "pack raw %s for %r" % (type(exc).__name__, bad))
+        else:
+            check(False, "pack accepts non-exact field %r" % (bad,))
+
     print("%d tests passed" % CHECKS[0])
     return 0
 
