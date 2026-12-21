@@ -91,6 +91,24 @@ class FamilyCallersPacketTests(unittest.TestCase):
                 packet.generate(b'\x00' * 1024, out)
             self.assertFalse(out.exists())
 
+    def test_non_exact_image_spelling_refused(self):
+        # A mutable/wrong-type spelling of the authentic image must
+        # not authenticate: bytearray/memoryview stay writable under
+        # the census, a bytes subclass can lie through __len__, and
+        # a str crashes raw in sha256 instead of refusing cleanly.
+        class LyingBytes(bytes):
+            pass
+
+        for bad in (bytearray(self.data), memoryview(self.data),
+                    LyingBytes(self.data), 'x' * len(self.data)):
+            with self.assertRaises(packet.PacketError):
+                packet.analyze(bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'out'
+            with self.assertRaises(packet.PacketError):
+                packet.generate(bytearray(self.data), out)
+            self.assertFalse(out.exists())
+
     def test_digest_drift_in_family_body(self):
         off = _file_offset(self.data, 0x5494720)
         with self.assertRaises(AssertionError):
