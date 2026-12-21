@@ -308,6 +308,40 @@ def test_spelling_subclass_is_not_the_modelled_predicate():
     else:
         raise AssertionError("expected ValueError for spelling subclass")
 
+def test_deleted_fields_refuse_cleanly():
+    # A field deleted after construction is a malformed spelling
+    # like a rewritten one: ValueError, not a raw AttributeError.
+    # Fields the arm never reads stay unread even when deleted.
+    cases = []
+    p = pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0, lambda g: 1)
+    del p.count
+    cases.append(p)
+    p = pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0, lambda g: 1)
+    del p.group
+    cases.append(p)
+    p = pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0, lambda g: 1)
+    del p.entries
+    cases.append(p)
+    p = pred(3, [(0x1000, 0x1018), (0, 0), (0, 0)], 0, 2)
+    del p.elem_index
+    cases.append(p)
+    p = pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0, lambda g: 1)
+    del p.selector
+    cases.append(p)
+    for p in cases:
+        try:
+            p.run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for deleted field")
+    # Unread deleted fields: elem_index off the group-0 arm and
+    # selector with no nonempty later group are never touched.
+    p = pred(3, [(0, 0), (0, 0), (0x2000, 0x2000)], 1, 0, lambda g: 1)
+    del p.elem_index
+    del p.selector
+    assert p.run() == 0
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
