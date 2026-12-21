@@ -283,6 +283,44 @@ def main():
     check("intact owner still dispatches",
           result[1] == 0x6000000 and owner.counter == 1)
 
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled counter/previous/head_node/head/link
+    # refuse instead of selecting the dispatch handler. The link
+    # of a node that dispatches stays unread, respelled or not.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("counter", "previous", "head_node"):
+        owner = respell(Owner(chain([0x6000000])), field)
+        try:
+            chain_dispatch(owner, [])
+            check("respelled owner %s refused" % field, False)
+        except ValueError:
+            check("respelled owner %s refused" % field, True)
+    owner = Owner(chain([0x6000000]))
+    respell(owner.head_node, "head")
+    try:
+        chain_dispatch(owner, [])
+        check("respelled node head refused", False)
+    except ValueError:
+        check("respelled node head refused", True)
+    owner = Owner(chain([GLOBAL_VALUE, 0x6000000]))
+    respell(owner.head_node, "link")
+    try:
+        chain_dispatch(owner, [])
+        check("respelled walked link refused", False)
+    except ValueError:
+        check("respelled walked link refused", True)
+    owner = Owner(chain([0x6000000]))
+    respell(owner.head_node, "link")
+    result = chain_dispatch(owner, [])
+    check("respelled unread link still dispatches",
+          result[1] == 0x6000000 and owner.counter == 1)
+
     print("%d checks pass" % len(CHECKS))
 
 
