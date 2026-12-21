@@ -135,6 +135,14 @@ class ExactTypeControls(unittest.TestCase):
         class StrSub(str): pass
         class ListSub(list): pass
         class DictSub(dict): pass
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignLeaf(metaclass=EqMeta):
+            pass
         # bind() evidence is exact str/int/bool/None leaves in
         # exact list/dict containers with text keys; every other
         # spelling must refuse with ValueError, not render a
@@ -143,7 +151,8 @@ class ExactTypeControls(unittest.TestCase):
                     {'a': IntSub(1)}, {'a': StrSub('x')},
                     {'a': ListSub([1])}, {'a': DictSub(b=1)},
                     {1: 'x'}, {True: 'x'}, {'a': b'x'},
-                    {'a': {1, 2}}, {'a': [{'b': (1,)}]}):
+                    {'a': {1, 2}}, {'a': [{'b': (1,)}]},
+                    {'a': ForeignLeaf()}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
         self.assertEqual(
