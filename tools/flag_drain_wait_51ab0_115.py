@@ -111,12 +111,22 @@ class DrainWait:
 
     def __init__(self, on_teardown=None, on_wait=None, on_mutex_lock=None,
                  on_mutex_unlock=None, on_lock_700=None, on_unlock_700=None):
-        self.on_teardown = on_teardown or (lambda: None)
-        self.on_wait = on_wait or (lambda: None)
-        self.on_mutex_lock = on_mutex_lock or (lambda: 0)
-        self.on_mutex_unlock = on_mutex_unlock or (lambda: None)
-        self.on_lock_700 = on_lock_700 or (lambda: None)
-        self.on_unlock_700 = on_unlock_700 or (lambda: None)
+        # Only None selects a default hook: `or` also swallowed a
+        # falsy callable (its teardown/wait/lock never ran, and a
+        # falsy on_mutex_lock's errno read as lock success) and a
+        # falsy non-callable (0/False/""/[] silently became a
+        # no-op instead of refusing in run() before the entry).
+        self.on_teardown = (lambda: None) if on_teardown is None \
+            else on_teardown
+        self.on_wait = (lambda: None) if on_wait is None else on_wait
+        self.on_mutex_lock = (lambda: 0) if on_mutex_lock is None \
+            else on_mutex_lock
+        self.on_mutex_unlock = (lambda: None) \
+            if on_mutex_unlock is None else on_mutex_unlock
+        self.on_lock_700 = (lambda: None) if on_lock_700 is None \
+            else on_lock_700
+        self.on_unlock_700 = (lambda: None) if on_unlock_700 is None \
+            else on_unlock_700
         self.trace = []
 
     def run(self, holder):

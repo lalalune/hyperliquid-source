@@ -298,8 +298,7 @@ def test_lying_subclasses_and_hooks_refused_before_entry():
     else:
         raise AssertionError("swallowing trace accepted")
     routine = DrainWait(on_teardown=None)
-    # __init__ replaces a falsy hook with a no-op; swap in a
-    # non-callable directly to pin the run-time refusal.
+    # Swap in a non-callable directly to pin the run-time refusal.
     routine.on_teardown = 0
     try:
         routine.run(Holder(flag_drain=True))
@@ -390,3 +389,56 @@ def test_respelled_field_keys_refuse():
     routine = DrainWait()
     assert routine.run(Holder(flag_drain=True)) is None
     assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
+
+
+def test_falsy_hooks_are_not_swallowed_by_defaults():
+    # Only None selects a default hook. A falsy callable is a
+    # real hook: its teardown must run and its mutex-lock errno
+    # must be honoured. A falsy non-callable (0/False/""/[]) is
+    # a malformed hook spelling and refuses before the entry,
+    # like a non-callable swapped in after construction.
+    class FalsyHook:
+        def __init__(self, fn):
+            self.fn = fn
+            self.calls = 0
+
+        def __bool__(self):
+            return False
+
+        def __call__(self):
+            self.calls += 1
+            return self.fn()
+
+    holder = Holder(flag_drain=True)
+    teardown = FalsyHook(lambda: setattr(holder, "flag_drain", False))
+    routine = DrainWait(on_teardown=teardown)
+    assert routine.run(holder) is None
+    assert teardown.calls == 1
+    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
+
+    holder = Holder(flag_wait=True, watched=object())
+    lock = FalsyHook(lambda: 16)
+    routine = DrainWait(
+        on_mutex_lock=lock,
+        on_wait=lambda: setattr(holder, "watched", None))
+    try:
+        routine.run(holder)
+    except SystemError as error:
+        assert error.args == (16,)
+    else:
+        raise AssertionError("falsy mutex-lock errno ignored")
+    assert lock.calls == 1
+
+    for name in ("on_teardown", "on_wait", "on_mutex_lock",
+                 "on_mutex_unlock", "on_lock_700",
+                 "on_unlock_700"):
+        for bad in (0, False, "", []):
+            routine = DrainWait(**{name: bad})
+            try:
+                routine.run(Holder(flag_drain=True))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "falsy non-callable %s=%r accepted" % (name, bad))
+            assert routine.trace == []
