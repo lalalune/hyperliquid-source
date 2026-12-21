@@ -348,6 +348,137 @@ class Behaviour(unittest.TestCase):
             run_one(c)
 
 
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state must refuse with ValueError instead of aliasing an honest case."""
+
+    def head(self):
+        return t.head_case(t.Stream("spec-head"), 5)
+
+    def writer(self, va):
+        return t.writer_case(t.Stream("spec-writer"), va, 3)
+
+    def mutated(self, c, **kw):
+        c = dict(c)
+        c.update(kw)
+        return c
+
+    def test_bad_head_cases_refused(self):
+        base = self.head()
+        ser_bad = bytearray(base["ser"])
+        ser_bad[t.VFLAG_AT] = (base["flag"] + 1) % 256
+        bad = [
+            self.mutated(base, flag=256), self.mutated(base, flag=-1), self.mutated(base, flag=True),
+            self.mutated(base, flag=1.0), self.mutated(base, flag="1"), self.mutated(base, flag=None),
+            self.mutated(base, ser=ser_bad),
+            self.mutated(base, st=base["st"][:0x100]), self.mutated(base, st=bytes(base["st"]) + b"x"),
+            self.mutated(base, st=list(base["st"])), self.mutated(base, st=None),
+            self.mutated(base, ser=base["ser"][:8]), self.mutated(base, ser=list(base["ser"])),
+            self.mutated(base, body=t.HEAD + 1), self.mutated(base, body="head"), self.mutated(base, body=True),
+            self.mutated(base, k=-1), self.mutated(base, k=True), self.mutated(base, k=1.0),
+            self.mutated(base, prefix="abc"), self.mutated(base, prefix=b"x" * (t.BUF_SIZE + 1)),
+            self.mutated(base, cap=len(base["prefix"]) - 1), self.mutated(base, cap=-1),
+            self.mutated(base, cap=t.BUF_SIZE + 1), self.mutated(base, cap=1.0), self.mutated(base, cap=True),
+            self.mutated(base, extra=-1), self.mutated(base, extra=True), self.mutated(base, extra=t.BUF_SIZE + 1),
+            self.mutated(base, fault=-2), self.mutated(base, fault=True), self.mutated(base, fault=len(base["plan"])),
+            self.mutated(base, fault=10 ** 6),
+            self.mutated(base, plan="abc"), self.mutated(base, okplan=base["okplan"][:-1]),
+            self.mutated(base, plan=[(-1, 0, 0)] + base["plan"][1:]),
+            self.mutated(base, plan=[(1 << 64, 0, 0)] + base["plan"][1:]),
+            self.mutated(base, plan=[(True, 0, 0)] + base["plan"][1:]),
+            self.mutated(base, plan=[(1.5, 0, 0)] + base["plan"][1:]),
+            self.mutated(base, plan=[(0, 0)] + base["plan"][1:]),
+            self.mutated(base, plan=[[0, 0, 0]] + base["plan"][1:]),
+            self.mutated(base, okplan=[(-1, 0, 0)] + base["okplan"][1:]),
+        ]
+        missing = dict(base)
+        del missing["cap"]
+        bad.append(missing)
+        bad.append(self.mutated(base, bogus=1))
+        for i, c in enumerate(bad):
+            with self.subTest(case=i):
+                with self.assertRaises(ValueError):
+                    t.model(c)
+        with self.assertRaises(ValueError):
+            t.model(None)
+        with self.assertRaises(ValueError):
+            t.model(["not", "a", "dict"])
+
+    def test_bad_mutants_refused(self):
+        base = self.head()
+        for mut in ("keys-when-nonzero", frozenset({"bogus"}), {"keys-when-nonzero"}, ["keys-when-nonzero"], None):
+            with self.subTest(mut=repr(mut)):
+                with self.assertRaises(ValueError):
+                    t.model(base, mut)
+                with self.assertRaises(ValueError):
+                    t.header_count(base["st"], mut)
+
+    def test_bad_writer_cases_refused(self):
+        str_va = 0x233a150
+        dword_va = 0x2339730
+        inline_va = 0x23399c0
+        sc = self.writer(str_va)
+        dc = self.writer(dword_va)
+        ic = self.writer(inline_va)
+        bad = [
+            self.mutated(sc, name=123), self.mutated(sc, name=None), self.mutated(sc, name="x" * 0x41),
+            self.mutated(sc, off=-1), self.mutated(sc, off=t.ST_SIZE), self.mutated(sc, off=1.0),
+            self.mutated(dc, off=t.ST_SIZE - 8), self.mutated(dc, off=True),
+            self.mutated(ic, name="nonce"),
+        ]
+        no_name = dict(sc)
+        del no_name["name"]
+        bad.append(no_name)
+        for i, c in enumerate(bad):
+            with self.subTest(case=i):
+                with self.assertRaises(ValueError):
+                    t.model(c)
+
+    def test_bad_helpers_refused(self):
+        buf = bytearray(16)
+        for call in (
+            lambda: t.u(buf, -1, 8), lambda: t.u(buf, 9, 8), lambda: t.u(buf, 0, 3),
+            lambda: t.u(buf, 0, 0), lambda: t.u([1, 2], 0, 1), lambda: t.u(buf, True, 1),
+            lambda: t.put(buf, 0, 8, -1), lambda: t.put(buf, 0, 8, 1 << 64),
+            lambda: t.put(buf, 0, 8, True), lambda: t.put(buf, -1, 8, 0),
+            lambda: t.put(buf, 0, 3, 0), lambda: t.put(bytes(16), 0, 8, 0),
+            lambda: t.header_count(b"short"), lambda: t.header_count([0] * t.ST_SIZE),
+            lambda: t.result_bytes((1, 2)), lambda: t.result_bytes((-1,)),
+            lambda: t.result_bytes((1 << 64,)), lambda: t.result_bytes([1]),
+            lambda: t.Stream(123), lambda: t.Stream("x").take(-1), lambda: t.Stream("x").take(1.0),
+            lambda: t.Stream("x").below(0), lambda: t.Stream("x").below(-1),
+            lambda: t.Stream("x").pick(()), lambda: t.Stream("x").pick("abc"),
+            lambda: t.plan_words(t.Stream("x"), "bogus"), lambda: t.plan_words(None, "nested"),
+            lambda: t.base_case(t.Stream("x"), 0x1234, 0), lambda: t.base_case(t.Stream("x"), t.HEAD, -1),
+            lambda: t.writer_case(t.Stream("x"), 0x1234, 0), lambda: t.all_cases(per_body=-1, head_cases=0),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_cases_still_model(self):
+        for k in range(30):
+            c = t.head_case(t.Stream(f"spec-honest-{k}"), k)
+            calls, data, cap, ln, res = t.model(c)
+            self.assertTrue(calls)
+            self.assertEqual(ln, len(c["prefix"]) + len(data))
+            self.assertEqual(len(t.result_bytes(res)), 24)
+        for va in sorted(t.WRITERS):
+            for k in range(5):
+                c = t.writer_case(t.Stream(f"spec-w-{va:#x}-{k}"), va, k)
+                calls, data, cap, ln, res = t.model(c)
+                self.assertEqual(ln, len(c["prefix"]) + len(data))
+                self.assertEqual(len(t.result_bytes(res)), 24)
+        buf = bytearray(16)
+        t.put(buf, 0, 8, 0x1122334455667788)
+        self.assertEqual(t.u(buf, 0, 8), 0x1122334455667788)
+        self.assertEqual(t.u(bytes(buf), 0, 4), 0x55667788)
+        st = bytearray(t.ST_SIZE)
+        self.assertEqual(t.header_count(st), 0x10 - 1)
+        cases = t.all_cases(per_body=2, head_cases=3)
+        self.assertEqual(len(cases), 3 + 2 * len(t.WRITERS))
+        for c in cases:
+            t.model(c)
+
+
 
 import unittest as _ut
 import importlib.util as _ilu
