@@ -25,6 +25,31 @@ class E114AHelperLayoutTests(unittest.TestCase):
         self.assertEqual(result['dispatch_crosswalk']['variants'],
                          [2, 7, 8, 12, 14, 16, 17, 19, 20, 21, 70, 71, 75, 92, 100, 102, 109])
 
+    def test_non_exact_binary_and_digest_reject(self):
+        # A str subclass overriding __eq__ must not spell a
+        # digest comparison that always succeeds, and mutable /
+        # aliased spellings of the pinned artifact must refuse
+        # before hashing rather than crash raw or pass the pin.
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+
+            __hash__ = str.__hash__
+
+        class BytesSubclass(bytes):
+            pass
+
+        with self.assertRaisesRegex(ValueError, 'exact str or None'):
+            subject.extract(self.original,
+                            expected_digest=LyingStr('0' * 64))
+        for bad in (bytearray(self.original), memoryview(self.original),
+                    BytesSubclass(self.original), 'x', None, []):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.extract(bad)
+        # Exact controls keep their existing outcomes.
+        with self.assertRaisesRegex(ValueError, 'target size/SHA-256'):
+            subject.extract(b'x', expected_digest='0' * 64)
+
     def test_wrong_target_identity_rejects(self):
         changed = bytearray(self.original)
         changed[-1] ^= 1
