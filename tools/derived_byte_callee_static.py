@@ -364,6 +364,12 @@ def consumer_derived_trace(data):
 
 
 def analyze(data):
+    # elf_index requires exact bytes; counterfactual callers hand
+    # a mutated exact bytearray, so snapshot that spelling here
+    # instead of failing at the ELF gate before the pinned check
+    # under test. Subclasses fall through to the exact-bytes gate.
+    if type(data) is bytearray:
+        data=bytes(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     by_offset,callee_hits=relocations(data)
     if callee_hits:
