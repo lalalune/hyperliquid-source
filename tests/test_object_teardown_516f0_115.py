@@ -271,3 +271,45 @@ def test_deleted_modelled_fields_refused():
     del string.capacity
     obj["str_160"] = string
     assert object_teardown(obj) == []
+
+def test_respelled_modelled_fields_refused():
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # while a short string's pointer/capacity stay unread.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    for field in ("is_heap", "pointer", "capacity"):
+        obj = empty_obj()
+        string = heap(0x1000, 15)
+        _respell(string, field)
+        obj["str_160"] = string
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled String.%s accepted" % field)
+    for field in ("pointer", "field_18", "next"):
+        obj = empty_obj()
+        node = Node(0x2000, "arg")
+        _respell(node, field)
+        obj["list_a8"] = node
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled Node.%s accepted" % field)
+    obj = empty_obj()
+    string = short()
+    _respell(string, "pointer")
+    _respell(string, "capacity")
+    obj["str_160"] = string
+    assert object_teardown(obj) == []
+    obj = empty_obj()
+    obj["str_160"] = heap(0x1000, 15)
+    assert object_teardown(obj) == [("delete", 0x1000, 16)]
