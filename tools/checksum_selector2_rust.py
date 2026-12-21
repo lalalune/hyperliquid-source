@@ -83,7 +83,10 @@ class NativeFormula:
 
     def hash(self,payload,seed,null_length=0):
         if type(seed) is not int or not 0<=seed<1<<32:raise ValueError('Raw u32 seed required')
-        if payload is not None and not isinstance(payload,bytes):raise ValueError('Synthetic bytes or null required')
+        # Exact bytes only: a bytes subclass can lie about __len__/__getitem__
+        # and spell a payload (length and words) it does not hold, while the
+        # seed/null_length beside it are already exact-width checked.
+        if payload is not None and type(payload) is not bytes:raise ValueError('Synthetic bytes or null required')
         if type(null_length) is not int or not 0<=null_length<1<<64:raise ValueError('Raw null length required')
         initial=(seed+self.initial)&MASK32
         if (payload is None)==self.null_when_equal:return self.finish(initial)
@@ -150,7 +153,9 @@ def own_machine(path):
 def evaluate(machine,payload,seed,null_length=0,offset=0):
     if type(seed) is not int or not 0<=seed<1<<32:raise ValueError('Raw u32 seed required')
     if type(offset) is not int or not 0<=offset<8:raise ValueError('Byte alignment0..7 required')
-    if payload is not None and (not isinstance(payload,bytes) or len(payload)>32768):raise ValueError('Bounded synthetic bytes required')
+    # Exact bytes only, as in NativeFormula.hash: a subclass __len__ lie
+    # would size the machine store/length register off invented bytes.
+    if payload is not None and (type(payload) is not bytes or len(payload)>32768):raise ValueError('Bounded synthetic bytes required')
     if type(null_length) is not int or not 0<=null_length<1<<64:raise ValueError('Raw u64 null length required')
     machine.reset();machine.setreg(engine.RSP,engine.STACK_TOP);machine.store(engine.STACK_TOP,8,engine.RET_MAGIC)
     saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
