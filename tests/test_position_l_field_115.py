@@ -111,5 +111,52 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.bind(*args)
 
+    def test_lea_census_exact_operands(self):
+        import struct
+        from unittest import mock
+        target, base = 0x2000, 0x1000
+        code = b'\x48\x8d\x35' + struct.pack('<i', target - (base + 7))
+
+        class SubInt(int):
+            pass
+
+        with mock.patch.object(packet, 'text', lambda d: (base, code)), \
+             mock.patch.object(packet, 'frame', lambda f, va: base):
+            self.assertEqual(packet.lea_census(b'', [], (target,)),
+                             {target: [hex(base)]})
+            for args in ((bytearray(8), [], (target,)),
+                         (b'', (), (target,)),
+                         (b'', [], {target: 1}),
+                         (b'', [], 'x'),
+                         (b'', [], [True]),
+                         (b'', [], [SubInt(target)]),
+                         (b'', [], [target, target]),
+                         (b'', [], [-1]),
+                         (b'', [], [1 << 64])):
+                with self.assertRaises(ValueError):
+                    packet.lea_census(*args)
+
+    def test_name_list_exact_operands(self):
+        from unittest import mock
+
+        class LyingRel(dict):
+            def get(self, key, default=None):
+                return 0x2000
+
+        read = lambda d, va, n: (1).to_bytes(8, 'little') if n == 8 else b'l'
+        with mock.patch.object(packet, 'read_va', read):
+            self.assertEqual(
+                packet.name_list(b'', {0x1000: 0x2000}, 0x1000, 1), ('l',))
+            for args in ((bytearray(8), {0x1000: 0x2000}, 0x1000, 1),
+                         (b'', LyingRel(), 0x1000, 1),
+                         (b'', {True: 0x2000}, 1, 1),
+                         (b'', {0x1000: 0x2000}, True, 1),
+                         (b'', {0x1000: 0x2000}, 0x1000, True),
+                         (b'', {}, 0x1000, -1),
+                         (b'', {}, -1, 1),
+                         (b'', {}, (1 << 64) - 8, 1)):
+                with self.assertRaises(ValueError):
+                    packet.name_list(*args)
+
 if __name__ == '__main__':
     unittest.main()
