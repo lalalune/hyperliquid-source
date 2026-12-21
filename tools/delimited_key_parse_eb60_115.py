@@ -40,6 +40,18 @@ _SUFFIX_SHIFTS = MappingProxyType({
 _WHITESPACE = " \t\n\v\f\r"
 
 
+def _require_utf8(name, text):
+    # The native input is a std::string byte sequence: a lone
+    # surrogate has no UTF-8 byte spelling, so it can never be
+    # the key the routine returns -- it previously parsed and
+    # handed back a key that crashed raw on any later encode.
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(
+            "%s is not UTF-8 encodable (lone surrogate)" % name)
+
+
 def _parse_prefix_number(prefix):
     """Parse a prefix the way helper 0x61d1540 does.
 
@@ -52,6 +64,7 @@ def _parse_prefix_number(prefix):
     # make the scan read different bytes than the value holds.
     if type(prefix) is not str:
         raise TypeError("prefix must be a string")
+    _require_utf8("prefix", prefix)
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
     # original string at the consumed index.
@@ -95,6 +108,7 @@ def _extract_suffix(text, pos):
     # and a negative spelling is out of range, not from-the-end.
     if type(text) is not str:
         raise TypeError("text must be a string")
+    _require_utf8("text", text)
     if type(pos) is not int or pos < 0:
         raise ValueError(
             "basic_string::substr: __pos %r is not an exact size"
@@ -119,6 +133,7 @@ def parse_delimited_key(input_string, bound):
     # qword masking below returns 0 and bypasses the bound gate.
     if type(input_string) is not str:
         raise TypeError("input_string must be a string")
+    _require_utf8("input_string", input_string)
     if type(bound) is not int:
         raise TypeError("bound must be an integer")
     # Bound is compared unsigned against the parsed u64, so it is
