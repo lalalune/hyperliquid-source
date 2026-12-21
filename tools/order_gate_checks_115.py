@@ -22,6 +22,7 @@ import json
 import pathlib
 import struct
 import sys
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -107,6 +108,47 @@ class Lcg:
 class Box:
     def __init__(self, **kw):
         self.__dict__.update(kw)
+
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
 
 
 # ---------------------------------------------------------------- machine
@@ -275,6 +317,7 @@ def gen_resolve(rng):
 
 
 def resolve_expected(c, flaw=None):
+    _require_fields(c, "index", "kinds", "idx", "value")
     if c.idx >= len(c.index):
         return "panic", "bounds", ("panic", 1, c.idx, len(c.index))
     rec = c.index[c.idx]
@@ -463,6 +506,8 @@ def ring_case(rng):
 
 
 def ring_expected(c, flaw=None):
+    _require_fields(c, "box", "key")
+    _require_fields(c.box, "keys")
     pos = bisect.bisect_left(c.box.keys, c.key)
     if pos < len(c.box.keys) and c.box.keys[pos] == c.key:
         return 0, pos
@@ -519,6 +564,9 @@ def make_market(rng):
 
 def market_expected(c, flaw=None):
     """Rule: ordered refusals, each named by its status word; host checks consulted in this order."""
+    _require_fields(c, "box", "regs", "idx", "key", "amount", "flag", "check_a", "check_b", "byte228",
+                    "check_c", "entry", "ret_rax", "ret_rdx")
+    _require_fields(c.box, "keys")
     log = []
     if c.amount == 0:
         return "ret", 0x62, None, log
@@ -666,6 +714,10 @@ class Panic(Exception):
 
 def margin_expected(c, flaw=None):
     """Rule: lower bound A is optional; B optional; compare B against A (or against the reference when A is absent)."""
+    _require_fields(c, "a", "b", "a_byte", "idx", "flag", "ref", "index", "kinds")
+    for bound in (c.a, c.b):
+        if bound is not None:
+            _require_fields(bound, "len", "status", "payload", "scale_status", "value", "ptr")
     log = []
     try:
         if c.a is None and c.b is None:
