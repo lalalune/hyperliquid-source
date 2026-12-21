@@ -223,14 +223,21 @@ def test_exact_shapes():
         "dict subclass node raises")
     expect_raises(lambda: destroy_list(Bag(head=0, nodes={})),
                   "dict subclass linked list raises")
+    loop = {"begin": 0x1000, "end": 0x1028, "cap": 0x1028,
+            "elements": [{"string_0x08": string(0x2000, 1, 0x3000)}]}
+    for bad_step in (40.0, True, Addr(0x28), 0, -0x28, "40"):
+        expect_raises(
+            lambda bad_step=bad_step: destroy_loop_vector(
+                loop, bad_step, ("string_0x08",)),
+            "non-stride step %r raises" % (bad_step,))
+    Key = type("Key", (str,), {})
+    for bad_keys in (("string_0x08", "string_0x08"),
+                     (Key("string_0x08"),), "string_0x08"):
+        expect_raises(
+            lambda bad_keys=bad_keys: destroy_loop_vector(
+                loop, 0x28, bad_keys),
+            "repeated/respelled string keys %r raise" % (bad_keys,))
     print("%d checks passed" % CHECKS[0])
-
-
-if __name__ == "__main__":
-    main()
-    test_unread_arms_and_qword_width()
-    test_exact_shapes()
-    test_exact_key_sets()
 
 
 def test_exact_key_sets():
@@ -270,3 +277,10 @@ def test_exact_key_sets():
     deletes, _ = destroy_loop_vector(
         {"begin": 0, "end": 0, "elements": []}, 0x28, ())
     check(deletes == [], "empty loop vector cap may be absent")
+
+
+if __name__ == "__main__":
+    main()
+    test_unread_arms_and_qword_width()
+    test_exact_shapes()
+    test_exact_key_sets()
