@@ -207,11 +207,21 @@ def _field(obj, name):
     # with AttributeError (for Memory._bytes, after _next had
     # already advanced; for ArenaAllocator.calls, after the
     # allocation) instead of refusing before any state moves.
+    # Only an exact str key in the instance dict is the stored
+    # field: attribute lookup also found a str-subclass key
+    # hash-equal to _bytes/_next/mem/calls, so the allocation
+    # cursor, the byte store, and the allocator call log were read from a
+    # key nobody stored.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
 
 class Memory:
     """A flat byte-addressable stand-in for the target's memory."""
