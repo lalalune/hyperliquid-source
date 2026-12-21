@@ -178,14 +178,15 @@ def bind(data, fdes):
     starts = set()
     ends = {}
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
-            raise ValueError('fde records must be exact dicts with an exact int start')
+        if type(f) is not dict or not any(type(k) is str and k == 'start' for k in f) \
+                or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact str start key and exact int start')
         if f['start'] in starts:
             raise ValueError('duplicate fde start')
         starts.add(f['start'])
         if f['start'] in endpoints:
-            if 'end' not in f or type(f['end']) is not int:
-                raise ValueError('reached fde end must be an exact int')
+            if not any(type(k) is str and k == 'end' for k in f) or type(f['end']) is not int:
+                raise ValueError('reached fde end must have an exact str end key and exact int end')
             ends[f['start']] = f['end']
     pairs = {}
     shifted = set()
