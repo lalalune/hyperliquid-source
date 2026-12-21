@@ -403,6 +403,70 @@ class ItoaTextExactTests(unittest.TestCase):
                     t.itoa_text(5, bad_mut)
 
 
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state is refused with ValueError, not aliased or crashed raw."""
+
+    def mutated(self, c, **kw):
+        c = dict(c)
+        c.update(kw)
+        return c
+
+    def test_bad_case_fields_refused(self):
+        body = make_case("body")
+        u64f = make_case("u64f")
+        guard = make_case("guard", state=2)
+        tight = make_case("body", cap_slack=0, indent=b"")
+        reserve = next(i for i, r in enumerate(t.model(tight)["calls"]) if r[0] == "vec_reserve")
+        bad = [
+            self.mutated(body, group="bogus"), self.mutated(body, k=True),
+            self.mutated(body, st=bytes(body["st"])), self.mutated(body, st=bytearray(t.ST_SIZE - 1)),
+            self.mutated(body, base=1), self.mutated(body, base=2 * t.RECORD),
+            self.mutated(body, prefix=list(body["prefix"])), self.mutated(body, prefix="abc"),
+            self.mutated(body, cap=1 << 64), self.mutated(body, cap=len(body["prefix"]) - 1),
+            self.mutated(body, extra=-1), self.mutated(body, has_in=256),
+            self.mutated(body, cur=4), self.mutated(body, cur=t.M64 - 1),
+            self.mutated(body, indent=bytearray(b"  ")), self.mutated(body, indent=b"x" * 65),
+            self.mutated(body, fault=len(body["plan"])), self.mutated(body, fault=1.0),
+            self.mutated(tight, fault=reserve),
+            self.mutated(body, plan=tuple(body["plan"])),
+            self.mutated(body, plan=[(1 << 64, 2, 3)] + body["plan"][1:]),
+            self.mutated(body, plan=[[1, 2, 3]] + body["plan"][1:]),
+            self.mutated(body, okplan=body["okplan"][:-1]),
+            self.mutated(body, key=b"x"),
+            self.mutated(u64f, state=256), self.mutated(u64f, first=True),
+            self.mutated(u64f, cur=5), self.mutated(u64f, key=bytearray(b"token")),
+            self.mutated(guard, fault=0),
+            self.mutated(itoa_case(5), fill=b"x" * 19),
+        ]
+        for c in bad:
+            with self.subTest(group=c["group"]):
+                with self.assertRaises(ValueError):
+                    t.model(c)
+        missing = dict(body)
+        del missing["cap"]
+        with self.assertRaises(ValueError):
+            t.model(missing)
+
+    def test_bad_mutants_and_helpers_refused(self):
+        body = make_case("body")
+        for mut in ({"bogus"}, frozenset({"bogus"}), ["indent-wraps"], None):
+            with self.assertRaises(ValueError):
+                t.model(body, mut)
+        for call in (lambda: t.u(b"\x01", 0, 8), lambda: t.u(b"\x01" * 8, -1, 8),
+                     lambda: t.put(bytearray(4), 0, 4, 1 << 32), lambda: t.put(bytearray(4), 2, 4, 1),
+                     lambda: t.hexs("ab"), lambda: t.hexs(bytearray(b"\x01")),
+                     lambda: t.call_text(["vec_reserve", 1, 2]), lambda: t.call_text(())):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_cases_still_model(self):
+        for group, kw in (("body", {}), ("body", {"cur": 3, "fault": 1}), ("u64f", {"key": b"k"}),
+                          ("guard", {"state": 2}), ("optf", {"key": b""}), ("addrf", {})):
+            c = make_case(group, **kw)
+            self.assertIn("calls", t.model(c))
+        self.assertEqual(t.model(itoa_case(12345))["text"], b"12345")
+
+
 import unittest as _ut
 import importlib.util as _ilu
 from pathlib import Path as _Path
