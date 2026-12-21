@@ -62,19 +62,31 @@ def resolved(root, packet, relative):
     or at the repository root (tool/test rows); the digest binds whichever
     bytes the first existing join yields. Returns None when no join exists.
     """
-    for ancestor in (packet, *packet.parents):
-        if not ancestor.is_relative_to(root):
-            break
-        candidate = ancestor / relative
-        # lexists, not exists: a broken symlink is a committed packet
-        # entry whose payload vanished, not a grandfathered row that
-        # resolves nowhere. It must stop the ancestor fallback and
-        # fail the is_file check in verify().
-        if os.path.lexists(candidate):
-            absolute = candidate.resolve()
-            if not absolute.is_relative_to(root):
-                raise ValueError(f'Manifest path outside the repository: {relative}')
-            return absolute
+    # entry_key() already treats 'a.txt/../a.txt' as the same entry
+    # as 'a.txt', but the raw join lexists nowhere (a.txt is not a
+    # directory), so that spelling was grandfathered with the digest
+    # unchecked. Retry with the lexically collapsed spelling when the
+    # raw one resolves nowhere; the raw spelling still wins first, so
+    # a symlinked intermediate keeps its filesystem meaning.
+    spellings = [relative]
+    collapsed = os.path.normpath(relative)
+    if collapsed != relative:
+        spellings.append(collapsed)
+    for spelling in spellings:
+        for ancestor in (packet, *packet.parents):
+            if not ancestor.is_relative_to(root):
+                break
+            candidate = ancestor / spelling
+            # lexists, not exists: a broken symlink is a committed packet
+            # entry whose payload vanished, not a grandfathered row that
+            # resolves nowhere. It must stop the ancestor fallback and
+            # fail the is_file check in verify().
+            if os.path.lexists(candidate):
+                absolute = candidate.resolve()
+                if not absolute.is_relative_to(root):
+                    raise ValueError(
+                        f'Manifest path outside the repository: {relative}')
+                return absolute
     return None
 
 
