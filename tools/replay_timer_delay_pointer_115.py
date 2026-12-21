@@ -32,6 +32,15 @@ def decode_window(body, start, end):
 
 
 def verify(data, authenticate=True):
+    # Exact shapes only: a falsy non-bool spelling ([]) must not
+    # silently disable the identity gate, a truthy one (1/"yes")
+    # must not enable it by accident, and a memoryview/str/list
+    # image must not alias the captured bytes (the self-test's
+    # mutated bytearray copy stays readable).
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 target digest mismatch')
     secs = sections(data)
