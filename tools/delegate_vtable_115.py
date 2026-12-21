@@ -318,7 +318,17 @@ def wrapped_object(cls, fields):
     off = WRAPPED_OFFSET.get(cls)
     if off is None:
         return 0
-    return fields.get(off, 0)
+    # Only an exact int key is the stored offset field:
+    # fields.get(off) also found a float/bool/int-subclass
+    # key equal to the offset, so the wrapped object was
+    # read from a key that is not the documented offset.
+    # A respelled offset reads as missing (0), as an absent
+    # offset does; classes with no wrapped offset (Env)
+    # never read fields at all.
+    for key in fields:
+        if type(key) is int and key == off:
+            return fields[key]
+    return 0
 
 
 def zero_status():
@@ -337,6 +347,14 @@ def resolve_name(records, candidate):
     then memcmp, or None when no record matches.
     """
     for rec_name, field in records:
+        # Record names are exact bytes, like the candidate: a
+        # bytes-subclass name hash/equality-matched the
+        # candidate and resolved from a name that is not the
+        # documented name_bytes spelling. Records after a
+        # match are never scanned and stay unread.
+        if type(rec_name) is not bytes:
+            raise ValueError(
+                'resolve_name requires exact bytes record names')
         if len(rec_name) == len(candidate) and rec_name == candidate:
             return field
     return None
