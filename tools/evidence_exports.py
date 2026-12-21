@@ -65,6 +65,15 @@ def comparable_export(path):
             # second name, so it duplicates the row just as a respelling
             # would.
             stat = target.stat()
+            # A hardlink alias resolves to a different path, so the
+            # resolve() self-check above misses it: a manifest listing
+            # a hardlink to itself (e.g. sub/MANIFEST.sha256) slipped
+            # through to the digest check and was misreported as a
+            # digest mismatch instead of listing itself. Identity is
+            # the inode, as with the duplicate check below.
+            own = path.stat()
+            if (stat.st_dev, stat.st_ino) == (own.st_dev, own.st_ino):
+                raise ValueError('export manifest entry lists itself: ' + name)
             if (stat.st_dev, stat.st_ino) in targets:
                 raise ValueError('export manifest entry is duplicated: ' + name)
             targets.add((stat.st_dev, stat.st_ino))
