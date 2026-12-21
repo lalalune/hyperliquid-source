@@ -1551,6 +1551,19 @@ def esc(b):
     return b.hex() if b else '-'
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise Reject('FDE extent does not carry start/end: %r' % (record,))
+
+
 def fde_map(data):
     data = _data(data)
     try:
@@ -1561,10 +1574,10 @@ def fde_map(data):
         raise Reject('FDE extents are not a list: %r' % (fdes,))
     out = {}
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or 'end' not in f:
+        if type(f) is not dict:
             raise Reject('FDE extent does not carry start/end: %r' % (f,))
-        start = _u64(f['start'], 'FDE start')
-        end = _u64(f['end'], 'FDE end')
+        start = _u64(_exact_field(f, 'start'), 'FDE start')
+        end = _u64(_exact_field(f, 'end'), 'FDE end')
         if start >= end:
             raise Reject('FDE extent is empty or reversed: 0x%x..0x%x' % (start, end))
         if start in out:
