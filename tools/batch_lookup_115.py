@@ -53,6 +53,15 @@ def probe_passes(hash32, count, words, rounds):
         raise ValueError("count must be a non-negative integer")
     if type(rounds) is not int or rounds < 0:
         raise ValueError("rounds must be a non-negative integer")
+    # A list/tuple/dict subclass spells the probed words through
+    # its own __getitem__ (and skips the exact-shape missing-word
+    # refusals below), so a stored failing/missing word can probe
+    # as passing. Exact containers and custom indexable tables
+    # keep their existing contract.
+    if isinstance(words, (list, tuple, dict)) \
+            and type(words) is not list and type(words) is not tuple \
+            and type(words) is not dict:
+        raise ValueError("probe words must be an exact container")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
     # The first word is loaded before the unsigned comparison of

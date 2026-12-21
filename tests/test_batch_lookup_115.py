@@ -182,6 +182,37 @@ def test_probe_filter():
             check("missing probe word refused", False)
     check("present probe word still passes",
           probe_passes(0, 1, {0: 1}, 1) is True)
+    # A list/tuple/dict subclass spells the probed word through
+    # __getitem__: stored 0 (or no entry at all) must not probe
+    # as the passing word 1 for hash 0.
+    class ListLie(list):
+        def __getitem__(self, index):
+            return 1
+
+    class TupleLie(tuple):
+        def __getitem__(self, index):
+            return 1
+
+    class DictLie(dict):
+        def __getitem__(self, index):
+            return 1
+
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class EvilList(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            return 1
+
+    for table in (ListLie([0]), TupleLie((0,)), DictLie(),
+                  EvilList([0])):
+        try:
+            probe_passes(0, 1, table, 1)
+        except ValueError:
+            check("subclass probe table refused", True)
+        else:
+            check("subclass probe table refused", False)
 
 
 def test_driver_outcomes():
