@@ -369,9 +369,11 @@ def symbol_relocation(data, secs, slot):
 
 
 def assert_pins(data, secs, pins=PINS):
-    # A malformed pin (non-str label/expected, bool va) crashed
-    # fromhex/concatenation unclearly or read the wrong window.
-    if type(pins) not in (tuple, list) or any(type(p) is not tuple or len(p) != 3 or type(p[0]) is not str or type(p[1]) is not int or type(p[2]) is not str for p in pins):
+    # A malformed pin (non-str label/expected, bool va, or a
+    # non-canonical-hex expected) crashed fromhex/concatenation
+    # unclearly, read the wrong window, or reported a matching
+    # window as changed over letter case alone.
+    if type(pins) not in (tuple, list) or any(type(p) is not tuple or len(p) != 3 or type(p[0]) is not str or type(p[1]) is not int or type(p[2]) is not str or not p[2] or len(p[2]) % 2 or any(c not in '0123456789abcdef' for c in p[2]) for p in pins):
         raise ValueError('assert_pins requires exact (str label, int va, str expected) pins')
     result = []
     for label, va, expected in pins:

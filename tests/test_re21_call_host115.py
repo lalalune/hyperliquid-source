@@ -459,7 +459,7 @@ _spec.loader.exec_module(TOOL_MOD)
 
 class AssertPinsExactTests(_ut.TestCase):
     def test_assert_pins_exact_pin_tuples(self):
-        for pins in ("pins", [(123, 0x1000, "00")], [("l", True, "00")], [("l", 0x1000, b"00")], [("l", 0x1000)], [["l", 0x1000, "00"]]):
+        for pins in ("pins", [(123, 0x1000, "00")], [("l", True, "00")], [("l", 0x1000, b"00")], [("l", 0x1000)], [["l", 0x1000, "00"]], [("l", 0x1000, "AB")], [("l", 0x1000, "zz")], [("l", 0x1000, "abc")], [("l", 0x1000, "")]):
             with self.assertRaisesRegex(ValueError, "exact \\(str label, int va, str expected\\) pins"):
                 TOOL_MOD.assert_pins(b"", [], pins)
         self.assertEqual(TOOL_MOD.assert_pins(b"", [], ()), [])
