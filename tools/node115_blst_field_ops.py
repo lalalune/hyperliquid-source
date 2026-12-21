@@ -35,6 +35,20 @@ class Fault(Exception):
     pass
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     """Sparse windows of bytes; any access outside a window is a fault."""
 
@@ -42,9 +56,11 @@ class Memory:
         self.windows = []
 
     def add(self, base, size, fill=0):
+        _require_fields(self, "windows")
         self.windows.append([base, bytearray([fill]) * size])
 
     def _find(self, addr, n):
+        _require_fields(self, "windows")
         for base, buf in self.windows:
             if base <= addr and addr + n <= base + len(buf):
                 return buf, addr - base

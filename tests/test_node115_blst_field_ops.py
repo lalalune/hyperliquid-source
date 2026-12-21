@@ -193,5 +193,21 @@ class EvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(stored['negative_controls'], 30)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_windows_refused_before_mutating(self):
+        memory = ops.Memory()
+        memory.add(0x1000, 8)
+        del memory.windows
+        with self.assertRaises(ValueError):
+            memory.write(0x1000, b"12345678")
+        with self.assertRaises(ValueError):
+            memory.add(0x2000, 8)
+        memory = ops.Memory()
+        memory.add(0x1000, 8)
+        memory.write(0x1000, b"12345678")
+        self.assertEqual(memory.read(0x1000, 8), b"12345678")
+
+
 if __name__ == '__main__':
     unittest.main()
