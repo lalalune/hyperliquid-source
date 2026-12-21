@@ -14,11 +14,20 @@ class DecodeExportLabelTests(unittest.TestCase):
         self.assertEqual(fm.decode_export(output, 10, 11, b'\x90'),
                          {10: b'\x90'})
 
-    def test_leading_zero_label_refused(self):
-        # Instruction and relocation rows already require canonical
-        # hex; a zero-padded label address is not an objdump spelling
-        # of the cursor and must not attest the same extent.
-        for label in ('000a', '00a', '0a'):
+    def test_objdump_x86_64_label_with_unpadded_rows(self):
+        # First two instructions of the node 115 RE-006 helper at 0x2762570,
+        # exported with objdump -D -b binary -m i386:x86-64 --adjust-vma.
+        output = ("0000000002762570 <.data>:\n"
+                  " 2762570:\t55                   \tpush   %rbp\n"
+                  " 2762571:\t41 57                \tpush   %r15\n")
+        self.assertEqual(fm.decode_export(output, 0x2762570, 0x2762573,
+                                          b'\x55\x41\x57'),
+                         {0x2762570: b'\x55', 0x2762571: b'\x41\x57'})
+
+    def test_label_must_match_cursor_and_width(self):
+        # A padded x86-64 label has exactly sixteen digits.
+        for label in ('000a', '00a', '0a', '0000000a', '0' * 14 + 'a',
+                      '0' * 16 + 'a', '0' * 15 + 'b'):
             output = "%s <foo>:\n   a:\t90                   \tnop\n" % label
             with self.subTest(label=label):
                 with self.assertRaisesRegex(
