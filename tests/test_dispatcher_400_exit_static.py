@@ -273,8 +273,8 @@ def _load_helpers():
     src = (_Path(__file__).resolve().parents[1] / "tools" / "dispatcher_400_exit_static.py").read_text()
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
-             if isinstance(n, _ast.FunctionDef) and n.name in ("sections", "hx",)]
-    assert len(nodes) == 2
+             if isinstance(n, _ast.FunctionDef) and n.name in ("sections", "hx", "shx",)]
+    assert len(nodes) == 3
     ns = {"struct": _struct}
     exec(compile(_ast.Module(body=nodes, type_ignores=[]), "dispatcher_400_exit_static.py", "exec"), ns)
     return ns
@@ -291,6 +291,12 @@ class SectionsHxExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["hx"](args)
         self.assertTrue(ns["hx"](5).endswith("5"))
+        for args in [True, _I(-8)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["shx"](args)
+        self.assertEqual(ns["shx"](-128), "-0x80")
+        self.assertEqual(ns["shx"](0), "0x0")
+        self.assertEqual(ns["shx"](16), "0x10")
 
 
 if __name__ == "__main__":

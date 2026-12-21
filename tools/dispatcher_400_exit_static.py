@@ -173,6 +173,8 @@ def hx(value):
 
 def shx(value):
     """Signed hex for stack displacements (-0x80, 0x0, 0x10)."""
+    if type(value) is not int:
+        raise ValueError('shx requires exact int value')
     return f"-0x{-value:x}" if value < 0 else f"0x{value:x}"
 
 
