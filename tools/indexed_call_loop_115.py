@@ -63,15 +63,21 @@ def _count(obj):
     # check must hold on every read: a callee that deletes the
     # field (or swaps in a non-dict spelling) refuses with the
     # same ValueError as a missing count at entry, not a KeyError
-    # or TypeError after calls have already been made.
-    if type(obj) is not dict or "count" not in obj:
+    # or TypeError after calls have already been made. The field
+    # key must be the exact str "count": a str-subclass key
+    # hash/eq-matches it, so plain membership accepted a key
+    # that is not the field name as the +0x54 field, at entry
+    # and on the re-read alike.
+    if type(obj) is not dict or not any(
+            type(key) is str and key == "count" for key in obj):
         raise ValueError("obj must carry 'count' (field at +0x54)")
     return _signed32(obj["count"])
 
 
 def indexed_call_loop(obj, a, b, c, flag, callee):
     """Run the driver. Returns None; the callee records the calls."""
-    if type(obj) is not dict or "count" not in obj:
+    if type(obj) is not dict or not any(
+            type(key) is str and key == "count" for key in obj):
         raise ValueError("obj must carry 'count' (field at +0x54)")
     # movzbl %r8b at entry: the flag byte is read before the count
     # check, so a malformed flag refuses even on the no-call arm.

@@ -137,6 +137,35 @@ class LoopTests(unittest.TestCase):
             subject.indexed_call_loop(
                 {}, "a", "b", "c", 0, recorder([]))
 
+    def test_count_key_must_be_exact_str(self):
+        # A str-subclass key hash/eq-matches "count", so plain
+        # membership accepted a key that is not the field name as
+        # the +0x54 field. Only the exact str spells the field.
+        class SubStr(str):
+            pass
+        calls = []
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {SubStr("count"): 3}, "a", "b", "c", 0, recorder(calls))
+        self.assertEqual(calls, [])
+
+    def test_count_key_swapped_mid_loop_refuses(self):
+        # The count is re-read after every call: a callee that
+        # replaces the exact key with a str-subclass spelling
+        # refuses on the re-read, like a deleted count.
+        class SubStr(str):
+            pass
+        calls = []
+
+        def callee(obj, a, b, c, flag, index):
+            calls.append(index)
+            if index == 0:
+                obj[SubStr("count")] = obj.pop("count")
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 3}, "a", "b", "c", 0, callee)
+        self.assertEqual(calls, [0])
+
     def test_packet_checks(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
