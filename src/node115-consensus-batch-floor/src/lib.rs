@@ -31,18 +31,29 @@ impl Known {
         match self {
             Self::Tree(m) => m.get(key),
             Self::Ring { rows, head, len } => {
+                let cap = rows.len();
+                if *len == 0 || *len > cap || *head >= cap {
+                    return None;
+                }
+                let index = |offset: usize| {
+                    let tail = cap - *head;
+                    if offset < tail {
+                        *head + offset
+                    } else {
+                        offset - tail
+                    }
+                };
                 let mut low = 0;
                 let mut high = *len;
                 while low < high {
                     let mid = low + (high - low) / 2;
-                    if rows[(head + mid) % rows.len()].0 < *key {
+                    if rows[index(mid)].0 < *key {
                         low = mid + 1;
                     } else {
                         high = mid;
                     }
                 }
-                (low < *len && rows[(head + low) % rows.len()].0 == *key)
-                    .then(|| &rows[(head + low) % rows.len()].1)
+                (low < *len && rows[index(low)].0 == *key).then(|| &rows[index(low)].1)
             }
         }
     }
