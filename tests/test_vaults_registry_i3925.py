@@ -130,6 +130,34 @@ def test_unknown_argument_is_not_a_clean_overlap_report():
         assert vreg.main(["--overlaps"]) == 1
 
 
+def test_new_windows_must_be_an_exact_list():
+    # Only str/bytes/dict spellings were refused: a tuple or
+    # generator walked as the replacement set, a list subclass
+    # could yield a record that is not in the list, and a
+    # non-iterable died on a bare TypeError.
+    class EvilList(list):
+        def __iter__(self):
+            return iter([{"id": "evil"}])
+
+    bad_inputs = [
+        ({"id": "a"},),
+        ({"id": "a"} for _ in [0]),
+        EvilList([{"id": "a"}]),
+        "a",
+        {"id": "a"},
+        42,
+        None,
+    ]
+    for bad in bad_inputs:
+        try:
+            vreg._by_id(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-list new windows accepted: %r" % (bad,))
+    assert list(vreg._by_id([{"id": "a"}])) == ["a"]
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
