@@ -287,6 +287,57 @@ def test_exact_object_and_descriptor_shapes_refuse():
     assert m.getter("x", out, None, callee) == 1 and out == [0]
 
 
+def test_str_subclass_keys_do_not_spell_fields():
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript read vec_*/field70/inline_descs/field10/addr/
+    # field8c0/field28 from a key that is not the field name. Only an
+    # exact str key spells a field; a missing one keeps KeyError, and
+    # fields on unread arms (total 0, zero-count group) stay unread.
+    class _Key(str):
+        pass
+
+    def expect_key_error(fn, label):
+        try:
+            fn()
+        except KeyError:
+            return
+        raise AssertionError(label)
+
+    callee = lambda *a: 7  # noqa: E731
+    for name in ("vec_begin", "vec_end", "field70", "inline_descs",
+                 "field10", "addr"):
+        obj = _obj([(1, [{"field28": "A"}])], [], 1)
+        obj[_Key(name)] = obj.pop(name)
+        expect_key_error(lambda obj=obj: m.group_sum(obj, callee),
+                         "subclass %s key did not raise" % name)
+    for name in ("addr", "field8c0"):
+        obj = _obj([(1, [{"field28": "A"}])], [], 1)
+        obj["field10"][_Key(name)] = obj["field10"].pop(name)
+        expect_key_error(lambda obj=obj: m.group_sum(obj, callee),
+                         "subclass field10 %s key did not raise" % name)
+    obj = _obj([(1, [{_Key("field28"): "A"}])], [], 1)
+    expect_key_error(lambda: m.group_sum(obj, callee),
+                     "subclass field28 key did not raise")
+    # vec_descs is read only past index 7.
+    inline = [(0, []) for _ in range(8)]
+    obj = _obj(inline, [(1, [{"field28": "A"}])], 8, vec_span=16)
+    obj[_Key("vec_descs")] = obj.pop("vec_descs")
+    expect_key_error(lambda: m.group_sum(obj, callee),
+                     "subclass vec_descs key did not raise")
+
+    # Unread arms stay unread, and exact keys are unchanged.
+    obj = _obj([], [], 0)
+    obj[_Key("inline_descs")] = obj.pop("inline_descs")
+    assert m.group_sum(obj, callee) == 0
+    obj = _obj([(0, [])], [], 1)
+    obj[_Key("field10")] = obj.pop("field10")
+    obj[_Key("addr")] = obj.pop("addr")
+    assert m.group_sum(obj, callee) == 0
+    assert m.group_sum(
+        _obj([(2, [{"field28": "A"}, {"field28": "B"}])], [], 1),
+        lambda *a: 10) == 20
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

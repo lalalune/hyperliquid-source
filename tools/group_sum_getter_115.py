@@ -75,6 +75,17 @@ def _exact_shape(value, kind, name):
     return value
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name, so
+    # plain subscript would read vec_*/field70/descs/addr/field10/
+    # field8c0/field28 from a key that is not the field name. Only an
+    # exact str key spells the field; a missing one keeps KeyError,
+    # and fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -90,10 +101,10 @@ def group_sum(obj, callee):
     # reads below with a raw TypeError, and a dict subclass could
     # spell a different field than the one stored.
     _exact_shape(obj, dict, "sum object")
-    total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
-                         - _exact_qword(obj["vec_begin"],
+    total = ((_signed64(_exact_qword(_field(obj, "vec_end"), "vec_end")
+                         - _exact_qword(_field(obj, "vec_begin"),
                                         "vec_begin")) >> 4)
-             + _exact_qword(obj["field70"], "field70")) & MASK64
+             + _exact_qword(_field(obj, "field70"), "field70")) & MASK64
     if total >> 63:
         raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
@@ -108,11 +119,11 @@ def group_sum(obj, callee):
         # TypeError. The field10 object is likewise the documented
         # plain dict.
         if i <= 7:
-            descs = _exact_shape(obj["inline_descs"], list,
+            descs = _exact_shape(_field(obj, "inline_descs"), list,
                                  "inline_descs")
             desc = descs[i]
         else:
-            descs = _exact_shape(obj["vec_descs"], list, "vec_descs")
+            descs = _exact_shape(_field(obj, "vec_descs"), list, "vec_descs")
             desc = descs[i - 8]
         _exact_shape(desc, tuple, "group descriptor")
         count, items = desc
@@ -124,18 +135,18 @@ def group_sum(obj, callee):
             if not callable(callee):
                 raise ValueError("callee is not callable")
         for j in range(count):
-            field10 = _exact_shape(obj["field10"], dict, "field10")
+            field10 = _exact_shape(_field(obj, "field10"), dict, "field10")
             _exact_shape(items[j], dict, "group item")
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.
             result = (result + _exact_qword(callee(
-                field10["field8c0"],
-                (_exact_qword(obj["addr"], "addr") + 0x1040) & MASK64,
-                (_exact_qword(field10["addr"], "field10 addr")
+                _field(field10, "field8c0"),
+                (_exact_qword(_field(obj, "addr"), "addr") + 0x1040) & MASK64,
+                (_exact_qword(_field(field10, "addr"), "field10 addr")
                  + 0x40) & MASK64,
-                items[j]["field28"],
-                (_exact_qword(obj["addr"], "addr") + 0x1118) & MASK64,
+                _field(items[j], "field28"),
+                (_exact_qword(_field(obj, "addr"), "addr") + 0x1118) & MASK64,
             ), "callee result")) & MASK64
     return result
 
