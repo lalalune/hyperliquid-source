@@ -432,5 +432,26 @@ class RequireExactTests(_ut.TestCase):
         self.assertEqual(ns['require'](b'ab', [], 0x1000, '61'), b'a')
 
 
+
+
+class AbciResultDigestExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'type': 1, 'flags': 6, 'address': 100, 'size': 50, 'offset': 10, 'name': 'code'}
+        self.assertEqual(m.map_range([good], 110, 5, True), 20)
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.map_range([respell(good, field)], 110, 5, True)
+
 if __name__ == '__main__':
     unittest.main()
