@@ -49,6 +49,22 @@ class Node115ConstHexAvx2DispatchTests(unittest.TestCase):
         self.assertIn(bytes.fromhex("c5f877"), body)  # vzeroupper
         self.assertTrue(self.report["global_target_cpu_features"].startswith("unresolved;"))
 
+    def test_non_exact_capture_is_rejected(self):
+        # A bytes subclass can lie in __len__ (spelling TARGET_BYTES
+        # over a short buffer that hashes as itself) and a bytearray
+        # is mutable; neither is the pinned exact-bytes capture.
+        class LyingBytes(bytes):
+            def __len__(self):
+                return dispatch.TARGET_BYTES
+
+        for bad in (LyingBytes(b"abc"), bytearray(b"abc")):
+            with self.assertRaisesRegex(dispatch.EvidenceError,
+                                        "exact bytes"):
+                dispatch.analyze(bad)
+            with self.assertRaisesRegex(dispatch.EvidenceError,
+                                        "exact bytes"):
+                dispatch._read_va(bad, dispatch.AVX2_BODY[0], 9)
+
     def test_wrong_target_digest_is_rejected(self):
         changed = bytearray(self.data)
         changed[0] ^= 1

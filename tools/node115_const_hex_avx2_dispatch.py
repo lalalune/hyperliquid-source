@@ -48,7 +48,18 @@ def _require(condition: bool, message: str) -> None:
         raise EvidenceError(message)
 
 
+def _exact_bytes(data: bytes) -> bytes:
+    # The capture identity check reads len(data) and hashes the
+    # buffer: a bytes subclass can lie in __len__ so a short buffer
+    # spells TARGET_BYTES while hashing as itself, and a bytearray
+    # is mutable evidence. Only exact bytes is the pinned capture.
+    if type(data) is not bytes:
+        raise EvidenceError("target capture must be exact bytes")
+    return data
+
+
 def _read_va(data: bytes, address: int, size: int) -> bytes:
+    _exact_bytes(data)
     matches = [
         section for section in sections(data)
         if section["type"] != 8
@@ -62,6 +73,7 @@ def _read_va(data: bytes, address: int, size: int) -> bytes:
 
 
 def _relative_relocations(data: bytes) -> dict[int, int]:
+    _exact_bytes(data)
     matches = [section for section in sections(data)
                if section["name"] == ".rela.dyn" and section["type"] == 4]
     _require(len(matches) == 1, "expected one .rela.dyn section")
@@ -119,6 +131,7 @@ def _packet_records() -> tuple[dict, dict]:
 
 
 def analyze(data: bytes) -> dict:
+    _exact_bytes(data)
     _require(len(data) == TARGET_BYTES, f"wrong target size: {len(data)}")
     target_hash = hashlib.sha256(data).hexdigest()
     _require(target_hash == TARGET_SHA256, f"wrong target digest: {target_hash}")
