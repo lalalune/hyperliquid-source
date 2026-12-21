@@ -57,6 +57,12 @@ JUMP_RE = re.compile(r"\s*[0-9a-f]+:\t[0-9a-f ]+\t(j\w+)\s+([0-9a-f]+)")
 
 
 def text_off(va):
+    # A bool/float va or a va below 0x1000 made a negative
+    # (tail-relative) offset instead of erroring.
+    if type(va) is not int:
+        raise TypeError('text_off requires exact int va')
+    if va < 0x1000:
+        raise ValueError('text_off requires va >= 0x1000')
     return va - 0x1000
 
 
