@@ -455,5 +455,33 @@ class ExactMagicThresholdTest(unittest.TestCase):
         self.assertFalse(study.periodic_test(10000, 0x9e3779b97f4a7c15, 13, 1 << 63))
         self.assertTrue(study.begin_words_model((0, 0, 1), (0, 0, 0)))
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_need():
+    # Extract need() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "need"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "abci_block_root115.py", "exec"), ns)
+    return ns
+
+
+class NeedExactTests(_ut.TestCase):
+    def test_need_exact(self):
+        ns = _load_need()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["need"](*args)
+        ns["need"](True, "checked fact")
+
+
 if __name__ == '__main__':
     unittest.main()
