@@ -74,6 +74,11 @@ class Image:
         self.fdes = sorted((f['start'], f['end']) for f in fdes)
 
     def offset(self, va, size=1):
+        # VA/size are native qword/byte-count values: bool and int
+        # subclasses must not alias an address, and a negative size
+        # must not shrink the section-containment check below.
+        need(type(va) is int and type(size) is int and size >= 0,
+             f'VA/size is not an exact non-negative integer: {va!r}+{size!r}')
         hits = [s for s in self.secs if s['type'] != 8 and s['address'] and
                 s['address'] <= va and va + size <= s['address'] + s['size']]
         need(len(hits) == 1, f'VA {va:#x}+{size} is not in exactly one file-backed section')
@@ -84,6 +89,7 @@ class Image:
         return self.data[off:off + size]
 
     def fde_of(self, va):
+        need(type(va) is int, f'VA is not an exact integer: {va!r}')
         hits = [f for f in self.fdes if f[0] <= va < f[1]]
         need(len(hits) == 1, f'{va:#x} is not inside exactly one FDE')
         return hits[0]
