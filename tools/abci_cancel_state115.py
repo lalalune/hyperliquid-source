@@ -365,6 +365,21 @@ def digest_checked(data, expected):
     return actual
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def mapped_offset(data, secs, va, size):
     """Find exactly one file-backed section covering the complete range."""
     if type(data) is not bytes:
@@ -374,12 +389,14 @@ def mapped_offset(data, secs, va, size):
         raise ValueError('invalid virtual address range')
     matches = []
     for sec in secs:
-        start, extent = sec['address'], sec['size']
-        if sec['type'] != 8 and start <= va and va + size <= start + extent:
-            off = sec['offset'] + va - start
+        start = _exact_field(sec, 'address')
+        extent = _exact_field(sec, 'size')
+        if _exact_field(sec, 'type') != 8 and start <= va \
+                and va + size <= start + extent:
+            off = _exact_field(sec, 'offset') + va - start
             if off < 0 or off + size > len(data):
                 raise ValueError('mapped bytes outside file')
-            matches.append((off, sec['name']))
+            matches.append((off, _exact_field(sec, 'name')))
     if len(matches) != 1:
         raise ValueError('address is not uniquely file-backed')
     return matches[0]

@@ -616,8 +616,6 @@ class RangeMapCloneNodeTest(unittest.TestCase):
         self.assertEqual(study.node_insert_case(10, 11), 'write')
         self.assertEqual(study.node_insert_case(11, 11), 'full-error')
 
-if __name__ == '__main__':
-    unittest.main()
 
 class ExactEvidenceScopeTest(unittest.TestCase):
     def test_evidence_scope_requires_exact_va_and_length(self):
@@ -680,3 +678,26 @@ class TransferDispatchRangeTest(unittest.TestCase):
         negative = struct.pack('<i', rel) * 33
         with self.assertRaises(ValueError):
             study.decode_dispatch(negative, -1000, 0x5b, hashlib.sha256(negative).hexdigest())
+
+
+class AbciCancelStateExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'address': 100, 'size': 8, 'offset': 2, 'type': 1}
+        self.assertEqual(study.mapped_offset(bytes(range(16)), [good], 103, 3), (5, '.text'))
+        for field in ('name', 'type', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                study.mapped_offset(bytes(range(16)), [respell(good, field)], 103, 3)
+
+if __name__ == '__main__':
+    unittest.main()
