@@ -3,13 +3,14 @@
 
     python3 research/work-items/RE-001-blob-file-report-115/verify.py
 
-Checks: artifact digest, packet manifest, verbatim excerpt regeneration from
-a fresh objdump run, three gate instructions byte-for-byte against both a
+Checks: artifact digest, packet manifest, exact objdump excerpt regeneration
+apart from the checkout directory, three gate instructions against both a
 fresh objdump run and the raw binary, frame extents, census reproduction,
 and the model tests. Prints ALL CHECKS PASSED or fails loudly.
 """
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,17 @@ def check(name, cond):
         raise SystemExit(1)
 
 
+def matches_excerpt(saved, fresh):
+    # The manifest authenticates the complete archived export. Only the
+    # checkout directory in objdump's first header varies between machines.
+    suffix = b"/work/hl-node-115.bin:     file format elf64-x86-64\n"
+    directory, marker, body = saved.partition(suffix)
+    if (not marker or not body or not directory.startswith(b"\n/")
+            or directory.count(b"\n") != 1 or b"\r" in directory):
+        return False
+    return fresh == b"\n" + os.fsencode(ROOT) + suffix + body
+
+
 def main():
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
@@ -50,8 +62,8 @@ def main():
     for name, (start, stop) in WINDOWS.items():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
-             f"--stop-address={hex(stop)}", str(BIN)], text=True)
-        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text())
+             f"--stop-address={hex(stop)}", str(BIN)])
+        check(f"excerpt {name}", matches_excerpt((PACKET / name).read_bytes(), fresh))
     for addr, raw in GATE.items():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)
