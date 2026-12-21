@@ -113,6 +113,11 @@ PREFIX = {'lea7': (7, 3), 'ff15': (6, 2), 'e8': (5, 1)}
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
+    # A VA and a byte count are unsigned: a negative size passed the
+    # containment check (va + size shrinks) and the slice then
+    # returned almost the whole file instead of refusing.
+    if va < 0 or size < 0:
+        raise ValueError('read_va requires exact non-negative int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -124,6 +129,8 @@ def read_va(data, va, size):
 def target(data, va, kind):
     if type(data) is not bytes or type(va) is not int or type(kind) is not str:
         raise ValueError('target requires exact bytes data, int va and str kind')
+    if kind not in PREFIX:
+        raise ValueError('target requires exact kind in %r' % (sorted(PREFIX),))
     length, disp_at = PREFIX[kind]
     raw = read_va(data, va, length)
     ok = {'lea7': raw[0] in (0x48, 0x4c) and raw[1] == 0x8d and raw[2] & 0xc7 == 0x05,
@@ -158,6 +165,11 @@ def text(data):
 def census(data, goal, kind):
     if type(data) is not bytes or type(goal) is not int or type(kind) is not str:
         raise ValueError('census requires exact bytes data, int goal and str kind')
+    # Only e8/lea7 have a census pattern: any other kind (e.g. ff15)
+    # silently fell into the lea arm and returned a lea census
+    # labelled as that kind, and unknown kinds crashed KeyError.
+    if kind not in ('e8', 'lea7'):
+        raise ValueError("census requires exact kind in ['e8', 'lea7']")
     """Every e8 call or 7-byte RIP lea in .text that reaches goal."""
     base, code = text(data)
     pattern = rb'\xe8' if kind == 'e8' else rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]'

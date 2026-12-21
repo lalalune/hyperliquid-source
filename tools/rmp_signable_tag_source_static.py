@@ -301,6 +301,11 @@ def relocations(data):
 
 
 def _pin(body, base, va, hexbytes, what):
+    # Malformed operands (bool address/offset, subclass
+    # body/hex, non-str label) passed unchecked, so the pin
+    # could match the wrong bytes or record a bad label.
+    if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
+        raise ValueError('_pin requires exact body/base/va/hexbytes/what')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')

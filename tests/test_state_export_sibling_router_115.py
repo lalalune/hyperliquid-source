@@ -224,5 +224,24 @@ class Router(unittest.TestCase):
                 self.assertTrue(filecmp.cmp(Path(tmp) / name, FOLDER / name, shallow=False), name)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del env.mem crashed alloc() with AttributeError only
+        # after next_heap had already advanced.
+        env = T.Env(base())
+        heap = env.next_heap
+        del env.mem
+        with self.assertRaises(ValueError):
+            env.alloc(b"hello")
+        self.assertEqual(env.next_heap, heap)
+        env = T.Env(base())
+        del env.queue
+        with self.assertRaises(ValueError):
+            env.read(T.PATH, 1)
+        env = T.Env(base())
+        ptr = env.alloc(b"hello")
+        self.assertEqual(env.read(ptr, 5), b"hello")
+
 if __name__ == "__main__":
     unittest.main()

@@ -475,6 +475,10 @@ def find_entry_default_check(name_len, name_bytes):
     string and the map and returns Status 0; anything else continues
     the normal Find path (mapped in #3485).
     """
+    # Read the length at qword width first, as find_norm does:
+    # False / 0.0 / an int subclass spelling 0 is not the size_t
+    # field, and a wide-zero spelling (2**64) is the empty name.
+    name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "clear"
     if is_default_name(name_bytes, name_len):

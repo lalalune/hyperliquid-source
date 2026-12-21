@@ -447,8 +447,19 @@ def to_signed32(x):
     return x - (1 << 32) if x >= 1 << 31 else x
 
 
+def _exact_cursor(value):
+    # A cursor is the exact 3-tuple the tests/callers spell: bytes,
+    # list and dict spellings index into components nobody supplied
+    # as a cursor, a tuple subclass can lie through __getitem__,
+    # and a generator crashed raw in len().
+    require(type(value) is tuple and len(value) == 3,
+            'cursor must be an exact three-component tuple')
+    return value
+
+
 def cursor_cmp(a, b):
-    require(len(a) == 3 and len(b) == 3, 'cursor must have three components')
+    a = _exact_cursor(a)
+    b = _exact_cursor(b)
     aa = (to_signed32(a[0]), a[1], a[2])
     bb = (to_signed32(b[0]), b[1], b[2])
     for value in aa[1:] + bb[1:]:
@@ -461,6 +472,10 @@ def updated_cursor(previous, candidate):
 
 
 def checked_sum(values):
+    # Amounts are the exact list callers spell: a dict summed its
+    # keys, and tuple/set/generator spellings were accepted as the
+    # amount sequence.
+    require(type(values) is list, 'amounts must be an exact list')
     total = 0
     for n in values:
         require(type(n) is int and 0 <= n < 1 << 64, 'amount is not u64')
@@ -472,6 +487,11 @@ def checked_sum(values):
 
 def effective_amount(amount, now, locked_until):
     require(type(amount) is int and 0 <= amount < 1 << 64, 'amount is not u64')
+    if locked_until is not None:
+        # Validate before the zero-first-component arm, which
+        # otherwise accepted list/bytes locked_until spellings
+        # without ever reaching cursor_cmp.
+        _exact_cursor(locked_until)
     if locked_until is None or locked_until[0] == 0 or cursor_cmp(now, locked_until) >= 0:
         return amount, 'clear_or_absent'
     if amount >> 62:

@@ -198,6 +198,24 @@ def main():
          ("release_tail", 0x00, "top")],
         "exact object still releases in order")
 
+    # A modelled field deleted after construction refuses with
+    # TypeError instead of crashing raw with AttributeError, and
+    # a str-subclass key hash-equal to the field name does not
+    # spell a stored token back into existence.
+    class FieldKey(str):
+        pass
+
+    for field in ("name", "head", "single", "elements", "buffer",
+                  "capacity_slots"):
+        mutated = ReleaseObject("d", head="top", elements=["a"],
+                                buffer="buf", capacity_slots=2)
+        delattr(mutated, field)
+        expect_raises(lambda: release_object(mutated),
+                      "deleted %s field raises" % field)
+        mutated.__dict__[FieldKey(field)] = "invented"
+        expect_raises(lambda: release_object(mutated),
+                      "str-subclass %s key raises" % field)
+
     print("%d checks pass" % CHECKS[0])
 
 

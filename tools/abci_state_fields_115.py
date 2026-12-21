@@ -110,11 +110,23 @@ def pool(data):
     return starts
 
 
+def _fde_hit(f, extent):
+    # Only exact str keys are the documented FDE fields: a
+    # str-subclass key hash-equal to 'start'/'end' was found by
+    # f.get('start') / f['start'], so a respelled record supplied
+    # the extent. A respelled record that does not spell the
+    # extent stays a non-hit, exactly like any other record.
+    return type(f) is dict and all(
+        any(type(key) is str and key == name for key in f)
+        for name in ('start', 'end')) \
+        and type(f['start']) is int and type(f['end']) is int \
+        and f['start'] == extent[0] and f['end'] == extent[1]
+
+
 def matcher(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('matcher requires exact bytes data and an exact fdes list')
-    hits = [f for f in fdes if type(f) is dict and type(f.get('start')) is int
-            and type(f.get('end')) is int and f['start'] == MATCHER[0] and f['end'] == MATCHER[1]]
+    hits = [f for f in fdes if _fde_hit(f, MATCHER)]
     if len(hits) != 1:
         raise ValueError('matcher extent changed')
     seen = {}
@@ -136,8 +148,7 @@ def matcher(data, fdes):
 def builder(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('builder requires exact bytes data and an exact fdes list')
-    hits = [f for f in fdes if type(f) is dict and type(f.get('start')) is int
-            and type(f.get('end')) is int and f['start'] == BUILDER[0] and f['end'] == BUILDER[1]]
+    hits = [f for f in fdes if _fde_hit(f, BUILDER)]
     if len(hits) != 1:
         raise ValueError('builder extent changed')
     base, code = text(data)

@@ -150,10 +150,18 @@ def run(first_object, second_object, third_value, fourth_struct,
     trace.append(("lookup", third_value))
 
     node = fourth_struct.head
+    torn_down = set()
     while node is not None:
         # Dispose may swap the link/strings, so the shape it
         # hands back is re-checked before it is walked/disposed.
+        # A swapped-in link can also close a cycle the pre-lookup
+        # validation walk never saw (or lookup itself can): refuse
+        # a node already torn down instead of disposing/deleting
+        # it again forever.
         _exact_shape(node, ChainNode, "chain node")
+        if id(node) in torn_down:
+            raise ModelError("cycle in chain")
+        torn_down.add(id(node))
         argument = node.field18
         dispose(argument)
         trace.append(("dispose", argument))

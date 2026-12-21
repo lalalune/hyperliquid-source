@@ -83,6 +83,21 @@ class StartupCheckFlagTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(self.data, [{'start': '0x1000', 'end': 0x2000}])
 
+    def test_duplicate_and_malformed_fde_extents_rejected(self):
+        # A duplicate start overwrote the earlier end in the frame
+        # lookup; empty/inverted/negative/past-qword extents are
+        # not frame extents in the captured image.
+        first = self.fdes[0]
+        for bad in ([first, dict(first)],
+                    [first, {'start': first['start'],
+                             'end': first['end'] + 0x1000}],
+                    [{'start': 0x1000, 'end': 0x1000}],
+                    [{'start': 0x2000, 'end': 0x1000}],
+                    [{'start': -0x1000, 'end': 0x1000}],
+                    [{'start': 0x1000, 'end': (1 << 64) + 1}]):
+            with self.assertRaisesRegex(ValueError, 'unique qword extent'):
+                packet.bind(self.data, bad)
+
     def test_tolerance_string_rejected(self):
         # '.tolerance' -> '.toleranse'
         self._rejects(self._patch(0x4388e5 + 10, b's'))

@@ -147,15 +147,34 @@ class ExactTypeControls(unittest.TestCase):
             for fn, args in ((packet.read_va, (bytearray(data), 0, 2)),
                              (packet.read_va, (data, True, 2)),
                              (packet.read_va, (data, 0, True)),
+                             # unsigned qword va/size: a negative size
+                             # sliced nearly the whole image, and an
+                             # over-qword va has no native spelling
+                             (packet.read_va, (data, 0, -1)),
+                             (packet.read_va, (data, -1, 2)),
+                             (packet.read_va, (data, 1 << 64, 2)),
                              (packet.rel_target, (bytearray(data), 0, 6)),
+                             # only rel8 (2) or rel32 (>= 5) lengths
+                             # encode a displacement at va
+                             (packet.rel_target, (data, 10, 3)),
+                             (packet.rel_target, (data, 10, 4)),
+                             (packet.rel_target, (data, 10, -1)),
                              (packet.table_entry, (bytearray(data), 0, 1)),
                              (packet.table_entry, (data, True, 1)),
+                             # a negative index read the dword before
+                             # the table as an entry
+                             (packet.table_entry, (data, 64, -1)),
+                             (packet.table_entry, (data, -64, 0)),
                              (packet.relocations, (bytearray(data),)),
 ):
                 with self.assertRaises(ValueError):
                     fn(*args)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(data))
+        with self.assertRaises(ValueError):
+            packet.rel_target(data, -1, 2)
+        with self.assertRaises(ValueError):
+            packet.rel_target(data, -1, 5)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))

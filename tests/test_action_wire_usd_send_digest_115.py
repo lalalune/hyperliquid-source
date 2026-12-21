@@ -128,5 +128,30 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
             evidence.verify_target(bytes(changed), check_digest=False)
 
 
+class VectorExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_vector_and_domain_fields_refused(self):
+        class Resp(str):
+            pass
+
+        values = evidence.make_vector()["values"]
+        exact = {**values, "domain": dict(values["domain"])}
+        self.assertEqual(
+            evidence.make_vector(exact)["final"]["digest"],
+            "0x5f4ad47ff6a6f14e393ab0605191f836f96905dc62bdeaec47cd7c0f99d4e10b",
+        )
+        for field in ("hyperliquidChain", "destination", "amount",
+                      "time", "domain"):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in exact.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                evidence.make_vector(respelled)
+        for field in ("name", "version", "chainId",
+                      "verifyingContract", "salt"):
+            domain = {Resp(k) if k == field else k: v
+                      for k, v in exact["domain"].items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                evidence.make_vector({**exact, "domain": domain})
+
+
 if __name__ == "__main__":
     unittest.main()

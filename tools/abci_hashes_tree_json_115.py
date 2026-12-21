@@ -140,6 +140,17 @@ def _render_tree(children, seen, depth):
 EXAMPLE = [(0, bytes(range(0x00, 0x20))), (3, bytes(range(0x20, 0x40)))]
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
+
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('hashes-tree-json bind requires exact bytes data and list fdes')
@@ -153,10 +164,12 @@ def bind(data, fdes):
 
     node_end = None
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+        if type(f) is not dict or _respelled(f, ('start',)) \
+                or 'start' not in f or type(f['start']) is not int:
             raise ValueError('fde records must be exact dicts with an exact int start')
         if f['start'] == NODE:
-            if 'end' not in f or type(f['end']) is not int:
+            if _respelled(f, ('end',)) or 'end' not in f \
+                    or type(f['end']) is not int:
                 raise ValueError('reached fde end must be an exact int')
             node_end = f['end']
             break

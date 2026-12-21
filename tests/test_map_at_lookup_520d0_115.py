@@ -489,3 +489,36 @@ def test_missing_record_slots_refuse():
     refuses(lambda: map_at_lookup(
         0, 0, Node(kind=2), lambda tag, field: temp,
         lambda out, t: None, lambda ptr: None))
+
+
+def test_record_slots_require_exact_instance_keys():
+    # Only an exact str key in the instance dict is the stored
+    # slot: a str-subclass key hash-equal to kind/dword spelled
+    # the kind byte and the phase-2 copy through getattr even
+    # though no such field was stored on the record.
+    class SpellingStr(str):
+        pass
+
+    node = Node(kind=9, field=0x55)
+    del node.kind
+    node.__dict__[SpellingStr("kind")] = 2
+    hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+    try:
+        map_at_lookup(0, 0, node, hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass-key kind slot not refused")
+    assert hs.calls == []
+
+    temp = Temp(0, 7, 8, 0xC2)
+    del temp.dword
+    temp.__dict__[SpellingStr("dword")] = 0x1234
+    hs = Harness({2: temp})
+    try:
+        map_at_lookup(0, 0, Node(kind=2),
+                      hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass-key dword slot not refused")

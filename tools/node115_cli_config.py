@@ -24,6 +24,10 @@ SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -83,7 +87,7 @@ class Image:
     def decode(self, start, end):
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
-        require(decoded and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
+        require(bool(decoded) and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
         starts = {i.address for i in decoded}
         for ins in decoded:
             if ins.group(CS_GRP_JUMP) and ins.operands[0].type == X86_OP_IMM:
@@ -178,7 +182,7 @@ def extract(image, expected=None):
     bodies, decoded, lsdas = [], {}, {}
     for name, (start, end) in ranges.items():
         frame = image.owner(start)
-        require(frame and (frame['start'], frame['end']) == (start, end), 'FDE extent changed: ' + name)
+        require(bool(frame) and (frame['start'], frame['end']) == (start, end), 'FDE extent changed: ' + name)
         insns = image.decode(start, end)
         decoded[name] = insns
         row = {'name': name, 'role': 'primary' if name in expected['primary'] else 'supporting context',
@@ -212,7 +216,7 @@ def extract(image, expected=None):
         methods = []
         for slot, target in zip(sorted(allowed), row['targets']):
             binding = image.binding(slot)
-            require(binding and binding['kind'] == 8 and binding['symbol_index'] == 0
+            require(bool(binding) and binding['kind'] == 8 and binding['symbol_index'] == 0
                     and binding['addend'] == int(target, 16), 'validator slot binding changed')
             methods.append(binding)
         vtables.append({'name': name, 'va': hex(va), 'raw_hex': image.read(va, 48).hex(), 'methods': methods})
@@ -353,7 +357,7 @@ def native_bytes(text, start, end, llvm=False):
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
-        require(va == cursor and raw, 'native disassembly gap/overlap')
+        require(va == cursor and bool(raw), 'native disassembly gap/overlap')
         cursor += len(raw)
     require(cursor == end, 'native disassembly incomplete')
     if llvm:

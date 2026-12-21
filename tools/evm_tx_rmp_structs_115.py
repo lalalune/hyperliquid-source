@@ -934,11 +934,85 @@ class Stream:
         return seq[self.below(len(seq))]
 
 
+# ---------------------------------------------------------------- model-domain refusals
+# The pure-Python models below mirror fixed machine slots: a ST_SIZE struct image, a 0x10/0x20
+# serializer image whose flag byte is the case flag, u64 plan words stored into 8-byte result
+# slots, and a BUF_SIZE Vec buffer. Case fields outside those slots cannot be spelled by the
+# harness, so the models refuse them instead of aliasing an honest case.
+def _check_int(name, v, lo, hi):
+    if type(v) is not int or not lo <= v <= hi:
+        raise ValueError(f"{name} out of domain: {v!r}")
+    return v
+
+
+def _check_mut(mut, allowed):
+    if type(mut) is not frozenset or not mut <= frozenset(allowed):
+        raise ValueError(f"mut out of domain: {mut!r}")
+    return mut
+
+
+def _check_buf(name, buf, size, mutable=False):
+    if type(buf) not in ((bytearray,) if mutable else (bytes, bytearray)) or len(buf) != size:
+        raise ValueError(f"{name} out of domain")
+    return buf
+
+
+def _check_plan(c):
+    for key in ("plan", "okplan"):
+        plan = c[key]
+        if type(plan) is not list:
+            raise ValueError(f"{key} out of domain: {plan!r}")
+        for w in plan:
+            if type(w) is not tuple or len(w) != 3:
+                raise ValueError(f"{key} entry out of domain: {w!r}")
+            for x in w:
+                _check_int(f"{key} word", x, 0, (1 << 64) - 1)
+    if len(c["plan"]) != len(c["okplan"]):
+        raise ValueError("plan/okplan length mismatch")
+    fault = _check_int("fault", c["fault"], -1, (1 << 64) - 1)
+    if fault >= len(c["plan"]):
+        raise ValueError(f"fault out of domain: {fault!r}")
+
+
+def _check_case(c, bodies, ser_size, flag_at):
+    if type(c) is not dict:
+        raise ValueError(f"case out of domain: {c!r}")
+    for key in ("body", "family", "struct", "st", "ser", "flag", "fault", "plan", "okplan"):
+        if key not in c:
+            raise ValueError(f"case missing {key}")
+    body = _check_int("body", c["body"], 0, (1 << 64) - 1)
+    if body not in bodies:
+        raise ValueError(f"body out of domain: {body:#x}")
+    fam, struct_ = bodies[body] if bodies is BODIES else (bodies[body], "destination_call_vec")
+    if c["family"] != fam or c["struct"] != struct_:
+        raise ValueError("family/struct do not match body")
+    _check_buf("st", c["st"], ST_SIZE)
+    _check_buf("ser", c["ser"], ser_size)
+    _check_int("flag", c["flag"], 0, 255)
+    if c["flag"] != c["ser"][flag_at]:
+        raise ValueError("flag does not match serializer flag byte")
+    _check_plan(c)
+    return c
+
+
 def put(buf, off, size, value):
+    if type(buf) is not bytearray:
+        raise ValueError(f"buf out of domain: {type(buf).__name__}")
+    _check_int("size", size, 1, 8)
+    if size not in (1, 4, 8):
+        raise ValueError(f"size out of domain: {size!r}")
+    _check_int("off", off, 0, len(buf) - size)
+    _check_int("value", value, 0, (1 << (8 * size)) - 1)
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray):
+        raise ValueError(f"buf out of domain: {type(buf).__name__}")
+    _check_int("size", size, 1, 8)
+    if size not in (1, 4, 8):
+        raise ValueError(f"size out of domain: {size!r}")
+    _check_int("off", off, 0, len(buf) - size)
     return int.from_bytes(buf[off:off + size], "little")
 
 # ---------------------------------------------------------------- target constants
@@ -1096,6 +1170,8 @@ HEADER_TERMS = (("w0", 0x0), ("u8", 0x27c), ("lo32", 0x10), ("lo32", 0x20), ("u8
 def header_count(st, mut=frozenset()):
     """Block header map/array length: 16 - (word 0 == 0) + every optional field's RAW tag (byte or low 32 bits),
     wrapping at 2^32. Presence itself is tested with `!= 0` / `== 1`, so non-canonical tags disagree with it."""
+    _check_buf("st", st, ST_SIZE)
+    _check_mut(mut, MODEL_MUTANTS)
     n = 0x10
     for kind, off in HEADER_TERMS:
         if kind == "w0":
@@ -1129,6 +1205,10 @@ SAVED = tuple(0x5150_0000_0000_0000 | (k << 8) for k in SAVED_REGS)
 # ---------------------------------------------------------------- reconstruction
 def fields_of(c, mut=frozenset()):
     """The struct's field list as the body serializes it, after the presence rule."""
+    _check_mut(mut, MODEL_MUTANTS)
+    if type(c) is not dict or c.get("struct") not in STRUCTS:
+        raise ValueError(f"struct out of domain: {c.get('struct') if type(c) is dict else c!r}")
+    _check_buf("st", c["st"], ST_SIZE)
     count, rows = STRUCTS[c["struct"]]
     rows = list(rows)
     if "swap-first-two" in mut:
@@ -1158,6 +1238,8 @@ def fields_of(c, mut=frozenset()):
 
 def model(c, mut=frozenset()):
     """Predict the ordered callee list and the 24-byte result record of one body run."""
+    _check_mut(mut, MODEL_MUTANTS)
+    _check_case(c, BODIES, 0x10, FLAG_AT)
     fam = c["family"]
     st, flag = c["st"], c["flag"]
     keys = (flag != 0) if "keys-when-nonzero" in mut else (flag == 1)
@@ -1354,6 +1436,10 @@ FLAGS = (0, 1, 1, 1, 0, 2, 0x80, 0xff, 1, 0)
 
 def plan_words(stream, kind, fault):
     """Return words for one call: ok words, or (when it is the faulting call) an error triple."""
+    if kind not in ("rax_writer", "slot_writer", "nested", "keyed", "inner"):
+        raise ValueError(f"kind out of domain: {kind!r}")
+    if type(fault) is not bool:
+        raise ValueError(f"fault out of domain: {fault!r}")
     junk = (int.from_bytes(stream.take(8), "little"), int.from_bytes(stream.take(8), "little"))
     if kind in ("rax_writer", "slot_writer"):
         okw = WRITER_OK
@@ -1365,6 +1451,10 @@ def plan_words(stream, kind, fault):
 
 
 def make_case(stream, va, k):
+    _check_int("va", va, 0, (1 << 64) - 1)
+    if va not in BODIES:
+        raise ValueError(f"va out of domain: {va:#x}")
+    _check_int("k", k, 0, (1 << 64) - 1)
     fam, struct_ = BODIES[va]
     st = bytearray(stream.take(ST_SIZE))
     if struct_ == "legacy":
@@ -1604,6 +1694,8 @@ INLINE_FIELDS = (
 def inline_header_byte(flag, mut=frozenset()):
     """`movzbl 0x1b; xor $1; shl $4; or $0x85` on an 8-bit register: 0x85 (fixmap 5) for flag 1, 0x95 (fixarray 5)
     for flag 0, and other marker bytes for non-boolean flags (2 -> 0xb5, a fixstr marker)."""
+    _check_int("flag", flag, 0, 255)
+    _check_mut(mut, INLINE_MUTANTS)
     if "inline-header-bool" in mut:
         return 0x85 if flag else 0x95
     return ((((flag ^ 1) << 4) & 0xff) | 0x85) & 0xff
@@ -1611,6 +1703,12 @@ def inline_header_byte(flag, mut=frozenset()):
 
 def inline_model(c, mut=frozenset()):
     """Predict reserve/callee calls, the bytes appended to the Vec, the final cap/len and the result record."""
+    _check_mut(mut, INLINE_MUTANTS)
+    _check_case(c, INLINE_BODIES, 0x20, VFLAG_AT)
+    if type(c.get("prefix")) is not bytes or len(c["prefix"]) > BUF_SIZE:
+        raise ValueError("prefix out of domain")
+    _check_int("cap", c.get("cap"), len(c["prefix"]), BUF_SIZE)
+    _check_int("extra", c.get("extra"), 0, BUF_SIZE - c["cap"])
     flag, st = c["flag"], c["st"]
     cap, ln = c["cap"], len(c["prefix"])
     out = bytearray()
@@ -1768,6 +1866,10 @@ INLINE_SLACK = tuple(range(0, 49)) + (120,)   # every spare count around the 1/9
 
 
 def inline_case(stream, va, k):
+    _check_int("va", va, 0, (1 << 64) - 1)
+    if va not in INLINE_BODIES:
+        raise ValueError(f"va out of domain: {va:#x}")
+    _check_int("k", k, 0, (1 << 64) - 1)
     fam = INLINE_BODIES[va]
     st = bytearray(stream.take(ST_SIZE))
     ser = bytearray(stream.take(0x20))

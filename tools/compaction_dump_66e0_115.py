@@ -145,6 +145,12 @@ def level_label(index):
 
 def priority_name(index):
     """The priority name assigned by priority_name 0x5fcebc0."""
+    # The native index is an exact integer word: True/int-subclass
+    # spellings aliased "Low" and 1.0 crashed raw on the tuple index,
+    # while an exact out-of-range index still maps to "Invalid".
+    if type(index) is not int:
+        raise ValueError("priority index is not an exact integer: %r"
+                         % (index,))
     if 0 <= index <= 3:
         return PRIORITY_NAMES[index]
     return "Invalid"
@@ -152,6 +158,13 @@ def priority_name(index):
 
 def priority_count(begin, end):
     """Number of 192-byte priority structs in [begin, end)."""
+    # begin/end are qword pointers: bool/float/subclass spellings
+    # invented a count (True..192 -> 0, 0..192.0 -> 1.0) and a
+    # reversed range returned a negative struct count.
+    if type(begin) is not int or type(end) is not int \
+            or not 0 <= begin <= end <= MASK64:
+        raise ValueError("priority range is not a qword [begin, end): "
+                         "%r..%r" % (begin, end))
     return (end - begin) // STRUCT_SIZE
 
 
@@ -159,7 +172,14 @@ def filler_skip(first16_zero, elem_count):
     """The filler's skip rule: skip a level whose first 16 bytes are
     both zero AND whose element count is 0.  (Its elem/flagged counts
     still join the Sum totals; its S and dense do not.)"""
-    return bool(first16_zero) and elem_count == 0
+    # first16_zero is an exact bool and elem_count an exact count:
+    # "x"/False and 1/0.0 spelled the skip through truthiness and
+    # float equality, skipping a level the filler would dump.
+    if type(first16_zero) is not bool or type(elem_count) is not int \
+            or elem_count < 0:
+        raise ValueError("filler skip inputs are not exact bool/count: "
+                         "%r/%r" % (first16_zero, elem_count))
+    return first16_zero and elem_count == 0
 
 
 def _add_i64(buf, off, value):
@@ -172,10 +192,28 @@ def _add_i32(buf, off, value):
     buf[off:off + 4] = ((cur + value) & 0xFFFFFFFF).to_bytes(4, "little")
 
 
+def _struct192(value, name, writable=False):
+    # The level struct is exactly 192 raw bytes. A short dst was
+    # silently extended by slice assignment, a short src read its
+    # missing lanes as zero, and a bytearray subclass can spell a
+    # length/contents its buffer never held; refuse all of those
+    # before any lane lands.
+    # Identity, not membership: a metaclass __eq__ returning True
+    # would alias a foreign object as an exact bytes/bytearray.
+    exact = type(value) is bytearray if writable else \
+        type(value) is bytes or type(value) is bytearray
+    if not exact or len(value) != STRUCT_SIZE:
+        raise ValueError("%s is not an exact %d-byte struct: %r"
+                         % (name, STRUCT_SIZE, value))
+    return value
+
+
 def accumulate_192(dst, src):
     """Lane-wise accumulation of one 192-byte level struct into dst
     (the filler's snapshot accumulation; dst and src are bytearrays of
     192 bytes).  Returns dst."""
+    dst = _struct192(dst, "dst", writable=True)
+    src = _struct192(src, "src")
     for off in I64_LANES:
         for lane in (off, off + 8):
             _add_i64(dst, lane, i64(int.from_bytes(src[lane:lane + 8], "little")))
@@ -193,6 +231,8 @@ def accumulate_192(dst, src):
 def diff_192(cur, prev):
     """Lane-wise difference of two 192-byte structs (the "Int" row's
     aggregate: current snapshot minus the previous snapshot)."""
+    cur = _struct192(cur, "cur")
+    prev = _struct192(prev, "prev")
     out = bytearray(STRUCT_SIZE)
     for off in I64_LANES:
         for lane in (off, off + 8):
@@ -214,6 +254,14 @@ def diff_192(cur, prev):
 
 
 def struct_i64(buf, off):
+    # off is an exact field offset into an exact byte buffer: a
+    # bool/float offset, a negative offset wrapping to the tail, or
+    # a short buffer zero-extending the i64 invents a field value.
+    if (type(buf) is not bytes and type(buf) is not bytearray) \
+            or type(off) is not int \
+            or not 0 <= off <= len(buf) - 8:
+        raise ValueError("struct_i64 field is not in an exact buffer: "
+                         "%r+%r" % (buf, off))
     return int.from_bytes(buf[off:off + 8], "little", signed=True)
 
 
@@ -221,8 +269,19 @@ def sum_s(elements):
     """The filler's S_i: sum over the non-null elements of a level's
     vector of *(element + 0x10) as i64.  elements is a list of
     (is_null, value_at_plus_0x10)."""
+    # elements is an exact list of exact (bool, i64) tuples: a
+    # string element unpacked as (is_null, value), a bool value
+    # summed as 1, and truthy spellings dropped live elements.
+    if type(elements) is not list:
+        raise ValueError("elements is not an exact list: %r" % (elements,))
     total = 0
-    for is_null, value in elements:
+    for entry in elements:
+        if type(entry) is not tuple or len(entry) != 2 \
+                or type(entry[0]) is not bool \
+                or type(entry[1]) is not int:
+            raise ValueError("element is not an exact (bool, int) tuple: "
+                             "%r" % (entry,))
+        is_null, value = entry
         if not is_null:
             total = (total + value) & MASK64
     return i64(total)

@@ -33,6 +33,10 @@ FAILURES = []
 
 
 def check(name, cond, detail=""):
+    if type(name) is not str or type(detail) is not str:
+        raise TypeError('check requires exact str name and detail')
+    if type(cond) is not bool:
+        raise TypeError('check requires exact bool condition')
     print(("ok: " if cond else "FAIL: ") + name + ((" " + detail) if detail else ""))
     if not cond:
         FAILURES.append(name)

@@ -330,6 +330,34 @@ class ExactModelParameterTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.map_copy(0.0, 0, 16, 8)
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_require():
+    # Extract require() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_greeting_115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "require"]
+    assert len(nodes) == 1
+    ns = {"VerificationError": type("VerificationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "abci_greeting_115.py", "exec"), ns)
+    return ns
+
+
+class RequireExactTests(_ut.TestCase):
+    def test_require_exact_bool_condition_and_str_message(self):
+        ns = _load_require()
+        for args in [(1, 'x'), ('false', 'x'), ([1], 'x'), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["require"](*args)
+        ns["require"](True, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -375,3 +403,29 @@ class DecCellAsciiDigitTests(unittest.TestCase):
         self.assertEqual(m._dec_cell('42', 'count'), 42)
         self.assertEqual(m._dec_cell('-42', 'count'), -42)
         self.assertEqual(m._dec_cell('0', 'count'), 0)
+
+
+class UnsignedModelTagDomainTests(unittest.TestCase):
+    """Every encoding tag is a native byte, even one this call never emits."""
+
+    def test_unused_tags_must_still_be_exact_bytes(self):
+        for value, tags in ((0, [256, 257, 258]), (0, [251, 252, 999]),
+                            (250, [-1, 252, 253]), (251, [251, 999, 888]),
+                            (251, [251, 252, 256]), (65536, [999, 252, 253]),
+                            (65536, [251, 252, -1]),
+                            (1 << 32, [999, 888, 253]),
+                            (1 << 32, [251, -7, 253]),
+                            (0, [251, 252, 253.0]), (0, [251, 252, '253']),
+                            (0, [True, 252, 253])):
+            with self.subTest(value=value, tags=tags), \
+                    self.assertRaisesRegex(ValueError, 'exact bytes'):
+                m.unsigned_model(value, 251, 65536, 32, tags)
+
+    def test_in_domain_tags_unchanged(self):
+        vectors = {0: '00', 250: 'fa', 251: 'fbfb00', 65535: 'fbffff',
+                   65536: 'fc00000100', 1 << 32: 'fd0000000001000000'}
+        for value, expected in vectors.items():
+            with self.subTest(value=value):
+                self.assertEqual(
+                    m.unsigned_model(value, 251, 65536, 32,
+                                     [251, 252, 253]).hex(), expected)

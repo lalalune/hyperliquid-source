@@ -240,6 +240,53 @@ def test_exact_documented_key_sets():
     assert run(winner) == (1, 7)
 
 
+def test_sentinels_pinned_and_out_survives_handler():
+    # The sentinels are the pinned .got RELATIVE addends: rewriting,
+    # deleting, or adding an entry must not change which slot a
+    # later walk treats as the default or invent a fourth offset.
+    import operator
+    for mutate in (lambda: operator.setitem(SENTINELS, 0x70, 1),
+                   lambda: operator.delitem(SENTINELS, 0x70),
+                   lambda: operator.setitem(SENTINELS, 0x71, 1)):
+        try:
+            mutate()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("SENTINELS mutation accepted")
+    assert SENTINELS == {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10,
+                         0x98: 0x5D2F070}
+    head = chain([SENT, 0x2222], ["default", "second"])
+    assert run(head) == (1, "second")
+    try:
+        run(node(1, "x"), slot_offset=0x71)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("unknown offset should keep KeyError")
+    # A handler that resizes out while it runs leaves no valid
+    # store target: refuse with ValueError instead of crashing raw
+    # with IndexError (cleared list) or storing into a longer list.
+    for resize in (lambda out: out.clear(),
+                   lambda out: out.pop(),
+                   lambda out: out.append("extra"),
+                   lambda out: out.extend(["extra"]),
+                   lambda out: out.__delitem__(0),
+                   lambda out: out.__setitem__(slice(None), [1, 2])):
+        out = ["untouched"]
+        bad = {"slot_id": 1,
+               "handler": lambda n, r=resize, o=out: (r(o), 7)[1],
+               "next": None}
+        try:
+            run_getter(outer(bad), 0x70, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("resized out accepted: %r" % (out,))
+    # A handler that leaves out alone still stores normally.
+    assert run(node(1, 7)) == (1, 7)
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

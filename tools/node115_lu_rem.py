@@ -65,7 +65,14 @@ def fail(msg):
 
 
 def read_at(data, va, n):
-    return data[va - 0x1000: va - 0x1000 + n]
+    # va below 0x1000 sliced from the tail (negative offset), n<=0
+    # returned empty, and bool va/n aliased 1: wrong bytes, no error.
+    if type(va) is not int or type(n) is not int or n <= 0:
+        raise TypeError("read_at requires exact int va and positive int n")
+    off = va - 0x1000
+    if off < 0 or off + n > len(data):
+        raise ValueError("read_at range out of bounds")
+    return data[off:off + n]
 
 
 def main():

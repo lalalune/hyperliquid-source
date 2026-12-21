@@ -106,13 +106,27 @@ def decode(body, fde):
 
 
 def fold(a, b):
-    p = a * b
-    return (p & ((1 << 64) - 1)) ^ (p >> 64)
+    # Both operands are qword registers feeding mul: exact ints
+    # only (bool/subclass refused), read at native width so bits
+    # above the qword never participate.
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('invalid fold input')
+    mask = (1 << 64) - 1
+    p = (a & mask) * (b & mask)
+    return (p & mask) ^ (p >> 64)
 
 
 def model(words, key, count, block):
     """Model the observed update; words are state +0,+8,+24 and key is *+16."""
     mask = (1 << 64) - 1
+    # words is the exact list/tuple of state qwords and block the
+    # exact 20-byte span: len()/unpacking alone lets a dict spell
+    # the state with its keys (values ignored), a set spell it in
+    # hash order, and a list/bytearray spell the block through
+    # int.from_bytes, while a str/None crashes raw.
+    if (type(words) is not list and type(words) is not tuple) \
+            or type(block) is not bytes:
+        raise ValueError('invalid model input')
     if len(words) != 3 or len(block) != 20:
         raise ValueError('invalid model input')
     if any(type(x) is not int for x in (*words, key, count)):

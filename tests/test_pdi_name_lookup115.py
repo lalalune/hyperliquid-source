@@ -136,6 +136,28 @@ class DeletedFieldControls(unittest.TestCase):
         mem.w64(m.ARENA_BASE, 0x1122334455667788)
         self.assertEqual(mem.u64(m.ARENA_BASE), 0x1122334455667788)
 
+    def test_respelled_fields_refuse_before_mutating(self):
+        # A str-subclass key hash-equal to a field name is not
+        # that field: respelled fields refuse like deleted ones,
+        # before any state moves; exact objects are unchanged.
+        class _Resp(str):
+            pass
+
+        def _respell(obj, field):
+            obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+        mem = m.Memory()
+        _respell(mem, "buf")
+        with self.assertRaises(ValueError):
+            mem.read(m.ARENA_BASE, 8)
+        with self.assertRaises(ValueError):
+            mem.write(m.ARENA_BASE, b"12345678")
+        self.assertEqual(next(iter(mem.__dict__.values()))[:8],
+                         bytes(8))
+        mem = m.Memory()
+        mem.w64(m.ARENA_BASE, 0x1122334455667788)
+        self.assertEqual(mem.u64(m.ARENA_BASE), 0x1122334455667788)
+
 
 if __name__ == '__main__':
     unittest.main()

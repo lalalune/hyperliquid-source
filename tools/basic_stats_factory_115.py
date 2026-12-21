@@ -310,7 +310,9 @@ class PatternEntry:
         self.vptr = PATTERN_ENTRY_VPTR
         self.name = _text(name, "pattern name")
         self.name_length = len(self.name)
-        self.flag = _exact(flag, "exact-match flag")
+        # +0x48 is one byte (cmpb $0 at 0x61f8550): read the flag
+        # at byte width so wide spellings wrap (0x100 reads as 0).
+        self.flag = _exact(flag, "exact-match flag", 0xFF)
         self.offset = _exact(offset, "prefix offset")
         # Snapshot and validate both pattern vectors.
         if type(extra_patterns) not in (list, tuple) or type(sub_patterns) not in (list, tuple):
@@ -343,11 +345,14 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return _exact(_slot(self, "flag"), "exact-match flag") != 0 \
+            return _exact(_slot(self, "flag"), "exact-match flag", 0xFF) != 0 \
                 and pattern == query
         if _exact(_slot(self, "offset"), "prefix offset") + prefix_len > len(query):
             return False
-        if len(pattern) > prefix_len or not query.startswith(pattern):
+        # Native 0x61f84b4: min(input.size, pattern_len) - pattern.size
+        # must be 0, so pattern_len must equal the pattern length
+        # exactly; a longer prefix_len never matches.
+        if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
         for entry in sub_patterns:

@@ -18,8 +18,19 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START, END = 0x2af7150, 0x2af77ee
 
 
+def _exact_bytes(value, name):
+    # The packet is authenticated by digest and then re-read slice by
+    # slice: a mutable bytearray/memoryview (or a bytes subclass with
+    # overridden slicing) could change between the digest check and
+    # the evidence reads, so only exact bytes spell the capture.
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
 def check_body(body):
     """Check instruction-boundary facts used by the bounded state-layout claim."""
+    _exact_bytes(body, 'instruction body')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
@@ -65,7 +76,7 @@ def check_body(body):
 
 
 def produce(data=None):
-    data = TARGET.read_bytes() if data is None else data
+    data = TARGET.read_bytes() if data is None else _exact_bytes(data, 'Node115 capture')
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
     secs = sections(data)
@@ -132,6 +143,7 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    _exact_bytes(raw, 'export input')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 

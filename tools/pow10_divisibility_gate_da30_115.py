@@ -169,9 +169,16 @@ def pow10_divisibility_gate(out, value, index, context):
     # exit (nor a missing record_area the BoundPanic exit), which
     # the binary reaches without those loads.
     def _field(name):
-        if name not in context.__dict__:
+        # Only an exact str key is the documented field: a
+        # str-subclass key hash-equal to the field name was
+        # found by ``name in context.__dict__``, so the gate
+        # read a key that is not the documented field. Fields
+        # on arms that never read them stay unread.
+        state = context.__dict__
+        if not any(type(key) is str and key == name
+                   for key in state):
             raise ValueError("context is missing field %r" % name)
-        return context.__dict__[name]
+        return state[name]
 
     count = _u64(_field("count"), "count")
     if index >= count:

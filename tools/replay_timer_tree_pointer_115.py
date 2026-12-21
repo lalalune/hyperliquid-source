@@ -47,7 +47,23 @@ ANCHORS = {
 }
 
 
+def _exact_data(data):
+    # The evidence is the pinned binary image spelled as exact
+    # bytes: a bytearray/memoryview/bytes subclass aliases the
+    # image through a mutable or overridden buffer (the digest
+    # and the anchor reads could observe different bytes), and
+    # a str/None/number crashed raw inside hashlib or slicing.
+    if type(data) is not bytes:
+        raise ValueError('requires exact bytes binary')
+    return data
+
+
 def decode(data, start, end, secs):
+    _exact_data(data)
+    if type(start) is not int or type(end) is not int:
+        raise ValueError('decode bounds must be exact integers')
+    if type(secs) is not list:
+        raise ValueError('decode sections must be an exact list')
     spans = [s for s in secs if s['type'] != 8 and s['address'] <= start
              and end <= s['address'] + s['size']]
     if len(spans) != 1:
@@ -62,6 +78,12 @@ def decode(data, start, end, secs):
 
 
 def verify(data, authenticate=True):
+    _exact_data(data)
+    # The digest gate is an exact bool: authenticate=0/""/None
+    # silently skipped authentication by truthiness, and
+    # authenticate=1/"yes" spelled the gate no caller documents.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     digest = hashlib.sha256(data).hexdigest()
     if authenticate and digest != SHA:
         raise ValueError('node #115 target digest mismatch')
@@ -160,7 +182,7 @@ def main():
                               and va + len(bytes.fromhex(encoded)) <= s['address'] + s['size'])
             changed[changed_va] ^= 1
             try:
-                verify(changed, authenticate=False)
+                verify(bytes(changed), authenticate=False)
             except ValueError:
                 rejected += 1
             else:
@@ -180,6 +202,7 @@ def main():
 
 
 def verify_windows(data):
+    _exact_data(data)
     secs = sections(data)
     result = {}
     for name, (start, end) in FDE_SPECS.items():

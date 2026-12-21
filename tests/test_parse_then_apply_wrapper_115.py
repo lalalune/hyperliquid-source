@@ -243,3 +243,24 @@ def test_apply_loop_exact_shapes_refuse():
     st, applied, _ = apply_loop(
         {"rate_limiter": 123}, TYPE_INFO, 0, None, None)
     assert st.ok and applied == {}
+
+
+def test_numeric_arg5_spellings_refuse_on_value_parse_path():
+    # arg5 is a pointer qword: False, 0.0 and an int subclass
+    # wrapping to 0 alias the null arg5 by value but are not
+    # exact pointer spellings, so they must refuse instead of
+    # applying the entry as a live pointer. Arms that never
+    # read arg5 (verification-4 skip) stay unread.
+    class EvilInt(int):
+        pass
+
+    for bad in (False, True, 0.0, 1.5, EvilInt(0)):
+        try:
+            parse_then_apply("max_open_files=1", TYPE_INFO, arg5=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("numeric arg5 spelling accepted: %r" % (bad,))
+    st, applied, ov, destroyed = parse_then_apply(
+        "rate_limiter=x", TYPE_INFO, arg5=False)
+    assert st.ok and applied == {}

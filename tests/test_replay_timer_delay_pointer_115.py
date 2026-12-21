@@ -44,6 +44,27 @@ class ReplayTimerDelayPointer115Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     subject.verify(changed, authenticate=False)
 
+    def test_exact_authenticate_and_data_shapes(self):
+        # A falsy non-bool must not silently disable the digest
+        # gate, nor a truthy one enable it by accident; only an
+        # exact bool spells the gate.
+        for bad in (1, 0, 'yes', [], None):
+            with self.subTest(authenticate=bad):
+                with self.assertRaisesRegex(ValueError, 'exact bool'):
+                    subject.verify(b'not node115', authenticate=bad)
+        # Only exact bytes/bytearray spell the captured image:
+        # a memoryview/str/list must not alias it (the mutated
+        # bytearray arm above stays readable).
+        class Image(bytearray):
+            pass
+
+        for bad in (memoryview(b'not node115'), 'not node115',
+                    [110], Image(b'not node115')):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaisesRegex(
+                        ValueError, 'exact bytes or bytearray'):
+                    subject.verify(bad)
+
     def test_wrong_digest_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             subject.verify(b'not node115')

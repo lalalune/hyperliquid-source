@@ -141,5 +141,33 @@ class TokioWakerTableTest(unittest.TestCase):
             analyze(bad)
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_require():
+    # Extract require() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "tokio_waker_table.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "require"]
+    assert len(nodes) == 1
+    ns = {"VerificationError": type("VerificationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "tokio_waker_table.py", "exec"), ns)
+    return ns
+
+
+class RequireExactTests(_ut.TestCase):
+    def test_require_exact_bool_condition_and_str_message(self):
+        ns = _load_require()
+        for args in [(1, 'x'), ('false', 'x'), ([1], 'x'), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["require"](*args)
+        ns["require"](True, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()

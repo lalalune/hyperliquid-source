@@ -156,18 +156,43 @@ def _exact_count(value, name):
 
 
 def _exact_factor(value):
-    # max_load_factor is a native double: bool never aliases 1.0.
+    # max_load_factor is a native double: bool never aliases 1.0,
+    # and an exact int past the double range refuses instead of
+    # crashing raw in float().
     if type(value) not in (int, float):
         raise ValueError("max_load_factor must be a number")
-    value = float(value)
+    try:
+        value = float(value)
+    except OverflowError:
+        raise ValueError("max_load_factor past the double range")
     if not math.isfinite(value) or value <= 0:
         raise ValueError("max_load_factor must be positive and finite")
     return value
 
 
+def _truncated_product(count, factor):
+    """``int(count * factor)`` at next_resize's qword width.
+
+    The product is a double: a non-finite product has no size_t
+    spelling and refuses, and a finite product past bit 63 wraps
+    like the other qword fields instead of being stored wider
+    than the field.
+    """
+    product = count * factor
+    if not math.isfinite(product):
+        raise ValueError("next_resize product is not finite")
+    return int(product) & MASK64
+
+
 def next_prime_above(n):
     """First policy-list prime strictly greater than ``n``."""
-    n = _exact_count(n, "growth target")
+    # The growth target is a computed quantity (int(min_bkts) or
+    # twice the bucket count), not a stored qword field, so it
+    # must not wrap at 64 bits: masking 2**64 spelled the target
+    # as 0 and "grew" the table to 2 buckets.
+    if type(n) is not int or n < 0:
+        raise ValueError("growth target must be a non-negative "
+                         "exact integer")
     for p in PRIMES:
         if p > n:
             return p
@@ -182,6 +207,14 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
     ``grow`` is False.
     """
     # Validate every count/factor before next_resize can move.
+    # The state is the documented plain dict (a partial probe dict
+    # carrying just the two policy fields is fine); anything else
+    # refuses instead of crashing raw on the subscript or letting
+    # a dict subclass spell the fields through its own accessors.
+    if type(state) is not dict or "max_load_factor" not in state \
+            or "next_resize" not in state:
+        raise ValueError("state must be an exact dict carrying "
+                         "max_load_factor and next_resize")
     mlf = _exact_factor(state["max_load_factor"])
     n_bkt = _exact_count(n_bkt, "bucket count")
     n_elt = _exact_count(n_elt, "element count")
@@ -194,11 +227,17 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
         min_bkts = 11.0 / mlf
     else:
         min_bkts = total / mlf
+    # A subnormal factor makes the quotient overflow the double
+    # range; int(inf) would crash raw, so refuse before any
+    # next_resize store. A finite but huge quotient is refused
+    # by next_prime_above's prime-prefix bound, also pre-store.
+    if not math.isfinite(min_bkts):
+        raise ValueError("minimum bucket count is not finite")
     if min_bkts < n_bkt:
-        state["next_resize"] = int(n_bkt * mlf)
+        state["next_resize"] = _truncated_product(n_bkt, mlf)
         return (False, 0)
     new_count = next_prime_above(max(int(min_bkts), 2 * n_bkt))
-    state["next_resize"] = int(new_count * mlf)
+    state["next_resize"] = _truncated_product(new_count, mlf)
     return (True, new_count)
 
 
@@ -363,6 +402,7 @@ def insert(state, key):
     _exact_count(state.get("next_resize"), "next_resize")
     _exact_count(state.get("alloc_next"), "alloc_next")
     nodes = _validate_state(state, bucket_count)
+    stored_counts = (state["element_count"], state["bucket_count"])
     state["element_count"] = element_count
     state["bucket_count"] = bucket_count
     if state["element_count"] != 0:
@@ -386,6 +426,21 @@ def insert(state, key):
                 return (node, False)
             node = nodes[node]["next"]
         bkt = key % state["bucket_count"]
+    # Preflight the rehash policy on a probe dict before the new
+    # node is allocated: a factor whose growth arithmetic refuses
+    # (non-finite quotient/product, target past the prime prefix)
+    # otherwise left an orphan node allocated, alloc_next moved
+    # and the element count unincremented. The real need_rehash
+    # below then runs deterministically on the same inputs, so
+    # allocation order (node, then bucket array) is unchanged.
+    try:
+        need_rehash({"max_load_factor": state["max_load_factor"],
+                     "next_resize": state["next_resize"]},
+                    state["bucket_count"],
+                    state["element_count"], 1)
+    except ValueError:
+        state["element_count"], state["bucket_count"] = stored_counts
+        raise
     # Insert path: allocate and populate the node first.
     new_node = _alloc(state, 0x10)
     nodes[new_node] = {"next": None, "key": key}

@@ -51,6 +51,10 @@ _U64 = (1 << 64) - 1
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -188,7 +192,7 @@ def _scan_blob(handle, sections, name):
     require(name in sections, 'missing section %s' % name)
     section = sections[name]
     require(section['type'] == _SHT_PROGBITS
-            and section['flags'] & _SHF_ALLOC
+            and bool(section['flags'] & _SHF_ALLOC)
             and section['entsize'] == 0,
             '%s is not an allocated PROGBITS section' % name)
     require(section['size'] > 0, 'empty section %s' % name)
@@ -200,7 +204,7 @@ def _rela_counts(handle, sections):
     '''The one .rela.dyn, as exact records keyed by slot.'''
     require('.rela.dyn' in sections, 'missing section .rela.dyn')
     rela = sections['.rela.dyn']
-    require(rela['type'] == _SHT_RELA and rela['flags'] & _SHF_ALLOC
+    require(rela['type'] == _SHT_RELA and bool(rela['flags'] & _SHF_ALLOC)
             and rela['entsize'] == 24 and rela['info'] == 0,
             '.rela.dyn is not an allocated RELA section')
     linked = [row for row in sections.values()
@@ -401,7 +405,7 @@ def run_controls(derived):
     for label, mutate in CONTROLS:
         altered = copy.deepcopy(derived)
         mutate(altered)
-        require(compare(altered, derived),
+        require(bool(compare(altered, derived)),
                 'corruption control was accepted: %s' % label)
     return len(CONTROLS)
 

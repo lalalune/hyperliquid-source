@@ -18,6 +18,7 @@ import pathlib
 import re
 import struct
 import sys
+import types
 
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -919,8 +920,50 @@ def call_sites(image, start):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
+
 def spec(case, flaw=None):
     """The reconstructed gate. Returns the outcome tuple the evaluator must match."""
+    _require_fields(case, *Case.__slots__)
     if not case.enabled:
         return ("tag", TAG_NOT_ENABLED)
     if not ID_LOW <= case.ident <= ID_HIGH:
@@ -1204,6 +1247,8 @@ def cases_for(copy, count):
 
 
 def case_detail(case):
+    _require_fields(case, "enabled", "market", "ident", "t_resolve", "t_check", "price", "size", "head",
+                    "t_margin", "kind", "b8", "b9", "count", "total0", "limit", "reject", "text_len", "alloc")
     return (f"en={case.enabled} mk={case.market} id={case.ident} tr={case.t_resolve:#x} tc={case.t_check:#x} "
             f"px={case.price} sz={case.size} hd={case.head:#x} tm={case.t_margin:#x} kd={case.kind} "
             f"b8={case.b8} b9={case.b9} n={case.count} t0={case.total0} lim={case.limit} "
@@ -1212,6 +1257,8 @@ def case_detail(case):
 
 def predict_calls(case):
     """The host calls the rule says must happen, in order (panics add no entry)."""
+    _require_fields(case, "enabled", "ident", "t_resolve", "t_check", "price", "size", "head", "market",
+                    "t_margin", "kind", "b8", "b9", "count", "elements", "total0", "limit", "text_len", "alloc")
     if not case.enabled or not ID_LOW <= case.ident <= ID_HIGH:
         return []
     calls = ["resolve"]

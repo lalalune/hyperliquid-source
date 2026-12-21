@@ -84,9 +84,18 @@ def fail(msg):
 
 
 def read_va(va, n):
+    # n<0 read to EOF and n==0 returned empty, bool n aliased 1,
+    # and a short read past EOF returned truncated bytes silently.
+    if type(va) is not int or type(n) is not int or n <= 0:
+        raise TypeError("read_va requires exact int va and positive int n")
+    if va < 0x1000:
+        raise ValueError("read_va va below 0x1000")
     with open(BIN, "rb") as f:
         f.seek(va - 0x1000)
-        return f.read(n)
+        raw = f.read(n)
+    if len(raw) != n:
+        raise ValueError("read_va range out of bounds")
+    return raw
 
 
 def objdump_lines(start, stop):

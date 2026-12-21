@@ -394,3 +394,55 @@ def test_deleted_fields_refused():
         records={0xB000: Record(), 0xD000: Record()})
     del holder.chunk_count
     assert destruct(holder)[-1] == ("return",)
+
+# A str-subclass key hash-equal to a field name is not that
+# field: respelled read fields refuse like deleted ones,
+# while fields never read stay unread.
+class _Resp(str):
+    pass
+
+
+def _respell(obj, field):
+    obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+
+def test_respelled_fields_refused():
+    def refused(holder):
+        try:
+            destruct(holder)
+        except ValueError:
+            return
+        raise AssertionError("respelled field accepted")
+
+    for field in ("chunk_begin", "chunk_end", "chunk_ptr",
+                  "chunk_ptrs", "chunks", "records",
+                  "rec_a_begin", "rec_a_end",
+                  "rec_c_begin", "rec_c_end", "chunk_count"):
+        holder = _full_holder()
+        _respell(holder, field)
+        refused(holder)
+    for field in ("nodes", "buf_begin", "buf_count"):
+        holder = _full_holder()
+        _respell(holder.records[0xB000], field)
+        refused(holder)
+    holder = Holder(
+        chunk_ptr=0x8000, chunk_count=1,
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8000,
+        rec_c_end=0xB040, rec_c_begin=0xB000,
+        chunk_ptrs=[0x9000], chunks={},
+        records={0xB000: Record()})
+    _respell(holder, "rec_a_end")
+    _respell(holder, "rec_c_begin")
+    assert destruct(holder)[-1][0] == "free_chunk_array_tail"
+    holder = Holder(
+        chunk_ptr=None, chunk_count=2,
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8008,
+        rec_c_end=0xD040, rec_c_begin=0xD000,
+        chunk_ptrs=[0x9000, 0x9100],
+        chunks={0x9000: _empty_chunk(), 0x9100: _empty_chunk()},
+        records={0xB000: Record(), 0xD000: Record()})
+    _respell(holder, "chunk_count")
+    assert destruct(holder)[-1] == ("return",)
+    assert destruct(_full_holder())[-1][0] == "free_chunk_array_tail"

@@ -58,6 +58,15 @@ def _exact_str(value, name):
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
+    # Bool/float/int-subclass spellings are numeric, not opaque
+    # tokens: False, 0.0 and an int subclass wrapping to 0 alias
+    # the null qword by value, yet fell through as live pointers
+    # and applied the entry. Refuse them like the sibling
+    # exactness models; this runs only on the value-parse arm,
+    # so arms that never read arg5 stay unread.
+    if isinstance(value, bool) or isinstance(value, float) or (
+            isinstance(value, int) and type(value) is not int):
+        raise ValueError("arg5 is not a pointer value: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 

@@ -267,3 +267,43 @@ def test_deleted_fields_refused_before_destroying():
     del obj.vptr
     del obj.self_freed
     assert complete_destroy(obj).frees == [("buffer", 0)]
+
+
+def test_respelled_stored_field_keys_refused():
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+    def refused(obj, refs=()):
+        try:
+            complete_destroy(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled field accepted")
+        assert obj.__dict__.get("frees", []) == []
+        assert obj.__dict__.get("vptr") is None
+        for ref in refs:
+            assert not ref.destroyed
+
+    for field in ("vec", "frees", "ptr28", "ptr38"):
+        r38 = Ref("r38", strong=1)
+        obj = Obj((True, [(True, 7)], 32), ptr38=r38)
+        respell(obj, field)
+        refused(obj, (r38,))
+    for field in ("name", "strong", "weak"):
+        r38 = Ref("r38", strong=1)
+        respell(r38, field)
+        refused(Obj((True, [], 0), ptr38=r38), (r38,))
+        try:
+            r38.release([])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled Ref field released")
+    # vptr/self_freed are written, never read, on this arm.
+    obj = Obj((True, [], 0))
+    respell(obj, "vptr")
+    respell(obj, "self_freed")
+    assert complete_destroy(obj).frees == [("buffer", 0)]

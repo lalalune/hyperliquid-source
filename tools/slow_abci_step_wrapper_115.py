@@ -128,6 +128,14 @@ def freeze_changed(old_tag, old_value, new_tag, new_value):
 
 
 def bind(data, fdes):
+    # Exact shapes only, as in the sibling apply-block packet: a
+    # bytearray/str/list data spelling or a tuple/dict/str fdes
+    # spelling is not the pinned image / FDE list -- the fdes
+    # spelling was otherwise only read after the whole binary
+    # scan, where a tuple of start dicts was accepted and a
+    # str/None/dict crashed raw on the start-set comprehension.
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -188,6 +196,11 @@ def bind(data, fdes):
 
 
 def render(result):
+    # The evidence packet is the exact dict bind returns: a
+    # list/str/int/bool/None or dict-subclass result otherwise
+    # rendered as a packet no bind ever produced.
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

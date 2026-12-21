@@ -163,14 +163,14 @@ def _sequence(case, name):
     return value
 
 
-def _pair_at(seq, index, name):
+def _pair_at(seq, index, name, bits=None):
     if index >= len(seq):
         raise Error("case is missing its reached %s record" % name)
     entry = seq[index]
     if type(entry) not in (list, tuple) or len(entry) != 2:
         raise Error("%s records must be exact pairs" % name)
-    return (_exact_word(entry[0], name + ' first'),
-            _exact_word(entry[1], name + ' second'))
+    return (_exact_word(entry[0], name + ' first', bits),
+            _exact_word(entry[1], name + ' second', bits))
 
 
 def model(kind, case, mut=None):
@@ -204,8 +204,11 @@ def model(kind, case, mut=None):
         a, b = _pair_at(pairs, idx, 'pairs')
         if a >= TABLE_LEN or b >= TABLE_LEN:
             return 'panic'
-        quote, a_second = _pair_at(table, a, 'table')
-        b_first, base = _pair_at(table, b, 'table')
+        # Table quote/base are single bytes (stored at +0x48/+0x49
+        # of each 0x158-byte record), unlike the u64 pair words:
+        # a wider spelling is not a byte the binary can hold.
+        quote, a_second = _pair_at(table, a, 'table', 8)
+        b_first, base = _pair_at(table, b, 'table', 8)
         if base < quote:
             return 'panic'
         digits = base - quote

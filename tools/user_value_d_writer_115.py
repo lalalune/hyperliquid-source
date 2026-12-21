@@ -132,7 +132,19 @@ PUNCT = (
 SEPARATOR = (0x45fa57d, b'\x66\x42\xc7\x04\x38', 0x0a2c)   # ',\n' between key and value
 
 
+MASK64 = (1 << 64) - 1
+
+
 def read_va(data, va, size):
+    # va is an ELF64 virtual address: read it at native qword width,
+    # so spellings differing by 2**64 name the same address. Exact
+    # types only: a bool/int subclass (whose comparisons could lie),
+    # bytearray data, or a negative size (which sliced almost the
+    # whole image instead of refusing) never spells a native read.
+    if type(data) is not bytes or type(va) is not int \
+            or type(size) is not int or size < 0:
+        raise ValueError('read_va needs exact bytes, int va and size >= 0')
+    va &= MASK64
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -142,15 +154,19 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, prefix, length):
+    if type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rel_target needs exact bytes prefix and int length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     width = length - len(prefix)
     fmt = {1: '<b', 4: '<i'}[width]
-    return va + length + struct.unpack_from(fmt, raw, len(prefix))[0]
+    return (va & MASK64) + length + struct.unpack_from(fmt, raw, len(prefix))[0]
 
 
 def immediate(data, va, prefix, width):
+    if type(prefix) is not bytes or type(width) is not int or width < 0:
+        raise ValueError('immediate needs exact bytes prefix and width >= 0')
     raw = read_va(data, va, len(prefix) + width)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -164,6 +180,8 @@ def pin_check(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     calls = {}
     for va, target in CALLS.items():
@@ -252,6 +270,10 @@ def bind(data):
 
 
 def render(result):
+    # Only the exact dict bind() returns is the packet; any other
+    # JSON-serializable value rendered a packet nobody bound.
+    if type(result) is not dict:
+        raise ValueError('render needs the exact dict bind() returns')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

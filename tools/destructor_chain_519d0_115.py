@@ -100,7 +100,13 @@ def _field(obj, name, label):
     deleted unread slot stays unread.
     """
     state = object.__getattribute__(obj, "__dict__")
-    if type(state) is not dict or name not in state:
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # ``name in state`` / ``state[name]``, so the teardown read a
+    # key that is not the documented field. Fields on arms that
+    # never read them, and unrelated extra keys, stay unread.
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
     return state[name]
 
@@ -174,6 +180,13 @@ def destroy_chain(obj):
     second_cap_size = None
     if second_begin is not None:
         second_cap_size = _qword("second_cap_size", _field(obj, "second_cap_size", "object"))
+    # Store the count back at qword width now that every phase
+    # has validated: a wide-zero spelling (2**64, -2**64) reads
+    # as the zero qword above, so phase 3 emits no zeroing
+    # event, but the stored field must still end at 0 -- left
+    # wide, the torn-down object still reads as a non-empty
+    # count to any plain ``first_count == 0`` check.
+    obj.first_count = first_count
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))

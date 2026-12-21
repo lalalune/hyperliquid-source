@@ -128,6 +128,22 @@ class ExactTypeControls(unittest.TestCase):
 ):
                 with self.assertRaises(ValueError):
                     fn(*args)
+        # Negative sizes shrink the containment check and slice
+        # almost the whole section; a rel32 needs an opcode byte
+        # plus its 4 displacement bytes; the field table has
+        # exactly 15 entries, so bool/out-of-range indexes must
+        # not alias entry 1 or read the adjacent dword.
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            for fn, args in ((packet.read_va, (data, 0, -1)),
+                             (packet.read_va, (data, -1, 2)),
+                             (packet.rel_target, (data, 0, 4)),
+                             (packet.rel_target, (data, 0, -5)),
+                             (packet.table_entry, (data, True)),
+                             (packet.table_entry, (data, -1)),
+                             (packet.table_entry, (data, 15)),
+                             (packet.table_entry, (data, 1.0))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(data))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')

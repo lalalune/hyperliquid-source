@@ -112,6 +112,13 @@ def rel_target(data, va, length):
 
 
 def relocation(data, slot):
+    # The slot is an ELF64 virtual address, like read_va's va: exact
+    # bytes/int only, read at native qword width. A float or int
+    # subclass hash-equal to the slot spelled the same relocation,
+    # and a spelling past 2**64 missed the slot it names.
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('relocation needs exact bytes and int slot')
+    slot &= MASK64
     rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
     if len(rela) != 1 or rela[0]['size'] % 24:
         raise ValueError('invalid relocation table')
@@ -215,6 +222,10 @@ def bind(data):
 
 
 def render(result):
+    # Only the exact dict bind() returns is the packet; any other
+    # JSON-serializable value rendered a packet nobody bound.
+    if type(result) is not dict:
+        raise ValueError('render needs the exact dict bind() returns')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

@@ -81,7 +81,11 @@ _TRACKER_KEYS = {"disposed", "head_calls", "chain_calls",
 
 
 def _exact_keys(name, mapping, allowed):
-    if not isinstance(mapping, dict) or any(
+    # Exact dict only, as the name/error claim: a dict subclass
+    # can answer flag/pairs/head (or the tracker logs) through
+    # its own __getitem__/get/setitem differently from what it
+    # stores, spelling a container/tracker never supplied.
+    if type(mapping) is not dict or any(
             type(key) is not str for key in mapping) or not (
             set(mapping) <= allowed):
         raise ValueError("%s is not an exact map: %r" % (name, mapping))

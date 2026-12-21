@@ -124,5 +124,55 @@ class HashSignatureRecordTest(unittest.TestCase):
             tool.HASH = saved
 
 
+class ExactTypeControls(unittest.TestCase):
+    """record()/address() must reject non-native types and widths."""
+
+    def base(self):
+        return {"name": "x", "members": [3, 5], "fanout": 11,
+                "signer": tool.address(5), "pred": 1, "sealed": 0,
+                "height": 7, "boundary": 7, "flag": 3,
+                "check": tool.CHECK_OUT, "prior": 3, "old": tool.HASH}
+
+    def test_valid_case_still_records(self):
+        got = tool.record(self.base(), 10, 0x643B2F0, 0x643B308)
+        self.assertEqual(got[0], "ret")
+        for variant in tool.VARIANTS:
+            self.assertEqual(
+                tool.record(self.base(), 10, 0x643B2F0, 0x643B308, variant)[0], "ret")
+
+    def test_rejects_wrong_widths_and_types(self):
+        bad = [
+            dict(self.base(), height=1 << 64, boundary=1 << 64),
+            dict(self.base(), height=True, boundary=True),
+            dict(self.base(), height=-1),
+            dict(self.base(), flag=1 << 64),
+            dict(self.base(), sealed=256),
+            dict(self.base(), pred="yes"),
+            dict(self.base(), prior=-1),
+            dict(self.base(), members=[True, 257]),
+            dict(self.base(), members=(3, 5)),
+            dict(self.base(), signer=bytearray(tool.address(5))),
+            dict(self.base(), check=list(tool.CHECK_OUT)),
+            dict(self.base(), old=b"\x00" * 31),
+            dict(self.base(), fanout=True),
+            dict(self.base(), fanout=0),
+            dict(self.base(), fanout=-1),
+            dict(self.base(), fanout=1.0),
+            dict(self.base(), fanout="11"),
+        ]
+        for case in bad:
+            with self.assertRaises(tool.Fail):
+                tool.record(case, 10, 0x643B2F0, 0x643B308)
+        for code, variant in ((True, None), (1 << 32, None),
+                              (10, "seal_ignores_flags")):
+            with self.assertRaises(tool.Fail):
+                tool.record(self.base(), code, 0x643B2F0, 0x643B308, variant)
+
+    def test_address_rejects_non_byte_index(self):
+        for n in (True, 256, -1, 1.0):
+            with self.assertRaises(tool.Fail):
+                tool.address(n)
+
+
 if __name__ == "__main__":
     unittest.main()

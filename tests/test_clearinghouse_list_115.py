@@ -36,6 +36,8 @@ class ClearinghouseListTests(unittest.TestCase):
         self.assertEqual(len(callers['0x55817e0']), 4)
         self.assertEqual(len(callers['0x558b730']), 2)
         self.assertEqual(len(callers['0x5588d90']), 19)
+        self.assertTrue(all(type(pair) is list
+                            for pairs in callers.values() for pair in pairs))
 
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
@@ -130,6 +132,39 @@ class ExactTypeControls(unittest.TestCase):
                          (packet.render, (Map({'a': 1}),))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+
+    def test_render_exact_evidence_values(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Map(dict):
+            pass
+        self.assertEqual(
+            packet.render({'a': [1, 'x', True, None, {'b': 2}]}),
+            b'{\n  "a": [\n    1,\n    "x",\n    true,\n'
+            b'    null,\n    {\n      "b": 2\n    }\n  ]\n}\n')
+        for bad in ({'a': (1, 2)}, {1: 'a'}, {'a': float('nan')},
+                    {'a': 1.5}, {'a': b'x'}, {'a': [Va(1)]},
+                    {'a': Text('x')}, {'a': Map({'b': 1})},
+                    {'a': Keys([1])}):
+            with self.assertRaisesRegex(ValueError, 'render requires exact'):
+                packet.render(bad)
+        cyclic_dict = {}
+        cyclic_dict['self'] = cyclic_dict
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for bad in ({'a': cyclic_dict}, {'a': cyclic_list},
+                    {'a': '\ud800'}, {'\udfff': 1}):
+            with self.assertRaisesRegex(ValueError, 'render requires exact'):
+                packet.render(bad)
+        shared = {'b': 2}
+        self.assertEqual(
+            packet.render({'a': shared, 'c': [shared]}),
+            b'{\n  "a": {\n    "b": 2\n  },\n'
+            b'  "c": [\n    {\n      "b": 2\n    }\n  ]\n}\n')
 
 if __name__ == '__main__':
     unittest.main()

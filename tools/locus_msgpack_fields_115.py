@@ -125,6 +125,13 @@ HOLDERS = {0x332dd91: STRUCT, 0x332d134: STRUCT, 0x332ca20: STRUCT,
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # A VA and a byte count are unsigned qwords: a negative size
+    # passed the mapping test (va + size only shrinks) and the
+    # slice then returned nearly the whole image instead of the
+    # requested field, and a negative or over-qword VA has no
+    # native spelling at all.
+    if not 0 <= va <= (1 << 64) - 1 or not 0 <= size <= (1 << 64) - 1:
+        raise ValueError('read requires unsigned qword va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -136,6 +143,14 @@ def read_va(data, va, size):
 def rel_target(data, va, length):
     if type(data) is not bytes or type(va) is not int or type(length) is not int:
         raise ValueError('rel target requires exact bytes data and int va/length')
+    # The displacement is rel8 (2-byte instruction) or rel32 (at
+    # least a 1-byte opcode plus the 4-byte displacement): any
+    # other length read bytes before the displacement field and
+    # reported a target no instruction at va encodes.
+    if length != 2 and length < 5:
+        raise ValueError('rel target requires a rel8 or rel32 instruction length')
+    if va < 0:
+        raise ValueError('rel target requires a non-negative instruction address')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
@@ -144,6 +159,10 @@ def rel_target(data, va, length):
 def table_entry(data, table, index):
     if type(data) is not bytes or type(table) is not int or type(index) is not int:
         raise ValueError('table entry requires exact bytes data and int table/index')
+    # The table VA and the entry index are unsigned: a negative
+    # index silently read the dword before the table as an entry.
+    if table < 0 or index < 0:
+        raise ValueError('table entry requires unsigned table/index')
     return table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]
 
 

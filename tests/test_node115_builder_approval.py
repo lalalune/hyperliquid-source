@@ -443,8 +443,8 @@ class AssertWindowExactTests(_ut.TestCase):
     def test_assert_window_exact_bytes_raw_and_str_expected(self):
         import hashlib as _hashlib
         good = _hashlib.sha256(b"checked fact").hexdigest()
-        for raw, expected in (("checked fact", good), (bytearray(b"checked fact"), good), (b"checked fact", good.encode()), (b"checked fact", None)):
-            with self.assertRaisesRegex(ValueError, "exact bytes raw and str expected"):
+        for raw, expected in (("checked fact", good), (bytearray(b"checked fact"), good), (b"checked fact", good.encode()), (b"checked fact", None), (b"checked fact", good.upper()), (b"checked fact", "zz" * 32), (b"checked fact", "abcd"), (b"checked fact", "")):
+            with self.assertRaisesRegex(ValueError, "exact bytes raw and canonical sha256 hex str expected"):
                 TOOL_MOD.assert_window(raw, expected)
         self.assertIsNone(TOOL_MOD.assert_window(b"checked fact", good))
         with self.assertRaisesRegex(ValueError, "reviewed instruction window changed"):

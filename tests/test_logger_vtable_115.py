@@ -347,5 +347,34 @@ class TestLevelByteAndExactFlags(unittest.TestCase):
         self.assertEqual(m.autoroll_get_log_file_size(False, "bogus"), 0)
 
 
+class TestTimestampNativeWidth(unittest.TestCase):
+    def test_timestamp_fields_wrap_at_native_width(self):
+        # Normal fields are unchanged.
+        self.assertEqual(
+            m.timestamp_prefix(2026, 11, 8, 4, 5, 45, 123456, 789),
+            "2026/11/08-04:05:45.123456 789 ")
+        # %d fields are signed dwords: 2**31 wraps negative and
+        # 2**32 + 2026 reads back as 2026.
+        self.assertEqual(
+            m.timestamp_prefix(2 ** 31, 1, 2, 3, 4, 5, 6, 7),
+            "-2147483648/01/02-03:04:05.000006 7 ")
+        self.assertEqual(
+            m.timestamp_prefix(2 ** 32 + 2026, 1, 2, 3, 4, 5,
+                               2 ** 32 + 6, 7),
+            "2026/01/02-03:04:05.000006 7 ")
+        # %llu thread id is a qword: -1 is the all-ones qword
+        # and 2**64 wraps to 0.
+        self.assertEqual(
+            m.timestamp_prefix(2026, 1, 2, 3, 4, 5, 6, -1),
+            "2026/01/02-03:04:05.000006 18446744073709551615 ")
+        self.assertEqual(
+            m.timestamp_prefix(2026, 1, 2, 3, 4, 5, 6, 2 ** 64),
+            "2026/01/02-03:04:05.000006 0 ")
+        for bad in (lambda: m.timestamp_prefix(True, 1, 2, 3, 4, 5, 6, 7),
+                    lambda: m.timestamp_prefix(2026, 1, 2, 3, 4, 5, 6, True)):
+            with self.assertRaises(ValueError):
+                bad()
+
+
 if __name__ == "__main__":
     unittest.main()

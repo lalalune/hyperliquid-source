@@ -833,8 +833,12 @@ def tag_cases(copy):
 
 
 def fmt_tags(tags):
-    if type(tags) is not dict:
-        raise ValueError('fmt_tags requires exact dict tags')
+    if type(tags) is not dict or any(
+            type(off) is not int or type(tag) is not int
+            or off < 0 or not 0 <= tag <= 0xff
+            for off, tag in tags.items()):
+        raise ValueError('fmt_tags requires exact dict tags with exact '
+                         'non-negative int offsets and byte tag values')
     return ','.join('+0x%x=%d' % kv for kv in sorted(tags.items())) or '-'
 
 

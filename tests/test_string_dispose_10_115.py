@@ -168,6 +168,35 @@ def main():
     check(dispose_record_strings(unread) == [],
           "deleted inline capacity/pointer unread")
 
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    respelled = make_record([False] * 10, [7] * 10)
+    _respell(respelled, "fields")
+    expect_raises(ValueError,
+                  lambda: dispose_record_strings(respelled),
+                  "respelled fields refused")
+    for slot in ("inline", "capacity", "pointer"):
+        broken = make_record([False] * 10, [7] * 10)
+        _respell(broken.fields[FIELD_OFFSETS[-1]], slot)
+        expect_raises(
+            ValueError,
+            lambda broken=broken: dispose_record_strings(broken),
+            "respelled heap %s refused" % slot)
+    unread = make_record([True] * 10, [7] * 10)
+    _respell(unread.fields[FIELD_OFFSETS[0]], "capacity")
+    _respell(unread.fields[FIELD_OFFSETS[0]], "pointer")
+    check(dispose_record_strings(unread) == [],
+          "respelled inline capacity/pointer unread")
+    check(len(dispose_record_strings(
+        make_record([False] * 10, [7] * 10))) == 10,
+        "exact record still disposes ten heap strings")
+
     print("%d checks pass" % CHECKS[0])
 
 

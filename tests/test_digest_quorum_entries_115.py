@@ -79,6 +79,13 @@ class DigestQuorumEntriesTests(unittest.TestCase):
         # call 0x5afa1f0 at 0x548bf13 retargeted by one byte
         self._rejects(self._patch(0x548bf13 + 1, b'\xd9'))
 
+    def test_tuple_fdes_bind_like_the_list(self):
+        # bind validates fdes as a list or tuple of records, but
+        # frame() requires an exact list, so a tuple was refused
+        # downstream instead of binding like the same list.
+        self.assertEqual(packet.bind(self.data, tuple(self.fdes)),
+                         self.result)
+
     def test_pinned_table_inputs_and_entry_drop_census_are_exact(self):
         with self.assertRaises(TypeError):
             packet.FIXED[0x5a055a0] = '00'

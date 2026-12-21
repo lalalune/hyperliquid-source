@@ -533,6 +533,54 @@ def main():
                    ThreadSeed(memoryview(_raw)).pointer()
                    == ThreadSeed(_raw).pointer())
 
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # before any node is freed, cleanup runs, or a refcount
+    # is bumped.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    for _field_name in ("sibling", "name", "child"):
+        _root = TreeNode("root", TreeNode("leaf"), TreeNode("right"))
+        _respell(_root, _field_name)
+        _freed = []
+        n += check("respelled %s refused before freeing" % _field_name,
+                   _refused(lambda r=_root, f=_freed: release_tree(r, f))
+                   and _freed == [])
+    _cache = TombstoneCache([("k", 1)])
+    _cache.flag_b8 = 1
+    _cache.cleanable.add("fn", 1, 2)
+    _head = _cache.cleanable.head
+    _respell(_cache, "list80")
+    n += check("respelled list80 refused before cleanup",
+               _refused(lambda: teardown_cache(_cache))
+               and _cache.cleanable.head is _head
+               and _cache.flag_b8 == 1)
+    _cache = TombstoneCache([("k", 1)])
+    _cache.flag_b8 = 1
+    _cache.cleanable.add("fn", 1, 2)
+    _respell(_cache.cleanable, "head")
+    n += check("respelled cleanable head refused before cleanup",
+               _refused(lambda: teardown_cache(_cache))
+               and _cache.flag_b8 == 1)
+    _obj = SlotObject()
+    _respell(_obj, "cache")
+    _ctrl = CountedBase()
+    n += check("respelled ptr.cache refused before add_ref",
+               _refused(lambda: iterator_from_cache(
+                   (_obj, _ctrl), {"plus8": "cmp+8"}, 1, None, 0))
+               and _ctrl.use == 1)
+    _seed = ThreadSeed(b"tid-bytes")
+    _respell(_seed, "_cached")
+    n += check("respelled seed cache refused", _refused(_seed.pointer))
+    n += check("exact tree still releases in order",
+               release_tree(TreeNode(
+                   "root", TreeNode("leaf"), TreeNode("right")))
+               == ["leaf", "root", "right"])
+
     print("all %d tests passed" % n)
     return 0
 

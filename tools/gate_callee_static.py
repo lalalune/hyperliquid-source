@@ -451,6 +451,14 @@ def _flag_of(binding):
 
 
 def analyze(data):
+    # Exact bytes only, as in the sibling static packets: a
+    # bytearray/memoryview is mutable, so the artifact could
+    # change after the size/digest authentication below but
+    # before the section/decode reads, and a bytes subclass can
+    # lie about the buffer it spells. Refuse every non-exact
+    # spelling before authenticating.
+    if type(data) is not bytes:
+        raise ValueError('analyze requires exact bytes data')
     if len(data) != NODE_SIZE \
             or hashlib.sha256(data).hexdigest() != NODE_SHA256:
         raise PacketError('artifact does not authenticate as node 115')

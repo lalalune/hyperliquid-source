@@ -194,6 +194,11 @@ def get(data, secs, va, size, executable=False):
 
 
 def require(data, secs, va, expected, executable=True):
+    # Malformed operands (bool va, bytearray data/expected,
+    # non-canonical/empty expected) passed unchecked, so the
+    # pin could match the wrong bytes or no bytes at all.
+    if type(data) is not bytes or type(va) is not int or type(expected) is not str or not expected or len(expected) % 2 or any(c not in '0123456789abcdef' for c in expected) or type(executable) is not bool:
+        raise ValueError('require requires exact bytes data, int va, canonical hex str expected and bool executable')
     expected = bytes.fromhex(expected)
     if get(data, secs, va, len(expected), executable) != expected:
         raise ValueError('fixed instruction mismatch at ' + hex(va))

@@ -103,6 +103,10 @@ class CheckError(AssertionError):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise CheckError('require condition must be exact bool')
+    if type(message) is not str:
+        raise CheckError('require message must be exact str')
     if not condition:
         raise CheckError(message)
 
@@ -129,13 +133,13 @@ def as_int(value):
     if type(value) is int:
         require(value >= 0, "recorded address is negative")
         return value
-    require(type(value) is str and _HEX_INT.match(value),
+    require(type(value) is str and bool(_HEX_INT.match(value)),
             "recorded address %r is not canonical 0x hex" % (value,))
     return int(value, 16)
 
 
 def hex_bytes(value, name="recorded bytes"):
-    require(type(value) is str and _HEX_BYTES.match(value),
+    require(type(value) is str and bool(_HEX_BYTES.match(value)),
             "%s %r is not canonical lowercase hex" % (name, value))
     return bytes.fromhex(value)
 
@@ -148,7 +152,7 @@ def _exact_keys(record, keys, name):
 
 
 def _exact_str(value, name):
-    require(type(value) is str and value, "%s is not a non-empty string" % name)
+    require(type(value) is str and bool(value), "%s is not a non-empty string" % name)
     return value
 
 
@@ -196,7 +200,7 @@ def _segment_records(data):
             struct.unpack_from("<IIQQQQQQ", data, offset)
         if p_type != 1:
             continue
-        require(p_flags & ~0x7 == 0 and p_flags & 0x4,
+        require(p_flags & ~0x7 == 0 and bool(p_flags & 0x4),
                 "PT_LOAD flags are not a readable subset of R/W/X")
         require(p_filesz > 0, "PT_LOAD segment is empty")
         require(p_filesz <= p_memsz, "PT_LOAD file size exceeds its memory size")
@@ -212,7 +216,7 @@ def _segment_records(data):
             "offset": p_offset, "vaddr": p_vaddr, "filesz": p_filesz,
             "memsz": p_memsz, "flags": p_flags, "paddr": p_paddr,
         })
-    require(segments, "target has no file-backed PT_LOAD segment")
+    require(bool(segments), "target has no file-backed PT_LOAD segment")
     ordered = sorted(segments, key=lambda seg: seg["vaddr"])
     for previous, current in zip(ordered, ordered[1:]):
         require(previous["vaddr"] + previous["filesz"] <= current["vaddr"],
@@ -241,7 +245,7 @@ def read_va(data, segments, va, length):
         if p_vaddr <= va and va + length <= p_vaddr + p_filesz:
             matches.append(data[p_offset + (va - p_vaddr):
                                 p_offset + (va - p_vaddr) + length])
-    require(matches, "VA 0x%x..0x%x is not file-backed" % (va, va + length))
+    require(bool(matches), "VA 0x%x..0x%x is not file-backed" % (va, va + length))
     require(len(matches) == 1,
             "VA 0x%x..0x%x is backed by overlapping segments" % (va, va + length))
     require(len(matches[0]) == length, "VA read is short")
@@ -257,7 +261,7 @@ def _read_exec_va(data, records, va, length):
     require(len(matches) == 1,
             "VA 0x%x..0x%x is not in exactly one PT_LOAD segment" % (va, va + length))
     seg = matches[0]
-    require(seg["flags"] & 0x1 and not seg["flags"] & 0x2,
+    require(bool(seg["flags"] & 0x1) and not seg["flags"] & 0x2,
             "VA 0x%x is not in a readable executable non-writable segment" % va)
     start = seg["offset"] + (va - seg["vaddr"])
     return data[start:start + length]
@@ -330,7 +334,7 @@ def _compare_site(window, base_va, va, opcode, name):
     require(window[index] == opcode,
             "%s site opcode 0x%02x is not the recorded 0x%02x form"
             % (name, window[index], opcode))
-    require(rex is not None and rex & 0x08,
+    require(rex is not None and bool(rex & 0x08),
             "%s site does not carry REX.W (64-bit operand)" % name)
     end = _modrm_end(window, index, name)
     return rex, index, end
@@ -416,7 +420,7 @@ def decode_stride_shift(raw):
 def _site_list(window, base_va, sites, keys, name):
     _exact_bytes(window, "window")
     _exact_int(base_va, "window base")
-    require(type(sites) is list and sites, "no %s site is recorded" % name)
+    require(type(sites) is list and bool(sites), "no %s site is recorded" % name)
     parsed = []
     for site in sites:
         _exact_keys(site, keys, "%s site" % name)
@@ -552,7 +556,7 @@ def verify_manifest(evidence_path, evidence_raw):
     entries = {}
     for line in text[:-1].split("\n"):
         match = _MANIFEST_LINE.match(line)
-        require(match, "packet manifest line %r is not a canonical digest entry" % line)
+        require(bool(match), "packet manifest line %r is not a canonical digest entry" % line)
         require(match.group(2) not in entries,
                 "packet manifest duplicates %s" % match.group(2))
         entries[match.group(2)] = match.group(1)
@@ -591,7 +595,7 @@ def validate_evidence(evidence, window, callsite):
 
     identity = _exact_keys(evidence["target"],
                            ("sha256", "size", "release", "platform"), "target")
-    require(type(identity["sha256"]) is str and _DIGEST.match(identity["sha256"]),
+    require(type(identity["sha256"]) is str and bool(_DIGEST.match(identity["sha256"])),
             "recorded target digest is not canonical hex")
     require(identity["sha256"] == TARGET_SHA256,
             "recorded target digest differs from the pinned digest")
@@ -631,7 +635,7 @@ def validate_evidence(evidence, window, callsite):
     require(_exact_int(recorded_window["length"], "recorded window length") == len(window),
             "recorded window length differs")
     require(type(recorded_window["sha256"]) is str
-            and _DIGEST.match(recorded_window["sha256"]),
+            and bool(_DIGEST.match(recorded_window["sha256"])),
             "recorded window digest is not canonical hex")
     require(recorded_window["sha256"] == digest(window),
             "recorded window digest differs")

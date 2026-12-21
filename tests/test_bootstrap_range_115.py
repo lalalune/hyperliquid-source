@@ -119,5 +119,19 @@ class RangeTests(unittest.TestCase):
             self.assertTrue(control['full_body_binding_rejects'])
 
 
+class NeedExactTests(unittest.TestCase):
+    def test_need_requires_exact_bool_and_str(self):
+        import bootstrap_range_115_rust as rust
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(TypeError, 'exact bool condition and str message'):
+                rust.need(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(TypeError, 'exact bool condition and str message'):
+                rust.need(True, message)
+        rust.need(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            rust.need(False, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()

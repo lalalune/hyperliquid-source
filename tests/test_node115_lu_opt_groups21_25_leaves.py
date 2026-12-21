@@ -64,6 +64,12 @@ def build_temp_layout(mutate=None):
 
 
 def main():
+    # The ok() exact-message refusal lives in a TestCase; this custom
+    # runner must execute it or the regression test is dead code.
+    _suite = _ut.TestLoader().loadTestsFromTestCase(OkExactTests)
+    _result = _ut.TextTestRunner(verbosity=0).run(_suite)
+    test("ok exact-message refusal", _result.wasSuccessful())
+
     rec = json.load(open(os.path.join(PACKET_DIR, "records.json")))
 
     # Regeneration: objdump (strip first 2 header lines) == stored.

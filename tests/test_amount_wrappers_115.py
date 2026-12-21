@@ -97,6 +97,37 @@ def test_model_respelled_case_fields_refused():
         model("digits", {"dec": dec, "digits": 6})
 
 
+def test_model_pair_table_bytes_refuse_wider_than_u8():
+    from amount_wrappers_115 import model
+
+    dec = (0, 5, 0, 0)
+    pairs = [(0, 1)] * 40
+    table = [(i, i + 6) for i in range(24)]
+    case = {"dec": dec, "index": 0, "pairs": pairs, "table": table}
+    assert model("pair", case) == (418, 50000000)
+    # Widest legal byte spellings still model.
+    wide = list(table)
+    wide[0] = (0, 255)
+    wide[1] = (255, 7)
+    assert model("pair", dict(case, table=wide)) == (418, 50000000)
+    # quote/base are single bytes at +0x48/+0x49 of each table
+    # record: before the fix a +256 respelling of both reached
+    # fields returned the same ("ok") result, and base=263 alone
+    # returned the scale-error tag instead of refusing.
+    for at, entry in ((0, (256, 262)), (0, (0, 256)),
+                      (1, (256, 263)), (1, (1, 263))):
+        bad = list(table)
+        bad[at] = entry
+        if at == 0 and entry == (256, 262):
+            bad[1] = (1, 263)
+        try:
+            model("pair", dict(case, table=bad))
+        except Error:
+            pass
+        else:
+            raise AssertionError("table byte wider than u8 accepted: %r" % (bad,))
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
