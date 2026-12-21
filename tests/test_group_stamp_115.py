@@ -217,6 +217,52 @@ def test_groups_and_group_containers_are_exact():
     out = apply_group_stamp(1, [[5], b"\x01"], 999, 0)
     assert out["groups"][1] == b"\x01"
 
+
+def test_metaclass_lying_containers_are_refused():
+    # A list subclass whose metaclass lies in __eq__ passes a
+    # `type(value) in (list, tuple)` membership gate, then spells
+    # different stamps than it holds through iteration/slicing:
+    # the inner group below holds stamp 5 but iterates as stamp 0,
+    # and the outer groups value holds [[5]] but slices as [[0]].
+    # Either spelling would flip the predicate to the stamp path.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class LyingGroup(list, metaclass=LyingMeta):
+        def __iter__(self):
+            return iter([0])
+
+    class LyingGroups(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                return [[0]]
+            return super().__getitem__(index)
+
+    for fn in (lambda: has_zero_stamp([LyingGroup([5])], 1),
+               lambda: max_stamp([LyingGroup([5])], 1),
+               lambda: apply_group_stamp(1, [LyingGroup([5])], 999, 0),
+               lambda: has_zero_stamp(LyingGroups([[5]]), 1),
+               lambda: max_stamp(LyingGroups([[5]]), 1),
+               lambda: apply_group_stamp(1, LyingGroups([[5]]), 999, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("metaclass-lying container accepted")
+    # Controls: exact list/tuple containers are unchanged, and
+    # arm-only reads stay unread (non-positive count, early zero
+    # short-circuit, groups beyond the count carried through).
+    assert has_zero_stamp(((5,), (0,)), 2) is True
+    assert max_stamp([[5, 9], [2]], 2) == 9
+    assert has_zero_stamp(LyingGroups([[0]]), 0) is False
+    assert has_zero_stamp([[0], LyingGroup([5])], 2) is True
+    out = apply_group_stamp(1, [[5], LyingGroup([7])], 999, 0)
+    assert list.__getitem__(out["groups"][1], 0) == 7
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
