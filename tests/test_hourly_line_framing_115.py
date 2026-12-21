@@ -85,5 +85,27 @@ class ExactTypeTests(unittest.TestCase):
                          set())
 
 
+
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to extents()/bind()
+        # through dict lookup. Exact stored keys behave the same.
+
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = [{'start': 0x1000, 'end': 0x2000}]
+        self.assertEqual(mod.extents(good)(0x1500), (0x1000, 0x2000))
+        for field in ('start', 'end'):
+            with self.assertRaises(ValueError):
+                mod.extents([respell(good[0], field)])
+            with self.assertRaises(ValueError):
+                mod.bind(b'x', [respell(good[0], field)])
+
 if __name__ == "__main__":
     unittest.main()

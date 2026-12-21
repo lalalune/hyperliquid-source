@@ -127,11 +127,30 @@ def callees(code, base, lo, hi):
     return out
 
 
+
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('fde records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def extents(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+        if type(fde) is not dict:
+            raise ValueError('fde record is not an exact start/end record')
+        if type(_exact_field(fde, 'start')) is not int \
+                or type(_exact_field(fde, 'end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
@@ -157,7 +176,10 @@ def bind(data, fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+        if type(fde) is not dict:
+            raise ValueError('fde record is not an exact start/end record')
+        if type(_exact_field(fde, 'start')) is not int \
+                or type(_exact_field(fde, 'end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
