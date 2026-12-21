@@ -12,6 +12,10 @@ PACKET = ROOT / 'research/work-items/RE-012-node115-cli-command-factory'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
