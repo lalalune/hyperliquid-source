@@ -256,5 +256,110 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state must refuse with ValueError instead of aliasing an honest case."""
+
+    def mutated(self, c, **kw):
+        c = dict(c)
+        c.update(kw)
+        return c
+
+    def test_bad_cases_refused(self):
+        add = hand("add-run", 128, M64)
+        pair = hand("pair-run", 384, M64)
+        awrap = hand("add-wrap-150", 128, M64)
+        pwrap = hand("pair-wrap-34000", 384, M64)
+        add_err = self.mutated(add, vt=("err", 1, bytes(24)))
+        pair_err = self.mutated(pair, vt=("err", 5, 7, 11, 13))
+        bad = [
+            self.mutated(add, cost=True), self.mutated(add, cost=1.0), self.mutated(add, cost=-1),
+            self.mutated(add, cost=1 << 64), self.mutated(add, cost="150"), self.mutated(add, cost=None),
+            self.mutated(add, limit=-1), self.mutated(add, limit=1 << 64), self.mutated(add, limit=True),
+            self.mutated(add, input=list(add["input"])), self.mutated(add, input=bytearray(add["input"])),
+            self.mutated(add, input=None),
+            self.mutated(add, once=1 << 32), self.mutated(add, once=-1), self.mutated(add, once=True),
+            self.mutated(add, parity=2), self.mutated(add, parity=-1), self.mutated(add, parity=True),
+            self.mutated(add, alloc_fail=1), self.mutated(add, alloc_fail="no"),
+            self.mutated(add, ctx=1 << 64), self.mutated(add, ctx=-1), self.mutated(add, ctx=True),
+            self.mutated(add, vt=("ok", bytes(63))), self.mutated(add, vt=("ok", bytes(65))),
+            self.mutated(add, vt=["ok", bytes(64)]), self.mutated(add, vt=("bogus", bytes(64))),
+            self.mutated(add, vt=("ok",)), self.mutated(add, vt=None),
+            self.mutated(add_err, vt=("err", 256, bytes(24))), self.mutated(add_err, vt=("err", 1, bytes(23))),
+            self.mutated(add_err, vt=("err", 1, bytes(25))), self.mutated(add_err, vt=("err", True, bytes(24))),
+            self.mutated(pair, vt=("ok", 256)), self.mutated(pair, vt=("ok", -1)), self.mutated(pair, vt=("ok", True)),
+            self.mutated(pair_err, vt=("err", 1 << 64, 7, 11, 13)), self.mutated(pair_err, vt=("err", 5, 256, 11, 13)),
+            self.mutated(pair_err, vt=("err", 5, 7, -1, 13)), self.mutated(pair_err, vt=("err", 5, 7, 11)),
+            self.mutated(pair, per=-1), self.mutated(pair, per=1 << 64), self.mutated(pair, per=True),
+            self.mutated(pair, base=1.5), self.mutated(pair, cost=7),
+            self.mutated(awrap, cost=7), self.mutated(pwrap, cost=7),
+            self.mutated(awrap, w_cost=151), self.mutated(pwrap, w_per=34001), self.mutated(pwrap, w_base=0),
+            self.mutated(add, target="mul-run"), self.mutated(add, entry=add["entry"] + 1),
+            self.mutated(add, family="mul"), self.mutated(add, wrapper=True),
+            self.mutated(add, mode="bogus"), self.mutated(add, mode=123),
+            self.mutated(pair, cost_hint=12345), self.mutated(add, bogus=1),
+        ]
+        missing = dict(add)
+        del missing["limit"]
+        bad.append(missing)
+        missing_pair = dict(pair)
+        del missing_pair["per"]
+        bad.append(missing_pair)
+        for i, c in enumerate(bad):
+            with self.subTest(case=i):
+                with self.assertRaises(ValueError):
+                    t.model(c)
+        with self.assertRaises(ValueError):
+            t.model(None)
+        with self.assertRaises(ValueError):
+            t.model(["not", "a", "dict"])
+
+    def test_bad_mutants_and_entrypoints_refused(self):
+        add = hand("add-run", 128, M64)
+        awrap = hand("add-wrap-150", 128, M64)
+        for mut in ("limit_ge", {"limit_ge"}, ["limit_ge"], frozenset({"bogus"}), None):
+            with self.subTest(mut=repr(mut)):
+                with self.assertRaises(ValueError):
+                    t.model(add, mut)
+        with self.assertRaises(ValueError):
+            t.model_run(awrap)
+        with self.assertRaises(ValueError):
+            t.model_wrapper(add)
+        with self.assertRaises(ValueError):
+            t.model_run(add, under_wrapper="yes")
+
+    def test_bad_helpers_refused(self):
+        for call in (
+            lambda: t.stale(-1), lambda: t.stale(-100),
+            lambda: t.vt_result(t.Stream("x"), "bogus"), lambda: t.vt_result(t.Stream("x"), None),
+            lambda: t.rand_bytes(t.Stream("x"), -1), lambda: t.rand_bytes(t.Stream("x"), True),
+            lambda: t.make_case(t.Stream("x"), ("bogus", 1, "add", None, None, None)),
+            lambda: t.make_case(t.Stream("x"), list(t.TARGETS[0])),
+            lambda: t.arg_text(self.mutated(hand("add-run", 128, M64), cost=-1)),
+            lambda: t.arg_text(None),
+            lambda: t.outcome({"wrapper": False, "family": "add"}, ("short", [], None)),
+            lambda: t.outcome({"wrapper": False, "family": "add"}, (bytes(16), "events", None)),
+            lambda: t.outcome({"wrapper": 1, "family": "add"}, (bytes(16), [], None)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_cases_still_model(self):
+        for target in t.TARGETS:
+            s = t.Stream("spec-" + target[0])
+            for _ in range(40):
+                c = t.make_case(s, target)
+                out, events, panic = t.model(c)
+                self.assertEqual(len(out), 0x58 if c["wrapper"] else 0x28)
+                self.assertTrue(t.arg_text(c))
+        for name, ln, lim, kw in (("add-run", 127, 10000, {}), ("pair-run", 384, 0, {"per": 1 << 63, "base": 0}),
+                                  ("pair-run", 0, 45000, {}), ("mul-wrap-6000", 96, 6000, {}),
+                                  ("add-run", 10, M64, {"once": 2}), ("mul-run", 96, M64, {"alloc_fail": True})):
+            c = hand(name, ln, lim, **kw)
+            out, events, panic = t.model(c)
+            self.assertEqual(len(out), 0x58 if c["wrapper"] else 0x28)
+        self.assertEqual(t.stale(3), b"ZZZ")
+        self.assertEqual(t.stale(0), b"")
+
 if __name__ == "__main__":
     unittest.main()
