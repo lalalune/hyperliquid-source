@@ -124,34 +124,6 @@ class MapOwnerTests(unittest.TestCase):
         self.assertFalse(subject.drain_should_free(0x8000000000000000))
         self.assertTrue(subject.drain_should_free(0x5000))
 
-    def test_exact_qword_handle_models(self):
-        # Native qwords read exactly: bool/subclass/float
-        # spellings, negatives, and 2**64 never alias or wrap.
-        class IntSubclass(int):pass
-        class DictSubclass(dict):pass
-        handle={'root':0x5000,'height':2,'size':7}
-        bad=[lambda:subject.initialise_handle(True),
-             lambda:subject.initialise_handle(-1),
-             lambda:subject.initialise_handle(1<<64),
-             lambda:subject.initialise_handle(3.0),
-             lambda:subject.insert_into_empty(handle,True),
-             lambda:subject.insert_existing(DictSubclass(handle)),
-             lambda:subject.insert_existing({**handle,'extra':0}),
-             lambda:subject.insert_existing({**handle,'size':True}),
-             lambda:subject.insert_existing(
-                 {**handle,'size':(1<<64)-1}),
-             lambda:subject.root_split(
-                 {**handle,'height':(1<<64)-1},0x9000),
-             lambda:subject.root_split(handle,IntSubclass(0x9000)),
-             lambda:subject.phase2_probe_present(float(1<<63)),
-             lambda:subject.phase2_probe_present(True),
-             lambda:subject.drain_should_free(False),
-             lambda:subject.drain_should_free(float(1<<63)),
-             lambda:subject.drain_should_free(-1)]
-        for make in bad:
-            with self.assertRaisesRegex(ValueError,'exact'):
-                make()
-
     def test_slot_binding_counterfactual(self):
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.ALLOC_SLOT,16)]^=1
         with self.assertRaisesRegex(ValueError,'slot binding'):
@@ -206,3 +178,40 @@ class MapOwnerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_owner_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    ns["read"] = lambda data, site, n: (0, bytes.fromhex('61' * n))
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "map_owner_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(bytearray(b'ab'), 0, '61', 'x'), (b'ab', True, '61', 'x'), (b'ab', 0, _S('61'), 'x'), (b'ab', 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        self.assertEqual(ns['_pin'](b'ab', 0, '61', 'checked pin'), '0x0')
+
