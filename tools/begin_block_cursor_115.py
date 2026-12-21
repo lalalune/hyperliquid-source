@@ -151,13 +151,18 @@ def bind(data, fdes):
         raise ValueError('slot relocations changed')
     starts = []
     for f in fdes:
-        if type(f) is not dict or 'start' not in f:
+        # Exact str keys only: a str-subclass 'start'/'end' key hashes
+        # and compares equal to the exact key, so membership alone lets
+        # a fabricated record alias a genuine fde_extents record.
+        if type(f) is not dict or not any(
+                type(key) is str and key == 'start' for key in f):
             raise ValueError('fde records must be exact dicts with a start')
         start = f['start']
         if type(start) is not int:
             raise ValueError('fde start must be an exact int')
         if start <= 0x54bffb9:
-            if 'end' not in f or type(f['end']) is not int:
+            if not any(type(key) is str and key == 'end' for key in f) \
+                    or type(f['end']) is not int:
                 raise ValueError('reached fde end must be an exact int')
             if 0x54bffb9 < f['end']:
                 starts.append(start)
