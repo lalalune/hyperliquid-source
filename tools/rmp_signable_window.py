@@ -50,8 +50,105 @@ EXPECTED_TOTAL_RUNS = 1555208
 ELF_MAGIC = b"\x7fELF"
 SHDR = struct.Struct("<IIQQQQIIQQ")
 
+# --- Validated identity reader -------------------------------------------
+# One reader fronts every entry point below. Identity is exact: a bool
+# is not a count or an offset, a float is not a schema version, a list
+# of ints is not the captured bytes, a section whose name cannot be
+# read is not silently dropped, and malformed input raises
+# AssertionError (the checker's recorded failure type) instead of
+# aliasing a recorded fact or dying with a bare TypeError deep inside
+# a check. Spellings the packet actually uses are preserved: bytearray
+# in-memory mutation images, the recorded evidence.json shape, and the
+# null section at index 0.
+
+import re as _re
+
+_DIGEST_RE = _re.compile(r"^[0-9a-f]{64}$")
+_U64 = 1 << 64
+
+
+def _fail(message):
+    raise AssertionError(message)
+
+
+def _int(value, what, lo=0, hi=_U64):
+    if type(value) is not int or not lo <= value < hi:
+        _fail("%s must be an exact int in range: %r" % (what, value))
+    return value
+
+
+def _data(value, what):
+    if type(value) not in (bytes, bytearray):
+        _fail("%s must be exact bytes: %r" % (what, type(value).__name__))
+    return value
+
+
+def _text(value, what):
+    if type(value) is not str or not value:
+        _fail("%s must be an exact non-empty string: %r" % (what, value))
+    return value
+
+
+def _digest(value, what):
+    if type(value) is not str or not _DIGEST_RE.match(value):
+        _fail("%s must be an exact sha256 digest: %r" % (what, value))
+    return value
+
+
+def _section_row(row, what):
+    if type(row) is not dict or set(row) != {"addr", "offset", "size"}:
+        _fail("%s must be an exact section row: %r" % (what, row))
+    _int(row["addr"], what + " addr")
+    _int(row["offset"], what + " offset")
+    _int(row["size"], what + " size")
+    return row
+
+
+def _table(table):
+    if type(table) is not dict or not table:
+        _fail("section table must be an exact non-empty dict")
+    for name, row in table.items():
+        _text(name, "section name")
+        _section_row(row, "section " + name)
+    return table
+
+
+def _validate_tables():
+    _digest(TARGET_SHA256, "target digest constant")
+    _int(TARGET_BYTES, "target size constant", 1)
+    for spec in (RODATA, DATAREL):
+        if type(spec) is not dict or set(spec) != {"name", "addr",
+                                                   "offset", "size"}:
+            _fail("section spec constant is not exact: %r" % (spec,))
+        _text(spec["name"], "section spec name")
+        _section_row({k: spec[k] for k in ("addr", "offset", "size")},
+                     "section spec " + spec["name"])
+        if spec["size"] < 1:
+            _fail("section spec size is not exact")
+    _int(PATH_VA, "path va constant", 1)
+    if type(PATH_TEXT) is not bytes or len(PATH_TEXT) != PATH_LENGTH \
+            or not RODATA["addr"] <= PATH_VA \
+            or PATH_VA + PATH_LENGTH > RODATA["addr"] + RODATA["size"]:
+        _fail("path constants are not exact")
+    if type(NEEDLES) is not tuple or len(set(NEEDLES)) != len(NEEDLES) \
+            or any(type(n) is not bytes or not n for n in NEEDLES):
+        _fail("needle table is not exact")
+    if set(EXPECTED_COUNTS) != set(NEEDLES) or any(
+            type(v) is not int or v < 0 for v in EXPECTED_COUNTS.values()):
+        _fail("expected counts table is not exact")
+    if set(EXPECTED_RUNS) != {RODATA["name"], DATAREL["name"]} or any(
+            type(v) is not int or v < 0 for v in EXPECTED_RUNS.values()) \
+            or sum(EXPECTED_RUNS.values()) != EXPECTED_TOTAL_RUNS:
+        _fail("expected runs table is not exact")
+
+
+_validate_tables()
+
+
 
 def sha256_file(path):
+    if not isinstance(path, Path):
+        _fail("sha256 path must be an exact Path: %r" % (path,))
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
@@ -60,6 +157,9 @@ def sha256_file(path):
 
 
 def authenticate(stage, expected_sha256=TARGET_SHA256, expected_bytes=TARGET_BYTES):
+    _text(stage, "authenticate stage")
+    _digest(expected_sha256, "expected sha256")
+    _int(expected_bytes, "expected bytes", 1)
     if not TARGET.is_file():
         raise AssertionError("missing pinned target: " + str(TARGET))
     size = TARGET.stat().st_size
@@ -73,11 +173,21 @@ def authenticate(stage, expected_sha256=TARGET_SHA256, expected_bytes=TARGET_BYT
 
 
 def section_table(blob):
+    _data(blob, "ELF image")
     if len(blob) < 0x40 or blob[:4] != ELF_MAGIC:
         raise AssertionError("not an ELF file")
+    # Exact ELF identity: 64-bit, little-endian, current version,
+    # x86-64, 64-byte header -- a 32-bit/big-endian/other-machine
+    # image must not alias the pinned section coordinates.
+    if blob[4] != 2 or blob[5] != 1 or blob[6] != 1:
+        raise AssertionError("not a 64-bit little-endian ELF v1 file")
+    e_machine, e_version = struct.unpack_from("<HI", blob, 0x12)
+    e_ehsize = struct.unpack_from("<H", blob, 0x34)[0]
+    if e_machine != 0x3E or e_version != 1 or e_ehsize != 0x40:
+        raise AssertionError("unexpected ELF machine/version/header size")
     shoff = struct.unpack_from("<Q", blob, 0x28)[0]
     shentsize, shnum, shstrndx = struct.unpack_from("<HHH", blob, 0x3A)
-    if shoff == 0 or shnum == 0 or shstrndx >= shnum:
+    if shoff == 0 or shnum == 0 or shstrndx == 0 or shstrndx >= shnum:
         raise AssertionError("missing ELF section table")
     if shentsize != SHDR.size:
         raise AssertionError("unexpected section header size: " + str(shentsize))
@@ -86,25 +196,47 @@ def section_table(blob):
     rows = [SHDR.unpack_from(blob, shoff + index * shentsize) for index in range(shnum)]
     name_off = rows[shstrndx][4]
     name_size = rows[shstrndx][5]
-    if name_off + name_size > len(blob):
+    if rows[shstrndx][1] != 3 or name_off + name_size > len(blob):
         raise AssertionError("section name table extends past end of file")
-    names = blob[name_off:name_off + name_size]
+    names = bytes(blob[name_off:name_off + name_size])
+    if not names.startswith(b"\x00") or not names.endswith(b"\x00"):
+        raise AssertionError("section name table is not NUL framed")
     table = {}
-    for row in rows:
+    for index, row in enumerate(rows):
+        # A name that cannot be read exactly is a defect, never a
+        # silently dropped section; only the null section (index 0)
+        # carries the empty name.
+        if row[0] >= len(names):
+            raise AssertionError("section name offset out of range")
         stop = names.find(b"\x00", row[0])
         if stop < 0:
+            raise AssertionError("section name is not NUL terminated")
+        raw = names[row[0]:stop]
+        try:
+            label = raw.decode("ascii")
+        except UnicodeDecodeError:
+            raise AssertionError("section name is not exact ASCII: %r" % raw)
+        if index == 0:
+            if label or any(row[1:]):
+                raise AssertionError("null section is not exact")
             continue
-        label = names[row[0]:stop].decode("utf-8", "replace")
         if not label:
-            continue
+            raise AssertionError("section %d has an empty name" % index)
         if label in table:
             raise AssertionError("duplicate section name: " + label)
+        # File-backed sections must lie inside the image; SHT_NOBITS
+        # (type 8) occupies no file bytes.
+        if row[1] != 8 and row[5] and row[4] + row[5] > len(blob):
+            raise AssertionError("section " + label + " extends past end of file")
         table[label] = {"addr": row[3], "offset": row[4], "size": row[5]}
     print("SECTIONS count=" + str(shnum) + " shstrndx=" + str(shstrndx))
     return table
 
 
 def section_bytes(blob, table, name):
+    _data(blob, "ELF image")
+    _table(table)
+    _text(name, "section name")
     sec = table.get(name)
     if sec is None:
         raise AssertionError("missing section " + name)
@@ -114,6 +246,7 @@ def section_bytes(blob, table, name):
 
 
 def printable_runs(body):
+    _data(body, "section body")
     runs = []
     pos = 0
     size = len(body)
@@ -129,6 +262,8 @@ def printable_runs(body):
 
 
 def run_counts(blob, table):
+    _data(blob, "ELF image")
+    _table(table)
     counts = dict((needle, 0) for needle in NEEDLES)
     rmp_vas = []
     per_section = {}
@@ -168,6 +303,9 @@ def run_counts(blob, table):
 
 
 def path_record(body, base_va, base_offset):
+    _data(body, ".rodata body")
+    _int(base_va, "path base va")
+    _int(base_offset, "path base offset")
     rel = PATH_VA - base_va
     if not 0 <= rel < len(body):
         raise AssertionError("path va lies outside .rodata")
@@ -186,6 +324,8 @@ def path_record(body, base_va, base_offset):
 
 
 def derive(blob, table):
+    _data(blob, "ELF image")
+    _table(table)
     counts, per_section, total = run_counts(blob, table)
     rodata_sec, rodata_body = section_bytes(blob, table, ".rodata")
     record = path_record(rodata_body, rodata_sec["addr"], rodata_sec["offset"])
@@ -207,6 +347,12 @@ def derive(blob, table):
 
 
 def expect_error(label, func, needle):
+    _text(label, "control label")
+    if not callable(func):
+        _fail("control %r func must be callable" % label)
+    # An empty needle is contained in every message, so it would
+    # accept any rejection as the recorded one.
+    _text(needle, "control needle")
     try:
         func()
     except AssertionError as exc:
@@ -219,6 +365,8 @@ def expect_error(label, func, needle):
 
 
 def controls(blob, table):
+    _data(blob, "ELF image")
+    _table(table)
     expect_error(
         "wrong digest",
         lambda: authenticate("control", expected_sha256="00" * 32),
@@ -234,37 +382,93 @@ def controls(blob, table):
 
 
 def flatten(node, prefix, out):
+    if type(node) is not dict:
+        _fail("flatten node must be an exact dict: %r" % (node,))
+    if type(prefix) is not tuple or any(type(k) is not str or not k
+                                        for k in prefix):
+        _fail("flatten prefix must be exact string keys: %r" % (prefix,))
+    if type(out) is not list:
+        _fail("flatten out sink must be an exact list")
     for key in sorted(node):
+        _text(key, "flatten key")
         value = node[key]
         path = prefix + (key,)
-        if isinstance(value, dict):
+        if type(value) is dict:
             flatten(value, path, out)
-        else:
+        elif type(value) in (str, int):
             out.append((path, value))
+        else:
+            # bool/float/null/list leaves alias recorded counts and
+            # digests; the packet evidence carries only str/int.
+            _fail("flatten leaf %s must be exact str/int: %r"
+                  % (".".join(path), value))
+
+
+def _parse_evidence(text):
+    def no_duplicates(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                _fail("evidence has a duplicate key: %r" % key)
+            obj[key] = value
+        return obj
+
+    def no_constant(name):
+        _fail("evidence carries a non-JSON constant: %s" % name)
+
+    try:
+        return json.loads(text, object_pairs_hook=no_duplicates,
+                          parse_constant=no_constant)
+    except AssertionError:
+        raise
+    except (ValueError, RecursionError) as exc:
+        _fail("evidence is not exact JSON: %s" % exc)
 
 
 def compare_evidence(observed):
+    if type(observed) is not dict:
+        _fail("observed evidence must be an exact dict")
     if not EVIDENCE.is_file():
         raise AssertionError("missing packet evidence file: " + str(EVIDENCE))
-    data = json.loads(EVIDENCE.read_text(encoding="utf-8"))
-    if data.get("schema_version") != 1:
+    data = _parse_evidence(EVIDENCE.read_text(encoding="utf-8"))
+    if type(data) is not dict:
+        _fail("evidence must be an exact dict")
+    # Exact identity: 1.0/True must not alias schema_version 1, and
+    # unrecorded extra fields must not ride along unchecked.
+    if type(data.get("schema_version")) is not int \
+            or data.get("schema_version") != 1:
         raise AssertionError("unexpected evidence schema_version: " + repr(data.get("schema_version")))
     if data.get("task") != "RE-005":
         raise AssertionError("unexpected evidence task: " + repr(data.get("task")))
+    if set(data) != set(observed) | {"schema_version", "task"}:
+        _fail("evidence fields are not exact: %r" % sorted(data))
     flat = []
     flatten(observed, (), flat)
+    recorded = []
+    flatten({k: v for k, v in data.items()
+             if k not in ("schema_version", "task")}, (), recorded)
+    if [path for path, _ in recorded] != [path for path, _ in flat]:
+        _fail("evidence field paths are not exact")
     for path, value in flat:
         node = data
         for key in path:
             if not isinstance(node, dict) or key not in node:
                 raise AssertionError("evidence missing field " + ".".join(path))
             node = node[key]
-        if node != value:
+        if type(node) is not type(value) or node != value:
             raise AssertionError("evidence " + ".".join(path) + " mismatch: recorded=" + repr(node) + " observed=" + repr(value))
         print("EVIDENCE " + ".".join(path) + " = " + repr(value))
 
 
-def main():
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if type(argv) not in (list, tuple) or any(type(a) is not str
+                                              for a in argv):
+        _fail("argv must be exact strings")
+    if argv:
+        print("usage: rmp_signable_window.py", file=sys.stderr)
+        return 2
     authenticate("before")
     blob = TARGET.read_bytes()
     table = section_table(blob)
