@@ -81,6 +81,10 @@ PRIOR_RANGES = [
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print(f"verifier: FAIL: {msg}", file=sys.stderr)
     sys.exit(1)
 
