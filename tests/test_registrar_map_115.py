@@ -333,6 +333,39 @@ class DeletedFieldControls(unittest.TestCase):
         mem.free(addr, 0x20)
         self.assertNotIn(addr, mem.cells)
 
+    def test_respelled_fields_refuse_before_mutating(self):
+        # A str-subclass key hash-equal to a field name is not
+        # that field: respelled fields refuse like deleted ones,
+        # before any state moves; exact objects are unchanged.
+        class _Resp(str):
+            pass
+
+        def _respell(obj, field):
+            obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+        mem = m.Memory()
+        _respell(mem, "ops")
+        with self.assertRaises(ValueError):
+            mem.alloc(0x20)
+        self.assertEqual(mem.cells, {})
+        self.assertEqual(mem.next_addr, 0x1000000)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        _respell(mem, "ops")
+        with self.assertRaises(ValueError):
+            mem.free(addr, 0x20)
+        self.assertIn(addr, mem.cells)
+        reg = m.RegistrarMap(m.Memory())
+        _respell(reg, "addr")
+        with self.assertRaises(ValueError):
+            reg._get(0)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        mem.put(addr, 0, 0x1122334455667788)
+        self.assertEqual(mem.get(addr, 0), 0x1122334455667788)
+        mem.free(addr, 0x20)
+        self.assertNotIn(addr, mem.cells)
+
 
 if __name__ == "__main__":
     unittest.main()
