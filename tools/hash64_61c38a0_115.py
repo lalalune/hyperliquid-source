@@ -154,10 +154,15 @@ def delegation_target(length):
 
 def hash64(data):
     """Hash `data` (0..128 bytes) with the body at 0x61c38a0."""
-    if type(data) not in (bytes, bytearray, memoryview):
-        # A bytes/bytearray subclass spells the buffer the body
-        # reads; exact buffers (multi-byte-format memoryviews
-        # still measure in underlying bytes) hash as before.
+    if (type(data) is not bytes and type(data) is not bytearray
+            and type(data) is not memoryview):
+        # Identity, not membership: membership compares by
+        # equality, so a foreign object whose metaclass __eq__
+        # returns True would pass as an exact buffer and spell
+        # the bytes through __bytes__. A bytes/bytearray subclass
+        # likewise spells the buffer the body reads; exact
+        # buffers (multi-byte-format memoryviews still measure
+        # in underlying bytes) hash as before.
         raise TypeError("data must be a bytes-like buffer")
     if type(data) is memoryview and (data.ndim != 1
                                      or not data.c_contiguous):
