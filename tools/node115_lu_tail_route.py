@@ -163,6 +163,13 @@ def main():
     text = data[text_off:text_off + text_size]
 
     def va_bytes(va, n):
+        # bool/float or below-.text va silently reads header bytes
+        # instead of .text (va_bytes(True, 4) / va_bytes(0, 4)), and
+        # n=True reads 1 byte while n=-1 reads nothing.
+        if type(va) is not int or type(n) is not int:
+            raise TypeError('va_bytes requires exact int va and n')
+        if va < text_addr or n < 0:
+            raise ValueError('va_bytes requires va >= text_addr and n >= 0')
         return data[text_off + (va - text_addr):text_off + (va - text_addr) + n]
 
     for name, start, end, want_strict in EXCERPTS:
