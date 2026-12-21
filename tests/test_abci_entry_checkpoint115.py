@@ -438,3 +438,23 @@ class ExactOffsetTest(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 packet.file_offset(data, [sec], va, size, True)
         self.assertEqual(packet.file_offset(data, [sec], 0x1000, 1, True), 0)
+
+
+class SectionExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x100}
+        self.assertEqual(packet.file_offset(bytes(512), [good], 0x1004, 4, True), 4)
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.file_offset(bytes(512), [respell(good, field)], 0x1004, 4, True)
