@@ -147,8 +147,23 @@ def call_target(data, va):
 
 
 def location(data, rel, va):
+    # Exact operands only, as in the sibling census tools: a bool or
+    # int-subclass va aliases the va it hash-equals (va + 8 is a plain
+    # int, so read_va never sees the spelling), a dict-subclass rel
+    # can spell the string pointer through __getitem__, a bool or
+    # int-subclass relocation key hash-equals the exact va, and a
+    # missing/non-dict rel crashed raw with KeyError/TypeError/
+    # IndexError instead of refusing.
+    if type(data) is not bytes or type(rel) is not dict \
+            or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
+    if not any(type(key) is int and key == va for key in rel):
+        raise ValueError(f'Location at {va:#x} has no relocation')
+    ptr = rel[va]
+    if type(ptr) is not int:
+        raise ValueError(f'Location at {va:#x} relocation is not an exact int')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
-    return read_va(data, rel[va], length).decode(), line, col
+    return read_va(data, ptr, length).decode(), line, col
 
 
 def bind(data, fdes):
@@ -214,9 +229,27 @@ def bind(data, fdes):
     }
 
 
+def _exact_evidence(value):
+    # bind() only ever produces exact str keys with exact str/int/bool
+    # leaves in nested exact dicts. Anything else is a spelling the
+    # packet never held: json.dumps silently rewrites int/bool keys
+    # and tuple/list/float leaves (NaN renders as invalid JSON), and
+    # crashes raw with TypeError on object/bytes leaves.
+    if type(value) is not dict:
+        raise ValueError('render requires an exact dict result')
+    for key, leaf in value.items():
+        if type(key) is not str:
+            raise ValueError('render requires exact str evidence keys')
+        if type(leaf) is dict:
+            _exact_evidence(leaf)
+        elif type(leaf) not in (str, int, bool):
+            raise ValueError('render requires exact str/int/bool evidence leaves')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
