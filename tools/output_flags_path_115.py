@@ -141,7 +141,29 @@ STORES = {                                         # in the build run (from 0x2a
 }
 
 
+def _exact_bytes(value, name):
+    # A bytes subclass can spell the image through __getitem__
+    # (returning bytes the file does not hold, at a length the
+    # caller never asked for); bytearray/str spellings fault raw
+    # or slice differently downstream. The pinned image is the
+    # exact bytes read from disk.
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
+def _exact_non_negative_int(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError(f'{name} must be a non-negative exact integer')
+    return value
+
+
 def read_va(data, va, size):
+    _exact_bytes(data, 'data')
+    _exact_non_negative_int(va, 'va')
+    # A negative size sliced almost the whole section back
+    # instead of refusing; bool/float sizes faulted raw.
+    _exact_non_negative_int(size, 'size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -151,11 +173,19 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(expect) is not str or len(expect) % 2 \
+            or re.fullmatch(r'[0-9a-fA-F]*', expect) is None:
+        raise ValueError('expect must be an exact even-length hex string')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    _exact_bytes(prefix, 'prefix')
+    _exact_non_negative_int(length, 'length')
+    if length < len(prefix) + 4:
+        # Too short for the rel32: struct.error escaped raw.
+        raise ValueError('length must cover the prefix and rel32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -163,6 +193,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative(data, slot):
+    _exact_bytes(data, 'data')
+    _exact_non_negative_int(slot, 'slot')
     for sec in sections(data):
         if sec['type'] != 4:
             continue
@@ -173,7 +205,17 @@ def relative(data, slot):
 
 
 def field(raw, at):
+    _exact_bytes(raw, 'raw')
+    if type(at) is not tuple or len(at) != 2:
+        raise ValueError('at must be an exact (offset, size) tuple')
     offset, size = at
+    # Bool offsets/sizes were read as 1, a negative offset
+    # wrapped to the tail, and an over-long field silently
+    # read fewer bytes than its pinned width.
+    _exact_non_negative_int(offset, 'offset')
+    _exact_non_negative_int(size, 'size')
+    if offset + size > len(raw):
+        raise ValueError('field runs past the raw bytes')
     return int.from_bytes(raw[offset:offset + size], 'little')
 
 
