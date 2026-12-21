@@ -82,7 +82,7 @@ import node115_prior_corpus as prior_corpus
 # records, decimal-int and bare-hex range bounds read as before,
 # prior range strings with surrounding space, upper-case hex or a
 # validated "(N bytes)" annotation, objdump continuation byte lines
-# and headers, and the seven recorded MANIFEST entries.
+# and headers, and the eight recorded MANIFEST entries.
 
 _U64 = (1 << 64) - 1
 _RANGE_RE = re.compile(
@@ -148,7 +148,7 @@ def _path(value, what="path"):
 
 def _read_file(path, what="file"):
     path = _path(path, what + " path")
-    if not os.path.isfile(path):
+    if os.path.islink(path) or not os.path.isfile(path):
         raise ValueError("%s is not a regular file: %r" % (what, path))
     with open(path, "rb") as fh:
         return fh.read()
@@ -428,6 +428,58 @@ def operands_of(line):
     # Strip the trailing "# target <symbol>" annotation from operands:
     # it is annotation, not part of the last operand.
     return _insn_line(line)[2].split(" #", 1)[0].strip()
+
+
+def lea_rip_target(parsed):
+    """Exact target of a `lea disp(%rip),%rsi` strict tuple, else None.
+
+    The target is read from the instruction bytes (48 8d 35 disp32),
+    never from the operand text alone: objdump spells the operand as
+    the displacement (`0x13e451(%rip),%rsi`) and puts the resolved
+    target only in the trailing `# 6511a00 <...>` annotation, so a
+    prefix/substring match on the target address cannot identify
+    these sites.  The spelled displacement and, when present, the
+    annotation target must both agree with the bytes; a %rsi
+    RIP-relative lea whose bytes or spelling disagree raises
+    instead of being silently counted or dropped.  Other lea forms
+    (register/index operands, other destinations) return None.
+    """
+    if type(parsed) is not tuple or len(parsed) != 4:
+        raise ValueError("lea tuple is not exact: %r" % (parsed,))
+    addr_text, byte_text, mnemonic, operands = parsed
+    _text(addr_text, "lea address")
+    _text(byte_text, "lea bytes")
+    _text(mnemonic, "lea mnemonic")
+    _text(operands, "lea operands")
+    if mnemonic != "lea":
+        return None
+    m = re.fullmatch(
+        r"(-?)0x([0-9a-f]+)\(%rip\),%rsi(?: +# ([0-9a-f]+) <.+>)?",
+        operands)
+    if not m:
+        return None
+    if not re.fullmatch(r"[0-9a-f]{2}(?: [0-9a-f]{2})*", byte_text):
+        raise ValueError("lea bytes are not exact: %r" % (parsed,))
+    byts = bytes.fromhex(byte_text.replace(" ", ""))
+    if len(byts) != 7 or byts[:3] != b"\x48\x8d\x35":
+        raise ValueError("lea is not lea disp32(%%rip),%%rsi: %r"
+                         % (parsed,))
+    disp = struct.unpack("<i", byts[3:7])[0]
+    spelled = int(m.group(2), 16)
+    if m.group(1):
+        spelled = -spelled
+    canonical = ("-0x%x" % -disp) if disp < 0 else ("0x%x" % disp)
+    if spelled != disp or operands.split("(", 1)[0] != canonical:
+        raise ValueError("lea displacement spelling disagrees with "
+                         "its bytes: %r" % (parsed,))
+    if not re.fullmatch(r"[0-9a-f]+", addr_text):
+        raise ValueError("lea address is not exact: %r" % (parsed,))
+    target = int(addr_text, 16) + 7 + disp
+    _va(target, "lea target")
+    if m.group(3) is not None and int(m.group(3), 16) != target:
+        raise ValueError("lea annotation target disagrees with its "
+                         "bytes: %r" % (parsed,))
+    return target
 
 
 def _elf_span(data, sec, what):
@@ -1004,8 +1056,7 @@ def main(argv=()):
           by_addr.get("63d30a3") == ("mov", "%fs:0x28,%rax")
           and by_addr.get("63d30ac") == ("mov", "%rax,0x188(%rsp)"))
     check("lu-miss lea sites",
-          [p[0] for p in strict
-           if p[2] == "lea" and p[3].startswith("0x6511a00")]
+          [p[0] for p in strict if lea_rip_target(p) == 0x6511A00]
           == ["63d35a8", "63d3640", "63d36d3", "63d3779"])
     for site, addr in MISS_REJOINS.items():
         mi = idx_at(strict, site)
@@ -1214,8 +1265,8 @@ def main(argv=()):
           str(four))
 
     # MANIFEST digests through the reader: exact "<digest>  <name>"
-    # lines, the seven recorded names (five packet files plus this
-    # tool and its test under ../../../tools and ../../../tests)
+    # lines, the eight recorded names (five packet files plus this
+    # tool and its two tests under ../../../tools and ../../../tests)
     # resolved inside the repository.
     entries = _manifest_entries(_decode_text(
         _read_file(os.path.join(PACKET_DIR, "MANIFEST.sha256"),
@@ -1225,7 +1276,9 @@ def main(argv=()):
                       "../../../tools/node115_lu_bintableinit_caller_"
                       "walk_rsp_locksub_4sites.py",
                       "../../../tests/test_node115_lu_bintableinit_"
-                      "caller_walk_rsp_locksub_4sites.py"}
+                      "caller_walk_rsp_locksub_4sites.py",
+                      "../../../tests/test_node115_lu_bintableinit_"
+                      "caller_walk_rsp_locksub_4sites_identity.py"}
     man_ok = {name for _digest, name in entries} == expected_names
     for digest, name in entries:
         full = os.path.normpath(os.path.join(PACKET_DIR, name))

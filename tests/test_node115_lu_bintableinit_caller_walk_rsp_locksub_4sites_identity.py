@@ -308,7 +308,7 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual((out, skipped), ([ins.WINDOW], [0]))
         man = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         entries = ins._manifest_entries(man)
-        self.assertEqual(len(entries), 7)
+        self.assertEqual(len(entries), 8)
         self.assertEqual(sorted(name for _d, name in entries), sorted([
             "README.md", "EVIDENCE.md", "records.json",
             "bintableinit_caller_walk_rsp_locksub_4sites.hex",
@@ -316,7 +316,9 @@ class IdentityTest(unittest.TestCase):
             "../../../tools/node115_lu_bintableinit_caller_"
             "walk_rsp_locksub_4sites.py",
             "../../../tests/test_node115_lu_bintableinit_caller_"
-            "walk_rsp_locksub_4sites.py"]))
+            "walk_rsp_locksub_4sites.py",
+            "../../../tests/test_node115_lu_bintableinit_caller_"
+            "walk_rsp_locksub_4sites_identity.py"]))
         for digest, name in entries:
             path = Path(os.path.normpath(PACKET / name))
             self.assertEqual(
@@ -422,10 +424,43 @@ class IdentityTest(unittest.TestCase):
                     for _a, _b, mn, op in after), site)
             else:
                 self.assertEqual(after[0][0], addr)
-        # Miss sites: lea 0x6511a00 above each, jmp rejoin after.
+        # Miss sites: lea 0x6511a00 into %rsi above each, jmp rejoin
+        # after.  The target is decoded from the instruction bytes:
+        # objdump spells the operand as the RIP displacement and
+        # puts 6511a00 only in the trailing annotation, so matching
+        # the operand text against the target finds nothing.
         self.assertEqual([a for a, b, mn, op in strict
-                          if mn == "lea" and "6511a00" in op],
+                          if ins.lea_rip_target((a, b, mn, op))
+                          == 0x6511A00],
                          ["63d35a8", "63d3640", "63d36d3", "63d3779"])
+        lea = [p for p in strict if p[0] == "63d35a8"][0]
+        self.assertEqual(lea[3].split("(", 1)[0], "0x13e451")
+        # A spelled displacement or annotation that disagrees with
+        # the bytes is refused, not counted; other lea forms are
+        # simply not this shape.
+        for bad in ((lea[0], lea[1], lea[2],
+                     lea[3].replace("0x13e451", "0x13e452")),
+                    (lea[0], lea[1], lea[2],
+                     lea[3].replace("# 6511a00", "# 6511a01")),
+                    (lea[0], "48 8d 35 52 e4 13 00", lea[2], lea[3])):
+            with self.assertRaises(ValueError):
+                ins.lea_rip_target(bad)
+        self.assertIsNone(ins.lea_rip_target(
+            ("63d309c", "48 8d b7 b0 01 00 00", "lea",
+             "0x1b0(%rdi),%rsi")))
+        self.assertIsNone(ins.lea_rip_target(
+            ("63d30fa", "4c 8d 3d ff 48 35 00", "lea",
+             "0x3548ff(%rip),%r15        # 6727a00 <x>")))
+        # _read_file refuses a symlink instead of following it.
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "real")
+            link = os.path.join(tmp, "link")
+            with open(real, "wb") as fh:
+                fh.write(b"x")
+            os.symlink(real, link)
+            self.assertEqual(ins._read_file(real), b"x")
+            with self.assertRaises(ValueError):
+                ins._read_file(link)
         for site, rejoin in ins.MISS_REJOINS.items():
             after = ins.lines_after(strict, site, 2)
             self.assertTrue(any(

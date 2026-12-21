@@ -18,6 +18,8 @@ import tempfile
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-rsp-locksub"
 VERIFIER = "node115_lu_bintableinit_caller_walk_rsp_locksub_4sites.py"
 TEST = "test_node115_lu_bintableinit_caller_walk_rsp_locksub_4sites.py"
+IDENTITY_TEST = ("test_node115_lu_bintableinit_caller_walk_rsp_"
+                 "locksub_4sites_identity.py")
 HEX = "bintableinit_caller_walk_rsp_locksub_4sites.hex"
 OBJDUMP = "bintableinit_caller_walk_rsp_locksub_4sites.objdump.txt"
 
@@ -55,15 +57,20 @@ def build_temp_copy(root, tmp):
     pkt_src = os.path.join(root, "research", "work-items", SLUG)
     pkt_dst = os.path.join(tmp, "research", "work-items", SLUG)
     shutil.copytree(pkt_src, pkt_dst)
-    for sub, name in (("tools", VERIFIER), ("tests", TEST)):
+    for sub, name in (("tools", VERIFIER), ("tests", TEST),
+                      ("tests", IDENTITY_TEST)):
         os.makedirs(os.path.join(tmp, sub), exist_ok=True)
         shutil.copy(os.path.join(root, sub, name), os.path.join(tmp, sub, name))
-    # binary link (large file; symlink keeps the temp tree light)
+    # Binary hardlink (large file; the verifier refuses symlinks,
+    # so a symlink would fail every run, tamper or clean alike).
     os.makedirs(os.path.join(tmp, "artifacts", "node", "115"), exist_ok=True)
     src_bin = os.path.join(root, "artifacts", "node", "115", "hl-node")
     dst_bin = os.path.join(tmp, "artifacts", "node", "115", "hl-node")
     if not os.path.exists(dst_bin):
-        os.symlink(src_bin, dst_bin)
+        try:
+            os.link(src_bin, dst_bin)
+        except OSError:
+            shutil.copyfile(src_bin, dst_bin)
     return pkt_dst
 
 
