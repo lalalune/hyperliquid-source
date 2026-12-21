@@ -212,5 +212,33 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
         self.assertFalse(output.exists())
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_pin():
+    # Extract pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "field1_5_varint_reader_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ['pin', 'require']]
+    assert {n.name for n in nodes} == {'pin', 'require'}
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "field1_5_varint_reader_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [("ab", 0, "a", "x"), (bytearray(b"ab"), 0, bytearray(b"a"), "x"), (b"ab", True, b"b", "x"), (b"ab", 0, b"a", 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["pin"](*args)
+        ns["pin"](b"ab", 0, b"a", "checked pin")
+
+
 if __name__ == '__main__':
     unittest.main()
