@@ -26,6 +26,7 @@ import json
 import pathlib
 import struct
 import sys
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -104,6 +105,47 @@ class Lcg:
 class Box:
     def __init__(self, **kw):
         self.__dict__.update(kw)
+
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
 
 
 # ---------------------------------------------------------------- machine
@@ -561,7 +603,9 @@ def gen_probe(rng, body):
 
 
 def probe_expected(c, flaw=None):
+    _require_fields(c, "kind", "key", "keys")
     if c.kind == "bad_index":
+        _require_fields(c, "bad_value")
         return "panic", 1, (c.bad_value, len(c.keys))
     if c.key in c.keys and c.kind == "hit":
         return "ret", 1, c.keys.index(c.key)
@@ -790,6 +834,9 @@ def gen_check_b(rng):
 
 
 def check_b_expected(c, flaw=None):
+    _require_fields(c, "key", "tree_keys", "a", "b")
+    _require_fields(c.a, "keys", "vals")
+    _require_fields(c.b, "keys")
     if c.key in c.tree_keys and flaw != "no_tree":
         return 1
     if not c.a.keys:
@@ -850,6 +897,9 @@ def gen_check_c(rng):
 
 
 def check_c_expected(c, flaw=None):
+    _require_fields(c, "key", "a", "b", "c")
+    for mp in (c.a, c.b, c.c):
+        _require_fields(mp, "keys", "vals")
     if not c.a.keys or c.key not in c.a.keys:
         return 0, "a-miss"
     va = c.a.vals[c.key]
