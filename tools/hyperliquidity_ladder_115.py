@@ -317,6 +317,12 @@ def trunc_signed(v):
 def saturate(x, consts, mut=()):
     if type(x) is not float or type(consts) is not tuple or type(mut) is not tuple:
         raise ValueError('saturate requires exact float x, tuple consts and tuple mut')
+    # The constants are the four doubles read from the image by
+    # constants(); a bool/int element (True for the +inf slot, an int
+    # for the 2^63 slot) is not one of those doubles and must not
+    # silently stand in for it.
+    if len(consts) != 4 or any(type(c) is not float for c in consts):
+        raise ValueError('saturate requires exact float consts')
     """max(x, 0) with NaN -> 0, +inf -> 0, clamp to 2^64, then the double-to-u64 sequence."""
     cinf, cmax, c63, csat = consts
     v = x if x > 0.0 else 0.0
@@ -348,6 +354,11 @@ def libm_round(x, mut=()):
 def digits_tick(price, mut=()):
     if type(price) is not int or type(mut) is not tuple:
         raise ValueError('digits_tick requires exact int price and tuple mut')
+    # Price is a u64 in the native tick rule: a negative price counted
+    # its minus sign as a digit (digits_tick(-123456) == 100) and a
+    # price above u64::MAX still returned the capped tick.
+    if not 0 <= price <= U64:
+        raise ValueError('digits_tick requires exact u64 price')
     """Five significant digits: 10 ** (digits - 5), at least 1 and at most 10 ** 15."""
     drop = 6 if "dig6" in mut else 5
     return 10 ** min(max(len(str(price)) - drop, 0), 15)
@@ -394,6 +405,12 @@ def spec_tick(case, price, tok, calls, t, mut=()):
 def floor_to(price, tick, mut=()):
     if type(price) is not int or type(tick) is not int or type(mut) is not tuple:
         raise ValueError('floor_to requires exact int price/tick and tuple mut')
+    # Both operands are u64 values and the tick is at least 1: a
+    # negative tick rounded up past the price (floor_to(123, -10)
+    # == 130), a zero tick crashed with ZeroDivisionError, and
+    # out-of-u64 operands returned out-of-u64 levels.
+    if not 0 <= price <= U64 or not 1 <= tick <= U64:
+        raise ValueError('floor_to requires exact u64 price and positive u64 tick')
     out = (price // tick) * tick
     return max(out, 1) if "min1_off" not in mut else out
 
