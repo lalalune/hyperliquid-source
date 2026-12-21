@@ -19,7 +19,7 @@ class VersionedImportsTest(unittest.TestCase):
     def changed(self, offset, replacement):
         data = bytearray(self.data)
         data[offset:offset + len(replacement)] = replacement
-        return tool.derive(data)
+        return tool.derive(bytes(data))
 
     def test_authenticated_packet(self):
         self.assertEqual(self.observed, json.loads(tool.PACKET.read_text()))
@@ -49,6 +49,16 @@ class VersionedImportsTest(unittest.TestCase):
     def test_version_flags_corruption_changes_join(self):
         row = self.rows[0]
         self.assertNotEqual(self.changed(row["vernaux_offset"] + 4, struct.pack("<H", row["version_flags"] ^ 2)), self.observed["derived"])
+
+    def test_non_exact_bytes_rejected(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for bad in (bytearray(self.data), BytesSubclass(self.data)):
+            with self.assertRaises(tool.elf.DerivationError):
+                tool.derive(bad)
+            with self.assertRaises(tool.elf.DerivationError):
+                tool.observe(bad)
 
     def test_target_corruption_rejected(self):
         data = bytearray(self.data)

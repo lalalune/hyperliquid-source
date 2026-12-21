@@ -12,6 +12,11 @@ VERSIONS = {"GLIBC_2.39", "GLIBCXX_3.4.30"}
 
 
 def derive(data):
+    # Exact bytes only, matching elf.read_elf_sections/authenticate:
+    # a bytearray or bytes subclass is not the pinned target image,
+    # so corruption controls must hand over bytes(...) explicitly
+    # instead of failing inside the ELF reader for the wrong reason.
+    elf.need(type(data) is bytes, "target bytes must be exact bytes")
     sections = elf.read_elf_sections(data)
     section = lambda name: elf.single_section(sections, name)
     strings = section(".dynstr")
@@ -64,6 +69,7 @@ def derive(data):
 
 
 def observe(data):
+    elf.need(type(data) is bytes, "target bytes must be exact bytes")
     digest = elf.authenticate(data)
     return {"target": {"path": elf.TARGET_RELATIVE, "sha256": digest, "size": len(data)},
             "derived": derive(data)}
