@@ -192,5 +192,42 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(reset_ret, 0)
 
 
+class ExactNativeWidthTests(unittest.TestCase):
+    def test_wrapped_and_aliased_type_spellings_refuse(self):
+        class Sub(int):
+            pass
+        for bad in (0x107, -1, True, 7.0, Sub(7)):
+            with self.assertRaises(ValueError):
+                m.Reader(compression_type=bad)
+            with self.assertRaises(ValueError):
+                m.create_product_token(bad)
+        self.assertEqual(m.create_product_token(7), 907)
+        self.assertEqual(m.create_product_token(0), 0)
+
+    def test_bool_and_qword_fields_refuse_bad_spellings(self):
+        with self.assertRaises(ValueError):
+            m.Reader(record_read="false")
+        for kw in ({"uncompress": True}, {"uncompress": -1},
+                   {"buffer": 2 ** 64}, {"buffer": 1.0}):
+            with self.assertRaises(ValueError):
+                m.Reader(**kw)
+
+    def test_init_refuses_bad_inputs_side_effect_free(self):
+        r = m.Reader(compression_type=7, uncompress=77, buffer=42)
+        r.compression_type = 0x107
+        with self.assertRaises(ValueError):
+            m.init_compression(r, lambda t, v, n: 907)
+        self.assertFalse(r.record_read)
+        self.assertEqual((r.uncompress, r.buffer), (77, 42))
+        r.compression_type = 7
+        with self.assertRaises(ValueError):
+            m.init_compression(r, None)
+        self.assertFalse(r.record_read)
+        with self.assertRaises(ValueError):
+            m.init_compression(r, lambda t, v, n: -1)
+        self.assertEqual(r.leaked_uncompress, [])
+        self.assertEqual((r.uncompress, r.buffer), (77, 42))
+
+
 if __name__ == "__main__":
     unittest.main()
