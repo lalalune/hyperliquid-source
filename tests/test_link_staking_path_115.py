@@ -124,6 +124,24 @@ class EvidenceTests(unittest.TestCase):
         for invalid in (-1, 1 << 64, 1.5, True):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 path.normalized_index(invalid, bias, fallback)
+        # Bias/fallback are pinned imm32 constants, so only exact
+        # unsigned dword values may steer the modelled index.
+        class LyingInt(int):
+            def __lt__(self, other):
+                return False
+
+            def __rsub__(self, other):
+                return 999
+
+        for bad_bias, bad_fallback in ((True, fallback), (float(bias), fallback),
+                                       (LyingInt(bias), fallback), (-1, fallback),
+                                       (1 << 32, fallback), (bias, True),
+                                       (bias, LyingInt(fallback)), (bias, -1),
+                                       (bias, 1 << 32)):
+            with self.subTest(bias=bad_bias, fallback=bad_fallback), \
+                    self.assertRaises(ValueError):
+                path.normalized_index(0x91, bad_bias, bad_fallback)
+        self.assertEqual(path.normalized_index(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF), 0)
 
     def test_corrupt_switch_destination_and_count_rejected(self):
         sec = {'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16}
