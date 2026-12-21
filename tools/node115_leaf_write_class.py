@@ -31,6 +31,10 @@ ok = True
 
 def check(name, cond, detail=""):
     global ok
+    if type(name) is not str or type(detail) is not str:
+        raise TypeError('check requires exact str name and detail')
+    if type(cond) is not bool:
+        raise TypeError('check requires exact bool condition')
     if cond:
         print(f"PASS {name}")
     else:
