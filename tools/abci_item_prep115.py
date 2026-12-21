@@ -763,11 +763,26 @@ def model_common_index(category):
     return 0 if category < 2 else category - 1
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
+
 def model_three_key_writes(key, joins):
     """Model only the stores on the documented success branch."""
     if type(key) is not bytes or len(key) != 20:
         raise ValueError('expected a 20-byte key')
     if (type(joins) is not dict
+            or _respelled(joins, ('prepared_tag',
+                                  'simple_precheck_flag_offset',
+                                  'simple_precheck_flag_value',
+                                  'simple_precheck_key_offsets'))
             or type(joins.get('prepared_tag')) is not int
             or not 0 <= joins['prepared_tag'] <= 0xffff
             or type(joins.get('simple_precheck_flag_offset')) is not int
@@ -793,6 +808,9 @@ def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marke
             parent_tag, action_tag, category, map_marker, map_count,
             scan_marker, scan_count, mode, parent_option))
             or type(joins) is not dict
+            or _respelled(joins, ('first_bucket_parent_tag', 'prepared_tag',
+                                  'common_selector_threshold',
+                                  'high_bit_sentinel', 'mode_skip_value'))
             or any(type(joins.get(k)) is not int or joins[k] < 0 for k in (
                 'first_bucket_parent_tag', 'prepared_tag',
                 'common_selector_threshold', 'high_bit_sentinel',
