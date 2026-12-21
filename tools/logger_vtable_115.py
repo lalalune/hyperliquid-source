@@ -150,6 +150,13 @@ def _byte(value, name):
     return _exact(value, name) & 0xFF
 
 
+def _signed_dword(value, name):
+    # A C %d argument is a signed 32-bit int: values outside
+    # that range wrap, they do not print at Python width.
+    value = _exact(value, name) & 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
 def _flag(value, name):
     # Boolean model flags (closed_ +0x10, writer previous-error
     # +0x89, wrapped-logger presence, the time-check result) are
@@ -198,11 +205,16 @@ def timestamp_prefix(year, month, day, hour, minute, second, usec,
     """The Logv timestamp line (format string at 0x968038)."""
     # The fields are native integers: %-formatting alone let a
     # bool spell a field (True as 1), a float truncate into
-    # one, and a str crash with a raw TypeError.
-    fields = [_exact(value, name) for value, name in (
+    # one, and a str crash with a raw TypeError. The format's
+    # %d fields are signed dwords and %llu is a qword, so
+    # out-of-width values wrap like the other native-width
+    # reads in this module instead of printing at Python
+    # width (thread_id=-1 printed "-1", 2**64 printed whole).
+    fields = [_signed_dword(value, name) for value, name in (
         (year, "year"), (month, "month"), (day, "day"),
         (hour, "hour"), (minute, "minute"), (second, "second"),
-        (usec, "usec"), (thread_id, "thread id"))]
+        (usec, "usec"))]
+    fields.append(_qword(thread_id, "thread id"))
     return _PY_TIMESTAMP_FORMAT % tuple(fields)
 
 
