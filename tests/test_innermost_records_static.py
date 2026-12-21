@@ -1,4 +1,6 @@
+import ast
 import hashlib
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +100,44 @@ class InnermostRecordsPacketTests(unittest.TestCase):
         off = _file_offset(self.data, int(site, 16) - 16)
         with self.assertRaises(AssertionError):
             packet.analyze(_flip(self.data, off))
+
+
+class BindingBeforeWindowTests(unittest.TestCase):
+    """AST-extracted _binding_before: no artifact needed."""
+
+    @classmethod
+    def setUpClass(cls):
+        src = (ROOT / 'tools' / 'innermost_records_static.py').read_text()
+        nodes = [n for n in ast.parse(src).body
+                 if isinstance(n, ast.FunctionDef)
+                 and n.name in ('_split_ops', '_binding_before')]
+        ns = {'_REG64': {'rdi': 'rdi', 'rsi': 'rsi', 'rsp': 'rsp'},
+              '_MEMFULL_RE': re.compile(
+                  r'^(-?0x[0-9a-f]+)?\(%([a-z0-9]+)'
+                  r'(?:,%([a-z0-9]+)(?:,([0-9]+))?)?\)$')}
+        exec(compile(ast.Module(body=nodes, type_ignores=[]),
+                     'innermost_records_static.py', 'exec'), ns)
+        cls.binding = staticmethod(ns['_binding_before'])
+        cls.rows = {0x1000: ('', 'lea 0x10(%rsp),%rdi'),
+                    0x1005: ('', 'mov $0x2a,%rsi')}
+
+    def test_zero_window_inspects_no_rows(self):
+        # [-0:] is every row: a zero-row lookback must find nothing.
+        self.assertIsNone(self.binding(self.rows, 'rdi', 0x1010, window=0))
+
+    def test_window_and_before_are_exact_ints(self):
+        for window in (-1, True, 1.0, '2'):
+            with self.assertRaises(ValueError):
+                self.binding(self.rows, 'rdi', 0x1010, window=window)
+        for before in (True, float(0x1010), '0x1010'):
+            with self.assertRaises(ValueError):
+                self.binding(self.rows, 'rdi', before)
+
+    def test_valid_lookback_unchanged(self):
+        self.assertEqual(
+            self.binding(self.rows, 'rdi', 0x1010, window=2),
+            ('stack', 16))
+        self.assertIsNone(self.binding(self.rows, 'rdi', 0x1010, window=1))
 
 
 if __name__ == '__main__':
