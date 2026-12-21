@@ -116,7 +116,10 @@ def validate_config(config):
 
 
 def load_config(path):
-    if type(path) not in (str, Path):
+    # Path(...) returns PosixPath/WindowsPath, never exact Path, so
+    # compare against type(Path()) by identity (a str/Path subclass
+    # spelling still refuses).
+    if type(path) is not str and type(path) is not type(Path()):
         raise ValueError('Invalid config/rea.json: expected a path')
     try:
         text = Path(path).read_bytes().decode('utf-8')
