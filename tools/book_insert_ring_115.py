@@ -20,6 +20,7 @@ import math
 import pathlib
 import struct
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -899,18 +900,46 @@ def ring_slot(slot):
 
 
 
+
 _MISSING = object()
 
 
 def _require_fields(obj, *names):
-    # A field deleted after construction used to crash the read
-    # path with AttributeError -- in several paths only after
-    # earlier state had already moved -- instead of the
-    # ValueError every other malformed state gets. Preflight
-    # before any state moves.
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
             raise ValueError("state is missing field %r" % name)
+
 
 
 class Case:
@@ -922,15 +951,15 @@ class Case:
             setattr(self, name, kw.get(name, 0))
 
     def patched(self, **kw):
-        _require_fields(self, *type(self).__slots__)
-        out = Case(**{name: getattr(self, name) for name in self.__slots__})
+        _require_fields(self, *Case.__slots__)
+        out = Case(**{name: getattr(self, name) for name in Case.__slots__})
         for name, value in kw.items():
             setattr(out, name, value)
         return out
 
 
 def order_for(case):
-    _require_fields(case, *type(case).__slots__)
+    _require_fields(case, *Case.__slots__)
     data = bytearray(order_bytes(case.seed))
     struct.pack_into("<Q", data, 0xB0, case.key)
     data[0xD2] = case.side
@@ -942,7 +971,7 @@ def order_for(case):
 
 def spec_insert(case, variant=""):
     """Expected stub events, final level bytes, ring bytes and return word for one owner call."""
-    _require_fields(case, *type(case).__slots__)
+    _require_fields(case, *Case.__slots__)
     M = MASK[8]
     events = []
     order = order_for(case)
@@ -1428,7 +1457,7 @@ def build_tree(source, height, nodes, fixed=None):
 
 def write_tree(memory, nodes):
     for node in nodes:
-        _require_fields(node, *type(node).__slots__)
+        _require_fields(node, *TreeNode.__slots__)
         if node.parent is not None:
             _require_fields(node.parent, "addr")
         for child in node.children:
@@ -1455,11 +1484,11 @@ class NextCase:
 
 def spec_next(case, variant=""):
     """Expected registers and state words for one call of the next function on a tag/words state."""
-    _require_fields(case, *type(case).__slots__)
+    _require_fields(case, *NextCase.__slots__)
     for node in case.nodes:
-        _require_fields(node, *type(node).__slots__)
+        _require_fields(node, *TreeNode.__slots__)
         if node.parent is not None:
-            _require_fields(node.parent, *type(node.parent).__slots__)
+            _require_fields(node.parent, *TreeNode.__slots__)
     words = list(case.words)
     tag = words[0]
     if tag == 0:
