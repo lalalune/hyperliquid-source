@@ -411,6 +411,21 @@ def _path(value, what):
     return value
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def _exact_section_rows(rows):
     if type(rows) not in (list, tuple) or not rows:
         raise ValueError('invalid section rows')
@@ -418,12 +433,14 @@ def _exact_section_rows(rows):
         if type(row) is not dict \
                 or set(row) != {'name', 'type', 'flags', 'address', 'offset', 'size'}:
             raise ValueError('invalid section rows')
-        _name(row['name'], 'section name', empty=True)
-        _int(row['type'], 0, 0xffffffff, 'section type')
+        _name(_exact_field(row, 'name'), 'section name', empty=True)
+        _int(_exact_field(row, 'type'), 0, 0xffffffff, 'section type')
+        values = {}
         for key in ('flags', 'address', 'offset', 'size'):
-            _int(row[key], 0, _U64, 'section ' + key)
-        if row['address'] + row['size'] > _U64 + 1 \
-                or row['offset'] + row['size'] > _U64 + 1:
+            values[key] = _exact_field(row, key)
+            _int(values[key], 0, _U64, 'section ' + key)
+        if values['address'] + values['size'] > _U64 + 1 \
+                or values['offset'] + values['size'] > _U64 + 1:
             raise ValueError('section span wraps the address space')
     return rows
 
