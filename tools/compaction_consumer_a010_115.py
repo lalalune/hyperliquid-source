@@ -83,13 +83,15 @@ I32_FIELDS = ("f68",)
 
 def s32(v):
     """Interpret the low 32 bits as a signed 32-bit int."""
-    v &= MASK32
+    # Exact int only (see _exact_int): bool aliased 1 and an int
+    # subclass could spell the dword through its own __and__.
+    v = _exact_int(v, "value") & MASK32
     return v - (1 << 32) if v >= (1 << 31) else v
 
 
 def s64(v):
     """Interpret the low 64 bits as a signed 64-bit int."""
-    v &= MASK64
+    v = _exact_int(v, "value") & MASK64
     return v - (1 << 64) if v >= (1 << 63) else v
 
 
@@ -99,6 +101,12 @@ def div100(v):
     hi = ((v >> 2) * MAGIC100) >> 64; q = hi >> 2;
     rem = v - 20 * ((hi & ~3) + (hi >> 2)).  Returns (q, rem).
     """
+    # The step's operand is a u64 register value: bool/subclass
+    # spellings and out-of-width values (negative, >= 2**64)
+    # produced quotients no u64 input can produce.
+    v = _exact_int(v, "value")
+    if not 0 <= v <= MASK64:
+        raise ValueError("value must be an unsigned 64-bit integer")
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -218,6 +226,11 @@ def div_double(a, b):
     """x86 DIVSD semantics: a / b, with a / 0.0 yielding +inf / -inf for
     nonzero a and a (sign-bit-set) QNaN for 0.0 / 0.0, as the binary's
     divsd does (Python's float division raises instead)."""
+    # DIVSD operands are doubles: exact float only, like
+    # format_f -- int/bool aliased 1.0 and a float subclass
+    # could spell the zero/NaN arms through its own __eq__.
+    if type(a) is not float or type(b) is not float:
+        raise ValueError("operands must be exact floats")
     if b == 0.0:
         if a == 0.0 or math.isnan(a):
             return math.copysign(float("nan"), -1.0)
