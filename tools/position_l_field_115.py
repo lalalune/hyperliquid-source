@@ -115,6 +115,17 @@ LEA = re.compile(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]')
 
 
 def lea_census(data, fdes, targets):
+    # Exact operands only, as in bind(): a bytearray image, a dict/str
+    # spelling the target list by its keys/characters, and bool or
+    # int-subclass targets aliasing a qword address would census a
+    # spelling nobody pinned; duplicates collapse silently in the dict.
+    if (type(data) is not bytes or type(fdes) is not list
+            or type(targets) not in (list, tuple)
+            or any(type(t) is not int or not 0 <= t < (1 << 64)
+                   for t in targets)
+            or len(set(targets)) != len(targets)):
+        raise ValueError('lea census requires exact bytes data, list fdes '
+                         'and distinct exact u64 targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in LEA.finditer(code):
@@ -128,10 +139,20 @@ def lea_census(data, fdes, targets):
 
 
 def name_list(data, rel, va, count):
+    # Exact operands only: count=True read one entry and count<0 read
+    # none, a dict-subclass rel spelled pointers through a lying get(),
+    # and a bool/int-subclass rel key aliased a slot by hash equality.
+    if (type(data) is not bytes or type(rel) is not dict
+            or type(va) is not int or type(count) is not int
+            or not 0 <= va < (1 << 64) or count < 0
+            or va + 16 * count > (1 << 64)):
+        raise ValueError('name list requires exact bytes data, dict rel '
+                         'and exact u64 va/count within the native span')
     names = []
     for k in range(count):
         slot = va + 16 * k
-        ptr = rel.get(slot)
+        ptr = next((v for key, v in rel.items()
+                    if type(key) is int and key == slot), None)
         length = struct.unpack('<Q', read_va(data, slot + 8, 8))[0]
         if ptr is None:
             raise ValueError(f'name list entry at {slot:#x} changed')
@@ -159,7 +180,7 @@ def bind(data, fdes):
                for w in (JSON_WRITER, PACK_WRITER)}
     if callers != {JSON_WRITER: [('0x448afdc', hex(JSON_ITEM))], PACK_WRITER: [('0x448ab8f', hex(PACK_ITEM))]}:
         raise ValueError('writer call census changed')
-    refs = lea_census(data, fdes, KEY_STRINGS.values())
+    refs = lea_census(data, fdes, tuple(KEY_STRINGS.values()))
     census = {name: refs[va] for name, va in KEY_STRINGS.items()}
     writers = [hex(PACK_WRITER), hex(JSON_WRITER)]
     if census['I'] != writers or census['u'] != writers:
