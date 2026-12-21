@@ -38,6 +38,15 @@ class Payload:
         self.direct = direct
 
 
+def _field(payload, name):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the term reads below.
+    if name not in payload.__dict__:
+        raise ValueError("payload is missing field %r" % name)
+    return payload.__dict__[name]
+
+
 def element_terms(payload):
     """The three terms of one payload, in the window's order."""
     # The terms are read from the modelled payload: a non-Payload
@@ -48,9 +57,9 @@ def element_terms(payload):
     # through a property than the qword it was built with.
     if type(payload) is not Payload:
         raise ValueError("payload is not an exact Payload")
-    return (_exact("slot_a50", payload.slot_a50)
-            + _exact("slot_a58", payload.slot_a58)
-            + _exact("direct", payload.direct)) & MASK
+    return (_exact("slot_a50", _field(payload, "slot_a50"))
+            + _exact("slot_a58", _field(payload, "slot_a58"))
+            + _exact("direct", _field(payload, "direct"))) & MASK
 
 
 def _range(value, name):

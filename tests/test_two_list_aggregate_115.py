@@ -282,6 +282,35 @@ def test_exact_payload_types_refuse():
                      Payload(1, 1, 1)) == 18
 
 
+def test_deleted_payload_fields_refuse():
+    # A Payload field deleted after construction used to crash
+    # raw with AttributeError on the term reads; each of the
+    # three modelled qwords refuses with ValueError instead,
+    # in element_terms, in a list, and as the distinguished
+    # payload. An intact payload is unchanged.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    for field in ("slot_a50", "slot_a58", "direct"):
+        payload = Payload(1, 2, 3)
+        delattr(payload, field)
+        expect_raises(lambda p=payload: element_terms(p),
+                      "deleted %s did not raise" % field)
+        expect_raises(lambda p=payload: aggregate([p], []),
+                      "deleted %s in list1 did not raise" % field)
+        expect_raises(
+            lambda p=payload: aggregate(
+                [], [Payload(1, 1, 1)], p),
+            "deleted %s distinguished did not raise" % field)
+    assert element_terms(Payload(1, 2, 3)) == 6
+    assert aggregate([Payload(1, 2, 3)], [Payload(4, 5, 6)],
+                     Payload(1, 1, 1)) == 18
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
