@@ -171,6 +171,18 @@ def parse_rela(data):
 SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde")
 
 
+def _range_num(x):
+    # Non-str start/end bounds were collected unchecked, so
+    # bool/float/None entered the range list as plausible bounds,
+    # while list range bounds went through int(x, 16) and crashed
+    # with a bare TypeError even for exact int bounds.
+    if type(x) is str:
+        return int(x, 16)
+    if type(x) is int:
+        return x
+    raise ValueError("range bound requires exact int or hex str")
+
+
 def collect_ranges(obj, out):
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -185,14 +197,14 @@ def collect_ranges(obj, out):
                     if "range" in e:
                         r = e["range"]
                         if isinstance(r, list):
-                            out.append((int(r[0], 16), int(r[1], 16)))
+                            out.append((_range_num(r[0]),
+                                        _range_num(r[1])))
                         else:
                             a, b = r.split("..")
                             out.append((int(a, 16), int(b, 16)))
                     elif "start" in e and "end" in e:
-                        s, en = e["start"], e["end"]
-                        out.append((int(s, 16) if isinstance(s, str) else s,
-                                    int(en, 16) if isinstance(en, str) else en))
+                        out.append((_range_num(e["start"]),
+                                    _range_num(e["end"])))
             else:
                 collect_ranges(v, out)
     elif isinstance(obj, list):
