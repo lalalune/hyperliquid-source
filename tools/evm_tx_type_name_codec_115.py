@@ -567,11 +567,16 @@ def grow_stub(machine, args):
 
 def grown(cap, length, additional):
     """Capacity after the modelled grow helper (any value >= length + additional works)."""
+    _check_vec(cap, length)
+    _check_int("additional", additional, 0, MASK)
     return max(cap * 2, length + additional, 8)
 
 
 def appended_cap(cap, length, mark):
     """Capacity after a stubbed inner serializer appended `mark`."""
+    _check_vec(cap, length)
+    if type(mark) is not bytes:
+        raise ValueError(f"mark out of domain: {mark!r}")
     return max(cap, length + len(mark))
 
 
@@ -625,6 +630,50 @@ def unknown_fill_stub(machine, args):
     return args[0]
 
 
+
+# ---------------------------------------------------------------- model-domain refusals
+# The reconstructions below mirror fixed machine slots: a u64 tx-type tag indexing the
+# name table unchecked (only tags 0..len(names)-1 are defined), one struct-as-map flag
+# byte at serializer +0x1b, a Vec (cap, len) pair of u64 words with len <= cap, and
+# name bytes written as a msgpack fixstr (0xa0 | len). Inputs outside those slots
+# cannot be spelled by the harness, so the models refuse them instead of aliasing an
+# honest case (tag=-1 read the last name, flag=256 wrapped to 0, fail='bogus' ran as
+# no failure, kind/form typos took the bytes/tagged paths).
+def _check_int(name, v, lo, hi):
+    if type(v) is not int or not lo <= v <= hi:
+        raise ValueError(f"{name} out of domain: {v!r}")
+    return v
+
+
+def _check_names(names):
+    if type(names) is not tuple or not names:
+        raise ValueError(f"names out of domain: {names!r}")
+    for n in names:
+        if type(n) is not bytes or not 1 <= len(n) <= 31:
+            raise ValueError(f"name out of domain: {n!r}")
+    if len(set(names)) != len(names):
+        raise ValueError("names out of domain: duplicates")
+    return names
+
+
+def _check_text(text):
+    if type(text) is not bytes:
+        raise ValueError(f"text out of domain: {text!r}")
+    return text
+
+
+def _check_vec(cap, length):
+    _check_int("cap", cap, 0, MASK)
+    _check_int("length", length, 0, MASK)
+    if length > cap:
+        raise ValueError(f"length out of domain: {length!r} > cap {cap!r}")
+
+
+def _check_bool(name, v):
+    if type(v) is not bool:
+        raise ValueError(f"{name} out of domain: {v!r}")
+    return v
+
 # ---------------------------------------------------------------- reconstruction
 
 def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
@@ -636,7 +685,17 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
     result words, inner calls as (role, value offset)).  `fail` is None,
     'signature' or 'payload'; the keyword arguments only exist to express the
     negative controls."""
-    flag &= 0xFF  # struct-as-map flag is one byte at serializer +0x1b
+    _check_names(names)
+    _check_int("tag", tag, 0, len(names) - 1)
+    _check_int("flag", flag, 0, 255)  # struct-as-map flag is one byte at serializer +0x1b
+    _check_vec(cap, length)
+    if fail not in (None, 'signature', 'payload'):
+        raise ValueError(f"fail out of domain: {fail!r}")
+    if header is not None and not callable(header):
+        raise ValueError(f"header out of domain: {header!r}")
+    for _name, _v in (("sig_key_always", sig_key_always), ("wrap_variant", wrap_variant),
+                      ("keep_going", keep_going), ("strict", strict), ("tx_first", tx_first)):
+        _check_bool(_name, _v)
     out = bytearray()
     grows = []
     calls = []
@@ -648,6 +707,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
             st['cap'] = grown(st['cap'], st['len'], n)
 
     def byte(b):
+        _check_int("byte", b, 0, 255)
         if st['cap'] == st['len']:
             grows.append((st['len'], 1))
             st['cap'] = grown(st['cap'], st['len'], 1)
@@ -696,10 +756,13 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    _check_names(names)
+    _check_text(text)
     return names.index(text) if text in names else None
 
 
 def lossy(text):
+    _check_text(text)
     try:
         text.decode('utf-8')
         return text, False
@@ -709,6 +772,14 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if kind not in ('str', 'bytes'):
+        raise ValueError(f"kind out of domain: {kind!r}")
+    if form not in ('result', 'tagged'):
+        raise ValueError(f"form out of domain: {form!r}")
+    _check_names(names)
+    _check_text(text)
+    if not callable(classify):
+        raise ValueError(f"classify out of domain: {classify!r}")
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
