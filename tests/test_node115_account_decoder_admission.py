@@ -32,6 +32,32 @@ class NativeEvidence(unittest.TestCase):
                 sys.modules['verify'] = previous
         cls.data = cls.verify.TARGET.read_bytes()
 
+    def test_private_edits_are_snapshotted_before_indexing(self):
+        va = 0x3262b90
+        original = self.verify.Image(self.data)
+        self.assertIs(original.data, self.data)
+        edited = bytearray(self.data)
+        with self.assertRaisesRegex(ValueError, 'immutable bytes'):
+            self.verify.build(edited)
+        snapshot = self.verify.Image(edited)
+        self.assertIs(type(snapshot.data), bytes)
+        offset = original.off(va)
+        edited[offset] ^= 1
+        self.assertEqual(snapshot.get(va, 1), original.get(va, 1))
+        del snapshot
+        self.assertEqual(self.verify.Image(edited).get(va, 1),
+                         bytes(edited[offset:offset + 1]))
+        with self.assertRaisesRegex(ValueError, 'wrong node115'):
+            self.verify.build(bytes(edited))
+
+    def test_image_rejects_other_buffer_types(self):
+        class Derived(bytearray):
+            pass
+
+        for other in (Derived(self.data), memoryview(self.data)):
+            with self.subTest(kind=type(other).__name__), self.assertRaises(ValueError):
+                self.verify.Image(other)
+
     def test_native_body_source_locations_call_bindings_and_incoming_sites(self):
         actual = self.verify.build(self.data)
         self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text()))
