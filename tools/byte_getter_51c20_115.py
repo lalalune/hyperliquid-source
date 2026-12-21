@@ -78,15 +78,20 @@ class ByteSource:
 
 
 def _field(source, name):
-    # A modelled field deleted after construction is refused like
-    # the other malformed spellings above, instead of crashing raw
-    # with AttributeError on the read. Each field is guarded only
-    # on the arm that reads it, so unread arms stay unread.
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # attribute lookup, so the model read a key that is not the
+    # documented field. A missing or respelled field keeps the
+    # missing-field ValueError; fields on arms that never read
+    # them, and unrelated extra keys, stay unread.
     try:
-        return getattr(source, name)
+        state = object.__getattribute__(source, "__dict__")
     except AttributeError:
-        raise ValueError(
-            "source is missing field %r" % name) from None
+        raise ValueError("source is missing field %r" % name) from None
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("source is missing field %r" % name)
+    return state[name]
 
 
 def byte_getter(source):
