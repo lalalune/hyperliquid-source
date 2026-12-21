@@ -253,6 +253,27 @@ def test_exact_documented_key_sets():
     assert apply_element_rate_pass(obj) == 0
 
 
+def test_make_obj_groups_exact_container():
+    # list(groups) laundered non-sequences and a list subclass
+    # into an exact list, bypassing apply's exact-container guard.
+    class Groups(list):
+        pass
+
+    el = make_element(e10=11, e80=25, e88=30, ea0=10, ea8=4)
+    for groups in ("x", {"a": 1}, {1, 2}, b"ab",
+                   (group for group in [[el]]), Groups([[el]])):
+        try:
+            make_obj(count=1, groups=groups)
+        except ElementRatePassError:
+            continue
+        raise AssertionError("make_obj accepted %r" % (groups,))
+    assert el["e78"] == 0
+    # Exact list and tuple (both accepted by apply) still build.
+    assert make_obj(count=1, groups=[[el]])["groups"] == [[el]]
+    assert make_obj(count=1, groups=([el],))["groups"] == [[el]]
+    assert make_obj(count=0)["groups"] == []
+
+
 def test_packet_records():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["task"] == "RE-001"
@@ -293,6 +314,8 @@ TESTS = [
     ("skipped_element_other_fields_unread",
      test_skipped_element_other_fields_unread),
     ("exact_documented_key_sets", test_exact_documented_key_sets),
+    ("make_obj_groups_exact_container",
+     test_make_obj_groups_exact_container),
     ("packet_records", test_packet_records),
 ]
 
