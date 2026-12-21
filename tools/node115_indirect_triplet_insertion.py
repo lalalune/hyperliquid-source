@@ -46,6 +46,10 @@ MANIFEST_NAMES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -97,7 +101,7 @@ def decode(code, base):
             width = 64 if rex & 8 else 32
 
             def reg(index, bits):
-                require(bits != 8 or rex or index < 4,
+                require(bits != 8 or bool(rex) or index < 4,
                         'Legacy high byte registers are outside the decoder vocabulary')
                 return REGS[bits][index]
 
