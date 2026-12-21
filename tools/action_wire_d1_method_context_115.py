@@ -56,24 +56,62 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _section(sec, fields):
+    # Section rows come from elf_index.sections(): exact str keys, an
+    # exact str name, and ELF64 qword fields. The outer exact-dict
+    # check alone let a float address return a float offset, a bool
+    # size spell 1, a str-subclass key alias 'address', and a
+    # negative offset return a negative file offset (which a later
+    # slice reads from the end of the buffer).
+    if type(sec) is not dict or any(type(key) is not str for key in sec):
+        raise ValueError('section requires exact dict with exact str keys')
+    for field in fields:
+        if field not in sec:
+            raise ValueError(f'section requires exact field {field!r}')
+        value = sec[field]
+        if field == 'name':
+            if type(value) is not str:
+                raise ValueError('section name requires exact str')
+        elif type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+            raise ValueError(f'section {field} requires exact u64 int')
+    return sec
+
+
 def file_offset(data, sec, va, size):
-    if type(data) is not bytes or type(sec) is not dict or type(va) is not int or type(size) is not int:
+    if type(data) is not bytes or type(va) is not int or type(size) is not int \
+            or not 0 <= va <= (1 << 64) - 1 or size < 0:
         raise ValueError('file_offset requires exact bytes data, dict section and int va/size')
+    _section(sec, ('name', 'address', 'size', 'offset'))
     require(sec['address'] <= va and va + size <= sec['address'] + sec['size'],
             f'{va:#x}: span is outside {sec["name"]}')
     offset = sec['offset'] + va - sec['address']
-    require(offset + size <= len(data), f'{va:#x}: span is outside the file')
+    require(0 <= offset and offset + size <= len(data),
+            f'{va:#x}: span is outside the file')
     return offset
 
 
 def relocation_targets(data, secs, wanted):
     if type(data) is not bytes or type(secs) is not list or type(wanted) is not dict:
         raise ValueError('relocation_targets requires exact bytes data, list sections and dict wanted')
+    # Validate every row and the wanted table before reading either:
+    # a non-dict row crashed raw, a float type 4.0 matched SHT_RELA,
+    # a negative section offset made unpack_from read the last entry
+    # from the end of the buffer, and a float wanted key hash-equal
+    # to a slot matched a relocation it never named.
+    for row in secs:
+        _section(row, ('name', 'type', 'offset', 'size'))
+    if any(type(slot) is not int or not 0 <= slot <= (1 << 64) - 1
+           or type(target) is not int
+           or not -(1 << 63) <= target <= (1 << 63) - 1
+           for slot, target in wanted.items()):
+        raise ValueError('wanted requires exact u64 slot and s64 addend ints')
     matches = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     require(len(matches) == 1, 'expected one file-backed .rela.dyn')
     section = matches[0]
     entry_size = 24
     require(section['size'] % entry_size == 0, '.rela.dyn size is not a multiple of Elf64_Rela')
+    require(section['offset'] + section['size'] <= len(data),
+            '.rela.dyn span is outside the file')
     found = {}
     for pos in range(section['offset'], section['offset'] + section['size'], entry_size):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
