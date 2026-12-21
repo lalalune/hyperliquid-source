@@ -162,7 +162,11 @@ def bind(data, fdes):
             raise ValueError(f'{va:#x} is not in one FDE')
         return hits[0]['start']
 
-    callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)}) for t in CALLEES}
+    # Caller pairs are exact lists, not tuples: render() below
+    # refuses tuple spellings, and the packet JSON is unchanged.
+    callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)})
+               for t in CALLEES}
+    callers = {t: [list(pair) for pair in pairs] for t, pairs in callers.items()}
     return {
         'target': RELATIVE,
         'sha256': SHA256,
@@ -194,6 +198,28 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    def check(value):
+        # Evidence values are exact JSON spellings only: a tuple
+        # would silently render as an array, an int key as a
+        # string key, NaN as invalid JSON, and bytes would crash
+        # with TypeError instead of refusing like the operands
+        # above. Subclasses can answer through overridden hooks.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
