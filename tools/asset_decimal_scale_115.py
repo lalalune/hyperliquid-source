@@ -256,6 +256,13 @@ def _exact_case(case):
     """
     if type(case) is not dict:
         raise ValueError("case must be an exact dict")
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name was read
+    # through dict lookup as if it were the documented field.
+    # Refuse respelled keys before any rule reads them; exact
+    # cases behave the same.
+    if any(type(key) is not str for key in case):
+        raise ValueError("case fields must be stored under exact keys")
     if "target" not in case:
         raise ValueError("case is missing its target")
     target = case["target"]
