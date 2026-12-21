@@ -65,10 +65,15 @@ def test_unsigned_order():
 
 
 def test_partial_span():
-    # A byte span of 8 is not a whole record; the native loop still
-    # reads the first record and steps past it when its key is below.
-    check("partial span key above", bisect_leaf([10], 5, byte_span=8), 0)
-    check("partial span key below", bisect_leaf([10], 11, byte_span=8), 1)
+    # The array holds whole 16-byte records: a span that is not a
+    # multiple of 16 is a state no record range can spell. An
+    # 8-byte span still probed the first record and aliased a
+    # one-record range, 24 and 40 aliased one and two records,
+    # and -8 aliased the empty range.
+    for span in (8, 24, 40, 31, 1, 15, (1 << 64) - 8, (1 << 64) - 24):
+        expect_error("span %r is not whole records" % span,
+                     lambda span=span: bisect_leaf([10, 20, 30], 11,
+                                                   byte_span=span))
     check("non-positive span returns begin without reading",
           bisect_leaf([10], 11, byte_span=0), 0)
     check("negative span returns begin",
@@ -94,13 +99,13 @@ def test_native_width():
 
 def test_probe_order():
     # Unprobed records are never read (None keys off the probe
-    # path do not raise), and a partial trailing record is
-    # skipped. The record array is the exact list: a list
+    # path do not raise), and a record past the end pointer
+    # stays unread. The record array is the exact list: a list
     # subclass spelling the probed keys through __getitem__ is
     # refused (see test_records_must_be_exact_list).
     records = [None, None, None, 4, 5, 6, None]
     check("ignore unprobed records", bisect_leaf(records, 5), 4)
-    check("skip incomplete trailing record", bisect_leaf([1, None], 2, byte_span=31), 1)
+    check("record past the end pointer stays unread", bisect_leaf([1, None], 2, byte_span=16), 1)
     expect_error("missing probed key", lambda: bisect_leaf(records, 1))
 
 

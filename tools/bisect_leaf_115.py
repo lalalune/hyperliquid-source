@@ -20,8 +20,9 @@ Search rule, stated literally from the native loop:
   diff = (end - begin) as a wrapping 64-bit difference, read signed.
   If diff <= 0 (signed), return the begin index at once, without
   reading any record.
-  Otherwise let count = diff >> 4 (arithmetic shift, so a byte span
-  that is not a multiple of 16 floors to whole records), and run:
+  Otherwise let count = diff >> 4 (arithmetic shift over a span
+  the model has already required to be a whole number of
+  16-byte records), and run:
 
     lo = begin index; remaining = count
     loop:
@@ -50,9 +51,14 @@ Notes on fidelity:
     its high bit set is above every key without it, which a signed
     reading would reverse.
   * The loop is reproduced exactly, not replaced by an idealised
-    lower bound, so a partial byte span behaves as the native code
-    does: a span of 8 with one record returns 0 when that record's
-    key is >= the target and 1 when it is below it.
+    lower bound. The array holds whole 16-byte records, so its
+    byte span is a multiple of 16: a span that is not is refused
+    with BisectLeafError instead of being floored by the shift
+    (a span of 8 still probed the first record and aliased a
+    16-byte span, spans of 24 and 40 aliased 16 and 32, and a
+    span of -8 aliased the empty range). Whole-record spans,
+    including zero and negative multiples, keep the native
+    behaviour below.
   * The native code reads memory without checks. The model raises
     BisectLeafError instead when the loop would read past the
     supplied records or when a record entry is missing. A key or
@@ -105,6 +111,18 @@ def bisect_leaf(records, target, byte_span=None):
                                   % (byte_span,))
         span = byte_span & MASK64
     diff = _s64(span)
+    # The range holds whole 16-byte records (begin/end bracket
+    # the record array and the loop steps record by record), so
+    # its span is a multiple of 16: an 8-byte span still probed
+    # the first record and aliased a one-record range, a 24-byte
+    # span aliased one record and a 40-byte span two, and a
+    # -8-byte span aliased the empty range -- counts no
+    # whole-record range can spell. Refuse spans no whole-record
+    # range can spell; zero and negative multiples keep the
+    # native non-positive arm below, records and target unread.
+    if diff % 16:
+        raise BisectLeafError(
+            "byte span is not a whole number of 16-byte records")
     if diff <= 0:
         # The native loop returns the begin index at once on a
         # non-positive span, without reading any record -- or the
