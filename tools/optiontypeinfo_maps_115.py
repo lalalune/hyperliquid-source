@@ -191,8 +191,46 @@ _STRUCT_TYPES = {21, 22}
 _CUSTOM_TYPES = {20, 26}
 
 
+def _map_fields(options, map_name):
+    # Only an exact str key is the documented options map:
+    # options[map_name] also found a str-subclass key
+    # hash-equal to mutable/dboptions, so apply/serialize
+    # read a key that is not the documented map name. A
+    # missing or respelled map keeps the missing-map KeyError.
+    if type(options) is dict:
+        for key in options:
+            if type(key) is str and key == map_name:
+                return options[key]
+    raise KeyError(map_name)
+
+
+def _offset_value(fields, offset):
+    # Only an exact int key is the stored field offset:
+    # fields.get(offset) also found a float/bool key equal
+    # to the offset. A respelled offset reads as missing,
+    # as an absent offset does.
+    if type(fields) is dict:
+        for key, value in fields.items():
+            if type(key) is int and key == offset:
+                return value
+    return None
+
+
+def _store_offset(fields, offset, value):
+    # Storing under the exact offset while a float/bool key
+    # equal to it is present would leave the respelled key
+    # as the stored spelling; refuse before writing.
+    for key in fields:
+        if key == offset and type(key) is not int:
+            raise ValueError(
+                "option offset must be stored under an exact int key")
+    fields[offset] = value
+
+
 def parse_integer(kind, value):
     """Parse before assigning the field, including any suffix and range check."""
+    if type(kind) is not int:
+        raise ValueError("option kind must be an exact integer")
     if type(value) is not str:
         raise ValueError("expected option text")
     try:
@@ -204,6 +242,8 @@ def parse_integer(kind, value):
 
 def emit_integer(kind, value):
     """0x60ba600 reads the stored byte, dword or qword for this kind."""
+    if type(kind) is not int:
+        raise ValueError("option kind must be an exact integer")
     if kind == 0 and type(value) is bool:
         value = int(value)
     return serializer_115.serialize(kind, value)[1]
@@ -211,15 +251,17 @@ def emit_integer(kind, value):
 
 def entries(map_name):
     """All entries of one map, in initializer order."""
-    if map_name == "mutable":
+    if type(map_name) is str and map_name == "mutable":
         return list(MUTABLE_ENTRIES)
-    if map_name == "dboptions":
+    if type(map_name) is str and map_name == "dboptions":
         return list(DBOPTIONS_ENTRIES)
     raise ValueError(f"unknown map {map_name!r}")
 
 
 def lookup(name):
     """(map_name, entry) for an option name, or None when unknown."""
+    if type(name) is not str:
+        return None
     for entry in MUTABLE_ENTRIES:
         if entry[0] == name:
             return ("mutable", entry)
@@ -272,7 +314,7 @@ def apply(options, name, value):
     if type_ == 18:  # enum via the mid-helper std::functions
         names = ENUM_MAPS[enum_map]
         if value in names:
-            options[map_name][offset] = names[value]
+            _store_offset(_map_fields(options, map_name), offset, names[value])
             return ("OK", True, f"enum {value}={names[value]}")
         try:
             v = int(value, 0)
@@ -282,7 +324,7 @@ def apply(options, name, value):
         if v not in names.values():
             return (f"Error parsing: {name}={value}", False,
                     "enum value out of range")
-        options[map_name][offset] = v
+        _store_offset(_map_fields(options, map_name), offset, v)
         return ("OK", True, f"enum value {v}")
     if type_ == 13:  # wal_compression: .bss registry, names not static
         try:
@@ -290,7 +332,7 @@ def apply(options, name, value):
         except ValueError:
             return (f"Error parsing: {name}={value}", False,
                     "type-13 names live in the runtime-built registry")
-        options[map_name][offset] = v
+        _store_offset(_map_fields(options, map_name), offset, v)
         return ("OK", True, "type-13 integer value")
     if type_ in _STRUCT_TYPES or type_ in _CUSTOM_TYPES:
         return ("OK", False,
@@ -301,7 +343,7 @@ def apply(options, name, value):
     except ValueError as exc:
         return (f"Error parsing: {name}={value} ({exc})", False,
                 "parse failed")
-    options[map_name][offset] = parsed
+    _store_offset(_map_fields(options, map_name), offset, parsed)
     return ("OK", True, "scalar write")
 
 
@@ -314,7 +356,7 @@ def serialize(options, name):
     _, offset, type_, verification, _flags, enum_map = entry
     if verification == 4:
         return None  # ignored entries have no serialized value
-    value = options[map_name].get(offset)
+    value = _offset_value(_map_fields(options, map_name), offset)
     if value is None:
         return None
     if type_ in INTEGER_PARSERS:
