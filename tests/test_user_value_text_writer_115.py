@@ -135,6 +135,27 @@ class UserValueTextWriterTests(unittest.TestCase):
                 packet.render(bad)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+    def test_bytes_like_identity_not_lying_metaclass(self):
+        # Membership (type(v) in (bytes, bytearray)) trusts the
+        # metaclass __eq__ of a bytes subclass, which can lie and
+        # spell a forged image as an exact buffer; identity cannot.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+
+        class EvilBytes(bytes, metaclass=LyingMeta):
+            pass
+
+        class EvilBytearray(bytearray, metaclass=LyingMeta):
+            pass
+
+        for bad in (EvilBytes(b'x'), EvilBytearray(b'x')):
+            with self.assertRaises(ValueError):
+                packet.read_va(bad, packet.KEY_WRITER, 1)
+        self.assertEqual(len(packet.read_va(
+            bytearray(self.data[:0]) + self.data, packet.KEY_WRITER, 1)), 1)
+
     def test_chain_string_rejected(self):
         # "user_states" -> "user_statez"
         self._rejects(self._patch(self.data, 0x7d07c9 + 10, b'z'), message='user_states')
