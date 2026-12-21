@@ -298,6 +298,19 @@ def test_exact_type_controls():
     class BytearraySub(bytearray):
         pass
 
+    class EqMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class ForeignStruct(metaclass=EqMeta):
+        def __len__(self):
+            return 192
+
+        def __getitem__(self, item):
+            return bytes(192)[item]
+
     bad_calls = [
         lambda: m.priority_name(True),
         lambda: m.priority_name(1.0),
@@ -318,6 +331,9 @@ def test_exact_type_controls():
         lambda: m.sum_s([(False, True)]),
         lambda: m.sum_s(["ab"]),
         lambda: m.sum_s(((False, 1),)),
+        lambda: m.accumulate_192(bytearray(192), ForeignStruct()),
+        lambda: m.diff_192(ForeignStruct(), bytes(192)),
+        lambda: m.struct_i64(ForeignStruct(), 0),
     ]
     for call in bad_calls:
         try:
