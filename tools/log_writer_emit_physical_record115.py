@@ -192,8 +192,28 @@ def _make_crc32c_table():
 _CRC_TABLE = _make_crc32c_table()
 
 
+def _exact_int(value, name):
+    # Native operands are fixed-width integers: bool is not one
+    # (True must not alias record type / CRC / length 1), and a
+    # float/str/int subclass must refuse with ValueError instead
+    # of crashing raw or spelling a value the register never held.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
+def _exact_bytes(value, name):
+    # The payload is a byte slice: str/list/bytearray (or a bytes
+    # subclass with lying iteration) is not that slice.
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes: %r" % (name, value))
+    return value
+
+
 def crc32c_extend(crc, data):
     """crc32c::Extend: table-driven, bit-identical to the slow path."""
+    _exact_int(crc, "crc")
+    _exact_bytes(data, "data")
     state = (~crc) & MASK32
     for byte in data:
         state = _CRC_TABLE[(state ^ byte) & 0xFF] ^ (state >> 8)
@@ -207,11 +227,13 @@ def crc32c_value(data):
 
 def crc32c_mask(crc):
     """crc32c::Mask: ror(crc, 15) + 0xa282ead8."""
+    _exact_int(crc, "crc")
     return ((((crc >> 15) | (crc << 17)) & MASK32) + MASK_DELTA) & MASK32
 
 
 def crc32c_unmask(masked_crc):
     """Inverse of Mask: rol(masked - delta, 15)."""
+    _exact_int(masked_crc, "masked_crc")
     v = (masked_crc - MASK_DELTA) & MASK32
     return ((v << 15) | (v >> 17)) & MASK32
 
@@ -267,6 +289,13 @@ def crc32c_combine(crc1, crc2, len2):
     Model: crc2 ^ advance_raw(crc1, 8*len2). Degenerate: len2 == 0 gives
     crc1 ^ crc2 (no early return -- the binary has none either).
     """
+    _exact_int(crc1, "crc1")
+    _exact_int(crc2, "crc2")
+    _exact_int(len2, "len2")
+    if len2 < 0:
+        # A size_t length cannot be negative; -1 used to walk the
+        # operator table backwards into a raw IndexError.
+        raise ValueError("len2 must not be negative: %r" % (len2,))
     return (crc2 ^ _advance_raw_fast(crc1, 8 * len2)) & MASK32
 
 
@@ -277,6 +306,7 @@ def type_crc_seeds():
 
 def is_recyclable(type_value):
     """The binary gate: legacy iff type <= 4 or type == 9."""
+    _exact_int(type_value, "type_value")
     t = type_value & 0xFFFFFFFF
     if t >= 0x80000000:
         t -= 0x100000000
@@ -384,9 +414,12 @@ def build_header(type_value, length, log_number, crc_masked):
 
     [masked crc LE32][length LE16, truncated][type byte][log_number
     LE32 when recyclable]."""
+    _exact_int(length, "length")
+    _exact_int(log_number, "log_number")
+    _exact_int(crc_masked, "crc_masked")
     recyclable = is_recyclable(type_value)
     header = bytearray(11 if recyclable else 7)
-    struct.pack_into("<I", header, 0, crc_masked)
+    struct.pack_into("<I", header, 0, crc_masked & MASK32)
     struct.pack_into("<H", header, 4, length & 0xFFFF)
     header[6] = type_value & 0xFF
     if recyclable:
@@ -402,6 +435,23 @@ def emit_physical_record(writer, type_value, payload, priority,
       WritableFileWriter::Append (0x6054680), the input oracle.
     Returns (final Status, events). The events list is JSON-able.
     """
+    # Validate every model input before any Append side effect.
+    # type_value indexes type_crc_[10]: a negative value used to
+    # alias the last seed through Python indexing (type -1 read
+    # the kSetCompressionType seed and emitted a legacy record),
+    # and a value above 9 left seed=None to crash raw in the CRC
+    # chain; the binary's seed load is only defined for 0..9.
+    _exact_int(type_value, "type_value")
+    if not 0 <= type_value <= K_MAX_RECORD_TYPE:
+        raise ValueError(
+            "type_value out of range 0..%d: %r"
+            % (K_MAX_RECORD_TYPE, type_value))
+    _exact_bytes(payload, "payload")
+    _exact_int(priority, "priority")
+    if type(writer) is not Writer:
+        raise ValueError("writer is not an exact Writer: %r" % (writer,))
+    if not callable(append_fn):
+        raise ValueError("append_fn is not callable: %r" % (append_fn,))
     events = []
     t = type_value & 0xFFFFFFFF
     if t >= 0x80000000:
@@ -430,6 +480,10 @@ def emit_physical_record(writer, type_value, payload, priority,
     events.append(["header", header.hex()])
     # 6. Header Append (crc arg 0), result straight into the sret.
     header_status = append_fn(header, 0, priority)
+    if type(header_status) is not Status:
+        raise ValueError(
+            "header Append did not return an exact Status: %r"
+            % (header_status,))
     events.append(["append_header", [header.hex(), 0, priority,
                                      header_status.summary()]])
     if header_status.code != 0:
@@ -450,6 +504,10 @@ def emit_physical_record(writer, type_value, payload, priority,
     s = Status.from_summary(header_status.summary())
     old_state = header_status.state
     payload_status = append_fn(payload, payload_crc, priority)
+    if type(payload_status) is not Status:
+        raise ValueError(
+            "payload Append did not return an exact Status: %r"
+            % (payload_status,))
     events.append(["append_payload", [payload.hex(), payload_crc,
                                       priority, payload_status.summary()]])
     # The binary loads the old sret state_ into rdi BEFORE the copy
