@@ -27,6 +27,15 @@ class EvilInt(int):
     pass
 
 
+class _LyingMeta(type):
+    def __eq__(cls, other):
+        return True
+
+
+class ForgedBytes(bytes, metaclass=_LyingMeta):
+    pass
+
+
 class ExactSpellingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -45,6 +54,7 @@ class ExactSpellingTests(unittest.TestCase):
 
     def test_image_must_be_exact(self):
         for bad in (EvilBytes(self.data), EvilBytearray(self.data),
+                    ForgedBytes(self.data),
                     list(self.data), 'image', memoryview(self.data), None):
             with self.assertRaises(ValueError):
                 packet.read_va(bad, packet.DECODER, 1)
