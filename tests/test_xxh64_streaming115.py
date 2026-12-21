@@ -226,5 +226,17 @@ class StridedUpdateTests(unittest.TestCase):
         self.assertEqual(state.digest(), m.xxh64_reference(b'abcd', 0))
 
 
+class ExactRol64GuardTests(unittest.TestCase):
+    def test_rol64_rejects_non_exact_int_and_bad_count(self):
+        class Word(int):
+            pass
+        self.assertEqual(m.rol64(1, 1), 2)
+        self.assertEqual(m.rol64(1, 63), 1 << 63)
+        for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
+                     (1, -1), (1, 64), (1, 65)):
+            with self.assertRaisesRegex(ValueError, "rol64"):
+                m.rol64(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
