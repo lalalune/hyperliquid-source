@@ -187,6 +187,23 @@ def main():
             pass
         check("aliased offset key refused untouched", aliased == before)
 
+    # A visit respelling 0x00/0x10 under hash-equal float keys
+    # must refuse: the reset store would otherwise land under
+    # 16.0 and the zeroed field 0 would be lost, while success
+    # was reported with no exact offset keys left.
+    obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1180}
+    def respell(p):
+        del obj[0x00]
+        obj[0.0] = 9
+        del obj[0x10]
+        obj[16.0] = 0x1180
+    try:
+        element_visit_reset(obj, respell)
+        raise AssertionError("respelled offset keys not raised")
+    except ValueError:
+        pass
+    check("visit respelling offsets refused", True)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
