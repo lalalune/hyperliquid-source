@@ -97,6 +97,22 @@ def main():
           not flagged.matches("node"))
     check("pattern flag 0 still matches prefix+token",
           flagged.matches("node42"))
+    # The +0x48 flag is one byte (cmpb $0 at 0x61f8550): wide
+    # spellings wrap at byte width, in the constructor and when
+    # the slot is mutated after construction.
+    check("pattern flag 256 reads as zero byte",
+          not PatternEntry("node", flag=256,
+                           sub_patterns=[(3, "")]).matches("node"))
+    check("pattern flag 257 reads as one",
+          PatternEntry("node", flag=257,
+                       sub_patterns=[(3, "")]).matches("node"))
+    wide = PatternEntry("node", flag=1, sub_patterns=[(3, "")])
+    wide.flag = 512
+    check("pattern mutated wide flag reads as zero byte",
+          not wide.matches("node"))
+    check("pattern flag 256 still matches prefix+token",
+          PatternEntry("node", flag=256,
+                       sub_patterns=[(3, "")]).matches("node42"))
     tampered = PatternEntry("BasicStatistics")
     tampered.name_length = 14
     check("pattern short length rejects",
