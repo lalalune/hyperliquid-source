@@ -601,8 +601,21 @@ def _require_fields(obj, *names):
     # earlier state had already moved -- instead of the
     # ValueError every other malformed state gets. Preflight
     # before any state moves.
+    # Only an exact str key is the documented field: a str-subclass
+    # key hash-equal to the field name was found by attribute
+    # lookup, so the model read a key that is not the documented
+    # field. A respelled field refuses like a deleted one, before
+    # any state moves.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if type(state) is dict:
+            if not any(type(key) is str and key == name
+                       for key in state):
+                raise ValueError("state is missing field %r" % name)
+        elif getattr(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
