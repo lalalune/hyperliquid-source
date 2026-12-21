@@ -184,5 +184,26 @@ class ExactStoreRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self._entry(b'\x48\x89\x84\x24' + struct.pack('<i', 0x999))
 
+
+class AbciHashSlotsRenderCycleTest(unittest.TestCase):
+    def test_cyclic_evidence_refuses(self):
+        # Cyclic exact dicts/lists recursed in render's check()
+        # until RecursionError; exact acyclic evidence (including a
+        # shared sub-record) renders the same.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()
