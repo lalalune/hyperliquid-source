@@ -567,6 +567,8 @@ def spec(image, case, consts, mut=()):
 def band_ok(lo, hi, mcap, mut=()):
     if type(lo) is not int or type(hi) is not int or type(mcap) is not int or type(mut) is not tuple:
         raise ValueError('band ok requires exact int lo/hi/mcap and tuple mut')
+    if not 0 <= lo <= U64 or not 0 <= hi <= U64 or not 0 <= mcap <= U64 or any(type(item) is not str for item in mut):
+        raise ValueError('band ok requires exact u64 lo/hi/mcap and exact str mut entries')
     """0x38bcaa0: the market cap must lie within 0.7x of the lower and 1.3x of the upper band, in 1e-2 units."""
     low = lo * (0xaae61 if "low_mul" in mut else 0xaae60) * 100
     high = hi * 0x13d620 * 100
