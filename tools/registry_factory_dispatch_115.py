@@ -96,8 +96,17 @@ def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # ``obj.__dict__[name]``, so the model read a key that is
+    # not the documented field. Fields never read on an arm,
+    # and unrelated extra keys, stay unread.
     try:
-        return obj.__dict__[name]
+        state = obj.__dict__
+        if not any(type(key) is str and key == name
+                   for key in state):
+            raise KeyError(name)
+        return state[name]
     except (KeyError, AttributeError, TypeError):
         raise ValueError("%s is missing field %r"
                                   % (type(obj).__name__, name))
