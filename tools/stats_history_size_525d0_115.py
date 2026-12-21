@@ -129,6 +129,13 @@ class History:
     def __init__(self, slices=()):
         self.slices = _exact_items(slices, Slice, "slices")
 
+    @property
+    def slice_count(self):
+        # Re-read the stored container exactly: a slices value
+        # replaced after construction (a dict, a string, fake
+        # slices) must not spell the count the log lines print.
+        return len(_exact_items(self.slices, Slice, "slices"))
+
 
 def _check_history(history, all_entries=False):
     """Re-read the modelled shapes before any walk or erase.
@@ -148,10 +155,6 @@ def _check_history(history, all_entries=False):
     for slice_ in walked:
         _exact_items(slice_.entries, Entry, "entries")
     return slices
-
-    @property
-    def slice_count(self):
-        return len(self.slices)
 
 
 def oldest_slice_sum(history):
