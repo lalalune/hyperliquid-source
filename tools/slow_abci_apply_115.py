@@ -147,11 +147,33 @@ def location(data, rel, va):
     return read_va(data, target, length).decode(), line, col
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('FDE records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('FDE record is missing exact field %r' % name)
+
+
 def extent(fdes, va):
-    hits = [f for f in fdes if f['start'] <= va < f['end']]
+    rows = []
+    for f in fdes:
+        start = _exact_field(f, 'start')
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int:
+            raise ValueError('FDE record start/end must be exact ints')
+        rows.append((start, end))
+    hits = [(start, end) for start, end in rows if start <= va < end]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
-    return hits[0]['start'], hits[0]['end']
+    return hits[0]
 
 
 def census(data, fdes, starts):
