@@ -60,8 +60,18 @@ impl Exchange {
         };
         let oid = self.next_order_id;
         self.next_order_id = oid.saturating_add(1);
-        if !self.open_orders.allows_rest(user, order.reduce_only) {
+        // 0x58fc9ba -> 0x5495210 (0x549531f): trigger orders (type tag != 2)
+        // never reach the privileged or volume-scaled cap above 1,000.
+        if !self.open_orders.allows_trigger_store(user) {
             return Err(order.asset.rejection((1 << 63) | OPEN_ORDER_CAP));
+        }
+        // 0x58fca42..0x58fca9a: trigger price upper bound (10^15) and tick check.
+        let decimals = self
+            .perp_order_meta(order.asset)?
+            .sz_decimals(order.asset)
+            .map_err(OrderError::Metadata)?;
+        if !crate::trading::valid_tick(price, decimals) {
+            return Err(order.asset.rejection((1 << 63) | 9));
         }
         let stored = PerpStoredOrder {
             order: InsertOrderRequest {

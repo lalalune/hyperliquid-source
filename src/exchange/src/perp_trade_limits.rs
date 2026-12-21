@@ -12,6 +12,7 @@ use crate::{
 use clearinghouse::margin_user_state::{
     available_margin_isolated, position_margin_summary, MarginRequirement as Requirement,
     MarginTable, MarginTableStore, MarginTier, PositionMarginInput, PositionMarginSummary,
+    BUILTIN_MARGIN_TABLE_ID_LIMIT,
 };
 use dex_registry::registry::Pdi;
 use node115_assets::{PerpAsset, Side};
@@ -61,7 +62,23 @@ impl TradeRequest {
 }
 
 impl MarginState {
-    fn tiers(&self, id: u32) -> Result<&[TradeTier], OrderError> {
+    /// Resolve `0x3c43150`: IDs in `1..50` are built-in single-tier tables
+    /// (`max_leverage = id`), while IDs `>= 50` look up `trade_tiers`.
+    pub(crate) fn tiers(&self, id: u32) -> Result<std::borrow::Cow<'_, [TradeTier]>, OrderError> {
+        if id < BUILTIN_MARGIN_TABLE_ID_LIMIT {
+            let max_leverage = u8::try_from(id).map_err(|_| InvalidLayout)?;
+            if max_leverage == 0 {
+                return Err(InvalidLayout);
+            }
+            return Ok(std::borrow::Cow::Owned(vec![TradeTier {
+                margin: MarginTier {
+                    lower_bound: 0,
+                    max_leverage,
+                    maintenance_deduction: 0,
+                },
+                cap: None,
+            }]));
+        }
         let tiers = self.trade_tiers.get(&id).ok_or(InvalidLayout)?;
         if tiers.is_empty()
             || tiers.iter().any(|t| t.margin.max_leverage == 0)
@@ -71,7 +88,7 @@ impl MarginState {
         {
             return Err(InvalidLayout);
         }
-        Ok(tiers)
+        Ok(std::borrow::Cow::Borrowed(tiers))
     }
 
     fn position(

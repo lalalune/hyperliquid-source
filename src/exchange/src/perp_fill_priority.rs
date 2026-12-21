@@ -89,8 +89,9 @@ pub struct PerpBatchResult {
 }
 
 impl Exchange {
-    /// Complete the ordinary limit path from raw, dispatcher-checked perp
-    /// rows to individual replies and the single group priority debit.
+    /// Complete the ordinary limit and trigger path (`Grouping::Na` / `P`)
+    /// from raw, dispatcher-checked perp rows to individual replies and the
+    /// single group priority debit.
     pub fn execute_perp_batch<B: Book>(
         &mut self,
         batch: &Batch,
@@ -100,14 +101,6 @@ impl Exchange {
         sink: &mut impl OverflowSink,
         mut report: impl FnMut(RestOverflow),
     ) -> Result<PerpBatchResult, PerpSubmissionError> {
-        if batch
-            .rows
-            .iter()
-            .take_while(|row| row[54] != 2)
-            .any(|row| row[9] != 2)
-        {
-            return Err(PerpSubmissionError::InvalidState);
-        }
         let mut orders = BTreeMap::new();
         let PerpBatchContext {
             pretrade,
@@ -124,6 +117,22 @@ impl Exchange {
             observer,
             |ex, gate, request| {
                 ex.with_placement_account(request, gate, handler, book, |ex, gate, book| {
+                    if matches!(
+                        request.order.order_type,
+                        crate::trading::PreparedType::Trigger { .. }
+                    ) {
+                        let oid = ex.store_perp_trigger(
+                            request.user,
+                            request.order,
+                            pretrade.context.now,
+                        )?;
+                        return Ok(Placement {
+                            oid,
+                            client_id: request.order.client_id,
+                            fills: vec![],
+                            check_resting_priority: false,
+                        });
+                    }
                     let outcome = ex.execute_perp_limit(
                         request,
                         pretrade,
