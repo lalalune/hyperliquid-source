@@ -103,6 +103,18 @@ class MoveTokenCallersTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 packet.render(result)
+        # Cyclic exact containers refuse with ValueError, not
+        # RecursionError; a shared acyclic sub-record still renders.
+        cyclic_dict = {}
+        cyclic_dict['x'] = cyclic_dict
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for result in ({'x': cyclic_dict}, {'x': cyclic_list}):
+            with self.assertRaisesRegex(ValueError, 'circular'):
+                packet.render(result)
+        shared = {'calls': 51}
+        self.assertIn(b'"calls": 51',
+                      packet.render({'a': shared, 'b': shared}))
         # The exact packet shape bind() produces still renders.
         self.assertEqual(
             packet.render({'calls': 51, 'gates_changed': False}),
