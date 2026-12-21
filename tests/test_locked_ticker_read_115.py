@@ -408,6 +408,48 @@ del _hist.sum
 check("empty average does not read deleted sum",
       _hist.average(), 0.0)
 
+
+# A str-subclass key hash-equal to a field name is not that
+# field: respelled read fields refuse like deleted ones,
+# while fields never read stay unread.
+class _Resp(str):
+    pass
+
+
+def _respell(obj, field):
+    obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+
+_hist = Histogram()
+_hist.add(10)
+_buckets_before = list(_hist.buckets)
+_respell(_hist, "min")
+check_raises("respelled histogram min refused in add",
+             lambda: _hist.add(20), ValueError)
+check("respelled min leaves buckets unchanged",
+      _hist.buckets, _buckets_before)
+_hist = Histogram()
+_other = Histogram()
+_other.add(5)
+_respell(_other, "buckets")
+check_raises("respelled other buckets refused in merge",
+             lambda: _hist.merge(_other), ValueError)
+check("respelled other buckets leaves count unchanged",
+      _hist.count, 0)
+_stats = Statistics()
+_respell(_stats, "lock_events")
+check_raises("respelled lock_events refused in locked read",
+             lambda: _stats.locked_ticker_read(7), ValueError)
+check("respelled lock_events leaves mutex unheld",
+      _stats._locked, False)
+_hist = Histogram()
+_respell(_hist, "sum")
+check("empty average does not read respelled sum",
+      _hist.average(), 0.0)
+_stats = Statistics()
+check("exact statistics still reads locked ticker",
+      _stats.locked_ticker_read(7), 0)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
 for failure in FAILURES:
     print("FAIL: " + failure)
