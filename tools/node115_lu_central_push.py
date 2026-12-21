@@ -90,7 +90,13 @@ def fail(msg):
 
 
 def read_bytes(va, n):
+    # .text file offset = VA - 0x1000; va below 0x1000 sought
+    # negative (raw OSError), bool n aliased 1, n<0 read to EOF.
+    if type(va) is not int or type(n) is not int or n <= 0:
+        raise TypeError("read_bytes requires exact int va and positive int n")
     off = va - 0x1000
+    if off < 0:
+        raise ValueError("read_bytes range out of bounds")
     with open(BINARY, "rb") as f:
         f.seek(off)
         data = f.read(n)
