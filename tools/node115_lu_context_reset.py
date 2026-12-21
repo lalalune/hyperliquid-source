@@ -24,6 +24,10 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
+    if type(name) is not str:
+        raise TypeError('check requires exact str name')
+    if type(ok) is not bool:
+        raise TypeError('check requires exact bool condition')
     print(("ok: " if ok else "FAIL: ") + name + ("" if ok else " " + str(detail)))
     if not ok:
         FAILURES.append(name)
