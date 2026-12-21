@@ -102,13 +102,24 @@ def _require(node, field):
     return value
 
 
-def _exact_node(node):
+def _exact_node(node, fields=("name", "child", "next", "s20", "s40")):
     # Nodes are exact Node records: a subclass or duck object
     # spells name/tag/child/next/strings through properties the
     # walk would free or copy as if they were the node's fields,
     # and a mutated non-string name crashes raw on the copy.
     if type(node) is not Node:
         raise ValueError("node must be an exact Node")
+    # A field deleted after construction crashed the walk/copy
+    # with a raw AttributeError instead of the ValueError every
+    # other malformed spelling gets. Only the fields the calling
+    # path actually reads are checked, so an unread deleted slot
+    # (e.g. tag on the teardown path) stays unread.
+    for field in fields:
+        try:
+            object.__getattribute__(node, field)
+        except AttributeError:
+            raise ValueError(
+                "node is missing field %r" % field) from None
     if type(node.name) is not str:
         raise ValueError("node name must be an exact string")
     return node
@@ -169,7 +180,7 @@ def copy_tree(head, link):
     def build(source, link_value):
         if source is None:
             return None
-        _exact_node(source)
+        _exact_node(source, ("name", "tag", "child", "next", "s20", "s40"))
         if id(source) in seen:
             raise ValueError("cycle in tree: %r revisited" % source.name)
         seen.add(id(source))
@@ -182,7 +193,7 @@ def copy_tree(head, link):
         previous = result
         sibling = source.next
         while sibling is not None:
-            _exact_node(sibling)
+            _exact_node(sibling, ("name", "tag", "child", "next", "s20", "s40"))
             if id(sibling) in seen:
                 raise ValueError(
                     "cycle in tree: %r revisited" % sibling.name)

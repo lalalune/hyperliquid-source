@@ -241,6 +241,32 @@ def main():
     except ValueError:
         check("mutated name refused", True)
 
+    # A field deleted after construction must refuse with
+    # ValueError, not crash raw with AttributeError, on every
+    # field the teardown/copy paths actually read.
+    for field in ("child", "next", "s20", "s40", "name"):
+        broken = Node("A")
+        delattr(broken, field)
+        try:
+            teardown(broken)
+            check("deleted %s refused on teardown" % field, False)
+        except ValueError:
+            check("deleted %s refused on teardown" % field, True)
+    for field in ("tag", "child", "next", "s20", "s40", "name"):
+        broken = Node("A")
+        delattr(broken, field)
+        try:
+            copy_tree(broken, "R")
+            check("deleted %s refused on copy" % field, False)
+        except ValueError:
+            check("deleted %s refused on copy" % field, True)
+    # Tag is never read by teardown, so a deleted tag stays
+    # unread there and the node still frees normally.
+    untagged = Node("A")
+    del untagged.tag
+    check("deleted tag unread on teardown",
+          teardown(untagged) == [("node", "A", 0x60)])
+
     print("%d checks pass" % len(CHECKS))
 
 
