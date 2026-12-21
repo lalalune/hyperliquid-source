@@ -189,7 +189,9 @@ def _exact_evidence(value, _active=None):
     # containers on the current path, so a cycle refuses with
     # ValueError instead of recursing to RecursionError, while a
     # shared acyclic sub-container still renders at each use.
-    if type(value) in (dict, list):
+    # Identity, not membership: a metaclass __eq__ returning
+    # True would alias a foreign object as an exact container.
+    if type(value) is dict or type(value) is list:
         if _active is None:
             _active = set()
         if id(value) in _active:
