@@ -23,6 +23,25 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(subject.EvidenceError, 'checked fact'):
             subject.require(False, 'checked fact')
 
+    def test_verify_exact_bytes_and_check_identity(self):
+        # A falsy non-bool must not skip the digest identity
+        # check, and a truthy spelling must not enable it.
+        for check_identity in (1, 0, 'false', '', None, [1]):
+            with self.subTest(check_identity=check_identity):
+                with self.assertRaisesRegex(
+                        subject.EvidenceError,
+                        'check_identity must be exact bool'):
+                    subject.verify(b'', check_identity=check_identity)
+        for data in (bytearray(), memoryview(b''), '', None, [0]):
+            with self.subTest(data=type(data).__name__):
+                with self.assertRaisesRegex(
+                        subject.EvidenceError,
+                        'data must be exact bytes'):
+                    subject.verify(data)
+        # Exact shapes still reach the size check unchanged.
+        with self.assertRaisesRegex(subject.EvidenceError, 'target size'):
+            subject.verify(b'', check_identity=False)
+
 
 if __name__ == "__main__":
     unittest.main()
