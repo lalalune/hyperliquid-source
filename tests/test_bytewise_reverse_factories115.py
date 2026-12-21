@@ -276,6 +276,36 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(kinds["stub-call"], 100)
 
 
+class ExactInputTests(unittest.TestCase):
+    def test_family_and_outcome_flags_are_exact(self):
+        class Family(str):
+            pass
+
+        # A str subclass hash-equals the pinned factory name
+        # without being it; other spellings refuse cleanly
+        # instead of dying with KeyError.
+        for bad in (Family("bytewise"), Family("reverse"),
+                    "Bytewise", b"bytewise", None, 1, True):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.make_factory(bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.ComparatorObject(bad)
+        # Truthiness must not spell the alloc-failure abort or
+        # the already-initialized guard outcome.
+        for bad in ("false", 1, 0, [0], None):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.make_factory("bytewise", fail_alloc=bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.make_factory("reverse", pre_initialized=bad)
+        # Exact spellings keep their modelled outcomes.
+        f = m.make_factory("bytewise", fail_alloc=False,
+                           pre_initialized=False)
+        self.assertIs(f.call(), f.instance)
+        g = m.make_factory("reverse", pre_initialized=True)
+        self.assertIs(g.call(), g.instance)
+        self.assertEqual(g.allocations, 1)
+
+
 class LedgerTests(unittest.TestCase):
     def test_cases_tsv_matches_regeneration(self):
         rows = m.cases_tsv_rows()
