@@ -29,6 +29,9 @@ behaviour here: the binary reads past the table unchecked, and
 the model raises instead.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 TABLE_BEGIN_OFFSET = 0x988
 TABLE_END_OFFSET = 0x990
 ENTRY_STRIDE = 16
@@ -104,10 +107,13 @@ def table_entry(owner, index):
         return entry & ((1 << 64) - 1)
     # A bool or int/str subclass entry is not the loaded qword or
     # an opaque token: its __and__/__eq__ can invent the value the
-    # consumer then trusts. A float/complex entry does the same
-    # through numeric equality (1.0 and 1+0j both compare equal
-    # to the qword 1). Other opaque tokens pass through.
-    if isinstance(entry, (int, str, float, complex)) \
+    # consumer then trusts. A float/complex/Decimal/Fraction
+    # entry does the same through numeric equality (1.0, 1+0j,
+    # Decimal(1) and Fraction(1, 1) all compare equal to the
+    # qword 1, and Decimal(0) to the null qword). Other opaque
+    # tokens pass through.
+    if isinstance(entry, (int, str, float, complex, Decimal,
+                          Fraction)) \
             and type(entry) is not str:
         raise ValueError("entry must be an exact qword or opaque token")
     return entry
