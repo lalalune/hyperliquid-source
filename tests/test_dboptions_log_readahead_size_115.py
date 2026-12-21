@@ -295,4 +295,36 @@ except ValueError:
 else:
     check(False, "bool log_readahead_size refused")
 
+# max_open_files is a signed int: exact spelling, signed-dword width,
+# both at MutableDBOptions construction and when BuildDBOptions
+# re-reads a field mutated afterwards.
+check(m.MutableDBOptions(max_open_files=2 ** 32 + 1000).max_open_files
+      == 1000, "max_open_files wraps at signed-dword width")
+check(m.MutableDBOptions(max_open_files=0x80000000).max_open_files
+      == -0x80000000, "max_open_files sign bit is negative")
+mut = m.MutableDBOptions(max_open_files=1000)
+mut.max_open_files = 2 ** 32 + 7
+check(m.build_db_options(m.ImmutableDBOptions(), mut).max_open_files == 7,
+      "BuildDBOptions re-reads max_open_files at signed-dword width")
+
+
+class _SubInt(int):
+    pass
+
+
+for bad in (True, 1.0, "1000", _SubInt(1000)):
+    try:
+        m.MutableDBOptions(max_open_files=bad)
+    except ValueError:
+        check(True, "max_open_files %r refused" % (bad,))
+    else:
+        check(False, "max_open_files %r refused" % (bad,))
+    mut.max_open_files = bad
+    try:
+        m.build_db_options(m.ImmutableDBOptions(), mut)
+    except ValueError:
+        check(True, "mutated max_open_files %r refused" % (bad,))
+    else:
+        check(False, "mutated max_open_files %r refused" % (bad,))
+
 print("%d tests passed" % N)
