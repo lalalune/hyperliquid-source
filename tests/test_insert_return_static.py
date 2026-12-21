@@ -226,5 +226,37 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "census drift"):
             TOOL_MOD.expect([entry], [], "census")
 
+    def test_expect_exact_census_entries(self):
+        class Respelled(str):
+            def __eq__(self, other):
+                return True
+            def __hash__(self):
+                return hash(str(self))
+        entry = {"site": "0x1", "base": "rsp", "disp": 8}
+        bad = [
+            ([{"site": "0x1", "base": "rsp", "disp": True}],
+             [("0x1", "rsp", 1)]),
+            ([{"site": Respelled("zzz"), "base": "rsp", "disp": 8}],
+             [("0x1", "rsp", 8)]),
+            ([{"site": "0x1", "base": Respelled("zzz"), "disp": 8}],
+             [("0x1", "rsp", 8)]),
+            ([{"site": "0x1"}], []),
+            ([{"site": "0x1", "base": "rsp"}], [("0x1", "rsp", None)]),
+            ([dict(entry, extra=1)], [("0x1", "rsp", 8)]),
+            ([entry], [("0x1", "rsp", True)]),
+            ([entry], [["0x1", "rsp", 8]]),
+            ([entry], [(Respelled("zzz"), "rsp", 8)]),
+        ]
+        for found, wanted in bad:
+            with self.assertRaisesRegex(ValueError, "exact census entries"):
+                TOOL_MOD.expect(found, wanted, "census")
+        # Genuine store_census shapes still pass, including the
+        # %fs: arm's None disp.
+        self.assertEqual(TOOL_MOD.expect([entry], [("0x1", "rsp", 8)],
+                                         "census"), [entry])
+        fs = {"site": "0x2", "base": "fs", "disp": None}
+        self.assertEqual(TOOL_MOD.expect([fs], [("0x2", "fs", None)],
+                                         "census"), [fs])
+
 if __name__ == "__main__":
     _ut.main()
