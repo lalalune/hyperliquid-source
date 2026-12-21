@@ -148,12 +148,21 @@ def word_uint(value: int) -> bytes:
     return value.to_bytes(32, "big")
 
 
+def _hex_bytes(value, size, name):
+    # Canonical 0x-prefixed hex only: bytes.fromhex() also accepts
+    # embedded whitespace and a missing prefix, so a spaced or
+    # unprefixed spelling silently digested as the same address /
+    # salt bytes as the canonical field nobody supplied.
+    _exact(value, str, name)
+    if len(value) != 2 + 2 * size or not value.startswith("0x") or any(
+            char not in "0123456789abcdefABCDEF" for char in value[2:]):
+        raise ValueError(
+            "%s must be 0x-prefixed hex of exactly %d bytes" % (name, size))
+    return bytes.fromhex(value[2:])
+
+
 def word_address(value: str) -> bytes:
-    _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
-    if len(raw) != 20:
-        raise ValueError("address must contain exactly 20 bytes")
-    return bytes(12) + raw
+    return bytes(12) + _hex_bytes(value, 20, "address")
 
 
 def hex0(raw: bytes) -> str:
@@ -210,9 +219,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
-    if len(salt) != 32:
-        raise ValueError("domain salt must contain exactly 32 bytes")
+    salt = _hex_bytes(domain["salt"], 32, "domain salt")
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
     domain_parts = [
         domain_typehash,
