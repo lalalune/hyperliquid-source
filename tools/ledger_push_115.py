@@ -954,6 +954,21 @@ DEFAULT_PARTS = {
 }
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Rng:
     """xorshift64*: a fixed generator, so the vector list never depends on the interpreter's random module."""
 
@@ -961,6 +976,7 @@ class Rng:
         self.s = seed & U64 or 1
 
     def next(self):
+        _require_fields(self, "s")
         x = self.s
         x ^= x >> 12
         x ^= x << 25 & U64
@@ -994,10 +1010,12 @@ class RawTable:
         self.vals = [0] * buckets
 
     def set_ctrl(self, i, v):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         self.ctrl[i] = v
         self.ctrl[((i - 16) & self.mask) + 16] = v
 
     def find_slot(self, h):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         pos, stride = h & self.mask, 0
         while True:
             for b in range(16):
@@ -1010,12 +1028,14 @@ class RawTable:
             pos = (pos + stride) & self.mask
 
     def insert(self, h, val):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         idx = self.find_slot(h)
         self.set_ctrl(idx, h >> 57)
         self.vals[idx] = val
         return idx
 
     def copy(self):
+        _require_fields(self, "n", "mask", "ctrl", "vals")
         t = RawTable(self.n)
         t.ctrl, t.vals = bytearray(self.ctrl), list(self.vals)
         return t
