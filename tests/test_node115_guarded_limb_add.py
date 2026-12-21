@@ -45,6 +45,30 @@ class GuardedLimbAddTests(unittest.TestCase):
                                  (self.packet / name).read_bytes(), name)
         self.assertEqual(bind.render(self.record), (self.packet / 'records.json').read_bytes())
 
+    def test_render_exact_evidence(self):
+        valid = {'a': [1, True, None, 'x'], 'b': {'c': 2}}
+        self.assertEqual(bind.render(valid),
+                         (json.dumps(valid, indent=2) + '\n').encode())
+        class SubStr(str):
+            pass
+        class SubInt(int):
+            pass
+        class SubDict(dict):
+            pass
+        class SubList(list):
+            pass
+        cyclic = {}
+        cyclic['self'] = cyclic
+        for bad in ({'a': (1, 2)}, {1: 'x'}, {True: 'x'}, {None: 'x'},
+                    {'a': 1.5}, {'a': float('nan')},
+                    {'a': float('inf')}, {'a': SubStr('x')},
+                    {'a': SubInt(1)}, {'a': SubDict()}, {'a': SubList()},
+                    {SubStr('a'): 1}, {'a': '\ud800'}, {'\ud800': 1},
+                    {'a': b'x'}, {'a': [{'b': (1,)}]}, cyclic,
+                    [('a', 1)], 'x', None):
+            with self.assertRaises(ValueError):
+                bind.render(bad)
+
     def test_instruction_coverage_and_branch(self):
         rows = self.record['instructions']
         self.assertEqual(sum(len(bytes.fromhex(r['bytes'])) for r in rows), bind.END - bind.START)
