@@ -83,6 +83,40 @@ class OutputFlagsPathTests(unittest.TestCase):
         # node_trades -> node_tradez
         self._rejects(self._patch(0x91fcc0 + 10, b'z'))
 
+    def test_exact_image_and_width_spellings_refused(self):
+        # A negative size sliced almost the whole section back,
+        # a lying bytes subclass returned bytes the image does
+        # not hold, bool field offsets/sizes read as 1, and
+        # float/short spellings escaped as raw TypeError /
+        # struct.error instead of refusing.
+        class LyingBytes(bytes):
+            def __getitem__(self, index):
+                return b'\xff' * 10
+
+        va = 0x2aebb0a
+        for fn in (
+                lambda: packet.bind(bytearray(self.data)),
+                lambda: packet.bind(LyingBytes(self.data)),
+                lambda: packet.read_va(self.data, va, -1),
+                lambda: packet.read_va(self.data, va, True),
+                lambda: packet.read_va(self.data, va, 1.0),
+                lambda: packet.read_va(LyingBytes(self.data), va, 2),
+                lambda: packet.fixed(self.data, va, b'\x00'),
+                lambda: packet.rip_target(self.data, va, b'\x00\x01', 3),
+                lambda: packet.relative(self.data, True),
+                lambda: packet.field(b'\x05\x07', (True, 1)),
+                lambda: packet.field(b'\x05\x07', (0, True)),
+                lambda: packet.field(b'\x05\x07', (-1, 1)),
+                lambda: packet.field(b'\x05\x07', (0.0, 1)),
+                lambda: packet.field('\x05\x07', (0, 1)),
+                lambda: packet.field(b'\x05', (0, 2)),
+        ):
+            with self.assertRaises(ValueError):
+                fn()
+        # Exact spellings still read the pinned values.
+        self.assertEqual(packet.field(b'\x05\x07', (1, 1)), 7)
+        self.assertEqual(len(packet.read_va(self.data, va, 2)), 2)
+
 
 if __name__ == '__main__':
     unittest.main()
