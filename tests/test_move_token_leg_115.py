@@ -128,6 +128,15 @@ class ExactTypeControls(unittest.TestCase):
             def __getitem__(self, key):
                 return ptr
 
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignLeaf(metaclass=EqMeta):
+            pass
+
         with mock.patch.object(packet, 'read_va', read_va):
             self.assertEqual(
                 packet.location(bytes(img), {va: ptr}, va),
@@ -145,9 +154,14 @@ class ExactTypeControls(unittest.TestCase):
                     {'a': (1, 2)}, {'a': [1]}, {'a': 1.5},
                     {'a': float('nan')}, {'a': IntSub(1)},
                     {'a': object()}, {'a': b'x'},
-                    {'a': RelDict(b=1)}, {'a': {1: 'x'}}):
+                    {'a': RelDict(b=1)}, {'a': {1: 'x'}},
+                    {'a': ForeignLeaf()}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
+        cyclic = {}
+        cyclic['a'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
         self.assertEqual(
             packet.render({'gates_changed': False,
                            'leg': {'direct_calls': 13}}),
