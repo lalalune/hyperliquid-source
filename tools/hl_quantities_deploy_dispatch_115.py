@@ -147,6 +147,16 @@ def fdiv(left, right):
 def sse_arith(op, left_bits, right_bits):
     if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
         raise ValueError('sse_arith requires exact str op and int bit operands')
+    # Only the four scalar-double ops exist here: any other spelling
+    # fell through to the division arm, so 'pow' (or '') silently
+    # computed a quotient. The operands are qword bit patterns: a
+    # value outside 0..2**64-1 either aliased its low qword through
+    # to_float's mask or, on the NaN arm, was returned wider than a
+    # qword (negative bits came back as -1). Refuse both spellings.
+    if op not in ("add", "sub", "mul", "div"):
+        raise ValueError('sse_arith requires exact add/sub/mul/div op')
+    if not 0 <= left_bits <= MASK[8] or not 0 <= right_bits <= MASK[8]:
+        raise ValueError('sse_arith requires exact qword bit operands')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
