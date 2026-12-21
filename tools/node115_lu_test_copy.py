@@ -40,10 +40,15 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         raise ValueError("tag must be an exact str of [A-Za-z0-9_-]")
     base = Path(tempfile.mkdtemp(prefix=f"node115-lu-{tag}-"))
     try:
-        (base / verifier_rel).parent.mkdir()
+        # verifier_rel may be nested (tools/sub/verifier.py, whose
+        # intermediate parents do not exist in the fresh base yet)
+        # or top-level (verifier.py, whose parent is base itself,
+        # already created by mkdtemp): both are valid relative
+        # spellings the gate admits, so create parents tolerantly.
+        (base / verifier_rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / verifier_rel, base / verifier_rel)
         packet = root / packet_rel
-        shutil.copytree(packet, base / packet_rel)
+        shutil.copytree(packet, base / packet_rel, dirs_exist_ok=True)
         # Keep every local overlay seen by prior_corpus.paths, including
         # unregistered records. Only the packet under test is mutated.
         for record in packet.parent.glob("*/records.json"):
@@ -52,7 +57,7 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
                     record.parent, target_is_directory=True
                 )
         image = Path("artifacts/node/115/hl-node")
-        (base / image).parent.mkdir(parents=True)
+        (base / image).parent.mkdir(parents=True, exist_ok=True)
         (base / image).symlink_to((root / image).resolve(strict=True))
         return base
     except BaseException:
