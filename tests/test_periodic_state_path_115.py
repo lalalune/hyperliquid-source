@@ -131,6 +131,21 @@ class ExactShapeTests(unittest.TestCase):
                     {'a': StrSub('x')}, {'a': IntSub(1)}, {'a': [{'b': float('inf')}]}):
             with self.assertRaisesRegex(ValueError, 'exact evidence values'):
                 packet.render(bad)
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        cyclic_dict = {}
+        cyclic_dict['self'] = cyclic_dict
+        deep = current = []
+        for _ in range(3000):
+            nxt = []
+            current.append(nxt)
+            current = nxt
+        for bad in ({'a': cyclic_list}, {'a': cyclic_dict}, {'a': deep}):
+            with self.assertRaisesRegex(ValueError, 'exact evidence values'):
+                packet.render(bad)
+        shared = [1]
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         b'{\n  "a": [\n    1\n  ],\n  "b": [\n    1\n  ]\n}\n')
 
 
 if __name__ == '__main__':
