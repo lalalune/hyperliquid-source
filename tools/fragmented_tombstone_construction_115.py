@@ -218,9 +218,25 @@ def _base_fields(icmp, seq, upper_bound, arg6, frag_end, seq_base):
     }
 
 
+def _exact_shared(shared, ptr_type, label):
+    # The ctors take one exact holder spelling: a SharedPtr
+    # subclass/duck can lie through ptr/copy about which object
+    # (and use count) is copied, and a Cache ptr in the List
+    # ctor (or a List ptr in the Cache ctor, which crashed raw
+    # on list_ptr) is not the shared_ptr<T> the ctor copies.
+    if type(shared) is not SharedPtr or type(shared.ptr) is not ptr_type:
+        raise ValueError("%s must be an exact SharedPtr" % label)
+    return shared
+
+
 def ctor_a(frag_list, icmp, seq, upper_bound, arg6):
     """Ctor A 0x5f31380 (raw list): both holders null, +0x68 = list,
     frag/seq pointers from list+0x08/+0x18."""
+    # Exact List only, as in probe: a subclass/duck (or a Cache,
+    # which shares the frag_end/seq_base spellings) is not the
+    # 0xe8 list whose +0x08/+0x18 fields ctor A copies.
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           frag_list.frag_end, frag_list.seq_base)
     fields[OFF_LIST_HOLDER_PTR] = None
@@ -235,6 +251,7 @@ def ctor_list(shared_list, icmp, seq, upper_bound, arg6):
     """Ctor List 0x5f31470 (shared_ptr<List>): the shared_ptr is copied
     into +0x48/+0x50 with the use-count bump; +0x68 = the list pointer;
     the Cache holder stays null; bounds from list+0x08/+0x18."""
+    _exact_shared(shared_list, FragmentList, "shared_list")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_list.ptr.frag_end, shared_list.ptr.seq_base)
     holder = shared_list.copy()
@@ -252,6 +269,7 @@ def ctor_cache(shared_cache, icmp, seq, upper_bound, arg6):
     """Ctor Cache 0x5f315a0 (shared_ptr<Cache>): the shared_ptr is copied
     into +0x58/+0x60 with the use-count bump; +0x68 = cache+0x28; the
     List holder stays null; bounds from cache+0x08/+0x20."""
+    _exact_shared(shared_cache, FragmentCache, "shared_cache")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_cache.ptr.frag_end, shared_cache.ptr.seq_base)
     holder = shared_cache.copy()
@@ -338,7 +356,13 @@ def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
     -> null; else ctor List with seq = snapshot (or -1 when the
     ReadOptions snapshot is absent), slice = ReadOptions+0x58,
     arg6 = 0."""
-    if shared_list is None or shared_list.ptr is None:
+    if shared_list is None:
+        return None
+    # A duck with ptr None is not the null shared_ptr<List>:
+    # only the exact holder's null arm returns null unread.
+    if type(shared_list) is not SharedPtr:
+        raise ValueError("shared_list must be an exact SharedPtr")
+    if shared_list.ptr is None:
         return None
     seq = MAX_SEQNUM if snapshot is None else snapshot
     return ctor_list(shared_list, icmp, seq, upper_bound, 0)
