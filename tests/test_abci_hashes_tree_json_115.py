@@ -171,6 +171,14 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             deep = [deep]
         with self.assertRaises(ValueError):
             packet.render({'a': deep})
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+        class Lying(metaclass=LyingMeta):
+            pass
+        with self.assertRaises(ValueError):
+            packet.render({'a': Lying()})
         shared = [1, 2]
         self.assertEqual(packet.render({'a': shared, 'b': shared}),
                          b'{\n  "a": [\n    1,\n    2\n  ],\n'
