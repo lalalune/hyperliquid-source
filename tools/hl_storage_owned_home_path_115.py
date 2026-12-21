@@ -1275,8 +1275,43 @@ def new_rig(image, patches=None, step_limit=60000):
 
 def verify_model(hay, rest, offset, mask, flag):
     """0x1696870: nonzero flag answers false; otherwise any candidate bit i of the 16-bit mask whose hay[offset+i+1:] starts with rest."""
+    # Exact inputs only, as in the sibling models: the flag is a
+    # dword, so mask a genuine int to 32 bits but refuse bool/float
+    # spellings (a float crashed raw with TypeError at the ``&``)
+    # and int subclasses, whose ``__and__`` can spell a nonzero
+    # flag as zero and run the candidate scan the native window
+    # skips. The nonzero arm reads nothing else, so it still
+    # answers before the remaining inputs are touched.
+    if type(flag) is not int:
+        raise ValueError("flag must be an exact integer")
     if flag & 0xFFFFFFFF:
         return 0
+    # Offset and the 16-bit candidate mask are likewise exact
+    # integers: a bool offset/mask aliases 1, and an int-subclass
+    # mask can spell candidate bits through ``__rshift__`` that
+    # its face value does not hold. A negative offset is not a
+    # byte offset into hay; Python slicing would wrap it to the
+    # tail and match bytes before the candidate window.
+    if type(offset) is not int or offset < 0:
+        raise ValueError("offset must be an exact non-negative integer")
+    if type(mask) is not int:
+        raise ValueError("mask must be an exact integer")
+    mask &= 0xFFFF
+    if not mask:
+        return 0
+    # Hay and rest are byte strings: a str/list pair compares
+    # equal element-wise and answers as if it were the byte
+    # window, and a bytes subclass can lie about its contents.
+    # Exact buffers only; a strided or multi-dimensional
+    # memoryview would be compacted/flattened by bytes() into a
+    # byte string that exists nowhere in the caller's buffer.
+    for name, value in (("hay", hay), ("rest", rest)):
+        if type(value) not in (bytes, bytearray, memoryview) or (
+                type(value) is memoryview
+                and (value.ndim != 1 or not value.c_contiguous)):
+            raise ValueError("%s must be an exact bytes-like buffer" % name)
+    hay = bytes(hay)
+    rest = bytes(rest)
     for bit in range(16):
         if mask >> bit & 1 and hay[offset + bit + 1:offset + bit + 1 + len(rest)] == rest:
             return 1
