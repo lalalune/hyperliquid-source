@@ -120,7 +120,29 @@ HOLDER = {DECODER: (0x3154217, 0x3154225, 0x31542fe, 0x31543a9),
           SCL: (SCL_CALL,), PERP_USER_STATES: (PERP_RECORD_LEA,)}
 
 
+def _image(data):
+    # The captured image is exact bytes/bytearray: a subclass can
+    # spell different bytes through __getitem__ than the section
+    # walk reads, and a list/str/memoryview is not the image.
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('image must be exact bytes or bytearray')
+    return data
+
+
+def _exact_int(value, name, lo=0, hi=(1 << 64) - 1):
+    # Addresses, sizes and table indices are native-width exact
+    # integers: bool/float/str and int-subclass spellings (whose
+    # comparisons/arithmetic can alias) never spell them, and a
+    # negative table index would read before the field table.
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f'{name} must be an exact integer in range')
+    return value
+
+
 def read_va(data, va, size):
+    _image(data)
+    _exact_int(va, 'va')
+    _exact_int(size, 'size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -130,6 +152,8 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    _exact_int(va, 'va')
+    _exact_int(length, 'length', lo=4)
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
@@ -141,12 +165,19 @@ def pin_check(data):
 
 
 def jump(data, site, op, length, target):
+    _exact_int(site, 'site')
+    _exact_int(target, 'target')
+    if type(op) is not str:
+        raise ValueError('op must be an exact str')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
     return hex(target)
 
 
 def lea(data, site, target=None):
+    _exact_int(site, 'site')
+    if target is not None:
+        _exact_int(target, 'target')
     if read_va(data, site, 3)[1:2] != b'\x8d':
         raise ValueError(f'no lea at {site:#x}')
     got = rel_target(data, site, 7)
@@ -156,11 +187,16 @@ def lea(data, site, target=None):
 
 
 def text(data, va, want):
+    _exact_int(va, 'va')
+    if type(want) is not bytes:
+        raise ValueError('want must be exact bytes')
     if read_va(data, va, len(want)) != want:
         raise ValueError(f'string at {va:#x} is not {want!r}')
 
 
 def relocation(data, slot):
+    _image(data)
+    _exact_int(slot, 'slot')
     rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
     if len(rela) != 1 or rela[0]['size'] % 24:
         raise ValueError('invalid relocation table')
@@ -191,6 +227,7 @@ def key_read(data):
 
 
 def table_entry(data, index):
+    _exact_int(index, 'index', hi=max(ARMS))
     return FIELD_TABLE + struct.unpack('<i', read_va(data, FIELD_TABLE + 4 * index, 4))[0]
 
 
@@ -217,6 +254,7 @@ def fields(data):
 
 
 def no_missing(data):
+    _image(data)
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     i = bisect.bisect_left(starts, VALUE)
@@ -240,6 +278,7 @@ def perp_side(data):
 
 
 def holders(data):
+    _image(data)
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     sites = {}
@@ -261,6 +300,7 @@ def holders(data):
 
 
 def bind(data):
+    _image(data)
     pin_check(data)
     jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
     return {
@@ -286,6 +326,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
