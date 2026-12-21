@@ -186,6 +186,22 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     summary_path = prefix.with_name(prefix.name + '.json')
     if binary.resolve() in (tsv.resolve(), summary_path.resolve()):
         raise ValueError('Unwind output would overwrite the binary')
+    # resolve() compares spellings, not files: a hardlink alias of the
+    # binary at the .tsv/.json name resolves to a different path yet is
+    # the same inode, so writing the output overwrote the binary the
+    # check above exists to protect. The two outputs hardlinked to each
+    # other likewise let the summary overwrite the TSV. Compare
+    # (st_dev, st_ino) for outputs that already exist.
+    def _same_file(left, right):
+        try:
+            a, b = left.stat(), right.stat()
+        except OSError:
+            return False
+        return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+    if _same_file(binary, tsv) or _same_file(binary, summary_path):
+        raise ValueError('Unwind output would overwrite the binary')
+    if _same_file(tsv, summary_path):
+        raise ValueError('Unwind outputs alias each other')
     data = binary.read_bytes()
     if expected_artifact is not None and (len(data) != expected_artifact['size']
             or hashlib.sha256(data).hexdigest() != expected_artifact['sha256']):
