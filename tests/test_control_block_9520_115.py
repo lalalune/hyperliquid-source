@@ -331,6 +331,54 @@ def test_deleted_modelled_fields_refuse():
           and target.use_count == 3)
 
 
+def test_respelled_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled use_count/target/freed/vptr refuse
+    # before any count moves or the block is freed.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    target = respell(Target(3), "use_count")
+    out = [None]
+    try:
+        make_control_block(out, target)
+        raise AssertionError("respelled use_count did not raise")
+    except ValueError:
+        pass
+    check("respelled use_count leaves out slot empty", out == [None])
+    for field in ("target", "freed", "vptr"):
+        target = Target(3)
+        out, _events = make_control_block([None], target)
+        block = respell(out[0], field)
+        try:
+            reset_control_block(block)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+        check("respelled %s leaves count" % field,
+              target.use_count == 4)
+    target = Target(3)
+    out, _events = make_control_block([None], target)
+    block = out[0]
+    respell(target, "use_count")
+    try:
+        delete_control_block(block)
+        raise AssertionError("respelled target use_count did not raise")
+    except ValueError:
+        pass
+    check("respelled use_count leaves block unfreed",
+          block.freed is False)
+    target = Target(3)
+    out, _events = make_control_block([None], target)
+    check("exact fields still delete",
+          delete_control_block(out[0]) == BLOCK_SIZE
+          and target.use_count == 3)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -344,6 +392,7 @@ def main():
     test_freed_block_cannot_reset_or_delete_again()
     test_exact_object_shapes()
     test_deleted_modelled_fields_refuse()
+    test_respelled_field_keys_refuse()
     print("%d checks pass" % len(CHECKS))
 
 
