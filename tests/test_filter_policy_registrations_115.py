@@ -76,11 +76,11 @@ class TestRegistrationTable(unittest.TestCase):
         self.assertEqual(PER_FACTORY_REGISTRAR, 0x6137810)
 
     def test_option_elements(self):
-        self.assertEqual(REGISTRATIONS[2].option_elements, [(":false", 2)])
-        self.assertEqual(REGISTRATIONS[3].option_elements, [(":true", 2)])
-        self.assertEqual(REGISTRATIONS[5].option_elements, [(":", 3)])
+        self.assertEqual(REGISTRATIONS[2].option_elements, ((":false", 2),))
+        self.assertEqual(REGISTRATIONS[3].option_elements, ((":true", 2),))
+        self.assertEqual(REGISTRATIONS[5].option_elements, ((":", 3),))
         for i in (0, 1, 4, 6, 7, 8):
-            self.assertEqual(REGISTRATIONS[i].option_elements, [])
+            self.assertEqual(REGISTRATIONS[i].option_elements, ())
 
 
 class TestCreatorOutcomes(unittest.TestCase):
@@ -243,6 +243,32 @@ class TestNativeWidthExactness(unittest.TestCase):
         with self.assertRaises(ValueError):
             create("bloomfilter:nan", slot=slot)
         self.assertEqual(slot, {"policy": "old"})
+
+
+class TestPinnedTableImmutable(unittest.TestCase):
+    def test_table_and_rows_cannot_be_rewritten(self):
+        # The nine rows are pinned registrar evidence: appending a
+        # row, editing a row field, or growing its option vector
+        # must not change what create()/find_factory() build next.
+        self.assertIsInstance(REGISTRATIONS, tuple)
+        with self.assertRaises(AttributeError):
+            REGISTRATIONS.append(REGISTRATIONS[0])
+        entry = REGISTRATIONS[1]
+        for mutate in (lambda: setattr(entry, "entry_name", "evil"),
+                       lambda: setattr(entry, "invoker", 0x612DE10),
+                       lambda: setattr(entry, "size", 0x999),
+                       lambda: delattr(entry, "size"),
+                       lambda: entry.option_elements.append((":evil", 2)),
+                       lambda: entry.pattern_parts.append("evil")):
+            with self.assertRaises(AttributeError):
+                mutate()
+        self.assertEqual(find_factory("bloomfilter:10").index, 2)
+        policy = create("bloomfilter:10")
+        self.assertEqual(policy.policy_class, "rocksdb::BloomFilterPolicy")
+        self.assertEqual(policy.size, 0x40)
+        self.assertEqual(policy.bits, 10.0)
+        with self.assertRaises(LookupError):
+            create("evil:10")
 
 
 if __name__ == "__main__":
