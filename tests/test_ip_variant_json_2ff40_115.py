@@ -95,5 +95,28 @@ rejects(lambda: broken.bytes(), "length above capacity refused")
 rejects(lambda: mod.Buffer(capacity=0).grow(True, 1, 1),
         "bool grow argument refused")
 
+# Deleted fields and str-subclass field keys are not the pinned
+# layout: refuse with ValueError before any byte lands or the
+# payload writer runs, instead of a raw AttributeError or
+# silently reading the field from a hash-equal subclass key.
+class FieldKey(str):
+    pass
+
+
+for field in ("data", "length", "capacity", "grow_calls", "append_log"):
+    for respell in (False, True):
+        fresh = mod.Buffer(capacity=4)
+        value = fresh.__dict__.pop(field)
+        if respell:
+            fresh.__dict__[FieldKey(field)] = value
+        called = []
+        rejects(lambda b=fresh, c=called: mod.write_ip_variant(
+            None, [b], lambda v, ctx: c.append(1) or 0),
+            "missing/respelled %s refused" % field)
+        ok(called == [], "writer not called for bad %s" % field)
+        fresh.__dict__.pop(FieldKey(field), None)
+        fresh.__dict__[field] = value
+        ok(fresh.bytes() == b"", "nothing written for bad %s" % field)
+
 print(f"{checks} checks pass")
 sys.exit(0)
