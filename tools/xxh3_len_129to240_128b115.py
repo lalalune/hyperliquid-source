@@ -101,17 +101,60 @@ FUNCTIONS = [
 KSECRET_VA = 0x97EC80
 
 
+def _exact(value, name):
+    # A native qword read exactly: bool/int-subclass/float spellings
+    # never alias a seed, wide values wrap to 64 bits (as in the
+    # hardened 64-bit sibling xxh3_len_129to240_64b115).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & M64
+
+
+def _bytes(value, name):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # override __bytes__ and substitute different input/secret
+    # bytes than the buffer it was constructed with.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
+def _inputs(data, secret, seed):
+    # Snapshot both buffers and validate every window bound up
+    # front: data 129..240, secret through the trailing window
+    # at +119..135, seed one qword. A short secret otherwise
+    # surfaces as a raw struct.error mid-hash.
+    data = _bytes(data, "input")
+    secret = _bytes(secret, "secret")
+    seed = _exact(seed, "seed")
+    if not 129 <= len(data) <= 240:
+        raise ValueError("len out of scope 129..240")
+    if len(secret) < 135:
+        raise ValueError("secret must hold the 135-byte window span")
+    return data, secret, seed
+
+
 def _u64(buf, off):
+    buf = _bytes(buf, "buffer")
+    if type(off) is not int or off < 0 or off + 8 > len(buf):
+        raise ValueError("qword read out of range")
     return struct.unpack_from("<Q", buf, off)[0]
 
 
 def _mul128_fold64(a, b):
-    p = (a & M64) * (b & M64)
+    p = _exact(a, "fold operand") * _exact(b, "fold operand")
     return ((p & M64) ^ (p >> 64)) & M64
 
 
 def _xxh3_avalanche(h):
-    h &= M64
+    h = _exact(h, "avalanche input")
     h ^= h >> 37
     h = (h * AVALANCHE_MULT) & M64
     h ^= h >> 32
@@ -135,10 +178,8 @@ def len_129to240_128b(data, secret=KSECRET, seed=0):
     follows the disassembly's control flow: explicit length gates for
     the middle pairs and the trailing pair with the seed negated.
     """
+    data, secret, seed = _inputs(data, secret, seed)
     n = len(data)
-    seed &= M64
-    if n < 129 or n > 240:
-        raise ValueError("len out of scope 129..240")
     # Eight front windows, paired (0,16), (32,48), (64,80), (96,112).
     acc = (n * PRIME64_1) & M64
     acc2 = 0
@@ -197,10 +238,8 @@ def _ref_wsum(data, off):
 
 
 def _ref_len_129to240_128b(data, secret, seed):
+    data, secret, seed = _inputs(data, secret, seed)
     n = len(data)
-    seed &= M64
-    if n < 129 or n > 240:
-        raise ValueError("len out of scope 129..240")
     acc = (n * PRIME64_1) & M64
     acc2 = 0
     for k in range(4):
