@@ -139,5 +139,26 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+class ExactImageTests(unittest.TestCase):
+    def test_image_spellings_refused(self):
+        class ImageBytes(bytes):
+            pass
+
+        section = {'address': 0, 'offset': 0, 'size': 16}
+        for image in (bytearray(b'\x7fELF\x02\x01' + b'\0' * 100),
+                      ImageBytes(b'\x7fELF\x02\x01' + b'\0' * 100)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+                b.sections(image)
+            with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+                b.extract(image, authenticate=False)
+            with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+                b.read_va(image, section, 0, 2)
+            with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+                b.scan_calls(image, section)
+        # Exact bytes still reach the ELF check, not the spelling check.
+        with self.assertRaisesRegex(ValueError, 'ELF64'):
+            b.sections(b'not an image')
+
+
 if __name__ == '__main__':
     unittest.main()
