@@ -136,7 +136,9 @@ class PinnedCaseAndOperandTests(unittest.TestCase):
             0x1800000000000000)
         for args in ((True, 1, 3, 64), (1, True, 3, 64),
                      (1, 1, True, 64), (1, 1, 3, True),
-                     (1, 1.0, 3, 64)):
+                     (1, 1.0, 3, 64),
+                     (1, 1 << 64, 3, 64),
+                     (1, -1, 3, 64)):
             with self.assertRaisesRegex(ValueError, 'ROR64 domain'):
                 machine.shift(*args)
         machine.flags = [True]
