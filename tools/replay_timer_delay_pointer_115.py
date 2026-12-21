@@ -39,7 +39,9 @@ def verify(data, authenticate=True):
     # mutated bytearray copy stays readable).
     if type(authenticate) is not bool:
         raise ValueError('authenticate must be an exact bool')
-    if type(data) not in (bytes, bytearray):
+    # Identity, not membership: a metaclass __eq__ returning
+    # True would alias a foreign buffer object as exact bytes.
+    if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError('data must be exact bytes or bytearray')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 target digest mismatch')
