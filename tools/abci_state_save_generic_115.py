@@ -173,10 +173,25 @@ def eq_ignore_ascii_case(a, b):
 # through these accessors at the same program points the reconstructions
 # and stubs read them today, so fields on unreached arms stay unread.
 
+def _stored(case, name):
+    # Only an exact str key is the stored case field: subscript
+    # and `in` also found a str-subclass key hash-equal to
+    # path/norm/cap/len/fmt_err/oom/prep_err/write_err/tag/
+    # parent/tp_kind/isdir/mkdir_err/tmp_cap/fmt_cap/join_cap/
+    # open_err/rename_err, so the save format and
+    # error arms and the prep/write helper arms were read from a key nobody stored.
+    if type(case) is dict:
+        for key in case:
+            if type(key) is str and key == name:
+                return True, case[key]
+    return False, None
+
+
 def _field(case, name):
-    if type(case) is not dict or name not in case or type(case[name]) is not int:
+    found, value = _stored(case, name)
+    if not found or type(value) is not int:
         raise Fail(f"case field {name} must be an exact int")
-    return case[name]
+    return value
 
 
 def _qword(case, name):
@@ -202,16 +217,17 @@ def _dword_field(case, name):
 
 
 def _bytes_field(case, name):
-    if type(case) is not dict or name not in case or type(case[name]) is not bytes:
+    found, value = _stored(case, name)
+    if not found or type(value) is not bytes:
         raise Fail(f"case field {name} must be exact bytes")
-    return case[name]
+    return value
 
 
 def _opt_bytes_field(case, name):
-    if type(case) is not dict or name not in case or \
-            (case[name] is not None and type(case[name]) is not bytes):
+    found, value = _stored(case, name)
+    if not found or (value is not None and type(value) is not bytes):
         raise Fail(f"case field {name} must be exact bytes or None")
-    return case[name]
+    return value
 
 
 # ---------------------------------------------------------------- evaluator with stubs
