@@ -270,11 +270,24 @@ def run_transform_chain(nodes, key):
     builds its stack pairs (rsp+0x30..0x108) and 0x5e9af30 builds
     its own.
     """
+    # The chain is an exact list/tuple of nodes: a dict aliases it
+    # through its keys, a str through its characters, a generator
+    # has no len() for the exhausted arm, and a list subclass can
+    # spell a different chain through __iter__ than it stores.
+    # Identity, not membership, as for the byte buffers above.
+    if type(nodes) is not list and type(nodes) is not tuple:
+        raise ValueError("transform nodes must be an exact list or tuple")
     key = _bytes_like(key, "key")
     length = len(key)
     for k, node in enumerate(nodes):
         if node is None:
             continue
+        if not callable(node):
+            # A reached node is the terminal transform; a
+            # non-callable spelling crashed raw with TypeError
+            # instead of being refused like every other malformed
+            # field. Nodes past the terminal stay unread.
+            raise ValueError("transform node must be None or callable")
         return node((key, length - 8 * (k + 1)))
     raise ChainExhausted(
         "chain of %d canonical nodes has no terminal transform" % len(nodes))
@@ -378,6 +391,13 @@ class HashLinkListRep(object):
         wrapped = _exact(log_threshold, "log threshold")
         self.log_threshold = (wrapped - (1 << 64)
                               if wrapped >= (1 << 63) else wrapped)
+        # Exact list/tuple only: list() alone spelled a chain out
+        # of a str's characters, a dict's keys, or a generator's
+        # items, none of which is the *(this+0x28) chain supplied.
+        if type(transform_nodes) is not list \
+                and type(transform_nodes) is not tuple:
+            raise ValueError(
+                "transform nodes must be an exact list or tuple")
         self.transform_nodes = list(transform_nodes)
         if terminal is not None:
             # The chain ends in its terminal transform; appending it
