@@ -278,6 +278,21 @@ def check_identity(data):
         raise ValueError('target size or SHA-256 mismatch')
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def file_mapping(sec_rows, va, size, executable=False):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or length')
@@ -285,7 +300,8 @@ def file_mapping(sec_rows, va, size, executable=False):
         raise ValueError('invalid address or length')
     for s in sec_rows:
         if type(s) is not dict or any(
-                type(s.get(key)) is not int or s[key] < 0
+                type(_exact_field(s, key)) is not int
+                or _exact_field(s, key) < 0
                 for key in ('type', 'flags', 'address', 'size')):
             raise ValueError('invalid address or length')
     matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
@@ -294,10 +310,11 @@ def file_mapping(sec_rows, va, size, executable=False):
     if len(matches) != 1:
         raise ValueError('address does not have one file-backed section')
     section = matches[0]
-    if type(section.get('offset')) is not int or section['offset'] < 0 \
-            or type(section.get('name')) is not str:
+    offset = _exact_field(section, 'offset')
+    name = _exact_field(section, 'name')
+    if type(offset) is not int or offset < 0 or type(name) is not str:
         raise ValueError('invalid address or length')
-    return section['offset'] + va - section['address'], section['name']
+    return offset + va - section['address'], name
 
 
 def read_va(data, sec_rows, va, size, executable=False):
