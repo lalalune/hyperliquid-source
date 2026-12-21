@@ -121,6 +121,33 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # list is detached, and decide `freed` from the snapshot.
         raise ValueError(
             "embedded flag %r is not an exact bool" % (embedded,))
+    # The old array (+0x00) and its count (+0x08) decide the sized
+    # delete[] (old_count * 8 bytes) and, with `embedded`, whether
+    # it runs at all. Neither was read: a str/dict/list-subclass
+    # buckets, a bool/float/subclass count, or a length disagreeing
+    # with the count still returned freed_old_array over an array
+    # that cannot exist, and embedded=True over a multi-slot array
+    # suppressed the free of a heap array. Validate the layout
+    # before allocation (so a bad layout also precedes the landing
+    # pad's field_0x28 restore); the old slot contents stay unread,
+    # as in-window. The count is a qword, read at qword width.
+    buckets = table.buckets
+    old_count = table.bucket_count
+    if type(buckets) is not list:
+        raise ValueError(
+            "old buckets %r is not an exact list" % (buckets,))
+    if type(old_count) is not int:
+        raise ValueError(
+            "old bucket count %r is not an integer qword"
+            % (old_count,))
+    if len(buckets) != old_count & MASK64:
+        raise ValueError(
+            "old bucket count %r does not match %d slots"
+            % (old_count, len(buckets)))
+    if embedded and len(buckets) != 1:
+        raise ValueError(
+            "embedded old array has %d slots, not the single +0x30 "
+            "slot" % len(buckets))
     if type(new_count) is not int:
         # Exact int only: the count is a plain qword (this+0x08), but
         # an int subclass masks through its own __and__, so a spelling
