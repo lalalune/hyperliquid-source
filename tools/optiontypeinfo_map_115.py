@@ -203,6 +203,16 @@ def _name(value):
     return value
 
 
+def _group(value):
+    # The map has exactly three groups (A/B/C, see the header):
+    # any other exact-text spelling ("a", "X", "") previously
+    # returned an empty entry list, aliasing a group that does
+    # not exist to a group with no entries.
+    if type(value) is not str or value not in ("A", "B", "C"):
+        raise ValueError("group must be one of 'A', 'B', 'C'")
+    return value
+
+
 def _offset(value, name="offset"):
     # Struct offsets are read exactly; negative/wide spellings
     # never alias a real offset.
@@ -227,7 +237,7 @@ def names_at(offset, group=None):
     """Names whose map offset is `offset` (optionally in one group)."""
     offset = _offset(offset)
     if group is not None:
-        _name(group)
+        _group(group)
     return sorted(
         name
         for name, (off, _flags, grp) in MAP.items()
@@ -237,7 +247,7 @@ def names_at(offset, group=None):
 
 def group_entries(group):
     """Names in one group, in initializer (block) order."""
-    _name(group)
+    _group(group)
     return [name for name, (_off, _flags, grp) in MAP.items()
             if grp == group]
 
