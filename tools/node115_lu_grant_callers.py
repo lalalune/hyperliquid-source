@@ -51,6 +51,10 @@ TEXT_OFF = lambda va: va - 0x1000
 
 
 def _expect(data, va, want, message):
+    # An empty want passed vacuously at any va, a str want crashed on
+    # .hex() masking the mismatch, and bool va aliased 0x1.
+    if type(va) is not int or type(want) is not bytes or not want or type(message) is not str:
+        raise TypeError("_expect requires exact int va, non-empty bytes want and str message")
     off = TEXT_OFF(va)
     got = data[off:off + len(want)]
     if got != want:
