@@ -420,8 +420,6 @@ class MetadataRangeTest(unittest.TestCase):
         self.assertEqual(subject.metadata_flag(1, 0x4fff), 1)
         self.assertEqual(subject.metadata_flag(1, 0xa000), 0)
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class LsdaSortContainerTest(unittest.TestCase):
@@ -453,3 +451,28 @@ class LsdaSortContainerTest(unittest.TestCase):
             subject.monotone_sort_route(x for x in [1, 2, 3])
         with self.assertRaises(ValueError):
             subject.sort_small(x for x in [3, 1, 2])
+
+
+class AbciPrunePathExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100,
+                 'size': 8, 'offset': 2}
+        self.assertEqual(subject.file_offset(bytes(range(16)), [good], 103, 3, True), 5)
+        for field in ('type', 'size', 'flags', 'address', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.file_offset(bytes(range(16)), [respell(good, field)], 103, 3, True)
+
+
+if __name__ == '__main__':
+    unittest.main()
