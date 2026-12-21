@@ -195,5 +195,106 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+
+class SpecDomainsTest(unittest.TestCase):
+    """Spec-only checks: model state the harness cannot spell is refused
+    with ValueError instead of aliasing honest cases or crashing."""
+
+    def test_out_of_domain_inputs_are_refused(self):
+        def state(**kw):
+            s = tool.fresh_state(base_case(), SH)
+            s.update(kw)
+            return lambda: tool.create_model("create", "AB", s)
+
+        def missing(field):
+            c = base_case()
+            del c[field]
+            return lambda: tool.model_handler(c, SH)
+
+        bad = [
+            lambda: tool.model_handler(base_case(spec=256), SH),
+            lambda: tool.model_handler(base_case(spec=-1), SH),
+            lambda: tool.model_handler(base_case(spec=14.0), SH),
+            lambda: tool.model_handler(base_case(spec=True), SH),
+            lambda: tool.model_handler(base_case(static=256), SH),
+            lambda: tool.model_handler(base_case(static=-1), SH),
+            lambda: tool.model_handler(base_case(gas=-1), SH),
+            lambda: tool.model_handler(base_case(gas=tool.M64 + 1), SH),
+            lambda: tool.model_handler(base_case(gas=1.5), SH),
+            lambda: tool.model_handler(base_case(mem_words=-1), SH),
+            lambda: tool.model_handler(base_case(base=-32), SH),
+            lambda: tool.model_handler(base_case(base=tool.M64 + 1), SH),
+            lambda: tool.model_handler(base_case(cell_len=-1), SH),
+            lambda: tool.model_handler(base_case(cell_len=tool.MEMSZ + 65), SH),
+            lambda: tool.model_handler(base_case(cell_cap=-1), SH),
+            lambda: tool.model_handler(base_case(stack=[64, 0, -1]), SH),
+            lambda: tool.model_handler(base_case(stack=[64, 0, 1 << 256]), SH),
+            lambda: tool.model_handler(base_case(stack=[-1, 0, 5]), SH),
+            lambda: tool.model_handler(base_case(stack=[0] * 25), SH),
+            lambda: tool.model_handler(base_case(stack=(64, 0, 5)), SH),
+            lambda: tool.model_handler(base_case("create2", stack=[-1, 64, 0, 5]), SH),
+            lambda: tool.model_handler(base_case(addr=bytes(19)), SH),
+            lambda: tool.model_handler(base_case(addr=list(range(20))), SH),
+            lambda: tool.model_handler(base_case(membuf=b"\x00" * (tool.MEMSZ + 65)), SH),
+            lambda: tool.model_handler(base_case(membuf=[0] * 10), SH),
+            lambda: tool.model_handler(base_case(kind="bogus"), SH),
+            lambda: tool.model_handler(base_case(fam="ZZ"), SH),
+            lambda: tool.model_handler(base_case(), SH, mut=frozenset(["bogus_mutant"])),
+            lambda: tool.model_handler(base_case(static=1), SH, mut="static_ignored"),
+            lambda: tool.model_handler(base_case(c70=-1), SH),
+            lambda: tool.model_handler(base_case(c58=-1), SH),
+            lambda: tool.model_handler(base_case(c210=256), SH),
+            lambda: tool.model_handler(base_case(c268=256), SH),
+            lambda: tool.model_handler(base_case(c200=1.0), SH),
+            lambda: tool.model_handler(base_case(r190=-1), SH),
+            lambda: tool.model_handler(base_case(pend_tag=256), SH),
+            lambda: tool.model_handler(base_case(b149=256), SH),
+            lambda: tool.model_handler(base_case(alloc_fail=-1), SH),
+            lambda: tool.model_handler(base_case(odd=-1), SH),
+            lambda: tool.model_handler(base_case(arc_vt=2), SH),
+            lambda: tool.word_count(-1),
+            lambda: tool.word_count(tool.M64 + 1),
+            lambda: tool.word_count(1.5),
+            lambda: tool.mem_cost(-1, 3, 512),
+            lambda: tool.mem_cost(5, -1, 512),
+            lambda: tool.mem_cost(5, 3, 512.0),
+            lambda: tool.sat_i64_add(-1, 0),
+            lambda: tool.sat_i64_add(1 << 64, 0),
+            lambda: tool.u256_limbs(-1),
+            lambda: tool.u256_limbs(1 << 256),
+            lambda: tool.model_resize(base_case(), SH, -1),
+            lambda: tool.model_resize(base_case(), SH, 1.5),
+            state(gas=-1),
+            state(spec=256),
+            state(stack=[64, 0, -1]),
+            lambda: tool.create_model("bogus", "AB", tool.fresh_state(base_case(), SH)),
+            missing("gas"),
+            missing("stack"),
+            lambda: tool.model_handler([1, 2], SH),
+        ]
+        for i, call in enumerate(bad):
+            with self.assertRaises(ValueError, msg="case %d" % i):
+                call()
+
+    def test_honest_spec_cases_are_unchanged(self):
+        self.assertEqual(tool.word_count(0), 0)
+        self.assertEqual(tool.word_count(tool.M64), 1 << 59)
+        self.assertEqual(tool.mem_cost(10, 3, 512), 30)
+        self.assertIsNone(tool.mem_cost(10, 3, 0))
+        self.assertEqual(tool.sat_i64_add((1 << 63) - 1, 3), (1 << 63) - 1)
+        self.assertEqual(tool.u256_limbs(5), [5, 0, 0, 0])
+        self.assertEqual(tool.model_handler(base_case(), SH)["status"], 4)
+        self.assertEqual(tool.model_handler(base_case(spec=255), SH)["status"], 4)
+        self.assertEqual(tool.model_handler(base_case(spec=0), SH)["status"], 4)
+        self.assertEqual(tool.model_handler(base_case(stack=[1 << 64, 0, 5]), SH)["status"], 0x24)
+        self.assertEqual(tool.model_handler(base_case(stack=[10, 0, (1 << 256) - 1]), SH)["status"], 4)
+        self.assertEqual(tool.model_handler(base_case(static=1), SH, mut=frozenset(["static_ignored"]))["status"], 4)
+        self.assertEqual(tool.model_resize(base_case(), SH, 1 << 59)["status"], 0x21)
+        self.assertEqual(tool.model_resize(base_case(gas=tool.M64, c50=0), SH, 1 << 59)["status"], ("panic", tool.RESIZE_MSG["words"]))
+        for k in range(0, 500, 17):
+            tool.model_handler(tool.make_case(k), SH)
+
+
 if __name__ == "__main__":
     unittest.main()
