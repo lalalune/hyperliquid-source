@@ -54,10 +54,19 @@ def _field(obj, name, label):
     read, so pinned read order (release_tree's sibling read after
     the child returns) is unchanged.
     """
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # attribute lookup, so the model read a key that is not the
+    # documented field. A missing or respelled field keeps the
+    # missing-field ValueError; fields never read stay unread.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
         raise ValueError("%s is missing field %r" % (label, name))
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
 
 
 def _require_field(obj, name, label):
@@ -71,7 +80,11 @@ def _require_field(obj, name, label):
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
         raise ValueError("%s is missing field %r" % (label, name))
-    if type(state) is not dict or name not in state:
+    # Exact str key only, as in _field: a str-subclass key
+    # hash-equal to the name is not the documented field, and
+    # presence is still checked without reading the value.
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
 
 
