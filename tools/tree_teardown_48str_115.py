@@ -38,12 +38,18 @@ def _field(obj, name, label):
     instead of the ValueError every other malformed shape gets.
     Only fields on the arm actually read go through here, so a
     deleted unread slot (capacity on the inline arm) stays unread.
+    Only an exact str key is the documented field: a str-subclass
+    key hash-equal to the field name was found by ``state[name]``,
+    so a respelled child/next/string/name/inline/capacity slot
+    walked the teardown (or sized the string delete) as if it
+    were the modelled field, as in the tree-clone sibling model.
     """
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
         raise ValueError("%s is missing field %r" % (label, name))
-    if type(state) is not dict or name not in state:
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
     return state[name]
 
