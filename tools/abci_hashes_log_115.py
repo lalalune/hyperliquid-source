@@ -141,10 +141,14 @@ def bind(data, fdes):
         raise ValueError('line call census changed')
     reach = max(line_calls)
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
-            raise ValueError('fde records must be exact dicts with an exact int start')
-        if f['start'] <= reach and ('end' not in f or type(f['end']) is not int):
-            raise ValueError('reached fde end must be an exact int')
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int \
+                or not 0 <= f['start'] <= 0xffffffffffffffff:
+            raise ValueError('fde records must be exact dicts with an exact qword start')
+        if 'end' in f and (type(f['end']) is not int
+                           or not 0 <= f['end'] <= 0xffffffffffffffff):
+            raise ValueError('fde end must be an exact qword')
+        if f['start'] <= reach and 'end' not in f:
+            raise ValueError('reached fde end must be an exact qword')
     if [frame(fdes, v) for v in line_calls] != [STEP_B, STEP_A]:
         raise ValueError('line callers moved')
     if direct_calls(data, SERIALISE) != [0x4e3a8dc] or direct_calls(data, RECORD) != [0x50e600e]:
