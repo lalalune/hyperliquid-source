@@ -394,3 +394,34 @@ class DoubleExactTests(_ut.TestCase):
         self.assertEqual(TOOL_MOD._coerce(entry, "-2e3"), -2000.0)
         self.assertEqual(TOOL_MOD._coerce(entry, ".25"), 0.25)
 
+
+
+class EmitExactTypeTests(_ut.TestCase):
+    def test_emit_refuses_inexact_stored_values(self):
+        # bool/float spellings of enum 1, a bare str vector, and a
+        # non-finite/bool double are not stored values _coerce made.
+        for section, values in (
+            ("CompactionOptionsUniversal", {"stop_style": True}),
+            ("CompactionOptionsUniversal", {"stop_style": 1.0}),
+            ("MutableCFOptions", {"compression_per_level": "ab"}),
+            ("MutableCFOptions", {"compression_per_level": ["kLZ4", 7]}),
+            ("MutableCFOptions", {"memtable_prefix_bloom_size_ratio": True}),
+            ("MutableCFOptions",
+             {"memtable_prefix_bloom_size_ratio": float("nan")}),
+        ):
+            with self.assertRaises(ValueError):
+                TOOL_MOD.serialize_section(section, values)
+        self.assertEqual(
+            TOOL_MOD.serialize_section(
+                "CompactionOptionsUniversal", {"stop_style": 1}),
+            "stop_style=kCompactionStopStyleTotalSize\n")
+        self.assertEqual(
+            TOOL_MOD.serialize_section(
+                "MutableCFOptions",
+                {"compression_per_level": ["kLZ4", "kZSTD"]}),
+            "compression_per_level=kLZ4:kZSTD\n")
+        self.assertEqual(
+            TOOL_MOD.serialize_section(
+                "MutableCFOptions",
+                {"memtable_prefix_bloom_size_ratio": 0.5}),
+            "memtable_prefix_bloom_size_ratio=0.5\n")
