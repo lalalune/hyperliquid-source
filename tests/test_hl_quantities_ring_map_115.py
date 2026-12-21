@@ -666,6 +666,45 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
 
 
+class ExactWrapCopyRowBytesControls(unittest.TestCase):
+    def test_wrap_copy_and_row_bytes_exact_operands(self):
+        class Va(int):
+            pass
+        class Rows(list):
+            pass
+        class Evil(int):
+            def to_bytes(self, *args, **kwargs):
+                return b'\xee' * 8
+        rows = list(range(5))
+        tool.wrap_copy_model(rows, 5, 3, 4, 3)
+        self.assertEqual(rows, [4, 0, 2, 3, 3])
+        rows = list(range(5))
+        tool.wrap_copy_model(rows, 5, 1, 1, 3)
+        tool.wrap_copy_model(rows, 5, 1, 2, 0)
+        self.assertEqual(rows, list(range(5)))
+        self.assertEqual(tool.row_bytes([0, (1 << 64) - 1]),
+                         b'\x00' * 8 + b'\xff' * 8)
+        for args in ((Rows(range(5)), 5, 0, 1, 1),
+                     (list(range(5)), Va(5), 0, 1, 1),
+                     (list(range(5)), 5, True, 2, 2),
+                     (list(range(5)), 5, 0, Va(1), 1),
+                     (list(range(5)), 5, 0, 1, 1.0),
+                     (list(range(5)), 5, -1, 0, 1),
+                     (list(range(5)), 5, 5, 1, 1),
+                     (list(range(5)), 5, 0, 5, 1),
+                     (list(range(5)), 5, 0, 1, -1),
+                     (list(range(5)), 5, 0, 1, 6),
+                     ([0], 0, 0, 1, 1),
+                     ([0, 1, 2], 8, 0, 2, 3)):
+            before = list(args[0])
+            with self.assertRaisesRegex(ValueError, 'exact|ring'):
+                tool.wrap_copy_model(*args)
+            self.assertEqual(list(args[0]), before)
+        for row in ([True], [1.0], [-1], [1 << 64], [Evil(1)]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.row_bytes(row)
+
+
 class DeletedFieldControls(unittest.TestCase):
     def test_deleted_fields_refuse_before_mutating(self):
         # del mem.heap crashed reset() with AttributeError only
