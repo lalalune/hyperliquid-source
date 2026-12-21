@@ -248,8 +248,14 @@ def _range_predicates(cert, section, cross):
         parts = _tokens(fail[0], 3)
         parsed['fail_cc'], parsed['max'] = _cc(parts[1]), _bound(parts[2])
     parts = _tokens(_field(record, 'positive_test'), 5)
+    if parts[:3] != ['continue', 'if', 'x']:
+        raise ValueError('bad certificate positive_test %r' % (parts,))
     parsed['pos_cc'], parsed['pos_bound'] = _cc(parts[3]), _bound(parts[4])
-    parts = _tokens(_field(record, 'positive_minimum'), 5)
+    # The decoder emits 'continue if <min> <cc> x, else fail'
+    # (7 tokens); a 5-token parse refused every real certificate.
+    parts = _tokens(_field(record, 'positive_minimum'), 7)
+    if parts[:2] != ['continue', 'if'] or parts[4:] != ['x,', 'else', 'fail']:
+        raise ValueError('bad certificate positive_minimum %r' % (parts,))
     parsed['min_cc'], parsed['min'] = _cc(parts[3]), _bound(parts[2])
     return parsed
 
@@ -304,20 +310,32 @@ def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True))
     last_discount = _f64(last_discount, 'last discount')
     _range_predicates(cert, 'cross_range', True)
     _range_predicates(cert, 'add_range', False)
+    # Parse/validate map_sum and discount_range up front, like
+    # cross/add above: reading discount_range only after the map
+    # sum check let a failing total return False over a respelled
+    # (str-subclass key) or bad-bound discount certificate.
     s = _field(cert, 'map_sum')
-    total = _f64(_field(s, 'start'), 'map sum start')
-    for v in map_values:
-        total += v
-    parts = _tokens(_field(s, 'fail_if'), 3)
-    if taken(_cc(parts[1]), total, _bound(parts[2])):
-        return False
+    start = _f64(_field(s, 'start'), 'map sum start')
+    sum_parts = _tokens(_field(s, 'fail_if'), 3)
+    if sum_parts[0] != 'sum':
+        raise ValueError('bad certificate map_sum fail_if %r' % (sum_parts,))
+    sum_cc, sum_bound = _cc(sum_parts[1]), _bound(sum_parts[2])
     d = _field(_field(cert, 'discount_range'), 'fail_if')
     if type(d) is not list or len(d) != 2:
         raise ValueError('discount fail_if must be an exact list')
     hi = _tokens(d[0], 3)
     lo = _tokens(d[1], 3)
-    if taken(_cc(hi[1]), last_discount, _bound(hi[2])) \
-            or taken(_cc(lo[1]), _bound(lo[0]), last_discount):
+    if hi[0] != 'value' or lo[2] != 'value':
+        raise ValueError('bad certificate discount fail_if %r' % (d,))
+    hi_cc, hi_bound = _cc(hi[1]), _bound(hi[2])
+    lo_cc, lo_bound = _cc(lo[1]), _bound(lo[0])
+    total = start
+    for v in map_values:
+        total += v
+    if taken(sum_cc, total, sum_bound):
+        return False
+    if taken(hi_cc, last_discount, hi_bound) \
+            or taken(lo_cc, lo_bound, last_discount):
         return False
     if not all(floors_ok):
         return False
