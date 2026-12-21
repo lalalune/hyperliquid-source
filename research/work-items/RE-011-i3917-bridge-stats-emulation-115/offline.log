@@ -1,0 +1,35 @@
+binary sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ok
+fdes verified=15 (x86_115+readelf) twin_a=0x5afedf0..0x5aff7bd (2509 B) twin_b=0x5aff7c0..0x5b0018d (2509 B) ok
+twin_diff insns=518 diff_bytes=60 pos_only=23 ctx_offsets=5 callers=(0x54b3e09,0x54c03d3) retain_twins=201/201 ok
+anchors relative=8 got_memcmp=0x64dfb50 locations=5 rodata_max=0x4679d0 ok
+vectors verified=34 executed_fdes=6/6 cov_a=464/464 cov_b=464/464 total_steps=57170 sha256=8273d941d5425fdaef90a88ccaf9e9fcaac0977e485b6a336d83158ebed29c8b ok
+poison_independence fills=(0xA5,0x00,0xCC) twins=(A,B) ok
+panic_and_unwind hashbrown_loc=0x649e948 twin_bounds_loc=0x649e930 (A+B) native_drop=0x5242510 freed=5/5 ok
+elf_mutant E01 va=0x5aff012 vector=V08 killed=semantic objdump=ok (Twin A signer counter decrement 2 -> 1)
+elf_mutant E02 va=0x5aff9e2 vector=V25 killed=semantic objdump=ok (Twin B signer counter decrement 2 -> 3)
+elf_mutant E03 va=0x5aff01b vector=V08 killed=semantic objdump=ok (Twin A counter saturating_sub cmovae -> cmovb)
+elf_mutant E04 va=0x5aff9eb vector=V25 killed=semantic objdump=ok (Twin B counter saturating_sub cmovae -> cmovb)
+elf_mutant E05 va=0x5aff57e vector=V09 killed=semantic objdump=ok (Twin A dvs.ne saturation clamp u64::MAX -> 0)
+elf_mutant E06 va=0x5aff32b vector=V09 killed=semantic objdump=ok (Twin A dvs.nv saturation clamp u64::MAX -> 0)
+elf_mutant E07 va=0x5aff33e vector=V09 killed=semantic objdump=ok (Twin A signed clears dvs.ms 0 -> 1)
+elf_mutant E08 va=0x5affd0e vector=V26 killed=semantic objdump=ok (Twin B signed clears dvs.ms 0 -> 1)
+elf_mutant E09 va=0x5aff659 vector=V09 killed=semantic objdump=ok (Twin A missed dvs.ms.is_none() branch jne -> je)
+elf_mutant E10 va=0x5b00029 vector=V26 killed=semantic objdump=ok (Twin B missed dvs.ms.is_none() branch jne -> je)
+elf_mutant E11 va=0x5aff225 vector=V06 killed=semantic objdump=ok (Twin A IndexMap len==1 SIMD mask 0xffff -> 0xfe)
+elf_mutant E12 va=0x5aff5e9 vector=V07 killed=semantic objdump=ok (Twin A signers.contains memcmp len 20 -> 19)
+elf_mutant E13 va=0x4ef45cc vector=V07 killed=semantic objdump=ok (SipHash H160 byte length 20 -> 19)
+elf_mutant E14 va=0x5afee56 vector=V02 killed=semantic objdump=ok (Twin A initial dvp None niche tag 6 -> 0)
+elf_mutants killed=14/14 fault_kills=0 objdump_verified=14/14 ok
+rust_baseline isolated_test=bridge_stats_emulation_115 rc=0 ok
+rust_mutant R01 rc=101 killed ok (omit initial dvs.retain prune before dvp loop)
+rust_mutant R02 rc=101 killed ok (skip lfd update when take_deposit_signers returns None)
+rust_mutant R03 rc=101 killed ok (change signer counter decrement 2 -> 1)
+rust_mutant R04 rc=101 killed ok (replace saturating_sub with wrapping_sub on validator counter)
+rust_mutant R05 rc=101 killed ok (replace saturating_add with wrapping_add on dvs.ne)
+rust_mutant R06 rc=101 killed ok (replace saturating_add with wrapping_add on dvs.nv)
+rust_mutant R07 rc=101 killed ok (omit clearing dvs.ms when member signed)
+rust_mutant R08 rc=101 killed ok (overwrite existing dvs.ms on subsequent misses)
+rust_mutant R09 rc=101 killed ok (invert signers.contains polarity in dvs update)
+rust_mutant R10 rc=101 killed ok (corrupt Twin B context IndexMap offset 0x968 -> 0x14d8)
+rust_mutants killed=10/10 ok
+summary status=PASS vectors=34 cov_a=464/464 cov_b=464/464 elf_mutants=14 fault_kills=0 objdump_verified=14/14 rust_mutants=10

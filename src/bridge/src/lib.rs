@@ -21,6 +21,7 @@ pub mod state;
 pub mod state_rmp;
 pub mod serialize;
 pub mod small_map;
+pub mod stats;
 pub mod tracker_field;
 pub mod vote_decision;
 
@@ -66,4 +67,12 @@ pub use state::{
     debit_bridge2_balance, BRIDGE2_ALL_15_FIELD_NAMES, BRIDGE2_DEPOSIT_RING_STRIDE,
     BRIDGE2_OK_DISCRIMINANT, BRIDGE2_SERIALIZED_FIELD_COUNT, BRIDGE2_SERIALIZED_NAMED_KEYS,
     BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG,
+};
+pub use stats::{
+    update_deposit_validator_stats, BridgeStatsContext, BridgeStatsTwin, BridgeStatsUpdateSummary,
+    ValidatorCounterMap, BRIDGE_STATS_CALLER_LOCATION, BRIDGE_STATS_CTX_INDEXMAP_OFFSET_A,
+    BRIDGE_STATS_CTX_INDEXMAP_OFFSET_B, BRIDGE_STATS_DVP_NONE_NICHE_TAG,
+    BRIDGE_STATS_INDEXMAP_BUCKET_STRIDE, BRIDGE_STATS_INDEXMAP_COUNTER_OFFSET,
+    BRIDGE_STATS_INDEXMAP_KEY_OFFSET, BRIDGE_STATS_SIGNER_COUNTER_DECREMENT,
+    BRIDGE_STATS_TWIN_A_RANGE, BRIDGE_STATS_TWIN_B_RANGE,
 };
