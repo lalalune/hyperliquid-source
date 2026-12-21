@@ -430,5 +430,26 @@ class MappedOffsetRangeTest(unittest.TestCase):
                  'address': 0x1000, 'offset': 0x40, 'size': 0x100}]
         self.assertEqual(m.mapped_offset(bytes(0x200), secs, 0x1010, 8), 0x50)
 
+
+
+class AbciResultBridgeExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0x40, 'size': 0x100}
+        self.assertEqual(m.mapped_offset(bytes(0x200), [good], 0x1010, 8), 0x50)
+        for field in ('type', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.mapped_offset(bytes(0x200), [respell(good, field)], 0x1010, 8)
+
 if __name__ == '__main__':
     unittest.main()
