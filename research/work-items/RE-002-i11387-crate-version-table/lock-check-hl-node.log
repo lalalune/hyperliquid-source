@@ -1,8 +1,10 @@
+MISSING alloy-consensus table 2.2.0,2.3.0 lock -
 MISSING alloy-eip2930 table 0.2.3 lock -
 MISSING alloy-eip7702 table 0.6.3 lock -
-MISSING alloy-eips table 2.1.1 lock -
+MISSING alloy-eips table 2.2.0,2.3.0,2.4.0,2.4.1,2.4.2 lock -
 MISSING alloy-evm table 0.37.1,0.39.0 lock -
 MISSING alloy-primitives table 1.5.2,1.6.1,1.7.3 lock -
+MISSING alloy-rlp table 0.3.15,0.3.16 lock -
 MISSING alloy-rpc-types-eth table 1.7.3,2.1.1,2.5.0 lock -
 MISSING alloy-sol-types table 1.6.1 lock -
 MISSING alloy-trie table 0.9.4,0.9.5 lock -
@@ -20,12 +22,14 @@ MISSING blake3 table 1.7.0 lock -
 MISSING block-buffer-0.9.0 table 0.9.0 lock -
 MISSING blst table 0.3.17 lock -
 MISSING bs58 table 0.5.1 lock -
+CONFLICT bzip2-sys table 0.1.3,0.1.4,0.1.5,0.1.6,0.1.7,0.1.8+1.0.8,0.1.9+1.0.8,0.1.10+1.0.8,0.1.11+1.0.8,0.1.12+1.0.8 lock 0.1.13+1.0.8
 MISSING clap table 2.34.0 lock -
 CONFLICT const-hex table 1.14.0,1.14.1 lock 1.20.0
 MISSING const-oid table 0.9.6 lock -
 MISSING crossbeam-deque table 0.8.5 lock -
 MISSING crossbeam-epoch table 0.9.20 lock -
 MISSING curve25519-dalek-ng table 4.1.1 lock -
+MISSING ethabi table 18.0.0 lock -
 MISSING ethers-core table 2.0.14 lock -
 MISSING foldhash table 0.2.0 lock -
 MISSING form_urlencoded table 1.2.1,1.2.2 lock -
@@ -44,6 +48,7 @@ MISSING idna table 1.0.3 lock -
 MISSING idna_adapter table 1.2.0 lock -
 MISSING indexmap table 2.10.0 lock -
 MISSING itertools-0.13.0 table 0.13.0 lock -
+MISSING jsonrpsee-core table 0.25.0,0.25.1,0.26.0,0.26.1,0.26.2 lock -
 MISSING jsonrpsee-types table 0.24.7,0.24.11,0.26.0,0.26.1 lock -
 MISSING k256 table 0.13.3,0.13.4 lock -
 MISSING keccak-asm table 0.1.6 lock -
@@ -53,10 +58,12 @@ MISSING lru table 0.16.3 lock -
 MISSING lz4_flex table 0.11.6 lock -
 MISSING matchit table 0.7.3 lock -
 MISSING mime table 0.3.17 lock -
+MISSING native-tls table 0.2.12 lock -
 MISSING num_cpus table 1.17.0 lock -
 MISSING nybbles table 0.4.8 lock -
 MISSING once_cell table 1.21.4 lock -
 MISSING openssl table 0.10.73 lock -
+MISSING openssl-sys table 0.9.109 lock -
 MISSING percent-encoding table 2.3.1 lock -
 MISSING primitive-types table 0.12.2 lock -
 MISSING rand-0.8.5 table 0.8.5 lock -
@@ -72,6 +79,7 @@ MISSING revm-inspector table 21.0.3,41.0.0 lock -
 MISSING revm-interpreter table 41.0.0 lock -
 MISSING revm-state table 12.0.1,41.0.0 lock -
 MISSING ripemd table 0.1.3 lock -
+MISSING ruint table 1.20.0 lock -
 MISSING rustc-hex table 2.1.0 lock -
 MISSING sec1 table 0.7.3 lock -
 CONFLICT secp256k1 table 0.31.1 lock 0.29.0
@@ -97,4 +105,4 @@ MISSING tracing-core table 0.1.34 lock -
 MISSING unicode-width table 0.1.13 lock -
 MISSING url table 2.5.4 lock -
 MISSING want table 0.3.1,0.3.2 lock -
-SUMMARY {"conflict": 7, "match": 23, "missing": 92, "unconstrained": 9}
+SUMMARY {"conflict": 8, "match": 24, "missing": 99}

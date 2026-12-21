@@ -6,18 +6,22 @@ MIT. Static and offline; nothing is downloaded or executed.
 For every z_vendor/<directory> named by a panic `Location` descriptor in #115 the
 table records the crate, the evidence (position count, digest of the sorted
 (file, line, column) set, one descriptor and path address), and the releases that
-fit, from three sources kept separate:
+fit, from four sources kept separate:
 
 1. `replayed`: every crate source vendored in this repository (`src/*/vendor/`,
    `src/*/*/vendor/`) is scored with the token-start rule of
-   RE-002-node115-data-objects/versions.py. Tested and fitting releases are listed.
+   RE-002-node115-data-objects/versions.py, applied to both columns rustc writes
+   for a tab-indented line (`published.fits_line`). Tested and fitting releases are listed.
 2. `imported`: RE-002-node115-data-objects/crate-releases.json (pinned digest),
    made on another machine with a larger cache. Only its fitting set is known.
 3. `label`: a version embedded in the directory name (hashbrown-0.15.2).
-   `refinements`: release exclusions proven by a pinned packet (serde bound).
+   `refinements`: release exclusions proven by a pinned packet (serde bound) or by
+   the requirement another row's releases put on the crate (published.json).
+4. `published`: published.json, every crates.io release of ten crates scored by
+   published.py from checksummed archives.
 
-The final `versions` set is (replayed fits | imported fits), minus refinement
-exclusions, restricted to the label when there is one. `status` is `exact` (one
+The final `versions` set is (replayed fits | imported fits | published fits), minus
+refinement exclusions, restricted to the label when there is one. `status` is `exact` (one
 release), `range` (several) or `unknown` (none fits / never tested). An `exact` row
 is exact among the tested releases only; `tested_local` and `positions` show how
 strong it is. Build features of #115 are not recovered for any crate.
@@ -38,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DATA_OBJECTS = ROOT / 'research/work-items/RE-002-node115-data-objects'
 sys.path.insert(0, str(DATA_OBJECTS))
+import published  # noqa: E402
 import scan  # noqa: E402
 import versions  # noqa: E402
 
@@ -85,7 +90,34 @@ def origin(path):
     return str(Path(path).relative_to(ROOT))
 
 
+def outside(requirement, version):
+    """Whether a caret requirement (^a.b.c) refuses a version."""
+    m = re.fullmatch(r'\^(\d+)\.(\d+)(?:\.(\d+))?', requirement)
+    need(m, f'unsupported requirement: {requirement}')
+    low = tuple(int(x or 0) for x in m.groups())
+    have = semver_key(version)[0]
+    fixed = next((i + 1 for i, x in enumerate(low) if x), 3)  # digits a caret holds
+    return have < low or have[:fixed] != low[:fixed]
+
+
+def dependency_exclusions(crate, candidates, rows):
+    """Candidates that every possible release of a parent crate refuses.
+
+    A z_vendor directory without a sibling is the only release of its crate, so the
+    parent row and this row are in one dependency graph.
+    """
+    out = {}
+    for req in rows:
+        if req['crate'] == crate:
+            for v in candidates:
+                if all(outside(need_, v) for need_ in req['releases'].values()):
+                    out.setdefault(v, []).append(req['parent'])
+    return out
+
+
 def derive(imported, serde):
+    scores = json.loads((HERE / 'published.json').read_bytes())
+    need(scores['target_sha256'] == TARGET, 'published target')
     node = scan.Node()
     need(sha(node.data) == TARGET, 'target digest')
     found = versions.positions(node)
@@ -99,19 +131,28 @@ def derive(imported, serde):
         crate, label = (m[1], m[2]) if m else (name, None)
         tested, fits, sources_disagree = {}, set(), []
         for ver, dirs in sorted(roots.get(crate, {}).items()):
-            scores = sorted({versions.score(d, pos, {}) for d in dirs})
-            tested[ver] = {'agreeing': scores[-1], 'sources': sorted(origin(d) for d in dirs)}
-            if len(scores) > 1:
+            counts = sorted({published.agreeing(published.directory_lines(d), pos, published.fits_line)
+                             for d in dirs})
+            tested[ver] = {'agreeing': counts[-1], 'sources': sorted(origin(d) for d in dirs)}
+            if len(counts) > 1:
                 sources_disagree.append(ver)
-            if scores[-1] == len(pos):
+            if counts[-1] == len(pos):
                 fits.add(ver)
         imp = imported['directories'][name]
         need(imp['positions'] == len(pos), f'imported position count differs: {name}')
         imp_fits = set(imp['releases'])
         # A release the import names as fitting that fails here means different sources.
         contradictions = sorted(v for v in imp_fits if v in tested and v not in fits)
-        excluded = sorted(set(serde_excluded.get(crate, [])))
-        final = (fits | imp_fits) - set(excluded) - set(contradictions)
+        pub = scores['crates'].get(name, {'positions': len(pos), 'releases': {}, 'fits': []})
+        need(pub['positions'] == len(pos), f'published position count differs: {name}')
+        for ver in set(tested) & set(pub['releases']):
+            need(tested[ver]['agreeing'] == pub['releases'][ver]['agreeing'], f'archive and vendored copy differ: {name}')
+        need(pub['fits'] == [v for v, x in sorted(pub['releases'].items(), key=lambda kv: semver_key(kv[0]))
+                             if x['agreeing'] == len(pos)], f'published fits differ from the scores: {name}')
+        candidates = fits | imp_fits | set(pub['fits'])
+        refused = dependency_exclusions(name, candidates, scores['requirements'])
+        excluded = sorted(set(serde_excluded.get(crate, [])) | set(refused))
+        final = candidates - set(excluded) - set(contradictions)
         if label is not None:
             final &= {label}
         final = sorted(final, key=semver_key)
@@ -121,10 +162,14 @@ def derive(imported, serde):
             basis.append('replayed_location_fit')
         if imp_fits:
             basis.append('imported_location_fit')
+        if pub['fits']:
+            basis.append('published_location_fit')
         if label:
             basis.append('directory_label')
-        if excluded:
+        if serde_excluded.get(crate):
             basis.append('refinement_exclusion')
+        if refused:
+            basis.append('dependency_requirement')
         rows.append({
             'directory': name, 'crate': crate, 'status': status, 'versions': final,
             'evidence': {'positions': len(pos), 'descriptors': examples[name]['count'],
@@ -135,6 +180,8 @@ def derive(imported, serde):
             'imported': {'fits': sorted(imp_fits, key=semver_key), 'status': imp['status'],
                          'failing_sample': dict(sorted(imp['best_other'].items(), key=lambda kv: semver_key(kv[0]))),
                          'contradicted_here': contradictions},
+            'published': {'tested': len(pub['releases']), 'fits': pub['fits']},
+            'refused_by': {v: refused[v] for v in sorted(refused, key=semver_key)},
             'label': label, 'refinement_excluded': excluded, 'basis': basis,
             'features': 'unrecovered',
             'strength': 'weak' if len(pos) < 4 else 'positions',
@@ -142,8 +189,10 @@ def derive(imported, serde):
     summary = {s: sum(r['status'] == s for r in rows) for s in ('exact', 'range', 'unknown')}
     return {'task': 'RE-002', 'issue': 11387, 'target_sha256': TARGET,
             'rule': 'a release fits when a token starts at every (file, line, column) of the directory\'s '
-                    'Location descriptors (RE-002-node115-data-objects/versions.py token_starts)',
-            'inputs': {IMPORTED[0]: sha(pinned(*IMPORTED)), SERDE[0]: sha(pinned(*SERDE))},
+                    'Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a '
+                    'tab as one column or as four (published.py fits_line)',
+            'inputs': {str((HERE / 'published.json').relative_to(ROOT)): sha((HERE / 'published.json').read_bytes()),
+                       IMPORTED[0]: sha(pinned(*IMPORTED)), SERDE[0]: sha(pinned(*SERDE))},
             'summary': summary, 'directories': len(rows), 'rows': rows}
 
 
@@ -189,10 +238,13 @@ def validate(t):
         need(r['label'] is None or r['versions'] in ([], [r['label']]), 'label violated: ' + r['directory'])
         need(not set(r['versions']) & set(r['refinement_excluded']), 'excluded release kept')
         need(not set(r['versions']) & set(r['imported']['contradicted_here']), 'contradicted release kept')
-        allowed = set(r['replayed']['fits']) | set(r['imported']['fits'])
+        rescored = set(r['replayed']['fits']) | set(r['published']['fits'])
+        allowed = rescored | set(r['imported']['fits'])
         need(set(r['versions']) <= allowed, 'release without location fit: ' + r['directory'])
         failed = {v for v, x in r['replayed']['tested'].items() if x['agreeing'] != r['evidence']['positions']}
-        need(not set(r['versions']) & (failed | set(r['imported']['failing_sample'])), 'failing release kept')
+        # The import counted a tab as one column only, so a fit found here overrides its miss.
+        need(not set(r['versions']) & (failed | set(r['imported']['failing_sample']) - rescored),
+             'failing release kept')
         for v in r['replayed']['fits']:
             need(r['replayed']['tested'][v]['agreeing'] == r['evidence']['positions'], 'partial fit promoted')
         need(r['features'] == 'unrecovered', 'feature closure overclaim')
@@ -208,6 +260,7 @@ def controls(t):
                                                                      status='range')),
         ('label override', lambda d: row(d, 'hashbrown-0.15.2').update(versions=['0.15.3'])),
         ('unfit release promoted', lambda d: row(d, 'alloy-consensus').update(versions=['1.7.3'], status='exact')),
+        ('release refused by a parent kept', lambda d: row(d, 'alloy-eips').update(versions=['2.1.1'], status='exact')),
         ('feature overclaim', lambda d: d['rows'][0].update(features=['default'])),
         ('replay-failing release kept', lambda d: row(d, 'memchr').update(versions=['2.8.2', '2.8.3'], status='range')),
         ('import-failing release kept', lambda d: row(d, 'keccak-asm').update(versions=['0.1.6', '0.1.9'],
@@ -230,6 +283,14 @@ def controls(t):
     shifted = [(f, line, col + 1) for f, line, col in pos]
     need(versions.score(src, shifted, {}) < len(pos), 'shifted positions still fit')
     print('REJECTED memchr 2.8.2 with every column shifted by one')
+    # The same for a tab-indented crate, whose rule accepts two columns per line.
+    pos = sorted(versions.positions(node)['impl-serde'])
+    lines = published.directory_lines(source_roots()['impl-serde']['0.4.0'][0])
+    need(published.agreeing(lines, pos, published.fits_line) == len(pos), 'impl-serde 0.4.0 control fit')
+    need(published.agreeing(lines, pos, versions.token_starts) < len(pos), 'impl-serde 0.4.0 fits without tabs')
+    shifted = [(f, line, col + 1) for f, line, col in pos]
+    need(published.agreeing(lines, shifted, published.fits_line) < len(pos), 'shifted tabbed positions still fit')
+    print('REJECTED impl-serde 0.4.0 with every column shifted by one')
 
 
 def main():
