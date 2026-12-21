@@ -177,6 +177,28 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self._bind(bad)
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to bind() through dict
+        # lookup. Exact stored keys behave the same, and a
+        # non-endpoint record's respelled 'end' stays unread.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = self._good_fdes()
+        self.assertEqual(self._bind(good)['shifted_offset_range_a'], ['0x7c0', '0x7c0'])
+        with self.assertRaises(ValueError):
+            self._bind([respell(good[0], 'start')] + good[1:])
+        with self.assertRaises(ValueError):
+            self._bind([respell(good[0], 'end')] + good[1:])
+        self.assertEqual(self._bind(good + [{'start': 0x600000, Resp('end'): 0x601000}])['shifted_offset_range_a'],
+                         ['0x7c0', '0x7c0'])
+
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
