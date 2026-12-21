@@ -74,6 +74,21 @@ class CheckedRead32Callers(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.jne_target(0x1000, bytes.fromhex('7400'))
 
+    def test_jne_target_refuses_non_qword_address_and_window(self):
+        class Evil(int):
+            def __add__(self, other):
+                return 0x9999
+        for address, instruction in (
+                (True, bytes.fromhex('7500')),
+                (1 << 64, bytes.fromhex('7500')),
+                (-0x1000, bytes.fromhex('7500')),
+                (Evil(0x1000), bytes.fromhex('75fe')),
+                ((1 << 64) - 1, bytes.fromhex('7505')),
+                (0x1000, bytearray.fromhex('75fe')),
+                (0x1000, b'\x75')):
+            with self.assertRaises(ValueError):
+                subject.jne_target(address, instruction)
+
     def test_wrong_digest_rejected(self):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             subject.collect(b'wrong target')
