@@ -1283,6 +1283,19 @@ def search_model(cap, keys, head, length, key):
 
 def wrap_copy_model(rows, cap, src, dst, count):
     """Ring copy of `count` records from slot src to slot dst with wrap-around; overlap behaves like memmove."""
+    # Same exact-operand gate as phys/bsearch/search_model: without
+    # it a bool src aliased slot 1, src=-1/src=cap wrapped onto a
+    # real slot, a negative count silently copied nothing, cap=0
+    # crashed raw with ZeroDivisionError, and rows shorter than cap
+    # raised IndexError only after earlier slots were overwritten.
+    # Validate the whole ring shape before the first store.
+    if type(rows) is not list or type(cap) is not int \
+            or type(src) is not int or type(dst) is not int \
+            or type(count) is not int:
+        raise ValueError('wrap_copy_model requires exact list rows and int cap, src, dst and count')
+    if cap < 1 or len(rows) != cap or not 0 <= src < cap \
+            or not 0 <= dst < cap or not 0 <= count <= cap:
+        raise ValueError('wrap_copy_model requires a cap-sized ring and in-ring src, dst and count')
     if src == dst or count == 0:
         return
     moved = [rows[(src + i) % cap] for i in range(count)]
@@ -1309,8 +1322,16 @@ def remove_model(cap, rows, head, length, key):
 
 
 def row_bytes(row):
-    if type(row) not in (list, tuple):
+    # Identity, not membership: a subclass metaclass can lie in
+    # __eq__ and pass a `type(row) in (list, tuple)` check. Each
+    # word is one native qword: bool aliased 1, an int subclass
+    # could spell its bytes through its own to_bytes, and a
+    # float/negative/oversize word crashed raw instead.
+    if type(row) is not list and type(row) is not tuple:
         raise ValueError('row_bytes requires exact list/tuple row')
+    for word in row:
+        if type(word) is not int or not 0 <= word < (1 << 64):
+            raise ValueError('row_bytes requires exact qword words')
     return b"".join(word.to_bytes(8, "little") for word in row)
 
 
