@@ -296,14 +296,18 @@ def days_in_month(year, month):
     raise ValueError(month)
 
 
+def year_start(low):
+    return 365 * low + (low + 3) // 4 - (low + 99) // 100 + (low + 399) // 400
+
+
 def pack_date(year, month, day):
     require(-262143 <= year <= 262142, "year out of chrono range")
     ordinal = day + sum(days_in_month(year, m) for m in range(1, month))
-    y = year - 1
-    ce_days = 365 * y + y // 4 - y // 100 + y // 400 + ordinal
+    low = year % 400
+    start = year_start(low)
     common = 0 if is_leap_year(year) else 8
-    weekday = (ce_days - 1) % 7 + 1  # Mon=1..Sun=7 (doesn't affect ISO-8601 output, matches chrono)
-    return (((year & 0xFFFFFFFF) << 13) | (ordinal << 4) | common | weekday) & 0xFFFFFFFF
+    flags = common | ((start + 3) % 7 + 1)
+    return (((year & 0xFFFFFFFF) << 13) | (ordinal << 4) | flags) & 0xFFFFFFFF
 
 
 def make_ts(year, month, day, hour, minute, second, frac=0):
@@ -786,7 +790,7 @@ def build_cases():
     ts_bad_hour = {"ymdf": ts_plain["ymdf"], "secs": 360_000, "frac": 0}
 
     cases = [
-        # --- 0x3be9170: MainAgent pretty JSON (17 vectors) ---
+        # --- 0x3be9170: MainAgent pretty JSON (19 vectors) ---
         mk("main_json_none_zero_addr", "main_json", ZERO_ADDR, None, initial_cap=53),
         mk("main_json_none_ff_addr", "main_json", FF_ADDR, None, initial_cap=54),
         mk("main_json_none_leading_zero_nibble", "main_json", LOW_NIBBLE_ADDR, None, initial_cap=0),
@@ -809,7 +813,7 @@ def build_cases():
         mk("main_json_panic_invalid_packed_date", "main_json", MIX_ADDR, ts_bad_of),
         mk("main_json_panic_hour_overflow", "main_json", MIX_ADDR, ts_bad_hour),
 
-        # --- 0x3be99b0: ExtraAgent pretty JSON (14 vectors) ---
+        # --- 0x3be99b0: ExtraAgent pretty JSON (13 vectors) ---
         mk("extra_json_empty_name_none_valid", "extra_json", ZERO_ADDR, None, name=b"", initial_cap=53),
         mk("extra_json_empty_name_some_valid", "extra_json", MIX_ADDR, ts_plain, name=b"", initial_cap=0),
         mk("extra_json_name_none_valid", "extra_json", LOW_NIBBLE_ADDR, None, name=b"bot-1", initial_cap=70),

@@ -244,7 +244,7 @@ impl AgentTimestamp {
             return Err(AgentWireError::InvalidPackedDate(ymdf));
         }
         let hour = secs / 3600;
-        if (hour as u8) > 99 || hour > 99 {
+        if hour > 99 {
             return Err(AgentWireError::HourOverflow(secs));
         }
         Ok(Self { ymdf, secs, frac })

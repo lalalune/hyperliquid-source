@@ -549,3 +549,96 @@ fn integration_with_agent_erase_and_hex_address() {
     let m = Moment::new(738_945, 86_399, 1_500_000_000).unwrap(); // 2024-02-29
     assert_eq!(AgentTimestamp::from_moment(m), ts);
 }
+
+#[test]
+fn from_ymd_hms_nano_boundary_years_and_validation() {
+    use l1_shared::daycount_date::node115_date_from_ce_days;
+
+    // Canonical #115 YearFlags parity (e.g. 2025-01-02 -> 0x00fd2029) & ISO-8601 across boundary years.
+    type BoundaryCase = (i32, u8, u8, u8, u8, u8, u32, &'static str);
+    let cases: &[BoundaryCase] = &[
+        (-262_143, 1, 1, 0, 0, 0, 0, "-262143-01-01T00:00:00"),
+        (-400, 2, 29, 12, 0, 0, 0, "-0400-02-29T12:00:00"),
+        (-100, 2, 28, 0, 0, 0, 0, "-0100-02-28T00:00:00"),
+        (-1, 6, 15, 8, 9, 10, 0, "-0001-06-15T08:09:10"),
+        (0, 2, 29, 0, 0, 0, 0, "0000-02-29T00:00:00"),
+        (1, 1, 1, 0, 0, 0, 0, "0001-01-01T00:00:00"),
+        (2024, 2, 29, 23, 59, 59, 500_000_000, "2024-02-29T23:59:59.500"),
+        (2025, 1, 2, 3, 4, 5, 0, "2025-01-02T03:04:05"),
+        (9999, 12, 31, 23, 59, 59, 999_000_000, "9999-12-31T23:59:59.999"),
+        (10_000, 3, 1, 0, 0, 0, 1_000, "+10000-03-01T00:00:00.000001"),
+        (262_142, 12, 31, 23, 59, 59, 1_999_999_999, "+262142-12-31T23:59:60.999999999"),
+    ];
+    for &(y, mo, d, h, mi, s, ns, expected) in cases {
+        let ts = AgentTimestamp::from_ymd_hms_nano(y, mo, d, h, mi, s, ns).unwrap();
+        assert_eq!(ts.to_iso8601_string(), expected);
+        let (ymdf, secs, frac) = ts.raw_packed();
+        assert_eq!(AgentTimestamp::from_raw_packed(ymdf, secs, frac).unwrap(), ts);
+        assert_eq!(secs, (h as u32) * 3600 + (mi as u32) * 60 + (s as u32));
+        assert_eq!(frac, ns);
+    }
+
+    // Exact canonical ymdf spot checks against node115_date_from_ce_days.
+    assert_eq!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 2, 0, 0, 0, 0).unwrap().raw_packed().0,
+        0x00fd_2029
+    );
+    assert_eq!(
+        AgentTimestamp::from_ymd_hms_nano(1, 1, 1, 0, 0, 0, 0).unwrap().raw_packed().0,
+        node115_date_from_ce_days(1)
+    );
+    assert_eq!(
+        AgentTimestamp::from_ymd_hms_nano(0, 1, 1, 0, 0, 0, 0).unwrap().raw_packed().0,
+        node115_date_from_ce_days(-365)
+    );
+
+    // Invalid dates & invalid leap-second/time inputs.
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 2, 29, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { year: 2025, month: 2, day: 29 })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(-100, 2, 29, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { year: -100, month: 2, day: 29 })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(-262_144, 12, 31, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(262_143, 1, 1, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 0, 1, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 13, 1, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 0, 0, 0, 0, 0),
+        Err(AgentWireError::InvalidDate { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 1, 23, 59, 58, 1_000_000_000),
+        Err(AgentWireError::InvalidTime { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 1, 23, 59, 59, 2_000_000_000),
+        Err(AgentWireError::InvalidTime { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 1, 24, 0, 0, 0),
+        Err(AgentWireError::InvalidTime { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 1, 0, 60, 0, 0),
+        Err(AgentWireError::InvalidTime { .. })
+    ));
+    assert!(matches!(
+        AgentTimestamp::from_ymd_hms_nano(2025, 1, 1, 0, 0, 60, 0),
+        Err(AgentWireError::InvalidTime { .. })
+    ));
+}

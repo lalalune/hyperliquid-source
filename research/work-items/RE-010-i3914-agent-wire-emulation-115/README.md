@@ -51,7 +51,7 @@ CARGO_TARGET_DIR=/tmp/hl-node-check-target cargo check --manifest-path src/hl-no
 | Emulated vectors | `51` (`19` `main_json`, `13` `extra_json`, `19` `extra_rmp`), `97,722` live steps |
 | Poison independence (`0xA5` / `0x00` / `0xCC`) | `51 / 51` vectors byte-for-byte identical |
 | Target reachable instruction coverage | `0x3be9170`: `162/174` (`162/162` reachable); `0x3be99b0`: `181/193` (`181/181` reachable); `0x3be94c0`: `185/198` (`185/185` reachable) |
-| `vectors.jsonl` SHA-256 | `89d062afda0b88e9b7ae5e7f3c0453b486f4d4296ec34ea3e56db42205053229` |
+| `vectors.jsonl` SHA-256 | `ad38edfec4c33188dec26ad328bad2da843850dfa36f07226e0ae98992af41f7` |
 | Surgical ELF mutants (GNU `objdump`-verified) | `18 / 18` KILLED |
 | Isolated Rust mutants (`rc == 101`, `test result: FAILED.`) | `14 / 14` KILLED |
 | Pure-Rust cross-check (`agent_wire_emulation_115`) | `51 / 51` vectors + `agent_erase` bridge PASS |
