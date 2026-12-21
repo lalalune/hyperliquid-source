@@ -182,6 +182,18 @@ class _B(bytes):
     pass
 
 
+class _EqMeta(type):
+    def __eq__(cls, other):
+        return True
+
+    __hash__ = type.__hash__
+
+
+class _Foreign(metaclass=_EqMeta):
+    def __buffer__(self, flags):
+        return memoryview(b'\x01\x00\x00\x00')
+
+
 def _load_rip():
     # Extract the rip helpers by AST: importing the verifier may run
     # it against the materialised hl-node artifact.
@@ -199,8 +211,9 @@ class RipExactTests(_ut.TestCase):
     def test_rip_exact(self):
         ns = _load_rip()
         for h in ("_rip",):
-            for args in [(_B(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), (b'\x00\x01\x00\x00\x00', True, 0x1000, 7, 1), (b'\x01\x00\x00\x00', 0, True, 7, 0), (b'\x01\x00\x00\x00', 0, 0x1000, True, 0), (b'\x00\x01\x00\x00\x00', 0, 0x1000, 7, True)]:
+            for args in [(_B(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), (_Foreign(), 0, 0x1000, 7, 0), (b'\x00\x01\x00\x00\x00', True, 0x1000, 7, 1), (b'\x01\x00\x00\x00', 0, True, 7, 0), (b'\x01\x00\x00\x00', 0, 0x1000, True, 0), (b'\x00\x01\x00\x00\x00', 0, 0x1000, 7, True)]:
                 with self.assertRaisesRegex(ValueError, "exact"):
                     ns[h](*args)
         self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
+        self.assertEqual(ns['_rip'](bytearray(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), 0x1008)
 
