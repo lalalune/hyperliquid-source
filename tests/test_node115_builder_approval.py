@@ -432,6 +432,23 @@ class BuilderApprovalTests(unittest.TestCase):
         self.assertNotIn(str(ROOT), raw)
         self.assertEqual(json.loads(raw)['selected_fdes'], len(research.FUNCTIONS))
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_builder_approval", _Path(__file__).resolve().parents[1] / "tools" / "node115_builder_approval.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
 
-if __name__ == '__main__':
-    unittest.main()
+class AssertWindowExactTests(_ut.TestCase):
+    def test_assert_window_exact_bytes_raw_and_str_expected(self):
+        import hashlib as _hashlib
+        good = _hashlib.sha256(b"checked fact").hexdigest()
+        for raw, expected in (("checked fact", good), (bytearray(b"checked fact"), good), (b"checked fact", good.encode()), (b"checked fact", None)):
+            with self.assertRaisesRegex(ValueError, "exact bytes raw and str expected"):
+                TOOL_MOD.assert_window(raw, expected)
+        self.assertIsNone(TOOL_MOD.assert_window(b"checked fact", good))
+        with self.assertRaisesRegex(ValueError, "reviewed instruction window changed"):
+            TOOL_MOD.assert_window(b"checked fact", "0" * 64)
+
+if __name__ == "__main__":
+    _ut.main()
