@@ -141,5 +141,28 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_truncated_decode_and_disp_bounds(self):
+        # Complete shapes and undecoded bytes are unchanged.
+        self.assertIsNone(packet.decode(b''))
+        self.assertIsNone(packet.decode(b'\x90'))
+        self.assertEqual(packet.decode(b'\x48\x8d\x7c\x24\x10'),
+                         ('rdi', 'rsp+0x10', 5))
+        self.assertEqual(packet._disp(b'\x01\x00\x00\x00', 0, 4), 1)
+        # A recognised prefix cut short refuses with ValueError
+        # instead of crashing IndexError/struct.error.
+        for raw in (b'\xba\x05', b'\x48\x8d\x35\x01',
+                    b'\x48\x8d\x7c\x24', b'\x48\x8d\xbc\x24\x01',
+                    b'\x48\x8b\x54\x24', b'\x48\x8b\x94\x24\x01'):
+            with self.assertRaises(ValueError):
+                packet.decode(raw)
+        # Displacement width is a signed byte or dword inside raw:
+        # other widths, negative and out-of-range offsets refuse.
+        for args in ((b'\x01\x00\x00\x00', 0, 0),
+                     (b'\x01\x00\x00\x00', 0, 2),
+                     (b'\xff', -1, 1), (b'\xff', 5, 1),
+                     (b'\x01\x00', 0, 4)):
+            with self.assertRaises(ValueError):
+                packet._disp(*args)
+
 if __name__ == '__main__':
     unittest.main()
