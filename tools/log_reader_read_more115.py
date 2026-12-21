@@ -211,6 +211,72 @@ READER_SIZE = 0xF0
 # Reader model
 # ---------------------------------------------------------------------------
 
+_MASK64 = (1 << 64) - 1
+
+
+def _exact_bool(name, value):
+    # eof_/read_error_ are single bool bytes and the Status code is
+    # tested as ok/not-ok: 1, 2 and "false" must not spell them.
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool: %r" % (name, value))
+    return value
+
+
+def _exact_u64(name, value):
+    # Offsets and pointer tokens are qwords: bool/float/str spellings
+    # and values outside [0, 2**64) have no native field to land in.
+    if type(value) is not int or not 0 <= value <= _MASK64:
+        raise ValueError(
+            "%s must be an unsigned 64-bit integer: %r" % (name, value))
+    return value
+
+
+def _exact_buffer(value):
+    # buffer_ is a Slice over exact bytes. bytes(buffer) used to
+    # coerce an int into that many zero bytes and a list of ints
+    # into a buffer the caller never held.
+    if type(value) is not bytes:
+        raise ValueError("buffer must be exact bytes: %r" % (value,))
+    return value
+
+
+def _validate_reader(reader):
+    # Re-check at the read point: fields are plain attributes, so a
+    # mutated Reader (or a subclass spelling fields through its own
+    # descriptors) must not reach the gate in a shape __init__ would
+    # have refused.
+    if type(reader) is not Reader:
+        raise ValueError("reader must be an exact Reader: %r" % (reader,))
+    fields = reader.__dict__
+    if set(fields) != {"buffer", "buffer_data", "eof", "read_error",
+                       "eof_offset", "end_of_buffer_offset", "file_",
+                       "reporter_", "backing_store"}:
+        raise ValueError("reader fields changed: %r" % (sorted(fields),))
+    _exact_buffer(fields["buffer"])
+    if type(fields["buffer_data"]) is not str or fields["buffer_data"] \
+            not in ("empty", "backing_store") or (
+                fields["buffer"] and fields["buffer_data"] == "empty"):
+        raise ValueError(
+            "buffer_data does not spell buffer_: %r"
+            % (fields["buffer_data"],))
+    _exact_bool("eof", fields["eof"])
+    _exact_bool("read_error", fields["read_error"])
+    for name in ("eof_offset", "end_of_buffer_offset", "file_",
+                 "reporter_", "backing_store"):
+        _exact_u64(name, fields[name])
+
+
+def _out_param(name, value, lo, hi):
+    # drop_size is a size_t* and error an int*: each is modelled as
+    # a one-element exact list holding an in-width exact int. A list
+    # subclass could swallow the store, and a tuple crashed raw.
+    if type(value) is not list or len(value) != 1 \
+            or type(value[0]) is not int or not lo <= value[0] <= hi:
+        raise ValueError("%s must be a [%s] out-param: %r"
+                         % (name, "int", value))
+    return value
+
+
 class Reader:
     """A Reader object: buffer_ as bytes, scalar fields, token ids for
     its pointer members (0 = null). Tokens stand in for heap pointers
@@ -219,18 +285,19 @@ class Reader:
     def __init__(self, buffer=b"", eof=False, read_error=False,
                  eof_offset=0, end_of_buffer_offset=0, file_=0,
                  reporter_=0, backing_store=0):
-        self.buffer = bytes(buffer)
+        self.buffer = _exact_buffer(buffer)
         # buffer_data: "empty" (data == 0x4376fd, the empty-string
         # literal after clear()) or "backing_store" (data points into
         # the kBlockSize scratch after a successful read).
         self.buffer_data = "empty" if not buffer else "backing_store"
-        self.eof = eof
-        self.read_error = read_error
-        self.eof_offset = eof_offset
-        self.end_of_buffer_offset = end_of_buffer_offset
-        self.file_ = file_
-        self.reporter_ = reporter_
-        self.backing_store = backing_store
+        self.eof = _exact_bool("eof", eof)
+        self.read_error = _exact_bool("read_error", read_error)
+        self.eof_offset = _exact_u64("eof_offset", eof_offset)
+        self.end_of_buffer_offset = _exact_u64(
+            "end_of_buffer_offset", end_of_buffer_offset)
+        self.file_ = _exact_u64("file_", file_)
+        self.reporter_ = _exact_u64("reporter_", reporter_)
+        self.backing_store = _exact_u64("backing_store", backing_store)
 
     def clear_buffer(self):
         """Slice::clear(): data = 0x4376fd (empty-string literal),
@@ -255,8 +322,16 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
     Returns (return_value, events). Events are [kind, value] lists
     in binary order.
     """
+    _validate_reader(reader)
+    _out_param("drop_size", drop_size, 0, _MASK64)
+    _out_param("error", error, -(1 << 31), (1 << 31) - 1)
     events = []
     if not reader.eof and not reader.read_error:
+        # Both callees are read-path inputs; refuse non-callables
+        # before buffer_.clear() instead of crashing raw after it.
+        # The drain path never calls either, so it does not read them.
+        if not callable(read_fn) or not callable(report_drop):
+            raise ValueError("read_fn/report_drop must be callable")
         events.append(["gate", {"eof": False, "read_error": False,
                                 "path": "read"}])
         # buffer_.clear() before the read.
@@ -264,9 +339,25 @@ def read_more(reader, drop_size, error, read_fn, report_drop):
         events.append(["buffer_clear", {"data": hex(EMPTY_SLICE_ADDR),
                                         "size": 0}])
         # file_->Read(kBlockSize, &buffer_, backing_store_, IO_TOTAL).
-        ok, result, state = read_fn(reader, K_BLOCK_SIZE,
-                                    reader.backing_store)
-        reader.buffer = bytes(result[:K_BLOCK_SIZE])
+        returned = read_fn(reader, K_BLOCK_SIZE, reader.backing_store)
+        # The callee contract is an exact (bool, bytes, state) tuple:
+        # 1/"false" spelled the Status code, a list spelled the
+        # result bytes, an over-block result was silently truncated
+        # to kBlockSize, and state=0 counted as a heap state_ to free.
+        if type(returned) is not tuple or len(returned) != 3:
+            raise ValueError(
+                "read_fn must return an (ok, bytes, state) tuple: %r"
+                % (returned,))
+        ok, result, state = returned
+        _exact_bool("read ok", ok)
+        if type(result) is not bytes or len(result) > K_BLOCK_SIZE:
+            raise ValueError(
+                "read result must be at most kBlockSize exact bytes: %r"
+                % (result,))
+        if state is not None and type(state) is not bytes:
+            raise ValueError(
+                "status state must be None or exact bytes: %r" % (state,))
+        reader.buffer = result
         reader.buffer_data = "backing_store"
         # end_of_buffer_offset_ += buffer_.size() -- BEFORE the
         # status check, so a failed read still advances it.
