@@ -209,3 +209,14 @@ def test_unknown_map_address_refused_not_keyerror():
             raise AssertionError("unknown map address accepted")
     assert option_type(0x6504C60) == 26
     assert verification(0x6504C60) == 1
+
+
+def test_widened_map_addr_refused():
+    for bad in (0x6504C60 + 2**64, 0x6504C60 - 2**64):
+        for read in (option_type, verification):
+            try:
+                read(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('widened map address accepted')
