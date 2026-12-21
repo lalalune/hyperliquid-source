@@ -32,6 +32,10 @@ npass = 0
 
 def check(name, cond, detail=""):
     global ok, npass
+    if type(name) is not str or type(detail) is not str:
+        raise TypeError('check requires exact str name and detail')
+    if type(cond) is not bool:
+        raise TypeError('check requires exact bool condition')
     if cond:
         npass += 1
         print(f"PASS {name}")
