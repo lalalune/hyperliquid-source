@@ -200,8 +200,38 @@ def test_deleted_modelled_fields_refused():
     print("deleted modelled field checks pass")
 
 
+def test_exact_offset_keys():
+    # Only exact int keys are the documented field offsets: float
+    # keys, False for 0x00, and int-subclass keys hash-equal the
+    # offsets and used to spell the four fields walked.
+    class OffsetKey(int):
+        pass
+    for bad_key in (float, OffsetKey):
+        fields = {bad_key(off): StringField("ptr", 7, False)
+                  for off in FIELD_OFFSETS}
+        expect_raises(ValueError, lambda f=fields: Record(f),
+                      "%s offset keys refused" % bad_key.__name__)
+    fields = {off: StringField("ptr", 7, False) for off in FIELD_OFFSETS}
+    fields[False] = fields.pop(0x00)
+    expect_raises(ValueError, lambda: Record(fields),
+                  "False key for 0x00 refused")
+    # Keys swapped to a hash-equal spelling after Record() built
+    # the record refuse at disposal, with nothing freed.
+    record = make_record([False] * 4, [7] * 4)
+    record.fields = {float(off): field
+                     for off, field in record.fields.items()}
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "swapped float offset keys refused")
+    # Exact int keys dispose exactly as before.
+    freed = dispose_record_strings(make_record([False] * 4, [7] * 4))
+    check(freed == [("ptr-%#x" % off, 8) for off in FIELD_OFFSETS],
+          "exact offset keys dispose as before")
+    print("exact offset key checks pass")
+
+
 if __name__ == "__main__":
     main()
     test_exact_record_and_fields()
     test_exact_inline_flag()
     test_deleted_modelled_fields_refused()
+    test_exact_offset_keys()
