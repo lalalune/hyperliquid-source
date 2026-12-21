@@ -210,6 +210,17 @@ def test_exact_holder_out_inner_and_temp_shapes_refuse():
     holder.ops = ()
     refuses(lambda: guarded_query(holder, Triple(), _inner(),
                                   "ks", "ca", "k16", "p16"))
+    # A holder that is not unlocked at entry (pre-locked, or with
+    # a deleted ops/locked slot) refuses before the zeroing.
+    for spoil in (lambda h: setattr(h, "locked", True),
+                  lambda h: delattr(h, "ops"),
+                  lambda h: delattr(h, "locked")):
+        holder = Holder(flag="f")
+        spoil(holder)
+        out = Triple(code=7, tag=3, ptr="stale")
+        refuses(lambda h=holder, o=out: guarded_query(
+            h, o, _inner(), "ks", "ca", "k16", "p16"))
+        assert (out.code, out.tag, out.ptr) == (7, 3, "stale")
     # Non-callable inner: unread on the null-flag arm, refused
     # on the live arm with the mutex released and output zeroed.
     holder = Holder(flag=None)
@@ -276,7 +287,26 @@ def test_inner_mutating_modelled_state_refuses_and_restores():
             return Triple(code=11, tag=5, ptr="new-ptr")
         return inner
 
-    for inner in (mutate_out, replace_freed, forge_ops):
+    def unlock(holder, out):
+        def inner(*args):
+            holder.locked = False
+            return Triple(code=11, tag=5, ptr="new-ptr")
+        return inner
+
+    def deleter(which, attr):
+        # Deleting a modelled attribute respells it like
+        # replacing it: ValueError-and-restore, no AttributeError.
+        def make(holder, out):
+            def inner(*args):
+                delattr(holder if which == "holder" else out, attr)
+                return Triple(code=11, tag=5, ptr="new-ptr")
+            return inner
+        return make
+
+    for inner in (mutate_out, replace_freed, forge_ops, unlock,
+                  deleter("holder", "ops"), deleter("holder", "freed"),
+                  deleter("holder", "locked"), deleter("out", "code"),
+                  deleter("out", "tag"), deleter("out", "ptr")):
         refuses(inner)
     # An int-subclass pointer aliases the qword null test.
     class Aliased(int):
@@ -293,6 +323,22 @@ def test_inner_mutating_modelled_state_refuses_and_restores():
         pass
     else:
         raise AssertionError("aliased pointer did not raise")
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    assert holder.freed == []
+    # A str-subclass pointer spells a token it is not, likewise.
+    class AliasedStr(str):
+        pass
+
+    holder = Holder(flag="f")
+    out = Triple()
+    try:
+        guarded_query(holder, out,
+                      lambda *a: Triple(code=1, tag=1, ptr=AliasedStr("p")),
+                      "ks", "ca", "k16", "p16")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass pointer did not raise")
     assert (out.code, out.tag, out.ptr) == (0, 0, None)
     assert holder.freed == []
     # Control: an honest inner still moves exactly as before.
