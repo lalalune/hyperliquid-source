@@ -156,6 +156,8 @@ class ExactImageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
                 b.scan_calls(image, section)
         # Exact bytes still reach the ELF check, not the spelling check.
+            with self.assertRaisesRegex(ValueError, 'exact bytes or mmap'):
+                b.decode_fde(image, section)
         with self.assertRaisesRegex(ValueError, 'ELF64'):
             b.sections(b'not an image')
 
