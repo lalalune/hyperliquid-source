@@ -278,5 +278,48 @@ class DeletedFieldTests(unittest.TestCase):
         self.assertEqual(registry.live_count(), 0)
 
 
+
+class RespelledFieldTests(unittest.TestCase):
+    # A str-subclass key hash-equal to a field name is not
+    # that field: respelled read fields refuse like deleted
+    # ones, while fields never read stay unread.
+    class _Resp(str):
+        pass
+
+    def _respell(self, obj, field):
+        obj.__dict__[self._Resp(field)] = obj.__dict__.pop(field)
+
+    def test_respelled_family_refused_before_free(self):
+        holder, registry = m.make_holder("compress")
+        self._respell(holder, "family")
+        with self.assertRaises(ValueError):
+            m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+
+    def test_respelled_size_refused_before_free(self):
+        holder, registry = m.make_holder("uncompress")
+        self._respell(holder, "size")
+        with self.assertRaises(ValueError):
+            m.destroy_d0(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+
+    def test_respelled_registry_refused_before_free(self):
+        holder, registry = m.make_holder("compress")
+        self._respell(holder, "registry")
+        with self.assertRaises(ValueError):
+            m.destroy_d1(holder)
+        self.assertEqual(registry.live_count(), 1)
+        self.assertTrue(holder.live)
+
+    def test_respelled_unread_size_stays_unread_on_d1(self):
+        holder, registry = m.make_holder("compress", ctx_live=False)
+        self._respell(holder, "size")
+        events = m.destroy_d1(holder)
+        self.assertEqual(events[-1], ("free_ctx", "null-noop"))
+        self.assertEqual(registry.live_count(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
