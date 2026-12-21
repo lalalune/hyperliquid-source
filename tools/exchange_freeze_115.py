@@ -21,7 +21,7 @@ class Machine(cpu.Machine):
   # The rotated operand is a qword register value: a spelling
   # outside u64 would wrap its high bits into the result (and
   # set CF from a bit no qword holds) instead of refusing.
-  if bits!=64 or count not in (3,4) or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
+  if bits!=64 or count not in (3,4) or type(value) is not int or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
   result=((value>>count)|(value<<(64-count)))&cpu.U64
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None]
   return result
