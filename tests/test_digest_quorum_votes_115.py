@@ -110,6 +110,14 @@ class ExactTypeControls(unittest.TestCase):
             packet.call_sites(bytearray(64), {1})
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.call_sites(bytes(64), {True})
+        for fdes in ([{'start': 0x1000, 'end': 0x900}],
+                     [{'start': 0x1000, 'end': 0x1000}],
+                     [{'start': -16, 'end': 16}],
+                     [{'start': 0x1000, 'end': 1 << 65}],
+                     [{'start': 0x1000, 'end': 0x1100},
+                      {'start': 0x1000, 'end': 0x1999}]):
+            with self.assertRaisesRegex(ValueError, 'qword FDE'):
+                packet.bind(bytes(64), fdes)
 
 if __name__ == '__main__':
     unittest.main()
