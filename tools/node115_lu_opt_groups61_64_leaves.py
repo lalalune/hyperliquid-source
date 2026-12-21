@@ -66,7 +66,15 @@ def check(cond, msg):
 
 
 def num(x):
-    return x if isinstance(x, int) else int(x, 16)
+    # isinstance(True, int) is True, so bool bounds entered the
+    # range list unchecked; float/None bounds crashed in
+    # int(x, 16) with a bare TypeError instead of a clear
+    # validation error.
+    if type(x) is str:
+        return int(x, 16)
+    if type(x) is int:
+        return x
+    raise ValueError("range bound requires exact int or hex str")
 
 
 def collect_ranges(obj, out):
