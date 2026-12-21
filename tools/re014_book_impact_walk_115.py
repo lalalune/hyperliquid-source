@@ -113,6 +113,20 @@ def _exact_qword(value, name):
     return value & M64
 
 
+def _exact_field(case, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the case
+    # dict was read through dict lookup as if it were the
+    # documented field, and a deleted field crashed raw with
+    # KeyError instead of the ValueError every other malformed
+    # state gets. Read the exact stored key at the same arm
+    # that reads the field; exact cases behave the same.
+    for key in case:
+        if type(key) is str and key == name:
+            return case[key]
+    raise ValueError("case is missing field %r" % name)
+
+
 def _exact_variant(variant):
     if type(variant) is not tuple or any(type(v) is not str for v in variant):
         raise ValueError("variant must be an exact tuple of names")
@@ -223,7 +237,7 @@ def spec_walk(case, variant=()):
     events = []
     if type(case) is not dict:
         raise ValueError("case must be an exact dict")
-    rows, arena = case["rows"], case["arena"]
+    rows, arena = _exact_field(case, "rows"), _exact_field(case, "arena")
     if type(rows) not in (list, tuple):
         raise ValueError("rows must be an exact list/tuple of levels")
     # count/target/flag are read only on the arms that reach them
@@ -237,7 +251,7 @@ def spec_walk(case, variant=()):
         nonlocal flag
         if slow and "no-flag" not in variant:
             if flag is None:
-                flag = _exact_qword(case["flag"], "flag")
+                flag = _exact_qword(_exact_field(case, "flag"), "flag")
             if flag:
                 events.append(("slow", FLAG_WORD, 1))
         return {"ret": 0, "events": events}
@@ -258,7 +272,7 @@ def spec_walk(case, variant=()):
         if tag & MASK[4] != 1 and "ignore-level-tag" not in variant:
             return failed(True)
         if count is None:
-            count = _exact_qword(case["count"], "arena count")
+            count = _exact_qword(_exact_field(case, "count"), "arena count")
         if (head >= count and "count-le" not in variant) or head > count:
             return failed(True)
         if type(arena) not in (list, tuple):
@@ -273,7 +287,7 @@ def spec_walk(case, variant=()):
             return {"ret": 0, "events": events}
         after = saturating(accumulated, notional, LOCATIONS["notional_sum"], events, variant)
         if target is None:
-            target = _exact_qword(case["target"], "target")
+            target = _exact_qword(_exact_field(case, "target"), "target")
         reached = after > target if "ge-to-gt" in variant else after >= target
         if not reached:
             accumulated = after
