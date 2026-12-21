@@ -329,8 +329,6 @@ class ExactWidthAndCandidateTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 subject.candidate_ge((1, 2, 3), bad)
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class WindowCoverageRangeTest(unittest.TestCase):
@@ -350,3 +348,28 @@ class CheckedWordWidthTest(unittest.TestCase):
                 subject.checked_word(0, bits)
         self.assertEqual(subject.checked_word(255, 8), 255)
         self.assertEqual(subject.checked_word(0, 64), 0)
+
+
+class AbciLocalRestoreExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100,
+                 'size': 8, 'offset': 2}
+        self.assertEqual(subject.file_offset(bytes(range(16)), [good], 103, 3, True), 5)
+        for field in ('type', 'flags', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.file_offset(bytes(range(16)), [respell(good, field)], 103, 3, True)
+
+
+if __name__ == '__main__':
+    unittest.main()
