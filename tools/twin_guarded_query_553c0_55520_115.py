@@ -130,9 +130,28 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         # crashing raw with the mutex held.
         if not callable(inner):
             raise ValueError("inner query is not callable")
+        # Snapshot the modelled state the move reads after the
+        # call: the inner query must not respell it. Mutating
+        # out.ptr made the conditional delete[] below fire on a
+        # pointer the entry zeroing never held (the binary's
+        # free never fires), replacing holder.freed crashed raw
+        # after the move stores, and forging holder.ops rewrote
+        # the recorded mutex sequence.
+        ops_list, freed_list = holder.ops, holder.freed
+        ops_before, freed_before = list(ops_list), list(freed_list)
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
-        if type(holder.ops) is not list or holder.locked is not True:
-            raise ValueError("inner query broke the holder state")
+        if holder.ops is not ops_list or holder.freed is not freed_list \
+                or ops_list != ops_before or freed_list != freed_before \
+                or holder.locked is not True \
+                or type(out.code) is not int or out.code != 0 \
+                or type(out.tag) is not int or out.tag != 0 \
+                or out.ptr is not None:
+            ops_list[:] = ops_before
+            freed_list[:] = freed_before
+            holder.ops, holder.freed = ops_list, freed_list
+            holder.locked = True
+            out.code, out.tag, out.ptr = 0, 0, None
+            raise ValueError("inner query broke the holder/output state")
         holder.ops.append("inner")  # step 5
         # The temp is the stack record the move reads: a fake
         # spelling code/tag/ptr/zero, or the output itself
@@ -140,7 +159,11 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         # record), refuses before either store.
         if type(temp) is not Triple or temp is out:
             raise ValueError("inner query did not return an exact temp triple")
-        if type(temp.ptr) in (bool, float):
+        # An int/str subclass pointer spells a qword/token it is
+        # not (an __and__ override aliases the null test in
+        # probe_call); exact int/str and opaque tokens pass.
+        if isinstance(temp.ptr, (int, str, float, complex)) \
+                and type(temp.ptr) not in (int, str):
             raise ValueError("temp pointer is not a pointer token/qword")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
