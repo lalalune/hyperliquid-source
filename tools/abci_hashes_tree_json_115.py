@@ -221,22 +221,35 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, seen, depth):
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is list:
-            for item in value:
-                check(item)
-            return
-        if type(value) is dict:
-            for key, item in value.items():
-                if type(key) is not str:
-                    raise ValueError('render requires exact text keys')
-                check(item)
+        if type(value) in (list, dict):
+            # Evidence is a finite tree, like the hash tree above:
+            # a cyclic or over-deep value recursed in check (and
+            # would again in json.dumps) until RecursionError
+            # instead of this refusal. A shared sub-value on
+            # separate paths is not a cycle and still renders.
+            if id(value) in seen or depth > 128:
+                raise ValueError(
+                    'render requires a finite evidence tree')
+            seen.add(id(value))
+            try:
+                if type(value) is list:
+                    for item in value:
+                        check(item, seen, depth + 1)
+                else:
+                    for key, item in value.items():
+                        if type(key) is not str:
+                            raise ValueError(
+                                'render requires exact text keys')
+                        check(item, seen, depth + 1)
+            finally:
+                seen.discard(id(value))
             return
         raise ValueError('render requires exact evidence values')
 
-    check(result)
+    check(result, set(), 0)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
