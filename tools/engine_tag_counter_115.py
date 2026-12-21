@@ -132,8 +132,9 @@ RELOCATIONS = {
 
 
 def slot_calls(data, slot):
-    if type(data) is not bytes or type(slot) is not int:
-        raise ValueError('slot calls requires exact bytes data and int slot')
+    if type(data) is not bytes or type(slot) is not int or not 0 <= slot < 1 << 64:
+        raise ValueError(
+            'slot calls requires exact bytes data and unsigned qword int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -144,8 +145,9 @@ def slot_calls(data, slot):
 
 
 def location(data, va):
-    if type(data) is not bytes or type(va) is not int:
-        raise ValueError('location requires exact bytes data and int va')
+    if type(data) is not bytes or type(va) is not int or not 0 <= va < 1 << 64:
+        raise ValueError(
+            'location requires exact bytes data and unsigned qword int va')
     ptr = relative_relocations(data).get(va)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
