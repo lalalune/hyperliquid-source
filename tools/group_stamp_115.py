@@ -39,7 +39,11 @@ def _groups(value, name):
     # its keys, a dict/str groups value crashes the slice raw, and
     # a list subclass can spell different groups through its own
     # slicing than the entries it holds.
-    if type(value) not in (list, tuple):
+    # Identity, not membership: a subclass metaclass can lie in
+    # __eq__ and pass a `type(value) in (list, tuple)` check, then
+    # spell a zero stamp (or hide one) through its own iteration
+    # or slicing while holding different entries.
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s must be an exact list/tuple" % name)
     return value
 
