@@ -157,6 +157,28 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+    def test_hx_and_read_exact_qword(self):
+        import extended_error_slots as mod
+        for value in (True, False, -1, 1 << 64, 1.0, '0x10', None):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                mod.hx(value)
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                mod.read(b'', value, 1)
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                mod.read(b'', 0, value)
+        self.assertEqual(mod.hx(0x10), '0x10')
+        self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
+        real_sections = mod.sections
+        mod.sections = lambda data: [{'name': '.text', 'address': 0,
+                                      'size': 16, 'offset': 0, 'flags': 4}]
+        try:
+            self.assertEqual(mod.read(bytes(range(16)), 2, 3),
+                             bytes([2, 3, 4]))
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                mod.read(bytes(range(16)), 0, -1)
+        finally:
+            mod.sections = real_sections
+
 
 if __name__ == '__main__':
     unittest.main()
