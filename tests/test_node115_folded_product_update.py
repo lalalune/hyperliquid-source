@@ -109,7 +109,21 @@ class FoldedProductUpdateTests(unittest.TestCase):
         block = (1).to_bytes(8, 'little') + bytes(8) + (0x89abcdef).to_bytes(4, 'little')
         # A dict/set must not spell the state words (keys/hash
         # order), nor a list/bytearray/str the 20-byte block.
-        for words in ({1: 99, 2: 99, 3: 99}, {1, 2, 3}, 'abc', None):
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignWords(metaclass=EqMeta):
+            def __len__(self):
+                return 3
+
+            def __iter__(self):
+                return iter((1, 2, 3))
+
+        for words in ({1: 99, 2: 99, 3: 99}, {1, 2, 3}, 'abc', None,
+                      ForeignWords()):
             with self.assertRaises(ValueError):
                 bind.model(words, 4, 0, block)
         for bad_block in (list(block), bytearray(block), 'x' * 20, None):
