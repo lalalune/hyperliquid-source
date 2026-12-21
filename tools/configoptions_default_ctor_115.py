@@ -224,7 +224,13 @@ def _field(obj, name):
     # is a modelling gap refused with ValueError, not a raw
     # AttributeError part-way through destroy/copy.
     state = object.__getattribute__(obj, "__dict__")
-    if type(state) is not dict or name not in state:
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # ``name in state`` / ``state[name]``, so the model read a
+    # key that is not the documented field. Fields on arms that
+    # never read them, and unrelated extra keys, stay unread.
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("ConfigOptions is missing field %r" % name)
     return state[name]
 
