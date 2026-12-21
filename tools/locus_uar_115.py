@@ -152,6 +152,8 @@ def rel_target(data, va, length):
 
 
 def table_entry(data, table, index):
+    if type(data) is not bytes or type(table) is not int or type(index) is not int:
+        raise ValueError('table entry requires exact bytes data and int table/index')
     return table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]
 
 
@@ -163,6 +165,9 @@ def pin_check(data):
 
 
 def branch(data, site, op, length, target):
+    if (type(data) is not bytes or type(site) is not int or type(op) is not str
+            or type(length) is not int or type(target) is not int):
+        raise ValueError('branch requires exact bytes data, int site/length/target and str op')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
