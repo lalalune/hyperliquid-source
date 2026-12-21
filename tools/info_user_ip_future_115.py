@@ -181,18 +181,37 @@ def location(data, rel, va):
     return read_va(data, ptr, length).decode(), line, column
 
 
+
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('fde records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def extent(fdes, va):
     if type(va) is not int or not 0 <= va < 1 << 64:
         raise ValueError('va must be an exact qword int')
     if type(fdes) is not list:
         raise ValueError('fdes must be an exact list')
     for f in fdes:
-        if type(f) is not dict or type(f.get('start')) is not int \
-                or type(f.get('end')) is not int \
-                or not 0 <= f['start'] < f['end'] <= 1 << 64:
+        if type(f) is not dict:
             raise ValueError('fde extents must be exact qword ranges')
-        if f['start'] <= va < f['end']:
-            return f['start'], f['end']
+        start = _exact_field(f, 'start')
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int \
+                or not 0 <= start < end <= 1 << 64:
+            raise ValueError('fde extents must be exact qword ranges')
+        if start <= va < end:
+            return start, end
     raise ValueError(f'{va:#x} has no FDE')
 
 
