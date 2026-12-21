@@ -190,6 +190,29 @@ def test_hw_exact_integer_refused_before_mutation():
             raise AssertionError("allocation n accepted: %r" % (bad,))
 
 
+def test_control_ctor_counts_must_be_exact_integers():
+    # Masking in the constructor let bool alias a dword count
+    # (Control(True, True) spelled the 0x100000001 sentinel),
+    # an int subclass spell it through __and__, and float/str
+    # fault raw with TypeError instead of refusing.
+    class WideInt(int):
+        def __and__(self, other):
+            return 0
+
+    for use, weak in ((True, True), (1, False), (WideInt(1), 1),
+                      (1, WideInt(1)), (1.0, 1), (1, "1")):
+        try:
+            Control(use, weak)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "ctor count spelling accepted: %r %r" % (use, weak))
+    # Exact integers still read at dword width.
+    control = Control((1 << 32) + 5, -1)
+    assert (control.use, control.weak) == (5, (1 << 32) - 1)
+
+
 TESTS = [
     test_sizing_small,
     test_sizing_loop,
@@ -207,6 +230,7 @@ TESTS = [
     test_free_sizes,
     test_header_count_read_at_qword_width,
     test_hw_exact_integer_refused_before_mutation,
+    test_control_ctor_counts_must_be_exact_integers,
 ]
 
 

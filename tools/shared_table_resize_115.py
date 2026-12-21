@@ -96,6 +96,16 @@ class Control:
     """A libstdc++-shaped control block (vtable + use/weak counts)."""
 
     def __init__(self, use, weak):
+        # Counts are dwords read at native width, but only from
+        # exact integers: masking first let bool alias a count
+        # (Control(True, True) spelled the 0x100000001 sentinel
+        # _count refuses when assigned after construction), an
+        # int subclass spell the count through its own __and__,
+        # and float/str spellings fault raw with TypeError.
+        for name, value in (("use", use), ("weak", weak)):
+            if type(value) is not int:
+                raise ValueError(
+                    "%s count must be an exact integer" % name)
         self.use = use & MASK32
         self.weak = weak & MASK32
         self.dispose_calls = 0
