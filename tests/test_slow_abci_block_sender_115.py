@@ -92,5 +92,34 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to extent() through dict
+        # lookup. Exact stored keys behave the same, and fields
+        # an arm never reaches stay unread.
+
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = [{'start': 0x1000, 'end': 0x1010},
+                {'start': 0x9000, 'end': 0xA000}]
+        self.assertEqual(packet.extent(good, 0x1008), (0x1000, 0x1010))
+        for field in ('start', 'end'):
+            with self.assertRaises(ValueError):
+                packet.extent([respell(good[0], field), good[1]], 0x1008)
+        self.assertEqual(
+            packet.extent([good[0], respell(good[1], 'start')], 0x1008),
+            (0x1000, 0x1010))
+        self.assertEqual(
+            packet.extent([{'start': 0x9000, Resp('end'): 0xA000},
+                           good[0]], 0x1008),
+            (0x1000, 0x1010))
+
 if __name__ == '__main__':
     unittest.main()
