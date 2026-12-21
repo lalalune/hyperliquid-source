@@ -279,6 +279,11 @@ class NeedExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
                 ns["need"](*args)
         ns["need"](True, "checked fact")
+        # decoded(): empty rows must reach need() as False, not [],
+        # so the failure is the intended EvidenceError message.
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "accept4_source115.py").read_text()
+        self.assertIn("need(bool(rows) and rows[0].address", src)
+        self.assertNotIn("need(rows and rows[0].address", src)
 
 
 if __name__ == '__main__':
