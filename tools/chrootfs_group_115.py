@@ -41,6 +41,14 @@ def _signed(value, bits, name):
 def _name(value):
     if type(value) is not str:
         raise ValueError("name must be a string")
+    # The name/key is a std::string byte sequence and heap_backed
+    # measures its UTF-8 byte length: a lone-surrogate spelling
+    # has no UTF-8 bytes, so it was stored/registered and only
+    # crashed raw on the heap_backed read. Refuse it up front.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("name must be UTF-8 encodable") from None
     return value
 
 
