@@ -118,6 +118,21 @@ def height_stores(data, lo, hi):
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    # Every extent record must spell start/end exactly: a
+    # str-subclass key hash-equals 'start', and an int-subclass
+    # or float start compares equal to a step address, so the
+    # hit test below accepted an extent nobody modelled; a
+    # non-dict record crashed raw in the ends map instead of
+    # refusing. Only exact str keys with exact int values are
+    # the FDE extents fde_extents produces.
+    for f in fdes:
+        if type(f) is not dict or not all(
+                any(type(key) is str and key == name for key in f)
+                and type(f[name]) is int
+                for name in ('start', 'end')):
+            raise ValueError(
+                'bind requires exact fde records with exact int '
+                'start/end')
     for step in (STEP_A, STEP_B):
         hits = [f for f in fdes if type(f) is dict and f.get('start') == step]
         if len(hits) != 1 or type(hits[0].get('end')) is not int or hits[0]['end'] <= step:
