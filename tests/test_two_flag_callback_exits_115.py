@@ -744,6 +744,39 @@ def test_native_width_exactness():
     assert mem.dword(ARENA) == 5
 
 
+def test_injected_callables_checked_before_lock():
+    # A non-callable chain stand-in is refused before the outer
+    # lock and the total subtraction, not as a raw TypeError with
+    # mutexes held and no unlock sequence.
+    for bad in (123, "x", []):
+        mem = build_170([FAKE[0]] + [KNOWN_CHAIN_FN] * 4)
+        log = []
+        try:
+            free_mem_with_cache(mem, log, THIS, 30, chain_call=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("chain_call %r accepted" % (bad,))
+        assert log == [] and mem.q(THIS + 0x10) == 100
+    # Same for both 0x606a650 callees: refused after the gates,
+    # before the lock and before +0x99 is cleared.
+    for kwargs in (dict(notify_call="x"), dict(direct_call=123)):
+        mem = build_650(flavours=[FAKE[0]])
+        log = []
+        try:
+            maybe_end_write_stall(mem, log, THIS2, LOCAL_HEAD,
+                                  **kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("%r accepted" % (kwargs,))
+        assert log == [] and mem.byte(THIS2 + 0x99) == 1
+    # A gated return never reads the callees.
+    mem = build_650(flag98=0, flavours=[FAKE[0]])
+    assert maybe_end_write_stall(mem, [], THIS2, LOCAL_HEAD,
+                                 notify_call="x") == "gated_flag"
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
