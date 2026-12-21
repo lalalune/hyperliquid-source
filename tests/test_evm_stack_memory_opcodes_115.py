@@ -315,5 +315,92 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class SpecDomainsTest(unittest.TestCase):
+    """Spec-only checks: model state the harness cannot spell is refused
+    with ValueError instead of aliasing honest cases or crashing."""
+
+    def test_out_of_domain_inputs_are_refused(self):
+        bad = [
+            lambda: t.words_for(-1),
+            lambda: t.words_for(-32),
+            lambda: t.words_for(t.M64 + 1),
+            lambda: t.words_for(1 << 70),
+            lambda: t.limbs_ok(-1),
+            lambda: t.limbs_ok(1 << 256),
+            lambda: t.count_for(0xf0),
+            lambda: t.count_for(-1),
+            lambda: t.count_for(0x54),
+            lambda: t.model(blank(0x50, len=-1)),
+            lambda: t.model(blank(0x60, len=-1)),
+            lambda: t.model(blank(0x58, len=0x401)),
+            lambda: t.model(blank(0x58, len=t.M64)),
+            lambda: t.model(blank(0x58, len=1.0)),
+            lambda: t.model(blank(0x58, len=True)),
+            lambda: t.model(blank(0x5f, spec=256, len=0)),
+            lambda: t.model(blank(0x60, spec=-1, len=0)),
+            lambda: t.model(blank(0x30, spec=999, len=0)),
+            lambda: t.model(blank(0x46, spec=6.0, len=0)),
+            lambda: t.model(blank(0x60, pc=-1, len=0)),
+            lambda: t.model(blank(0x60, pc=t.M64 + 1, len=0)),
+            lambda: t.model(blank(0x60, pcoff=-1, len=0)),
+            lambda: t.model(blank(0x60, pcoff=0x200, len=0)),
+            lambda: t.model(blank(0x7f, pcoff=0x1f0, len=0)),
+            lambda: t.model(put_words(blank(0x56, len=1, ana_len=16, bitmap=bytes([4]) + bytes(0xff), start=-1), {0: 2})),
+            lambda: t.model(put_words(blank(0x56, len=1, ana_len=-1, bitmap=bytes(0x100)), {0: 0})),
+            lambda: t.model(put_words(blank(0x56, len=1, ana_len=3000, bitmap=bytes(0x100)), {0: 2500})),
+            lambda: t.model(put_words(blank(0x56, len=1, ana_len=16, bitmap=b"\x04"), {0: 15})),
+            lambda: t.model(put_words(blank(0x56, len=1, ana_len=16, bitmap=[4] + [0] * 255), {0: 2})),
+            lambda: t.model(blank(0x59, len=0, base=-32, mlen=0)),
+            lambda: t.model(blank(0x59, len=0, mlen=-1)),
+            lambda: t.model(blank(0x59, len=0, mlen=t.M64 + 1)),
+            lambda: t.model(put_words(blank(0x51, len=1, words=-1), {0: 0})),
+            lambda: t.model(put_words(blank(0x51, len=1, borrow=-1, words=5), {0: 0})),
+            lambda: t.model(put_words(blank(0x51, len=1, base=t.M64 + 1, words=5), {0: 0})),
+            lambda: t.model(put_words(blank(0x51, len=1, base=-32, words=5), {0: 64})),
+            lambda: t.model(blank(0x50, len=1, table="ZZ")),
+            lambda: t.model(blank(0x58, len=0, table=1, start=t.CODE, pc=t.CODE)),
+            lambda: t.model(blank(0x60, len=0, stack=bytes(10))),
+            lambda: t.model(blank(0x60, len=0, stack=[0] * t.STACK_BYTES)),
+            lambda: t.model(put_words(blank(0x51, len=1, words=5, buf=bytes(10)), {0: 0})),
+            lambda: t.model(blank(0x61, len=0, code=b"\x12", pcoff=0)),
+            lambda: t.model(blank(0x30, len=0, interp=bytes(10))),
+            lambda: t.model(blank(0x46, spec=6, len=0, host=bytes(10))),
+            lambda: t.model(dict(put_words(blank(0x51, len=1, words=5), {0: 0}), op=81.0)),
+            lambda: t.model(dict(blank(0x50, len=1), op=True)),
+            lambda: t.model({k: v for k, v in blank(0x50, len=1).items() if k != "len"}),
+            lambda: t.model(blank(0x50, len=1), mut=frozenset(["bogus_mutant"])),
+            lambda: t.model(blank(0x50, len=1), mut="pop_err"),
+            lambda: t.stack_set(blank(0x50, len=1), {-1: 0}),
+            lambda: t.stack_set(blank(0x50, len=1), {0x400: 0}),
+            lambda: t.stack_set(blank(0x50, len=1), {0: 1 << 256}),
+            lambda: t.jump_target(dict(blank(0x56, len=1), mut=frozenset()), -1),
+        ]
+        for i, call in enumerate(bad):
+            with self.assertRaises(ValueError, msg="case %d" % i):
+                call()
+
+    def test_honest_spec_cases_are_unchanged(self):
+        self.assertEqual(t.words_for(0), 0)
+        self.assertEqual(t.words_for(t.M64), 1 << 59)
+        self.assertTrue(t.limbs_ok(5))
+        self.assertFalse(t.limbs_ok((1 << 256) - 1))
+        self.assertEqual(t.count_for(0x51), 250)
+        self.assertEqual(t.model(blank(0x60, len=0x3ff))["ret"], 0)
+        self.assertEqual(t.model(blank(0x60, len=0x401))["ret"], 0x2d)
+        self.assertEqual(t.model(blank(0x60, len=t.M64))["ret"], 0x2d)
+        self.assertEqual(t.model(blank(0x80, len=t.M64))["ret"], 0x2d)
+        self.assertEqual(t.model(blank(0x5f, spec=255, len=0))["ret"], 0)
+        self.assertEqual(t.model(blank(0x5f, spec=9, len=0))["ret"], 0x2b)
+        c = put_words(blank(0x56, len=1, ana_len=2048, bitmap=bytes(0xff) + bytes([0x80]), start=t.CODE), {0: 2047})
+        self.assertEqual(t.model(c)["ret"], 0)
+        self.assertIsNotNone(t.model(blank(0x59, len=0, base=64, mlen=32))["boundary"])
+        self.assertEqual(t.model(blank(0x59, len=0, base=32, mlen=32))["ret"], 0)
+        self.assertEqual(t.model(put_words(blank(0x51, len=1, words=1 << 59), {0: 0}))["ret"], 0)
+        self.assertEqual(t.model(blank(0x50, len=0), mut=frozenset(["pop_err"]))["ret"], 0x2d)
+        for op in sorted(t.OPS):
+            for c in t.cases_of(0x1234, op, "B1", scale=0.04):
+                t.model(c)
+
+
 if __name__ == "__main__":
     unittest.main()
