@@ -191,6 +191,53 @@ VTABLE_SLOTS = {
 }
 
 
+def _checked_bytes(value, name):
+    # Exact byte buffers only, as in the sibling bytewise model.
+    # Slicing alone would order spellings that are not a caller's
+    # byte span at all: a str slice subtracts str from int, an int
+    # is not subscriptable, and a list of ints reaches struct as a
+    # non-buffer -- each an incidental crash instead of a refusal.
+    # A strided view would compact, a multi-dimensional one flatten
+    # and a reversed one reverse, ordering bytes that are not
+    # adjacent in the buffer. A multi-byte-element view (itemsize
+    # > 1) is likewise not a byte span: tobytes() expands each
+    # element in native byte order, so array('H', [0x6261]) ordered
+    # as b"ab" though the caller supplied one 16-bit element.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous and value.itemsize == 1:
+        return value.tobytes()
+    raise ValueError(f"{name} must be a contiguous byte buffer")
+
+
+def _checked_ts_key(value, name):
+    """A slice carrying its trailing 8-byte U64 timestamp."""
+    data = _checked_bytes(value, name)
+    # Every wrapper body reads the trailing TS_SIZE bytes as the
+    # timestamp (Compare/CompareWithoutTimestamp subtract them,
+    # CompareTimestamp reads them at offset 0). A shorter slice
+    # holds no timestamp: a[:-TS_SIZE] silently spells the empty
+    # user key, so compare(b"abc", b"a" + ts) ordered a
+    # timestamp-less key as "" instead of refusing, and the
+    # equal-user-key arm crashed incidentally in struct.unpack_from.
+    if len(data) < TS_SIZE:
+        raise ValueError(f"{name} must hold a {TS_SIZE}-byte timestamp")
+    return data
+
+
+def _checked_flag(value, name):
+    # The has-ts flags arrive as native bools (edx/r8d, one byte:
+    # 0 or 1; the case harness spells them as those ints). Bare
+    # truthiness would let "" keep a timestamp and 2 strip one,
+    # spellings no native bool argument carries.
+    if type(value) is bool:
+        return value
+    if type(value) is int and value in (0, 1):
+        return bool(value)
+    raise ValueError(f"{name} must be an exact bool")
+
+
 def _timestamp(key, user_len):
     """Little-endian u64 timestamp stored after the user key."""
     return struct.unpack_from("<Q", key, user_len)[0]
@@ -202,6 +249,8 @@ def compare_timestamp(a, b):
     The slices ARE the timestamps: the first 8 bytes of each slice
     data are read as a little-endian u64 and compared ascending.
     """
+    a = _checked_ts_key(a, "a")
+    b = _checked_ts_key(b, "b")
     ats = struct.unpack_from("<Q", a, 0)[0]
     bts = struct.unpack_from("<Q", b, 0)[0]
     return (ats > bts) - (ats < bts)
@@ -224,6 +273,8 @@ def compare(a, b):
     keys fall through to the timestamps, compared DESCENDING (the
     larger timestamp sorts first).
     """
+    a = _checked_ts_key(a, "a")
+    b = _checked_ts_key(b, "b")
     ua, ub = a[:-TS_SIZE], b[:-TS_SIZE]
     n = min(len(ua), len(ub))
     for i in range(n):
@@ -264,6 +315,10 @@ def compare_without_timestamp(a, a_has_ts, b, b_has_ts):
     set, then a plain bytewise compare (raw memcmp value, -1/0/+1
     length tiebreak). The timestamps are never compared.
     """
+    a_has_ts = _checked_flag(a_has_ts, "a_has_ts")
+    b_has_ts = _checked_flag(b_has_ts, "b_has_ts")
+    a = _checked_ts_key(a, "a") if a_has_ts else _checked_bytes(a, "a")
+    b = _checked_ts_key(b, "b") if b_has_ts else _checked_bytes(b, "b")
     if a_has_ts:
         a = a[:-TS_SIZE]
     if b_has_ts:
