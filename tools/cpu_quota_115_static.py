@@ -70,6 +70,13 @@ class Image:
         self.md.detail = True
 
     def offset(self, va, length):
+        # A virtual address is a native qword: bool and int
+        # subclasses alias a real address (True reads va 1, a
+        # subclass can lie in the section-range comparisons),
+        # a float crashes in the refusal formatting, and a
+        # value past 2**64 is not a qword spelling at all.
+        require(type(va) is int and 0 <= va < (1 << 64),
+                'address is not a qword')
         require(type(length) is int and length > 0, 'nonpositive read')
         hits = [s['offset'] + va - s['address'] for s in self.sections
                 if s['type'] != 8 and s['address'] <= va and va + length <= s['address'] + s['size']]
