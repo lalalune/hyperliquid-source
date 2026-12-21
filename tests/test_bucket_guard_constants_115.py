@@ -157,5 +157,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_base_operands_base_and_displacements_exact(self):
+        # rsp SIB operand [rsp+0xd8] and rbx operand [rbx+1].
+        rsp = bytes([0x84, 0x24, 0xd8, 0, 0, 0, 0x90])
+        rbx = bytes([0x43, 0x01, 0, 0, 0, 0, 0, 0x90])
+
+        class LyingSet(set):
+            def __contains__(self, item):
+                return True
+
+        self.assertEqual(packet.base_operands(rsp, 4, {0xd8}), [0])
+        self.assertEqual(packet.base_operands(rbx, 3, frozenset({1})), [0])
+        for raw, base, disp in ((rsp, 99, {0xd8}), (rsp, -1, {0xd8}),
+                                (rsp, 0, {0xd8}), (rbx, 3, {True}),
+                                (rbx, 3, {1.0}), (rbx, 3, [1]),
+                                (rbx, 3, LyingSet()), (rbx, 3, {-1}),
+                                (rbx, 3, {1 << 32})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.base_operands(raw, base, disp)
+
 if __name__ == '__main__':
     unittest.main()
