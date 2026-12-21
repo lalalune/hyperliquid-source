@@ -170,3 +170,29 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_holder_keys_and_early_buffer_validation():
+    class S(str):
+        pass
+
+    for holder, label in [
+        ({"nodes": [], "buffer": "heap", "count": 0, "x": 1},
+         "extra holder field did not raise"),
+        ({"nodes": [], "buffer": "heap", "count": 0, 1: 1},
+         "non-str holder key did not raise"),
+        ({"nodes": [], "buffer": "heap", "count": 0, S("x"): 1},
+         "str-subclass holder key did not raise"),
+        # A malformed count/buffer refuses even when the chain
+        # itself is well-formed, before its ops are built.
+        (_holder([SHORT] * 3, "heap", True),
+         "bool count with nodes did not raise"),
+        (_holder([SHORT] * 3, "inlnie", 0),
+         "unknown buffer with nodes did not raise"),
+    ]:
+        try:
+            list_string_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
