@@ -305,5 +305,30 @@ class SpecDomainTests(unittest.TestCase):
         with self.assertRaises(codec.Reject):
             codec.linear(IMAGE, 0x1000, 0x1000)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = codec.Image.__new__(codec.Image)
+        img.data = bytes(0x100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.rela = {"name": ".rela.dyn", "type": 4, "flags": 2,
+                    "address": 0, "offset": 0, "size": 0}
+        img.cache = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section_of(0x1000)["size"], 0x100)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().relative_addends(set()), {})
+        for field, call in (("secs", lambda i: i.section_of(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("secs", lambda i: i.read(0x1000, 4)),
+                            ("rela", lambda i: i.relative_addends(set())),
+                            ("data", lambda i: i.relative_addends(set()))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()
