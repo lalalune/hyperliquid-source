@@ -45,8 +45,20 @@ def evaluate(image,status,basis,first,second):
   if not (0x422e2d9<=m.pc<0x422e352 or 0x422e3cd<=m.pc<0x422e3f5):raise ValueError('escaped closed fastfold')
   m.step()
  raise ValueError('step bound')
+def _exact_u64(value,name):
+ # Status, basis and every weight are native u64 words (#115):
+ # bool/float spellings compare equal to 1, and a negative or
+ # wider-than-qword value is not a word the fold can load.
+ if type(value) is not int or not 0<=value<=cpu.U64:raise ValueError(f'{name} must be an exact u64')
+ return value
+def _exact_span(values,name):
+ # A span is a plain tuple/list of u64 weights; a subclass, dict
+ # (sums its keys) or other iterable spells a different span.
+ if type(values) not in (tuple,list):raise ValueError(f'{name} must be an exact tuple or list')
+ return [_exact_u64(value,name) for value in values]
 def model(status,basis,first,second):
- total=sum(first)+sum(second)
+ status=_exact_u64(status,'status');basis=_exact_u64(basis,'basis')
+ total=sum(_exact_span(first,'first'))+sum(_exact_span(second,'second'))
  return str(int(total<=cpu.U64 and status==1 and 2*total<3*basis))
 
 import itertools,capstone
