@@ -385,6 +385,26 @@ def test_prepare_respelling_counter_refuses_store():
     assert "ready" not in holder or holder["ready"] == 0
 
 
+def test_prepare_respelling_zeroed_refuses():
+    class Resp(str):
+        pass
+    holder = make_holder()
+    element = make_element("a")
+    def prepare(el):
+        el[Resp("zeroed_0xa88")] = el.pop("zeroed_0xa88")
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 1, "first": [element],
+                         "second": []}, prepare)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled zeroed store accepted")
+    assert [type(k) for k in element if k == "zeroed_0xa88"] == [Resp]
+    # The refusal lands before the counter increment and ready.
+    assert holder == {"counter": 0, "ready": 0}
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
