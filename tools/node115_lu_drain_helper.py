@@ -129,6 +129,15 @@ def main():
     text_va, blob = text_blob()
 
     def read(va, n):
+        # bool va/n aliased 1, float va gave a float od -j argument,
+        # and va below 0x1000 / n<=0 reached od as a negative skip or
+        # count instead of erroring in the verifier itself.
+        if type(va) is not int or type(n) is not int:
+            raise TypeError("read requires exact int va and n")
+        if va < 0x1000:
+            raise ValueError("read va below 0x1000")
+        if n <= 0:
+            raise ValueError("read requires positive int n")
         off = va - 0x1000
         out = subprocess.run(["od", "-An", "-tx1", "-j", str(off),
                               "-N", str(n), BINARY],
