@@ -149,6 +149,8 @@ def rel_target(data, va, length):
     # reported a target no instruction at va encodes.
     if length != 2 and length < 5:
         raise ValueError('rel target requires a rel8 or rel32 instruction length')
+    if va < 0:
+        raise ValueError('rel target requires a non-negative instruction address')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
