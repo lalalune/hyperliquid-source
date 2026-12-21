@@ -381,6 +381,30 @@ class InputAndStatusControls(unittest.TestCase):
             re21.frame_status({'result': 'unknown'}, 0)
         self.assertEqual(re21.frame_status({'result': 'provider-call', 'rounds': 2}, 1), 0x23)
 
+
+    def test_respelled_decision_fields_refuse(self):
+        # A str-subclass key hash-equal to 'result'/'rounds' in
+        # a decision record supplied that field to frame_status()
+        # through dict lookup. Exact stored keys behave the
+        # same, and an error decision's respelled 'rounds' stays
+        # unread.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'result': 'provider-call', 'rounds': 2}
+        self.assertEqual(re21.frame_status(good, 1), 0x23)
+        self.assertEqual(re21.frame_status(good, 2), 2)
+        with self.assertRaises(ValueError):
+            re21.frame_status(respell(good, 'result'), 2)
+        with self.assertRaises(ValueError):
+            re21.frame_status(respell(good, 'rounds'), 2)
+        self.assertEqual(re21.frame_status({'result': 'gas-error', Resp('rounds'): 2}, 0), 0x23)
+
     def test_depth_and_journal_counter_saturation(self):
         for before, after in ((0, 0), (1, 0), (2, 1), (re21.MASK64, re21.MASK64 - 1)):
             with self.subTest(before=before):
