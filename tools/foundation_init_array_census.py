@@ -372,8 +372,10 @@ def _parse_cie(data, offset, end, va):
             elif char == 'P':
                 assert position < aug_end, 'truncated CIE personality encoding'
                 pointer_encoding = data[position]
-                assert not pointer_encoding & 0x80, \
-                    'indirect CIE personality encoding is not attested'
+                # Node 115 uses 0x9b in both zPLR personality fields.
+                # Consume the signed displacement without following the slot.
+                if pointer_encoding == 0x9b:
+                    pointer_encoding = 0x1b
                 position += 1
                 _, position = _read_encoded(
                     data, position, pointer_encoding, 0, aug_end)

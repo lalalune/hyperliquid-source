@@ -346,6 +346,11 @@ def parse_cie(buf, pos, section_va, end=None):
                 pointer_enc = record[cursor]
                 cursor += 1
                 need(pointer_enc != 0xFF, "CIE personality encoding is omitted")
+                # The two node 115 zPLR CIEs use an indirect, PC-relative
+                # signed dword. Consume the slot displacement only. Nothing
+                # here needs the function pointer stored in that slot.
+                if pointer_enc == 0x9B:
+                    pointer_enc = 0x1B
                 _, cursor = encoded(record[:aug_end], cursor, pointer_enc,
                                     section_va + cursor, section_va)
             elif char == "L":
@@ -395,18 +400,20 @@ def parse_eh_frame(buf, section_va):
             need(cie is not None and cie_va < section_va + pos,
                  "FDE at 0x%x references unknown CIE 0x%x"
                  % (section_va + pos, cie_va))
-            cursor = body + 4
-            start, cursor = encoded(buf[:end], cursor, cie["fde_enc"],
-                                    section_va + cursor, section_va)
-            size, cursor = encoded(buf[:end], cursor, cie["fde_enc"] & 0x0F,
-                                   section_va + cursor, section_va)
+            # Bound all three reads to this FDE. Copying the entire section
+            # prefix for each field makes a full scan quadratic.
+            payload = buf[body + 4:end]
+            field_va = section_va + body + 4
+            start, cursor = encoded(payload, 0, cie["fde_enc"], field_va, section_va)
+            size, cursor = encoded(payload, cursor, cie["fde_enc"] & 0x0F,
+                                   field_va + cursor, section_va)
             need(start != 0, "FDE at 0x%x has a zero initial location"
                  % (section_va + pos))
             need(size > 0, "FDE at 0x%x has a zero address range"
                  % (section_va + pos))
             if cie["augmentation"].startswith("z"):
-                aug_len, cursor = uleb(buf[:end], cursor)
-                need(cursor + aug_len <= end,
+                aug_len, cursor = uleb(payload, cursor)
+                need(cursor + aug_len <= len(payload),
                      "FDE augmentation data overruns its record")
             fdes.append({"record_va": section_va + pos, "start": start, "size": size})
         pos = end
