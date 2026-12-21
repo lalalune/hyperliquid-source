@@ -107,7 +107,12 @@ def _lookup(mapping, target, name):
     if type(mapping) is not dict:
         raise ValueError("%s map must be an exact dict" % name)
     target = _ptr(target, name)
-    found = None
+    # None is a storable (malformed) record value, not a missing
+    # marker: using it as the sentinel let a None record hide a
+    # second spelling of the reached address, so the collision
+    # below never fired and the walk read the second record.
+    missing = object()
+    found = missing
     for key, value in mapping.items():
         # A bool/float/int-subclass key hashes equal to the
         # integer address it aliases: it refuses only when it
@@ -128,11 +133,11 @@ def _lookup(mapping, target, name):
         if aliasing:
             raise ValueError("%s is not a pointer value: %r"
                              % (name, key))
-        if found is not None:
+        if found is not missing:
             raise ValueError("%s keys collide at %r"
                              % (name, target))
         found = value
-    if found is None:
+    if found is missing:
         raise KeyError(target)
     return found
 
