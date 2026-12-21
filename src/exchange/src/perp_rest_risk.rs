@@ -460,7 +460,12 @@ impl Exchange {
                 .or(fallback);
             (0, u32::from(tier.unwrap_or(3).min(20)))
         };
-        if leverage == 0 {
+        // 0x4483bb0 never tests the leverage. From the rest entry a zero is
+        // a divisor only at 0x4483f5e and 0x4483f73 (stored row) and at
+        // 0x44840db and 0x44840e7 (row after the append), so `margin`
+        // refuses at those two points. Release is not replayed with a zero
+        // and keeps its refusal before the index.
+        if leverage == 0 && reservation.is_none() {
             return Err(OrderError::InvalidLayout);
         }
         // 0x4487834 appends to the same +0xa8 user consulted for limits.

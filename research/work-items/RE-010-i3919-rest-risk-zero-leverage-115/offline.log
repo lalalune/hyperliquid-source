@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4483bb0 leverage divisions 4 quantity divisions 4
+vectors 888 divide faults 385 returns 503
+  0x4483f5e 68
+  0x4483f73 231
+  0x44840db 56
+  0x44840e7 30
+  0x8000000000000003 155
+  0x8000000000000004 85
+  0x800000000000001b 263
+instruction mutations detected 6
+vectors.tsv sha256 87c1de39a7539df152414f3c87762c13138ba4588d48d0cb0ba82518ce207872
+rust: test every_fault_address_and_control_is_present ... ok
+rust: test result: ok. 3 passed
+rust: test zero_leverage_refuses_exactly_where_115_divides ... ok
+rust: test zero_leverage_returns_when_115_does_not_divide ... ok
