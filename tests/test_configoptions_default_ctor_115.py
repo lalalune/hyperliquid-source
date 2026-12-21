@@ -187,6 +187,29 @@ check(m.bbtopen_gate(True, False) is True, "gate: name, no transform")
 check(m.bbtopen_gate(True, True) is False, "gate: name, transform present")
 check(m.bbtopen_gate(False, False) is False, "gate: no name")
 check(m.bbtopen_gate(False, True) is False, "gate: no name, transform")
+# Presence is an exact bool: "false"/1/None spellings must not
+# flip the gate through bool() truthiness.
+for bad_gate in (("false", False), (True, "false"), (1, 0),
+                 (None, None), ([], [])):
+    try:
+        m.bbtopen_gate(*bad_gate)
+    except ValueError:
+        check(True, "non-bool gate presence refused")
+    else:
+        check(False, "non-bool gate presence refused")
+# A str-subclass offset is not the exact field name.
+class _Offset(str):
+    pass
+
+
+_cfg = m.ConfigOptions.default()
+try:
+    _cfg.apply_override(_Offset("+0x00"), 1)
+except ValueError:
+    check(_cfg.flags() == (0, 1, 1, 1, 0),
+          "str-subclass offset refused, mutating nothing")
+else:
+    check(False, "str-subclass offset refused")
 
 # --- Persist +0x30 conditional ------------------------------------------
 check(m.persist_scalar30(None) == 0x80000, "Persist keeps default on null")
