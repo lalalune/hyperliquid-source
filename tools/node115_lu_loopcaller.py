@@ -105,7 +105,12 @@ def main():
         fail("binary size mismatch")
     if FDE_END - FDE_START != 871:
         fail("FDE size mismatch")
-    off = lambda va: va - 0x1000
+    def off(va):
+        if type(va) is not int:
+            raise TypeError("off requires exact int va")
+        if va < 0x1000:
+            raise ValueError("off va below 0x1000")
+        return va - 0x1000
     # Entry is push %r15; push %r14 -- deliberately NOT endbr64.
     if data[off(FDE_START):off(FDE_START) + 4] != bytes.fromhex("41574156"):
         fail("entry is not the push sequence")
