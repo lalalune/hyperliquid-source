@@ -119,11 +119,24 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def _exact_qword(value: int, name: str) -> int:
+    # Addresses and extents are native qwords: bool is an int
+    # subclass, so True would otherwise alias address/size 1, a
+    # negative size slices backwards from the end of the image
+    # (read(data, 0, -1) returned all but the last byte), and a
+    # value above 2**64 - 1 names no address the binary can hold.
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError(f"{name} must be an exact qword")
+    return value
+
+
 def hx(value: int) -> str:
-    return f"0x{value:x}"
+    return f"0x{_exact_qword(value, 'value'):x}"
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
+    va = _exact_qword(va, "va")
+    size = _exact_qword(size, "size")
     for sec in sections(data):
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
