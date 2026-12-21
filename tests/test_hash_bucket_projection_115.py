@@ -169,6 +169,69 @@ def test_hash_callee_must_be_callable():
     assert m.project(0x1000, 0x1000 + 56, b"k", lambda k: 0) == 0x1000
 
 
+
+def test_projection_refuses_nonwhole_spans():
+    # A span that is not a whole number of 56-byte entries is not
+    # a table the window can project into: before, a 55-byte span
+    # bucketed near 2**64/7 and a 3-entries-plus-8 span bucketed
+    # near 2**64, both far past the table.
+    for span in (1, 55, 57, 100, 56 * 3 + 8, 56 * 5 + 8):
+        for fn in (lambda s=span: m.bucket_index(MASK64, s),
+                   lambda s=span: m.entry_address(0x1000, MASK64, s)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-whole span %r accepted" % span)
+
+
+def test_projection_refuses_negative_and_wide_spans():
+    # The span is a signed-64 difference of two host fields: a
+    # negative span (end before base) bucketed near 2**64, and a
+    # span past 2**64 aliased its low qword (2**64 + 56 read as
+    # a one-entry table).
+    for span in (-56, -1, 1 << 63, (1 << 64) + 56, (1 << 64) + 55):
+        try:
+            m.bucket_index(MASK64, span)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out-of-domain span %r accepted" % span)
+
+
+def test_project_refuses_unspellable_span_before_hash():
+    # project refuses an end-before-base or non-whole span before
+    # the hash callee runs, as with the key shape.
+    calls = []
+
+    def recording_hash(key):
+        calls.append(key)
+        return MASK64
+
+    for base, end in ((0x2000, 0x1000), (0x1000, 0x1000 + 100),
+                      (0x1000, 0x1000 + 55)):
+        try:
+            m.project(base, end, b"k", recording_hash)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unspellable span accepted")
+    assert calls == []
+    assert m.project(0x1000, 0x1000 + 56, b"k", recording_hash) == 0x1000
+
+
+def test_projection_whole_spans_unchanged():
+    # Whole-entry spans (and the empty table) project exactly as
+    # before: bucket in [0, entries), address on an entry stride.
+    assert m.bucket_index(MASK64, 0) == 0
+    assert m.entry_address(0x1000, MASK64, 0) == 0x1000
+    for entries in (1, 2, 3, 7, 1000):
+        span = 56 * entries
+        assert m.bucket_index(0, span) == 0
+        assert m.bucket_index(MASK64, span) == entries - 1
+        addr = m.entry_address(0x1000, MASK64, span)
+        assert addr == 0x1000 + 56 * (entries - 1)
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
