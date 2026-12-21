@@ -84,6 +84,10 @@ def record_intervals(record):
 
 
 def check(name, ok, detail=""):
+    # A truthy spelling (1, "false") passed as the checked fact, and
+    # a non-str name/detail crashed the report line instead of recording.
+    if type(name) is not str or type(ok) is not bool or type(detail) is not str:
+        raise TypeError('check requires exact str name/detail and bool ok')
     print(("ok: " if ok else "FAIL: ") + name + ((" " + detail) if detail else ""))
     if not ok:
         FAILURES.append(name)
