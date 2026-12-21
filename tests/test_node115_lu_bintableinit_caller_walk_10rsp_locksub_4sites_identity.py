@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 from collections import Counter
 
@@ -469,6 +470,45 @@ class IdentityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
         self.assertEqual(ins.main(evil), 2)
+
+
+    def test_malformed_prior_record_fails_skipped_check(self):
+        # Regression: an unreadable/malformed prior records.json must
+        # fail the collector check, not be silently excluded while
+        # disjointness passes on the remaining priors.
+        with tempfile.TemporaryDirectory() as tmp:
+            good = os.path.join(tmp, "good-records.json")
+            bad_json = os.path.join(tmp, "bad-records.json")
+            bad_range = os.path.join(tmp, "bad-range-records.json")
+            missing = os.path.join(tmp, "missing-records.json")
+            with open(good, "w", encoding="utf-8") as fh:
+                json.dump({"exhibits": [{"range": "0x1000..0x2000"}]}, fh)
+            with open(bad_json, "w", encoding="utf-8") as fh:
+                fh.write('{"exhibits":}')
+            with open(bad_range, "w", encoding="utf-8") as fh:
+                json.dump({"exhibits": [{"range": "garbage"}]}, fh)
+            priors, skipped = ins.scan_priors(
+                [good, bad_json, bad_range, missing])
+            self.assertEqual(priors, [(0x1000, 0x2000)])
+            self.assertEqual(skipped, [3])
+            before = len(ins.fails)
+            ins.check_priors_skipped(skipped)
+            self.assertEqual(len(ins.fails), before + 1)
+            self.assertEqual(ins.fails[-1], "collector skipped 0")
+            del ins.fails[before:]
+            priors, skipped = ins.scan_priors([good])
+            self.assertEqual((priors, skipped), ([(0x1000, 0x2000)], [0]))
+            before = len(ins.passes)
+            ins.check_priors_skipped(skipped)
+            self.assertEqual(len(ins.passes), before + 1)
+            self.assertEqual(ins.passes[-1], "collector skipped 0")
+            del ins.passes[before:]
+        for call in (lambda: ins.scan_priors("records.json"),
+                     lambda: ins.check_priors_skipped([True]),
+                     lambda: ins.check_priors_skipped([]),
+                     lambda: ins.check_priors_skipped([-1])):
+            with self.assertRaises(ValueError):
+                call()
 
     def test_main_identity(self):
         ins._validate_tables()
