@@ -44,10 +44,15 @@ def _section_record(text):
     # offsets: bool/float spellings compare and subtract exactly
     # like the integers they alias, so a call could verify
     # against a section spelled at True or 4096.0, and a missing
-    # field crashed with KeyError instead of refusing.
+    # field crashed with KeyError instead of refusing. They are
+    # ELF64 qwords (sh_addr/sh_offset/sh_size), so a negative or
+    # over-wide spelling is malformed too: offset=-len(data)
+    # sliced from the buffer tail and verified a call at a file
+    # offset no ELF section can spell.
     if type(text) is not dict \
             or any(type(k) is not str for k in text) \
             or any(type(text.get(k)) is not int
+                   or not 0 <= text.get(k) <= (1 << 64) - 1
                    for k in ('address', 'offset', 'size')):
         raise ValueError(
             'section record requires exact dict with int '

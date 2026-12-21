@@ -116,6 +116,14 @@ class ExactTypeControls(unittest.TestCase):
                     {"address": 4096.0, "offset": 0, "size": 0x100},
                     {"address": 0x1000, "offset": False, "size": 0x100},
                     {"address": 0x1000, "offset": 0, "size": 256.0},
+                    {"address": 0x1000, "offset": -len(data),
+                     "size": 0x100},
+                    {"address": -0x1000, "offset": 0, "size": 0x100},
+                    {"address": 0x1000, "offset": 0, "size": -1},
+                    {"address": 1 << 64, "offset": 0, "size": 0x100},
+                    {"address": 0x1000, "offset": 1 << 64,
+                     "size": 0x100},
+                    {"address": 0x1000, "offset": 0, "size": 1 << 64},
                     {"address": 0x1000, "offset": 0}):
             with self.assertRaisesRegex(ValueError, "section record"):
                 T.verify_call(data, bad, 0x1000, "direct", 0x2000)
