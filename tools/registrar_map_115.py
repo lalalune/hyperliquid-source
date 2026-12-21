@@ -86,6 +86,21 @@ class LogicError(Exception):
     """std::logic_error raised by the string helper on a null input."""
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     """Flat address-keyed fields plus allocation tracking and an ops log."""
 
@@ -97,6 +112,7 @@ class Memory:
         self.ops = []
 
     def alloc(self, size):
+        _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
         size = _size(size, "allocation size")
         addr = _addr(self.next_addr, "next address")
         if addr in self.cells:
@@ -108,6 +124,7 @@ class Memory:
         return addr
 
     def free(self, addr, size):
+        _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
         addr = _addr(addr)
         size = _size(size, "free size")
         if addr not in self.cells:
@@ -120,12 +137,14 @@ class Memory:
         self.ops.append(("free", addr, size))
 
     def put(self, addr, off, value):
+        _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
         # Address arithmetic wraps at qword width: a field at
         # 2^64-8 + 8 is the field at 0.
         self.fields[(_addr(addr) + _size(off, "offset"))
                     & ((1 << 64) - 1)] = value
 
     def get(self, addr, off, default=None):
+        _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
         return self.fields.get(
             (_addr(addr) + _size(off, "offset"))
             & ((1 << 64) - 1), default)
@@ -263,9 +282,11 @@ class RegistrarMap:
         self.addr = _addr(addr, "map address")
 
     def _set(self, off, value):
+        _require_fields(self, "mem", "addr")
         self.mem.put(self.addr, off, value)
 
     def _get(self, off, default=None):
+        _require_fields(self, "mem", "addr")
         return self.mem.get(self.addr, off, default)
 
     @property
