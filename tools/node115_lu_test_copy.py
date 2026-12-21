@@ -5,8 +5,39 @@ import shutil
 import tempfile
 
 
+def _exact_path(name, value):
+    # Only an exact str or the platform Path type spells a path
+    # here: a str/Path subclass (or bytes/None/list) must not
+    # decide which tree gets copied into the isolated base.
+    if type(value) is not str and type(value) is not type(Path()):
+        raise ValueError(f"{name} must be an exact str or Path")
+    return Path(value)
+
+
+def _relative_path(name, value):
+    path = _exact_path(name, value)
+    # packet_rel/verifier_rel name locations inside both the
+    # source root and the isolated base. An absolute spelling
+    # discards the base in ``base / rel`` and a ``..`` spelling
+    # walks out of it, so the copy/mkdir side effects landed
+    # outside the isolation (or crashed raw) instead of
+    # refusing before anything was created.
+    if not path.parts or path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"{name} must be a relative path inside the root")
+    return path
+
+
 def packet_copy(root, packet_rel, verifier_rel, tag):
-    root = Path(root)
+    root = _exact_path("root", root)
+    packet_rel = _relative_path("packet_rel", packet_rel)
+    verifier_rel = _relative_path("verifier_rel", verifier_rel)
+    # tag becomes part of the mkdtemp prefix: a slash/dot
+    # spelling escapes the temp directory naming, and a
+    # non-str crashed raw in the f-string join.
+    if type(tag) is not str or not tag or not all(
+            "a" <= char <= "z" or "A" <= char <= "Z"
+            or "0" <= char <= "9" or char in "-_" for char in tag):
+        raise ValueError("tag must be an exact str of [A-Za-z0-9_-]")
     base = Path(tempfile.mkdtemp(prefix=f"node115-lu-{tag}-"))
     try:
         (base / verifier_rel).parent.mkdir()
