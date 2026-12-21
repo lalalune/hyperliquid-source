@@ -1195,6 +1195,8 @@ class Trapped(Exception):
 
 
 def u64(buf, at):
+    if type(buf) not in (bytes, bytearray) or type(at) is not int or not 0 <= at <= len(buf) - 8:
+        raise ValueError('u64 requires exact bytes/bytearray buf and exact int offset in range')
     return int.from_bytes(buf[at:at + 8], "little")
 
 
