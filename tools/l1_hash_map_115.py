@@ -103,15 +103,25 @@ FIXED = {
 }
 
 
+def _qword(value, name):
+    # A native address is an unsigned qword: exact int, no sign, no wrap.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError('%s must be an exact int in the unsigned qword range' % name)
+    return value
+
+
 def count_in(data, fdes, target, start):
-    if type(data) is not bytes or type(fdes) is not list or type(target) is not int or type(start) is not int:
-        raise ValueError('count_in requires exact bytes/list/int/int operands')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('count_in requires exact bytes/list operands')
+    _qword(target, 'count_in target')
+    _qword(start, 'count_in start')
     return sum(1 for va in direct_calls(data, target) if frame(fdes, va) == start)
 
 
 def location(data, va):
-    if type(data) is not bytes or type(va) is not int:
-        raise ValueError('location requires exact bytes data and int va')
+    if type(data) is not bytes:
+        raise ValueError('location requires exact bytes data')
+    _qword(va, 'location va')
     rel = relative_relocations(data)
     ptr = rel[va]
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
