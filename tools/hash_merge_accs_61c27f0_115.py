@@ -120,15 +120,22 @@ def merge_accs(acc, secret, start):
     # Exact list/tuple only: a dict of eight int keys would
     # iterate its keys (the accumulator values never read), and
     # an 8-byte bytes/bytearray would spell each accumulator
-    # qword as a single byte.
-    if type(acc) not in (list, tuple) or len(acc) != 8:
+    # qword as a single byte. Identity, not membership: a
+    # metaclass __eq__ can lie and pass a `type(acc) in
+    # (list, tuple)` check for a class that is neither.
+    if (type(acc) is not list and type(acc) is not tuple) or \
+            len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
     # Exact buffer types only, like the exact list/tuple and
     # exact-int checks above: a bytes/bytearray subclass can
     # override __bytes__ so bytes(secret) below reads a secret
     # window that is not the buffer handed in, which the native
     # body's plain 64-byte read at rsi can never do.
-    if type(secret) not in (bytes, bytearray, memoryview) or (
+    # Identity here too, for the same metaclass reason: a
+    # lying __eq__ must not let a non-buffer spell the secret
+    # window through __bytes__.
+    if (type(secret) is not bytes and type(secret) is not bytearray
+            and type(secret) is not memoryview) or (
             type(secret) is memoryview and (secret.ndim != 1
                                             or not secret.c_contiguous)):
         # bytes() compacts a strided view into a 64-byte window
