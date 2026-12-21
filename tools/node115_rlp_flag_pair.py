@@ -29,12 +29,45 @@ CALLS = ((0x2986efd,0x298f160),(0x298737d,0x298f160),
 SLOTS = {0x64df508:(6,"memcpy",0),0x64df520:(8,None,0x1681da0),
          0x64df848:(8,None,0x1681e40)}
 
+def _exact_bytes(data):
+    # The capture is pinned by digest: a mutable bytearray/memoryview
+    # could change between the hash check and the body reads, so only
+    # exact bytes (as elf_index.sections already requires) may alias it.
+    if type(data) is not bytes:
+        raise ValueError("Node115 capture must be exact bytes")
+    return data
+
+def _exact_int(value, label, limit):
+    # Native fields are dwords/qwords: bool, int subclasses, floats and
+    # out-of-width values must not alias a virtual address or section
+    # field (True reading as VA 1) or crash raw in the slice below.
+    if type(value) is not int or not 0 <= value < limit:
+        raise ValueError("%s is not an exact native-width integer: %r"
+                         % (label, value))
+    return value
+
 def body(data, secs, start, end):
+    _exact_bytes(data)
+    start=_exact_int(start,"start",1<<64)
+    end=_exact_int(end,"end",1<<64)
+    if type(secs) is not list:
+        raise ValueError("sections are not an exact list: %r" % (secs,))
+    for s in secs:
+        if type(s) is not dict:
+            raise ValueError("section is not an exact dict: %r" % (s,))
+        _exact_int(s.get("type"),"section type",1<<32)
+        _exact_int(s.get("flags"),"section flags",1<<32)
+        _exact_int(s.get("address"),"section address",1<<64)
+        _exact_int(s.get("offset"),"section offset",1<<64)
+        _exact_int(s.get("size"),"section size",1<<64)
     matches=[s for s in secs if s["type"]!=8 and s["flags"]&4
              and s["address"]<=start<end<=s["address"]+s["size"]]
     if len(matches)!=1: raise ValueError("Ambiguous executable extent")
     s=matches[0];off=s["offset"]+start-s["address"]
-    return data[off:off+end-start]
+    raw=data[off:off+end-start]
+    if len(raw)!=end-start:
+        raise ValueError("Executable extent lies outside the capture")
+    return raw
 
 def decoded(data, secs, start, end):
     from capstone import Cs, CS_ARCH_X86, CS_MODE_64
@@ -46,6 +79,8 @@ def decoded(data, secs, start, end):
              "mnemonic":i.mnemonic,"operands":i.op_str} for i in instructions]
 
 def gnu_rows(text):
+    if type(text) is not str:
+        raise ValueError("GNU objdump text must be exact str: %r" % (text,))
     rows=[]
     for line in text.splitlines():
         parts=line.split("\t")
@@ -58,6 +93,7 @@ def gnu_rows(text):
     return rows
 
 def relocations(data):
+    _exact_bytes(data)
     sh=struct.unpack_from("<Q",data,40)[0]
     size,n,ni=struct.unpack_from("<HHH",data,58)
     rows=[struct.unpack_from("<IIQQQQIIQQ",data,sh+i*size) for i in range(n)]
@@ -80,6 +116,7 @@ def relocations(data):
     return {hex(k):list(v) for k,v in sorted(result.items())}
 
 def facts(data):
+    _exact_bytes(data)
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=TARGET:
         raise ValueError("Wrong complete Node115 artifact")
     secs,table=unwind_index(data)
