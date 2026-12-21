@@ -72,7 +72,20 @@ def immediate(raw, kind):
     return int.from_bytes(raw, 'little', signed=True)
 
 
+def _virtual_address(value, name):
+    # A native virtual address is an exact qword: bool/float/str lookalikes
+    # and values outside 0..2**64-1 must not enter the evidence record.
+    if type(value) is not int or not 0 <= value <= MASK:
+        raise ValueError(f'{name} is not an exact qword virtual address')
+    return value
+
+
 def decode(body, base=START):
+    _virtual_address(base, 'base')
+    if not body:
+        raise ValueError('body is empty')
+    if base + len(body) - 1 > MASK:
+        raise ValueError('body extends past the qword address space')
     rows, pos = [], 0
     while pos < len(body):
         for prefix in PREFIXES:
@@ -260,9 +273,10 @@ def frame(fde, cie):
 
 
 def direct_target(site, data):
+    _virtual_address(site, 'site')
     if len(data) != 5 or data[0] not in (0xe8, 0xe9):
         raise ValueError('not a rel32 direct call or jump')
-    return site + 5 + struct.unpack_from('<i', data, 1)[0]
+    return _virtual_address(site + 5 + struct.unpack_from('<i', data, 1)[0], 'target')
 
 
 def check_reference(site, data):
