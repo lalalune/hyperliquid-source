@@ -115,5 +115,27 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+class Va2offExactTests(_ut.TestCase):
+    def test_va2off_exact_int_address(self):
+        class EvilInt(int):
+            def __le__(self, other):
+                return True
+
+            def __lt__(self, other):
+                return True
+
+            def __sub__(self, other):
+                return 0
+
+        for bad in (float(TOOL_MOD.TEXT_VA), True, "x",
+                    EvilInt(TOOL_MOD.TEXT_VA)):
+            with self.assertRaisesRegex(ValueError, "exact integer"):
+                TOOL_MOD.va2off(bad)
+        self.assertEqual(TOOL_MOD.va2off(TOOL_MOD.TEXT_VA),
+                         TOOL_MOD.TEXT_OFF)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.va2off(0)
+
+
 if __name__ == "__main__":
     unittest.main()
