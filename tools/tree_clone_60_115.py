@@ -40,10 +40,16 @@ def _field(node, name):
     """Read a modelled field, refusing a deleted one cleanly."""
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
-    try:
-        return node.__dict__[name]
-    except KeyError:
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # ``node.__dict__[name]``, so the clone read a key that is
+    # not the documented field. The source link is never read
+    # here, and unrelated extra keys stay unread.
+    state = node.__dict__
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
         raise ValueError("node is missing field %r" % name)
+    return state[name]
 
 
 class TreeNode:
