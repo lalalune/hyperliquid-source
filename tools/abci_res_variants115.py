@@ -218,6 +218,20 @@ def verify_digest(data, expected=TARGET_SHA256):
     require(hashlib.sha256(data).hexdigest() == expected, 'artifact SHA-256 mismatch')
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Map a complete range to exactly one file-backed allocated section."""
     def __init__(self, data):
@@ -225,6 +239,7 @@ class Image:
         self.sections = _exact_section_rows(sections(data))
 
     def offset(self, va, size):
+        _require_fields(self, "data", "sections")
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid virtual address or size')
         matches = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2
@@ -236,11 +251,13 @@ class Image:
         return off
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         _exact_data(self.data)
         off = self.offset(va, size)
         return bytes(self.data[off:off + size])
 
     def unique_section(self, name):
+        _require_fields(self, "data", "sections")
         require(type(name) is str, 'invalid section name')
         rows = [s for s in self.sections if s['name'] == name and s['type'] != 8]
         require(len(rows) == 1, 'missing or duplicate file-backed section')
