@@ -36,9 +36,22 @@ def test_count_single_and_multiple_entries():
     assert count_getter(member(0x1000, 0x1050)) == (1, 5)
 
 
-def test_count_odd_span_uses_arithmetic_shift():
-    # 24 bytes is one whole entry plus a remainder: sar gives 1, not 2.
-    assert count_getter(member(0x1000, 0x1018)) == (1, 1)
+def test_count_span_must_be_whole_entries():
+    # The range holds 16-byte entries: an 8-byte span sar-floored
+    # to an empty range and a 24-byte span aliased a one-entry
+    # range, counts no whole-entry range can spell.
+    for span in (8, 24, 40, 56, -8, -24, 1, 15):
+        try:
+            count_getter(member(0x1000, 0x1000 + span))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("span %r accepted" % span)
+    # Whole-entry spans keep the sar counts, negative ones too.
+    assert count_getter(member(0x1000, 0x1000)) == (1, 0)
+    assert count_getter(member(0x1000, 0x1010)) == (1, 1)
+    assert count_getter(member(0x1000, 0xFF0)) == (1, -1)
+    assert count_getter(member(0x1000, 0xFE0)) == (1, -2)
 
 
 def test_count_negative_span_is_negative():
