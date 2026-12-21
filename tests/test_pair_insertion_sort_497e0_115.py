@@ -103,6 +103,30 @@ class PairInsertionSortTest(unittest.TestCase):
         self.assertEqual(insertion_sort(((2, 20), (1, 10))),
                          [(1, 10), (2, 20)])
 
+    def test_lying_metaclass_range_refused(self):
+        # `type(pairs) in (list, tuple)` compares with ==, so a
+        # subclass whose metaclass __eq__ always answers True used
+        # to spell itself an exact range.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+
+        class EvilList(list, metaclass=LyingMeta):
+            pass
+
+        class EvilTuple(tuple, metaclass=LyingMeta):
+            pass
+
+        for pairs in (EvilList([(2, 20), (1, 10)]),
+                      EvilTuple(((2, 20), (1, 10)))):
+            with self.assertRaises(ValueError):
+                insertion_sort(pairs)
+        self.assertEqual(insertion_sort([(2, 20), (1, 10)]),
+                         [(1, 10), (2, 20)])
+        self.assertEqual(insertion_sort(((2, 20), (1, 10))),
+                         [(1, 10), (2, 20)])
+
 
 if __name__ == "__main__":
     unittest.main()
