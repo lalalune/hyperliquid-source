@@ -109,6 +109,44 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact qword'):
             packet.str_name(b'', {0x64aa220: float(0x929ae3)}, 0x64aa220)
 
+    def test_render_exact_evidence_shape(self):
+        self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+        class DictSub(dict):
+            pass
+
+        class StrSub(str):
+            pass
+
+        class IntSub(int):
+            pass
+
+        for bad in (DictSub(a=1), [('a', 1)], 'a', None):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(bad)
+        for bad in ({1: 'a'}, {True: 'a'}, {StrSub('a'): 1}, {'a': {1: 2}}):
+            with self.assertRaisesRegex(ValueError, 'exact text keys'):
+                packet.render(bad)
+        for bad in ({'a': float('nan')}, {'a': 1.5}, {'a': (1,)}, {'a': b'x'},
+                    {'a': StrSub('x')}, {'a': IntSub(1)}, {'a': [{'b': float('inf')}]}):
+            with self.assertRaisesRegex(ValueError, 'exact evidence values'):
+                packet.render(bad)
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        cyclic_dict = {}
+        cyclic_dict['self'] = cyclic_dict
+        deep = current = []
+        for _ in range(3000):
+            nxt = []
+            current.append(nxt)
+            current = nxt
+        for bad in ({'a': cyclic_list}, {'a': cyclic_dict}, {'a': deep}):
+            with self.assertRaisesRegex(ValueError, 'exact evidence values'):
+                packet.render(bad)
+        shared = [1]
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         b'{\n  "a": [\n    1\n  ],\n  "b": [\n    1\n  ]\n}\n')
+
 
 if __name__ == '__main__':
     unittest.main()
