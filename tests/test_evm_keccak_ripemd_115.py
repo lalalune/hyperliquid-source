@@ -191,5 +191,24 @@ class PacketTests(unittest.TestCase):
         self.assertGreaterEqual(measure["cases"], 10000)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del mem.heap crashed reset() with AttributeError only
+        # after the stack had already been refilled.
+        mem = t.Memory(None)
+        mem.stack[0] = 0
+        del mem.heap
+        with self.assertRaises(ValueError):
+            mem.reset()
+        self.assertEqual(mem.stack[0], 0)
+        mem = t.Memory(None)
+        del mem.statics
+        with self.assertRaises(ValueError):
+            mem.read(t.HEAP_BASE, 8)
+        mem = t.Memory(None)
+        mem.write(t.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(mem.read(t.HEAP_BASE, 8), 0x1122334455667788)
+
 if __name__ == "__main__":
     unittest.main()
