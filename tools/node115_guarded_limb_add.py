@@ -163,7 +163,42 @@ def model(count, lower, upper):
     return count - 1, (lower + upper) % (1 << 256), 0
 
 
+def _exact_evidence(value, seen=()):
+    # collect() returns plain JSON evidence: exact dicts with exact
+    # UTF-8 text keys, exact lists, and exact str/int/bool/None
+    # leaves. json.dumps alone silently rewrites tuples, int/bool/
+    # None keys, float/NaN/Infinity leaves and subclasses, emits
+    # lone surrogates as invalid JSON, and crashes raw with
+    # TypeError on bytes/cyclic values instead of refusing.
+    if type(value) is dict:
+        if id(value) in seen:
+            raise ValueError('record must be acyclic exact evidence')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('record keys must be exact strings')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('record keys must be UTF-8 text') from None
+            _exact_evidence(item, seen + (id(value),))
+    elif type(value) is list:
+        if id(value) in seen:
+            raise ValueError('record must be acyclic exact evidence')
+        for item in value:
+            _exact_evidence(item, seen + (id(value),))
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('record strings must be UTF-8 text') from None
+    elif type(value) not in (int, bool) and value is not None:
+        raise ValueError('record leaves must be exact str/int/bool/None')
+
+
 def render(record):
+    if type(record) is not dict:
+        raise ValueError('record must be an exact dict')
+    _exact_evidence(record)
     return (json.dumps(record, indent=2) + '\n').encode()
 
 
