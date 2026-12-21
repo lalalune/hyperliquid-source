@@ -500,8 +500,6 @@ class RingModelTests(unittest.TestCase):
                     self.assertEqual(new_len, len(expected_keys))
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class TransferRangeTest(unittest.TestCase):
@@ -512,3 +510,28 @@ class TransferRangeTest(unittest.TestCase):
                         ((1 << 64) - 2, b'\xe8\x00\x00\x00\x00')):
             with self.subTest(va=va), self.assertRaises(ValueError):
                 growth.decode_transfer(raw, va, 'call')
+
+
+class AbciRingGrowthExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 6, 'address': 100,
+                 'size': 8, 'offset': 2}
+        self.assertEqual(growth.file_offset(bytes(range(16)), [good], 103, 3), 5)
+        for field in ('type', 'flags', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                growth.file_offset(bytes(range(16)), [respell(good, field)], 103, 3)
+
+
+if __name__ == '__main__':
+    unittest.main()
