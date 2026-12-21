@@ -182,6 +182,12 @@ def guard_allows(length):
     if type(length) is not int:
         raise ValueError('length is not an exact integer: %r'
                          % (length,))
+    # The length at [rdi+0x18] is a size_t: a negative spelling is
+    # no string length, yet it satisfied ``length <= MAX_SIZE - 4``
+    # and aliased an allowed append. Refuse it like the bool
+    # spelling above instead of answering for it.
+    if length < 0:
+        raise ValueError('length is negative: %r' % (length,))
     return length <= MAX_SIZE - 4
 
 
