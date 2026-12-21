@@ -158,6 +158,19 @@ def preset_slots(data):
     return len(re.findall(rb'\x4c\x89\x60.|\x4c\x89\xa0....|\x4c\x89\x20', seg, re.S))
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
@@ -186,14 +199,18 @@ def bind(data, fdes):
 
     ends = {}
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+        if type(f) is not dict:
             raise ValueError('fde records must be exact dicts with an exact int start')
-        if f['start'] in ends:
+        start = _exact_field(f, 'start')
+        if type(start) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if start in ends:
             raise ValueError('duplicate fde start')
-        if f['start'] == UPDATE:
-            if 'end' not in f or type(f['end']) is not int:
+        if start == UPDATE:
+            end = _exact_field(f, 'end')
+            if type(end) is not int:
                 raise ValueError('reached fde end must be an exact int')
-            ends[f['start']] = f['end']
+            ends[start] = end
     if UPDATE not in ends:
         raise ValueError('update FDE changed')
     blake_locs = {va for va, a in rel.items() if a == BLAKE3_LIB[0]}
