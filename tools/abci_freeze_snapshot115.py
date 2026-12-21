@@ -257,17 +257,36 @@ def section_by_name(secs, name):
     return found[0]
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def mapping(secs, va, size, *, executable=False):
     # Exact ints only: bool/int subclasses spell an address/size
     # (size=True reads one byte) the caller never named as ints.
     require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or size')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
-             and (not executable or s['flags'] & 4)
-             and s['address'] <= va and va + size <= s['address'] + s['size']]
+    found = []
+    for s in secs:
+        if _exact_field(s, 'type') != 8 and (_exact_field(s, 'flags') & 2) \
+                and (not executable or _exact_field(s, 'flags') & 4) \
+                and _exact_field(s, 'address') <= va \
+                and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):
+            found.append(s)
     require(len(found) == 1, 'address does not have one file-backed allocated mapping')
     s = found[0]
-    return s['offset'] + va - s['address']
+    return _exact_field(s, 'offset') + va - _exact_field(s, 'address')
 
 
 def read_va(data, secs, va, size, *, executable=False):
