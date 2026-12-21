@@ -253,5 +253,38 @@ class ContractWitnesses(unittest.TestCase):
                     self.assertEqual(result, {'boundary': 'ipv6-rejected', 'events': events})
 
 
+
+class ExactAddressInputs(unittest.TestCase):
+    def image(self):
+        im = object.__new__(a.Image)
+        im.data = bytes(64)
+        im.secs = [{'name': '.text', 'type': 1, 'address': 1, 'size': 16,
+                    'offset': 100}]
+        im.fdes = [(0, 10)]
+        return im
+
+    def test_bool_and_int_subclass_addresses_refused(self):
+        class Va(int):
+            pass
+        im = self.image()
+        for va in (True, Va(2)):
+            with self.subTest(va=repr(va)):
+                with self.assertRaises(a.EvidenceError):
+                    im.offset(va)
+                with self.assertRaises(a.EvidenceError):
+                    im.fde_of(va)
+        with self.assertRaises(a.EvidenceError):
+            im.offset(4, True)
+        self.assertEqual(im.offset(4, 2), 103)
+        self.assertEqual(im.fde_of(4), (0, 10))
+
+    def test_negative_size_refused(self):
+        im = self.image()
+        with self.assertRaises(a.EvidenceError):
+            im.offset(4, -5)
+        with self.assertRaises(a.EvidenceError):
+            im.read(4, -5)
+
+
 if __name__ == '__main__':
     unittest.main()
