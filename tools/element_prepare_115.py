@@ -135,6 +135,13 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             _check_store_key(element, "zeroed_0xa88")
             element["zeroed_0xa88"] = True
             prepare(element)
+            # The zero store is re-checked after the callback, as
+            # the counter store below is: prepare respelling
+            # zeroed_0xa88 under a str-subclass key otherwise
+            # leaves the zero mark under a key that is not the
+            # documented field name, and the walk still reports
+            # success.
+            _check_store_key(element, "zeroed_0xa88")
             # The counter is a dword store: re-validate it
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.
