@@ -136,6 +136,35 @@ class ExactEvidenceRenderTests(unittest.TestCase):
         self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
                          b'{\n  "a": [\n    1,\n    true,\n    null,\n'
                          b'    "x"\n  ]\n}\n')
+    def test_render_refuses_cyclic_evidence(self):
+        cyclic_dict = {}
+        cyclic_dict['a'] = cyclic_dict
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        mixed = {'a': []}
+        mixed['a'].append(mixed)
+        for bad in (cyclic_dict, {'a': cyclic_list}, mixed):
+            with self.assertRaisesRegex(ValueError, 'acyclic'):
+                packet.render(bad)
+        # A shared acyclic sub-container is not a cycle: it renders
+        # at each use, exactly as before.
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignContainer(metaclass=EqMeta):
+            pass
+
+        with self.assertRaises(ValueError):
+            packet.render({'a': ForeignContainer()})
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': [shared]}),
+            b'{\n  "a": {\n    "x": 1\n  },\n'
+            b'  "b": [\n    {\n      "x": 1\n    }\n  ]\n}\n')
+
     def test_frame_start_refuses_inverted_entries(self):
         for fdes in ([{'start': 0x2000, 'end': 0x1000}],
                      [{'start': 0x1000, 'end': 0x1000}],
