@@ -211,8 +211,15 @@ def slot_target(data, va):
 
 
 def arm(rule, byte):
-    if type(rule) is not str or type(byte) is not int:
+    # Only the two rules the six panic sites use exist: any other
+    # string used to fall through to the byte == 0 arm, so a typo
+    # silently attested the wrong predicate. The stop field is a
+    # native byte, so 256/-256 are not spellings of byte 0 either.
+    if type(rule) is not str or rule not in ('byte & 1 != 0', 'byte == 0') \
+            or type(byte) is not int:
         raise ValueError('arm requires exact str rule and int byte')
+    if not 0 <= byte <= 0xff:
+        raise ValueError('arm requires an exact byte in 0..255')
     return bool(byte & 1) if rule == 'byte & 1 != 0' else byte == 0
 
 
