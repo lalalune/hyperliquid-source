@@ -34,6 +34,10 @@ class Fault(Exception):
 
 
 def require(cond, msg):
+    if type(cond) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(msg) is not str:
+        raise ValueError('require message must be exact str')
     if not cond:
         raise ValueError(msg)
 
@@ -191,7 +195,7 @@ class Cpu:
         if b == 0x0f:
             c = u8()
             if c == 0x1e:
-                require(pf3 and u8() == 0xfa, 'only endbr64')
+                require(bool(pf3) and u8() == 0xfa, 'only endbr64')
                 return done('nop')
             if c == 0x1f:
                 modrm()
