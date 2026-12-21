@@ -91,6 +91,15 @@ class ExactShapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact qword'):
                 packet.location(b'', va)
 
+    def test_render_requires_exact_dict_with_exact_str_keys(self):
+        class ResultDict(dict):
+            pass
+
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in (ResultDict(a=1), ['a'], 'a', {1: 'a'}, {True: 'a'}):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(bad)
+
 
 if __name__ == '__main__':
     unittest.main()
