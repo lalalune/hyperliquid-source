@@ -113,6 +113,17 @@ def _exact(value, kind, name):
     return value
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
+
 def keccak256(message: bytes) -> bytes:
     """Keccak-256 (legacy Keccak padding), independently written from FIPS 202."""
     _exact(message, bytes, "message")
@@ -169,12 +180,16 @@ def make_vector(values: dict | None = None) -> dict:
             },
         }
     _exact(values, dict, "values")
-    if set(values) != {"hyperliquidChain", "destination", "amount",
-                       "time", "domain"}:
+    if _respelled(values, ("hyperliquidChain", "destination", "amount",
+                           "time", "domain")) \
+            or set(values) != {"hyperliquidChain", "destination", "amount",
+                               "time", "domain"}:
         raise ValueError("values must have exactly the UsdSend fields")
     domain = _exact(values["domain"], dict, "domain")
-    if set(domain) != {"name", "version", "chainId",
-                       "verifyingContract", "salt"}:
+    if _respelled(domain, ("name", "version", "chainId",
+                           "verifyingContract", "salt")) \
+            or set(domain) != {"name", "version", "chainId",
+                               "verifyingContract", "salt"}:
         raise ValueError("domain must have exactly the EIP712Domain fields")
     for field in ("hyperliquidChain", "destination", "amount"):
         _exact(values[field], str, field)
