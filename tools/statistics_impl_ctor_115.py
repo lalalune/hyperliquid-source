@@ -85,8 +85,19 @@ def bucket_count(ncpu):
 
 
 def alloc_size(count):
-    """Allocation size: count * 0xce40 + 0x40."""
-    return _exact(count, "count") * SHARD_STRIDE + 0x40
+    """Allocation size: count * 0xce40 + 0x40.
+
+    A count above OVERFLOW_GUARD never reaches the size
+    computation natively: the builder throws
+    bad_array_new_length (see alloc_size_overflows), so refuse
+    it here instead of returning a size no allocation ever has
+    (a negative spelling masks to a near-2**64 count and used
+    to return a size far above 2**64).
+    """
+    count = _exact(count, "count")
+    if count > OVERFLOW_GUARD:
+        raise ValueError("count exceeds bad_array_new_length guard")
+    return count * SHARD_STRIDE + 0x40
 
 
 def alloc_size_overflows(count):
