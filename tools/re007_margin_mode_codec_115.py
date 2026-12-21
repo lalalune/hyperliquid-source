@@ -86,12 +86,16 @@ def u64(x):
 def sx(value, bits):
     if type(value) is not int or type(bits) is not int:
         raise ValueError('sx requires exact int value/bits')
+    if not 1 <= bits <= 64 or not 0 <= value < (1 << bits):
+        raise ValueError('sx requires bits in [1, 64] and value in [0, 2**bits)')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        if type(data) is not bytes:
+            raise Reject('Image requires exact bytes data')
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -101,19 +105,29 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        if type(va) is not int or va < 0:
+            raise Reject('VA requires an exact non-negative int')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        if type(n) is not int or n < 0:
+            raise Reject('read length requires an exact non-negative int')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
         off = s['offset'] + va - s['address']
-        return self.data[off:off + n]
+        out = self.data[off:off + n]
+        if len(out) != n:
+            raise Reject('read past end of file data at 0x%x' % va)
+        return out
 
     def relative_addends(self, wanted):
+        if type(wanted) not in (set, frozenset) or any(
+                type(w) is not int or not 0 <= w <= MASK for w in wanted):
+            raise Reject('wanted requires a set of exact u64 relocation offsets')
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -139,19 +153,27 @@ JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe'
          0x0f8f: 'jg'}
 
 
+def _trunc(va):
+    raise Reject('truncated instruction at 0x%x' % va)
+
+
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    if type(va) is not int or va < 0:
+        raise Reject('decode VA requires an exact non-negative int')
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
-    while raw[i] in (0x66, 0xf3):
+    while i < len(raw) and raw[i] in (0x66, 0xf3):
         if raw[i] == 0x66:
             opsize16 = True
         else:
             rep = True
         i += 1
+    if i >= len(raw):
+        raise Reject('truncated instruction at 0x%x' % va)
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
         rex = raw[i]
@@ -169,6 +191,8 @@ def decode(image, va):
 
     def modrm():
         nonlocal i
+        if i >= len(raw):
+            raise Reject('truncated instruction at 0x%x' % va)
         m = raw[i]
         i += 1
         mod, reg, rm = m >> 6, ((m >> 3) & 7) | (rex_r << 3), m & 7
@@ -179,6 +203,8 @@ def decode(image, va):
         disp = 0
         riprel = False
         if rm == 4:
+            if i >= len(raw):
+                raise Reject('truncated instruction at 0x%x' % va)
             sib = raw[i]
             i += 1
             scale = 1 << (sib >> 6)
@@ -186,26 +212,30 @@ def decode(image, va):
             index = None if idx == 4 else idx
             b = sib & 7
             if b == 5 and mod == 0:
-                disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+                disp = sx(struct.unpack_from('<I', raw, i)[0], 32) if i + 4 <= len(raw) else _trunc(va)
                 i += 4
             else:
                 base = b | (rex_b << 3)
         elif rm == 5 and mod == 0:
             riprel = True
-            disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            disp = sx(struct.unpack_from('<I', raw, i)[0], 32) if i + 4 <= len(raw) else _trunc(va)
             i += 4
         else:
             base = rm | (rex_b << 3)
         if mod == 1:
+            if i >= len(raw):
+                raise Reject('truncated instruction at 0x%x' % va)
             disp = sx(raw[i], 8)
             i += 1
         elif mod == 2:
-            disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
+            disp = sx(struct.unpack_from('<I', raw, i)[0], 32) if i + 4 <= len(raw) else _trunc(va)
             i += 4
         return reg, ('mem', base, index, scale, disp, riprel), (m >> 3) & 7
 
     def imm(n):
         nonlocal i
+        if i + n > len(raw):
+            raise Reject('truncated instruction at 0x%x' % va)
         v = int.from_bytes(raw[i:i + n], 'little')
         i += n
         return v
@@ -329,6 +359,8 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
 
     def __init__(self, image, stubs):
+        if not isinstance(image, Image) or type(stubs) is not dict:
+            raise Reject('Machine requires an Image and a dict of stubs')
         self.image = image
         self.stubs = stubs
         self.regs = {n: 0 for n in range(16)}
@@ -339,6 +371,8 @@ class Machine:
         self.trace = []
 
     def load(self, addr, n):
+        if type(addr) is not int or not 0 <= addr <= MASK or type(n) is not int or not 1 <= n <= 64:
+            raise Reject('load requires an exact u64 address and a length in [1, 64]')
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -351,12 +385,34 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        if type(addr) is not int or type(value) is not int or type(n) is not int or not 1 <= n <= 16:
+            raise Reject('store requires exact int address/value and a length in [1, 16]')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
             self.mem[addr + k] = b
 
+    def _check_rm(self, rm):
+        if type(rm) is not tuple or not rm:
+            raise Reject('operand requires a decoded rm tuple')
+        if rm[0] == 'reg':
+            if len(rm) != 2 or type(rm[1]) is not int or not 0 <= rm[1] <= 15:
+                raise Reject('register operand requires a register in [0, 15]')
+        elif rm[0] == 'mem':
+            if len(rm) != 6:
+                raise Reject('memory operand requires a decoded mem tuple')
+            _, base, index, scale, disp, riprel = rm
+            for r in (base, index):
+                if r is not None and (type(r) is not int or not 0 <= r <= 15):
+                    raise Reject('memory operand requires registers in [0, 15]')
+            if type(scale) is not int or scale not in (1, 2, 4, 8) or type(disp) is not int or type(riprel) is not bool:
+                raise Reject('memory operand requires a decoded scale/disp/riprel')
+        else:
+            raise Reject('operand requires a decoded rm tuple')
+        return rm
+
     def ea(self, rm):
+        self._check_rm(rm)
         _, base, index, scale, disp, riprel = rm
         if riprel:
             return disp
@@ -368,11 +424,17 @@ class Machine:
         return u64(a)
 
     def get(self, rm, size):
+        if type(size) is not int or size not in (1, 2, 4, 8):
+            raise Reject('operand size requires one of 1, 2, 4, 8')
+        self._check_rm(rm)
         if rm[0] == 'reg':
             return self.regs[rm[1]] & ((1 << (8 * size)) - 1)
         return self.load(self.ea(rm), size)
 
     def put(self, rm, value, size):
+        if type(size) is not int or size not in (1, 2, 4, 8) or type(value) is not int:
+            raise Reject('put requires an exact int value and a size of 1, 2, 4 or 8')
+        self._check_rm(rm)
         value &= (1 << (8 * size)) - 1
         if rm[0] == 'reg':
             r = rm[1]
@@ -385,11 +447,14 @@ class Machine:
             self.store(self.ea(rm), value, size)
 
     def xget(self, rm):
+        self._check_rm(rm)
         if rm[0] == 'reg':
             return self.xmm[rm[1]]
         return self.load(self.ea(rm), 16)
 
     def setflags(self, result, size, cf=False, of=False):
+        if type(result) is not int or type(size) is not int or size not in (1, 2, 4, 8):
+            raise Reject('setflags requires an exact int result and a size of 1, 2, 4 or 8')
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.sf = bool((result >> (8 * size - 1)) & 1)
@@ -397,6 +462,8 @@ class Machine:
         self.of = of
 
     def run(self, entry, limit=600):
+        if type(entry) is not int or entry < 0 or type(limit) is not int or limit < 1:
+            raise Reject('run requires an exact non-negative entry and a positive step limit')
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
         pc = entry
@@ -513,6 +580,8 @@ class Machine:
 
 
 def linear(image, entry, end):
+    if type(entry) is not int or type(end) is not int or not 0 <= entry < end:
+        raise Reject('linear requires exact ints with 0 <= entry < end')
     rows = []
     pc = entry
     while pc < end:
@@ -576,6 +645,8 @@ def arm(tag):
     if type(tag) is not int:
         raise ValueError('arm requires exact int tag')
     """Tag dispatch: 0 -> normal, 1 -> noCross, every other byte -> strictIsolated."""
+    if not 0 <= tag <= 0xff:
+        raise ValueError('arm requires a tag byte in [0, 255]')
     return tag if tag < 2 else 2
 
 
@@ -585,6 +656,8 @@ def recon_serialize(tag, cap, length):
     """msgpack fixstr of the tag's name appended to a Vec<u8>; returns
     (appended bytes, grow calls as (length, additional), final length, result word)."""
     name = NAMES[arm(tag)]
+    if not 0 <= length <= cap <= MASK or length + 1 + len(name) > MASK:
+        raise ValueError('recon_serialize requires 0 <= length <= cap and a u64 final length')
     grows = []
     if cap == length:
         grows.append((length, 1))
@@ -618,7 +691,11 @@ def recon_visitor(kind, form, text, classify=recon_classify):
     if type(kind) is not str or type(form) is not str or type(text) is not bytes:
         raise ValueError('recon_visitor requires exact str kind/form and bytes text')
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged') or not callable(classify):
+        raise ValueError("recon_visitor requires kind in ('str', 'bytes'), form in ('result', 'tagged') and a callable classify")
     tag = classify(text)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(NAMES)):
+        raise ValueError('classify must return None or a tag in [0, 2]')
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
@@ -713,6 +790,10 @@ def wrong_serialize_mod3(tag, cap, length):
 # ---------------------------------------------------------------- interpretation drivers
 
 def run_serializer(image, entry, stubs, tag, cap, length):
+    if type(entry) is not int or entry < 0 or type(tag) is not int or not 0 <= tag <= 0xff \
+            or type(cap) is not int or type(length) is not int or not 0 <= length <= cap <= MASK \
+            or length + 1 + len(NAMES[arm(tag)]) > MASK:
+        raise Reject('serializer requires a tag byte and 0 <= length <= cap with a u64 final length')
     m = Machine(image, stubs)
     m.store(OUT_BASE, 0x1111_1111_1111_1111, 8)
     m.store(IN_BASE, tag, 1)
@@ -736,6 +817,10 @@ def run_serializer(image, entry, stubs, tag, cap, length):
 
 
 def run_visitor(image, entry, kind, form, stubs, roles, text, pool):
+    if type(entry) is not int or entry < 0 or type(kind) is not str or kind not in ('str', 'bytes') \
+            or type(form) is not str or form not in ('result', 'tagged') or type(roles) is not dict \
+            or type(text) is not bytes or type(pool) is not int or not 0 <= pool <= MASK:
+        raise Reject("visitor requires kind in ('str', 'bytes'), form in ('result', 'tagged'), exact bytes text and a u64 pool")
     m = Machine(image, stubs)
     for k in range(32):
         m.store(OUT_BASE + k, 0xa5, 1)
@@ -845,6 +930,8 @@ def esc(b):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise Reject('build requires exact bytes input')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1077,6 +1164,9 @@ def build(data):
 def tsv(header, rows):
     if type(header) not in (tuple, list) or type(rows) is not list:
         raise ValueError('tsv requires exact tuple/list header and list rows')
+    if any(type(h) is not str for h in header) or any(
+            type(r) not in (tuple, list) or len(r) != len(header) for r in rows):
+        raise ValueError('tsv requires exact str header cells and one row cell per header')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 

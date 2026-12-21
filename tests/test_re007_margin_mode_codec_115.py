@@ -262,5 +262,114 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class SpecDomainTests(unittest.TestCase):
+    def fake_image(self, code=b'', sec_size=256, data_len=None):
+        img = object.__new__(codec.Image)
+        data = bytearray(256)
+        data[:len(code)] = code
+        img.data = bytes(data[:data_len]) if data_len is not None else bytes(data)
+        img.secs = [dict(type=1, address=0x1000, size=sec_size, offset=0, name='.text')]
+        img.rela = dict(offset=128, size=24)
+        raw = bytearray(img.data.ljust(152, b'\0'))
+        struct.pack_into('<QQq', raw, 128, 0x1000, 8, 7)
+        img.data = bytes(raw[:data_len]) if data_len is not None else bytes(raw)
+        img.cache = {}
+        return img
+
+    def machine(self):
+        m = codec.Machine(self.fake_image(b'\x48\xb8' + struct.pack('<Q', codec.OUT_BASE) + b'\xc3'), {})
+        m.store(codec.IN_BASE, 0x1122334455667788, 8)
+        return m
+
+    def test_sx_domain(self):
+        self.assertEqual(codec.sx(0xff, 8), -1)
+        for value, bits in ((256, 8), (-1, 8), (0, 0), (0, -1), (0, 65), (1 << 64, 64)):
+            with self.assertRaisesRegex(ValueError, 'sx requires bits'):
+                codec.sx(value, bits)
+
+    def test_arm_and_serializer_domain(self):
+        self.assertEqual(codec.arm(255), 2)
+        for tag in (-1, -3, 256, 1000):
+            with self.assertRaisesRegex(ValueError, 'tag byte'):
+                codec.arm(tag)
+        for tag, cap, length in ((-1, 64, 0), (256, 64, 0), (0, -1, -1), (0, 0, 5),
+                                 (0, -5, 0), (0, 1 << 64, 0), (2, codec.MASK, codec.MASK)):
+            with self.assertRaises(ValueError):
+                codec.recon_serialize(tag, cap, length)
+
+    def test_visitor_domain(self):
+        self.assertEqual(codec.recon_visitor('bytes', 'tagged', b'noCross'), ('ok', 0x109, None, False))
+        for kind, form, classify in (('bogus', 'result', codec.recon_classify), ('', 'result', codec.recon_classify),
+                                     ('str', 'bogus', codec.recon_classify), ('str', '', codec.recon_classify),
+                                     ('str', 'tagged', lambda t: 5), ('str', 'tagged', lambda t: -1),
+                                     ('str', 'result', lambda t: True), ('str', 'result', 5)):
+            with self.assertRaises(ValueError):
+                codec.recon_visitor(kind, form, b'x', classify)
+
+    def test_image_reads_domain(self):
+        img = self.fake_image()
+        self.assertEqual(img.read(0x1000, 4), b'\0' * 4)
+        self.assertEqual(img.relative_addends({0x1000}), {0x1000: (128, 7)})
+        for fn, args in ((img.read, (0x1000, -1)), (img.read, (0x1000, 1.5)),
+                         (img.read, (float(0x1000), 4)), (img.section_of, (float(0x1000),)),
+                         (img.relative_addends, ({'x'},)), (img.relative_addends, ('abc',)),
+                         (img.relative_addends, ({1.5},)), (img.relative_addends, ({-1},))):
+            with self.assertRaises(codec.Reject):
+                fn(*args)
+        with self.assertRaisesRegex(codec.Reject, 'past end of file data'):
+            self.fake_image(sec_size=64, data_len=4).read(0x1000, 8)
+
+    def test_decode_truncation(self):
+        with self.assertRaisesRegex(codec.Reject, 'truncated instruction'):
+            codec.decode(self.fake_image(b'\x66' * 15 + b'\x8b'), 0x1000)
+        with self.assertRaisesRegex(codec.Reject, 'truncated instruction'):
+            codec.decode(self.fake_image(b'\x66' * 12 + b'\x48\xb8\x01\x02'), 0x1000)
+        with self.assertRaises(codec.Reject):
+            codec.decode(self.fake_image(b'\xc3'), [0x1000])
+        self.assertEqual(codec.decode(self.fake_image(b'\xb8\x01\x02\x03\x04'), 0x1000).imm, 0x04030201)
+
+    def test_machine_domain(self):
+        m = self.machine()
+        self.assertEqual(m.load(codec.IN_BASE, 8), 0x1122334455667788)
+        for fn, args in ((m.load, (codec.IN_BASE, -1)), (m.load, (codec.IN_BASE, 0)),
+                         (m.load, (codec.IN_BASE, 1.5)), (m.load, (codec.IN_BASE + 0.5, 1)),
+                         (m.store, (codec.IN_BASE, 1, 0)), (m.store, (codec.IN_BASE, 1, -1)),
+                         (m.store, (codec.IN_BASE, 1, 17)), (m.store, (codec.IN_BASE, 1.5, 1)),
+                         (m.store, (codec.IN_BASE, True, 1)), (m.store, (codec.IN_BASE + 0.5, 1, 1)),
+                         (m.get, (('reg', 0), 3)), (m.get, (('reg', 0), 0)), (m.get, (('reg', 16), 8)),
+                         (m.get, ((), 8)), (m.put, (('reg', 0), 1, 5)), (m.put, (('reg', 0), 1, -1)),
+                         (m.put, (('reg', 0), True, 1)), (m.put, (('reg', 0), 1.5, 1)),
+                         (m.setflags, (0, 0)), (m.setflags, (0, 3)), (m.setflags, (1.5, 8)),
+                         (m.run, (0x1000, 1.5)), (m.run, (float(0x1000), 10))):
+            with self.assertRaises(codec.Reject):
+                fn(*args)
+        with self.assertRaises(codec.Reject):
+            codec.Machine(self.fake_image(b'\xc3'), [])
+        with self.assertRaises(codec.Reject):
+            codec.linear(self.fake_image(b'\xc3'), 0x1000, 0x1000)
+
+    def test_driver_domain(self):
+        img = self.fake_image(b'\x48\xb8' + struct.pack('<Q', codec.OUT_BASE) + b'\xc3')
+        self.assertEqual(codec.run_serializer(img, 0x1000, {}, 0, 64, 0)[0], b'')
+        for tag, cap, length in ((256, 64, 0), (0, -1, 0), (0, 0, 5)):
+            with self.assertRaises(codec.Reject):
+                codec.run_serializer(img, 0x1000, {}, tag, cap, length)
+        for kind, form, text, pool in (('bogus', 'tagged', b'x', 0x1000), ('str', 'bogus', b'x', 0x1000),
+                                       ('str', 'tagged', 'normal', 0x1000), ('str', 'tagged', b'x', -1)):
+            with self.assertRaises(codec.Reject):
+                codec.run_visitor(img, 0x1000, kind, form, {}, {}, text, pool)
+
+    def test_tsv_and_build_domain(self):
+        self.assertEqual(codec.tsv(('a', 'b'), [('1', 2)]), 'a\tb\n1\t2\n')
+        for header, rows in ((('a', 'b'), [('1',)]), (('a', 'b'), ['ab']), ((1,), [('1',)])):
+            with self.assertRaisesRegex(ValueError, 'tsv requires exact str header'):
+                codec.tsv(header, rows)
+        with self.assertRaises(codec.Reject):
+            codec.build('x')
+        with self.assertRaises(codec.Reject):
+            codec.Image(bytearray(b'x' * 64))
+
+
 if __name__ == '__main__':
     unittest.main()
