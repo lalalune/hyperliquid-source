@@ -255,6 +255,86 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(kinds.count("report_drop"), 1)
 
 
+class ExactTypeTests(unittest.TestCase):
+    def _call(self, reader=None, drop_size=None, error=None,
+              read_fn=None, report_drop=None):
+        return m.read_more(
+            reader if reader is not None else m.Reader(),
+            drop_size if drop_size is not None else [0],
+            error if error is not None else [0],
+            read_fn if read_fn is not None
+            else (lambda *_: (True, b"ab", None)),
+            report_drop if report_drop is not None
+            else m.make_report_drop())
+
+    def test_reader_fields_are_exact_native_types(self):
+        # bytes(5) used to spell a 5-zero buffer, [65, 66] a buffer,
+        # "false"/2 the eof_ byte, and bool/-1/2**64/float qwords.
+        for kw in ({"buffer": 5}, {"buffer": [65, 66]},
+                   {"eof": "false"}, {"eof": 2}, {"read_error": 1},
+                   {"end_of_buffer_offset": True},
+                   {"end_of_buffer_offset": -1},
+                   {"end_of_buffer_offset": 1 << 64},
+                   {"file_": 1.0}, {"reporter_": "0"}):
+            with self.subTest(kw=kw):
+                with self.assertRaises(ValueError):
+                    m.Reader(**kw)
+
+    def test_out_params_and_mutated_reader_are_refused(self):
+        class EvilList(list):
+            def __setitem__(self, index, value):
+                pass  # swallow the *drop_size store
+
+        drain = lambda: m.Reader(buffer=b"xy", eof=True)  # noqa: E731
+        for kw in ({"drop_size": EvilList([0])}, {"error": (0,)},
+                   {"drop_size": [True]}, {"error": [1 << 31]},
+                   {"drop_size": [0, 0]}):
+            with self.subTest(kw=kw):
+                with self.assertRaises(ValueError):
+                    self._call(reader=drain(), **kw)
+        reader = m.Reader()
+        reader.eof = "false"
+        with self.assertRaises(ValueError):
+            self._call(reader=reader)
+        reader = drain()
+        reader.buffer = [120, 121]
+        with self.assertRaises(ValueError):
+            self._call(reader=reader)
+
+        class SubReader(m.Reader):
+            pass
+
+        with self.assertRaises(ValueError):
+            self._call(reader=SubReader(eof=True))
+
+    def test_read_return_is_exact_tuple_bool_bytes_state(self):
+        # 1/"false" spelled the Status code, a list the result
+        # bytes, an over-block result was truncated to kBlockSize,
+        # and state=0 counted as a heap state_ to free.
+        for returned in ((1, b"ab", None), ("false", b"", None),
+                         (True, [65], None),
+                         (True, b"x" * (m.K_BLOCK_SIZE + 1), None),
+                         (True, b"ab", 0), [True, b"ab", None]):
+            with self.subTest(returned=type(returned).__name__):
+                reader = m.Reader(end_of_buffer_offset=7)
+                drop_size, error = [3], [4]
+                with self.assertRaises(ValueError):
+                    self._call(reader=reader, drop_size=drop_size,
+                               error=error,
+                               read_fn=lambda *_: returned)
+                self.assertEqual(reader.end_of_buffer_offset, 7)
+                self.assertEqual((drop_size, error), ([3], [4]))
+        with self.assertRaises(ValueError):
+            self._call(read_fn=42)
+        with self.assertRaises(ValueError):
+            self._call(read_fn=lambda *_: (False, b"", b"s"),
+                       report_drop=42)
+        # Valid controls still take both paths.
+        self.assertTrue(self._call()[0])
+        self.assertFalse(
+            self._call(reader=m.Reader(buffer=b"xy", eof=True))[0])
+
+
 class BindingsTests(unittest.TestCase):
     def test_functions_tsv_matches_binary_and_census(self):
         rows = list(open(PACKET / "functions.tsv"))[1:]
