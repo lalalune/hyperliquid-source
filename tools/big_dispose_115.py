@@ -213,6 +213,20 @@ TYPEINFO_NAMES = {
 }
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     """A flat byte-addressable stand-in for the target's memory,
     with allocation/free accounting so the tests can observe
@@ -225,6 +239,7 @@ class Memory:
         self.live = {}           # address -> size for live blocks
 
     def alloc(self, size, addr=None):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         if addr is None:
             addr = self._next
             self._next += max(size, 0x1000)
@@ -234,41 +249,52 @@ class Memory:
         return addr
 
     def free(self, addr, size):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         self.freed.append((addr, size))
         self.live.pop(addr, None)
 
     def write_qword(self, addr, value):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         for i in range(8):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_u16(self, addr, value):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         self._bytes[addr] = value & 0xFF
         self._bytes[addr + 1] = (value >> 8) & 0xFF
 
     def write_u32(self, addr, value):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         for i in range(4):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_byte(self, addr, value):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         self._bytes[addr] = value & 0xFF
 
     def write_bytes(self, addr, blob):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         for i, byte in enumerate(blob):
             self._bytes[addr + i] = byte
 
     def read_qword(self, addr):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(8))
 
     def read_u16(self, addr):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         return self._bytes.get(addr, 0) | (self._bytes.get(addr + 1, 0) << 8)
 
     def read_u32(self, addr):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(4))
 
     def read_byte(self, addr):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         return self._bytes.get(addr, 0)
 
     def read_bytes(self, addr, size):
+        _require_fields(self, "_bytes", "_next", "freed", "live")
         return bytes(self._bytes.get(addr + i, 0) for i in range(size))
 
 

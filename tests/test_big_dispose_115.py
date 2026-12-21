@@ -707,6 +707,35 @@ def test_respelled_memory_fields_refused():
     check(trace["state_null"] is True, "intact Memory null state")
 
 
+
+def test_deleted_memory_fields_refused_directly():
+    # The entry points preflight via _check_memory, but the Memory
+    # methods themselves did not: del mem.live crashed alloc() with
+    # AttributeError only after _next had advanced and the byte
+    # store had been populated, and crashed free() only after the
+    # free had already been recorded in freed.
+    mem = m.Memory()
+    nxt = mem._next
+    del mem.live
+    try:
+        mem.alloc(0x1000)
+        check(False, "deleted Memory.live refused in alloc")
+    except ValueError:
+        check(True, "deleted Memory.live refused in alloc")
+    check(mem._next == nxt and mem._bytes == {}, "alloc refused before mutating")
+    mem = m.Memory()
+    del mem.live
+    try:
+        mem.free(0x1000, 0x10)
+        check(False, "deleted Memory.live refused in free")
+    except ValueError:
+        check(True, "deleted Memory.live refused in free")
+    check(mem.freed == [], "free refused before recording")
+    mem = m.Memory()
+    addr = mem.alloc(0x1000)
+    mem.write_qword(addr, 0x1122334455667788)
+    check(mem.read_qword(addr) == 0x1122334455667788, "intact Memory alloc/write/read")
+
 def main():
     test_pair_less_and_depth()
     test_pair_qword_spellings()
@@ -727,6 +756,7 @@ def main():
     test_vtables_and_typeinfo()
     test_deleted_memory_fields_refused()
     test_respelled_memory_fields_refused()
+    test_deleted_memory_fields_refused_directly()
     print("all %d checks passed" % CHECKS)
     return 0
 
