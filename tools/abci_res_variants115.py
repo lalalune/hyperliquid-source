@@ -204,7 +204,18 @@ def _exact_section_rows(rows):
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
-        if type(row) is not dict or type(row.get('name')) is not str:
+        if type(row) is not dict:
+            raise ValueError('invalid section rows')
+        # Fields were read through plain dict lookup, so a
+        # str-subclass key hash-equal to a documented field name
+        # supplied that field as if it were stored under the exact
+        # name. Require each field this validator reads to be
+        # stored under its exact name; exact rows behave the same.
+        stored = {key for key in row if type(key) is str}
+        if not {'name', 'type', 'flags', 'address', 'offset',
+                'size'} <= stored:
+            raise ValueError('invalid section rows')
+        if type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'flags', 'address', 'offset', 'size'):
             if type(row.get(key)) is not int or row[key] < 0:
