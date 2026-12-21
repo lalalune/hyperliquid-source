@@ -168,6 +168,27 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.frame([{'end': 0x2000}], 0x1500)
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to frame() through dict
+        # lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = [{'start': 0x1000, 'end': 0x2000}]
+        self.assertEqual(packet.frame(good, 0x1500), (0x1000, 0x2000))
+        self.assertEqual(packet.frame(good + [{'start': 0x9000, Resp('end'): 0xA000}], 0x1500),
+                         (0x1000, 0x2000))
+        with self.assertRaises(ValueError):
+            packet.frame([respell(good[0], 'start')], 0x1500)
+        with self.assertRaises(ValueError):
+            packet.frame([respell(good[0], 'end')], 0x1500)
+
     def test_slot_census_refuses_missing_or_truncated_text(self):
         with self._patch_sections([{'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0, 'size': 0x100}]):
             with self.assertRaises(ValueError):
