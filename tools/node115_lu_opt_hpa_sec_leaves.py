@@ -69,6 +69,10 @@ def section_map(data):
 
 
 def va_to_off(data, va):
+    # A float va in range returned a float offset (and bool va
+    # silently fell through to None); require an exact int va.
+    if type(va) is not int:
+        raise TypeError("va_to_off requires exact int va")
     e_phoff = struct.unpack("<Q", data[0x20:0x28])[0]
     n = struct.unpack("<H", data[0x38:0x3A])[0]
     sz = struct.unpack("<H", data[0x36:0x38])[0]
