@@ -28,7 +28,40 @@ LIMITATIONS = ('An FDE extent is the unwind-described address range, not a valid
                'No component ownership or equivalence is established.')
 
 
+def _exact_int(value, name):
+    # bool/int-subclass spellings are not file offsets, addresses or
+    # section fields: False read as offset 0 and True as SHT_PROGBITS.
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact int')
+    return value
+
+
+def _window(data, pos, end):
+    # The captured image is exact bytes (elf_index.sections requires
+    # it) and the decode window lies inside it: a bytearray/list
+    # spelling parsed as the image, and an end past the input read
+    # off the end with IndexError/struct.error instead of failing
+    # closed with ValueError like every other truncation here.
+    if type(data) is not bytes:
+        raise ValueError('input must be exact bytes')
+    _exact_int(pos, 'pos')
+    _exact_int(end, 'end')
+    if not 0 <= pos <= end <= len(data):
+        raise ValueError('decode window outside input')
+
+
+def _section_field(section, name):
+    # Read a section field under its exact stored key: a str-subclass
+    # key hash-equal to the field name was read through dict lookup
+    # as if it were the documented field.
+    for key in section:
+        if type(key) is str and key == name:
+            return section[key]
+    raise ValueError(f'section record is missing field {name!r}')
+
+
 def uleb(data, pos, end):
+    _window(data, pos, end)
     result = shift = 0
     while True:
         if pos >= end or shift > 63:
@@ -44,6 +77,7 @@ def uleb(data, pos, end):
 
 
 def sleb(data, pos, end):
+    _window(data, pos, end)
     result = shift = 0
     while True:
         if pos >= end or shift > 63:
@@ -60,6 +94,7 @@ def sleb(data, pos, end):
 
 
 def sdata4(data, pos, end):
+    _window(data, pos, end)
     if pos + 4 > end:
         raise ValueError('Truncated encoded pointer')
     return struct.unpack_from('<i', data, pos)[0], pos + 4
@@ -67,11 +102,22 @@ def sdata4(data, pos, end):
 
 def pcrel(data, pos, end, base_va, offset_base):
     """Apply a DW_EH_PE_pcrel|sdata4 value; a raw zero is a null pointer, as in libgcc."""
+    _exact_int(base_va, 'base_va')
+    _exact_int(offset_base, 'offset_base')
     raw, after = sdata4(data, pos, end)
     return (None if raw == 0 else base_va + pos - offset_base + raw), after
 
 
 def parse_cie(data, start, body, end, va, base):
+    if type(data) is not bytes:
+        raise ValueError('input must be exact bytes')
+    for name, value in (('start', start), ('body', body), ('end', end),
+                        ('va', va), ('base', base)):
+        _exact_int(value, name)
+    # A negative body indexed the image from its end instead of
+    # naming a record inside it.
+    if not 0 <= start <= body or end > len(data) or va < 0 or base < 0:
+        raise ValueError('CIE record outside input')
     if body >= end:
         raise ValueError(f'Truncated CIE record at {va + start - base:#x}')
     version = data[body]
@@ -129,17 +175,42 @@ def parse_cie(data, start, body, end, va, base):
 
 def eh_frame_records(data, secs=None):
     """Return CIEs keyed by VA and FDEs in section order from a captured .eh_frame."""
-    secs = secs or sections(data)
-    frames = [s for s in secs if s['name'] == '.eh_frame']
+    if type(data) is not bytes:
+        raise ValueError('input must be exact bytes')
+    # Only None means "read the section table": an explicit empty
+    # list was silently replaced by sections(data), so a caller
+    # handing over no sections got a parse of sections it never
+    # supplied. Caller-supplied records are read exactly, as
+    # sections() spells them; fields of sections other than the
+    # .eh_frame record stay unread.
+    if secs is None:
+        secs = sections(data)
+    elif type(secs) is not list:
+        raise ValueError('secs must be an exact list')
+    frames = []
+    for section in secs:
+        if type(section) is not dict:
+            raise ValueError('section records must be exact dicts')
+        name = _section_field(section, 'name')
+        if type(name) is not str:
+            raise ValueError('section name must be an exact str')
+        if name == '.eh_frame':
+            frames.append(section)
     if len(frames) > 1:
         raise ValueError('Duplicate section: .eh_frame')
     frame = frames[0] if frames else None
+    if frame is not None:
+        frame = {field: _exact_int(_section_field(frame, field), field)
+                 for field in ('type', 'flags', 'address', 'offset', 'size')}
     # The unwind image is the loaded PROGBITS section its name claims
     # (elf_index._is_alloc_progbits): a NOTE or non-alloc section
     # answering for .eh_frame is not the unwind image, and direct
     # readers of this function never pass through unwind_index.
     if frame is None or frame['type'] != 1 or not frame['flags'] & 2:
         raise ValueError('No .eh_frame contents')
+    if (frame['address'] < 0 or frame['offset'] < 0 or frame['size'] < 0
+            or frame['offset'] + frame['size'] > len(data)):
+        raise ValueError('.eh_frame section outside file')
     base, limit, va = frame['offset'], frame['offset'] + frame['size'], frame['address']
     cies, fdes, pos, terminated = {}, [], base, False
     while pos < limit:
@@ -194,7 +265,20 @@ def eh_frame_records(data, secs=None):
 
 
 def is_int3_fill(data, section, start, end):
-    offset = section['offset'] + start - section['address']
+    if type(data) is not bytes:
+        raise ValueError('input must be exact bytes')
+    if type(section) is not dict:
+        raise ValueError('section record must be an exact dict')
+    section_offset = _exact_int(_section_field(section, 'offset'), 'offset')
+    section_address = _exact_int(_section_field(section, 'address'), 'address')
+    _exact_int(start, 'start')
+    _exact_int(end, 'end')
+    # A range past the file sliced short and merely compared unequal,
+    # classifying bytes the image does not hold.
+    offset = section_offset + start - section_address
+    if (section_offset < 0 or section_address < 0 or end < start
+            or offset < 0 or offset + end - start > len(data)):
+        raise ValueError('gap range outside input')
     return data[offset:offset + end - start].count(INT3) == end - start
 
 
