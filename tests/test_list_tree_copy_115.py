@@ -184,7 +184,38 @@ def exact_address_keys():
           site_tails(copies, head_copy), (head_copy, head_copy))
 
 
+def site_tails_exact_copy_records():
+    # A visited copy entry is the full record copy_list produces:
+    # a {next, child}-only entry, a bool w0/prev or a short/list
+    # tail was silently walked as a copy nobody stored, and a
+    # next/child cycle looped forever instead of refusing like a
+    # source cycle.
+    def full(**kw):
+        entry = {"w0": 1, "tail": bytes(16), "prev": 0,
+                 "next": 0, "child": 0}
+        entry.update(kw)
+        return entry
+
+    for name, copies in (
+            ("missing copy fields", {0x1000: {"next": 0, "child": 0}}),
+            ("bool copy w0", {0x1000: full(w0=True)}),
+            ("bool copy prev", {0x1000: full(prev=True)}),
+            ("short copy tail", {0x1000: full(tail=b"short")}),
+            ("list copy tail", {0x1000: full(tail=list(range(16)))}),
+            ("next cycle", {0x1000: full(next=0x1000)}),
+            ("child cycle", {0x1000: full(child=0x1000)}),
+            ("next two-cycle", {0x1000: full(next=0x2000),
+                                0x2000: full(next=0x1000)})):
+        expect_raise(name + " refused", ValueError,
+                     lambda copies=copies: site_tails(copies, 0x1000))
+    check("valid site tails unchanged",
+          site_tails({0x1000: full(next=0x2000, child=0x3000),
+                      0x2000: full(), 0x3000: full()}, 0x1000),
+          (0x2000, 0x3000))
+
+
 def main():
+    site_tails_exact_copy_records()
     native_width_exactness()
     exact_address_keys()
     exact_documented_key_sets()
