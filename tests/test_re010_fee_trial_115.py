@@ -540,6 +540,21 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         self.assertEqual(subject.selected_conversion_path(
             [0, (1 << 64) + 100, 0, 0], [0x1a2] * 4, [True] * 4), ('success', None, 0x1a2))
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re010_fee_trial_115", _Path(__file__).resolve().parents[1] / "tools" / "re010_fee_trial_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
 
-if __name__ == '__main__':
-    unittest.main()
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_int_va_and_bool_executable(self):
+        import types as _types
+        stub = _types.SimpleNamespace(read=lambda va, size, executable=False: b"\x90" * size)
+        for va, prefix, executable in ((True, b"\x90", True), ("0x1000", b"\x90", True), (0x1000, b"\x90", 1), (0x1000, b"\x90", "yes")):
+            with self.assertRaisesRegex(ValueError, "exact int va and bool executable"):
+                TOOL_MOD.Image.expect(stub, va, prefix, executable)
+        self.assertEqual(TOOL_MOD.Image.expect(stub, 0x1000, b"\x90"), b"\x90")
+
+if __name__ == "__main__":
+    _ut.main()

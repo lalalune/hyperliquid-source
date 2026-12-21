@@ -466,6 +466,10 @@ class Image:
         return self.data[off:off + size]
 
     def expect(self, va, prefix, executable=True):
+        # A bool/str va or non-bool executable was read unchecked, so
+        # a malformed anchor check could pass or crash unclearly.
+        if type(va) is not int or type(executable) is not bool:
+            raise ValueError('expect requires exact int va and bool executable')
         prefix = _bytes(prefix, 'expected pattern')
         require(prefix, 'expected pattern is empty')
         raw = self.read(va, len(prefix), executable)
