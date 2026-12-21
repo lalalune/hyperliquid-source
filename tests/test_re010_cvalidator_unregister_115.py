@@ -315,6 +315,18 @@ class SyntheticModelTests(unittest.TestCase):
                 f(*args)
 
 
+class HxExactGuardTests(unittest.TestCase):
+    def test_hx_rejects_non_exact_int(self):
+        import re010_cvalidator_unregister_115 as mod
+        class SubInt(int):
+            pass
+        for value in (True, False, SubInt(0x1234)):
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.hx(value)
+        self.assertEqual(mod.hx(0x1234), '0x1234')
+        self.assertEqual(mod.hx(None), '')
+
+
 if __name__ == '__main__':
     unittest.main()
 
