@@ -158,6 +158,35 @@ def test_strict_recount():
     check(strict == 1015, "independent strict recount == 1015, got %d" % strict)
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_ok():
+    # Extract ok() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_lu_bintableinit_caller.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ['ok']]
+    assert {n.name for n in nodes} == {'ok'}
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "node115_lu_bintableinit_caller.py", "exec"), ns)
+    return ns
+
+
+class OkExactTests(_ut.TestCase):
+    def test_ok_exact(self):
+        ns = _load_ok()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["ok"](*args)
+        ns["ok"](True, "checked fact")
+        self.assertEqual(ns["PASS"], 1)
+
+
 if __name__ == "__main__":
     # Tamper controls FIRST.
     test_tamper_hex_flip()
