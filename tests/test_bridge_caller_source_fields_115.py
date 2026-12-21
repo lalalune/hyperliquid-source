@@ -96,7 +96,11 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
                 (data, row(offset=True)),
                 (data, row(size=24.0)),
                 (data, row(offset=24, size=48)),
-                (data, [{"offset": 0, "size": 24}])):
+                (data, [{"offset": 0, "size": 24}]),
+                (data, row() + [Row(name=".rela.dyn", offset=0, size=24)]),
+                (data, row() + [{"offset": 0, "size": 24}]),
+                (data, row() + [{"name": Name(".rela.dyn"),
+                                 "offset": 0, "size": 24}])):
             with self.assertRaises(ValueError):
                 T.relative_relocations(bad_data, bad_rows)
 
