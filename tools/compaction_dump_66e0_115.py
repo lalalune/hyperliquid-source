@@ -198,8 +198,11 @@ def _struct192(value, name, writable=False):
     # missing lanes as zero, and a bytearray subclass can spell a
     # length/contents its buffer never held; refuse all of those
     # before any lane lands.
-    kinds = (bytearray,) if writable else (bytes, bytearray)
-    if type(value) not in kinds or len(value) != STRUCT_SIZE:
+    # Identity, not membership: a metaclass __eq__ returning True
+    # would alias a foreign object as an exact bytes/bytearray.
+    exact = type(value) is bytearray if writable else \
+        type(value) is bytes or type(value) is bytearray
+    if not exact or len(value) != STRUCT_SIZE:
         raise ValueError("%s is not an exact %d-byte struct: %r"
                          % (name, STRUCT_SIZE, value))
     return value
@@ -254,7 +257,8 @@ def struct_i64(buf, off):
     # off is an exact field offset into an exact byte buffer: a
     # bool/float offset, a negative offset wrapping to the tail, or
     # a short buffer zero-extending the i64 invents a field value.
-    if type(buf) not in (bytes, bytearray) or type(off) is not int \
+    if (type(buf) is not bytes and type(buf) is not bytearray) \
+            or type(off) is not int \
             or not 0 <= off <= len(buf) - 8:
         raise ValueError("struct_i64 field is not in an exact buffer: "
                          "%r+%r" % (buf, off))
