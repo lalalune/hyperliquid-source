@@ -141,7 +141,12 @@ def compare(source, target, relocations):
         # PC-relative field; TPOFF32 (23) is one four-byte local-exec thread-pointer offset
         # (%fs:imm32), with no instruction rewrite; TLSGD (19) and GOTTPOFF (22) are accepted
         # only with an exact named psABI TLS relaxation verified byte-for-byte against both captures.
+        # kind is a recorded relocation type (a dword in the ELF
+        # record): exact int like offset/width/addend, since a float
+        # spelling (4.0 from JSON) hash-equals PLT32 in the tuple
+        # membership test and would mask the field as that kind.
         require(type(offset) is int and type(width) is int and width == 4
+                and type(kind) is int
                 and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
                 'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
