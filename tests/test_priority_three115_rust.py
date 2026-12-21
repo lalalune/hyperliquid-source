@@ -32,6 +32,7 @@ class PriorityThreeRustTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'exact integers'):t.native_projection(self.prefix,cursor,count,(7,11,13))
   for values in [{0:7,1:11,2:13},{7,11,13},'abc',None]:
    with self.assertRaisesRegex(ValueError,'Three raw u8'):t.native_projection(self.prefix,4096,7,values)
+  with self.assertRaises(ValueError):t.native_projection(self.prefix,-4096,7,(7,11,13))
   self.assertTrue(t.native_projection(self.prefix,4096,7,[7,11,13])['selected_path'])
  def test_captured_input_refused_before_compiler_or_object_dispatch(self):
   p=t.ROOT/t.BINARY
