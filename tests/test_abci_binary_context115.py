@@ -516,5 +516,28 @@ class FlowProjectionExactValuesTest(unittest.TestCase):
             subject.verify_sequence_flow({'sequence_initial_save': 'a'})
 
 
+class FlowExactFieldKeysTest(unittest.TestCase):
+    VALUES = {'context_height_output': 32, 'context_initial_output': 16,
+              'sequence_height_load': 124, 'sequence_height_output': 24,
+              'sequence_height_save': 132, 'sequence_initial_load': 116,
+              'sequence_initial_output': 16, 'sequence_initial_save': 116,
+              'sequence_stage_base': 100}
+
+    def test_respelled_flow_fields_refused(self):
+        class Resp(str):
+            pass
+
+        self.assertEqual(subject.verify_sequence_flow(self.VALUES), 6)
+        # An unrelated respelled extra key stays unread.
+        extra = dict(self.VALUES)
+        extra[Resp('bogus')] = 1
+        self.assertEqual(subject.verify_sequence_flow(extra), 6)
+        for field in self.VALUES:
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in self.VALUES.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.verify_sequence_flow(respelled)
+
+
 if __name__ == '__main__':
     unittest.main()
