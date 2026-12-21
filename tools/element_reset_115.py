@@ -159,7 +159,8 @@ def element_reset(obj, node_callback):
         # the callback itself: a node missing either key
         # fired the callback and half-reset the object before
         # a raw KeyError. Refuse it here, before any store.
-        if not {"id", "next", "callee_arg"} <= set(node):
+        if not {"id", "next", "callee_arg"} <= {
+                k for k in node if type(k) is str}:
             raise ValueError(
                 "list node must carry id/next/callee_arg")
         node = node["next"]
