@@ -163,6 +163,19 @@ def fixed(data, va, expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
@@ -178,15 +191,19 @@ def bind(data, fdes):
     starts = set()
     ends = {}
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+        if type(f) is not dict:
             raise ValueError('fde records must be exact dicts with an exact int start')
-        if f['start'] in starts:
+        start = _exact_field(f, 'start')
+        if type(start) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if start in starts:
             raise ValueError('duplicate fde start')
-        starts.add(f['start'])
-        if f['start'] in endpoints:
-            if 'end' not in f or type(f['end']) is not int:
+        starts.add(start)
+        if start in endpoints:
+            end = _exact_field(f, 'end')
+            if type(end) is not int:
                 raise ValueError('reached fde end must be an exact int')
-            ends[f['start']] = f['end']
+            ends[start] = end
     pairs = {}
     shifted = set()
     for name, (a0, b0, length) in PAIRS.items():
