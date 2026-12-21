@@ -152,6 +152,18 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self._bind(bad)
 
+    def test_bind_fde_keys_exact(self):
+        class Key(str):
+            pass
+        good = self._fdes()
+        rest = [f for f in good if f['start'] != packet.WRAPPER_A]
+        for bad in ([{Key('start'): packet.WRAPPER_A,
+                      'end': packet.WRAPPER_A + 0x2000}] + rest,
+                    [{'start': packet.WRAPPER_A,
+                      Key('end'): packet.WRAPPER_A + 0x2000}] + rest):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
     def test_lea_refs_refuses_aliased_target(self):
         lea_code = b'\x48\x8d\x3d' + struct.pack('<i', packet.PANIC_TEMPLATE - 0x5A061FF - 7)
         with mock.patch.object(packet, 'text', lambda d: (0x5A061FF, lea_code)):
