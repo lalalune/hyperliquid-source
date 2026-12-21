@@ -148,6 +148,21 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("5#k", 100),
                          (SENTINEL, ""))
 
+    def test_lone_surrogate_refused(self):
+        # The native input is a std::string byte sequence; a lone
+        # surrogate has no UTF-8 spelling and previously came back
+        # as a key that crashed raw on any later encode.
+        for bad in ("5#\ud800key", "5\udfff#key", "\ud800", "5#k\udc00"):
+            with self.assertRaisesRegex(ValueError, "UTF-8"):
+                parse_delimited_key(bad, 0)
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _parse_prefix_number("5\ud800")
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _extract_suffix("ab\ud800", 1)
+        # Valid multi-byte keys still parse and return verbatim.
+        self.assertEqual(parse_delimited_key("5#k\u00e9y", 0),
+                         (5, "k\u00e9y"))
+
     def test_suffix_table_pinned_read_only(self):
         # The K/M/G/T multipliers are pinned by the helper body:
         # rewriting the table must not change later parses.
