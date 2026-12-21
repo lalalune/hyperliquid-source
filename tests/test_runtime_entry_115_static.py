@@ -145,4 +145,38 @@ class PacketBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):json.loads('{"x":1,"x":2}',object_pairs_hook=r.unique)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = r.Image.__new__(r.Image)
+        img.data = bytes(0x100)
+        img.sections = [{'name': '.text', 'type': 1, 'address': 0,
+                         'offset': 0, 'size': 0x100}]
+        img.by_name = {'.text': img.sections[0]}
+        img.starts = [0]
+        img.fdes = [{'start': 0, 'end': 0x10}]
+        img.relocations = {0: dict(slot='0x0', kind=8, symbol_index=0,
+                                   addend=0, file_offset='0x0',
+                                   record_hex='')}
+        img.md = object()
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0, 4), 0)
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        self.assertEqual(self._image().owner(0), {'start': 0, 'end': 0x10})
+        self.assertEqual(self._image().binding(0)['target'], '0x0')
+        for field, call in (("sections", lambda i: i.offset(0, 4)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("sections", lambda i: i.read(0, 4)),
+                            ("starts", lambda i: i.owner(0)),
+                            ("fdes", lambda i: i.owner(0)),
+                            ("md", lambda i: i.decode(0, 4)),
+                            ("data", lambda i: i.decode(0, 4)),
+                            ("relocations", lambda i: i.binding(0)),
+                            ("by_name", lambda i: i.binding(0))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__=='__main__':unittest.main()
