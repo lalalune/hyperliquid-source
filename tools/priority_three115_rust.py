@@ -94,7 +94,7 @@ def native_projection(prefix,cursor,count,values):
     # (True==1, 4096.0) otherwise enter the qualified cut and leak
     # into probe_words, unlike values below which are exact ints.
     require(type(cursor)is int and type(count)is int,'cursor and count must be exact integers')
-    require(cursor!=0 and cursor<=engine.MASK-3 and 0<=count<=engine.MASK-3,'Outside native qualified state cut')
+    require(1<=cursor<=engine.MASK-3 and 0<=count<=engine.MASK-3,'Outside native qualified state cut')
     # A dict {0:..,1:..,2:..} otherwise spells the triple through
     # its keys and a set crashes raw on values[0] indexing.
     require(type(values)in(list,tuple) and len(values)==3 and all(type(v)is int and 0<=v<256 for v in values),'Three raw u8 values required')
