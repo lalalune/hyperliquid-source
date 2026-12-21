@@ -45,6 +45,22 @@ class GetChecksumTests(unittest.TestCase):
             self.assertEqual(m.copy_string(source),
                              m.copy_string_reference(source))
 
+    def test_copy_rejects_non_exact_bytes_source(self):
+        # checksum_ is a std::string, spelled exact bytes: int
+        # sequences, mutable/aliased buffers and bytes subclasses
+        # are not it, and str/None/int must not crash raw (or, in
+        # the reference, read as zero bytes).
+        class Sub(bytes):
+            pass
+
+        for bad in ([65, 66], (65, 66), bytearray(b'ab'), Sub(b'ab'),
+                    memoryview(b'ab'), range(2), 'ab', None, 65):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    m.copy_string(bad)
+                with self.assertRaises(ValueError):
+                    m.copy_string_reference(bad)
+
     def test_copy_is_exact_and_length_preserving(self):
         source = bytes(range(256)) * 4
         out = m.copy_string(source)
