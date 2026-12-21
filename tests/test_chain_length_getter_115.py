@@ -252,6 +252,28 @@ def test_respelled_outer_and_member_keys_refuse():
         raise AssertionError("respelled field28 accepted")
 
 
+def test_unhashable_container_pointer_spellings_refuse():
+    # A list/dict/set/bytearray head or link is not a pointer
+    # spelling: it used to reach _lookup and crash raw with
+    # TypeError on hash(node). It must refuse with ValueError,
+    # like the float/int-subclass/text-subclass spellings.
+    class LyingList(list):
+        pass
+
+    for bad in ([], {}, {1}, bytearray(b"h"), LyingList()):
+        for head, chain in ((bad, {}), ("h", {"h": bad})):
+            try:
+                chain_length(head, chain)
+            except ValueError:
+                continue
+            raise AssertionError(
+                "unhashable pointer accepted: %r" % (bad,))
+    # Exact spellings and hashable opaque tokens still walk.
+    token = object()
+    assert chain_length(token, {token: token}) == 0
+    assert chain_length("h", {"h": "h"}) == 0
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
