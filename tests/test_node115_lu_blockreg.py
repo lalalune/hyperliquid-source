@@ -172,5 +172,22 @@ class BlockRegTests(unittest.TestCase):
             self.assertEqual(site + 5 + rel, 0x63D94B0)
 
 
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_lu_blockreg", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_blockreg.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class FailExactTests(_ut.TestCase):
+    def test_fail_exact_str_message(self):
+        for message in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
 if __name__ == "__main__":
     unittest.main()
