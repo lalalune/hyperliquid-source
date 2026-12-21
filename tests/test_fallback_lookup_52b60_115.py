@@ -284,8 +284,37 @@ def test_object_slots_read_from_exact_stored_keys():
         lambda q, i: "hit") == "hit"
 
 
+def test_complex_spellings_refuse():
+    # A complex spelling aliases the qword it hashes/compares
+    # equal to exactly as a float does: 0j is not the null
+    # qword (so it must not return as a live callee result,
+    # array entry, or default) and 1+0j is not pointer 1 (so
+    # it must not reach the callee as the query qword).
+    miss = lambda q, i: None
+    seen = []
+    for thunk in [
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, "q", 0,
+                                 lambda q, i: 0j),
+        lambda: fallback_lookup({"array_0xd10": [1 + 0j],
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": [None],
+                                  "default_0xd08": 0j}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, 1 + 0j, 0,
+                                 lambda q, i: seen.append(q) or None),
+    ]:
+        try:
+            thunk()
+            raise AssertionError("complex spelling did not raise")
+        except ValueError:
+            pass
+    assert seen == []
+
+
 if __name__ == "__main__":
     main()
     test_pointer_slots_read_at_qword_width()
     test_inexact_shapes_refuse()
     test_object_slots_read_from_exact_stored_keys()
+    test_complex_spellings_refuse()
