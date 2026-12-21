@@ -161,3 +161,23 @@ def test_names_at_offset():
     assert m.names_at(0x1A0) == ["log_readahead_size"]
     assert m.lookup("no_such_option") is None
     assert m.offset_of("no_such_option") is None
+
+
+def test_unknown_group_spelling_refused():
+    # Only groups A/B/C exist: another exact-text spelling must
+    # refuse instead of returning an empty entry list.
+    for make in (lambda: m.group_entries("X"),
+                 lambda: m.group_entries("a"),
+                 lambda: m.group_entries(""),
+                 lambda: m.names_at(0x10, "X"),
+                 lambda: m.names_at(0x10, "")):
+        try:
+            make()
+        except ValueError:
+            continue
+        raise AssertionError("unknown group spelling accepted")
+    assert len(m.group_entries("A")) == 19
+    assert m.names_at(0x10, "C") == [
+        "rate_limiter", "rate_limiter_bytes_per_sec",
+    ]
+    assert m.names_at(0x198) == ["avoid_unnecessary_blocking_io"]
