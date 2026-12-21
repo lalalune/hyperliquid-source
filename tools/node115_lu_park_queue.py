@@ -36,6 +36,13 @@ def fail(msg):
 
 
 def va2off(va):
+    # A VA is a native qword address: a float in range returned a
+    # float file offset (crashing later slices raw), a str crashed
+    # the range compare with TypeError, and an int subclass could
+    # lie through __le__/__lt__/__sub__ and map any address to
+    # offset 0. Refuse non-exact ints like fail() refuses non-str.
+    if type(va) is not int:
+        raise ValueError("va is not an exact integer: %r" % (va,))
     if TEXT_VA <= va < TEXT_VA + TEXT_SIZE:
         return va - 0x1000
     if 0x430400 <= va < 0x430400 + 0x76E640:
