@@ -458,3 +458,60 @@ def test_rb_erase_node_size_exact():
 
 
 test_rb_erase_node_size_exact()
+
+
+def test_respelled_fields_refused_before_mutation():
+    # A str-subclass key hash-equal to a field name is not
+    # that field: respelled read fields refuse like deleted
+    # ones, while fields never read stay unread.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    for field in ("index", "cleanable_head", "invoked"):
+        cache = m.Cache(entries=[(1, 2)])
+        cache.flag_set = True
+        _respell(cache, field)
+        try:
+            m.dispose(cache, flag_set=True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % field)
+        check(cache.flag_set is True,
+              "respelled %s refused before clearing flag_set" % field)
+    cache = m.Cache(entries=None)
+    _respell(cache, "index")
+    _respell(cache, "cleanable_head")
+    eq(m.dispose(cache, flag_set=True), ["return_null_list"],
+       "respelled unread slots stay unread on the null-list arm")
+    chain = m.SharedPtrChain(m.Cache(entries=[]))
+    _respell(chain.cache, "flag_set")
+    try:
+        chain.inner_dispose()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled cache.flag_set accepted")
+    eq((chain.use_count, chain.weak_count), (1, 1),
+       "respelled flag_set refused before zeroing counts")
+    tracker = m.AllocTracker(
+        manager=m.WriteBufferManager(first=5), amount=5)
+    _respell(tracker.manager, "first")
+    try:
+        tracker.done_allocating()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("respelled manager.first accepted")
+    check(tracker.done is False,
+          "respelled manager.first refused before marking done")
+    cache = m.Cache(entries=[(1, 2)])
+    check("sort_dedup_invoke" in m.dispose(cache, flag_set=True),
+          "exact cache still disposes")
+    print("respelled-fields checks pass")
+
+
+test_respelled_fields_refused_before_mutation()
