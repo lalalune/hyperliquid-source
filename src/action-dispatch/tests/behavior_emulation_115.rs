@@ -8,10 +8,15 @@
 //!   invocation, central-outer handler VAs, and argument-passing shapes (`ArgShape`).
 //! - Section G (66 rows): all 3 inner routers' inline special-arm guards (arms 0, 61, 63, 64, 75)
 //!   against `check_timed_router_arm_guard`.
-//! - Section B (276 rows): all 3 copies x 92 outer-router entry wrappers (260 complete + 16
-//!   explicitly documented residuals), verifying freeze-before-admission error rejection,
-//!   prior-key clone gating (`run_prior_key_wrapper`), and dynamic vs static Ok-compared gates.
-//! - Section C (10 rows): all 10 binary-mutation negative controls passed.
+//! - Section B (276 rows): all 3 copies x 92 outer-router entry wrappers (**276/276 = 100%
+//!   complete, 0 residual** with populated state and native #115 helpers), verifying
+//!   freeze-before-admission error rejection, prior-key clone gating (`run_prior_key_wrapper`),
+//!   and dynamic vs static Ok-compared gates.
+//! - Section P (68 rows): populated-state wrapper branch matrix covering accepting and rejecting
+//!   paths of all 6 populated wrapper families (`23, 29, 65, 71, 82` across all 3 copies and `33`
+//!   in the central copy), differentially cross-checked against Rust `SelectorState::select` and
+//!   `Admission::handle`.
+//! - Section C (16 rows): all 16 binary-mutation negative controls passed.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -22,16 +27,26 @@ use action_dispatch::{
         check_timed_router_arm_guard, run_prior_key_wrapper, PriorKeyWrapperOutcome,
         TimedRouterGuardOutcome, PRIOR_KEY_CLONE_INDICES, PRIOR_KEY_REJECT_CODE,
     },
+    aliases::{AliasRow, AliasTable, Overrides},
+    checks::{AdmissionKey, DexState, TradingState},
     router::{
         arm_for_tag, is_gated_by_flag_50, route_action, ArgShape, FLAG_50_GATE_MASK, ROUTER_ARMS,
         ROUTER_FEATURE_FLAG_ID,
     },
+    selection::{
+        ActionView, Admission, DispatchError, HandlerArgs, HandlerContext, HandlerResult,
+        SelectorState,
+    },
+    set_referrer::Moment,
+    transfers::Transfer,
 };
 use action_wire::{
     error_display::ACTION_SUCCESS_TAG,
     rmp_signable::{ENVELOPE_ERR_BYTE, ENVELOPE_OK_BYTE},
     Address,
 };
+
+type SectionRows = Vec<Vec<String>>;
 
 fn vectors_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -43,9 +58,16 @@ fn parse_hex_u64(s: &str) -> u64 {
     u64::from_str_radix(trimmed, 16).unwrap_or_else(|e| panic!("bad hex {s:?}: {e}"))
 }
 
-fn load_rows() -> (Vec<Vec<String>>, Vec<Vec<String>>, Vec<Vec<String>>, Vec<Vec<String>>) {
+fn load_rows() -> (
+    SectionRows,
+    SectionRows,
+    SectionRows,
+    SectionRows,
+    SectionRows,
+) {
     let text = fs::read_to_string(vectors_path()).expect("read vectors.tsv");
-    let (mut a, mut g, mut b, mut c) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut a, mut g, mut b, mut p, mut c) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
     for line in text.lines() {
         if line.is_empty() || line.starts_with("section\t") {
             continue;
@@ -55,16 +77,17 @@ fn load_rows() -> (Vec<Vec<String>>, Vec<Vec<String>>, Vec<Vec<String>>, Vec<Vec
             "A" => a.push(cols),
             "G" => g.push(cols),
             "B" => b.push(cols),
+            "P" => p.push(cols),
             "C" => c.push(cols),
             other => panic!("unexpected section {other:?}"),
         }
     }
-    (a, g, b, c)
+    (a, g, b, p, c)
 }
 
 #[test]
 fn section_a_all_six_routers_92_arms_match_emulated_node115() {
-    let (a, _, _, _) = load_rows();
+    let (a, _, _, _, _) = load_rows();
     assert_eq!(a.len(), 1520, "expected 1,520 Section A emulated router vectors");
 
     let mut seen_routers: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
@@ -172,7 +195,7 @@ fn section_a_all_six_routers_92_arms_match_emulated_node115() {
 
 #[test]
 fn section_g_inner_router_guards_match_emulated_node115() {
-    let (_, g, _, _) = load_rows();
+    let (_, g, _, _, _) = load_rows();
     assert_eq!(g.len(), 66, "expected 66 Section G inner-router guard vectors");
 
     let mut seen_routers = BTreeSet::new();
@@ -226,7 +249,7 @@ fn section_g_inner_router_guards_match_emulated_node115() {
 
 #[test]
 fn section_b_wrapper_admission_and_prior_key_clones_match_emulated_node115() {
-    let (_, _, b, _) = load_rows();
+    let (_, _, b, _, _) = load_rows();
     assert_eq!(b.len(), 276, "expected 3 x 92 = 276 wrapper rows");
 
     let mut complete = 0usize;
@@ -383,15 +406,422 @@ fn section_b_wrapper_admission_and_prior_key_clones_match_emulated_node115() {
         }
     }
 
-    assert_eq!(complete, 260, "260 complete emulated wrappers");
-    assert_eq!(residual, 16, "16 explicitly documented residual wrappers");
+    assert_eq!(complete, 276, "276/276 complete emulated wrappers");
+    assert_eq!(residual, 0, "zero residual wrappers");
     assert_eq!(prior_key_verified, 30, "10 prior-key clones x 3 copies");
+}
+
+fn put_u64(buf: &mut [u8], at: usize, value: u64) {
+    buf[at..at + 8].copy_from_slice(&value.to_le_bytes());
+}
+
+fn populated_state(user: Address, prior: Address) -> TradingState {
+    let mut state = TradingState::default();
+    state.spot.frozen.resize(4, None);
+    state.dexes.push(DexState::default());
+    state.dexes.push(DexState {
+        name: Some(b"xyz".to_vec()),
+        ..Default::default()
+    });
+    state.users.insert(user, None);
+    state.evm_users.insert(prior, 0x66);
+    state.evm_users.insert(user, 0x77);
+    state
+}
+
+fn populated_selector(sends_disabled: bool) -> SelectorState {
+    let mut selector = SelectorState {
+        sends_disabled,
+        ..Default::default()
+    };
+    selector.token_names.insert(b"USDC".to_vec(), 0);
+    selector.token_names.insert(b"PURR".to_vec(), 1);
+    selector
+}
+
+#[test]
+fn section_p_populated_wrapper_branches_match_emulated_node115() {
+    let (_, _, _, p, _) = load_rows();
+    assert_eq!(p.len(), 68, "expected 68 Section P populated-state branch vectors");
+
+    let prior: Address = [0x05; 20];
+    let user: Address = std::array::from_fn(|i| 0x11 + i as u8);
+    let sub: Address = std::array::from_fn(|i| 0x31 + i as u8);
+    let other: Address = [0x99; 20];
+    let dest_hex = b"0x2222222222222222222222222222222222222222";
+    let empty_overrides = BTreeMap::new();
+    let empty_restricted = BTreeSet::new();
+
+    for row in &p {
+        assert_eq!(row.len(), 11, "Section P row column count");
+        let copy = &row[1];
+        let index: usize = row[2].parse().unwrap();
+        let case = row[4].as_str();
+        let expected = row[5].as_str();
+        let status = &row[6];
+        let reached = row[7] == "True";
+        let out_byte0 = parse_hex_u64(&row[8]) as u8;
+        let out_code = parse_hex_u64(&row[9]) as u16;
+        let detail = row[10].as_str();
+
+        assert_eq!(status, "ok", "{copy} idx {index} {case}");
+
+        let mut state = populated_state(user, prior);
+        let mut accounts = Default::default();
+        let mut ctx = HandlerContext {
+            now: Moment::new(719_166, 0, 0),
+            token_decimals: BTreeMap::from([(0, 8), (1, 8)]),
+            transfer_classes: BTreeMap::from([(user, 0), (sub, 0)]),
+            ..Default::default()
+        };
+
+        match index {
+            23 => {
+                let mut raw = [0u8; 32];
+                put_u64(&mut raw, 0, 0x86 + 23);
+                match case {
+                    "empty_set" => {}
+                    "non_member" => {
+                        ctx.validators.insert(prior);
+                        ctx.validators.insert(other);
+                    }
+                    "member" => {
+                        ctx.validators.insert(prior);
+                        ctx.validators.insert(user);
+                    }
+                    _ => panic!("unexpected action 23 case {case}"),
+                }
+                let selector = populated_selector(false);
+                let mut admission = Admission {
+                    overrides: Overrides::Tree(&empty_overrides),
+                    aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
+                    restricted: &empty_restricted,
+                    selector: &selector,
+                    state: &mut state,
+                    accounts: &mut accounts,
+                };
+                let res = admission.handle(
+                    ActionView::inline(&raw),
+                    user,
+                    &ctx,
+                    |_, _| panic!("unexpected lookup"),
+                    |_| (),
+                );
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(res, Err(DispatchError::Rejected(out_code)), "{copy} 23 {case}");
+                } else {
+                    assert_eq!(out_byte0, ENVELOPE_OK_BYTE);
+                    assert!(reached);
+                    assert_eq!(res, Ok(HandlerResult::Success), "{copy} 23 {case}");
+                    assert!(accounts.validator_status.contains_key(&user));
+                }
+            }
+            29 => {
+                let mut raw = [0u8; 0x80];
+                put_u64(&mut raw, 0, 0x86 + 29);
+                put_u64(&mut raw, 8 + 16, dest_hex.len() as u64);
+                put_u64(&mut raw, 0x38 + 16, 1);
+                let (tok_bytes, tok_len, sends_dis) = match case {
+                    "usdc" => (b"USDC".as_slice(), 4u64, false),
+                    "purr" => (b"PURR".as_slice(), 4u64, false),
+                    "unknown_token" => (b"NOPE".as_slice(), 4u64, false),
+                    "len_101" => (b"USDC".as_slice(), 0x65u64, false),
+                    "sends_disabled" => (b"USDC".as_slice(), 4u64, true),
+                    _ => panic!("unexpected action 29 case {case}"),
+                };
+                let long_tok = [b'A'; 0x65];
+                let slice_for_view = if tok_len == 0x65 { &long_tok[..] } else { tok_bytes };
+                put_u64(&mut raw, 0x20 + 16, tok_len);
+                let strings = [
+                    (8, dest_hex.as_slice()),
+                    (0x20, slice_for_view),
+                    (0x38, b"1".as_slice()),
+                ];
+                let view = ActionView {
+                    strings: &strings,
+                    ..ActionView::inline(&raw)
+                };
+                let selector = populated_selector(sends_dis);
+                let sel = selector.select(&view, &state, |_, _| panic!("unexpected lookup"));
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(sel, Err(DispatchError::Rejected(out_code)), "{copy} 29 {case}");
+                } else {
+                    assert!(reached);
+                    let want_tok: usize = detail.strip_prefix("token=").unwrap().parse().unwrap();
+                    assert_eq!(sel, Ok(BTreeSet::from([AdmissionKey::Token(want_tok)])), "{copy} 29 {case}");
+                    let mut admission = Admission {
+                        overrides: Overrides::Tree(&empty_overrides),
+                        aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
+                        restricted: &empty_restricted,
+                        selector: &selector,
+                        state: &mut state,
+                        accounts: &mut accounts,
+                    };
+                    let res = admission.handle(
+                        view,
+                        user,
+                        &ctx,
+                        |_, _| panic!("unexpected lookup"),
+                        |call| match call.arguments {
+                            HandlerArgs::Transfer(Transfer::Spot { token, .. }) => token,
+                            other => panic!("unexpected args {other:?}"),
+                        },
+                    );
+                    assert_eq!(res, Ok(HandlerResult::Forwarded(want_tok)), "{copy} 29 {case}");
+                }
+            }
+            33 => {
+                let mut raw = [0u8; 0x60];
+                put_u64(&mut raw, 0, 0x86 + 33);
+                put_u64(&mut raw, 8 + 16, 4);
+                put_u64(&mut raw, 0x20 + 16, 1);
+                raw[0x38..0x4c].copy_from_slice(&sub);
+                raw[0x4c] = 1;
+                let strings = [(8, b"USDC".as_slice()), (0x20, b"1".as_slice())];
+                let view = ActionView {
+                    strings: &strings,
+                    ..ActionView::inline(&raw)
+                };
+                let mut sends_dis = false;
+                match case {
+                    "sends_disabled" => sends_dis = true,
+                    "sender_mode2_sub_default0" => {
+                        ctx.transfer_classes.insert(user, 2);
+                        ctx.transfer_classes.insert(sub, 0);
+                    }
+                    "sender_mode3_flag7b9_0" => {
+                        ctx.transfer_classes.insert(user, 3);
+                        ctx.flag_7b9 = false;
+                    }
+                    "sender_mode3_flag7b9_1" => {
+                        ctx.transfer_classes.insert(user, 3);
+                        ctx.flag_7b9 = true;
+                    }
+                    "sender_mode4_flag7b8_0" => {
+                        ctx.transfer_classes.insert(user, 4);
+                        ctx.flag_7b8 = false;
+                    }
+                    "sender_mode4_flag7b8_1" => {
+                        ctx.transfer_classes.insert(user, 4);
+                        ctx.flag_7b8 = true;
+                    }
+                    "sub_mode3_flag7b9_0" => {
+                        ctx.transfer_classes.insert(user, 0);
+                        ctx.transfer_classes.insert(sub, 3);
+                        ctx.flag_7b9 = false;
+                    }
+                    "sub_mode4_flag7b8_1" => {
+                        ctx.transfer_classes.insert(user, 0);
+                        ctx.transfer_classes.insert(sub, 4);
+                        ctx.flag_7b8 = true;
+                    }
+                    _ => panic!("unexpected action 33 case {case}"),
+                }
+                let selector = populated_selector(sends_dis);
+                let alias_rows = [AliasRow { hash: 0, key: sub, target: user }];
+                let mut admission = Admission {
+                    overrides: Overrides::Tree(&empty_overrides),
+                    aliases: AliasTable { rows: &alias_rows, controls: &[], buckets: &[], seeds: [0; 2] },
+                    restricted: &empty_restricted,
+                    selector: &selector,
+                    state: &mut state,
+                    accounts: &mut accounts,
+                };
+                let res = admission.handle(
+                    view,
+                    user,
+                    &ctx,
+                    |_, _| panic!("unexpected lookup"),
+                    |call| matches!(call.arguments, HandlerArgs::Transfer(Transfer::SubAccountSpot { .. })),
+                );
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(res, Err(DispatchError::Rejected(out_code)), "{copy} 33 {case}");
+                } else {
+                    assert_eq!(out_byte0, ENVELOPE_OK_BYTE);
+                    assert!(reached);
+                    assert_eq!(res, Ok(HandlerResult::Forwarded(true)), "{copy} 33 {case}");
+                }
+            }
+            65 => {
+                let mut raw = [0u8; 12];
+                put_u64(&mut raw, 0, 0x86 + 65);
+                let payload_byte = match case {
+                    "evm_disabled" => {
+                        ctx.evm_enabled = false;
+                        1u8
+                    }
+                    "evm_enabled_noop2" => {
+                        ctx.evm_enabled = true;
+                        2u8
+                    }
+                    "evm_enabled_write1" => {
+                        ctx.evm_enabled = true;
+                        1u8
+                    }
+                    _ => panic!("unexpected action 65 case {case}"),
+                };
+                raw[8] = payload_byte;
+                let selector = populated_selector(false);
+                let mut admission = Admission {
+                    overrides: Overrides::Tree(&empty_overrides),
+                    aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
+                    restricted: &empty_restricted,
+                    selector: &selector,
+                    state: &mut state,
+                    accounts: &mut accounts,
+                };
+                let res = admission.handle(
+                    ActionView::inline(&raw),
+                    user,
+                    &ctx,
+                    |_, _| panic!("unexpected lookup"),
+                    |_| (),
+                );
+                let mut parts = detail.split(',');
+                let emu_s0 = parse_hex_u64(parts.next().unwrap().strip_prefix("slot0=").unwrap()) as u8;
+                let emu_s1 = parse_hex_u64(parts.next().unwrap().strip_prefix("slot1=").unwrap()) as u8;
+                assert_eq!(state.evm_users[&prior], emu_s0, "{copy} 65 {case} slot0");
+                assert_eq!(state.evm_users[&user], emu_s1, "{copy} 65 {case} slot1");
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(res, Err(DispatchError::Rejected(out_code)), "{copy} 65 {case}");
+                } else {
+                    assert_eq!(out_byte0, ENVELOPE_OK_BYTE);
+                    assert_eq!(reached, expected == "ok");
+                    assert_eq!(res, Ok(HandlerResult::Success), "{copy} 65 {case}");
+                }
+            }
+            71 => {
+                let mut raw = [0u8; 0x68];
+                put_u64(&mut raw, 0, 0x86 + 71);
+                let (from, to, tok) = match case {
+                    "both_dex_some" => (Some(0usize), Some(1usize), 0usize),
+                    "both_dex_none" => (None, None, 3usize),
+                    "source_dex_oob" => (Some(2usize), None, 0usize),
+                    "dest_dex_oob" => (None, Some(2usize), 0usize),
+                    "token_oob" => (None, None, 4usize),
+                    _ => panic!("unexpected action 71 case {case}"),
+                };
+                put_u64(&mut raw, 8, u64::from(from.is_some()));
+                put_u64(&mut raw, 16, from.unwrap_or(0) as u64);
+                put_u64(&mut raw, 24, u64::from(to.is_some()));
+                put_u64(&mut raw, 32, to.unwrap_or(0) as u64);
+                put_u64(&mut raw, 40, tok as u64);
+                let view = ActionView::inline(&raw);
+                let selector = populated_selector(false);
+                let sel = selector.select(&view, &state, |_, _| panic!("unexpected lookup"));
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(sel, Err(DispatchError::Rejected(out_code)), "{copy} 71 {case}");
+                } else {
+                    assert_eq!(out_byte0, ENVELOPE_OK_BYTE);
+                    assert!(reached);
+                    let mut want_keys = BTreeSet::from([AdmissionKey::Token(tok)]);
+                    if let Some(d) = from {
+                        want_keys.insert(AdmissionKey::Dex(d));
+                    }
+                    if let Some(d) = to {
+                        want_keys.insert(AdmissionKey::Dex(d));
+                    }
+                    assert_eq!(sel, Ok(want_keys), "{copy} 71 {case}");
+                    let mut admission = Admission {
+                        overrides: Overrides::Tree(&empty_overrides),
+                        aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
+                        restricted: &empty_restricted,
+                        selector: &selector,
+                        state: &mut state,
+                        accounts: &mut accounts,
+                    };
+                    let res = admission.handle(
+                        view,
+                        user,
+                        &ctx,
+                        |_, _| panic!("unexpected lookup"),
+                        |call| match call.arguments {
+                            HandlerArgs::Transfer(Transfer::Asset { from, to, token, .. }) => {
+                                (from, to, token)
+                            }
+                            other => panic!("unexpected args {other:?}"),
+                        },
+                    );
+                    assert_eq!(res, Ok(HandlerResult::Forwarded((from, to, tok))), "{copy} 71 {case}");
+                }
+            }
+            82 => {
+                let mut raw = [0u8; 41];
+                put_u64(&mut raw, 0, 0x86 + 82);
+                put_u64(&mut raw, 32, 1_000_000_000);
+                let long_dex = [b'x'; 0x65];
+                let (dex_slice, dex_len) = match case {
+                    "named_xyz" => (b"xyz".as_slice(), 3u64),
+                    "empty_main" => (b"".as_slice(), 0u64),
+                    "unknown_dex" => (b"nope".as_slice(), 4u64),
+                    "len_101" => (&long_dex[..], 0x65u64),
+                    _ => panic!("unexpected action 82 case {case}"),
+                };
+                put_u64(&mut raw, 24, dex_len);
+                let strings = [(8, dex_slice)];
+                let view = ActionView {
+                    strings: &strings,
+                    ..ActionView::inline(&raw)
+                };
+                let selector = populated_selector(false);
+                let sel = selector.select(&view, &state, |_, _| panic!("unexpected lookup"));
+                if expected == "err" {
+                    assert_eq!(out_byte0, ENVELOPE_ERR_BYTE);
+                    assert!(!reached);
+                    assert_eq!(sel, Err(DispatchError::Rejected(out_code)), "{copy} 82 {case}");
+                } else {
+                    assert!(reached);
+                    let want_dex: usize = match detail {
+                        "key=(2,1)" => 1,
+                        "key=(2,0)" => 0,
+                        other => panic!("unexpected action 82 detail {other:?}"),
+                    };
+                    assert_eq!(sel, Ok(BTreeSet::from([AdmissionKey::Dex(want_dex)])), "{copy} 82 {case}");
+                    let mut admission = Admission {
+                        overrides: Overrides::Tree(&empty_overrides),
+                        aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
+                        restricted: &empty_restricted,
+                        selector: &selector,
+                        state: &mut state,
+                        accounts: &mut accounts,
+                    };
+                    let res = admission.handle(
+                        view,
+                        user,
+                        &ctx,
+                        |_, _| panic!("unexpected lookup"),
+                        |call| match call.arguments {
+                            HandlerArgs::Hip3LiquidatorTransfer { dex, .. } => dex,
+                            other => panic!("unexpected args {other:?}"),
+                        },
+                    );
+                    if want_dex == 0 {
+                        // Outer wrapper selects Dex(0) and calls the handler, which then rejects root dex 0.
+                        assert_eq!(res, Err(DispatchError::Rejected(0x156)), "{copy} 82 {case}");
+                    } else {
+                        assert_eq!(res, Ok(HandlerResult::Forwarded(want_dex)), "{copy} 82 {case}");
+                    }
+                }
+            }
+            other => panic!("unexpected Section P action index {other}"),
+        }
+    }
 }
 
 #[test]
 fn section_c_negative_controls_all_passed() {
-    let (_, _, _, c) = load_rows();
-    assert_eq!(c.len(), 10, "expected 10 binary-mutation controls");
+    let (_, _, _, _, c) = load_rows();
+    assert_eq!(c.len(), 16, "expected 16 binary-mutation controls");
     for row in &c {
         assert_eq!(row[2], "pass", "control {:?} failed: {:?}", row[1], row[3]);
     }
