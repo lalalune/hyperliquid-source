@@ -62,9 +62,19 @@ MODE_STORES = {0x2ae4604: 2, 0x2ae5469: 1, 0x2cde6d0: 2, 0x2cdf567: 1}
 ZERO_BLOCK = 0x457d30
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_u64(value):
+    # Native addresses/slots are qwords: a negative or wider-than-64-bit
+    # spelling is not a VA, and slicing/comparing with it silently
+    # wraps or never matches instead of refusing.
+    return type(value) is int and 0 <= value <= MASK64
+
+
 def dynsym_name(data, slot):
-    if type(data) is not bytes or type(slot) is not int:
-        raise ValueError('dynsym name requires exact bytes data and int slot')
+    if type(data) is not bytes or not _is_u64(slot):
+        raise ValueError('dynsym name requires exact bytes data and u64 slot')
     secs = sections(data)
     rela = [s for s in secs if s['type'] == 4]
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
@@ -85,9 +95,14 @@ def writes_248(data, lo, hi):
     Matches byte-immediate (c6), byte/word/qword register (88/89) and 16-byte
     (0f 11) stores, with an optional REX/0x66 prefix. Loads are not matched.
     """
-    if type(data) is not bytes or type(lo) is not int or type(hi) is not int or lo >= hi:
-        raise ValueError('store scan requires exact bytes data and exact int lo < hi')
+    if type(data) is not bytes or not _is_u64(lo) or type(hi) is not int \
+            or not lo < hi <= MASK64 + 1:
+        raise ValueError('store scan requires exact bytes data and u64 lo < hi')
     base, code = text(data)
+    if not base <= lo or hi > base + len(code):
+        # Outside .text the slice is empty/wrapped and the census
+        # would silently report no stores for a range never scanned.
+        raise ValueError('store scan range outside .text')
     blob = code[lo - base:hi - base]
     out = []
     for disp in (0x248, 0x249):
@@ -113,8 +128,8 @@ def writes_248(data, lo, hi):
 def call_census(data, targets):
     """One pass over .text: direct E8 calls to each target."""
     if type(data) is not bytes or type(targets) not in (list, tuple) or \
-            any(type(t) is not int for t in targets) or len(set(targets)) != len(targets):
-        raise ValueError('call census requires exact bytes data and unique exact int targets')
+            any(not _is_u64(t) for t in targets) or len(set(targets)) != len(targets):
+        raise ValueError('call census requires exact bytes data and unique u64 targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
