@@ -1,0 +1,31 @@
+
+running 3 tests
+test every_fault_address_and_control_is_present ... ok
+test zero_leverage_refuses_exactly_where_115_divides ... FAILED
+test zero_leverage_returns_when_115_does_not_divide ... FAILED
+
+failures:
+
+---- zero_leverage_refuses_exactly_where_115_divides stdout ----
+
+thread 'zero_leverage_refuses_exactly_where_115_divides' panicked at tests/perp_rest_zero_leverage_115.rs:273:9:
+assertion `left == right` failed: found-zero-row: 0 0 0 1000 1000 50000 50000 1000 2000 -20 0 25 48000 1200000 1800000 25 40 5 15 300000 1
+  left: "de 1 300000 1 48000 1200000 1800000 25 40 5 15"
+ right: "de 1 300000 1 50000 51200000 1800000 1025 40 18446744073709551596 0"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- zero_leverage_returns_when_115_does_not_divide stdout ----
+
+thread 'zero_leverage_returns_when_115_does_not_divide' panicked at tests/perp_rest_zero_leverage_115.rs:293:13:
+assertion `left == right` failed: found-zero-product-overflow: 0 0 1 1 9223372036854775807 2 50000 1 2 -20 0 25 48000 1200000 1800000 25 40 5 15 300000 1
+  left: "de 1 300000 1 48000 1200000 1800000 25 40 5 15"
+ right: "ok 9223372036854775835 1 300000 1 48000 1200000 1800000 25 40 5 15"
+
+
+failures:
+    zero_leverage_refuses_exactly_where_115_divides
+    zero_leverage_returns_when_115_does_not_divide
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test perp_rest_zero_leverage_115`

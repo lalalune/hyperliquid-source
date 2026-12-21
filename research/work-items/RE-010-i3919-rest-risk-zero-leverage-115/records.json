@@ -1,0 +1,233 @@
+{
+  "divisions": [
+    {
+      "at": "0x4483f5e",
+      "bytes": "49f7f0",
+      "quotient": "old",
+      "width": 8
+    },
+    {
+      "at": "0x4483f73",
+      "bytes": "41f7f0",
+      "quotient": "old",
+      "width": 4
+    },
+    {
+      "at": "0x44840db",
+      "bytes": "48f7742410",
+      "quotient": "new",
+      "width": 8
+    },
+    {
+      "at": "0x44840e7",
+      "bytes": "f7742410",
+      "quotient": "new",
+      "width": 4
+    }
+  ],
+  "faults": 385,
+  "functions": {
+    "0x4483bb0": {
+      "end": "0x448446f",
+      "sha256": "5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e"
+    },
+    "0x44875a0": {
+      "end": "0x4487901",
+      "sha256": "cdddde3878c0d1ed742001c84cc8540250017865ec5d76cee7da93677302dfb2"
+    }
+  },
+  "labels": {
+    "both-one": {
+      "0x800000000000001b": 8
+    },
+    "both-zero": {
+      "0x4483f73": 8
+    },
+    "found-one-new-row": {
+      "0x800000000000001b": 8
+    },
+    "found-one-new-user": {
+      "0x800000000000001b": 8
+    },
+    "found-one-product-overflow": {
+      "0x800000000000001b": 8
+    },
+    "found-one-product-overflow-new-row": {
+      "0x800000000000001b": 8
+    },
+    "found-one-reason-3": {
+      "0x8000000000000003": 8
+    },
+    "found-one-reason-4": {
+      "0x8000000000000004": 8
+    },
+    "found-one-row": {
+      "0x800000000000001b": 8
+    },
+    "found-one-saturated": {
+      "0x800000000000001b": 8
+    },
+    "found-one-wide": {
+      "0x800000000000001b": 8
+    },
+    "found-zero-new-row": {
+      "0x4483f73": 8
+    },
+    "found-zero-new-user": {
+      "0x4483f73": 8
+    },
+    "found-zero-product-overflow": {
+      "0x800000000000001b": 8
+    },
+    "found-zero-product-overflow-new-row": {
+      "0x4483f73": 8
+    },
+    "found-zero-reason-3": {
+      "0x8000000000000003": 8
+    },
+    "found-zero-reason-4": {
+      "0x8000000000000004": 8
+    },
+    "found-zero-row": {
+      "0x44840e7": 8
+    },
+    "found-zero-saturated": {
+      "0x44840db": 8
+    },
+    "found-zero-wide": {
+      "0x44840db": 8
+    },
+    "no-account-tier-one": {
+      "0x800000000000001b": 8
+    },
+    "no-account-tier-zero": {
+      "0x4483f73": 8
+    },
+    "random": {
+      "0x4483f5e": 60,
+      "0x4483f73": 159,
+      "0x44840db": 40,
+      "0x44840e7": 14,
+      "0x8000000000000003": 123,
+      "0x8000000000000004": 69,
+      "0x800000000000001b": 135
+    },
+    "stored-one": {
+      "0x800000000000001b": 8
+    },
+    "stored-one-product-overflow": {
+      "0x800000000000001b": 8
+    },
+    "stored-one-reason-3": {
+      "0x8000000000000003": 8
+    },
+    "stored-one-wide": {
+      "0x800000000000001b": 8
+    },
+    "stored-zero": {
+      "0x4483f73": 8
+    },
+    "stored-zero-product-overflow": {
+      "0x4483f73": 8
+    },
+    "stored-zero-reason-3": {
+      "0x8000000000000003": 8
+    },
+    "stored-zero-wide": {
+      "0x4483f5e": 8
+    },
+    "tier-one-new-row": {
+      "0x800000000000001b": 8
+    },
+    "tier-one-new-user": {
+      "0x800000000000001b": 8
+    },
+    "tier-one-row": {
+      "0x800000000000001b": 8
+    },
+    "tier-zero-new-row": {
+      "0x4483f73": 8
+    },
+    "tier-zero-new-user": {
+      "0x4483f73": 8
+    },
+    "tier-zero-row": {
+      "0x44840e7": 8
+    }
+  },
+  "mutations": [
+    {
+      "after": "ok 9223372036854775835 1 0 1 50000 9223372036854775807 9223372036854775807 1025 40 18446744073709551596 10 105429584 105429608",
+      "at": "0x4483f60",
+      "before": "de 0x4483f5e 1 300000 1 48000 9223372036854775807 9223372036854775807 25 40 5 0",
+      "change": "div r8 -> not r8",
+      "original": 240,
+      "replacement": 208,
+      "vector": "stored-zero-wide"
+    },
+    {
+      "after": "ok 9223372036854775835 1 3900000 1 50000 51200000 1800000 1025 40 18446744073709551596 10",
+      "at": "0x4483f75",
+      "before": "de 0x4483f73 1 300000 1 48000 1200000 1800000 25 40 5 0",
+      "change": "div r8d -> not r8d",
+      "original": 240,
+      "replacement": 208,
+      "vector": "stored-zero"
+    },
+    {
+      "after": "ok 9223372036854775835 1 1026261152591 1 50000 1099561627776 1099511627776 1025 40 5 0",
+      "at": "0x44840dd",
+      "before": "de 0x44840db 1 300000 1 50000 1099561627776 1099511627776 1025 40 5 0",
+      "change": "div qword [rsp+0x10] -> not",
+      "original": 116,
+      "replacement": 84,
+      "vector": "found-zero-wide"
+    },
+    {
+      "after": "ok 9223372036854775835 1 49412000 1 50000 51200000 1800000 1025 40 18446744073709551596 0",
+      "at": "0x44840e8",
+      "before": "de 0x44840e7 1 300000 1 50000 51200000 1800000 1025 40 18446744073709551596 0",
+      "change": "div dword [rsp+0x10] -> not",
+      "original": 116,
+      "replacement": 84,
+      "vector": "found-zero-row"
+    },
+    {
+      "after": "de 0x4483f73 1 300000 1 48000 9223372036854775807 9223372036854775807 25 40 5 0",
+      "at": "0x4483f57",
+      "before": "de 0x4483f5e 1 300000 1 48000 9223372036854775807 9223372036854775807 25 40 5 0",
+      "change": "je -> jmp: always the 32-bit form",
+      "original": 116,
+      "replacement": 235,
+      "vector": "stored-zero-wide"
+    },
+    {
+      "after": "de 0x44840e7 1 300000 1 50000 1099561627776 1099511627776 1025 40 5 0",
+      "at": "0x44840d4",
+      "before": "de 0x44840db 1 300000 1 50000 1099561627776 1099511627776 1025 40 5 0",
+      "change": "je -> jmp: always the 32-bit form",
+      "original": 116,
+      "replacement": 235,
+      "vector": "found-zero-wide"
+    }
+  ],
+  "outcomes": {
+    "0x4483f5e": 68,
+    "0x4483f73": 231,
+    "0x44840db": 56,
+    "0x44840e7": 30,
+    "0x8000000000000003": 155,
+    "0x8000000000000004": 85,
+    "0x800000000000001b": 263
+  },
+  "quantity_divisions": [
+    "0x4483ee4",
+    "0x4483ef9",
+    "0x4484089",
+    "0x448409e"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 627413,
+  "vectors": 888,
+  "vectors_sha256": "87c1de39a7539df152414f3c87762c13138ba4588d48d0cb0ba82518ce207872"
+}
