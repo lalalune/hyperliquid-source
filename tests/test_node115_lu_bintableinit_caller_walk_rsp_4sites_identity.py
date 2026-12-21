@@ -3,7 +3,9 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
 import sys
+import tempfile
 import unittest
 from collections import Counter
 
@@ -437,6 +439,93 @@ class IdentityTest(unittest.TestCase):
                           if (mn, op) == ("add", "$0x198,%rsp")],
                          ["63c8ef6", "63c8f9d", "63c9107"])
         self.assertEqual(by_addr["63c8d60"], ("push", "%r15"))
+
+    def test_read_file_refuses_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "exhibit.hex")
+            with open(real, "wb") as fh:
+                fh.write(b"exact bytes")
+            self.assertEqual(ins._read_file(real, "exhibit"),
+                             b"exact bytes")
+            link = os.path.join(tmp, "link.hex")
+            os.symlink(real, link)
+            with self.assertRaises(ValueError):
+                ins._read_file(link, "exhibit")
+            dangling = os.path.join(tmp, "dangling.hex")
+            os.symlink(os.path.join(tmp, "missing"), dangling)
+            with self.assertRaises(ValueError):
+                ins._read_file(dangling, "exhibit")
+            sub = os.path.join(tmp, "packet")
+            os.mkdir(sub)
+            with open(os.path.join(sub, "records.json"), "wb") as fh:
+                fh.write(b"{}")
+            dir_link = os.path.join(tmp, "packet-link")
+            os.symlink(sub, dir_link)
+            with self.assertRaises(ValueError):
+                ins._read_file(os.path.join(dir_link, "records.json"),
+                               "records.json")
+            with self.assertRaises(ValueError):
+                ins._read_file(sub, "exhibit")
+            with self.assertRaises(ValueError):
+                ins._read_file(os.path.join(tmp, "missing"), "exhibit")
+
+    def test_imports_do_not_mutate_environment(self):
+        # Neither the verifier nor the original test may rewrite
+        # os.environ/sys.path at import time; the prior-corpus root is
+        # passed to the temp-copy verifier child process explicitly.
+        script = (
+            "import importlib.util, os, sys\n"
+            "env0 = dict(os.environ)\n"
+            "path0 = list(sys.path)\n"
+            "for name, path in (('verifier', sys.argv[1]),"
+            " ('orig_test', sys.argv[2])):\n"
+            "    spec = importlib.util.spec_from_file_location(name, path)\n"
+            "    module = importlib.util.module_from_spec(spec)\n"
+            "    spec.loader.exec_module(module)\n"
+            "assert dict(os.environ) == env0, 'os.environ mutated'\n"
+            "assert list(sys.path) == path0, 'sys.path mutated'\n"
+            "print('import-purity-ok')\n")
+        result = subprocess.run(
+            [sys.executable, "-c", script,
+             str(ROOT / "tools"
+                 / "node115_lu_bintableinit_caller_walk_rsp_4sites.py"),
+             str(ROOT / "tests"
+                 / "test_node115_lu_bintableinit_caller_walk_rsp_4sites.py")],
+            capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("import-purity-ok", result.stdout)
+
+    def test_run_verifier_env_is_child_only(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "orig_test_env",
+            str(ROOT / "tests"
+                / "test_node115_lu_bintableinit_caller_walk_rsp_4sites.py"))
+        orig = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(orig)
+        captured = {}
+
+        class Result:
+            returncode = 0
+            stdout = ""
+
+        def fake_run(argv, **kwargs):
+            captured.update(kwargs)
+            return Result()
+
+        env0 = dict(os.environ)
+        real_run = orig.subprocess.run
+        orig.subprocess.run = fake_run
+        try:
+            rc, _out = orig.run_verifier("/tmp")
+        finally:
+            orig.subprocess.run = real_run
+        self.assertEqual(rc, 0)
+        self.assertEqual(dict(os.environ), env0)
+        self.assertIsNot(captured["env"], os.environ)
+        self.assertEqual(captured["env"]["NODE115_PRIOR_ROOT"], orig.ROOT)
+        self.assertEqual(captured["env"].get("PYTHONPATH"),
+                         env0.get("PYTHONPATH"))
 
     def test_main_identity(self):
         ins._validate_tables()

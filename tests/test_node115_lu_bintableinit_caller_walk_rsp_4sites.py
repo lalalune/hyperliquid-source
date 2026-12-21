@@ -2,9 +2,10 @@
 """Unit tests for the node115 lu bintableinit caller walk rsp 4sites
 verifier. Tamper controls run first: each must make the verifier fail.
 Then a clean temp copy must pass, plus regeneration and independent
-recounts. The temp copy symlinks the 105MB binary instead of copying it;
-the verifier only reads bytes, so this is faithful and fast. Temp layout
-mirrors the repo (tools/, tests/, research/work-items/<slug>/,
+recounts. The temp copy hardlinks the 105MB binary instead of copying
+it (copying as a fallback); the verifier refuses symlinked paths, and
+a hardlink is the same regular file, so this is faithful and fast.
+Temp layout mirrors the repo (tools/, tests/, research/work-items/<slug>/,
 artifacts/node/115/) so MANIFEST's ../../../ references resolve.
 """
 
@@ -26,20 +27,12 @@ TESTS_FILE = os.path.join(
     ROOT, "tests", "test_node115_lu_bintableinit_caller_walk_rsp_4sites.py")
 BINARY = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 
-# Temporary mutation roots use the same authenticated public reference
-# input (the verifier's disjointness scan reads the pinned prior
-# corpus instead of a private worktree glob).
-import os as _prior_os
-import sys as _prior_sys
-_NODE115_PRIOR_ROOT = _prior_os.path.dirname(
-    _prior_os.path.dirname(_prior_os.path.abspath(__file__)))
-_prior_os.environ["NODE115_PRIOR_ROOT"] = _NODE115_PRIOR_ROOT
-_prior_os.environ["PYTHONPATH"] = (
-    _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools")
-    + _prior_os.pathsep + _prior_os.environ.get("PYTHONPATH", ""))
-_prior_sys.path.insert(
-    0, _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools"))
-import node115_prior_corpus as prior_corpus  # noqa: E402
+PRIOR_CORPUS = os.path.join(ROOT, "tools", "node115_prior_corpus.py")
+# Importing this test mutates neither os.environ nor sys.path.  The
+# temp-copy verifier still reads the pinned prior corpus from the real
+# root (its disjointness scan uses that authenticated public snapshot
+# instead of a private worktree glob), but run_verifier passes that
+# root explicitly in the child process environment only.
 
 PASS = 0
 FAIL = 0
@@ -66,17 +59,23 @@ def make_temp_copy():
     os.makedirs(pkt)
     os.makedirs(art)
     shutil.copy(VERIFIER, tools)
+    shutil.copy(PRIOR_CORPUS, tools)
     shutil.copy(TESTS_FILE, tests)
     for name in os.listdir(PACKET):
         shutil.copy(os.path.join(PACKET, name), pkt)
-    os.symlink(BINARY, os.path.join(art, "hl-node"))
+    try:
+        os.link(BINARY, os.path.join(art, "hl-node"))
+    except OSError:
+        shutil.copyfile(BINARY, os.path.join(art, "hl-node"))
     return tmp
 
 
 def run_verifier(tmp):
     v = os.path.join(tmp, "tools",
                      "node115_lu_bintableinit_caller_walk_rsp_4sites.py")
-    r = subprocess.run([sys.executable, v],
+    env = dict(os.environ)
+    env["NODE115_PRIOR_ROOT"] = ROOT
+    r = subprocess.run([sys.executable, v], env=env,
                        capture_output=True, text=True, timeout=900)
     return r.returncode, r.stdout
 

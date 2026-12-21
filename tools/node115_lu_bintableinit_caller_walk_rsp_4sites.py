@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import struct
 import sys
 
@@ -49,11 +50,19 @@ fails = []
 passes = []
 
 
-# The missing private-worktree corpus is replaced by the pinned public snapshot.
-import os as _prior_os
-import sys as _prior_sys
-_prior_sys.path.insert(0, _prior_os.path.dirname(__file__))
-import node115_prior_corpus as prior_corpus
+# The missing private-worktree corpus is replaced by the pinned public
+# snapshot.  Load the exact sibling module by path: importing this
+# verifier must not mutate sys.path, and an ambient sys.path entry
+# must not substitute a different corpus module.
+import importlib.util as _importlib_util
+_prior_spec = _importlib_util.spec_from_file_location(
+    "node115_prior_corpus",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                 "node115_prior_corpus.py"))
+if _prior_spec is None or _prior_spec.loader is None:
+    raise ImportError("node115_prior_corpus sibling module not found")
+prior_corpus = _importlib_util.module_from_spec(_prior_spec)
+_prior_spec.loader.exec_module(prior_corpus)
 
 # --- Validated identity reader -------------------------------------------
 # One reader fronts every entry point below.  Identity is exact: a bool
@@ -138,9 +147,37 @@ def _path(value, what="path"):
 
 def _read_file(path, what="file"):
     path = _path(path, what + " path")
-    if not os.path.isfile(path):
+    # Exact identity includes the path itself: a symlinked exhibit,
+    # binary, records file or manifest entry (or a symlinked directory
+    # above it) is refused, never followed to whatever it points at.
+    absolute = os.path.abspath(path)
+    prefix = os.path.sep
+    for part in absolute.split(os.path.sep):
+        if not part:
+            continue
+        prefix = os.path.join(prefix, part)
+        try:
+            info = os.lstat(prefix)
+        except OSError as exc:
+            raise ValueError("%s is not a regular file: %r"
+                             % (what, path)) from exc
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError("%s path is a symlink: %r" % (what, prefix))
+    if not stat.S_ISREG(info.st_mode):
         raise ValueError("%s is not a regular file: %r" % (what, path))
-    with open(path, "rb") as fh:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(absolute, flags)
+    except OSError as exc:
+        raise ValueError("%s is not a regular file: %r"
+                         % (what, path)) from exc
+    with os.fdopen(fd, "rb") as fh:
+        opened = os.fstat(fh.fileno())
+        if (not stat.S_ISREG(opened.st_mode)
+                or opened.st_dev != info.st_dev
+                or opened.st_ino != info.st_ino):
+            raise ValueError("%s changed identity while opening: %r"
+                             % (what, path))
         return fh.read()
 
 
@@ -1136,6 +1173,7 @@ def main(argv=()):
     for digest, name in entries:
         full = os.path.normpath(os.path.join(PACKET_DIR, name))
         if (os.path.commonpath([full, ROOT]) != ROOT
+                or os.path.islink(full)
                 or not os.path.isfile(full)
                 or hashlib.sha256(
                     _read_file(full, "manifest entry")).hexdigest()
