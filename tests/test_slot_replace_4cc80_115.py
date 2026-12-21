@@ -278,6 +278,46 @@ def test_deleted_flag_byte_refuses():
           and slot[0] is not None)
 
 
+def test_flag_byte_exact_spelling():
+    # The +0x4c9 flag byte must be spelled by an exact str key in
+    # an exact instance dict. A str-subclass key, or a dict
+    # subclass installed as __dict__ lying through
+    # __contains__/__getitem__, must not select the flag-nonzero
+    # node shape/insert callee; refusal allocates nothing. The
+    # null-slot report never reads the key, as before.
+    class SubStr(str):
+        pass
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+        def __getitem__(self, key):
+            return 1
+    subclass_key = Key(0)
+    del subclass_key.__dict__["flag_byte"]
+    subclass_key.__dict__[SubStr("flag_byte")] = 1
+    lying_key = Key(0)
+    lying_key.__dict__ = LyingDict()
+    for bad_key in (subclass_key, lying_key):
+        hooks = RecordingHooks()
+        slot = [None]
+        try:
+            slot_replace("owner", bad_key, 1, 2, slot, hooks)
+            check("inexact flag_byte spelling refused", False)
+        except ValueError:
+            check("inexact flag_byte spelling refused",
+                  hooks.events == [] and slot == [None])
+        hooks = RecordingHooks()
+        check("null slot key unread",
+              slot_replace("owner", bad_key, 1, 2, None, hooks)
+              == "owner" and len(hooks.events) == 1)
+    hooks = RecordingHooks()
+    slot = [None]
+    check("intact key still replaces",
+          slot_replace("owner", Key(1), 1, 2, slot, hooks) == "owner"
+          and slot[0] is not None
+          and hooks.events[1][0] == "insert_b")
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -290,6 +330,7 @@ def main():
     test_exact_shapes_1945()
     test_exact_key_shape_0815()
     test_deleted_flag_byte_refuses()
+    test_flag_byte_exact_spelling()
     print("%d checks pass" % len(CHECKS))
 
 
