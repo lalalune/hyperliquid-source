@@ -58,8 +58,17 @@ class ReplayTimerDelayPointer115Tests(unittest.TestCase):
         class Image(bytearray):
             pass
 
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignImage(metaclass=EqMeta):
+            pass
+
         for bad in (memoryview(b'not node115'), 'not node115',
-                    [110], Image(b'not node115')):
+                    [110], Image(b'not node115'), ForeignImage()):
             with self.subTest(data=type(bad).__name__):
                 with self.assertRaisesRegex(
                         ValueError, 'exact bytes or bytearray'):
