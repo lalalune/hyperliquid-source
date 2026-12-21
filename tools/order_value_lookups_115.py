@@ -24,6 +24,7 @@ import json
 import pathlib
 import struct
 import sys
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -265,6 +266,47 @@ class Lookup:
         self.__dict__.update(kw)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
+
+
 def gen_keys(rng, n):
     if type(n) is not int:
         raise ValueError('gen_keys requires exact int n')
@@ -301,6 +343,7 @@ def make_lookup(rng, which):
 
 def probe_answer(case):
     """(bucket index to store, or None for a null answer) from the probe mode."""
+    _require_fields(case, "rows", "key", "mode", "extra")
     n = len(case.rows)
     if case.mode == "null":
         return None
@@ -369,6 +412,7 @@ def map_base(body):
 
 def lookup_expected(image, case, body, consts, flaw=None):
     """Rule: zero rows -> miss; one row -> 20-byte compare; many -> hash, probe, bounds check; default when absent."""
+    _require_fields(case, "rows", "key", "mode", "extra", "k0", "k1", "once")
     n = len(case.rows)
     d = default_record(image)
     log, found = [], None
@@ -574,6 +618,9 @@ def container_value(box, key):
 
 
 def total_expected(case, flaw=None):
+    _require_fields(case, "first", "second", "key")
+    _require_fields(case.first, "pairs")
+    _require_fields(case.second, "pairs")
     a, b = container_value(case.first, case.key), container_value(case.second, case.key)
     s = a + b
     if flaw == "wrap":
@@ -604,6 +651,8 @@ def ring_case(rng):
 
 
 def ring_expected(case, flaw=None):
+    _require_fields(case, "box", "key")
+    _require_fields(case.box, "pairs")
     keys = [k for k, _ in case.box.pairs]
     import bisect
     pos = bisect.bisect_left(keys, case.key)
