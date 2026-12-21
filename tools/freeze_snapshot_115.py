@@ -161,6 +161,11 @@ def read_va(data, va, size):
 def fixed(data, va, expect):
     if type(expect) is not str:
         raise ValueError('fixed check requires an exact str expectation')
+    # bytes.fromhex ignores ASCII whitespace, so a spaced spelling
+    # (' ff 15 ') pinned the same bytes as the recorded 'ff15'
+    # without being that expectation; refuse respelled hex.
+    if any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed check requires a hex expectation')
     try:
         raw = bytes.fromhex(expect)
     except ValueError:
@@ -174,6 +179,11 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes prefix and int length')
+    # An empty prefix pins no opcode at all: the disp32 was read
+    # from whatever bytes sat at va and a target was still
+    # returned, a vacuous pin no recorded reference can spell.
+    if not prefix:
+        raise ValueError('rip target requires a non-empty prefix')
     if length < len(prefix) + 4:
         raise ValueError(f'instruction at {va:#x} changed')
     raw = read_va(data, va, length)
@@ -360,7 +370,16 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate is not UTF-8 text: json.dumps
+            # escaped it as \ud800, evidence bytes no strict
+            # JSON reader can decode back to the recorded value.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text values')
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             for item in value:
@@ -370,6 +389,10 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                try:
+                    key.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('render requires UTF-8 text keys')
                 check(item)
             return
         raise ValueError('render requires exact evidence values')
