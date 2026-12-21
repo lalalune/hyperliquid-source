@@ -76,6 +76,38 @@ class MoveTokenCallersTests(unittest.TestCase):
             packet.decode_arg(b'\x48\xc7\x04\x24\xff\xff\xff\xff'),
             ('const', -1))
 
+    def test_render_rejects_non_exact_packet(self):
+        # bind() returns exact JSON data only. json.dumps alone would
+        # silently rewrite an int key to a string, a tuple to an
+        # array, NaN to invalid JSON, and subclass spellings to
+        # their base type, rendering a packet nobody bound.
+        class Packet(dict):
+            pass
+
+        class Key(str):
+            pass
+
+        class Count(int):
+            pass
+
+        for result in [
+                {1: 'x'},
+                {'x': (1, 2)},
+                {'x': float('nan')},
+                {'x': 1.5},
+                Packet(x=1),
+                {Key('x'): 1},
+                {'x': Count(1)},
+                {'x': {'y': (0, 1)}},
+                [('x', 1)],
+        ]:
+            with self.assertRaises(ValueError):
+                packet.render(result)
+        # The exact packet shape bind() produces still renders.
+        self.assertEqual(
+            packet.render({'calls': 51, 'gates_changed': False}),
+            b'{\n  "calls": 51,\n  "gates_changed": false\n}\n')
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
