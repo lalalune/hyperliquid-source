@@ -344,6 +344,31 @@ class EncodeExactTypeTest(unittest.TestCase):
         self.assertEqual(subject.encode_subset(0, 0, (2, 3)),
                          b'\x92\xa2ok\x92\xa5order\x91\x92\xaewaitingForFill\xb1waitingForTrigger')
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        image = object.__new__(subject.Image)
+        image.data = b"\x01\x02\x03\x04"
+        image.sections = [{"name": ".text", "type": 1, "flags": 2,
+                           "address": 0x1000, "offset": 0, "size": 4}]
+        return image
+
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del image.sections crashed offset()/read()/unique_section()
+        # with AttributeError instead of the ValueError other
+        # malformed state gets.
+        image = self._image()
+        del image.sections
+        with self.assertRaises(ValueError):
+            image.offset(0x1000, 4)
+        with self.assertRaises(ValueError):
+            image.read(0x1000, 4)
+        with self.assertRaises(ValueError):
+            image.unique_section(".text")
+        image = self._image()
+        self.assertEqual(image.read(0x1000, 4), b"\x01\x02\x03\x04")
+        self.assertEqual(image.unique_section(".text")["size"], 4)
+
 if __name__ == '__main__':
     unittest.main()
 
