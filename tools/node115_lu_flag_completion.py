@@ -37,6 +37,12 @@ def sha256(b):
 
 
 def text_bytes(data, va_start, va_end):
+    # bool/float/str VAs, a start below .text, or a reversed range
+    # silently sliced tail/pre-text bytes (or empty) instead of failing.
+    if type(va_start) is not int or type(va_end) is not int:
+        raise TypeError('text_bytes requires exact int va_start and va_end')
+    if va_start < TEXT_VA or va_end < va_start:
+        raise ValueError('text_bytes requires TEXT_VA <= va_start <= va_end')
     return data[TEXT_OFF + (va_start - TEXT_VA):TEXT_OFF + (va_end - TEXT_VA)]
 
 
