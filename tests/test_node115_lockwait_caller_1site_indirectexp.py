@@ -220,6 +220,24 @@ def main():
             print(" - " + f)
     sys.exit(0 if FAIL == 0 else 1)
 
+import importlib.util as _exact_ilu
+import unittest as _exact_unittest
+from pathlib import Path as _ExactPath
+_exact_spec = _exact_ilu.spec_from_file_location('node115_lockwait_caller_1site_indirectexp_exact', _ExactPath(__file__).resolve().parents[1] / 'tools' / 'node115_lockwait_caller_1site_indirectexp.py')
+TOOL_MOD = _exact_ilu.module_from_spec(_exact_spec)
+_exact_spec.loader.exec_module(TOOL_MOD)
+
+
+class CheckExactTests(_exact_unittest.TestCase):
+    def test_check_requires_exact_types(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(TypeError, 'exact str name and bool condition'):
+                TOOL_MOD.check('checked fact', condition)
+        for name in (123, None, b'x'):
+            with self.assertRaisesRegex(TypeError, 'exact str name and bool condition'):
+                TOOL_MOD.check(name, True)
+        TOOL_MOD.check('checked fact', True)
+
 
 if __name__ == "__main__":
     main()
