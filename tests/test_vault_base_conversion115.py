@@ -273,5 +273,24 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack was already refilled.
+        memory = v.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(v.HEAP_BASE, 8, 1)
+        memory = v.Memory(None)
+        memory.write(v.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(v.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
