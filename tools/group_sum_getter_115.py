@@ -101,9 +101,19 @@ def group_sum(obj, callee):
     # reads below with a raw TypeError, and a dict subclass could
     # spell a different field than the one stored.
     _exact_shape(obj, dict, "sum object")
-    total = ((_signed64(_exact_qword(_field(obj, "vec_end"), "vec_end")
-                         - _exact_qword(_field(obj, "vec_begin"),
-                                        "vec_begin")) >> 4)
+    # The vec holds whole 16-byte descriptors (count at [desc],
+    # item base at [desc + 0x08]), so its span is a multiple of
+    # 16: an 8-byte span sar-floored to zero descriptors and a
+    # 24-byte span invented a second group that crashed after
+    # the callee had run. Refuse spans no descriptor vec can
+    # spell; negative multiples keep the pinned sar behavior.
+    span = _signed64(_exact_qword(_field(obj, "vec_end"), "vec_end")
+                     - _exact_qword(_field(obj, "vec_begin"),
+                                    "vec_begin"))
+    if span % 16:
+        raise ValueError("vec span is not a whole number of "
+                         "16-byte descriptors")
+    total = ((span >> 4)
              + _exact_qword(_field(obj, "field70"), "field70")) & MASK64
     if total >> 63:
         raise ValueError("negative group total %d" % _signed64(total))
@@ -132,6 +142,13 @@ def group_sum(obj, callee):
             # A zero-count group never reads its items or calls
             # the callee, so both stay unchecked on that arm.
             _exact_shape(items, list, "descriptor items")
+            # The descriptor's item array holds exactly count
+            # 80-byte items: a count past the supplied items
+            # ran the callee for the prefix and then crashed
+            # raw. Refuse before this group's callee calls.
+            if count > len(items):
+                raise ValueError(
+                    "descriptor count names more items than supplied")
             if not callable(callee):
                 raise ValueError("callee is not callable")
         for j in range(count):

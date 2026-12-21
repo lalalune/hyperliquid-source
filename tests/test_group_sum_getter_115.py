@@ -338,6 +338,36 @@ def test_str_subclass_keys_do_not_spell_fields():
         lambda *a: 10) == 20
 
 
+def test_vec_span_must_be_whole_descriptors():
+    # The vec holds 16-byte descriptors: a span of 8 sar-floored
+    # to zero descriptors and a span of 24 invented a second
+    # group that crashed after the callee had run.
+    calls = []
+    for span in (8, 24, 40, 56, -8, -24):
+        obj = _obj([(1, [{"field28": 1}])], [], 1, vec_span=span)
+        try:
+            m.group_sum(obj, calls.append)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("span %r accepted" % span)
+    assert calls == []
+
+
+def test_descriptor_count_beyond_items_refused():
+    # A descriptor count past the supplied items ran the callee
+    # for the prefix and then crashed with a raw IndexError.
+    calls = []
+    obj = _obj([(3, [{"field28": 1}])], [], 1)
+    try:
+        m.group_sum(obj, calls.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("count beyond items accepted")
+    assert calls == []
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
