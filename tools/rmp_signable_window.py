@@ -389,8 +389,9 @@ def flatten(node, prefix, out):
         _fail("flatten prefix must be exact string keys: %r" % (prefix,))
     if type(out) is not list:
         _fail("flatten out sink must be an exact list")
-    for key in sorted(node):
+    for key in node:
         _text(key, "flatten key")
+    for key in sorted(node):
         value = node[key]
         path = prefix + (key,)
         if type(value) is dict:

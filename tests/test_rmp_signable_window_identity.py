@@ -150,7 +150,8 @@ class IdentityTest(unittest.TestCase):
         out = []
         tool.flatten({"b": {"c": 1}, "a": "x"}, (), out)
         self.assertEqual(out, [(("a",), "x"), (("b", "c"), 1)])
-        for bad in ({1: "a"}, {"a": True}, {"a": 1.0}, {"a": None},
+        for bad in ({1: "a"}, {1: "a", "b": 2}, {"a": {2: "x", "b": 1}},
+                    {"a": True}, {"a": 1.0}, {"a": None},
                     {"a": [1]}, []):
             self.assertRejected(tool.flatten, bad, (), [])
         self.assertRejected(tool.flatten, {"a": 1}, ("a", 1), [])
