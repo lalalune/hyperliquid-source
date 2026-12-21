@@ -391,6 +391,18 @@ impl ValidatorLifecycleState {
         }
     }
 
+    /// Public entry point for `0x3c36ba0..0x3c374dd` (`CStaking::retire_signer`), recording
+    /// `signer` in `jailed_signers` (`+0x180`) and upserting `(latest_round, owner)` in
+    /// `retired_signers` (`+0x1e8`), stamping round `0` when `history` is empty (`0x3c36e72`).
+    pub fn retire_signer_with_history(
+        &mut self,
+        signer: Address,
+        owner: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) {
+        self.retire_signer(signer, owner, history);
+    }
+
     fn retire_signer(
         &mut self,
         signer: Address,
