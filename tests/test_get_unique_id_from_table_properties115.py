@@ -261,3 +261,31 @@ def test_hash_entries_require_exact_types():
             pass
         else:
             raise AssertionError("aliased hash input accepted: %r" % (args,))
+
+
+def test_external_id_words_require_exact_types():
+    class Word(int):
+        def __add__(self, other):
+            return 999
+    assert m.to_external(1, 2, 3, True) == m.to_external_model(1, 2, 3, True)
+    assert m.to_external(1, 2, 3, False)[2] == 3
+    assert len(m.encode_unique_id_bytes(1, 2, 3, True)) == 24
+    assert len(m.encode_unique_id_bytes(1, 2, 3, False)) == 16
+    for fn, args in ((m.to_external, (True, 0, 0, False)),
+                     (m.to_external, (0, Word(0), 0, False)),
+                     (m.to_external, (0, 0, "x", False)),
+                     (m.to_external, (0, 0, 1.5, False)),
+                     (m.to_external, (0, 0, 5, "no")),
+                     (m.to_external, (0, 0, 5, 2)),
+                     (m.to_external_model, (True, 0, 0, False)),
+                     (m.to_external_model, (0, 0, "x", False)),
+                     (m.encode_unique_id_bytes, (True, 0, 0, False)),
+                     (m.encode_unique_id_bytes, (Word(1), 0, 0, False)),
+                     (m.encode_unique_id_bytes, (0, 0, 0, "no")),
+                     (m.encode_unique_id_bytes, (0, 0, 0, 0))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased id input accepted: %r" % (args,))
