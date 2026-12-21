@@ -130,5 +130,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_native_width_bounds(self):
+        # Negative sizes/lengths are not native qword/rel32 operands and
+        # must not alias an empty read or a garbage RIP target.
+        for fn, args in ((packet.read_va, (b'\x00' * 16, 0x1000, -1)),
+                         (packet.read_va, (b'\x00' * 16, -1, 0)),
+                         (packet.read_va, (b'\x00' * 16, 0x1000, 1 << 64)),
+                         (packet.rip_target, (b'\xe8\x01\x00\x00\x00', 0x1000, b'\xe8', -1)),
+                         (packet.rip_target, (b'\xe8\x01\x00\x00\x00', 0x1000, b'\xe8', 2)),
+                         (packet.rip_target, (b'\xe8\x01\x00\x00\x00\x00', 0x1000, b'\xe8', 6))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
