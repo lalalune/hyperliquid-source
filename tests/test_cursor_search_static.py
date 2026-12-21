@@ -172,5 +172,16 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(PacketError,'checked fact'):
             mod.require(False,'checked fact')
 
+class HxExactGuardTests(unittest.TestCase):
+    def test_hx_rejects_non_exact_int(self):
+        import cursor_search_static as mod
+        class SubInt(int):
+            pass
+        for value in (True, False, SubInt(0x1234)):
+            with self.assertRaisesRegex(PacketError, 'exact int'):
+                mod.hx(value)
+        self.assertEqual(mod.hx(0x1234), '0x1234')
+
+
 if __name__ == '__main__':
     unittest.main()
