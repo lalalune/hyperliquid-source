@@ -132,6 +132,36 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+    def test_respelled_fields_refuse_before_mutating(self):
+        # A str-subclass key hash-equal to a field name is not
+        # that field: respelled fields refuse like deleted ones,
+        # before any state moves; exact objects are unchanged.
+        class _Resp(str):
+            pass
+
+        def _respell(obj, field):
+            obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+        rng = tool.Rng(7)
+        _respell(rng, "gen")
+        with self.assertRaises(ValueError):
+            rng.below(10)
+        with self.assertRaises(ValueError):
+            rng.blob(4)
+        memory = tool.Memory(None)
+        memory.stack[0] = 0
+        _respell(memory, "heap")
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(tool.HEAP_BASE, 8, 1)
+        self.assertTrue(0 <= tool.Rng(7).below(10) < 10)
+        memory = tool.Memory(None)
+        memory.write(tool.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(tool.HEAP_BASE, 8),
+                         0x1122334455667788)
+
 
 if __name__ == "__main__":
     unittest.main()
