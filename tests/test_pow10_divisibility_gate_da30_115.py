@@ -235,6 +235,36 @@ def main():
     check(pow10_divisibility_gate(fresh_out(), 1, 0, ctx).tag
           == pow10_divisibility_gate(fresh_out(), 1, 0, make_context(8)).tag,
           "mutated wide count reads modulo 2**64")
+    # A deleted field refuses only on the arm that reads it: a
+    # missing elements/bound/record_area does not pre-empt the
+    # IndexPanic exit, nor a missing record_area the BoundPanic
+    # exit; deleted fields the gate does read still refuse.
+    for field in ("elements", "bound", "record_area"):
+        ctx = make_context(8)
+        delattr(ctx, field)
+        out = fresh_out()
+        expect_raises(
+            lambda ctx=ctx, out=out: pow10_divisibility_gate(
+                out, 1, 4, ctx),
+            (IndexPanic,), "index panic, deleted " + field)
+        check(out == fresh_out(),
+              "index panic writes nothing, deleted " + field)
+    ctx = make_context(8, element=100, bound=100)
+    delattr(ctx, "record_area")
+    out = fresh_out()
+    expect_raises(
+        lambda: pow10_divisibility_gate(out, 1, 1, ctx),
+        (BoundPanic,), "bound panic, deleted record_area")
+    check(out == fresh_out(),
+          "bound panic writes nothing, deleted record_area")
+    for field, index in (("count", 4), ("elements", 1),
+                         ("bound", 1), ("record_area", 1)):
+        ctx = make_context(8)
+        delattr(ctx, field)
+        expect_raises(
+            lambda ctx=ctx, index=index: pow10_divisibility_gate(
+                fresh_out(), 1, index, ctx),
+            (ValueError,), "deleted read field " + field)
     print("%d checks pass" % CHECKS[0])
 
 
