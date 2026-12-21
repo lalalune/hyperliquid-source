@@ -32,6 +32,14 @@ def require(condition: bool, message: str) -> None:
 
 
 def verify(data: bytes, check_identity: bool = True) -> dict:
+    # Exact shapes only, as require() already enforces for its own
+    # arguments: a falsy non-bool (0, None, "") must not silently
+    # skip the digest identity check, a truthy spelling ("false")
+    # must not enable it by accident, and a bytes subclass or
+    # bytearray is not the exact target image bytes read.
+    require(type(data) is bytes, "data must be exact bytes")
+    require(type(check_identity) is bool,
+            "check_identity must be exact bool")
     require(len(data) == TARGET_SIZE, "target size")
     digest = hashlib.sha256(data).hexdigest()
     if check_identity:
