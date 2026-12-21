@@ -251,5 +251,28 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = T.Image.__new__(T.Image)
+        img.data = b"12345678"
+        img.secs = [{"address": 0x1000, "size": 8, "offset": 0,
+                     "name": ".text"}]
+        img.by_name = {".text": img.secs[0]}
+        img.relative = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        for field in ("data", "secs"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        img = self._image()
+        del img.by_name
+        with self.assertRaises(ValueError):
+            img.plt_symbol(0x1000)
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+
+
 if __name__ == '__main__':
     unittest.main()
