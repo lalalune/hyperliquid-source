@@ -185,9 +185,18 @@ def bind(data, fdes):
         raise ValueError('image is not exact bytes')
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
+    seen_starts = set()
     for fde in fdes:
         if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
             raise ValueError('fde record is not an exact start/end record')
+        # Frame lookup keys extents by start alone, so a duplicate
+        # start silently overwrote the earlier end, and an empty,
+        # inverted, negative or past-qword extent is not a frame
+        # extent in the captured image at all.
+        if not 0 <= fde['start'] < fde['end'] <= 1 << 64 \
+                or fde['start'] in seen_starts:
+            raise ValueError('fde record is not a unique qword extent')
+        seen_starts.add(fde['start'])
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
