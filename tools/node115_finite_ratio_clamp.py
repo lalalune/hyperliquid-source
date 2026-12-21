@@ -340,6 +340,11 @@ def inspect_static(data):
 
 def positive_ratio(bits):
     """Exact rational magnitude of a finite binary64 encoding, using only integers."""
+    # A binary64 encoding is one exact qword: bool/int-subclass spellings
+    # and values outside [0, 2**64) were silently masked into a different
+    # encoding (True as the minimum subnormal, 2**64|one as one).
+    require(type(bits) is int and 0 <= bits < (1 << 64),
+            'expected binary64 bit pattern')
     magnitude = bits & ABS
     exponent, fraction = magnitude >> 52, magnitude & ((1 << 52) - 1)
     require(exponent != 0x7ff, 'nonfinite rational input')
@@ -382,7 +387,11 @@ def rounded_division(numerator, divisor):
 
 def model(numerator, divisor, epsilon=EPS):
     """Independent value model, not an instruction emulator or target execution."""
-    require(all(type(v) is int and 0 <= v < (1 << 64) for v in (numerator, divisor)),
+    # epsilon is the pinned EPS binary64 encoding read at the same qword
+    # width: an unvalidated override (True, 0.5, -5, 2**65) silently
+    # moved the clamp/divisor threshold instead of refusing.
+    require(all(type(v) is int and 0 <= v < (1 << 64)
+                for v in (numerator, divisor, epsilon)),
             'expected binary64 bit patterns')
     if (numerator & ABS) >= INF or (divisor & ABS) >= INF:
         return {'status': 0, 'xmm0_bits': numerator, 'division_reached': False}
