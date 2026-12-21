@@ -302,6 +302,16 @@ def format_row_bytes(label, metrics):
     binary's __throw_out_of_range("map::at"). The formatter measures
     both field widths and the 1999-byte payload limit in bytes.
     """
+    # The metric map is the documented map<int, double>: only an
+    # exact dict models it. A dict subclass can spell entries it
+    # never stored through items() (and change them between the
+    # per-key reads below), and a list/str/None died raw on
+    # .items instead of refusing cleanly. Snapshot once so every
+    # key reads the same stored map.
+    if type(metrics) is not dict:
+        raise ValueError("metrics must be an exact dict")
+    metrics = dict(metrics)
+
     def at(key):
         # map<int, double> keys are exact ints: a bool/float key
         # in the dict never aliases the int key being read.
