@@ -62,6 +62,31 @@ class SecondUserValueVisitorTests(unittest.TestCase):
         finally:
             packet.PINS, packet.JUMPS = saved
 
+    def test_exact_int_operands_and_render_result(self):
+        # Bool/int-subclass spellings must not alias a VA, size,
+        # length, table or index, and render takes the exact
+        # dict bind() returns, not any JSON-serializable value.
+        class Int(int):
+            pass
+
+        class Dict(dict):
+            pass
+
+        for call in (
+                lambda: packet.read_va(self.data, True, 4),
+                lambda: packet.read_va(self.data, packet.VISITOR, True),
+                lambda: packet.read_va(self.data, Int(packet.VISITOR), 4),
+                lambda: packet.read_va(self.data, float(packet.VISITOR), 4),
+                lambda: packet.rel_target(self.data, packet.VISITOR, True),
+                lambda: packet.rel_target(self.data, Int(packet.VISITOR), 5),
+                lambda: packet.table_entry(self.data, packet.KEY_TABLES[0], True),
+                lambda: packet.table_entry(self.data, Int(packet.KEY_TABLES[0]), 1),
+                lambda: packet.render([1]),
+                lambda: packet.render('x'),
+                lambda: packet.render(Dict(a=1))):
+            with self.assertRaises(ValueError):
+                call()
+
     def test_pin_alone_rejects(self):
         # sub ecx,0x44 -> sub ecx,0x45 in the key dispatch
         self._rejects(self._patch(self.data, 0x30bd11d, b'\xbb'), why='0x30bd0fb')
