@@ -212,3 +212,34 @@ def test_exact_source_and_deque_shapes():
         else:
             raise AssertionError("foreign holder accepted")
 
+
+
+def test_aliased_map_chunks_refused():
+    # Each non-null map slot points at its own chunk allocation:
+    # one chunk list in two slots made a store through the finish
+    # node appear in the other node too. Refuse at construction
+    # and on the drain re-check (fields mutated after construction)
+    # before any store or source reset; distinct chunks with equal
+    # contents and repeated None slots stay fine.
+    chunk = [None] * 64
+    try:
+        Deque([chunk, chunk], (0, 0), (0, 0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("aliased map chunks accepted")
+    dq = _deque(4, (1, 0), (1, 0))
+    dq.slots[2] = dq.slots[1]
+    src = Source([7] + [0] * 7, [], 1)
+    try:
+        drain(GUARD, dq, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated aliased map chunks accepted")
+    assert dq.finish == (1, 0) and src.base == 1
+    assert dq.slots[1][0] is None
+    dq = Deque([[None] * 64, [None] * 64, None, None], (0, 0), (0, 0))
+    trace = drain(GUARD, dq, Source([7] + [0] * 7, [], 1))
+    assert [t for t in trace if t[0] == "store"] == [("store", 0, 0, 7)]
+    assert dq.slots[1][0] is None
