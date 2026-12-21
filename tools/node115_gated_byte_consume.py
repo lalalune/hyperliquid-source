@@ -108,6 +108,7 @@ def decode_body(body):
 
 
 def decode_fde(data, frame):
+    _exact_image(data)
     raw = read_va(data, frame, FDE, 20)
     length, back, disp, size = struct.unpack_from('<IIiI', raw)
     require(length == 16 and FDE+4-back == CIE and FDE+8+disp == START and size == END-START,
