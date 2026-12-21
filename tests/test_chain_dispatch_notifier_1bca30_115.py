@@ -351,3 +351,40 @@ def test_tag_message_refuse_subclass_spellings():
     assert build_message(bytearray(b"AB")) == build_message(b"AB")
     assert build_frame(0, 1, bytearray(b"msg")) == \
         build_frame(0, 1, b"msg")
+
+
+def test_chain_refuses_list_tuple_subclass_spellings():
+    # A list/tuple subclass spells the chain through
+    # __getitem__/__len__: its stored slots are all EXPECTED_SLOT
+    # (fifth link selected) while the spelled first slot is OTHER
+    # (head selected). Exact containers and the pinned lazy
+    # indexable keep walking unchanged.
+    class ListLie(list):
+        def __getitem__(self, index):
+            return OTHER if index == 0 else EXPECTED_SLOT
+
+    class TupleLie(tuple):
+        def __getitem__(self, index):
+            return OTHER if index == 0 else EXPECTED_SLOT
+
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class EvilList(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            return OTHER if index == 0 else EXPECTED_SLOT
+
+    for slots in (ListLie([EXPECTED_SLOT] * 5),
+                  TupleLie([EXPECTED_SLOT] * 5),
+                  EvilList([EXPECTED_SLOT] * 5)):
+        for walk in (walk_chain, walk_expected):
+            try:
+                walk(slots)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("subclass chain spelling accepted")
+    assert walk_chain([EXPECTED_SLOT] * 5) == 4
+    assert walk_chain(tuple([EXPECTED_SLOT] * 5)) == 4
+    assert walk_expected([EXPECTED_SLOT] * 9) == 8

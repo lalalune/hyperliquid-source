@@ -179,7 +179,14 @@ def _select(slots, expected, comparisons):
     # pinned lazy indexable): a bytes/str spelling was read as its
     # byte/character values and a dict as its integer keys, either
     # selecting a link the chain never held.
+    # A list/tuple subclass spells the chain through
+    # __getitem__/__len__ (selecting a link its stored slots never
+    # held); the exact containers and the pinned lazy indexable
+    # (a plain object with __len__/__getitem__) stay accepted.
     if isinstance(slots, (str, bytes, bytearray, memoryview, dict, set, frozenset)) \
+            or (isinstance(slots, (list, tuple))
+                and type(slots) is not list
+                and type(slots) is not tuple) \
             or not hasattr(slots, "__len__") \
             or not hasattr(slots, "__getitem__"):
         raise ValueError("slots must be an indexable chain of slots")
