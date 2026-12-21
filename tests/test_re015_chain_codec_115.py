@@ -157,6 +157,23 @@ class ChainCodec115(unittest.TestCase):
             self.assertEqual((r_off, r_info & 0xffffffff, r_add), (int(slot, 16), 8, int(va, 16)))
             self.assertEqual(DATA[int(va, 16):int(va, 16) + length].decode(), text)
 
+    def test_recon_serialize_refuses_unmodelled_shapes(self):
+        # A negative tag must not wrap to another chain name, and
+        # bool/subclass/float or over-wide cap/length are not the
+        # Vec<u8> usize fields the serializer model takes.
+        class I(int):
+            pass
+
+        for args in ((-1, 64, 0), (-4, 64, 0), (4, 64, 0),
+                     (True, 64, 0), (I(1), 64, 0), ('1', 64, 0),
+                     (1, True, 0), (1, 64, False), (1, 64.0, 0),
+                     (1, -1, 0), (1, 0, 1), (1, 2 ** 64, 0),
+                     (1, 64, 2 ** 64), (1, 2 ** 64 - 1, 2 ** 64 - 1)):
+            with self.assertRaises(codec.Reject, msg=repr(args)):
+                codec.recon_serialize(*args)
+        self.assertEqual(codec.recon_serialize(1, 64, 0)[0], b'\xa7Sandbox')
+        self.assertEqual(codec.recon_serialize(0, 0, 0)[0], b'\xa5Local')
+
     def test_wrong_reconstructions_disagree(self):
         self.assertEqual(codec.wrong_prefix(b'Localx'), 0)
         self.assertIsNone(codec.recon_classify(b'Localx'))
