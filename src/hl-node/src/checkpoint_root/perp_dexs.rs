@@ -261,9 +261,7 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let payload = if dexes.is_empty() {
         None
     } else {
-        let books = vectors(&mut reader, &dexes, 0, 288, |r, b| {
-            book_values(r, inputs, b)
-        })?;
+        let books = vectors(&mut reader, &dexes, 0, 288, book_values)?;
         let fields = dexes.iter().map(|b| &b[24..392]).collect::<Vec<_>>();
         let params = parameters(&mut reader, inputs, &fields)?;
         let fields = dexes.iter().map(|b| &b[392..480]).collect::<Vec<_>>();

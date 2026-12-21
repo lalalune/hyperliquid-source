@@ -30,7 +30,7 @@ PLACEHOLDER_DROP = 0x41C70D0
 # Constructors of a leaf stream. Each returns an empty byte vector.
 LEAF_CREATES = (
     0x14193F0, 0x14196D0, 0x141A020, 0x141B3B0, 0x43025F0, 0x4303710, 0x4305820,
-    0x457D470,
+    0x457D470, 0x3D5E820,
 )
 # The functions this packet binds, all of which must run.
 BOUND = (
@@ -38,7 +38,16 @@ BOUND = (
     0x5AAD4C0, 0x59DCD70, 0x5AB10B0, 0x44E9D30, 0x3D6A730, 0x44EA980,
     0x37B9710, 0x3D69080, 0x37166A0, 0x44E6DF0, 0x4D3EF30, 0x4D3F170,
     0x4D3F290, 0x4D3F4B0, 0x4D3F6E0, 0x4D3EE20, 0x150D5B0, 0x43D1450,
+    0x5138500, 0x513E5D0, 0x5135280, 0x513DD30, 0x5330270,
 )
+# Tree nodes: parent, keys, values, length and edges. The index within the
+# parent precedes the length. LEVELS is read by 0x5138500, PAIRS by 0x513e5d0,
+# ACCOUNTS by 0x5135280, ORDERS by 0x513dd30 and IDS by the set 0x5330270.
+LEVELS = ("levels", 0x580, 0x588, 0, 0x5E2, 0x5E8)
+PAIRS = ("pairs", 0xB0, 0, 0xB8, 0x112, 0x118)
+ACCOUNTS = ("accounts", 0, 0x3D0, 8, 0x4AE, 0x4B0)
+ORDERS = ("orders", 0, 8, 0x60, 0x9AA, 0x9B0)
+IDS = ("ids", 0, 8, 8, 0x62, 0x68)
 
 
 def q(n):
@@ -55,7 +64,9 @@ class Case:
     def __init__(self, seed, books):
         self.random = random.Random(seed)
         self.memory, self.next, self.at = {}, HEAP + 0x10000, {}
-        self.field = self.vector([self.book(*b) for b in books])
+        self.field = self.vector(
+            [(self.tree_book if len(b) == 4 else self.book)(*b) for b in books]
+        )
 
     def junk(self, n):
         return bytearray(self.random.randbytes(n))
@@ -84,6 +95,81 @@ class Case:
         address = self.put(data)
         self.at.update({n: (address, p) for n, p in zip(names, places)})
         return q(capacity) + q(address) + q(head) + q(len(rows))
+
+    def tree(self, entries, height, layout):
+        """Root, height and length of a B-tree holding (key, value) entries."""
+        if not entries:
+            return q(0) + q(0) + q(0)
+        name, parent_at, keys, values, length, edges = layout
+
+        def node(entries, height, parent, index):
+            # A subtree of height h needs 2 ** h - 1 entries at least.
+            least, most = 2**height - 1, 12**height - 1
+            fanout = 1
+            if height:
+                fanout = max(2, -(-(len(entries) + 1) // (most + 1)))
+                assert (least + 1) * fanout <= len(entries) + 1 and fanout <= 12
+            own, groups, rest = [], [], entries
+            if height:
+                for i in range(fanout):
+                    left = fanout - i
+                    size = (len(rest) - (left - 1) + left - 1) // left
+                    groups.append(rest[:size])
+                    own += rest[size : size + 1]
+                    rest = rest[size + 1 :]
+                assert not rest
+            else:
+                own = entries
+            assert 1 <= len(own) <= 11
+            b = self.junk(edges + (8 * fanout if height else 0))
+            address = self.put(b)
+            for i, (key, value) in enumerate(own):
+                b[keys + i * len(key) : keys + (i + 1) * len(key)] = key
+                b[values + i * len(value) : values + (i + 1) * len(value)] = value
+            b[parent_at : parent_at + 8] = q(parent)
+            b[length : length + 2] = struct.pack("<H", len(own))
+            if parent:
+                b[length - 2 : length] = struct.pack("<H", index)
+                self.at.setdefault(name, address)
+            for i, group in enumerate(groups):
+                child = node(group, height - 1, address, i)
+                b[edges + 8 * i : edges + 8 * (i + 1)] = q(child)
+            assert len(b) == len(self.memory[address])
+            self.memory[address] = bytes(b)
+            return address
+
+        return q(node(entries, height, 0, 0)) + q(height) + q(len(entries))
+
+    def tree_map(self, entries, height, layout):
+        if not entries:
+            return self.ring([])
+        return q(NICHE) + self.tree(entries, height, layout)
+
+    def level(self, pairs, height):
+        b = self.junk(128)
+        for at in (0, 16, 32):
+            b[at : at + 4] = d(self.random.randrange(2))
+        row = self.junk(32)
+        row[16:28] = d(2026 << 13 | 200 << 4 | 3) + d(3600) + d(5)
+        b[48:80] = self.ring([row] * (pairs % 3))
+        b[80:112] = self.tree_map([(self.junk(16), self.junk(8)) for _ in range(pairs)], height, PAIRS)
+        return self.junk(8), b
+
+    def tree_account(self, orders, order_height, ids, id_height):
+        b = self.junk(88)
+        b[0:32] = self.ring([self.junk(8) for _ in range(ids % 4)])
+        rows = [self.account_order(k) for k in orders]
+        b[32:64] = self.tree_map([(r[:8], r[8:]) for r in rows], order_height, ORDERS)
+        b[64:88] = self.tree([(self.junk(8), b"") for _ in range(ids)], id_height, IDS)
+        return self.junk(20), b
+
+    def tree_book(self, sides, side_height, accounts, account_height):
+        b = self.junk(288)
+        b[:] = self.book([], [])
+        for at, levels in zip((168, 200), sides):
+            b[at : at + 32] = self.tree_map([self.level(*x) for x in levels], side_height, LEVELS)
+        b[232:264] = self.tree_map([self.tree_account(*a) for a in accounts], account_height, ACCOUNTS)
+        return b
 
     def order(self, k):
         b = self.junk(184)
@@ -141,6 +227,11 @@ CASES = {
     "every_variant": (7, [(range(14), [[1, 2, 3, 4], []]), ([], []), ([5, 3], [[7, 8, 9, 10, 11, 6]])]),
     "first_variants": (8, [([0, 3], [[2, 4]])]),
     "second_variants": (9, [([1, 2], [[1, 3]])]),
+    "trees": (10, [
+        ([[(7, 2), (0, 0), (1, 0)], [(3, 1), (0, 0), (12, 1)]], 1,
+         [([1, 2, 3], 1, 14, 1), ([], 0, 0, 0), ([4], 0, 7, 2)], 1),
+        ([[(2, 0)], []], 0, [([5, 6], 0, 11, 0)], 0),
+    ]),
 }
 
 
@@ -305,6 +396,16 @@ def main():
         rows.append((name, "field", "0", case.field.hex()))
         rows += [(name, "allocation", str(a), b.hex()) for a, b in case.memory.items()]
         rows += [(name, "leaf", dotted(p), b.hex() or "-") for p, b in leaves]
+        if name == "trees":
+            # A child node with a wrong parent, index or length.
+            for tree, parent, _, _, length, _ in (LEVELS, PAIRS, ACCOUNTS, ORDERS, IDS):
+                node = case.at[tree]
+                rows += [
+                    (name, "invalid", str(node), f"{at} {byte}")
+                    for at, byte in (
+                        (parent, case.memory[node][parent] ^ 1), (length - 2, 9), (length, 12),
+                    )
+                ]
         print(f"{name}: {len(case.memory)} allocations, {len(leaves)} leaves, {steps} steps")
     case, base = every
     for record, row, offset, byte in INVALID:

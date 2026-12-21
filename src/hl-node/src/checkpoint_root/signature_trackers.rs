@@ -1,6 +1,7 @@
 //! #115 0x5ad0690 and 0x5ad07c0. The existing tracker reducer accepts
 //! collections in logical iteration order. Here the caller supplies the
 //! backing images and the descriptor words determine that order.
+use super::ring_maps::slot_entries;
 use node115_abci::abci_hash::{
     ReductionRow,
     signature_tracker::{
@@ -22,6 +23,15 @@ pub(super) struct Reader<'a> {
     inputs: &'a BTreeMap<u64, &'a [u8]>,
     used: BTreeSet<u64>,
 }
+
+/// Ring stride, key width and ring value offset, then the tree node offsets
+/// of parent, keys, values, value width, length and edges.
+pub(super) type MapLayout = (
+    usize,
+    usize,
+    usize,
+    (usize, usize, usize, usize, usize, usize),
+);
 
 impl<'a> Reader<'a> {
     pub(super) fn new(inputs: &'a BTreeMap<u64, &'a [u8]>) -> Self {
@@ -65,6 +75,27 @@ impl<'a> Reader<'a> {
                 .map(|i| &bytes[i * stride..(i + 1) * stride])
                 .collect(),
         )
+    }
+
+    /// One map's (key, value) pairs in visit order, from ring rows or from
+    /// tree nodes. Claiming the root is enough: each other node names its
+    /// parent, so it belongs to one tree.
+    pub(super) fn entries(
+        &mut self,
+        field: &[u8],
+        (stride, key, offset, slots): MapLayout,
+        mut append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+    ) -> Option<()> {
+        if word(field, 24) != 0 && word(field, 0) == NATIVE_MAP_TREE_TAG {
+            if !self.used.insert(word(field, 8)) {
+                return None;
+            }
+            return slot_entries(field, stride, key, offset, slots, self.inputs, append);
+        }
+        for row in self.records(field, stride)? {
+            append(&row[..key], &row[offset..])?;
+        }
+        Some(())
     }
 
     fn map<K: Ord + Clone, V>(

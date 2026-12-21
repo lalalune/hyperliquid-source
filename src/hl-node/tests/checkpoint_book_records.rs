@@ -81,7 +81,7 @@ fn flatten(node: &ReductionNode, path: &mut Vec<u64>, out: &mut Vec<(Vec<u64>, [
 #[test]
 fn book_records_match_the_native_visitor() {
     let cases = cases();
-    assert_eq!(cases.len(), 3);
+    assert_eq!(cases.len(), 4);
     for (name, case) in cases {
         let mut got = Vec::new();
         let root = capture(&case.field, &case.allocations).expect(name);
@@ -95,24 +95,27 @@ fn book_records_match_the_native_visitor() {
 
 #[test]
 fn incomplete_or_invalid_records_leave_the_slot_missing() {
-    let case = &cases()["every_variant"];
-    for id in case.allocations.keys() {
-        let mut bad = case.allocations.clone();
-        bad.get_mut(id).unwrap().pop();
-        assert!(
-            capture(&case.field, &bad).is_none(),
-            "short allocation {id:#x}"
-        );
-        bad.remove(id);
-        assert!(
-            capture(&case.field, &bad).is_none(),
-            "no allocation {id:#x}"
-        );
+    let mut invalid = 0;
+    for (name, case) in cases() {
+        for id in case.allocations.keys() {
+            let mut bad = case.allocations.clone();
+            bad.get_mut(id).unwrap().pop();
+            assert!(
+                capture(&case.field, &bad).is_none(),
+                "{name}: short {id:#x}"
+            );
+            bad.remove(id);
+            assert!(capture(&case.field, &bad).is_none(), "{name}: no {id:#x}");
+        }
+        for &(id, offset, byte) in &case.invalid {
+            let mut bad = case.allocations.clone();
+            bad.get_mut(&id).unwrap()[offset] = byte;
+            assert!(
+                capture(&case.field, &bad).is_none(),
+                "{name}: {id:#x}+{offset:#x}"
+            );
+            invalid += 1;
+        }
     }
-    assert_eq!(case.invalid.len(), 10);
-    for &(id, offset, byte) in &case.invalid {
-        let mut bad = case.allocations.clone();
-        bad.get_mut(&id).unwrap()[offset] = byte;
-        assert!(capture(&case.field, &bad).is_none(), "{id:#x}+{offset:#x}");
-    }
+    assert_eq!(invalid, 25);
 }

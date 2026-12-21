@@ -1,9 +1,21 @@
 //! Slot 2: materialized 288-byte spot book records. See
 //! RE-009-i11359-compact-spot-books, and `book_records` for the two nested
 //! record types.
-use super::{Stream, book_records, group, signature_trackers::Reader, with_unit, word_leaf};
+use super::{
+    Stream, book_records, group,
+    signature_trackers::{MapLayout, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
+
+// Tree nodes of iterators 0x5138500, 0x513e5d0, 0x5135280 and 0x513dd30, and
+// of the set visitor 0x5330270.
+const LEVELS: MapLayout = (136, 8, 8, (0x580, 0x588, 0, 128, 0x5e2, 0x5e8));
+const LEVEL_PAIRS: MapLayout = (24, 16, 16, (0xb0, 0, 0xb8, 8, 0x112, 0x118));
+const ACCOUNTS: MapLayout = (112, 20, 24, (0, 0x3d0, 8, 88, 0x4ae, 0x4b0));
+const ACCOUNT_ORDERS: MapLayout = (224, 8, 8, (0, 8, 0x60, 216, 0x9aa, 0x9b0));
+const ID_SET: MapLayout = (8, 8, 8, (0, 8, 8, 0, 0x62, 0x68));
 
 pub(super) fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(b[at..at + 8].try_into().unwrap())
@@ -128,13 +140,38 @@ pub(super) fn optional_words(rows: &[&[u8]], at: usize) -> Option<ReductionNode>
     Some(group([words.finish(), tags.finish()]))
 }
 
+/// One map per row, all merged into the same key, value and count children.
+fn maps<'a>(
+    reader: &mut Reader<'a>,
+    rows: &[&[u8]],
+    at: usize,
+    layout: MapLayout,
+    reduce: impl FnOnce(&mut Reader<'a>, &[&'a [u8]], &[&'a [u8]]) -> Option<(Child, Child)>,
+) -> Option<ReductionNode> {
+    let (mut keys, mut values) = (Vec::new(), Vec::new());
+    for b in rows {
+        reader.entries(&b[at..at + 32], layout, |key, value| {
+            keys.push(key);
+            values.push(value);
+            Some(())
+        })?;
+    }
+    let (key, value) = if keys.is_empty() {
+        (None, None)
+    } else {
+        reduce(reader, &keys, &values)?
+    };
+    Some(group([key, value, column(rows, at + 24, 8)]))
+}
+
 fn pair(rows: &[&[u8]]) -> ReductionNode {
     group([column(rows, 8, 4), column(rows, 0, 8)])
 }
 
 fn levels(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
-    let map = Collection::ring(reader, rows, 80, 24)?
-        .map(|items| Some((Some(pair(items)), column(items, 16, 8))))?;
+    let map = maps(reader, rows, 80, LEVEL_PAIRS, |_, keys, values| {
+        Some((Some(pair(keys)), column(values, 0, 8)))
+    })?;
     let queue = Collection::ring(reader, rows, 48, 32)?.list(|items| {
         let mut times = Stream::new();
         for b in items {
@@ -158,9 +195,8 @@ fn sides(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         .iter()
         .flat_map(|b| b[168..232].chunks_exact(32))
         .collect::<Vec<_>>();
-    let map = Collection::ring(reader, &fields, 0, 136)?.map(|items| {
-        let values = items.iter().map(|b| &b[8..]).collect::<Vec<_>>();
-        Some((column(items, 0, 8), Some(levels(reader, &values)?)))
+    let map = maps(reader, &fields, 0, LEVELS, |reader, keys, values| {
+        Some((column(keys, 0, 8), Some(levels(reader, values)?)))
     })?;
     // 0x5869e80 descends an extra single-child wrapper for each side.
     let mut twos = Stream::new();
@@ -181,62 +217,45 @@ fn dense_tables(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode
     Some(group([Some(table)]))
 }
 
-// Only a single leaf is admitted. A positive height requires the full
-// parent and edge traversal before it could contribute to the report.
-fn set_leaves(rows: &[&[u8]], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
-    let mut seen = BTreeSet::new();
+fn sets(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
     let mut members = Stream::new();
     for b in rows {
-        let n = usize::try_from(word(b, 80)).ok()?;
-        if n == 0 {
-            continue;
-        }
-        let id = word(b, 64);
-        if n > 11 || word(b, 72) != 0 || id == 0 || !seen.insert(id) {
-            return None;
-        }
-        let node = inputs.get(&id)?.get(..0x68)?;
-        if word(node, 0) != 0 || node[0x62..0x64] != (n as u16).to_le_bytes() {
-            return None;
-        }
-        let mut distinct = BTreeSet::new();
-        for key in node[8..8 + n * 8].chunks_exact(8) {
-            if !distinct.insert(key) {
-                return None;
-            }
+        // The set has no ring form. Its root, height and length follow the
+        // same order as a tree map's.
+        let mut field = [0; 32];
+        field[..8].copy_from_slice(&(1u64 << 63).to_le_bytes());
+        field[8..].copy_from_slice(&b[64..88]);
+        reader.entries(&field, ID_SET, |key, _| {
             members.append(key);
-        }
+            Some(())
+        })?;
     }
     Some(group([members.finish(), column(rows, 80, 8)]))
 }
 
-fn accounts(
-    reader: &mut Reader<'_>,
-    inputs: &BTreeMap<u64, &[u8]>,
-    rows: &[&[u8]],
-) -> Option<ReductionNode> {
-    Collection::ring(reader, rows, 232, 112)?.map(|items| {
-        let values = items.iter().map(|b| &b[24..]).collect::<Vec<_>>();
-        let set = set_leaves(&values, inputs)?;
+fn accounts(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+    maps(reader, rows, 232, ACCOUNTS, |reader, keys, values| {
+        let set = sets(reader, values)?;
         let queue =
-            Collection::ring(reader, &values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
-        let inner = Collection::ring(reader, &values, 32, 224)?.map(|rows| {
-            let orders = rows.iter().map(|b| &b[8..]).collect::<Vec<_>>();
-            Some((
-                column(rows, 0, 8),
-                Some(book_records::account_orders(reader, &orders)?),
-            ))
-        })?;
+            Collection::ring(reader, values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
+        let inner = maps(
+            reader,
+            values,
+            32,
+            ACCOUNT_ORDERS,
+            |reader, keys, orders| {
+                Some((
+                    column(keys, 0, 8),
+                    Some(book_records::account_orders(reader, orders)?),
+                ))
+            },
+        )?;
         let payload = group([Some(set), Some(queue), Some(inner)]);
-        Some((column(items, 0, 20), Some(payload)))
+        Some((column(keys, 0, 20), Some(payload)))
     })
 }
 
-pub(super) fn book_values(
-    reader: &mut Reader<'_>,
-    inputs: &BTreeMap<u64, &[u8]>,
-    books: &[&[u8]],
-) -> Option<ReductionNode> {
+pub(super) fn book_values(reader: &mut Reader<'_>, books: &[&[u8]]) -> Option<ReductionNode> {
     let sides = sides(reader, books)?;
     let pairs = Collection::dense(reader, books, 0, 24, 8, 8)?
         .map(|rows| Some((column(rows, 8, 8), column(rows, 16, 8))))?;
@@ -244,7 +263,7 @@ pub(super) fn book_values(
     let history = Collection::vector(reader, books, 128, 272)?
         .list(|rows| book_records::history(reader, rows))?;
     let counters = group([Some(history), column(books, 152, 8), column(books, 160, 8)]);
-    let accounts = accounts(reader, inputs, books)?;
+    let accounts = accounts(reader, books)?;
     Some(group([
         Some(sides),
         Some(pairs),
@@ -266,7 +285,7 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let values = if books.is_empty() {
         None
     } else {
-        Some(book_values(&mut reader, inputs, &books)?)
+        Some(book_values(&mut reader, &books)?)
     };
     Some(ReductionRow {
         index: 2,
