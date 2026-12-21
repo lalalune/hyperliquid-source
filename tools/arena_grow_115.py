@@ -318,6 +318,50 @@ class ArenaGrow:
                                 _qword(length, "descriptor length"))
         return contents
 
+    def _chunk_table(self):
+        """Read the chunk table as the chunks it holds.
+
+        The table keys a chunk's contents by the chunk address
+        the map slots spell, so every stored key must spell
+        one: an exact integer read at native width (bool/float
+        keys refuse), one entry per masked address. A key
+        spelled any other way names contents no map slot
+        reaches: a wide or negative spelling is missed by the
+        masked lookup, so its descriptors are stranded while
+        grow splits the chunk across a second entry, a bool or
+        float key hash-aliases an address, and two keys masking
+        to one address name two contents dicts for one chunk.
+        Wide/negative spellings are read at native width, as
+        every modelled field is.
+        """
+        raw = _slot(self, "chunks")
+        if type(raw) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (raw,))
+        table = {}
+        for key, value in raw.items():
+            if type(key) is not int:
+                raise ValueError(
+                    "chunk address is not an exact integer: %r"
+                    % (key,))
+            address = key & U64
+            if address in table:
+                raise ValueError(
+                    "duplicate chunk address %d" % address)
+            table[address] = value
+        return table
+
+    def _canonical_chunks(self):
+        """The chunk table with every chunk's contents canonical."""
+        return {address: self._canonical_contents(contents)
+                for address, contents in self._chunk_table().items()}
+
+    def _respell_chunks(self, canonical):
+        """Store canonical chunks back under native-width keys,
+        keeping the stored dict object itself."""
+        chunks = _slot(self, "chunks")
+        chunks.clear()
+        chunks.update(canonical)
+
     def _install(self, chunk_address, offset, slot):
         """0x60d4fe0 + 0x60d4fa0: zero the destination, move-assign.
 
@@ -332,10 +376,11 @@ class ArenaGrow:
                 or offset % DESCRIPTOR_BYTES:
             raise ValueError(
                 "install offset %r spells no chunk slot" % (offset,))
-        contents = self._canonical_contents(chunks[chunk_address]) \
-            if chunk_address in chunks else {}
+        canonical = self._canonical_chunks()
+        contents = canonical.get(chunk_address, {})
         contents[offset] = slot
-        chunks[chunk_address] = contents
+        canonical[chunk_address] = contents
+        self._respell_chunks(canonical)
         return (0, 0)
 
     # -- notify callee (window 0x605e830) --------------------------
@@ -486,10 +531,12 @@ class ArenaGrow:
             raise ValueError("map slot %d out of range"
                              % (finish_index + 1))
         slots[finish_index + 1] = chunk
-        chunks = _slot(self, "chunks")
-        if type(chunks) is not dict:
-            raise ValueError("chunks is not a dict: %r" % (chunks,))
-        chunks.setdefault(chunk, {})
+        # A fresh chunk at an address the table already spells
+        # (recycled) keeps that entry; respelling first keeps
+        # one entry per chunk instead of splitting it.
+        canonical = self._canonical_chunks()
+        canonical.setdefault(chunk, {})
+        self._respell_chunks(canonical)
         offset = _field(self, "finish_cur") - _field(self, "finish_first")
         slot = self._install(_field(self, "finish_first"), offset, slot)
         self.finish_node = _field(self, "finish_node") + 8
@@ -531,9 +578,7 @@ class ArenaGrow:
                 raise ValueError("map_slots is not a list")
             if type(_slot(self, "chunks")) is not dict:
                 raise ValueError("chunks is not a dict")
-            for _chunk in list(_slot(self, "chunks")):
-                self._canonical_contents(
-                    _slot(self, "chunks")[_chunk])
+            self._canonical_chunks()
             hooks = _slot(self, "hooks")
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
@@ -558,12 +603,10 @@ class ArenaGrow:
                                       + DESCRIPTOR_BYTES)
             else:
                 slot, new_finish_cur = self._append_aux(slot)
-            # The append landed: respell every chunk's contents at
-            # native width, as stored descriptors already are.
-            chunks = _slot(self, "chunks")
-            for _chunk in list(chunks):
-                chunks[_chunk] = self._canonical_contents(
-                    chunks[_chunk])
+            # The append landed: respell the chunk table and
+            # every chunk's contents at native width, as stored
+            # descriptors already are.
+            self._respell_chunks(self._canonical_chunks())
             self.used = _u64(_field(self, "used") + size)
             self.finish_cur = new_finish_cur
             if _slot(self, "notify") is not None:
@@ -581,14 +624,12 @@ class ArenaGrow:
         out = []
         first_index = self._node_index(_field(self, "start_node"))
         last_index = self._node_index(_field(self, "finish_node"))
-        chunks = _slot(self, "chunks")
-        if type(chunks) is not dict:
-            raise ValueError("chunks is not a dict: %r" % (chunks,))
+        table = self._chunk_table()
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)
-            contents = self._canonical_contents(chunks[chunk]) \
-                if chunk in chunks else {}
+            contents = self._canonical_contents(table[chunk]) \
+                if chunk in table else {}
             lo = _field(self, "start_cur") if index == first_index \
                 else chunk
             hi = _field(self, "finish_cur") if index == last_index \

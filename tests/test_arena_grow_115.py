@@ -532,6 +532,94 @@ def test_chunk_contents_must_spell_descriptor_slots():
         48: (REGION, 0x800)}
 
 
+def test_chunk_keys_must_spell_chunk_addresses():
+    # The chunk table keys contents by the chunk address the
+    # map slots spell: a key spelled any other way names
+    # contents no map slot reaches. A wide or negative key is
+    # missed by the masked lookup, so elements() strands its
+    # descriptors while grow splits the chunk across a second
+    # entry, a bool or float key hash-aliases an address, two
+    # keys masking to one address name two contents dicts for
+    # one chunk, and a non-integer key is carried silently.
+    chunk = 0x100000
+    good = {0: (0xA0, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)}
+
+    class SubInt(int):
+        pass
+
+    refusals = [
+        {float(chunk): dict(good)},
+        {True: dict(good)},
+        {"chunk": dict(good)},
+        {SubInt(chunk): dict(good)},
+        {chunk: {0: (0xA0, 0x10)},
+         (1 << 64) + chunk: {16: (0xA1, 0x10), 32: (0xA2, 0x10)}},
+        {chunk: dict(good), "junk": {0: (0xE111, 0x10)}},
+    ]
+    for table in refusals:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], used=100)
+        arena.chunks = table
+        before = (arena.finish_cur, arena.used,
+                  {k: dict(v) for k, v in table.items()})
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable chunk key walked: %r" % (table,))
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable chunk key grew: %r" % (table,))
+        assert (arena.finish_cur, arena.used, arena.chunks) == before
+        assert [type(k) for k in arena.chunks] == \
+            [type(k) for k in before[2]]
+        # The cleanup pad unmaps the produced region.
+        assert ("munmap", REGION, 0x800) in calls
+    # Wide and negative spellings of the chunk address read at
+    # native width: the descriptors are found, and grow
+    # respells the key in place instead of splitting the chunk.
+    for spelling in ((1 << 64) + chunk, chunk - (1 << 64)):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], used=100)
+        arena.chunks = {spelling: dict(good)}
+        assert arena.elements() == [
+            (0xA0, 0x10), (0xA1, 0x10), (0xA2, 0x10)]
+        assert arena.grow(0x800) == REGION
+        assert all(type(k) is int for k in arena.chunks)
+        assert arena.chunks[chunk][48] == (REGION, 0x800)
+        assert arena.elements() == [
+            (0xA0, 0x10), (0xA1, 0x10), (0xA2, 0x10),
+            (REGION, 0x800)]
+    # A wide-spelled finish chunk on the auxiliary path: the
+    # fresh chunk installs, the old descriptors stay walked,
+    # and the table ends with exact integer keys only.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [31], used=100)
+    arena.chunks = {(1 << 64) + chunk: dict(arena.chunks[chunk])}
+    assert len(arena.elements()) == 31
+    assert arena.grow(0x800) == REGION
+    assert all(type(k) is int for k in arena.chunks)
+    assert len(arena.elements()) == 32
+    assert arena.elements()[-1] == (REGION, 0x800)
+    # Spellable chunks outside the walked range still grow and
+    # keep their contents: an exact stale chunk and a
+    # wide-spelled one, respelled at native width.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    arena.chunks[0x990000] = {0: (0xDEAD, 0x10)}
+    arena.chunks[(1 << 64) + 0x880000] = {16: (0xBEEF, 0x10)}
+    assert arena.grow(0x800) == REGION
+    assert arena.chunks[0x990000] == {0: (0xDEAD, 0x10)}
+    assert arena.chunks[0x880000] == {16: (0xBEEF, 0x10)}
+    assert arena.elements()[-1] == (REGION, 0x800)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
