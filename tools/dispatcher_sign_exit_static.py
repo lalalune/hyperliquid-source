@@ -202,6 +202,8 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    if type(va) is not int or type(length) is not int or length < 0:
+        raise ValueError('va_to_offset requires exact int va/length')
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
@@ -408,6 +410,9 @@ def base_mnemonic(mnemonic):
 
 
 def body_sha256(data, secs, lo, hi):
+    if type(data) is not bytes or type(lo) is not int \
+            or type(hi) is not int or hi < lo:
+        raise ValueError('body_sha256 requires exact bytes/int lo/hi')
     off = va_to_offset(secs, lo, hi - lo)
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 

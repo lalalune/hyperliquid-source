@@ -222,6 +222,7 @@ class AsciiDigitOperandTest(unittest.TestCase):
 
 import ast as _ast
 from pathlib import Path as _Path
+import hashlib as _hashlib
 import struct as _struct
 import unittest as _ut
 
@@ -250,9 +251,9 @@ def _load_helpers():
     src = (_Path(__file__).resolve().parents[1] / "tools" / "dispatcher_sign_exit_static.py").read_text()
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
-             if isinstance(n, _ast.FunctionDef) and n.name in ("sections", "hx",)]
-    assert len(nodes) == 2
-    ns = {"struct": _struct}
+             if isinstance(n, _ast.FunctionDef) and n.name in ("sections", "hx", "va_to_offset", "body_sha256",)]
+    assert len(nodes) == 4
+    ns = {"struct": _struct, "hashlib": _hashlib}
     exec(compile(_ast.Module(body=nodes, type_ignores=[]), "dispatcher_sign_exit_static.py", "exec"), ns)
     return ns
 
@@ -268,6 +269,18 @@ class SectionsHxExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["hx"](args)
         self.assertTrue(ns["hx"](5).endswith("5"))
+        secs = [{"type": 1, "size": 0x100, "address": 0, "offset": 0x40}]
+        for args in [(secs, True, True), (secs, 0x10, -5), (secs, _I(1), 1)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["va_to_offset"](*args)
+        self.assertEqual(ns["va_to_offset"](secs, 0x10, 4), 0x50)
+        data = bytes(range(256))
+        for args in [(_B(data), secs, 0, 16), (bytearray(data), secs, 0, 16),
+                     (data, secs, True, 16), (data, secs, 5, 3)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["body_sha256"](*args)
+        self.assertEqual(ns["body_sha256"](data, secs, 0, 16),
+                         _hashlib.sha256(data[0x40:0x50]).hexdigest())
 
 
 if __name__ == "__main__":
