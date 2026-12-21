@@ -106,6 +106,13 @@ class ExactTypeControls(unittest.TestCase):
             packet.direct_calls(bytes(64), True)
         with self.assertRaises(ValueError):
             packet.minute_of_day(True)
+        # Seconds load as a dword (mov ecx, [rsp+0x130]): wide and
+        # negative spellings wrap at 32 bits, in-range values are
+        # unchanged.
+        self.assertEqual(packet.minute_of_day((1 << 32) + 3600), 60)
+        self.assertEqual(packet.minute_of_day(1 << 32), 0)
+        self.assertEqual(packet.minute_of_day(-1), 71582788)
+        self.assertEqual(packet.minute_of_day(86399), 1439)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(64), [])
         with self.assertRaises(ValueError):
