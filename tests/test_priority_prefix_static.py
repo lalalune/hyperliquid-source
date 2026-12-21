@@ -124,3 +124,44 @@ class PriorityPrefixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+import ast as _ast
+from pathlib import Path as _Path
+import struct as _struct
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+def _load_read():
+    # Extract read by AST with its section lookup stubbed: importing
+    # the verifier may run it against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "priority_prefix_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "read"]
+    assert len(nodes) == 1
+    ns = {"struct": _struct,
+          "sections": lambda data: [{"type": 1, "address": 0, "offset": 0,
+                                     "size": 0x100, "name": ".text"}],
+          "va2off": lambda data, va: va,
+          "require": lambda c, msg: (_ for _ in ()).throw(ValueError(msg)) if not c else None,
+          "parse_loads": lambda data: [(0, 0, 0x100)],
+          "hx": lambda v: "0x%x" % v}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "priority_prefix_static.py", "exec"), ns)
+    return ns
+
+
+class ReadExactTests(_ut.TestCase):
+    def test_read_exact(self):
+        ns = _load_read()
+        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+                     (_B(b"\x01\x02\x03\x04"), 0, 2),
+                     (b"\x01\x02\x03\x04", True, 2),
+                     (b"\x01\x02\x03\x04", 0, True)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["read"](*args)
+        ns["read"](b"\x01\x02\x03\x04", 0, 2)
+
