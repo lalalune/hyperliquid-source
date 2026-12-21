@@ -112,8 +112,11 @@ MATCHER_BYTES = (
 
 
 def read_va(data, va, size):
-    if type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact int va/size')
+    # Exact bytes and a positive size: a zero/negative size
+    # otherwise satisfies va + size <= section end and silently
+    # returns an empty slice instead of the pinned bytes.
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size <= 0:
+        raise ValueError('read_va requires exact bytes data and exact positive int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -123,8 +126,11 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
-    if type(va) is not int or type(length) is not int:
-        raise ValueError('rel_target requires exact int va/length')
+    # Only rel8 (length 2) and rel32 (length >= 5) exist: any
+    # other length reads the displacement at a bogus offset
+    # (length 3 reads va - 1) and returns a fabricated target.
+    if type(data) is not bytes or type(va) is not int or type(length) is not int or va < 0 or not (length == 2 or length >= 5):
+        raise ValueError('rel_target requires exact bytes data, int va and a rel8/rel32 length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
