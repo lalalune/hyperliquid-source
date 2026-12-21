@@ -83,6 +83,18 @@ def s64(v):
 # image access
 # --------------------------------------------------------------------------
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if hashlib.sha256(data).hexdigest() != NODE_SHA256:
@@ -95,12 +107,14 @@ class Image:
         self.plt = self._plt_names()
 
     def offset(self, va):
+        _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] and s['address'] <= va < s['address'] + s['size']:
                 return va - s['address'] + s['offset']
         raise Fault(f'address {va:#x} outside every file-backed section')
 
     def byte(self, va):
+        _require_fields(self, "data", "secs", "patches")
         if va in self.patches:
             return self.patches[va]
         return self.data[self.offset(va)]
@@ -109,6 +123,7 @@ class Image:
         return bytes(self.byte(va + i) for i in range(n))
 
     def _section(self, name):
+        _require_fields(self, "secs")
         for s in self.secs:
             if s['name'] == name:
                 return s
@@ -127,6 +142,7 @@ class Image:
         return sorted(set(out))
 
     def extent(self, start):
+        _require_fields(self, "starts")
         i = bisect.bisect_left(self.starts, start)
         if i >= len(self.starts) - 1 or self.starts[i] != start:
             fail(f'{start:#x} is not an FDE start')
