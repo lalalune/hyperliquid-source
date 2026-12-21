@@ -47,6 +47,22 @@ make doctor verify test catalogue-check reproduce
 
 The verifier and relation checker accept `--write` to regenerate their retained JSON. No captured binary was executed or emulated. No live-node calls, signing, chain actions, imported code changes or new Rust implementation are included.
 
+## Replay with the immutable ELF reader
+
+At `7fc43b933f9f4a71e389f6d057558af1a8da10b5`, the corruption checks
+and the four counterfactuals passed mutable copies to `elf_index.sections`,
+which requires an exact `bytes` object. The controls could therefore
+report a rejection before reading the edited field. The verifier reported
+`regeneration mismatch: controls.json` and the relation checker reported
+`Expected ELF64 little-endian input`. Three of the four tests failed.
+
+The producers now change a private buffer and freeze it before analysis.
+The reader, all nine function bounds and the recorded evidence stay
+unchanged. Running the two Python checks above on Linux x86-64 with
+Python 3.12.3 and Capstone 5.0.7 reproduced the 73 rejection reasons,
+2,061 normalization cases, 2,080 projections and four changed-operand
+witnesses. All four focused tests passed. No JSON was regenerated.
+
 ## Scope and authorship
 
 [PR #2342](https://github.com/lalalune/hyperliquid-source/pull/2342) owns the outer status/dispatcher work and leaves nested bodies open. [#1543](https://github.com/lalalune/hyperliquid-source/pull/1543) reconstructs an older node #94 formatter that removes a final decimal point and changes `-0` to `0`; this node #115 post-normalizer instead retains `.0`. [#2107](https://github.com/lalalune/hyperliquid-source/pull/2107) and [#2332](https://github.com/lalalune/hyperliquid-source/pull/2332) provide the existing prefixed lowercase-hex context. Those general encoders and prior outer dispatches are credited rather than presented as new discoveries.

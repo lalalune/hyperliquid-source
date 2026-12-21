@@ -250,6 +250,13 @@ def build(data):
     return observe(data)
 
 
+def replace_byte(data, offset, value):
+    """Keep edits local and pass an immutable ELF snapshot to the readers."""
+    changed = bytearray(data)
+    changed[offset] = value
+    return bytes(changed)
+
+
 def controls(data):
     image, offsets = Image(data), []
     relocs = image.relocs()
@@ -266,8 +273,7 @@ def controls(data):
                     (int(symbol['name_file_offset'], 16), 'import symbol text ' + name)]
     result = []
     for off, label in offsets:
-        changed = bytearray(data)
-        changed[off] ^= 1
+        changed = replace_byte(data, off, data[off] ^ 1)
         try:
             observe(changed, body_hashes=False, exports=False)
         except ValueError as error:
