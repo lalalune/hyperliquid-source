@@ -322,6 +322,10 @@ def read(data, va, n):
     # unchecked, so a malformed operand could pin the wrong bytes.
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
+    # A negative length satisfied va + n <= section end and sliced
+    # to b'', so a malformed read pinned no bytes at all.
+    if va < 0 or n < 0:
+        raise ValueError('read requires a non-negative va and length')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -347,11 +351,26 @@ def pin(body, rel, expected, message):
     # malformed label.
     if type(body) is not bytes or type(rel) is not int or type(expected) is not bytes or type(message) is not str:
         raise ValueError('pin requires exact bytes body/expected, int rel and str message')
+    # An empty expected matched at any offset (even past the end),
+    # so the pin verified no evidence bytes; a negative or
+    # out-of-range offset is likewise not a body offset.
+    if not expected or not 0 <= rel <= len(body) - len(expected):
+        raise ValueError('pin requires a non-empty expected within body')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 
 
 def call_target(body, rel, base):
+    # Bool/float rel or base, a bytearray body, and a negative rel
+    # (struct reads the displacement from the tail) were accepted
+    # unchecked, so a malformed operand spelled a call target the
+    # pinned bytes never encoded.
+    if type(body) is not bytes or type(rel) is not int \
+            or type(base) is not int:
+        raise ValueError('call_target requires exact bytes body '
+                         'and int rel/base')
+    if not 0 <= rel <= len(body) - 5 or not 0 <= base <= (1 << 64) - 1:
+        raise ValueError('call_target rel/base out of native range')
     return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
 
 
