@@ -352,5 +352,54 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class ModelStateDomainControls(unittest.TestCase):
+    def test_model_state_domains(self):
+        mask = codec.MASK
+        # Honest model states keep their exact outputs.
+        self.assertEqual(codec.grown(4, 3, 2), 8)
+        self.assertEqual(codec.appended_cap(4, 3, b'ab'), 5)
+        self.assertEqual(codec.recon_envelope(0, 0, 64, 0, None)[2], 17)
+        self.assertEqual(codec.recon_visitor('bytes', 'tagged', b'Ok'), ('ok', 9, None, False))
+        self.assertEqual(codec.recon_classify(b'Error'), 2)
+        for fn, args, kw in (
+                (codec.grown, (-5, 3, 2), {}),
+                (codec.grown, (4, -3, 2), {}),
+                (codec.grown, (4, 3, -2), {}),
+                (codec.grown, (mask + 1, 3, 2), {}),
+                (codec.grown, (mask, mask, 1), {}),
+                (codec.appended_cap, (-5, 3, b'ab'), {}),
+                (codec.appended_cap, (4, -3, b'ab'), {}),
+                (codec.appended_cap, (mask, mask, b'ab'), {}),
+                (codec.recon_envelope, (-1, 0, 64, 0, None), {}),
+                (codec.recon_envelope, (4, 0, 64, 0, None), {}),
+                (codec.recon_envelope, (True, 0, 64, 0, None), {}),
+                (codec.recon_envelope, (1.0, 0, 64, 0, None), {}),
+                (codec.recon_envelope, (0, 2, 64, 0, None), {}),
+                (codec.recon_envelope, (0, -1, 64, 0, None), {}),
+                (codec.recon_envelope, (0, True, 64, 0, None), {}),
+                (codec.recon_envelope, (0, 16, 64, 0, None), {}),
+                (codec.recon_envelope, (0, 0, 4, 9, None), {}),
+                (codec.recon_envelope, (0, 0, -4, 0, None), {}),
+                (codec.recon_envelope, (0, 0, mask + 1, 0, None), {}),
+                (codec.recon_envelope, (0, 0, 64, 0, 'bogus'), {}),
+                (codec.recon_envelope, (0, 0, 64, 0, True), {}),
+                (codec.recon_envelope, (1, 0, 64, 0, None), {'names': 'abcd'}),
+                (codec.recon_envelope, (0, 0, 64, 0, None), {'names': ()}),
+                (codec.recon_envelope, (0, 0, 64, 0, None), {'header': 5}),
+                (codec.recon_envelope, (0, 0, 64, 0, None), {'header': lambda f: 999}),
+                (codec.recon_envelope, (0, 0, 64, 0, None), {'wrap_ok': 1}),
+                (codec.recon_envelope, (0, 0, 64, 0, None), {'strict': 'yes'}),
+                (codec.recon_visitor, ('bogus', 'tagged', b'\xff'), {}),
+                (codec.recon_visitor, ('bytes', 'bogus', b'Ok'), {}),
+                (codec.recon_visitor, ('bytes', 'tagged', bytearray(b'Ok')), {}),
+                (codec.recon_visitor, ('str', 'tagged', 'Ok'), {}),
+                (codec.recon_visitor, ('bytes', 'tagged', b'zz'), {'classify': lambda t, n: -1}),
+                (codec.recon_visitor, ('bytes', 'tagged', b'zz'), {'classify': lambda t, n: True}),
+                (codec.recon_classify, (bytearray(b'Ok'),), {}),
+                (codec.recon_classify, (5,), {})):
+            with self.assertRaises(ValueError):
+                fn(*args, **kw)
+
+
 if __name__ == '__main__':
     unittest.main()

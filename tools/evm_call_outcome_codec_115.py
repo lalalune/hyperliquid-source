@@ -572,6 +572,9 @@ def grow_stub(machine, args):
 def grown(cap, length, additional):
     if type(cap) is not int or type(length) is not int or type(additional) is not int:
         raise ValueError('grown requires exact int cap, length and additional')
+    if not (0 <= cap <= MASK and 0 <= length <= MASK and 0 <= additional <= MASK
+            and length + additional <= MASK):
+        raise ValueError('grown requires cap, length and additional inside u64')
     """Capacity after the modelled grow helper (any value >= length + additional works)."""
     return max(cap * 2, length + additional, 8)
 
@@ -579,6 +582,8 @@ def grown(cap, length, additional):
 def appended_cap(cap, length, mark):
     if type(cap) is not int or type(length) is not int or type(mark) is not bytes:
         raise ValueError('appended_cap requires exact int cap/length and bytes mark')
+    if not (0 <= cap <= MASK and 0 <= length <= MASK and length + len(mark) <= MASK):
+        raise ValueError('appended_cap requires cap and length inside u64')
     """Capacity after a stubbed inner serializer appended `mark`."""
     return max(cap, length + len(mark))
 
@@ -664,6 +669,21 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
     result words, inner calls as (role, argument)).  `fail` is None, 'gas' or
     'bytes'; the keyword arguments only exist to express the negative
     controls."""
+    if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
+        raise ValueError('recon_envelope requires exact tuple of bytes names')
+    if type(tag) is not int or not 0 <= tag < len(names):
+        raise ValueError('recon_envelope requires exact int tag inside the name table')
+    if type(flag) is not int or flag not in (0, 1):
+        raise ValueError('recon_envelope requires exact int flag in (0, 1)')
+    if type(cap) is not int or type(length) is not int or not 0 <= length <= cap <= MASK:
+        raise ValueError('recon_envelope requires exact int length <= cap inside u64')
+    if fail is not None and not (type(fail) is str and fail in ('gas', 'bytes')):
+        raise ValueError('recon_envelope requires fail None, gas or bytes')
+    if header is not None and not callable(header):
+        raise ValueError('recon_envelope requires header None or callable')
+    if any(type(v) is not bool for v in (gas_key_always, wrap_ok, wrap_units, keep_going,
+                                          strict, bytes_first, raw_gas_error)):
+        raise ValueError('recon_envelope requires exact bool control flags')
     out = bytearray()
     grows = []
     calls = []
@@ -709,7 +729,10 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
     if wrap_ok:
         byte(0x81)
     text(names[0])
-    byte(header(flag) if header else 0x82 | ((flag ^ 1) << 4))
+    head = header(flag) if header else 0x82 | ((flag ^ 1) << 4)
+    if type(head) is not int or not 0 <= head <= 255:
+        raise ValueError('recon_envelope requires header byte inside u8')
+    byte(head)
 
     def gas():
         if flag != 0 or gas_key_always:
@@ -734,6 +757,10 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None, gas_k
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    if type(text) is not bytes:
+        raise ValueError('recon_classify requires exact bytes text')
+    if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
+        raise ValueError('recon_classify requires exact tuple of bytes names')
     return names.index(text) if text in names else None
 
 
@@ -749,7 +776,19 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if type(kind) is not str or kind not in ('bytes', 'str'):
+        raise ValueError('recon_visitor requires exact str kind bytes or str')
+    if type(form) is not str or form not in ('result', 'tagged'):
+        raise ValueError('recon_visitor requires exact str form result or tagged')
+    if type(text) is not bytes:
+        raise ValueError('recon_visitor requires exact bytes text')
+    if type(names) is not tuple or not names or any(type(n) is not bytes for n in names):
+        raise ValueError('recon_visitor requires exact tuple of bytes names')
+    if not callable(classify):
+        raise ValueError('recon_visitor requires callable classify')
     tag = classify(text, names)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError('recon_visitor requires classify tag inside the name table')
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
