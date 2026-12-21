@@ -275,7 +275,7 @@ name = "const-hex"
 version = "1.20.0"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.3.1",
+ "cpufeatures 0.3.2",
  "serde_core",
 ]
 
@@ -295,7 +295,10 @@ dependencies = [
 
 [[package]]
 name = "cpufeatures"
-version = "0.3.1"
+version = "0.3.2"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "crc"
@@ -492,7 +495,7 @@ name = "keccak"
 version = "0.2.2"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.3.1",
+ "cpufeatures 0.3.2",
 ]
 
 [[package]]
