@@ -353,6 +353,56 @@ def test_respelled_field_keys():
     check(len(allocator.calls) == 1,
           "exact allocator records its call")
 
+def test_exact_native_width_helpers():
+    # Bool/float/int-subclass spellings are not the exact
+    # qword/dword reads, and wide spellings wrap to width.
+    class Resp(int):
+        pass
+
+    def refuses(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+            return
+        check(False, label)
+
+    for bad in (True, float(0x1001), Resp(0x1001)):
+        refuses(lambda b=bad: m.huge_align(b),
+                "huge_align refuses %r" % (bad,))
+    check(m.huge_align(2 ** 64 + 0x1001) == 0x1010,
+          "huge_align wide spelling wraps to qword")
+    for bad in (True, 9.0, Resp(9)):
+        refuses(lambda b=bad: m.shard_bits(b),
+                "shard_bits refuses %r" % (bad,))
+    check(m.shard_bits(2 ** 32 + 9) == 4,
+          "shard_bits wide spelling wraps to dword")
+    for bad in (True, 64.0, Resp(64)):
+        refuses(lambda b=bad: m.arena_block_size(b),
+                "arena_block_size refuses %r" % (bad,))
+    check(m.arena_block_size(2 ** 64 + 64) == 8,
+          "arena_block_size wide spelling wraps to qword")
+    for bad in (True, 10.0, Resp(10)):
+        refuses(lambda b=bad: m.round_up_to(b, 4),
+                "round_up_to value refuses %r" % (bad,))
+        refuses(lambda b=bad: m.round_up_to(10, b),
+                "round_up_to unit refuses %r" % (bad,))
+    check(m.round_up_to(10, 4) == 12, "round_up_to exact pair")
+    for bad in (True, float(m.CANONICAL_SLOT20),
+                Resp(m.CANONICAL_SLOT20)):
+        refuses(lambda b=bad: m.owner_dispatch(b, 0),
+                "owner_dispatch refuses %r" % (bad,))
+    check(m.owner_dispatch(m.CANONICAL_SLOT20 + 2 ** 64, 0) == "slot19",
+          "owner_dispatch wide spelling wraps to canonical qword")
+    # A refused arena_init spelling writes nothing.
+    mem = m.Memory()
+    arena = mem.alloc(0x9B0)
+    refuses(lambda: m.arena_init(mem, arena, True, 0, 0x40, 16),
+            "arena_init refuses bool rsi")
+    check(mem.read_qword(arena) == 0,
+          "refused arena_init left vtable unwritten")
+
+
 def main():
     test_huge_align()
     test_shard_bits_and_block_size()
@@ -366,6 +416,7 @@ def main():
     test_vtable_slot_counts()
     test_deleted_modelled_fields()
     test_respelled_field_keys()
+    test_exact_native_width_helpers()
     print("all %d checks passed" % CHECKS)
 
 
