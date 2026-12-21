@@ -344,6 +344,22 @@ class ExactKeySetsTest(unittest.TestCase):
         self.assertEqual(tracker["head_calls"], [("h", 0, 0)])
         self.assertEqual(tracker["chain_calls"], [])
 
+    def test_dict_subclass_object_and_tracker_refused(self):
+        # _exact_keys claims an exact map: a dict subclass can
+        # spell flag/pairs/head (or tracker logs) through its
+        # own __getitem__/get/setitem, so neither the object
+        # nor the tracker may be one.
+        class LyingDict(dict):
+            pass
+
+        tracker = new_tracker()
+        with self.assertRaises(ValueError):
+            clear_container(LyingDict(obj(pairs=[(1, 10)])), tracker)
+        self.assertEqual(tracker["disposed"], [])
+        with self.assertRaises(ValueError):
+            clear_container(obj(pairs=[(1, 10)]),
+                            LyingDict(new_tracker()))
+
     def test_unread_fields_may_be_absent(self):
         # Flag-zero free-only path: pairs/head/head_args/chain and
         # an absent buffer's capacity stay unread, present or absent.
