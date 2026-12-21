@@ -302,6 +302,8 @@ class Machine(cpu.Machine):
 def build_tree(m, keys, fanout):
     """Lay out a BTreeSet<[u8;20]> of uniform depth: node len u16 +0xe6, keys +8 stride 0x14,
     edges +0xe8. Returns (root, height)."""
+    if type(fanout) is not int or fanout < 1:
+        raise Fail(f"fanout must be an exact positive int, got {fanout!r}")
     keys = sorted(keys)
     nodes = [0]
 
@@ -343,7 +345,17 @@ def build_tree(m, keys, fanout):
     return root, 1
 
 
+def _exact_int(name, value, bits):
+    # Native fields are fixed-width (qword height/flag, byte sealed/pred,
+    # dword report code); bool/int subclasses and out-of-width values have
+    # no native counterpart and must not silently wrap or compare equal.
+    if type(value) is not int or not 0 <= value < (1 << bits):
+        raise Fail(f"{name} must be an exact {bits}-bit unsigned int, got {value!r}")
+    return value
+
+
 def address(n):
+    _exact_int("address index", n, 8)
     return bytes([0x10 + n * 7 & 0xFF, 0xA0, n & 0xFF] + [(n * 13 + j * 29) & 0xFF for j in range(17)])
 
 
@@ -419,6 +431,30 @@ def run_body(image, start, case, seen=None):
 
 def record(case, code, line107, line123, variant=None):
     """Independent reconstruction of the record path. Returns what run_body returns."""
+    if type(case) is not dict:
+        raise Fail(f"case must be an exact dict, got {type(case).__name__}")
+    _exact_int("height", case["height"], 64)
+    _exact_int("boundary", case["boundary"], 64)
+    _exact_int("flag", case["flag"], 64)
+    _exact_int("sealed", case["sealed"], 8)
+    _exact_int("pred", case["pred"], 8)
+    if type(case["fanout"]) is not int or case["fanout"] < 1:
+        raise Fail(f"fanout must be an exact positive int, got {case['fanout']!r}")
+    if case["prior"] is not None:
+        _exact_int("prior", case["prior"], 64)
+    if type(case["members"]) is not list:
+        raise Fail("members must be an exact list")
+    for n in case["members"]:
+        _exact_int("member index", n, 8)
+    for name, size in (("signer", 20), ("check", 32), ("old", 32)):
+        value = case[name]
+        if value is not None and (type(value) is not bytes or len(value) != size):
+            raise Fail(f"{name} must be None or exact {size}-byte bytes")
+    _exact_int("report code", code, 32)
+    _exact_int("line107 Location", line107, 64)
+    _exact_int("line123 Location", line123, 64)
+    if variant is not None and (type(variant) is not str or variant not in VARIANTS):
+        raise Fail(f"unknown variant {variant!r}")
     log = []
     tracker = [0xC0 ^ i for i in range(0x90, 0xB2)]
     tracker[0] = case["sealed"]

@@ -285,3 +285,46 @@ def test_cases_tsv_matches():
         case = generated[int(row["index"])]
         assert _row(case) == row, row
         assert _expected(case) == case["out"], row
+
+
+def _ts(n):
+    return struct.pack("<Q", n)
+
+
+def _refused(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_short_slices_without_timestamp_are_refused():
+    # A slice shorter than TS_SIZE holds no trailing timestamp:
+    # a[:-8] spelled the empty user key, so compare ordered a
+    # timestamp-less key instead of refusing, and the equal-key arm
+    # crashed incidentally in struct.unpack_from.
+    _refused(lambda: m.compare(b"abc", b"a" + _ts(1)))
+    _refused(lambda: m.compare(b"abc", b"abd"))
+    _refused(lambda: m.compare_timestamp(b"", b""))
+    _refused(lambda: m.compare_timestamp(b"\x05", _ts(5)))
+    _refused(lambda: m.compare_without_timestamp(b"abc", True, b"a", False))
+    # Unflagged short slices stay valid plain keys.
+    assert m.compare_without_timestamp(b"abc", False, b"abd", False) == -1
+    # Timestamp-only keys (empty user key) stay valid.
+    assert m.compare(_ts(2), _ts(1)) == -1
+
+
+def test_non_byte_spellings_and_non_bool_flags_are_refused():
+    _refused(lambda: m.compare([97] + [0] * 8, b"a" + _ts(0)))
+    _refused(lambda: m.compare(5, _ts(0)))
+    _refused(lambda: m.compare("a" + "\x00" * 8, b"a" + _ts(0)))
+    _refused(lambda: m.compare_without_timestamp(b"a" + _ts(9), 2, b"a", False))
+    _refused(lambda: m.compare_without_timestamp(b"a" + _ts(9), True, b"a", ""))
+    # The harness's native 0/1 int spellings stay valid.
+    assert m.compare_without_timestamp(b"a" + _ts(9), 1, b"a", 0) == 0
+    # Controls: exact bytes/bools keep their documented ordering.
+    assert m.compare(b"abc" + _ts(5), b"abc" + _ts(3)) == -1
+    assert m.compare_timestamp(_ts(5), _ts(3)) == 1
+    assert m.compare_without_timestamp(b"a" + _ts(9), True, b"a", False) == 0
+    assert m.compare(memoryview(b"abc" + _ts(5)), bytearray(b"abc" + _ts(5))) == 0

@@ -1,0 +1,69 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 28/28 verified (readelf_verified=28/28)
+direct_callers: 0x3be9170=[0x4660f4d@0x4660c20], 0x3be99b0=[0x4666d9f@0x46668f0], 0x3be94c0=[0x415c73e,0x415c8fe,0x415c998,0x415c9cd,0x415cbcd@0x415c1d0]
+relative_slots: 21/21 verified; rodata: 6/6 verified; locations: 6/6 verified
+vectors: 51 (19 main_json, 13 extra_json, 19 extra_rmp), total_steps=97722, sha256=ad38edfec4c33188dec26ad328bad2da843850dfa36f07226e0ae98992af41f7
+poison_independence: 51/51 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x3be9170 main_agent_pretty_json 162/174 insns (709 B)
+coverage: 0x3be99b0 extra_agent_pretty_json 181/193 insns (773 B)
+coverage: 0x3be94c0 extra_agent_msgpack 185/198 insns (771 B)
+coverage: 0x46576f0 json_field_valid_until 45/66 insns (254 B)
+coverage: 0x4663600 json_field_name 60/83 insns (322 B)
+coverage: 0x4713ba0 json_write_object_key 119/131 insns (520 B)
+coverage: 0x3ee7590 json_serialize_hex_addr 38/71 insns (260 B)
+coverage: 0x3d4f9a0 rmp_write_map_len 49/83 insns (291 B)
+coverage: 0x3d50540 rmp_write_array_len 49/83 insns (291 B)
+coverage: 0x41c6610 rmp_write_str 115/141 insns (532 B)
+coverage: 0x419a5c0 rmp_serialize_newtype_time 17/43 insns (172 B)
+coverage: 0x2eabb50 hex_encode_prefixed 71/96 insns (398 B)
+coverage: 0x4592eb0 json_collect_str_time 53/79 insns (323 B)
+coverage: 0x41b0e20 rmp_format_and_write_time 64/86 insns (337 B)
+coverage: 0x46708b0 json_escape_str_bytes 129/140 insns (552 B)
+coverage: 0x3d52310 rmp_marker_to_u8 26/26 insns (78 B)
+coverage: 0x46dd720 naive_datetime_display_json 24/29 insns (81 B)
+coverage: 0x467f8c0 escape_writer_write_str 7/7 insns (16 B)
+coverage: 0x46e7d60 escape_writer_write_char 14/47 insns (162 B)
+coverage: 0x41259e0 string_write_str 27/37 insns (108 B)
+coverage: 0x41258d0 string_write_char 41/77 insns (270 B)
+coverage: 0x1628bc0 naive_date_fmt 156/158 insns (527 B)
+coverage: 0x162a760 naive_time_fmt 157/158 insns (566 B)
+coverage: 0x1680500 core_fmt_write 93/138 insns (448 B)
+coverage: 0x1688a20 u32_fmt 66/66 insns (251 B)
+coverage: 0x1688c00 i32_fmt 73/73 insns (276 B)
+coverage: 0x1686260 fmt_write_sign_prefix 28/37 insns (84 B)
+coverage: 0x167e9d0 fmt_pad_integral 107 insns executed (1265 B)
+elf_mutants: 18/18 KILLED
+  elf_mutant 0x3be91b1 KILLED by main_json_none_zero_addr (0x3be9170 MainAgent JSON open brace '{' -> '[')
+  elf_mutant 0x3be91c7 KILLED by main_json_none_zero_addr (0x3be9170 MainAgent JSON valid_until None skip je -> jne)
+  elf_mutant 0x3be9214 KILLED by main_json_none_zero_addr (0x3be9170 MainAgent JSON address offset +0xc -> +0x8)
+  elf_mutant 0x3be9239 KILLED by main_json_none_zero_addr (0x3be9170 MainAgent JSON ': ' -> '; ')
+  elf_mutant 0x3be933c KILLED by main_json_none_zero_addr (0x3be9170 MainAgent JSON close brace '}' -> ']')
+  elf_mutant 0x3be9a0b KILLED by extra_json_empty_name_none_valid (0x3be99b0 ExtraAgent JSON empty name skip je -> jne)
+  elf_mutant 0x3be9a38 KILLED by extra_json_name_none_valid (0x3be99b0 ExtraAgent JSON valid_until skip jne -> je)
+  elf_mutant 0x3be9a99 KILLED by extra_json_empty_name_none_valid (0x3be99b0 ExtraAgent JSON address offset +0x24 -> +0x20)
+  elf_mutant 0x3be9bd6 KILLED by extra_json_empty_name_none_valid (0x3be99b0 ExtraAgent JSON close brace '}' -> ']')
+  elf_mutant 0x3be94f8 KILLED by extra_rmp_map_none_empty (0x3be94c0 ExtraAgent RMP field count add edx,2 -> 3)
+  elf_mutant 0x3be94fe KILLED by extra_rmp_map_none_empty (0x3be94c0 ExtraAgent RMP map vs array je -> jne)
+  elf_mutant 0x3be9580 KILLED by extra_rmp_map_none_named (0x3be94c0 ExtraAgent RMP key 'n' -> 'm')
+  elf_mutant 0x3be95d7 KILLED by extra_rmp_map_some_empty (0x3be94c0 ExtraAgent RMP key 'v' -> 'w')
+  elf_mutant 0x3be963d KILLED by extra_rmp_map_none_empty (0x3be94c0 ExtraAgent RMP key 'a' -> 'b')
+  elf_mutant 0x2eabb65 KILLED by main_json_none_zero_addr (0x2eabb50 hex_encode_prefixed '0x' -> '1x')
+  elf_mutant 0x46dd745 KILLED by main_json_some_plain (0x46dd720 JSON NaiveDateTime separator 'T' -> ' ')
+  elf_mutant 0x41b0e92 KILLED by extra_rmp_map_some_empty (0x41b0e20 RMP NaiveDateTime separator 'T' -> ' ')
+  elf_mutant 0x46709cb KILLED by extra_json_all_escapes (0x46708b0 JSON string escape prefix '\' -> '/')
+rust_mutants: 14/14 KILLED (rc=101, test result: FAILED.)
+  rust_mutant hex_uppercase_table KILLED
+  rust_mutant main_json_key_v_wrong KILLED
+  rust_mutant extra_json_empty_name_not_omitted KILLED
+  rust_mutant json_escape_backslash_broken KILLED
+  rust_mutant json_escape_control_u00_broken KILLED
+  rust_mutant rmp_map_array_inverted KILLED
+  rust_mutant rmp_field_count_always_three KILLED
+  rust_mutant rmp_key_n_wrong KILLED
+  rust_mutant rmp_key_v_wrong KILLED
+  rust_mutant rmp_key_a_wrong KILLED
+  rust_mutant rmp_str_fixstr_boundary_off_by_one KILLED
+  rust_mutant datetime_separator_space KILLED
+  rust_mutant datetime_leap_second_omitted KILLED
+  rust_mutant datetime_frac_6digit_as_9 KILLED
+STATUS: PASS

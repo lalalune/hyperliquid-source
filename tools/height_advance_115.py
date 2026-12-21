@@ -157,6 +157,48 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    # Exact evidence values only, as in the sibling
+    # freeze_snapshot_115 render: bind() produces only exact
+    # str/int/bool/None leaves in exact list/dict containers with
+    # text keys. Anything else is a spelling the evidence packet
+    # never had -- a tuple silently rendered as an array, a float
+    # (NaN as invalid JSON), an int/str/list/dict subclass, or a
+    # non-text key coerced to a string -- or crashed raw with
+    # TypeError from json.dumps (bytes/set leaves).
+    def check(value, _active=None):
+        # Identity, not membership: a metaclass __eq__ returning
+        # True would alias a foreign object as an exact leaf.
+        # Container ids on the current path refuse a cyclic
+        # dict/list with ValueError instead of recursing to
+        # RecursionError (pre-fix json.dumps raised ValueError
+        # for circular references); shared acyclic
+        # sub-containers off the path stay legal.
+        if (type(value) is str or type(value) is int
+                or type(value) is bool or type(value) is type(None)):
+            return
+        if type(value) is list or type(value) is dict:
+            if _active is None:
+                _active = set()
+            if id(value) in _active:
+                raise ValueError('render requires acyclic evidence')
+            _active.add(id(value))
+            try:
+                if type(value) is list:
+                    for item in value:
+                        check(item, _active)
+                else:
+                    for key, item in value.items():
+                        if type(key) is not str:
+                            raise ValueError(
+                                'render requires exact text keys')
+                        check(item, _active)
+            finally:
+                _active.discard(id(value))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

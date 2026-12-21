@@ -50,6 +50,25 @@ class UserValueLTimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, why):
             packet.bind(data)
 
+    def test_relocation_and_render_exact_types(self):
+        class Sub(int):
+            pass
+
+        class DictSub(dict):
+            pass
+
+        for slot in (float(packet.SLOT), Sub(packet.SLOT), True):
+            with self.assertRaisesRegex(ValueError, 'exact bytes and int slot'):
+                packet.relocation(self.data, slot)
+        with self.assertRaisesRegex(ValueError, 'exact bytes and int slot'):
+            packet.relocation(bytearray(self.data), packet.SLOT)
+        self.assertEqual(
+            packet.relocation(self.data, packet.SLOT + (1 << 64)),
+            packet.READER)
+        for result in ([1], 'x', 1, DictSub(a=1)):
+            with self.assertRaisesRegex(ValueError, 'exact dict'):
+                packet.render(result)
+
     def test_first_caller_rejected(self):
         self._rejects(self._bump_rel32(self.data, 0x1a221f1), 'call at 0x1a221f0')
 

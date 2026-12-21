@@ -171,3 +171,49 @@ class ExactFormatterOperands(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import struct as _struct
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _EqMeta(type):
+    def __eq__(cls, other):
+        return True
+
+    __hash__ = type.__hash__
+
+
+class _Foreign(metaclass=_EqMeta):
+    def __buffer__(self, flags):
+        return memoryview(b'\x01\x00\x00\x00')
+
+
+def _load_rip():
+    # Extract the rip helpers by AST: importing the verifier may run
+    # it against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "record0_formatter_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("_rip",)]
+    assert len(nodes) == 1
+    ns = {"struct": _struct}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "record0_formatter_static.py", "exec"), ns)
+    return ns
+
+
+class RipExactTests(_ut.TestCase):
+    def test_rip_exact(self):
+        ns = _load_rip()
+        for h in ("_rip",):
+            for args in [(_B(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), (_Foreign(), 0, 0x1000, 7, 0), (b'\x00\x01\x00\x00\x00', True, 0x1000, 7, 1), (b'\x01\x00\x00\x00', 0, True, 7, 0), (b'\x01\x00\x00\x00', 0, 0x1000, True, 0), (b'\x00\x01\x00\x00\x00', 0, 0x1000, 7, True)]:
+                with self.assertRaisesRegex(ValueError, "exact"):
+                    ns[h](*args)
+        self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
+        self.assertEqual(ns['_rip'](bytearray(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), 0x1008)
+

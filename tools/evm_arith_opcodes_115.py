@@ -225,14 +225,14 @@ def libc_stubs(m, image):
 
 # ---------------------------------------------------------------- reconstruction
 def sgn(x):
-    if type(x) is not int:
-        raise ValueError('sgn requires exact int operand')
+    if type(x) is not int or not 0 <= x <= M256:
+        raise ValueError('sgn requires exact u256 operand')
     return x - (1 << 256) if x >> 255 else x
 
 
 def exp_cost(exponent, per_byte):
-    if type(exponent) is not int or type(per_byte) is not int:
-        raise ValueError('exp_cost requires exact int exponent and per_byte')
+    if type(exponent) is not int or type(per_byte) is not int or not 0 <= exponent <= M256 or not 0 <= per_byte <= M64:
+        raise ValueError('exp_cost requires exact u256 exponent and u64 per_byte')
     if exponent == 0:
         return 0
     return ((exponent.bit_length() - 1) // 8 + 1) * per_byte
@@ -241,6 +241,8 @@ def exp_cost(exponent, per_byte):
 def apply_op(op, st, spec, mut=frozenset()):
     if type(op) is not int or type(st) is not list or type(spec) is not int or type(mut) is not frozenset:
         raise ValueError('apply_op requires exact int op/spec, list stack and frozenset mut')
+    if not 0 <= spec <= 0xff or not 1 <= len(st) <= 3 or any(type(w) is not int or not 0 <= w <= M256 for w in st):
+        raise ValueError('apply_op requires exact byte spec and u256 stack words')
     """EVM result of one handler for stack items st = [top, second, third] (pure, no gas)."""
     a = st[0]
     b = st[1] if len(st) > 1 else 0
@@ -330,6 +332,12 @@ def apply_op(op, st, spec, mut=frozenset()):
 def model(c, mut=frozenset()):
     """Expected (result code, new stack length, replaced stack words {index: word}, gas)."""
     op, spec, n, st, gas = c["op"], c["spec"], c["n"], c["stack"], c["gas"]
+    if (type(op) is not int or not 0 <= op <= 0xff or type(spec) is not int or not 0 <= spec <= 0xff
+            or type(n) is not int or type(st) is not list or len(st) != n
+            or any(type(w) is not int or not 0 <= w <= M256 for w in st)
+            or type(gas) is not int or not 0 <= gas <= M64
+            or type(c["per_byte"]) is not int or not 0 <= c["per_byte"] <= M64):
+        raise ValueError('model requires exact byte op/spec, matching u256 stack and u64 gas fields')
     gate = GATE.get(op)
     if gate is not None:
         gate -= 1 if (op == 0x1e and "gate_clz_12" in mut) or (op != 0x1e and "gate_shift_4" in mut) else 0

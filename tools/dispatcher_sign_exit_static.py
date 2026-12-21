@@ -159,6 +159,10 @@ WRITEBACK = 0x5BBB8A9
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise ValueError('hx requires exact int value')
     return f"0x{value:x}"
 
 
@@ -166,6 +170,10 @@ def hx(value):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
@@ -194,6 +202,8 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    if type(va) is not int or type(length) is not int or length < 0:
+        raise ValueError('va_to_offset requires exact int va/length')
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
@@ -400,6 +410,9 @@ def base_mnemonic(mnemonic):
 
 
 def body_sha256(data, secs, lo, hi):
+    if type(data) is not bytes or type(lo) is not int \
+            or type(hi) is not int or hi < lo:
+        raise ValueError('body_sha256 requires exact bytes/int lo/hi')
     off = va_to_offset(secs, lo, hi - lo)
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 

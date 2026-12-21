@@ -115,6 +115,26 @@ class TestStatsHistorySize(unittest.TestCase):
 
 
 
+class TestSliceCount(unittest.TestCase):
+    def test_slice_count_property(self):
+        # Regression: slice_count was stranded inside
+        # _check_history after its return, so History had no
+        # such attribute and both log lines (and trim_history,
+        # which prints them) crashed with AttributeError.
+        self.assertEqual(hist().slice_count, 0)
+        self.assertEqual(hist([Entry(True)]).slice_count, 1)
+        self.assertEqual(hist([], [], []).slice_count, 3)
+
+    def test_slice_count_rereads_container_exactly(self):
+        history = hist([Entry(True)])
+        history.slices = "ab"
+        with self.assertRaises(ValueError):
+            history.slice_count
+        history.slices = [object()]
+        with self.assertRaises(ValueError):
+            history.slice_count
+
+
 class TestNativeWidthExactness(unittest.TestCase):
     def test_bool_capacity_refused_at_construction_and_reread(self):
         with self.assertRaises(ValueError):

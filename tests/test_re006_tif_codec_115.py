@@ -254,5 +254,56 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class SpecDomainTests(unittest.TestCase):
+    def test_sx_domain(self):
+        self.assertEqual(codec.sx(0xFF, 8), -1)
+        for v, b in ((1, 0), (1, -1), (1, 65), (256, 8), (-1, 8), (1, 7)):
+            with self.assertRaises(ValueError):
+                codec.sx(v, b)
+    def test_serialize_domain(self):
+        self.assertEqual(codec.recon_serialize(0, 64, 0)[0], b'\xa3Alo')
+        for a in ((-1, 64, 0), (5, 64, 0), (0, -1, 0), (0, 64, -1), (0, 3, 5), (0, 2**64, 0)):
+            with self.assertRaises(ValueError):
+                codec.recon_serialize(*a)
+    def test_visitor_domain(self):
+        self.assertEqual(codec.recon_visitor('str', 'result', b'Alo'), ('ok', 0, None, False))
+        for a in (('bogus', 'result', b'x'), ('str', 'bogus', b'Alo')):
+            with self.assertRaises(ValueError):
+                codec.recon_visitor(*a)
+        for bad in (5, -1, True, 1.5, 'x'):
+            with self.assertRaises(ValueError):
+                codec.recon_visitor('str', 'result', b'x', lambda t, v=bad: v)
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'result', b'x', 42)
+    def test_machine_domain(self):
+        m = codec.Machine(IMAGE, {})
+        m.store(0x10000000, 0x1234, 2)
+        self.assertEqual(m.load(0x10000000, 2), 0x1234)
+        for fn, a in ((m.load, (0x10000000, 0)), (m.store, (0x10000000, 256, 1)),
+                      (m.store, (0x10000000, -1, 8)), (m.get, (('reg', 16), 1)),
+                      (m.get, (('reg', 0), 3)), (m.setflags, (1, 3)), (m.run, (4096.5,))):
+            with self.assertRaises(codec.Reject):
+                fn(*a)
+    def test_image_domain(self):
+        with self.assertRaises(codec.Reject):
+            IMAGE.read(0x1000, -1)
+        with self.assertRaises(codec.Reject):
+            IMAGE.relative_addends([1])
+    def test_tsv_and_build_domain(self):
+        self.assertEqual(codec.tsv(('a',), [('1',)]), 'a\n1\n')
+        for h, r in ((('a', 'b'), ['xy']), (('a', 'b'), [('1',)]), ((1,), [('1',)]), ((), [()])):
+            with self.assertRaises(ValueError):
+                codec.tsv(h, r)
+        with self.assertRaises(codec.Reject):
+            codec.build('not bytes')
+    def test_driver_domain(self):
+        with self.assertRaises(ValueError):
+            codec.run_serializer(IMAGE, 0x25da5c0, {}, 256, 64, 0)
+        with self.assertRaises(codec.Reject):
+            codec.run_visitor(IMAGE, 0x25ced60, 'bogus', 'result', {}, {}, b'x', 0)
+    def test_linear_domain(self):
+        with self.assertRaises(codec.Reject):
+            codec.linear(IMAGE, 0x1000, 0x1000)
+
 if __name__ == '__main__':
     unittest.main()

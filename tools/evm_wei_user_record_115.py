@@ -1043,6 +1043,20 @@ def vec_marker(flag, mut=frozenset()):
     return ((flag ^ 1) << 4 | 0x82) & 0xff
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Flow:
     """Python reconstruction of one run: the Vec bytes, its capacity, the ordered calls and the result record.
     Every call that a stub answers draws its words from the case plan."""
@@ -1054,14 +1068,17 @@ class Flow:
         self.calls = []
 
     def reserve(self, add):
+        _require_fields(self, "out", "calls", "c", "mut", "cap", "ln")
         self.calls.append(("vec_reserve", self.ln, add))
         self.cap = self.ln + add + self.c["extra"]
 
     def push(self, data):
+        _require_fields(self, "out", "calls", "c", "mut", "cap", "ln")
         self.out.extend(data)
         self.ln += len(data)
 
     def answer(self, role, args):
+        _require_fields(self, "out", "calls", "c", "mut", "cap", "ln")
         k = len(self.calls)
         self.calls.append((role,) + tuple(args))
         c = self.c

@@ -95,6 +95,11 @@ def hx(value: int) -> str:
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
+    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # at 1) or size=True (bool length reads one byte) passed
+    # unchecked, so a malformed operand could pin the wrong bytes.
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     for sec in sections(data):
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:

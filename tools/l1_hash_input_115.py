@@ -180,23 +180,38 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, _active=None):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
     # be silently rewritten by json.dumps or emitted as invalid JSON.
-    if type(value) is dict:
-        for key, item in value.items():
-            if type(key) is not str:
-                raise ValueError('render requires exact text keys')
-            try:
-                key.encode('utf-8')
-            except UnicodeEncodeError:
-                raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item)
-    elif type(value) is list:
-        for item in value:
-            _exact_evidence(item)
+    # A cyclic dict/list has no JSON spelling either: track only the
+    # containers on the current path, so a cycle refuses with
+    # ValueError instead of recursing to RecursionError, while a
+    # shared acyclic sub-container still renders at each use.
+    # Identity, not membership: a metaclass __eq__ returning
+    # True would alias a foreign object as an exact container.
+    if type(value) is dict or type(value) is list:
+        if _active is None:
+            _active = set()
+        if id(value) in _active:
+            raise ValueError('render requires acyclic evidence')
+        _active.add(id(value))
+        try:
+            if type(value) is dict:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('render requires exact text keys')
+                    try:
+                        key.encode('utf-8')
+                    except UnicodeEncodeError:
+                        raise ValueError('render requires UTF-8 text keys')
+                    _exact_evidence(item, _active)
+            else:
+                for item in value:
+                    _exact_evidence(item, _active)
+        finally:
+            _active.discard(id(value))
     elif type(value) is str:
         try:
             value.encode('utf-8')
@@ -209,8 +224,13 @@ def _exact_evidence(value):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    _exact_evidence(result)
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    try:
+        _exact_evidence(result)
+        return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    except RecursionError:
+        # Acyclic but nested past the interpreter recursion limit:
+        # refuse as malformed evidence, not a raw crash.
+        raise ValueError('render requires evidence nested within limits')
 
 
 def generate(binary=TARGET, output=PACKET):

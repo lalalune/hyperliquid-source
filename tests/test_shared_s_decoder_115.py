@@ -86,6 +86,32 @@ class SharedSDecoderTests(unittest.TestCase):
         self._rejects(self._bump_rel32(self.data, packet.FIRST_S + 0x75c),
                       f'call at {packet.FIRST_S + 0x75a:#x}')
 
+    def test_exact_types_rejected(self):
+        # bool va/size alias 1, a negative size silently truncated,
+        # float spellings crashed raw on the slice, and a str/list
+        # image sliced into non-bytes spellings.
+        for args in [(self.data, True, 2), (self.data, 0x31c32d0, True),
+                     (self.data, 0x31c32d0, -1),
+                     (self.data, float(0x31c32d0), 2),
+                     (self.data, 0x31c32d0, 2.0),
+                     ('x' * 16, 0x31c32d0, 2),
+                     (list(self.data[:16]), 0x31c32d0, 2)]:
+            with self.assertRaises(ValueError):
+                packet.read_va(*args)
+        with self.assertRaises(ValueError):
+            packet.rel_target(self.data, 0x30bd615, True)
+        with self.assertRaises(ValueError):
+            packet.rel_target(self.data, -1, 5)
+        with self.assertRaises(ValueError):
+            packet.rel_target(self.data, -1, 6)
+        with self.assertRaises(ValueError):
+            packet.read_va(bytearray(self.data), 0x31c32d0, 2)
+        with self.assertRaises(ValueError):
+            packet.rel_target(self.data, 0x30bd615, 4)
+        with self.assertRaises(ValueError):
+            packet.render([])
+        self.assertEqual(len(packet.read_va(self.data, 0x31c32d0, 4)), 4)
+
     def test_holder_rejected(self):
         saved = packet.PINS
         packet.PINS = dict(saved)

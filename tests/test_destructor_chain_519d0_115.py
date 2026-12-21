@@ -189,6 +189,30 @@ def test_fields_read_at_qword_width():
     else:
         check("bool first_count refused", False)
 
+def test_wide_zero_first_count_ends_stored_zero():
+    # A wide-zero spelling reads as the zero qword (no walk, no
+    # zeroing event), but teardown must still leave the stored
+    # +0x218 field at 0, not at the wide spelling.
+    for wide_zero in (1 << 64, -(1 << 64), 3 << 64):
+        obj = CompositeObject(first_chunk=["a"], first_count=wide_zero)
+        events = destroy_chain(obj)
+        check("wide-zero %d emits no zeroing event" % wide_zero,
+              events == [("destructor_call",), ("tail",)])
+        check("wide-zero %d ends stored zero" % wide_zero,
+              obj.first_count == 0)
+    # A refused wide-zero teardown stays side-effect free.
+    obj = CompositeObject(first_count=1 << 64, second_begin="buf",
+                          second_end="buf", second_cap_size=True)
+    try:
+        destroy_chain(obj)
+    except ValueError:
+        check("refused wide-zero teardown refused", True)
+    else:
+        check("refused wide-zero teardown refused", False)
+    check("refusal leaves wide-zero spelling untouched",
+          obj.first_count == 1 << 64)
+
+
 def test_bool_second_cap_size_refusal_is_side_effect_free():
     obj = CompositeObject(first_count=1, first_chunk=["a"],
                           second_begin="buf", second_end="other",
@@ -329,6 +353,34 @@ def test_deleted_fields_refused_before_mutation():
           destroy_chain(obj) == [("destructor_call",), ("tail",)])
 
 
+def test_respelled_stored_field_keys_refused():
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+    # Always-read fields refuse a respelled stored key.
+    for field in ("first_count", "second_chunk", "second_begin",
+                  "second_end"):
+        obj = CompositeObject()
+        respell(obj, field)
+        try:
+            destroy_chain(obj)
+        except ValueError:
+            check("respelled %s refused" % field, True)
+        else:
+            check("respelled %s refused" % field, False)
+    # first_chunk under a zero total and second_cap_size under a
+    # null begin pointer stay unread, respelled or not.
+    obj = CompositeObject()
+    respell(obj, "first_chunk")
+    respell(obj, "second_cap_size")
+    check("respelled unread fields stay unread",
+          destroy_chain(obj) == [("destructor_call",), ("tail",)])
+    check("exact object still destroys",
+          destroy_chain(CompositeObject())
+          == [("destructor_call",), ("tail",)])
+
 def main():
     test_constants()
     test_empty_object()
@@ -342,10 +394,12 @@ def main():
     test_full_order()
     test_guards()
     test_fields_read_at_qword_width()
+    test_wide_zero_first_count_ends_stored_zero()
     test_bool_second_cap_size_refusal_is_side_effect_free()
     test_qword_sum_wraps_before_entry_test()
     test_exact_shapes_and_validate_before_mutate()
     test_deleted_fields_refused_before_mutation()
+    test_respelled_stored_field_keys_refused()
     print("%d checks pass" % len(CHECKS))
 
 

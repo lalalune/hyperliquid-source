@@ -257,10 +257,20 @@ def _pin(body,base,va,hexbytes,what):
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    # Bool/subclass operands passed unchecked: base=True or
+    # disp_at=True shifts the displacement read, va=True /
+    # insn_len=True silently moves the computed target.
+    if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
+        raise ValueError('_rip requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
+    # Bool/subclass operands passed unchecked: base=True or
+    # disp_at=True shifts the displacement read, va=True /
+    # insn_len=True silently moves the computed target.
+    if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
+        raise ValueError('_rip8 requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
     return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
 
 

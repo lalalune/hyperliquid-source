@@ -48,8 +48,15 @@ class NonceRingRustTests(unittest.TestCase):
     def test_invalid_metadata_and_non_u64_values_never_reach_unsafe_code(self):
         # Validation is the harness's synthetic-input boundary, not a claim
         # that the original native providers reject malformed metadata.
-        for values,head,count in (([],1,0),([1],0,2),([1],-1,1),([1],0,-1),
-                                  ([True],0,1),([-1],0,1),([1<<64],0,1),([1],True,1)):
+        class EqMeta(type):
+            def __eq__(cls,other):return True
+            __hash__=type.__hash__
+        class ForeignValues(metaclass=EqMeta):
+            def __len__(self):return 2
+            def __iter__(self):return iter((1,2))
+        for values,head,count in (([],1,0),([1],0,2),([1],-1,1),([1],0,-1),(ForeignValues(),0,2),
+                                  ([True],0,1),([-1],0,1),([1<<64],0,1),([1],True,1),
+                                  (b'\x01\x02',0,2),({1:'a',2:'b'},0,2),({1,2},0,2)):
             with self.assertRaises(ValueError):tool.evaluate(None,values,head,count)
 
         with self.assertRaises(ValueError):tool.evaluate(None,[1,2],0,2,8)

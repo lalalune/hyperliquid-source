@@ -41,11 +41,21 @@ MASK64 = (1 << 64) - 1
 def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
     # instead of refusing like every other malformed spelling.
+    # Only an exact str key in the exact instance dict is the
+    # stored field: getattr also found a str-subclass key
+    # hash-equal to array/member, so the +0x48 delete and the
+    # +0x60 member token were read from a key nobody stored
+    # under the field name.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name))
 
 
 def _is_null_array(value):

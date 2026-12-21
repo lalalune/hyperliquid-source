@@ -53,18 +53,25 @@ def _node(value):
     return value
 
 
-_MISSING = object()
-
-
 def _attr(record, name, owner):
     # A modelled record whose slot was deleted after
     # construction crashes the walks and temp reads with a raw
     # AttributeError mid-walk; refuse it like the foreign
-    # spellings above.
-    value = getattr(record, name, _MISSING)
-    if value is _MISSING:
-        raise ValueError("%s is missing slot %r" % (owner, name))
-    return value
+    # spellings above. Only an exact str key in the instance
+    # dict is the stored slot: getattr also found a str-subclass
+    # key hash-equal to kind/next/alt/field/flag/dword/word/
+    # qword (and any class attribute), so the kind byte, chain
+    # links, candidate field and temp copy were read from a
+    # spelling nobody stored on the record.
+    try:
+        state = object.__getattribute__(record, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing slot %r" % (owner, name))
 
 
 def _kind(node):

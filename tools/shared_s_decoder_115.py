@@ -118,7 +118,26 @@ TWIN = {
 TWIN_SLOT_OFFSETS = (0x75a, 0x7ab)
 
 
+def _exact_int(value, name):
+    # Native addresses/lengths are exact integers: a bool spelling
+    # aliases va 1 / size 1, a float crashes raw on the slice, and
+    # an int subclass can spell a different address via __index__.
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact integer')
+    return value
+
+
 def read_va(data, va, size):
+    # The captured image is exact bytes (a str/list image slices
+    # into str/list spellings that compare unequal-or-equal by
+    # accident); a negative size silently returned a truncated
+    # slice instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    va = _exact_int(va, 'va')
+    size = _exact_int(size, 'size')
+    if va < 0 or size < 0:
+        raise ValueError('va and size must be non-negative')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -128,6 +147,12 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    va = _exact_int(va, 'va')
+    length = _exact_int(length, 'length')
+    if length < 5:
+        raise ValueError('length must cover an opcode byte plus the rel32 field')
+    if va < 0:
+        raise ValueError('rel target requires a non-negative instruction address')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
@@ -139,6 +164,9 @@ def pin_check(data):
 
 
 def jump(data, site, op, length, target):
+    if type(op) is not str:
+        raise ValueError('op must be an exact hex string')
+    _exact_int(target, 'target')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
     return hex(target)
@@ -151,6 +179,7 @@ def slot_call(data, site):
 
 
 def lea(data, site, target):
+    _exact_int(target, 'target')
     if read_va(data, site, 3)[1:2] != b'\x8d' or rel_target(data, site, 7) != target:
         raise ValueError(f'lea at {site:#x} is not to {target:#x}')
 
@@ -242,6 +271,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('result must be an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

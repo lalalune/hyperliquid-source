@@ -28,14 +28,20 @@ def _qword(name, value):
 
 
 def _field(obj, name):
-    # A modelled field deleted after construction crashed raw
-    # with AttributeError instead of the model's ValueError
-    # refusal used for every other malformed spelling.
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # attribute lookup, so the model read a key that is not the
+    # documented field. A missing or respelled field keeps the
+    # missing-field ValueError; fields on arms that never read
+    # them, and unrelated extra keys, stay unread.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name)) from None
+        raise ValueError("%s is missing field %r" % (type(obj).__name__, name)) from None
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("%s is missing field %r" % (type(obj).__name__, name))
+    return state[name]
 
 
 class String:

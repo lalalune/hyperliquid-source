@@ -206,6 +206,39 @@ def main():
     check(byte_getter(ByteSource(0, 0, b"\x41", 0x99)) == 0x41,
           "intact source still returns first vector byte")
 
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # respelled unread fields stay unread.
+    class _Resp(str):
+        pass
+
+    def _respell(obj, field):
+        obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+    for _field_name, _args in (("flag", (0, 0, b"\x41", 0x99)),
+                               ("selector", (1, -1, b"\x41", 0x99)),
+                               ("vector", (0, 0, b"\x41", 0x99)),
+                               ("default", (0, 0, b"", 0x99))):
+        src = ByteSource(*_args)
+        _respell(src, _field_name)
+        expect_raises(lambda src=src: byte_getter(src),
+                      "respelled %s refused" % _field_name)
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    _respell(src, "selector")
+    check(byte_getter(src) == 0x41,
+          "respelled selector unread when flag is not 1")
+    src = ByteSource(1, 0, b"\x41", 0x99)
+    _respell(src, "vector")
+    _respell(src, "default")
+    check(byte_getter(src) == 0,
+          "respelled vector/default unread on non-negative selector")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    _respell(src, "default")
+    check(byte_getter(src) == 0x41,
+          "respelled default unread on non-empty vector")
+    check(byte_getter(ByteSource(1, -1, b"", 0x99)) == 0x99,
+          "exact source still returns default byte")
+
     print("%d checks pass" % CHECKS[0])
 
 

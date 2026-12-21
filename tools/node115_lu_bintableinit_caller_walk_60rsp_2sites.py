@@ -34,6 +34,10 @@ passes, fails = [], []
 
 
 def check(name, ok, detail=""):
+    # A truthy spelling (1, "false", [1]) counted as a passed check,
+    # and a non-str name rode into the record unchecked.
+    if type(name) is not str or type(ok) is not bool:
+        raise TypeError('check requires exact str name and bool condition')
     (passes if ok else fails).append(name)
     print(("PASS " if ok else "FAIL ") + name + ((" -- " + detail) if detail else ""))
 

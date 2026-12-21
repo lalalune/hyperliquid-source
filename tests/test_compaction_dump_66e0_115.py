@@ -289,6 +289,72 @@ def test_parse_u64_and_stall():
           m.stall_interval_line(5, 10), "interval: %d total count\n" % (2 ** 64 - 5))
 
 
+def test_exact_type_controls():
+    # Malformed spellings must refuse with ValueError, not alias a
+    # native word/flag/struct or crash raw; exact inputs unchanged.
+    class IntSub(int):
+        pass
+
+    class BytearraySub(bytearray):
+        pass
+
+    class EqMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class ForeignStruct(metaclass=EqMeta):
+        def __len__(self):
+            return 192
+
+        def __getitem__(self, item):
+            return bytes(192)[item]
+
+    bad_calls = [
+        lambda: m.priority_name(True),
+        lambda: m.priority_name(1.0),
+        lambda: m.priority_name(IntSub(1)),
+        lambda: m.priority_count(True, 192),
+        lambda: m.priority_count(0, 192.0),
+        lambda: m.priority_count(192, 0),
+        lambda: m.filler_skip("x", False),
+        lambda: m.filler_skip(1, 0.0),
+        lambda: m.filler_skip(True, -1),
+        lambda: m.accumulate_192(bytearray(100), bytes(192)),
+        lambda: m.accumulate_192(BytearraySub(192), bytes(192)),
+        lambda: m.accumulate_192(bytearray(192), bytes(100)),
+        lambda: m.diff_192(bytes(100), bytes(192)),
+        lambda: m.struct_i64(b"\x01\x00", 0),
+        lambda: m.struct_i64(bytes(192), True),
+        lambda: m.struct_i64(bytes(192), -8),
+        lambda: m.sum_s([(False, True)]),
+        lambda: m.sum_s(["ab"]),
+        lambda: m.sum_s(((False, 1),)),
+        lambda: m.accumulate_192(bytearray(192), ForeignStruct()),
+        lambda: m.diff_192(ForeignStruct(), bytes(192)),
+        lambda: m.struct_i64(ForeignStruct(), 0),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling accepted")
+    dst = bytearray(100)
+    try:
+        m.accumulate_192(dst, bytes(192))
+    except ValueError:
+        pass
+    check("short dst untouched", len(dst), 100)
+    check("priority_name exact", m.priority_name(1), "Low")
+    check("priority_name exact invalid", m.priority_name(99), "Invalid")
+    check("priority_count exact", m.priority_count(0, 384), 2)
+    check("filler_skip exact", m.filler_skip(True, 0), True)
+    check("sum_s exact", m.sum_s([(False, 10), (True, 99)]), 10)
+
+
 def main():
     test_digit_table()
     test_to_decimal()
@@ -301,6 +367,7 @@ def main():
     test_uptime_and_flush_lines()
     test_compaction_lines()
     test_parse_u64_and_stall()
+    test_exact_type_controls()
     print("ALL TESTS PASSED")
 
 

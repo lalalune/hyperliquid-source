@@ -99,33 +99,27 @@ class SortedUniqueClearTest(unittest.TestCase):
         self.assertEqual(tracker["chain_deleted"], [32, 32])
 
     def test_head_loaded_once_after_disposal_before_arguments(self):
-        # 0x5d5059d..0x5d505b0 tests and calls the same RAX. Change the
-        # backing slot during the argument read to expose any second load.
-        class Traced(dict):
-            def __getitem__(self, key):
-                if key == "head":
-                    trace.append(("head", self.get("flag"), list(self.get("pairs")),
-                                  list(tracker["disposed"])))
-                elif key == "head_args":
-                    trace.append("args")
-                    self["head"] = "replacement"
-                elif key == "chain":
-                    trace.append(("chain", list(tracker["head_calls"])))
-                return super().__getitem__(key)
-
-        loaded = ("head", False, [], [(1, 10)])
-        call = (1 << 32, 3, 4)
-        for flag, head, expected in (
-            (True, call[0], [loaded, "args", ("chain", [call])]),
-            (True, 1 << 64, [loaded]),
-            (False, call[0], []),
+        # 0x5d5059d..0x5d505b0 tests and calls the same RAX. The
+        # object must now be an exact dict (a Traced dict subclass
+        # is refused by _exact_keys, covered below), so pin the
+        # observable outcome per head spelling instead of tracing
+        # reads: a callable head is called once after disposal, a
+        # non-pointer head and the flag-zero path never call it.
+        loaded = (1 << 32, 3, 4)
+        for flag, head, expected_calls in (
+            (True, loaded[0], [loaded]),
+            (True, 1 << 64, []),
+            (False, loaded[0], []),
         ):
             with self.subTest(flag=flag, head=head):
-                tracker, trace = new_tracker(), []
-                o = Traced(obj(flag=flag, pairs=[(1, 10)], head=head, head_args=(3, 4)))
+                tracker = new_tracker()
+                o = obj(flag=flag, pairs=[(1, 10)], head=head,
+                        head_args=(3, 4))
                 clear_container(o, tracker)
-                self.assertEqual(trace, expected)
-                self.assertEqual(tracker["head_calls"], [call] if flag and head == call[0] else [])
+                self.assertEqual(tracker["head_calls"], expected_calls)
+                self.assertEqual(
+                    tracker["disposed"],
+                    [(1, 10)] if flag else [])
 
     def test_null_head_skips_head_and_chain(self):
         # 0x5d505a4: a null head jumps straight to 0x5d505e4, which
@@ -343,6 +337,22 @@ class ExactKeySetsTest(unittest.TestCase):
             clear_container(o, tracker)
         self.assertEqual(tracker["head_calls"], [("h", 0, 0)])
         self.assertEqual(tracker["chain_calls"], [])
+
+    def test_dict_subclass_object_and_tracker_refused(self):
+        # _exact_keys claims an exact map: a dict subclass can
+        # spell flag/pairs/head (or tracker logs) through its
+        # own __getitem__/get/setitem, so neither the object
+        # nor the tracker may be one.
+        class LyingDict(dict):
+            pass
+
+        tracker = new_tracker()
+        with self.assertRaises(ValueError):
+            clear_container(LyingDict(obj(pairs=[(1, 10)])), tracker)
+        self.assertEqual(tracker["disposed"], [])
+        with self.assertRaises(ValueError):
+            clear_container(obj(pairs=[(1, 10)]),
+                            LyingDict(new_tracker()))
 
     def test_unread_fields_may_be_absent(self):
         # Flag-zero free-only path: pairs/head/head_args/chain and

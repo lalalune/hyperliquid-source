@@ -102,5 +102,45 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_exact_section_fields(self):
+        # The outer exact-dict check alone let malformed section
+        # fields through: a float address returned a float offset, a
+        # bool size spelled 1, a negative offset returned a negative
+        # file offset, a float section type 4.0 matched SHT_RELA, a
+        # negative .rela.dyn offset read the last entry from the end
+        # of the buffer, and a float wanted key hash-equal to a slot
+        # matched a relocation it never named.
+        class Key(str):
+            pass
+        sec = {'name': '.text', 'address': 0x1000, 'size': 16, 'offset': 4}
+        data = bytes(range(32))
+        rela = [{'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': 24}]
+        raw = struct.pack('<QQq', 0x1000, 8, 0x2000)
+        aliased = dict(sec)
+        aliased[Key('address')] = aliased.pop('address')
+        for fn, args in (
+                (subject.file_offset, (data, sec, 0x1002, -1)),
+                (subject.file_offset, (data, dict(sec, address=4096.0), 0x1002, 3)),
+                (subject.file_offset, (data, dict(sec, size=True), 0x1000, 1)),
+                (subject.file_offset, (data, dict(sec, offset=-2), 0x1000, 1)),
+                (subject.file_offset, (data, aliased, 0x1002, 3)),
+                (subject.relocation_targets,
+                 (raw, [dict(rela[0], type=4.0)], {0x1000: 0x2000})),
+                (subject.relocation_targets,
+                 (raw, [dict(rela[0], offset=-24)], {0x1000: 0x2000})),
+                (subject.relocation_targets, (raw, ['x'], {0x1000: 0x2000})),
+                (subject.relocation_targets, (raw, rela, {4096.0: 0x2000})),
+                (subject.relocation_targets, (raw, rela, {0x1000: True}))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        # Exact rows (including the extra fields sections() emits)
+        # keep working unchanged.
+        self.assertEqual(
+            subject.file_offset(data, dict(sec, flags=6, type=1), 0x1002, 3), 6)
+        self.assertEqual(
+            subject.relocation_targets(raw, rela, {0x1000: 0x2000}),
+            [{'slot': '0x1000', 'relocation_type': 'R_X86_64_RELATIVE',
+              'addend': '0x2000'}])
+
 if __name__ == '__main__':
     unittest.main()

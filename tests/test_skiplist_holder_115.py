@@ -355,6 +355,53 @@ check("live holder still validates and installs",
           build_skiplist_holder(1)).object is not None)
 
 
+# A str-subclass key hash-equal to a field name is not that
+# field: respelled read fields refuse like deleted ones,
+# while fields never read stay unread.
+class _Resp(str):
+    pass
+
+
+def _respell(obj, field):
+    obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+
+for _field_name in ("vtable", "size", "records"):
+    _old = build_skiplist_holder(1)
+    _respell(_old, _field_name)
+    _slot = [_old]
+    expect_raises("respelled holder %s refused" % _field_name,
+                  setter_skip, "skip_list", _slot)
+    check("respelled holder %s leaves slot untouched" % _field_name,
+          _slot[0] is _old
+          and not getattr(_old, "destroyed_via_slot1", False))
+for _field_name in ("key", "a", "b"):
+    _old = build_skiplist_holder(1)
+    _respell(_old.records[0], _field_name)
+    expect_raises("respelled record %s refused" % _field_name,
+                  setter_hash, "hash_linklist", [_old])
+_old = build_skiplist_holder(1)
+_respell(_old.records[0], "a")
+expect_raises("respelled record a refused in field_0x20",
+              lambda: _old.field_0x20)
+_slot_obj = SharedPtrSlot()
+_respell(_slot_obj, "control")
+expect_raises("respelled slot control refused", _slot_obj.release_old)
+# The hashlink holder's +0x28 slot and the shared slot's
+# object pointer are never read on these arms.
+_old = build_hashlink_holder(1)
+_respell(_old, "field_0x28")
+check("respelled unread holder slot stays unread",
+      setter_hash("hash_linklist", [_old]) is not None)
+_slot_obj = SharedPtrSlot()
+_respell(_slot_obj, "object")
+check("respelled unread slot object stays unread",
+      _slot_obj.release_old() is False)
+check("live holder still validates and installs",
+      SharedPtrSlot().install_separate(
+          build_skiplist_holder(1)).object is not None)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("ran %d checks, %d failed" % (len(CHECKS), len(failed)))

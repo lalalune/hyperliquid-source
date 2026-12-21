@@ -423,5 +423,39 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # instance dict supplied that field to the expected
+        # rules through attribute lookup, and a deleted field
+        # crashed raw. Exact stored fields behave the same.
+        class Resp(str):
+            pass
+
+        def respell(obj, field):
+            obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+
+        row = b"\x01" * 20
+        case = T.Lookup(rows=[row], key=row, mode="exact", extra=0)
+        self.assertEqual(T.probe_answer(case), 0)
+        respell(case, "mode")
+        with self.assertRaises(ValueError):
+            T.probe_answer(case)
+        case = T.Lookup(rows=[row], key=row, mode="exact", extra=0)
+        del case.rows
+        with self.assertRaises(ValueError):
+            T.probe_answer(case)
+        total = T.Box(first=T.Box(pairs=[(row, 7)]), second=T.Box(pairs=[]), key=row)
+        self.assertEqual(T.total_expected(total), 7)
+        respell(total.first, "pairs")
+        with self.assertRaises(ValueError):
+            T.total_expected(total)
+        ring = T.Box(box=T.Box(pairs=[(row, 1)]), key=row)
+        self.assertEqual(T.ring_expected(ring), (0, 0))
+        respell(ring.box, "pairs")
+        with self.assertRaises(ValueError):
+            T.ring_expected(ring)
+
 if __name__ == "__main__":
     unittest.main()

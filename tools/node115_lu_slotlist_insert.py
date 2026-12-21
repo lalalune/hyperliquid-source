@@ -25,6 +25,10 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
+    # A truthy spelling (1, "false") passed as the checked fact, and
+    # a non-str name crashed the report line instead of recording.
+    if type(name) is not str or type(ok) is not bool:
+        raise TypeError('check requires exact str name and bool ok')
     print(("ok: " if ok else "FAIL: ") + name + ("" if ok else " " + str(detail)))
     if not ok:
         FAILURES.append(name)

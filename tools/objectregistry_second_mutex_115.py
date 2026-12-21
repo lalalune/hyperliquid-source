@@ -112,6 +112,19 @@ class MethodAbsent(Exception):
     """A method that does not exist in this binary."""
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash put()/get()
+    # with a raw AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     """Flat address-keyed fields plus an ops log."""
 
@@ -120,11 +133,13 @@ class Memory:
         self.ops = []
 
     def put(self, addr, off, value):
+        _require_fields(self, "fields", "ops")
         _exact_int(addr, "address")
         _exact_int(off, "offset")
         self.fields[addr + off] = value
 
     def get(self, addr, off, default=None):
+        _require_fields(self, "fields", "ops")
         _exact_int(addr, "address")
         _exact_int(off, "offset")
         return self.fields.get(addr + off, default)

@@ -350,6 +350,31 @@ class StaticModels(unittest.TestCase):
         self.assertEqual(vote.vote_decision(True, now, end, False, [2, 3], end), (0x1a2, 20))
         self.assertEqual(vote.vote_decision(True, now, end, False, [(1 << 64) - 1, 1]), (0x116, None))
 
+    def test_cursor_and_amounts_refuse_unmodelled_containers(self):
+        class LyingTuple(tuple):
+            def __getitem__(self, index):
+                return (9, 9, 9)[index]
+
+        for cursor in (b'\x02\x00\x00', [2, 0, 0], {0: 2, 1: 0, 2: 0},
+                       LyingTuple((1, 0, 0)),
+                       (value for value in (2, 0, 0))):
+            with self.subTest(cursor=type(cursor).__name__):
+                with self.assertRaisesRegex(ValueError, 'exact three-component'):
+                    vote.cursor_cmp(cursor, (0, 0, 0))
+        for amounts in ({5: 999, 7: 1}, (2, 3), {2, 3},
+                        (value for value in [2, 3])):
+            with self.subTest(amounts=type(amounts).__name__):
+                with self.assertRaisesRegex(ValueError, 'exact list'):
+                    vote.checked_sum(amounts)
+        for locked_until in ([0, 4, 4], b'\x00\x04\x04'):
+            with self.subTest(locked_until=type(locked_until).__name__):
+                with self.assertRaisesRegex(ValueError, 'exact three-component'):
+                    vote.effective_amount(7, (1, 0, 0), locked_until)
+        self.assertEqual(vote.cursor_cmp((2, 0, 0), (1, 0, 0)), 1)
+        self.assertEqual(vote.checked_sum([2, 3]), 5)
+        self.assertEqual(vote.effective_amount(7, (1, 0, 0), (0, 4, 4)),
+                         (7, 'clear_or_absent'))
+
 
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):

@@ -289,11 +289,24 @@ def decode_range(image, start, end, patches=None):
 
 # ---------------------------------------------------------------- machine
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash with
+    # AttributeError instead of the ValueError/Fault-style refusal
+    # every other malformed state gets. Preflight before mutating.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self):
         self.pages = {}
 
     def _page(self, addr, create=False):
+        _require_fields(self, "pages")
         key = addr >> 12
         page = self.pages.get(key)
         if page is None:
@@ -303,6 +316,7 @@ class Memory:
         return page
 
     def map(self, addr, size):
+        _require_fields(self, "pages")
         for key in range(addr >> 12, (addr + size - 1 >> 12) + 1):
             self._page(key << 12, True)
 

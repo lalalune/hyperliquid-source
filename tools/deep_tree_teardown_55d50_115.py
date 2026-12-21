@@ -40,11 +40,20 @@ def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
     # (for Ref.name, after owners had already been decremented)
     # instead of refusing before any state moves.
+    # Only an exact str key in the instance dict is the stored
+    # field: getattr also found a str-subclass key hash-equal to
+    # name/down/next/ref/disposed/owners, so the teardown ran on
+    # a field nobody stored under that name.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name))
 
 
 def _check_ref(ref):

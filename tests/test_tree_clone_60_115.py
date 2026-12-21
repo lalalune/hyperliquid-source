@@ -200,6 +200,45 @@ def main():
     check(clone_tree(TreeNode(7, string_a="a")).tag == 7,
           "intact node still clones")
 
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # while the never-read source link stays unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+    for field in ("tag", "string_a", "string_b", "child", "next"):
+        src = TreeNode(7, string_a="a", string_b="b")
+        respell(src, field)
+        try:
+            clone_tree(src)
+        except ValueError:
+            check(True, "respelled %s refused by clone" % field)
+        else:
+            check(False, "respelled %s refused by clone" % field)
+    for field in ("child", "next"):
+        src = TreeNode(7)
+        respell(src, field)
+        try:
+            node_count(src)
+        except ValueError:
+            check(True, "respelled %s refused by node_count" % field)
+        else:
+            check(False, "respelled %s refused by node_count" % field)
+    for field in ("tag", "child", "next"):
+        src = TreeNode(7)
+        respell(src, field)
+        try:
+            preorder_tags(src)
+        except ValueError:
+            check(True, "respelled %s refused by preorder_tags" % field)
+        else:
+            check(False, "respelled %s refused by preorder_tags" % field)
+    src = TreeNode(7, string_a="a")
+    respell(src, "link")
+    check(clone_tree(src).tag == 7, "respelled unread link stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 

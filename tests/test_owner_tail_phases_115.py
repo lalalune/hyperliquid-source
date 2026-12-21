@@ -560,6 +560,34 @@ class ExactTypeControls(unittest.TestCase):
         mem.write_qword(addr, 0x1122334455667788)
         self.assertEqual(mem.read_qword(addr), 0x1122334455667788)
 
+    def test_respelled_fields_refuse_before_mutating(self):
+        # A str-subclass key hash-equal to a field name is not
+        # that field: respelled fields refuse like deleted ones,
+        # before any state moves; exact objects are unchanged.
+        class _Resp(str):
+            pass
+
+        def _respell(obj, field):
+            obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+        mem = m.Memory()
+        nxt = mem._next
+        _respell(mem, "_bytes")
+        with self.assertRaises(ValueError):
+            mem.alloc(0x20)
+        self.assertEqual(mem._next, nxt)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        _respell(mem, "_next")
+        with self.assertRaises(ValueError):
+            mem.write_qword(addr, 1)
+        with self.assertRaises(ValueError):
+            mem.read_qword(addr)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        mem.write_qword(addr, 0x1122334455667788)
+        self.assertEqual(mem.read_qword(addr), 0x1122334455667788)
+
 import unittest as _unittest
 _suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)
 _result = _unittest.TextTestRunner(verbosity=0).run(_suite)

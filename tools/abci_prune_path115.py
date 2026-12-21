@@ -289,6 +289,10 @@ RELOCATIONS = [
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -357,7 +361,7 @@ def selected_windows(data, secs, specs=None):
     rows = []
     for label, scope, va, expected in specs:
         pin = bytes.fromhex(expected)
-        require(scope in ('new', 'context') and pin, 'invalid window specification')
+        require(scope in ('new', 'context') and bool(pin), 'invalid window specification')
         raw = read_va(data, secs, va, len(pin), True)
         require(raw == pin, 'selected bytes changed: ' + label)
         rows.append({'label': label, 'scope': scope, 'start_va': hex(va),
@@ -414,7 +418,7 @@ def selected_edges(data, secs, specs=None, windows=None):
         require(target == expected, 'selected target changed: ' + label)
         spans = [s for _, s, start, pattern in windows if s == scope and
                  start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))]
-        require(spans, 'transfer is outside selected windows: ' + label)
+        require(bool(spans), 'transfer is outside selected windows: ' + label)
         rows.append({'label': label, 'scope': scope, 'kind': kind, 'site_va': hex(va),
                      'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
                      'raw_hex': raw.hex(), 'target_va': hex(target)})
@@ -522,7 +526,7 @@ def lsda_rows(data, secs, fde):
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(size and start >= previous_end
+        require(bool(size) and start >= previous_end
                 and start + size <= fde['end'] - fde['start'],
                 'LSDA range outside FDE or overlaps')
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
@@ -623,7 +627,7 @@ def verify_historical(data):
 
 
 def to_tsv(rows):
-    require(rows, 'empty evidence table')
+    require(bool(rows), 'empty evidence table')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=list(rows[0]), delimiter='\t', lineterminator='\n')
     writer.writeheader()

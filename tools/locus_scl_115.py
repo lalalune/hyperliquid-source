@@ -118,6 +118,8 @@ JUMPS = {
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    if va < 0 or size < 0:
+        raise ValueError('read requires non-negative va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -129,6 +131,8 @@ def read_va(data, va, size):
 def rel_target(data, va, length):
     if type(data) is not bytes or type(va) is not int or type(length) is not int:
         raise ValueError('rel target requires exact bytes data and int va/length')
+    if va < 0 or length < 5:
+        raise ValueError('rel target requires non-negative va and length >= 5')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
@@ -197,6 +201,8 @@ def struct_name(data):
 
 
 def table_entry(data, index):
+    if type(index) is not int or not 0 <= index <= 14:
+        raise ValueError('field table index requires exact int in 0..14')
     return FIELD_TABLE + struct.unpack('<i', read_va(data, FIELD_TABLE + 4 * index, 4))[0]
 
 

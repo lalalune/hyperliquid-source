@@ -73,6 +73,26 @@ def _dword(name, value):
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & 0xFFFFFFFF
 
+
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: plain attribute access also finds a str-subclass key
+    # hash-equal to data/length/capacity/grow_calls/append_log
+    # (so the pinned layout is read from a key nobody stored),
+    # and a field deleted after construction crashes raw with
+    # AttributeError instead of refusing like every other
+    # malformed spelling of the layout.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("buffer is missing field %r" % (name,))
+
+
 OPEN_BRACE = 0x7B  # '{'
 QUOTE = 0x22  # '"'
 COLON = 0x3A  # ':'
@@ -109,17 +129,22 @@ class Buffer:
         and then dies part-way, leaving a half-written member no
         run of the routine can produce.
         """
-        if type(self.data) is not bytearray:
+        data = _field(self, "data")
+        if type(data) is not bytearray:
             raise ValueError("data must be an exact bytearray")
-        if type(self.grow_calls) is not list or \
-                type(self.append_log) is not list:
+        if type(_field(self, "grow_calls")) is not list or \
+                type(_field(self, "append_log")) is not list:
             raise ValueError("grow_calls/append_log must be exact lists")
-        self.length = _qword("length", self.length)
-        self.capacity = _qword("capacity", self.capacity)
-        if self.length > self.capacity:
+        # Snapshot and validate both qwords before storing either
+        # back, so a refusal leaves the layout untouched.
+        length = _qword("length", _field(self, "length"))
+        capacity = _qword("capacity", _field(self, "capacity"))
+        if length > capacity:
             raise ValueError("length above capacity: buffer triple broken")
-        if len(self.data) < self.capacity:
+        if len(data) < capacity:
             raise ValueError("data shorter than capacity: buffer triple broken")
+        self.length = length
+        self.capacity = capacity
 
     def grow(self, edx, ecx, r8d):
         """The grow helper 0x5963a10, modeled by its call contract.

@@ -134,13 +134,20 @@ def _ts_size(value):
 
 
 def _field(obj, name):
-    # A deleted modelled field crashed raw with AttributeError
-    # instead of refusing before any state moves.
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # attribute lookup, so the model read a key that is not the
+    # documented field. A missing or respelled field keeps the
+    # missing-field ValueError; fields on arms that never read
+    # them, and unrelated extra keys, stay unread.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        raise ValueError("%s is missing field %r" % (type(obj).__name__, name)) from None
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("%s is missing field %r" % (type(obj).__name__, name))
+    return state[name]
 
 
 class Status:

@@ -338,6 +338,63 @@ def test_deleted_fields_refused_before_mutation():
           [("rewalk_vacuous",), ("reset", "ptr_end")])
 
 
+def test_respelled_stored_field_keys_refused():
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+
+    def refused(build, name):
+        obj = build()
+        keys = ("first_count", "second_end_reset",
+                "head_count", "ptr_end")
+        before = tuple(obj.__dict__.get(key) for key in keys)
+        try:
+            teardown_composite(obj)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+        check(name + " side-effect free",
+              tuple(obj.__dict__.get(key) for key in keys) == before)
+
+    def build():
+        return CompositeObject(
+            first=[StringField("a", 1)], head_count=5,
+            ptr_begin="p", ptr_end="q", ptr_cap_size=0x10)
+
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones.
+    for field in ("member", "first", "first_count", "second",
+                  "second_buffer_size", "head_count",
+                  "ptr_begin", "ptr_end", "ptr_cap_size"):
+        def make(field=field):
+            obj = build()
+            respell(obj, field)
+            return obj
+        refused(make, "respelled %s refused" % field)
+    for field in ("inline", "pointer", "capacity"):
+        def make(field=field):
+            element = StringField("a", 1)
+            respell(element, field)
+            return CompositeObject(first=[element], head_count=5)
+        refused(make, "respelled StringField %s refused" % field)
+    # Inline pointer/capacity and the null-begin ptr_cap_size
+    # stay unread, respelled or not.
+    element = StringField("a", 1, inline=True)
+    respell(element, "pointer")
+    respell(element, "capacity")
+    obj = CompositeObject(first=[element], ptr_begin=None,
+                          ptr_end="q")
+    respell(obj, "ptr_cap_size")
+    check("respelled unread slots stay unread",
+          teardown_composite(obj) ==
+          [("rewalk_vacuous",), ("reset", "ptr_end")])
+    check("exact object still tears down",
+          teardown_composite(build())[0] == ("delete", "a", 2))
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -354,6 +411,7 @@ def main():
     test_exact_shapes_refused_before_mutation()
     test_count_width_and_array_identity()
     test_deleted_fields_refused_before_mutation()
+    test_respelled_stored_field_keys_refused()
     print("%d checks pass" % len(CHECKS))
 
 
