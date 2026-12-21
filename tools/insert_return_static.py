@@ -337,6 +337,27 @@ def expect(found, wanted, label):
     # unchecked, so the census record itself was malformed.
     if type(found) is not list or type(wanted) is not list or type(label) is not str:
         raise ValueError('expect requires exact list found/wanted and str label')
+    # Entries were compared unchecked: a bool disp aliases 1, a
+    # str subclass site/base can respell itself equal to the
+    # wanted value through __eq__, and a missing key crashed
+    # with a raw KeyError. store_census emits exact dicts with
+    # exact str site/base and an exact int disp (None only for
+    # the %fs: arm); wanted rows are exact (str, str, int|None)
+    # tuples. Refuse anything else before comparing.
+    for entry in found:
+        if type(entry) is not dict \
+                or set(entry) != {'site', 'base', 'disp'} \
+                or any(type(key) is not str for key in entry) \
+                or type(entry.get('site')) is not str \
+                or type(entry.get('base')) is not str \
+                or not (entry.get('disp') is None
+                        or type(entry.get('disp')) is int):
+            raise ValueError('expect requires exact census entries')
+    for row in wanted:
+        if type(row) is not tuple or len(row) != 3 \
+                or type(row[0]) is not str or type(row[1]) is not str \
+                or not (row[2] is None or type(row[2]) is int):
+            raise ValueError('expect requires exact census entries')
     got = [(e['site'], e['base'], e['disp']) for e in found]
     check(got == wanted, f'{label} census drift: {got}')
     return found
