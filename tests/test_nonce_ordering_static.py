@@ -69,6 +69,20 @@ class NonceOrderingTests(unittest.TestCase):
             with self.assertRaises(ValueError):make()
         self.assertTrue(subject.ordered([0x72,0x72],[1,2],0,2))
         self.assertTrue(subject.ordered([0x72,0x72],(2,1),1,2))
+        # read() va/length are exact native operands: a float va
+        # must refuse with ValueError, not crash in slice
+        # arithmetic, and a bool length must not alias one byte.
+        # A bytearray image (the mutation controls' spelling)
+        # reads the same bytes as the exact-bytes image.
+        for make in (lambda:subject.read(self.data,float(0x4424eb),1),
+                     lambda:subject.read(self.data,0x4424eb,True),
+                     lambda:subject.read(self.data,-1,1),
+                     lambda:subject.read(self.data,1<<64,1),
+                     lambda:subject.read(self.data,0x4424eb,0),
+                     lambda:subject.read('elf',0x4424eb,1)):
+            with self.assertRaises(ValueError):make()
+        self.assertEqual(subject.read(bytearray(self.data),0x4424eb,2),
+                         subject.read(self.data,0x4424eb,2))
 
     def test_real_strictness_and_signedness_counterfactuals_all_five_bodies(self):
         for a,(first,second) in subject.BRANCHES.items():
