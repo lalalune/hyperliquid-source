@@ -92,40 +92,55 @@ def _names(value, what):
     return value
 
 
+def _exact_keys(value, what):
+    # Exact text keys only, as _loads produces: a str-subclass key
+    # can spell equality/hash for the field lookups below while
+    # not being the JSON key it answers as.
+    if any(type(key) is not str for key in value):
+        raise ValueError("%s keys are not exact strings" % what)
+
+
 def validate_overlap(data):
     """The RE-006 overlap contract every committed accounting satisfies.
 
     Returns [(work_item, start, end, registered_exact), ...] in file order.
     """
-    if not isinstance(data, dict):
+    # Exact JSON shapes only, as _loads produces and _names/_count
+    # already require: a dict/list/str subclass can override
+    # get/__getitem__/__iter__ to answer differently across the
+    # repeated registry/packets/rows/count reads below, so the
+    # validated rows need not be the accounting presented.
+    if type(data) is not dict:
         raise ValueError("overlap accounting is not a JSON object")
-    if not isinstance(data.get("registry"), str) or not data["registry"]:
+    _exact_keys(data, "overlap accounting")
+    if type(data.get("registry")) is not str or not data["registry"]:
         raise ValueError("overlap accounting names no registry")
     _count(data.get("registry_node115_windows"),
            "overlap registry_node115_windows")
     packets = data.get("packets")
-    if not isinstance(packets, list):
+    if type(packets) is not list:
         raise ValueError("overlap accounting \"packets\" is not a list")
     rows = []
     seen_items, seen_rows = set(), set()
     for packet in packets:
-        if not isinstance(packet, dict):
+        if type(packet) is not dict:
             raise ValueError("overlap packet is not an object: %r" % (packet,))
+        _exact_keys(packet, "overlap packet")
         work_item = packet.get("work_item")
-        if not isinstance(work_item, str) or not work_item:
+        if type(work_item) is not str or not work_item:
             raise ValueError("overlap packet has no work_item: %r" % (packet,))
         if work_item in seen_items:
             raise ValueError("duplicate overlap packet: %s" % work_item)
         seen_items.add(work_item)
         packet_rows = packet.get("rows")
-        if not isinstance(packet_rows, list):
+        if type(packet_rows) is not list:
             raise ValueError("overlap packet %s \"rows\" is not a list" % work_item)
         for field in _PACKET_COUNTS:
             if field in packet:
                 _count(packet[field], "overlap packet %s %s" % (work_item, field))
         net_new = packet.get("net_new")
-        if net_new is not None and (not isinstance(net_new, list)
-                or any(not isinstance(entry, str) for entry in net_new)):
+        if net_new is not None and (type(net_new) is not list
+                or any(type(entry) is not str for entry in net_new)):
             raise ValueError(
                 "overlap packet %s \"net_new\" is not a list of ranges" % work_item)
         for entry in net_new or []:
@@ -142,9 +157,10 @@ def validate_overlap(data):
                     % (work_item, entry))
         total_bytes = registered = registered_bytes = 0
         for row in packet_rows:
-            if not isinstance(row, dict):
+            if type(row) is not dict:
                 raise ValueError(
                     "overlap packet %s row is not an object: %r" % (work_item, row))
+            _exact_keys(row, "overlap packet %s row" % work_item)
             start = _address(row.get("start"),
                              "overlap packet %s row start" % work_item)
             end = _address(row.get("end"),
