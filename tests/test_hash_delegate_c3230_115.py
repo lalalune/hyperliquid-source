@@ -156,6 +156,33 @@ def test_strided_memoryview_refused():
         hash_delegate(bytes(buf[:200]), 0)
 
 
+def test_lying_metaclass_subclass_refused():
+    # A bytes/bytearray subclass is refused as non-exact, but one
+    # whose metaclass lies in __eq__ passed the old membership gate
+    # `type(data) in (bytes, bytearray)` and hashed anyway. Identity
+    # checks refuse it; exact bytes/bytearray still hash.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class EvilBytes(bytes, metaclass=LyingMeta):
+        pass
+
+    class EvilBytearray(bytearray, metaclass=LyingMeta):
+        pass
+
+    payload = _payload("pat", 160)
+    for evil in (EvilBytes(payload), EvilBytearray(payload)):
+        try:
+            hash_delegate(evil, 0)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("lying-metaclass subclass accepted")
+    assert hash_delegate(payload, 0) == hash_delegate(bytearray(payload), 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

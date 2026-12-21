@@ -108,7 +108,11 @@ def hash_delegate(data, seed):
             # the pointer. Refuse the strided spelling.
             raise TypeError("data must be a contiguous byte buffer")
         data = data.tobytes()
-    elif type(data) in (bytes, bytearray):
+    elif type(data) is bytes or type(data) is bytearray:
+        # Identity, not membership: a bytes/bytearray subclass whose
+        # metaclass lies in __eq__ passes `type(data) in (bytes,
+        # bytearray)` (tuple membership compares with ==), so the
+        # subclass the gate above refuses was admitted anyway.
         data = bytes(data)
     else:
         raise TypeError("data must be bytes-like")
