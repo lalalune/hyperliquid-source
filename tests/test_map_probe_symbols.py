@@ -47,5 +47,31 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid v0 probe symbol: checked fact"):
             reader.fail("checked fact")
 
+class OversizedNumberTests(_ut.TestCase):
+    def test_oversized_numbers_refuse_cleanly(self):
+        # A decimal identifier length past Python's int-conversion
+        # limit is a truncated identifier, not a raw conversion crash.
+        with self.assertRaisesRegex(
+                ValueError, "invalid v0 probe symbol: truncated identifier"):
+            TOOL_MOD.portable_name("_RCsabc_" + "9" * 5000 + "app")
+        # A backref offset far past the text refuses as a non-node
+        # offset without materialising an unbounded integer.
+        with self.assertRaisesRegex(
+                ValueError, "back-reference to a non-node offset"):
+            TOOL_MOD.portable_name("_RCsabc_3appB" + "Z" * 5000 + "_")
+
+    def test_long_discarded_numbers_still_accepted(self):
+        # Disambiguators may run past eleven digits and the leading
+        # decimal is copied verbatim: saturating the value must not
+        # refuse either spelling.
+        self.assertEqual(
+            TOOL_MOD.portable_name("_RCs" + "a" * 5000 + "_3app"),
+            "_RC#3app")
+        self.assertEqual(
+            TOOL_MOD.portable_name("_R" + "9" * 5000 + "Csabc_3app"),
+            "_R" + "9" * 5000 + "C#3app")
+        self.assertEqual(
+            TOOL_MOD.portable_name("_RCsabc_3appB5_"), "_RC#3appB2_")
+
 if __name__ == "__main__":
     _ut.main()
