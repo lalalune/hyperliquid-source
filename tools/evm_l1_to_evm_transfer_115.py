@@ -948,10 +948,18 @@ class Stream:
 
 
 def put(buf, off, size, value):
-    buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+    if type(buf) is not bytearray or type(off) is not int or type(size) is not int \
+            or off < 0 or size < 1 or off + size > len(buf):
+        raise ValueError("put requires a bytearray and an in-range exact int span")
+    if type(value) is not int or not 0 <= value < (1 << (8 * size)):
+        raise ValueError("put value does not fit the exact int span")
+    buf[off:off + size] = value.to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int \
+            or off < 0 or size < 1 or off + size > len(buf):
+        raise ValueError("u requires bytes and an in-range exact int span")
     return int.from_bytes(buf[off:off + size], "little")
 
 # ---------------------------------------------------------------- target constants
@@ -1040,9 +1048,82 @@ STACK_LO = STACK_TOP - 0x10000
 
 
 # ---------------------------------------------------------------- reconstruction
+def _check_int(name, value, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"case {name} is outside its exact int domain")
+    return value
+
+
+def _check_mut(mut):
+    if type(mut) is not frozenset or not mut <= set(MODEL_MUTANTS):
+        raise ValueError("mutants must be an exact frozenset subset of MODEL_MUTANTS")
+
+
+def _check_plan(name, plan):
+    if type(plan) is not list:
+        raise ValueError(f"case {name} must be an exact list of word triples")
+    for entry in plan:
+        if type(entry) is not tuple or len(entry) != 3:
+            raise ValueError(f"case {name} entries must be exact 3-tuples")
+        for word in entry:
+            _check_int(name + " word", word, 0, M64)
+
+
+def _check_case(c):
+    """Refuse case state outside the domains base_case/body_case/seq_case and the
+    run_case rig define, instead of aliasing an honest case or crashing raw."""
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    body = c.get("body")
+    if type(body) is not int or body not in KIND_OF:
+        raise ValueError("case body is not a selected body")
+    kind = KIND_OF[body]
+    required = {"body", "k", "st", "comp", "svec", "ser", "flag", "prefix", "cap",
+                "extra", "fault", "plan", "okplan"}
+    if kind == "send":
+        required.add("off")
+    if kind == "seq":
+        required |= {"comp_w0", "count", "iter"}
+    if not required <= set(c) <= required | {"off"}:
+        raise ValueError("case keys do not match the case shape for its body kind")
+    _check_int("k", c["k"], 0, M64)
+    for name, size in (("st", ST_SIZE), ("comp", 0x30), ("svec", 0x18), ("ser", 0x10)):
+        if type(c[name]) is not bytearray or len(c[name]) != size:
+            raise ValueError(f"case {name} must be an exact {size}-byte bytearray")
+    _check_int("flag", c["flag"], 0, 0xFF)
+    if type(c["prefix"]) is not bytes or len(c["prefix"]) > BUF_SIZE:
+        raise ValueError("case prefix must be exact bytes inside the buffer region")
+    _check_int("cap", c["cap"], len(c["prefix"]), M64)
+    _check_int("extra", c["extra"], 0, M64)
+    _check_plan("plan", c["plan"])
+    _check_plan("okplan", c["okplan"])
+    if len(c["plan"]) != len(c["okplan"]):
+        raise ValueError("case plan and okplan must carry one entry per stubbed call")
+    _check_int("fault", c["fault"], -1, len(c["plan"]) - 1)
+    if "off" in c and (type(c["off"]) is not int
+                       or c["off"] not in {0x28 + RECORD * j for j in range(NREC)}):
+        raise ValueError("case off is not a send_to_evm_data field offset")
+    if kind == "seq":
+        _check_int("comp_w0", c["comp_w0"], 0, M64)
+        if c["comp_w0"] not in (NICHE, c["cap"]):
+            raise ValueError("case comp_w0 selects neither the inner-serializer nor the Vec variant")
+        _check_int("count", c["count"], 0, 0xFFFFFFFF)
+        it = c["iter"]
+        if type(it) is not tuple or len(it) != 4:
+            raise ValueError("case iter must be an exact 4-tuple")
+        for v in it:
+            _check_int("iter", v, ST_AT, ST_AT + ST_SIZE)
+            if (v - ST_AT) % RECORD:
+                raise ValueError("case iter does not land on a record boundary")
+        if it[0] > it[1] or it[2] > it[3]:
+            raise ValueError("case iter half runs backwards")
+
+
 def vec_marker(flag, mut=frozenset()):
     """Inline-Vec record header byte: ((flag ^ 1) << 4 | 0x86) & 0xff. flag 1 -> fixmap 6, flag 0 -> fixarray 6,
     any other flag -> whatever the shifted bits make (2 -> 0xb6, a fixstr marker)."""
+    _check_int("flag", flag, 0, 0xFF)
+    _check_mut(mut)
     if "marker-map-array-only" in mut:
         return 0x86 if flag == 1 else 0x96
     if "marker-no-mask" in mut:
@@ -1052,6 +1133,8 @@ def vec_marker(flag, mut=frozenset()):
 
 def grow_target(ln, mut=frozenset()):
     """RawVec amortized growth of the nil push: 2 * len, but at least 8 (`cmp $9; cmovae`)."""
+    _check_int("length", ln, 0, M64)
+    _check_mut(mut)
     if "grow-min-9" in mut:
         return 2 * ln if 2 * ln >= 10 else 9
     return 2 * ln if 2 * ln >= 9 else 8
@@ -1232,6 +1315,8 @@ class Flow:
 
 def model(c, mut=frozenset()):
     """Predict calls, appended Vec bytes, final capacity/length, counter, iterator and the result record."""
+    _check_case(c)
+    _check_mut(mut)
     f = Flow(c, mut)
     kind = KIND_OF[c["body"]]
     if kind == "vec":
@@ -1247,6 +1332,7 @@ def model(c, mut=frozenset()):
 
 # ---------------------------------------------------------------- evaluation
 def uses_ser(c):
+    _check_case(c)
     kind = KIND_OF[c["body"]]
     return kind in ("ser", "send") or (kind == "seq" and c["comp_w0"] == NICHE)
 
@@ -1411,12 +1497,17 @@ def match_call(want, got):
 
 
 def result_bytes(res):
+    if type(res) is not tuple or len(res) not in (1, 3):
+        raise ValueError("result must be an exact 1- or 3-word tuple")
+    for word in res:
+        _check_int("result word", word, 0, M64)
     if len(res) == 1:
         return res[0].to_bytes(8, "little") + b"\x5a" * 0x10
-    return b"".join((x & M64).to_bytes(8, "little") for x in res)
+    return b"".join(x.to_bytes(8, "little") for x in res)
 
 
 def compare(c, want, got):
+    _check_case(c)
     if got is None:
         return "tool-error"
     calls, data, cap, ln, res, count, it = want
@@ -1741,10 +1832,14 @@ SAMPLE_STEP = {"vec": 10, "ser": 10, "send": 10, "seq": 4}
 
 
 def hexs(b):
+    if type(b) is not bytes:
+        raise ValueError("hexs requires exact bytes")
     return b.hex() if b else "-"
 
 
 def call_text(rec):
+    if type(rec) is not tuple or not rec or type(rec[0]) is not str:
+        raise ValueError("call record must be an exact tuple headed by a role name")
     parts = [rec[0]]
     for a in rec[1:]:
         if isinstance(a, bytes):

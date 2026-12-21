@@ -406,6 +406,64 @@ class NegativeControls(unittest.TestCase):
 
 
 
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state is refused with ValueError, not aliased or crashed raw."""
+
+    def mutated(self, c, **kw):
+        c = dict(c)
+        c.update(kw)
+        return c
+
+    def test_bad_case_fields_refused(self):
+        vec = make_case(body("a", "vec"), 1)
+        send = make_case(body("a", "send"), 1)
+        seq = make_case(body("a", "seq"), 1, iter_idx=(0, 2, 3, 4))
+        bad = [
+            self.mutated(vec, flag=True), self.mutated(vec, flag=256), self.mutated(vec, flag=-1),
+            self.mutated(vec, cap=1 << 64), self.mutated(vec, cap=len(vec["prefix"]) - 1),
+            self.mutated(vec, prefix=bytearray(vec["prefix"])),
+            self.mutated(vec, prefix=list(vec["prefix"])),
+            self.mutated(vec, extra=-1), self.mutated(vec, st=bytes(vec["st"])),
+            self.mutated(vec, st=bytearray(t.ST_SIZE - 1)),
+            self.mutated(vec, fault=len(vec["plan"])), self.mutated(vec, fault=1.0),
+            self.mutated(vec, plan=tuple(vec["plan"])),
+            self.mutated(vec, plan=[(1 << 64, 2, 3)] + vec["plan"][1:]),
+            self.mutated(vec, plan=[[1, 2, 3]] + vec["plan"][1:]),
+            self.mutated(vec, count=5),
+            self.mutated(send, off=0x29), self.mutated(send, off=0x28 + t.RECORD * t.NREC),
+            self.mutated(seq, comp_w0=seq["cap"] + 1), self.mutated(seq, count=1 << 32),
+            self.mutated(seq, iter=list(seq["iter"])),
+            self.mutated(seq, iter=(t.ST_AT + t.RECORD, t.ST_AT, seq["iter"][2], seq["iter"][3])),
+            self.mutated(seq, iter=(seq["iter"][0], seq["iter"][0] + 1, seq["iter"][2], seq["iter"][3])),
+        ]
+        for c in bad:
+            with self.subTest(body=c["body"]):
+                with self.assertRaises(ValueError):
+                    t.model(c)
+        missing = dict(vec)
+        del missing["flag"]
+        with self.assertRaises(ValueError):
+            t.model(missing)
+
+    def test_bad_mutants_and_helpers_refused(self):
+        vec = make_case(body("a", "vec"), 1)
+        for mut in ({"bogus"}, frozenset({"bogus"}), ["grow-min-9"]):
+            with self.assertRaises(ValueError):
+                t.model(vec, mut)
+        for call in (lambda: t.vec_marker(256), lambda: t.grow_target(-1),
+                     lambda: t.u(b"\x01", 0, 8), lambda: t.put(bytearray(4), 0, 4, 1 << 32),
+                     lambda: t.result_bytes((1 << 64,)), lambda: t.hexs("ab")):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_cases_still_model(self):
+        for kind, kw in (("vec", {"flag": 1}), ("ser", {"flag": 2}), ("send", {"flag": 1}),
+                         ("seq", {"flag": 1, "iter_idx": (0, 2, 3, 4)})):
+            c = make_case(body("a", kind), **kw)
+            self.assertEqual(len(t.model(c)), 7)
+            self.assertEqual(t.result_bytes((t.OK_TAG,))[:8], t.OK_TAG.to_bytes(8, "little"))
+
+
 import unittest as _ut
 import importlib.util as _ilu
 from pathlib import Path as _Path
