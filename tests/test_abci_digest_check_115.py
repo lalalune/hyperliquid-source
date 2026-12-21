@@ -152,6 +152,25 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self._bind(bad)
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to bind() through dict
+        # lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = self._fdes()
+        self.assertEqual(self._bind(good)['compare']['wrappers'], ['0x5a04e40', '0x5a06600'])
+        with self.assertRaises(ValueError):
+            self._bind([respell(good[0], 'start')] + good[1:])
+        with self.assertRaises(ValueError):
+            self._bind([good[0], respell(good[1], 'end')] + good[2:])
+
     def test_lea_refs_refuses_aliased_target(self):
         lea_code = b'\x48\x8d\x3d' + struct.pack('<i', packet.PANIC_TEMPLATE - 0x5A061FF - 7)
         with mock.patch.object(packet, 'text', lambda d: (0x5A061FF, lea_code)):
