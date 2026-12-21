@@ -220,15 +220,34 @@ def only_section(secs, name):
     return found[0]
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def mapped_offset(data, secs, va, size):
     if va < 0 or size <= 0 or va + size > 1 << 64:
         raise ValueError('invalid address range')
-    matches = [s for s in secs if s['type'] != 8 and (s['flags'] & 2)
-               and s['address'] <= va and va + size <= s['address'] + s['size']]
+    matches = []
+    for s in secs:
+        if _exact_field(s, 'type') != 8 and (_exact_field(s, 'flags') & 2) \
+                and _exact_field(s, 'address') <= va \
+                and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):
+            matches.append(s)
     if len(matches) != 1:
         raise ValueError('address is not in one file-backed allocated section')
     section = matches[0]
-    off = section['offset'] + va - section['address']
+    off = _exact_field(section, 'offset') + va - _exact_field(section, 'address')
     if off < 0 or off + size > len(data):
         raise ValueError('mapped bytes outside file')
     return off
