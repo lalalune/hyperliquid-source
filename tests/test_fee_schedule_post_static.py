@@ -145,10 +145,10 @@ class PostPassesExactTypeTests(unittest.TestCase):
                 'discount_range': {'fail_if': ['value ja 1.0', '0.0 ja value']},
                 'cross_range': {'fail_if': ['0.0 ja x', 'x ja 0.001'],
                                 'positive_test': 'continue if x jbe 0.0',
-                                'positive_minimum': 'continue if 0.0001 jbe x'},
+                                'positive_minimum': 'continue if 0.0001 jbe x, else fail'},
                 'add_range': {'fail_if': ['|x| ja 0.001'],
                               'positive_test': 'continue if x jbe 0.0',
-                              'positive_minimum': 'continue if 0.0001 jbe x'}}
+                              'positive_minimum': 'continue if 0.0001 jbe x, else fail'}}
 
     def slices(self):
         return {i: [] for i in (1, 2, 3, 4, 5, 6)}
@@ -190,6 +190,30 @@ class PostPassesExactTypeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.taken(EvilStr('ja'), 0.0, 0.0)
 
+
+
+    def test_discount_range_prevalidated_before_map_sum(self):
+        # A failing map total used to return False before
+        # discount_range was ever read, so a respelled key or a
+        # bad bound in the discount certificate passed silently.
+        class EvilStr(str):
+            pass
+        cert = self.cert()
+        cert['discount_range'] = {EvilStr('fail_if'):
+                                  ['value ja 1.0', '0.0 ja value']}
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, self.slices(), [0.6, 0.5], 0.4,
+                                (True, True))
+        cert = self.cert()
+        cert['discount_range'] = {'fail_if': ['value ja nan',
+                                              '0.0 ja value']}
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, self.slices(), [0.6, 0.5], 0.4,
+                                (True, True))
+        # Control: a valid certificate with a failing total is
+        # still a plain False, not a refusal.
+        self.assertFalse(subject.post_passes(
+            self.cert(), self.slices(), [0.6, 0.5], 0.4, (True, True)))
 
 
 class NonFiniteF64Tests(unittest.TestCase):
