@@ -217,6 +217,15 @@ def main():
     check("shared-inline-field",
           destroy_object(obj(strings={0x3B8: shared_inline,
                                       0x00: shared_inline})), [])
+    # A deep child chain is a valid tree: destroying it must
+    # not RecursionError, and deletes stay deepest-first.
+    deep = None
+    for i in range(5000):
+        deep = Node(str(i), child=deep)
+    deletes = destroy_object(obj(t318=deep))
+    check("deep-child-chain-count", len(deletes), 5000)
+    check("deep-child-chain-order", (deletes[0], deletes[-1]),
+          (("delete-node", "0", 0x60), ("delete-node", "4999", 0x60)))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
