@@ -14,6 +14,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records
 
 ROOT = Path(__file__).resolve().parents[1]
+MASK64 = (1 << 64) - 1
 
 # The two complete wrappers differ only in the displacement of the direct call.
 WRAPPER_PREFIX = '534883ec504889fb488d7c2428'
@@ -75,11 +76,24 @@ SPECS = (
 
 def jne_target(address, instruction):
     """Decode the short or rel32 JNE at the end of the tag-test window."""
+    # address is an ELF virtual address (a qword) and instruction is
+    # the exact tag-test window bytes: a bool/int-subclass/wide or
+    # negative address, a bytearray window, or a truncated window
+    # must refuse rather than spell a target outside the qword
+    # address space or crash raw on the suffix loads.
+    if type(address) is not int or not 0 <= address <= MASK64:
+        raise ValueError('JNE address must be an exact qword')
+    if type(instruction) is not bytes or len(instruction) < 2:
+        raise ValueError('Expected JNE')
     if instruction[-2] == 0x75:
-        return address + len(instruction) + struct.unpack('b', instruction[-1:])[0]
-    if instruction[-6:-4] == b'\x0f\x85':
-        return address + len(instruction) + struct.unpack('<i', instruction[-4:])[0]
-    raise ValueError('Expected JNE')
+        target = address + len(instruction) + struct.unpack('b', instruction[-1:])[0]
+    elif len(instruction) >= 6 and instruction[-6:-4] == b'\x0f\x85':
+        target = address + len(instruction) + struct.unpack('<i', instruction[-4:])[0]
+    else:
+        raise ValueError('Expected JNE')
+    if not 0 <= target <= MASK64:
+        raise ValueError('JNE target must be an exact qword')
+    return target
 
 
 def checked_window(data, text, extent, address, expected):
