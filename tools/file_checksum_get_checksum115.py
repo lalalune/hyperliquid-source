@@ -153,6 +153,13 @@ def copy_string(source):
     (_M_create + memcpy) path. Every path yields exactly the source
     bytes, with the length stored and a NUL terminator after them.
     """
+    # checksum_ is a std::string: its spelling here is exact bytes.
+    # A list/tuple/range of ints, bytearray/memoryview, or a bytes
+    # subclass (whose __len__/__getitem__ could lie about the SSO
+    # branch) is not that string, and str/None/int crashed raw (the
+    # reference even read an int as that many zero bytes).
+    if type(source) is not bytes:
+        raise ValueError('source must be exact bytes')
     length = len(source)
     if length == 0:
         return b''
@@ -169,6 +176,8 @@ def copy_string(source):
 
 def copy_string_reference(source):
     """Independent reference: a plain byte copy of the source."""
+    if type(source) is not bytes:
+        raise ValueError('source must be exact bytes')
     return bytes(bytearray(source))
 
 
