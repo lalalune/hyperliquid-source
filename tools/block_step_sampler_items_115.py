@@ -204,6 +204,11 @@ def minute_of_day(seconds):
     """The arithmetic at 0x5b2a549..0x5b2a57d, from its constants."""
     if type(seconds) is not int:
         raise ValueError('minute_of_day requires an exact int seconds')
+    # Seconds load as a dword (mov ecx, [rsp+0x130] at 0x5b2a549),
+    # zero-extended into rcx: a wide or negative spelling wraps at
+    # 32 bits instead of feeding the division constants a value
+    # the native register never held.
+    seconds &= 0xFFFFFFFF
     hours_x60 = ((seconds * 0x91a2b3c5) >> 0x2b) * 60
     minutes = (seconds * 0x88888889) >> 0x25
     return minutes - ((minutes * 0x8888889) >> 0x21) * 60 + hours_x60
