@@ -176,6 +176,22 @@ def scan(data):
     return slots, state_reads
 
 
+
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('fde records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def bind(data, fdes):
     # The image is the captured binary and the FDEs its frame extents:
     # a mutable image could change under the checks, and a torn FDE
@@ -187,16 +203,20 @@ def bind(data, fdes):
         raise ValueError('fdes is not a list or tuple of records')
     seen_starts = set()
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+        if type(fde) is not dict:
+            raise ValueError('fde record is not an exact start/end record')
+        start = _exact_field(fde, 'start')
+        end = _exact_field(fde, 'end')
+        if type(start) is not int or type(end) is not int:
             raise ValueError('fde record is not an exact start/end record')
         # Frame lookup keys extents by start alone, so a duplicate
         # start silently overwrote the earlier end, and an empty,
         # inverted, negative or past-qword extent is not a frame
         # extent in the captured image at all.
-        if not 0 <= fde['start'] < fde['end'] <= 1 << 64 \
-                or fde['start'] in seen_starts:
+        if not 0 <= start < end <= 1 << 64 \
+                or start in seen_starts:
             raise ValueError('fde record is not a unique qword extent')
-        seen_starts.add(fde['start'])
+        seen_starts.add(start)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
