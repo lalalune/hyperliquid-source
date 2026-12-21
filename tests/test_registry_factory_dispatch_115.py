@@ -360,5 +360,88 @@ class DeletedModelledFieldsTest(unittest.TestCase):
             lambda: registry.add_library(encryption_library()))
 
 
+class RespelledStoredFieldKeysTest(unittest.TestCase):
+    """A str-subclass key hash-equal to a field name is not
+    that field: respelled read fields refuse like deleted
+    ones, while fields never read stay unread."""
+
+    class Resp(str):
+        pass
+
+    def assertRespelledRefuses(self, obj, field, fn):
+        obj.__dict__[self.Resp(field)] = obj.__dict__.pop(field)
+        with self.assertRaises(ValueError):
+            fn()
+
+    def test_status_and_record(self):
+        for field in ("code", "message"):
+            status = Status(1, "x")
+            self.assertRespelledRefuses(
+                status, field, lambda: status == Status(1, "x"))
+            status = Status(1, "x")
+            self.assertRespelledRefuses(
+                status, field, lambda: repr(status))
+        for field in ("manager", "invoker", "functor"):
+            record = FactoryRecord(0x5FEFA50, 0x5FF6D60)
+            self.assertRespelledRefuses(record, field, record.clone)
+            record = FactoryRecord(0x5FEFA50, 0x5FF6D60)
+            self.assertRespelledRefuses(
+                record, field,
+                lambda: record == FactoryRecord(0x5FEFA50, 0x5FF6D60))
+
+    def test_slot_and_control(self):
+        slot = SharedSlot()
+        self.assertRespelledRefuses(slot, "control", slot.release)
+        slot = SharedSlot()
+        self.assertRespelledRefuses(
+            slot, "control", lambda: slot.store("o", ControlBlock("o")))
+        for field in ("vtable", "use_count", "weak_count", "object"):
+            control = ControlBlock("o")
+            self.assertRespelledRefuses(
+                control, field, lambda: repr(control))
+        for field in ("use_count", "weak_count"):
+            slot = SharedSlot()
+            control = ControlBlock("o")
+            slot.store("o", control)
+            self.assertRespelledRefuses(control, field, slot.release)
+
+    def test_registry_walk(self):
+        registry = ObjectRegistry()
+        self.assertRespelledRefuses(
+            registry, "libraries", lambda: lookup(registry, "ROT13:32"))
+        registry = ObjectRegistry()
+        registry.add_library(encryption_library())
+        self.assertRespelledRefuses(
+            registry, "parent", lambda: lookup(registry, "NOPE"))
+        library = encryption_library()
+        self.assertRespelledRefuses(
+            library, "entries", lambda: library.map_get(TYPE_BLOCK_CIPHER))
+        for field in ("pattern", "elements"):
+            entry = encryption_library().entries[TYPE_BLOCK_CIPHER][2]
+            self.assertRespelledRefuses(
+                entry, field, lambda: entry.matches("ROT13:32"))
+        entry = encryption_library().entries[TYPE_BLOCK_CIPHER][2]
+        library = ObjectLibrary("encryption")
+        library.entries[TYPE_BLOCK_CIPHER] = [entry]
+        registry = ObjectRegistry()
+        registry.add_library(library)
+        self.assertRespelledRefuses(
+            entry, "record", lambda: lookup(registry, "ROT13:32"))
+        registry = ObjectRegistry()
+        self.assertRespelledRefuses(
+            registry, "libraries",
+            lambda: registry.add_library(encryption_library()))
+
+    def test_unread_fields_stay_unread(self):
+        library = encryption_library()
+        library.__dict__[self.Resp("name")] = \
+            library.__dict__.pop("name")
+        self.assertIsNotNone(library.map_get(TYPE_BLOCK_CIPHER))
+        slot = SharedSlot()
+        slot.__dict__[self.Resp("object")] = \
+            slot.__dict__.pop("object")
+        self.assertIsNone(slot.release())
+
+
 if __name__ == "__main__":
     unittest.main()
