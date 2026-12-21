@@ -77,6 +77,15 @@ def load_codec():
 
 
 def extract(data, authenticate=True):
+    # Exact spellings only, as in the hardened #115 siblings: a
+    # falsy non-bool (0/None/'') silently disabled the digest
+    # check below, truthy spellings (1/'yes') were accepted as
+    # the flag, and bytearray/memoryview/bytes-subclass data
+    # reached the hash (str/None faulted raw in hashlib).
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be exact bool')
     digest = hashlib.sha256(data).hexdigest()
     if authenticate and digest != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {digest}')
