@@ -43,6 +43,10 @@ FAIL = 0
 
 
 def ok(cond, msg):
+    # A non-bool condition (1, 'false') was tallied as a checked
+    # fact, and a non-str msg was recorded unchecked.
+    if type(cond) is not bool or type(msg) is not str:
+        raise ValueError('ok requires exact bool condition and str message')
     global PASS, FAIL
     if cond:
         PASS += 1
