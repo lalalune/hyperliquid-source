@@ -551,15 +551,24 @@ def validate_result(result):
     return result
 
 
-def _strict_value(value, name):
+def _strict_value(value, name, active=()):
+    # Exact shapes were checked recursively with no cycle tracking,
+    # so a cyclic exact dict/list recursed until RecursionError
+    # instead of refusing like every other malformed spelling.
+    # Track containers on the current path only, so a shared
+    # acyclic sub-record still renders in each place it appears.
     if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('%s holds a cyclic value' % name)
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('%s keys must be exact strings' % name)
-            _strict_value(item, name)
+            _strict_value(item, name, active + (id(value),))
     elif type(value) is list:
+        if id(value) in active:
+            raise ValueError('%s holds a cyclic value' % name)
         for item in value:
-            _strict_value(item, name)
+            _strict_value(item, name, active + (id(value),))
     elif type(value) not in (str, int, bool) and value is not None:
         raise ValueError('%s holds a non-JSON-exact value' % name)
 
