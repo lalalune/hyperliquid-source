@@ -239,12 +239,20 @@ def map_at(registry, i):
     # The registry is the plain int->string map and the key a
     # plain int: a dict subclass could spell the name through
     # __getitem__, and True/1.0 hash-equal key 1 without being
-    # it, selecting a name the caller never asked for.
+    # it, selecting a name the caller never asked for. The
+    # stored key must spell the entry exactly too: a bool or
+    # int-subclass key hash/eq-matches the plain int, so
+    # ``i in registry`` alone reads a name stored under a key
+    # that is not the int, and a non-str value is not the
+    # string the map holds.
     if type(registry) is not dict or type(i) is not int:
         raise ValueError("map::at")
-    if i not in registry:
+    if not any(type(key) is int and key == i for key in registry):
         raise ValueError("map::at")
-    return registry[i]
+    value = registry[i]
+    if type(value) is not str:
+        raise ValueError("map::at")
+    return value
 
 
 def insert_or_assign(out, key, value):
