@@ -305,7 +305,21 @@ EXPECTED_CENSUS = {
 }
 
 
+def _exact_va(va):
+    # A VA is a qword: refuse bool/float/int-subclass spellings
+    # (a float VA crashes the slice raw, a subclass can compare
+    # into a section it does not name) and out-of-qword values.
+    if type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('va is not a qword address: %r' % (va,))
+    return va
+
+
 def read(va, data, size=None):
+    va = _exact_va(va)
+    if size is not None and (type(size) is not int or size < 0):
+        # A negative size silently read b'' and True read one
+        # byte; a float size crashed the slice with TypeError.
+        raise ValueError('size is not a byte count: %r' % (size,))
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
@@ -322,6 +336,7 @@ def read_string(va, data, size):
 
 
 def section_name(va, data):
+    va = _exact_va(va)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
