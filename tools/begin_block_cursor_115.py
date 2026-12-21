@@ -135,6 +135,19 @@ def call_target(data, va):
     return va + 5 + int.from_bytes(raw[1:], 'little', signed=True)
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
@@ -151,15 +164,16 @@ def bind(data, fdes):
         raise ValueError('slot relocations changed')
     starts = []
     for f in fdes:
-        if type(f) is not dict or 'start' not in f:
+        if type(f) is not dict:
             raise ValueError('fde records must be exact dicts with a start')
-        start = f['start']
+        start = _exact_field(f, 'start')
         if type(start) is not int:
             raise ValueError('fde start must be an exact int')
         if start <= 0x54bffb9:
-            if 'end' not in f or type(f['end']) is not int:
+            end = _exact_field(f, 'end')
+            if type(end) is not int:
                 raise ValueError('reached fde end must be an exact int')
-            if 0x54bffb9 < f['end']:
+            if 0x54bffb9 < end:
                 starts.append(start)
     starts.sort()
     if starts != [BEGIN_BLOCK_A]:

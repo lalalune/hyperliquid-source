@@ -124,6 +124,21 @@ class FdeRecordControls(unittest.TestCase):
                      [{'start': float(packet.BEGIN_BLOCK_A), 'end': packet.BEGIN_BLOCK_A + 0x10000}]):
             with self.assertRaises(ValueError):
                 self._bind(fdes)
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to bind() through dict
+        # lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        with self.assertRaises(ValueError):
+            self._bind([respell(good, 'start')])
+        with self.assertRaises(ValueError):
+            self._bind([respell(good, 'end')])
         with self.assertRaises(ValueError):
             packet.render({'a': b'x'})
         with self.assertRaises(ValueError):
