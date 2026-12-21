@@ -70,7 +70,35 @@ def mutate_records(pkt, fn):
     json.dump(rec, open(path, "w"))
 
 
+def test_check_rejects_non_exact_arguments():
+    """The verifier's check() must reject non-exact name/ok/detail."""
+    import ast as _ast
+    with open(VERIFIER) as _f:
+        _tree = _ast.parse(_f.read())
+    _fn = [n for n in _tree.body
+           if isinstance(n, _ast.FunctionDef) and n.name == "check"][0]
+    _ns = {"FAILURES": [], "PASS": 0, "FAIL": 0, "checks": []}
+    exec(compile(_ast.Module(body=[_fn], type_ignores=[]), "<check>", "exec"),
+         _ns)
+    _check = _ns["check"]
+
+    class _StrSubclass(str):
+        pass
+
+    for _args in [("x", 1), ("x", "yes"), (123, True), ("x", True, 123),
+                  (_StrSubclass("x"), True), ("", True), (" x ", True),
+                  ("x", True, _StrSubclass("d"))]:
+        try:
+            _check(*_args)
+        except ValueError:
+            continue
+        raise AssertionError("check accepted %r" % (_args,))
+    _check("valid", True, "d")
+    _check("valid fail", False)
+
+
 def main():
+    test_check_rejects_non_exact_arguments()
     # Tamper controls FIRST (each must fail the verifier).
     tmp, pkt = make_temp_copy()
     try:

@@ -47,6 +47,13 @@ import node115_prior_corpus as prior_corpus
 
 
 def check(name, ok, detail=""):
+    if type(name) is not str or not name or name != name.strip():
+        raise ValueError("check name must be exact non-empty unpadded "
+                         "str: %r" % (name,))
+    if type(ok) is not bool:
+        raise ValueError("check verdict must be an exact bool: %r" % (ok,))
+    if type(detail) is not str:
+        raise ValueError("check detail must be exact str: %r" % (detail,))
     checks.append((name, bool(ok)))
     print(f"{'PASS' if ok else 'FAIL'}: {name}" + (f" ({detail})" if detail else ""))
 
