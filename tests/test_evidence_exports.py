@@ -1,5 +1,6 @@
 """Keep export filename normalization narrower than evidence content."""
 import hashlib
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -62,6 +63,17 @@ class ExportComparisonTests(unittest.TestCase):
             manifest.write_bytes(malformed.encode())
             with self.assertRaisesRegex(ValueError, 'malformed'):
                 comparable_export(manifest)
+
+    def test_manifest_hardlink_to_itself_lists_itself(self):
+        # A hardlink alias resolves to a different path, so only the
+        # inode identifies it as the manifest listing itself; it must
+        # not fall through to a digest-mismatch report.
+        manifest = self.write('packet/MANIFEST.sha256',
+                              ('0' * 64 + '  sub/MANIFEST.sha256\n').encode())
+        (manifest.parent / 'sub').mkdir()
+        os.link(manifest, manifest.parent / 'sub' / 'MANIFEST.sha256')
+        with self.assertRaisesRegex(ValueError, 'lists itself'):
+            comparable_export(manifest)
 
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
