@@ -130,5 +130,26 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_render_exact_evidence_values(self):
+        class IntSub(int): pass
+        class StrSub(str): pass
+        class ListSub(list): pass
+        class DictSub(dict): pass
+        # bind() evidence is exact str/int/bool/None leaves in
+        # exact list/dict containers with text keys; every other
+        # spelling must refuse with ValueError, not render a
+        # coerced packet or crash raw from json.dumps.
+        for bad in ({'a': (1, 2)}, {'a': 1.5}, {'a': float('nan')},
+                    {'a': IntSub(1)}, {'a': StrSub('x')},
+                    {'a': ListSub([1])}, {'a': DictSub(b=1)},
+                    {1: 'x'}, {True: 'x'}, {'a': b'x'},
+                    {'a': {1, 2}}, {'a': [{'b': (1,)}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(
+            packet.render({'a': [True, None, 'x', {'c': False}]}),
+            b'{\n  "a": [\n    true,\n    null,\n    "x",\n'
+            b'    {\n      "c": false\n    }\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
