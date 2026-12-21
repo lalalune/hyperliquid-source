@@ -162,7 +162,11 @@ def bind(data, fdes):
             raise ValueError(f'{va:#x} is not in one FDE')
         return hits[0]['start']
 
-    callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)}) for t in CALLEES}
+    # Caller pairs are exact lists, not tuples: render() below
+    # refuses tuple spellings, and the packet JSON is unchanged.
+    callers = {hex(t): sorted({(hex(c), hex(frame(c))) for c in direct_calls(data, t)})
+               for t in CALLEES}
+    callers = {t: [list(pair) for pair in pairs] for t, pairs in callers.items()}
     return {
         'target': RELATIVE,
         'sha256': SHA256,
@@ -194,6 +198,44 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    def check(value, path=()):
+        # Evidence values are exact JSON spellings only: a tuple
+        # would silently render as an array, an int key as a
+        # string key, NaN as invalid JSON, and bytes would crash
+        # with TypeError instead of refusing like the operands
+        # above. Subclasses can answer through overridden hooks.
+        # Cyclic evidence must refuse with ValueError, not recurse
+        # into RecursionError; tracking is path-only so a shared
+        # acyclic subdict still renders. Lone surrogates in text
+        # keys/values would emit invalid JSON escapes, so text
+        # must be UTF-8 encodable.
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires exact UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in path:
+                raise ValueError('render requires exact acyclic evidence')
+            for item in value:
+                check(item, path + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in path:
+                raise ValueError('render requires exact acyclic evidence')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(key)
+                check(item, path + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
