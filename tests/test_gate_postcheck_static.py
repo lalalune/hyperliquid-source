@@ -175,5 +175,46 @@ class GatePostcheckPacketTest(unittest.TestCase):
             gp.analyze(bytes(data))
 
 
+
+class ExactReadOperandTest(unittest.TestCase):
+    """read()/section_name() operands, on a synthetic ELF image."""
+
+    @staticmethod
+    def image():
+        data = bytearray(0x200 + 3 * 64)
+        data[:6] = b'\x7fELF\x02\x01'
+        struct.pack_into('<Q', data, 40, 0x200)       # e_shoff
+        struct.pack_into('<HHH', data, 58, 64, 3, 2)  # entsize/count/names
+        data[0x100:0x110] = bytes(range(16))          # .text body
+        names = b'\0.text\0.shstrtab\0'
+        data[0x110:0x110 + len(names)] = names
+        # .text: PROGBITS at VA 0x1000, file offset 0x100, 16 bytes.
+        struct.pack_into('<IIQQQQIIQQ', data, 0x200 + 64,
+                         1, 1, 6, 0x1000, 0x100, 16, 0, 0, 1, 0)
+        struct.pack_into('<IIQQQQIIQQ', data, 0x200 + 128,
+                         7, 3, 0, 0, 0x110, len(names), 0, 0, 1, 0)
+        return bytes(data)
+
+    def test_valid_reads_unchanged(self):
+        data = self.image()
+        self.assertEqual(gp.read(0x1000, data, 4), (0x100, bytes(range(4))))
+        self.assertEqual(gp.read(0x1008, data, 8)[1], bytes(range(8, 16)))
+        self.assertEqual(len(gp.read(0x1008, data)[1]), 8)
+        self.assertEqual(gp.section_name(0x1000, data), '.text')
+
+    def test_read_refuses_wrong_type_and_crossing_operands(self):
+        data = self.image()
+        for fn in (lambda: gp.read(4096.0, data, 4),
+                   lambda: gp.read(True, data, 4),
+                   lambda: gp.read(0x1000, data, True),
+                   lambda: gp.read(0x1000, data, -4),
+                   # 64 bytes from 0x1008 crosses the 16-byte section
+                   # end and used to return the following bytes.
+                   lambda: gp.read(0x1008, data, 64),
+                   lambda: gp.section_name(4096.0, data)):
+            with self.assertRaises(ValueError):
+                fn()
+
+
 if __name__ == '__main__':
     unittest.main()
