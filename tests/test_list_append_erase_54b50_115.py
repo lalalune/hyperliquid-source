@@ -377,3 +377,53 @@ def test_respelled_field_keys_refuse():
     assert erase(holder, slot) == [("node", NODE_SIZE),
                                    ("cell", CELL_SIZE)]
     holder.check_links()
+
+
+def test_erase_refuses_node_from_another_holder_without_mutating():
+    # A node linked into another holder's list has reciprocal
+    # prev/next links, so only membership in this holder's own
+    # chain separates it from a genuine handle. Erasing it
+    # through the wrong holder used to empty the other list
+    # (its size left at 1) and wrap this holder's size from 0
+    # to 2**64 - 1; it must refuse with nothing mutated, and
+    # the rightful holder can still erase it afterwards.
+    owner = Holder("a")
+    node = append(owner)
+    other = Holder("b")
+    slot = Slot()
+    install_handle(slot, node)
+    try:
+        erase(other, slot)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cross-holder erase accepted")
+    assert owner.size == 1 and owner.values() == ["a"]
+    assert other.size == 0 and other.values() == []
+    assert slot.cell is not None and not node.freed
+    owner.check_links()
+    other.check_links()
+    assert erase(owner, slot) == [("node", NODE_SIZE),
+                                   ("cell", CELL_SIZE)]
+    assert owner.size == 0 and owner.values() == []
+    owner.check_links()
+    # A chain that cycles without reaching its sentinel refuses
+    # the membership walk instead of hanging it.
+    cyclic = Holder("c")
+    first = append(cyclic)
+    cyclic.source_value = "d"
+    second = append(cyclic)
+    second.next = first
+    foreign = Holder("e")
+    foreign_node = append(foreign)
+    slot = Slot()
+    install_handle(slot, foreign_node)
+    try:
+        erase(cyclic, slot)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic-chain erase accepted")
+    assert cyclic.size == 2
+    assert foreign.size == 1 and foreign.values() == ["e"]
+    assert slot.cell is not None and not foreign_node.freed
