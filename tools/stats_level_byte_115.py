@@ -58,7 +58,13 @@ GATE_TIMED_CODE = 0x34     # timed path only when code == 52
 
 
 def level_name(level):
-    return STATS_LEVEL_NAMES[_level_byte(level)]
+    # The byte is read at movzbl width (261 is kAll), but a byte
+    # outside the enum (6, 262) is not a StatsLevel: refuse with
+    # ValueError like set_stats_level, not a raw KeyError.
+    level = _level_byte(level)
+    if level not in STATS_LEVEL_NAMES:
+        raise ValueError("not a StatsLevel: %r" % (level,))
+    return STATS_LEVEL_NAMES[level]
 
 
 def _exact(value, name, mask):
@@ -85,10 +91,15 @@ def _qword(value):
 
 
 def _double(value, name):
-    # A native double field: bool spellings never alias 1.0.
+    # A native double field: bool spellings never alias 1.0, and
+    # an exact int past the double range (10**400) is not a double
+    # spelling either: refuse with ValueError, not OverflowError.
     if type(value) not in (int, float):
         raise ValueError("%s must be a number" % name)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s must be a number" % name) from None
 
 
 def record_tick_allowed(level, ticker_id):
