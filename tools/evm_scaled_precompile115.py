@@ -191,6 +191,11 @@ def read_va(data: bytes, sec: list[dict], va: int, size: int) -> tuple[bytes, in
 
 
 def need(actual: bytes, expected: bytes, label: str) -> None:
+    # A bytearray/bytes-subclass actual or expected compared
+    # equal unchecked, and a non-str label was accepted when
+    # the bytes matched.
+    if type(actual) is not bytes or type(expected) is not bytes or type(label) is not str:
+        raise ValueError('need requires exact bytes actual/expected and str label')
     if actual != expected:
         raise ValueError('changed byte predicate: ' + label)
 
