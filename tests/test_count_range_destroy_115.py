@@ -314,6 +314,26 @@ def main():
     strings[0x00] = inline_field
     check(destroy_counted_and_range(obj(counted=[element(strings=strings)]))
           == [], "shared inline field deletes nothing")
+    # Exact str keys: a str subclass key hash-equals the field
+    # name it spells, so set equality alone accepted it as the
+    # obj/element shape despite the no-dict-key-aliasing contract.
+    class Key(str):
+        pass
+
+    bad = obj()
+    bad[Key("count")] = bad.pop("count")
+    try:
+        destroy_counted_and_range(bad)
+        check(False, "str subclass obj key must raise")
+    except ValueError:
+        check(True, "str subclass obj key raises")
+    bad_elem = element()
+    bad_elem[Key("trees")] = bad_elem.pop("trees")
+    try:
+        destroy_counted_and_range(obj(counted=[bad_elem]))
+        check(False, "str subclass element key must raise")
+    except ValueError:
+        check(True, "str subclass element key raises")
     print("%d checks pass" % CHECKS[0])
 
 
