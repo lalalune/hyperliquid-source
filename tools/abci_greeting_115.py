@@ -274,6 +274,10 @@ RELOCS = [
 
 
 def require(condition, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('require requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
