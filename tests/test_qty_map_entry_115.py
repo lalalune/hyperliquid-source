@@ -319,5 +319,31 @@ class ExactKeyInputs(unittest.TestCase):
         self.assertEqual(tool.spec_tree_walk(nodes, 7, 0, self.KEY2),
                          ("vacant", "tree", tool.MAP_AT + 8, self.KEY2, 7, 0, 1))
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack was already refilled; del lcg.state
+        # crashed next()/below()/blob() raw.
+        rng = tool.Lcg(7)
+        del rng.state
+        with self.assertRaises(ValueError):
+            rng.next()
+        with self.assertRaises(ValueError):
+            rng.below(10)
+        memory = tool.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(tool.HEAP_BASE, 8, 1)
+        self.assertEqual([tool.Lcg(7).next()], [tool.Lcg(7).next()])
+        memory = tool.Memory(None)
+        memory.write(tool.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(tool.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
