@@ -308,6 +308,28 @@ def test_exact_memory_and_owner_keys():
             raise AssertionError(
                 "non-exact owner key accepted: %r" % (field,))
 
+def test_non_dict_owner_refused():
+    # A list/set/tuple merely containing the field name passed
+    # the exact-key scan and crashed raw with TypeError on the
+    # owner subscript; a foreign mapping would spell the member
+    # and slots through its own __getitem__. Non-dict owners
+    # refuse with ValueError before any acquire is reported.
+    # A dict subclass stays readable (load-order pin above).
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000,
+              0x5000 + 0x58: 0}
+    for bad_owner in (["mutex_0x9c8"], {"mutex_0x9c8"},
+                      ("mutex_0x9c8",), "mutex_0x9c8", 0x1000):
+        events = []
+        try:
+            guarded_convert(bad_owner, dict(memory), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "non-dict owner accepted: %r" % (bad_owner,))
+        assert events == []
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -327,6 +349,7 @@ if __name__ == "__main__":
         test_native_width_exactness,
         test_lying_memory_and_events_refused,
         test_exact_memory_and_owner_keys,
+        test_non_dict_owner_refused,
     ]
     for test in tests:
         test()
