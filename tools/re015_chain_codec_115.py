@@ -453,6 +453,17 @@ def recon_serialize(tag, cap, length):
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
     """
+    # Exact shapes only: a negative tag would wrap through Python
+    # tuple indexing to another chain name, bool/int-subclass/float
+    # cap or length are not Vec<u8> usize fields, and length above
+    # cap (or so near 2**64 that the append overflows it) is not a
+    # representable Vec state. Refuse instead of modelling it.
+    if type(tag) is not int or type(cap) is not int \
+            or type(length) is not int \
+            or not 0 <= tag < len(NAMES) \
+            or not 0 <= length <= cap <= MASK \
+            or length + 1 + len(NAMES[tag]) > MASK:
+        raise Reject('serializer tag/cap/length is not a modelled Vec state')
     name = NAMES[tag]
     grows = []
     if cap == length:
