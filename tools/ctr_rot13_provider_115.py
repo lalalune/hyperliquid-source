@@ -222,12 +222,40 @@ def destroy_provider(provider):
     return trace
 
 
+def _check_out_slot(out_slot):
+    """Refuse a malformed out-slot before any provider is built.
+
+    The slot is the documented one-element list holding the old
+    provider (or None). A dict slot silently took the store at
+    key 0, a list subclass spelled the swap through
+    __getitem__/__setitem__ (reporting no old provider and
+    swallowing the store, so the old provider was never
+    destroyed), and a tuple/empty/str/None slot crashed raw with
+    TypeError/IndexError instead of refusing.
+    """
+    if type(out_slot) is not list or len(out_slot) != 1:
+        raise ValueError("out_slot must be an exact one-element list")
+    old = out_slot[0]
+    if old is not None and (type(old) is not CTREncryptionProvider
+                            or type(old.destroyed) is not bool
+                            or old.destroyed):
+        # Refuse before the store lands: an invalid old provider
+        # otherwise raised from destroy_provider only after the
+        # slot already held the new provider.
+        raise ValueError("out_slot must hold None or a live provider")
+    return old
+
+
 def _replace(out_slot, provider):
     """Mirror the out-slot swap: store the new provider, destroy the old."""
-    old = out_slot[0]
+    old = _check_out_slot(out_slot)
     out_slot[0] = provider
     if old is not None:
-        destroy_provider(old)
+        try:
+            destroy_provider(old)
+        except Exception:
+            out_slot[0] = old
+            raise
     return provider
 
 
@@ -239,6 +267,7 @@ def create_provider_1_test(out_slot):
     handoff to 0x5ff6880, and the out-slot swap. The factory's own
     wrapper reference is released after the handoff.
     """
+    _check_out_slot(out_slot)
     wrapper, group = build_rot13_wrapper()
     mine = SharedPtr(wrapper.cipher, wrapper)
     provider = init_provider(mine.copy())
@@ -270,5 +299,6 @@ def create_provider_ctr(spec, out_slot):
     """
     if ends_with_test(spec):
         return create_provider_1_test(out_slot)
+    _check_out_slot(out_slot)
     provider = init_provider(SharedPtr(None, None))
     return _replace(out_slot, provider)
