@@ -414,6 +414,102 @@ except ValueError:
     check("bool seed refused", True, True)
 
 
+
+# --- respelled modelled fields ----------------------------------------
+# A str-subclass key hash-equal to a modelled field name is not
+# the stored field: respelled fields refuse with the
+# missing-field ValueError instead of driving find/create.
+class _Resp(str):
+    pass
+
+
+def _respell(obj, name):
+    obj.__dict__[_Resp(name)] = obj.__dict__.pop(name)
+    return obj
+
+
+def _registry():
+    reg = Registry()
+    entry = RegistryEntry()
+    entry.map.insert(TYPE_KEY,
+                     [FactoryEntry(PatternEntry("BasicStatistics"))])
+    reg.add_entry(entry)
+    return reg
+
+
+try:
+    find_factory(_respell(_registry(), "entries"),
+                 "BasicStatistics")
+    check("respelled registry entries refused", False, True)
+except ValueError:
+    check("respelled registry entries refused", True, True)
+# parent is read only on the no-match arm.
+check("respelled registry parent unread on match",
+      find_factory(_respell(_registry(), "parent"),
+                   "BasicStatistics").found, True)
+try:
+    find_factory(_respell(_registry(), "parent"), "Nope")
+    check("respelled registry parent refused", False, True)
+except ValueError:
+    check("respelled registry parent refused", True, True)
+_reg = _registry()
+_respell(_reg.entries[0], "map")
+try:
+    find_factory(_reg, "BasicStatistics")
+    check("respelled entry map refused", False, True)
+except ValueError:
+    check("respelled entry map refused", True, True)
+for _name in ("pattern", "manager", "creator", "functor"):
+    _reg = _registry()
+    _respell(_reg.entries[0].map.find(TYPE_KEY)[0], _name)
+    try:
+        find_factory(_reg, "BasicStatistics")
+        check("respelled factory %s refused" % _name, False, True)
+    except ValueError:
+        check("respelled factory %s refused" % _name, True, True)
+for _name in ("name", "name_length", "sub_patterns"):
+    try:
+        _respell(PatternEntry("BasicStatistics"), _name).matches(
+            "BasicStatistics")
+        check("respelled pattern %s refused" % _name, False, True)
+    except ValueError:
+        check("respelled pattern %s refused" % _name, True, True)
+# extra_patterns is read only after the own name misses.
+check("respelled pattern extra_patterns unread on match",
+      _respell(PatternEntry("BasicStatistics"),
+               "extra_patterns").matches("BasicStatistics"), True)
+try:
+    _respell(PatternEntry("BasicStatistics"),
+             "extra_patterns").matches("Nope")
+    check("respelled pattern extra_patterns refused", False, True)
+except ValueError:
+    check("respelled pattern extra_patterns refused", True, True)
+# flag/offset are read only on the sub-pattern arm: respelled
+# there they refuse, respelled on the empty-sub-pattern arm
+# they stay unread.
+for _name in ("flag", "offset"):
+    check("respelled pattern %s unread" % _name,
+          _respell(PatternEntry("BasicStatistics"), _name).matches(
+              "BasicStatistics"), True)
+    try:
+        # flag gates the whole-query arm; offset gates the
+        # longer-query arm.
+        _respell(PatternEntry("Foo", sub_patterns=[(2, "Bar")]),
+                 _name).matches("Foo" if _name == "flag"
+                                else "FooBar")
+        check("respelled pattern %s refused" % _name, False, True)
+    except ValueError:
+        check("respelled pattern %s refused" % _name, True, True)
+_slot = _respell(SharedPtrSlot(), "control")
+try:
+    create_by_name(_registry(), "BasicStatistics", _slot)
+    check("respelled shared slot control refused", False, True)
+except ValueError:
+    check("respelled shared slot control refused", True, True)
+check("exact registry still creates",
+      create_by_name(_registry(), "BasicStatistics",
+                     SharedPtrSlot()).is_ok(), True)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)
