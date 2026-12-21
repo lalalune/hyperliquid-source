@@ -30,6 +30,17 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _exact_keys(mapping, allowed, name):
+    # Exact field names only: a str-subclass key hashes and
+    # compares equal to the documented name, so a respelled
+    # holder/element was read as the documented record, extra
+    # fields were silently ignored, and a missing field crashed
+    # raw with KeyError instead of refusing as ValueError.
+    if set(mapping) != allowed or any(
+            type(key) is not str for key in mapping):
+        raise ValueError("%s is not an exact map: %r" % (name, mapping))
+
+
 class Control:
     """A shared control block: low 32 bits use count, high 32 weak."""
 
@@ -120,6 +131,7 @@ def release_array(holder, single_threaded=True):
     # subclass could spell elements that are not in the range.
     if type(holder) is not dict:
         raise ValueError("holder must be an exact dict")
+    _exact_keys(holder, {"elements", "buffer"}, "holder")
     elements = holder["elements"]
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
@@ -137,6 +149,7 @@ def release_array(holder, single_threaded=True):
         # cannot leave earlier controls already released.
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
+        _exact_keys(element, {"control", "string"}, "element")
         ctrl = element["control"]
         if ctrl is not None:
             if type(ctrl) is not Control:
