@@ -158,6 +158,10 @@ class ExactCounterHeightInvariantControls(unittest.TestCase):
                     [{'start': packet.STEP_A,
                       'end': Addr(packet.STEP_A + 0x100)}, genuine[1]],
                     genuine + [('start', 1)],
+                    [{'start': packet.STEP_A, 'end': packet.STEP_A + 0x100,
+                      1: 'extra'}, genuine[1]],
+                    [{Key('start'): packet.STEP_A, 'start': packet.STEP_A,
+                      'end': packet.STEP_A + 0x100}, genuine[1]],
                     genuine + [{'start': packet.STEP_A + 0x1000}]):
             with self.assertRaisesRegex(ValueError, 'bind requires'):
                 packet.bind(b'', bad)
