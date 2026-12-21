@@ -197,6 +197,30 @@ class StatusCopyTests(unittest.TestCase):
         self.assertEqual(out[8:], b"\x00" * 8)
 
 
+class ExactNativeWidthTests(unittest.TestCase):
+    def test_put_fixed32_and_status_refuse_non_exact_ints(self):
+        class Lying(int):
+            def __and__(self, other):
+                return 7
+
+        # Bool/int-subclass must not alias a dword type or a status
+        # byte/qword, and non-integers refuse with ValueError rather
+        # than crashing with a raw TypeError/struct.error.
+        for bad in (True, False, Lying(1), 1.0, "7", None):
+            with self.assertRaises(ValueError):
+                m.put_fixed32(bad)
+            with self.assertRaises(ValueError):
+                m.Status(code=bad)
+            with self.assertRaises(ValueError):
+                m.Status(state=bad)
+        # Genuine ints keep native-width masking.
+        self.assertEqual(m.put_fixed32(0x1_0000_0007),
+                         struct.pack("<I", 7))
+        s = m.Status(code=0x103, subcode=-1, state=(1 << 64) + 9)
+        self.assertEqual((s.code, s.subcode, s.state), (3, 0xFF, 9))
+        self.assertEqual(struct.unpack_from("<Q", s.out_bytes(), 8)[0], 9)
+
+
 class BindingsTests(unittest.TestCase):
     def test_functions_tsv_matches_binary_and_census(self):
         rows = list(open(PACKET / "functions.tsv"))[1:]
