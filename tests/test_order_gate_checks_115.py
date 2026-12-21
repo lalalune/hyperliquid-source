@@ -321,5 +321,44 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # instance dict supplied that field to the expected
+        # rules through attribute lookup, and a deleted field
+        # crashed raw. Exact stored fields behave the same.
+        class Resp(str):
+            pass
+
+        def respell(obj, field):
+            obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+
+        case = t.Box(index=[0], kinds=[0], idx=0, value=100000000)
+        self.assertEqual(t.resolve_expected(case), ("ret", 0x1a2, 1))
+        respell(case, "value")
+        with self.assertRaises(ValueError):
+            t.resolve_expected(case)
+        case = t.Box(index=[0], kinds=[0], idx=0, value=100000000)
+        del case.kinds
+        with self.assertRaises(ValueError):
+            t.resolve_expected(case)
+        ring = t.Box(box=t.Box(keys=[b"\x01" * 20]), key=b"\x01" * 20)
+        self.assertEqual(t.ring_expected(ring), (0, 0))
+        respell(ring.box, "keys")
+        with self.assertRaises(ValueError):
+            t.ring_expected(ring)
+        market = t.Box(box=t.Box(keys=[]), regs=[0x11], idx=0, key=b"\x01" * 20, amount=10, flag=0,
+                       check_a=0, check_b=0, byte228=0, check_c=0, entry=100, ret_rax=1, ret_rdx=50)
+        self.assertEqual(t.market_expected(market)[:2], ("ret", 0x1a2))
+        respell(market, "check_c")
+        with self.assertRaises(ValueError):
+            t.market_expected(market)
+        margin = t.Box(a=None, b=None, a_byte=0, idx=0, flag=0, ref=500, index=[(0, 0)], kinds=[3])
+        self.assertEqual(t.margin_expected(margin), ("ret", 0xdb, None, []))
+        respell(margin, "ref")
+        with self.assertRaises(ValueError):
+            t.margin_expected(margin)
+
 if __name__ == "__main__":
     unittest.main()
