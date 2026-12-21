@@ -154,6 +154,17 @@ EXPECTED_BINDINGS = {
 
 
 def read(data, va, n):
+    # va is a native qword address and n a byte count: refuse
+    # bool/int-subclass/float operands and negative counts instead
+    # of letting True alias a 1-byte read, a negative n slice an
+    # empty/short result, or a float raise a raw TypeError from
+    # slicing.  data must be exact bytes, as in _pin.
+    if type(data) is not bytes or type(va) is not int \
+            or type(n) is not int or not 0 <= va <= (1 << 64) - 1 \
+            or n < 0:
+        raise ValueError(
+            'read requires exact bytes data, qword int va '
+            'and non-negative int n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
